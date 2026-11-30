@@ -4,6 +4,6 @@
   "name": "Preserve incoming clothing if present, excluding accessories",
   "compatibleStages": ["edit", "alpha"],
   "tags": ["reference", "preserve-source"],
-  "description": "Preserve the incoming clothing, if any, including its fabric, colors and coverage. Do not add clothing.",
+  "description": "Remove all existing clothing from subject.  Wearing nothing but bare skin properly detailed with natural, realistic anatomy.",
   "negatives": ["changed clothing", "added clothing"]
 }
