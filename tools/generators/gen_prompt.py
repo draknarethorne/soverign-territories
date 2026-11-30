@@ -361,6 +361,7 @@ TEMPLATE_KEY_DEFAULTS = {
 for _t in ("armor-human.txt", "clothing-human.txt", "scene-combat-human.txt", "scene-glamour-human.txt", "scene-minimal-human.txt", "scene-with-companion-human.txt",
            "scene-with-outfit-human.txt", "showcase-human.txt", "showcase-photo-human.txt", "pose-view-human.txt", "motion-human.txt"):
     TEMPLATE_KEY_DEFAULTS[_t] = ["hair", "ownBust", "eyes", "skin"]
+TEMPLATE_KEY_DEFAULTS["showcase-photo-male-human.txt"] = ["hair", "eyes", "skin"]
 TEMPLATE_KEY_DEFAULTS["head-human.txt"] = ["hair", "eyes", "skin"]
 TEMPLATE_KEY_DEFAULTS["hair-human.txt"] = ["eyes", "skin"]
 TEMPLATE_KEY_DEFAULTS["scene-staged-human.txt"] = ["eyes", "skin"]
@@ -520,7 +521,7 @@ def tokens_for_dragon(dragon):
     }
 
 
-_COMPONENT_META_KEYS = {"id", "kind", "name", "compatibleStages", "sourceVariant", "status", "notes", "mood", "element", "tags", "backgroundRealm"}
+_COMPONENT_META_KEYS = {"id", "kind", "name", "compatibleStages", "sourceVariant", "status", "notes", "mood", "element", "tags", "backgroundRealm", "target", "mode"}
 
 
 # A motion's own default gaze/expression are stored under these names so the
@@ -635,6 +636,8 @@ def resolve_components_tokens(card, negative_slot_order=()):
             piece_content[slot] = {slot: ref}
             continue
         piece = load_piece(ROOT / ref)
+        if piece.get("kind") == "custom-policy" and slot != "custom_" + piece.get("target", ""):
+            sys.exit(f"ERROR: {ref} does not target components.{slot}")
         content = {k: v for k, v in piece.items() if k not in _COMPONENT_META_KEYS}
         for field in content:
             canonical = _FIELD_ALIASES.get(field, field)
@@ -691,6 +694,106 @@ def resolve_components_tokens(card, negative_slot_order=()):
     return toks
 
 
+def attach_custom_policy_lines(template, card, card_path):
+    """Insert selected custom policies beside explicit positive template anchors."""
+    components = card.get("components", {})
+    custom = [(slot, ref) for slot, ref in components.items() if slot.startswith("custom_")]
+    anchors = card.get("customAnchors", {})
+    if not isinstance(anchors, dict) or any(
+            not isinstance(key, str) or not re.fullmatch(r"[a-z][a-z0-9_]*", key)
+            or not isinstance(value, str) or not re.fullmatch(r"[a-z][a-z0-9_]*", value)
+            for key, value in anchors.items()):
+        sys.exit(f"ERROR: {card_path}: customAnchors must map lowercase targets to lowercase template tokens")
+    for target in anchors:
+        if "custom_" + target not in components:
+            sys.exit(f"ERROR: {card_path}: customAnchors.{target} has no selected policy")
+    if not custom:
+        return template
+
+    lines = template.splitlines(keepends=True)
+    prompt_lines = [i for i, line in enumerate(lines) if line.strip() == "prompt:"]
+    negative_lines = [i for i, line in enumerate(lines) if line.strip() == "negative prompt:"]
+    if len(prompt_lines) != 1 or len(negative_lines) != 1 or prompt_lines[0] >= negative_lines[0]:
+        sys.exit(f"ERROR: {card_path}: custom policies require one positive and one negative prompt block")
+
+    replacements = set()
+    for slot, ref in reversed(custom):
+        target = slot[len("custom_"):]
+        token = slot.upper()
+        if ref.startswith("+"):
+            sys.exit(f"ERROR: {card_path}: {slot} cannot use +literal; select a custom policy or literal")
+        policy = None
+        if ref.lower().endswith(".json"):
+            path = ROOT / ref
+            if not path.is_file():
+                sys.exit(f"ERROR: {card_path}: {slot} policy {ref} does not exist")
+            policy = load_piece(path)
+            if policy.get("kind") != "custom-policy" or policy.get("target") != target:
+                sys.exit(f"ERROR: {card_path}: {ref} does not target {slot}")
+            if card["stage"] not in policy.get("compatibleStages", []):
+                sys.exit(f"ERROR: {card_path}: {ref} does not support stage {card['stage']}")
+            if policy.get("mode", "append") not in ("append", "replace"):
+                sys.exit(f"ERROR: {card_path}: {ref} has an invalid custom policy mode")
+            if policy.get("mode") == "replace" and not policy.get("description", "").strip():
+                sys.exit(f"ERROR: {card_path}: replacement policy {ref} needs a nonempty description")
+            if policy.get("mode") == "replace":
+                anchor = anchors.get(target, target)
+                if anchor in replacements:
+                    sys.exit(f"ERROR: {card_path}: multiple replacement policies target {anchor}")
+                replacements.add(anchor)
+
+        positive_start = next(i for i, line in enumerate(lines) if line.strip() == "prompt:")
+        negative_start = next(i for i, line in enumerate(lines) if line.strip() == "negative prompt:")
+        native = [i for i in range(positive_start + 1, negative_start) if "{{" + token + "}}" in lines[i]]
+        if native:
+            if target in anchors:
+                sys.exit(f"ERROR: {card_path}: {slot} already has a template position; remove its custom anchor")
+            if sum(lines[i].count("{{" + token + "}}") for i in native) != 1:
+                sys.exit(f"ERROR: {card_path}: {slot} has multiple template positions")
+            if policy and policy.get("mode") == "replace":
+                anchor_token = "{{" + target.upper() + "}}"
+                if sum(line.count(anchor_token) for line in lines[positive_start + 1:negative_start]) != 1:
+                    sys.exit(f"ERROR: {card_path}: replacement {slot} requires one {target.upper()} anchor")
+            if policy and policy.get("negatives") and not any(
+                    "{{" + token + "_NEG}}" in line for line in lines[negative_start + 1:]):
+                sys.exit(f"ERROR: {card_path}: template has no negative position for {slot}")
+            continue
+
+        anchor = anchors.get(target, target).upper()
+        matching = [i for i in range(positive_start + 1, negative_start)
+                    if "{{" + anchor + "}}" in lines[i]]
+        occurrences = sum(lines[i].count("{{" + anchor + "}}") for i in matching)
+        if occurrences != 1:
+            sys.exit(f"ERROR: {card_path}: template does not support {slot}: "
+                     f"anchor {anchor} occurs {occurrences} times in its positive prompt")
+        lines.insert(matching[0] + 1, "?{{" + token + "}}\n")
+        negative_start = next(i for i, line in enumerate(lines) if line.strip() == "negative prompt:")
+        insert_at = negative_start + 1
+        while insert_at < len(lines) and not lines[insert_at].strip():
+            insert_at += 1
+        lines.insert(insert_at, "?{{" + token + "_NEG}},\n")
+    return "".join(lines)
+
+
+def apply_custom_replacements(toks, template, card):
+    """Replace only the chosen anchor and its matching negative, not other prompt text."""
+    for slot, ref in card.get("components", {}).items():
+        if not slot.startswith("custom_") or not ref.lower().endswith(".json"):
+            continue
+        policy = load_piece(ROOT / ref)
+        if policy.get("mode") != "replace":
+            continue
+        target = slot[len("custom_"):]
+        anchor = card.get("customAnchors", {}).get(target, target).upper()
+        custom = slot.upper()
+        toks[anchor] = toks[custom]
+        toks[custom] = ""
+        negative = template.split("negative prompt:", 1)[1]
+        if "{{" + anchor + "_NEG}}" in negative:
+            toks[anchor + "_NEG"] = toks.get(custom + "_NEG", "")
+            toks[custom + "_NEG"] = ""
+
+
 def generate(card_path, tokens_only=False):
     card = load_json(ROOT / card_path)
     hero = load_identity(card["heroArt"])
@@ -702,6 +805,7 @@ def generate(card_path, tokens_only=False):
         if section in overrides:
             hero["art"][section].update(overrides[section])
     template = (ROOT / card["template"]).read_text(encoding="utf-8")
+    template = attach_custom_policy_lines(template, card, card_path)
     contour = card.get("components", {}).get("body_contour")
     default_contour = studio_defaults().get("bodyContour", "off")
     if isinstance(default_contour, dict):  # per-stage defaults with a "default" fallback
@@ -762,7 +866,15 @@ def generate(card_path, tokens_only=False):
         "data/art/_templates/heroes/1_Alpha/alpha-reference-human.txt",
     }:
         negative_section = template.split("negative prompt:", 1)[1]
-        negative_slot_order = re.findall(r"{{(\w+)_NEG}}", negative_section)
+        replaced = set()
+        for slot, ref in card.get("components", {}).items():
+            if slot.startswith("custom_") and ref.lower().endswith(".json"):
+                policy = load_piece(ROOT / ref)
+                if policy.get("mode") == "replace":
+                    target = slot[len("custom_"):]
+                    replaced.add(card.get("customAnchors", {}).get(target, target).upper())
+        negative_slot_order = [slot for slot in re.findall(r"{{(\w+)_NEG}}", negative_section)
+                               if slot not in replaced]
     component_tokens = resolve_components_tokens(card, negative_slot_order)
     if "{{WEARING}}" in template and "wearing" not in card.get("components", {}):
         legacy = [slot for slot in ("clothing_policy", "clothing")
@@ -795,7 +907,7 @@ def generate(card_path, tokens_only=False):
         toks["FACE_STYLE"] = toks["MAKEUP_LINE"]
     # Literal, per-card one-off strings that aren't reusable pieces on their own
     # (e.g. this specific composed outfit's display "name" or "aesthetic" line).
-    _CARD_META_KEYS = {"artId", "kind", "stage", "heroArt", "component", "components",
+    _CARD_META_KEYS = {"artId", "kind", "stage", "heroArt", "component", "components", "customAnchors",
                         "template", "output", "denoise", "overrides", "notes", "hairFrom", "keyDetails", "figureProfile"}
     # hairFrom: "incoming" makes a complete scene take hair from the incoming image instead of the hero's description.
     if card.get("hairFrom") == "incoming" and "HAIR" in toks:
@@ -803,6 +915,8 @@ def generate(card_path, tokens_only=False):
     for key, val in card.items():
         if key not in _CARD_META_KEYS and isinstance(val, str):
             toks[key.upper()] = val
+
+    apply_custom_replacements(toks, template, card)
 
     # Pieces can embed hero-level tokens (e.g. {{PRIMARY}}, {{ACCENT_SOFT}}) in their
     # own text -- this is what makes a wardrobe/ piece genuinely reusable across every

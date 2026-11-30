@@ -1,0 +1,32 @@
+{
+  "animId": "female-anim-scene-life-wedding-day-candid-moment",
+  "kind": "animation",
+  "name": "CandidMoment",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "source": {
+    "artCard": "data/art/_sets/sovereign-females/female/5_Scenes/life/female-scene-life-wedding-day.json",
+    "image": "Female_Qwen_Scene_Life_WeddingDay_00001_.png"
+  },
+  "look": "data/animation/looks/cinematic-photoreal.json",
+  "camera": "data/animation/cameras/follow-pan.json",
+  "audio": "a tender string quartet; no speech",
+  "world": "The moment is alive around {{him}}: warm light, a soft breeze in {{her}} hair and the small details of the day moving gently.",
+  "actions": [
+    {
+      "motion": "data/animation/motions/romantic/blow-a-kiss.json",
+      "transition": "flow",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/petals-drift.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/candid/break-pose-laugh.json",
+      "transition": "settle"
+    }
+  ],
+  "template": "data/animation/_templates/video-minimax.txt",
+  "output": "prompts/sovereign-females/Female/7_Video/life/Female_Video_Scene_Life_WeddingDay_CandidMoment.txt",
+  "notes": "Model Portfolio scene in motion, built only from reusable pieces; not canon."
+}

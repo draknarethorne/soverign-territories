@@ -1,0 +1,18 @@
+{
+  "artId": "luzariel-scene-modern-street",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/angel-primes/male/luzariel.json",
+  "name": "Modern Street (fun test)",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/sets/trench-coat-outfit.json",
+    "pose": "data/art/motion/walking/relaxed-stroll.json",
+    "effects": "Soft overcast daylight only.",
+    "background": "data/art/backgrounds/modern/urban/city-street-daytime.json",
+    "realm": "data/art/realms/modern.json"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-minimal-human.txt",
+  "output": "prompts/angel-primes/male/Luzariel/5_Scenes/modern/Luzariel_Scene_Modern_Street.txt",
+  "denoise": "~0.5-0.7",
+  "notes": "NOT canon. Realism experiment: tailored menswear in a modern setting."
+}

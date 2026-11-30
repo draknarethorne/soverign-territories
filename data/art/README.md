@@ -102,6 +102,129 @@ a slot that its template actually renders. `compatibleStages` describes
 intended applicability, not visual acceptance or automatic template use.
 Existing `edits/policies/` pieces and their consumers remain in place.
 
+### Custom policies across phases
+
+The [shared examples](policies/custom/) are editable pieces, not automatic
+defaults. Their `description` supplies instructions; `negatives` supplies
+concise exclusions for an engine that actually has a negative prompt.
+The [Background Custom assembly](_sets/sovereign-females/female/0_Edit/background/female-edit-background-custom.json)
+selects examples for view, background, lighting, camera, result, body, skin,
+wearing, hair and eyeliner. It deliberately changes clothing and hair, adds a
+notebook, and selects compatible base instructions: it is **not** a
+source-preserving Background Basic copy. The separate
+[Prime Custom assembly](_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime-custom.json)
+reuses the *same* body, skin, hair and eyeliner policies without changing the
+shared Female identity. Both are examples for visual review, not accepted looks.
+Cleanup, Deluxe, Enhance, Full and Pose each have a matching `*-custom.json`
+assembly beside their base Edit assembly. Their workflow-specific examples
+are the `<workflow>-custom-*.json` pieces, and they reuse the shared body,
+hair-color and eyeliner pieces where compatible with the base text.
+
+To share an instruction across characters or workflows, select the same path
+in each desired assembly. It only affects assemblies that select it; editing a
+shared piece affects **all** its consumers on their next generation. Make a
+separate piece for character-specific wording. For example:
+
+```json
+{
+  "components": {
+    "custom_body": "data/art/policies/custom/background-custom-body.json"
+  }
+}
+```
+
+Keep the assembly's existing components when adding this selection. The
+`custom_<target>` key must match the policy's lowercase `target`, and
+`compatibleStages` must include the assembly's actual schema stage (for
+example Layers often uses `pose`). `mode` defaults to `append`, emitting
+`description` beside the selected positive token; empty append policies emit
+nothing. `mode: "replace"` requires nonempty text and replaces that token and
+its matching token-based negatives. A replacement removes only that token's
+value: fixed template text, other pieces, identity-derived blocks and static
+negatives can still contradict it. Select or revise the relevant base pieces,
+palette overrides and negative choices deliberately; no automatic semantic
+conflict resolution or identity mutation is implied.
+
+The ordered Edit shell already has explicit positions for the original eight
+custom slots. Otherwise the generator inserts the policy immediately after
+the single matching token in the positive prompt; its negatives go at the
+start of the negative block. If a stage uses a different token for the same
+intent, the assembly can explicitly map it:
+
+```json
+{
+  "customAnchors": {"body": "figure"},
+  "components": {
+    "custom_body": "data/art/policies/custom/background-custom-body.json"
+  }
+}
+```
+
+Here `body` remains the reusable policy target; `figure` names the template's
+`{{FIGURE}}` token. Use an alias only when the token actually means the same
+thing: motion `BODY`, for example, describes a pose, not necessarily figure
+shape. A replacement must never target an unrelated token just to find a
+position. An alias cannot override an existing explicit custom slot. Missing,
+ambiguous or unsupported anchors, wrong target/stage, multiple replacements
+at one anchor, missing pieces and empty replacements stop generation.
+Multiple selected append policies at one anchor retain assembly order.
+
+For a later-phase example, the existing
+[long-evening-gown assembly](_sets/sovereign-females/female/4_Wardrobe/clothing/gowns/female-clothing-long-evening-gown.json)
+has a `WEARING` token. Add the following entry to its existing `components`
+to append a one-off refinement without changing the shared gown piece:
+
+```json
+"custom_wearing": "Add a delicate embroidered hem."
+```
+
+For reuse instead, replace the literal with the path to a `custom-policy`
+targeting `wearing` and supporting `clothing`, and select it in the other
+compatible assemblies. This example does not change the existing assembly.
+
+| Phase | Existing anchor examples | What to check |
+| --- | --- | --- |
+| Edit / Prime | `BODY`, `SKIN_EDIT`, `HAIR_POLICY`, `EYE_DETAIL`, `WEARING` | Review identity-derived details and preservation or negative choices. |
+| Studies | `VIEW`, `FRAMING`, `HAIR_CHANGE`, `BODY`, `POSE` vary by shell | Motion `BODY` is a movement cue. Many studies preserve the incoming look. |
+| Layers | `UNDERLAYER` | The preservation shell fixes face, body, hair and skin in literal text; do not assume an additive change overrides it. |
+| Wardrobe / Scenes | `WEARING`, `BACKGROUND`, `KEEP_LINE`, sometimes `MAKEUP_LINE` | Select a compatible anchor and review fixed preservation text and source-image assumptions. |
+| Finish | `KEEP_LINE` | Finish shells explicitly preserve the image; use compatible refinements or change the source/contract deliberately. |
+| Video | `LOOK`, `SUBJECT`, `TIMELINE`, `WORLD`, `CAMERA`, `CONSTRAINTS` | Separate animation selection below; the still image remains the visual source. |
+
+These are template tokens, not arbitrary JSON attributes. Piece `tags`,
+`kind`, IDs and unrendered schema attributes are metadata, not instructions;
+a nested attribute or absent token cannot be automatically targeted. Inspect
+the selected template and generated prompt rather than assuming a slot exists
+or has the same meaning in every phase. Additive and replacement instructions
+are not proof that a model will follow them.
+
+The [video example](../animation/_sets/sovereign-females/female/female-anim-custom-example.json)
+selects `customPolicies` by target, with an optional `customAnchors` mapping,
+using the same shared piece format and `compatibleStages: ["video"]`. Current
+MiniMax graphs expose only a positive prompt: video custom policies with
+nonempty `negatives` are rejected, so express essential exclusions in their
+positive descriptions. FireRed can likewise expose only a positive widget;
+do not assume negative prompt text reaches it. The video example uses the
+explicit placeholder `CHOOSE_PRIME_CUSTOM_IMAGE.png`; select a real finished
+image before running. Animation's source summary does not automatically copy
+every additive still-policy instruction into video text.
+
+```json
+"customPolicies": {
+  "camera": "data/art/policies/custom/video-custom-camera.json",
+  "world": "data/art/policies/custom/video-custom-world.json"
+}
+```
+
+Examples, generated prompts and repository graphs live in version-controlled,
+non-ignored paths and may be committed: authored wording is **not private**.
+No private overlay, automatic inheritance across
+characters, per-render policy picker, deployment or visual acceptance is
+implemented. Regenerate a selected assembly with `bin\prompts.cmd PATH`, or
+an animation with `bin\videoprompts.cmd PATH`; preview its matching repository
+graph with `bin\update.cmd --create ... --dry-run` before applying. Workspace
+deployment and actual image/video selection are separate gates.
+
 `studio/gesture/` holds independently selectable hand gestures. The ordered
 Edit and Alpha reference templates expose an optional `gesture` slot
 immediately after the selected pose, plus its negative slot. A card must select a
@@ -391,6 +514,40 @@ Angelica and Angelo (`angelica`, `angelo`) are the older pair: their wardrobe, l
 `scaffold_angel_set.py --all` (or `--slug angelica`) gives them the same Phase 1 and Phase 2 as every other angel: the Alpha chain (1_Prime, 2_Bare, and for Angelica 4_Outfits/celestial and 3_Footwear with Barefoot and Heels), the head, view and body studies and the hair
 studies. Their pastel look is `art.defaultUnderlayer` in the identity, so the Prime A-pose wears it, and the pastel bikini ends in the shared `{{FOOTWEAR}}` slot like every other swimwear piece (barefoot in the A-pose, heels only in the Heels step;
 it used to carry its heels inside the text). The old single `X_Pose` card was retired; the pastel look stays as a layer test (`3_Layers/bikini/angelica-x-pose-angelic-pastel-bikini`).
+
+**Cross-set parity (November 2026 audit).** The sets were audited per phase and the gaps filled add-only from existing cards and library pieces, recoloured by each
+hero's identity (no curated wardrobe was copied wholesale). Every female hero has the core 12 hairstyles. The Sisters have Drakness's motion studies and her athletic,
+bikini, lingerie and one-piece layer tests. The male angels share Angelo's swimwear and athletic core and have 7 showcases each (5 photo, 2 editorial) built from
+library pieces; male photo showcases use `4_Wardrobe/showcase-photo-male-human.txt`, because the shared photo template says "her". The generic Female and Male sets
+received Angelica's and Angelo's portable motions, layers, armor, clothing, showcases, final and polish cards. The four `modern` scenes reach every set, the
+Sisters included. Every non-staged theme, character, story, glamour, realm and modern scene has a video card. Drakn Bound and Elder Dragons are not on the current
+path and were not expanded.
+
+**Two tracks: in-world and behind the scenes.** Every set supports both stories: the hero in their element (themes, realms, signature scenes) and a modern
+behind-the-scenes (BTS) track showing the production behind the art, for public posts. BTS reuses the hero's signature costume (from the `*-scene-lineup` card, or
+the first `4_Wardrobe` armor) with `realms/backstage.json` and the `backgrounds/modern/backstage/` sets: makeup vanity, fitting room, film set, green screen and photo
+shoot. Per hero it adds five `5_Scenes/backstage` scenes, two `4_Wardrobe/showcase/backstage` showcases (a wardrobe test in one of the hero's outfits, an off-duty
+look in street clothes) and a `7_Video/backstage` candid video per scene (motions `candid/check-the-fit`, `candid/hold-then-cut`, `candid/break-pose-laugh`, etc.).
+Wings and props are described as practical rigs and magic is excluded. `art_layout` files them under the `backstage` family. Alpha, Studies, Layers and Finish stay
+context-neutral: they build the identity references both tracks start from.
+
+**Sovereign Females: the Model Portfolio.** The generic Female is not a character; her set is a testing ground for identities before they are assigned to a
+card. Its theme is a model's portfolio: the same identity shot in many looks, places and life moments, mostly in fitted, flattering outfits that show the whole
+figure. Portfolio cards are built only from reusable library pieces and recoloured per card with `overrides.palette`. They are grouped by family:
+
+| Family | Folder | Examples |
+| --- | --- | --- |
+| Photo showcases (posed outfit checks) | `4_Wardrobe/showcase/photo/<mood>` | moods `fashion`, `fitness`, `travel`, `work` (news anchor, maid, waitress, flight attendant), `evening` (date night, ballroom, casino) |
+| `modern`, `life` scenes | `5_Scenes/modern`, `5_Scenes/life` | runway, morning coffee, park, lakeside, beach; wedding, graduation, birthday, New Year's Eve, moving day |
+| `world` scenes | `5_Scenes/world` | the New Seven Wonders, Giza, Paris, Santorini, a Maldives lagoon, Rio carnival, an alpine summit |
+| `nightlife` scenes | `5_Scenes/nightlife` | candlelit dinner, rooftop cocktails, salsa, nightclub, masquerade ball, casino, jazz singer, hotel suite |
+| `work` scenes | `5_Scenes/work` | news anchor, corner office, diner, parlour maid, cabin crew, fashion designer, cover shoot, race day |
+| `genre` scenes | `5_Scenes/genre` | superhero, space, underwater, cyberpunk, 1920s, western, noir, action, jungle, pirate, fairy tale |
+
+Every scene has a `7_Video/<family>` video. Genre scenes use `realms/genre.json` and `backgrounds/genre/` (a fourth background realm next to fantasy, modern and
+studio, never canon). Real-world scenes use `realms/modern.json`. The reusable pieces include occupational and costume outfits (`wardrobe/clothing/costumes/`),
+everyday props (`wardrobe/props/modern/`: latte cup, wine glass, champagne flute, serving tray, microphone), the gala and coin jewelry sets, `headwear/hats/`
+and makeup from `cosmetics/makeup/`. Any set can reuse them. `art_layout` derives the folder from the scene id prefix (`<hero>-scene-<family>-<name>`).
 
 **Bust and contour.** Every female hero (sister or angel) is built with a full, firm, lifted bust and a crisp cleavage in the Alpha images, so clothing and armor have something to follow:
 the shared `bustKey` in `_settings/phrases.json` for the Prime, the hero's own `bust` line for the Bare step (`ownBust` in `keyDetails`). Outfit, armor, showcase and scene prompts also carry
@@ -954,6 +1111,36 @@ for the exclusions and remaining gates. The older `edits/background/basic`
 piece remains available to its existing consumers.
 Shared preservation pieces now declare `alpha` compatibility in the piece
 schema, allowing Prime reuse without duplicating their instructions.
+
+Background, Cleanup, Enhance and Full now offer the same variant ladder for
+side-by-side trials. Every suffix makes the same, single push in each family,
+built from that family's Basic assembly (Full's base is Full Extension) with
+the edit-only pieces in `edits/variants/`:
+
+| Variant | Push added to the family Basic |
+| --- | --- |
+| Basic | Family base: full, naturally rounded bust plus a slender runway-model figure |
+| Bust | Bust adjustment only; the figure is not reshaped |
+| Enhance | Pulls back to the full figure, continues the existing outfit into revealed areas, sharpens the eyes and guards face shape, expression and makeup |
+| Plus | Turns the original outfit into a two-piece swimsuit made from the same fabric, colors and trim |
+| Pose | Re-poses three-quarters away with an over-the-near-shoulder look, knowing smirk and continued outfit |
+| Custom | Example custom policies (see above) |
+
+A variant is omitted where the family base already contains its push:
+Cleanup and Enhance use their Basic as the base, and Full Extension already
+pulls back, continues the outfit and sharpens the eyes, so Full has no Basic
+or Enhance and Enhance has no Enhance. The plain Cleanup base, Full Basic,
+Full Enhance and the Relaxed Stride Hip pose were cut as near-duplicates; the
+character mirrors (angel-primes and drakn-sisters) follow the same ladder,
+keeping their identity frame, missing male bust and identity overrides.
+Full Plus and Full Pose use `edits/full/extension-selected-outfit` and
+`extension-selected-pose`, because the standard extension continues the
+existing outfit and pose. Deluxe drops its duplicate face policy (it repeated
+the likeness line). The variants are untested trial options, not accepted
+looks; trim them after visual review. Deluxe and Pose remain scene/pose
+families without this ladder. The Pose family also has view-only auditions
+(Relaxed Front, Standing Hip Hair Touch, Standing Stepping Hands On Hips,
+Crouched Forward Camera); the A-pose stays with Prime.
 
 These controls do not implement per-job GUI physique/hair overrides or imply
 a visual-quality approval. See [shared execution recipes](../../workflows/README.md#shared-clothed-edit-recipes)

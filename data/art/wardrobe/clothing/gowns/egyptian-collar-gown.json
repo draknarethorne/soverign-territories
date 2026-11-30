@@ -1,0 +1,17 @@
+{
+  "id": "wardrobe/clothing/gowns/egyptian-collar-gown",
+  "kind": "wearing",
+  "name": "Egyptian Collar Gown",
+  "description": "a sheer pleated {{PRIMARY}} column gown with a broad jewelled {{METAL}} collar necklace and {{METAL}} cuffs, the waist bound with a {{METAL}} girdle",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "portfolio",
+    "female",
+    "gowns"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

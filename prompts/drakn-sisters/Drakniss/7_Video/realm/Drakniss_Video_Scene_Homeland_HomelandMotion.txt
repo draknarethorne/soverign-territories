@@ -1,0 +1,29 @@
+=== Drakniss Thorne · Video: HomelandMotion (group: Video) — MiniMax H3 image-to-video ===
+Source image: Drakniss_Qwen_Scene_Homeland_00001_.png
+Format: reel
+Length: 7
+
+----------------------------------------------------------------
+prompt:
+
+Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
+
+Scene: The first frame shows Drakniss Thorne, wearing a floor-length ceremonial sunrobe of ivory and Radiant Rose Gold silk with radiant rose gold sun embroidery, in a white stone monastery on a hillside at sunrise, terraced fields below and the whole valley washed in warm gold light.
+
+Timeline:
+[0s-2.5s] Motion: Warm golden light blooms outward from her, glowing motes rising through the air and a soft halo gathering behind her; at the same time, great shafts of light slide slowly across the scene through breaks in the clouds, catching mist and dust as they sweep.
+[2.5s-5s] Motion: Blending seamlessly out of the previous action, a flock of birds wheels across the sky in a sweeping arc, wings flashing in the light.
+[5s-7s] Motion: As the previous motion settles, her eyes ignite with a steady warm golden-white glow, the light brightening from the irises outward while she holds the camera's gaze, a faint warm golden-white reflection spreading across her cheeks.
+
+World: Everything in the scene is alive, not only her: whatever is in the setting moves naturally - flames, candles, smoke, mist, water, foliage, banners, birds and creatures - while cloth and hair respond to the air.
+
+The camera glides in a slow arc from left to right, following her movement and keeping her full figure from head to toe in frame, so the whole setting passes through view; smooth and continuous, no cuts.
+
+Audio: a soft rising choir; a quiet rising tone; wingbeats and distant calls; a low, rising shimmer
+
+Keep her face, hair, outfit, body proportions and the setting exactly as in the first frame; no new people, no cuts, smooth natural motion, no text, no subtitles, no logos.
+
+----------------------------------------------------------------
+negative prompt:
+
+photograph, flat colours, morphing face, flicker, blur

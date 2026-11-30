@@ -1,0 +1,9 @@
+{
+  "id": "edit-policy-background-custom-lighting",
+  "kind": "custom-policy",
+  "name": "Background Custom: lighting",
+  "target": "lighting",
+  "compatibleStages": ["edit", "alpha", "pose", "head", "hair", "motion", "armor", "clothing", "showcase", "scene", "polish", "final"],
+  "description": "Add a gentle warm side fill while keeping the main frontal light soft and neutral.",
+  "negatives": ["hard cast shadows"]
+}

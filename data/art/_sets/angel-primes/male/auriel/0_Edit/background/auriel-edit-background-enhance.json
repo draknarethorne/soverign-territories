@@ -17,9 +17,11 @@
     "result": "data/art/edits/policies/result-clear-props-and-jewelry.json",
     "key_block": "Critical details:",
     "body": "{{FIGURE_FRAME}}",
-    "likeness": "data/art/reference/appearance/preserve-features.json",
+    "likeness": "data/art/reference/appearance/preserve-face-shape.json",
     "hair_policy": "data/art/edits/policies/hair-preserve.json",
-    "wearing": "data/art/edits/policies/clothing-continuation-if-present.json"
+    "wearing": "data/art/edits/variants/outfit-continuation.json",
+    "eye_detail": "data/art/edits/variants/enhance-eye-definition.json",
+    "face_policy": "data/art/reference/appearance/preserve-face-expression-makeup.json"
   },
   "notes": "Repository-only male Edit audition adapted from the corresponding source-informed character variant. The male identity frame is selected; other appearance and wardrobe policies follow the selected family. Newly synthesized details are not identity evidence; visual acceptance remains open."
 }

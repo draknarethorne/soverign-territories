@@ -18,12 +18,12 @@
       "transition": "flow"
     },
     {
-      "beat": "{{She}} plants the staff and opens {{her}} free hand skyward as roots and flowering vines surge up around {{her}} and the seed-orb blossoms into a tree of light.",
+      "beat": "{{She}} plants the staff and opens {{him}} free hand skyward as roots and flowering vines surge up around {{him}} and the seed-orb blossoms into a tree of light.",
       "seconds": 3,
       "transition": "blend"
     },
     {
-      "beat": "A spiral of petals rises around {{her}} as Sylvanya rises among the boughs behind {{her}}, and {{she}} turns a serene, radiant look to the camera.",
+      "beat": "A spiral of petals rises around {{him}} as Sylvanya rises among the boughs behind {{him}}, and {{she}} turns a serene, radiant look to the camera.",
       "seconds": 2.5,
       "transition": "settle"
     }

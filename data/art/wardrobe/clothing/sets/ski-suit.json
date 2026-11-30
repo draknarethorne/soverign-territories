@@ -1,0 +1,16 @@
+{
+  "id": "wardrobe/clothing/sets/ski-suit",
+  "kind": "wearing",
+  "name": "Ski Suit",
+  "description": "a fitted {{PRIMARY}} ski suit with a cropped insulated jacket and high-waisted ski pants, {{METAL}}-framed goggles pushed up on the head",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "sets",
+    "portfolio",
+    "female"
+  ]
+}

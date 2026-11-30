@@ -1,0 +1,34 @@
+=== Remiah Stormcrown · Showcase: Backstage: OffDuty (group: Showcase, real-world photo shot, complete from the A-pose) — Edit (img2img) ===
+Incoming image: an A-pose of Remiah Stormcrown (chosen hair). Place her in the real-world location below, in the outfit and pose described; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+A candid, photorealistic lifestyle photograph shot on location with natural light, lifelike skin texture, razor-sharp focus on her, natural depth of field.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
+
+Critical details - these must be clearly visible:
+Hair: sleek dark-brown hair with a subtle storm-violet sheen.
+Bust: very large and full, firm augmented, high and compactly rounded bust with a tight pronounced inner curve and refined natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; large and hard nipples; realistic skin texture and natural, anatomically accurate detail.
+Eyes: bright electric-blue irises with radiating white-gold striations and a deep indigo limbal ring.
+Skin: warm olive complexion, evenly toned and clear.
+
+Fit the outfit closely to the body in the incoming image, following her contour at the bust, waist, hips and legs unless this prompt says otherwise: the garment supports and lifts the bust like a well-made structured bodice or a push-up, shaping it into a full, firm, rounded form with a crisp, clearly defined cleavage at the centre; the waist is defined and the hips follow their natural curve, as a real fitted garment on her body would.
+
+Shot: framed from the knees up while she sits, the table or furniture and the location visible around her.
+
+Wearing a black lambskin leather jacket with bright gold zippers and hardware, worn over a Electric Gold cotton t-shirt and dark indigo jeans with natural fading.
+
+A candid street-style photograph, relaxed and natural. Light breeze. seated at the small table, legs crossed, leaning on one forearm. turned toward the camera, chin on the lightest touch of her hand. to camera, amused. a warm, easy smile. one hand around a coffee cup on the table, the other tucking her hair back.
+
+Holding a paper coffee cup with a plastic lid.
+
+Eyes: natural bright electric-blue irises, exactly as in the incoming image, calm and clear with crisp catchlights.
+
+Setting: behind the scenes of a fantasy production, photographed as a candid on-set still - the character in full costume among real, contemporary production surroundings: lights, stands, cables, mirrors and racks; the costume is real wardrobe, any wings or props are visibly practical rigs. Location: a backstage dressing room with a long makeup vanity framed by round bulb lights, brushes, palettes and hair tools spread on the counter, a garment rack of costume pieces and a folding director's chair, warm practical light.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, green eyes, brown eyes, grey eyes, hazel eyes, amber eyes, red eyes, violet eyes, bald, shaved head, thinning hair, pale skin, washed-out skin, ruddy skin, flat chest, small bust, narrow bust, flattened breasts, drooping breasts, sagging bust, low-hanging breasts, wide-set breasts, wide cleavage gap, reduced bust size, breasts spread apart, separated breasts, gap between breasts, widely spaced bikini cups, studio backdrop, cream backdrop, grey backdrop, magic effects, glowing effects, fantasy creatures, dragons, other people, text, wording, watermark, logo.

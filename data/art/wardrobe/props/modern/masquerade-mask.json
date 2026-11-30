@@ -1,0 +1,16 @@
+{
+  "id": "wardrobe/props/modern/masquerade-mask",
+  "kind": "holding",
+  "name": "Masquerade Mask",
+  "description": "an ornate {{METAL}} filigree masquerade mask on a slim stick, held beside her face",
+  "compatibleStages": [
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "prop",
+    "portfolio",
+    "modern"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

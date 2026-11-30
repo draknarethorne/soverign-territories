@@ -1,0 +1,17 @@
+{
+  "id": "wardrobe/clothing/costumes/racing-driver-suit",
+  "kind": "wearing",
+  "name": "Racing Driver Suit",
+  "description": "a fitted {{PRIMARY}} racing suit with sponsor-free panels, unzipped and tied at the waist by its sleeves over a white fitted sports top",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "portfolio",
+    "female",
+    "costumes"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

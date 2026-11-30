@@ -14,24 +14,24 @@ Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of fie
 Edit the incoming image: Remove logos, icons and overlays. Remove props and accessories, including purses, cups, glasses and items held in the hands. Remove jewelry. Crop top and bottom borders that are not part of the background; extend the selected background as needed.
 
 Result:
-Replace the original outfit with a two-piece swimsuit in the original outfit's colors; show only the selected outfit without remnants of the original garments.
+Turn the original outfit into a two-piece swimsuit version of itself: a fitted top and a matching bottom made from the same fabric, with the original outfit's colors, pattern, texture and trim, as if tailored from the original garment. Show only the two-piece swimsuit, with no sleeves, skirt, trousers or other remnants of the original outfit.
 Hands free of held items; the person is free of purses, accessories and jewelry.
 
 Critical details:
-Bust: A full, naturally rounded bust with balanced proportions.
+Bust: Adjust the bust so it is full and naturally rounded, in balanced proportion to the shoulders, waist and hips, with the clothing fitting the new shape naturally.
 Body: tall, statuesque celestial build; ultra-long-limbed, commanding and radiant; taut, perfectly flat midriff; narrow waistline with seamless transitions into the hips; long, slender arms with fine, elegant hands; shapely feminine hips, gently curved, narrow and regal, with a high-waisted line; exceptionally long, statuesque legs with sharp, clean shin contours
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure; preserve expression and eye color.
 
-Wearing: Replace the original outfit with a two-piece swimsuit in the original outfit's colors; show only the selected outfit without remnants of the original garments.
 Hair: Keep the incoming hairstyle, hair length, texture and color.
+Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
 negative prompt:
 
 colored studio backdrop, busy background,
 new or substituted props, cropped body, cropped feet, blurred,
-source outfit remnants, extra clothing layers,
+source outfit remnants, different fabric,
 changed identity, changed eye color,
 changed hair,
 extra people, extra limbs, extra digits, deformed hands, text, watermark,

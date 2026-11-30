@@ -724,11 +724,11 @@ class Angel:
             "actions": [
                 {"motion": element_motion, "seconds": 2.5, "transition": "flow", "with": [{"motion": ambient + "clouds-race.json"}]},
                 {"beat": "{{She}} rises upright through the centre of the great column, {{her}} wings opening wide and {{her}} arms lifted, turning gently in the light.", "seconds": 3, "transition": "blend"},
-                {"beat": "{{She}} turns a joyful, radiant look to the camera as the light settles and feathers drift down around {{her}}.", "seconds": 2.5, "transition": "settle"}],
+                {"beat": "{{She}} turns a joyful, radiant look to the camera as the light settles and feathers drift down around {{him}}.", "seconds": 2.5, "transition": "settle"}],
             "notes": "THE DAWN, in motion: the angel rises through her element's realm."})
         write(f"{self.slug}-anim-scene-signature-ascension", "Ascension", "signature", {
             "look": "data/animation/looks/cinematic-photoreal.json", "camera": "data/animation/cameras/crane-rise.json",
-            "audio": "a soaring choral and string melody and the call of her bonded companion; no speech", "world": world,
+            "audio": "a soaring choral and string melody and the call of {{her}} bonded companion; no speech", "world": world,
             "actions": [
                 {"motion": element_motion, "seconds": 2.5, "transition": "flow", "with": [{"motion": ambient + "god-rays-shift.json"}]},
                 {"beat": f"{{{{She}}}} spreads {{{{her}}}} wings wide as {{{{her}}}} halo ignites, and {pet} rises beside {{{{her}}}}.", "seconds": 3, "transition": "blend",

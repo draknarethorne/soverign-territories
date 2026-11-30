@@ -1,0 +1,16 @@
+{
+  "id": "wardrobe/clothing/dresses/noir-wiggle-dress",
+  "kind": "wearing",
+  "name": "Noir Wiggle Dress",
+  "description": "a 1940s {{PRIMARY}} wiggle dress with a sweetheart neckline, a belted waist and a pencil skirt, worn with long satin gloves",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "dresses",
+    "portfolio",
+    "female"
+  ]
+}

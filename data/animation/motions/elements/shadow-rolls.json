@@ -3,7 +3,7 @@
   "kind": "motion",
   "name": "Shadow rolls",
   "seconds": 2.5,
-  "beat": "Curling shadow smoke rolls out around {{her}} and across the ground, faint spectral wisps drifting through it.",
+  "beat": "Curling shadow smoke rolls out around {{him}} and across the ground, faint spectral wisps drifting through it.",
   "audio": "a low whispering drone",
   "tags": [
     "element",

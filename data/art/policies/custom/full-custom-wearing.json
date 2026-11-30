@@ -1,0 +1,9 @@
+{
+  "id": "edit-policy-full-custom-wearing",
+  "kind": "custom-policy",
+  "name": "Full Custom: wearing",
+  "target": "wearing",
+  "compatibleStages": ["edit"],
+  "description": "Extend the outfit with matching tailored trousers and pointed flats in the same color family.",
+  "negatives": ["mismatched lower garment"]
+}

@@ -1,0 +1,27 @@
+{
+  "artId": "female-scene-genre-coral-reef",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio Genre: CoralReef",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/costumes/mermaid-tail.json",
+    "pose": "data/art/motion/dynamic/arching-twist.json",
+    "effects": "Underwater shoot: weightless among the corals, hair floating in a soft halo and a stream of tiny bubbles rising.",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "background": "data/art/backgrounds/genre/underwater/coral-reef-sunbeams.json",
+    "realm": "data/art/realms/genre.json",
+    "jewelry": "data/art/wardrobe/jewelry/necklaces/pearl-strand-necklace.json",
+    "legs_feet": "no feet visible: from the hips down she is entirely the mermaid tail, ending in a sheer flowing fin"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "output": "prompts/sovereign-females/Female/5_Scenes/genre/Female_Scene_Genre_CoralReef.txt",
+  "denoise": "~0.6-0.8",
+  "notes": "NOT canon. MODEL PORTFOLIO (genre): a non-character shoot testing the identity in this look.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Aqua Teal",
+      "metal": "pearl"
+    }
+  }
+}

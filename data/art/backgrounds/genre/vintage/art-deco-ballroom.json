@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/genre/vintage/art-deco-ballroom",
+  "kind": "background",
+  "name": "Genre: art deco ballroom",
+  "description": "a 1920s art deco ballroom with gold geometric wall panels, a glittering chandelier, an empty jazz bandstand and a polished black-and-white floor",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "genre",
+    "vintage",
+    "not-canon"
+  ],
+  "notes": "Not canon. Genre photoshoot location; pair with components.realm = realms/genre.json."
+}

@@ -1,0 +1,17 @@
+{
+  "id": "wardrobe/clothing/gowns/haute-couture-sculpted-gown",
+  "kind": "wearing",
+  "name": "Haute Couture Sculpted Gown",
+  "description": "an architectural haute couture {{PRIMARY}} gown with a sculpted strapless bodice and a dramatic folded and pleated skirt that flares like petals",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "portfolio",
+    "female",
+    "gowns"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

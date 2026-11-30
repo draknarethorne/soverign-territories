@@ -9,7 +9,7 @@
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/crane-rise.json",
-  "audio": "a soaring choral and string melody and the call of her bonded companion; no speech",
+  "audio": "a soaring choral and string melody and the call of {{her}} bonded companion; no speech",
   "world": "The realm is alive: curling green venom mist and falling drops stream and swirl through the air, feathers drift down and clouds sweep past.",
   "actions": [
     {
@@ -23,7 +23,7 @@
       ]
     },
     {
-      "beat": "{{She}} spreads {{her}} wings wide as {{her}} halo ignites, and Sting rises beside {{her}}.",
+      "beat": "{{She}} spreads {{her}} wings wide as {{her}} halo ignites, and Sting rises beside {{him}}.",
       "seconds": 3,
       "transition": "blend",
       "with": [

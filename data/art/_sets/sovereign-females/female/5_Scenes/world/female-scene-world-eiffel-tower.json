@@ -1,0 +1,29 @@
+{
+  "artId": "female-scene-world-eiffel-tower",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio World: EiffelTower",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/dresses/a-line-dress.json",
+    "pose": "data/art/motion/romantic/playful-wink.json",
+    "effects": "In Paris: blue hour at the Trocadero as the Eiffel Tower lights up, a playful wink over a pastry box.",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "background": "data/art/backgrounds/modern/landmarks/eiffel-tower-trocadero.json",
+    "realm": "data/art/realms/modern.json",
+    "headwear": "data/art/wardrobe/headwear/hats/parisian-beret.json",
+    "holding": "a small pink box of macarons tied with ribbon",
+    "jewelry": "data/art/wardrobe/jewelry/necklaces/pearl-strand-necklace.json",
+    "legs_feet": "data/art/wardrobe/footwear/flats/mary-jane-flats.json",
+    "makeup": "data/art/cosmetics/makeup/retro/fifties-winged-red.json"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "output": "prompts/sovereign-females/Female/5_Scenes/world/Female_Scene_World_EiffelTower.txt",
+  "denoise": "~0.6-0.8",
+  "notes": "NOT canon. MODEL PORTFOLIO (world): a non-character story moment testing the identity in this look.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Cherry Red"
+    }
+  }
+}

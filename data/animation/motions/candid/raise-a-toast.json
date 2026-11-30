@@ -1,0 +1,12 @@
+{
+  "id": "motions/candid/raise-a-toast",
+  "kind": "motion",
+  "name": "Raise a toast",
+  "seconds": 2,
+  "beat": "{{She}} raises {{her}} glass toward the camera in a toast and smiles.",
+  "audio": "the light clink of glasses",
+  "tags": [
+    "candid",
+    "portfolio"
+  ]
+}

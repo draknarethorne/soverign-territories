@@ -1,0 +1,23 @@
+{
+  "artId": "luzariel-scene-backstage-green-screen",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/angel-primes/male/luzariel.json",
+  "name": "Backstage: GreenScreen",
+  "components": {
+    "wearing": "data/art/heroes/angel-primes/male/luzariel/clothing/luzariel-signature-attire.json",
+    "headwear": "data/art/heroes/angel-primes/male/luzariel/headwear/luzariel-signature-circlet.json",
+    "jewelry": "data/art/heroes/angel-primes/male/luzariel/jewelry/luzariel-signature-jewelry.json",
+    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot.json",
+    "back": "data/art/heroes/angel-primes/male/luzariel/wings/luzariel-wings.json",
+    "pose": "data/art/motion/action/guard-stance.json",
+    "effects": "Green-screen take: holding a strong action pose against the green cyclorama, evenly lit for compositing; every effect will be added in post, so none is shown. No magic effects; the costume is real wardrobe. The wings are a practical costume rig, the harness straps faintly visible at the shoulders.",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "background": "data/art/backgrounds/modern/backstage/green-screen-stage.json",
+    "realm": "data/art/realms/backstage.json"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "output": "prompts/angel-primes/male/Luzariel/5_Scenes/backstage/Luzariel_Scene_Backstage_GreenScreen.txt",
+  "denoise": "~0.6-0.8",
+  "notes": "NOT canon. Behind the scenes: the hero's signature costume in a production setting, for public posts and story beats."
+}

@@ -1,0 +1,16 @@
+{
+  "id": "wardrobe/props/modern/vintage-microphone",
+  "kind": "holding",
+  "name": "Vintage Microphone",
+  "description": "a vintage {{METAL}} stage microphone held close as she sings",
+  "compatibleStages": [
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "prop",
+    "portfolio",
+    "modern"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

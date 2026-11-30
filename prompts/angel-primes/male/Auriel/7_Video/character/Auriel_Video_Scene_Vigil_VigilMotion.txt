@@ -1,0 +1,29 @@
+=== Auriel Solspire · Video: VigilMotion (group: Video) — MiniMax H3 image-to-video ===
+Source image: Auriel_Qwen_Scene_Vigil_00001_.png
+Format: reel
+Length: 7
+
+----------------------------------------------------------------
+prompt:
+
+Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
+
+Scene: The first frame shows Auriel Solspire, wearing segmented bronze lorica with a Radiant Pearl White tunic skirt, a crested bronze helm held under one arm, in an ancient high-fantasy castle great hall, weathered flagstone floor, towering carved pillars and tall arched windows.
+
+Timeline:
+[0s-2.5s] Motion: Every light in the scene flickers and flares in answer, drifting bright sunrise gold particles rising through the air and the setting stirring as if it feels his power; at the same time, every candle and lantern in the setting flickers and swells, throwing warm shifting light and soft shadows across the scene.
+[2.5s-5s] Motion: Blending seamlessly out of the previous action, warm golden light blooms outward from him, glowing motes rising through the air and a soft halo gathering behind him; at the same time, tiny points of light sparkle and drift across the frame, glittering on skin, metal and cloth as a shimmer sweeps through.
+[5s-7s] Motion: As the previous motion settles, his eyes ignite with a steady bright sunrise gold glow, the light brightening from the irises outward while he holds the camera's gaze, a faint bright sunrise gold reflection spreading across his cheeks.
+
+World: The setting is alive around him: light shifts through the air and his hair and clothing move with every gesture.
+
+The camera glides in a slow arc from left to right, following his movement and keeping his full figure from head to toe in frame, so the whole setting passes through view; smooth and continuous, no cuts.
+
+Audio: a low hum, candle flames fluttering; faint candle crackle; a soft rising choir; faint rising chimes; a low, rising shimmer
+
+Keep his face, hair, outfit, body proportions and the setting exactly as in the first frame; no new people, no cuts, smooth natural motion, no text, no subtitles, no logos.
+
+----------------------------------------------------------------
+negative prompt:
+
+photograph, flat colours, morphing face, flicker, blur

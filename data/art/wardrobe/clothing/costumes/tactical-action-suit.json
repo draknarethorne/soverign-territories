@@ -1,0 +1,17 @@
+{
+  "id": "wardrobe/clothing/costumes/tactical-action-suit",
+  "kind": "wearing",
+  "name": "Tactical Action Suit",
+  "description": "a fitted {{PRIMARY}} tactical bodysuit with matte armoured panels, a utility harness with {{METAL}} buckles, an empty thigh holster and fingerless gloves",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "portfolio",
+    "female",
+    "costumes"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

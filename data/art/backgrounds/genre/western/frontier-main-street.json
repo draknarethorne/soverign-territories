@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/genre/western/frontier-main-street",
+  "kind": "background",
+  "name": "Genre: frontier main street",
+  "description": "a dusty frontier-town main street at golden hour, wooden saloon fronts with swinging doors, hitching posts and a water trough, distant mesas",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "genre",
+    "western",
+    "not-canon"
+  ],
+  "notes": "Not canon. Genre photoshoot location; pair with components.realm = realms/genre.json."
+}

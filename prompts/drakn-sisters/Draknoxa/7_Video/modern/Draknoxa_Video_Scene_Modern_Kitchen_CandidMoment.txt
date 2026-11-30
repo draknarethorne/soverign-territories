@@ -1,0 +1,28 @@
+=== Draknoxa Thorne · Video: CandidMoment (group: Video) — MiniMax H3 image-to-video ===
+Source image: Draknoxa_Qwen_Scene_Modern_Kitchen_00001_.png
+Format: reel
+Length: 5
+
+----------------------------------------------------------------
+prompt:
+
+Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
+
+Scene: The first frame shows Draknoxa Thorne, wearing a fitted knee-length Toxic Orchid Magenta cocktail dress with a sweetheart neckline, in a bright modern home kitchen in the morning, white cabinets, a stone countertop and a window with soft natural daylight.
+
+Timeline:
+[0s-2s] Motion: She tosses her hair back with a quick turn of the head, the strands floating and settling, and meets the camera with a confident smile; at the same time, fine dust motes float through slanting shafts of light, glowing and tumbling slowly in the still air.
+[2s-5s] Motion: As the previous motion settles, she holds the pose for a heartbeat, then breaks into a real, delighted laugh, shoulders loosening, hair swaying, relaxing out of the pose as if the photo has just been taken, and glances back at the camera.
+
+World: The setting is alive around her: a soft breeze moves her hair and clothing and light flickers over the scene.
+
+The camera glides in a slow arc from left to right, following her movement and keeping her full figure from head to toe in frame, so the whole setting passes through view; smooth and continuous, no cuts.
+
+Audio: a soft whoosh of air; a soft room tone; light, warm laughter
+
+Keep her face, hair, outfit, body proportions and the setting exactly as in the first frame; no new people, no cuts, smooth natural motion, no text, no subtitles, no logos.
+
+----------------------------------------------------------------
+negative prompt:
+
+cartoon, anime, painting, 3d render, plastic skin, morphing face, flicker

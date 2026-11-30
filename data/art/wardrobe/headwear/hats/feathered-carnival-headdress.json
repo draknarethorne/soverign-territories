@@ -1,0 +1,17 @@
+{
+  "id": "wardrobe/headwear/hats/feathered-carnival-headdress",
+  "kind": "headwear",
+  "name": "Feathered Carnival Headdress",
+  "description": "a towering rhinestone carnival headdress fanned with {{PRIMARY}} plumes",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "headwear",
+    "portfolio",
+    "hats"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

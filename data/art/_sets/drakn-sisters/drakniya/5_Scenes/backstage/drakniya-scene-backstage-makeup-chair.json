@@ -1,0 +1,23 @@
+{
+  "artId": "drakniya-scene-backstage-makeup-chair",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/drakn-sisters/drakniya-thorne.json",
+  "name": "Backstage: MakeupChair",
+  "components": {
+    "wearing": "data/art/heroes/drakn-sisters/drakniya/clothing/dawn-regalia.json",
+    "headwear": "data/art/heroes/drakn-sisters/drakniya/headwear/scene-lineup-headwear.json",
+    "jewelry": "data/art/heroes/drakn-sisters/drakniya/jewelry/scene-lineup-jewelry.json",
+    "legs_feet": "data/art/wardrobe/footwear/studio/barefoot-with-fine-anklets.json",
+    "pose": "data/art/motion/standing/seated-elegant.json",
+    "effects": "Behind-the-scenes still: in full costume in the makeup chair between touch-ups, glancing at the camera with a relaxed, amused smile. No magic effects; the costume is real wardrobe.",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "background": "data/art/backgrounds/modern/backstage/makeup-vanity-dressing-room.json",
+    "realm": "data/art/realms/backstage.json",
+    "holding": "a paper coffee cup with a plastic lid"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "output": "prompts/drakn-sisters/Drakniya/5_Scenes/backstage/Drakniya_Scene_Backstage_MakeupChair.txt",
+  "denoise": "~0.6-0.8",
+  "notes": "NOT canon. Behind the scenes: the hero's signature costume in a production setting, for public posts and story beats."
+}

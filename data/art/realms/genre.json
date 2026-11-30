@@ -1,0 +1,25 @@
+{
+  "id": "realms/genre",
+  "kind": "realm",
+  "name": "Realm: genre photoshoot (cinematic, not canon)",
+  "description": "Setting: a high-end cinematic genre photoshoot styled like a feature-film still - a real, practical costume and a built set or real location, believable production design and motivated lighting; any effect is practical or subtle",
+  "negatives": [
+    "cartoon",
+    "illustration",
+    "3D render",
+    "game art",
+    "other people"
+  ],
+  "backgroundRealm": "genre",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "realm",
+    "genre",
+    "cinematic",
+    "not-canon"
+  ],
+  "notes": "Genre shoots for the generic Female Model Portfolio (superhero, space, underwater, noir ...): the model in costume, never game canon."
+}

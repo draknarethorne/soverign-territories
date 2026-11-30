@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/urban/airport-lounge-sunrise",
+  "kind": "background",
+  "name": "Modern: airport lounge sunrise",
+  "description": "a modern airport departure lounge at sunrise, floor-to-ceiling windows onto the runway and a jet taxiing outside, polished floors and low leather seats",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "urban"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

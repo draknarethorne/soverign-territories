@@ -6,6 +6,16 @@ been decided, what is open, and what is next. Rules live in the canonical docs l
 
 ## Current checkpoint
 
+**Nov25 custom policies:** explicitly selected, reusable append/replace
+policies now have populated Edit and Prime examples and a separate video
+example; other phases use supported explicit template anchors. Generator and
+workflow fixtures and isolated quick validator mutations passed; the three
+repository graph previews match. Metadata is not an emitted prompt token,
+template preservation can conflict, and MiniMax has no negative widget.
+Images, workspace deployment and human visual acceptance remain separate
+gates. See the [custom policy contract](../data/art/README.md#custom-policies-across-phases)
+and [workflow plan](plans/2026-10-22-manual-prompts-to-art-library.md#nov-25-custom-art-policy-review-proposal).
+
 **Nov25 motion studies:** all 463 motion assemblies and prompts now use
 `2_Studies/motions`, as do their 463 generated Qwen and six existing FireRed
 graph prefixes. Prompt bytes and template semantics are preserved. The 489

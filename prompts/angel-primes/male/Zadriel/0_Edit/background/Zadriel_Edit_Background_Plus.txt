@@ -14,7 +14,7 @@ Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of fie
 Edit the incoming image: Remove logos, icons and overlays. Remove props and accessories, including purses, cups, glasses and items held in the hands. Remove jewelry. Crop top and bottom borders that are not part of the background; extend the selected background as needed.
 
 Result:
-Replace the original outfit with a two-piece swimsuit in the original outfit's colors; show only the selected outfit without remnants of the original garments.
+Turn the original outfit into a two-piece swimsuit version of itself: a fitted top and a matching bottom made from the same fabric, with the original outfit's colors, pattern, texture and trim, as if tailored from the original garment. Show only the two-piece swimsuit, with no sleeves, skirt, trousers or other remnants of the original outfit.
 Hands free of held items; the person is free of purses, accessories and jewelry.
 
 Critical details:
@@ -22,15 +22,15 @@ Body: lean, gentle, swimmer's build; long and fluid; smooth, lean, lightly defin
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure; preserve expression and eye color.
 
-Wearing: Replace the original outfit with a two-piece swimsuit in the original outfit's colors; show only the selected outfit without remnants of the original garments.
 Hair: Keep the incoming hairstyle, hair length, texture and color.
+Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
 negative prompt:
 
 colored studio backdrop, busy background,
 new or substituted props, cropped body, cropped feet, blurred,
-source outfit remnants, extra clothing layers,
+source outfit remnants, different fabric,
 changed identity, changed eye color,
 changed hair,
 extra people, extra limbs, extra digits, deformed hands, text, watermark,

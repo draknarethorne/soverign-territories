@@ -1,0 +1,10 @@
+{
+  "id": "custom-example-hair-policy",
+  "kind": "custom-policy",
+  "name": "Custom example: hair color",
+  "target": "hair_policy",
+  "mode": "replace",
+  "compatibleStages": ["edit", "alpha", "pose", "head", "hair", "motion", "armor", "clothing", "showcase", "scene", "polish", "final"],
+  "description": "Keep the incoming haircut and texture; change the hair color to warm chestnut brown with subtle caramel highlights.",
+  "negatives": ["unnatural hair color"]
+}

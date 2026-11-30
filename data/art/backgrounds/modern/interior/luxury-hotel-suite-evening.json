@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/interior/luxury-hotel-suite-evening",
+  "kind": "background",
+  "name": "Modern: luxury hotel suite evening",
+  "description": "a luxury hotel suite in the evening, a crisp white bed, velvet armchair, champagne on ice and floor-to-ceiling windows on the city lights",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "interior"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

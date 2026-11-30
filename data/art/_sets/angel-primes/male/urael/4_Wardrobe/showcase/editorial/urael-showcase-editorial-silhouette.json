@@ -1,0 +1,19 @@
+{
+  "artId": "urael-showcase-editorial-silhouette",
+  "kind": "base-set",
+  "stage": "showcase",
+  "heroArt": "data/art/heroes/angel-primes/male/urael.json",
+  "name": "Editorial: Silhouette",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/sets/sleeveless-tunic-and-trousers.json",
+    "pose": "data/art/motion/standing/side-profile-elegant.json",
+    "background": "data/art/backgrounds/studio/backlit-haze.json",
+    "effects": "data/art/wardrobe/effects/editorial/clean-fashion-light.json",
+    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot.json",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json"
+  },
+  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-human.txt",
+  "denoise": "~0.5-0.7",
+  "output": "prompts/angel-primes/male/Urael/4_Wardrobe/showcase/editorial/Urael_Showcase_Editorial_Silhouette.txt",
+  "notes": "EDITORIAL SHOWCASE (male): a studio fashion shot from library pieces."
+}

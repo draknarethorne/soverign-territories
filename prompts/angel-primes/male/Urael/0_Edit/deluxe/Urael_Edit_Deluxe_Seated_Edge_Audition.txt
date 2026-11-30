@@ -25,7 +25,6 @@ Likeness: Preserve the same person's recognizable face, expression, eye color an
 
 Footwear: high-heeled shoes
 Hair: Keep the incoming hairstyle, hair length, texture and color.
-Preserve the same person's recognizable face, expression, eye color and skin tone, with consistent facial features.
 
 ----------------------------------------------------------------
 negative prompt:

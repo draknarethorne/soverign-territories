@@ -1,0 +1,20 @@
+{
+  "animId": "female-anim-scene-glamour-kiss-toss-laugh",
+  "kind": "animation",
+  "name": "KissTossLaugh",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "source": {
+    "artCard": "data/art/_sets/sovereign-females/female/5_Scenes/glamour/female-scene-glamour.json",
+    "image": "Female_Qwen_Scene_Glamour_00001_.png"
+  },
+  "look": "data/animation/looks/cinematic-photoreal.json",
+  "actions": [
+    {
+      "sequence": "data/animation/sequences/kiss-toss-laugh.json"
+    }
+  ],
+  "world": "The moonlit terrace is alive around {{him}}: a warm night breeze lifts the gown and hair, the white wings ruffle softly, lantern light flickers along the balustrade and a few petals drift past the moon.",
+  "template": "data/animation/_templates/video-minimax.txt",
+  "output": "prompts/sovereign-females/Female/7_Video/glamour/Female_Video_Scene_Glamour_KissTossLaugh.txt",
+  "notes": "Glamour in motion: the kiss, toss and laugh chain on the moonlit terrace. Test card: replace source.image with the chosen scene render before queuing."
+}

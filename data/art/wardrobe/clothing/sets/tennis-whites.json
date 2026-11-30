@@ -1,0 +1,17 @@
+{
+  "id": "wardrobe/clothing/sets/tennis-whites",
+  "kind": "wearing",
+  "name": "Tennis Whites",
+  "description": "fitted tennis whites: a sleeveless white polo top with {{PRIMARY}} trim and a pleated white tennis skirt",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "portfolio",
+    "female",
+    "sets"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

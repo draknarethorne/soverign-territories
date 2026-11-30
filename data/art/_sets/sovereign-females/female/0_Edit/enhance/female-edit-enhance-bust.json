@@ -1,0 +1,30 @@
+{
+  "artId": "female-edit-enhance-bust",
+  "kind": "base-set",
+  "stage": "edit",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "template": "data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt",
+  "output": "prompts/sovereign-females/Female/0_Edit/enhance/Female_Edit_Enhance_Bust.txt",
+  "denoise": "~1.0",
+  "edit_name": "Enhance Bust",
+  "keyDetails": [
+    "hair",
+    "eyes",
+    "skin"
+  ],
+  "components": {
+    "view": "data/art/reference/pose/preserve-clear-hands.json",
+    "background": "data/art/reference/background/preserve-scenery.json",
+    "lighting": "data/art/studio/lighting/neutral-frontal.json",
+    "photo_style": "data/art/studio/photography/beauty-85mm.json",
+    "camera": "data/art/studio/framing/pullback-full-film-still.json",
+    "edit_task": "data/art/edits/enhance/clear-props.json",
+    "result": "data/art/edits/policies/result-clear-props-and-jewelry.json",
+    "bust": "data/art/edits/variants/figure-bust.json",
+    "likeness": "data/art/reference/appearance/preserve-face-shape.json",
+    "wearing": "data/art/edits/variants/outfit-continuation.json",
+    "eye_detail": "data/art/edits/variants/enhance-eye-definition.json",
+    "face_policy": "data/art/reference/appearance/preserve-face-expression-makeup.json"
+  },
+  "notes": "Variant ladder trial: Enhance Basic plus bust only (body removed). Untested option; trim after visual review."
+}

@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/rural/forest-waterfall-pool",
+  "kind": "background",
+  "name": "Modern: forest waterfall pool",
+  "description": "a lush forest waterfall tumbling into a clear green pool, mossy boulders, ferns and dappled sunlight",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "rural"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

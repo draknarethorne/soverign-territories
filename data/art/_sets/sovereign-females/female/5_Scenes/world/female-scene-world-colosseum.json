@@ -1,0 +1,27 @@
+{
+  "artId": "female-scene-world-colosseum",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio World: Colosseum",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/gowns/grecian-goddess-gown.json",
+    "pose": "data/art/motion/standing/three-quarter-glamour.json",
+    "effects": "In Rome: a goddess at golden hour before the Colosseum arches, the chiffon streaming in the breeze.",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "background": "data/art/backgrounds/modern/landmarks/colosseum-rome.json",
+    "realm": "data/art/realms/modern.json",
+    "jewelry": "data/art/wardrobe/jewelry/bracelets/armlets.json",
+    "legs_feet": "data/art/wardrobe/footwear/sandals/gladiator-sandals.json",
+    "makeup": "data/art/cosmetics/makeup/glam/halo-eye-shimmer.json"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "output": "prompts/sovereign-females/Female/5_Scenes/world/Female_Scene_World_Colosseum.txt",
+  "denoise": "~0.6-0.8",
+  "notes": "NOT canon. MODEL PORTFOLIO (world): a non-character story moment testing the identity in this look.",
+  "overrides": {
+    "palette": {
+      "metal": "gold"
+    }
+  }
+}

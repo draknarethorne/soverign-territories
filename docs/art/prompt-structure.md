@@ -35,6 +35,12 @@ agree with the earlier instruction and the selected changes. Do not copy
 an anchor into every prompt or describe model behavior as proven without
 controlled comparisons and visual review.
 
+Selected custom policies can append or replace a named token in the ordered
+Edit shell or attach at an explicit supported anchor in other shells. See the
+[custom policy contract](../../data/art/README.md#custom-policies-across-phases)
+for cross-phase selection, conflicts and privacy; no phase inherits them
+automatically.
+
 ## Selection and reuse
 
 - The assembly selects pieces for its purpose; a missing optional section

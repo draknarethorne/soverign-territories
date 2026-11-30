@@ -167,7 +167,7 @@ CASES = [
     ("modern background slipping into a canon (fantasy-realm) scene",
      lambda r: edit(r / SCENE, lambda d: d["components"].update({"background": "data/art/backgrounds/modern/urban/city-street-daytime.json"})), "scene realm"),
     ("background piece outside fantasy/modern/studio",
-     lambda r: copy_file(r / "data/art/backgrounds/studio/cream-even.json", r / "data/art/backgrounds/stray.json"), "fantasy/, modern/ or studio/"),
+     lambda r: copy_file(r / "data/art/backgrounds/studio/cream-even.json", r / "data/art/backgrounds/stray.json"), "fantasy/, modern/, studio/ or genre/"),
     ("piece id no longer equal to its path (stale id after a move)",
      lambda r: edit(r / "data/art/wardrobe/weapons/swords/greatsword.json", lambda d: d.update({"id": "wardrobe/weapons/greatsword"})), "must equal its path"),
     ("piece extending a base that does not exist",

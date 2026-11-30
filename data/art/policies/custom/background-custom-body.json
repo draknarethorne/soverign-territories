@@ -1,0 +1,10 @@
+{
+  "id": "edit-policy-background-custom-body",
+  "kind": "custom-policy",
+  "name": "Background Custom: body",
+  "target": "body",
+  "mode": "replace",
+  "compatibleStages": ["edit", "alpha", "pose", "head", "hair", "motion", "armor", "clothing", "showcase", "scene", "polish", "final"],
+  "description": "Use a softly athletic silhouette with gently defined shoulders and a balanced waist.",
+  "negatives": ["exaggerated musculature"]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "motions/ambient/fireworks-burst",
+  "kind": "motion",
+  "name": "Fireworks burst",
+  "seconds": 2,
+  "beat": "Fireworks burst in the sky behind, washing the scene in shifting coloured light.",
+  "audio": "the distant boom and crackle of fireworks",
+  "tags": [
+    "ambient",
+    "portfolio"
+  ]
+}

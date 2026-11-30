@@ -1,0 +1,17 @@
+{
+  "id": "wardrobe/clothing/dresses/date-night-dress",
+  "kind": "wearing",
+  "name": "Date Night Dress",
+  "description": "a fitted {{PRIMARY}} little cocktail dress with a low square neckline, thin straps and a hem above the knee",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "portfolio",
+    "female",
+    "dresses"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

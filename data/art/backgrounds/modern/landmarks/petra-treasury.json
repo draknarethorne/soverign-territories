@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/landmarks/petra-treasury",
+  "kind": "background",
+  "name": "Modern: petra treasury",
+  "description": "the rose-red rock-cut facade of the Treasury at Petra rising at the end of the narrow sandstone canyon, warm light on carved columns",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "landmarks"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

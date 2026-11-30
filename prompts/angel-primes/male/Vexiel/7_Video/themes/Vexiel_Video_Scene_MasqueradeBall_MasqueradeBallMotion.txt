@@ -1,0 +1,29 @@
+=== Vexiel Nightshade · Video: MasqueradeBallMotion (group: Video) — MiniMax H3 image-to-video ===
+Source image: Vexiel_Qwen_Scene_MasqueradeBall_00001_.png
+Format: reel
+Length: 7
+
+----------------------------------------------------------------
+prompt:
+
+Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
+
+Scene: The first frame shows Vexiel Nightshade, wearing a fitted black tailcoat with purple satin lapels over a Venom Green waistcoat, a white shirt with a cravat, in a palace terrace at night with stone balustrades and potted trees, warm light and music spilling from tall open doors.
+
+Timeline:
+[0s-2.5s] Motion: Every candle and lantern in the setting flickers and swells, throwing warm shifting light and soft shadows across the scene; at the same time, tiny points of light sparkle and drift across the frame, glittering on skin, metal and cloth as a shimmer sweeps through.
+[2.5s-5s] Motion: Blending seamlessly out of the previous action, wisps of toxic mist coil around him and drip and bubble along the ground, shimmering in sickly colours; at the same time, tiny points of light sparkle and drift across the frame, glittering on skin, metal and cloth as a shimmer sweeps through.
+[5s-7s] Motion: As the previous motion settles, his eyes ignite with a steady acid green glow, the light brightening from the irises outward while he holds the camera's gaze, a faint acid green reflection spreading across his cheeks.
+
+World: The setting is alive around him: light shifts through the air and his hair and clothing move with every gesture.
+
+The camera glides in a slow arc from left to right, following his movement and keeping his full figure from head to toe in frame, so the whole setting passes through view; smooth and continuous, no cuts.
+
+Audio: faint candle crackle; faint rising chimes; a soft hiss and bubbling; faint rising chimes; a low, rising shimmer
+
+Keep his face, hair, outfit, body proportions and the setting exactly as in the first frame; no new people, no cuts, smooth natural motion, no text, no subtitles, no logos.
+
+----------------------------------------------------------------
+negative prompt:
+
+photograph, flat colours, morphing face, flicker, blur

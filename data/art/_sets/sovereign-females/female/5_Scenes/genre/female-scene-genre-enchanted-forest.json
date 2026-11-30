@@ -1,0 +1,26 @@
+{
+  "artId": "female-scene-genre-enchanted-forest",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio Genre: EnchantedForest",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/gowns/ethereal-sheer-gown.json",
+    "pose": "data/art/motion/romantic/windswept-dreamy.json",
+    "effects": "Fairy-tale film still: a woodland princess in a glowing glade, fireflies drifting around her.",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "background": "data/art/backgrounds/fantasy/forests/enchanted-glowing-glade.json",
+    "realm": "data/art/realms/fantasy-cinematic.json",
+    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot.json",
+    "jewelry": "data/art/wardrobe/jewelry/earrings/threader-chain-earrings.json"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "output": "prompts/sovereign-females/Female/5_Scenes/genre/Female_Scene_Genre_EnchantedForest.txt",
+  "denoise": "~0.6-0.8",
+  "notes": "NOT canon. MODEL PORTFOLIO (genre): a non-character shoot testing the identity in this look.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Moss Green"
+    }
+  }
+}

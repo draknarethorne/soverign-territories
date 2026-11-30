@@ -1,0 +1,38 @@
+{
+  "animId": "haniya-anim-scene-norse-norse-motion",
+  "kind": "animation",
+  "name": "NorseMotion",
+  "heroArt": "data/art/heroes/angel-primes/female/haniya.json",
+  "source": {
+    "artCard": "data/art/_sets/angel-primes/female/haniya/5_Scenes/themes/haniya-scene-norse.json",
+    "image": "Haniya_Qwen_Scene_Norse_00001_.png"
+  },
+  "look": "data/animation/looks/card-art.json",
+  "actions": [
+    {
+      "motion": "data/animation/motions/themes/norse/rune-glow.json",
+      "seconds": 2.5,
+      "transition": "flow",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/snow-falls.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/elements/vines-unfurl.json",
+      "transition": "blend",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/sparkles-shimmer.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/ambient/clouds-race.json",
+      "transition": "settle"
+    }
+  ],
+  "template": "data/animation/_templates/video-minimax.txt",
+  "notes": "Scene in motion, built only from reusable pieces: a scene motion, the hero's element and ambient world effects."
+}

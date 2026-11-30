@@ -1,0 +1,16 @@
+{
+  "id": "wardrobe/props/modern/drinks-tray",
+  "kind": "holding",
+  "name": "Drinks Tray",
+  "description": "a round {{METAL}} serving tray balanced on one palm, two milkshakes with straws on it",
+  "compatibleStages": [
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "prop",
+    "portfolio",
+    "modern"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

@@ -1,0 +1,16 @@
+{
+  "id": "wardrobe/props/modern/tennis-racket",
+  "kind": "holding",
+  "name": "Tennis Racket",
+  "description": "a tennis racket resting on one shoulder",
+  "compatibleStages": [
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "prop",
+    "portfolio",
+    "modern"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

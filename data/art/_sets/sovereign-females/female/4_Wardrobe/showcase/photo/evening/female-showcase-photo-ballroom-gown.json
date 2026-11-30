@@ -1,0 +1,29 @@
+{
+  "artId": "female-showcase-photo-ballroom-gown",
+  "kind": "base-set",
+  "stage": "showcase",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio: BallroomGown",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/gowns/ball-gown.json",
+    "pose": "data/art/motion/standing/three-quarter-glamour.json",
+    "background": "data/art/backgrounds/modern/nightlife/palace-ballroom-chandeliers.json",
+    "framing": "data/art/studio/shots/full-length.json",
+    "realm": "data/art/realms/modern.json",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "arms": "data/art/wardrobe/accessories/gloves/long-satin-gloves.json",
+    "headwear": "data/art/wardrobe/headwear/crowns/tiara.json",
+    "jewelry": "data/art/wardrobe/jewelry/sets/diamond-gala-set.json",
+    "makeup": "data/art/cosmetics/makeup/glam/halo-eye-shimmer.json"
+  },
+  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-photo-human.txt",
+  "denoise": "~0.6-0.8",
+  "output": "prompts/sovereign-females/Female/4_Wardrobe/showcase/photo/evening/Female_Showcase_Photo_BallroomGown.txt",
+  "notes": "MODEL PORTFOLIO (evening): a posed outfit check in a real location to test the identity; not a character.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Powder Blue",
+      "metal": "silver"
+    }
+  }
+}

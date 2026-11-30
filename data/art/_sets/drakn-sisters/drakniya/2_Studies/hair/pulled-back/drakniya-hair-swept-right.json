@@ -1,0 +1,10 @@
+{
+  "artId": "drakniya-hair-swept-right",
+  "kind": "base-set",
+  "stage": "hair",
+  "heroArt": "data/art/heroes/drakn-sisters/drakniya-thorne.json",
+  "component": "data/art/races/human/cosmetics/hair/pulled-back/swept-right.json",
+  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt",
+  "output": "prompts/drakn-sisters/Drakniya/2_Studies/hair/pulled-back/Drakniya_Hair_PulledBack_SweptRight.txt",
+  "denoise": "~0.4-0.6"
+}

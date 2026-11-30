@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/work/mansion-parlor",
+  "kind": "background",
+  "name": "Modern: mansion parlor",
+  "description": "an elegant mansion parlour with damask wallpaper, antique furniture, a marble fireplace, gilt mirrors and tall curtained windows",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "work"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

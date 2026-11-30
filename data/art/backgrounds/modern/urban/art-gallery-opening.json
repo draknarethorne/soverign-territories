@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/urban/art-gallery-opening",
+  "kind": "background",
+  "name": "Modern: art gallery opening",
+  "description": "a bright contemporary art gallery during an evening opening, white walls hung with large abstract canvases, a polished concrete floor and spot lighting",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "urban"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

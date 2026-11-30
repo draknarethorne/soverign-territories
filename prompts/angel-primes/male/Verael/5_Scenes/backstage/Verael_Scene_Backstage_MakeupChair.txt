@@ -1,0 +1,41 @@
+=== Verael Verdane · Scene (Outfit + Effects): Backstage: MakeupChair (group: Scene, complete from the A-pose) — Edit (img2img) ===
+Incoming image: an A-pose of Verael Verdane (chosen hair). Apply the outfit, casting effect, and full scene together; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
+
+Critical details - these must be clearly visible:
+Hair: chestnut-brown hair with a faint green-bronze sheen.
+Eyes: warm hazel-green irises with faint golden striations and a dark moss limbal ring.
+Skin: warm tan complexion, evenly toned.
+
+Fit the outfit closely to the body in the incoming image, following his contour at the shoulders, chest, waist and legs unless this prompt says otherwise: the garment shows his broad shoulders, defined chest and trim waist through the cut of the fabric, as a well-tailored fitted garment on his body would.
+
+Wearing an open Forest Green vest worn over a bare chest, a antique bronze chain across the front, and loose dark trousers held by a wide sash, the neckline, cuffs and hem embroidered with twining leaves and a budding vine in brown; pristine, luminous and unmarked.
+
+Headwear: an ornate antique bronze crown with high arches, filigree and emerald stones, a velvet Forest Green lining, twining leaves and a budding vine rising at the centre of the brow, set with a emerald gem; pristine, luminous and unmarked.
+
+Jewelry: a simple antique bronze chain with a small pendant, the pendant formed as twining leaves and a budding vine and set with a small emerald gem.
+Back: a pair of heavy brown-and-moss-green feathered wings with flowering vines wound through them.
+Legs & feet: bare feet.
+
+A candid high-fashion editorial shot, refined seated glamour. Still air. seated elegantly, legs crossed at the knee, spine long and upright. tilted slightly, chin level. to camera. composed, alluring half-smile. one hand resting on the knee, the other draped gracefully at his side.
+
+Holding a paper coffee cup with a plastic lid.
+
+Behind-the-scenes still: in full costume in the makeup chair between touch-ups, glancing at the camera with a relaxed, amused smile. No magic effects; the costume is real wardrobe. The wings are a practical costume rig, the harness straps faintly visible at the shoulders.
+
+Eyes: natural warm hazel-green irises, exactly as in the incoming image, calm and clear with crisp catchlights.
+
+Environment: a backstage dressing room with a long makeup vanity framed by round bulb lights, brushes, palettes and hair tools spread on the counter, a garment rack of costume pieces and a folding director's chair, warm practical light.
+
+Setting: behind the scenes of a fantasy production, photographed as a candid on-set still - the character in full costume among real, contemporary production surroundings: lights, stands, cables, mirrors and racks; the costume is real wardrobe, any wings or props are visibly practical rigs.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, blue eyes, brown eyes, grey eyes, amber eyes, red eyes, violet eyes, bald, shaved head, thinning hair, pale skin, washed-out skin, ruddy skin, magic effects, glowing effects, fantasy creatures, dragons, other people, text, wording, watermark, logo.

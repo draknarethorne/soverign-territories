@@ -1,0 +1,29 @@
+=== Draknisa Thorne · Video: SpringMotion (group: Video) — MiniMax H3 image-to-video ===
+Source image: Draknisa_Qwen_Scene_Spring_00001_.png
+Format: reel
+Length: 7.5
+
+----------------------------------------------------------------
+prompt:
+
+Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
+
+Scene: The first frame shows Draknisa Thorne, wearing a spring set of a floral-embroidered Deep Oceanic Blue bralette with ribbon ties, in a rolling high-fantasy meadow of wildflowers under a bright spring shower, a rainbow arcing over distant hills.
+
+Timeline:
+[0s-2.5s] Motion: Buds swell and burst into bloom across every branch and bush in turn while petals loosen and drift on the breeze; at the same time, soft petals blow across the frame on a warm breeze, turning and catching the light as they pass.
+[2.5s-5s] Motion: Blending seamlessly out of the previous action, ribbons of water rise and swirl around her in slow spirals, droplets hanging in the air and catching the light; at the same time, tiny points of light sparkle and drift across the frame, glittering on skin, metal and cloth as a shimmer sweeps through.
+[5s-7.5s] Motion: As the previous motion settles, clouds race across the sky in time-lapse, shadows sweeping over the land below as the light shifts.
+
+World: Everything in the scene is alive, not only her: whatever is in the setting moves naturally - flames, candles, smoke, mist, water, foliage, banners, birds and creatures - while cloth and hair respond to the air.
+
+The camera glides in a slow arc from left to right, following her movement and keeping her full figure from head to toe in frame, so the whole setting passes through view; smooth and continuous, no cuts.
+
+Audio: birdsong and a soft breeze; a gentle breeze and distant birdsong; flowing water and soft chimes; faint rising chimes; a rushing wind
+
+Keep her face, hair, outfit, body proportions and the setting exactly as in the first frame; no new people, no cuts, smooth natural motion, no text, no subtitles, no logos.
+
+----------------------------------------------------------------
+negative prompt:
+
+photograph, flat colours, morphing face, flicker, blur

@@ -1,0 +1,9 @@
+{
+  "id": "edit-policy-deluxe-custom-lighting",
+  "kind": "custom-policy",
+  "name": "Deluxe Custom: lighting",
+  "target": "lighting",
+  "compatibleStages": ["edit", "alpha", "pose", "head", "hair", "motion", "armor", "clothing", "showcase", "scene", "polish", "final"],
+  "description": "Add a warm glow from the bedside lamp and soft window daylight from the left.",
+  "negatives": ["harsh flash"]
+}

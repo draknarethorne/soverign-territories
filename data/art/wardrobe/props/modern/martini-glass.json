@@ -1,0 +1,16 @@
+{
+  "id": "wardrobe/props/modern/martini-glass",
+  "kind": "holding",
+  "name": "Martini Glass",
+  "description": "a chilled martini glass with an olive, held at shoulder height",
+  "compatibleStages": [
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "prop",
+    "portfolio",
+    "modern"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

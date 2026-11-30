@@ -1,0 +1,17 @@
+{
+  "id": "wardrobe/clothing/dresses/club-sequin-mini",
+  "kind": "wearing",
+  "name": "Club Sequin Mini",
+  "description": "a {{PRIMARY}} sequinned bodycon mini dress with a deep cowl neckline and an open back that catches every light",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "portfolio",
+    "female",
+    "dresses"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

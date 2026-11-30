@@ -13,14 +13,14 @@
     "lighting": "data/art/studio/lighting/neutral-frontal.json",
     "photo_style": "data/art/studio/photography/beauty-85mm.json",
     "edit_task": "data/art/edits/background/clean-seamless.json",
-    "result_outfit": "data/art/reference/wardrobe/two-piece-source-colors.json",
     "result": "data/art/edits/policies/result-clear-props-and-jewelry.json",
     "key_block": "Critical details:",
-    "bust": "data/art/studio/figure/full-bust-natural.json",
-    "body": "data/art/studio/figure/runway-lean.json",
+    "bust": "data/art/edits/variants/figure-bust.json",
+    "body": "data/art/edits/variants/figure-body-runway.json",
     "likeness": "data/art/reference/appearance/preserve-features.json",
-    "wearing": "data/art/reference/wardrobe/two-piece-source-colors.json",
-    "hair_policy": "data/art/edits/policies/hair-preserve.json"
+    "hair_policy": "data/art/edits/policies/hair-preserve.json",
+    "face_policy": "data/art/reference/appearance/preserve-face-expression-makeup.json",
+    "result_outfit": "data/art/edits/variants/plus-two-piece-same-fabric.json"
   },
-  "notes": "Supported non-explicit Background Plus adaptation; select the replacement outfit directly without an unclothed intermediate."
+  "notes": "Variant ladder trial: Background Basic plus the original outfit turned into a two-piece swimsuit from the same fabric. Untested option; trim after visual review."
 }

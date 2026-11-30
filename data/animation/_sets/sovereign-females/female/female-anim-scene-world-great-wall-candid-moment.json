@@ -1,0 +1,32 @@
+{
+  "animId": "female-anim-scene-world-great-wall-candid-moment",
+  "kind": "animation",
+  "name": "CandidMoment",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "source": {
+    "artCard": "data/art/_sets/sovereign-females/female/5_Scenes/world/female-scene-world-great-wall.json",
+    "image": "Female_Qwen_Scene_World_GreatWall_00001_.png"
+  },
+  "look": "data/animation/looks/cinematic-photoreal.json",
+  "camera": "data/animation/cameras/crane-rise.json",
+  "audio": "a soaring orchestral travel theme; no speech",
+  "world": "The place is alive around {{him}}: a warm breeze moves {{her}} hair and clothing and the light drifts slowly across the landmark.",
+  "actions": [
+    {
+      "motion": "data/animation/motions/body/runway-walk.json",
+      "transition": "flow",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/mist-rolls.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/candid/hair-toss.json",
+      "transition": "settle"
+    }
+  ],
+  "template": "data/animation/_templates/video-minimax.txt",
+  "output": "prompts/sovereign-females/Female/7_Video/world/Female_Video_Scene_World_GreatWall_CandidMoment.txt",
+  "notes": "Model Portfolio scene in motion, built only from reusable pieces; not canon."
+}

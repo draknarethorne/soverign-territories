@@ -331,6 +331,38 @@ result/lineage interfaces with Harbor instead of building competing owners.
   unresolved decisions and deployment/rendering gates in the existing
   [manual workflow plan](2026-10-22-manual-prompts-to-art-library.md#nov-24-source-comparison-and-integrated-workflow-work).
 
+- [x] **P1 ai** WFC2 Implement the user-selected, additive Sovereign Females
+  Background Custom pilot using optional user-editable policies, preserving
+  existing workflow output when no custom text is selected. Verify policy
+  placement, schema, prompt and generated graph; workspace publication and
+  human visual acceptance remain separately gated. See the
+  [custom policy proposal](2026-10-22-manual-prompts-to-art-library.md#nov-25-custom-art-policy-review-proposal).
+  Generator regression hook and populated Qwen-widget fixture passed; the
+  selected prompt and repository graph agree, and the graph preview is
+  unchanged. Routine checks and isolated quick mutations passed. The
+  configured source photo was absent from both checked input roots. No
+  workspace was changed and no render or visual acceptance was performed;
+  WF1/P19/P20 retain the deployment and acceptance gates.
+
+- [x] **P1 ai** WFC3 Implement the requested cross-phase, explicitly selected
+  custom-policy stack and illustrative transformations. Preserve unselected
+  prompts, expose unsupported targets rather than silently dropping them,
+  demonstrate shared policies in Edit and Prime and validate stage-specific
+  behavior. Record actual coverage, conflicts and any separate animation,
+  workspace or visual-acceptance gates in the
+  [custom policy plan](2026-10-22-manual-prompts-to-art-library.md#nov-25-custom-art-policy-review-proposal).
+  **Nov25 implementation closeout:** populated shared Edit/Prime examples,
+  explicit template anchors, append/replace and an opt-in video example are
+  fixture-tested; the selected three repository graph previews are unchanged
+  after generation. Generator and workflow hooks and isolated quick mutations
+  passed. The contract records the token/metadata and MiniMax negative
+  limitations and conflicts that require review. The video image is an explicit
+  placeholder; the configured Qwen source was absent from checked input roots.
+  No workspace deployment, render or human visual acceptance occurred.
+  WF1/P15/P16/P21 retain source-fidelity review; WF1/P19/P20 retain workspace
+  integration and acceptance. Next gate: user review of examples, followed by
+  separately authorized input selection and deployment.
+
 - [ ] **P1 ai** WFM1 Move motion studies from `Bench/motion` to
   `2_Studies/motions` across the existing art sets, generated prompts and
   workflow routing. Preserve source wording, identities, manual work,

@@ -1,0 +1,12 @@
+{
+  "id": "motions/body/wade-through-water",
+  "kind": "motion",
+  "name": "Wade through water",
+  "seconds": 3,
+  "beat": "{{She}} wades slowly through the shallows, the water rippling and glittering around {{her}} legs.",
+  "audio": "soft lapping water",
+  "tags": [
+    "body",
+    "portfolio"
+  ]
+}

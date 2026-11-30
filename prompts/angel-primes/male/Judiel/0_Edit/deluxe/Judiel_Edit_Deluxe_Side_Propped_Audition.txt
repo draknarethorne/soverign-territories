@@ -24,7 +24,6 @@ Body: athletic, wiry-muscular, sharp and angular build; lean, hard, sharply defi
 Likeness: Preserve the same person's recognizable face, expression, eye color and skin tone, with consistent facial features.
 
 Hair: Keep the incoming hairstyle, hair length, texture and color.
-Preserve the same person's recognizable face, expression, eye color and skin tone, with consistent facial features.
 
 ----------------------------------------------------------------
 negative prompt:

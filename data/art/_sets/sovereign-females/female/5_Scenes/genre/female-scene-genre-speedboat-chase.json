@@ -1,0 +1,29 @@
+{
+  "artId": "female-scene-genre-speedboat-chase",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio Genre: SpeedboatChase",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/sets/leather-catsuit.json",
+    "pose": "data/art/motion/standing/hand-on-hip-power.json",
+    "effects": "Action film still: standing at the helm of the speedboat, spray flying and her hair whipping in the wind.",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "background": "data/art/backgrounds/genre/action/harbor-speedboat-chase.json",
+    "realm": "data/art/realms/genre.json",
+    "headwear": "data/art/wardrobe/headwear/hats/cat-eye-sunglasses.json",
+    "jewelry": "data/art/wardrobe/jewelry/necklaces/choker.json",
+    "legs_feet": "data/art/wardrobe/footwear/boots/thigh-high-boots.json",
+    "makeup": "data/art/cosmetics/makeup/glam/soft-cat-eye.json"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "output": "prompts/sovereign-females/Female/5_Scenes/genre/Female_Scene_Genre_SpeedboatChase.txt",
+  "denoise": "~0.6-0.8",
+  "notes": "NOT canon. MODEL PORTFOLIO (genre): a non-character story moment testing the identity in this look.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Jet Black",
+      "metal": "silver"
+    }
+  }
+}

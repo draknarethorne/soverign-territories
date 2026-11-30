@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/events/holiday-morning-living-room",
+  "kind": "background",
+  "name": "Modern: holiday morning living room",
+  "description": "a cosy living room on a holiday morning, a decorated tree glowing with warm lights, wrapped gifts, a crackling fireplace and snow outside the window",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "events"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

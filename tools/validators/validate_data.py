@@ -441,6 +441,31 @@ def check_animation_cards(report):
             exists(where, "source.artCard", d["source"]["artCard"])
         if str(d.get("camera", "")).endswith(".json"):
             exists(where, "camera", d["camera"])
+        policies = d.get("customPolicies", {})
+        if not isinstance(policies, dict) or any(
+                not isinstance(k, str) or not re.fullmatch(r"[a-z][a-z0-9_]*", k)
+                or not isinstance(v, str) or not v for k, v in policies.items()):
+            report.error(where, "customPolicies must map lowercase targets to nonempty policy paths or literals")
+        else:
+            for target, ref in policies.items():
+                if ref.lower().endswith(".json"):
+                    exists(where, f"custom policy {target}", ref)
+                    if (ROOT / ref).is_file():
+                        piece = load(ROOT / ref)
+                        if piece.get("kind") != "custom-policy" or piece.get("target") != target or "video" not in piece.get("compatibleStages", []):
+                            report.error(where, f"custom policy {ref} must target {target} and support video")
+                        if piece.get("negatives"):
+                            report.error(where, f"custom policy {ref} has negatives, but MiniMax video has no negative prompt widget")
+        anchors = d.get("customAnchors", {})
+        if not isinstance(anchors, dict) or any(
+                not isinstance(k, str) or not re.fullmatch(r"[a-z][a-z0-9_]*", k)
+                or not isinstance(v, str) or not re.fullmatch(r"[a-z][a-z0-9_]*", v)
+                for k, v in anchors.items()):
+            report.error(where, "customAnchors must map lowercase targets to lowercase template tokens")
+        elif isinstance(policies, dict):
+            for target in anchors:
+                if target not in policies:
+                    report.error(where, f"customAnchors.{target} has no selected policy")
         if not d.get("actions"):
             report.error(where, "animation card needs at least one action")
         for item in d.get("actions", []):
@@ -453,8 +478,8 @@ def check_piece_refs(report):
     for f in rglob("data/art/**/backgrounds/**/*.json"):
         parts = f.relative_to(ROOT / "data/art").parts
         realm_dir = parts[parts.index("backgrounds") + 1]
-        if realm_dir not in ("fantasy", "modern", "studio") or len(parts) <= parts.index("backgrounds") + 2:
-            report.error(rel(f), "backgrounds must live under fantasy/, modern/ or studio/ (that folder is the realm)")
+        if realm_dir not in ("fantasy", "modern", "studio", "genre") or len(parts) <= parts.index("backgrounds") + 2:
+            report.error(rel(f), "backgrounds must live under fantasy/, modern/, studio/ or genre/ (that folder is the realm)")
     # Core wardrobe and theme pieces: the id is the path, so a move can never leave a stale id behind.
     for f in rglob("data/art/wardrobe/**/*.json") + rglob("data/art/themes/**/*.json") + rglob("data/art/cosmetics/**/*.json"):
         if f.name == "theme.json":

@@ -18,12 +18,12 @@
       "transition": "flow"
     },
     {
-      "beat": "{{She}} plants the staff and raises {{her}} free arm high as glowing spirits of beasts rise from the stones and circle {{her}}, {{her}} hair and fringe lifting.",
+      "beat": "{{She}} plants the staff and raises {{him}} free arm high as glowing spirits of beasts rise from the stones and circle {{him}}, {{her}} hair and fringe lifting.",
       "seconds": 3,
       "transition": "blend"
     },
     {
-      "beat": "Terrador rises among the totems behind {{her}} and lowers its great head as the spirits settle into a slow ring, and {{she}} turns a fierce, proud look to the camera.",
+      "beat": "Terrador rises among the totems behind {{him}} and lowers its great head as the spirits settle into a slow ring, and {{she}} turns a fierce, proud look to the camera.",
       "seconds": 2.5,
       "transition": "settle"
     }

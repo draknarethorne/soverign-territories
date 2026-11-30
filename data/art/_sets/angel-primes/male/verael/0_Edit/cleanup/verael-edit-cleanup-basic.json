@@ -13,7 +13,6 @@
     "lighting": "data/art/studio/lighting/neutral-frontal.json",
     "photo_style": "data/art/studio/photography/beauty-85mm.json",
     "edit_task": "data/art/edits/cleanup/basic.json",
-    "result_outfit": "data/art/reference/wardrobe/existing-fitted.json",
     "result": "data/art/edits/policies/result-clear-props-keep-jewelry.json",
     "key_block": "Critical details:",
     "body": "{{FIGURE_FRAME}}",

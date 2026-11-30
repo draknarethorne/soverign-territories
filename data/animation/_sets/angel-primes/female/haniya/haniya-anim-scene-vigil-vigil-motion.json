@@ -1,0 +1,38 @@
+{
+  "animId": "haniya-anim-scene-vigil-vigil-motion",
+  "kind": "animation",
+  "name": "VigilMotion",
+  "heroArt": "data/art/heroes/angel-primes/female/haniya.json",
+  "source": {
+    "artCard": "data/art/_sets/angel-primes/female/haniya/5_Scenes/character/haniya-scene-vigil.json",
+    "image": "Haniya_Qwen_Scene_Vigil_00001_.png"
+  },
+  "look": "data/animation/looks/card-art.json",
+  "actions": [
+    {
+      "motion": "data/animation/motions/magic/ambient-awaken.json",
+      "seconds": 2.5,
+      "transition": "flow",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/candle-flicker.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/elements/vines-unfurl.json",
+      "transition": "blend",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/sparkles-shimmer.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/magic/eyes-glow.json",
+      "transition": "settle"
+    }
+  ],
+  "template": "data/animation/_templates/video-minimax.txt",
+  "notes": "Scene in motion, built only from reusable pieces: a scene motion, the hero's element and ambient world effects."
+}

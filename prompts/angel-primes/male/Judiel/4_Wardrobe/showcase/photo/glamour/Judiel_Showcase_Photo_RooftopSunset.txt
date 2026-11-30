@@ -1,0 +1,33 @@
+=== Judiel Stormcrown · Showcase: Photo: Rooftop Sunset (group: Showcase, real-world photo shot, complete from the A-pose) — Edit (img2img) ===
+Incoming image: an A-pose of Judiel Stormcrown (chosen hair). Place him in the real-world location below, in the outfit and pose described; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+A candid, photorealistic lifestyle photograph shot on location with natural light, lifelike skin texture, razor-sharp focus on him, natural depth of field.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
+
+Critical details - these must be clearly visible:
+Hair: blue-black hair with a subtle electric-indigo sheen.
+Eyes: electric silver-blue irises with faint white-gold striations and a deep indigo limbal ring.
+Skin: warm medium olive complexion, evenly toned.
+
+Fit the outfit closely to the body in the incoming image, following his contour at the shoulders, chest, waist and legs unless this prompt says otherwise: the garment shows his broad shoulders, defined chest and trim waist through the cut of the fabric, as a well-tailored fitted garment on his body would.
+
+Shot: three-quarter length, framed from mid-thigh up, the location visible around him.
+
+Wearing a Storm Indigo wool three-piece suit with a matched jacket, waistcoat, and trousers, a crisp white dress shirt with the collar open, and a steel pocket watch chain on the waistcoat.
+
+Legs & feet: polished Storm Indigo leather oxford brogues with decorative perforations and flat waxed laces.
+
+A candid high-fashion editorial shot, dynamic natural movement, confident contrapposto posing. Light breeze. angled about 45 degrees to the camera (3/4 turn), weight on the back leg, hips and shoulders counter-rotated into a soft S-curve. turned back toward the camera, chin slightly down. eyes to camera. alluring, confident; lips slightly parted; expressive, sultry brows. one foot forward and lightly crossed; a hand resting at the hip, the other relaxed; poised mid-motion.
+
+Eyes: natural electric silver-blue irises, exactly as in the incoming image, calm and clear with crisp catchlights.
+
+Setting: a real, contemporary location photographed on site - natural, believable lighting and modern surroundings, as a candid lifestyle photograph. Location: a modern city rooftop terrace at sunset, a glass balustrade and a skyline of towers glowing orange behind, soft warm backlit haze.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, green eyes, brown eyes, grey eyes, hazel eyes, amber eyes, red eyes, violet eyes, bald, shaved head, thinning hair, pale skin, washed-out skin, ruddy skin, studio backdrop, cream backdrop, grey backdrop, fantasy architecture, castle, medieval setting, magic effects, glowing effects, dragons, fantasy creatures, text, wording, watermark, logo.

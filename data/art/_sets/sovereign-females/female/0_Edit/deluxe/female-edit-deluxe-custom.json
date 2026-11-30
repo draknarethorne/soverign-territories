@@ -1,0 +1,32 @@
+{
+  "artId": "female-edit-deluxe-custom",
+  "kind": "base-set",
+  "stage": "edit",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "template": "data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt",
+  "output": "prompts/sovereign-females/Female/0_Edit/deluxe/Female_Edit_Deluxe_Custom.txt",
+  "denoise": "~1.0",
+  "edit_name": "Deluxe Custom: seated upright",
+  "components": {
+    "edit_task": "data/art/edits/deluxe/bedroom-pose.json",
+    "likeness": "data/art/edits/policies/face-preserve.json",
+    "hair_policy": "data/art/edits/policies/hair-preserve.json",
+    "custom_hair_policy": "data/art/policies/custom/deluxe-custom-hair-policy.json",
+    "key_block": "Critical details:",
+    "bust": "data/art/studio/figure/full-bust-natural.json",
+    "body": "data/art/studio/figure/runway-lean.json",
+    "custom_body": "data/art/policies/custom/background-custom-body.json",
+    "legs_feet": "data/art/wardrobe/footwear/heels/simple-high-heels.json",
+    "custom_wearing": "data/art/policies/custom/deluxe-custom-wearing.json",
+    "view": "data/art/studio/views/body/deluxe-seated-upright.json",
+    "custom_view": "data/art/policies/custom/deluxe-custom-view.json",
+    "camera": "data/art/edits/policies/framing-full-length.json",
+    "background": "data/art/backgrounds/modern/bedroom-neutral.json",
+    "custom_background": "data/art/policies/custom/deluxe-custom-background.json",
+    "lighting": "data/art/studio/lighting/neutral-frontal.json",
+    "custom_lighting": "data/art/policies/custom/deluxe-custom-lighting.json",
+    "photo_style": "data/art/studio/photography/beauty-85mm.json",
+    "result": "data/art/edits/policies/result-reference-audition.json"
+  },
+  "notes": "Illustrative Deluxe Seated transformation: replaces the bedroom with a hotel suite and the hair styling, adds lamp light, crossed ankles with knees toward the camera, and a satin wrap dress, and reuses the shared body example. Input is a selected original or chosen render; output is synthetic and never identity-core evidence."
+}

@@ -1,0 +1,28 @@
+=== Urael Cinderfane · Video: CandidMoment (group: Video) — MiniMax H3 image-to-video ===
+Source image: Urael_Qwen_Scene_Backstage_GreenScreen_00001_.png
+Format: reel
+Length: 6
+
+----------------------------------------------------------------
+prompt:
+
+Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
+
+Scene: The first frame shows Urael Cinderfane, wearing an open Crimson vest worn over a bare chest, a blackened gold chain across the front, in a large green-screen stage with a seamless green cyclorama and tracking markers, a lighting grid overhead.
+
+Timeline:
+[0s-3s] Motion: He holds the action stance, steady and intense, then relaxes as the take ends, shaking out his arms and rolling his shoulders with an easy grin.
+[3s-6s] Motion: As the previous motion settles, he holds the pose for a heartbeat, then breaks into a real, delighted laugh, shoulders loosening, hair swaying, relaxing out of the pose as if the photo has just been taken, and glances back at the camera.
+
+World: The production set is alive around him: the film lights hum and flicker softly, a set fan stirs his hair and costume and dust motes drift through the light beams; no magic, no other people.
+
+The camera glides in a slow arc from left to right, following his movement and keeping his full figure from head to toe in frame, so the whole setting passes through view; smooth and continuous, no cuts.
+
+Audio: a light acoustic score with the soft hum of studio lights; no speech
+
+Keep his face, hair, outfit, body proportions and the setting exactly as in the first frame; no new people, no cuts, smooth natural motion, no text, no subtitles, no logos.
+
+----------------------------------------------------------------
+negative prompt:
+
+cartoon, anime, painting, 3d render, plastic skin, morphing face, flicker

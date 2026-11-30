@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/events/graduation-campus-lawn",
+  "kind": "background",
+  "name": "Modern: graduation campus lawn",
+  "description": "a university campus lawn on graduation day, red-brick halls and an ivy-covered clock tower, a few tossed caps in the air",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "events"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

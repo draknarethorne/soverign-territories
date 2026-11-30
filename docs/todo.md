@@ -7,11 +7,17 @@
 
 ## Open work, by priority
 
-### Your queue: needs your hands or a decision (2)
+### Your queue: needs your hands or a decision (5)
 
 **P1 (blocks other work, or cheap and valuable)**
 
 - [ ] P6 Render/review the pilot with the agreed source images and engines (Angelica, alpha/female, Drakness as appropriate). Record seed, input, denoise and prompt version; judge likeness, framing, intended body, skin, ... ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
+
+**P2 (normal)**
+
+- [ ] PAR1 Render and review a sample from each new family (Sister motions and layers, male showcases, generic ports, scene videos) before promoting any result. Gate: R44 rendering selection. ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
+- [ ] PAR4 Render one hero's backstage scenes, showcases and a video, and judge whether the costume, practical wings and production set read as a believable BTS still. Gate: R44 rendering selection. ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
+- [ ] PAR6 Render a sample from each portfolio family (a showcase per mood, a scene and video per family) and flag looks that fail the identity or read as costume-shop. Gate: R44 rendering selection. ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
 
 **P3 (later, or ideas)**
 
@@ -32,7 +38,7 @@
 - [ ] P9 Refresh tutorials, art structure/template references, help and selected downstream input roles. Confirm whether old alternate Prime-B work is fully obsolete; do not silently replace old input picks. ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
 - [ ] IU15 Designing a Sandbox-local workflow selection store (coordinated with Beacon/WF1) per the [named-core fix contract](2026-11-22-identity-universe-sandbox.md#nov-23-named-core-fix-contract). ([priority reset](plans/2026-11-05-priority-reset.md))
 
-### For the assistant, when you say go (30)
+### For the assistant, when you say go (34)
 
 **P1 (blocks other work, or cheap and valuable)**
 
@@ -69,6 +75,13 @@
 - [ ] P7 Write the accepted prompt standard and recurring audit checklist, then migrate approved template families/identities incrementally. Verify token resolution, component inheritance and all unrelated outputs by bytes. Validate ... ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
 - [ ] P8 After replacements pass, retire `1b_Experiments` across cards, templates only if unused, scaffolds, prompts, generated workflows, comparisons and installed copies with caller/reference inventory and recovery. Preserve ... ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
 - [ ] IU11 Testing tighter universe selection (group yellow plus per-image check against the seed's top 9) per the [identity-universe contract](2026-11-22-identity-universe-sandbox.md#nov-23-universe-testing-feedback). ([priority reset](plans/2026-11-05-priority-reset.md))
+
+**P3 (later, or ideas)**
+
+- [ ] PAR2 Tokenise the shared `showcase-photo-human.txt` pronouns and retire the male copy, if the template gains a pronoun mechanism. Gate: PAR1. ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
+- [ ] PAR3 Give generic Male a `0_Edit` ladder, deploying when Sovereign Males is installed. Gate: P20 male selection. ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
+- [ ] PAR5 If PAR4 works, offer a `0_Edit` backstage background option and add more BTS props and poses. Gate: PAR4. ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
+- [ ] PAR7 After PAR6, retune the failing pieces and add more portfolio looks (hairstyle and makeup sessions, design-event fittings, more water and mountain shoots). Gate: PAR6. ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
 
 <details>
 <summary>Deferred work by owning plan</summary>

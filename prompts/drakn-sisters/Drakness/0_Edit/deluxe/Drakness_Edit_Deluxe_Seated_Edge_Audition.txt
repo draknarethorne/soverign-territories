@@ -19,14 +19,13 @@ Result:
 Keep one person only, with realistic photographic detail and natural skin texture. Remove visible text, logos, watermarks and interface icons. Preserve visible hands, fingers and feet without duplicating limbs. Any newly visible details are synthesized, not recovered from the original.
 
 Critical details:
-Bust: A full, naturally rounded bust with balanced proportions.
+Bust: full and enlarged voluptuous breasts, heavy natural volume, hard nipples, aroused, deep cleavage, soft curve, prominent silhouette, full and heavy profile, detailed anatomy;
 Body: slender, long-limbed build with an aristocratic dark-elven bearing and sinewy tension; ultra-narrow, tightly cinched waistline; smooth flat midriff; slender arms with delicate wrists and elongated fingers; slight wiry tension in the forearms; shapely feminine hips, gently curved, with a high, tapering hip line; very long, slender legs with elegant tapering down to slim ankles
 
 Likeness: Preserve the same person's recognizable face, expression, eye color and skin tone, with consistent facial features.
 
 Footwear: high-heeled shoes
 Hair: Keep the incoming hairstyle, hair length, texture and color.
-Preserve the same person's recognizable face, expression, eye color and skin tone, with consistent facial features.
 
 ----------------------------------------------------------------
 negative prompt:

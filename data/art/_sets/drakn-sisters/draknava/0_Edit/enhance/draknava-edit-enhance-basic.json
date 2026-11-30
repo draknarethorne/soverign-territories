@@ -20,11 +20,11 @@
     "camera": "data/art/studio/framing/pullback-full-film-still.json",
     "edit_task": "data/art/edits/enhance/clear-props.json",
     "result": "data/art/edits/policies/result-clear-props-and-jewelry.json",
-    "bust": "data/art/studio/figure/full-bust-natural.json",
+    "bust": "data/art/edits/variants/figure-bust.json",
     "body": "{{FIGURE_FRAME}}",
     "likeness": "data/art/reference/appearance/preserve-face-shape.json",
-    "wearing": "data/art/edits/policies/clothing-continuation-if-present.json",
-    "eye_detail": "data/art/studio/photography/eye-definition-wide-open.json",
+    "wearing": "data/art/edits/variants/outfit-continuation.json",
+    "eye_detail": "data/art/edits/variants/enhance-eye-definition.json",
     "face_policy": "data/art/reference/appearance/preserve-face-expression-makeup.json"
   },
   "notes": "Character-specific enhancement audition: selected hair, eyes, skin and frame come from Draknava's art identity; a reusable neutral figure detail is selected separately rather than copying the identity's detailed wording. Pose and source scenery are preserved, with hands adaptable for prop removal. Incoming clothing is continued if present; no replacement outfit is selected. Synthetic output is not identity evidence. Repository-only Sister audition; appearance choices and result need review."

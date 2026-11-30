@@ -16,20 +16,19 @@ Camera: Pull the camera back to reveal the complete figure, retaining the same p
 Edit the incoming image: Remove logos, icons and overlays. Remove props and accessories, including purses, cups, glasses and items held in the hands. Remove jewelry. Crop top and bottom borders that are not part of the background; extend the selected background as needed.
 
 Result:
-Replace the original outfit with a two-piece swimsuit in the original outfit's colors; show only the selected outfit without remnants of the original garments.
+Turn the original outfit into a two-piece swimsuit version of itself: a fitted top and a matching bottom made from the same fabric, with the original outfit's colors, pattern, texture and trim, as if tailored from the original garment. Show only the two-piece swimsuit, with no sleeves, skirt, trousers or other remnants of the original outfit.
 Hands free of held items; the person is free of purses, accessories and jewelry.
 
 Critical details - these must be clearly visible:
 Hair: soft champagne-blonde hair with warm honey lights, silky and luminous.
-Bust: A full, naturally rounded bust with balanced proportions.
+Bust: Adjust the bust so it is full and naturally rounded, in balanced proportion to the shoulders, waist and hips, with the clothing fitting the new shape naturally.
 Eyes: clear light-grey irises with radiating soft-gold striations and a pale champagne limbal ring.
 Skin: fair warm-neutral complexion with a soft golden undertone, evenly toned and luminous.
 Body: medium height, balanced, well-proportioned build; a natural, approachable presence; natural, softly defined waist with a flat, faintly toned midriff; graceful arms with soft, gentle tone; softly rounded, balanced hips; legs of medium length in easy proportion, softly toned thighs
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
-Wearing: Replace the original outfit with a two-piece swimsuit in the original outfit's colors; show only the selected outfit without remnants of the original garments.
-Eyes: Both eyes matched and symmetrical, wide open with crisp catchlights and natural lashes.
+Eyes: Sharpen both eyes: matched and symmetrical, fully open, with crisp catchlights, clearly defined irises and natural lashes.
 Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
@@ -37,7 +36,7 @@ negative prompt:
 
 changed background,
 new or substituted props, cropped body, cropped feet, blurred,
-source outfit remnants, extra clothing layers,
+source outfit remnants, different fabric,
 changed identity, altered facial features,
 extra people, extra limbs, extra digits, deformed hands, text, watermark,
 logo.

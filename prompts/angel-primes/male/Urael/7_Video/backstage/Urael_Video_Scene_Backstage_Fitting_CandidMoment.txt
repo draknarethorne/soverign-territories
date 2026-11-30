@@ -1,0 +1,28 @@
+=== Urael Cinderfane · Video: CandidMoment (group: Video) — MiniMax H3 image-to-video ===
+Source image: Urael_Qwen_Scene_Backstage_Fitting_00001_.png
+Format: reel
+Length: 5
+
+----------------------------------------------------------------
+prompt:
+
+Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
+
+Scene: The first frame shows Urael Cinderfane, wearing an open Crimson vest worn over a bare chest, a blackened gold chain across the front, in a costume workshop fitting room with a tall three-way mirror, dress forms and armor stands holding costume pieces.
+
+Timeline:
+[0s-2s] Motion: He turns a little to each side, checking the fit of the costume, smooths a seam with one hand and tugs a strap into place with a small satisfied nod.
+[2s-5s] Motion: As the previous motion settles, he holds the pose for a heartbeat, then breaks into a real, delighted laugh, shoulders loosening, hair swaying, relaxing out of the pose as if the photo has just been taken, and glances back at the camera.
+
+World: The production set is alive around him: the film lights hum and flicker softly, a set fan stirs his hair and costume and dust motes drift through the light beams; no magic, no other people.
+
+The camera glides in a slow arc from left to right, following his movement and keeping his full figure from head to toe in frame, so the whole setting passes through view; smooth and continuous, no cuts.
+
+Audio: a light acoustic score with the soft hum of studio lights; no speech
+
+Keep his face, hair, outfit, body proportions and the setting exactly as in the first frame; no new people, no cuts, smooth natural motion, no text, no subtitles, no logos.
+
+----------------------------------------------------------------
+negative prompt:
+
+cartoon, anime, painting, 3d render, plastic skin, morphing face, flicker

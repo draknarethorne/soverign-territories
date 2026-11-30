@@ -1,0 +1,19 @@
+{
+  "animId": "draknora-anim-scene-glamour-kiss-toss-laugh",
+  "kind": "animation",
+  "name": "KissTossLaugh",
+  "heroArt": "data/art/heroes/drakn-sisters/draknora-thorne.json",
+  "source": {
+    "artCard": "data/art/_sets/drakn-sisters/draknora/5_Scenes/glamour/draknora-scene-glamour.json",
+    "image": "Draknora_Qwen_Scene_Glamour_00001_.png"
+  },
+  "look": "data/animation/looks/cinematic-photoreal.json",
+  "actions": [
+    {
+      "sequence": "data/animation/sequences/kiss-toss-laugh.json"
+    }
+  ],
+  "world": "The scene is alive around {{him}}: candles and lanterns flicker, mist drifts and faint {{MAGIC}} light stirs in the air, while {{her}} gown and hair move with each gesture.",
+  "template": "data/animation/_templates/video-minimax.txt",
+  "notes": "Glamour in motion: the shared kiss, toss and laugh sequence."
+}

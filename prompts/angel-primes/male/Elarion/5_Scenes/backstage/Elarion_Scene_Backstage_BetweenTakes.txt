@@ -1,0 +1,41 @@
+=== Elarion Skyharrow · Scene (Outfit + Effects): Backstage: BetweenTakes (group: Scene, complete from the A-pose) — Edit (img2img) ===
+Incoming image: an A-pose of Elarion Skyharrow (chosen hair). Apply the outfit, casting effect, and full scene together; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
+
+Critical details - these must be clearly visible:
+Hair: pale ash-blond hair, fine and wind-swept.
+Eyes: pale storm-grey irises with faint silver striations and a slate limbal ring.
+Skin: fair cool-toned complexion with a faint wind-flushed cheek, evenly toned.
+
+Fit the outfit closely to the body in the incoming image, following his contour at the shoulders, chest, waist and legs unless this prompt says otherwise: the garment shows his broad shoulders, defined chest and trim waist through the cut of the fabric, as a well-tailored fitted garment on his body would.
+
+Wearing a Storm Sky Blue skin-tight stretch combat suit with a high collar, long sleeves and full-length legs, grey panels down the sides and steel zips at the cuffs, the neckline, cuffs and hem embroidered with a spiral of swept feathers in grey; clean, with a quiet shine.
+
+Headwear: a wreath of steel laurel leaves resting on the brow, tied with grey ribbon, a spiral of swept feathers rising at the centre of the brow, set with a blue topaz gem; clean, with a quiet shine.
+
+Jewelry: a simple steel chain with a small pendant, the pendant formed as a spiral of swept feathers and set with a small blue topaz gem.
+Back: a pair of long, slender storm-grey wings swept back, built for speed.
+Legs & feet: bare feet.
+
+A candid high-fashion editorial shot, dynamic natural movement, confident glamour posing. Light breeze. 3/4 back to the camera, weight shifted onto one leg, spine gently curved, showing the line of the back. turned over the shoulder toward the camera, chin slightly down. eyes to camera. alluring, confident; lips slightly parted; expressive, sultry brows. one hand at the hip, the other relaxed; glancing back over the shoulder, mid-motion.
+
+Holding a few loose script pages.
+
+Between takes: a candid, relaxed moment on set, laughing over the shoulder toward the camera, the costume real and slightly lived-in. No magic effects; the costume is real wardrobe. The wings are a practical costume rig, the harness straps faintly visible at the shoulders.
+
+Eyes: natural pale storm-grey irises, exactly as in the incoming image, calm and clear with crisp catchlights.
+
+Environment: a fantasy film set between takes: a half-built painted stone wall with raw plywood and scaffolding visible behind it, large film lights on stands, sandbags, cables across the floor and an unmanned cinema camera on a dolly.
+
+Setting: behind the scenes of a fantasy production, photographed as a candid on-set still - the character in full costume among real, contemporary production surroundings: lights, stands, cables, mirrors and racks; the costume is real wardrobe, any wings or props are visibly practical rigs.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, blue eyes, green eyes, brown eyes, hazel eyes, amber eyes, red eyes, violet eyes, bald, shaved head, thinning hair, tanned skin, bronze skin, sun-weathered skin, ruddy skin, magic effects, glowing effects, fantasy creatures, dragons, other people, text, wording, watermark, logo.

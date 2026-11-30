@@ -1,0 +1,33 @@
+{
+  "animId": "baracel-anim-scene-elegant-casting-casting-flourish",
+  "kind": "animation",
+  "name": "CastingFlourish",
+  "heroArt": "data/art/heroes/angel-primes/male/baracel.json",
+  "source": {
+    "artCard": "data/art/_sets/angel-primes/male/baracel/5_Scenes/glamour/baracel-scene-elegant-casting.json",
+    "image": "Baracel_Qwen_Scene_ElegantCasting_00001_.png"
+  },
+  "look": "data/animation/looks/card-art.json",
+  "world": "The setting is alive around {{him}}: light shifts through the air and {{her}} hair and clothing move with every gesture.",
+  "actions": [
+    {
+      "motion": "data/animation/motions/magic/raise-hand-cast.json",
+      "transition": "flow",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/sparkles-shimmer.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/elements/stones-lift.json",
+      "transition": "blend"
+    },
+    {
+      "motion": "data/animation/motions/magic/spell-release.json",
+      "transition": "settle"
+    }
+  ],
+  "template": "data/animation/_templates/video-minimax.txt",
+  "notes": "Scene in motion, built only from reusable pieces: a scene motion, the hero's element and ambient world effects."
+}

@@ -1,0 +1,42 @@
+=== Azaline Rimeward · Scene (Outfit + Effects): Backstage: MakeupChair (group: Scene, complete from the A-pose) — Edit (img2img) ===
+Incoming image: an A-pose of Azaline Rimeward (chosen hair). Apply the outfit, casting effect, and full scene together; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
+
+Critical details - these must be clearly visible:
+Hair: sleek jet-black hair with a cold blue-steel sheen.
+Bust: firm large and full, firm, high conical bust, pointed and lifted with a sharp clean line and delicate natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; large pointed and hard nipples; realistic skin texture and natural, anatomically accurate detail.
+Eyes: pale steel-blue irises with radiating frost-white striations and a deep navy limbal ring.
+Skin: fair neutral-cool complexion with a faint blue-pink undertone, evenly toned and smooth.
+
+Fit the outfit closely to the body in the incoming image, following her contour at the bust, waist, hips and legs unless this prompt says otherwise: the garment supports and lifts the bust like a well-made structured bodice or a push-up, shaping it into a full, firm, rounded form with a crisp, clearly defined cleavage at the centre; the waist is defined and the hips follow their natural curve, as a real fitted garment on her body would.
+
+Wearing an asymmetric Glacial Cyan one-shoulder gown with a sculpted draped bodice, a single sleeve, a side gather at the waist and a long flowing skirt with a train, the neckline, cuffs and hem embroidered with a six-pointed snowflake of frost in white; plain, severe and unornamented.
+
+Headwear: a slim silver circlet resting on the brow, set with a small white gem, the hair flowing freely beneath it, a six-pointed snowflake of frost rising at the centre of the brow, set with a diamond gem; plain, severe and unornamented.
+
+Jewelry: a simple brushed chrome necklace and small matching earrings, the pendant and the earrings echoing a six-pointed snowflake of frost, each set with a small diamond gem.
+Back: a pair of pale frost-white wings of crystalline, ice-edged feathers, fine frost on every tip.
+Legs & feet: bare feet, fine brushed chrome anklets.
+
+A candid high-fashion editorial shot, refined seated glamour. Still air. seated elegantly, legs crossed at the knee, spine long and upright. tilted slightly, chin level. to camera. composed, alluring half-smile. one hand resting on the knee, the other draped gracefully at her side.
+
+Holding a paper coffee cup with a plastic lid.
+
+Behind-the-scenes still: in full costume in the makeup chair between touch-ups, glancing at the camera with a relaxed, amused smile. No magic effects; the costume is real wardrobe. The wings are a practical costume rig, the harness straps faintly visible at the shoulders.
+
+Eyes: natural pale steel-blue irises, exactly as in the incoming image, calm and clear with crisp catchlights.
+
+Environment: a backstage dressing room with a long makeup vanity framed by round bulb lights, brushes, palettes and hair tools spread on the counter, a garment rack of costume pieces and a folding director's chair, warm practical light.
+
+Setting: behind the scenes of a fantasy production, photographed as a candid on-set still - the character in full costume among real, contemporary production surroundings: lights, stands, cables, mirrors and racks; the costume is real wardrobe, any wings or props are visibly practical rigs.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, green eyes, brown eyes, grey eyes, hazel eyes, amber eyes, red eyes, violet eyes, bald, shaved head, thinning hair, tanned skin, bronze skin, sun-weathered skin, ruddy skin, magic effects, glowing effects, fantasy creatures, dragons, other people, flat chest, small bust, narrow bust, flattened breasts, drooping breasts, sagging bust, low-hanging breasts, wide-set breasts, wide cleavage gap, reduced bust size, breasts spread apart, separated breasts, gap between breasts, widely spaced bikini cups, text, wording, watermark, logo.

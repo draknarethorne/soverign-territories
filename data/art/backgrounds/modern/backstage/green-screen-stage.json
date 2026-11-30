@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/backstage/green-screen-stage",
+  "kind": "background",
+  "name": "Backstage: green-screen stage",
+  "description": "a large green-screen stage with a seamless green cyclorama and tracking markers, a lighting grid overhead, soft even key lights and a few apple boxes on the floor",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "backstage"
+  ],
+  "notes": "Not canon. Behind-the-scenes production setting; pair with components.realm = realms/backstage.json."
+}

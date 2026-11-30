@@ -1,0 +1,27 @@
+{
+  "artId": "female-scene-genre-ice-palace",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio Genre: IcePalace",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/gowns/cape-gown.json",
+    "pose": "data/art/motion/standing/side-profile-elegant.json",
+    "effects": "Fairy-tale film still: an ice queen in the glacier courtyard, snow drifting around her cape.",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "background": "data/art/backgrounds/fantasy/frozen/glacier-citadel-courtyard.json",
+    "realm": "data/art/realms/fantasy-cinematic.json",
+    "jewelry": "data/art/wardrobe/jewelry/necklaces/gem-collar.json",
+    "legs_feet": "data/art/wardrobe/footwear/heels/glass-slippers.json"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "output": "prompts/sovereign-females/Female/5_Scenes/genre/Female_Scene_Genre_IcePalace.txt",
+  "denoise": "~0.6-0.8",
+  "notes": "NOT canon. MODEL PORTFOLIO (genre): a non-character shoot testing the identity in this look.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Ice Blue",
+      "metal": "silver"
+    }
+  }
+}

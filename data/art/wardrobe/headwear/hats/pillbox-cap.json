@@ -1,0 +1,17 @@
+{
+  "id": "wardrobe/headwear/hats/pillbox-cap",
+  "kind": "headwear",
+  "name": "Pillbox Cap",
+  "description": "a small tailored {{PRIMARY}} pillbox cap pinned at an angle",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "headwear",
+    "portfolio",
+    "hats"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

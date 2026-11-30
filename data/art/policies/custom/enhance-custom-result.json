@@ -1,0 +1,9 @@
+{
+  "id": "edit-policy-enhance-custom-result",
+  "kind": "custom-policy",
+  "name": "Enhance Custom: result",
+  "target": "result",
+  "compatibleStages": ["edit"],
+  "description": "Leave both hands relaxed and fully visible, with neatly manicured nails in a soft nude polish.",
+  "negatives": ["chipped nail polish"]
+}

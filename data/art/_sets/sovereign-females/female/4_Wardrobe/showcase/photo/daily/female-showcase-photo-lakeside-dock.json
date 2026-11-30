@@ -1,0 +1,20 @@
+{
+  "artId": "female-showcase-photo-lakeside-dock",
+  "kind": "base-set",
+  "stage": "showcase",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio: LakesideDock",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/sets/open-linen-shirt-and-trousers.json",
+    "pose": "data/art/motion/standing/over-the-shoulder-glance.json",
+    "background": "data/art/backgrounds/modern/rural/lakeside-dock-morning.json",
+    "framing": "data/art/studio/shots/full-length.json",
+    "realm": "data/art/realms/modern.json",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot.json"
+  },
+  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-photo-human.txt",
+  "denoise": "~0.6-0.8",
+  "output": "prompts/sovereign-females/Female/4_Wardrobe/showcase/photo/daily/Female_Showcase_Photo_LakesideDock.txt",
+  "notes": "MODEL PORTFOLIO (daily): a real-world photo to test how the identity holds up in this look; not a character."
+}

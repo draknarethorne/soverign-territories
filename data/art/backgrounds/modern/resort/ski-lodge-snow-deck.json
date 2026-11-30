@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/resort/ski-lodge-snow-deck",
+  "kind": "background",
+  "name": "Modern: ski lodge snow deck",
+  "description": "the snowy deck of an alpine ski lodge, timber walls and fresh powder, snow-capped peaks and pines under a bright blue sky",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "resort"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

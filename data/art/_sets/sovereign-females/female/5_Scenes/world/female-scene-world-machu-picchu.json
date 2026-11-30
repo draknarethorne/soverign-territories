@@ -1,0 +1,27 @@
+{
+  "artId": "female-scene-world-machu-picchu",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio World: MachuPicchu",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/sets/leggings-and-crop-top.json",
+    "pose": "data/art/motion/standing/over-the-shoulder-glance.json",
+    "effects": "At Machu Picchu: on the high terraces at dawn, mist pouring over the ridge behind her.",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "background": "data/art/backgrounds/modern/landmarks/machu-picchu-terraces.json",
+    "realm": "data/art/realms/modern.json",
+    "jewelry": "data/art/wardrobe/jewelry/bracelets/charm-bracelet.json",
+    "legs_feet": "data/art/wardrobe/footwear/boots/lace-up-boots.json",
+    "makeup": "data/art/cosmetics/makeup/natural/dewy-skin-no-makeup.json"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "output": "prompts/sovereign-females/Female/5_Scenes/world/Female_Scene_World_MachuPicchu.txt",
+  "denoise": "~0.6-0.8",
+  "notes": "NOT canon. MODEL PORTFOLIO (world): a non-character story moment testing the identity in this look.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Alpaca Red"
+    }
+  }
+}

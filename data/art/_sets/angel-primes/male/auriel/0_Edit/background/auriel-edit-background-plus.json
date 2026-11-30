@@ -13,13 +13,13 @@
     "lighting": "data/art/studio/lighting/neutral-frontal.json",
     "photo_style": "data/art/studio/photography/beauty-85mm.json",
     "edit_task": "data/art/edits/background/clean-seamless.json",
-    "result_outfit": "data/art/reference/wardrobe/two-piece-source-colors.json",
+    "result_outfit": "data/art/edits/variants/plus-two-piece-same-fabric.json",
     "result": "data/art/edits/policies/result-clear-props-and-jewelry.json",
     "key_block": "Critical details:",
     "body": "{{FIGURE_FRAME}}",
     "likeness": "data/art/reference/appearance/preserve-features.json",
-    "wearing": "data/art/reference/wardrobe/two-piece-source-colors.json",
-    "hair_policy": "data/art/edits/policies/hair-preserve.json"
+    "hair_policy": "data/art/edits/policies/hair-preserve.json",
+    "face_policy": "data/art/reference/appearance/preserve-face-expression-makeup.json"
   },
   "notes": "Repository-only male Edit audition adapted from the corresponding source-informed character variant. The male identity frame is selected; other appearance and wardrobe policies follow the selected family. Newly synthesized details are not identity evidence; visual acceptance remains open. This variant selects a two-piece swimsuit in the original outfit colors."
 }

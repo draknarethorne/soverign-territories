@@ -24,7 +24,6 @@ Body: lean, gentle, swimmer's build; long and fluid; smooth, lean, lightly defin
 Likeness: Preserve the same person's recognizable face, expression, eye color and skin tone, with consistent facial features.
 
 Hair: Keep the incoming hairstyle, hair length, texture and color.
-Preserve the same person's recognizable face, expression, eye color and skin tone, with consistent facial features.
 
 ----------------------------------------------------------------
 negative prompt:

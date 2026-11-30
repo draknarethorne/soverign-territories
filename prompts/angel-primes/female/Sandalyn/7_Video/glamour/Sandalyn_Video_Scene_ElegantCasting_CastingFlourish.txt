@@ -1,0 +1,29 @@
+=== Sandalyn Stonehaven · Video: CastingFlourish (group: Video) — MiniMax H3 image-to-video ===
+Source image: Sandalyn_Qwen_Scene_ElegantCasting_00001_.png
+Format: reel
+Length: 7.5
+
+----------------------------------------------------------------
+prompt:
+
+Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
+
+Scene: The first frame shows Sandalyn Stonehaven, wearing a Warm Terracotta bias-cut liquid silk gown that clings and flows like water, a cowl neck, in the inside of a glacier ice cave, translucent blue walls and hanging icicles.
+
+Timeline:
+[0s-3s] Motion: She raises one hand, palm up, and warm amber smoke and radiant light begin to gather above her palm, curling and glowing from within, lighting her face and arm in warm amber; at the same time, tiny points of light sparkle and drift across the frame, glittering on skin, metal and cloth as a shimmer sweeps through.
+[3s-5.5s] Motion: Blending seamlessly out of the previous action, stones and loose earth lift from the ground and orbit slowly around her as dust drifts off them.
+[5.5s-7.5s] Motion: As the previous motion settles, she opens her hand and the gathered magic bursts outward in a soft wave of warm amber light, sparks and drifting smoke, the air around her glittering before it settles.
+
+World: Everything in the scene is alive, not only her: whatever is in the setting moves naturally - flames, candles, smoke, mist, water, foliage, banners, birds and creatures - while cloth and hair respond to the air.
+
+The camera glides in a slow arc from left to right, following her movement and keeping her full figure from head to toe in frame, so the whole setting passes through view; smooth and continuous, no cuts.
+
+Audio: a soft swell of energy, a faint crackle; faint rising chimes; a deep rumble and grinding stone; a bright, airy release, then quiet
+
+Keep her face, hair, outfit, body proportions and the setting exactly as in the first frame; no new people, no cuts, smooth natural motion, no text, no subtitles, no logos.
+
+----------------------------------------------------------------
+negative prompt:
+
+photograph, flat colours, morphing face, flicker, blur

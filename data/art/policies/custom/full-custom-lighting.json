@@ -1,0 +1,9 @@
+{
+  "id": "edit-policy-full-custom-lighting",
+  "kind": "custom-policy",
+  "name": "Full Custom: lighting",
+  "target": "lighting",
+  "compatibleStages": ["edit"],
+  "description": "Match the light direction and shadows on the newly visible legs and feet to the original image.",
+  "negatives": ["mismatched shadows"]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "wardrobe/props/modern/vintage-film-camera",
+  "kind": "holding",
+  "name": "Vintage Film Camera",
+  "description": "a vintage film camera raised in both hands as if about to take a photo",
+  "compatibleStages": [
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "prop",
+    "portfolio",
+    "modern"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

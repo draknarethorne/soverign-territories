@@ -1,0 +1,12 @@
+{
+  "id": "motions/body/slow-turn",
+  "kind": "motion",
+  "name": "Slow turn",
+  "seconds": 3,
+  "beat": "{{She}} turns slowly on the spot to show the outfit from every side, fabric swinging with the movement, and settles facing the camera.",
+  "audio": "a soft swell of music",
+  "tags": [
+    "body",
+    "portfolio"
+  ]
+}

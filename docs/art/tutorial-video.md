@@ -79,7 +79,9 @@ A motion is one reusable action. Real example, `data/animation/motions/magic/eye
 
 - **`beat`** is the action as one or two sentences: what starts, what changes, where it ends.
 - **Tokens:** hero colours (`{{MAGIC}}`, `{{PRIMARY}}`, `{{METAL}}`) and pronouns (`{{she}}`, `{{She}}`, `{{her}}`, `{{Her}}`,
-  `{{him}}`, `{{herself}}`) so the same motion works for any hero, female or male.
+  `{{him}}`, `{{herself}}`) so the same motion works for any hero, female or male. `{{her}}` is possessive (his) and
+  `{{him}}` is the object (him), so write "around {{him}}" and "{{her}} cheeks". Camera descriptions, card `world`,
+  `audio` and `constraints` take the same tokens.
 - **`seconds`** is its natural length; a card can override it per use.
 - **`audio`** is optional and is joined into the card's audio line.
 - Folders are families: `magic/`, `romantic/`, `candid/`. Add your own.

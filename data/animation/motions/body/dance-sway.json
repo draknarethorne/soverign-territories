@@ -1,0 +1,12 @@
+{
+  "id": "motions/body/dance-sway",
+  "kind": "motion",
+  "name": "Dance sway",
+  "seconds": 3,
+  "beat": "{{She}} dances to the music, hips swaying and shoulders rolling, one hand sliding through {{her}} hair.",
+  "audio": "a warm rhythmic beat",
+  "tags": [
+    "body",
+    "portfolio"
+  ]
+}

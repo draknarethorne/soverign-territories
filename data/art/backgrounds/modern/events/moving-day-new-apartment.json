@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/events/moving-day-new-apartment",
+  "kind": "background",
+  "name": "Modern: moving day new apartment",
+  "description": "a sunny, nearly empty new apartment on moving day, stacked cardboard boxes, a rolled rug, a potted plant and big bare windows",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "events"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

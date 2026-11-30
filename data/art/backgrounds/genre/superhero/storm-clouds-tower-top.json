@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/genre/superhero/storm-clouds-tower-top",
+  "kind": "background",
+  "name": "Genre: storm clouds tower top",
+  "description": "the top of a glass skyscraper above the clouds at dusk, storm clouds churning below and lightning flickering in the distance",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "genre",
+    "superhero",
+    "not-canon"
+  ],
+  "notes": "Not canon. Genre photoshoot location; pair with components.realm = realms/genre.json."
+}

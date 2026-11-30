@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/nightlife/palace-ballroom-chandeliers",
+  "kind": "background",
+  "name": "Modern: palace ballroom chandeliers",
+  "description": "the grand ballroom of a historic palace, mirrored walls, gilded mouldings, crystal chandeliers and a polished parquet dance floor",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "nightlife"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

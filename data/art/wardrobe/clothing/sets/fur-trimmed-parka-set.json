@@ -1,0 +1,17 @@
+{
+  "id": "wardrobe/clothing/sets/fur-trimmed-parka-set",
+  "kind": "wearing",
+  "name": "Fur-Trimmed Parka Set",
+  "description": "a fitted {{PRIMARY}} quilted parka with a faux-fur trimmed hood open over a ribbed base layer and slim insulated leggings",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "portfolio",
+    "female",
+    "sets"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

@@ -1,0 +1,9 @@
+{
+  "id": "custom-example-skin-edit",
+  "kind": "custom-policy",
+  "name": "Custom example: skin tone",
+  "target": "skin_edit",
+  "compatibleStages": ["edit", "alpha", "pose", "head", "hair", "motion", "armor", "clothing", "showcase", "scene", "polish", "final"],
+  "description": "Use a medium warm-olive skin tone with natural texture.",
+  "negatives": ["orange skin tint"]
+}

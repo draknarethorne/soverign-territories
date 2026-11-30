@@ -21,7 +21,6 @@ EXPECTED = {
     "female-edit-deluxe-resting.json": ("Female_Edit_Deluxe_Resting.txt", "~0.9"),
 }
 PRESERVATION_COMPONENTS = {
-    "face_policy": "data/art/edits/policies/face-preserve.json",
     "likeness": "data/art/edits/policies/face-preserve.json",
     "hair_policy": "data/art/edits/policies/hair-preserve.json",
     "camera": "data/art/edits/policies/framing-full-length.json",
@@ -49,6 +48,7 @@ class DeluxeReferenceTests(unittest.TestCase):
                 self.assertEqual(card["components"]["edit_task"], "data/art/edits/deluxe/bedroom-pose.json")
                 for component, reference in PRESERVATION_COMPONENTS.items():
                     self.assertEqual(card["components"][component], reference)
+                self.assertNotIn("face_policy", card["components"])
                 self.assertNotIn("wearing", card["components"])
                 self.assertEqual(
                     card["components"]["background"],
@@ -74,7 +74,8 @@ class DeluxeReferenceTests(unittest.TestCase):
                 self.assertIn("Retain existing jewelry", positive)
                 self.assertIn("Remove props and non-jewelry accessories", positive)
                 self.assertNotIn("Remove jewelry", positive)
-                self.assertIn("Bust: A full, naturally rounded bust", positive)
+                bust = gp.load_piece(ROOT / card["components"]["bust"])["description"]
+                self.assertIn(f"Bust: {bust}", positive)
                 self.assertIn("Body: A slender frame", positive)
                 self.assertNotIn("reshaped body", negative)
                 self.assertNotIn("fully clothed", positive.lower())
@@ -86,7 +87,7 @@ class DeluxeReferenceTests(unittest.TestCase):
                           "Edit the incoming image:", "Result:", "Bust:", "Body:", "Likeness:", "Hair:")
                 positions = [positive.index(label) for label in labels]
                 self.assertEqual(positions, sorted(positions))
-                self.assertEqual(positive.count("Preserve the same person's recognizable face"), 2)
+                self.assertEqual(positive.count("Preserve the same person's recognizable face"), 1)
                 self.assertIn("synthesized, not recovered from the original", positive)
                 self.assertIn("frontal studio lighting with a flat, clean key light", positive)
                 self.assertNotIn("dramatic lighting", negative)

@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/work/airplane-cabin-aisle",
+  "kind": "background",
+  "name": "Modern: airplane cabin aisle",
+  "description": "the aisle of a premium airliner cabin, cream leather seats, soft cabin lighting and oval windows bright with clouds",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "work"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

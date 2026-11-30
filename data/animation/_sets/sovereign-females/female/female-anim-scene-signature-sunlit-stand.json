@@ -1,0 +1,38 @@
+{
+  "animId": "female-anim-scene-signature-sunlit-stand",
+  "kind": "animation",
+  "name": "SunlitStand",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "source": {
+    "artCard": "data/art/_sets/sovereign-females/female/5_Scenes/signature/female-scene-signature.json",
+    "image": "Female_Qwen_Scene_Signature_00001_.png"
+  },
+  "look": "data/animation/looks/cinematic-photoreal.json",
+  "camera": "data/animation/cameras/push-in-follow.json",
+  "audio": "warm strings, a bright breeze and a low heroic horn; no speech",
+  "world": "The sun realm shimmers: light flares across the armor, dust motes glow in the slanting rays and the wing feathers stir in a warm wind.",
+  "actions": [
+    {
+      "motion": "data/animation/motions/themes/summer-solstice/sun-flare.json",
+      "seconds": 2.5,
+      "transition": "flow",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/dust-motes-glow.json"
+        }
+      ]
+    },
+    {
+      "beat": "{{She}} shifts {{her}} weight into the power stance, flexes {{her}} wings once so the feathers flare and catch the sun, and lifts {{her}} chin.",
+      "seconds": 2.5,
+      "transition": "blend"
+    },
+    {
+      "motion": "data/animation/motions/candid/hair-toss.json",
+      "transition": "settle"
+    }
+  ],
+  "template": "data/animation/_templates/video-minimax.txt",
+  "output": "prompts/sovereign-females/Female/7_Video/signature/Female_Video_Scene_Signature_SunlitStand.txt",
+  "notes": "Signature in motion: a held heroic stance with the sun and wings doing the work. Test card: replace source.image with the chosen scene render before queuing."
+}

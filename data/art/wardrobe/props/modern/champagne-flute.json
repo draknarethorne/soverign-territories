@@ -1,0 +1,16 @@
+{
+  "id": "wardrobe/props/modern/champagne-flute",
+  "kind": "holding",
+  "name": "Champagne Flute",
+  "description": "a tall crystal flute of sparkling champagne raised in one hand",
+  "compatibleStages": [
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "prop",
+    "portfolio",
+    "modern"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

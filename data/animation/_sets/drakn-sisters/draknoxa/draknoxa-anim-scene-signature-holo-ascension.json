@@ -18,7 +18,7 @@
       "transition": "flow"
     },
     {
-      "beat": "{{She}} lifts a glowing vial between two fingers and raises the staff as the great flask roils and the mist swirls up around {{her}}, {{her}} hair lifting in the fumes.",
+      "beat": "{{She}} lifts a glowing vial between two fingers and raises the staff as the great flask roils and the mist swirls up around {{him}}, {{her}} hair lifting in the fumes.",
       "seconds": 3,
       "transition": "blend"
     },

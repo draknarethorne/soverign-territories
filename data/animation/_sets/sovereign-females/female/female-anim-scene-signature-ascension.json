@@ -1,0 +1,39 @@
+{
+  "animId": "female-anim-scene-signature-ascension",
+  "kind": "animation",
+  "name": "Ascension",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "source": {
+    "artCard": "data/art/_sets/sovereign-females/female/5_Scenes/signature/female-scene-signature.json",
+    "image": "Female_Qwen_Scene_Signature_00001_.png"
+  },
+  "look": "data/animation/looks/cinematic-photoreal.json",
+  "camera": "data/animation/cameras/crane-rise.json",
+  "audio": "a soaring choral swell and bright brass; no speech",
+  "world": "The radiant sun realm is alive: great shafts of light sweep through drifting clouds, golden motes rise and loose white feathers swirl around {{him}}.",
+  "actions": [
+    {
+      "motion": "data/animation/motions/ambient/god-rays-shift.json",
+      "seconds": 2.5,
+      "transition": "flow",
+      "with": [
+        {
+          "motion": "data/animation/motions/elements/feathers-drift.json"
+        }
+      ]
+    },
+    {
+      "beat": "{{She}} spreads {{her}} wings wide and rises a hand's breadth off the ground, the half-plate gleaming as the light gathers behind {{him}}.",
+      "seconds": 3,
+      "transition": "blend"
+    },
+    {
+      "beat": "{{She}} settles back to the ground, hand returning to {{her}} hip, and gives the camera a proud, confident look as the light steadies.",
+      "seconds": 2.5,
+      "transition": "settle"
+    }
+  ],
+  "template": "data/animation/_templates/video-minimax.txt",
+  "output": "prompts/sovereign-females/Female/7_Video/signature/Female_Video_Scene_Signature_Ascension.txt",
+  "notes": "Signature in motion: the armored angel rises through the sun realm. Test card: replace source.image with the chosen scene render before queuing."
+}

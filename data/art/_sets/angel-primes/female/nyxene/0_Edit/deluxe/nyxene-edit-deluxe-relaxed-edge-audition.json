@@ -9,7 +9,6 @@
   "edit_name": "Deluxe bedroom: relaxed edge audition",
   "components": {
     "edit_task": "data/art/edits/deluxe/bedroom-pose.json",
-    "face_policy": "data/art/edits/policies/face-preserve.json",
     "likeness": "data/art/edits/policies/face-preserve.json",
     "hair_policy": "data/art/edits/policies/hair-preserve.json",
     "key_block": "Critical details:",

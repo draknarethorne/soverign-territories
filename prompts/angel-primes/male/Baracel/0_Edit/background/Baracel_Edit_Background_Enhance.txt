@@ -21,17 +21,19 @@ Hands free of held items; the person is free of purses, accessories and jewelry.
 Critical details:
 Body: stocky, thick-set, immovably strong build; deep, thick, powerful chest; thick, strong arms; solid, thick waist; short, thick, powerful legs
 
-Likeness: Maintain strict fidelity to the reference person's facial features and bone structure; preserve expression and eye color.
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
-Wearing: If clothing is present, preserve its fabric, colors and coverage, continuing it naturally into any newly visible areas.
+Wearing: Continue the existing outfit into every newly revealed area with the same fabric, colors, pattern and cut, completing it as one coherent garment from neckline to hem and down to the shoes; do not add, remove or substitute garments.
 Hair: Keep the incoming hairstyle, hair length, texture and color.
+Eyes: Sharpen both eyes: matched and symmetrical, fully open, with crisp catchlights, clearly defined irises and natural lashes.
+Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
 negative prompt:
 
 colored studio backdrop, busy background,
 new or substituted props, cropped body, cropped feet, blurred,
-changed identity, changed eye color,
+changed identity, altered facial features,
 changed clothing,
 changed hair,
 extra people, extra limbs, extra digits, deformed hands, text, watermark,

@@ -1,0 +1,54 @@
+=== Alpha Female - 0_Edit - Background Custom ===
+Incoming image: the user-selected source photo or selected generated image.
+Denoise ~0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Pose: Keep the person's overall stance while turning the upper body slightly toward the camera.
+Turn her head slightly toward the camera while keeping the pose relaxed.
+
+Background: a plain neutral light-grey seamless studio backdrop
+Use a smooth light-grey gradient with no visible studio seams.
+Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
+Add a gentle warm side fill while keeping the main frontal light soft and neutral.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+
+Use an eye-level, full-body camera with a slight three-quarter angle.
+
+Edit the incoming image: Remove logos, jewelry and unwanted props. Replace any held item with one closed notebook. Extend the selected background as needed.
+
+Result:
+Keep one closed notebook in her hands; remove other props, hats and food.
+Let the notebook rest naturally at waist height with both hands visible.
+
+Critical details:
+Bust: full and enlarged voluptuous breasts, heavy natural volume, hard nipples, aroused, deep cleavage, soft curve, prominent silhouette, full and heavy profile, detailed anatomy;
+Body: Use a softly athletic silhouette with gently defined shoulders and a balanced waist.
+Use a medium warm-olive skin tone with natural texture.
+
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure; preserve expression and eye color.
+
+Wearing: Replace the incoming clothing with a simple navy long-sleeved blouse and trousers.
+Use matte fabric with a clean, tailored silhouette and no visible logos.
+Hair: Keep the incoming haircut and texture; change the hair color to warm chestnut brown with subtle caramel highlights.
+Add fine black eyeliner along the upper lids with a subtle wing.
+Preserve the facial identity and expression; makeup may be adjusted.
+
+----------------------------------------------------------------
+negative prompt:
+
+orange skin tint,
+face hidden,
+colored studio backdrop, busy background,
+patterned backdrop,
+hard cast shadows,
+cropped feet,
+visible food, hats,
+exaggerated musculature,
+changed identity, changed eye color,
+visible logos,
+unnatural hair color,
+heavy eyeliner,
+extra people, extra limbs, extra digits, deformed hands, text, watermark,
+logo.

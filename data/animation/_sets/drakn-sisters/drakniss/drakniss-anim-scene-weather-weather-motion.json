@@ -1,0 +1,33 @@
+{
+  "animId": "drakniss-anim-scene-weather-weather-motion",
+  "kind": "animation",
+  "name": "WeatherMotion",
+  "heroArt": "data/art/heroes/drakn-sisters/drakniss-thorne.json",
+  "source": {
+    "artCard": "data/art/_sets/drakn-sisters/drakniss/5_Scenes/realm/drakniss-scene-weather.json",
+    "image": "Drakniss_Qwen_Scene_Weather_00001_.png"
+  },
+  "look": "data/animation/looks/card-art.json",
+  "actions": [
+    {
+      "motion": "data/animation/motions/elements/light-blooms.json",
+      "seconds": 2.5,
+      "transition": "flow",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/rain-falls.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/ambient/lightning-flickers.json",
+      "transition": "blend"
+    },
+    {
+      "motion": "data/animation/motions/magic/eyes-glow.json",
+      "transition": "settle"
+    }
+  ],
+  "template": "data/animation/_templates/video-minimax.txt",
+  "notes": "Scene in motion, built only from reusable pieces: a scene motion, the hero's element and ambient world effects."
+}

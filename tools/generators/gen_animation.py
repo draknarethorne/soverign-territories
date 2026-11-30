@@ -22,9 +22,9 @@ import gen_prompt  # noqa: E402
 CARDS = ROOT / "data" / "animation" / "_sets"
 DEFAULT_CAMERA = "data/animation/cameras/follow-pan.json"
 DEFAULT_FORMAT = "reel"  # reel = 9:16 for Facebook; match = keep the source image's own shape (see workflows/_templates/ST6_MiniMax_*.json)
-DEFAULT_WORLD = ("Everything in the scene is alive, not only her: whatever is in the setting moves naturally - flames, candles, smoke, mist, "
+DEFAULT_WORLD = ("Everything in the scene is alive, not only {{him}}: whatever is in the setting moves naturally - flames, candles, smoke, mist, "
                  "water, foliage, banners, birds and creatures - while cloth and hair respond to the air.")
-DEFAULT_CONSTRAINTS = ("Keep her face, hair, outfit, body proportions and the setting exactly as in the first frame; "
+DEFAULT_CONSTRAINTS = ("Keep {{her}} face, hair, outfit, body proportions and the setting exactly as in the first frame; "
                        "no new people, no cuts, smooth natural motion, no text, no subtitles, no logos.")
 PRONOUNS = {
     "female": {"she": "she", "She": "She", "her": "her", "Her": "Her", "him": "her", "herself": "herself"},
@@ -182,8 +182,8 @@ def camera_text(card, toks):
 def world_text(card, toks, art_toks):
     if "world" in card:
         return fill(card["world"], toks)
-    extra = " Her companion in the background moves too: it banks, beats its wings and turns its head." if art_toks.get("COMPANION") else ""
-    return DEFAULT_WORLD + extra
+    extra = " {{Her}} companion in the background moves too: it banks, beats its wings and turns its head." if art_toks.get("COMPANION") else ""
+    return fill(DEFAULT_WORLD + extra, toks)
 
 
 def generate(card_path):
@@ -198,11 +198,26 @@ def generate(card_path):
         "FORMAT": card.get("format", DEFAULT_FORMAT), "SECONDS": f"{total:g}",
         "LOOK": fill(look["description"], toks), "SUBJECT": subject(card, toks, art_toks), "TIMELINE": tl,
         "CAMERA": camera_text(card, toks), "WORLD": world_text(card, toks, art_toks),
-        "AUDIO": card.get("audio") or "; ".join(motion_audio) or "soft ambient score, no speech",
+        "AUDIO": fill(card.get("audio") or "; ".join(motion_audio) or "soft ambient score, no speech", toks),
         "CONSTRAINTS": fill(card.get("constraints", DEFAULT_CONSTRAINTS), toks),
         "NEGATIVE": ", ".join(look.get("negatives", [])),
     }
     out = (ROOT / card["template"]).read_text(encoding="utf-8")
+    policies = card.get("customPolicies", {})
+    if not isinstance(policies, dict) or any(
+            not isinstance(key, str) or not re.fullmatch(r"[a-z][a-z0-9_]*", key)
+            or not isinstance(value, str) or not value for key, value in policies.items()):
+        sys.exit(f"ERROR {card_path}: customPolicies must map lowercase targets to nonempty policy paths or literals")
+    policy_card = {"stage": "video", "components": {"custom_" + key: value for key, value in policies.items()},
+                   "customAnchors": card.get("customAnchors", {})}
+    out = gen_prompt.attach_custom_policy_lines(out, policy_card, card_path)
+    policy_values = gen_prompt.resolve_components_tokens(policy_card)
+    if any(value for key, value in policy_values.items() if key.endswith("_NEG")):
+        sys.exit(f"ERROR {card_path}: MiniMax video has no negative prompt widget; put custom exclusions in positive text")
+    values.update(policy_values)
+    gen_prompt.apply_custom_replacements(values, out, policy_card)
+    if policies:
+        out = gen_prompt.apply_optional_lines(out, values)
     for key, val in values.items():
         out = out.replace("{{" + key + "}}", val)
     left = re.findall(r"{{\w+}}", out)

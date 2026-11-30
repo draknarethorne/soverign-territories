@@ -5,7 +5,7 @@ Denoise ~1.0.
 ----------------------------------------------------------------
 prompt:
 
-Pose: A sidelong glance over the shoulder, with a poised posture and cinematic eye direction.
+Pose: Re-pose the person: turn the body about three-quarters away from the camera and turn the head back to look over the near shoulder toward the lens, chin slightly lowered, back straight and shoulders relaxed.
 
 Background: Keep the original scenery detailed and clear.
 Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
@@ -20,14 +20,14 @@ Hands free of held items; the person is free of purses, accessories and jewelry.
 
 Critical details - these must be clearly visible:
 Hair: the exact hair colour of the reference image, unchanged, with natural shine.
-Bust: A full, naturally rounded bust with balanced proportions.
+Bust: Adjust the bust so it is full and naturally rounded, in balanced proportion to the shoulders, waist and hips, with the clothing fitting the new shape naturally.
 Eyes: the reference image's own eye colour, unchanged, in clear irises with crisp definition.
 Skin: natural skin tone exactly as in the reference image, evenly toned.
-Body: A slender frame, angular shoulders and long, slender limbs with runway model proportions.
+Body: Reshape the figure to a slender runway-model build with a narrow waist, angular shoulders and long, slender arms and legs.
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
-Wearing: If clothing is present, preserve its fabric, colors and coverage, continuing it naturally into any newly visible areas.
+Wearing: Continue the existing outfit into every newly revealed area with the same fabric, colors, pattern and cut, completing it as one coherent garment from neckline to hem and down to the shoes; do not add, remove or substitute garments.
 Eyes: Both eyes matched and symmetrical, open with crisp catchlights and natural lashes.
 Expression: A subtle knowing smirk, with a slight uptick at one corner of the mouth.
 Keep the original face and makeup.
@@ -35,6 +35,7 @@ Keep the original face and makeup.
 ----------------------------------------------------------------
 negative prompt:
 
+unchanged pose,
 changed background,
 new or substituted props, cropped body, cropped feet, blurred,
 changed identity, altered facial features,

@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/coast/yacht-deck-sunset",
+  "kind": "background",
+  "name": "Modern: yacht deck sunset",
+  "description": "the teak deck of a luxury yacht at sunset, white cushions, a chrome rail and a glittering coastline across calm water",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "coast"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

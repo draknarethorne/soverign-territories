@@ -1,0 +1,39 @@
+=== Alpha Female · Scene (Outfit + Effects): Portfolio World: TajMahal (group: Scene, complete from the A-pose) — Edit (img2img) ===
+Incoming image: an A-pose of Alpha Female (chosen hair). Apply the outfit, casting effect, and full scene together; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
+
+Critical details - these must be clearly visible:
+Hair: the exact hair colour of the reference image, unchanged, with natural shine.
+Bust: enlarged voluptuous breasts, heavy natural volume, hard nipples, aroused, deep cleavage, soft curve, prominent silhouette, full and heavy profile, detailed anatomy;.
+Eyes: the reference image's own eye colour, unchanged, in clear irises with crisp definition.
+Skin: natural skin tone exactly as in the reference image, evenly toned.
+
+Fit the outfit closely to the body in the incoming image, following her contour at the bust, waist, hips and legs unless this prompt says otherwise: the garment supports and lifts the bust like a well-made structured bodice or a push-up, shaping it into a full, firm, rounded form with a crisp, clearly defined cleavage at the centre; the waist is defined and the hips follow their natural curve, as a real fitted garment on her body would.
+
+Wearing a Saffron Gold gown with a fitted lining and an overlay of sheer gold chiffon embroidered with gold thread, long sheer sleeves, a modest lining at the chest and a floor-length flowing skirt.
+
+Jewelry: a broad gold collar necklace set with a row of gold stones, resting on the collarbones; long gold chandelier earrings set with gold stones; a large gold stone in an ornate gold setting, worn on the index finger.
+Legs & feet: delicate gold flat sandals with a toe ring, thin chain straps across the foot and gold stones at the ankle.
+
+A candid high-fashion editorial shot, soft romantic portraiture. Light breeze. standing softly, weight settled on one leg, chest open toward camera. tilted slightly, chin soft. soft, romantic gaze to camera. soft, romantic, lips slightly parted. one hand resting gently at her collarbone, the other relaxed at her side.
+
+At the Taj Mahal: a quiet sunrise moment beside the reflecting pool, the marble glowing soft pink.
+
+Eyes: natural the reference image's own eye colour, unchanged, in clear irises, exactly as in the incoming image, calm and clear with crisp catchlights.
+
+Makeup: an editorial eye - small gold crystals set along the outer lid and brow bone over soft neutral shadow, defined lashes and a satin berry lip.
+
+Environment: the white marble Taj Mahal at sunrise, its domes mirrored in the long reflecting pool between rows of cypress trees.
+
+Setting: a real, contemporary location photographed on site - natural, believable lighting and modern surroundings, as a candid lifestyle photograph.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, changed eye colour, recoloured eyes, bald, shaved head, thinning hair, fantasy architecture, castle, medieval setting, magic effects, glowing effects, dragons, fantasy creatures, flat chest, small bust, narrow bust, flattened breasts, drooping breasts, sagging bust, low-hanging breasts, wide-set breasts, wide cleavage gap, reduced bust size, breasts spread apart, separated breasts, gap between breasts, widely spaced bikini cups, text, wording, watermark, logo.

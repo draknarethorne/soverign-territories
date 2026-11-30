@@ -18,12 +18,12 @@
       "transition": "flow"
     },
     {
-      "beat": "{{She}} rises on tiptoe, raising the staff and flinging {{her}} free arm wide as the lyre strings ignite and a spiral of wind lifts {{her}} hair and gown.",
+      "beat": "{{She}} rises on tiptoe, raising the staff and flinging {{him}} free arm wide as the lyre strings ignite and a spiral of wind lifts {{her}} hair and gown.",
       "seconds": 3,
       "transition": "blend"
     },
     {
-      "beat": "Zephyros swoops in beside {{her}} with its wings spread across the sky, and {{she}} turns a joyful, radiant look to the camera as the ribbons settle in the breeze.",
+      "beat": "Zephyros swoops in beside {{him}} with its wings spread across the sky, and {{she}} turns a joyful, radiant look to the camera as the ribbons settle in the breeze.",
       "seconds": 2.5,
       "transition": "settle"
     }

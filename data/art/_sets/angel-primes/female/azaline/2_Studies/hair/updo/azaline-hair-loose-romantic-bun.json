@@ -1,0 +1,10 @@
+{
+  "artId": "azaline-hair-loose-romantic-bun",
+  "kind": "base-set",
+  "stage": "hair",
+  "heroArt": "data/art/heroes/angel-primes/female/azaline.json",
+  "component": "data/art/races/human/cosmetics/hair/updo/loose-romantic-bun.json",
+  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt",
+  "output": "prompts/angel-primes/female/Azaline/2_Studies/hair/updo/Azaline_Hair_Updo_LooseRomanticBun.txt",
+  "denoise": "~0.4-0.6"
+}

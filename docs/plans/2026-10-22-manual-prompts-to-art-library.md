@@ -13,6 +13,250 @@ source-faithful `0_Edit`/`1_Prime` work with rendering R44. P14-P17 fidelity,
 token reconciliation and set relocation remain prerequisites for that work,
 not the current sandbox publication. Manual source drafts stay untouched.
 
+## Nov 27 cross-set parity expansion
+
+**Status:** generated and deployed, not rendered or visually accepted. The user
+asked for an audit of every `_sets` phase, then confirmed: "So expanding on all
+phases is important for all sets." The rules and per-set results are in the
+[art-data reference](../../data/art/README.md#angel-primes-the-clean-test-bed). Male video prompts
+now use pronoun tokens in cameras, motions, default world, audio and constraints;
+regenerating every video changed only male prompts.
+
+Evidence: `bin\check.cmd` passed; generator and workflow unit tests passed (256).
+`make --create --apply` reported 0 missing for every group. Add-only deploys
+went to Angel Primes, Drakn Sisters and Sovereign Females; the
+33 existing male Angel videos were prompt-patched with their inputs kept. Sovereign Males has no
+installation. The Sister modern ports were first reverted, then restored when the
+user asked for both contexts in every set: "It can be more than just videos - it's
+really all aspects in the set that can support both character focused and behind
+the scenes more modern workflows." `art_layout` no longer excludes the Sisters.
+
+**Behind-the-scenes track:** a `backstage` realm, five backstage backgrounds and
+two candid motions were added. For all 34 heroes, 408 cards were created add-only:
+5 scenes, 2 showcases and 5 videos each, prompts generated with 0 failures. Graphs
+were built with 0 missing. Deployed add-only: Angel Primes 264, Drakn Sisters 200
+(120 BTS plus the 80 restored modern items) and Sovereign Females 12. The recipe is in the
+[art-data reference](../../data/art/README.md#angel-primes-the-clean-test-bed).
+
+- [ ] **P2 you** PAR1 Render and review a sample from each new family (Sister
+  motions and layers, male showcases, generic ports, scene videos) before
+  promoting any result. Gate: R44 rendering selection.
+- [ ] **P3 ai** PAR2 Tokenise the shared `showcase-photo-human.txt` pronouns and
+  retire the male copy, if the template gains a pronoun mechanism. Gate: PAR1.
+- [ ] **P3 ai** PAR3 Give generic Male a `0_Edit` ladder, deploying when Sovereign Males
+  is installed. Gate: P20 male selection.
+- [ ] **P2 you** PAR4 Render one hero's backstage scenes, showcases and a video,
+  and judge whether the costume, practical wings and production set read as a
+  believable BTS still. Gate: R44 rendering selection.
+- [ ] **P3 ai** PAR5 If PAR4 works, offer a `0_Edit` backstage background option
+  and add more BTS props and poses. Gate: PAR4.
+
+**Sovereign Females Model Portfolio:** the user asked for a non-character theme
+for the generic Female testing ground: "life events and modern behind the scenes
+images and the model runway, beaches, morning coffee, strolling downtown, posing in
+a park, next to lakes, wearing many different outfits, both modern and theme based,
+including super hero's, space, nature, under water". Then: "maybe for soverign
+females we need like 40-50 scenes and supporting outfits as well", including
+"significant backgrounds around the world - like the 7 wonders", dining, dancing,
+balls, hotel rooms, office work, action scenes, "News casters, waitress, french
+maids", jewelry and accessories, and held items such as coffee cups and wine glasses.
+Two add-only batches created 306 files: 151 library pieces (backgrounds,
+including the new `genre` background realm, plus outfits, props, jewelry,
+headwear and motions) and 155 cards (37 photo showcases, 59 scenes and 59 videos)
+in the families `modern`, `life`, `world`, `nightlife`, `work` and `genre`. The
+validator, schema and `art_layout` learned the `genre` realm and the new families.
+Evidence: 0 prompt failures after fixing missing `jewelry`/`legs_feet` slots,
+`bin\check.cmd` passed, validator self-test 53/53, unit tests 258 OK, graphs
+0 missing, 155 deployed add-only to Sovereign Females (380 kept on re-check).
+Nothing was rendered. The recipe is in the
+[art-data reference](../../data/art/README.md#angel-primes-the-clean-test-bed).
+
+- [ ] **P2 you** PAR6 Render a sample from each portfolio family (a showcase per
+  mood, a scene and video per family) and flag looks that fail the identity or
+  read as costume-shop. Gate: R44 rendering selection.
+- [ ] **P3 ai** PAR7 After PAR6, retune the failing pieces and add more portfolio
+  looks (hairstyle and makeup sessions, design-event fittings, more water and
+  mountain shoots). Gate: PAR6.
+
+## Nov 25 custom art policy review proposal
+
+**Status:** the user approved the Background Custom pilot under spine WFC2 and
+selected cross-phase implementation under WFC3. P15 owns source/slot
+mapping, P16 the selected tested implementation, P21 ordering, P19/P20
+workspace and manual-workflow integration, and P11/P12 plus rendering
+R16/R44 input and lineage contracts. These holding tasks are not activated
+by this proposal. User wording is preserved at the end of this plan.
+
+**WFC2 initial result:** eight empty additive policies, one generic Female
+Edit assembly, its generated prompt and Qwen repository graph were
+implemented. WFC3 extends and populates that example. The
+[data contract](../../data/art/README.md#custom-policies-across-phases) owns
+selection and privacy. No workspace deployment, render or human visual
+acceptance occurred.
+
+**User-selected expansion:** spine WFC3 owns illustrative policy content,
+shared reuse and the cross-phase implementation. The user asks for examples
+and support beyond Edit, including Prime, later stages and schema attributes;
+P15/P16/P21 remain the source-fidelity and broader acceptance owners.
+Workspace deployment, visual review and unrelated manual sources remain
+separate gates. The implementation must report unsupported cases explicitly
+rather than equating metadata tags with emitted text.
+
+**WFC3 delivery:** explicitly selected policies attach at existing or aliased
+positive tokens, with append and bounded replacement modes. Shared body, skin,
+hair and eyeliner examples are selected by separate Edit and Prime assemblies;
+video has its own camera and world examples. Focused generator and workflow
+fixtures pass, the three selected repository graph previews match generated
+prompts, and isolated quick mutations pass. The
+[data contract](../../data/art/README.md#custom-policies-across-phases)
+records stage semantics and limitations, including unsupported arbitrary
+metadata, preservation conflicts and MiniMax's missing negative widget. No
+workspace deployment, image/video rendering or human visual acceptance has
+occurred. WF1/P15/P16/P21 keep broader fidelity review; WF1/P19/P20 keep
+workspace and manual integration gates.
+
+### Inventory and limits
+
+At revision `7791d0bec`, a read-only structural inventory covered all 47
+active art prompt-template text files and 6,047 art assemblies in eight
+groups, excluding archives. All assembly template references were inside
+that template inventory; 44 different files were referenced. The scan
+counted declared fields and tokens, not the semantic correctness of every
+piece or rendered result. The separate video pipeline has 102 animation
+assemblies and its own MiniMax prompt template; it is not included in the
+6,047 still-art count.
+
+The art assemblies include 726 Edit, 293 Alpha, 516 Head, 301 Hair, 463
+Motion, 609 Pose, 490 Armor, 750 Clothing, 674 Showcase and 971 Scene
+records, plus 174 card, 16 brand, 32 Polish and 32 Final records. These are
+schema stage counts, not a one-to-one mapping to phase folders: Layers, for
+example, can use the Pose stage. Of all assemblies, 4,874 declare named
+`components` with 30,474 values: 25,755 piece paths and 4,719 literals.
+Another 764 use the single `component` form. These counts do not include
+defaults or identity-derived values.
+
+There are 15 existing Edit policy JSON files, including separate result
+policies for clearing props while retaining or removing jewelry. Shared
+appearance, pose and background pieces already live under `reference/`;
+lighting, camera/framing and figure pieces live under `studio/`. The
+[art-data reference](../../data/art/README.md#pieces-that-build-on-pieces-extends)
+owns their current composition rules. Piece `tags` are descriptive metadata,
+not prompt instructions; a template token is a separate insertion point.
+
+### Current options versus the proposed addition
+
+Today an assembly may select one path or literal for a supported component
+slot; a derived piece can `extends` a base and add or replace a field.
+This can tailor one assembly without editing the shared base, but every
+assembly selecting the derived piece inherits it. `+literal` in a component
+is a specific default/other-field extension mechanism, not a general way to
+append to that same slot's selected file. Gaze and expression have special
+override behavior; other fields must not be assumed equivalent. A template
+must actually emit a token for the selected slot. Optional template lines
+are omitted when their tokens are absent; schema-valid arbitrary slot names
+are not proof that their text appears.
+
+**Broader recommendation for review:** make small, optional **supplemental policy
+slots** at the meaningful positions in each selected template family, so
+an assembly can keep its existing piece and add a user-authored refinement.
+The selected WFC3 implementation supports explicit anchor-based use beyond
+Edit; family-specific source fidelity remains open. Use existing pieces and
+derived policies when they already solve a case; do not make a new workflow
+for every detail. Only selected, nonempty refinements should contribute.
+No placeholder instruction should reach a prompt or graph; an unused
+refinement must leave current output unchanged.
+
+### Candidate attachment map
+
+The names below are **logical policy areas**, not a promise that every
+template has each slot. The [custom policy contract](../../data/art/README.md#custom-policies-across-phases)
+describes implemented selection and anchor behavior; semantic choices remain
+specific to each family.
+
+| Area and user intent | Existing attachment examples | Candidate custom tokens, position and limitation |
+| --- | --- | --- |
+| Edit task and result, including objects to clear | `EDIT_TASK`, `RESULT`, and sometimes `RESULT_OUTFIT` in ordered Edit/Alpha | `CUSTOM_EDIT_TASK`, `CUSTOM_RESULT` beside those sections; explicit selection enables additive policies. Do not equate remove-props with remove-jewelry. |
+| Pose, view and gesture | `VIEW`, `GESTURE`, or `POSE` | `CUSTOM_VIEW`/`CUSTOM_POSE` and `CUSTOM_GESTURE` beside their matching section. Studies and motion use different meanings; motion `BODY` is not a figure description. |
+| Background, light and camera | `BACKGROUND`, `LIGHTING`, `PHOTO_STYLE`, `CAMERA`, `FRAMING` | `CUSTOM_BACKGROUND`, `CUSTOM_LIGHTING`, `CUSTOM_PHOTO_STYLE`, `CUSTOM_CAMERA`/`CUSTOM_FRAMING` at matching sections. Many Studies and ordinary Scene templates lack distinct lighting or camera tokens. |
+| Likeness and identity | `LIKENESS`, `FACE_POLICY`, identity-derived `FIGURE` and key-detail blocks | `CUSTOM_LIKENESS` beside preservation; distinguish temporary edits from permanent identity and avoid duplicating split key blocks. |
+| Figure and skin | `BODY`, `BUST`, `NECK_SHOULDERS`, `SKIN_EDIT`, or `FIGURE` | `CUSTOM_FIGURE`, `CUSTOM_BUST`, `CUSTOM_SKIN` beside applicable text. Meanings differ by family and sex; do not replace identity or source-preservation choices implicitly. |
+| Hair, eyes and expression | `HAIR_POLICY`, `HAIR_CHANGE`, `EYE_DETAIL`, `GAZE`, `EXPRESSION`, `FACE_POLICY` | `CUSTOM_HAIR`, `CUSTOM_EYES`, `CUSTOM_GAZE`, `CUSTOM_EXPRESSION` beside matching detail. Gaze/expression have special overrides; later stages may lack a separate hair or eye-color token. |
+| Clothing, layers and accessories | `WEARING`, `UNDERLAYER`, `HEADWEAR`, `ARMS`, `JEWELRY`, `BACK`, `LEGS_FEET`, `HOLDING` | `CUSTOM_WEARING`, `CUSTOM_LAYER`, `CUSTOM_ACCESSORIES` beside the selected item. Layer-preservation can expose only `UNDERLAYER`; distinguish preserve, adapt and replace. |
+| Setting, effects and companions | `BACKGROUND`, `REALM`, `EFFECTS`, `COMPANION`, `EYE_EFFECT` | `CUSTOM_SETTING`, `CUSTOM_EFFECTS`, `CUSTOM_COMPANION` in the matching section. Do not insert human wardrobe assumptions into dragon, card or brand templates. |
+| Negative instructions | Matching `*_NEG` slots; card `overrides.negativeAdd`/`negativeRemove` | A targeted `CUSTOM_<AREA>_NEG` where supported, not one uncontrolled global list. Keep concise; templates also have static negatives, and FireRed may expose only positive text. |
+| Finish and video | Finish uses `KEEP_LINE`; video uses `LOOK`, `TIMELINE`, `CAMERA`, `WORLD`, `CONSTRAINTS` and look negatives | Explicit anchor selection supports compatible finish and video refinements, not automatic inheritance; MiniMax does not consume negatives. |
+
+The ordered Edit and Alpha reference shells deduplicate exact selected-piece
+negative phrases in template order; that is not a general guarantee for
+other shells or static negatives. A full semantic review of each family,
+source wording, existing defaults and actual generated text remains P15/P21.
+
+### Scope, storage and precedence to decide
+
+| Scope | Existing or candidate home | Selection and blast radius |
+| --- | --- | --- |
+| General reusable | Existing subject-appropriate `edits/policies/`, `reference/`, `studio/` or wardrobe piece home; a clearly named custom subfolder is a proposal | Explicitly selected by an assembly; shared changes affect every consumer. Promote wording only after reuse is desired. |
+| Character-specific | Existing `heroes/<group>/.../<hero>/` piece home | An assembly selects the piece. Distinguish an enduring identity feature from a workflow-only instruction; do not alter identity globally for a one-off edit. |
+| One set/workflow | Literal in the selected assembly today, or a separately selected narrowly scoped derived piece | A separate policy JSON cannot simply be dropped into `_sets`: the validator treats JSON there as assembly cards. A change affects that assembly's next generated output, not other sets. |
+| One run or private wording | No approved general private overlay/storage contract yet | Propose an opt-in, local/job-level source only after deciding storage, validation, provenance, recovery and promotion with the user and, where needed, Harbor. A Git-ignored source alone does not make generated outputs private. |
+
+Proposed default: shared baseline and existing selected components remain
+unchanged; explicitly selected supplemental text is inserted adjacent to its
+target. Whether multiple general/character/set/job refinements stack, replace,
+or require explicit ordering is **not decided**. Conflicting preserve/replace
+instructions, selection collisions, missing files and unsupported insertion
+points must be visible rather than silently dropped or auto-resolved. Show
+the selected scope and effective order before any publication.
+
+Tracked art data, generated prompt files and repository workflow graphs can
+all contain the supplied text; deployed graphs can contain it too. Existing
+output paths must not be assumed private, and manual/curated workflows and
+`prompts/_edit` sources must not be overwritten. Decide which material may be
+tracked or shared before generation. A private implementation must prevent
+leakage into Git, logs and receipts while preserving reproducible selection
+and safe recovery; its location and mechanism are not yet selected.
+
+### Example and decision gates
+
+For the Background Custom experiment, retain Basic's existing `RESULT` policy.
+One option available today is a separate derived result piece selected by
+that assembly, with user-authored extra clearing details. The proposed
+alternative is an optional result refinement adjacent to the existing result
+text, allowing the same base to stay selected. Neither option changes other
+assemblies unless they select the same custom piece. If the selected static
+assembly is regenerated, its existing prompt/graph changes; switching
+refinements interactively per render, without a new static graph, requires a
+separate job/UI contract and is not implemented.
+
+1. **User review:** the first Edit pilot and its selected areas are approved.
+   For broader expansion, choose per-assembly versus
+   reusable selection, storage/privacy and how simultaneous scopes interact.
+   Decide whether refinement appends, replaces, or allows explicit choices;
+   decide any contradiction checks without pretending subjective wording can
+   be classified perfectly. Neutral names are organizational, not a bypass
+   of content or publication boundaries.
+2. **P15/P21 mapping:** bind one selected `0_Edit` assembly and shell to
+   exact positive and negative positions and source intent; compare existing
+   defaults, aliases, optional lines and input roles. Keep all unselected
+   assemblies byte-identical.
+3. **WFC2 pilot / P16 later expansion:** add the smallest
+   schema/validator/generator/template support required. Test absent/empty,
+   one/multiple slots, scope isolation, missing references, incompatible
+   slots, ordering, conflicting policy behavior, negative handling and
+   unchanged existing output. No literal placeholder may be emitted.
+4. **Workflow proof:** verify exact positive/negative prompt and graph
+   fields, input role, output prefix and no unrelated graph changes for the
+   chosen engine. The workflow builder parses generated prompt blocks;
+   some engine-specific transformations apply. Preview writes, deployment
+   and backup separately. Never use composite refresh launchers as a
+   read-only prompt preview.
+5. **Acceptance and later expansion:** a user-approved bounded workspace
+   deployment and visual comparison are separate gates; a passing fixture
+   does not establish a good image. Only after the first slice is reviewed
+   map Alpha, Studies, Layers, Wardrobe, Scenes, Finish and video families.
+   Dynamic jobs, result lineage and eventual `zz_shots` replacement retain
+   their existing owners and do not follow automatically.
+
 ## Nov 25 phase organization reset
 
 The user selected a cross-phase organization pass before testing. Spine
@@ -2918,3 +3162,22 @@ while preserving historical image and finals references.
 ```text
 Let's also make sure x-head is covered as well - across the board.  Include this in all the other work as well.
 ```
+
+## Nov 25 custom policy direction - verbatim chat
+
+Coverage: WF1 owns this review proposal; WFC2 owns the selected pilot;
+P15/P21 own broader slot and order mapping, P16 later implementation,
+P19/P20 workspace and manual integration,
+and P11/P12 plus R16/R44 the input and lineage boundaries.
+
+<!-- markdownlint-disable MD013 -->
+````text
+Great - I think the framework is there to get the things I want - I may need to ask for placeholders for additional workflows and align them to existing approaches - and we can stay away from terms in the names of workflow that make sense to me, but cause issues with your ability to help.  Like if I did want to expand on the various having another more detailed 0_edit/0b_background workflow to have a result-clear-expanded that I could provide more things to clear, whether it's food items, hats, etc... we could sketch one of those out and I could update that one to be more detailed on what other things to clear in my own language?  Maybe it's more of a _Custom version result-clear-custom.json and what we could do with that thought is layer in various "custom" workflows and custom art files in various areas that I can provide my own custom hints for various tags that just refine all areas.  Including other custom policies for different tags?  I guess that's probably the way to handle the borderline is to figure out how we put together a framework to allow custom art files, get them wired up and you just put placeholder text for me to write directly?  Is that a solid concept on how to draw the right separation?  Especially in 0_Edit where I am learning how to get results - which may carry forward to having custom in other stages as well.  OR figure out how to write in an optional custom type tag that I can provide in different areas across the board?  Something that doesn't force so many additional workflows, but I could take any given workflow there's be a place for different custom tags - whether it be lighting, camera position, results, body, eyes, etc... and I could still re-use existing tasteful things by default, but have options in certain sets for specific characters to provide additional information that fits into the right spot in the generated prompt?  That's an idea to think about how within our current model we can do that.  Then I have some freedom doesn't force me to change a global art, but in a set I can add in some?
+
+Why don't you analyze the entire suite of files and figure out where we could have custom policies that in any given set I could provide that support primary tags as it doesn't have to be every single one and we can have a docs/plan I can review on how to support custom art policies that attach to the right places in the generated prompts and ultimately the workflow.  Which tags do they tie to, where to store them - maybe general ones for me and also specifiic ones that might for a specific workflow in a specific set for a specific character.
+
+I like the proposal in general, but let's create a new 0_Edit/0b_Background/ xxxx_Custom workflow and wire up a few policies around lighting, body, result, wearing and a few others ... create the custom policies and let's see how it works in practice.
+
+Can you help me construct some of the custom policies in a way that adapt the workflow in the sense of how we normally are doing things for the background, like changing camera angle, lighting, body, etc.... filling in each custom policy so I can see how it chanes from the original background.  Maybe hair color, body shape, skin tone.   So it's not just a blank slate for me.  Basically transforming things from the normal workflow to something we want to adjust, what she's holding, maybe applying new attributes.  Basically, how the custom policies can transform the image.  Take each one and put in some example that helps me figure it out.  Then, I'd also like to figure out how that applies to 1_Prime and future phases.   I just need to see how each custom tag can be applied in all stages.  Not just a policy for edit, but overall.  I know we focused on edit, but my mind wants to see the lager implication of how it all fits together and so if I want a standard policy to apply beyond edit, how does that work.  Say, I want the standard body details, skin tone or additional eye liner to be applied across multiple characters and not have to repeat it.  How do I do that?  For now, the policies seems to be in edits, but I also want to see the larger set.  While I appreciate we focus on edits as that's where I likely enforce most of them.  How does the framework look when I want to force or drive things in all the later phase?  Please implement that full stack on all phase and then I can review tomorrow.  I just want to see how it applies beyond edit and to any tag or attribute in the schema.
+````
+<!-- markdownlint-enable MD013 -->

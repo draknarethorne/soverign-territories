@@ -1,0 +1,17 @@
+{
+  "id": "wardrobe/jewelry/bracelets/charm-bracelet",
+  "kind": "jewelry",
+  "name": "Charm Bracelet",
+  "description": "a delicate {{METAL}} charm bracelet with small travel charms",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "jewelry",
+    "portfolio",
+    "bracelets"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

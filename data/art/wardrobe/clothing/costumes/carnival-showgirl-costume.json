@@ -1,0 +1,17 @@
+{
+  "id": "wardrobe/clothing/costumes/carnival-showgirl-costume",
+  "kind": "wearing",
+  "name": "Carnival Showgirl Costume",
+  "description": "a {{PRIMARY}} carnival showgirl costume: a rhinestone-studded high-cut bodysuit with a plunging neckline, a towering feathered back-piece and feathered arm cuffs",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "portfolio",
+    "female",
+    "costumes"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

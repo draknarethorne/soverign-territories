@@ -19,13 +19,12 @@
     "photo_style": "data/art/studio/photography/beauty-85mm.json",
     "camera": "data/art/studio/framing/pullback-full-film-still.json",
     "edit_task": "data/art/edits/enhance/clear-props.json",
-    "result_outfit": "data/art/reference/wardrobe/two-piece-source-colors.json",
+    "result_outfit": "data/art/edits/variants/plus-two-piece-same-fabric.json",
     "result": "data/art/edits/policies/result-clear-props-and-jewelry.json",
-    "bust": "data/art/studio/figure/full-bust-natural.json",
+    "bust": "data/art/edits/variants/figure-bust.json",
     "body": "{{FIGURE_FRAME}}",
     "likeness": "data/art/reference/appearance/preserve-face-shape.json",
-    "wearing": "data/art/reference/wardrobe/two-piece-source-colors.json",
-    "eye_detail": "data/art/studio/photography/eye-definition-wide-open.json",
+    "eye_detail": "data/art/edits/variants/enhance-eye-definition.json",
     "face_policy": "data/art/reference/appearance/preserve-face-expression-makeup.json"
   },
   "notes": "Supported non-explicit Enhance Plus adaptation with a directly selected replacement outfit. Source anatomical instructions are excluded. Character audition selects the identity frame and identity appearance. The neutral figure detail and output need visual review. Repository-only Sister audition; appearance choices and result need review."

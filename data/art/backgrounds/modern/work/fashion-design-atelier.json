@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/work/fashion-design-atelier",
+  "kind": "background",
+  "name": "Modern: fashion design atelier",
+  "description": "a bright fashion design atelier with dress forms, bolts of fabric, sketches pinned to a board and a large cutting table",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "work"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

@@ -1,0 +1,9 @@
+{
+  "id": "edit-policy-pose-custom-view",
+  "kind": "custom-policy",
+  "name": "Pose Custom: view",
+  "target": "view",
+  "compatibleStages": ["edit"],
+  "description": "Place her right hand on her hip; her left hand hangs relaxed at her side.",
+  "negatives": ["hidden hands"]
+}

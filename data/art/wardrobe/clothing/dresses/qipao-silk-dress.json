@@ -1,0 +1,17 @@
+{
+  "id": "wardrobe/clothing/dresses/qipao-silk-dress",
+  "kind": "wearing",
+  "name": "Qipao Silk Dress",
+  "description": "a fitted {{PRIMARY}} silk qipao with a mandarin collar, {{METAL}} embroidered blossoms, cap sleeves and high side slits",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "portfolio",
+    "female",
+    "dresses"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

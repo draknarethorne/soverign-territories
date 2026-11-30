@@ -1,0 +1,42 @@
+=== Angelica Prime · Scene (Outfit + Effects): Backstage: BetweenTakes (group: Scene, complete from the A-pose) — Edit (img2img) ===
+Incoming image: an A-pose of Angelica Prime (chosen hair). Apply the outfit, casting effect, and full scene together; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
+
+Critical details - these must be clearly visible:
+Hair: soft champagne-blonde hair with warm honey lights, silky and luminous.
+Bust: very large, full and naturally rounded bust, softly enhanced - breasts lifted and centred with a gentle push-up-bra style contour, forming a narrow décolletage; soft, naturally rounded shape throughout; hard nipples, realistic skin texture and natural, anatomically accurate detail.
+Eyes: clear light-grey irises with radiating soft-gold striations and a pale champagne limbal ring.
+Skin: fair warm-neutral complexion with a soft golden undertone, evenly toned and luminous.
+
+Fit the outfit closely to the body in the incoming image, following her contour at the bust, waist, hips and legs unless this prompt says otherwise: the garment supports and lifts the bust like a well-made structured bodice or a push-up, shaping it into a full, firm, rounded form with a crisp, clearly defined cleavage at the centre; the waist is defined and the hips follow their natural curve, as a real fitted garment on her body would.
+
+Wearing a Soft Pearl White straight-cut column gown in smooth satin, narrow shoulder straps, a high round neck and a clean unbroken line to the floor, gold brooch at the waist, the neckline, cuffs and hem embroidered with a single white feather within a plain ring in gold; clean, with a quiet shine.
+
+Headwear: a slim silver circlet resting on the brow, set with a small gold gem, the hair flowing freely beneath it, a single white feather within a plain ring rising at the centre of the brow, set with a gold gem; clean, with a quiet shine.
+
+Jewelry: a simple gold necklace and small matching earrings, the pendant and the earrings echoing a single white feather within a plain ring, each set with a small gold gem.
+Back: a pair of large pearl-white feathered wings, softly layered, each feather edged in warm champagne gold at the tip.
+Legs & feet: bare feet, fine gold anklets.
+
+A candid high-fashion editorial shot, dynamic natural movement, confident glamour posing. Light breeze. 3/4 back to the camera, weight shifted onto one leg, spine gently curved, showing the line of the back. turned over the shoulder toward the camera, chin slightly down. eyes to camera. alluring, confident; lips slightly parted; expressive, sultry brows. one hand at the hip, the other relaxed; glancing back over the shoulder, mid-motion.
+
+Holding a few loose script pages.
+
+Between takes: a candid, relaxed moment on set, laughing over the shoulder toward the camera, the costume real and slightly lived-in. No magic effects; the costume is real wardrobe. The wings are a practical costume rig, the harness straps faintly visible at the shoulders.
+
+Eyes: natural clear light-grey irises, exactly as in the incoming image, calm and clear with crisp catchlights.
+
+Environment: a fantasy film set between takes: a half-built painted stone wall with raw plywood and scaffolding visible behind it, large film lights on stands, sandbags, cables across the floor and an unmanned cinema camera on a dolly.
+
+Setting: behind the scenes of a fantasy production, photographed as a candid on-set still - the character in full costume among real, contemporary production surroundings: lights, stands, cables, mirrors and racks; the costume is real wardrobe, any wings or props are visibly practical rigs.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, blue eyes, green eyes, brown eyes, hazel eyes, amber eyes, red eyes, violet eyes, bald, shaved head, thinning hair, tanned skin, bronze skin, sun-weathered skin, ruddy skin, magic effects, glowing effects, fantasy creatures, dragons, other people, flat chest, small bust, narrow bust, flattened breasts, drooping breasts, sagging bust, low-hanging breasts, wide-set breasts, wide cleavage gap, reduced bust size, breasts spread apart, separated breasts, gap between breasts, widely spaced bikini cups, text, wording, watermark, logo.

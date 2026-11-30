@@ -1,0 +1,9 @@
+{
+  "id": "edit-policy-cleanup-custom-skin-edit",
+  "kind": "custom-policy",
+  "name": "Cleanup Custom: skin",
+  "target": "skin_edit",
+  "compatibleStages": ["edit", "alpha", "pose", "head", "hair", "motion", "armor", "clothing", "showcase", "scene", "polish", "final"],
+  "description": "Soften temporary blemishes and tan lines while keeping natural pores and texture.",
+  "negatives": ["airbrushed plastic skin"]
+}

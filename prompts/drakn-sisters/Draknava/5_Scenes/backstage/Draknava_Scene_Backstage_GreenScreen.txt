@@ -1,0 +1,39 @@
+=== Draknava Thorne · Scene (Outfit + Effects): Backstage: GreenScreen (group: Scene, complete from the A-pose) — Edit (img2img) ===
+Incoming image: an A-pose of Draknava Thorne (chosen hair). Apply the outfit, casting effect, and full scene together; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
+
+Critical details - these must be clearly visible:
+Hair: soft silvery ash hair, soft and sultry with a breezy, airy sheen, flowing, noticeable seafoam pearlescent streaks swept in one direction along the lengths as if carried by a breeze, bright against the base colour and catching the light, tone-on-tone dimension.
+Bust: very full, generous, heavy bust with a soft natural weight and a gentle outward swell, broad natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; large nipples; realistic skin texture and natural, anatomically accurate detail.
+Eyes: silver-grey irises with radiating pale jade striations and a deep slate limbal ring.
+Skin: light sun-kissed fair tan complexion, evenly tanned.
+
+Fit the outfit closely to the body in the incoming image, following her contour at the bust, waist, hips and legs unless this prompt says otherwise: the garment supports and lifts the bust like a well-made structured bodice or a push-up, shaping it into a full, firm, rounded form with a crisp, clearly defined cleavage at the centre; the waist is defined and the hips follow their natural curve, as a real fitted garment on her body would.
+
+Wearing an ornate floor-length dawn gown of Windswept Jade and gossamer-silver silk with a fitted bodice embroidered with polished nickel feathers and swirling wind-lines, a high collar of layered feather-cut plates, long sleeves of sheer silver gauze, and a skirt of layered scarves and streaming ribbons that spiral upward around her; sweetheart neckline.
+
+Headwear: a polished nickel circlet with a pair of swept-back feather wings at the temples.
+
+Jewelry: a polished nickel feather collar with jade stones, long feather earrings, polished nickel armlets.
+Legs & feet: bare feet with fine polished nickel anklets.
+
+An action shot of a ready defensive stance. Light breeze. knees bent, weight low and centred, one foot forward. level, watching the camera. steady, watchful eyes to camera. wary and composed. the weapon held across the body in a guard, the free hand forward and open.
+
+Green-screen take: holding a strong action pose against the green cyclorama, evenly lit for compositing; every effect will be added in post, so none is shown. No magic effects; the costume is real wardrobe.
+
+Eyes: natural silver-grey irises, exactly as in the incoming image, calm and clear with crisp catchlights.
+
+Environment: a large green-screen stage with a seamless green cyclorama and tracking markers, a lighting grid overhead, soft even key lights and a few apple boxes on the floor.
+
+Setting: behind the scenes of a fantasy production, photographed as a candid on-set still - the character in full costume among real, contemporary production surroundings: lights, stands, cables, mirrors and racks; the costume is real wardrobe, any wings or props are visibly practical rigs.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, blue eyes, green eyes, brown eyes, hazel eyes, amber eyes, red eyes, violet eyes, bald, shaved head, thinning hair, pale skin, fair skin, washed-out skin, magic effects, glowing effects, fantasy creatures, dragons, other people, flat chest, small bust, narrow bust, flattened breasts, drooping breasts, sagging bust, low-hanging breasts, wide-set breasts, wide cleavage gap, reduced bust size, breasts spread apart, separated breasts, gap between breasts, widely spaced bikini cups, text, wording, watermark, logo.

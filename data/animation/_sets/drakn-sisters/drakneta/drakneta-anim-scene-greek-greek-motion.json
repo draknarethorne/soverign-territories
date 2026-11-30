@@ -1,0 +1,38 @@
+{
+  "animId": "drakneta-anim-scene-greek-greek-motion",
+  "kind": "animation",
+  "name": "GreekMotion",
+  "heroArt": "data/art/heroes/drakn-sisters/drakneta-thorne.json",
+  "source": {
+    "artCard": "data/art/_sets/drakn-sisters/drakneta/5_Scenes/themes/drakneta-scene-greek.json",
+    "image": "Drakneta_Qwen_Scene_Greek_00001_.png"
+  },
+  "look": "data/animation/looks/card-art.json",
+  "actions": [
+    {
+      "motion": "data/animation/motions/themes/greek/temple-glints.json",
+      "seconds": 2.5,
+      "transition": "flow",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/god-rays-shift.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/elements/lightning-crackles.json",
+      "transition": "blend",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/sparkles-shimmer.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/ambient/clouds-race.json",
+      "transition": "settle"
+    }
+  ],
+  "template": "data/animation/_templates/video-minimax.txt",
+  "notes": "Scene in motion, built only from reusable pieces: a scene motion, the hero's element and ambient world effects."
+}

@@ -63,9 +63,17 @@ SHOWCASE_STUDIO = {"armor-stand", "runway-flair"}
 SHOWCASE_ELEMENTAL = {"elemental-casting", "elemental-dance", "spell-calling", "mirror-spirit", "ancestral-fire", "earthen-casting",
                       "spirit-dance", "stone-ward", "totem-calling"}
 PHOTO_MOODS = {
-    "glamour": ["catwalk", "grand-staircase", "rooftop-sunset", "portrait-closeup"],
-    "romantic": ["bed-sitting", "bed-lying", "window-light", "beach-sunset"],
-    "daily": ["beach-walk", "city-street", "bathroom-selfie", "cafe-table", "poolside"],
+    "glamour": ["catwalk", "grand-staircase", "rooftop-sunset", "portrait-closeup", "infinity-pool"],
+    "romantic": ["bed-sitting", "bed-lying", "window-light", "beach-sunset", "orchard-blossom"],
+    "daily": ["beach-walk", "city-street", "bathroom-selfie", "cafe-table", "poolside", "morning-coffee", "downtown-stroll",
+              "park-bench", "lakeside-dock"],
+    # The generic Female "Model Portfolio" moods.
+    "fashion": ["runway-walk", "runway-finale", "red-carpet", "gallery-opening", "street-style"],
+    "fitness": ["yoga-flow", "gym-session", "trail-hike"],
+    "travel": ["airport-lounge", "ski-lodge", "waterfall", "sailboat", "lavender-field", "villa-balcony", "santorini-terrace",
+               "overwater-villa", "desert-dunes"],
+    "work": ["news-anchor", "corner-office", "diner-waitress", "parlor-maid", "flight-attendant", "design-atelier"],
+    "evening": ["date-night", "wine-bar", "ballroom-gown", "casino-night", "hotel-suite", "cocktail-lounge"],
 }
 
 
@@ -78,15 +86,23 @@ def showcase_family(art_id):
         return ["celestial"]
     if rest.startswith("editorial-"):
         return ["editorial"]
+    if rest.startswith("backstage-"):
+        return ["backstage"]
     if rest in SHOWCASE_STUDIO:
         return ["studio"]
     return ["elemental"] if rest in SHOWCASE_ELEMENTAL else []
 
 
+# Scene ids '<hero>-scene-<prefix>-<name>' file under the prefix's folder in any set (modern/backstage for every hero,
+# the rest mostly for the generic Female "Model Portfolio").
+SCENE_PREFIX_FAMILIES = ("modern", "backstage", "life", "genre", "world", "nightlife", "work")
+
+
 def scene_family(art_id, group):
     rest = art_id.split("-scene-", 1)[1] if "-scene-" in art_id else art_id
-    if group != "drakn-sisters" and rest.startswith("modern-"):
-        return ["modern"]
+    prefix = rest.split("-", 1)[0]
+    if prefix in SCENE_PREFIX_FAMILIES and "-" in rest:
+        return [prefix]
     if group not in SCENE_GROUPS:
         return []
     if rest.removeprefix("staged-") in THEMES:

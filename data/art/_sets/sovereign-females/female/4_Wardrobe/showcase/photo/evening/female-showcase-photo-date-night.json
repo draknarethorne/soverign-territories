@@ -1,0 +1,28 @@
+{
+  "artId": "female-showcase-photo-date-night",
+  "kind": "base-set",
+  "stage": "showcase",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio: DateNight",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/dresses/date-night-dress.json",
+    "pose": "data/art/motion/romantic/sultry-over-shoulder.json",
+    "background": "data/art/backgrounds/modern/dining/candlelit-fine-dining.json",
+    "framing": "data/art/studio/shots/three-quarter.json",
+    "realm": "data/art/realms/modern.json",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "holding": "data/art/wardrobe/props/modern/red-wine-glass.json",
+    "jewelry": "data/art/wardrobe/jewelry/necklaces/lariat-y-necklace.json",
+    "makeup": "data/art/cosmetics/makeup/dramatic/smoky-eye.json"
+  },
+  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-photo-human.txt",
+  "denoise": "~0.6-0.8",
+  "output": "prompts/sovereign-females/Female/4_Wardrobe/showcase/photo/evening/Female_Showcase_Photo_DateNight.txt",
+  "notes": "MODEL PORTFOLIO (evening): a posed outfit check in a real location to test the identity; not a character.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Wine Red",
+      "metal": "gold"
+    }
+  }
+}

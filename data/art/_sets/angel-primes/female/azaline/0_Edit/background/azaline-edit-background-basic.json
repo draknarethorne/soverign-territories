@@ -15,7 +15,7 @@
     "edit_task": "data/art/edits/background/clean-seamless.json",
     "result": "data/art/edits/policies/result-clear-props-and-jewelry.json",
     "key_block": "Critical details:",
-    "bust": "data/art/studio/figure/full-bust-natural.json",
+    "bust": "data/art/edits/variants/figure-bust.json",
     "body": "{{FIGURE_FRAME}}",
     "skin_edit": "data/art/reference/appearance/preserve-skin-tone.json",
     "likeness": "data/art/reference/appearance/preserve-features.json",

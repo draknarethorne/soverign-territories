@@ -1,0 +1,28 @@
+=== Alpha Female · Video: HeroShot (group: Video) — MiniMax H3 image-to-video ===
+Source image: Female_Qwen_Scene_Genre_Moonwalk_00001_.png
+Format: reel
+Length: 6
+
+----------------------------------------------------------------
+prompt:
+
+Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
+
+Scene: The first frame shows Alpha Female, wearing a fitted modern Arctic White astronaut suit with a silver helmet collar ring, in a grey lunar plain of fine dust and soft craters under a black sky.
+
+Timeline:
+[0s-3s] Motion: She walks toward the camera with a confident runway stride, hips swaying and shoulders loose, then stops and holds a pose with a slight turn of the head; at the same time, fine dust motes float through slanting shafts of light, glowing and tumbling slowly in the still air.
+[3s-6s] Motion: As the previous motion settles, she holds the pose for a heartbeat, then breaks into a real, delighted laugh, shoulders loosening, hair swaying, relaxing out of the pose as if the photo has just been taken, and glances back at the camera.
+
+World: The set is alive around her: the atmosphere drifts through the light and a wind machine stirs her hair and costume.
+
+The camera slowly orbits a quarter turn around her, starting slightly to one side and finishing on the other, revealing the setting behind her; smooth and continuous, her full figure stays in frame.
+
+Audio: an awe-struck ambient synth score; no speech
+
+Keep her face, hair, outfit, body proportions and the setting exactly as in the first frame; no new people, no cuts, smooth natural motion, no text, no subtitles, no logos.
+
+----------------------------------------------------------------
+negative prompt:
+
+cartoon, anime, painting, 3d render, plastic skin, morphing face, flicker

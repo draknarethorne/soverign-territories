@@ -1,0 +1,17 @@
+{
+  "id": "wardrobe/clothing/dresses/latin-dance-dress",
+  "kind": "wearing",
+  "name": "Latin Dance Dress",
+  "description": "a {{PRIMARY}} Latin dance dress with a halter neckline, an open back and an asymmetric high-slit skirt edged in swinging fringe",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "portfolio",
+    "female",
+    "dresses"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

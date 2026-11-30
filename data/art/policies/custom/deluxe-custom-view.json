@@ -1,0 +1,9 @@
+{
+  "id": "edit-policy-deluxe-custom-view",
+  "kind": "custom-policy",
+  "name": "Deluxe Custom: view",
+  "target": "view",
+  "compatibleStages": ["edit"],
+  "description": "Cross her ankles and turn her knees slightly toward the camera.",
+  "negatives": ["stiff posture"]
+}

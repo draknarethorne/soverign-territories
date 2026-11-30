@@ -1,0 +1,33 @@
+{
+  "animId": "draknoxa-anim-scene-wayfarer-wayfarer-motion",
+  "kind": "animation",
+  "name": "WayfarerMotion",
+  "heroArt": "data/art/heroes/drakn-sisters/draknoxa-thorne.json",
+  "source": {
+    "artCard": "data/art/_sets/drakn-sisters/draknoxa/5_Scenes/realm/draknoxa-scene-wayfarer.json",
+    "image": "Draknoxa_Qwen_Scene_Wayfarer_00001_.png"
+  },
+  "look": "data/animation/looks/card-art.json",
+  "actions": [
+    {
+      "motion": "data/animation/motions/elements/venom-coils.json",
+      "seconds": 2.5,
+      "transition": "flow",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/clouds-race.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/ambient/dust-motes-glow.json",
+      "transition": "blend"
+    },
+    {
+      "motion": "data/animation/motions/magic/eyes-glow.json",
+      "transition": "settle"
+    }
+  ],
+  "template": "data/animation/_templates/video-minimax.txt",
+  "notes": "Scene in motion, built only from reusable pieces: a scene motion, the hero's element and ambient world effects."
+}

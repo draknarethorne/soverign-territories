@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/backstage/makeup-vanity-dressing-room",
+  "kind": "background",
+  "name": "Backstage: makeup vanity in a dressing room",
+  "description": "a backstage dressing room with a long makeup vanity framed by round bulb lights, brushes, palettes and hair tools spread on the counter, a garment rack of costume pieces and a folding director's chair, warm practical light",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "backstage"
+  ],
+  "notes": "Not canon. Behind-the-scenes production setting; pair with components.realm = realms/backstage.json."
+}

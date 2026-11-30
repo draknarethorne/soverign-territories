@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/genre/adventure/jungle-temple-ruins",
+  "kind": "background",
+  "name": "Genre: jungle temple ruins",
+  "description": "overgrown jungle temple ruins, carved stone steps swallowed by roots and vines, shafts of light through the canopy",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "genre",
+    "adventure",
+    "not-canon"
+  ],
+  "notes": "Not canon. Genre photoshoot location; pair with components.realm = realms/genre.json."
+}

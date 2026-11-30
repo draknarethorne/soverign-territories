@@ -3,7 +3,7 @@
   "kind": "motion",
   "name": "Stones lift",
   "seconds": 2.5,
-  "beat": "Stones and loose earth lift from the ground and orbit slowly around {{her}} as dust drifts off them.",
+  "beat": "Stones and loose earth lift from the ground and orbit slowly around {{him}} as dust drifts off them.",
   "audio": "a deep rumble and grinding stone",
   "tags": [
     "element",

@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/rural/mountain-trail-overlook",
+  "kind": "background",
+  "name": "Modern: mountain trail overlook",
+  "description": "a rocky hiking-trail overlook high in the mountains, a sweeping green valley below, wildflowers and a clear sky",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "rural"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

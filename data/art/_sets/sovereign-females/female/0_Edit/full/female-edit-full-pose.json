@@ -1,0 +1,32 @@
+{
+  "artId": "female-edit-full-pose",
+  "kind": "base-set",
+  "stage": "edit",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "template": "data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt",
+  "output": "prompts/sovereign-females/Female/0_Edit/full/Female_Edit_Full_Pose.txt",
+  "denoise": "~1.0",
+  "edit_name": "Full Pose",
+  "components": {
+    "view": "data/art/edits/variants/pose-over-shoulder.json",
+    "background": "data/art/reference/background/preserve-scenery.json",
+    "lighting": "data/art/studio/lighting/neutral-frontal.json",
+    "photo_style": "data/art/studio/photography/beauty-85mm.json",
+    "camera": "data/art/studio/framing/pullback-selected-pose-film-still.json",
+    "edit_task": "data/art/edits/full/extension-selected-pose.json",
+    "result": "data/art/edits/policies/result-clear-props-and-jewelry.json",
+    "key_block": "Critical details:\nHair: {{HAIR}}",
+    "key_after_bust": "Eyes: {{EYE}}\nSkin: {{SKIN}}",
+    "bust": "data/art/edits/variants/figure-bust.json",
+    "hair": "data/art/edits/policies/hair-preserve.json",
+    "eye": "data/art/reference/appearance/preserve-eye-color.json",
+    "skin": "data/art/reference/appearance/preserve-skin-tone.json",
+    "body": "data/art/edits/variants/figure-body-runway.json",
+    "likeness": "data/art/reference/appearance/preserve-face-shape.json",
+    "wearing": "data/art/edits/variants/outfit-continuation.json",
+    "eye_detail": "data/art/studio/photography/eye-definition.json",
+    "face_policy": "data/art/reference/appearance/preserve-face-makeup.json",
+    "expression": "data/art/motion/expressions/playful/knowing-smirk.json"
+  },
+  "notes": "Variant ladder trial: Full plus over-shoulder re-pose, selected-pose pull-back, knowing smirk, eye definition and face-shape likeness. Untested option; trim after visual review."
+}

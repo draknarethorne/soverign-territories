@@ -1,0 +1,9 @@
+{
+  "id": "edit-policy-background-custom-wearing",
+  "kind": "custom-policy",
+  "name": "Background Custom: wearing",
+  "target": "wearing",
+  "compatibleStages": ["edit", "alpha", "pose", "head", "hair", "motion", "armor", "clothing", "showcase", "scene", "polish", "final"],
+  "description": "Use matte fabric with a clean, tailored silhouette and no visible logos.",
+  "negatives": ["visible logos"]
+}

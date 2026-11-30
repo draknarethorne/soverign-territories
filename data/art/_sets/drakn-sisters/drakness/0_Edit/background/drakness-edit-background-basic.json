@@ -7,7 +7,11 @@
   "output": "prompts/drakn-sisters/Drakness/0_Edit/background/Drakness_Edit_Background_Basic.txt",
   "denoise": "~0.9",
   "edit_name": "Character Background Basic",
-  "keyDetails": ["hair", "eyes", "skin"],
+  "keyDetails": [
+    "hair",
+    "eyes",
+    "skin"
+  ],
   "components": {
     "view": "data/art/reference/pose/preserve-clear-hands.json",
     "background": "data/art/backgrounds/studio/light-grey-seamless.json",
@@ -15,7 +19,7 @@
     "photo_style": "data/art/studio/photography/beauty-85mm.json",
     "edit_task": "data/art/edits/background/clean-seamless.json",
     "result": "data/art/edits/policies/result-clear-props-and-jewelry.json",
-    "bust": "data/art/studio/figure/full-bust-natural.json",
+    "bust": "data/art/edits/variants/figure-bust.json",
     "body": "{{FIGURE_FRAME}}",
     "likeness": "data/art/reference/appearance/preserve-face-shape.json",
     "wearing": "data/art/edits/policies/clothing-only-preserve-if-present.json",

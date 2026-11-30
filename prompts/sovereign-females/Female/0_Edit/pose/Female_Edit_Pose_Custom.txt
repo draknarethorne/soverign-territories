@@ -1,0 +1,45 @@
+=== Alpha Female - 0_Edit - Pose Custom: grounded three-quarter ===
+Incoming image: the user-selected source photo or selected generated image.
+Denoise ~0.9-1.0.
+
+----------------------------------------------------------------
+prompt:
+
+Pose: Show a relaxed three-quarter standing pose with both feet flat on the floor, spaced hip-width apart with a clear gap between them. Place the left foot half a foot-length forward and keep the forward knee softly bent. Both heels and all toes remain visibly planted on the studio floor, with the entire sole of each foot touching the floor from heel to toe. Keep the rear leg comfortably straight, arms relaxed and the face visible toward the camera.
+Place her right hand on her hip; her left hand hangs relaxed at her side.
+
+Background: An outdoor stone terrace at dusk with softly out-of-focus garden lights.
+Lighting: Soft dusk ambient light with a warm key light from the front-right that matches the terrace setting.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+
+Camera: A low three-quarter camera at hip height, angled slightly upward, with the full figure in frame.
+
+Edit the incoming image: Create a full-length pose audition of the same person. Change the pose and studio presentation only, following the selected pose and framing instructions.
+
+Result:
+Preserve the incoming clothing and accessories, if any, including their fabric, colors and coverage. Continue existing clothing naturally into any newly visible areas; do not select a replacement outfit or add accessories.
+Keep one person only, with realistic photographic detail and natural skin texture. Remove visible text, logos, watermarks and interface icons. Preserve visible hands, fingers and feet without duplicating limbs. Any newly visible details are synthesized, not recovered from the original.
+Keep the hand on her hip relaxed, fingers together and the thumb resting behind the waist.
+
+Body: Preserve visible body proportions and muscle definition, keeping the source physique unchanged.
+
+Likeness: Preserve the same person's recognizable face, expression, eye color and skin tone, with consistent facial features.
+
+Hair: Keep the incoming haircut and texture; change the hair color to warm chestnut brown with subtle caramel highlights.
+
+----------------------------------------------------------------
+negative prompt:
+
+tiptoe, raised heel, lifted foot, tucked foot, crossed legs, feet touching, unbalanced stance, hidden face,
+hidden hands,
+busy crowd,
+studio flash look,
+high-angle shot,
+changed identity,
+changed clothing, added accessories,
+clawed fingers,
+reshaped body, changed body proportions, exaggerated anatomy,
+altered facial features, changed eye color, changed skin tone,
+unnatural hair color,
+extra people, extra limbs, extra digits, deformed hands, text, watermark,
+logo.

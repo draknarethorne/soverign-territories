@@ -1,0 +1,12 @@
+{
+  "id": "motions/candid/serve-with-a-smile",
+  "kind": "motion",
+  "name": "Serve with a smile",
+  "seconds": 2,
+  "beat": "{{She}} steps in with a bright smile, balancing what {{she}} carries, and gives a playful little curtsy.",
+  "audio": "a cheerful jingle",
+  "tags": [
+    "candid",
+    "portfolio"
+  ]
+}

@@ -24,6 +24,12 @@
       "minProperties": 1,
       "additionalProperties": {"type": "string", "minLength": 1}
     },
+    "customAnchors": {
+      "type": "object",
+      "description": "Map a selected custom policy target to a positive template token when its name differs by stage.",
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"},
+      "additionalProperties": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}
+    },
     "overrides": {
       "type": "object",
       "additionalProperties": false,

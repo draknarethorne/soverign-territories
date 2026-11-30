@@ -18,12 +18,12 @@
       "transition": "flow"
     },
     {
-      "beat": "{{She}} lifts the staff and opens {{her}} free palm to the light as a sunburst halo blazes behind {{her}} and golden feathers of light lift from {{her}} mantle.",
+      "beat": "{{She}} lifts the staff and opens {{him}} free palm to the light as a sunburst halo blazes behind {{him}} and golden feathers of light lift from {{her}} mantle.",
       "seconds": 3,
       "transition": "blend"
     },
     {
-      "beat": "Lumira's great wings fill the windows and glow as it lowers its head toward {{her}}, and {{she}} turns a serene, radiant look to the camera.",
+      "beat": "Lumira's great wings fill the windows and glow as it lowers its head toward {{him}}, and {{she}} turns a serene, radiant look to the camera.",
       "seconds": 2.5,
       "transition": "settle"
     }

@@ -1,0 +1,16 @@
+{
+  "id": "wardrobe/props/modern/latte-cup",
+  "kind": "holding",
+  "name": "Latte Cup",
+  "description": "a ceramic latte cup with heart-shaped foam art held in both hands",
+  "compatibleStages": [
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "prop",
+    "portfolio",
+    "modern"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

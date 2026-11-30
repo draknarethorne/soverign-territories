@@ -1,0 +1,28 @@
+{
+  "artId": "female-scene-genre-action-showdown",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio Genre: ActionShowdown",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/costumes/tactical-action-suit.json",
+    "pose": "data/art/motion/action/crouch-ready.json",
+    "effects": "Action film still: crouched ready in the warehouse showdown, sparks raining down behind her.",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "background": "data/art/backgrounds/genre/action/warehouse-sparks-showdown.json",
+    "realm": "data/art/realms/genre.json",
+    "jewelry": "data/art/wardrobe/jewelry/rings/twisted-wire-ring.json",
+    "legs_feet": "data/art/wardrobe/footwear/boots/combat-boots.json",
+    "makeup": "data/art/cosmetics/makeup/dramatic/smoky-eye.json"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "output": "prompts/sovereign-females/Female/5_Scenes/genre/Female_Scene_Genre_ActionShowdown.txt",
+  "denoise": "~0.6-0.8",
+  "notes": "NOT canon. MODEL PORTFOLIO (genre): a non-character story moment testing the identity in this look.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Matte Black",
+      "metal": "gunmetal"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "artId": "female-scene-backstage-between-takes",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Backstage: BetweenTakes",
+  "components": {
+    "wearing": "data/art/wardrobe/armor/plate/half-plate.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/wardrobe/jewelry/studio/simple-necklace-and-earrings.json",
+    "back": "the back of the armor fully visible",
+    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot.json",
+    "pose": "data/art/motion/standing/over-the-shoulder-glance.json",
+    "effects": "Between takes: a candid, relaxed moment on set, laughing over the shoulder toward the camera, the costume real and slightly lived-in. No magic effects; the costume is real wardrobe. The wings are a practical costume rig, the harness straps faintly visible at the shoulders.",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "background": "data/art/backgrounds/modern/backstage/film-set-between-takes.json",
+    "realm": "data/art/realms/backstage.json",
+    "holding": "a few loose script pages"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "output": "prompts/sovereign-females/Female/5_Scenes/backstage/Female_Scene_Backstage_BetweenTakes.txt",
+  "denoise": "~0.6-0.8",
+  "notes": "NOT canon. Behind the scenes: the hero's signature costume in a production setting, for public posts and story beats."
+}

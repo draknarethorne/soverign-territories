@@ -1,0 +1,32 @@
+{
+  "animId": "female-anim-scene-work-cover-shoot-candid-moment",
+  "kind": "animation",
+  "name": "CandidMoment",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "source": {
+    "artCard": "data/art/_sets/sovereign-females/female/5_Scenes/work/female-scene-work-cover-shoot.json",
+    "image": "Female_Qwen_Scene_Work_CoverShoot_00001_.png"
+  },
+  "look": "data/animation/looks/cinematic-photoreal.json",
+  "camera": "data/animation/cameras/follow-pan.json",
+  "audio": "the rapid click of a camera and a fashion beat; no speech",
+  "world": "The day is alive around {{him}}: the room hums gently, light shifts over the scene and {{her}} hair moves as {{she}} turns.",
+  "actions": [
+    {
+      "motion": "data/animation/motions/body/arch-and-sway.json",
+      "transition": "flow",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/camera-flashes.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/candid/hold-then-cut.json",
+      "transition": "settle"
+    }
+  ],
+  "template": "data/animation/_templates/video-minimax.txt",
+  "output": "prompts/sovereign-females/Female/7_Video/work/Female_Video_Scene_Work_CoverShoot_CandidMoment.txt",
+  "notes": "Model Portfolio scene in motion, built only from reusable pieces; not canon."
+}

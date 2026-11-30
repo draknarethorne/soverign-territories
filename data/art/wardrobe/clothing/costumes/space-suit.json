@@ -1,0 +1,16 @@
+{
+  "id": "wardrobe/clothing/costumes/space-suit",
+  "kind": "wearing",
+  "name": "Space Suit",
+  "description": "a fitted modern {{PRIMARY}} astronaut suit with a {{METAL}} helmet collar ring, mission patches without readable text and slim utility pockets, the helmet off",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "costumes",
+    "portfolio",
+    "female"
+  ]
+}

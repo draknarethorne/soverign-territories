@@ -1,0 +1,17 @@
+{
+  "id": "wardrobe/jewelry/necklaces/diamond-riviere-necklace",
+  "kind": "jewelry",
+  "name": "Diamond Riviere Necklace",
+  "description": "a riviere necklace of graduated brilliant-cut diamonds in a {{METAL}} setting lying along the collarbones",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "jewelry",
+    "portfolio",
+    "necklaces"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

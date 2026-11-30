@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/backstage/costume-fitting-room",
+  "kind": "background",
+  "name": "Backstage: costume fitting room",
+  "description": "a costume workshop fitting room with a tall three-way mirror, dress forms and armor stands holding costume pieces, a cutting table with fabric swatches, pins and leather offcuts, bright even work lights",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "backstage"
+  ],
+  "notes": "Not canon. Behind-the-scenes production setting; pair with components.realm = realms/backstage.json."
+}

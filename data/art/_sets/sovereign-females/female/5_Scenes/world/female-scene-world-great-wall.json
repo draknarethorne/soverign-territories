@@ -1,0 +1,28 @@
+{
+  "artId": "female-scene-world-great-wall",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio World: GreatWall",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/dresses/qipao-silk-dress.json",
+    "pose": "data/art/motion/walking/relaxed-stroll.json",
+    "effects": "On the Great Wall: walking the ancient stones high on the ridge, mist drifting through the mountains behind.",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "background": "data/art/backgrounds/modern/landmarks/great-wall-watchtower.json",
+    "realm": "data/art/realms/modern.json",
+    "jewelry": "data/art/wardrobe/jewelry/earrings/drop-earrings.json",
+    "legs_feet": "data/art/wardrobe/footwear/heels/ankle-strap-sandals.json",
+    "makeup": "data/art/cosmetics/makeup/bold/classic-red-lip.json"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "output": "prompts/sovereign-females/Female/5_Scenes/world/Female_Scene_World_GreatWall.txt",
+  "denoise": "~0.6-0.8",
+  "notes": "NOT canon. MODEL PORTFOLIO (world): a non-character story moment testing the identity in this look.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Crimson Red",
+      "metal": "gold"
+    }
+  }
+}

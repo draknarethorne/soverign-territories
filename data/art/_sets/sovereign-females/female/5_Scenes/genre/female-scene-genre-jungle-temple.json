@@ -1,0 +1,28 @@
+{
+  "artId": "female-scene-genre-jungle-temple",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio Genre: JungleTemple",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/costumes/jungle-explorer-outfit.json",
+    "pose": "data/art/motion/walking/high-energy-stride.json",
+    "effects": "Adventure film still: striding up the root-covered temple steps, light spearing through the canopy.",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "background": "data/art/backgrounds/genre/adventure/jungle-temple-ruins.json",
+    "realm": "data/art/realms/genre.json",
+    "jewelry": "data/art/wardrobe/jewelry/necklaces/cord-charm-necklace.json",
+    "legs_feet": "data/art/wardrobe/footwear/boots/lace-up-boots.json",
+    "makeup": "data/art/cosmetics/makeup/natural/sun-kissed-bronze.json"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "output": "prompts/sovereign-females/Female/5_Scenes/genre/Female_Scene_Genre_JungleTemple.txt",
+  "denoise": "~0.6-0.8",
+  "notes": "NOT canon. MODEL PORTFOLIO (genre): a non-character story moment testing the identity in this look.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Olive Khaki",
+      "metal": "brass"
+    }
+  }
+}

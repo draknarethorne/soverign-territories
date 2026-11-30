@@ -1,0 +1,16 @@
+{
+  "id": "wardrobe/clothing/robes/graduation-gown",
+  "kind": "wearing",
+  "name": "Graduation Gown",
+  "description": "a {{PRIMARY}} graduation gown with wide bell sleeves and a matching square mortarboard cap with a {{METAL}} tassel, worn over a simple dress",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "robes",
+    "portfolio",
+    "female"
+  ]
+}

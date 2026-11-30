@@ -23,6 +23,7 @@ from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import comfy_workflows as cw  # noqa: E402
+import gen_prompt as gp  # noqa: E402
 
 SUBPATH = "ComfyUI/user/default/workflows"
 MASTER = {"nodes": [], "id": "master"}
@@ -34,6 +35,37 @@ def setUpModule():
     unittest.addModuleCleanup(environment.stop)
     for name in cw.CONFIG_ROOT_OVERRIDES:
         os.environ.pop(name, None)
+
+
+class CustomPolicyWorkflowTests(unittest.TestCase):
+    def test_populated_policies_reach_qwen_widgets(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        source = root / "data/art/_sets/sovereign-females/female/0_Edit/background/female-edit-background-custom.json"
+        card = json.loads(source.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
+            for slot in ("result", "lighting"):
+                policy = json.loads((root / card["components"]["custom_" + slot]).read_text(encoding="utf-8"))
+                policy["description"] = f"Custom {slot} instruction."
+                policy["negatives"] = [f"unwanted {slot}"]
+                path = pathlib.Path(tmp) / (slot + ".json")
+                path.write_text(json.dumps(policy), encoding="utf-8")
+                card["components"]["custom_" + slot] = str(path)
+            path = pathlib.Path(tmp) / "card.json"
+            path.write_text(json.dumps(card), encoding="utf-8")
+            with mock.patch.object(gp, "ROOT", root), \
+                 mock.patch.object(pathlib.Path, "mkdir"), \
+                 mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+                 mock.patch("builtins.print"):
+                gp.generate(path)
+            positive, negative = cw.split_prompt(write.call_args.args[1])
+        wf = cw.read_wf(root / "workflows/sovereign-females/Female/Female_Qwen_Edit_Background_Custom.json")
+        prefix = cw.get_values(wf)[2]
+        cw.patch_wf(wf, positive, negative, prefix)
+        actual_positive, actual_negative, actual_prefix = cw.get_values(wf)
+        self.assertEqual((actual_positive, actual_negative, actual_prefix), (positive, negative, prefix))
+        for slot in ("result", "lighting"):
+            self.assertIn(f"Custom {slot} instruction.", actual_positive)
+            self.assertIn(f"unwanted {slot}", actual_negative)
 
 
 class World:
@@ -671,6 +703,20 @@ class FirstShotTests(unittest.TestCase):
         self.assertEqual(lay.dirs_for("motion", ["standing"]), ["2_Studies", "motions", "standing"])
         self.assertEqual(lay.parse_dirs(["2_Studies", "motions", "standing"]), ("motion", ["standing"]))
         self.assertEqual(lay.parse_dirs(["Bench", "motion", "standing"]), ("motion", ["standing"]))
+
+    def test_modern_and_backstage_families_apply_to_every_set_including_sisters(self):
+        lay = cw.art_layout
+        for group in ("drakn-sisters", "angel-primes", "sovereign-males"):
+            self.assertEqual(lay.family({"stage": "scene", "artId": "x-scene-modern-street"}, group), ["modern"])
+            self.assertEqual(lay.family({"stage": "scene", "artId": "x-scene-backstage-fitting"}, group), ["backstage"])
+        self.assertEqual(lay.family({"stage": "showcase", "artId": "x-showcase-backstage-off-duty"}, "drakn-sisters"), ["backstage"])
+
+    def test_model_portfolio_scene_families_and_photo_moods(self):
+        lay = cw.art_layout
+        for fam in ("life", "genre", "world", "nightlife", "work"):
+            self.assertEqual(lay.family({"stage": "scene", "artId": f"female-scene-{fam}-sample"}, "sovereign-females"), [fam])
+        self.assertEqual(lay.family({"stage": "showcase", "artId": "female-showcase-photo-parlor-maid"}, "sovereign-females"), ["photo", "work"])
+        self.assertEqual(lay.family({"stage": "showcase", "artId": "female-showcase-photo-casino-night"}, "sovereign-females"), ["photo", "evening"])
 
     def test_celestial_edits_keep_prime_input_under_outfits(self):
         lay = cw.art_layout

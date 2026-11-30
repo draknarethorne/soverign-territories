@@ -1,0 +1,38 @@
+{
+  "animId": "zadriel-anim-scene-battle-battle-surge",
+  "kind": "animation",
+  "name": "BattleSurge",
+  "heroArt": "data/art/heroes/angel-primes/male/zadriel.json",
+  "source": {
+    "artCard": "data/art/_sets/angel-primes/male/zadriel/5_Scenes/story/zadriel-scene-battle.json",
+    "image": "Zadriel_Qwen_Scene_Battle_00001_.png"
+  },
+  "look": "data/animation/looks/card-art.json",
+  "world": "The setting is alive around {{him}}: light shifts through the air and {{her}} hair and clothing move with every gesture.",
+  "actions": [
+    {
+      "motion": "data/animation/motions/magic/raise-hand-cast.json",
+      "transition": "flow",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/embers-rise.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/magic/spell-release.json",
+      "transition": "blend",
+      "with": [
+        {
+          "motion": "data/animation/motions/elements/water-swirls.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/ambient/smoke-curls.json",
+      "transition": "settle"
+    }
+  ],
+  "template": "data/animation/_templates/video-minimax.txt",
+  "notes": "Scene in motion, built only from reusable pieces: a scene motion, the hero's element and ambient world effects."
+}
