@@ -8,6 +8,10 @@ A candid, photorealistic lifestyle photograph shot on location with natural ligh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Location: a weathered wooden dock reaching into a calm mountain lake in the morning, mist lifting off the glassy water, pines and peaks reflected on the surface.
+
+Setting: a real, contemporary location photographed on site - natural, believable lighting and modern surroundings, as a candid lifestyle photograph.
+
 Critical details - these must be clearly visible:
 Hair: the exact hair colour of the reference image, unchanged, with natural shine.
 Bust: enlarged voluptuous breasts, heavy natural volume, hard nipples, aroused, deep cleavage, soft curve, prominent silhouette, full and heavy profile, detailed anatomy;.
@@ -25,8 +29,6 @@ Legs & feet: bare feet.
 A candid high-fashion editorial shot, dynamic natural movement, confident glamour posing. Light breeze. 3/4 back to the camera, weight shifted onto one leg, spine gently curved, showing the line of the back. turned over the shoulder toward the camera, chin slightly down. eyes to camera. alluring, confident; lips slightly parted; expressive, sultry brows. one hand at the hip, the other relaxed; glancing back over the shoulder, mid-motion.
 
 Eyes: natural the reference image's own eye colour, unchanged, in clear irises, exactly as in the incoming image, calm and clear with crisp catchlights.
-
-Setting: a real, contemporary location photographed on site - natural, believable lighting and modern surroundings, as a candid lifestyle photograph. Location: a weathered wooden dock reaching into a calm mountain lake in the morning, mist lifting off the glassy water, pines and peaks reflected on the surface.
 
 ----------------------------------------------------------------
 negative prompt:

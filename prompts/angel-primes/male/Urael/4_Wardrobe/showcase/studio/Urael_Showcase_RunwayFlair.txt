@@ -8,6 +8,8 @@ Photo-realistic studio portrait, full-body shot, head to toe, 85mm portrait phot
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
 
+Studio backdrop: a black glossy mirror-floor studio with a soft Crimson glow rising behind the figure and a clear reflection of the figure on the floor.
+
 Critical details - these must be clearly visible:
 Hair: dark auburn-black hair with ember-red lights.
 Eyes: molten orange-amber irises with faint ember striations and a dark charcoal limbal ring.
@@ -26,8 +28,6 @@ A candid high-fashion editorial shot, bold runway strut, powerful stride. Breeze
 Gusts of dancing flame, embers and sparks stream along the floor either side of him, rising around him.
 
 Eyes: irises softly aglow with molten orange light, brightest near the pupil and fading to the natural molten orange-amber irises at the rim, iris detail still visible, a gentle molten orange catchlight.
-
-Studio backdrop: a black glossy mirror-floor studio with a soft Crimson glow rising behind the figure and a clear reflection of the figure on the floor.
 
 ----------------------------------------------------------------
 negative prompt:

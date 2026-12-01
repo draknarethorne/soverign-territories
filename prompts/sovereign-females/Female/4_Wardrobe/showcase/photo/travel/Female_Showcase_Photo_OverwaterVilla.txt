@@ -8,6 +8,10 @@ A candid, photorealistic lifestyle photograph shot on location with natural ligh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Location: a Maldives overwater villa on stilts, a private deck with steps down into a clear turquoise lagoon and white sand shallows.
+
+Setting: a real, contemporary location photographed on site - natural, believable lighting and modern surroundings, as a candid lifestyle photograph.
+
 Critical details - these must be clearly visible:
 Hair: the exact hair colour of the reference image, unchanged, with natural shine.
 Bust: enlarged voluptuous breasts, heavy natural volume, hard nipples, aroused, deep cleavage, soft curve, prominent silhouette, full and heavy profile, detailed anatomy;.
@@ -27,8 +31,6 @@ A candid vacation photograph, bright and relaxed. Light breeze. reclined on the 
 Eyes: natural the reference image's own eye colour, unchanged, in clear irises, exactly as in the incoming image, calm and clear with crisp catchlights.
 
 Makeup: a glass-skin finish - dewy, almost translucent skin with a glassy highlight on the cheekbones, brows brushed soft, clear lashes and a sheer berry gloss.
-
-Setting: a real, contemporary location photographed on site - natural, believable lighting and modern surroundings, as a candid lifestyle photograph. Location: a Maldives overwater villa on stilts, a private deck with steps down into a clear turquoise lagoon and white sand shallows.
 
 ----------------------------------------------------------------
 negative prompt:

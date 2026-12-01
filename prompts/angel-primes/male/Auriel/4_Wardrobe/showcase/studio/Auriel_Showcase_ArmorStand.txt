@@ -8,6 +8,8 @@ Photo-realistic studio portrait, full-body shot, head to toe, 85mm portrait phot
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
 
+Studio backdrop: a seamless deep charcoal studio backdrop with a soft pool of bright sunrise gold light glowing behind the figure and a gentle low haze at his feet.
+
 Critical details - these must be clearly visible:
 Hair: warm golden-blonde hair with sunlit highlights.
 Eyes: clear sky-blue irises with faint dawn-gold striations and a soft gold limbal ring.
@@ -26,8 +28,6 @@ A candid high-fashion editorial shot, confident power stance. Light breeze. stan
 A curtain of golden light and drifting motes hangs in the air behind him in a protective arc, bright sunrise gold light running through it.
 
 Eyes: irises softly aglow with bright sunrise gold light, brightest near the pupil and fading to the natural clear sky-blue irises at the rim, iris detail still visible, a gentle bright sunrise gold catchlight.
-
-Studio backdrop: a seamless deep charcoal studio backdrop with a soft pool of bright sunrise gold light glowing behind the figure and a gentle low haze at his feet.
 
 ----------------------------------------------------------------
 negative prompt:

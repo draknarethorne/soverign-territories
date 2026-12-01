@@ -23,7 +23,7 @@ Hair: Keep the incoming hairstyle, hair length, texture and color.
 Bust: Adjust the bust so it is full and naturally rounded, in balanced proportion to the shoulders, waist and hips, with the clothing fitting the new shape naturally.
 Eyes: Keep the incoming eye color.
 Skin: Keep the incoming skin tone and tan.
-Body: tall, statuesque, commanding build with long lines; long, narrow waist with a flat midriff and crisp, defined abs; long, elegant arms with lean, defined lines; shapely feminine hips, gently curved; very long, elegant legs with sleek, toned thighs
+Body: tall, statuesque, commanding build with long lines; long, narrow waist with a flat midriff and crisp, defined abs; long, elegant arms with lean, defined lines; shapely feminine hips, gently curved; pelvic area has proper shadowing and shading, detailed anatomy;; very long, elegant legs with sleek, toned thighs
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure; preserve expression and eye color.
 

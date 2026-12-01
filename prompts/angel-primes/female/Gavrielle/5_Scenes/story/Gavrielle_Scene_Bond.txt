@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: a mountaintop eyrie above a sea of clouds, broken wind-carved stone arches, banners and streamers whipping in a bright open sky.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
 Critical details - these must be clearly visible:
 Hair: soft golden-wheat blonde hair with pale sun-bleached ends, light and airy.
 Bust: very full, high, slightly teardrop bust, firm and lifted with a graceful curve and delicate natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; moderate and perky nipples; realistic skin texture and natural, anatomically accurate detail.
@@ -29,10 +33,6 @@ A thread of pale sky-silver light runs from her hand to her companion where they
 Eyes: the natural pale lavender-blue irises kept intact, with a faint pale sky-silver glow just kindling around the inner rim of each iris, pupils clear and dark, subtle and understated.
 
 Companion: a young pale pegasus foal with a silver-white coat, a flowing cloud-grey mane and tail and a pair of small silver-white wings still too big for it, cantering at her side with its small wings half spread, mane streaming.
-
-Environment: a mountaintop eyrie above a sea of clouds, broken wind-carved stone arches, banners and streamers whipping in a bright open sky.
-
-Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
 
 ----------------------------------------------------------------
 negative prompt:

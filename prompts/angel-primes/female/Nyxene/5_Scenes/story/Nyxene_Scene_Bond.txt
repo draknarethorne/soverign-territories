@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: a vast crypt-vault beneath a ruined cathedral, ancient stone arches and sarcophagi, a faint violet glow filtering through cracked windows, drifting black smoke.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
 Critical details - these must be clearly visible:
 Hair: blue-black hair with a cold midnight sheen, long and sleek.
 Bust: very full, firm, high, statuesque bust, boldly rounded with generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; large nipples realistic skin texture and natural, anatomically accurate detail.
@@ -29,10 +33,6 @@ A thread of dark violet light runs from her hand to her companion where they tou
 Eyes: the natural deep garnet-red irises kept intact, with a faint dark violet glow just kindling around the inner rim of each iris, pupils clear and dark, subtle and understated.
 
 Companion: a sleek black panther whose coat holds a faint violet sheen, with glowing violet eyes and silent, heavy paws, padding at her side, head level with her hip, violet eyes on the viewer.
-
-Environment: a vast crypt-vault beneath a ruined cathedral, ancient stone arches and sarcophagi, a faint violet glow filtering through cracked windows, drifting black smoke.
-
-Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
 
 ----------------------------------------------------------------
 negative prompt:

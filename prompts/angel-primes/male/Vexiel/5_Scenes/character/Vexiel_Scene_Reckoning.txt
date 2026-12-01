@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
 
+Environment: a castle wall under siege, ladders and rams at the base, flaming arrows arcing overhead, catapult stones and billowing smoke.
+
+Setting: a grounded, cinematic gothic fantasy world photographed on location like a feature-film still - weathered dark stone, wet slate, iron and worn cloth, cold low light with mist and the warm pinpoints of candles and torches, desaturated colour with deep believable shadows; any magic is a faint ember or a cold glow.
+
 Critical details - these must be clearly visible:
 Hair: dark green-black hair with a faint venom-green sheen.
 Eyes: acid yellow-green irises with faint violet striations and a blackened limbal ring.
@@ -30,10 +34,6 @@ Holding a bandolier of slim tarnished silver throwing knives across the chest, o
 Smoke and drifting ash roll past him and curling green venom mist and falling drops gutter around his like a dying fire, acid green light low and dull.
 
 Eyes: irises softly aglow with acid green light, brightest near the pupil and fading to the natural acid yellow-green irises at the rim, iris detail still visible, a gentle acid green catchlight.
-
-Environment: a castle wall under siege, ladders and rams at the base, flaming arrows arcing overhead, catapult stones and billowing smoke.
-
-Setting: a grounded, cinematic gothic fantasy world photographed on location like a feature-film still - weathered dark stone, wet slate, iron and worn cloth, cold low light with mist and the warm pinpoints of candles and torches, desaturated colour with deep believable shadows; any magic is a faint ember or a cold glow.
 
 ----------------------------------------------------------------
 negative prompt:

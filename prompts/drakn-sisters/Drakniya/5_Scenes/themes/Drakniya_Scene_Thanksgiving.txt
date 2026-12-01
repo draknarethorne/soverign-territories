@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: a warm high-fantasy harvest feast hall, long oak tables heaped with roast fowl, pumpkins, fruit and bread, golden candlelight and hanging garlands of wheat and autumn leaves, a great stone hearth glowing behind and tall windows showing an orchard in autumn colour.
+
+Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
+
 Critical details - these must be clearly visible:
 Hair: honey-blonde hair with rich chestnut-brown lowlights, hand-painted soft moss-gold balayage sweeps framing the lengths, softly blended from the mid-lengths down, with deeper lowlights beneath for natural dimension.
 Bust: visually full and enlarged, firm bust with a gently rounded, softly proportioned shape and fine, delicate natural detail, lifted high and pressed toward the centre line; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; pointed and aroused nipples; perky nipples; realistic skin texture and natural, anatomically accurate detail.
@@ -32,10 +36,6 @@ red, orange and gold autumn leaves drift and swirl gently through the air around
 Eyes: irises softly aglow with bright emerald-green light, brightest near the pupil and fading to the natural deep forest-emerald irises at the rim, iris detail still visible, a gentle bright emerald-green catchlight.
 
 Makeup: warm autumn makeup - copper and gold-toned eyeshadow, soft bronzed cheeks with a peachy blush, defined lashes and a warm berry-brown lip.
-
-Environment: a warm high-fantasy harvest feast hall, long oak tables heaped with roast fowl, pumpkins, fruit and bread, golden candlelight and hanging garlands of wheat and autumn leaves, a great stone hearth glowing behind and tall windows showing an orchard in autumn colour.
-
-Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
 
 ----------------------------------------------------------------
 negative prompt:

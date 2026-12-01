@@ -8,6 +8,10 @@ A candid, photorealistic lifestyle photograph shot on location with natural ligh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Location: a villa balcony with a white stone balustrade and sheer curtains stirring in the breeze, the ocean wide and blue beyond, warm late-morning light.
+
+Setting: a real, contemporary location photographed on site - natural, believable lighting and modern surroundings, as a candid lifestyle photograph.
+
 Critical details - these must be clearly visible:
 Hair: pale silver-blonde hair with a soft pearl sheen, fine and flowing.
 Bust: very large and full, soft and generous bust, firmly supported and lifted, with broad natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; pointy and perky nipples;realistic skin texture and natural, anatomically accurate detail.
@@ -27,8 +31,6 @@ A candid vacation photograph, bright and relaxed. Light breeze. reclined on the 
 Eyes: natural soft aqua-teal irises, exactly as in the incoming image, calm and clear with crisp catchlights.
 
 Makeup: a party eye - fine glitter pressed on the lids over silver shadow, defined lashes, a flushed natural cheek and a glossy berry lip.
-
-Setting: a real, contemporary location photographed on site - natural, believable lighting and modern surroundings, as a candid lifestyle photograph. Location: a villa balcony with a white stone balustrade and sheer curtains stirring in the breeze, the ocean wide and blue beyond, warm late-morning light.
 
 ----------------------------------------------------------------
 negative prompt:

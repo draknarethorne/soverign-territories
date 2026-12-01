@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: ancient ruined stone temple pillars on a high-fantasy mountain peak, towering dark storm clouds behind, forks of lightning striking distant crags, wind-torn banners on broken columns.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
 Critical details - these must be clearly visible:
 Hair: pale silver-blonde hair with a soft pearl sheen, fine and flowing.
 Bust: very large and full, soft and generous bust, firmly supported and lifted, with broad natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; pointy and perky nipples;realistic skin texture and natural, anatomically accurate detail.
@@ -27,10 +31,6 @@ She is caught mid-turn in a spinning cast, one leg lifted behind her, both arms 
 A shimmering column of flowing water and drifting spray, visible as streaming ribbons and soft aqua light, spirals around her.
 
 Eyes: irises softly aglow with soft aqua light, brightest near the pupil and fading to the natural soft aqua-teal irises at the rim, iris detail still visible, a gentle soft aqua catchlight.
-
-Environment: ancient ruined stone temple pillars on a high-fantasy mountain peak, towering dark storm clouds behind, forks of lightning striking distant crags, wind-torn banners on broken columns.
-
-Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
 
 ----------------------------------------------------------------
 negative prompt:

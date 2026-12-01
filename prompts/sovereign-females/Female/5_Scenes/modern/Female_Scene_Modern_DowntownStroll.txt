@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: a downtown avenue in the morning, glass office towers and storefronts, a striped crosswalk and taxis softly out of focus, warm low sun between the buildings.
+
+Setting: a real, contemporary location photographed on site - natural, believable lighting and modern surroundings, as a candid lifestyle photograph.
+
 Critical details - these must be clearly visible:
 Hair: the exact hair colour of the reference image, unchanged, with natural shine.
 Bust: enlarged voluptuous breasts, heavy natural volume, hard nipples, aroused, deep cleavage, soft curve, prominent silhouette, full and heavy profile, detailed anatomy;.
@@ -28,10 +32,6 @@ Holding a takeaway coffee.
 Strolling downtown: the coat moving with each step, morning sun flaring between the towers.
 
 Eyes: natural the reference image's own eye colour, unchanged, in clear irises, exactly as in the incoming image, calm and clear with crisp catchlights.
-
-Environment: a downtown avenue in the morning, glass office towers and storefronts, a striped crosswalk and taxis softly out of focus, warm low sun between the buildings.
-
-Setting: a real, contemporary location photographed on site - natural, believable lighting and modern surroundings, as a candid lifestyle photograph.
 
 ----------------------------------------------------------------
 negative prompt:

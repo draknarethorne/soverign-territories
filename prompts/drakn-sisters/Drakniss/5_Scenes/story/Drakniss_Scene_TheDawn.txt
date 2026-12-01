@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: a high mountain summit above a sea of clouds at sunrise: ancient white-stone pillars on the peak, the sun breaking gold across the cloud tops, long rays of light, white doves and golden-winged birds rising into the air, a snow-white deer at the edge of the summit, butterflies of light drifting up.
+
+Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
+
 Critical details - these must be clearly visible:
 Hair: pale luminous champagne-gold blonde hair, soft and sultry with a gentle radiant sheen, classic evenly woven bright sun-gold foil highlights running through the lengths, bright and luminous, with a polished glossy finish.
 Bust: very full, large and ample bust with a generous, softly rounded shape and a heavy natural swell, generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; pointed and perky nipples aroused; realistic skin texture and natural, anatomically accurate detail.
@@ -28,10 +32,6 @@ Slow, gentle ascent: she floats upward out of a column of golden light as the cl
 Golden motes and drifting white feathers fall softly around her, warm rays streaming outward from behind her, a gentle warm golden-white glow on the clouds below.
 
 Eyes: the natural radiant topaz-gold irises kept intact, with a faint warm golden-white glow just kindling around the inner rim of each iris, pupils clear and dark, subtle and understated.
-
-Environment: a high mountain summit above a sea of clouds at sunrise: ancient white-stone pillars on the peak, the sun breaking gold across the cloud tops, long rays of light, white doves and golden-winged birds rising into the air, a snow-white deer at the edge of the summit, butterflies of light drifting up.
-
-Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
 
 ----------------------------------------------------------------
 negative prompt:

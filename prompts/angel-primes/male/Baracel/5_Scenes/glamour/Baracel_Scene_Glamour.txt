@@ -8,6 +8,10 @@ Photo-realistic glamour portrait, full-body shot, head to toe, 85mm portrait pho
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
 
+Environment: a sandstone canyon at golden hour, tall ochre rock walls with layered strata, a dry riverbed of boulders and fine dust drifting in low amber sunlight, a few quartz veins glinting in the stone.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
 Critical details - these must be clearly visible:
 Hair: dark brown hair with faint copper lights.
 Eyes: deep brown irises with faint amber striations and a dark iron limbal ring.
@@ -26,10 +30,6 @@ A candid high-fashion editorial shot, confident power stance. Light breeze. stan
 A gentle drift of stone shards, dust and glowing crystals lifts his hair and hem, faint amber gold light glinting within it - understated.
 
 Eyes: the natural deep brown irises kept intact, with a faint amber gold glow just kindling around the inner rim of each iris, pupils clear and dark, subtle and understated.
-
-Environment: a sandstone canyon at golden hour, tall ochre rock walls with layered strata, a dry riverbed of boulders and fine dust drifting in low amber sunlight, a few quartz veins glinting in the stone.
-
-Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
 
 ----------------------------------------------------------------
 negative prompt:

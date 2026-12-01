@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: a city rooftop at night high above a glittering skyline, a water tower and rooftop vents, steam drifting from a vent and the city lights stretching to the horizon under a moody sky.
+
+Setting: a high-end cinematic genre photoshoot styled like a feature-film still - a real, practical costume and a built set or real location, believable production design and motivated lighting; any effect is practical or subtle.
+
 Critical details - these must be clearly visible:
 Hair: the exact hair colour of the reference image, unchanged, with natural shine.
 Bust: enlarged voluptuous breasts, heavy natural volume, hard nipples, aroused, deep cleavage, soft curve, prominent silhouette, full and heavy profile, detailed anatomy;.
@@ -26,10 +30,6 @@ He stands tall in a wide, grounded power stance, shoulders squared and chest ope
 Superhero key art: standing guard over the city, the cape snapping in the wind and the skyline glowing below.
 
 Eyes: natural the reference image's own eye colour, unchanged, in clear irises, exactly as in the incoming image, calm and clear with crisp catchlights.
-
-Environment: a city rooftop at night high above a glittering skyline, a water tower and rooftop vents, steam drifting from a vent and the city lights stretching to the horizon under a moody sky.
-
-Setting: a high-end cinematic genre photoshoot styled like a feature-film still - a real, practical costume and a built set or real location, believable production design and motivated lighting; any effect is practical or subtle.
 
 ----------------------------------------------------------------
 negative prompt:

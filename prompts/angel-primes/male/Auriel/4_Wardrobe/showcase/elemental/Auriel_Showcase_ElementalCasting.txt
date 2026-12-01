@@ -8,6 +8,8 @@ Photo-realistic studio portrait, full-body shot, head to toe, 85mm portrait phot
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
 
+Studio backdrop: a deep black velvet backdrop with one soft spotlight from above-left, a gentle pool of light on the floor and the edges falling into darkness.
+
 Critical details - these must be clearly visible:
 Hair: warm golden-blonde hair with sunlit highlights.
 Eyes: clear sky-blue irises with faint dawn-gold striations and a soft gold limbal ring.
@@ -26,8 +28,6 @@ An action shot of a ready defensive stance. Light breeze. knees bent, weight low
 A swirl of golden light and drifting motes lifts around his raised hand, small whirlwinds orbiting in a slow ring, small sparks of bright sunrise gold light within it.
 
 Eyes: irises softly aglow with bright sunrise gold light, brightest near the pupil and fading to the natural clear sky-blue irises at the rim, iris detail still visible, a gentle bright sunrise gold catchlight.
-
-Studio backdrop: a deep black velvet backdrop with one soft spotlight from above-left, a gentle pool of light on the floor and the edges falling into darkness.
 
 ----------------------------------------------------------------
 negative prompt:

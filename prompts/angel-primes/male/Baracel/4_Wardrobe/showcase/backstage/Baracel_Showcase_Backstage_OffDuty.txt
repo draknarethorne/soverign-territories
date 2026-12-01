@@ -8,6 +8,10 @@ A candid, photorealistic lifestyle photograph shot on location with natural ligh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
 
+Location: a backstage dressing room with a long makeup vanity framed by round bulb lights, brushes, palettes and hair tools spread on the counter, a garment rack of costume pieces and a folding director's chair, warm practical light.
+
+Setting: behind the scenes of a fantasy production, photographed as a candid on-set still - the character in full costume among real, contemporary production surroundings: lights, stands, cables, mirrors and racks; the costume is real wardrobe, any wings or props are visibly practical rigs.
+
 Critical details - these must be clearly visible:
 Hair: dark brown hair with faint copper lights.
 Eyes: deep brown irises with faint amber striations and a dark iron limbal ring.
@@ -24,8 +28,6 @@ A candid street-style photograph, relaxed and natural. Light breeze. seated at t
 Holding a paper coffee cup with a plastic lid.
 
 Eyes: natural deep brown irises, exactly as in the incoming image, calm and clear with crisp catchlights.
-
-Setting: behind the scenes of a fantasy production, photographed as a candid on-set still - the character in full costume among real, contemporary production surroundings: lights, stands, cables, mirrors and racks; the costume is real wardrobe, any wings or props are visibly practical rigs. Location: a backstage dressing room with a long makeup vanity framed by round bulb lights, brushes, palettes and hair tools spread on the counter, a garment rack of costume pieces and a folding director's chair, warm practical light.
 
 ----------------------------------------------------------------
 negative prompt:

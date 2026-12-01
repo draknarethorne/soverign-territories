@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: a snowfield camp under a green aurora, a small tent and a low fire, stars sharp over black peaks, deep blue snow.
+
+Setting: a grounded, cinematic glacial highland photographed on location like a feature-film still - blue ice, snowfields, bare rock and dark pine, timber and stone mountain villages, thin cold light with long blue shadows and drifting breath-mist; any magic is a faint cold glow in the ice.
+
 Critical details - these must be clearly visible:
 Hair: icy platinum-ash blonde hair, sleek and sultry with a subtle silver-frost sheen, a noticeable frosted cool smoky ash-grey shading through the roots and the last third of the lengths, like frost spreading across the hair, clearly distinct from the lighter base colour and catching the light.
 Bust: kinetically full, aroused nipples, noticeably enlarged bust with a high, slightly conical, pointed shape - delicate natural detail, lifted high and pressed toward the centre line; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
@@ -28,10 +32,6 @@ She stands at the edge of her homeland as the last light goes, with swirling fro
 Swirling frost, snowflakes and ice crystals light the land around her and icy white-cyan light glows warm against the dark.
 
 Eyes: the natural glacial cyan irises kept intact, with a faint icy white-cyan glow just kindling around the inner rim of each iris, pupils clear and dark, subtle and understated.
-
-Environment: a snowfield camp under a green aurora, a small tent and a low fire, stars sharp over black peaks, deep blue snow.
-
-Setting: a grounded, cinematic glacial highland photographed on location like a feature-film still - blue ice, snowfields, bare rock and dark pine, timber and stone mountain villages, thin cold light with long blue shadows and drifting breath-mist; any magic is a faint cold glow in the ice.
 
 ----------------------------------------------------------------
 negative prompt:

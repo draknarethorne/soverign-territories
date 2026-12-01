@@ -8,6 +8,10 @@ A candid, photorealistic lifestyle photograph shot on location with natural ligh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
 
+Location: a sidewalk cafe terrace on a pleasant street in daylight, a small round marble table with a coffee cup, wicker chairs, potted plants and passers-by softly out of focus.
+
+Setting: a real, contemporary location photographed on site - natural, believable lighting and modern surroundings, as a candid lifestyle photograph.
+
 Critical details - these must be clearly visible:
 Hair: warm golden-blonde hair with sunlit highlights.
 Eyes: clear sky-blue irises with faint dawn-gold striations and a soft gold limbal ring.
@@ -24,8 +28,6 @@ Legs & feet: polished Radiant Pearl White leather penny loafers with a low stack
 A candid street-style photograph, relaxed and natural. Light breeze. seated at the small table, legs crossed, leaning on one forearm. turned toward the camera, chin on the lightest touch of his hand. to camera, amused. a warm, easy smile. one hand around a coffee cup on the table, the other tucking his hair back.
 
 Eyes: natural clear sky-blue irises, exactly as in the incoming image, calm and clear with crisp catchlights.
-
-Setting: a real, contemporary location photographed on site - natural, believable lighting and modern surroundings, as a candid lifestyle photograph. Location: a sidewalk cafe terrace on a pleasant street in daylight, a small round marble table with a coffee cup, wicker chairs, potted plants and passers-by softly out of focus.
 
 ----------------------------------------------------------------
 negative prompt:

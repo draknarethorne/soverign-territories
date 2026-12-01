@@ -7,6 +7,10 @@ prompt:
 
 Preserve the subject from the reference image exactly - facial likeness and bone structure, body shape and proportions, hairstyle and hair colour, makeup, outfit, and any held item. Keep all of these exactly as in the reference image.
 
+Environment: a high-fantasy sea-cliff harbor at moonrise, a stone lighthouse tower, wooden sailing ships with lantern-lit masts, waves breaking against black rocks, silver moonlight on the water.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
 Critical details - these must be clearly visible:
 Eyes: soft aqua-teal irises with radiating pearl-white striations and a pale seafoam limbal ring.
 Skin: fair cool-neutral complexion with a faint pearl undertone, evenly toned and smooth.
@@ -19,9 +23,6 @@ Eyes: irises softly aglow with soft aqua light, brightest near the pupil and fad
 
 Companion: a large pearl-white swan with faint aqua tinting along the edges of its feathers, a long graceful neck and calm dark eyes, gliding beside her on shallow water, its wings half raised.
 
-Environment: a high-fantasy sea-cliff harbor at moonrise, a stone lighthouse tower, wooden sailing ships with lantern-lit masts, waves breaking against black rocks, silver moonlight on the water.
-
-Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
 A light breeze moves the clothing and a few strands of hair.
 
 Palette: Pearl Aqua dominant, with silver accents; all glow is soft aqua.

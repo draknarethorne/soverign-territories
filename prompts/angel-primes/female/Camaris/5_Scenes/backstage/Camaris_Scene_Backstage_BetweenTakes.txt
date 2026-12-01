@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: a fantasy film set between takes: a half-built painted stone wall with raw plywood and scaffolding visible behind it, large film lights on stands, sandbags, cables across the floor and an unmanned cinema camera on a dolly.
+
+Setting: behind the scenes of a fantasy production, photographed as a candid on-set still - the character in full costume among real, contemporary production surroundings: lights, stands, cables, mirrors and racks; the costume is real wardrobe, any wings or props are visibly practical rigs.
+
 Critical details - these must be clearly visible:
 Hair: dark mahogany-brown hair with burnished copper lights, thick and glossy.
 Bust: very full, firm, lifted bust, a bold, softly rounded shape with generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; perky nipples; realistic skin texture and natural, anatomically accurate detail.
@@ -31,10 +35,6 @@ Holding a few loose script pages.
 Between takes: a candid, relaxed moment on set, laughing over the shoulder toward the camera, the costume real and slightly lived-in. No magic effects; the costume is real wardrobe. The wings are a practical costume rig, the harness straps faintly visible at the shoulders.
 
 Eyes: natural fierce amber-orange irises, exactly as in the incoming image, calm and clear with crisp catchlights.
-
-Environment: a fantasy film set between takes: a half-built painted stone wall with raw plywood and scaffolding visible behind it, large film lights on stands, sandbags, cables across the floor and an unmanned cinema camera on a dolly.
-
-Setting: behind the scenes of a fantasy production, photographed as a candid on-set still - the character in full costume among real, contemporary production surroundings: lights, stands, cables, mirrors and racks; the costume is real wardrobe, any wings or props are visibly practical rigs.
 
 ----------------------------------------------------------------
 negative prompt:

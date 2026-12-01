@@ -339,7 +339,6 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         positive, negative = write.call_args.args[1].split("negative prompt:", 1)
         self.assertIn("Preserve visible body proportions", positive)
         self.assertIn("both feet flat on the floor", positive)
-        self.assertIn("Preserve the incoming clothing and accessories, if any", positive)
         self.assertIn("Continue existing clothing naturally into any newly visible areas", positive)
         self.assertIn("do not select a replacement outfit or add accessories", positive)
         self.assertNotIn("Wearing:", positive)
@@ -359,7 +358,6 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                  mock.patch("builtins.print"):
                 gp.generate(path)
             positive, negative = write.call_args.args[1].split("negative prompt:", 1)
-            self.assertIn("Preserve the incoming clothing and accessories, if any", positive)
             self.assertIn("Continue existing clothing naturally into any newly visible areas", positive)
             self.assertIn("do not select a replacement outfit", positive)
             self.assertEqual(positive.count("Preserve the same person's recognizable face"), 1)
@@ -377,11 +375,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         positive, negative = write.call_args.args[1].split("negative prompt:", 1)
         for token in ("FIGURE_FRAME", "HAIR", "EYE", "SKIN"):
             self.assertIn(tokens[token], positive)
-        self.assertIn("Preserve the incoming clothing, if any", positive)
-        self.assertIn("Do not add clothing.", positive)
         self.assertIn("free of purses, accessories and jewelry", positive)
-        self.assertNotIn("preserve the incoming clothing and accessories", positive.lower())
-        self.assertIn("Wearing: Preserve the incoming clothing, if any", positive)
         self.assertIn("changed clothing", negative)
 
     def test_adaptive_character_background_keeps_source_appearance_and_character_frame(self):
@@ -400,7 +394,6 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         self.assertIn("preserve expression and eye color", positive.lower())
         self.assertIn("Keep the incoming hairstyle, hair length, texture and color", positive)
         self.assertIn("Keep the incoming skin tone and tan", positive)
-        self.assertIn("Wearing: Preserve the incoming clothing, if any", positive)
         self.assertIn("free of purses, accessories and jewelry", positive)
         for field in ("hairColor", "eyeColor", "skinTone"):
             self.assertNotIn(identity["art"]["palette"][field].lower(), positive.lower())
@@ -427,7 +420,6 @@ class ArtPromptIntegrationTests(unittest.TestCase):
             self.assertIn("Keep the incoming skin tone and tan", positive)
             self.assertIn("Keep the incoming hairstyle", positive)
             self.assertIn("preserve expression and eye color", positive.lower())
-            self.assertIn("Wearing: Preserve the incoming clothing, if any", positive)
             self.assertIn("changed clothing", negative)
             for field in ("hairColor", "eyeColor", "skinTone"):
                 self.assertNotIn(identity["art"]["palette"][field].lower(), positive.lower())
@@ -653,10 +645,8 @@ class ArtPromptIntegrationTests(unittest.TestCase):
             if folder == "background":
                 for token in ("FIGURE_FRAME", "HAIR", "EYE", "SKIN"):
                     self.assertIn(tokens[token], positive)
-                self.assertIn("Preserve the incoming clothing, if any", positive)
             else:
                 self.assertIn("Preserve visible body proportions", positive)
-                self.assertIn("Preserve the incoming clothing and accessories, if any", positive)
                 self.assertNotIn(tokens["FIGURE_FRAME"], positive)
 
     def test_male_edit_pilots_distinguish_source_and_identity_frame(self):
@@ -681,7 +671,6 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                 self.assertNotIn("{{", positive)
                 if folder == "background":
                     self.assertNotIn(tokens["FIGURE_FRAME"], positive)
-                    self.assertIn("Preserve the incoming clothing, if any", positive)
                 else:
                     self.assertIn(tokens["FIGURE_FRAME"], positive)
                     self.assertIn("Continue the existing outfit into every newly revealed area", positive)
@@ -712,7 +701,6 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                 positive = write.call_args.args[1].split("negative prompt:", 1)[0]
                 self.assertIn(cue, positive)
                 self.assertIn("keeping the source physique unchanged", positive)
-                self.assertIn("Preserve the incoming clothing", positive)
                 self.assertNotIn("Bust:", positive)
                 self.assertNotIn("{{", positive)
 
@@ -785,8 +773,6 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                     self.assertNotIn("two-piece swimsuit", positive)
                 if suffix in ("deluxe-reclining", "deluxe-seated"):
                     self.assertIn("high-heeled shoes", positive)
-                if suffix == "background-frame":
-                    self.assertIn("Preserve the incoming clothing, if any", positive)
 
     def test_denoise_hint_is_opt_in(self):
         root = pathlib.Path(__file__).resolve().parents[2]
@@ -1155,10 +1141,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                  mock.patch("builtins.print"):
                 gp.generate(path)
             positive, negative = write.call_args.args[1].split("negative prompt:", 1)
-            self.assertIn("Wearing: Preserve the incoming clothing, if any", positive)
-            self.assertIn("Do not add clothing.", positive)
             self.assertIn("free of purses, accessories and jewelry", positive)
-            self.assertNotIn("preserve the incoming clothing and accessories", positive.lower())
             self.assertIn("changed clothing", negative)
 
     def test_ordered_reference_prompts_keep_positive_anchors_without_duplicate_negatives(self):
@@ -1396,7 +1379,6 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         self.assertIn("extend the selected background", positive.lower())
         self.assertIn("face, expression and makeup", positive.lower())
         self.assertNotIn("retain existing jewelry", positive.lower())
-        self.assertIn("Wearing: Preserve the incoming clothing, if any", positive)
         self.assertNotIn("Skin:", positive)
         self.assertNotIn("IDENTITY_DETAIL_MUST_NOT_LEAK", prompt)
         self.assertNotIn("changed background", negative)
@@ -1870,7 +1852,6 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                 self.assertLess(positive.index("Critical details:"), positive.index("Bust:"))
                 self.assertLess(positive.index("Bust:"), positive.index("Likeness:"))
                 self.assertNotIn("Body:", positive)
-                self.assertIn("Wearing: Preserve the incoming clothing, if any", positive)
                 self.assertIn("remove jewelry", positive.lower())
                 self.assertNotIn("changed background", negative)
 
@@ -1899,7 +1880,6 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                     positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
                     self.assertIn(expected, positive)
                     self.assertNotIn(excluded, positive)
-                    self.assertIn("wearing: preserve the incoming clothing, if any", positive)
 
     def test_alpha_can_select_bust_detail_without_replacing_body_or_outfit(self):
         root = pathlib.Path(__file__).resolve().parents[2]

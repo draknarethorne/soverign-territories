@@ -8,6 +8,8 @@ Photo-realistic studio portrait, full-body shot, head to toe, 85mm portrait phot
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Studio backdrop: a dark studio stage with theatrical haze drifting through the air and a single wide spotlight forming a bright halo behind the figure, a soft reflective floor.
+
 Critical details - these must be clearly visible:
 Hair: icy platinum-ash blonde hair, sleek and sultry with a subtle silver-frost sheen, a noticeable frosted cool smoky ash-grey shading through the roots and the last third of the lengths, like frost spreading across the hair, clearly distinct from the lighter base colour and catching the light.
 Bust: kinetically full, aroused nipples, noticeably enlarged bust with a high, slightly conical, pointed shape - delicate natural detail, lifted high and pressed toward the centre line; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
@@ -26,8 +28,6 @@ A candid high-fashion editorial shot, dynamic natural movement, expressive glamo
 Frost spreads along the floor either side of her, snowflakes and diamond dust rising around her.
 
 Eyes: irises softly aglow with icy white-cyan light, brightest near the pupil and fading to the natural glacial cyan irises at the rim, iris detail still visible, a gentle icy white-cyan catchlight.
-
-Studio backdrop: a dark studio stage with theatrical haze drifting through the air and a single wide spotlight forming a bright halo behind the figure, a soft reflective floor.
 
 ----------------------------------------------------------------
 negative prompt:

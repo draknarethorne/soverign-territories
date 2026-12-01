@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: terraced vineyards on a hillside at dusk, rows of vines heavy with grapes, a stone villa and a rose-coloured sky.
+
+Setting: a grounded, cinematic pastoral fantasy world photographed on location like a feature-film still - sunlit meadows, timber and stone farms and villages, hedgerows and orchards, warm natural light with soft atmosphere and gentle, true-to-life colour; any magic is a faint warm glow or drifting seeds and petals.
+
 Critical details - these must be clearly visible:
 Hair: soft golden-wheat blonde hair with pale sun-bleached ends, light and airy.
 Bust: very full, high, slightly teardrop bust, firm and lifted with a graceful curve and delicate natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; moderate and perky nipples; realistic skin texture and natural, anatomically accurate detail.
@@ -29,10 +33,6 @@ She kneels in a walled garden with one hand touching the leaves of a plant, her 
 Racing wind, feathers and leaves lie faintly on the leaves and soil around her, with the softest pale sky-silver light.
 
 Eyes: natural pale lavender-blue irises, exactly as in the incoming image, calm and clear with crisp catchlights.
-
-Environment: terraced vineyards on a hillside at dusk, rows of vines heavy with grapes, a stone villa and a rose-coloured sky.
-
-Setting: a grounded, cinematic pastoral fantasy world photographed on location like a feature-film still - sunlit meadows, timber and stone farms and villages, hedgerows and orchards, warm natural light with soft atmosphere and gentle, true-to-life colour; any magic is a faint warm glow or drifting seeds and petals.
 
 ----------------------------------------------------------------
 negative prompt:

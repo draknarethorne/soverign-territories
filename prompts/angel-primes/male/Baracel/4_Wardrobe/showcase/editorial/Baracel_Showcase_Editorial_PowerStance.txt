@@ -8,6 +8,8 @@ Photo-realistic studio portrait, full-body shot, head to toe, 85mm portrait phot
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
 
+Studio backdrop: a seamless studio backdrop in a deep Deep Sienna gradient that fades to near black at the edges, with a soft vignette and an even, glamorous key light on the figure.
+
 Critical details - these must be clearly visible:
 Hair: dark brown hair with faint copper lights.
 Eyes: deep brown irises with faint amber striations and a dark iron limbal ring.
@@ -25,8 +27,6 @@ A candid high-fashion editorial shot, confident power stance. Light breeze. stan
 A fashion wind machine from the side: hair streams across the frame and the fabric of the outfit billows and ripples, caught mid-movement. Fashion lighting only.
 
 Eyes: natural deep brown irises, exactly as in the incoming image, calm and clear with crisp catchlights.
-
-Studio backdrop: a seamless studio backdrop in a deep Deep Sienna gradient that fades to near black at the edges, with a soft vignette and an even, glamorous key light on the figure.
 
 ----------------------------------------------------------------
 negative prompt:

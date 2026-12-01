@@ -8,6 +8,10 @@ A candid, photorealistic lifestyle photograph shot on location with natural ligh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Location: an opulent casino floor, green-felt roulette and card tables, gold light, plush carpet and a glittering chandelier.
+
+Setting: a real, contemporary location photographed on site - natural, believable lighting and modern surroundings, as a candid lifestyle photograph.
+
 Critical details - these must be clearly visible:
 Hair: the exact hair colour of the reference image, unchanged, with natural shine.
 Bust: enlarged voluptuous breasts, heavy natural volume, hard nipples, aroused, deep cleavage, soft curve, prominent silhouette, full and heavy profile, detailed anatomy;.
@@ -29,8 +33,6 @@ Holding a small jewelled gold clutch purse held at the hip.
 Eyes: natural the reference image's own eye colour, unchanged, in clear irises, exactly as in the incoming image, calm and clear with crisp catchlights.
 
 Makeup: an evening cut crease - a sharp neutral crease over a bright lid, winged natural liner, full lashes, sculpted cheeks and a satin berry lip.
-
-Setting: a real, contemporary location photographed on site - natural, believable lighting and modern surroundings, as a candid lifestyle photograph. Location: an opulent casino floor, green-felt roulette and card tables, gold light, plush carpet and a glittering chandelier.
 
 ----------------------------------------------------------------
 negative prompt:

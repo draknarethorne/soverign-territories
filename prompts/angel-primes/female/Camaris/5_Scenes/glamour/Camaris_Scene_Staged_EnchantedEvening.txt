@@ -7,6 +7,10 @@ prompt:
 
 Preserve the subject from the reference image exactly - facial likeness and bone structure, body shape and proportions, hairstyle and hair colour, makeup, outfit, and any held item. Keep all of these exactly as in the reference image.
 
+Environment: a cold desert night of silver dunes under a sky thick with stars and a bright moon, a lone fire and a faint trail of footprints.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
 Critical details - these must be clearly visible:
 Eyes: fierce amber-orange irises with radiating ember striations and a dark brown limbal ring.
 Skin: warm golden-brown complexion, evenly toned.
@@ -19,9 +23,6 @@ Eyes: irises softly aglow with ember orange light, brightest near the pupil and 
 
 Companion: a crimson and gold firebird the size of an eagle with long flame-coloured tail feathers that trail sparks, perched on her raised forearm, tail feathers trailing sparks.
 
-Environment: a cold desert night of silver dunes under a sky thick with stars and a bright moon, a lone fire and a faint trail of footprints.
-
-Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
 A light breeze moves the clothing and a few strands of hair.
 
 Palette: Flame Red dominant, with copper accents; all glow is ember orange.

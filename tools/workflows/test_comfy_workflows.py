@@ -68,6 +68,58 @@ class CustomPolicyWorkflowTests(unittest.TestCase):
             self.assertIn(f"unwanted {slot}", actual_negative)
 
 
+class SceneBackgroundOrderTests(unittest.TestCase):
+    def test_legacy_scene_and_showcase_templates_put_background_before_details(self):
+        root = pathlib.Path(__file__).resolve().parents[2] / "data/art/_templates/heroes"
+        templates = {
+            "4_Wardrobe/showcase-human.txt": False,
+            "4_Wardrobe/showcase-photo-human.txt": True,
+            "4_Wardrobe/showcase-photo-male-human.txt": True,
+            "5_Scenes/scene-combat-human.txt": True,
+            "5_Scenes/scene-glamour-human.txt": True,
+            "5_Scenes/scene-minimal-human.txt": True,
+            "5_Scenes/scene-staged-human.txt": True,
+            "5_Scenes/scene-with-companion-human.txt": True,
+            "5_Scenes/scene-with-outfit-human.txt": True,
+        }
+        for name, has_realm in templates.items():
+            with self.subTest(template=name):
+                positive = (root / name).read_text(encoding="utf-8").split("negative prompt:", 1)[0]
+                background = positive.index("{{BACKGROUND}}")
+                self.assertEqual(positive.count("{{BACKGROUND}}"), 1)
+                self.assertLess(background, positive.index("{{KEY_BLOCK}}"))
+                if "{{KEEP_LINE}}" in positive:
+                    self.assertLess(positive.index("{{KEEP_LINE}}"), background)
+                if has_realm:
+                    self.assertEqual(positive.count("{{REALM}}"), 1)
+                    self.assertLess(background, positive.index("{{REALM}}"))
+                    self.assertLess(positive.index("{{REALM}}"), positive.index("{{KEY_BLOCK}}"))
+
+    def test_generated_scenes_keep_background_and_realm_early_for_both_engines(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        cards = {
+            "Signature": root / "data/art/_sets/drakn-sisters/drakness/5_Scenes/signature/drakness-scene-signature.json",
+            "Modern_Rooftop": root / "data/art/_sets/drakn-sisters/drakness/5_Scenes/modern/drakness-scene-modern-rooftop.json",
+        }
+        for name, card in cards.items():
+            with self.subTest(scene=name):
+                tokens = gp.generate(card, tokens_only=True)
+                with mock.patch.object(pathlib.Path, "mkdir"), \
+                     mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+                     mock.patch("builtins.print"):
+                    gp.generate(card)
+                positive, _ = cw.split_prompt(write.call_args.args[1])
+                for engine in ("qwen", "firered"):
+                    item = {"engine": engine, "stage": "scene", "stem": f"Drakness_Scene_{name}"}
+                    result = cw.engine_prompt(cw.load_cfg(), item, positive)
+                    with self.subTest(engine=engine):
+                        self.assertEqual(result.count(tokens["BACKGROUND"]), 1)
+                        self.assertEqual(result.count(tokens["REALM"]), 1)
+                        self.assertLess(result.index(tokens["KEEP_LINE"]), result.index(tokens["BACKGROUND"]))
+                        self.assertLess(result.index(tokens["BACKGROUND"]), result.index(tokens["REALM"]))
+                        self.assertLess(result.index(tokens["REALM"]), result.index(tokens["WEARING"]))
+
+
 class World:
     """Heroes Alice (set-a: homes A-Home and Alice-Own), Bob (set-b: B-Home), Cleo (set-orphan: no home), Dana (set-planned: Planned workspace, status planned)
     and Eve (set-ghost: Ghost, active but not installed). Series accepts set-a on request, Brand accepts any set, Guest accepts nothing."""

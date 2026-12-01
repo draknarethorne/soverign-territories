@@ -23,7 +23,7 @@ Hair: Keep the incoming hairstyle, hair length, texture and color.
 Bust: Adjust the bust so it is full and naturally rounded, in balanced proportion to the shoulders, waist and hips, with the clothing fitting the new shape naturally.
 Eyes: Keep the incoming eye color.
 Skin: Keep the incoming skin tone and tan.
-Body: lithe, supple dancer physique with flowing, serpentine human grace; soft, completely flat midriff tapering smoothly into an exceptionally narrow waist; smooth, slender arms with graceful wrists; shapely feminine hips, gently curved, with supple, pronounced curves; very long, smooth, slender legs with dancer-like fluid lines
+Body: lithe, supple dancer physique with flowing, serpentine human grace; soft, completely flat midriff tapering smoothly into an exceptionally narrow waist; smooth, slender arms with graceful wrists; shapely feminine hips, gently curved, with supple, pronounced curves; pelvic area has proper shadowing and shading, detailed anatomy;; very long, smooth, slender legs with dancer-like fluid lines
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure; preserve expression and eye color.
 

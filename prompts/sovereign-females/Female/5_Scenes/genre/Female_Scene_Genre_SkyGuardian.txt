@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: the top of a glass skyscraper above the clouds at dusk, storm clouds churning below and lightning flickering in the distance.
+
+Setting: a high-end cinematic genre photoshoot styled like a feature-film still - a real, practical costume and a built set or real location, believable production design and motivated lighting; any effect is practical or subtle.
+
 Critical details - these must be clearly visible:
 Hair: the exact hair colour of the reference image, unchanged, with natural shine.
 Bust: enlarged voluptuous breasts, heavy natural volume, hard nipples, aroused, deep cleavage, soft curve, prominent silhouette, full and heavy profile, detailed anatomy;.
@@ -26,10 +30,6 @@ A low action shot, slight upward camera angle. Light breeze. a low crouch on the
 Superhero key art: crouched at the edge of the tower above the storm, lightning flickering in the clouds below.
 
 Eyes: natural the reference image's own eye colour, unchanged, in clear irises, exactly as in the incoming image, calm and clear with crisp catchlights.
-
-Environment: the top of a glass skyscraper above the clouds at dusk, storm clouds churning below and lightning flickering in the distance.
-
-Setting: a high-end cinematic genre photoshoot styled like a feature-film still - a real, practical costume and a built set or real location, believable production design and motivated lighting; any effect is practical or subtle.
 
 ----------------------------------------------------------------
 negative prompt:

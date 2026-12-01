@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: a candlelit gaming room with a green baize table, scattered cards and coins, dark panelled walls and a smoky haze.
+
+Setting: a grounded, cinematic volcanic badland photographed on location like a feature-film still - black basalt and cinder, steam vents, drifting ash and smoke, dark stone forge villages, a low red sun through haze and the orange glow of lava at dusk; any magic is a flicker of ember light.
+
 Critical details - these must be clearly visible:
 Hair: vivid copper-red hair, warm and glossy, a smooth ombré gradient, the base colour at the roots melting gradually into warm burnished gold through the lower lengths and ends.
 Bust: enlarged and very full, generous bust, firm and lifted with a deep rounded curve, generous natural detail, pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; pointy nipples; realistic skin texture and natural, anatomically accurate detail.
@@ -28,10 +32,6 @@ She stands with a coin of flame walking across her knuckles and the other hand r
 Dancing flame, embers and sparks flicker along her knuckles and drift off, fiery orange-gold light on her cheek.
 
 Eyes: fully glowing fiery orange-gold, irises blazing as one solid field of luminous fiery orange-gold light, a faint fiery orange-gold glow reaching the lashes and upper cheeks (override the incoming eye colour).
-
-Environment: a candlelit gaming room with a green baize table, scattered cards and coins, dark panelled walls and a smoky haze.
-
-Setting: a grounded, cinematic volcanic badland photographed on location like a feature-film still - black basalt and cinder, steam vents, drifting ash and smoke, dark stone forge villages, a low red sun through haze and the orange glow of lava at dusk; any magic is a flicker of ember light.
 
 ----------------------------------------------------------------
 negative prompt:

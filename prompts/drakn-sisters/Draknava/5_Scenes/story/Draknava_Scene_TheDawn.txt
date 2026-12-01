@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: a vast green gorge between floating islands at dawn: waterfalls pouring off the edges into drifting cloud, ancient stone arches linking the islands, pale gold sunrise on the cloud tops, eagles, falcons and flocks of swallows streaming through the air, leaves and feathers spiralling in the wind.
+
+Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
+
 Critical details - these must be clearly visible:
 Hair: soft silvery ash hair, soft and sultry with a breezy, airy sheen, flowing, noticeable seafoam pearlescent streaks swept in one direction along the lengths as if carried by a breeze, bright against the base colour and catching the light, tone-on-tone dimension.
 Bust: very full, generous, heavy bust with a soft natural weight and a gentle outward swell, broad natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; large nipples; realistic skin texture and natural, anatomically accurate detail.
@@ -28,10 +32,6 @@ Fast, spiralling ascent: she rises upright through the centre of a great updraft
 A great spiral of wind lifts leaves, feathers and silk ribbons in a swirling column around her, streaks of pale silver-jade light tracing the air currents, clouds swept back from her.
 
 Eyes: the natural silver-grey irises kept intact, with a faint pale silver-jade glow just kindling around the inner rim of each iris, pupils clear and dark, subtle and understated.
-
-Environment: a vast green gorge between floating islands at dawn: waterfalls pouring off the edges into drifting cloud, ancient stone arches linking the islands, pale gold sunrise on the cloud tops, eagles, falcons and flocks of swallows streaming through the air, leaves and feathers spiralling in the wind.
-
-Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
 
 ----------------------------------------------------------------
 negative prompt:

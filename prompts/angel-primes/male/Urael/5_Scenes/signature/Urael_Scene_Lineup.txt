@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
 
+Environment: completely replace the studio backdrop of the incoming image with a plain, flat, mid-grey seamless studio backdrop with the subject alone in the frame, lit from the right by strong low warm golden dawn light that rims his hair, shoulders and gown, with a soft cool blue fill from the left, his feet fully visible on the plain floor with a faint soft shadow.
+
+Setting: a plain studio shot against one flat backdrop, the subject alone in the frame.
+
 Critical details - these must be clearly visible:
 Hair: dark auburn-black hair with ember-red lights.
 Eyes: molten orange-amber irises with faint ember striations and a dark charcoal limbal ring.
@@ -28,10 +32,6 @@ He stands tall and square to the camera, feet a little apart, one arm relaxed sl
 dancing flame, embers and sparks orbit his hands in a small, close ring and a little molten orange light rises at his feet.
 
 Eyes: the natural molten orange-amber irises kept intact, with a faint molten orange glow just kindling around the inner rim of each iris, pupils clear and dark, subtle and understated.
-
-Environment: completely replace the studio backdrop of the incoming image with a plain, flat, mid-grey seamless studio backdrop with the subject alone in the frame, lit from the right by strong low warm golden dawn light that rims his hair, shoulders and gown, with a soft cool blue fill from the left, his feet fully visible on the plain floor with a faint soft shadow.
-
-Setting: a plain studio shot against one flat backdrop, the subject alone in the frame.
 
 ----------------------------------------------------------------
 negative prompt:

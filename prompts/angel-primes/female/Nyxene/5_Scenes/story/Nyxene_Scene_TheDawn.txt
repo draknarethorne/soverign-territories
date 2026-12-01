@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: an abandoned stone terrace at night under a clear moon, long cool shadows, still black water and low mist, moonlight the only light.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
 Critical details - these must be clearly visible:
 Hair: blue-black hair with a cold midnight sheen, long and sleek.
 Bust: very full, firm, high, statuesque bust, boldly rounded with generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; large nipples realistic skin texture and natural, anatomically accurate detail.
@@ -27,10 +31,6 @@ Fast, graceful ascent: she rises upright through the centre of a great column of
 A great spiral of drifting shadow, smoke and pale starlight rises in a swirling column around her, streaks of dark violet light tracing the air, clouds swept back.
 
 Eyes: the natural deep garnet-red irises kept intact, with a faint dark violet glow just kindling around the inner rim of each iris, pupils clear and dark, subtle and understated.
-
-Environment: an abandoned stone terrace at night under a clear moon, long cool shadows, still black water and low mist, moonlight the only light.
-
-Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
 
 ----------------------------------------------------------------
 negative prompt:

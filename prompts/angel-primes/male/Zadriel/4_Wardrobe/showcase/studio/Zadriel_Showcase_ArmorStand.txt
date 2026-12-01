@@ -8,6 +8,8 @@ Photo-realistic studio portrait, full-body shot, head to toe, 85mm portrait phot
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
 
+Studio backdrop: a seamless backdrop in a brushed polished silver tone with a soft vignette and a glossy reflective floor.
+
 Critical details - these must be clearly visible:
 Hair: sandy dark-blond hair with cool sea-salt highlights.
 Eyes: deep sea-teal irises with faint pale-aqua striations and a dark navy limbal ring.
@@ -26,8 +28,6 @@ A candid high-fashion editorial shot, confident power stance. Light breeze. stan
 A curtain of flowing water and drifting spray hangs in the air behind him in a protective arc, cool teal light running through it.
 
 Eyes: irises softly aglow with cool teal light, brightest near the pupil and fading to the natural deep sea-teal irises at the rim, iris detail still visible, a gentle cool teal catchlight.
-
-Studio backdrop: a seamless backdrop in a brushed polished silver tone with a soft vignette and a glossy reflective floor.
 
 ----------------------------------------------------------------
 negative prompt:

@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
 
+Environment: the roofless ruin of a gothic abbey in moonlight, tall empty windows, ivy and fallen stone, drifting mist and a lone raven on an arch.
+
+Setting: a grounded, cinematic gothic fantasy world photographed on location like a feature-film still - weathered dark stone, wet slate, iron and worn cloth, cold low light with mist and the warm pinpoints of candles and torches, desaturated colour with deep believable shadows; any magic is a faint ember or a cold glow.
+
 Critical details - these must be clearly visible:
 Hair: jet-black hair with a cold gloss.
 Eyes: dark crimson irises with faint ember striations and a black limbal ring.
@@ -28,10 +32,6 @@ He kneels alone among cold ash with his wings drooping and a few black feathers 
 Black feathers and fine ash drift down around him and drifting shadow, smoke and pale starlight lie dim and low along the ground, a faint ember red ember in his open hand.
 
 Eyes: natural dark crimson irises, exactly as in the incoming image, calm and clear with crisp catchlights.
-
-Environment: the roofless ruin of a gothic abbey in moonlight, tall empty windows, ivy and fallen stone, drifting mist and a lone raven on an arch.
-
-Setting: a grounded, cinematic gothic fantasy world photographed on location like a feature-film still - weathered dark stone, wet slate, iron and worn cloth, cold low light with mist and the warm pinpoints of candles and torches, desaturated colour with deep believable shadows; any magic is a faint ember or a cold glow.
 
 ----------------------------------------------------------------
 negative prompt:

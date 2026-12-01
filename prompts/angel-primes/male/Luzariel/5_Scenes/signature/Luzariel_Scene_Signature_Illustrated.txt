@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
 
+Environment: an elemental darkness realm: black glass platforms drifting in a violet-black void, curling shadow smoke and a pale moon with a thin silver halo.
+
+Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
+
 Critical details - these must be clearly visible:
 Hair: jet-black hair with a cold gloss.
 Eyes: dark crimson irises with faint ember striations and a black limbal ring.
@@ -30,10 +34,6 @@ Tendrils of dark violet shadow coil around the figure, scorched feather fragment
 Eyes: irises softly aglow with ember red light, brightest near the pupil and fading to the natural dark crimson irises at the rim, iris detail still visible, a gentle ember red catchlight.
 
 Companion: a large black raven with ember-gold eyes and the tips of its feathers singed to red, a faint wisp of smoke at its wings, perched on his shoulder, wings half open, ember-gold eyes on the viewer.
-
-Environment: an elemental darkness realm: black glass platforms drifting in a violet-black void, curling shadow smoke and a pale moon with a thin silver halo.
-
-Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
 
 ----------------------------------------------------------------
 negative prompt:

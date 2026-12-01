@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: a vast cavern of black glass and bone where violet shadow pours from the ceiling, a heap of obsidian shards and ancient crowns and glowing amethyst veins in the walls.
+
+Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
+
 Critical details - these must be clearly visible:
 Hair: rich black hair with warm espresso depth, noticeable, vibrant deep plum-amethyst bold face-framing streaks that catch the light, tone-on-tone dimension.
 Bust: extremely full, well rounded, naturally heavy bust with a soft inner swell and a smooth, weighted curve, generous natural detail, lifted and pressed toward the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; large and pointy nipples; realistic skin texture and natural, anatomically accurate detail.
@@ -30,10 +34,6 @@ A thread of amethyst light runs from her palm to the dragon's brow where they to
 Eyes: the natural deep violet irises kept intact, with a faint amethyst glow just kindling around the inner rim of each iris, pupils clear and dark, subtle and understated.
 
 Companion: her aligned Elder Dragon, Umbrath, an Elder Dragon of obsidian-black and midnight-violet scales, wreathed in creeping shadow, wings like tattered sheets of darkness edged in amethyst light, towering close beside her and lowering its great head toward her raised hand, its eyes fixed on her.
-
-Environment: a vast cavern of black glass and bone where violet shadow pours from the ceiling, a heap of obsidian shards and ancient crowns and glowing amethyst veins in the walls.
-
-Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
 
 ----------------------------------------------------------------
 negative prompt:

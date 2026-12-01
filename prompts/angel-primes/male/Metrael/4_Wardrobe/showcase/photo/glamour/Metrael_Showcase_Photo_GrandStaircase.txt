@@ -8,6 +8,10 @@ A candid, photorealistic lifestyle photograph shot on location with natural ligh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
 
+Location: the grand sweeping marble staircase of a luxury hotel lobby, a polished brass and dark-wood banister, a crystal chandelier overhead and warm ambient light, the lobby softly blurred behind.
+
+Setting: a real, contemporary location photographed on site - natural, believable lighting and modern surroundings, as a candid lifestyle photograph.
+
 Critical details - these must be clearly visible:
 Hair: ash-grey silver hair, fine and neat.
 Eyes: pale frost-blue irises with faint ice-white striations and a deep slate limbal ring.
@@ -24,8 +28,6 @@ Legs & feet: polished Winter Slate leather shoes with a low heel and polished si
 A candid high-fashion editorial photograph, relaxed elegance. Light breeze. standing on a middle step of the staircase, weight on the back leg, torso turned a little toward the camera, spine long. chin slightly lowered, looking down into the lens. to camera, poised. composed, confident half-smile. one hand resting lightly on the banister, the other holding the skirt or hanging easily, one foot on a higher step.
 
 Eyes: natural pale frost-blue irises, exactly as in the incoming image, calm and clear with crisp catchlights.
-
-Setting: a real, contemporary location photographed on site - natural, believable lighting and modern surroundings, as a candid lifestyle photograph. Location: the grand sweeping marble staircase of a luxury hotel lobby, a polished brass and dark-wood banister, a crystal chandelier overhead and warm ambient light, the lobby softly blurred behind.
 
 ----------------------------------------------------------------
 negative prompt:

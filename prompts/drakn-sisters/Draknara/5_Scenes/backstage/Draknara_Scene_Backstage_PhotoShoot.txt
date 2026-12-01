@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: a professional photo shoot set: a seamless paper backdrop rolled down from a stand, large softboxes and a beauty dish on light stands visible at the frame edges, a tethered laptop on a cart, cables taped to the floor.
+
+Setting: behind the scenes of a fantasy production, photographed as a candid on-set still - the character in full costume among real, contemporary production surroundings: lights, stands, cables, mirrors and racks; the costume is real wardrobe, any wings or props are visibly practical rigs.
+
 Critical details - these must be clearly visible:
 Hair: medium bronze-brown hair, rich and warm, fine, sun-kissed warm caramel babylights woven softly through the mid-lengths and ends for a natural lived-in shimmer.
 Bust: extremely full, pointy nipples, noticeably enlarged bust with a high, youthful, perky lift - firm and upright, small refined natural detail, lifted and pressed toward the centre line; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
@@ -28,10 +32,6 @@ She stands tall and square to the camera, feet a little apart, one arm relaxed s
 Card-art photo shoot: standing tall for the key shot, a softbox edge and light stand visible in frame and the shot showing on a tethered laptop. No magic effects; the costume is real wardrobe.
 
 Eyes: natural rich malachite-hazel irises, exactly as in the incoming image, calm and clear with crisp catchlights.
-
-Environment: a professional photo shoot set: a seamless paper backdrop rolled down from a stand, large softboxes and a beauty dish on light stands visible at the frame edges, a tethered laptop on a cart, cables taped to the floor.
-
-Setting: behind the scenes of a fantasy production, photographed as a candid on-set still - the character in full costume among real, contemporary production surroundings: lights, stands, cables, mirrors and racks; the costume is real wardrobe, any wings or props are visibly practical rigs.
 
 ----------------------------------------------------------------
 negative prompt:

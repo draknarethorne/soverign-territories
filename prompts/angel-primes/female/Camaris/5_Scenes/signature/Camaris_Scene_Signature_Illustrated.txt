@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: a scorched ancient stone courtyard in a high-fantasy realm, a soft gradient of rising flames glowing upward behind them, warm amber and red light washing across the ground.
+
+Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
+
 Critical details - these must be clearly visible:
 Hair: dark mahogany-brown hair with burnished copper lights, thick and glossy.
 Bust: very full, firm, lifted bust, a bold, softly rounded shape with generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; perky nipples; realistic skin texture and natural, anatomically accurate detail.
@@ -31,10 +35,6 @@ Embers and licks of flame rise from the ground and drift off the wings, a warm e
 Eyes: irises softly aglow with ember orange light, brightest near the pupil and fading to the natural fierce amber-orange irises at the rim, iris detail still visible, a gentle ember orange catchlight.
 
 Companion: a crimson and gold firebird the size of an eagle with long flame-coloured tail feathers that trail sparks, perched on her raised forearm, tail feathers trailing sparks.
-
-Environment: a scorched ancient stone courtyard in a high-fantasy realm, a soft gradient of rising flames glowing upward behind them, warm amber and red light washing across the ground.
-
-Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
 
 ----------------------------------------------------------------
 negative prompt:

@@ -8,6 +8,10 @@ A candid, photorealistic lifestyle photograph shot on location with natural ligh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
 
+Location: a wide sandy beach at golden hour, the low sun glowing over soft dunes with tall grass, the sea calm and gold-lit, long shadows on the sand.
+
+Setting: a real, contemporary location photographed on site - natural, believable lighting and modern surroundings, as a candid lifestyle photograph.
+
 Critical details - these must be clearly visible:
 Hair: sandy dark-blond hair with cool sea-salt highlights.
 Eyes: deep sea-teal irises with faint pale-aqua striations and a dark navy limbal ring.
@@ -26,8 +30,6 @@ Legs & feet: bare feet.
 A candid high-fashion editorial shot, relaxed casual stroll, soft natural movement. Light breeze. strolling casually, body relaxed and unposed, weight shifting naturally with each step. level, relaxed, facing forward. soft, easy gaze to camera. relaxed, natural smile. arms swinging loosely and naturally with the stroll.
 
 Eyes: natural deep sea-teal irises, exactly as in the incoming image, calm and clear with crisp catchlights.
-
-Setting: a real, contemporary location photographed on site - natural, believable lighting and modern surroundings, as a candid lifestyle photograph. Location: a wide sandy beach at golden hour, the low sun glowing over soft dunes with tall grass, the sea calm and gold-lit, long shadows on the sand.
 
 ----------------------------------------------------------------
 negative prompt:

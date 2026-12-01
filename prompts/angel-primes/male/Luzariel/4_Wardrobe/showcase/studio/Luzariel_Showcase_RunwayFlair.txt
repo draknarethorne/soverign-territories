@@ -8,6 +8,8 @@ Photo-realistic studio portrait, full-body shot, head to toe, 85mm portrait phot
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
 
+Studio backdrop: a plain neutral light-grey seamless studio backdrop. Soft beauty-dish key light from slightly above and in front with gentle fill, flattering soft shadows under the cheekbones and chin, bright natural catchlights.
+
 Critical details - these must be clearly visible:
 Hair: jet-black hair with a cold gloss.
 Eyes: dark crimson irises with faint ember striations and a black limbal ring.
@@ -26,8 +28,6 @@ A candid high-fashion editorial shot, bold runway strut, powerful stride. Breeze
 Gusts of drifting shadow, smoke and pale starlight stream along the floor either side of him, rising around him.
 
 Eyes: irises softly aglow with ember red light, brightest near the pupil and fading to the natural dark crimson irises at the rim, iris detail still visible, a gentle ember red catchlight.
-
-Studio backdrop: a plain neutral light-grey seamless studio backdrop. Soft beauty-dish key light from slightly above and in front with gentle fill, flattering soft shadows under the cheekbones and chin, bright natural catchlights.
 
 ----------------------------------------------------------------
 negative prompt:

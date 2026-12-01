@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: a fetid fen grotto of twisted roots and still black water, glowing toxic mushrooms and drifting marsh lights, low creeping mist.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
 Critical details - these must be clearly visible:
 Hair: glossy deep plum-black hair with a faint violet sheen, long and sleek.
 Bust: extra large and full, firm, rounded bust with a sleek high lift and a pronounced inner curve, natural medium detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; moderate sized and hard nipples; realistic skin texture and natural, anatomically accurate detail.
@@ -29,10 +33,6 @@ A thread of toxic violet-green light runs from her hand to her companion where t
 Eyes: the natural deep orchid-violet irises kept intact, with a faint toxic violet-green glow just kindling around the inner rim of each iris, pupils clear and dark, subtle and understated.
 
 Companion: a sinuous emerald viper banded in violet, its scales jewel-bright and its eyes amethyst, a thin trace of green venom at its fangs, coiled around her forearm with its head raised near her shoulder.
-
-Environment: a fetid fen grotto of twisted roots and still black water, glowing toxic mushrooms and drifting marsh lights, low creeping mist.
-
-Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
 
 ----------------------------------------------------------------
 negative prompt:

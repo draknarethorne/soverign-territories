@@ -8,6 +8,10 @@ A candid, photorealistic lifestyle photograph shot on location with natural ligh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
 
+Location: a busy modern city street in daylight, glass-fronted shops and parked cars along the pavement, pedestrians softly out of focus, natural overcast light.
+
+Setting: a real, contemporary location photographed on site - natural, believable lighting and modern surroundings, as a candid lifestyle photograph.
+
 Critical details - these must be clearly visible:
 Hair: chestnut-brown hair with a faint green-bronze sheen.
 Eyes: warm hazel-green irises with faint golden striations and a dark moss limbal ring.
@@ -24,8 +28,6 @@ Legs & feet: Forest Green leather boots laced with brown cord from the toe to th
 A candid high-fashion editorial shot, walking away with a glance back, classic editorial moment. Light breeze. walking away from the camera, weight shifting with the stride, back and shoulders in view. turned back over the shoulder toward the camera, mid-stride. glancing back to camera. alluring, a soft knowing smile. one hand trailing lightly at his side, caught mid-step as he glances back.
 
 Eyes: natural warm hazel-green irises, exactly as in the incoming image, calm and clear with crisp catchlights.
-
-Setting: a real, contemporary location photographed on site - natural, believable lighting and modern surroundings, as a candid lifestyle photograph. Location: a busy modern city street in daylight, glass-fronted shops and parked cars along the pavement, pedestrians softly out of focus, natural overcast light.
 
 ----------------------------------------------------------------
 negative prompt:

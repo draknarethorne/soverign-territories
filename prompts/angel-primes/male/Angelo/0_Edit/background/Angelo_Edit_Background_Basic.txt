@@ -24,7 +24,7 @@ Body: athletic, broad-shouldered, well-proportioned build; defined, naturally mu
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
-Wearing: Preserve the incoming clothing, if any, including its fabric, colors and coverage. Do not add clothing.
+Wearing: Remove all existing clothing from subject.  Wearing nothing but bare skin properly detailed with natural, realistic anatomy.
 Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------

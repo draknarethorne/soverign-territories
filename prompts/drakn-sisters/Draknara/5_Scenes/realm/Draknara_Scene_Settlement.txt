@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: a weathered adobe and timber trading post at the foot of a great red mesa, hitching rails, hanging gourds and drying hides, dusty late-afternoon light.
+
+Setting: a grounded, cinematic red-rock canyonland photographed on location like a feature-film still - layered sandstone, dust and dry scrub, adobe and timber settlements, hard clear sun and long low shadows, warm orange-red earth tones; any magic is a faint glow deep in the stone.
+
 Critical details - these must be clearly visible:
 Hair: medium bronze-brown hair, rich and warm, fine, sun-kissed warm caramel babylights woven softly through the mid-lengths and ends for a natural lived-in shimmer.
 Bust: extremely full, pointy nipples, noticeably enlarged bust with a high, youthful, perky lift - firm and upright, small refined natural detail, lifted and pressed toward the centre line; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
@@ -28,10 +32,6 @@ She stands at the edge of a small settlement in her homeland with one hand resti
 Stone shards, dust and glowing crystals gather faintly around her hand where it touches the wall, warm turquoise light very soft.
 
 Eyes: natural rich malachite-hazel irises, exactly as in the incoming image, calm and clear with crisp catchlights.
-
-Environment: a weathered adobe and timber trading post at the foot of a great red mesa, hitching rails, hanging gourds and drying hides, dusty late-afternoon light.
-
-Setting: a grounded, cinematic red-rock canyonland photographed on location like a feature-film still - layered sandstone, dust and dry scrub, adobe and timber settlements, hard clear sun and long low shadows, warm orange-red earth tones; any magic is a faint glow deep in the stone.
 
 ----------------------------------------------------------------
 negative prompt:

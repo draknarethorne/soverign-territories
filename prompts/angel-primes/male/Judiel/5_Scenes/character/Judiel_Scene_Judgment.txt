@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
 
+Environment: the sanctum of a high-fantasy cathedral, soaring white stone arches, tall stained-glass windows casting colored light, gold-inlaid floors, drifting incense and soft rays of sunlight.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
 Critical details - these must be clearly visible:
 Hair: blue-black hair with a subtle electric-indigo sheen.
 Eyes: electric silver-blue irises with faint white-gold striations and a deep indigo limbal ring.
@@ -30,10 +34,6 @@ Holding a great two-handed war axe with a long Storm Indigo-wrapped haft and a b
 A hard, cold light falls from above onto the steps and crackling arcs of lightning and sparks gather heavily at his feet, electric white light along the edge of his weapon.
 
 Eyes: irises softly aglow with electric white light, brightest near the pupil and fading to the natural electric silver-blue irises at the rim, iris detail still visible, a gentle electric white catchlight.
-
-Environment: the sanctum of a high-fantasy cathedral, soaring white stone arches, tall stained-glass windows casting colored light, gold-inlaid floors, drifting incense and soft rays of sunlight.
-
-Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
 
 ----------------------------------------------------------------
 negative prompt:

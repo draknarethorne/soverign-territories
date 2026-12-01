@@ -135,13 +135,17 @@ The first later-phase inventory shows different, purposeful emphasis:
 | `2_Studies` hair | Preservation precedes the selected hair change and its end placement. |
 | `3_Layers` | Existing pose templates are shared with Alpha; changes affect both. |
 | `2_Studies/motions` | Body, head, gaze and expression lead into the selected pose near the end. |
-| `4_Wardrobe` | Preservation and outfit/gear assembly lead to the selected aesthetic and eyes. |
-| `5_Scenes` | Identity and outfit precede pose/effects and the environment. |
+| `4_Wardrobe` | The studio or location background precedes detailed identity and outfit/gear assembly; replacement auditions lead with the selected view and background. |
+| `5_Scenes` | Environment and realm follow the initial preservation instruction, before detailed identity, outfit, pose and effects; replacement auditions lead with pose and environment. |
 
 These are a bounded structural inventory, not completed per-card or
 source-fidelity audits. Preserve phase-specific semantics when each family
 is selected for work. Older comparative guidance remains in
 [Prompt Pattern](prompt-pattern.md), not a second universal ordering rule.
+The early background placement is a source-order change, not a measured
+guarantee of FireRed or Qwen rendering. FireRed's existing Signature
+environment handling and scene magic-effects instruction remain unchanged;
+compare outputs with fixed inputs and settings before accepting visual results.
 
 The newer later-phase shells are not all equivalent to the ordered Edit and
 Alpha vocabulary. Wardrobe replacement now selects `VIEW`, `BACKGROUND` and

@@ -8,6 +8,10 @@ A candid, photorealistic lifestyle photograph shot on location with natural ligh
 
 {{KEEP_LINE}}
 
+Location: {{BACKGROUND}}.
+
+{{REALM}}.
+
 ?{{KEY_BLOCK}}
 
 ?{{STRIP}}
@@ -31,8 +35,6 @@ Wearing {{WEARING}}.
 {{EYE_EFFECT}}
 
 ?{{MAKEUP_LINE}}
-
-{{REALM}}. Location: {{BACKGROUND}}.
 
 ----------------------------------------------------------------
 negative prompt:

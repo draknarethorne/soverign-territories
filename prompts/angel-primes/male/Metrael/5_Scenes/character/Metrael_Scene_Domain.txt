@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
 
+Environment: a glacial valley at dawn, blue-white ice cliffs and a frozen waterfall under a pale clear sky, fresh snow on dark rock, fine ice crystals catching the low sun.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
 Critical details - these must be clearly visible:
 Hair: ash-grey silver hair, fine and neat.
 Eyes: pale frost-blue irises with faint ice-white striations and a deep slate limbal ring.
@@ -28,10 +32,6 @@ He stands in falling snow with one hand outstretched and frost spreading across 
 Swirling frost, snowflakes and ice crystals spread outward in fine patterns and frost blue light glints in every crystal.
 
 Eyes: the natural pale frost-blue irises kept intact, with a faint frost blue glow just kindling around the inner rim of each iris, pupils clear and dark, subtle and understated.
-
-Environment: a glacial valley at dawn, blue-white ice cliffs and a frozen waterfall under a pale clear sky, fresh snow on dark rock, fine ice crystals catching the low sun.
-
-Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
 
 ----------------------------------------------------------------
 negative prompt:

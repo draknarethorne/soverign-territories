@@ -8,6 +8,8 @@ Photo-realistic studio portrait, full-body shot, head to toe, 85mm portrait phot
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Studio backdrop: a black glossy mirror-floor studio with a soft Flame Red glow rising behind the figure and a clear reflection of the figure on the floor.
+
 Critical details - these must be clearly visible:
 Hair: dark mahogany-brown hair with burnished copper lights, thick and glossy.
 Bust: very full, firm, lifted bust, a bold, softly rounded shape with generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; perky nipples; realistic skin texture and natural, anatomically accurate detail.
@@ -27,8 +29,6 @@ A candid high-fashion editorial shot, low dynamic glamour pose. Still air. lower
 A pale spirit double of her rises from her reflection in the floor, dancing flame, embers and sparks drifting between them.
 
 Eyes: irises softly aglow with ember orange light, brightest near the pupil and fading to the natural fierce amber-orange irises at the rim, iris detail still visible, a gentle ember orange catchlight.
-
-Studio backdrop: a black glossy mirror-floor studio with a soft Flame Red glow rising behind the figure and a clear reflection of the figure on the floor.
 
 ----------------------------------------------------------------
 negative prompt:

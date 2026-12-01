@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: the Great Wall of China winding over green mountain ridges, a stone watchtower close behind and the wall snaking into misty peaks.
+
+Setting: a real, contemporary location photographed on site - natural, believable lighting and modern surroundings, as a candid lifestyle photograph.
+
 Critical details - these must be clearly visible:
 Hair: the exact hair colour of the reference image, unchanged, with natural shine.
 Bust: enlarged voluptuous breasts, heavy natural volume, hard nipples, aroused, deep cleavage, soft curve, prominent silhouette, full and heavy profile, detailed anatomy;.
@@ -28,10 +32,6 @@ On the Great Wall: walking the ancient stones high on the ridge, mist drifting t
 Eyes: natural the reference image's own eye colour, unchanged, in clear irises, exactly as in the incoming image, calm and clear with crisp catchlights.
 
 Makeup: a classic finish - a matte true red lip, a thin clean black liner, defined lashes, softly sculpted cheeks and groomed brows.
-
-Environment: the Great Wall of China winding over green mountain ridges, a stone watchtower close behind and the wall snaking into misty peaks.
-
-Setting: a real, contemporary location photographed on site - natural, believable lighting and modern surroundings, as a candid lifestyle photograph.
 
 ----------------------------------------------------------------
 negative prompt:

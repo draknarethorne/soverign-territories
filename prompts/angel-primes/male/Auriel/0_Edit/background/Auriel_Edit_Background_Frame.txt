@@ -21,7 +21,7 @@ Body: tall, radiant, heroic build; broad-shouldered and noble; broad, defined, n
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure; preserve expression and eye color.
 
-Wearing: Preserve the incoming clothing, if any, including its fabric, colors and coverage. Do not add clothing.
+Wearing: Remove all existing clothing from subject.  Wearing nothing but bare skin properly detailed with natural, realistic anatomy.
 Hair: Keep the incoming hairstyle, hair length, texture and color.
 Keep the original face, expression and makeup.
 

@@ -8,6 +8,8 @@ Photo-realistic studio portrait, full-body shot, head to toe, 85mm portrait phot
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Studio backdrop: a seamless pastel blush-pink backdrop with soft even light, a clean floor and a faint gradient at the top.
+
 Critical details - these must be clearly visible:
 Hair: sleek jet-black hair with a cold blue-steel sheen.
 Bust: firm large and full, firm, high conical bust, pointed and lifted with a sharp clean line and delicate natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; large pointed and hard nipples; realistic skin texture and natural, anatomically accurate detail.
@@ -28,8 +30,6 @@ Clean, flattering fashion lighting with soft shadows and gentle highlights on sk
 Eyes: natural pale steel-blue irises, exactly as in the incoming image, calm and clear with crisp catchlights.
 
 Makeup: a cherry-cola lip - a deep red-brown lip with a glossy centre, a soft bronzed lid, defined lashes and groomed brows.
-
-Studio backdrop: a seamless pastel blush-pink backdrop with soft even light, a clean floor and a faint gradient at the top.
 
 ----------------------------------------------------------------
 negative prompt:
