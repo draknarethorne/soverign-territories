@@ -1,5 +1,5 @@
-=== Draknava Thorne · A-Pose Base (group: X_Pose) — Build (img2img) ===
-Incoming image: a real/AI source photo of the subject. Build the clean full-body A-pose base that every later stage edits. The Critical details are set here; downstream stages assume them and do not repeat them.
+=== Draknava Thorne · Studio Base (group: X_Pose) — Build (img2img) ===
+Incoming image: a real/AI source photo of the subject. Build a clean full-body base in the selected pose. The Critical details are set here; downstream stages assume them and do not repeat them.
 Denoise ~1.0.
 
 ----------------------------------------------------------------
@@ -22,7 +22,7 @@ Maintain strict fidelity to the reference image's facial features, facial bone s
 
 Standing A-pose: upright, feet apart, arms relaxed slightly away from the sides, open hands; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
 
-Figure: lithe, gymnastic wood-elven build; coiled-spring agility and athletic balance; narrow gymnastic torso; tight waistline with faint oblique lines and a firm core tapering cleanly into the hips; slender, toned arms; firm athletic triceps and slender, dexterous wrists; shapely feminine hips, gently curved, compact and agile; pelvic area has proper shadowing and shading, detailed anatomy;.
+Figure: lithe, gymnastic wood-elven build; coiled-spring agility and athletic balance; narrow gymnastic torso; tight waistline with faint oblique lines and a firm core tapering cleanly into the hips; slender, toned arms; firm athletic triceps and slender, dexterous wrists; shapely feminine hips, gently curved, compact and agile; pelvic area has proper shadowing and shading, detailed anatomy.
 
 Wearing: only a Windswept Jade satin-metallic halter one-piece with a deep plunging front held by a single narrow tie behind the neck, cut high at the hips; the entire back from the nape to the low waist is one clear expanse of bare skin and spine, the only fabric near it a thin tie at the neck; arms and legs bare; bare feet planted flat on the floor, slightly apart with the toes pointing forward, natural relaxed toes.
 

@@ -1,5 +1,5 @@
-=== Drakniya Thorne · A-Pose Base (group: X_Pose) — Build (img2img) ===
-Incoming image: a real/AI source photo of the subject. Build the clean full-body A-pose base that every later stage edits. The Critical details are set here; downstream stages assume them and do not repeat them.
+=== Drakniya Thorne · Studio Base (group: X_Pose) — Build (img2img) ===
+Incoming image: a real/AI source photo of the subject. Build a clean full-body base in the selected pose. The Critical details are set here; downstream stages assume them and do not repeat them.
 Denoise ~1.0.
 
 ----------------------------------------------------------------
@@ -22,7 +22,7 @@ Maintain strict fidelity to the reference image's facial features, facial bone s
 
 Standing A-pose: upright, feet apart, arms relaxed slightly away from the sides, open hands; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
 
-Figure: lithe, wiry athletic build; low-fat runner physique with wood-elven agility; tight, lithe midriff with faint oblique fluting and subtle vertical definition; slender waist tapering cleanly into the hips; slender, lightly defined arms; subtle deltoid contours and lithe forearms; shapely feminine hips, gently curved, with an athletic pelvis; pelvic area has proper shadowing and shading, detailed anatomy;.
+Figure: lithe, wiry athletic build; low-fat runner physique with wood-elven agility; tight, lithe midriff with faint oblique fluting and subtle vertical definition; slender waist tapering cleanly into the hips; slender, lightly defined arms; subtle deltoid contours and lithe forearms; shapely feminine hips, gently curved, with an athletic pelvis; pelvic area has proper shadowing and shading, detailed anatomy.
 
 Wearing: only a Emerald Green strapless boned satin bustier with a sweetheart neckline that lifts the bust and brings it together, a antique gold centre-front busk and matching high-cut briefs; shoulders and midriff bare; bare feet planted flat on the floor, slightly apart with the toes pointing forward, natural relaxed toes.
 

@@ -1,0 +1,11 @@
+{
+  "id": "edit-pose-result-placeholder",
+  "kind": "custom-policy",
+  "name": "Pose Custom: result",
+  "target": "result",
+  "mode": "append",
+  "compatibleStages": [
+    "edit"
+  ],
+  "description": ""
+}

@@ -21,7 +21,7 @@ Body: heavily muscled, broad warrior build; massive, heavily muscled chest; thic
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure; preserve expression and eye color.
 
-Wearing: Remove all existing clothing from subject.  Wearing nothing but bare skin properly detailed with natural, realistic anatomy.
+Wearing: Keep the existing outfit, preserving its fabric, colors and coverage.
 Hair: Keep the incoming hairstyle, hair length, texture and color.
 Keep the original face, expression and makeup.
 
@@ -31,7 +31,7 @@ negative prompt:
 colored studio backdrop, busy background,
 new or substituted props, cropped body, cropped feet, blurred,
 changed identity, changed eye color,
-changed clothing, added clothing,
+changed clothing,
 changed hair,
 extra people, extra limbs, extra digits, deformed hands, text, watermark,
 logo.

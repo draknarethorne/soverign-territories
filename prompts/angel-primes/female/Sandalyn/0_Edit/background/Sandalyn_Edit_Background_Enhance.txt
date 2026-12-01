@@ -18,15 +18,15 @@ Edit the incoming image: Remove logos, icons and overlays. Remove props and acce
 Result:
 Hands free of held items; the person is free of purses, accessories and jewelry.
 
-Critical details:
-Bust: Adjust the bust so it is full and naturally rounded, in balanced proportion to the shoulders, waist and hips, with the clothing fitting the new shape naturally.
-Body: medium-tall, soft hourglass build with a grounded, steady bearing; defined, softly curved waist with a soft, lightly toned midriff; soft, graceful arms; wide, softly rounded feminine hips; pelvic area has proper shadowing and shading, detailed anatomy;; shapely legs with softly rounded thighs and a steady stance
+Critical details - these must be clearly visible:
+Hair: deep chestnut-brown hair with soft copper lights, thick and glossy.
+Eyes: warm amber-brown irises with radiating golden-sand striations and a dark bronze limbal ring.
+Skin: warm medium-brown complexion with a golden undertone, evenly toned and glowing.
+Body: medium-tall, soft hourglass build with a grounded, steady bearing; defined, softly curved waist with a soft, lightly toned midriff; contoured fully and naturally, very firm, pointy nipples, firm and extremely full and softly rounded bust with a supportive shape and generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail; soft, graceful arms; wide, softly rounded feminine hips; pelvic area has proper shadowing and shading, detailed anatomy; shapely legs with softly rounded thighs and a steady stance
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
 Wearing: Continue the existing outfit into every newly revealed area with the same fabric, colors, pattern and cut, completing it as one coherent garment from neckline to hem and down to the shoes; do not add, remove or substitute garments.
-Hair: Keep the incoming hairstyle, hair length, texture and color.
-Eyes: Sharpen both eyes: matched and symmetrical, fully open, with crisp catchlights, clearly defined irises and natural lashes.
 Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
@@ -36,6 +36,5 @@ colored studio backdrop, busy background,
 new or substituted props, cropped body, cropped feet, blurred,
 changed identity, altered facial features,
 changed clothing,
-changed hair,
 extra people, extra limbs, extra digits, deformed hands, text, watermark,
 logo.

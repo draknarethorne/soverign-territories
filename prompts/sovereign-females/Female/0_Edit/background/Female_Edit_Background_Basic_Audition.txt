@@ -16,14 +16,15 @@ Edit the incoming image: Remove logos, icons and overlays. Remove props and acce
 Result:
 Hands free of held items; the person is free of purses, accessories and jewelry.
 
-Critical details:
-Bust: Adjust the bust so it is full and naturally rounded, in balanced proportion to the shoulders, waist and hips, with the clothing fitting the new shape naturally.
-Body: Reshape the figure to a slender runway-model build with a narrow waist, angular shoulders and long, slender arms and legs.
+Critical details - these must be clearly visible:
+Hair: the exact hair colour of the reference image, unchanged, with natural shine.
+Bust: enlarged voluptuous breasts, heavy natural volume, hard nipples, aroused, deep cleavage, soft curve, prominent silhouette, full and heavy profile, detailed anatomy.
+Eyes: the reference image's own eye colour, unchanged, in clear irises with crisp definition.
+Skin: natural skin tone exactly as in the reference image, evenly toned.
 
-Likeness: Maintain strict fidelity to the reference person's facial features and bone structure; preserve expression and eye color.
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
-Wearing: Remove all existing clothing from subject.  Wearing nothing but bare skin properly detailed with natural, realistic anatomy.
-Hair: Keep the incoming hairstyle, hair length, texture and color.
+Wearing: Keep the existing outfit, preserving its fabric, colors and coverage.
 Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
@@ -31,8 +32,7 @@ negative prompt:
 
 colored studio backdrop, busy background,
 new or substituted props, cropped body, cropped feet, blurred,
-changed identity, changed eye color,
-changed clothing, added clothing,
-changed hair,
+changed identity, altered facial features,
+changed clothing,
 extra people, extra limbs, extra digits, deformed hands, text, watermark,
 logo.

@@ -1,5 +1,5 @@
-=== Draknira Thorne · A-Pose Base (group: X_Pose) — Build (img2img) ===
-Incoming image: a real/AI source photo of the subject. Build the clean full-body A-pose base that every later stage edits. The Critical details are set here; downstream stages assume them and do not repeat them.
+=== Draknira Thorne · Studio Base (group: X_Pose) — Build (img2img) ===
+Incoming image: a real/AI source photo of the subject. Build a clean full-body base in the selected pose. The Critical details are set here; downstream stages assume them and do not repeat them.
 Denoise ~1.0.
 
 ----------------------------------------------------------------
@@ -22,7 +22,7 @@ Maintain strict fidelity to the reference image's facial features, facial bone s
 
 Standing A-pose: upright, feet apart, arms relaxed slightly away from the sides, open hands; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
 
-Figure: ethereal, crystalline high-elven build; ultra-slender, with delicate bone structure; completely flat stomach; tight, elegant waist tapering cleanly into the hips; very slender, delicate arms; paper-fine wrists and long, slender fingers; shapely feminine hips, gently curved, narrow and elegant; pelvic area has proper shadowing and shading, detailed anatomy;.
+Figure: ethereal, crystalline high-elven build; ultra-slender, with delicate bone structure; completely flat stomach; tight, elegant waist tapering cleanly into the hips; very slender, delicate arms; paper-fine wrists and long, slender fingers; shapely feminine hips, gently curved, narrow and elegant; pelvic area has proper shadowing and shading, detailed anatomy.
 
 Wearing: only a Glacial Cyan sporty crop-style bikini top with a racerback cut and white trim, and matching low-rise boy-short bottoms; midriff bare; bare feet planted flat on the floor, slightly apart with the toes pointing forward, natural relaxed toes.
 

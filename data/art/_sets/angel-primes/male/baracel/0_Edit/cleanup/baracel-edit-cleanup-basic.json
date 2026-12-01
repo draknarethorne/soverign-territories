@@ -14,12 +14,14 @@
     "photo_style": "data/art/studio/photography/beauty-85mm.json",
     "edit_task": "data/art/edits/cleanup/basic.json",
     "result": "data/art/edits/policies/result-clear-props-keep-jewelry.json",
-    "key_block": "Critical details:",
-    "body": "{{FIGURE_FRAME}}",
-    "skin_edit": "data/art/reference/appearance/skin-slightly-warmer-even.json",
-    "likeness": "data/art/reference/appearance/preserve-features.json",
-    "wearing": "data/art/reference/wardrobe/existing-fitted.json",
-    "hair_policy": "data/art/edits/policies/hair-preserve.json"
+    "likeness": "data/art/reference/appearance/preserve-face-shape.json",
+    "wearing": "data/art/reference/wardrobe/existing-fitted.json"
   },
-  "notes": "Repository-only male Edit audition adapted from the corresponding source-informed character variant. The male identity frame is selected; other appearance and wardrobe policies follow the selected family. Newly synthesized details are not identity evidence; visual acceptance remains open."
+  "notes": "Repository-only male Edit audition adapted from the corresponding source-informed character variant. The male identity frame is selected; other appearance and wardrobe policies follow the selected family. Newly synthesized details are not identity evidence; visual acceptance remains open. Edit alignment supersedes earlier notes about appearance, outfit and setting; visual acceptance remains open.",
+  "keyDetails": [
+    "hair",
+    "chest",
+    "eyes",
+    "skin"
+  ]
 }

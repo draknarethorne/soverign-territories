@@ -18,15 +18,15 @@ Edit the incoming image: Remove logos, icons and overlays. Remove props and acce
 Result:
 Hands free of held items; the person is free of purses, accessories and jewelry.
 
-Critical details:
-Bust: Adjust the bust so it is full and naturally rounded, in balanced proportion to the shoulders, waist and hips, with the clothing fitting the new shape naturally.
-Body: lithe, gymnastic wood-elven build; coiled-spring agility and athletic balance; narrow gymnastic torso; tight waistline with faint oblique lines and a firm core tapering cleanly into the hips; slender, toned arms; firm athletic triceps and slender, dexterous wrists; shapely feminine hips, gently curved, compact and agile; pelvic area has proper shadowing and shading, detailed anatomy;; very long, springy athletic legs; defined calves and toned thighs
+Critical details - these must be clearly visible:
+Hair: soft silvery ash hair, soft and sultry with a breezy, airy sheen, flowing, noticeable seafoam pearlescent streaks swept in one direction along the lengths as if carried by a breeze, bright against the base colour and catching the light, tone-on-tone dimension.
+Eyes: silver-grey irises with radiating pale jade striations and a deep slate limbal ring.
+Skin: light sun-kissed fair tan complexion, evenly tanned.
+Body: lithe, gymnastic wood-elven build; coiled-spring agility and athletic balance; narrow gymnastic torso; tight waistline with faint oblique lines and a firm core tapering cleanly into the hips; very full, generous, heavy bust with a soft natural weight and a gentle outward swell, broad natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; large nipples; realistic skin texture and natural, anatomically accurate detail; slender, toned arms; firm athletic triceps and slender, dexterous wrists; shapely feminine hips, gently curved, compact and agile; pelvic area has proper shadowing and shading, detailed anatomy; very long, springy athletic legs; defined calves and toned thighs
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
 Wearing: Continue the existing outfit into every newly revealed area with the same fabric, colors, pattern and cut, completing it as one coherent garment from neckline to hem and down to the shoes; do not add, remove or substitute garments.
-Hair: Keep the incoming hairstyle, hair length, texture and color.
-Eyes: Sharpen both eyes: matched and symmetrical, fully open, with crisp catchlights, clearly defined irises and natural lashes.
 Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
@@ -36,6 +36,5 @@ colored studio backdrop, busy background,
 new or substituted props, cropped body, cropped feet, blurred,
 changed identity, altered facial features,
 changed clothing,
-changed hair,
 extra people, extra limbs, extra digits, deformed hands, text, watermark,
 logo.

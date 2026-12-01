@@ -16,21 +16,21 @@ Edit the incoming image: Remove logos, icons and overlays. Remove props and non-
 Result:
 The subject is wearing nothing but bare skin with natural, realistic, detailed anatomy; nipples firm, perky and aroused; body rendered naturally as a real body would look; completely bare natural skin. Hands free of held items; the person is free of purses and non-jewelry accessories. Retain existing jewelry.
 
-Critical details:
-Body: stocky, thick-set, immovably strong build; deep, thick, powerful chest; thick, strong arms; solid, thick waist; short, thick, powerful legs
-Skin: Slightly increase the tan of visible skin consistently across the face and body.
+Critical details - these must be clearly visible:
+Hair: dark brown hair with faint copper lights.
+Chest: deep, thick, powerful chest.
+Eyes: deep brown irises with faint amber striations and a dark iron limbal ring.
+Skin: deep warm brown complexion with a golden undertone, evenly toned.
 
-Likeness: Maintain strict fidelity to the reference person's facial features and bone structure; preserve expression and eye color.
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
 Wearing: Keep the existing outfit with a fitted silhouette and its existing coverage.
-Hair: Keep the incoming hairstyle, hair length, texture and color.
 
 ----------------------------------------------------------------
 negative prompt:
 
 changed background,
 new or substituted props, cropped body, cropped feet, blurred,
-changed identity, changed eye color,
-changed hair,
+changed identity, altered facial features,
 extra people, extra limbs, extra digits, deformed hands, text, watermark,
 logo.

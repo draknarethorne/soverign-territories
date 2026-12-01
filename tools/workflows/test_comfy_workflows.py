@@ -596,6 +596,47 @@ class FlowTests(unittest.TestCase):
             self.assertEqual(cw.engine_prompt(cfg, {**prime, "stem": "Alice_Alpha_2_Bare"}, "hello"), "hello", "nor is any later stage")
             self.assertEqual(cw.engine_prompt({"engines": {"firered": {}}}, prime, "hello"), "hello", "off unless configured")
 
+    def test_firered_three_quarter_keeps_face_lock_without_forcing_a_square_head(self):
+        cfg = cw.load_cfg()
+        item = {"engine": "firered", "stage": "alpha", "family": None,
+                "stem": "Female_Alpha_1_Prime_3QG"}
+        result = cw.engine_prompt(cfg, item, "Pose: three-quarter studio stance.")
+        self.assertIn("face in the reference photo", result)
+        self.assertIn("selected pose", result)
+        self.assertNotIn("Head: facing the camera squarely", result)
+        self.assertIn("Pose: three-quarter studio stance.", result)
+
+    def test_firered_prime_crouch_does_not_force_standing(self):
+        cfg = cw.load_cfg()
+        item = {"engine": "firered", "stage": "alpha", "family": None,
+                "stem": "Female_Alpha_1_Prime_Crouch"}
+        result = cw.engine_prompt(cfg, item, "Pose: a relaxed crouch.")
+        self.assertIn("face in the reference photo", result)
+        self.assertIn("Pose: a relaxed crouch.", result)
+        self.assertNotIn("feet, standing", result)
+
+    def test_alpha_studio_variants_recognize_photo_first_shots(self):
+        for stem in ("Female_Alpha_1_Prime_3QR",
+                     "Female_Alpha_1_Prime_3QG",
+                     "Female_Alpha_1_Prime_Crouch",
+                     "Female_Alpha_1_Prime_AR",
+                     "Seraphine_Alpha_1_Prime_Ordered_3QG",
+                     "Female_Alpha_2_BareBase_Crouch",
+                     "Female_Alpha_2_NeutralBase_A",
+                     "Female_Alpha_1_Prime_Studio_ThreeQuarter"):
+            with self.subTest(stem=stem):
+                self.assertTrue(cw.takes_photo({"stage": "alpha", "stem": stem}))
+        self.assertFalse(cw.takes_photo({"stage": "alpha", "stem": "Female_Alpha_2_Bare_Figure_3QG"}))
+        self.assertFalse(cw.takes_photo({"stage": "pose", "stem": "Female_Alpha_1_Prime_3QG"}))
+
+    def test_three_quarter_prime_footwear_retains_prime_input_role(self):
+        cfg = cw.load_cfg()
+        for engine in ("Qwen", "FireRed"):
+            for kind in ("Barefoot", "Heels"):
+                for pose in ("A", "3QR", "3QG", "Crouch"):
+                    name = f"Female_{engine}_Alpha_3_{kind}_Prime_{pose}"
+                    self.assertEqual(cw.input_role(cfg, "Female", "alpha", ["footwear"], name), "prime")
+
     def test_set_inputs_with_an_alternate_flow_keeps_the_normal_photo(self):
         cfg = {"photos": {"Alice": "alice_image_1_944x1104.png"}, "inputs": {}}
         args = types.SimpleNamespace(set="alice", flow="alternate", photo="alice_image_1_alt_944x1104.png", dry_run=True, prime=None, bare=None, apose=None, heels=None, scene=None, polish=None)
@@ -750,6 +791,22 @@ class FirstShotTests(unittest.TestCase):
         self.assertEqual(lay.parse_dirs(["1_Alpha", "2_Bare", "other"]), ("alpha", ["bare", "other"]))
         self.assertEqual(lay.parse_dirs(["1_Alpha", "1_Prime"]), ("alpha", []), "the Prime is untouched")
 
+    def test_alpha_subfamilies_round_trip_and_keep_input_roles(self):
+        lay, cfg = cw.art_layout, cw.load_cfg()
+        for art_id, family, role in (
+            ("angelica-alpha-prime-ordered-3qg", ["prime", "ordered"], "photo"),
+            ("angelica-alpha-bare-preserve-a", ["bare", "preserve"], "prime"),
+            ("female-alpha-barefoot-3qr", ["footwear", "barefoot"], "bare"),
+            ("female-alpha-heels-crouch", ["footwear", "heels"], "bare"),
+            ("angelica-alpha-outfit-celestial-plate-fitted-a", ["outfits", "celestial", "plate"], "prime"),
+        ):
+            card = {"stage": "alpha", "artId": art_id, "poseSource": "data/art/_sets/source.json"}
+            with self.subTest(art_id=art_id):
+                self.assertEqual(lay.family(card, "angel-primes"), family)
+                self.assertEqual(lay.parse_dirs(lay.dirs_for("alpha", family)), ("alpha", family))
+                workflow = "Angelica_Qwen_Alpha_4_Outfits_CelestialPlateFitted" if role == "prime" and family[0] == "outfits" else None
+                self.assertEqual(cw.input_role(cfg, "Angelica", "alpha", family, workflow), role)
+
     def test_motion_studies_round_trip_and_keep_legacy_paths_readable(self):
         lay = cw.art_layout
         self.assertEqual(lay.dirs_for("motion", ["standing"]), ["2_Studies", "motions", "standing"])
@@ -775,9 +832,9 @@ class FirstShotTests(unittest.TestCase):
         cfg = cw.load_cfg()
         card = {"stage": "alpha", "artId": "angelica-alpha-outfit-celestial-core"}
         family = lay.family(card, "angel-primes")
-        self.assertEqual(family, ["outfits", "celestial"])
+        self.assertEqual(family, ["outfits", "celestial", "core"])
         dirs = lay.dirs_for("alpha", family)
-        self.assertEqual(dirs, ["1_Alpha", "4_Outfits", "celestial"])
+        self.assertEqual(dirs, ["1_Alpha", "4_Outfits", "celestial", "core"])
         self.assertEqual(lay.parse_dirs(dirs), ("alpha", family))
         self.assertEqual(cw.input_role(cfg, "Angelica", "alpha", family, "Angelica_Qwen_Alpha_2b_CelestialCore"), "prime")
         self.assertEqual(cw.default_input(cfg, "Angelica", "alpha", family, "Angelica_Qwen_Alpha_4_Outfits_CelestialCore"), cfg["inputs"]["Angelica"]["prime"])
@@ -860,10 +917,10 @@ class FirstShotTests(unittest.TestCase):
             name = f"Female_Qwen_Alpha_3_{variant}_Prime_Audition"
             item = indexed[name]
             with self.subTest(workflow=name):
-                card_path = cw.ROOT / "data/art/_sets/sovereign-females/female/1_Alpha/3_Footwear" / f"female-alpha-{variant.lower()}-prime-input-audition.json"
+                card_path = cw.ROOT / "data/art/_sets/sovereign-females/female/1_Alpha/3_Footwear" / variant.lower() / f"female-alpha-{variant.lower()}-prime-input-audition.json"
                 card = json.loads(card_path.read_text(encoding="utf-8"))
-                self.assertEqual(cw.art_layout.family(card, "sovereign-females"), ["footwear"])
-                self.assertEqual(item["family"], ["footwear"])
+                self.assertEqual(cw.art_layout.family(card, "sovereign-females"), ["footwear", variant.lower()])
+                self.assertEqual(item["family"], ["footwear", variant.lower()])
                 self.assertEqual(cw.default_input(cfg, item["hero"], item["stage"], item["family"], name),
                                  cfg["inputs"]["Female"]["prime"])
                 self.assertEqual(plan[name][3:], ("prime", 0.7))

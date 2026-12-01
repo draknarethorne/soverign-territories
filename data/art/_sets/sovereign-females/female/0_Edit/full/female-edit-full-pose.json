@@ -15,18 +15,17 @@
     "camera": "data/art/studio/framing/pullback-selected-pose-film-still.json",
     "edit_task": "data/art/edits/full/extension-selected-pose.json",
     "result": "data/art/edits/policies/result-clear-props-and-jewelry.json",
-    "key_block": "Critical details:\nHair: {{HAIR}}",
-    "key_after_bust": "Eyes: {{EYE}}\nSkin: {{SKIN}}",
-    "bust": "data/art/edits/variants/figure-bust.json",
-    "hair": "data/art/edits/policies/hair-preserve.json",
-    "eye": "data/art/reference/appearance/preserve-eye-color.json",
-    "skin": "data/art/reference/appearance/preserve-skin-tone.json",
-    "body": "data/art/edits/variants/figure-body-runway.json",
     "likeness": "data/art/reference/appearance/preserve-face-shape.json",
     "wearing": "data/art/edits/variants/outfit-continuation.json",
-    "eye_detail": "data/art/studio/photography/eye-definition.json",
     "face_policy": "data/art/reference/appearance/preserve-face-makeup.json",
-    "expression": "data/art/motion/expressions/playful/knowing-smirk.json"
+    "expression": "data/art/motion/expressions/playful/knowing-smirk.json",
+    "body": "{{FIGURE}}",
+    "eye_detail": "data/art/studio/photography/eye-definition.json"
   },
-  "notes": "Variant ladder trial: Full plus over-shoulder re-pose, selected-pose pull-back, knowing smirk, eye definition and face-shape likeness. Untested option; trim after visual review."
+  "notes": "Variant ladder trial: Full plus over-shoulder re-pose, selected-pose pull-back, knowing smirk, eye definition and face-shape likeness. Untested option; trim after visual review. Edit alignment supersedes earlier notes about appearance, outfit and setting; visual acceptance remains open.",
+  "keyDetails": [
+    "hair",
+    "eyes",
+    "skin"
+  ]
 }

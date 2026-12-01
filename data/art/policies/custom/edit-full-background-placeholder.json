@@ -1,0 +1,11 @@
+{
+  "id": "edit-full-background-placeholder",
+  "kind": "custom-policy",
+  "name": "Full Custom: background",
+  "target": "background",
+  "mode": "append",
+  "compatibleStages": [
+    "edit"
+  ],
+  "description": ""
+}

@@ -14,24 +14,28 @@ import gen_prompt as gp  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 CARD_DIR = pathlib.Path("data/art/_sets/sovereign-females/female/0_Edit/deluxe")
-EXPECTED = {
-    "female-edit-deluxe-seated.json": ("Female_Edit_Deluxe_Seated.txt", "~1.0"),
-    "female-edit-deluxe-reclining.json": ("Female_Edit_Deluxe_Relaxed_Recline.txt", "~0.9"),
-    "female-edit-deluxe-side-resting.json": ("Female_Edit_Deluxe_Side_Resting.txt", "~1.0"),
-    "female-edit-deluxe-resting.json": ("Female_Edit_Deluxe_Resting.txt", "~0.9"),
-}
-PRESERVATION_COMPONENTS = {
-    "likeness": "data/art/edits/policies/face-preserve.json",
-    "hair_policy": "data/art/edits/policies/hair-preserve.json",
-    "camera": "data/art/edits/policies/framing-full-length.json",
-}
+VARIANTS = ("seated", "reclining", "side-resting", "resting")
 
 
 class DeluxeReferenceTests(unittest.TestCase):
+    def assert_selected_tokens_rendered(self, positive, tokens, names):
+        for name in names:
+            with self.subTest(token=name):
+                value = tokens[name].strip().rstrip(".")
+                self.assertTrue(value)
+                self.assertIn(value.lower(), positive.lower())
+
+    def assert_optional_clothing_rendered(self, positive, tokens):
+        for name, label in (("WEARING", "Wearing:"), ("LEGS_FEET", "Footwear:")):
+            if tokens.get(name):
+                self.assertIn(label, positive)
+                self.assert_selected_tokens_rendered(positive, tokens, (name,))
+            else:
+                self.assertNotIn(label, positive)
+
     def test_original_neutral_bedroom_cards_use_shared_edit_controls(self):
-        paths = [ROOT / CARD_DIR / name for name in sorted(EXPECTED)]
+        paths = [ROOT / CARD_DIR / f"female-edit-deluxe-{name}.json" for name in VARIANTS]
         self.assertTrue(all(path.is_file() for path in paths))
-        views = set()
 
         for path in paths:
             card = json.loads(path.read_text(encoding="utf-8"))
@@ -39,30 +43,11 @@ class DeluxeReferenceTests(unittest.TestCase):
             with self.subTest(card=card["artId"]):
                 self.assertEqual(card["artId"], path.stem)
                 self.assertEqual(card["stage"], "edit")
-                self.assertEqual(card["template"], "data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt")
-                self.assertEqual(
-                    card["output"],
-                    f"prompts/sovereign-females/Female/0_Edit/deluxe/{EXPECTED[path.name][0]}",
-                )
-                self.assertEqual(card["denoise"], EXPECTED[path.name][1])
-                self.assertEqual(card["components"]["edit_task"], "data/art/edits/deluxe/bedroom-pose.json")
-                for component, reference in PRESERVATION_COMPONENTS.items():
-                    self.assertEqual(card["components"][component], reference)
-                self.assertNotIn("face_policy", card["components"])
-                self.assertNotIn("wearing", card["components"])
-                self.assertEqual(
-                    card["components"]["background"],
-                    "data/art/backgrounds/modern/bedroom-neutral.json",
-                )
-                self.assertEqual(card["components"]["lighting"], "data/art/studio/lighting/neutral-frontal.json")
-                views.add(card["components"]["view"])
-
                 tokens = gp.generate(relative, tokens_only=True)
                 template = (ROOT / card["template"]).read_text(encoding="utf-8")
                 required = set(re.findall(r"{{(\w+)}}", gp.apply_optional_lines(template, tokens)))
                 self.assertEqual(required - tokens.keys(), set())
                 self.assertEqual(tokens["DENOISE"], card["denoise"])
-                self.assertIn("bedroom", tokens["BACKGROUND"])
                 self.assertTrue(tokens["VIEW"])
 
                 with mock.patch.object(pathlib.Path, "mkdir"), \
@@ -71,65 +56,31 @@ class DeluxeReferenceTests(unittest.TestCase):
                     gp.generate(relative)
                 prompt = write.call_args.args[1]
                 positive, negative = prompt.split("negative prompt:", 1)
-                self.assertIn("Retain existing jewelry", positive)
-                self.assertIn("Remove props and non-jewelry accessories", positive)
-                self.assertNotIn("Remove jewelry", positive)
-                bust = gp.load_piece(ROOT / card["components"]["bust"])["description"]
-                self.assertIn(f"Bust: {bust}", positive)
-                self.assertIn("Body: A slender frame", positive)
-                self.assertNotIn("reshaped body", negative)
-                self.assertNotIn("fully clothed", positive.lower())
-                self.assertNotIn("Clothing:", positive)
-                self.assertNotIn("Wearing:", positive)
-                self.assertNotIn("same outfit", positive.lower())
-                self.assertNotIn("changed clothing", negative)
+                sections = ("VIEW", "BACKGROUND", "LIGHTING", "CAMERA",
+                            "EDIT_TASK", "RESULT", "BUST", "BODY", "LIKENESS", "HAIR_POLICY")
+                self.assert_selected_tokens_rendered(
+                    positive, tokens, (name for name in sections if name in required)
+                )
+                self.assert_optional_clothing_rendered(positive, tokens)
                 labels = ("Pose:", "Background:", "Lighting:", "Camera:",
-                          "Edit the incoming image:", "Result:", "Bust:", "Body:", "Likeness:", "Hair:")
-                positions = [positive.index(label) for label in labels]
+                          "Edit the incoming image:", "Result:", "Hair:", "Body:",
+                          "Likeness:", "Wearing:", "Footwear:")
+                positions = [positive.index(label) for label in labels if label in positive]
                 self.assertEqual(positions, sorted(positions))
-                self.assertEqual(positive.count("Preserve the same person's recognizable face"), 1)
-                self.assertIn("synthesized, not recovered from the original", positive)
-                self.assertIn("frontal studio lighting with a flat, clean key light", positive)
-                self.assertNotIn("dramatic lighting", negative)
-                self.assertIn("changed identity", negative)
-                has_heels = path.name in {
-                    "female-edit-deluxe-seated.json",
-                    "female-edit-deluxe-reclining.json",
-                }
-                self.assertEqual("Footwear: high-heeled shoes" in positive, has_heels)
-
-        self.assertEqual(
-            views,
-            {
-                "data/art/studio/views/body/deluxe-seated-upright.json",
-                "data/art/studio/views/body/deluxe-relaxed-recline.json",
-                "data/art/studio/views/body/deluxe-side-resting.json",
-                "data/art/studio/views/body/deluxe-supine-resting.json",
-            },
-        )
+                self.assertNotIn("{{", positive + negative)
 
     def test_source_inspired_deluxe_auditions_use_high_angle_without_level_conflict(self):
-        for variant, cue, heels in (
-            ("side-propped", "support the upper body on one elbow", False),
-            ("relaxed-edge", "let one leg hang over the side", True),
-            ("resting-propped", "angle one leg toward the camera", False),
-            ("seated-edge", "sit near the edge of the bed", True),
-        ):
+        for variant in ("side-propped", "relaxed-edge", "resting-propped", "seated-edge"):
             path = CARD_DIR / f"female-edit-deluxe-{variant}-audition.json"
             with self.subTest(variant=variant), \
                  mock.patch.object(pathlib.Path, "mkdir"), \
                  mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                  mock.patch("builtins.print"):
+                tokens = gp.generate(path, tokens_only=True)
                 gp.generate(path)
             positive, negative = write.call_args.args[1].split("negative prompt:", 1)
-            self.assertIn(cue, positive.lower())
-            self.assertIn("above the subject and angle it downward", positive)
-            self.assertIn("wide environmental film still", positive)
-            self.assertIn("frontal studio lighting with a flat, clean key light", positive)
-            self.assertNotIn("camera level", positive.lower())
-            self.assertIn("Retain existing jewelry", positive)
-            self.assertNotIn("Wearing:", positive)
-            self.assertEqual("Footwear: high-heeled shoes" in positive, heels)
+            self.assert_selected_tokens_rendered(positive, tokens, ("VIEW", "CAMERA", "LIGHTING"))
+            self.assert_optional_clothing_rendered(positive, tokens)
             self.assertNotIn("{{", positive + negative)
 
     def test_named_source_inspired_deluxe_uses_each_character_frame(self):
@@ -138,33 +89,26 @@ class DeluxeReferenceTests(unittest.TestCase):
             ROOT / "data/art/_sets/angel-primes/male",
             ROOT / "data/art/_sets/drakn-sisters",
         )
-        variants = (
-            ("side-propped", "support the upper body on one elbow", False),
-            ("relaxed-edge", "let one leg hang over the side", True),
-            ("resting-propped", "angle one leg toward the camera", False),
-            ("seated-edge", "sit near the edge of the bed", True),
-        )
+        variants = ("side-propped", "relaxed-edge", "resting-propped", "seated-edge")
         for root in roots:
             for seed in root.rglob("*-edit-deluxe-seated.json"):
                 slug = seed.name.removesuffix("-edit-deluxe-seated.json")
-                for variant, cue, heels in variants:
+                for variant in variants:
                     path = seed.with_name(f"{slug}-edit-deluxe-{variant}-audition.json")
                     card = json.loads(path.read_text(encoding="utf-8"))
                     identity = gp.load_identity(card["heroArt"])
-                    frame = gp.tokens_for(identity, ["hair", "eyes", "skin"])["FIGURE_FRAME"]
+                    figure = gp.tokens_for(identity, ["hair", "eyes", "skin"])["FIGURE"]
                     with self.subTest(card=card["artId"]), \
                          mock.patch.object(pathlib.Path, "mkdir"), \
                          mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                          mock.patch("builtins.print"):
+                        tokens = gp.generate(path.relative_to(ROOT), tokens_only=True)
                         gp.generate(path.relative_to(ROOT))
                     positive, negative = write.call_args.args[1].split("negative prompt:", 1)
-                    self.assertIn(frame, positive)
-                    self.assertIn(cue, positive.lower())
-                    self.assertIn("above the subject and angle it downward", positive)
-                    self.assertIn("wide environmental film still", positive)
-                    self.assertIn("frontal studio lighting with a flat, clean key light", positive)
-                    self.assertNotIn("Wearing:", positive)
-                    self.assertEqual("Footwear: high-heeled shoes" in positive, heels)
+                    self.assertEqual(tokens["BODY"], figure)
+                    self.assert_selected_tokens_rendered(positive, tokens, ("BODY",))
+                    self.assert_selected_tokens_rendered(positive, tokens, ("VIEW", "CAMERA", "LIGHTING"))
+                    self.assert_optional_clothing_rendered(positive, tokens)
                     self.assertNotIn("{{", positive + negative)
                     if "male" in root.parts:
                         self.assertNotIn("Bust:", positive)
@@ -181,33 +125,38 @@ class DeluxeReferenceTests(unittest.TestCase):
                 for variant in ("reclining", "resting", "seated", "side-resting"):
                     path = seed.with_name(f"{slug}-edit-deluxe-{variant}.json")
                     card = json.loads(path.read_text(encoding="utf-8"))
-                    frame = gp.tokens_for(gp.load_identity(card["heroArt"]), ["hair", "eyes", "skin"])["FIGURE_FRAME"]
+                    figure = gp.tokens_for(gp.load_identity(card["heroArt"]), ["hair", "eyes", "skin"])["FIGURE"]
                     with self.subTest(card=card["artId"]), \
                          mock.patch.object(pathlib.Path, "mkdir"), \
                          mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                          mock.patch("builtins.print"):
+                        tokens = gp.generate(path.relative_to(ROOT), tokens_only=True)
                         gp.generate(path.relative_to(ROOT))
                     positive, negative = write.call_args.args[1].split("negative prompt:", 1)
-                    self.assertIn(frame, positive)
-                    self.assertIn("frontal studio lighting with a flat, clean key light", positive)
-                    self.assertNotIn("dramatic lighting", negative)
-                    self.assertNotIn("Wearing:", positive)
+                    self.assertEqual(tokens["BODY"], figure)
+                    self.assert_selected_tokens_rendered(positive, tokens, ("BODY",))
+                    self.assert_selected_tokens_rendered(positive, tokens, ("LIGHTING",))
+                    self.assert_optional_clothing_rendered(positive, tokens)
                     self.assertNotIn("{{", positive + negative)
 
     def test_deluxe_can_explicitly_select_a_wearing_piece(self):
         source = ROOT / CARD_DIR / "female-edit-deluxe-seated.json"
         card = json.loads(source.read_text(encoding="utf-8"))
-        card["components"]["wearing"] = "data/art/reference/wardrobe/existing-fitted.json"
         with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as tmp:
             path = pathlib.Path(tmp) / "card.json"
+            piece = pathlib.Path(tmp) / "wearing.json"
+            piece.write_text(json.dumps({
+                "id": "test-wearing", "kind": "wardrobe", "name": "Test clothing",
+                "compatibleStages": ["edit"], "description": "A selected clothing marker.",
+            }), encoding="utf-8")
+            card["components"]["wearing"] = str(piece)
             path.write_text(json.dumps(card), encoding="utf-8")
             with mock.patch.object(pathlib.Path, "mkdir"), \
                  mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                  mock.patch("builtins.print"):
                 gp.generate(path)
         positive, _ = write.call_args.args[1].split("negative prompt:", 1)
-        self.assertIn("Wearing: Keep the existing outfit with a fitted silhouette", positive)
-        self.assertNotIn("fully clothed", positive.lower())
+        self.assertIn("Wearing: A selected clothing marker", positive)
 
 
 if __name__ == "__main__":

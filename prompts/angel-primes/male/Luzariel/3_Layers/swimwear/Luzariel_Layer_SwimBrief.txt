@@ -1,5 +1,5 @@
-=== Luzariel Duskfall · A-Pose Base (group: X_Pose) — Build (img2img) ===
-Incoming image: a real/AI source photo of the subject. Build the clean full-body A-pose base that every later stage edits. Set figure, skin, eyes, and hair here; downstream stages preserve them.
+=== Luzariel Duskfall · Studio Base (group: X_Pose) — Build (img2img) ===
+Incoming image: a real/AI source photo of the subject. Build a clean full-body base in the selected pose. Set figure, skin, eyes, and hair here; downstream stages preserve them.
 Denoise ~1.0.
 
 ----------------------------------------------------------------

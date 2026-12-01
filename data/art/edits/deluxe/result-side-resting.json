@@ -1,0 +1,8 @@
+{
+  "id": "deluxe-result-side-resting",
+  "kind": "edit",
+  "name": "Deluxe side resting result",
+  "extends": "data/art/edits/policies/result-reference-audition.json",
+  "compatibleStages": ["edit"],
+  "description": "{{BASE}} A coherent side-resting portrait in the selected setting and outfit."
+}

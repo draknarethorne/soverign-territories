@@ -18,14 +18,13 @@ Hands free of held items; the person is free of purses, accessories and jewelry.
 
 Critical details - these must be clearly visible:
 Hair: dark chocolate-brown hair, glossy and deep, a soft dip-dye of deep teal on only the last few inches of the ends, blended gently upward, the rest of the hair keeping its natural base colour.
-Bust: Adjust the bust so it is full and naturally rounded, in balanced proportion to the shoulders, waist and hips, with the clothing fitting the new shape naturally.
+Bust: prominently full, pointy nipples, large and firm breasts, classically proportioned bust, softly rounded and well supported with natural medium detail, lifted high and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
 Eyes: deep sapphire irises with radiating deep teal striations and an oceanic indigo limbal ring.
 Skin: warm sun-kissed medium tan complexion, evenly tanned.
-Body: lithe, supple dancer physique with flowing, serpentine human grace; soft, completely flat midriff tapering smoothly into an exceptionally narrow waist; smooth, slender arms with graceful wrists; shapely feminine hips, gently curved, with supple, pronounced curves; pelvic area has proper shadowing and shading, detailed anatomy;; very long, smooth, slender legs with dancer-like fluid lines
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
-Wearing: Remove all existing clothing from subject.  Wearing nothing but bare skin properly detailed with natural, realistic anatomy.
+Wearing: Keep the existing outfit, preserving its fabric, colors and coverage.
 Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
@@ -34,6 +33,6 @@ negative prompt:
 colored studio backdrop, busy background,
 new or substituted props, cropped body, cropped feet, blurred,
 changed identity, altered facial features,
-changed clothing, added clothing,
+changed clothing,
 extra people, extra limbs, extra digits, deformed hands, text, watermark,
 logo.

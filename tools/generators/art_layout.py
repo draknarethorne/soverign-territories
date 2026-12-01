@@ -141,7 +141,9 @@ def alpha_outfit_family(card, root):
     """Keep general source outfits flat and group explicit outfit studies by family."""
     art_id = card["artId"]
     if "-alpha-outfit-celestial-" in art_id:
-        return ["outfits", "celestial"]
+        name = art_id.split("-alpha-outfit-celestial-", 1)[1]
+        kind = name.split("-", 1)[0]
+        return ["outfits", "celestial", kind]
     wear = card.get("components", {}).get("wearing", "")
     if wear.startswith("data/art/wardrobe/"):
         return ["outfits", *wearing_family(card)]
@@ -193,10 +195,22 @@ def family(card, group, root=None):
             return []
         return next(([name] for name in ("cleanup", "background", "deluxe", "enhance", "full", "pose") if name in tags), [])
     if stage == "alpha":
+        if card.get("poseSource"):
+            for suffix in ("-crouch", "-3qr", "-3qg", "-ar", "-a"):
+                if art_id.endswith(suffix):
+                    art_id = art_id.removesuffix(suffix)
+                    break
+        for suffix in ("-studio-three-quarter", "-studio-a-pose", "-pose-3q", "-pose-a", "-pose-relaxed"):
+            if art_id.endswith(suffix):
+                art_id = art_id.removesuffix(suffix)
+                break
         # First-shot base variants retain their photo input even under 2_Bare.
         if art_id.endswith(("-alpha-barefoot", "-alpha-heels",
-                            "-alpha-barefoot-prime-input-audition", "-alpha-heels-prime-input-audition")):
-            return ["footwear"]
+                            "-alpha-barefoot-prime-input-audition", "-alpha-heels-prime-input-audition",
+                            "-alpha-barefoot-prime-input", "-alpha-heels-prime-input")):
+            return ["footwear", "barefoot" if "-alpha-barefoot" in art_id else "heels"]
+        if "-alpha-prime-ordered" in art_id:
+            return ["prime", "ordered"]
         if "-alpha-outfit-" in art_id:
             return alpha_outfit_family(card, root or ROOT)
         if art_id.endswith(("-alpha-bare-base", "-alpha-neutral-base")):
@@ -205,6 +219,8 @@ def family(card, group, root=None):
             return ["base", art_id.split("-alpha-1b-", 1)[1]]
         if "-alpha-2b-celestial" in art_id:
             return ["outfits", "celestial"]
+        if "-alpha-bare-preserve" in art_id:
+            return ["bare", "preserve"]
         return ["bare"] if "-alpha-bare-" in art_id else []
     if stage == "pose":
         if "view" in comps:
@@ -237,8 +253,14 @@ def phase_path(stage, family):
         if fam[:1] == ["base"] and len(fam) > 1:
             return ["1_Alpha", "2_Bare", *fam[1:]]
         if fam[:1] == ["bare"]:
+            if fam[1:] == ["preserve"]:
+                return ["1_Alpha", "2_Bare", "preserve"]
             return ["1_Alpha", "2b_Experiments", fam[1]] if len(fam) > 1 else ["1_Alpha", "2_Bare"]
-        return ["1_Alpha", "3_Footwear"] if fam[:1] == ["footwear"] else ["1_Alpha", "1_Prime"]
+        if fam[:1] == ["footwear"]:
+            return ["1_Alpha", "3_Footwear", *fam[1:]]
+        if fam[:1] == ["prime"]:
+            return ["1_Alpha", "1_Prime", *fam[1:]]
+        return ["1_Alpha", "1_Prime"]
     if stage == "edit":
         return ["0_Edit", *fam]
     if stage == "poses":
@@ -277,7 +299,7 @@ def parse_dirs(dirs):
             return "poses", []
         sub, tail = rest[0], rest[1:]
         if sub == "1_Prime":
-            return "alpha", []
+            return "alpha", ["prime", *tail] if tail else []
         if sub == "1b_Experiments":
             return "alpha", ["base", *tail]
         if sub == "2_Bare":
@@ -285,7 +307,7 @@ def parse_dirs(dirs):
         if sub == "2b_Experiments":
             return "alpha", ["bare", *tail]
         if sub == "3_Footwear":
-            return "alpha", ["footwear"]
+            return "alpha", ["footwear", *tail]
         if sub == "4_Outfits":
             return "alpha", ["outfits", *tail]
     elif p == "0_Edit":

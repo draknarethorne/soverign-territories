@@ -1,0 +1,8 @@
+{
+  "id": "deluxe-outfit-reclining",
+  "kind": "reference",
+  "name": "Evening robe",
+  "extends": "data/art/edits/variants/source-fabric.json",
+  "compatibleStages": ["edit"],
+  "description": "Tailor a flowing evening robe for the selected reclining pose. {{BASE}}"
+}

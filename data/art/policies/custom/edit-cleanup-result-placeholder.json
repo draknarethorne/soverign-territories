@@ -1,0 +1,11 @@
+{
+  "id": "edit-cleanup-result-placeholder",
+  "kind": "custom-policy",
+  "name": "Cleanup Custom: result",
+  "target": "result",
+  "mode": "append",
+  "compatibleStages": [
+    "edit"
+  ],
+  "description": ""
+}

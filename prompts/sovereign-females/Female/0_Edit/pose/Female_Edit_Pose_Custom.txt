@@ -14,17 +14,22 @@ Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of fie
 
 Camera: A low three-quarter camera at hip height, angled slightly upward, with the full figure in frame.
 
-Edit the incoming image: Create a full-length pose audition of the same person. Change the pose and studio presentation only, following the selected pose and framing instructions.
+Edit the incoming image: Create a full-length view of the same person in the selected pose, following the selected background, appearance and outfit.
+Keep the selected pose comfortable and naturally balanced.
 
 Result:
-Preserve the incoming clothing and accessories, if any, including their fabric, colors and coverage. Continue existing clothing naturally into any newly visible areas; do not select a replacement outfit or add accessories.
 Keep one person only, with realistic photographic detail and natural skin texture. Remove visible text, logos, watermarks and interface icons. Preserve visible hands, fingers and feet without duplicating limbs. Any newly visible details are synthesized, not recovered from the original.
 Keep the hand on her hip relaxed, fingers together and the thumb resting behind the waist.
 
-Body: Preserve visible body proportions and muscle definition, keeping the source physique unchanged.
+Critical details - these must be clearly visible:
+Eyes: the reference image's own eye colour, unchanged, in clear irises with crisp definition.
+Skin: natural skin tone exactly as in the reference image, evenly toned.
+Body: lithe, slender, well-proportioned build; slim waist; enlarged voluptuous breasts, heavy natural volume, hard nipples, aroused, deep cleavage, soft curve, prominent silhouette, full and heavy profile, detailed anatomy; shapely feminine hips, gently curved; pelvic area has proper shadowing and shading, detailed anatomy; long, slender legs with slim, tapering thighs
 
-Likeness: Preserve the same person's recognizable face, expression, eye color and skin tone, with consistent facial features.
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
+Wearing: Adapt the incoming outfit to a contoured, fitted silhouette. Preserve the incoming outfit's fabric or material as well. Use its visible colors, pattern, texture and trim as if tailoring from the original garment. If only a little fabric is visible, use its color as a cue; if none is visible, choose a suitable fabric and color.
+Let the existing garment fit naturally around the selected pose.
 Hair: Keep the incoming haircut and texture; change the hair color to warm chestnut brown with subtle caramel highlights.
 
 ----------------------------------------------------------------
@@ -35,11 +40,8 @@ hidden hands,
 busy crowd,
 studio flash look,
 high-angle shot,
-changed identity,
-changed clothing, added accessories,
 clawed fingers,
-reshaped body, changed body proportions, exaggerated anatomy,
-altered facial features, changed eye color, changed skin tone,
+changed identity, altered facial features,
 unnatural hair color,
 extra people, extra limbs, extra digits, deformed hands, text, watermark,
 logo.

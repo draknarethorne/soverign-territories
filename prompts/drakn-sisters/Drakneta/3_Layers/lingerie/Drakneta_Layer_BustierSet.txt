@@ -1,5 +1,5 @@
-=== Drakneta Thorne · A-Pose Base (group: X_Pose) — Build (img2img) ===
-Incoming image: a real/AI source photo of the subject. Build the clean full-body A-pose base that every later stage edits. The Critical details are set here; downstream stages assume them and do not repeat them.
+=== Drakneta Thorne · Studio Base (group: X_Pose) — Build (img2img) ===
+Incoming image: a real/AI source photo of the subject. Build a clean full-body base in the selected pose. The Critical details are set here; downstream stages assume them and do not repeat them.
 Denoise ~1.0.
 
 ----------------------------------------------------------------
@@ -22,7 +22,7 @@ Maintain strict fidelity to the reference image's facial features, facial bone s
 
 Standing A-pose: upright, feet apart, arms relaxed slightly away from the sides, open hands; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
 
-Figure: tall, statuesque celestial build; ultra-long-limbed, commanding and radiant; taut, perfectly flat midriff; narrow waistline with seamless transitions into the hips; long, slender arms with fine, elegant hands; shapely feminine hips, gently curved, narrow and regal, with a high-waisted line; pelvic area has proper shadowing and shading, detailed anatomy;.
+Figure: tall, statuesque celestial build; ultra-long-limbed, commanding and radiant; taut, perfectly flat midriff; narrow waistline with seamless transitions into the hips; long, slender arms with fine, elegant hands; shapely feminine hips, gently curved, narrow and regal, with a high-waisted line; pelvic area has proper shadowing and shading, detailed anatomy.
 
 Wearing: only a Electric Gold strapless boned satin bustier with a sweetheart neckline that lifts the bust and brings it together, a bright gold centre-front busk and matching high-cut briefs; shoulders and midriff bare; bare feet planted flat on the floor, slightly apart with the toes pointing forward, natural relaxed toes.
 

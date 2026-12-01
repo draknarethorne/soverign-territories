@@ -14,15 +14,17 @@ Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of fie
 Edit the incoming image: Remove logos, icons and overlays. Remove props and accessories, including purses, cups, glasses and items held in the hands. Remove jewelry. Crop top and bottom borders that are not part of the background; extend the selected background as needed.
 
 Result:
-Turn the original outfit into a two-piece swimsuit version of itself: a fitted top and a matching bottom made from the same fabric, with the original outfit's colors, pattern, texture and trim, as if tailored from the original garment. Show only the two-piece swimsuit, with no sleeves, skirt, trousers or other remnants of the original outfit.
 Hands free of held items; the person is free of purses, accessories and jewelry.
 
-Critical details:
+Critical details - these must be clearly visible:
+Hair: dark brown hair with faint copper lights.
+Eyes: deep brown irises with faint amber striations and a dark iron limbal ring.
+Skin: deep warm brown complexion with a golden undertone, evenly toned.
 Body: stocky, thick-set, immovably strong build; deep, thick, powerful chest; thick, strong arms; solid, thick waist; short, thick, powerful legs
 
-Likeness: Maintain strict fidelity to the reference person's facial features and bone structure; preserve expression and eye color.
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
-Hair: Keep the incoming hairstyle, hair length, texture and color.
+Wearing: Adapt the original outfit into fitted swim trunks. Preserve the incoming outfit's fabric or material as well. Use its visible colors, pattern, texture and trim as if tailoring from the original garment. If only a little fabric is visible, use its color as a cue; if none is visible, choose a suitable fabric and color.
 Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
@@ -30,8 +32,6 @@ negative prompt:
 
 colored studio backdrop, busy background,
 new or substituted props, cropped body, cropped feet, blurred,
-source outfit remnants, different fabric,
-changed identity, changed eye color,
-changed hair,
+changed identity, altered facial features,
 extra people, extra limbs, extra digits, deformed hands, text, watermark,
 logo.

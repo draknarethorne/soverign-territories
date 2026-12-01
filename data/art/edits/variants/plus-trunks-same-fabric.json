@@ -1,0 +1,9 @@
+{
+  "id": "edit-variant-plus-trunks-same-fabric",
+  "kind": "reference",
+  "name": "Variant push: swim trunks from the original fabric",
+  "extends": "data/art/edits/variants/source-fabric.json",
+  "compatibleStages": ["edit"],
+  "tags": ["variant", "outfit", "swimwear", "fabric", "male"],
+  "description": "Adapt the original outfit into fitted swim trunks. {{BASE}}"
+}

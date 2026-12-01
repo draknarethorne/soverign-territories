@@ -14,9 +14,9 @@
     "photo_style": "data/art/studio/photography/beauty-85mm.json",
     "edit_task": "data/art/edits/background/clean-seamless.json",
     "result": "data/art/edits/policies/result-clear-props-and-jewelry.json",
-    "wearing": "data/art/edits/policies/clothing-only-preserve-if-present.json",
+    "wearing": "data/art/reference/wardrobe/existing-outfit.json",
     "likeness": "data/art/reference/appearance/preserve-features.json",
     "hair_policy": "data/art/edits/policies/hair-preserve.json"
   },
-  "notes": "Supported non-explicit Background adaptation. Source anatomical instructions are excluded; the selected backdrop replaces the source scenery. Character-named source-preserving audition; visual acceptance remains open. Repository-only Sister audition; appearance choices and result need review."
+  "notes": "Supported non-explicit Background adaptation. Source anatomical instructions are excluded; the selected backdrop replaces the source scenery. Character-named source-preserving audition; visual acceptance remains open. Repository-only Sister audition; appearance choices and result need review. Edit alignment supersedes earlier notes about appearance, outfit and setting; visual acceptance remains open."
 }

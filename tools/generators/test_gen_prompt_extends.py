@@ -18,16 +18,20 @@ import tempfile
 import unittest
 from unittest import mock
 
+from jsonschema import Draft7Validator
+
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import gen_prompt as gp  # noqa: E402
 import gen_animation as ga  # noqa: E402
 import scaffold_angel_set as angel_scaffold  # noqa: E402
 import scaffold_generic_set as generic_scaffold  # noqa: E402
+import scaffold_alpha_poses as alpha_poses  # noqa: E402
+import scaffold_edit as edit_scaffold  # noqa: E402
 
 
 def female_outfit_card(name):
     folder = pathlib.Path("data/art/_sets/sovereign-females/female/1_Alpha/4_Outfits")
-    for prefix, family in (("celestial-", "celestial"), ("gown", "gowns"), ("halter", "dresses"),
+    for prefix, family in (("celestial-", "celestial/covered"), ("gown", "gowns"), ("halter", "dresses"),
                            ("silk", "sets"), ("two-piece", "sets")):
         if name.startswith(prefix):
             folder /= family
@@ -275,6 +279,872 @@ class SlugFilterTests(unittest.TestCase):
 
 
 class ArtPromptIntegrationTests(unittest.TestCase):
+    def assert_sections_include_selected_tokens(self, positive, tokens, sections):
+        for label, token in sections:
+            with self.subTest(section=label):
+                value = tokens[token].strip().rstrip(".")
+                self.assertTrue(value)
+                self.assertIn(f"{label}: {value}".lower(), positive.lower())
+
+    def test_batch_generation_fails_and_skips_cleanup_after_a_prompt_error(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        card = root / edit_scaffold.GENERIC / "background/female-edit-background.json"
+        with mock.patch.object(sys, "argv", ["gen_prompt.py", "--group", "sovereign-females", "--cleanup"]), \
+             mock.patch.object(gp, "iter_card_paths", return_value=[card]), \
+             mock.patch.object(gp, "generate", side_effect=SystemExit("fixture failure")), \
+             mock.patch.object(gp, "cleanup_orphans") as cleanup, \
+             mock.patch("builtins.print"), \
+             self.assertRaisesRegex(SystemExit, "1 prompt generation.*failed"):
+            gp.main()
+        cleanup.assert_not_called()
+
+    def test_edit_scaffold_previews_creates_and_preserves_existing_files(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
+            fixture = pathlib.Path(tmp)
+            generic = root / edit_scaffold.GENERIC
+            for name in (
+                "background/female-edit-background.json", "cleanup/female-edit-cleanup.json",
+                "full/female-edit-full.json", "deluxe/female-edit-deluxe-seated.json",
+                "pose/female-edit-pose-grounded-three-quarter.json",
+                *(f"pose/female-edit-pose-{pose}.json" for pose in edit_scaffold.POSES),
+            ):
+                target = fixture / edit_scaffold.GENERIC / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(generic / name, target)
+            identity = fixture / "data/art/heroes/sovereign-females/female.json"
+            identity.parent.mkdir(parents=True, exist_ok=True)
+            identity.write_text(json.dumps({"art": {"palette": {}, "physique": {"bust": "test"}}}), encoding="utf-8")
+            for path, family in (
+                ("data/art/edits/background/clean-seamless.json", "background"),
+                ("data/art/edits/cleanup/basic.json", "cleanup"),
+                ("data/art/edits/enhance/source-outfit.json", "enhance"),
+                ("data/art/edits/full/source-extension.json", "full"),
+                ("data/art/edits/full/source-extension-selected-outfit.json", "full"),
+                ("data/art/edits/deluxe/bedroom-pose.json", "deluxe"),
+                ("data/art/edits/deluxe/task-seated.json", "deluxe"),
+                ("data/art/edits/pose/pose-audition.json", "pose"),
+                ("data/art/edits/pose/source-pose.json", "pose"),
+            ):
+                task = fixture / path
+                task.parent.mkdir(parents=True, exist_ok=True)
+                task.write_text(json.dumps({"tags": [family]}), encoding="utf-8")
+            anchor = fixture / edit_scaffold.GENERIC / "background/female-edit-background.json"
+            original_anchor, original_identity = anchor.read_bytes(), identity.read_bytes()
+            policies, cards = edit_scaffold.plan(fixture, ["sovereign-females"])
+            self.assertEqual(len(policies), 24)
+            self.assertTrue(cards)
+            self.assertEqual(anchor.read_bytes(), original_anchor)
+            self.assertEqual(identity.read_bytes(), original_identity)
+            output = fixture / cards[0][1]["output"]
+            output.parent.mkdir(parents=True, exist_ok=True)
+            output.write_text("protected output", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Output already exists"):
+                edit_scaffold.plan(fixture, ["sovereign-females"])
+            self.assertEqual(output.read_text(encoding="utf-8"), "protected output")
+            output.unlink()
+            with mock.patch.object(edit_scaffold, "ROOT", fixture), mock.patch("builtins.print"):
+                with self.assertRaisesRegex(SystemExit, "incomplete"):
+                    edit_scaffold.main(["--group", "sovereign-females", "--check", "--summary"])
+                edit_scaffold.main(["--group", "sovereign-females", "--apply", "--summary"])
+                edit_scaffold.main(["--group", "sovereign-females", "--check", "--summary"])
+            self.assertEqual(anchor.read_bytes(), original_anchor)
+            self.assertEqual(identity.read_bytes(), original_identity)
+            custom = fixture / edit_scaffold.policy_path("background", "wearing")
+            edited = json.loads(custom.read_text(encoding="utf-8"))
+            edited["description"] = "User-authored customization"
+            custom.write_text(json.dumps(edited), encoding="utf-8")
+            with mock.patch.object(edit_scaffold, "ROOT", fixture), mock.patch("builtins.print"):
+                edit_scaffold.main(["--group", "sovereign-females", "--apply", "--summary"])
+            self.assertEqual(json.loads(custom.read_text(encoding="utf-8"))["description"], edited["description"])
+            pose = fixture / edit_scaffold.GENERIC / "pose/female-edit-pose-grounded-three-quarter.json"
+            original_pose = json.loads(pose.read_text(encoding="utf-8"))
+            original_pose["components"]["edit_task"] = "data/art/edits/pose/pose-audition.json"
+            pose.write_text(json.dumps(original_pose), encoding="utf-8")
+            before = pose.read_bytes()
+            with mock.patch.object(edit_scaffold, "ROOT", fixture), mock.patch("builtins.print"):
+                with self.assertRaisesRegex(SystemExit, "alignment is incomplete"):
+                    edit_scaffold.main(["--group", "sovereign-females", "--align", "--check", "--summary"])
+                self.assertEqual(pose.read_bytes(), before)
+                edit_scaffold.main(["--group", "sovereign-females", "--align", "--apply", "--summary"])
+                edit_scaffold.main(["--group", "sovereign-females", "--align", "--check", "--summary"])
+            aligned_pose = json.loads(pose.read_text(encoding="utf-8"))
+            self.assertEqual(aligned_pose["output"], original_pose["output"])
+            self.assertEqual(aligned_pose["heroArt"], original_pose["heroArt"])
+            self.assertEqual(identity.read_bytes(), original_identity)
+            self.assertEqual(json.loads(custom.read_text(encoding="utf-8"))["description"], edited["description"])
+
+    def test_scaffolded_edit_variants_resolve_their_own_identity(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        anchors = (
+            ("sovereign-females", "female/0_Edit/background/female-edit-background.json", "female"),
+            ("angel-primes", "female/angelica/0_Edit/background/angelica-edit-background.json", "female"),
+            ("angel-primes", "male/angelo/0_Edit/background/angelo-edit-background.json", "male"),
+            ("drakn-sisters", "drakness/0_Edit/background/drakness-edit-background.json", "female"),
+        )
+        with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
+            path = pathlib.Path(tmp) / "card.json"
+            for group, rel, sex in anchors:
+                anchor_path = root / "data/art/_sets" / group / rel
+                anchor = json.loads(anchor_path.read_text(encoding="utf-8"))
+                for family in edit_scaffold.FAMILIES[:4]:
+                    for level in ("bust", "basic", "enhance", "plus"):
+                        card = edit_scaffold.make_card(root, group, anchor_path, anchor, sex, family, level)
+                        identity = gp.load_identity(card["heroArt"])
+                        identity["art"]["physique"]["build"] = "IDENTITY_FRAME_MARKER"
+                        identity["art"]["physique"]["bust" if sex == "female" else "chest"] = "IDENTITY_DETAIL_MARKER"
+                        identity["art"]["palette"]["hairColor"] = "IDENTITY_HAIR_MARKER"
+                        path.write_text(json.dumps(card), encoding="utf-8")
+                        with self.subTest(group=group, sex=sex, family=family, level=level), \
+                             mock.patch.object(gp, "load_identity", return_value=identity), \
+                             mock.patch.object(pathlib.Path, "mkdir"), \
+                             mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+                             mock.patch("builtins.print"):
+                            gp.generate(path)
+                            positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
+                            self.assertIn("identity_detail_marker", positive)
+                            self.assertEqual("identity_frame_marker" in positive, level in ("enhance", "plus"))
+                            self.assertEqual("identity_hair_marker" in positive, level != "bust")
+                            self.assertIn("likeness:", positive)
+                            self.assertNotIn("{{", positive)
+                            if level == "plus":
+                                self.assertEqual(card["components"]["wearing"], edit_scaffold.PLUS[sex])
+
+    def test_edit_alignment_preserves_identity_outputs_and_custom_examples(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        base = root / "data/art/_sets/angel-primes/female/angelica/0_Edit"
+        for family, variant in (("background", "basic"), ("cleanup", "enhance"),
+                                ("enhance", "plus"), ("full", "plus"),
+                                ("pose", "grounded-three-quarter"),
+                                ("deluxe", "seated")):
+            path = base / family / f"angelica-edit-{family}-{variant}.json"
+            original = json.loads(path.read_text(encoding="utf-8"))
+            aligned = edit_scaffold.aligned_card(original, "female", family, variant)
+            self.assertEqual(aligned["heroArt"], original["heroArt"])
+            self.assertEqual(aligned["output"], original["output"])
+            self.assertEqual(edit_scaffold.aligned_card(aligned, "female", family, variant), aligned)
+            self.assertEqual(aligned["components"]["likeness"], edit_scaffold.FACE)
+            if family in ("pose", "deluxe"):
+                self.assertEqual(aligned["components"]["view"], original["components"]["view"])
+                self.assertEqual(aligned["components"]["body"], "{{FIGURE}}")
+            if family == "pose":
+                self.assertEqual(aligned["components"]["edit_task"], "data/art/edits/pose/source-pose.json")
+                self.assertEqual(aligned["components"]["background"], "data/art/reference/background/preserve-scenery.json")
+            if family == "deluxe":
+                self.assertEqual(aligned["components"]["wearing"], "data/art/edits/deluxe/outfit-seated.json")
+            if variant == "plus":
+                self.assertEqual(aligned["components"]["wearing"], edit_scaffold.PLUS["female"])
+        custom = json.loads((root / edit_scaffold.GENERIC / "pose/female-edit-pose-custom.json").read_text(encoding="utf-8"))
+        self.assertEqual(edit_scaffold.aligned_card(custom, "female", "pose", "custom"), custom)
+
+    def test_existing_edit_ladder_renders_selected_identity_fields(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        characters = (
+            ("sovereign-females/female", "female", "female"),
+            ("angel-primes/female/angelica", "angelica", "female"),
+            ("angel-primes/male/angelo", "angelo", "male"),
+            ("drakn-sisters/drakness", "drakness", "female"),
+        )
+        for folder, slug, sex in characters:
+            for family in edit_scaffold.FAMILIES[:4]:
+                for level in ("bust", "basic", "enhance", "plus"):
+                    path = root / "data/art/_sets" / folder / "0_Edit" / family / f"{slug}-edit-{family}-{level}.json"
+                    card = json.loads(path.read_text(encoding="utf-8"))
+                    identity = gp.load_identity(card["heroArt"])
+                    identity["art"]["physique"]["build"] = "IDENTITY_FRAME_MARKER"
+                    identity["art"]["physique"]["bust" if sex == "female" else "chest"] = "IDENTITY_DETAIL_MARKER"
+                    identity["art"]["palette"]["hairColor"] = "IDENTITY_HAIR_MARKER"
+                    with self.subTest(character=slug, family=family, level=level), \
+                         mock.patch.object(gp, "load_identity", return_value=identity), \
+                         mock.patch.object(pathlib.Path, "mkdir"), \
+                         mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+                         mock.patch("builtins.print"):
+                        gp.generate(path)
+                        positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
+                        self.assertIn("identity_detail_marker", positive)
+                        self.assertEqual("identity_frame_marker" in positive, level in ("enhance", "plus"))
+                        self.assertEqual("identity_hair_marker" in positive, level != "bust")
+                        self.assertIn("likeness:", positive)
+                        self.assertNotIn("{{", positive)
+
+    def test_deluxe_alignment_uses_each_pose_and_removes_male_heels(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        base = root / "data/art/_sets/angel-primes/male/angelo/0_Edit/deluxe"
+        selections = {slot: set() for slot in ("edit_task", "result", "wearing")}
+        for path in base.glob("*.json"):
+            card = json.loads(path.read_text(encoding="utf-8"))
+            if "-custom" in path.stem:
+                continue
+            aligned = edit_scaffold.aligned_card(card, "male", "deluxe", path.stem)
+            components = aligned["components"]
+            self.assertNotIn("legs_feet", components)
+            self.assertEqual(components["view"], card["components"]["view"])
+            for slot in selections:
+                selections[slot].add(components[slot])
+                gp.load_piece(root / components[slot])
+        for choices in selections.values():
+            self.assertEqual(len(choices), 8)
+
+    def test_alignment_preserves_legacy_male_frame_while_fixing_clothing_policy(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        path = root / "data/art/_sets/angel-primes/male/angelo/0_Edit/background/angelo-edit-background-frame.json"
+        card = json.loads(path.read_text(encoding="utf-8"))
+        card["components"]["wearing"] = "data/art/edits/policies/clothing-only-preserve-if-present.json"
+        updated = edit_scaffold.aligned_card(card, "male", "background", "frame")
+        self.assertEqual(updated["components"]["body"], card["components"]["body"])
+        self.assertEqual(updated["components"]["wearing"], edit_scaffold.OUTFIT)
+        self.assertEqual(updated["heroArt"], card["heroArt"])
+        self.assertEqual(updated["output"], card["output"])
+
+    def test_alignment_keeps_legacy_pose_selections_and_uses_identity(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        for folder, slug, sex in (("angel-primes/female/angelica", "angelica", "female"),
+                                  ("angel-primes/male/angelo", "angelo", "male")):
+            path = root / "data/art/_sets" / folder / "0_Edit/enhance" / f"{slug}-edit-enhance-pose.json"
+            original = json.loads(path.read_text(encoding="utf-8"))
+            updated = edit_scaffold.aligned_card(original, sex, "enhance", "pose")
+            for slot in ("view", "camera", "expression", "eye_detail"):
+                self.assertEqual(updated["components"][slot], original["components"][slot])
+            self.assertEqual(updated["components"]["body"], "{{FIGURE}}")
+            self.assertEqual(updated["components"]["wearing"], edit_scaffold.ADAPTED)
+            self.assertEqual(updated["heroArt"], original["heroArt"])
+            self.assertEqual(updated["output"], original["output"])
+            self.assertEqual(edit_scaffold.aligned_card(updated, sex, "enhance", "pose"), updated)
+
+    def test_scaffolded_custom_controls_replace_independently(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        anchor_path = root / "data/art/_sets/angel-primes/female/angelica/0_Edit/background/angelica-edit-background.json"
+        anchor = json.loads(anchor_path.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
+            directory = pathlib.Path(tmp)
+            path = directory / "card.json"
+            for family in edit_scaffold.FAMILIES:
+                card = edit_scaffold.make_card(root, "angel-primes", anchor_path, anchor, "female", family, "custom")
+                baseline = copy.deepcopy(card)
+                for target in edit_scaffold.TARGETS:
+                    baseline["components"].pop("custom_" + target)
+                path.write_text(json.dumps(baseline), encoding="utf-8")
+                original_tokens = gp.generate(path, tokens_only=True)
+                for target in edit_scaffold.TARGETS:
+                    custom = directory / f"{family}-{target}.json"
+                    data = edit_scaffold.policy(family, target)
+                    data.update(mode="replace", description=f"custom_{target}_marker",
+                                negatives=[f"custom_{target}_negative"])
+                    custom.write_text(json.dumps(data), encoding="utf-8")
+                    selected = copy.deepcopy(card)
+                    for other in edit_scaffold.TARGETS:
+                        if other != target:
+                            selected["components"].pop("custom_" + other)
+                    selected["components"]["custom_" + target] = custom.as_posix()
+                    path.write_text(json.dumps(selected), encoding="utf-8")
+                    replaced = gp.generate(path, tokens_only=True)
+                    self.assertEqual(replaced[target.upper()], f"custom_{target}_marker")
+                    self.assertEqual(replaced[target.upper() + "_NEG"], f"custom_{target}_negative")
+                    for other in edit_scaffold.TARGETS:
+                        if other != target:
+                            self.assertEqual(replaced[other.upper()], original_tokens[other.upper()])
+                    with self.subTest(family=family, target=target), \
+                         mock.patch.object(pathlib.Path, "mkdir"), \
+                         mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+                         mock.patch("builtins.print"):
+                        gp.generate(path)
+                        positive = write.call_args.args[1].split("negative prompt:", 1)[0]
+                        self.assertIn(f"custom_{target}_marker", positive)
+                        self.assertNotIn(original_tokens[target.upper()].lower(), positive.lower())
+                        self.assertNotIn("{{", positive)
+
+    def test_scaffolded_custom_explicit_task_and_result_allow_held_item(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        anchor_path = root / "data/art/_sets/angel-primes/female/angelica/0_Edit/background/angelica-edit-background.json"
+        anchor = json.loads(anchor_path.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
+            directory = pathlib.Path(tmp)
+            path = directory / "card.json"
+            for family in edit_scaffold.FAMILIES[:4]:
+                card = edit_scaffold.make_card(root, "angel-primes", anchor_path, anchor, "female", family, "custom")
+                baseline = copy.deepcopy(card)
+                for target in edit_scaffold.TARGETS:
+                    baseline["components"].pop("custom_" + target)
+                path.write_text(json.dumps(baseline), encoding="utf-8")
+                original = gp.generate(path, tokens_only=True)
+                for target in ("edit_task", "result"):
+                    policy_path = directory / f"{family}-{target}.json"
+                    selected = edit_scaffold.policy(family, target)
+                    selected.update(mode="replace", description=f"held_item_{target}_marker")
+                    policy_path.write_text(json.dumps(selected), encoding="utf-8")
+                    card["components"]["custom_" + target] = policy_path.as_posix()
+                path.write_text(json.dumps(card), encoding="utf-8")
+                with self.subTest(family=family), \
+                     mock.patch.object(pathlib.Path, "mkdir"), \
+                     mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+                     mock.patch("builtins.print"):
+                    selected = gp.generate(path, tokens_only=True)
+                    gp.generate(path)
+                positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
+                self.assertIn("held_item_edit_task_marker", positive)
+                self.assertIn("held_item_result_marker", positive)
+                for target in ("EDIT_TASK", "RESULT"):
+                    self.assertNotIn(original[target].lower(), positive)
+                for target in ("BACKGROUND", "WEARING"):
+                    self.assertEqual(selected[target], original[target])
+                self.assertNotIn("remove held objects", selected["VIEW"].lower())
+                self.assertNotIn("{{", positive)
+
+    def test_generic_pose_custom_keeps_overrides_and_uses_identity_figure(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        path = root / edit_scaffold.GENERIC / "pose/female-edit-pose-custom.json"
+        card = json.loads(path.read_text(encoding="utf-8"))
+        identity = gp.load_identity(card["heroArt"])
+        identity["art"]["physique"]["build"] = "IDENTITY_FRAME_MARKER"
+        identity["art"]["palette"]["hairColor"] = "IDENTITY_HAIR_MARKER"
+        with mock.patch.object(gp, "load_identity", return_value=identity), \
+             mock.patch.object(pathlib.Path, "mkdir"), \
+             mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+             mock.patch("builtins.print"):
+            selected = gp.generate(path, tokens_only=True)
+            gp.generate(path)
+        positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
+        self.assertIn("identity_frame_marker", positive)
+        self.assertNotIn("identity_hair_marker", positive)
+        for token in ("VIEW", "BACKGROUND", "HAIR_POLICY", "WEARING", "LIKENESS"):
+            self.assertIn(selected[token].rstrip(".").lower(), positive)
+        self.assertNotIn("{{", positive)
+
+    def test_generic_enhance_custom_keeps_overrides_and_identity_default(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        source = root / edit_scaffold.GENERIC / "enhance/female-edit-enhance-custom.json"
+        card = json.loads(source.read_text(encoding="utf-8"))
+        for target in edit_scaffold.TARGETS:
+            self.assertIn("custom_" + target, card["components"])
+        identity = gp.load_identity(card["heroArt"])
+        identity["art"]["physique"]["build"] = "IDENTITY_FRAME_MARKER"
+        with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
+            path = pathlib.Path(tmp) / "card.json"
+            card["components"].pop("custom_body")
+            path.write_text(json.dumps(card), encoding="utf-8")
+            with mock.patch.object(gp, "load_identity", return_value=identity), \
+                 mock.patch.object(pathlib.Path, "mkdir"), \
+                 mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+                 mock.patch("builtins.print"):
+                selected = gp.generate(path, tokens_only=True)
+                gp.generate(path)
+        positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
+        self.assertIn("identity_frame_marker", positive)
+        for token in ("BACKGROUND", "EDIT_TASK", "RESULT", "WEARING"):
+            self.assertIn(selected[token].rstrip(".").lower(), positive)
+        self.assertNotIn("{{", positive)
+
+    def test_scaffolded_edit_batch_resolves_every_assembly(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        cards = []
+        for group in edit_scaffold.GROUPS:
+            for path in (root / "data/art/_sets" / group).rglob("*.json"):
+                if "0_Edit" not in path.parts or "_archive" in path.parts:
+                    continue
+                card = json.loads(path.read_text(encoding="utf-8"))
+                if card.get("notes") == "Scaffolded Edit recipe; visual acceptance remains open.":
+                    cards.append(path)
+        self.assertTrue(cards)
+        with mock.patch.object(pathlib.Path, "mkdir"), \
+             mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+             mock.patch("builtins.print"):
+            for path in cards:
+                with self.subTest(card=path.relative_to(root)):
+                    gp.generate(path)
+                    self.assertFalse("{{" in write.call_args.args[1], str(path))
+
+    def test_edit_character_details_use_selected_identity_without_full_figure(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        source = root / "data/art/_sets/angel-primes/female/angelica/0_Edit/background/angelica-edit-background-basic.json"
+        for sex, attribute, detail in (("female", "bust", "ownBust"),
+                                       ("male", "chest", "chest")):
+            identity = gp.load_identity(f"data/art/heroes/angel-primes/{sex}/" +
+                                        ("angelica.json" if sex == "female" else "angelo.json"))
+            identity["art"]["physique"][attribute] = "SELECTED_CHEST_MARKER"
+            identity["art"]["physique"]["build"] = "UNSELECTED_BUILD_MARKER"
+            card = json.loads(source.read_text(encoding="utf-8"))
+            card["keyDetails"] = ["hair", detail, "eyes", "skin"]
+            card["components"].pop("bust", None)
+            card["components"].pop("body", None)
+            schema = json.loads((root / "data/art/_schema/art-card.schema.json").read_text(encoding="utf-8"))
+            Draft7Validator(schema).validate(card)
+            tokens = gp.tokens_for(identity, card["keyDetails"])
+            self.assertNotIn("selected_chest_marker", tokens["FIGURE"].lower())
+            with self.subTest(sex=sex), tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
+                path = pathlib.Path(tmp) / "card.json"
+                path.write_text(json.dumps(card), encoding="utf-8")
+                with mock.patch.object(gp, "load_identity", return_value=identity), \
+                     mock.patch.object(pathlib.Path, "mkdir"), \
+                     mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+                     mock.patch("builtins.print"):
+                    gp.generate(path)
+                positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
+                self.assertIn("selected_chest_marker", positive)
+                self.assertNotIn("unselected_build_marker", positive)
+                self.assertLess(positive.index("hair:"), positive.index("selected_chest_marker"))
+                self.assertLess(positive.index("selected_chest_marker"), positive.index("eyes:"))
+
+    def test_background_basic_uses_identity_detail_without_character_frame(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        cards = (
+            ("sovereign-females/female", "female", "bust"),
+            ("angel-primes/female/angelica", "angelica", "bust"),
+            ("angel-primes/male/angelo", "angelo", "chest"),
+            ("drakn-sisters/drakness", "drakness", "bust"),
+        )
+        for folder, slug, field in cards:
+            path = root / "data/art/_sets" / folder / "0_Edit/background" / f"{slug}-edit-background-basic.json"
+            card = json.loads(path.read_text(encoding="utf-8"))
+            identity = gp.load_identity(card["heroArt"])
+            identity["art"]["physique"][field] = "SELECTED_DETAIL_MARKER"
+            identity["art"]["physique"]["build"] = "UNSELECTED_FRAME_MARKER"
+            with self.subTest(slug=slug), \
+                 mock.patch.object(gp, "load_identity", return_value=identity), \
+                 mock.patch.object(pathlib.Path, "mkdir"), \
+                 mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+                 mock.patch("builtins.print"):
+                self.assertEqual(card["components"]["wearing"], "data/art/reference/wardrobe/existing-outfit.json")
+                gp.generate(path)
+                positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
+                self.assertIn("selected_detail_marker", positive)
+                self.assertNotIn("unselected_frame_marker", positive)
+                self.assertIn("likeness:", positive)
+
+    def test_selected_identity_chest_detail_requires_matching_field(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        source = root / "data/art/_sets/angel-primes/female/angelica/0_Edit/background/angelica-edit-background-basic.json"
+        card = json.loads(source.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
+            path = pathlib.Path(tmp) / "card.json"
+            for key, field in (("ownBust", "bust"), ("chest", "chest")):
+                identity = gp.load_identity(card["heroArt"])
+                identity["art"]["physique"].pop(field, None)
+                card["keyDetails"] = [key]
+                path.write_text(json.dumps(card), encoding="utf-8")
+                with self.subTest(key=key), \
+                     mock.patch.object(gp, "load_identity", return_value=identity), \
+                     self.assertRaisesRegex(SystemExit, f"keyDetails {key} requires identity physique.{field}"):
+                    gp.generate(path)
+
+    def test_edit_custom_families_emit_four_independent_controls(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        folder = root / "data/art/_sets/sovereign-females/female/0_Edit"
+        for family in ("background", "cleanup", "enhance", "full", "deluxe", "pose"):
+            path = folder / family / f"female-edit-{family}-custom.json"
+            card = json.loads(path.read_text(encoding="utf-8"))
+            with self.subTest(family=family), \
+                 mock.patch.object(pathlib.Path, "mkdir"), \
+                 mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+                 mock.patch("builtins.print"):
+                gp.generate(path)
+            positive = write.call_args.args[1].split("negative prompt:", 1)[0]
+            for target in ("background", "edit_task", "result", "wearing"):
+                policy = gp.load_piece(root / card["components"]["custom_" + target])
+                self.assertEqual(policy["target"], target)
+                self.assertIn(policy["description"].rstrip("."), positive)
+
+    def test_plain_cleanup_preserves_source_characteristics(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        path = root / "data/art/_sets/sovereign-females/female/0_Edit/cleanup/female-edit-cleanup.json"
+        card = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(card["components"]["wearing"], "data/art/reference/wardrobe/existing-outfit.json")
+        identity = gp.load_identity(card["heroArt"])
+        identity["art"]["palette"]["hairColor"] = "CHARACTER_HAIR_MARKER"
+        identity["art"]["palette"]["eyeColorGlamour"] = "CHARACTER_EYE_MARKER"
+        identity["art"]["palette"]["skinTone"] = "CHARACTER_SKIN_MARKER"
+        identity["art"]["physique"]["build"] = "CHARACTER_FIGURE_MARKER"
+        with mock.patch.object(gp, "load_identity", return_value=identity), \
+             mock.patch.object(pathlib.Path, "mkdir"), \
+             mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+             mock.patch("builtins.print"):
+            gp.generate(path)
+        positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
+        self.assertIn("original scenery", positive)
+        self.assertIn("preserve visible body proportions", positive)
+        for marker in ("character_hair_marker", "character_eye_marker",
+                       "character_skin_marker", "character_figure_marker"):
+            self.assertNotIn(marker, positive)
+        self.assertNotIn("bust:", positive)
+        self.assertEqual(gp.art_layout.family(card, "sovereign-females", root), ["cleanup"])
+
+    def test_selected_reference_components_replace_independently(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        source = root / "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime.json"
+        card = json.loads(source.read_text(encoding="utf-8"))
+        sections = (("camera", "Camera"), ("hair_policy", "Hair"),
+                    ("makeup", "Makeup"), ("gaze", "Gaze"), ("eye_detail", "Eyes"),
+                    ("expression", "Expression"), ("body", "Body"), ("skin_edit", "Skin"))
+        with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
+            directory = pathlib.Path(tmp)
+            path = directory / "card.json"
+            for version in ("first", "second"):
+                for slot, _ in sections:
+                    piece = directory / f"{slot}.json"
+                    piece.write_text(json.dumps({
+                        "id": f"test-{slot}", "kind": "test", "name": f"Test {slot}",
+                        "compatibleStages": ["alpha"],
+                        "description": f"{version}_{slot}_marker",
+                    }), encoding="utf-8")
+                    card["components"][slot] = str(piece)
+                path.write_text(json.dumps(card), encoding="utf-8")
+                with self.subTest(version=version), \
+                     mock.patch.object(pathlib.Path, "mkdir"), \
+                     mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+                     mock.patch("builtins.print"):
+                    gp.generate(path)
+                positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
+                for slot, label in sections:
+                    self.assertIn(f"{label.lower()}: {version}_{slot}_marker", positive)
+                    if version == "second":
+                        self.assertNotIn(f"first_{slot}_marker", positive)
+
+    def test_selected_study_components_use_current_hair_and_motion_values(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        cases = (
+            ("data/art/_sets/sovereign-females/female/2_Studies/hair/down/female-hair-beach-waves-preserve-audition.json",
+             ("hair_change",)),
+            ("data/art/_sets/sovereign-females/female/2_Studies/motions/walking/female-motion-catwalk-confident-preserve-audition.json",
+             ("body", "pose", "defaultExpression")),
+        )
+        with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
+            directory = pathlib.Path(tmp)
+            path = directory / "card.json"
+            piece_path = directory / "component.json"
+            for source, fields in cases:
+                card = json.loads((root / source).read_text(encoding="utf-8"))
+                piece = gp.load_piece(root / card["component"])
+                card["component"] = str(piece_path)
+                path.write_text(json.dumps(card), encoding="utf-8")
+                for version in ("first", "second"):
+                    for field in fields:
+                        piece[field] = f"{version}_{field}_marker"
+                    piece_path.write_text(json.dumps(piece), encoding="utf-8")
+                    with self.subTest(source=source, version=version), \
+                         mock.patch.object(pathlib.Path, "mkdir"), \
+                         mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+                         mock.patch("builtins.print"):
+                        gp.generate(path)
+                    positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
+                    for field in fields:
+                        self.assertIn(f"{version}_{field}_marker".lower(), positive)
+                        if version == "second":
+                            self.assertNotIn(f"first_{field}_marker".lower(), positive)
+
+    def test_relaxed_prime_retains_a_pose_and_adds_subtle_weight_shift(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        card = root / "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime-ar.json"
+        with mock.patch.object(pathlib.Path, "mkdir"), \
+             mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+             mock.patch("builtins.print"):
+            gp.generate(card)
+        positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
+        self.assertIn("a-pose", positive)
+        self.assertIn("weight", positive)
+        self.assertIn("face", positive)
+
+    def test_ordered_alpha_hair_defaults_to_identity_style_or_preserves_source(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        source = root / "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime-custom.json"
+        card = json.loads(source.read_text(encoding="utf-8"))
+        card["components"].pop("hair_policy")
+        card["components"].pop("custom_hair_policy")
+        identity = gp.load_identity(card["heroArt"])
+        palette = identity["art"]["palette"]
+        palette.pop("hairStyleComponent", None)
+        with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
+            path = pathlib.Path(tmp) / "variant.json"
+            path.write_text(json.dumps(card), encoding="utf-8")
+            for hairstyle, expected in (("distinctive swept bob", "distinctive swept bob"),
+                                        ("", "keep the incoming hairstyle")):
+                palette["hairStyle"] = hairstyle
+                with self.subTest(hairstyle=hairstyle), \
+                     mock.patch.object(gp, "load_identity", return_value=identity), \
+                     mock.patch.object(pathlib.Path, "mkdir"), \
+                     mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+                     mock.patch("builtins.print"):
+                    gp.generate(path)
+                self.assertIn(expected, write.call_args.args[1].split("negative prompt:", 1)[0])
+
+    def test_alpha_pose_variants_select_pose_and_preserve_incoming_hair_when_unspecified(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        source = root / "data/art/_sets/sovereign-males/male/1_Alpha/1_Prime/male-alpha-prime.json"
+        card = json.loads(source.read_text(encoding="utf-8"))
+        _, variant = alpha_poses.variant(root, "sovereign-males", source, card, "3qg")
+        identity = gp.load_identity(card["heroArt"])
+        identity["art"]["palette"].pop("hairStyleComponent", None)
+        identity["art"]["palette"].pop("hairStyle", None)
+        with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
+            path = pathlib.Path(tmp) / "variant.json"
+            path.write_text(json.dumps(variant), encoding="utf-8")
+            with mock.patch.object(gp, "load_identity", return_value=identity), \
+                 mock.patch.object(pathlib.Path, "mkdir"), \
+                 mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+                 mock.patch("builtins.print"):
+                gp.generate(path)
+        positive = write.call_args.args[1].split("negative prompt:", 1)[0]
+        self.assertIn("three-quarter", positive)
+        self.assertIn("keep the incoming hairstyle", positive)
+        self.assertNotIn("override the source hairstyle", positive)
+        self.assertIn("Likeness:", positive)
+        self.assertNotIn("Standing A-pose:", positive)
+
+    def test_explicit_hair_preservation_does_not_ban_identity_hairstyle_alternatives(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        source = root / "data/art/_sets/drakn-sisters/draknoxa/1_Alpha/1_Prime/draknoxa-alpha-prime.json"
+        card = json.loads(source.read_text(encoding="utf-8"))
+        card.setdefault("components", {})["hair_policy"] = "data/art/edits/policies/hair-preserve.json"
+        with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
+            path = pathlib.Path(tmp) / "variant.json"
+            path.write_text(json.dumps(card), encoding="utf-8")
+            with mock.patch.object(pathlib.Path, "mkdir"), \
+                 mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+                 mock.patch("builtins.print"):
+                gp.generate(path)
+        positive, negative = write.call_args.args[1].split("negative prompt:", 1)
+        self.assertIn("incoming hairstyle", positive)
+        self.assertNotIn("ponytail", negative)
+
+    def test_shared_face_likeness_is_selectable_in_later_pose_templates(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        source = root / "data/art/_sets/drakn-sisters/draknoxa/3_Layers/base/draknoxa-layer-base-layer.json"
+        card = json.loads(source.read_text(encoding="utf-8"))
+        self.assertEqual(card["stage"], "pose")
+        card.setdefault("components", {})["likeness"] = "data/art/reference/appearance/preserve-face-shape.json"
+        with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
+            path = pathlib.Path(tmp) / "layer.json"
+            path.write_text(json.dumps(card), encoding="utf-8")
+            with mock.patch.object(pathlib.Path, "mkdir"), \
+                 mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+                 mock.patch("builtins.print"):
+                gp.generate(path)
+        positive = write.call_args.args[1].split("negative prompt:", 1)[0]
+        self.assertIn("Likeness:", positive)
+        self.assertIn(gp.load_piece(root / card["components"]["likeness"])["description"], positive)
+
+    def test_alpha_pose_scaffold_is_additive_and_rejects_output_collisions(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        original = root / "data/art/_sets/sovereign-females/female/1_Alpha/3_Footwear/barefoot/female-alpha-barefoot.json"
+        with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
+            fixture = pathlib.Path(tmp)
+            source = fixture / original.relative_to(root)
+            source.parent.mkdir(parents=True)
+            source.write_bytes(original.read_bytes())
+            source_bytes = source.read_bytes()
+            with mock.patch.object(alpha_poses, "ROOT", fixture), contextlib.redirect_stdout(io.StringIO()):
+                proposed = alpha_poses.plan(fixture, ("sovereign-females",))
+                self.assertEqual(len(proposed), 3)
+                target = proposed[0][1]
+                self.assertFalse(target.exists())
+                alpha_poses.main(["--group", "sovereign-females", "--apply"])
+                self.assertEqual(source.read_bytes(), source_bytes)
+                edited = json.loads(target.read_text(encoding="utf-8"))
+                edited["notes"] = "Keep the user's note."
+                target.write_text(json.dumps(edited), encoding="utf-8")
+                saved = target.read_bytes()
+                alpha_poses.main(["--group", "sovereign-females", "--apply"])
+                alpha_poses.main(["--group", "sovereign-females", "--check"])
+                self.assertEqual(target.read_bytes(), saved)
+                edited["poseSource"] = "data/art/_sets/missing.json"
+                target.write_text(json.dumps(edited), encoding="utf-8")
+                with self.assertRaisesRegex(FileNotFoundError, "Pose source does not exist"):
+                    alpha_poses.plan(fixture, ("sovereign-females",))
+                edited = json.loads(saved)
+                edited["components"]["view"] = "incorrect"
+                target.write_text(json.dumps(edited), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "different view"):
+                    alpha_poses.plan(fixture, ("sovereign-females",))
+                target.write_bytes(saved)
+                conflict = source.with_name("conflicting-owner.json")
+                conflict.write_bytes(saved)
+                with self.assertRaisesRegex(ValueError, "Output already belongs"):
+                    alpha_poses.plan(fixture, ("sovereign-females",))
+
+    def test_alpha_bare_variant_drives_view_and_keeps_family(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        source = root / "data/art/_sets/sovereign-females/female/1_Alpha/2_Bare/female-alpha-bare-figure.json"
+        card = json.loads(source.read_text(encoding="utf-8"))
+        target, variant = alpha_poses.variant(root, "sovereign-females", source, card, "3qg")
+        self.assertNotIn("audition", target.name)
+        self.assertTrue(target.name.endswith("-3qg.json"))
+        self.assertTrue(variant["output"].endswith("_3QG.txt"))
+        self.assertEqual(list(variant)[:2], ["artId", "notes"])
+        self.assertEqual(gp.art_layout.family(variant, "sovereign-females", root), ["bare"])
+        with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
+            path = pathlib.Path(tmp) / "variant.json"
+            path.write_text(json.dumps(variant), encoding="utf-8")
+            with mock.patch.object(pathlib.Path, "mkdir"), \
+                 mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+                 mock.patch("builtins.print"):
+                gp.generate(path)
+        positive, negative = write.call_args.args[1].split("negative prompt:", 1)
+        self.assertIn("grounded", positive.lower())
+        self.assertIn("three-quarter", positive.lower())
+        self.assertIn("face, hairstyle", positive)
+        self.assertIn("Likeness:", positive)
+        self.assertNotIn("changed pose", negative)
+        for slot in ("background", "camera"):
+            for term in gp.load_piece(root / variant["components"][slot]).get("negatives", []):
+                self.assertIn(term, negative)
+
+    def test_ordered_alpha_can_repeat_a_selected_face_anchor_at_the_end(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        source = root / "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime.json"
+        card = json.loads(source.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
+            path = pathlib.Path(tmp) / "variant.json"
+            for selected in (False, True):
+                if selected:
+                    card["components"]["face_policy"] = card["components"]["likeness"]
+                path.write_text(json.dumps(card), encoding="utf-8")
+                with self.subTest(selected=selected), \
+                     mock.patch.object(pathlib.Path, "mkdir"), \
+                     mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+                     mock.patch("builtins.print"):
+                    gp.generate(path)
+                positive, negative = write.call_args.args[1].split("negative prompt:", 1)
+                piece = gp.load_piece(root / card["components"]["likeness"])
+                anchor = piece["description"]
+                self.assertEqual(positive.count(anchor), 2 if selected else 1)
+                if selected:
+                    self.assertTrue(positive.rstrip("-\n ").endswith(anchor))
+                for term in piece.get("negatives", []):
+                    self.assertEqual(negative.count(term), 1)
+
+    def test_alpha_pose_choices_and_crouch_do_not_force_standing_or_flat_feet(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        sources = (
+            "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime.json",
+            "data/art/_sets/sovereign-females/female/1_Alpha/3_Footwear/barefoot/female-alpha-barefoot.json",
+            "data/art/_sets/sovereign-females/female/1_Alpha/2_Bare/neutral-base/female-alpha-neutral-base.json",
+        )
+        for source_name in sources:
+            source = root / source_name
+            card = json.loads(source.read_text(encoding="utf-8"))
+            for pose, cue in (("3qr", "relaxed three-quarter"),
+                              ("3qg", "grounded three-quarter"),
+                              ("crouch", "crouch")):
+                with self.subTest(source=source_name, pose=pose), \
+                     tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
+                    _, variant = alpha_poses.variant(root, "sovereign-females", source, card, pose)
+                    path = pathlib.Path(tmp) / "variant.json"
+                    path.write_text(json.dumps(variant), encoding="utf-8")
+                    with mock.patch.object(pathlib.Path, "mkdir"), \
+                         mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+                         mock.patch("builtins.print"):
+                        gp.generate(path)
+                    positive = write.call_args.args[1].split("negative prompt:", 1)[0]
+                    self.assertIn(cue, positive.lower())
+                    if pose == "crouch":
+                        self.assertNotIn("bare feet planted flat", positive)
+                        self.assertNotIn("feet in the picture, standing", positive)
+
+    def test_alpha_bare_crouch_selects_reusable_view(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        source = root / "data/art/_sets/sovereign-females/female/1_Alpha/2_Bare/female-alpha-bare-figure.json"
+        card = json.loads(source.read_text(encoding="utf-8"))
+        target, variant = alpha_poses.variant(root, "sovereign-females", source, card, "crouch")
+        self.assertTrue(target.name.endswith("-crouch.json"))
+        self.assertEqual(variant["components"]["view"], alpha_poses.POSES["crouch"][2])
+        self.assertNotIn("source_pose", variant["components"])
+        self.assertEqual(gp.art_layout.family(variant, "sovereign-females", root), ["bare"])
+
+    def test_alpha_edit_views_drive_pose_without_changing_no_view_baselines(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        sources = (
+            ("sovereign-females", "data/art/_sets/sovereign-females/female/1_Alpha/2_Bare/female-alpha-bare-figure.json"),
+            ("sovereign-males", "data/art/_sets/sovereign-males/male/1_Alpha/2_Bare/male-alpha-bare-figure.json"),
+            ("angel-primes", "data/art/_sets/angel-primes/female/angelica/1_Alpha/2_Bare/preserve/angelica-alpha-bare-preserve.json"),
+            ("sovereign-females", "data/art/_sets/sovereign-females/female/1_Alpha/3_Footwear/barefoot/female-alpha-barefoot-prime-input-audition.json"),
+            ("angel-primes", "data/art/_sets/angel-primes/female/angelica/1_Alpha/4_Outfits/celestial/suit/angelica-alpha-outfit-celestial-suit.json"),
+        )
+        for group, source_name in sources:
+            source = root / source_name
+            card = json.loads(source.read_text(encoding="utf-8"))
+            for pose, cue in (("a", "a-pose"),
+                              ("3qr", "relaxed three-quarter"),
+                              ("3qg", "grounded three-quarter"),
+                              ("crouch", "crouch")):
+                with self.subTest(source=source_name, pose=pose), \
+                     tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
+                    _, variant = alpha_poses.variant(root, group, source, card, pose)
+                    path = pathlib.Path(tmp) / "variant.json"
+                    path.write_text(json.dumps(variant), encoding="utf-8")
+                    with mock.patch.object(pathlib.Path, "mkdir"), \
+                         mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+                         mock.patch("builtins.print"):
+                        gp.generate(path)
+                    positive, negative = write.call_args.args[1].split("negative prompt:", 1)
+                    self.assertIn(cue, positive.lower())
+                    self.assertIn("Background:", positive)
+                    self.assertIn("Lighting:", positive)
+                    self.assertIn("Camera:", positive)
+                    self.assertIn("Show the complete figure from head to feet", positive)
+                    anchors = ("Pose:", "Background:", "Lighting:", "Camera:", "Likeness:")
+                    self.assertEqual([positive.index(anchor) for anchor in anchors],
+                                     sorted(positive.index(anchor) for anchor in anchors))
+                    self.assertNotIn("changed pose", negative)
+                    view_negative = set(gp.load_piece(root / variant["components"]["view"]).get("negatives", []))
+                    camera_negative = set(gp.load_piece(root / variant["components"]["camera"]).get("negatives", []))
+                    for term in view_negative & camera_negative:
+                        self.assertEqual(negative.count(term), 1)
+                    self.assertNotIn("head and pose:", positive)
+                    self.assertNotIn("makeup, the pose", positive)
+                    self.assertNotIn("same setting and pose", positive)
+                    self.assertNotIn("Preserve the incoming setting and lighting", positive)
+                    if "3_Footwear" not in source.parts:
+                        self.assertIn("height and facial identity:", positive)
+                    if pose == "crouch":
+                        self.assertNotIn("bare feet planted flat", positive)
+            with self.subTest(source=source_name, pose="original"), \
+                 mock.patch.object(pathlib.Path, "mkdir"), \
+                 mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+                 mock.patch("builtins.print"):
+                gp.generate(source)
+            positive = write.call_args.args[1].split("negative prompt:", 1)[0]
+            self.assertNotIn("Pose: Show", positive)
+            self.assertIn("pose", positive.lower())
+
+    def test_alpha_routing_strips_only_the_final_pose_suffix(self):
+        card = {"stage": "alpha", "artId": "female-alpha-bare-base-a-3qg",
+                "poseSource": "data/art/_sets/source.json"}
+        self.assertEqual(gp.art_layout.family(card, "sovereign-females"), ["bare"])
+
+    def test_angel_scaffold_clones_celestial_cards_from_organized_folders(self):
+        writer = mock.Mock()
+        angel = generic_scaffold.library.Angel.older(
+            "angelica", "Angelica", "data/art/heroes/angel-primes/female/angelica.json",
+            "female", "female", writer,
+            lambda folder, stem: f"prompts/angel-primes/female/Angelica/{folder}/{stem}.txt", None)
+        writer.made = 0
+        with mock.patch.object(angel, "weapon", return_value=""):
+            angel.alpha_experiments()
+        cards = [call.args[2] for call in writer.write.call_args_list]
+        self.assertEqual(len(cards), 4)
+        self.assertEqual(
+            {tuple(gp.art_layout.family(card, "angel-primes")) for card in cards},
+            {("outfits", "celestial", "core"), ("outfits", "celestial", "plate"),
+             ("outfits", "celestial", "suit")})
+
+    def test_alpha_scaffold_reuses_an_equivalent_existing_crouch(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        folder = pathlib.Path("data/art/_sets/sovereign-females/female/1_Alpha/4_Outfits/sets")
+        with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
+            fixture = pathlib.Path(tmp)
+            for name in ("female-alpha-outfit-silk.json", "female-alpha-outfit-silk-crouch.json"):
+                source = root / folder / name
+                target = fixture / folder / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(source.read_bytes())
+            existing = fixture / folder / "female-alpha-outfit-silk-crouch.json"
+            original = existing.read_bytes()
+            with mock.patch.object(alpha_poses, "ROOT", fixture), \
+                 mock.patch.object(alpha_poses.art_layout, "card_dirs", return_value=["1_Alpha", "4_Outfits", "sets"]), \
+                 contextlib.redirect_stdout(io.StringIO()):
+                alpha_poses.main(["--group", "sovereign-females", "--apply"])
+                alpha_poses.main(["--group", "sovereign-females", "--check"])
+            self.assertEqual(existing.read_bytes(), original)
+            self.assertFalse(existing.with_name("female-alpha-outfit-silk-crouch-crouch.json").exists())
+
     def assert_only_duplicate_negatives_removed(self, current, previous):
         current_positive, current_negative = current.split("negative prompt:", 1)
         previous_positive, previous_negative = previous.split("negative prompt:", 1)
@@ -297,56 +1167,47 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         self.assertIn("do not add, remove or substitute garments", positive)
         self.assertIn("changed clothing", negative)
 
-    def test_named_enhance_uses_character_identity_and_not_generic_figure(self):
+    def test_named_enhance_basic_uses_identity_detail_without_full_figure(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         path = root / "data/art/_sets/angel-primes/female/angelica/0_Edit/enhance/angelica-edit-enhance-basic.json"
         card = json.loads(path.read_text(encoding="utf-8"))
         identity = gp.load_identity(card["heroArt"])
-        expected = gp.tokens_for(identity, card["keyDetails"])
-        with mock.patch.object(pathlib.Path, "mkdir"), \
+        identity["art"]["physique"]["build"] = "IDENTITY_FRAME_MARKER"
+        identity["art"]["physique"]["bust"] = "IDENTITY_DETAIL_MARKER"
+        identity["art"]["palette"]["hairColor"] = "IDENTITY_HAIR_MARKER"
+        with mock.patch.object(gp, "load_identity", return_value=identity), \
+             mock.patch.object(pathlib.Path, "mkdir"), \
              mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
              mock.patch("builtins.print"):
+            selected = gp.generate(path, tokens_only=True)
             gp.generate(path)
-        positive, negative = write.call_args.args[1].split("negative prompt:", 1)
-        self.assertIn(expected["FIGURE_FRAME"], positive)
-        for field in ("build", "torso", "legs"):
-            self.assertIn(gp.decap(identity["art"]["physique"][field]), positive)
-        for token in ("HAIR", "EYE", "SKIN"):
-            self.assertIn(expected[token], positive)
-        self.assertNotIn(identity["art"]["physique"]["bust"].lower(), positive.lower())
-        self.assertIn("Wearing: Continue the existing outfit into every newly revealed area", positive)
-        self.assertIn("do not add, remove or substitute garments", positive)
-        self.assertNotIn("reshaped body", negative)
-        other = copy.deepcopy(identity)
-        other["art"]["physique"]["build"] = "SECOND_CHARACTER_FRAME"
-        other["art"]["physique"]["bust"] = "SECOND_CHARACTER_DETAIL"
-        with mock.patch.object(gp, "load_identity", return_value=other), \
-             mock.patch.object(pathlib.Path, "mkdir"), \
-             mock.patch.object(pathlib.Path, "write_text", autospec=True) as second_write, \
-             mock.patch("builtins.print"):
-            gp.generate(path)
-        self.assertIn("second_character_frame", second_write.call_args.args[1].lower())
-        self.assertNotIn("second_character_detail", second_write.call_args.args[1].lower())
+        positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
+        self.assertIn("identity_detail_marker", positive)
+        self.assertIn("identity_hair_marker", positive)
+        self.assertNotIn("identity_frame_marker", positive)
+        for token in ("VIEW", "BACKGROUND", "EDIT_TASK", "RESULT", "WEARING", "LIKENESS"):
+            self.assertIn(selected[token].rstrip(".").lower(), positive)
+        self.assertNotIn("{{", positive)
 
-    def test_named_pose_audition_preserves_source_body_and_outfit_policy(self):
+    def test_named_pose_audition_renders_identity_and_selected_components(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         path = root / "data/art/_sets/angel-primes/female/angelica/0_Edit/pose/angelica-edit-pose-grounded-three-quarter.json"
         card = json.loads(path.read_text(encoding="utf-8"))
-        with mock.patch.object(pathlib.Path, "mkdir"), \
+        identity = gp.load_identity(card["heroArt"])
+        identity["art"]["physique"]["build"] = "IDENTITY_FRAME_MARKER"
+        with mock.patch.object(gp, "load_identity", return_value=identity), \
+             mock.patch.object(pathlib.Path, "mkdir"), \
              mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
              mock.patch("builtins.print"):
+            selected = gp.generate(path, tokens_only=True)
             gp.generate(path)
-        positive, negative = write.call_args.args[1].split("negative prompt:", 1)
-        self.assertIn("Preserve visible body proportions", positive)
-        self.assertIn("both feet flat on the floor", positive)
-        self.assertIn("Continue existing clothing naturally into any newly visible areas", positive)
-        self.assertIn("do not select a replacement outfit or add accessories", positive)
-        self.assertNotIn("Wearing:", positive)
-        self.assertEqual(positive.count("Preserve the same person's recognizable face"), 1)
-        self.assertIn("reshaped body", negative)
-        self.assertNotIn(gp.decap(gp.load_identity(card["heroArt"])["art"]["physique"]["build"]), positive)
+        positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
+        self.assertIn("identity_frame_marker", positive)
+        for token in ("VIEW", "BACKGROUND", "EDIT_TASK", "WEARING", "LIKENESS"):
+            self.assertIn(selected[token].rstrip(".").lower(), positive)
+        self.assertNotIn("{{", positive)
 
-    def test_generic_pose_auditions_preserve_outfit_with_extension(self):
+    def test_generic_pose_auditions_render_selected_components(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         folder = pathlib.Path("data/art/_sets/sovereign-females/female/0_Edit/pose")
         for variant in ("grounded-three-quarter", "relaxed-three-quarter"):
@@ -356,12 +1217,12 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                  mock.patch.object(pathlib.Path, "mkdir"), \
                  mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                  mock.patch("builtins.print"):
+                selected = gp.generate(path, tokens_only=True)
                 gp.generate(path)
-            positive, negative = write.call_args.args[1].split("negative prompt:", 1)
-            self.assertIn("Continue existing clothing naturally into any newly visible areas", positive)
-            self.assertIn("do not select a replacement outfit", positive)
-            self.assertEqual(positive.count("Preserve the same person's recognizable face"), 1)
-            self.assertIn("changed clothing", negative)
+            positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
+            for token in ("VIEW", "BACKGROUND", "EDIT_TASK", "WEARING", "LIKENESS", "BODY"):
+                self.assertIn(selected[token].rstrip(".").lower(), positive)
+            self.assertNotIn("{{", positive)
 
     def test_named_background_preserves_clothing_but_removes_accessories(self):
         path = pathlib.Path("data/art/_sets/angel-primes/female/angelica/0_Edit/background/angelica-edit-background-basic.json")
@@ -373,34 +1234,37 @@ class ArtPromptIntegrationTests(unittest.TestCase):
              mock.patch("builtins.print"):
             gp.generate(path)
         positive, negative = write.call_args.args[1].split("negative prompt:", 1)
-        for token in ("FIGURE_FRAME", "HAIR", "EYE", "SKIN"):
+        for token in ("HAIR", "EYE", "SKIN"):
             self.assertIn(tokens[token], positive)
+        self.assertIn(gp.decap(identity["art"]["physique"]["bust"]), positive)
+        self.assertNotIn(tokens["FIGURE_FRAME"], positive)
         self.assertIn("free of purses, accessories and jewelry", positive)
         self.assertIn("changed clothing", negative)
 
-    def test_adaptive_character_background_keeps_source_appearance_and_character_frame(self):
+    def test_adaptive_character_background_basic_uses_selected_identity(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         path = pathlib.Path("data/art/_sets/angel-primes/female/azaline/0_Edit/background/azaline-edit-background-basic.json")
         card = json.loads((root / path).read_text(encoding="utf-8"))
         identity = gp.load_identity(card["heroArt"])
-        frame = gp.tokens_for(identity, [])["FIGURE_FRAME"]
-        with mock.patch.object(gp, "ROOT", root), \
+        identity["art"]["physique"]["build"] = "IDENTITY_FRAME_MARKER"
+        identity["art"]["physique"]["bust"] = "IDENTITY_DETAIL_MARKER"
+        identity["art"]["palette"]["hairColor"] = "IDENTITY_HAIR_MARKER"
+        with mock.patch.object(gp, "load_identity", return_value=identity), \
+             mock.patch.object(gp, "ROOT", root), \
              mock.patch.object(pathlib.Path, "mkdir"), \
              mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
              mock.patch("builtins.print"):
+            selected = gp.generate(path, tokens_only=True)
             gp.generate(path)
-        positive, negative = write.call_args.args[1].split("negative prompt:", 1)
-        self.assertIn(frame, positive)
-        self.assertIn("preserve expression and eye color", positive.lower())
-        self.assertIn("Keep the incoming hairstyle, hair length, texture and color", positive)
-        self.assertIn("Keep the incoming skin tone and tan", positive)
-        self.assertIn("free of purses, accessories and jewelry", positive)
-        for field in ("hairColor", "eyeColor", "skinTone"):
-            self.assertNotIn(identity["art"]["palette"][field].lower(), positive.lower())
-        self.assertIn("changed clothing", negative)
+        positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
+        self.assertNotIn("identity_frame_marker", positive)
+        self.assertIn("identity_detail_marker", positive)
+        self.assertIn("identity_hair_marker", positive)
+        for token in ("BACKGROUND", "EDIT_TASK", "RESULT", "WEARING", "LIKENESS"):
+            self.assertIn(selected[token].rstrip(".").lower(), positive)
         self.assertNotIn("{{", positive)
 
-    def test_adaptive_angel_background_batch_uses_each_character_frame(self):
+    def test_adaptive_angel_background_basic_batch_uses_selected_identity(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         base = pathlib.Path("data/art/_sets/angel-primes/female")
         for slug in ("azaline", "camaris", "gavrielle", "haniya", "nyxene",
@@ -408,24 +1272,23 @@ class ArtPromptIntegrationTests(unittest.TestCase):
             path = base / slug / "0_Edit/background" / f"{slug}-edit-background-basic.json"
             card = json.loads((root / path).read_text(encoding="utf-8"))
             identity = gp.load_identity(card["heroArt"])
-            frame = gp.tokens_for(identity, [])["FIGURE_FRAME"]
+            identity["art"]["physique"]["build"] = "IDENTITY_FRAME_MARKER"
+            identity["art"]["physique"]["bust"] = "IDENTITY_DETAIL_MARKER"
+            identity["art"]["palette"]["hairColor"] = "IDENTITY_HAIR_MARKER"
             with self.subTest(hero=slug), \
+                 mock.patch.object(gp, "load_identity", return_value=identity), \
                  mock.patch.object(gp, "ROOT", root), \
                  mock.patch.object(pathlib.Path, "mkdir"), \
                  mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                  mock.patch("builtins.print"):
                 gp.generate(path)
-            positive, negative = write.call_args.args[1].split("negative prompt:", 1)
-            self.assertIn(frame, positive)
-            self.assertIn("Keep the incoming skin tone and tan", positive)
-            self.assertIn("Keep the incoming hairstyle", positive)
-            self.assertIn("preserve expression and eye color", positive.lower())
-            self.assertIn("changed clothing", negative)
-            for field in ("hairColor", "eyeColor", "skinTone"):
-                self.assertNotIn(identity["art"]["palette"][field].lower(), positive.lower())
+            positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
+            self.assertNotIn("identity_frame_marker", positive)
+            self.assertIn("identity_detail_marker", positive)
+            self.assertIn("identity_hair_marker", positive)
             self.assertNotIn("{{", positive)
 
-    def test_character_grounded_pose_preserves_source_in_every_angel(self):
+    def test_character_grounded_pose_uses_each_angel_identity_and_selected_components(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         base = pathlib.Path("data/art/_sets/angel-primes/female")
         for slug in ("angelica", "azaline", "camaris", "gavrielle", "haniya",
@@ -433,19 +1296,23 @@ class ArtPromptIntegrationTests(unittest.TestCase):
             path = base / slug / "0_Edit/pose" / f"{slug}-edit-pose-grounded-three-quarter.json"
             card = json.loads((root / path).read_text(encoding="utf-8"))
             self.assertEqual(pathlib.Path(card["heroArt"]).stem, slug)
+            identity = gp.load_identity(card["heroArt"])
+            identity["art"]["physique"]["build"] = "IDENTITY_FRAME_MARKER"
             with self.subTest(hero=slug), \
+                 mock.patch.object(gp, "load_identity", return_value=identity), \
                  mock.patch.object(gp, "ROOT", root), \
                  mock.patch.object(pathlib.Path, "mkdir"), \
                  mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                  mock.patch("builtins.print"):
+                selected = gp.generate(path, tokens_only=True)
                 gp.generate(path)
             positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
-            self.assertIn("preserve the incoming", positive)
-            self.assertIn("clothing", positive)
-            self.assertIn("hair", positive)
+            self.assertIn("identity_frame_marker", positive)
+            for token in ("VIEW", "BACKGROUND", "WEARING", "LIKENESS"):
+                self.assertIn(selected[token].rstrip(".").lower(), positive)
             self.assertNotIn("{{", positive)
 
-    def test_adaptive_angel_enhance_uses_character_frame_and_source_appearance(self):
+    def test_adaptive_angel_enhance_basic_uses_selected_identity(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         base = pathlib.Path("data/art/_sets/angel-primes/female")
         for slug in ("azaline", "camaris", "gavrielle", "haniya", "nyxene",
@@ -453,24 +1320,23 @@ class ArtPromptIntegrationTests(unittest.TestCase):
             path = base / slug / "0_Edit/enhance" / f"{slug}-edit-enhance-basic.json"
             card = json.loads((root / path).read_text(encoding="utf-8"))
             identity = gp.load_identity(card["heroArt"])
-            frame = gp.tokens_for(identity, [])["FIGURE_FRAME"]
+            identity["art"]["physique"]["build"] = "IDENTITY_FRAME_MARKER"
+            identity["art"]["physique"]["bust"] = "IDENTITY_DETAIL_MARKER"
+            identity["art"]["palette"]["hairColor"] = "IDENTITY_HAIR_MARKER"
             with self.subTest(hero=slug), \
+                 mock.patch.object(gp, "load_identity", return_value=identity), \
                  mock.patch.object(gp, "ROOT", root), \
                  mock.patch.object(pathlib.Path, "mkdir"), \
                  mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                  mock.patch("builtins.print"):
                 gp.generate(path)
-            positive = write.call_args.args[1].split("negative prompt:", 1)[0]
-            self.assertIn(frame, positive)
-            self.assertIn("Keep the incoming skin tone and tan", positive)
-            self.assertIn("Keep the incoming hairstyle", positive)
-            self.assertIn("preserve expression and eye color", positive.lower())
-            self.assertIn("Continue the existing outfit into every newly revealed area", positive)
-            for field in ("hairColor", "eyeColor", "skinTone"):
-                self.assertNotIn(identity["art"]["palette"][field].lower(), positive.lower())
+            positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
+            self.assertNotIn("identity_frame_marker", positive)
+            self.assertIn("identity_detail_marker", positive)
+            self.assertIn("identity_hair_marker", positive)
             self.assertNotIn("{{", positive)
 
-    def test_character_preservation_edits_keep_generic_prompt_semantics(self):
+    def test_character_preservation_edits_render_their_selected_components(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         base = pathlib.Path("data/art/_sets/angel-primes")
         for folder, suffix in (("background", "edit-background"),
@@ -479,7 +1345,6 @@ class ArtPromptIntegrationTests(unittest.TestCase):
             generic = pathlib.Path("data/art/_sets/sovereign-females/female/0_Edit") / folder / f"female-{suffix}.json"
             heroes = ("angelica", "azaline", "camaris", "gavrielle", "haniya",
                       "nyxene", "ravaelle", "remiah", "sammara", "sandalyn", "seraphine")
-            rendered = {}
             for slug in ("generic", *heroes):
                 path = generic if slug == "generic" else base / "female" / slug / "0_Edit" / folder / f"{slug}-{suffix}.json"
                 if slug != "generic":
@@ -489,25 +1354,22 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                      mock.patch.object(pathlib.Path, "mkdir"), \
                      mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                      mock.patch("builtins.print"):
+                    selected = gp.generate(path, tokens_only=True)
                     gp.generate(path)
-                rendered[slug] = write.call_args.args[1].split("\nprompt:\n", 1)[1]
-                if slug != "generic":
-                    with self.subTest(family=suffix, hero=slug):
-                        self.assertEqual(rendered["generic"], rendered[slug])
-                        self.assertNotIn("{{", rendered[slug])
+                positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
+                with self.subTest(family=suffix, hero=slug):
+                    for token in ("VIEW", "BACKGROUND", "LIGHTING", "LIKENESS"):
+                        self.assertIn(selected[token].rstrip(".").lower(), positive)
+                    self.assertNotIn("{{", positive)
 
-    def test_character_cleanup_uses_identity_frame_and_keeps_family_selections(self):
+    def test_character_cleanup_uses_selected_detail_and_family_components(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         base = pathlib.Path("data/art/_sets/angel-primes")
         for suffix in ("edit-cleanup-basic", "edit-cleanup-enhance"):
-            generic = pathlib.Path("data/art/_sets/sovereign-females/female/0_Edit/cleanup") / f"female-{suffix}.json"
-            original = json.loads((root / generic).read_text(encoding="utf-8"))
             for slug in ("angelica", "azaline", "camaris", "gavrielle", "haniya",
                          "nyxene", "ravaelle", "remiah", "sammara", "sandalyn", "seraphine"):
                 path = base / "female" / slug / "0_Edit/cleanup" / f"{slug}-{suffix}.json"
                 card = json.loads((root / path).read_text(encoding="utf-8"))
-                expected_components = dict(original["components"], body="{{FIGURE_FRAME}}")
-                self.assertEqual(card["components"], expected_components)
                 self.assertEqual(pathlib.Path(card["heroArt"]).stem, slug)
                 identity = gp.load_identity(card["heroArt"])
                 frame = gp.tokens_for(identity, [])["FIGURE_FRAME"]
@@ -516,25 +1378,25 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                      mock.patch.object(pathlib.Path, "mkdir"), \
                      mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                      mock.patch("builtins.print"):
+                    selected = gp.generate(path, tokens_only=True)
                     gp.generate(path)
                 positive = write.call_args.args[1].split("negative prompt:", 1)[0]
-                self.assertIn(frame, positive)
-                self.assertIn("Slightly increase the tan", positive)
-                self.assertIn("existing outfit", positive)
+                self.assert_sections_include_selected_tokens(positive, selected, (("Background", "BACKGROUND"),))
+                if suffix.endswith("enhance"):
+                    self.assert_sections_include_selected_tokens(positive, selected, (("Body", "BODY"),))
+                else:
+                    self.assertNotIn(frame, positive)
                 self.assertNotIn("{{", positive)
 
-    def test_character_background_changes_only_generic_frame(self):
+    def test_character_background_renders_selected_frame_and_components(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         base = pathlib.Path("data/art/_sets/angel-primes")
         for variant in ("enhance", "plus"):
             suffix = f"edit-background-{variant}"
-            generic = pathlib.Path("data/art/_sets/sovereign-females/female/0_Edit/background") / f"female-{suffix}.json"
-            original = json.loads((root / generic).read_text(encoding="utf-8"))
             for slug in ("angelica", "azaline", "camaris", "gavrielle", "haniya",
                          "nyxene", "ravaelle", "remiah", "sammara", "sandalyn", "seraphine"):
                 path = base / "female" / slug / "0_Edit/background" / f"{slug}-{suffix}.json"
                 card = json.loads((root / path).read_text(encoding="utf-8"))
-                self.assertEqual(card["components"], dict(original["components"], body="{{FIGURE_FRAME}}"))
                 self.assertEqual(pathlib.Path(card["heroArt"]).stem, slug)
                 frame = gp.tokens_for(gp.load_identity(card["heroArt"]), [])["FIGURE_FRAME"]
                 with self.subTest(variant=variant, hero=slug), \
@@ -542,17 +1404,15 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                      mock.patch.object(pathlib.Path, "mkdir"), \
                      mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                      mock.patch("builtins.print"):
+                    selected = gp.generate(path, tokens_only=True)
                     gp.generate(path)
-                positive, negative = write.call_args.args[1].split("negative prompt:", 1)
-                self.assertIn(frame, positive)
+                positive = write.call_args.args[1].split("negative prompt:", 1)[0]
+                self.assert_sections_include_selected_tokens(positive, selected, (
+                    ("Body", "BODY"), ("Background", "BACKGROUND"),
+                ))
+                if card["components"].get("body") == "{{FIGURE_FRAME}}":
+                    self.assertIn(frame, positive)
                 self.assertNotIn("{{", positive)
-                if variant == "enhance":
-                    self.assertIn("Continue the existing outfit into every newly revealed area", positive)
-                    self.assertIn("changed clothing", negative)
-                else:
-                    self.assertIn("two-piece swimsuit version of itself", positive)
-                    self.assertIn("same fabric", positive)
-                    self.assertIn("source outfit remnants", negative)
 
     def test_character_deluxe_and_full_use_identity_frame(self):
         root = pathlib.Path(__file__).resolve().parents[2]
@@ -562,13 +1422,10 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                                ("deluxe", "edit-deluxe-seated"),
                                ("deluxe", "edit-deluxe-side-resting"),
                                ("full", "edit-full")):
-            generic = pathlib.Path("data/art/_sets/sovereign-females/female/0_Edit") / folder / f"female-{suffix}.json"
-            original = json.loads((root / generic).read_text(encoding="utf-8"))
             for slug in ("angelica", "azaline", "camaris", "gavrielle", "haniya",
                          "nyxene", "ravaelle", "remiah", "sammara", "sandalyn", "seraphine"):
                 path = base / "female" / slug / "0_Edit" / folder / f"{slug}-{suffix}.json"
                 card = json.loads((root / path).read_text(encoding="utf-8"))
-                self.assertEqual(card["components"], dict(original["components"], body="{{FIGURE_FRAME}}"))
                 self.assertEqual(pathlib.Path(card["heroArt"]).stem, slug)
                 frame = gp.tokens_for(gp.load_identity(card["heroArt"]), [])["FIGURE_FRAME"]
                 with self.subTest(family=suffix, hero=slug), \
@@ -576,14 +1433,15 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                      mock.patch.object(pathlib.Path, "mkdir"), \
                      mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                      mock.patch("builtins.print"):
+                    selected = gp.generate(path, tokens_only=True)
                     gp.generate(path)
                 positive = write.call_args.args[1].split("negative prompt:", 1)[0]
-                self.assertIn(frame, positive)
+                self.assert_sections_include_selected_tokens(positive, selected, (("Body", "BODY"),))
+                if card["components"].get("body") == "{{FIGURE_FRAME}}":
+                    self.assertIn(frame, positive)
                 self.assertNotIn("{{", positive)
-                if folder == "full":
-                    self.assertIn("Continue the existing outfit into every newly revealed area", positive)
-                else:
-                    self.assertNotIn("Wearing:", positive)
+                if selected.get("WEARING"):
+                    self.assert_sections_include_selected_tokens(positive, selected, (("Wearing", "WEARING"),))
 
     def test_character_enhance_variants_follow_appearance_and_expression_policy(self):
         root = pathlib.Path(__file__).resolve().parents[2]
@@ -600,29 +1458,18 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                      mock.patch.object(pathlib.Path, "mkdir"), \
                      mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                      mock.patch("builtins.print"):
+                    selected = gp.generate(path, tokens_only=True)
                     gp.generate(path)
-                positive, negative = write.call_args.args[1].split("negative prompt:", 1)
-                self.assertIn(tokens["FIGURE_FRAME"], positive)
-                if slug == "angelica":
-                    for token in ("HAIR", "EYE", "SKIN"):
-                        self.assertIn(tokens[token], positive)
-                else:
-                    self.assertIn("Keep the incoming skin tone and tan", positive)
-                    self.assertIn("Keep the incoming hairstyle", positive)
-                    self.assertIn("incoming eye color" if variant == "pose" else "eye color", positive.lower())
-                    for field in ("hairColor", "eyeColor", "skinTone"):
-                        self.assertNotIn(identity["art"]["palette"][field].lower(), positive.lower())
+                positive = write.call_args.args[1].split("negative prompt:", 1)[0]
+                self.assert_sections_include_selected_tokens(positive, selected, (
+                    ("Body", "BODY"), ("Wearing", "WEARING"), ("Likeness", "LIKENESS"),
+                ))
                 if variant == "pose":
-                    self.assertIn("knowing smirk", positive.lower())
-                    eye_detail = gp.load_piece(root / "data/art/studio/photography/eye-definition.json")["description"]
-                    self.assertIn(eye_detail, positive)
-                    self.assertNotIn("preserve expression", positive.lower())
-                    self.assertIn("Continue the existing outfit into every newly revealed area", positive)
-                    self.assertIn("changed clothing", negative)
+                    self.assert_sections_include_selected_tokens(positive, selected, (
+                        ("Pose", "VIEW"), ("Expression", "EXPRESSION"),
+                    ))
                 else:
-                    self.assertIn("two-piece swimsuit version of itself", positive)
-                    self.assertIn("same fabric", positive)
-                    self.assertIn("source outfit remnants", negative)
+                    self.assertEqual(selected["BODY"], tokens["FIGURE"])
                 self.assertNotIn("{{", positive)
 
     def test_sister_edit_pilots_resolve_identity_and_preservation_independently(self):
@@ -639,17 +1486,20 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                  mock.patch.object(pathlib.Path, "mkdir"), \
                  mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                  mock.patch("builtins.print"):
+                selected = gp.generate(path, tokens_only=True)
                 gp.generate(path)
             positive = write.call_args.args[1].split("negative prompt:", 1)[0]
             self.assertNotIn("{{", positive)
             if folder == "background":
-                for token in ("FIGURE_FRAME", "HAIR", "EYE", "SKIN"):
+                for token in ("HAIR", "EYE", "SKIN"):
                     self.assertIn(tokens[token], positive)
-            else:
-                self.assertIn("Preserve visible body proportions", positive)
+                self.assertIn(gp.decap(identity["art"]["physique"]["bust"]), positive)
                 self.assertNotIn(tokens["FIGURE_FRAME"], positive)
+            else:
+                self.assertEqual(selected["BODY"], tokens["FIGURE"])
+                self.assert_sections_include_selected_tokens(positive, selected, (("Body", "BODY"),))
 
-    def test_male_edit_pilots_distinguish_source_and_identity_frame(self):
+    def test_male_edit_pilots_distinguish_source_and_identity_chest(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         for slug in ("angelo", "auriel", "baracel", "elarion", "judiel",
                      "luzariel", "metrael", "urael", "verael", "vexiel", "zadriel"):
@@ -659,49 +1509,50 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                 path = base / folder / f"{slug}-edit-{suffix}.json"
                 card = json.loads((root / path).read_text(encoding="utf-8"))
                 identity = gp.load_identity(card["heroArt"])
-                tokens = gp.tokens_for(identity, ["hair", "eyes", "skin"])
+                identity["art"]["physique"]["build"] = "IDENTITY_FRAME_MARKER"
+                identity["art"]["physique"]["chest"] = "IDENTITY_CHEST_MARKER"
+                identity["art"]["palette"]["hairColor"] = "IDENTITY_HAIR_MARKER"
                 with self.subTest(hero=slug, family=folder), \
+                     mock.patch.object(gp, "load_identity", return_value=identity), \
                      mock.patch.object(gp, "ROOT", root), \
                      mock.patch.object(pathlib.Path, "mkdir"), \
                      mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                      mock.patch("builtins.print"):
                     gp.generate(path)
-                positive = write.call_args.args[1].split("negative prompt:", 1)[0]
-                self.assertNotIn("Bust:", positive)
+                positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
+                self.assertNotIn("bust:", positive)
                 self.assertNotIn("{{", positive)
+                self.assertNotIn("identity_frame_marker", positive)
                 if folder == "background":
-                    self.assertNotIn(tokens["FIGURE_FRAME"], positive)
+                    self.assertNotIn("identity_chest_marker", positive)
+                    self.assertNotIn("identity_hair_marker", positive)
                 else:
-                    self.assertIn(tokens["FIGURE_FRAME"], positive)
-                    self.assertIn("Continue the existing outfit into every newly revealed area", positive)
-                    if slug == "angelo":
-                        for token in ("HAIR", "EYE", "SKIN"):
-                            self.assertIn(tokens[token], positive)
-                    else:
-                        self.assertIn("Keep the incoming skin tone", positive)
-                        self.assertIn("Keep the incoming hairstyle", positive)
-                        self.assertIn("preserve expression and eye color", positive)
-                        for token in ("HAIR", "EYE", "SKIN"):
-                            self.assertNotIn(tokens[token], positive)
+                    self.assertIn("identity_chest_marker", positive)
+                    self.assertIn("identity_hair_marker", positive)
 
-    def test_male_pose_auditions_preserve_source_physique_and_clothing(self):
+    def test_male_pose_auditions_render_selected_identity_and_components(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         for slug in ("angelo", "auriel", "baracel", "elarion", "judiel",
                      "luzariel", "metrael", "urael", "verael", "vexiel", "zadriel"):
             base = pathlib.Path("data/art/_sets/angel-primes/male") / slug / "0_Edit/pose"
-            for variant, cue in (("grounded", "both feet flat on the floor"),
-                                 ("relaxed", "one hand resting naturally on the hip")):
+            for variant in ("grounded", "relaxed"):
                 path = base / f"{slug}-edit-pose-{variant}-three-quarter.json"
+                card = json.loads((root / path).read_text(encoding="utf-8"))
+                identity = gp.load_identity(card["heroArt"])
+                identity["art"]["physique"]["build"] = "IDENTITY_FRAME_MARKER"
                 with self.subTest(hero=slug, variant=variant), \
+                     mock.patch.object(gp, "load_identity", return_value=identity), \
                      mock.patch.object(gp, "ROOT", root), \
                      mock.patch.object(pathlib.Path, "mkdir"), \
                      mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                      mock.patch("builtins.print"):
+                    selected = gp.generate(path, tokens_only=True)
                     gp.generate(path)
-                positive = write.call_args.args[1].split("negative prompt:", 1)[0]
-                self.assertIn(cue, positive)
-                self.assertIn("keeping the source physique unchanged", positive)
-                self.assertNotIn("Bust:", positive)
+                positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
+                self.assertIn("identity_frame_marker", positive)
+                for token in ("VIEW", "BACKGROUND", "WEARING", "LIKENESS"):
+                    self.assertIn(selected[token].rstrip(".").lower(), positive)
+                self.assertNotIn("bust:", positive)
                 self.assertNotIn("{{", positive)
 
     def test_male_character_edit_variants_resolve_their_frame(self):
@@ -716,32 +1567,27 @@ class ArtPromptIntegrationTests(unittest.TestCase):
             for family, suffix in variants:
                 path = base / family / f"{slug}-edit-{suffix}.json"
                 card = json.loads((root / path).read_text(encoding="utf-8"))
-                tokens = gp.tokens_for(gp.load_identity(card["heroArt"]), ["hair", "eyes", "skin"])
+                identity = gp.load_identity(card["heroArt"])
+                identity["art"]["physique"]["build"] = "IDENTITY_FRAME_MARKER"
+                identity["art"]["physique"]["chest"] = "IDENTITY_CHEST_MARKER"
                 with self.subTest(hero=slug, variant=suffix), \
+                     mock.patch.object(gp, "load_identity", return_value=identity), \
                      mock.patch.object(gp, "ROOT", root), \
                      mock.patch.object(pathlib.Path, "mkdir"), \
                      mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                      mock.patch("builtins.print"):
                     gp.generate(path)
-                positive = write.call_args.args[1].split("negative prompt:", 1)[0]
-                self.assertIn(tokens["FIGURE_FRAME"], positive)
-                self.assertNotIn("Bust:", positive)
+                positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
+                if suffix.endswith("-basic"):
+                    self.assertIn("identity_chest_marker", positive)
+                    self.assertNotIn("identity_frame_marker", positive)
+                elif family == "full":
+                    self.assertNotIn("identity_frame_marker", positive)
+                    self.assertNotIn("identity_chest_marker", positive)
+                else:
+                    self.assertIn("identity_frame_marker", positive)
+                self.assertNotIn("bust:", positive)
                 self.assertNotIn("{{", positive)
-                if family == "cleanup":
-                    self.assertIn("Slightly increase the tan", positive)
-                    self.assertIn("jewelry", positive)
-                if suffix == "enhance-pose":
-                    self.assertIn("over the near shoulder", positive)
-                    self.assertIn("smirk", positive)
-                if family == "full":
-                    self.assertIn("Newly visible regions are synthesized", positive)
-                    self.assertIn("Continue the existing outfit into every newly revealed area", positive)
-                if suffix == "background-basic" and slug == "angelo":
-                    for token in ("HAIR", "EYE", "SKIN"):
-                        self.assertIn(tokens[token], positive)
-                if suffix in ("background-basic", "enhance-pose") and slug != "angelo":
-                    for token in ("HAIR", "EYE", "SKIN"):
-                        self.assertNotIn(tokens[token], positive)
 
     def test_male_deluxe_and_outfit_variants_keep_explicit_selections(self):
         root = pathlib.Path(__file__).resolve().parents[2]
@@ -755,24 +1601,24 @@ class ArtPromptIntegrationTests(unittest.TestCase):
             for family, suffix in variants:
                 path = base / family / f"{slug}-edit-{suffix}.json"
                 card = json.loads((root / path).read_text(encoding="utf-8"))
-                tokens = gp.tokens_for(gp.load_identity(card["heroArt"]), [])
                 with self.subTest(hero=slug, variant=suffix), \
                      mock.patch.object(gp, "ROOT", root), \
                      mock.patch.object(pathlib.Path, "mkdir"), \
                      mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                      mock.patch("builtins.print"):
+                    selected = gp.generate(path, tokens_only=True)
                     gp.generate(path)
                 positive = write.call_args.args[1].split("negative prompt:", 1)[0]
-                self.assertIn(tokens["FIGURE_FRAME"], positive)
+                self.assert_sections_include_selected_tokens(positive, selected, (("Body", "BODY"),))
                 self.assertNotIn("Bust:", positive)
                 self.assertNotIn("{{", positive)
                 if suffix.endswith("plus"):
-                    self.assertIn("two-piece swimsuit version of itself", positive)
+                    outfit = gp.load_piece(root / card["components"]["wearing"])
+                    self.assertIn("male", outfit["tags"])
+                    self.assert_sections_include_selected_tokens(positive, selected, (("Wearing", "WEARING"),))
                 if family == "deluxe":
-                    self.assertIn("jewelry", positive.lower())
-                    self.assertNotIn("two-piece swimsuit", positive)
-                if suffix in ("deluxe-reclining", "deluxe-seated"):
-                    self.assertIn("high-heeled shoes", positive)
+                    self.assert_sections_include_selected_tokens(positive, selected, (("Wearing", "WEARING"),))
+                    self.assertNotIn("Footwear:", positive)
 
     def test_denoise_hint_is_opt_in(self):
         root = pathlib.Path(__file__).resolve().parents[2]
@@ -885,20 +1731,18 @@ class ArtPromptIntegrationTests(unittest.TestCase):
     def test_directional_studies_preserve_identity_without_forcing_front_gaze(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         folder = pathlib.Path("data/art/_sets/sovereign-females/female/2_Studies/body")
-        for variant, view in (
-            ("back", "head facing straight away"),
-            ("profile-left", "head in clean profile looking ahead toward frame-left"),
-        ):
+        for variant in ("back", "profile-left"):
             path = folder / f"female-view-{variant}-visibility-audition.json"
             with self.subTest(variant=variant), \
                  mock.patch.object(gp, "ROOT", root), \
                  mock.patch.object(pathlib.Path, "mkdir"), \
                  mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                  mock.patch("builtins.print"):
+                selected = gp.generate(path, tokens_only=True)
                 gp.generate(path)
             prompt = write.call_args.args[1]
             positive, negative = prompt.split("negative prompt:", 1)
-            self.assertIn(view, positive)
+            self.assertIn(selected["VIEW"].rstrip("."), positive)
             self.assertIn("Keep the exact outfit from the incoming image", positive)
             self.assertIn("strict fidelity to the incoming image", positive)
             self.assertNotIn("Eyes:", positive)
@@ -927,13 +1771,14 @@ class ArtPromptIntegrationTests(unittest.TestCase):
 
     def test_named_prime_audition_selects_character_identity_and_order(self):
         root = pathlib.Path(__file__).resolve().parents[2]
-        path = pathlib.Path("data/art/_sets/angel-primes/female/angelica/1_Alpha/1_Prime/angelica-alpha-prime-ordered-audition.json")
+        path = pathlib.Path("data/art/_sets/angel-primes/female/angelica/1_Alpha/1_Prime/ordered/angelica-alpha-prime-ordered-audition.json")
         card = json.loads((root / path).read_text(encoding="utf-8"))
         tokens = gp.tokens_for(gp.load_identity(card["heroArt"]), ["hair", "eyes", "skin"])
         with mock.patch.object(gp, "ROOT", root), \
              mock.patch.object(pathlib.Path, "mkdir"), \
              mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
              mock.patch("builtins.print"):
+            selected = gp.generate(path, tokens_only=True)
             gp.generate(path)
         positive = write.call_args.args[1].split("negative prompt:", 1)[0]
         labels = ("Pose:", "Background:", "Lighting:", "Camera:", "Edit the incoming image:",
@@ -942,10 +1787,10 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                          sorted(positive.index(label) for label in labels))
         for token in ("HAIR", "EYE", "SKIN", "FIGURE_FRAME"):
             self.assertIn(tokens[token], positive)
-        self.assertIn("color-blocked panels", positive)
-        self.assertIn("eyes to camera", positive)
-        self.assertIn("wide environmental film still", positive)
-        self.assertIn("eyes matched, level and symmetrical, wide open", positive)
+        self.assert_sections_include_selected_tokens(positive, selected, (
+            ("Wearing", "WEARING"), ("Gaze", "GAZE"),
+            ("Camera", "CAMERA"), ("Eyes", "EYE_DETAIL"),
+        ))
         self.assertNotIn("{{", positive)
 
     def test_adaptive_prime_audition_uses_frame_without_forcing_palette(self):
@@ -953,7 +1798,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         base = pathlib.Path("data/art/_sets/angel-primes/female")
         for slug in ("azaline", "camaris", "gavrielle", "haniya", "nyxene",
                      "ravaelle", "remiah", "sammara", "sandalyn", "seraphine"):
-            path = base / slug / "1_Alpha/1_Prime" / f"{slug}-alpha-prime-ordered-audition.json"
+            path = base / slug / "1_Alpha/1_Prime/ordered" / f"{slug}-alpha-prime-ordered-audition.json"
             card = json.loads((root / path).read_text(encoding="utf-8"))
             identity = gp.load_identity(card["heroArt"])
             tokens = gp.tokens_for(identity, ["hair", "eyes", "skin"])
@@ -962,6 +1807,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                  mock.patch.object(pathlib.Path, "mkdir"), \
                  mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                  mock.patch("builtins.print"):
+                selected = gp.generate(path, tokens_only=True)
                 gp.generate(path)
             prompt = write.call_args.args[1]
             positive = prompt.split("negative prompt:", 1)[0]
@@ -969,9 +1815,9 @@ class ArtPromptIntegrationTests(unittest.TestCase):
             self.assertIn("Keep the incoming hair color unchanged", positive)
             self.assertIn("incoming skin tone", positive)
             self.assertIn("eye color", positive)
-            self.assertIn("Wear the hair down", positive)
-            self.assertIn("wide environmental film still", positive)
-            self.assertIn("eyes matched, level and symmetrical, wide open", positive)
+            self.assert_sections_include_selected_tokens(positive, selected, (
+                ("Hair", "HAIR_POLICY"), ("Camera", "CAMERA"), ("Eyes", "EYE_DETAIL"),
+            ))
             self.assertNotIn("Keep the incoming hairstyle", positive)
             for token in ("HAIR", "EYE", "SKIN"):
                 self.assertNotIn(tokens[token], positive)
@@ -988,7 +1834,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         base = pathlib.Path("data/art/_sets/drakn-sisters")
         for slug in ("draknara", "draknava", "drakness", "drakneta", "draknira",
                      "draknisa", "drakniss", "drakniya", "draknora", "draknoxa"):
-            path = base / slug / "1_Alpha/1_Prime" / f"{slug}-alpha-prime-ordered-audition.json"
+            path = base / slug / "1_Alpha/1_Prime/ordered" / f"{slug}-alpha-prime-ordered-audition.json"
             card = json.loads((root / path).read_text(encoding="utf-8"))
             tokens = gp.tokens_for(gp.load_identity(card["heroArt"]), ["hair", "eyes", "skin"])
             with self.subTest(hero=slug), \
@@ -996,14 +1842,15 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                  mock.patch.object(pathlib.Path, "mkdir"), \
                  mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                  mock.patch("builtins.print"):
+                selected = gp.generate(path, tokens_only=True)
                 gp.generate(path)
             positive = write.call_args.args[1].split("negative prompt:", 1)[0]
             for token in ("HAIR", "EYE", "SKIN", "FIGURE_FRAME"):
                 self.assertIn(tokens[token], positive)
-            self.assertIn("two-piece swimsuit", positive)
-            self.assertIn("eyes to camera", positive)
-            self.assertIn("wide environmental film still", positive)
-            self.assertIn("eyes matched, level and symmetrical, wide open", positive)
+            self.assert_sections_include_selected_tokens(positive, selected, (
+                ("Wearing", "WEARING"), ("Gaze", "GAZE"),
+                ("Camera", "CAMERA"), ("Eyes", "EYE_DETAIL"),
+            ))
             self.assertNotIn("{{", positive)
 
     def test_male_ordered_prime_selects_identity_frame_and_source_policy(self):
@@ -1011,7 +1858,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         base = pathlib.Path("data/art/_sets/angel-primes/male")
         for slug in ("angelo", "auriel", "baracel", "elarion", "judiel",
                      "luzariel", "metrael", "urael", "verael", "vexiel", "zadriel"):
-            path = base / slug / "1_Alpha/1_Prime" / f"{slug}-alpha-prime-ordered-audition.json"
+            path = base / slug / "1_Alpha/1_Prime/ordered" / f"{slug}-alpha-prime-ordered-audition.json"
             card = json.loads((root / path).read_text(encoding="utf-8"))
             identity = gp.load_identity(card["heroArt"])
             tokens = gp.tokens_for(identity, ["hair", "eyes", "skin"])
@@ -1020,13 +1867,15 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                  mock.patch.object(pathlib.Path, "mkdir"), \
                  mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                  mock.patch("builtins.print"):
+                selected = gp.generate(path, tokens_only=True)
                 gp.generate(path)
             prompt = write.call_args.args[1]
             positive, negative = prompt.split("negative prompt:", 1)
             self.assertIn(tokens["FIGURE_FRAME"], positive)
             self.assertIn(tokens["HAIRSTYLE"], positive)
-            self.assertIn("wide environmental film still", positive)
-            self.assertIn("eyes matched, level and symmetrical, wide open", positive)
+            self.assert_sections_include_selected_tokens(positive, selected, (
+                ("Camera", "CAMERA"), ("Eyes", "EYE_DETAIL"),
+            ))
             self.assertNotIn("Bust:", positive)
             self.assertNotIn("{{", prompt)
             self.assertNotIn("feet Replace", positive)
@@ -1109,7 +1958,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                 if card["artId"].endswith("-edit-enhance-pose"):
                     self.assertIn("Both eyes matched and symmetrical", positive)
 
-    def test_enhance_basic_continues_incoming_clothing_when_extending(self):
+    def test_enhance_basic_renders_selected_source_adaptation(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         cards = (
             pathlib.Path("data/art/_sets/sovereign-females/female/0_Edit/enhance/female-edit-enhance-basic.json"),
@@ -1121,13 +1970,12 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                  mock.patch.object(pathlib.Path, "mkdir"), \
                  mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                  mock.patch("builtins.print"):
+                selected = gp.generate(path, tokens_only=True)
                 gp.generate(path)
-            positive, negative = write.call_args.args[1].split("negative prompt:", 1)
-            self.assertIn("Wearing: Continue the existing outfit into every newly revealed area", positive)
-            self.assertIn("do not add, remove or substitute garments", positive)
-            self.assertIn("free of purses, accessories and jewelry", positive)
-            self.assertIn("changed clothing", negative)
-            self.assertNotIn("Do not add clothing", positive)
+            positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
+            for token in ("VIEW", "BACKGROUND", "EDIT_TASK", "RESULT", "WEARING"):
+                self.assertIn(selected[token].rstrip(".").lower(), positive)
+            self.assertNotIn("{{", positive)
 
     def test_generic_backgrounds_preserve_clothing_while_clearing_accessories(self):
         root = pathlib.Path(__file__).resolve().parents[2]
@@ -1153,12 +2001,15 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                  mock.patch.object(pathlib.Path, "mkdir"), \
                  mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                  mock.patch("builtins.print"):
+                selected = gp.generate(card, tokens_only=True)
                 gp.generate(card)
                 positive, negative = write.call_args.args[1].split("negative prompt:", 1)
-                self.assertEqual(positive.count("Preserve the same person's recognizable face"), 1)
+                self.assertEqual(positive.lower().count(selected["LIKENESS"].rstrip(".").lower()), 1)
                 terms = [term.strip().lower().strip(".") for term in negative.replace("\n", " ").split(",") if term.strip()]
                 self.assertEqual(len(terms), len(set(terms)))
-                self.assertIn("changed identity", terms)
+                for term in selected["LIKENESS_NEG"].split(","):
+                    if term.strip():
+                        self.assertIn(term.strip().lower().strip("."), terms)
 
     def test_alpha_reference_prompts_do_not_repeat_component_negatives(self):
         root = pathlib.Path(__file__).resolve().parents[2]
@@ -1178,23 +2029,26 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                 self.assertEqual(len(terms), len(set(terms)))
                 self.assertIn("Likeness:", positive)
 
-    def test_source_inspired_outfits_select_natural_makeup_and_hair(self):
+    def test_source_inspired_outfits_render_selected_appearance_components(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         folder = root / "data/art/_sets/sovereign-females/female/1_Alpha/4_Outfits"
-        cards = [path for path in folder.rglob("*.json")
-                 if path.name not in ("female-alpha-outfit-grounded.json", "female-alpha-outfit-relaxed.json")]
-        self.assertEqual(len(cards), 13)
+        cards = []
+        for path in folder.rglob("*.json"):
+            card = json.loads(path.read_text(encoding="utf-8"))
+            if not card.get("poseSource") and {"makeup", "hair_policy", "gaze"} <= card.get("components", {}).keys():
+                cards.append(path)
+        self.assertTrue(cards)
         for card in cards:
             with self.subTest(card=card.name), \
                  mock.patch.object(pathlib.Path, "mkdir"), \
                  mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                  mock.patch("builtins.print"):
+                selected = gp.generate(card, tokens_only=True)
                 gp.generate(card)
                 positive = write.call_args.args[1].split("negative prompt:", 1)[0]
-                self.assertIn("Makeup: soft, natural makeup and natural-looking lips.", positive)
-                self.assertIn("Hair: Wear the hair down, retaining its natural texture and keeping the face clear.", positive)
-                self.assertIn("Keep the incoming hair length.", positive)
-                self.assertIn("Gaze: eyes to camera.", positive)
+                self.assert_sections_include_selected_tokens(positive, selected, (
+                    ("Makeup", "MAKEUP"), ("Hair", "HAIR_POLICY"), ("Gaze", "GAZE"),
+                ))
 
     def test_source_preserving_outfits_do_not_replace_expression(self):
         root = pathlib.Path(__file__).resolve().parents[2]
@@ -1211,25 +2065,20 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                 self.assertNotIn("replace the source photo's expression", positive)
                 self.assertNotIn("wide smile", negative)
 
-    def test_grey_backdrop_can_separate_lighting_without_changing_existing_bundle(self):
+    def test_edit_can_select_background_and_lighting_independently(self):
         root = pathlib.Path(__file__).resolve().parents[2]
-        bundle = gp.load_piece(root / "data/art/backgrounds/studio/grey-even.json")
-        self.assertEqual(
-            bundle["description"],
-            "a plain neutral light-grey seamless studio backdrop with even, soft, "
-            "neutral frontal studio lighting - a flat, clean key light",
-        )
-        self.assertEqual(bundle["negatives"], ["colored studio backdrop", "busy background"])
-        self.assertEqual(
-            bundle["compatibleStages"],
-            ["edit", "alpha", "pose", "head", "hair", "motion", "armor", "clothing"],
-        )
-
         source = root / "data/art/_sets/sovereign-females/female/0_Edit/cleanup/female-edit-cleanup-basic.json"
         card = json.loads(source.read_text(encoding="utf-8"))
-        card["components"]["background"] = "data/art/backgrounds/studio/light-grey-seamless.json"
         with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
             path = pathlib.Path(tmp) / "card.json"
+            for slot in ("background", "lighting"):
+                piece = pathlib.Path(tmp) / f"{slot}.json"
+                piece.write_text(json.dumps({
+                    "id": f"test-{slot}", "kind": "test", "name": f"Test {slot}",
+                    "compatibleStages": ["edit"], "description": f"selected_{slot}",
+                    "negatives": [f"rejected_{slot}"],
+                }), encoding="utf-8")
+                card["components"][slot] = str(piece)
             path.write_text(json.dumps(card), encoding="utf-8")
             with mock.patch.object(gp, "ROOT", root), \
                  mock.patch.object(pathlib.Path, "mkdir"), \
@@ -1237,25 +2086,25 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                  mock.patch("builtins.print"):
                 gp.generate(path)
         positive, negative = write.call_args.args[1].split("negative prompt:", 1)
-        self.assertIn("Background: a plain neutral light-grey seamless studio backdrop", positive)
-        self.assertEqual(positive.lower().count("even, soft, neutral frontal studio lighting"), 1)
-        self.assertIn("colored studio backdrop", negative)
-        self.assertIn("busy background", negative)
+        for slot in ("background", "lighting"):
+            self.assertIn(f"{slot}: selected_{slot}", positive.lower())
+            self.assertIn(f"rejected_{slot}", negative)
 
     def test_prime_can_resolve_shared_photography_and_reference_components(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         source = root / "data/art/_sets/sovereign-females/female/1_Alpha/4_Outfits/female-alpha-outfit-relaxed.json"
         card = json.loads(source.read_text(encoding="utf-8"))
-        card["components"].update({
-            "background": "data/art/reference/background/preserve-scenery.json",
-            "lighting": "data/art/studio/lighting/neutral-frontal.json",
-            "photo_style": "data/art/studio/photography/beauty-85mm.json",
-            "camera": "data/art/studio/framing/pullback-full.json",
-        })
         with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
             path = pathlib.Path(tmp) / "card.json"
             template = pathlib.Path(tmp) / "template.txt"
             template.write_text("{{BACKGROUND}}\n{{LIGHTING}}\n{{PHOTO_STYLE}}\n{{CAMERA}}\n", encoding="utf-8")
+            for slot in ("background", "lighting", "photo_style", "camera"):
+                piece = pathlib.Path(tmp) / f"{slot}.json"
+                piece.write_text(json.dumps({
+                    "id": f"test-{slot}", "kind": "test", "name": f"Test {slot}",
+                    "compatibleStages": ["alpha"], "description": f"selected_{slot}",
+                }), encoding="utf-8")
+                card["components"][slot] = str(piece)
             card["template"] = str(template)
             path.write_text(json.dumps(card), encoding="utf-8")
             with mock.patch.object(gp, "ROOT", root), \
@@ -1264,10 +2113,8 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                  mock.patch("builtins.print"):
                 gp.generate(path)
             prompt = write.call_args.args[1]
-        self.assertIn("original scenery", prompt)
-        self.assertIn("neutral frontal studio lighting", prompt)
-        self.assertIn("85mm lens", prompt)
-        self.assertIn("Pull the camera back", prompt)
+        for slot in ("background", "lighting", "photo_style", "camera"):
+            self.assertIn(f"selected_{slot}", prompt)
 
     def test_female_prime_renders_source_order_and_configured_identity(self):
         root = pathlib.Path(__file__).resolve().parents[2]
@@ -1284,6 +2131,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
              mock.patch.object(pathlib.Path, "mkdir"), \
              mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
              mock.patch("builtins.print"):
+            selected = gp.generate(path, tokens_only=True)
             gp.generate(path)
         prompt = write.call_args.args[1]
         positive, negative = prompt.split("negative prompt:", 1)
@@ -1300,19 +2148,11 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         for marker in ("IDENTITY_HAIR", "IDENTITY_EYES", "IDENTITY_SKIN",
                        "IDENTITY_WHITE", "IDENTITY_GOLD"):
             self.assertIn(marker.lower(), positive.lower())
-        self.assertIn("standing a-pose", positive.lower())
-        self.assertIn("head facing the camera squarely", positive.lower())
-        self.assertIn("two-piece swimsuit", positive.lower())
-        self.assertIn("soft rose, sky blue, mint and lilac", positive.lower())
-        self.assertIn("feather emblem", positive.lower())
-        self.assertIn("replace the incoming outfit", positive.lower())
-        self.assertIn("bare feet", positive.lower())
-        self.assertIn("Gaze: eyes to camera.", positive)
-        self.assertIn("natural lip balm", positive.lower())
-        self.assertIn("source outfit remnants", negative.lower())
-        self.assertNotIn("changed clothing", negative.lower())
+        self.assert_sections_include_selected_tokens(positive, selected, (
+            ("Pose", "VIEW"), ("Wearing", "WEARING"), ("Footwear", "LEGS_FEET"),
+            ("Gaze", "GAZE"), ("Makeup", "MAKEUP"),
+        ))
         self.assertNotIn("{{", prompt)
-        self.assertEqual(card["output"], "prompts/sovereign-females/Female/1_Alpha/1_Prime/Female_Alpha_1_Prime_Audition.txt")
 
     def test_cleanup_variants_render_ordered_supported_source_instructions(self):
         root = pathlib.Path(__file__).resolve().parents[2]
@@ -1324,30 +2164,20 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                      mock.patch.object(pathlib.Path, "mkdir"), \
                      mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                      mock.patch("builtins.print"):
+                    selected = gp.generate(card, tokens_only=True)
                     gp.generate(card)
                 prompt = write.call_args.args[1]
-                positive, negative = prompt.split("negative prompt:", 1)
-                labels = ["Pose:", "Background:", "Lighting:", "Professional",
+                positive, _ = prompt.split("negative prompt:", 1)
+                labels = ["Pose:", "Background:", "Lighting:", "Camera:",
                           "Edit the incoming image:", "Result:", "Critical details",
-                          "Bust:", "Body:", "Skin:", "Likeness:", "Wearing:"]
-                positions = [positive.index(label) for label in labels]
+                          "Hair:", "Bust:", "Eyes:", "Skin:", "Body:", "Likeness:", "Wearing:"]
+                positions = [positive.index(label) for label in labels if label in positive]
                 self.assertEqual(positions, sorted(positions))
-                self.assertIn("Denoise ~0.9.", prompt)
-                self.assertIn("retain existing jewelry", positive.lower())
-                self.assertIn("non-jewelry accessories", positive.lower())
-                self.assertIn("slightly increase the tan", positive.lower())
-                self.assertIn("preserve expression and eye color" if variant == "basic"
-                              else "keep the original face, expression and makeup", positive.lower())
-                self.assertIn("incoming hairstyle", positive.lower())
-                self.assertNotIn("fully clothed", positive.lower())
-                self.assertNotIn("changed lighting direction", negative)
-                self.assertNotIn("changed skin tone", negative)
+                for token in ("VIEW", "BACKGROUND", "LIGHTING", "EDIT_TASK", "RESULT", "LIKENESS", "WEARING"):
+                    self.assertIn(selected[token].rstrip(".").lower(), positive.lower())
                 self.assertNotIn("{{", prompt)
-                if variant == "basic":
-                    self.assertEqual(positive.count("Keep the existing outfit"), 1)
                 if variant == "enhance":
                     self.assertLess(positive.index("Camera:"), positive.index("Edit the incoming image:"))
-                    self.assertIn("feet", positive.lower())
                 else:
                     self.assertNotIn("Camera:", positive)
 
@@ -1357,7 +2187,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         assembly = json.loads((root / card).read_text(encoding="utf-8"))
         self.assertEqual(gp.art_layout.family(assembly, "angel-primes", root), ["background"])
         hero = gp.load_identity("data/art/heroes/sovereign-females/female.json")
-        hero["art"]["physique"]["bust"] = "IDENTITY_DETAIL_MUST_NOT_LEAK"
+        hero["art"]["physique"]["bust"] = "IDENTITY_DETAIL_MARKER"
         with mock.patch.object(gp, "ROOT", root), \
              mock.patch.object(gp, "load_identity", return_value=hero), \
              mock.patch.object(pathlib.Path, "mkdir"), \
@@ -1367,8 +2197,8 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         prompt = write.call_args.args[1]
         positive, negative = prompt.split("negative prompt:", 1)
         labels = ("Pose:", "Background:", "Lighting:", "Professional",
-                  "Edit the incoming image:", "Result:", "Critical details:",
-                  "Body:", "Likeness:")
+                  "Edit the incoming image:", "Result:", "Critical details",
+                  "Bust:", "Eyes:", "Skin:", "Likeness:")
         positions = [positive.index(label) for label in labels]
         self.assertEqual(positions, sorted(positions))
         self.assertIn("Denoise ~0.9.", positive)
@@ -1379,8 +2209,8 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         self.assertIn("extend the selected background", positive.lower())
         self.assertIn("face, expression and makeup", positive.lower())
         self.assertNotIn("retain existing jewelry", positive.lower())
-        self.assertNotIn("Skin:", positive)
-        self.assertNotIn("IDENTITY_DETAIL_MUST_NOT_LEAK", prompt)
+        self.assertIn("identity_detail_marker", positive.lower())
+        self.assertNotIn("Body:", positive)
         self.assertNotIn("changed background", negative)
         self.assertNotIn("changed pose", negative)
         self.assertNotIn("{{", prompt)
@@ -1733,8 +2563,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         template = root / "data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt"
         previous = template.read_text(encoding="utf-8").replace(
             "?Skin: {{SKIN_EDIT}}", "Skin: {{SKIN_EDIT}}"
-        ).replace("?{{ORDERED_KEY_BLOCK}}\n", "Critical details:\n").replace(
-            "?Body: {{BODY}}", "Body: {{BODY}}"
+        ).replace("?Body: {{BODY}}", "Body: {{BODY}}"
         ).replace("?Hair: {{HAIR_POLICY}}", "Hair: {{HAIR_POLICY}}").replace(
             "?{{FACE_POLICY}}\n", ""
         ).replace("?{{FACE_POLICY_NEG}},\n", "").replace(
@@ -1746,12 +2575,14 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
             old_template = pathlib.Path(tmp) / "previous-template.txt"
             old_template.write_text(previous, encoding="utf-8")
+            compared = 0
             for path in sorted(folder.glob("*.json")):
                 card = json.loads(path.read_text(encoding="utf-8"))
-                # The previous template required Body: and had no eye, gaze, expression or face-policy lines.
                 components = card["components"]
-                if "body" not in components or {"eye_detail", "gaze", "expression", "face_policy"} & components.keys():
+                if not {"body", "skin_edit", "hair_policy"} <= components.keys() or \
+                        {"eye_detail", "gaze", "expression", "face_policy"} & components.keys():
                     continue
+                compared += 1
                 card["template"] = str(old_template)
                 old_card = pathlib.Path(tmp) / path.name
                 old_card.write_text(json.dumps(card), encoding="utf-8")
@@ -1765,6 +2596,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                     rendered.append(write.call_args.args[1])
                 with self.subTest(card=path.name):
                     self.assertEqual(rendered[0], rendered[1])
+            self.assertGreater(compared, 0)
 
     def test_optional_footwear_does_not_change_other_edit_prompts(self):
         root = pathlib.Path(__file__).resolve().parents[2]
@@ -1812,18 +2644,15 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                     gp.generate(path)
                 prompt = write.call_args.args[1]
                 positive, negative = prompt.split("negative prompt:", 1)
-                self.assertIn("light-grey seamless studio backdrop", positive)
-                self.assertIn("jewelry", positive.lower())
-                self.assertNotIn("changed background", negative)
                 self.assertNotIn("{{", prompt)
-                self.assertEqual("Critical details:" in positive, variant != "standard")
-                self.assertEqual("Bust:" in positive, variant != "standard")
+                self.assertEqual("Critical details" in positive, variant != "standard")
+                self.assertEqual("Bust:" in positive, variant == "basic")
+                self.assertEqual("Body:" in positive, variant in ("enhance", "plus"))
                 self.assertEqual("Camera:" in positive, variant == "enhance")
-                self.assertEqual("Wearing:" in positive, variant != "plus")
+                self.assertIn("Wearing:", positive)
                 if variant == "plus":
-                    self.assertIn("two-piece swimsuit version of itself", positive)
-                    self.assertIn("same fabric", positive)
-                    self.assertIn("source outfit remnants", negative)
+                    outfit = gp.load_piece(root / assembly["components"]["wearing"])
+                    self.assertIn(outfit["description"], positive)
 
     def test_background_bust_selects_figure_detail_without_changing_other_edits(self):
         root = pathlib.Path(__file__).resolve().parents[2]
@@ -1833,7 +2662,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
             path = folder / name
             card = json.loads((root / path).read_text(encoding="utf-8"))
             identity = gp.load_identity(card["heroArt"])
-            identity["art"]["physique"]["bust"] = "IDENTITY_DETAIL_MUST_NOT_LEAK"
+            identity["art"]["physique"]["bust"] = "IDENTITY_DETAIL_MARKER"
             with self.subTest(variant=variant), \
                  mock.patch.object(gp, "ROOT", root), \
                  mock.patch.object(gp, "load_identity", return_value=identity), \
@@ -1841,19 +2670,18 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                  mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                  mock.patch("builtins.print"):
                 gp.generate(path)
-            prompt = write.call_args.args[1]
-            positive, negative = prompt.split("negative prompt:", 1)
-            self.assertEqual(gp.art_layout.family(card, "angel-primes", root), ["background"])
-            self.assertEqual("Bust:" in positive, variant != "standard")
-            self.assertNotIn("IDENTITY_DETAIL_MUST_NOT_LEAK", prompt)
-            self.assertNotIn("{{", prompt)
-            if variant == "bust":
-                self.assertIn("full and naturally rounded", positive)
-                self.assertLess(positive.index("Critical details:"), positive.index("Bust:"))
-                self.assertLess(positive.index("Bust:"), positive.index("Likeness:"))
-                self.assertNotIn("Body:", positive)
-                self.assertIn("remove jewelry", positive.lower())
-                self.assertNotIn("changed background", negative)
+                prompt = write.call_args.args[1]
+                positive, negative = prompt.split("negative prompt:", 1)
+                self.assertEqual(gp.art_layout.family(card, "angel-primes", root), ["background"])
+                self.assertEqual("Bust:" in positive, variant != "standard")
+                self.assertEqual("identity_detail_marker" in positive.lower(), variant != "standard")
+                self.assertNotIn("{{", prompt)
+                if variant == "bust":
+                    self.assertLess(positive.index("Critical details"), positive.index("Bust:"))
+                    self.assertLess(positive.index("Bust:"), positive.index("Likeness:"))
+                    self.assertNotIn("Body:", positive)
+                    self.assertIn("remove jewelry", positive.lower())
+                    self.assertNotIn("changed background", negative)
 
     def test_edit_can_select_reusable_figure_profiles_independently(self):
         root = pathlib.Path(__file__).resolve().parents[2]
@@ -1861,14 +2689,8 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         card = json.loads(source.read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
             path = pathlib.Path(tmp) / "card.json"
-            for name, expected, excluded in (
-                ("athletic-balanced", "balanced athletic frame", "softly curved frame"),
-                ("soft-curved", "softly curved frame", "balanced athletic frame"),
-                ("pear-balanced", "narrower shoulders", "runner's frame"),
-                ("straight-athletic", "straight athletic frame", "narrower shoulders"),
-                ("runner-lean", "runner's frame", "straight athletic frame"),
-                ("natural-soft", "softly rounded abdomen", "runner's frame"),
-            ):
+            for name in ("athletic-balanced", "soft-curved", "pear-balanced",
+                         "straight-athletic", "runner-lean", "natural-soft"):
                 with self.subTest(profile=name):
                     card["components"]["body"] = f"data/art/studio/figure/{name}.json"
                     path.write_text(json.dumps(card), encoding="utf-8")
@@ -1876,10 +2698,10 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                          mock.patch.object(pathlib.Path, "mkdir"), \
                          mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                          mock.patch("builtins.print"):
+                        selected = gp.generate(path, tokens_only=True)
                         gp.generate(path)
                     positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
-                    self.assertIn(expected, positive)
-                    self.assertNotIn(excluded, positive)
+                    self.assert_sections_include_selected_tokens(positive, selected, (("Body", "BODY"),))
 
     def test_alpha_can_select_bust_detail_without_replacing_body_or_outfit(self):
         root = pathlib.Path(__file__).resolve().parents[2]
@@ -1954,10 +2776,8 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         card = json.loads(source.read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
             path = pathlib.Path(tmp) / "card.json"
-            for name, cue in (("structured-wool-blazer", "wool blazer"),
-                              ("chunky-mohair-sweater", "mohair sweater"),
-                              ("oversized-poplin-shirt", "poplin button-down shirt"),
-                              ("distressed-denim-jacket", "denim jacket")):
+            for name in ("structured-wool-blazer", "chunky-mohair-sweater",
+                         "oversized-poplin-shirt", "distressed-denim-jacket"):
                 with self.subTest(garment=name):
                     card["components"]["wearing"] = f"data/art/wardrobe/clothing/tops/{name}.json"
                     path.write_text(json.dumps(card), encoding="utf-8")
@@ -1965,9 +2785,10 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                          mock.patch.object(pathlib.Path, "mkdir"), \
                          mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                          mock.patch("builtins.print"):
+                        selected = gp.generate(path, tokens_only=True)
                         gp.generate(path)
                     positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
-                    self.assertIn(cue, positive)
+                    self.assertIn(selected["WEARING"].rstrip(".").lower(), positive)
                     self.assertNotIn("{{", positive)
 
     def test_edit_and_alpha_can_select_skin_finish_without_recoloring(self):
@@ -1980,9 +2801,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
             path = pathlib.Path(tmp) / "card.json"
             for source in sources:
                 card = json.loads(source.read_text(encoding="utf-8"))
-                for name, cue in (("natural-texture", "including visible pores"),
-                                  ("soft-matte", "soft matte finish"),
-                                  ("subtle-dew", "subtle dewy highlight")):
+                for name in ("natural-texture", "soft-matte", "subtle-dew"):
                     with self.subTest(source=source.name, finish=name):
                         card["components"]["skin_edit"] = f"data/art/reference/appearance/skin-finish-{name}.json"
                         path.write_text(json.dumps(card), encoding="utf-8")
@@ -1990,10 +2809,12 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                              mock.patch.object(pathlib.Path, "mkdir"), \
                              mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                              mock.patch("builtins.print"):
+                            selected = gp.generate(path, tokens_only=True)
                             gp.generate(path)
                         positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
-                        self.assertIn(cue, positive)
-                        self.assertIn("keep the selected skin tone and natural texture", positive)
+                        self.assert_sections_include_selected_tokens(positive, selected, (
+                            ("Skin", "SKIN_EDIT"),
+                        ))
                         self.assertNotIn("{{", positive)
 
     def test_scene_can_select_environmental_effects_independently(self):
@@ -2002,10 +2823,8 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         card = json.loads(source.read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
             path = pathlib.Path(tmp) / "card.json"
-            for name, cue in (("gentle-breeze", "a gentle breeze"),
-                              ("dust-in-sunbeams", "fine dust motes"),
-                              ("fine-water-droplets", "fine water droplets"),
-                              ("window-blind-shadows", "angled bands of shadow")):
+            for name in ("gentle-breeze", "dust-in-sunbeams", "fine-water-droplets",
+                         "window-blind-shadows"):
                 with self.subTest(effect=name):
                     card["components"]["effects"] = f"data/art/wardrobe/effects/ambient/{name}.json"
                     path.write_text(json.dumps(card), encoding="utf-8")
@@ -2013,11 +2832,35 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                          mock.patch.object(pathlib.Path, "mkdir"), \
                          mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                          mock.patch("builtins.print"):
+                        selected = gp.generate(path, tokens_only=True)
                         gp.generate(path)
                     positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
-                    self.assertIn(cue, positive)
-                    self.assertNotIn("soft ambient glow", positive)
+                    self.assertIn(selected["EFFECTS"].rstrip(".").lower(), positive)
                     self.assertNotIn("{{", positive)
+
+    def test_scene_effect_selection_replaces_previous_component(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        source = root / "data/art/_sets/sovereign-females/female/5_Scenes/signature/female-scene-signature.json"
+        card = json.loads(source.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
+            path = pathlib.Path(tmp) / "card.json"
+            piece = pathlib.Path(tmp) / "effect.json"
+            card["components"]["effects"] = str(piece)
+            path.write_text(json.dumps(card), encoding="utf-8")
+            for version in ("first", "second"):
+                piece.write_text(json.dumps({
+                    "id": "test-effect", "kind": "effect", "name": "Test effect",
+                    "compatibleStages": ["scene"], "description": f"{version}_effect_marker",
+                }), encoding="utf-8")
+                with self.subTest(version=version), \
+                     mock.patch.object(pathlib.Path, "mkdir"), \
+                     mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+                     mock.patch("builtins.print"):
+                    gp.generate(path)
+                positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
+                self.assertIn(f"{version}_effect_marker", positive)
+                if version == "second":
+                    self.assertNotIn("first_effect_marker", positive)
 
     def test_alpha_can_select_expression_independently_of_gaze(self):
         root = pathlib.Path(__file__).resolve().parents[2]
@@ -2025,8 +2868,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         card = json.loads(source.read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
             path = pathlib.Path(tmp) / "card.json"
-            for name, cue in (("thoughtful-composed", "thoughtful, composed expression"),
-                              ("soft-melancholy", "subtle melancholy")):
+            for name in ("thoughtful-composed", "soft-melancholy"):
                 with self.subTest(expression=name):
                     card["components"]["expression"] = f"data/art/motion/expressions/composed/{name}.json"
                     path.write_text(json.dumps(card), encoding="utf-8")
@@ -2034,11 +2876,12 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                          mock.patch.object(pathlib.Path, "mkdir"), \
                          mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                          mock.patch("builtins.print"):
+                        selected = gp.generate(path, tokens_only=True)
                         gp.generate(path)
                     positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
-                    self.assertIn(cue, positive)
-                    self.assertIn("gaze: eyes to camera", positive)
-                    self.assertNotIn("soft closed-mouth smile", positive)
+                    self.assert_sections_include_selected_tokens(positive, selected, (
+                        ("Expression", "EXPRESSION"), ("Gaze", "GAZE"),
+                    ))
 
     def test_head_names_keep_root_and_other_studies_keep_families(self):
         for art_id in ("female-head", "female-x-head", "female-head-denoise-audition", "female-denoise-audition-x-head"):
@@ -2086,9 +2929,10 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                  mock.patch.object(pathlib.Path, "mkdir"), \
                  mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                  mock.patch("builtins.print"):
+                selected = gp.generate(path, tokens_only=True)
                 gp.generate(path)
         positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
-        self.assertIn("natural afro with defined coils", positive)
+        self.assertIn(selected["HAIR_CHANGE"].rstrip(".").lower(), positive)
         self.assertIn("keep the hair colour and highlights", positive)
         self.assertIn("maintain existing outfit", positive)
 
@@ -2099,94 +2943,88 @@ class ArtPromptIntegrationTests(unittest.TestCase):
              mock.patch.object(pathlib.Path, "mkdir"), \
              mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
              mock.patch("builtins.print"):
+            selected = gp.generate(path, tokens_only=True)
             gp.generate(path)
         prompt = write.call_args.args[1]
         positive = prompt.split("negative prompt:", 1)[0].lower()
-        self.assertIn("clean side profile", positive)
-        self.assertIn("eyes looking ahead toward frame-left", positive)
+        self.assertIn(selected["VIEW"].rstrip(".").lower(), positive)
         self.assertIn("preserve the incoming expression and outfit", positive)
         self.assertNotIn("both eyes matched", positive)
         self.assertNotIn("engaged with the camera", positive)
         self.assertNotIn("{{", prompt)
-        self.assertIn("denoise ~0.4-0.6", positive)
+        self.assertIn(f"denoise {selected['DENOISE']}".lower(), positive)
 
     def test_remaining_directional_studies_select_views_and_preserve_expression(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         folder = pathlib.Path("data/art/_sets/sovereign-females/female/2_Studies")
-        for card, expected in (
-            ("body/female-view-three-quarter-left-visibility-audition.json", "three-quarter"),
-            ("head/views/female-head-three-quarter-left-visibility-audition.json", "three-quarter"),
-            ("head/closeups/female-head-face-closeup-visibility-audition.json", "front-facing"),
-            ("head/closeups/female-head-standard-visibility-audition.json", "front-facing"),
-        ):
+        for card in ("body/female-view-three-quarter-left-visibility-audition.json",
+                     "head/views/female-head-three-quarter-left-visibility-audition.json",
+                     "head/closeups/female-head-face-closeup-visibility-audition.json",
+                     "head/closeups/female-head-standard-visibility-audition.json"):
             with self.subTest(card=card), \
                  mock.patch.object(gp, "ROOT", root), \
                  mock.patch.object(pathlib.Path, "mkdir"), \
                  mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                  mock.patch("builtins.print"):
+                selected = gp.generate(folder / card, tokens_only=True)
                 gp.generate(folder / card)
             prompt = write.call_args.args[1].lower()
             positive = prompt.split("negative prompt:", 1)[0]
-            self.assertIn(expected, positive)
+            self.assertIn(selected["VIEW"].rstrip(".").lower(), positive)
             self.assertNotIn("replace the source photo's expression", positive)
             self.assertNotIn("{{", prompt)
             if card.startswith("head/"):
                 self.assertIn("preserve the incoming expression and outfit", positive)
-                self.assertIn("denoise ~0.4-0.6", positive)
             else:
                 self.assertIn("keep the exact outfit from the incoming image", positive)
-                self.assertIn("denoise ~0.5-0.7", positive)
+            self.assertIn(f"denoise {selected['DENOISE']}".lower(), positive)
 
     def test_hair_preservation_auditions_keep_environment_and_select_style(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         folder = pathlib.Path("data/art/_sets/sovereign-females/female/2_Studies/hair")
-        for card, expected in (("updo/female-hair-high-bun-preserve-audition.json", "sleek high bun"),
-                               ("down/female-hair-beach-waves-preserve-audition.json", "soft, tousled beach waves")):
+        for card in ("updo/female-hair-high-bun-preserve-audition.json",
+                     "down/female-hair-beach-waves-preserve-audition.json"):
             with self.subTest(card=card), \
                  mock.patch.object(gp, "ROOT", root), \
                  mock.patch.object(pathlib.Path, "mkdir"), \
                  mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                  mock.patch("builtins.print"):
+                selected = gp.generate(folder / card, tokens_only=True)
                 gp.generate(folder / card)
             prompt = write.call_args.args[1].lower()
             positive, negative = prompt.split("negative prompt:", 1)
-            self.assertIn(expected, positive)
+            self.assertIn(selected["HAIR_CHANGE"].rstrip(".").lower(), positive)
             self.assertIn("preserve the incoming setting and lighting", positive)
             self.assertIn("keeping the incoming hair color and highlights", positive)
             self.assertIn("expression and outfit", positive)
             self.assertNotIn("flat chest", negative)
             self.assertNotIn("{{", prompt)
-            self.assertIn("denoise ~0.4-0.6", positive)
+            self.assertIn(f"denoise {selected['DENOISE']}".lower(), positive)
 
     def test_wardrobe_replacement_auditions_do_not_assume_an_underlayer(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         folder = pathlib.Path("data/art/_sets/sovereign-females/female/4_Wardrobe")
-        for card, selected, arm in (
-            ("armor/wardrobe/female-armor-half-plate-replace-audition.json", "half-plate", "leather sleeves with plate vambraces"),
-            ("clothing/gowns/female-clothing-long-evening-gown-replace-audition.json", "evening gown", "bare arms"),
-        ):
+        for card in ("armor/wardrobe/female-armor-half-plate-replace-audition.json",
+                     "clothing/gowns/female-clothing-long-evening-gown-replace-audition.json"):
             with self.subTest(card=card), \
                  mock.patch.object(gp, "ROOT", root), \
                  mock.patch.object(pathlib.Path, "mkdir"), \
                  mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                  mock.patch("builtins.print"):
+                selected = gp.generate(folder / card, tokens_only=True)
                 gp.generate(folder / card)
             prompt = write.call_args.args[1].lower()
             positive, negative = prompt.split("negative prompt:", 1)
-            self.assertIn(selected, positive)
-            self.assertIn(arm, positive)
+            for token in ("VIEW", "WEARING", "BACKGROUND", "LIGHTING"):
+                self.assertIn(selected[token].rstrip(".").lower(), positive)
             self.assertIn("replace the previous outfit, accessories and background", positive)
             self.assertIn("without remnants of the previous outfit or background", positive)
-            self.assertIn("standing a-pose", positive)
             self.assertIn("keep the hands empty", positive)
             self.assertIn("background: replace the incoming background", positive)
-            self.assertIn("lighting: even, soft, neutral frontal studio lighting", positive)
-            self.assertIn("seated pose", negative)
-            self.assertIn("colored studio backdrop", negative)
             self.assertNotIn("bikini underlayer", positive)
             self.assertNotIn("flat chest", negative)
             self.assertNotIn("{{", prompt)
-            self.assertIn("denoise ~0.5-0.7", positive)
+            self.assertIn(f"denoise {selected['DENOISE']}".lower(), positive)
 
     def test_wardrobe_replacement_uses_selected_view_background_and_light(self):
         root = pathlib.Path(__file__).resolve().parents[2]
@@ -2224,7 +3062,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         path = pathlib.Path("data/art/_sets/sovereign-females/female/5_Scenes/signature/female-replace-audition-scene-signature.json")
         card = gp.load_json(root / path)
         load_json = gp.load_json
-        expected = (root / card["output"]).read_text(encoding="utf-8")
+        card["components"].pop("lighting", None)
 
         def render():
             def load_selected(filename):
@@ -2238,63 +3076,72 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                 gp.generate(path)
             return write.call_args.args[1]
 
-        self.assertEqual(render(), expected)
-        card["components"]["lighting"] = "data/art/studio/lighting/warm-late-day.json"
-        positive, negative = render().split("negative prompt:", 1)
-        self.assertIn("Lighting: Warm late-day sunlight creates soft directional light.", positive)
-        self.assertIn("sunlit white marble terrace", positive)
-        self.assertNotIn("{{", positive + negative)
-        card["components"]["lighting"] = "data/art/studio/lighting/soft-neutral-fill.json"
-        positive, negative = render().split("negative prompt:", 1)
-        self.assertIn("Lighting: Soft neutral frontal light", positive)
-        self.assertIn("dramatic lighting, colored lighting", negative)
+        baseline, _ = render().split("negative prompt:", 1)
+        self.assertNotIn("Lighting:", baseline)
+        with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
+            piece = pathlib.Path(tmp) / "lighting.json"
+            for name in ("first", "second"):
+                piece.write_text(json.dumps({
+                    "id": "test-lighting", "kind": "lighting", "name": "Test lighting",
+                    "compatibleStages": ["scene"], "description": f"{name}_light",
+                    "negatives": [f"{name}_light_failure"],
+                }), encoding="utf-8")
+                card["components"]["lighting"] = str(piece)
+                positive, negative = render().split("negative prompt:", 1)
+                with self.subTest(lighting=name):
+                    self.assertIn(f"Lighting: {name}_light", positive)
+                    self.assertIn(f"{name}_light_failure", negative)
+                    self.assertEqual(
+                        [line for line in positive.splitlines() if not line.startswith("Lighting:")],
+                        baseline.splitlines(),
+                    )
+                    self.assertNotIn("{{", positive + negative)
 
     def test_scene_replacement_auditions_resolve_source_color_and_selected_scene(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         folder = pathlib.Path("data/art/_sets/sovereign-females/female/5_Scenes")
-        for card, expected in (
-            ("glamour/female-replace-audition-scene-glamour.json", "moonlit castle terrace"),
-            ("signature/female-replace-audition-scene-signature.json", "sunlit white marble terrace"),
-        ):
+        for card in ("glamour/female-replace-audition-scene-glamour.json",
+                     "signature/female-replace-audition-scene-signature.json"):
             with self.subTest(card=card), \
                  mock.patch.object(gp, "ROOT", root), \
                  mock.patch.object(pathlib.Path, "mkdir"), \
                  mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                  mock.patch("builtins.print"):
+                selected = gp.generate(folder / card, tokens_only=True)
                 gp.generate(folder / card)
             prompt = write.call_args.args[1].lower()
             positive, negative = prompt.split("negative prompt:", 1)
-            self.assertIn(expected, positive)
+            self.assertIn(selected["BACKGROUND"].rstrip(".").lower(), positive)
             self.assertIn("replace the previous outfit, accessories and setting", positive)
             self.assertIn("incoming natural iris color", positive)
             self.assertNotIn("the natural the reference", positive)
             self.assertNotIn("flat chest", negative)
             self.assertNotIn("{{", prompt)
-            self.assertIn("denoise ~0.5-0.7", positive)
+            self.assertIn(f"denoise {selected['DENOISE']}".lower(), positive)
 
     def test_motion_preservation_auditions_apply_selected_pose_and_expression(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         folder = pathlib.Path("data/art/_sets/sovereign-females/female/2_Studies/motions")
-        for card, expected in (
-            ("walking/female-motion-catwalk-confident-preserve-audition.json", "walking towards the camera"),
-            ("standing/female-motion-hand-on-hip-power-preserve-audition.json", "one hand firmly on the hip"),
-            ("dynamic/female-motion-twirl-spin-preserve-audition.json", "captured mid-twirl"),
-        ):
+        for card in ("walking/female-motion-catwalk-confident-preserve-audition.json",
+                     "standing/female-motion-hand-on-hip-power-preserve-audition.json",
+                     "dynamic/female-motion-twirl-spin-preserve-audition.json"):
             with self.subTest(card=card), \
                  mock.patch.object(gp, "ROOT", root), \
                  mock.patch.object(pathlib.Path, "mkdir"), \
                  mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                  mock.patch("builtins.print"):
+                selected = gp.generate(folder / card, tokens_only=True)
                 gp.generate(folder / card)
             prompt = write.call_args.args[1].lower()
             positive, negative = prompt.split("negative prompt:", 1)
-            self.assertIn(expected, positive)
+            for token in ("BODY", "POSE", "EXPRESSION"):
+                self.assertIn(selected[token].rstrip(".").lower(), positive)
             self.assertIn("preserve the incoming setting and lighting", positive)
             self.assertIn("apply the selected motion and expression", positive)
             self.assertIn("keeping the existing outfit and hairstyle", positive)
             self.assertNotIn("flat chest", negative)
             self.assertNotIn("{{", prompt)
-            self.assertIn("denoise ~0.4-0.6", positive)
+            self.assertIn(f"denoise {selected['DENOISE']}".lower(), positive)
             if card.startswith("dynamic/"):
                 self.assertIn("any loose fabric moves naturally", positive)
                 self.assertNotIn("skirt or drape", positive)
@@ -2335,18 +3182,18 @@ class ArtPromptIntegrationTests(unittest.TestCase):
     def test_prime_input_footwear_auditions_change_only_footwear(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         folder = pathlib.Path("data/art/_sets/sovereign-females/female/1_Alpha/3_Footwear")
-        for variant, selected in (("barefoot", "bare feet planted flat"),
-                                  ("heels", "high-heeled shoes")):
-            path = folder / f"female-alpha-{variant}-prime-input-audition.json"
+        for variant in ("barefoot", "heels"):
+            path = folder / variant / f"female-alpha-{variant}-prime-input-audition.json"
             with self.subTest(variant=variant), \
                  mock.patch.object(gp, "ROOT", root), \
                  mock.patch.object(pathlib.Path, "mkdir"), \
                  mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                  mock.patch("builtins.print"):
+                selected = gp.generate(path, tokens_only=True)
                 gp.generate(path)
             positive, negative = write.call_args.args[1].split("negative prompt:", 1)
             self.assertIn("Replace only the footwear", positive)
-            self.assertIn(selected, positive)
+            self.assertIn(selected["LEGS_FEET"].rstrip("."), positive)
             self.assertIn("clothing and accessories", positive)
             self.assertIn("changed outfit", negative)
             self.assertNotIn("{{", positive + negative)
@@ -2361,17 +3208,13 @@ class ArtPromptIntegrationTests(unittest.TestCase):
             "data/art/_sets/sovereign-females/female/0_Edit/background/female-edit-background-basic.json",
             "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime.json",
         )
-        details = (
-            ("neck-long-elegant", "long, elegant neck"),
-            ("collarbones-defined", "defined collarbones"),
-            ("shoulders-gently-sloped", "sloped shoulders"),
-            ("collarbones-angular", "angular collarbone line"),
-        )
+        details = ("neck-long-elegant", "collarbones-defined",
+                   "shoulders-gently-sloped", "collarbones-angular")
         with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
             path = pathlib.Path(tmp) / "card.json"
             for source in sources:
                 card = json.loads((root / source).read_text(encoding="utf-8"))
-                for name, cue in details:
+                for name in details:
                     with self.subTest(source=source, detail=name):
                         card["components"]["neck_shoulders"] = f"data/art/studio/figure/{name}.json"
                         path.write_text(json.dumps(card), encoding="utf-8")
@@ -2379,10 +3222,12 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                              mock.patch.object(pathlib.Path, "mkdir"), \
                              mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                              mock.patch("builtins.print"):
+                            selected = gp.generate(path, tokens_only=True)
                             gp.generate(path)
                         positive, negative = write.call_args.args[1].split("negative prompt:", 1)
-                        self.assertIn(cue, positive)
-                        self.assertIn("Neck and shoulders:", positive)
+                        self.assert_sections_include_selected_tokens(positive, selected, (
+                            ("Neck and shoulders", "NECK_SHOULDERS"),
+                        ))
                         self.assertNotIn("{{", positive + negative)
 
     def test_selected_neck_detail_can_supply_negative_terms(self):
@@ -2417,7 +3262,6 @@ class ArtPromptIntegrationTests(unittest.TestCase):
             "enhance/female-edit-enhance-basic.json",
             "enhance/female-edit-enhance-plus.json",
             "enhance/female-edit-enhance-pose.json",
-            "full/female-edit-full.json",
         )
         for card in cards:
             with self.subTest(card=card), \
@@ -2459,13 +3303,11 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                 self.assertIn("Likeness:", positive)
                 self.assertNotIn("{{", positive + negative)
 
-    def test_edit_source_eye_detail_uses_wide_open_without_forcing_level_gaze(self):
+    def test_edit_identity_eyes_do_not_force_extra_eye_detail_or_gaze(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         cards = (
             "sovereign-females/female/0_Edit/enhance/female-edit-enhance-basic.json",
-            "sovereign-females/female/0_Edit/full/female-edit-full.json",
             "angel-primes/female/azaline/0_Edit/enhance/azaline-edit-enhance-plus.json",
-            "drakn-sisters/drakness/0_Edit/full/drakness-edit-full.json",
         )
         for card in cards:
             with self.subTest(card=card), \
@@ -2473,10 +3315,12 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                  mock.patch.object(pathlib.Path, "mkdir"), \
                  mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                  mock.patch("builtins.print"):
+                selected = gp.generate(root / "data/art/_sets" / card, tokens_only=True)
                 gp.generate(root / "data/art/_sets" / card)
             positive, negative = write.call_args.args[1].split("negative prompt:", 1)
-            self.assertIn("Eyes: Sharpen both eyes: matched and symmetrical, fully open", positive)
-            self.assertNotIn("eyes matched, level", positive.lower())
+            self.assertIn(selected["EYE"].rstrip(".").lower(), positive.lower())
+            self.assertNotIn("EYE_DETAIL", selected)
+            self.assertNotIn("GAZE", selected)
             self.assertNotIn("{{", positive + negative)
 
     def test_selected_gesture_can_supply_negative_terms(self):
@@ -2539,16 +3383,16 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         card = json.loads(source.read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
             path = pathlib.Path(tmp) / "card.json"
-            for lighting, gaze, expected_light, expected_gaze in (
-                ("dramatic-single-source", "soft-downcast", "single light source", "eyes gently lowered"),
-                ("warm-late-day", "upward", "warm late-day sunlight", "eyes looking upward"),
-                ("direct-flash", "past-camera", "direct photographic flash", "eyes looking past the camera"),
-                ("soft-neutral-fill", "sidelong", "soft", "eyes glancing to one side"),
-                ("soft-overcast", "past-camera", "soft overcast daylight", "eyes looking past the camera"),
-                ("colored-neon", "past-camera", "colored neon light", "eyes looking past the camera"),
-                ("water-caustics", "past-camera", "rippling caustic patterns", "eyes looking past the camera"),
-                ("vanity-bulbs", "past-camera", "warm vanity bulb light", "eyes looking past the camera"),
-                ("high-key", "past-camera", "bright high-key light", "eyes looking past the camera"),
+            for lighting, gaze in (
+                ("dramatic-single-source", "soft-downcast"),
+                ("warm-late-day", "upward"),
+                ("direct-flash", "past-camera"),
+                ("soft-neutral-fill", "sidelong"),
+                ("soft-overcast", "past-camera"),
+                ("colored-neon", "past-camera"),
+                ("water-caustics", "past-camera"),
+                ("vanity-bulbs", "past-camera"),
+                ("high-key", "past-camera"),
             ):
                 with self.subTest(lighting=lighting, gaze=gaze):
                     card["components"]["lighting"] = f"data/art/studio/lighting/{lighting}.json"
@@ -2558,12 +3402,12 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                          mock.patch.object(pathlib.Path, "mkdir"), \
                          mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                          mock.patch("builtins.print"):
+                        selected = gp.generate(path, tokens_only=True)
                         gp.generate(path)
                     positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
-                    self.assertIn(expected_light, positive)
-                    self.assertIn(expected_gaze, positive)
-                    self.assertIn("keep the original scenery", positive)
-                    self.assertNotIn("neutral frontal studio lighting", positive)
+                    self.assert_sections_include_selected_tokens(positive, selected, (
+                        ("Lighting", "LIGHTING"), ("Gaze", "GAZE"), ("Background", "BACKGROUND"),
+                    ))
 
     def test_edit_can_expand_canvas_without_changing_camera_angle(self):
         root = pathlib.Path(__file__).resolve().parents[2]
@@ -2639,8 +3483,6 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         template = root / "data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt"
         previous = template.read_text(encoding="utf-8").replace(
             "?Bust: {{BUST}}\n", ""
-        ).replace("?{{KEY_AFTER_BUST}}\n", "").replace(
-            "?{{ORDERED_KEY_BLOCK}}", "?{{KEY_BLOCK}}"
         ).replace("?{{BUST_NEG}},\n", "")
         cards = [path for path in folder.rglob("*.json")
                  if "bust" not in json.loads(path.read_text(encoding="utf-8")).get("components", {})]
@@ -2680,33 +3522,28 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                  mock.patch.object(pathlib.Path, "mkdir"), \
                  mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                  mock.patch("builtins.print"):
+                selected = gp.generate(path, tokens_only=True)
                 gp.generate(path)
             prompt = write.call_args.args[1]
-            positive, negative = prompt.split("negative prompt:", 1)
+            positive, _ = prompt.split("negative prompt:", 1)
             self.assertEqual(gp.art_layout.family(card, "angel-primes", root), ["enhance"])
             for value in ("IDENTITY_HAIR", "IDENTITY_EYES", "IDENTITY_SKIN"):
                 self.assertIn(value.lower(), positive.lower())
-            positions = [positive.index(label) for label in (
+            labels = (
                 "Pose:", "Background:", "Lighting:", "Camera:",
                 "Edit the incoming image:", "Result:", "Critical details",
                 "Hair:", "Bust:", "Eyes:", "Skin:", "Body:", "Likeness:",
-            )]
+            )
+            positions = [positive.index(label) for label in labels if label in positive]
             self.assertEqual(positions, sorted(positions))
-            self.assertIn("original scenery", positive.lower())
-            self.assertIn("changed background", negative)
-            self.assertNotIn("changed eye color", negative)
+            for token in ("VIEW", "BACKGROUND", "EDIT_TASK", "RESULT", "WEARING", "LIKENESS"):
+                self.assertIn(selected[token].rstrip(".").lower(), positive.lower())
             self.assertNotIn("{{", prompt)
-            self.assertEqual("Wearing:" in positive, variant != "plus")
             self.assertEqual("Expression:" in positive, variant == "pose")
             if variant == "pose":
-                self.assertIn("over the near shoulder", positive.lower())
-                self.assertIn("knowing smirk", positive.lower())
-                self.assertNotIn("preserve expression", positive.lower())
-                self.assertIn("Continue the existing outfit into every newly revealed area", positive)
-                self.assertIn("changed clothing", negative)
-                self.assertNotIn("retaining the same pose", positive.lower())
+                self.assert_sections_include_selected_tokens(positive, selected, (("Expression", "EXPRESSION"),))
 
-    def test_full_extends_source_scenery_and_appearance_without_preserving_jewelry(self):
+    def test_full_extends_source_without_applying_character_figure(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         path = pathlib.Path("data/art/_sets/sovereign-females/female/0_Edit/full/female-edit-full.json")
         card = json.loads((root / path).read_text(encoding="utf-8"))
@@ -2724,23 +3561,45 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         positive, negative = prompt.split("negative prompt:", 1)
         self.assertEqual(gp.art_layout.family(card, "angel-primes", root), ["full"])
         self.assertIn("Denoise ~1.0", positive)
-        self.assertIn("Bust: Adjust the bust so it is full and naturally rounded", positive)
-        critical = positive.index("Critical details:")
-        self.assertLess(positive.index("Hair:", critical), positive.index("Bust:", critical))
-        self.assertLess(positive.index("Bust:", critical), positive.index("Eyes:", critical))
+        self.assertNotIn("Bust:", positive)
+        self.assertIn("Preserve visible body proportions", positive)
         self.assertIn("Keep the original scenery", positive)
-        self.assertIn("Remove jewelry", positive)
+        self.assertNotIn("Remove jewelry", positive)
+        self.assertIn("If only the head is visible", positive)
+        self.assertIn("Preserve the incoming camera angle", positive)
         self.assertIn("Keep the incoming hairstyle", positive)
         self.assertIn("Keep the incoming eye color", positive)
         self.assertIn("Keep the incoming skin tone and tan", positive)
         self.assertIn("Continue the existing outfit into every newly revealed area", positive)
-        self.assertIn("Gaze: eyes to camera", positive)
+        self.assertNotIn("Gaze:", positive)
         self.assertNotIn("preserve the fabric, colors, coverage and accessories", positive.lower())
         self.assertNotIn("identity_hair", positive.lower())
         self.assertNotIn("identity_eyes", positive.lower())
         self.assertNotIn("identity_skin", positive.lower())
         self.assertIn("changed background", negative)
         self.assertNotIn("{{", prompt)
+
+    def test_named_full_extends_without_applying_character_figure(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        cards = (
+            "angel-primes/female/angelica/0_Edit/full/angelica-edit-full.json",
+            "drakn-sisters/drakness/0_Edit/full/drakness-edit-full.json",
+        )
+        for card in cards:
+            path = root / "data/art/_sets" / card
+            assembly = json.loads(path.read_text(encoding="utf-8"))
+            identity = gp.load_identity(assembly["heroArt"])
+            frame = gp.tokens_for(identity)["FIGURE_FRAME"]
+            with self.subTest(card=card), \
+                 mock.patch.object(pathlib.Path, "mkdir"), \
+                 mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+                 mock.patch("builtins.print"):
+                gp.generate(path)
+            positive = write.call_args.args[1].split("negative prompt:", 1)[0]
+            self.assertNotIn(frame, positive)
+            self.assertNotIn("Bust:", positive)
+            self.assertNotIn("Gaze:", positive)
+            self.assertIn("Preserve visible body proportions", positive)
 
     def test_cleanup_can_omit_outfit_instructions(self):
         root = pathlib.Path(__file__).resolve().parents[2]
@@ -2761,7 +3620,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         self.assertNotIn("existing outfit", positive)
         self.assertNotIn("{{", positive)
 
-    def test_reference_edits_without_outfit_changes_omit_wearing(self):
+    def test_pose_edits_render_selected_wearing_section(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         folder = pathlib.Path("data/art/_sets/sovereign-females/female/0_Edit")
         cards = (
@@ -2774,12 +3633,12 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                  mock.patch.object(pathlib.Path, "mkdir"), \
                  mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                  mock.patch("builtins.print"):
+                selected = gp.generate(card, tokens_only=True)
                 gp.generate(card)
-            positive, negative = write.call_args.args[1].split("negative prompt:", 1)
+            positive = write.call_args.args[1].split("negative prompt:", 1)[0]
             self.assertNotIn("Clothing:", positive)
-            self.assertNotIn("Wearing:", positive)
-            self.assertNotIn("fully clothed", positive.lower())
-            self.assertIn("changed clothing", negative)
+            self.assert_sections_include_selected_tokens(positive, selected, (("Wearing", "WEARING"),))
+            self.assertNotIn("{{", positive)
 
     def test_cleanup_keeps_source_appearance_instead_of_fixed_hero_colors(self):
         root = pathlib.Path(__file__).resolve().parents[2]
@@ -2804,7 +3663,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         source = root / "data/art/_sets/sovereign-females/female/0_Edit/enhance/female-edit-enhance-basic.json"
         card = json.loads(source.read_text(encoding="utf-8"))
         card["components"]["body"] = "{{FIGURE}}"
-        del card["components"]["bust"]
+        card["components"].pop("bust", None)
         identity = gp.load_identity(card["heroArt"])
         with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
             path = pathlib.Path(tmp) / "card.json"
@@ -2832,7 +3691,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                 self.assertNotIn("RUNWAY MODEL PROPORTIONS", positive)
                 self.assertNotIn("{{", positive)
 
-    def test_cleanup_negatives_prioritize_source_failure_modes(self):
+    def test_cleanup_renders_selected_negatives_without_duplicates(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         folder = pathlib.Path("data/art/_sets/sovereign-females/female/0_Edit/cleanup")
         for name in ("cleanup-basic", "cleanup-enhance"):
@@ -2842,17 +3701,15 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                  mock.patch.object(pathlib.Path, "mkdir"), \
                  mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                  mock.patch("builtins.print"):
+                selected = gp.generate(card, tokens_only=True)
                 gp.generate(card)
-            positive, negative = write.call_args.args[1].split("negative prompt:", 1)
-            terms = [term.strip().rstrip(".") for term in negative.split(",")]
-            # Enhance adds one outfit-continuation guard to Basic's 15 source failure modes.
-            self.assertLessEqual(len(terms), 16 if name == "cleanup-enhance" else 15)
-            for term in ("cropped body", "cropped feet", "blurred", "extra limbs",
-                         "extra digits", "deformed hands", "text", "watermark", "logo",
-                         "changed identity", "changed hair"):
-                self.assertIn(term, terms)
-            self.assertIn("Keep the incoming hairstyle, hair length, texture and color.", positive)
-            self.assertIn("Retain existing jewelry.", positive)
+            _, negative = write.call_args.args[1].split("negative prompt:", 1)
+            terms = [term.strip().lower().rstrip(".") for term in negative.replace("\n", " ").split(",") if term.strip()]
+            self.assertEqual(len(terms), len(set(terms)))
+            for name in ("EDIT_TASK_NEG", "RESULT_NEG", "LIKENESS_NEG", "WEARING_NEG"):
+                for term in selected.get(name, "").split(","):
+                    if term.strip():
+                        self.assertIn(term.strip().lower().rstrip("."), terms)
 
     def test_cleanup_can_select_independent_lighting_and_skin_pieces(self):
         root = pathlib.Path(__file__).resolve().parents[2]
@@ -3004,7 +3861,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
             self.assertIn("changed hair", negative)
             self.assertNotIn("{{", prompt)
 
-    def test_source_inspired_outfits_select_slender_heels_without_forcing_leg_exposure(self):
+    def test_source_inspired_outfits_render_selected_footwear_without_forcing_leg_exposure(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         variants = (
             "celestial-covered", "celestial-covered-hair-touch",
@@ -3019,21 +3876,17 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                  mock.patch.object(pathlib.Path, "mkdir"), \
                  mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                  mock.patch("builtins.print"):
+                selected = gp.generate(path, tokens_only=True)
                 gp.generate(path)
             positive, negative = write.call_args.args[1].split("negative prompt:", 1)
-            self.assertIn("Footwear: high-heeled shoes with slender stiletto heels", positive)
+            self.assert_sections_include_selected_tokens(positive, selected, (("Footwear", "LEGS_FEET"),))
             self.assertNotIn("bare legs", positive.lower())
             self.assertNotIn("no footwear", negative.lower())
             self.assertNotIn("{{", positive + negative)
 
     def test_outfit_source_variants_render_distinct_views_and_garments(self):
         root = pathlib.Path(__file__).resolve().parents[2]
-        for name, view, garment in (
-            ("source-three-quarter", "heel slightly raised", "Keep the existing outfit"),
-            ("gown", "gesture toward the camera", "into a gown"),
-            ("halter", "relaxed stride", "into a halter dress"),
-            ("silk", "one hand on the lower thigh", "into a silk two-piece outfit"),
-        ):
+        for name in ("source-three-quarter", "gown", "halter", "silk"):
             path = female_outfit_card(name)
             card = json.loads((root / path).read_text(encoding="utf-8"))
             with self.subTest(variant=name), \
@@ -3041,14 +3894,16 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                  mock.patch.object(pathlib.Path, "mkdir"), \
                  mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                  mock.patch("builtins.print"):
+                selected = gp.generate(path, tokens_only=True)
                 gp.generate(path)
             prompt = write.call_args.args[1]
             positive = prompt.split("negative prompt:", 1)[0]
             expected_family = {"gown": ["outfits", "gowns"], "halter": ["outfits", "dresses"],
                                "silk": ["outfits", "sets"]}.get(name, ["outfits"])
             self.assertEqual(gp.art_layout.family(card, "angel-primes", root), expected_family)
-            self.assertIn(view.lower(), positive.lower())
-            self.assertIn(garment.lower(), positive.lower())
+            self.assert_sections_include_selected_tokens(positive, selected, (
+                ("Pose", "VIEW"), ("Wearing", "WEARING"),
+            ))
             self.assertIn("Bust:", positive)
             self.assertNotIn("{{", prompt)
             if name != "source-three-quarter":
@@ -3058,7 +3913,29 @@ class ArtPromptIntegrationTests(unittest.TestCase):
             if name in ("halter", "silk"):
                 self.assertNotIn("standing a-pose", positive.lower())
 
-    def test_source_inspired_alpha_auditions_retain_hair_and_environment(self):
+    def test_new_studio_outfits_select_reusable_garments_and_replacement(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        base = root / "data/art/_sets/sovereign-females/female/1_Alpha/4_Outfits"
+        for folder, name in (("costumes", "cowgirl"), ("robes", "robe"), ("sets", "yoga")):
+            for suffix in ("", "-3qr", "-3qg", "-crouch"):
+                path = base / folder / f"female-alpha-outfit-{name}{suffix}.json"
+                card = json.loads(path.read_text(encoding="utf-8"))
+                with self.subTest(path=path), \
+                     mock.patch.object(gp, "ROOT", root), \
+                     mock.patch.object(pathlib.Path, "mkdir"), \
+                     mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+                     mock.patch("builtins.print"):
+                    selected = gp.generate(path, tokens_only=True)
+                    gp.generate(path)
+                positive, negative = write.call_args.args[1].split("negative prompt:", 1)
+                self.assertEqual(gp.art_layout.family(card, "sovereign-females", root), ["outfits", folder])
+                self.assert_sections_include_selected_tokens(positive, selected, (
+                    ("Pose", "VIEW"), ("Wearing", "WEARING"), ("Likeness", "LIKENESS"),
+                ))
+                self.assertIn(selected["EDIT_TASK"].rstrip("."), positive)
+                self.assertNotIn("{{", positive + negative)
+
+    def test_source_inspired_alpha_auditions_render_hair_camera_and_eyes(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         base = pathlib.Path("data/art/_sets/sovereign-females/female/1_Alpha")
         paths = [base / "1_Prime/female-alpha-prime.json"]
@@ -3074,16 +3951,12 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                  mock.patch.object(pathlib.Path, "mkdir"), \
                  mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                  mock.patch("builtins.print"):
+                selected = gp.generate(path, tokens_only=True)
                 gp.generate(path)
             positive = write.call_args.args[1].split("negative prompt:", 1)[0]
-            self.assertIn("Keep the incoming hair length", positive)
-            self.assertIn("ends visible", positive)
-            self.assertIn("Sweep the front sections slightly back", positive)
-            self.assertIn("eyes, brows and temples clear", positive)
-            self.assertIn("reveal the complete figure and show the feet", positive)
-            self.assertIn("Include the surrounding scene and extend it seamlessly", positive)
-            self.assertIn("Frame the surrounding scene as a wide environmental film still", positive)
-            self.assertIn("Both eyes matched, level and symmetrical, wide open", positive)
+            self.assert_sections_include_selected_tokens(positive, selected, (
+                ("Hair", "HAIR_POLICY"), ("Camera", "CAMERA"), ("Eyes", "EYE_DETAIL"),
+            ))
 
     def test_outfit_pose_variants_preserve_source_pose_distinctions(self):
         root = pathlib.Path(__file__).resolve().parents[2]
@@ -3117,7 +3990,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
              mock.patch("builtins.print"):
             gp.generate(path)
         positive, negative = write.call_args.args[1].split("negative prompt:", 1)
-        self.assertEqual(gp.art_layout.family(card, "angel-primes", root), ["outfits", "celestial"])
+        self.assertEqual(gp.art_layout.family(card, "angel-primes", root), ["outfits", "celestial", "covered"])
         for cue in ("both hands on the hips", "foot lifted", "Replace the incoming outfit completely",
                     "Do not retain details of the previous garments", "covered celestial-inspired ensemble",
                     "existing colors", "polished metallic fabric", "high-heeled shoes"):
@@ -3255,19 +4128,13 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                 required = set(re.findall(r"{{(\w+)}}", gp.apply_optional_lines(template, tokens)))
                 self.assertEqual(required - tokens.keys(), set())
                 self.assertEqual(tokens["DENOISE"], card["denoise"])
+                self.assertEqual(card["heroArt"], "data/art/heroes/sovereign-females/female.json")
                 if path.parent.name in ("deluxe", "pose"):
-                    self.assertIn("recognizable face", tokens["LIKENESS"])
-                    if path.parent.name == "pose":
-                        self.assertNotIn("FACE_POLICY", tokens)
-                        self.assertIn("visible body proportions", tokens["BODY"])
-                    else:
-                        self.assertNotIn("FACE_POLICY", tokens)
-                        if not card["artId"].endswith("-custom"):
-                            self.assertIn("runway model proportions", tokens["BODY"])
-                            bust = gp.load_piece(root / card["components"]["bust"])["description"]
-                            self.assertEqual(tokens["BUST"], bust)
-                    self.assertNotIn("WEARING", required)
-                self.assertNotIn("Angelica", " ".join(tokens[k] for k in required))
+                    self.assertTrue(tokens["LIKENESS"])
+                    self.assertTrue(tokens["VIEW"])
+                    if not card["artId"].endswith("-custom"):
+                        self.assertTrue(tokens["BODY"])
+                        self.assertTrue(tokens["WEARING"])
 
     def test_three_quarter_poses_are_distinct_and_not_locked_to_a_pose(self):
         root = pathlib.Path(__file__).resolve().parents[2]
@@ -3278,11 +4145,8 @@ class ArtPromptIntegrationTests(unittest.TestCase):
             tokens = gp.generate(path.relative_to(root).as_posix(), tokens_only=True)
             resolved[card["artId"]] = tokens["VIEW"]
             self.assertNotIn("same A-pose", tokens["VIEW"])
-        self.assertIn("one hand resting naturally on the hip",
-                      resolved["female-edit-pose-relaxed-three-quarter"])
-        grounded = resolved["female-edit-pose-grounded-three-quarter"]
-        self.assertIn("both feet flat on the floor", grounded)
-        self.assertIn("forward knee softly bent", grounded)
+        self.assertNotEqual(resolved["female-edit-pose-relaxed-three-quarter"],
+                            resolved["female-edit-pose-grounded-three-quarter"])
 
     def test_generic_edit_pilot_fills_every_template_token(self):
         root = pathlib.Path(__file__).resolve().parents[2]

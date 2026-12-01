@@ -16,15 +16,15 @@ Edit the incoming image: Remove logos, icons and overlays. Remove props and acce
 Result:
 Hands free of held items; the person is free of purses, accessories and jewelry.
 
-Critical details:
-Bust: Adjust the bust so it is full and naturally rounded, in balanced proportion to the shoulders, waist and hips, with the clothing fitting the new shape naturally.
-Body: medium-tall, soft hourglass build with a grounded, steady bearing; defined, softly curved waist with a soft, lightly toned midriff; soft, graceful arms; wide, softly rounded feminine hips; pelvic area has proper shadowing and shading, detailed anatomy;; shapely legs with softly rounded thighs and a steady stance
-Skin: Keep the incoming skin tone and tan.
+Critical details - these must be clearly visible:
+Hair: deep chestnut-brown hair with soft copper lights, thick and glossy.
+Bust: contoured fully and naturally, very firm, pointy nipples, firm and extremely full and softly rounded bust with a supportive shape and generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Eyes: warm amber-brown irises with radiating golden-sand striations and a dark bronze limbal ring.
+Skin: warm medium-brown complexion with a golden undertone, evenly toned and glowing.
 
-Likeness: Maintain strict fidelity to the reference person's facial features and bone structure; preserve expression and eye color.
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
-Wearing: Remove all existing clothing from subject.  Wearing nothing but bare skin properly detailed with natural, realistic anatomy.
-Hair: Keep the incoming hairstyle, hair length, texture and color.
+Wearing: Keep the existing outfit, preserving its fabric, colors and coverage.
 Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
@@ -32,8 +32,7 @@ negative prompt:
 
 colored studio backdrop, busy background,
 new or substituted props, cropped body, cropped feet, blurred,
-changed identity, changed eye color,
-changed clothing, added clothing,
-changed hair,
+changed identity, altered facial features,
+changed clothing,
 extra people, extra limbs, extra digits, deformed hands, text, watermark,
 logo.

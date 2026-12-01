@@ -1,0 +1,11 @@
+{
+  "id": "edit-cleanup-background-placeholder",
+  "kind": "custom-policy",
+  "name": "Cleanup Custom: background",
+  "target": "background",
+  "mode": "append",
+  "compatibleStages": [
+    "edit"
+  ],
+  "description": ""
+}

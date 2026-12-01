@@ -13,13 +13,13 @@ Usage:
     python tools/generators/gen_prompt.py --group drakn-sisters --slug drakness
     python tools/generators/gen_prompt.py --group drakn-sisters --slug drakness --stage hair
     python tools/generators/gen_prompt.py --group drakn-sisters --slug drakness --stage hair --family down
-    python tools/generators/gen_prompt.py --cleanup                         # PREVIEW orphaned .txt output (safe)
-    python tools/generators/gen_prompt.py --cleanup --yes                   # actually delete them
+    python tools/generators/gen_prompt.py --cleanup                         # regenerate prompts, then preview orphan deletion
+    python tools/generators/gen_prompt.py --cleanup --yes                   # regenerate prompts, then delete orphans
 Filters compose (all default to "any"); omitting all of them generates every card under
-data/art/_sets/. --cleanup is a two-phase plan/apply, like `terraform plan`/`apply`: alone it
-only lists prompts/<group>/ .txt files that no longer match a current card's output (e.g.
-leftovers from a renamed artId) -- add --yes to actually delete them. Scoped to groups touched
-this run; never touches prompts/_archive/.
+data/art/_sets/. After regenerating the selected prompts, --cleanup lists .txt files
+that no longer match a current card's output; add --yes to actually delete them.
+Cleanup is scoped to directories touched by the run, skips prompts/_archive/, and
+does not run if generation fails. Successful writes before an error remain in place.
 """
 import argparse
 import json
@@ -219,7 +219,7 @@ def resolve_hairstyle(pal):
     if "hairStyleComponent" in pal:
         component = load_json(ROOT / pal["hairStyleComponent"])
         return component["a_pose_style"]
-    return pal["hairStyle"]
+    return pal.get("hairStyle") or "keep the incoming hairstyle, length and texture"
 
 
 def resolve_breeze(pal):
@@ -297,6 +297,7 @@ SLOT_DEFAULTS = {
 
 
 BAREFOOT_A_POSE = "data/art/wardrobe/footwear/barefoot/barefoot-a-pose.json"
+BAREFOOT_FLEXIBLE = "data/art/wardrobe/footwear/barefoot/barefoot-flexible.json"
 
 # The alpha stage (the hero's creation chain) uses the same slot defaults as the pose stage.
 for _entry in SLOT_DEFAULTS.values():
@@ -336,7 +337,7 @@ def face_style(female, eyeshadow, blush, brow=None):
 # Details a stage can call out up front in one Critical details block; the later lines then do not repeat them.
 # A card picks its own with "keyDetails"; a template without a card choice uses its default here (none = no block).
 # "bust" is the shared enlarging line (phrases.json bustKey); "ownBust" is the hero's own physique bust line.
-KEY_LABELS = {"hair": "Hair", "bust": "Bust", "ownBust": "Bust", "eyes": "Eyes", "skin": "Skin", "legs": "Legs"}
+KEY_LABELS = {"hair": "Hair", "bust": "Bust", "ownBust": "Bust", "chest": "Chest", "eyes": "Eyes", "skin": "Skin", "legs": "Legs"}
 DENOISE_HINT_DEFAULTS = {
     "data/art/_templates/heroes/2_Studies/pose-view-human.txt": "~0.8-0.9",
     "data/art/_templates/heroes/2_Studies/hair-human.txt": "~0.7-0.8",
@@ -407,6 +408,7 @@ def tokens_for(hero, keys=(), split_key_details=False):
         "hair": resolve_hair(pal),
         "bust": phrases()["bustKey"] if "bust" in phy else None,
         "ownBust": phy.get("bust"),
+        "chest": phy.get("chest"),
         "eyes": pal["eyeColorGlamour"],
         "skin": pal["skinTone"],
         "legs": phy["legs"],
@@ -820,12 +822,28 @@ def generate(card_path, tokens_only=False):
     sex = None
     if "art" in hero:
         sex = "female" if "bust" in hero["art"]["physique"] else "male"
+        if card["stage"] == "alpha" and "{{LIKENESS}}" in template:
+            card.setdefault("components", {}).setdefault(
+                "likeness", "data/art/reference/appearance/preserve-face-shape.json")
+        if pathlib.PurePosixPath(card["template"]).name in (
+                "pose-female-human.txt", "pose-male-human.txt",
+                "base-bare-human.txt", "base-neutral-human.txt"):
+            components = card.setdefault("components", {})
+            components.setdefault("view", f"data/art/studio/views/body/standing-a-pose-legacy-{sex}.json")
+            components.setdefault("photo_style", f"data/art/studio/photography/base-{sex}-85mm.json")
+            if card["stage"] == "alpha":
+                components.setdefault("background", "data/art/backgrounds/studio/light-grey-seamless.json")
+                components.setdefault("lighting", "data/art/studio/lighting/neutral-frontal.json")
+                components.setdefault("camera", "data/art/edits/policies/framing-full-length.json")
         hero_defaults = {"underlayer": "defaultUnderlayer", "footwear": "defaultFootwear", "sheen": "defaultSheen", "realm": "defaultRealm",
                          "base_layer": "defaultBaseLayer", "bare_base": "defaultBareBase"}
         for slot in SLOT_DEFAULTS:
             # Footwear and sheen tokens live inside the underlayer pieces (and the neutral base layer), so any template with one needs them.
             uses_slot = "{{" + slot.upper() + "}}" in template or (slot in ("footwear", "sheen") and ("{{UNDERLAYER}}" in template or "{{BASE_LAYER}}" in template))
             if uses_slot:
+                if (slot in ("view", "background", "lighting", "camera", "photo_style")
+                        and "{{ALPHA_POSE_NEG}}" in template and slot not in card.get("components", {})):
+                    continue
                 default = default_slot(slot, card["stage"], sex)
                 # The realm (how realistic the world looks) can be set for a whole group in _settings/studio.json realmByGroup, and a hero's art.defaultRealm wins over it.
                 if slot == "realm":
@@ -835,7 +853,8 @@ def generate(card_path, tokens_only=False):
                     default = hero["art"][hero_defaults[slot]]
                 # One switch for every A-pose: _settings/studio.json aPoseFootwear = "barefoot" replaces each sister's heels.
                 if slot == "footwear" and card["stage"] in ("pose", "alpha") and sex == "female" and studio_defaults().get("aPoseFootwear") == "barefoot":
-                    default = BAREFOOT_A_POSE
+                    view = card.get("components", {}).get("view", "")
+                    default = BAREFOOT_FLEXIBLE if view.endswith("/crouched-forward-camera.json") else BAREFOOT_A_POSE
                 if default:
                     card.setdefault("components", {}).setdefault(slot, default)
     # A dragon or brand identity has no 'art' section (not humanoid) -- its own, simpler token set.
@@ -843,6 +862,10 @@ def generate(card_path, tokens_only=False):
     unknown = [k for k in keys if k not in KEY_LABELS]
     if unknown:
         sys.exit(f"ERROR: {card_path}: unknown keyDetails {unknown}; use {sorted(KEY_LABELS)}")
+    if "art" in hero:
+        for key, field in (("ownBust", "bust"), ("chest", "chest")):
+            if key in card.get("keyDetails", []) and not hero["art"]["physique"].get(field):
+                sys.exit(f"ERROR: {card_path}: keyDetails {key} requires identity physique.{field}")
     split_key_details = False
     if "art" in hero:
         components = card.get("components", {})
@@ -864,7 +887,7 @@ def generate(card_path, tokens_only=False):
     if card["template"] in {
         "data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt",
         "data/art/_templates/heroes/1_Alpha/alpha-reference-human.txt",
-    }:
+    } or ("{{ALPHA_POSE_NEG}}" in template and card.get("components", {}).get("view")):
         negative_section = template.split("negative prompt:", 1)[1]
         replaced = set()
         for slot, ref in card.get("components", {}).items():
@@ -887,6 +910,18 @@ def generate(card_path, tokens_only=False):
             if token + "_NEG" in component_tokens:
                 component_tokens["WEARING_NEG"] = component_tokens[token + "_NEG"]
     toks.update(component_tokens)
+    if "{{ALPHA_HAIR}}" in template:
+        toks["ALPHA_HAIR"] = toks.get("HAIR_POLICY") or "{{HAIR_ESTABLISH}}"
+        if toks.get("HAIR_POLICY") and "{{HAIRSTYLE}}" not in toks["HAIR_POLICY"]:
+            toks["HAIRSTYLE_NEG"] = ""
+        elif not toks.get("HAIR_POLICY"):
+            palette = hero["art"]["palette"]
+            if palette.get("hairStyleComponent") or palette.get("hairStyle"):
+                toks["ALPHA_HAIR"] += (" (fully replace the source photo's hairstyle)"
+                                       if sex == "female" else " (override the source hairstyle)")
+    if card["stage"] == "alpha" and "{{HAIR_POLICY}}" in template and not toks.get("HAIR_POLICY"):
+        toks["HAIR_POLICY"] = "{{HAIRSTYLE}}"
+        toks["HAIR_POLICY_NEG"] = "{{HAIRSTYLE_NEG}}"
     if "{{ORDERED_KEY_BLOCK}}" in template:
         toks["ORDERED_KEY_BLOCK"] = toks.get("KEY_BEFORE_BUST", "") if split_key_details else toks.get("KEY_BLOCK", "")
     toks["DENOISE"] = card["denoise"]
@@ -907,7 +942,7 @@ def generate(card_path, tokens_only=False):
         toks["FACE_STYLE"] = toks["MAKEUP_LINE"]
     # Literal, per-card one-off strings that aren't reusable pieces on their own
     # (e.g. this specific composed outfit's display "name" or "aesthetic" line).
-    _CARD_META_KEYS = {"artId", "kind", "stage", "heroArt", "component", "components", "customAnchors",
+    _CARD_META_KEYS = {"artId", "kind", "stage", "heroArt", "component", "components", "customAnchors", "poseSource",
                         "template", "output", "denoise", "overrides", "notes", "hairFrom", "keyDetails", "figureProfile"}
     # hairFrom: "incoming" makes a complete scene take hair from the incoming image instead of the hero's description.
     if card.get("hairFrom") == "incoming" and "HAIR" in toks:
@@ -917,6 +952,49 @@ def generate(card_path, tokens_only=False):
             toks[key.upper()] = val
 
     apply_custom_replacements(toks, template, card)
+
+    if "{{ALPHA_POSE_NEG}}" in template:
+        driven = bool(toks.get("VIEW"))
+        footwear = "{{ALPHA_FOOTWEAR_EDIT}}" in template
+        background, lighting = bool(toks.get("BACKGROUND")), bool(toks.get("LIGHTING"))
+        toks["ALPHA_KEEP_POSE"] = "" if driven else " and pose"
+        toks["ALPHA_BODY_KEEP"] = "height and facial identity" if driven else "height, head and pose"
+        toks["ALPHA_KEEP_POSE_LIST"] = "" if driven else ", the pose"
+        toks["ALPHA_KEEP_POSE_PLAIN"] = "" if driven else ", pose"
+        toks["ALPHA_POSE_NEG"] = "" if driven or footwear else "changed pose, "
+        if not driven and not background and not lighting:
+            toks["ALPHA_KEEP_CONTEXT"] = ", the full-length framing from head to feet, the studio background and the lighting as in the incoming image"
+            toks["ALPHA_PRIME_CONTEXT"] = ", full-length framing from head to feet, studio background and lighting exactly as in the incoming Prime"
+            toks["ALPHA_REFERENCE"] = "Prime"
+        else:
+            preserve = []
+            if not background:
+                preserve.append("studio background")
+            if not lighting:
+                preserve.append("lighting")
+            extras = ", " + " and ".join(preserve) if preserve else ""
+            toks["ALPHA_KEEP_CONTEXT"] = extras + " as in the incoming image. Show the complete figure from head to feet"
+            toks["ALPHA_PRIME_CONTEXT"] = extras + " exactly as in the incoming image. Show the complete figure from head to feet"
+            toks["ALPHA_REFERENCE"] = "image"
+        toks["ALPHA_FOOTWEAR_POSE"] = (
+            "Show the complete figure from head to feet, adjusting the feet as needed for the selected footwear."
+            if driven else "Pose: Preserve the incoming full-figure pose and framing, adjusting the feet\n"
+                           "only as needed for the selected footwear."
+        )
+        toks["ALPHA_FOOTWEAR_BACKGROUND"] = (
+            "Use the selected background and lighting." if background and lighting
+            else "Use the selected background and preserve the incoming lighting." if background
+            else "Preserve the incoming setting and use the selected lighting." if lighting
+            else "Preserve the incoming setting and lighting."
+        )
+        toks["ALPHA_FOOTWEAR_EDIT"] = (
+            "Replace the footwear with the selected result and adopt the selected pose."
+            if driven else "Replace only the footwear with the selected result."
+        )
+        toks["ALPHA_FOOTWEAR_END"] = (
+            ", while adopting the selected pose" if driven
+            else " and pose except for the required foot adjustment"
+        )
 
     # Pieces can embed hero-level tokens (e.g. {{PRIMARY}}, {{ACCENT_SOFT}}) in their
     # own text -- this is what makes a wardrobe/ piece genuinely reusable across every
@@ -1043,11 +1121,9 @@ def main():
     parser.add_argument("--stage", default="*", help="e.g. pose, head, hair, motion")
     parser.add_argument("--family", default=None, help="e.g. down, walking, romantic")
     parser.add_argument("--cleanup", action="store_true",
-                        help="Check for .txt files under prompts/<group>/ (for any group touched "
-                             "this run) that no longer match a current card's output -- e.g. "
-                             "leftovers from a renamed artId/output. By DEFAULT this only PREVIEWS "
-                             "what it would remove (safe, no deletions) -- pass --yes too to "
-                             "actually delete. Never touches prompts/_archive/.")
+                        help="Regenerate selected prompts, then preview orphan .txt deletion in "
+                             "their output directories. Pass --yes to delete; never touches "
+                             "prompts/_archive/. Cleanup is skipped if generation fails.")
     parser.add_argument("--yes", action="store_true",
                         help="Combined with --cleanup, actually deletes the orphaned files found. "
                              "Without this, --cleanup only lists them (dry-run).")
@@ -1073,6 +1149,9 @@ def main():
             print(f"FAILED {rel}: {e}")
             fail += 1
     print(f"ok={ok} fail={fail}")
+
+    if fail:
+        sys.exit(f"ERROR: {fail} prompt generation(s) failed; cleanup was not run.")
 
     if args.cleanup:
         found = cleanup_orphans(expected_outputs, apply=args.yes)

@@ -18,14 +18,13 @@ Hands free of held items; the person is free of purses, accessories and jewelry.
 
 Critical details - these must be clearly visible:
 Hair: honey-blonde hair with rich chestnut-brown lowlights, hand-painted soft moss-gold balayage sweeps framing the lengths, softly blended from the mid-lengths down, with deeper lowlights beneath for natural dimension.
-Bust: Adjust the bust so it is full and naturally rounded, in balanced proportion to the shoulders, waist and hips, with the clothing fitting the new shape naturally.
+Bust: visually full and enlarged, firm bust with a gently rounded, softly proportioned shape and fine, delicate natural detail, lifted high and pressed toward the centre line; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; pointed and aroused nipples; perky nipples; realistic skin texture and natural, anatomically accurate detail.
 Eyes: deep forest-emerald irises with radiating sage striations and a dark pine limbal ring.
 Skin: warm sun-kissed golden-olive tan complexion, evenly tanned.
-Body: lithe, wiry athletic build; low-fat runner physique with wood-elven agility; tight, lithe midriff with faint oblique fluting and subtle vertical definition; slender waist tapering cleanly into the hips; slender, lightly defined arms; subtle deltoid contours and lithe forearms; shapely feminine hips, gently curved, with an athletic pelvis; pelvic area has proper shadowing and shading, detailed anatomy;; very long, lean athletic legs; subtly toned quadriceps and elongated calves
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
-Wearing: Remove all existing clothing from subject.  Wearing nothing but bare skin properly detailed with natural, realistic anatomy.
+Wearing: Keep the existing outfit, preserving its fabric, colors and coverage.
 Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
@@ -34,6 +33,6 @@ negative prompt:
 colored studio backdrop, busy background,
 new or substituted props, cropped body, cropped feet, blurred,
 changed identity, altered facial features,
-changed clothing, added clothing,
+changed clothing,
 extra people, extra limbs, extra digits, deformed hands, text, watermark,
 logo.

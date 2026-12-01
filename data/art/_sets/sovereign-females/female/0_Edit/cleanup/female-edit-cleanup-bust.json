@@ -14,12 +14,13 @@
     "photo_style": "data/art/studio/photography/beauty-85mm.json",
     "edit_task": "data/art/edits/cleanup/basic.json",
     "result": "data/art/edits/policies/result-clear-props-keep-jewelry.json",
-    "key_block": "Critical details:",
-    "bust": "data/art/edits/variants/figure-bust.json",
-    "skin_edit": "data/art/reference/appearance/skin-slightly-warmer-even.json",
     "likeness": "data/art/reference/appearance/preserve-features.json",
     "wearing": "data/art/reference/wardrobe/existing-fitted.json",
-    "hair_policy": "data/art/edits/policies/hair-preserve.json"
+    "hair_policy": "data/art/edits/policies/hair-preserve.json",
+    "skin_edit": "data/art/reference/appearance/preserve-skin-tone.json"
   },
-  "notes": "Variant ladder trial: Cleanup Basic plus bust only (body removed). Untested option; trim after visual review."
+  "notes": "Variant ladder trial: Cleanup Basic plus bust only (body removed). Untested option; trim after visual review. Edit alignment supersedes earlier notes about appearance, outfit and setting; visual acceptance remains open.",
+  "keyDetails": [
+    "ownBust"
+  ]
 }

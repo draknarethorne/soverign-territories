@@ -1,0 +1,28 @@
+{
+  "artId": "metrael-edit-enhance-bust",
+  "kind": "base-set",
+  "stage": "edit",
+  "heroArt": "data/art/heroes/angel-primes/male/metrael.json",
+  "template": "data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt",
+  "output": "prompts/angel-primes/male/Metrael/0_Edit/enhance/Metrael_Edit_Enhance_Bust.txt",
+  "denoise": "~1.0",
+  "edit_name": "Enhance Bust",
+  "components": {
+    "view": "data/art/edits/policies/pose-preserve.json",
+    "background": "data/art/reference/background/preserve-scenery.json",
+    "lighting": "data/art/studio/lighting/neutral-frontal.json",
+    "photo_style": "data/art/studio/photography/beauty-85mm.json",
+    "camera": "data/art/studio/framing/canvas-expand-preserve-angle.json",
+    "edit_task": "data/art/edits/enhance/source-outfit.json",
+    "result": "data/art/edits/full/source-result.json",
+    "likeness": "data/art/reference/appearance/preserve-features.json",
+    "wearing": "data/art/edits/variants/adapted-source-fabric.json",
+    "face_policy": "data/art/reference/appearance/preserve-face-expression-makeup.json",
+    "hair_policy": "data/art/edits/policies/hair-preserve.json",
+    "skin_edit": "data/art/reference/appearance/preserve-skin-tone.json"
+  },
+  "notes": "Scaffolded Edit recipe; visual acceptance remains open.",
+  "keyDetails": [
+    "chest"
+  ]
+}

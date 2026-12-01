@@ -16,14 +16,15 @@ Edit the incoming image: Remove logos, icons and overlays. Remove props and acce
 Result:
 Hands free of held items; the person is free of purses, accessories and jewelry.
 
-Critical details:
-Body: tall, radiant, heroic build; broad-shouldered and noble; broad, defined, naturally muscular chest, open and strong; strong, well-defined arms; trim, athletic waist; long, strong, well-proportioned legs
-Skin: Keep the incoming skin tone and tan.
+Critical details - these must be clearly visible:
+Hair: warm golden-blonde hair with sunlit highlights.
+Chest: broad, defined, naturally muscular chest, open and strong.
+Eyes: clear sky-blue irises with faint dawn-gold striations and a soft gold limbal ring.
+Skin: fair warm complexion with a golden undertone, evenly toned.
 
-Likeness: Maintain strict fidelity to the reference person's facial features and bone structure; preserve expression and eye color.
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
-Wearing: Remove all existing clothing from subject.  Wearing nothing but bare skin properly detailed with natural, realistic anatomy.
-Hair: Keep the incoming hairstyle, hair length, texture and color.
+Wearing: Keep the existing outfit, preserving its fabric, colors and coverage.
 Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
@@ -31,8 +32,7 @@ negative prompt:
 
 colored studio backdrop, busy background,
 new or substituted props, cropped body, cropped feet, blurred,
-changed identity, changed eye color,
-changed clothing, added clothing,
-changed hair,
+changed identity, altered facial features,
+changed clothing,
 extra people, extra limbs, extra digits, deformed hands, text, watermark,
 logo.

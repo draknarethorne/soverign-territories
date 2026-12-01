@@ -18,14 +18,13 @@ Hands free of held items; the person is free of purses, accessories and jewelry.
 
 Critical details - these must be clearly visible:
 Hair: vivid copper-red hair, warm and glossy, a smooth ombré gradient, the base colour at the roots melting gradually into warm burnished gold through the lower lengths and ends.
-Bust: Adjust the bust so it is full and naturally rounded, in balanced proportion to the shoulders, waist and hips, with the clothing fitting the new shape naturally.
+Bust: enlarged and very full, generous bust, firm and lifted with a deep rounded curve, generous natural detail, pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; pointy nipples; realistic skin texture and natural, anatomically accurate detail.
 Eyes: molten amber irises with radiating crimson striations and a dark charcoal limbal ring.
 Skin: warm sun-bronzed olive tan complexion, evenly tanned.
-Body: lithe, statuesque build with a balanced, dignified bearing; smooth flat stomach with soft natural curves into the hips; narrow waist; slender, smooth arms with soft natural curves; unblemished hands; shapely feminine hips, gently curved, with a natural hourglass silhouette; pelvic area has proper shadowing and shading, detailed anatomy;; very long, gracefully proportioned legs with smooth contours
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
-Wearing: Remove all existing clothing from subject.  Wearing nothing but bare skin properly detailed with natural, realistic anatomy.
+Wearing: Keep the existing outfit, preserving its fabric, colors and coverage.
 Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
@@ -34,6 +33,6 @@ negative prompt:
 colored studio backdrop, busy background,
 new or substituted props, cropped body, cropped feet, blurred,
 changed identity, altered facial features,
-changed clothing, added clothing,
+changed clothing,
 extra people, extra limbs, extra digits, deformed hands, text, watermark,
 logo.

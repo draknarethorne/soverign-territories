@@ -13,31 +13,26 @@ Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of fie
 
 Camera: Pull the camera back to reveal the complete figure, retaining the same pose and extending the legs to show the feet. Frame the surrounding scene as a wide environmental film still.
 
-Edit the incoming image: Remove logos, icons and overlays. Remove props and accessories, including purses, cups, glasses and items held in the hands. Remove jewelry. Crop top and bottom borders that are not part of the background; extend the selected background as needed. Extend the photograph to a full head-to-toe view, continuing the existing pose naturally and dressing the person in the selected outfit. Newly visible regions are synthesized, not a reconstruction of hidden original details.
+Edit the incoming image: Extend the incoming image to show the person from head to toe, continuing the visible posture and background naturally with the selected outfit. If only the head is visible, infer a pose that fits the visible head, camera angle and setting. Newly visible regions are synthesized, not recovered from the original.
 
 Result:
-Turn the original outfit into a two-piece swimsuit version of itself: a fitted top and a matching bottom made from the same fabric, with the original outfit's colors, pattern, texture and trim, as if tailored from the original garment. Show only the two-piece swimsuit, with no sleeves, skirt, trousers or other remnants of the original outfit.
 Hands free of held items; the person is free of purses, accessories and jewelry.
 
-Critical details:
-Hair: Keep the incoming hairstyle, hair length, texture and color.
-Bust: Adjust the bust so it is full and naturally rounded, in balanced proportion to the shoulders, waist and hips, with the clothing fitting the new shape naturally.
-Eyes: Keep the incoming eye color.
-Skin: Keep the incoming skin tone and tan.
-Body: Reshape the figure to a slender runway-model build with a narrow waist, angular shoulders and long, slender arms and legs.
+Critical details - these must be clearly visible:
+Hair: the exact hair colour of the reference image, unchanged, with natural shine.
+Eyes: the reference image's own eye colour, unchanged, in clear irises with crisp definition.
+Skin: natural skin tone exactly as in the reference image, evenly toned.
+Body: lithe, slender, well-proportioned build; slim waist; enlarged voluptuous breasts, heavy natural volume, hard nipples, aroused, deep cleavage, soft curve, prominent silhouette, full and heavy profile, detailed anatomy; shapely feminine hips, gently curved; pelvic area has proper shadowing and shading, detailed anatomy; long, slender legs with slim, tapering thighs
 
-Likeness: Maintain strict fidelity to the reference person's facial features and bone structure; preserve expression and eye color.
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
-Eyes: Sharpen both eyes: matched and symmetrical, fully open, with crisp catchlights, clearly defined irises and natural lashes.
-Gaze: eyes to camera.
+Wearing: Adapt the original outfit into a two-piece string bikini. Preserve the incoming outfit's fabric or material as well. Use its visible colors, pattern, texture and trim as if tailoring from the original garment. If only a little fabric is visible, use its color as a cue; if none is visible, choose a suitable fabric and color.
 Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
 negative prompt:
 
 changed background,
-new or substituted props, cropped body, cropped feet, blurred, changed pose, disconnected limbs,
-source outfit remnants, different fabric,
-changed identity, changed eye color,
+changed identity, altered facial features,
 extra people, extra limbs, extra digits, deformed hands, text, watermark,
 logo.

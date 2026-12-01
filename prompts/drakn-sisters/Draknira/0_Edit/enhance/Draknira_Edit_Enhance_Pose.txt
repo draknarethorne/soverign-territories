@@ -13,21 +13,20 @@ Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of fie
 
 Camera: Pull the camera back to reveal the complete figure and show the feet. Extend the legs as needed to show the feet. Frame the surrounding scene as a wide environmental film still.
 
-Edit the incoming image: Remove logos, icons and overlays. Remove props and accessories, including purses, cups, glasses and items held in the hands. Remove jewelry. Crop top and bottom borders that are not part of the background; extend the selected background as needed.
+Edit the incoming image: Extend the incoming scenery as needed while arranging the person in the selected pose. Adapt the outfit using the selected wardrobe direction.
 
 Result:
-Hands free of held items; the person is free of purses, accessories and jewelry.
+A complete photographic view of the same person, with visible details and surroundings continued naturally into the extended image.
 
 Critical details - these must be clearly visible:
 Hair: icy platinum-ash blonde hair, sleek and sultry with a subtle silver-frost sheen, a noticeable frosted cool smoky ash-grey shading through the roots and the last third of the lengths, like frost spreading across the hair, clearly distinct from the lighter base colour and catching the light.
-Bust: Adjust the bust so it is full and naturally rounded, in balanced proportion to the shoulders, waist and hips, with the clothing fitting the new shape naturally.
 Eyes: glacial cyan irises with radiating frost-silver striations and a deep navy limbal ring.
 Skin: cool fair porcelain complexion, evenly toned, smooth and blemish-free.
-Body: ethereal, crystalline high-elven build; ultra-slender, with delicate bone structure; completely flat stomach; tight, elegant waist tapering cleanly into the hips; very slender, delicate arms; paper-fine wrists and long, slender fingers; shapely feminine hips, gently curved, narrow and elegant; pelvic area has proper shadowing and shading, detailed anatomy;; extremely long, smooth, slender legs
+Body: ethereal, crystalline high-elven build; ultra-slender, with delicate bone structure; completely flat stomach; tight, elegant waist tapering cleanly into the hips; kinetically full, aroused nipples, noticeably enlarged bust with a high, slightly conical, pointed shape - delicate natural detail, lifted high and pressed toward the centre line; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail; very slender, delicate arms; paper-fine wrists and long, slender fingers; shapely feminine hips, gently curved, narrow and elegant; pelvic area has proper shadowing and shading, detailed anatomy; extremely long, smooth, slender legs
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
-Wearing: Continue the existing outfit into every newly revealed area with the same fabric, colors, pattern and cut, completing it as one coherent garment from neckline to hem and down to the shoes; do not add, remove or substitute garments.
+Wearing: Adapt the incoming outfit to a contoured, fitted silhouette. Preserve the incoming outfit's fabric or material as well. Use its visible colors, pattern, texture and trim as if tailoring from the original garment. If only a little fabric is visible, use its color as a cue; if none is visible, choose a suitable fabric and color.
 Eyes: Both eyes matched and symmetrical, open with crisp catchlights and natural lashes.
 Expression: A subtle knowing smirk, with a slight uptick at one corner of the mouth.
 Keep the original face and makeup.
@@ -37,8 +36,6 @@ negative prompt:
 
 unchanged pose,
 changed background,
-new or substituted props, cropped body, cropped feet, blurred,
 changed identity, altered facial features,
-changed clothing,
 extra people, extra limbs, extra digits, deformed hands, text, watermark,
 logo.

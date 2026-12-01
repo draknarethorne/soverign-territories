@@ -28,6 +28,19 @@ especially when the head is turned. Its Prime prompt therefore starts with an
 identity lock (`data/art/_templates/heroes/1_Alpha/firered-prime-face-lock.txt`,
 set by `engines.firered.primeFace`).
 
+Face preservation is not FireRed-only: Edit and Alpha can select the shared
+[`preserve-face-shape` piece](../../data/art/reference/appearance/preserve-face-shape.json),
+and the shared pose shells can select it too. Both engines receive selected
+prompt instructions. The FireRed Prime prefix is an additional early anchor,
+not the shared face policy: it also mentions skin, head orientation and
+full-body framing. Applying it unchanged to every model or phase could
+conflict with deliberate skin changes, close-ups or other framing. Compare
+matched sources and prompts before removing or generalizing that prefix;
+rendered likeness and the effect of repetition remain unverified.
+The full-body prefix no longer requires standing, so it does not contradict a
+selected crouch. The ordered Alpha shell also allows an optional final
+`face_policy` anchor when an assembly deliberately selects one.
+
 Edit the file to tune it, then `bin\refresh-firered.cmd HERO alpha` (or
 `make --engine firered --match Alpha_1_Prime` and deploy for all). Remove
 `primeFace` from the settings to switch it off.

@@ -13,17 +13,19 @@
     "lighting": "data/art/studio/lighting/neutral-frontal.json",
     "photo_style": "data/art/studio/photography/beauty-85mm.json",
     "camera": "data/art/studio/framing/pullback-selected-pose-film-still.json",
-    "edit_task": "data/art/edits/enhance/clear-props.json",
-    "result": "data/art/edits/policies/result-clear-props-and-jewelry.json",
-    "body": "{{FIGURE_FRAME}}",
+    "edit_task": "data/art/edits/enhance/selected-pose-outfit.json",
+    "result": "data/art/edits/full/source-result.json",
     "likeness": "data/art/reference/appearance/preserve-face-shape.json",
-    "wearing": "data/art/edits/variants/outfit-continuation.json",
+    "wearing": "data/art/edits/variants/adapted-source-fabric.json",
     "expression": "data/art/motion/expressions/playful/knowing-smirk.json",
     "face_policy": "data/art/reference/appearance/preserve-face-makeup.json",
-    "key_block": "Critical details:",
-    "skin_edit": "data/art/reference/appearance/preserve-skin-tone.json",
-    "hair_policy": "data/art/edits/policies/hair-preserve.json",
+    "body": "{{FIGURE}}",
     "eye_detail": "data/art/reference/appearance/preserve-eye-color-defined.json"
   },
-  "notes": "Repository-only male Edit audition adapted from the corresponding source-informed character variant. The male identity frame is selected; other appearance and wardrobe policies follow the selected family. Newly synthesized details are not identity evidence; visual acceptance remains open."
+  "notes": "Repository-only male Edit audition adapted from the corresponding source-informed character variant. The male identity frame is selected; other appearance and wardrobe policies follow the selected family. Newly synthesized details are not identity evidence; visual acceptance remains open. Edit alignment supersedes earlier notes about appearance, outfit and setting; visual acceptance remains open.",
+  "keyDetails": [
+    "hair",
+    "eyes",
+    "skin"
+  ]
 }

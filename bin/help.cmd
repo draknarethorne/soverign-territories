@@ -13,6 +13,7 @@ echo  A set is deployed to its HOME workspace (see workspaces.cmd). The scripts 
 echo  Exception: refresh, refresh-group, refresh-firered and animate still regenerate prompts with --dry-run; only their workflow/deploy steps preview.
 echo.
 echo  THE USUAL LOOP
+echo    scaffold-alpha-poses.cmd [--group GROUP] [--check ^| --apply]  preview, check or add Alpha pose variants without overwriting existing cards
 echo    refresh.cmd HERO [STAGE]        prompts, workflows and deploy for one hero (to her home workspace^(s^))
 echo    refresh-group.cmd GROUP         the same for a whole set: angel-primes, sovereign-dawn, sovereign-territories, drakn-sisters
 echo    refresh-firered.cmd HERO [STAGE]  the loop for FireRed (local test workflows, not in git)
@@ -304,6 +305,8 @@ echo    prompts.cmd [filters]           regenerate prompts from data\art (all, o
 echo    videoprompts.cmd [card.json]    regenerate video prompts from data\animation cards
 echo    scaffold-angels.cmd [SLUG]  write the standard card set for the named angels; --coverage reports library use
 echo    scaffold-generic.cmd [female^|male^|all] [--check^|--apply]  preview missing generic cards; --check verifies coverage, --apply adds only missing cards
+echo    scaffold-edit.cmd [--group GROUP] [--summary] [--check ^| --apply]  preview, check or add missing Edit recipes and placeholders without overwriting existing files
+echo    scaffold-edit.cmd --align [--group GROUP] [--summary] [--check ^| --apply]  preview, check or align standard existing recipes; preserves curated custom examples and legacy alternatives
 echo    scaffold-sister.cmd SLUG        write a sister's studio kit cards
 echo    scaffold-characters.cmd         write the character scenes (angels: Lineup, duty, quiet, domain, celebration; sisters: domain, craft, celebration) from scene-recipes.json
 echo    art-refs.cmd where-used^|move^|regroup   find or safely move an art piece and every reference to it

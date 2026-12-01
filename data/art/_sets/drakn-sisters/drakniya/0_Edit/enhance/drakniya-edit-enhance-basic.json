@@ -9,23 +9,21 @@
   "edit_name": "Character Enhance Basic",
   "keyDetails": [
     "hair",
+    "ownBust",
     "eyes",
     "skin"
   ],
   "components": {
-    "view": "data/art/reference/pose/preserve-clear-hands.json",
+    "view": "data/art/edits/policies/pose-preserve.json",
     "background": "data/art/reference/background/preserve-scenery.json",
     "lighting": "data/art/studio/lighting/neutral-frontal.json",
     "photo_style": "data/art/studio/photography/beauty-85mm.json",
     "camera": "data/art/studio/framing/pullback-full-film-still.json",
-    "edit_task": "data/art/edits/enhance/clear-props.json",
-    "result": "data/art/edits/policies/result-clear-props-and-jewelry.json",
-    "bust": "data/art/edits/variants/figure-bust.json",
-    "body": "{{FIGURE_FRAME}}",
+    "edit_task": "data/art/edits/enhance/source-outfit.json",
+    "result": "data/art/edits/full/source-result.json",
     "likeness": "data/art/reference/appearance/preserve-face-shape.json",
-    "wearing": "data/art/edits/variants/outfit-continuation.json",
-    "eye_detail": "data/art/edits/variants/enhance-eye-definition.json",
+    "wearing": "data/art/edits/variants/adapted-source-fabric.json",
     "face_policy": "data/art/reference/appearance/preserve-face-expression-makeup.json"
   },
-  "notes": "Character-specific enhancement audition: selected hair, eyes, skin and frame come from Drakniya's art identity; a reusable neutral figure detail is selected separately rather than copying the identity's detailed wording. Pose and source scenery are preserved, with hands adaptable for prop removal. Incoming clothing is continued if present; no replacement outfit is selected. Synthetic output is not identity evidence. Repository-only Sister audition; appearance choices and result need review."
+  "notes": "Character-specific enhancement audition: selected hair, eyes, skin and frame come from Drakniya's art identity; a reusable neutral figure detail is selected separately rather than copying the identity's detailed wording. Pose and source scenery are preserved, with hands adaptable for prop removal. Incoming clothing is continued if present; no replacement outfit is selected. Synthetic output is not identity evidence. Repository-only Sister audition; appearance choices and result need review. Edit alignment supersedes earlier notes about appearance, outfit and setting; visual acceptance remains open."
 }

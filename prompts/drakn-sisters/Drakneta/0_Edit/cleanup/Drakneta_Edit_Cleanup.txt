@@ -1,0 +1,39 @@
+=== Drakneta Thorne - 0_Edit - Cleanup ===
+Incoming image: the user-selected source photo or selected generated image.
+Denoise ~0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Pose: Keep the same overall pose, body position and angle; adapt the hands as needed to remove held objects.
+
+Background: Keep the original scenery detailed and clear.
+Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+
+Edit the incoming image: Remove logos, icons and overlays. Remove props and non-jewelry accessories such as purses, cups and glasses, including items held in the hands. Crop top and bottom borders that are not part of the background; extend the existing scenery as needed.
+
+Result:
+The subject is wearing nothing but bare skin with natural, realistic, detailed anatomy; nipples firm, perky and aroused; body rendered naturally as a real body would look; completely bare natural skin. Hands free of held items; the person is free of purses and non-jewelry accessories. Retain existing jewelry.
+
+Critical details:
+Hair: Keep the incoming hairstyle, hair length, texture and color.
+Eyes: Keep the incoming eye color.
+Skin: Keep the incoming skin tone and tan.
+Body: Preserve visible body proportions and muscle definition, keeping the source physique unchanged.
+
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure; preserve expression and eye color.
+
+Wearing: Keep the existing outfit, preserving its fabric, colors and coverage.
+Keep the original face, expression and makeup.
+
+----------------------------------------------------------------
+negative prompt:
+
+changed background,
+new or substituted props, cropped body, cropped feet, blurred,
+reshaped body, changed body proportions, exaggerated anatomy,
+changed identity, changed eye color,
+changed clothing,
+extra people, extra limbs, extra digits, deformed hands, text, watermark,
+logo.

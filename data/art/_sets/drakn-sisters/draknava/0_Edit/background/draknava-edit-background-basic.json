@@ -9,6 +9,7 @@
   "edit_name": "Character Background Basic",
   "keyDetails": [
     "hair",
+    "ownBust",
     "eyes",
     "skin"
   ],
@@ -19,11 +20,9 @@
     "photo_style": "data/art/studio/photography/beauty-85mm.json",
     "edit_task": "data/art/edits/background/clean-seamless.json",
     "result": "data/art/edits/policies/result-clear-props-and-jewelry.json",
-    "bust": "data/art/edits/variants/figure-bust.json",
-    "body": "{{FIGURE_FRAME}}",
     "likeness": "data/art/reference/appearance/preserve-face-shape.json",
-    "wearing": "data/art/edits/policies/clothing-only-preserve-if-present.json",
+    "wearing": "data/art/reference/wardrobe/existing-outfit.json",
     "face_policy": "data/art/reference/appearance/preserve-face-expression-makeup.json"
   },
-  "notes": "Repository-only Sister pilot: hair, eyes, skin and frame come from Draknava's art identity; a reusable neutral figure detail is selected separately. Preserve incoming clothing if present while clearing props and jewelry. This is a source-inspired adaptation; synthetic output is not identity evidence."
+  "notes": "Repository-only Sister pilot: hair, eyes, skin and frame come from Draknava's art identity; a reusable neutral figure detail is selected separately. Preserve incoming clothing if present while clearing props and jewelry. This is a source-inspired adaptation; synthetic output is not identity evidence. Edit alignment supersedes earlier notes about appearance, outfit and setting; visual acceptance remains open."
 }

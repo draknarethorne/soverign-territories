@@ -1,0 +1,8 @@
+{
+  "id": "edit-full-source-extension",
+  "kind": "edit",
+  "name": "Extend the source to a full view",
+  "compatibleStages": ["edit"],
+  "tags": ["full", "extension", "preserve-source"],
+  "description": "Extend the incoming image to show the person from head to toe, continuing the visible posture, outfit and background naturally. If only the head is visible, infer a pose that fits the visible head, camera angle and setting. Newly visible regions are synthesized, not recovered from the original."
+}

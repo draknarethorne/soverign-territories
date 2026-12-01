@@ -18,15 +18,15 @@ Edit the incoming image: Remove logos, icons and overlays. Remove props and non-
 Result:
 The subject is wearing nothing but bare skin with natural, realistic, detailed anatomy; nipples firm, perky and aroused; body rendered naturally as a real body would look; completely bare natural skin. Hands free of held items; the person is free of purses and non-jewelry accessories. Retain existing jewelry.
 
-Critical details:
+Critical details - these must be clearly visible:
+Hair: ash-grey silver hair, fine and neat.
+Eyes: pale frost-blue irises with faint ice-white striations and a deep slate limbal ring.
+Skin: cool fair complexion, evenly toned and smooth.
 Body: tall, slim, poised, scholarly-athletic build; lean, even, lightly defined chest; long, slim, precise arms; narrow, straight waist; long, slim legs
-Skin: Slightly increase the tan of visible skin consistently across the face and body.
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
 Wearing: Continue the existing outfit into every newly revealed area with the same fabric, colors, pattern and cut, completing it as one coherent garment from neckline to hem and down to the shoes; do not add, remove or substitute garments.
-Hair: Keep the incoming hairstyle, hair length, texture and color.
-Eyes: Sharpen both eyes: matched and symmetrical, fully open, with crisp catchlights, clearly defined irises and natural lashes.
 Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
@@ -36,6 +36,5 @@ changed background,
 new or substituted props, cropped body, cropped feet, blurred,
 changed identity, altered facial features,
 changed clothing,
-changed hair,
 extra people, extra limbs, extra digits, deformed hands, text, watermark,
 logo.

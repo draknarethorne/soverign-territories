@@ -1,0 +1,8 @@
+{
+  "id": "edit-pose-source-pose",
+  "kind": "edit",
+  "name": "Pose with source scenery and selected outfit",
+  "compatibleStages": ["edit"],
+  "tags": ["pose", "reference"],
+  "description": "Create a full-length view of the same person in the selected pose, following the selected background, appearance and outfit."
+}

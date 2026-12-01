@@ -1,5 +1,5 @@
-=== Draknora Thorne · A-Pose Base (group: X_Pose) — Build (img2img) ===
-Incoming image: a real/AI source photo of the subject. Build the clean full-body A-pose base that every later stage edits. The Critical details are set here; downstream stages assume them and do not repeat them.
+=== Draknora Thorne · Studio Base (group: X_Pose) — Build (img2img) ===
+Incoming image: a real/AI source photo of the subject. Build a clean full-body base in the selected pose. The Critical details are set here; downstream stages assume them and do not repeat them.
 Denoise ~1.0.
 
 ----------------------------------------------------------------
@@ -22,7 +22,7 @@ Maintain strict fidelity to the reference image's facial features, facial bone s
 
 Standing A-pose: upright, feet apart, arms relaxed slightly away from the sides, open hands; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
 
-Figure: lithe, statuesque build with a balanced, dignified bearing; smooth flat stomach with soft natural curves into the hips; narrow waist; slender, smooth arms with soft natural curves; unblemished hands; shapely feminine hips, gently curved, with a natural hourglass silhouette; pelvic area has proper shadowing and shading, detailed anatomy;.
+Figure: lithe, statuesque build with a balanced, dignified bearing; smooth flat stomach with soft natural curves into the hips; narrow waist; slender, smooth arms with soft natural curves; unblemished hands; shapely feminine hips, gently curved, with a natural hourglass silhouette; pelvic area has proper shadowing and shading, detailed anatomy.
 
 Wearing: only a Flame Red athletic set in a high-gloss, mirror-polished liquid-metal finish with crisp bright specular highlights, glossy reflections and deep saturated colour with a subtle burnished copper sheen and a hairline burnished copper edge trim: a fitted compression sports bra with a low scoop neckline and thin racerback straps that lifts and centres the bust into a tight cleavage, and matching low-rise bike shorts; midriff bare; bare feet planted flat on the floor, slightly apart with the toes pointing forward, natural relaxed toes.
 

@@ -18,16 +18,15 @@ Edit the incoming image: Remove logos, icons and overlays. Remove props and non-
 Result:
 The subject is wearing nothing but bare skin with natural, realistic, detailed anatomy; nipples firm, perky and aroused; body rendered naturally as a real body would look; completely bare natural skin. Hands free of held items; the person is free of purses and non-jewelry accessories. Retain existing jewelry.
 
-Critical details:
-Bust: Adjust the bust so it is full and naturally rounded, in balanced proportion to the shoulders, waist and hips, with the clothing fitting the new shape naturally.
-Body: compact, wiry dark-elven build; predatory poise with clinical, measured precision; flat, tightly controlled midriff; narrow waistline tapering cleanly into the hips; slender, wiry arms with defined tendon lines at the wrists; steady, precise hands; shapely feminine hips, gently curved, narrow and agile; pelvic area has proper shadowing and shading, detailed anatomy;; very long, wiry legs with slender calves
-Skin: Slightly increase the tan of visible skin consistently across the face and body.
+Critical details - these must be clearly visible:
+Hair: deep dark burgundy-black hair with a rich red tint and cool espresso depth, a bold peekaboo underlayer of acid-lime strands in the layer beneath the top hair, clearly visible along the nape and where the hair falls and parts, vivid against the dark top layer and catching the light.
+Eyes: acid lime-emerald irises with radiating toxic magenta striations and a blackened moss limbal ring.
+Skin: pale olive complexion with a faint cool-grey cast, evenly toned, smooth and blemish-free.
+Body: compact, wiry dark-elven build; predatory poise with clinical, measured precision; flat, tightly controlled midriff; narrow waistline tapering cleanly into the hips; enlarged and very full, generous bust with a heavy, rounded shape and a pronounced inner swell, generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high;  large and pointy nipples; realistic skin texture and natural, anatomically accurate detail; slender, wiry arms with defined tendon lines at the wrists; steady, precise hands; shapely feminine hips, gently curved, narrow and agile; pelvic area has proper shadowing and shading, detailed anatomy; very long, wiry legs with slender calves
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
 Wearing: Continue the existing outfit into every newly revealed area with the same fabric, colors, pattern and cut, completing it as one coherent garment from neckline to hem and down to the shoes; do not add, remove or substitute garments.
-Hair: Keep the incoming hairstyle, hair length, texture and color.
-Eyes: Sharpen both eyes: matched and symmetrical, fully open, with crisp catchlights, clearly defined irises and natural lashes.
 Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
@@ -37,6 +36,5 @@ changed background,
 new or substituted props, cropped body, cropped feet, blurred,
 changed identity, altered facial features,
 changed clothing,
-changed hair,
 extra people, extra limbs, extra digits, deformed hands, text, watermark,
 logo.

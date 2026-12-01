@@ -14,16 +14,17 @@ Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of fie
 Edit the incoming image: Remove logos, icons and overlays. Remove props and accessories, including purses, cups, glasses and items held in the hands. Remove jewelry. Crop top and bottom borders that are not part of the background; extend the selected background as needed.
 
 Result:
-Turn the original outfit into a two-piece swimsuit version of itself: a fitted top and a matching bottom made from the same fabric, with the original outfit's colors, pattern, texture and trim, as if tailored from the original garment. Show only the two-piece swimsuit, with no sleeves, skirt, trousers or other remnants of the original outfit.
 Hands free of held items; the person is free of purses, accessories and jewelry.
 
-Critical details:
-Bust: Adjust the bust so it is full and naturally rounded, in balanced proportion to the shoulders, waist and hips, with the clothing fitting the new shape naturally.
-Body: slender, sinuous, flexible build; sleek and sensual; narrow, supple waist with a flat midriff and faint ab lines; slender, supple arms; softly curved, swaying hips; pelvic area has proper shadowing and shading, detailed anatomy;; long, slender, sinuous legs
+Critical details - these must be clearly visible:
+Hair: glossy deep plum-black hair with a faint violet sheen, long and sleek.
+Eyes: deep orchid-violet irises with radiating acid-green striations and a blackened plum limbal ring.
+Skin: fair cool-ivory complexion with a faint violet undertone, evenly toned and smooth.
+Body: slender, sinuous, flexible build; sleek and sensual; narrow, supple waist with a flat midriff and faint ab lines; extra large and full, firm, rounded bust with a sleek high lift and a pronounced inner curve, natural medium detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; moderate sized and hard nipples; realistic skin texture and natural, anatomically accurate detail; slender, supple arms; softly curved, swaying hips; pelvic area has proper shadowing and shading, detailed anatomy; long, slender, sinuous legs
 
-Likeness: Maintain strict fidelity to the reference person's facial features and bone structure; preserve expression and eye color.
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
-Hair: Keep the incoming hairstyle, hair length, texture and color.
+Wearing: Adapt the original outfit into a two-piece string bikini. Preserve the incoming outfit's fabric or material as well. Use its visible colors, pattern, texture and trim as if tailoring from the original garment. If only a little fabric is visible, use its color as a cue; if none is visible, choose a suitable fabric and color.
 Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
@@ -31,8 +32,6 @@ negative prompt:
 
 colored studio backdrop, busy background,
 new or substituted props, cropped body, cropped feet, blurred,
-source outfit remnants, different fabric,
-changed identity, changed eye color,
-changed hair,
+changed identity, altered facial features,
 extra people, extra limbs, extra digits, deformed hands, text, watermark,
 logo.

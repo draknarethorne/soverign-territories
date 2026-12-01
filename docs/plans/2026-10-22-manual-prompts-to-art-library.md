@@ -13,6 +13,806 @@ source-faithful `0_Edit`/`1_Prime` work with rendering R44. P14-P17 fidelity,
 token reconciliation and set relocation remain prerequisites for that work,
 not the current sandbox publication. Manual source drafts stay untouched.
 
+## Dec 1 Edit series consistency review
+
+**Status:** the approved Edit alignment has been generated and deployed to the
+four requested workspaces. This section refines existing WFE2, WF1, P11,
+P14-P16, P19 and P6. Candidate disposition and visual acceptance remain
+separate gates.
+
+### Requested series and current evidence
+
+| Family | Requested purpose | Bounded current observations |
+| --- | --- | --- |
+| Background | Clean the backdrop and unwanted elements; plain, bust, basic, enhance, plus and custom choices. | Sampled Basic cards select a reusable, non-character-specific bust piece; generic Basic also selects a body piece, while Angelica and Drakness select their Prime frame. Compare these with the agreed Basic intent below; component selection alone does not establish the intended character bust or rendered result. |
+| Cleanup | Extend the existing background and remove unwanted elements; the same ladder, with a plain no-enhancement option. | Generic Cleanup Basic includes bust, body and a skin adjustment; there is no plain `female-edit-cleanup` assembly. |
+| Enhance | Extend existing scenery and adapt clothing to reveal more of the figure, preserving source characteristics in the plain variant and using character-attribute levels in suffixed variants. | Generic Enhance has Basic/Bust/Plus/Custom but no plain Enhance assembly. Bust still selects hair, eye and skin key details, and its task clears props. |
+| Full | Expand the incoming image to head-to-toe without character enhancements; bust, basic, enhance, plus and custom are separate choices. | Generic Full selects a full-length extension and source hair, eye and skin preservation, but also selects generic bust/body changes and a camera-facing gaze. Full Basic and Full Enhance are absent. The selected extension text alone does not establish that a render will continue the pose or background correctly. |
+| Deluxe | Full enhancements with varied bedroom poses, setting-sensitive outfits and source-fabric/background influences. | All 265 active Deluxe cards explicitly select likeness and a bedroom background, but none selects `wearing` or `result_outfit`; the sampled baseline uses a neutral bedroom and face/eye/skin preservation. Outfit, setting and intentional identity changes need a reviewed proposal. |
+| Pose | Basic pose options using the existing background and full character enhancements. | The sampled grounded pose selects a studio background and body-preservation policy, not source scenery and full enhancement. |
+
+Across 711 active Edit assemblies inspected, all explicitly select a
+`likeness` component. That proves selection, not rendered fidelity. Existing
+Deluxe face preservation also fixes eye color and skin tone, which may
+conflict with deliberate character enhancements; distinguish facial identity
+from explicitly chosen appearance changes.
+
+Each series should provide a dedicated `-custom` with independently selected
+`background`, `edit_task`, `result` and `wearing` controls. The ordered shell
+exposes those anchors. The generator supports custom-policy `append` and
+`replace` modes, but individual examples do not yet establish a consistent,
+conflict-free set of four controls for every series. Series-specific pieces
+can extend shared policies where appropriate.
+
+### Q&A decisions
+
+- **Basic:** focus on the character's hair color, eyes, skin and bust without
+  applying the broader body/figure aspects intended for `1_Prime`. Edit
+  should not totally transform the person in the incoming image. Preserve
+  facial likeness as requested for all Edit variants. Apply this definition
+  across families while respecting appropriate character and input context;
+  handling of identities with adaptive appearance remains a decision.
+- **Background Basic follow-up:** the user reports that bust is not being
+  applied as intended. The sampled generic, Angelica and Drakness cards select
+  `figure-bust`, but that piece describes a general figure rather than the
+  character's specific bust. Check the full identity-to-prompt path and
+  conflicts, then compare renders; do not treat selection as proof of the
+  desired output. Existing Basic recipes also need their Prime-frame/body
+  selection reviewed against the agreed scope.
+- **Enhance:** add more of the character's figure and characteristics that
+  would otherwise be introduced in `1_Alpha`. Background, Cleanup and
+  Enhance variants should preserve the incoming pose; if framing is expanded,
+  continue that same pose rather than substituting a generic or new pose.
+  Their respective backdrop and cleanup operations still follow each series'
+  stated purpose. For `-enhance` and `-plus`, use the character's full
+  figure details for both female and male characters, rather than only a
+  generic bust and character frame.
+- **Character-specific figure:** the generic female set may use a generic
+  figure; named characters should use their own body art files. Trace how
+  those data resolve into the prompts rather than assuming a selected generic
+  component supplies character-specific features. Respect Basic's narrower
+  attribute scope even when sourcing those features from character data.
+- **Generic versus named consistency:** generic Female intentionally derives
+  hair, eyes and skin from the incoming image, while named identities provide
+  their own values. Keep that distinction, but align the variant purposes:
+  the sampled generic Background Basic currently adds a generic body and bust,
+  and all 32 sampled named Background Basic cards select an identity frame.
+  Basic should instead select the appropriate identity bust or chest without
+  the broader frame. The hand-curated identities remain unchanged.
+- **Male Bust equivalent:** provide a chest-only counterpart sourced from
+  the male character's own art data. Existing `-frame` workflows are
+  frame-focused alternatives, not chest-only equivalents; preserve them
+  unless their disposition is separately approved. The user also wants male
+  figure enhancement at the same level as female figure enhancement, in
+  parallel rather than with a reduced scope.
+- **Full versus Full Enhance:** plain `edit-full` extends the incoming image
+  into a head-to-toe view, including from a headshot, without applying
+  character characteristics. Expand the background and infer a pose
+  consistent with the visible source rather than imposing an unrelated
+  pose. Full Enhance is a distinct variant that adds character enhancements.
+  The user reports that the current Full result does not yet meet this
+  intent; assess selected components and rendered behavior separately.
+- **Unsuffixed versus suffixed:** standard unsuffixed Background, Cleanup and
+  Full preserve the incoming person's characteristics. Suffixed variants
+  apply selected character characteristics incrementally, according to
+  their level, rather than unconditionally preserving source appearance.
+  Custom remains user-directed. Character-specific selections should be
+  sourced from that character's art data, not a generic stand-in.
+- **Enhance clothing purpose:** Enhance also develops a more contoured outfit
+  and can change or remove outerwear to show more of the figure, while keeping
+  the incoming pose and extending the existing scenery. Standard Enhance
+  preserves the incoming person's characteristics while adapting the outfit;
+  its suffixed variants add their respective character characteristics. The
+  outfit policies still need design and review.
+- **Pose outfit:** the Pose series changes to its selected pose, retains the
+  existing background, applies character enhancements and uses the same
+  contoured-outfit/outerwear adaptation as Enhance.
+- **Custom controls:** each Edit series needs a predefined `-custom` with
+  suitable editable placeholder JSON pieces. A custom policy may append or
+  replace as appropriate; make its selected mode and purpose clear. Use
+  replacement when the intent is to override a default, not append a
+  conflicting instruction. When no override is supplied, retain the default.
+  Interesting examples such as holding a coffee cup or wine glass must not
+  conflict with default clear-hands or prop-removal instructions. Test each
+  control and replacement of its corresponding negative independently,
+  without altering unrelated workflows.
+- **Custom cross-slot conflicts:** the user selected explicit replacement of
+  each relevant Custom control rather than automatic changes to other controls.
+  For a held item, replace both task and result where both clear props; for a
+  different setting, also replace any task or result that requires source
+  scenery. Unchanged controls retain their selected defaults.
+- **Plus outfit:** use Plus across the families to give a clearer view of
+  the enhanced character while retaining the source context and pose, with
+  each family handling its own background/environment. Use a standard
+  two-piece string bikini for female characters and an appropriate equivalent
+  for male characters, reusing the existing outfit's fabric rather than
+  inventing new fabric. This differs from the contoured-outfit and outerwear
+  changes used by the other Enhance variants. If only a shoulder or small
+  amount of fabric is visible, use its color as a cue. If no fabric is
+  visible, allow the model to choose rather than forcing an invented source.
+- **Azaline appearance:** use her existing listed character palette in
+  suffixed variants: black hair with a blue-steel sheen, pale steel-blue
+  eyes and a fair neutral-cool complexion; unsuffixed variants continue to
+  preserve source appearance. The later data-ownership clarification means
+  her hand-curated identity and conflicting note must not be edited here.
+- **Other adaptive Angel Primes:** apply the same rule to the 19 other
+  Angel Prime art files with that adaptive note: use each character's listed
+  colors in suffixed variants, while preserving source appearance in
+  unsuffixed variants. Leave the hand-curated notes and identity data intact;
+  surface the note conflict and any missing or ambiguous values.
+- **Hand-curated data ownership:** character art identities and other
+  pre-existing hand-curated JSON are user-maintained. Do not edit them or
+  copy their descriptions into new JSON; build and maintain the assembly
+  framework and allow the existing data to flow through it. The user rejected
+  duplicating figure descriptions into Edit-specific data.
+- **Character fields clarification:** use the existing character fields
+  through the framework, even when a field combines details. The user owns
+  curating those fields; new framework data must not copy their descriptions
+  or add those details. Do not silently filter existing character data or
+  substitute a generic description.
+- **Non-explicit outfit adaptation:** the user approved updating the previous
+  exclusion of clothing removal from real-person photo workflows for
+  non-explicit outfit adaptations. The requested changes include fitting
+  clothing, removing an outer jacket, and adapting existing fabric into the
+  Plus outfit. New framework data should not add explicit anatomical
+  descriptions; existing user-curated identity fields flow through as clarified
+  above. This does not claim existing prompts or installed workflows have changed.
+- **Positive outfit wording:** describe the desired final garment and how it
+  derives from the incoming outfit's visible fabric and color, rather than
+  emphasizing removal. For example, specify the intended two-piece style and
+  source fabric so the model need not choose an unrelated color. The existing
+  same-fabric two-piece piece is the starting point; extend this approach to
+  other selected clothing options, including the approved Deluxe directions.
+  Apply the previously agreed fallback when no fabric is visible.
+
+### Deluxe starting direction — approved
+
+Keep the existing bedroom pose choices and custom controls; apply full
+character enhancements and preserve facial identity, while deliberately
+changing the pose. Use visible source fabric as an outfit cue and source
+scenery, time-of-day and lighting as setting cues where available. Do not
+pretend that an unseen detail is known. Each pose has a distinct wardrobe
+direction, with an appropriate equivalent for different characters:
+
+| Existing pose group | Proposed outfit/setting direction |
+| --- | --- |
+| Seated upright | Casual indoor clothing; source-informed bedroom. |
+| Seated edge | Morning-style robe; bedroom light informed by the source. |
+| Resting | Sleepwear; calm bedroom setting. |
+| Side resting | A coordinated sleepwear set; softer bedroom setting. |
+| Side propped | Relaxed indoor clothing; source-informed window/view. |
+| Reclining | An evening robe or gown; source-informed room and light. |
+| Resting propped | Comfortable lounge clothing; source-informed room. |
+| Relaxed edge | A summer-weight or swimwear option when the scene fits. |
+
+These are approved starting directions, not fixed time-of-day claims or a
+decision to add new workflow variants. Check actual active pose inventory and
+reusable pieces before implementation; allow the custom controls to override
+defaults.
+
+### Proposed sequence and decision gates
+
+1. **WFE2/P14-P16 — agree the ladder:** define precisely which attributes
+   distinguish plain, bust, basic, full enhancement and plus; apply the agreed
+   Full versus Full Enhance distinction, and decide how gender-specific figure
+   choices and source-relative generic identities behave. Existing names,
+   selected inputs and outputs need a consumer map before any migration.
+2. **WFE2 — detail Deluxe:** develop the approved starting direction into
+   reusable outfit, edit/result and source-informed setting selections for
+   every existing pose. Review missing source details and exceptional inputs.
+3. **WFE2/WF1/P11 — implement agreed family batches:** reconcile the
+   source cards, shared components, template anchors and scaffolders. Preserve
+   unrelated recipes, manual sources and deliberately selected inputs; test
+   selectable controls, likeness, ordering and nonconflicting appearance
+   policies with distinct identity fixtures.
+4. **WF1/P19/P20 — after Q&A and implementation:** preview prompt/workflow
+   regeneration and publication to the previously requested workspace suite;
+   verify selected inputs and backups. Separately audit pre-existing,
+   install-only and manual workflows; a name missing from generated sources
+   is not proof it is disposable. Report candidates, preserve curated/shot
+   and manually edited work, and do not retire anything without an approved
+   disposition and recovery plan.
+5. **P6 — human acceptance:** compare representative renders for face,
+   source-aware scenery, outfit and intended enhancement; generated text and
+   passing tests are not visual proof.
+
+### Implementation in progress
+
+- Final validation passed 307 combined prompt, Deluxe and workflow tests,
+  `bin\check.cmd`, the 19/19 isolated validator smoke checks and both Edit
+  scaffold coverage/alignment checks. The final regression changes compare
+  optional template behavior without assuming unrelated Custom key-block
+  layout; broader live-data fixture work remains deferred.
+- An in-memory preflight resolved 8,469 selected art prompts and 947 video
+  prompts without errors or unresolved tokens. Their three source groups were
+  regenerated, followed by Qwen, FireRed and MiniMax repository graphs;
+  FireRed Alpha was explicitly included. The make previews found no selected
+  output-name collisions.
+- Before deployment, 9,972 indexed workspace files were copied to ignored
+  `tmp\workflow-deployment-20261201-152743-821466` with a SHA-256 manifest;
+  the copies and live files matched immediately before deployment. Patch-mode
+  deployment added 2,818 and updated 2,098 workspace graphs, with separate
+  verified workspace-local backup receipts for every update. All original
+  LoadImage selections matched the snapshot; snapshotted `zz_` files were
+  unchanged. Repeat deployment previews showed all selected graphs aligned.
+- A read-only installed-workflow audit found two unindexed Angelica Bare
+  graphs and two unindexed Drakness video graphs in each of her two homes.
+  The 12 ST stage templates in each workspace and other manual/capture files
+  were classified separately, not as deletion candidates. The detailed
+  inventory is in the temporary backup's `workspace-audit.json`; nothing was
+  retired. Visual review, actual renders and any disposition remain open.
+- The Edit scaffolder added 655 missing assemblies and 24 empty family/target
+  Custom placeholders for the 33 defined identities. Its repeat check reports
+  none missing. It uses existing identity references, not copied character
+  descriptions; Generic Female remains source-relative.
+- A separate alignment preview selected 813 existing standard or scaffolded
+  assemblies; after apply, the alignment check reports none pending. The
+  batch preserves identity references, outputs, hand-authored generic Custom
+  examples and legacy alternatives. Standard Pose and Deluxe now select
+  source-informed pieces; Deluxe uses eight view-specific wardrobe directions.
+  A subsequent preview aligned 296 Deluxe assemblies to eight reusable
+  view-specific task, result and wardrobe selections; all proposed prompts
+  resolved in memory and retained their existing view and output paths.
+  Proposed prompts for all 813 were generated in memory without unresolved
+  tokens. `bin\check.cmd` passed after alignment. This does not establish
+  model behavior or workspace installation.
+- The initial combined generator, Deluxe and workflow run had 53 failures and
+  17 errors across 300 tests. Many assertions reflect superseded Edit choices
+  or editable JSON prose, and must be revised to test observable structure,
+  selected policies and identity flow instead. The five Deluxe tests now pass
+  with selected-token and identity-derived checks; targeted identity-marker,
+  scaffold preview/apply and legacy-template fixture tests also pass. The
+  combined generator, Deluxe and workflow run subsequently passed 302 tests.
+  `bin\validate.cmd --isolated --quick` passed 19/19 mutation checks.
+- For the current pass, revised tests use controlled identity markers and
+  selected-token/section assertions rather than fixing live identity prose.
+  Other pre-existing prompt tests still assert editable component wording;
+  broader test-fixture redesign and removal of those assumptions are deferred.
+- Eleven male Background Frame assemblies were separately previewed and
+  corrected to use the outfit-preservation piece without changing their frame
+  selections. A further 36 legacy `-pose` alternatives were aligned to the
+  selected identity while retaining their pose, camera and expression; Enhance
+  Pose also uses the source-fabric adaptation. Their proposed prompts resolved
+  in memory. The six hand-authored generic Custom examples were reviewed and
+  their defaults aligned without editing their selected custom policy files:
+  explicit notebook, clothing, styling, lighting and body examples remain.
+  Background, Enhance, Deluxe and Pose use identity-based details where not
+  explicitly overridden; plain Cleanup and Full retain source physique.
+  Broader semantics of the retained Frame alternatives remain a visual gate.
+- Custom replacement can have a cross-slot conflict: some selected
+  Enhance, Full and Cleanup tasks still directly request source scenery even
+  if a Custom background replaces the background slot. Cleanup and Background
+  also select separate prop instructions, so the user chose explicit
+  replacement of the relevant controls together rather than automatic
+  cross-slot changes. The Pose task refers to the selected background.
+  The 128 scaffolded named Background, Cleanup, Enhance and Full Custom
+  cards now use a source-pose view that permits the selected hand position.
+  A focused fixture checks simultaneous task/result replacement without
+  changing background or wearing. The generic examples retain their explicit
+  overrides; a fixture confirms all four selected policies emit. User-edited
+  combinations still need review because token replacement alone does not
+  prove semantic independence.
+- Standard Full now selects source-body preservation rather than a character
+  frame or generic bust in the generic and 32 named cards; forced gaze and
+  eye-detail changes were removed. It uses source-preserving pose and camera
+  selections, a new full-view extension that accounts for headshots, and a
+  result that does not require prop or jewelry removal. Existing scenery and
+  outfit-continuation selections remain. This is a prompt-level change, not
+  visual evidence that the model will extend a headshot correctly.
+- A new string-bikini Plus piece uses a reusable source-fabric instruction;
+  46 existing female Plus cards select it while the old two-piece piece is
+  preserved. The 22 existing male Plus cards select fitted trunks using the
+  same fabric instruction; no new family variants were created. More outfit
+  choices and the remaining agreed family changes remain open. The
+  prompt-generator suite passed 165 tests and `cmd /c bin\check.cmd` passed
+  after these changes.
+- All six generic Female Custom assemblies now select separate background,
+  edit-task, result and wearing policies. Eleven new, non-character-specific
+  examples fill previously missing selections without modifying existing
+  custom policy files. A focused generation test verifies all four policies
+  appear for each family; named-character Custom assemblies remain open.
+- Added a generic unsuffixed Cleanup assembly that keeps source appearance,
+  physique, clothing and pose while using the existing cleanup task. Character
+  coverage and the rest of the family ladder remain open.
+- `keyDetails` now accepts the existing identity's `ownBust` and `chest`
+  fields without requiring a full figure. Background Basic was aligned for
+  generic Female, Angelica, Angelo and Drakness as representative pilots;
+  the later batch above extends that selection to the remaining standard
+  variants.
+- A selected clothing-policy file says it preserves clothing but its current
+  description requests the opposite. It remains unchanged; the representative
+  Basic pilots and the generic plain Background and Cleanup assemblies now
+  select the existing outfit-preservation piece instead. The later alignment
+  also corrected the 11 male Frame users; continue checking for conflicting
+  selections before regeneration or publication.
+- The updated prompt-generator suite passed 170 tests. The isolated validator
+  smoke test passed 19/19 and `cmd /c bin\check.cmd` passed during this pilot;
+  these checks are not a completed Edit-series or workspace acceptance.
+- After these additions, the prompt-generator suite passed 167 tests and
+  `cmd /c bin\check.cmd` passed. The source-fabric instruction extends the
+  existing reusable fabric reference without modifying it.
+- Generated prompts and installed workspaces have not been refreshed for this
+  change. Input preservation, source pose consistency, facial likeness and
+  rendered appearance still require verification.
+
+**Open work:** reconcile the excluded Custom and legacy alternatives; replace
+superseded, data-prose-coupled regression assertions without dropping feature
+coverage; validate the full batch and schema changes; then preview generation
+and deployment and audit workspace orphan candidates before any approved
+disposition. The raw feedback remains in the working feedback folder while
+this review and Q&A are open.
+
+## Nov 30 Alpha structure and pose audit and plan
+
+### Alpha folder organization follow-up
+
+The subsequent organization request is implemented in repository sources:
+128 ordered Prime assemblies, 5 Bare preserve assemblies, 186 footwear
+assemblies and 430 celestial outfit assemblies now use their requested
+subfolders. Celestial subfamilies are `core`, `plate` (including fitted),
+`suit` and `covered`. Angelica's `preserve-prime` assembly IDs and filenames
+are shortened to `preserve`; its matching prompt and generated workflow stems
+now include `Bare_Preserve`. Existing chosen image filenames are untouched.
+
+The relocation preserved 165 generated prompt files byte-for-byte and updated
+165 Qwen and 129 local FireRed generated graph prefixes without changing their
+selected input nodes. `poseSource` references, the central bidirectional
+layout and the celestial clone scaffolder follow the new paths. Captured
+shots, selected renders and installed workspace copies were not moved. Review
+old workspace copies and references during a separately authorized
+regeneration/deployment; do not assume a rename removes the old install.
+
+Three generic Female test outfits reuse existing silk robe, yoga and western
+pieces, with an A-pose baseline and `3qr`, `3qg` and `crouch` variants.
+They use a reusable outfit-replacement edit and existing studio, face and
+hair components. These are bounded test choices, not a rollout to every cast
+member or a visually approved design. WFA1 owns review and integration;
+P11 owns input selection and P6 owns real-image acceptance. The silk-kiss
+gesture exception and broader naming/duplicate retirement remain open.
+
+Verification: the generator, Deluxe and workflow unit suites passed 288
+tests; `bin\check.cmd` passed; `bin\scaffold-alpha-poses.cmd --check`
+reported 1,020 planned and none missing. An isolated relocation fixture
+checked preservation and collision refusal. All Alpha card paths and outputs
+matched routing with unique IDs and outputs, all 1,020 `poseSource` links
+resolved, and the 294 existing organized Qwen/FireRed graphs matched their
+indexed SaveImage destinations. This is repository/fixture evidence, not
+installed workspace, render or visual acceptance evidence.
+
+**Status:** audit and authorized repository implementation complete; not
+visually accepted or deployed. WFA1 owns Alpha integration; P14/P15/P16
+own source fidelity, slot mapping and tested implementation, P11 input
+selection, P6 visual review and P8 any later experiment retirement. This
+section refines those existing owners; it is not another active queue or
+permission to generate, deploy, render or retire files. The execution spine
+continues to select work and its gates. The user's messages are preserved
+verbatim at the end of this plan.
+
+### Implementation evidence and remaining gates
+
+The initial pair counts and suffixes in this historical section are
+superseded by the expanded batch recorded below. Its former
+matching-pose-input assumption is also superseded by the explicit pose
+selection correction below.
+
+- Added 303 additive pose assemblies: 155 Angel Primes, 112 Drakn Sisters,
+  34 Sovereign Females and 2 Sovereign Males. Of these, 290 are
+  three-quarter and 13 are A-pose; 121 preserve a selected posed input and
+  182 construct a pose. Existing assemblies are retained.
+- The supported `bin\scaffold-alpha-poses.cmd` previews, adds without
+  overwriting, and checks planned variants. Both repeated checks found zero
+  missing. Its check excludes the explicitly reported Female silk-kiss
+  gesture recipe, whose gesture conflicts with a standard A-pose; choose a
+  compatible treatment before claiming universal pairing. Bound and dragon
+  phase-root poses remain outside this batch. The preview lists source,
+  assembly, prompt destination, pose and expected input role; exact workspace
+  workflow destinations still require the separate workflow/deploy preview.
+- Legacy Alpha pose and photo-first base shells now expose selected studio
+  components and likeness. Ordered and legacy shells fall back to identity
+  hairstyle or source hairstyle preservation when unspecified; explicit
+  hair policies retain priority. Existing source-preserving policies are not
+  silently changed to identity styles.
+- A preserving edit needs a matching posed source selected by the operator.
+  Configured role and filename are not pose verification. Qwen/FireRed prompt
+  behavior is fixture-tested; an in-memory check of all 303 actual assemblies
+  verified both engine transforms, pose cues and configured input roles.
+  Likeness, pose, footwear, hair, and user input selection remain P6/P11
+  visual and operational gates. No workspace deployment or rendering is
+  implied by repository assemblies.
+- Validation: `python -m unittest tools.generators.test_gen_prompt_extends
+  tools.workflows.test_comfy_workflows` passed 268 tests, and `bin\check.cmd`
+  passed its repository checks and data validation.
+
+### Dec 1 concise names and face-anchor review
+
+- The 303 unpublished variants now use `-pose-a`/`-pose-3q` assembly
+  suffixes and `_PoseA`/`_Pose3Q` prompt stems. Their JSON begins with the ID
+  and explanatory `notes`. The original phase/recipe prefixes and routing
+  remain intact. Preflight found no collisions or generated outputs; all
+  303 proposed prompts matched the earlier names byte-for-byte before the
+  rename. Existing tracked Alpha names and output paths were not moved.
+- The longest established Alpha name found was the Female two-piece
+  source-fabric-and-colors assembly (59 filename characters). P9/P19 retain
+  any later shortening of established names: inventory assembly references,
+  generated prompts, exact workflow/input overrides, installed homes,
+  selected inputs and frozen evidence before mapping and migrating them.
+- Shared facial identity is already a reusable piece for Edit and Alpha,
+  and is now selectable in the existing pose shell. The latter emits its
+  positive instruction but not its negatives. The FireRed Prime prefix is a
+  separate additional anchor including skin and full-body framing; it is not
+  suitable as a universal policy unchanged. P6 owns matched Qwen/FireRed
+  visual comparison; P7/P15 own any later consolidation of repeated face
+  instructions, anchors and negative handling without conflating skin,
+  framing or identity. No engine-wide wording or installed graph was changed.
+
+### Dec 1 relaxed pose and bounded duplicate review
+
+The pair-only scaffolder limitation below is historical; the expanded
+batch now includes both three-quarter choices and crouch.
+
+- Added one Female Prime relaxed-A comparison and a reusable
+  [`standing-a-pose-relaxed` view](../../data/art/studio/views/body/standing-a-pose-relaxed.json).
+  It keeps A-pose arms and adds a small weight shift, forward foot and
+  optional relaxed knee. The strict baseline and shared legacy defaults are
+  unchanged. P6 owns same-source visual comparison before broad adoption.
+- A compatible
+  [`crouched-forward-camera` view](../../data/art/studio/views/body/crouched-forward-camera.json)
+  already exists and is selected by the Female silk-crouch assembly. A new
+  construction recipe can select that view; an input-preserving Bare or
+  footwear recipe instead needs an already crouched source. The existing
+  pair scaffolder does not yet create arbitrary-view batches. P11/P16 own
+  later generic pose-batch and input-selection work; no blanket crouch
+  rollout is implied.
+- Read-only inventory of 48 active prompt templates found no byte-identical
+  pair. Among Alpha shells, female/male Bare were 90.9% text-similar and
+  bare/neutral first-shot bases 87.8% similar; their body, pronoun, result
+  and input differences still require preservation. Twelve master workflow
+  JSON files had no exact match after removing only the root ID. This is not
+  graph-equivalence, installed-workspace or historical-artifact proof.
+- Rendering the 303 new pair assemblies in memory identified five
+  byte-identical prompt pairs: Female covered-celestial and hair-touch
+  A/three-quarter pairs; grounded and relaxed outfit A-pose pairs; and silk
+  and silk-crouch A/three-quarter pairs. Their source recipes remain
+  distinct, and replacing their original view removes that distinction in
+  these counterparts. P8 owns checking graph inputs, seeds, future source
+  edits and visual intent before consolidation or retirement. In particular,
+  names containing `crouch`, `grounded` or `hair-touch` identify the source
+  recipe, not necessarily the selected new pose. No variant was removed.
+
+### Dec 1 expanded pose batch and name review
+
+The counts and source-pose interpretation in this historical checkpoint
+are superseded by the explicit pose selection correction below.
+
+- The supported scaffolder now plans 890 counterparts: 292 relaxed
+  three-quarter, 293 grounded three-quarter, 292 crouch and 13 A-pose. It
+  created 889 new assemblies and reuses the existing equivalent silk crouch;
+  the separate Female relaxed-A pilot is the 890th new assembly. The four
+  groups contribute 465 Angel Primes, 336 Drakn Sisters, 83 Sovereign
+  Females and 6 Sovereign Males planned counterparts. Existing source
+  recipes remain in place. The gesture-bearing silk-kiss exception remains
+  excluded; the check reports it explicitly.
+- New IDs and filenames end in `-a`, `-3qr`, `-3qg` or `-crouch`;
+  prompt stems use `_A`, `_3QR`, `_3QG` or `_Crouch`. The relaxed-A pilot
+  uses `-ar`/`_AR`. `poseSource` identifies scaffold provenance even if a
+  user edits the note, and avoids mistaking an established source ending in
+  `-crouch` for a generated variant. The earlier 303 unpublished variants
+  were checked for edits, tracked ownership, collisions and prompt outputs
+  before migration. New variants omit `audition`.
+- The existing relaxed three-quarter and crouch components are reused. The
+  grounded studio view retains the forward foot and soft knee while allowing
+  the selected footwear's natural heel position; it is not the stricter
+  both-soles-flat variant. A new flexible barefoot piece avoids contradicting
+  the crouch's raised heel. The first-shot base templates no longer force
+  standing independently of the selected view.
+- All 889 planned new prompts were rendered in memory and checked for their
+  selected pose cues and raised-heel/flat-feet and standing/crouch conflicts;
+  no prompt files were written. `scaffold-alpha-poses.cmd --check` reports
+  zero missing. Pose-preserving variants still need a matching input selected
+  by the operator. Configured Prime-input footwear overrides cover both
+  engines for each new pose.
+- The name audit found 37 tracked Alpha assemblies containing `audition`,
+  including 32 named-character ordered Primes and five Female recipes.
+  Their generated prompt paths and existing consumers already use those
+  names. P9/P19 retain a coordinated collision, reference, workflow/input
+  and installed-home migration rather than silently orphaning them. New
+  variants remove `audition`; existing names were not moved. P8 retains the
+  prior duplicate candidates for source-intent and visual review.
+
+### Dec 1 explicit pose selection correction
+
+- The user clarified that a named pose variant should drive that pose, even
+  when its input is a raw photo or an image from an earlier step. The five
+  formerly pose-preserving Alpha edit shells now accept `view` plus reusable
+  studio selections. With a view, they request the selected pose, allow pose
+  changes and retain their identity and sub-phase edits. Without a view they
+  preserve the original pose; all 121 existing no-view prompt bodies were
+  verified byte-identical to their pre-change baselines.
+- The 363 unpublished variants formerly using a literal `source_pose`
+  reminder were preflighted for edits and migrated to reusable views and
+  studio components. The scaffolder also added 121 A-pose edit variants.
+  The resulting plan is 1,011 counterparts: 134 A, 292 relaxed
+  three-quarter, 293 grounded three-quarter and 292 crouch. One equivalent
+  existing silk crouch is reused, leaving 1,010 new counterparts plus the
+  separate relaxed-A pilot. Group counts are 532 Angel Primes, 386 Drakn
+  Sisters, 86 Sovereign Females and 7 Sovereign Males.
+- New pose edits request full-body framing from partial source images; their
+  studio pieces replace the default instruction to preserve the incoming
+  setting. Existing no-view recipes and explicit source choice remain
+  available. The input role still supplies only a default; it does not select
+  a pose or guarantee a successful change. P6/P11 retain actual image,
+  denoise, likeness, hairstyle, pose and workspace validation.
+- All 1,011 planned prompts were generated in memory and checked for the
+  selected pose, incompatible pose-preservation language and crouch/footwear
+  conflicts. Qwen and FireRed input routing and first-shot selection were
+  checked for every recipe; each engine used 392 photo, 487 Prime and 132
+  Bare roles. These are configuration checks, not rendered results.
+- The expanded in-memory comparison found 10 pairs with identical positive
+  and negative prompt bodies: four covered-celestial/hair-touch pairs,
+  three grounded/relaxed outfit pairs and three silk/silk-crouch pairs.
+  Their original recipes remain distinct; P8 owns checking graph inputs,
+  future source edits and visual intent before consolidation. No workspace
+  graph-equivalence or retirement is implied.
+
+### Dec 1 Alpha order and labels audit
+
+- Reviewed all 10 consumed humanoid Alpha shells, the unused older
+  Prime-outfit shell, the FireRed Prime prefix and both Edit reference
+  shells. The ordered Alpha Prime/outfit shell follows the refined Edit
+  cascade: view and studio, camera, task and result, identity and figure,
+  likeness, then outfit and appearance. Its template supplies the needed
+  labels; photography pieces are self-describing. It can now select an
+  optional final `face_policy`, as Edit does, without imposing repeated
+  instructions on existing assemblies.
+- Pose-driven Bare, footwear and celestial shells now emit selected studio
+  component negatives as well as their positive slots, deduplicating exact
+  component terms in template order. The no-view preservation path retains
+  its existing behavior and does not gain those selected-view negatives.
+- Legacy first-shot templates intentionally lead with task/identity before
+  their view; selected-pose Bare, footwear and celestial templates lead with
+  view/studio, then their edit, and retain a later identity anchor. This is
+  an observed structure, not proof of relative model attention. P6 owns
+  matched visual comparisons before further cross-template reordering.
+- Corrected a real conflict: FireRed's Prime face-lock framing still required
+  standing even for crouch. It now requests full-body framing without
+  imposing a standing pose. The selected view supplies the pose; FireRed's
+  extra identity anchor and any deliberate repeated likeness remain.
+
+### Prompt-test maintainability across phases
+
+- The user clarified that hand-edited JSON is data, not a fixed prompt
+  snapshot, across all phases. The
+  [quality contract](../guidelines/QUALITY-GATES.md#prompt-generation-tests)
+  now calls for feature and selected-component checks, using controlled
+  fixtures for exact replacement and negative behavior.
+- Updated selected Edit, Alpha, Deluxe, Studies, Wardrobe and Scene tests
+  to follow current component selections rather than hard-coded descriptions.
+  Added fixture-driven checks for independent Alpha sections, changing
+  hair/motion components, scene effects and optional lighting. Character
+  Edit tests no longer require their independently editable assemblies to
+  remain identical to generic assembly data.
+- This is a bounded cleanup, not a claim that every legacy assertion is
+  data-independent. P16 retains a further cross-phase review of remaining
+  wording and same-data assumptions; preserve genuine behavior and
+  same-input compatibility checks when converting them. This is not a new
+  execution-spine selection.
+- Final regression: `python -m unittest tools.generators.test_gen_prompt_extends
+  tools.generators.test_deluxe_reference tools.workflows.test_comfy_workflows`
+  passed 285 tests. `bin\validate.cmd --isolated --quick` passed 19/19;
+  a separate schema check accepted a real `poseSource` and rejected an
+  invalid type and path. The scaffold check found 1,011 planned, none
+  missing, with the silk-kiss exception reported. All 121 original no-view
+  prompt bodies matched their saved hashes. No workspaces or generated
+  prompts were changed by these checks. `bin\check.cmd` passed on retry
+  after two unrelated prompt files became accessible; the first attempt's
+  end-of-file hook had encountered transient permission errors. A separate
+  read-only hygiene check covered 1,020 untracked text files.
+
+### Goal and boundaries
+
+Use the component and template lessons from `0_Edit` to give each applicable
+full-body `1_Alpha` recipe a standard A-pose and a three-quarter option, plus
+other suitable studio poses where they serve the family. Preserve the purpose
+of each sub-phase, recognizable facial likeness and a clear studio shot.
+Provide an explicit way to bring longer hair forward over the shoulders when
+that is the selected hairstyle, without assuming all source hair is long or
+overriding an intentionally different identity or preservation choice.
+
+Keep existing variants, files, inputs, generated images, manually selected
+workflows and custom policies. New filenames should describe the phase and
+pose, not use `audition`. Established names need a consumer-aware migration
+before their removal.
+The user asks for **structure and templates**, not a rewrite or wordsmithing
+of instructions inside existing assembly or component JSON files. Prefer
+additive templates, selections and assembly variants; if changing an existing
+JSON instruction or replacing an existing workflow becomes necessary, make
+that a separately reviewed decision. Do not copy all Edit instructions into
+Alpha or treat every family as the same edit. `2_Studies` and later phases
+are impact checks and possible future audits, not implementation scope.
+
+### Inventory and source-chain findings
+
+Counts are a Nov 30 snapshot of parseable, non-archive JSON under
+[`data/art/_sets`](../../data/art/_sets/), grouped by physical phase folder;
+they are not a claim that every card is an appropriate full-body humanoid
+candidate or that every workspace is installed:
+
+| Group | Assemblies in `1_Alpha` | Family coverage and qualification |
+| --- | ---: | --- |
+| Angel Primes | 155 | 44 Prime, 45 Bare/base, 22 Footwear, 44 Outfits; female and male identities differ. |
+| Drakn Sisters | 112 | 22 Prime, 30 Bare/base, 20 Footwear, 40 Outfits. Drakness is also routed to her own workspace. |
+| Sovereign Females | 25 | 2 Prime, 4 Bare/base, 4 Footwear, 15 Outfits; includes existing component-selected pose variants. |
+| Sovereign Males | 2 | Prime and Bare; a planned home, not an installed workspace claim. |
+| Drakn Bound | 10 | Minimal humanoid `stage: pose` X-pose cards at the phase root, not Alpha-chain cards; no selected-photo or installed-home assumption. |
+| Elder Dragons | 10 | Text-to-image dragon X-pose cards, not photo-relative human studio edits; require a separate species-appropriate assessment. |
+
+The comparable `0_Edit` inventory contains 711 assemblies, all selecting
+[`edit-cleanup-human.txt`](../../data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt).
+They all select view, background, lighting, photography, edit task, result
+and likeness; 542 select a camera, and hair policy is chosen where appropriate.
+Its ordered shell allows optional sections, custom anchors, and distinct
+source-preserving versus pose-changing selections. These are selections, not
+evidence of visual success. Reuse their vocabulary and placement rather than
+assuming every Edit selection is suitable for a foundational Alpha image.
+
+Of the physical Alpha inventory, 50 assemblies use the ordered
+[`alpha-reference-human.txt`](../../data/art/_templates/heroes/1_Alpha/alpha-reference-human.txt)
+and explicitly select view, background, lighting, photo style, camera,
+likeness and hair policy. These include the generic Female Prime and Outfits
+and ordered named-character Primes. Its required camera differs from Edit's
+optional camera, its task/result and custom-anchor surfaces differ, and a
+template must actually expose a selected slot. Map those differences rather
+than blindly renaming slots. The other Alpha families still use older shells.
+
+An assembly selects its identity, template, components, output and denoise;
+[`gen_prompt.py`](../../tools/generators/gen_prompt.py) resolves identity
+fields, selected pieces, inheritance and some stage defaults. A short JSON
+is therefore not necessarily a short prompt. Template text, stage defaults,
+identity defaults, literal or overridden slots, inherited pieces, custom
+policies, positive/negative output and engine processing all matter.
+[`art-card.schema.json`](../../data/art/_schema/art-card.schema.json),
+[`art-piece.schema.json`](../../data/art/_schema/art-piece.schema.json) and
+the [art reference](../../data/art/README.md) remain the data contracts.
+Defaults apply only when the relevant token is exposed; background is already
+a component even in the old pose template, but photography, pose, face and
+some framing instructions remain static there.
+
+[`scaffold_hero_core.py`](../../tools/generators/scaffold_hero_core.py) creates
+the baseline Prime/Bare/Footwear recipes; the shared Writer skips existing
+paths and outputs. [`scaffold_first_shots.py`](../../tools/generators/scaffold_first_shots.py)
+adds missing female first-shot bases and writes by default; `--check` is its
+read-only listing. Neither migrates existing cards. A change to scaffolder
+defaults is not a migration of existing assemblies.
+
+### Sub-phase assessment and pose coverage
+
+| Family | Current intent and constraint | Proposed coverage and input |
+| --- | --- | --- |
+| `1_Prime` | Photo-to-foundation: the legacy female and male shells force square A-poses, full-body photography and a new hairstyle. Ordered Prime supports selected view and studio pieces. | Keep every existing baseline. Add a named three-quarter counterpart for each applicable Prime recipe, with standard A-pose retained or added where absent. Select photo or an explicitly chosen generated reference; do not silently repoint the baseline. |
+| `2_Bare` and photo-first bases | Legacy Bare modifies a selected Prime and explicitly keeps its face, pose, framing and studio. First-shot neutral/base variants instead build directly from a photo and hard-code a square A-pose. Preserve-prime and legacy Bare have different identity policies. | Provide A and three-quarter paths for each applicable full-body result. For a preservation edit, select the matching posed Prime as input and preserve that pose; a filename alone cannot create it. For photo-first bases, create independently selected pose variants. Preserve each recipe's result and identity intent, and do not assume Bare is a mandatory step for all branches. |
+| `3_Footwear` | Legacy Barefoot/Heels reuse the pose-construction template; newer footwear alternatives preserve a selected Prime, outfit and pose with a small foot adjustment. | Offer corresponding A and three-quarter results where footwear and input permit. Prefer pose-preserving edits of the chosen appropriate source rather than reconstructing pose; test flat-foot instructions against heels and other shoe pieces. Do not assume the same Bare or Prime filename contains both poses. |
+| `4_Outfits` | Generic outfit adaptations can build from a photo; older celestial edits preserve a selected Prime and have a special input rule. Current generic recipes include A, grounded, relaxed and other poses. | Inventory every full-body outfit recipe and add the missing A/three-quarter counterpart without replacing intentional pose-specific recipes. Source-preserving or Prime-fed recipes must retain the intended selected input, clothing and identity semantics. Consider other existing studio poses only where compatible with the outfit and framing. |
+| Phase-root Bound and dragon X-pose | Bound uses `stage: pose` and the shared male human shell; dragons use a distinct text-to-image template and identity. | Inventory and report explicit inclusion/exception per recipe; do not force a photo-input or human hairstyle on dragons. Bound variants require a supported pose-stage route and an available input/home before rollout. Species-specific design and installation are separately gated. |
+
+For each applicable full-body assembly, build a **recipe-to-variant matrix**
+with source path, family, original input intent, result, identity/hair policy,
+existing A and three-quarter outputs, missing counterpart, applicable extra
+poses and reason for every exception. Existing alternate poses do not
+automatically count as the matching counterpart to a different outfit or
+result. Treat preserving a selected three-quarter source and actively
+constructing a three-quarter pose as different operations. List all proposed
+new paths and collisions before writing; no unsupported blanket cross-product
+or silently skipped family.
+
+[`standing-a-pose.json`](../../data/art/studio/views/body/standing-a-pose.json),
+[`grounded-three-quarter.json`](../../data/art/studio/views/body/grounded-three-quarter.json),
+[`relaxed-three-quarter.json`](../../data/art/studio/views/body/relaxed-three-quarter.json)
+and the Edit pose selections are reusable starting points. Their hand, leg,
+camera, framing and negatives differ. Grounded currently demands both feet
+flat and bans a raised heel, while the
+[workflow runbook](../../workflows/README.md#shared-clothed-edit-recipes)
+records that a lifted heel is acceptable for the referenced comparisons.
+Do not silently treat that exact-contact wording as a visual acceptance
+requirement; choose or design compatible pieces and review the result.
+Additional relaxed/front or other studio options should be explicitly selected,
+not imposed on every card or treated as a substitute for the requested pair.
+
+### Likeness, hair and studio component map
+
+| Concern | Current evidence | Proposed Alpha treatment |
+| --- | --- | --- |
+| Facial likeness | Edit selects source-relative likeness components; legacy Alpha writes its own face instruction. [Prime input guide](../art/prime-flows.md) notes FireRed's separate face lock. | Select an explicit face-preservation piece in each new compatible shell; retain distinct deliberate eye, skin, body and hair changes. Do not promise exact face reconstruction, especially where a source is partial. Compare Qwen and FireRed with actual fixed inputs. |
+| Identity and hair | Legacy `HAIR_ESTABLISH` resolves identity color/style; [the Sister style](../../data/art/races/human/cosmetics/hair/down/center-part-natural.json) already specifies hair forward. The ordered [swept-reference piece](../../data/art/reference/appearance/hair-down-swept-reference.json) inherits [forward placement](../../data/art/reference/appearance/hair-down-reference.json). Other cards preserve incoming hair or select identity `HAIRSTYLE`; these are not equivalent. | Map source-preserve versus identity color, style, texture, length and placement separately. Reuse or extend compatible pieces so longer hair can fall forward and remain visible without covering the face. Respect short hair and intentional updos; a preservation-only edit should not silently restyle hair. Compare generated positive and negative instructions for conflicts. |
+| View and framing | Edit and ordered Alpha select `VIEW` and camera independently; the old pose shell hard-codes an A-pose and full-body photo text. | Use a selected compatible view plus full-figure camera/framing; avoid contradictory square-facing, fixed hand/foot and pose-specific negatives. Keep the face visible and head-to-feet framing where intended. |
+| Backdrop and light | Edit selects separate background and light; legacy default [grey-even](../../data/art/backgrounds/studio/grey-even.json) bundles studio background and lighting. Some preservation edits say to retain a grey setting. | For creation variants select background and lighting independently; for preservation edits preserve the actual selected source setting unless an explicit change is intended. Review bundled pieces before layering separate light. Changes to a shared piece only affect cards which select or inherit it and are regenerated. |
+| Photo style and camera | Edit uses [beauty photography](../../data/art/studio/photography/beauty-85mm.json) and selects a framing where needed; legacy shells hard-code lens and photography. | Move reusable production details behind selectable slots in new or safely migrated shells. Audit overlap between photo-style lens and camera/framing so they do not conflict. Keep phase-specific edit/result drivers in templates. |
+| Anchors and negatives | Edit and ordered Alpha support different optional/custom sections; exact component-negative deduplication is limited to those two templates. Legacy static negatives can contradict other poses. | Compare resolved positive and negative output, explicit custom anchors, empty optional slots and ordering. Use concise, targeted negatives and test semantic cues rather than exact editable prose. |
+
+The FireRed [face-lock fragment](../../data/art/_templates/heroes/1_Alpha/firered-prime-face-lock.txt)
+is prepended by [`engine_prompt`](../../tools/workflows/comfy_workflows.py)
+for FireRed Alpha stems containing `_Alpha_1_Prime`. At audit time it asked
+for a square-facing head and full-body framing; it now retains likeness in
+the selected pose. New three-quarter workflows must
+be checked **after engine transformation**, not just as generated text:
+an engine-specific instruction can conflict with a chosen view. Existing
+graphs remain unchanged until separately regenerated and deployed.
+
+### Old or potentially unused material: candidates, not deletion authority
+
+The following inventory checks direct repository assembly references and
+identified code/configuration consumers; it does not prove that private,
+installed, manually selected or frozen workflows have no dependencies.
+
+| Item | Observed use | Disposition before any cleanup |
+| --- | --- | --- |
+| [female pose template](../../data/art/_templates/heroes/1_Alpha/pose-female-human.txt) and [male pose template](../../data/art/_templates/heroes/1_Alpha/pose-male-human.txt) | Female: 67 `alpha` and 465 `pose` cards; male: 12 `alpha` and 111 `pose` cards, including Bound. | **In use**, including Layers and phase-root poses. Do not globally change or retire for Alpha-only work. |
+| [Prime outfit reference template](../../data/art/_templates/heroes/1_Alpha/prime-outfit-reference-human.txt) | Zero direct `_sets` assembly references in this snapshot; the [workflow runbook](../../workflows/README.md) still describes it. | Candidate for a full reference and compatibility audit, not removal. Frozen shared recipes bind retained generated Prime outfit prompts through [reference_prompt_bindings.py](../../tools/generators/reference_prompt_bindings.py); those prompts and existing recipe IDs need their own provenance and consumer checks. |
+| [FireRed face-lock fragment](../../data/art/_templates/heroes/1_Alpha/firered-prime-face-lock.txt) | Zero assembly references, but configured in [workspaces.json](../../workflows/workspaces.json) and read by workflow generation. | **In use**; not an orphan template. |
+| [Bare preserve-Prime shell](../../data/art/_templates/heroes/1_Alpha/bare-preserve-prime-human.txt), [footwear preservation shell](../../data/art/_templates/heroes/1_Alpha/footwear-preserve-reference-human.txt) and [celestial experiment shell](../../data/art/_templates/heroes/1_Alpha/experiments/celestial-experiment-human.txt) | One, two and four direct Alpha assemblies respectively. | Low usage is not unused. Retain the distinct preservation and input semantics. |
+| [first-shot base templates](../../data/art/_templates/heroes/1_Alpha/experiments/) | 22 assemblies each for neutral and bare bases, plus active scaffolder references. | **In use**. P8 owns any later retirement after replacement, reference mapping and acceptance; do not follow the scaffolder's old winner/removal narrative as current authority. |
+| [relaxed front staggered piece](../../data/art/studio/views/body/relaxed-front-staggered.json) | No literal assembly reference found in the non-archive set inventory; it extends another view. | A possible reusable front/weight-shift option, not proven dead. Check indirect references, recipes and tests before classifying it. |
+| [hair-down base pieces](../../data/art/reference/appearance/hair-down-natural.json) | No direct assembly selection of the base files, but the swept reference extends them and is selected by 37 set assemblies. | **In use indirectly** through `extends`; do not delete as apparently unreferenced JSON. |
+
+Before any later retirement, inventory direct and indirect `extends`/`includes`
+references, generator defaults and scaffolders, tests, documentation,
+retained prompts, recipe bindings, curated/manual workflows, installed homes,
+frozen batches and selected inputs. Record exact coverage and gaps, verify
+replacement and recovery, then seek separate authorization. No source or
+generated files are removed by this audit.
+
+### Implementation sequence and measurable exit
+
+1. **WFA1 + P14/P15: bind and classify.** Re-inventory all physical
+   `1_Alpha` JSON and templates at implementation revision; compare representative
+   `0_Edit` source selections, identity types and inherited components.
+   Produce the recipe-to-variant matrix above, including Bound/dragon exceptions,
+   A/three-quarter pair status, requested result, source role, face and hair
+   choice, optional extra poses, custom policies and output paths. Record
+   conflicts, unknowns and frozen references without editing existing wording.
+2. **P15/P16: structure pilot.** Design additive, phase-specific shells and
+   component selections using the existing schema and Edit vocabulary. Pilot
+   generic Female, a named female identity and a male adaptive identity across
+   Prime, photo-first base, a preserve-input Bare/Footwear case and Outfits.
+   Keep A and three-quarter comparisons matched in identity, result, studio
+   and input intent except for the pose. Explicitly document any family that
+   cannot use a given pose or piece. Avoid invented default values or globally
+   changing shared legacy templates.
+3. **P16 + WFA1: repeat-safe coverage.** After pilot review, add eligible
+   variants for each covered recipe and group through a supported, documented
+   preview/check/apply workflow. Preview must show exact source, new JSON,
+   prompt/workflow destinations, pose, input role and collisions; applying
+   twice must not rewrite existing cards or duplicate outputs. Test
+   [`art_layout.family`](../../tools/generators/art_layout.py) and output
+   naming: current suffix-sensitive routing can misclassify a newly suffixed
+   footwear/base variant. New IDs and output stems must be unique and land in
+   the intended family; preserve existing reference prompt bindings.
+4. **P11 + WFA1: preserve input routing.** Test photo, Prime and Bare roles,
+   exact workflow overrides, the celestial exception and chosen alternate
+   inputs in [workspaces.json](../../workflows/workspaces.json). A role names
+   a configured file; it does not automatically select the corresponding
+   A/three-quarter render. Preserve workspace-selected inputs and support
+   deliberate user selection without replacing defaults.
+5. **P16: validate before publication.** Fixture-render into isolated
+   ignored scratch, not live prompt locations; the generator's normal
+   `generate` writes output. Test resolved slot presence/order, inherited
+   forward-hair selection, short/preserved-hair alternatives, distinct identities,
+   face and intended changes, selected/omitted slots, compatible negative
+   terms, custom anchors, full-body framing, unique destinations, male and
+   female behavior, both engines' final prompts, and no unrelated legacy
+   output changes. Test the coverage matrix: every applicable existing
+   full-body recipe has the requested A/three-quarter pair or a documented
+   reviewed exception. Favor structure and stable semantic cues over exact
+   user-editable wording. Run focused generator/workflow tests, data checks
+   and the quality gates required for any schema/validator changes.
+6. **P6 / release gates:** inspect a bounded sample with chosen full- and
+   partial-body inputs and record input, model, seed, denoise, prompt and
+   output version. Compare likeness, hair placement, pose, face visibility,
+   full-body framing and intended identity/outfit. Generated, deployed,
+   rendered and human-accepted are separate states. Preview deployment and
+   retain workspace-local recovery before any separately authorized publish;
+   do not install to planned homes or alter images/selections implicitly.
+   Review later phases only after this Alpha work and its impact evidence.
+
 ## Nov 27 cross-set parity expansion
 
 **Status:** generated and deployed, not rendered or visually accepted. The user
@@ -2419,9 +3219,11 @@ Preserve supported wording/order unless a contradiction, explicit exclusion
 or user-reviewed A/B result justifies a documented deviation. The accepted
 three-quarter views are additional Prime variants, not replacements for the
 manual A-pose, and Deluxe remains the scene-based family.
-Existing non-explicit/reference safety boundaries still apply: real-person
-clothing removal and explicit sexual instructions remain excluded, recorded
-as exclusions rather than silently described as exact migrations.
+At this checkpoint, real-person clothing removal and explicit sexual
+instructions were excluded, recorded as exclusions rather than silently
+described as exact migrations. The later
+[Dec 1 decision](#qa-decisions) permits non-explicit outfit adaptations while
+continuing to exclude explicit anatomical instructions.
 
 ### Observed data/wording gap
 
@@ -3180,4 +3982,220 @@ I like the proposal in general, but let's create a new 0_Edit/0b_Background/ xxx
 
 Can you help me construct some of the custom policies in a way that adapt the workflow in the sense of how we normally are doing things for the background, like changing camera angle, lighting, body, etc.... filling in each custom policy so I can see how it chanes from the original background.  Maybe hair color, body shape, skin tone.   So it's not just a blank slate for me.  Basically transforming things from the normal workflow to something we want to adjust, what she's holding, maybe applying new attributes.  Basically, how the custom policies can transform the image.  Take each one and put in some example that helps me figure it out.  Then, I'd also like to figure out how that applies to 1_Prime and future phases.   I just need to see how each custom tag can be applied in all stages.  Not just a policy for edit, but overall.  I know we focused on edit, but my mind wants to see the lager implication of how it all fits together and so if I want a standard policy to apply beyond edit, how does that work.  Say, I want the standard body details, skin tone or additional eye liner to be applied across multiple characters and not have to repeat it.  How do I do that?  For now, the policies seems to be in edits, but I also want to see the larger set.  While I appreciate we focus on edits as that's where I likely enforce most of them.  How does the framework look when I want to force or drive things in all the later phase?  Please implement that full stack on all phase and then I can review tomorrow.  I just want to see how it applies beyond edit and to any tag or attribute in the schema.
 ````
+<!-- markdownlint-enable MD013 -->
+
+## Nov 30 Alpha audit and plan direction - verbatim chat
+
+Coverage: the [Alpha structure and pose audit and plan](#nov-30-alpha-structure-and-pose-audit-and-plan)
+maps this request to WFA1, P11, P14-P16, P6 and P8. Repository variants are
+implemented; visual acceptance and deployment remain separate.
+
+<!-- markdownlint-disable MD013 -->
+```text
+We don't need to use the word audition in the actual filenames, but I like the idea of keeping the ones that exist, but wanting to make sure that in 1_Alpha we are allowing for hairstyle to indicate pulled forward over the shoulders instead of it falling behind - I think it might happen in some in 1_Alpha, but not all.  Ideally each of the ones that are doing a full body shot would provide the standard (which is the a-pose) as well as a three-quarter.txt version of the same.  I do think that we might want to adjust components instead of having the camera, background, etc.. buried in the templates - since we not have those components that we did not have in the past.  So there is some work to do so that if I adjust the re-usable camera, color of the studio background, etc... it's not hidden away in the templates.  The templates have a few things in them as drivers - but many things should come from components.  Does that make sense in trying to adapt and move things ahead.  So - if you sould do the work on 1_Alpha to add in both 3/4 versions and any other standard studio pose in all the sub-phases where it makes sense, then I can get proper version - basically that allows for those key generated images to be correct.  One main thing is to ensure we express the key things around keeping likeness for face, and getting the proper studio shot.  Yes, some of the 1_Alpha are applying the characteristics of the character to adapt some things, but not all of them drive at things like hairstyle or maybe I missed where that happens.  What I am noticing is that the 0_Edit versions are doing a better job at keeping the likeness and generating images in poses that look more like the original.  I understand when we change hair color, body shape, etc... that things won't be exact - but I feel like we need to take what we learned in 0_Edit and added new components and apply those forward, but keep with the focus that in 1_Alpha it's all about trying to generate the key images we'll use for all future stages.  So getting it right is important.  Can you do a deep audit, come up with a plan for what we need to do and write that up in docs/plans for improving the 1_Alpha series and we'll then figure out if we need to do the same for any other future phases as well.  Also, if there are fragments of older .json files or templates no longer used - add a section in the audit about those as we might clean-up things that aren't actually used any more.  I'm heading to bed - I'll see you later.  The focus here is on the templates and the main .json data that go along with them - not updating instructions in existing .json data files or even worrying about the contents.  It's more about getting the structure of the 1_Alpha and the templates updated so we can support this ability to have more poses.
+
+Comparing things to 0_Edit is the best way to understand what all the new components are that were built for the studio pieces and poses.  That's where we refined out approach on components and templates.  There's still work to do there - but we can take what we learned and push that into 1_Alpha and still stick with the purpose and intent of each of the sub-phases in 1_Alpha
+
+I am fine with you moving ahead with additions and changes as long as for each of the sub-phases the goals are clear.  In 1_Alpha we do want to keep the face - which I guess is why the firered had a lock, but ideally in all the 1_Alpha there is an emphasis on keeping the face likeness and if we aren't forcing hairstyle, we express to keep existing as well.  It all depends on whether the hair coloring we provide also includes a hairstyle or not.  I think the intention was that we would be specifying a unique hairstyle from the main character art - but maybe I just didn't see that coming through or we missed that.  We just need to ensure that in 1_Alpha we have enough tags in the templates to get all the things we want from the character as well as re-usable poses, camera, background and etc all pushed forward and we take things out of the template .txt files that can be re-usable across all phases.  So you can adjust the template .txt files instead of creating new so we can also focus the templates on being specific to each purpose and unique where truly needed or re-used and leverage components.  You have my full permission to go ahead with the changes since our previous work is committed and pushed and we can track what these changes will be prior to accepting them all.
+
+I like the updates, just wondering if we can simplify and shorten some of the names as it has a side-effect of making file names much longer.  So having some of the files more concise names is something I wanted to do and we can explain in the top of the .json files what they are for.  That could apply even to other existing .json files where the names are quite long.  But there is a naming convention for how the first portions of the names align with placement in the directories and the trailing portion is what extends the filenames.  Does that make since in helping me simplify this as well - and if you see other ones in the same phases with long names we can adjust those and maybe we define a new standard for shorter convention that still makes sense?  I'm also wondering about the face-lock and whether it should only be fire-red or if that's more a universal thing for the phase and the photo shots we're generating?  Basically, taking learnings from other things we're doing and making sure they are re-usable and not specific to a phase, ai model or template is important.  While there may be select cases for that - our standards are re-use and consistency and reducing unnecessary duplication or splitting.
+
+I'm also thinking the legacy A-Pose could have one foot slightly forward?  one knee bent or maybe just a shifted weight?  Giving the AI model just a bit more flexibility in how it chooses to render things?  While that might make a good straight shot, I feel like we lose some aspects even with that pose.  Just more things to think about - but I like how we're expanding on the universe.  I'd also like one last pass to look for workflows or templates that are essentially duplicates of each other as well.  Just more things to keep adding to your list, I'll review the final decisions you make and if you have more recommendations that align with this train of thought, feel free to expand on the universe of workflows and/or remember to call out things we can look to sunset and remove.  Simplification, re-use, concise filenames where possible.  All key themes you can see emerging as the maintenance of things long term is important and ensuring that when we want to introduce a new "crouch" to things like 1_Alpha that it's a simple approach of re-using existing crouch pose and adding the respective .json data files with proper inputs to make it easy.  Ultimately, I feel like I need to build a better system just to manage it all - but for now we do it the way we're doing it.  So keep up the good work and provide me the final recap of what you have accomplished.  Ensure all docs/plans are updated and let me know any other remaininig items we still need to work on.  I can do validation and verification of the workflows when we re-generate and publish them to the workspaces.
+
+I did want to see both 3q variations of poses the 3qr(relaxed) and 3qg(grounded) and now a crouch and we don't need -pose in there, coming up with a convention where we just state the pose abbreviation or word at the end and don't need to use the word -pose will help as well.  Basically anything named the same and has the suffix that becomes standard will be well-known.  One last thing, now I'm leaving so get it all done and I'll see you tomorrow.
+
+There's also a place where -audition was put into the names and that's probably overkill as well.  Basically that's the look across the names where we can simplify as a whole.  Now that's my last and I really am leaving.  See you tomorrow.  Don't forget the entire scope of our work.
+
+What does "Select an incoming full-body grounded three-quarter reference; preserve its pose." in the files - some have a view compontent and I guess I am confused when I see this as the source posse instead of picking a .json file that explains the pose.
+
+Well, what we want if we're enforcing a pose is to drive that pose - so the previous template may have been a mistake or not what we were thinking about accomplishing.  I would want anything where we are driving a pose to have the right tags and re-usable .json files in place.  At one point, I thought those templates did specify a standard A-pose, but maybe that's where some templates fell behind and we're now catching up to make them all better in 1_Alpha.  I hope that makes sense in how 1_Alpha can take raw images and/or images from a previous step - so we can't always assume a pose it kept - unless we want a variation that just keeps the pose and we then support apose, 3qr, 3qg and crouch.
+
+Is the prime outfit template suitable and aligned with how all the other templates are aligned and proper order of items?  It likely could be - just one more thing to audit in all templates for 1_Alpha.  I know sometimes we have the keywords ahead of the tags and other times w we don't.  When it's required, normally the keywords were in the template.  So that's just a few final pieces to audit for quality and consistency in our work.  Ordering of items matters a lot and that's one key thing I have learned and sometimes why things are duplicated slightly to re-enforce specific aspects in a final prompt when there are a lot of words/tokens in the prompt.
+
+Our tests of the prompts has too many assumptions about the exact statements in the prompts and should be more generalized - that's something that I stumbled on earlier in terms of it looking for too much specific wording in cases and then failing when we make updates.  So - if you see obvious places where we need to relax on specific phrases and allow for things to be added more dynamically that'll be important in the long run.  Does that also make sense in the prompt gen tests?  That's a touch of clean-up you can do as well.
+
+They should be focused on testing the features and not as much specific content that's included in .json files directly.  Because the .json files are data and not "code" and will be edited by hand over time.  this applies to more than 1_Alpha - it's really all the prompt gen tests.  Otherwise, the tests are "fixed" to current .json data set.
+```
+<!-- markdownlint-enable MD013 -->
+
+## Alpha folder organization request - verbatim chat
+
+Coverage: [Alpha folder organization follow-up](#alpha-folder-organization-follow-up)
+maps the moves, outfit examples, scaffolding and remaining workspace gates.
+
+<!-- markdownlint-disable MD013 -->
+```text
+I have a few things I would like moved before we proceed - I would like the 1_Prime prime-ordered variations moved into 1_Prime/ordered directory since.  I would also like the 2_Bare preserve-prime moved into 2_Bare/preserve and remove the -prime from the filename -preserve is enough.  I would like the 3_Footwear to have a barefoot and heels subdirectories and move the files into respective location.  I would like 4_Outfits/celestial to be organized with subdirectories as well.  Could we also add a few other types of outfits and get them organized as well?  That will help reduce the clutter in viewing the workflows in ComfyUI.  I may have further organizational things to do later on, but this is first pass we can do quickly and ensure any scaffolding and all the links for any processing the files is corrected.
+```
+<!-- markdownlint-enable MD013 -->
+
+## Dec 1 Edit series consistency - verbatim feedback
+
+The [review and proposed sequence](#dec-1-edit-series-consistency-review)
+maps this source to existing owners. Trailing whitespace is normalized here;
+the original remains review-pending and unchanged.
+
+<!-- markdownlint-disable MD013 -->
+````text
+# Edit Series Consistency
+
+I want to circle back on the workflows for the 0_Edit phase and ensure we have consistency in how those are organized and what the purpose of each -xxxx workflow is supposed to be doing in each series.
+
+## 0_Edit/background
+
+The purpose of this series is to remove the background, logos, accessories and such from the images.
+
+- edit-background: is supposed to remove the background, logos, accessories, and any other unwanted elements from the images.  Not apply any characteristics
+- edit-background-bust: applies just the bust enhancment on top of the background
+- edit-background-basic: applies some basic character attributes on top of the standard background (this should also include bust)
+- edit-background-enhance: should apply the full set of character enhancements on top of the background
+- edit-background-plus: adapts the outfit on top of all the other enhancements
+- edit-background-custom: this one should be there for me to have custom control over the background, edit_task, result and wearing items.
+
+## 0_Edit/cleanup
+
+This should have the same sort of series as the background, but extends the background to the full image and focus just on removing unwanted elements from the images without adding any new characteristics or enhancements.
+
+- edit-cleanup: removes unwanted elements from the images without adding any new characteristics
+- edit-cleanup-bust: removes unwanted elements while applying just the bust enhancement
+- edit-cleanup-basic: removes unwanted elements while applying some basic character attributes
+- edit-cleanup-enhance: removes unwanted elements while applying the full set of character enhancements
+- edit-cleanup-plus: removes unwanted elements while adapting the outfit on top of all the other enhancements
+- edit-cleanup-custom: this one should be there for me to have custom control over the background, edit_task, result and wearing items.
+
+## 0_Edit/enhance
+
+This series should also extend the background and should focus on enhancing the images with various character attributes and improvements, without necessarily removing unwanted elements.  This one also focuses on enhancing and adapting the outfit on top of the existing image.
+
+- edit-enhance: applies the full set of character enhancements to the images
+- edit-enhance-bust: applies just the bust enhancement on top of the base image
+- edit-enhance-basic: applies some basic character attributes on top of the base image
+- edit-enhance-plus: adapts the outfit on top of all the other enhancements
+- edit-enhance-custom: this one should be there for me to have custom control over the background, edit_task, result and wearing items.
+
+## 0_Edit/full
+
+This is one that provides a full head-to-toe version of the character and should also have the same sub-series as the others in terms of what enhancements, body and other attributes are applied.
+
+- edit-full: applies the full set of character enhancements to the full image
+- edit-full-bust: applies just the bust enhancement on top of the full image
+- edit-full-basic: applies some basic character attributes on top of the full image
+- edit-full-plus: adapts the outfit on top of all the other enhancements
+- edit-full-custom: this one should be there for me to have custom control over the background, edit_task, result and wearing items.
+- edit-full-enhance: applies the full set of character enhancements on top of the full image
+
+## 0_Edit/deluxe
+
+This series is intended to take the character into a series of real-world poses in a bedroom setting, so I think what needs to happen here is not to use the same outfit, like we're doing - but to have an adaptation for wearing a modified version of the outfit in some sort of various set of changes in each of the deluxe workflows.  It should also be applying the full set of enhancements to each of the images in the series.  It doesn't need all the variations.
+
+Each should have their own edit_task, result and wearing that adapts the existing outfit and uses the same fabric to construct a new an appropriate outfit for the setting.  Some can be a bra and panties set, others can be nightwear or casual indoor clothing, depending on the specific deluxe workflow.  Maybe some have a bikini if we're going for a more playful or summer-themed setting.  Others can be more intimate and romantic and others can be different times of year or day.  Morning robe or evening gown can also be considered depending on the context.  There are quite a few flows and being able to see just how the images can be modified will be useful in helping overall.
+
+We should also ensure that the background also leverages the existing background to help construct the theme for the setting as well.  That includes whether it's night or day or the window has a view of the existing background or other things we can do to make it so it's not just a basic and bland setting.
+
+This one will need more discussion potentially or a more of a proposal.
+
+## 0_Edit/pose
+
+This one just has a few simple poses and we probably need to think more about how this series is rendered and aligns to the previous items.  It's intended to show more of a few basic poses during edit and it should be leveraging the existing background and also applying the full set of enhancements to the character in all poses.  It's similar to deluxe, but focuses more on the variety of poses rather than the setting and pose adaptations.
+
+## Additionally
+
+Given these focal areas, I think each of the series should have their own set of edit_task, result and wearing items and for now can simply extend some shared ones, but that gives me the opportunity to later on replace them with appropriate wording.
+
+Basically each one should be setup to allow me to have full control over the background, edit_task, result and wearing items, so that I can adapt the character and setting appropriately for each series.
+
+Does this all make sense?   Consistency and flexibility in each of those areas will help me figure out how to get the images into the pipeline that might not be quite ready to go there directly.  Sometimes removing the background helps, sometimes just cleaning things up helps and other times I need to render a full version if it's just a head-shot and then get it ready.
+
+## Final
+
+In all of these 0_Edit we need to ensure that we force and maintain the likeness so that we don't accidentally alter the face while doing the other items.  So we need to confirm that is in place as well because even changing the hair and other aspects could alter the face and we don't want to do that.
+````
+
+### Related chat
+
+```text
+Please review the feedback on the edit_series_consistency.md and once we're done with all that work and any q&a we can generate and re-publish and audit the workspaces looking for orphaned workflows that were pre-existing or manually created.
+
+What is in background is close - but not exactly perfect.  If you have questions - stop and ask and let me know what the docs/plans are for this work ahead of starting it.
+
+Basic should focus on the basic attributes of the character, hair color, eyes, skin, bust.  But not all other body/figure aspects that are eventually provided in the 1_Prime.  The focus of edit is to try and edit things without totally transforming the person in the image.  I think that in the background we do have that -basic close, but it's not applying bust.
+
+Enhance was intended to include more of the figure that would come in 1_Alpha, but was focused on the existing pose, scene, etc... so, in background, cleanup and enhance it should be trying to force/keep the existing pose.  Sometimes it might expand the framing of the person - but it need to ensure it expands it in the same pose, not a new or generic pose.  So, an enhance is trying add more of the figure and characteristics of the person.  A generic female is appropriate for the basic female set, but for all real characters it should use their body art files.
+
+Yes, the standard edit-full shouldn't apply the characteristics and is just taking the incoming image and making it a full view and expanding the pose for head-to-toe view, so even a headshot in this case should expand to full.  So in those cases referencing the full head to to view of a person is fine, but also trying to get the model to expand the background and appropraite pose to align is important.  It's not doing that in current state.
+
+Ideally it each of the -xxxxx variations should be applying the characteristics from the character and not preseerving the images.  The standard (non -xxxx) variants should be trying to keep the existing characteristics.  That's the same for each and  should be the same with standard background and cleanup (without the -xxxxx).  It's the -xxxx versions that apply the characteristics in small and incremental chunks - if that makes sense.  Even standard enhance should do that, but also apply the outfit enhancements (that we need to work on) - making the outfit contoured and changing or removing outer jackets and such.  Basically enhance is trying to get to a point where we're seeing more of the figure and not having outerwear.  So in this phase we're trying to see more about what that image will render to as we adapt the clothing.
+
+preserve
+
+We can make that outfit treatment more refine and align to how all others work - maybe it's a more standard two-piece string bikini outfit that shows off the person for all -plus variations.  Where the other enhancements are focused on contour, jackets, etc... but in all -plus we're trying to get a better visual of the character in the context of their existing background, backdrop, pose, etc... and each one is focused on how it manages that background and environment.
+
+gender_appropriate
+
+Oh - and plus should retain existing fabric not invent something new
+
+I guess in that case - we can let the model choose what it does rather trying to force something.  In most cases there is a shoulder that shows some fabric - so it can then choose that color to use.  I normally don't have pure head-shots that are face only without any fabric.
+
+Maybe the statements in Azaline need to be adapted so it's not relying on the incoming photo, but does define colors -that's a gap in how Azaline is constructed if it's not specific enough to apply colors.  Not sure why I put it that way - maybe it's because I like the person and didn't know how to describe the colors and highlights - so we should just pick something that alignes with Azaline as the character and color scheme.
+
+use_listed
+
+same_rule
+
+approve
+
+chest_only
+
+Same level as we're doing for females in terms of the figure and such.  Parallel
+
+full_figure
+
+adapt
+
+replace
+
+Yes, 0_Edit/xxxx should have a pre-defined -custom and setup with the proper placeholder .json files.  I believe in the custom approach the .json can either extend and append or override - we just need to make sure it's clear in any custom what we're doing.  So we can put in something that's interesting - like making someone hold a coffee cup, wine glass or whatever I want to see them doing in the -custom variant.
+
+You can start and we can go through more Q&A if you run into issues or questions while we go.  This is a bit of an overhaul on the 0_Edit (I understand it's a big update) so feel free to pause and ask questions if necessary to continue.  Otherwise, let's get going.
+
+Give me a specific example of the conflict so I'm more clear.  The goal is that in 0_Edit should be more focused on existing real-person and adapting their existing outfit and not totally transforming it with the character attributes.  But I need a concrete example.
+
+Well - in plus where I said it should be a bikini in the same fabric that is an adaptation of the existing.  So it's fine to adapt the outfit, remove the jacket, make it contoured and other effects in those items.  So we don't take it directly from the image as we progress through the variations.
+
+What do you mean about revealing?
+
+update_nonexplicit
+
+It's more about ensuring you describe the adaptation in a way that the model knows how to get to the final outfit based on the original.  If I just stay a bikini - it picks a color randomly - but if it's a two-piece string bikini or bralet and panties or whatver, but indicate to use the existing fabric then it will automatically get to that outfit without having to be explicit about "removal" of items.  It's about the positive statements about what we want to do.
+
+As you can see - we're already doing that ... but it wasn't a string bikini, but that's where we can define more clothing options that preserve the fabric.
+
+Character data is maintained by hand and shouldn't be added into new .json files, so I'm unclear what the issue is within the framework of how it all works together.  All the new .json files shouldn't include explicit details or be copying what is in a character already defined.
+
+That's the way the process is supposed to work in terms of creating the framework for how the assembly is done and managed separately.  We took time to draft those boundaries up in how the separation of responsibilities was working and this awas part of our working agreement in terms of how you create the structures and any pre-defined and hand curated .json files aren't something you touch or edit but flow throught the system.
+
+I expect all the templates and files to use existing character fields because even if you split them up, eventually they'd be referenced in a flow so the outcome is always the same.  The dividing line was that you can build the framework and setup all the pieces and it was up to me to deal with hand-curating the character fields.  If you setup a new character you'd not include those details and I'd have to hand-edit it later.  Which is what I did do as we agreed in previous chat and not those fields are part of the art system.  Either way, the system was designed to keep the separation of this specific issue in mind when generating new _sets and workflows as you as the AI are never writing those details specifically.
+
+Ok so where are we at now?
+
+Does the scaffolding create all the items in the _sets or how are all those created and pulled together?  That was also something that I was always unclear on.  I see the sovereign-females _set is updated, but how does that expand to all sets - yet still allowing me to manage the hand curated character definitions.
+
+I think that's the right next step and then we can generate and publish and I'll pull up the workspaces and verify.
+
+Is there a consistency issue in the generic female character definition from the assigned characters that needs to be re-aligned during this process to ensure the templates and how the images work are consistent across sets?
+
+Let's expand the pattern of the 0_Edit to all the defined characters, I still don't see the complete set in angel-primes and other sets.
+
+If you have to replace existing to get them to align to the new approach that's fine.  We need consistency in all the sets
+
+as long as it relies on the character definitions for their specific details
+
+It's likely our testing is too tightly coupled to specific text in .json data files and that's an issue we found in the past that we need to adjust the tests to not focus on the .json data contents as much as the structure of the output.
+
+There is a lot of fixed prose that was buried into the tests - which at the time was fine, but for long term it's too fragile.
+
+The only way that prose would be right for tests is if we have test or mock data that we're using and not live data files that can change as we review prompts.  So maybe it's the way we are "testing" that eventually needs more work - but that can be another day.  For now, we just adjust how we're doing the tests and prose it's looking for to focus on structure and such.
+
+From a deployment perspective, you can override anything I was working on locally in the workspaces - as long as there is a tmp backup to recover from.
+```
 <!-- markdownlint-enable MD013 -->

@@ -139,6 +139,16 @@ explicit developer choices. No tests were removed and no unrun suite is
 reported as passed. Real inference/visual acceptance and full performance
 campaigns remain local operational acceptance, not routine CI.
 
+### Prompt-generation tests
+
+Across phases, test component selection, substitution, ordering, optional
+sections, negatives and preservation behavior with controlled fixtures.
+Integration tests may check that the currently selected data renders, but
+should not freeze hand-edited JSON descriptions or assume different
+assemblies remain text-identical. Use exact strings for controlled fixture
+values and deliberate same-input compatibility checks, not as snapshots of
+editable art direction.
+
 ### Test scratch
 
 The test launchers (`validate`, `test`, `check`) scope `TEMP`, `TMP`, and

@@ -1,0 +1,17 @@
+{
+  "artId": "nyxene-alpha-bare-base-crouch",
+  "notes": "Crouch variant of data/art/_sets/angel-primes/female/nyxene/1_Alpha/2_Bare/bare-base/nyxene-alpha-bare-base.json.",
+  "poseSource": "data/art/_sets/angel-primes/female/nyxene/1_Alpha/2_Bare/bare-base/nyxene-alpha-bare-base.json",
+  "kind": "base-set",
+  "stage": "alpha",
+  "heroArt": "data/art/heroes/angel-primes/female/nyxene.json",
+  "template": "data/art/_templates/heroes/1_Alpha/experiments/base-bare-human.txt",
+  "output": "prompts/angel-primes/female/Nyxene/1_Alpha/2_Bare/bare-base/Nyxene_Alpha_2_BareBase_Crouch.txt",
+  "denoise": "~1.0",
+  "components": {
+    "view": "data/art/studio/views/body/crouched-forward-camera.json",
+    "background": "data/art/backgrounds/studio/light-grey-seamless.json",
+    "lighting": "data/art/studio/lighting/neutral-frontal.json",
+    "camera": "data/art/edits/policies/framing-full-length.json"
+  }
+}

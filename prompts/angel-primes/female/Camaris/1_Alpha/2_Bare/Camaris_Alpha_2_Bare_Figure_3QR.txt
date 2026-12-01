@@ -1,0 +1,34 @@
+=== Camaris Cinderfane · Alpha 2 Bare: Bare edit: bare skin figure (group: Alpha, edit step on the selected Prime) — Edit (img2img) ===
+Incoming image: a selected source photo or generated image of Camaris Cinderfane. This pass removes clothing, applies her individual build and sets her likeness (hair, eyes, skin, bust) for every later stage. Feed the result to Barefoot, Heels and the armor and showcase stages. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Pose: Show a relaxed three-quarter standing pose, body turned about 45 degrees toward the camera, weight on one leg, one hand resting naturally on the hip and the other arm relaxed. Keep the face visible toward the camera.
+Background: a plain neutral light-grey seamless studio backdrop
+Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+Camera: Show the complete person from head to both feet with comfortable space around the silhouette. Keep the camera level and proportions natural.
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
+Edit the incoming image: remove all clothing, swimwear, straps, strings, jewelry and shoes from the subject.
+
+Result: she is wearing nothing but bare skin from head to toe, with natural, realistic, detailed anatomy; nipples firm, perky and aroused; body rendered naturally as a real body would look; completely bare natural skin;, keeping her natural skin tone, including the shoulders, arms, back, stomach, hips, thighs, legs and bare feet; the natural shape, fullness and cleavage of the bust stay clearly visible; natural shape of her pelvis with low placed lips visible (Mons Pubis, Labia Majora lips slit), proper shadowing and shading
+
+Critical details - these must be clearly visible:
+Hair: dark mahogany-brown hair with burnished copper lights, thick and glossy.
+Bust: very full, firm, lifted bust, a bold, softly rounded shape with generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; perky nipples; realistic skin texture and natural, anatomically accurate detail.
+Eyes: fierce amber-orange irises with radiating ember striations and a dark brown limbal ring.
+Skin: warm golden-brown complexion, evenly toned.
+
+Body: shape the figure to this individual build, keeping her height and facial identity: medium height, curvy hourglass build; light and quick, with a dancer's poise; narrow, defined waist with a toned midriff and softly visible abs; graceful, smoothly rounded arms with soft tone; full, rounded hips with a pronounced curve; pelvic area has proper shadowing and shading, detailed anatomy; shapely legs of medium length, toned calves and softly rounded thighs.
+
+Keep the face, hairstyle, expression, makeup as in the incoming image. Show the complete figure from head to feet; where the Critical details above differ from the incoming image, the Critical details win.
+
+----------------------------------------------------------------
+negative prompt:
+
+straight-on rigid A-pose, hidden face, unbalanced stance,
+colored studio backdrop, busy background,
+cropped head, cropped hands, cropped feet, foreshortened legs,
+bikini, black bikini, swimsuit, bra, panties, thong, straps, strings, ties, waistband, lingerie, lace, fabric, chains, jewelry, shoes, pasties, stickers, body paint, painted body, white spots, polka dots, dark clothing, headshot, close-up, cropped body, censored, blurred, mosaic, extra people, extra limbs, extra digits, deformed hands, changed face, blonde hair, black hair, grey hair, uniform flat one-tone hair, blue eyes, green eyes, grey eyes, hazel eyes, red eyes, violet eyes, flat chest, small bust, narrow bust, flattened breasts, drooping breasts, sagging bust, low-hanging breasts, wide-set breasts, wide cleavage gap, reduced bust size, breasts spread apart, separated breasts, gap between breasts, widely spaced bikini cups, pale skin, fair skin, washed-out skin, text, watermark, logo.

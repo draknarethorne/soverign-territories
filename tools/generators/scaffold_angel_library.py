@@ -345,7 +345,8 @@ class Angel:
         if not self.female:
             return
         for name in ("core", "plate", "plate-fitted", "suit"):
-            self.write("alpha", f"{self.slug}-alpha-outfit-celestial-{name}", self.clone(f"1_Alpha/4_Outfits/celestial/draknava-alpha-outfit-celestial-{name}.json"))
+            folder = name.split("-", 1)[0]
+            self.write("alpha", f"{self.slug}-alpha-outfit-celestial-{name}", self.clone(f"1_Alpha/4_Outfits/celestial/{folder}/draknava-alpha-outfit-celestial-{name}.json"))
 
     def studies(self, include_studio=True):
         own = json.loads((ROOT / self.ident).read_text(encoding="utf-8")).get("art", {}).get("defaultUnderlayer")

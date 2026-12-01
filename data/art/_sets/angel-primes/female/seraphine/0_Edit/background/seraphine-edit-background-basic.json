@@ -14,14 +14,15 @@
     "photo_style": "data/art/studio/photography/beauty-85mm.json",
     "edit_task": "data/art/edits/background/clean-seamless.json",
     "result": "data/art/edits/policies/result-clear-props-and-jewelry.json",
-    "key_block": "Critical details:",
-    "bust": "data/art/edits/variants/figure-bust.json",
-    "body": "{{FIGURE_FRAME}}",
-    "skin_edit": "data/art/reference/appearance/preserve-skin-tone.json",
-    "likeness": "data/art/reference/appearance/preserve-features.json",
-    "wearing": "data/art/edits/policies/clothing-only-preserve-if-present.json",
-    "hair_policy": "data/art/edits/policies/hair-preserve.json",
+    "likeness": "data/art/reference/appearance/preserve-face-shape.json",
+    "wearing": "data/art/reference/wardrobe/existing-outfit.json",
     "face_policy": "data/art/reference/appearance/preserve-face-expression-makeup.json"
   },
-  "notes": "Character-specific Background Basic audition: the figure frame comes from Seraphine's art identity, with a neutral reusable figure detail. Source hair, eye color, skin tone and facial likeness are preserved rather than forcing identity palette values, following the identity note's adaptive appearance intent. Preserve incoming clothing if present while clearing props and jewelry; synthetic output is not identity evidence."
+  "notes": "Character-specific Background Basic audition: the figure frame comes from Seraphine's art identity, with a neutral reusable figure detail. Source hair, eye color, skin tone and facial likeness are preserved rather than forcing identity palette values, following the identity note's adaptive appearance intent. Preserve incoming clothing if present while clearing props and jewelry; synthetic output is not identity evidence. Edit alignment supersedes earlier notes about appearance, outfit and setting; visual acceptance remains open.",
+  "keyDetails": [
+    "hair",
+    "ownBust",
+    "eyes",
+    "skin"
+  ]
 }

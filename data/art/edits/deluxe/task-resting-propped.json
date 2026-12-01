@@ -1,0 +1,9 @@
+{
+  "id": "deluxe-task-resting-propped",
+  "kind": "edit",
+  "name": "Deluxe resting propped",
+  "extends": "data/art/edits/deluxe/bedroom-pose.json",
+  "compatibleStages": ["edit"],
+  "tags": ["deluxe"],
+  "description": "{{BASE}} Arrange the selected lounge clothing naturally for the propped resting pose."
+}

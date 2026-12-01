@@ -1,0 +1,9 @@
+{
+  "id": "edit-policy-deluxe-custom-edit-task",
+  "kind": "custom-policy",
+  "name": "Deluxe Custom: edit task",
+  "target": "edit_task",
+  "mode": "append",
+  "compatibleStages": ["edit"],
+  "description": "Use the incoming scene's visible light and color as cues for the selected room."
+}

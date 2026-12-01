@@ -586,13 +586,20 @@ A new workflow is saved in the workspace under its output folder, hero first and
 
 | Phase folder | Holds |
 | --- | --- |
-| `1_Alpha` | `1_Prime`, `2_Bare` (Figure and first-shot bases), `3_Footwear` (Barefoot, Heels), `4_Outfits` (including `celestial`): creates her likeness and tests reference outfits; Prime, Footwear, `2_Studies` and `3_Layers` are optional validation steps (see `docs/art/tutorial-art.md`) |
+| `1_Alpha` | `1_Prime` (including `ordered`), `2_Bare` (including `preserve` and first-shot bases), `3_Footwear/barefoot` and `heels`, and `4_Outfits` (including `celestial/core`, `plate`, `suit` and `covered`): creates her likeness and tests reference outfits; Prime, Footwear, `2_Studies` and `3_Layers` are optional validation steps (see `docs/art/tutorial-art.md`) |
 | `2_Studies` | `head` (close-ups, views), `hair`, `body` (turnaround views), `motions` (point-in-time motion tests) |
 | `3_Layers` | the underlayer tests: `base`, `bikini`, `lingerie`, `swimwear`, `athletic`, `one-piece`, `backless` |
 | `4_Wardrobe` | `clothing`, `armor`, `showcase` |
 | `5_Scenes` | `signature`, `glamour`, `story`, `themes` |
 | `6_Finish` | `polish` (Qwen detail pass, input role `scene`), `final` (FireRed look, input role `polish`); upscale is not built yet |
 | `7_Video` | animation of a finished image |
+
+These are the repository's target routes. Existing workspace copies and
+captured shots are not moved by source reorganization. Preview regeneration
+and deployment separately, preserve selected inputs, and review old
+workspace copies before any cleanup. Angelica's Bare preserve workflow now
+uses the `Bare_Preserve` name; existing selected image filenames remain
+unchanged until deliberately replaced.
 
 The card folders, the prompts and the ComfyUI output all use these phase folders (`art_layout.phase_path` maps a stage and family to its phase, `parse_dirs` goes back); the SaveImage prefix is the prompt's folder.
 ComfyUI shows these as folders.
@@ -647,6 +654,15 @@ Two Female Wardrobe and two Scene replacement auditions instead select the
 configured original photo; existing Wardrobe and Scene workflows keep their
 legacy role.
 This selects a filename, not proof that the image is in a workspace's input folder.
+
+Alpha pose variants request their selected view rather than requiring the
+input to have that pose. Choose a suitable source photo or earlier image in
+the Load Image node. The role identifies a configured default filename;
+reset can restore it, and does not guarantee identity, pose or the result.
+The two Female Prime-input footwear variants and their pose counterparts use
+explicit Prime overrides. Rendering and denoise adjustment remain operator
+choices. See
+[Alpha studio pose options](../data/art/README.md#alpha-studio-pose-options).
 
 ```bash
 python tools/workflows/comfy_workflows.py inputs reset --hero Drakness --dry-run   # preview: repo and every workspace; copies missing images into each workspace's inputs

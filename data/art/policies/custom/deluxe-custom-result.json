@@ -1,0 +1,9 @@
+{
+  "id": "edit-policy-deluxe-custom-result",
+  "kind": "custom-policy",
+  "name": "Deluxe Custom: result",
+  "target": "result",
+  "mode": "append",
+  "compatibleStages": ["edit"],
+  "description": "Keep the person and room naturally integrated in the selected pose."
+}

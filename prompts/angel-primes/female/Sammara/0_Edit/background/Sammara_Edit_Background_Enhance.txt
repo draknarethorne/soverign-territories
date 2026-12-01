@@ -18,15 +18,15 @@ Edit the incoming image: Remove logos, icons and overlays. Remove props and acce
 Result:
 Hands free of held items; the person is free of purses, accessories and jewelry.
 
-Critical details:
-Bust: Adjust the bust so it is full and naturally rounded, in balanced proportion to the shoulders, waist and hips, with the clothing fitting the new shape naturally.
-Body: slender, sinuous, flexible build; sleek and sensual; narrow, supple waist with a flat midriff and faint ab lines; slender, supple arms; softly curved, swaying hips; pelvic area has proper shadowing and shading, detailed anatomy;; long, slender, sinuous legs
+Critical details - these must be clearly visible:
+Hair: glossy deep plum-black hair with a faint violet sheen, long and sleek.
+Eyes: deep orchid-violet irises with radiating acid-green striations and a blackened plum limbal ring.
+Skin: fair cool-ivory complexion with a faint violet undertone, evenly toned and smooth.
+Body: slender, sinuous, flexible build; sleek and sensual; narrow, supple waist with a flat midriff and faint ab lines; extra large and full, firm, rounded bust with a sleek high lift and a pronounced inner curve, natural medium detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; moderate sized and hard nipples; realistic skin texture and natural, anatomically accurate detail; slender, supple arms; softly curved, swaying hips; pelvic area has proper shadowing and shading, detailed anatomy; long, slender, sinuous legs
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
 Wearing: Continue the existing outfit into every newly revealed area with the same fabric, colors, pattern and cut, completing it as one coherent garment from neckline to hem and down to the shoes; do not add, remove or substitute garments.
-Hair: Keep the incoming hairstyle, hair length, texture and color.
-Eyes: Sharpen both eyes: matched and symmetrical, fully open, with crisp catchlights, clearly defined irises and natural lashes.
 Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
@@ -36,6 +36,5 @@ colored studio backdrop, busy background,
 new or substituted props, cropped body, cropped feet, blurred,
 changed identity, altered facial features,
 changed clothing,
-changed hair,
 extra people, extra limbs, extra digits, deformed hands, text, watermark,
 logo.

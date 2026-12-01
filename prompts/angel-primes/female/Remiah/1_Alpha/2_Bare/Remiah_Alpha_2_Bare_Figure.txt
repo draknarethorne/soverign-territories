@@ -1,12 +1,14 @@
-=== Remiah Stormcrown · Alpha 2 Bare: Bare edit: bare skin figure (group: Alpha, edit step on the Prime A-pose) — Edit (img2img) ===
-Incoming image: the Prime A-pose of Remiah Stormcrown. This pass removes clothing, applies her individual build and sets her likeness (hair, eyes, skin, bust) for every later stage. Feed the result to Barefoot, Heels and the armor and showcase stages. Denoise ~0.8-0.9.
+=== Remiah Stormcrown · Alpha 2 Bare: Bare edit: bare skin figure (group: Alpha, edit step on the selected Prime) — Edit (img2img) ===
+Incoming image: a selected source photo or generated image of Remiah Stormcrown. This pass removes clothing, applies her individual build and sets her likeness (hair, eyes, skin, bust) for every later stage. Feed the result to Barefoot, Heels and the armor and showcase stages. Denoise ~0.8-0.9.
 
 ----------------------------------------------------------------
 prompt:
 
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
 Edit the incoming image: remove all clothing, swimwear, straps, strings, jewelry and shoes from the subject.
 
-Result: she is wearing wearing nothing but bare skin from head to toe, with natural, realistic, detailed anatomy; nipples firm, perky and aroused; body rendered naturally as a real body would look; completely bare natural skin;, keeping her natural skin tone, including the shoulders, arms, back, stomach, hips, thighs, legs and bare feet; the natural shape, fullness and cleavage of the bust stay clearly visible; natural shape of her pelvis with low placed lips visible (Mons Pubis, Labia Majora lips slit), proper shadowing and shading
+Result: she is wearing nothing but bare skin from head to toe, with natural, realistic, detailed anatomy; nipples firm, perky and aroused; body rendered naturally as a real body would look; completely bare natural skin;, keeping her natural skin tone, including the shoulders, arms, back, stomach, hips, thighs, legs and bare feet; the natural shape, fullness and cleavage of the bust stay clearly visible; natural shape of her pelvis with low placed lips visible (Mons Pubis, Labia Majora lips slit), proper shadowing and shading
 
 Critical details - these must be clearly visible:
 Hair: sleek dark-brown hair with a subtle storm-violet sheen.
@@ -14,9 +16,9 @@ Bust: very large and full, firm augmented, high and compactly rounded bust with 
 Eyes: bright electric-blue irises with radiating white-gold striations and a deep indigo limbal ring.
 Skin: warm olive complexion, evenly toned and clear.
 
-Body: shape the figure to this individual build, keeping her height, head and pose: slender, lean, agile build of average height; quick and light; flat, narrow midriff with visible toned abs and a tight waist; lean arms with visible tone through the shoulders and forearms; narrow hips with a gentle curve; pelvic area has proper shadowing and shading, detailed anatomy;; long, lean legs with athletic tone.
+Body: shape the figure to this individual build, keeping her height, head and pose: slender, lean, agile build of average height; quick and light; flat, narrow midriff with visible toned abs and a tight waist; lean arms with visible tone through the shoulders and forearms; narrow hips with a gentle curve; pelvic area has proper shadowing and shading, detailed anatomy; long, lean legs with athletic tone.
 
-Keep the face, expression, makeup, the pose, the full-length framing from head to feet, the light-grey studio background and the lighting as in the incoming image; where the Critical details above differ from the incoming image, the Critical details win.
+Keep the face, hairstyle, expression, makeup, the pose, the full-length framing from head to feet, the studio background and the lighting as in the incoming image; where the Critical details above differ from the incoming image, the Critical details win.
 
 ----------------------------------------------------------------
 negative prompt:

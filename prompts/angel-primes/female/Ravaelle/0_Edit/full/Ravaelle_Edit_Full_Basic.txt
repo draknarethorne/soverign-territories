@@ -1,0 +1,40 @@
+=== Ravaelle Tidehollow - 0_Edit - Full Basic ===
+Incoming image: the user-selected source photo or selected generated image.
+Denoise ~1.0.
+
+----------------------------------------------------------------
+prompt:
+
+Pose: Keep the existing pose, hand positions and camera angle unchanged.
+
+Background: Keep the original scenery detailed and clear.
+Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+
+Camera: Expand the canvas outward to reveal the complete figure and feet. Preserve the incoming camera angle and the subject's overall posture; newly visible areas are synthesized to continue the existing composition.
+
+Edit the incoming image: Extend the incoming image to show the person from head to toe, continuing the visible posture, outfit and background naturally. If only the head is visible, infer a pose that fits the visible head, camera angle and setting. Newly visible regions are synthesized, not recovered from the original.
+
+Result:
+A complete photographic view of the same person, with visible details and surroundings continued naturally into the extended image.
+
+Critical details - these must be clearly visible:
+Hair: pale silver-blonde hair with a soft pearl sheen, fine and flowing.
+Bust: very large and full, soft and generous bust, firmly supported and lifted, with broad natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; pointy and perky nipples;realistic skin texture and natural, anatomically accurate detail.
+Eyes: soft aqua-teal irises with radiating pearl-white striations and a pale seafoam limbal ring.
+Skin: fair cool-neutral complexion with a faint pearl undertone, evenly toned and smooth.
+
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
+Wearing: Continue the existing outfit into every newly revealed area with the same fabric, colors, pattern and cut, completing it as one coherent garment from neckline to hem and down to the shoes; do not add, remove or substitute garments.
+Keep the original face, expression and makeup.
+
+----------------------------------------------------------------
+negative prompt:
+
+changed pose, changed camera angle,
+changed background,
+changed identity, altered facial features,
+changed clothing,
+extra people, extra limbs, extra digits, deformed hands, text, watermark,
+logo.

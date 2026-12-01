@@ -1,0 +1,9 @@
+{
+  "id": "edit-policy-enhance-custom-edit-task",
+  "kind": "custom-policy",
+  "name": "Enhance Custom: edit task",
+  "target": "edit_task",
+  "mode": "append",
+  "compatibleStages": ["edit"],
+  "description": "Bring out the existing garment's fabric detail with natural contrast."
+}

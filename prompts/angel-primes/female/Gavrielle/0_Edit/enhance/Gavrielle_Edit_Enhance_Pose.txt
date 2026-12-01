@@ -13,20 +13,20 @@ Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of fie
 
 Camera: Pull the camera back to reveal the complete figure and show the feet. Extend the legs as needed to show the feet. Frame the surrounding scene as a wide environmental film still.
 
-Edit the incoming image: Remove logos, icons and overlays. Remove props and accessories, including purses, cups, glasses and items held in the hands. Remove jewelry. Crop top and bottom borders that are not part of the background; extend the selected background as needed.
+Edit the incoming image: Extend the incoming scenery as needed while arranging the person in the selected pose. Adapt the outfit using the selected wardrobe direction.
 
 Result:
-Hands free of held items; the person is free of purses, accessories and jewelry.
+A complete photographic view of the same person, with visible details and surroundings continued naturally into the extended image.
 
-Critical details:
-Bust: Adjust the bust so it is full and naturally rounded, in balanced proportion to the shoulders, waist and hips, with the clothing fitting the new shape naturally.
-Body: tall, willowy, long-limbed build with a dancer's poise; narrow, long waist with a flat, gently toned midriff; long, slender arms with elegant hands; narrow, gently curved feminine hips; pelvic area has proper shadowing and shading, detailed anatomy;; extremely long, slender legs
-Skin: Keep the incoming skin tone and tan.
+Critical details - these must be clearly visible:
+Hair: soft golden-wheat blonde hair with pale sun-bleached ends, light and airy.
+Eyes: pale lavender-blue irises with radiating silver striations and a soft slate limbal ring.
+Skin: light warm-beige complexion with a faint wind-flushed cheek, evenly toned.
+Body: tall, willowy, long-limbed build with a dancer's poise; narrow, long waist with a flat, gently toned midriff; very full, high, slightly teardrop bust, firm and lifted with a graceful curve and delicate natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; moderate and perky nipples; realistic skin texture and natural, anatomically accurate detail; long, slender arms with elegant hands; narrow, gently curved feminine hips; pelvic area has proper shadowing and shading, detailed anatomy; extremely long, slender legs
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
-Wearing: Continue the existing outfit into every newly revealed area with the same fabric, colors, pattern and cut, completing it as one coherent garment from neckline to hem and down to the shoes; do not add, remove or substitute garments.
-Hair: Keep the incoming hairstyle, hair length, texture and color.
+Wearing: Adapt the incoming outfit to a contoured, fitted silhouette. Preserve the incoming outfit's fabric or material as well. Use its visible colors, pattern, texture and trim as if tailoring from the original garment. If only a little fabric is visible, use its color as a cue; if none is visible, choose a suitable fabric and color.
 Eyes: Keep the incoming eye color. Both eyes matched and symmetrical, open with crisp catchlights and natural lashes.
 Expression: A subtle knowing smirk, with a slight uptick at one corner of the mouth.
 Keep the original face and makeup.
@@ -36,9 +36,6 @@ negative prompt:
 
 unchanged pose,
 changed background,
-new or substituted props, cropped body, cropped feet, blurred,
 changed identity, altered facial features,
-changed clothing,
-changed hair,
 extra people, extra limbs, extra digits, deformed hands, text, watermark,
 logo.

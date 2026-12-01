@@ -1069,7 +1069,13 @@ PHOTO_STEMS = ("_Alpha_1_Prime", "_Alpha_1_Prime_Audition") + EXPERIMENT_PHOTO_S
 
 def takes_photo(item):
     """True for a first shot, including the original-photo base variants in 2_Bare."""
-    return item["stage"] == "alpha" and item["stem"].endswith(PHOTO_STEMS)
+    if item["stage"] != "alpha":
+        return False
+    stem = item["stem"]
+    original = re.sub(r"_(?:Studio_(?:APose|ThreeQuarter)|Pose(?:A|3Q|Relaxed)|A|AR|3QR|3QG|Crouch)$", "", stem)
+    if original != stem and re.search(r"_Alpha_1_Prime(?:_|$)", original):
+        return True
+    return original.endswith(PHOTO_STEMS)
 
 
 def flow_suffix(flow):

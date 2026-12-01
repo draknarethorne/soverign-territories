@@ -1,0 +1,9 @@
+{
+  "id": "edit-policy-full-custom-result",
+  "kind": "custom-policy",
+  "name": "Full Custom: result",
+  "target": "result",
+  "mode": "append",
+  "compatibleStages": ["edit"],
+  "description": "Keep the extended image coherent from the original crop to the newly visible edges."
+}

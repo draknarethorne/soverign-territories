@@ -8,18 +8,21 @@
   "denoise": "~0.9",
   "edit_name": "Deluxe bedroom: supine resting",
   "components": {
-    "edit_task": "data/art/edits/deluxe/bedroom-pose.json",
-    "likeness": "data/art/edits/policies/face-preserve.json",
-    "hair_policy": "data/art/edits/policies/hair-preserve.json",
-    "key_block": "Critical details:",
-    "bust": "data/art/studio/figure/full-bust-natural.json",
-    "body": "data/art/studio/figure/runway-lean.json",
+    "edit_task": "data/art/edits/deluxe/task-resting.json",
+    "likeness": "data/art/reference/appearance/preserve-face-shape.json",
     "view": "data/art/studio/views/body/deluxe-supine-resting.json",
     "camera": "data/art/edits/policies/framing-full-length.json",
-    "background": "data/art/backgrounds/modern/bedroom-neutral.json",
-    "lighting": "data/art/studio/lighting/neutral-frontal.json",
+    "background": "data/art/backgrounds/modern/bedroom-source-informed.json",
+    "lighting": "data/art/studio/lighting/source-informed-bedroom.json",
     "photo_style": "data/art/studio/photography/beauty-85mm.json",
-    "result": "data/art/edits/policies/result-reference-audition.json"
+    "result": "data/art/edits/deluxe/result-resting.json",
+    "wearing": "data/art/edits/deluxe/outfit-resting.json",
+    "body": "{{FIGURE}}"
   },
-  "notes": "Select an appropriate original or chosen render as input. Output is synthetic and never identity-core evidence. Neutral scene and pose adaptation; no outfit instruction is selected. Source exclusions and visual acceptance remain open."
+  "notes": "Select an appropriate original or chosen render as input. Output is synthetic and never identity-core evidence. Neutral scene and pose adaptation; no outfit instruction is selected. Source exclusions and visual acceptance remain open. Edit alignment supersedes earlier notes about appearance, outfit and setting; visual acceptance remains open.",
+  "keyDetails": [
+    "hair",
+    "eyes",
+    "skin"
+  ]
 }

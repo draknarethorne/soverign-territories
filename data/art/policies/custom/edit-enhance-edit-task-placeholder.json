@@ -1,0 +1,11 @@
+{
+  "id": "edit-enhance-edit-task-placeholder",
+  "kind": "custom-policy",
+  "name": "Enhance Custom: edit task",
+  "target": "edit_task",
+  "mode": "append",
+  "compatibleStages": [
+    "edit"
+  ],
+  "description": ""
+}

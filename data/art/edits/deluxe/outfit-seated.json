@@ -1,0 +1,8 @@
+{
+  "id": "deluxe-outfit-seated",
+  "kind": "reference",
+  "name": "Casual indoor separates",
+  "extends": "data/art/edits/variants/source-fabric.json",
+  "compatibleStages": ["edit"],
+  "description": "Tailor casual indoor separates for the selected seated pose. {{BASE}}"
+}

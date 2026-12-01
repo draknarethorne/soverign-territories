@@ -8,22 +8,22 @@
   "denoise": "~1.0",
   "edit_name": "Character Enhance Basic",
   "components": {
-    "view": "data/art/reference/pose/preserve-clear-hands.json",
+    "view": "data/art/edits/policies/pose-preserve.json",
     "background": "data/art/reference/background/preserve-scenery.json",
     "lighting": "data/art/studio/lighting/neutral-frontal.json",
     "photo_style": "data/art/studio/photography/beauty-85mm.json",
     "camera": "data/art/studio/framing/pullback-full-film-still.json",
-    "edit_task": "data/art/edits/enhance/clear-props.json",
-    "result": "data/art/edits/policies/result-clear-props-and-jewelry.json",
-    "bust": "data/art/edits/variants/figure-bust.json",
-    "body": "{{FIGURE_FRAME}}",
-    "likeness": "data/art/reference/appearance/preserve-features.json",
-    "wearing": "data/art/edits/variants/outfit-continuation.json",
-    "eye_detail": "data/art/edits/variants/enhance-eye-definition.json",
-    "face_policy": "data/art/reference/appearance/preserve-face-expression-makeup.json",
-    "key_block": "Critical details:",
-    "skin_edit": "data/art/reference/appearance/preserve-skin-tone.json",
-    "hair_policy": "data/art/edits/policies/hair-preserve.json"
+    "edit_task": "data/art/edits/enhance/source-outfit.json",
+    "result": "data/art/edits/full/source-result.json",
+    "likeness": "data/art/reference/appearance/preserve-face-shape.json",
+    "wearing": "data/art/edits/variants/adapted-source-fabric.json",
+    "face_policy": "data/art/reference/appearance/preserve-face-expression-makeup.json"
   },
-  "notes": "Character-specific enhancement audition: the figure frame comes from Seraphine's art identity and a reusable neutral figure detail is selected separately. Preserve source hair, eye color, skin tone and facial likeness in accordance with the adaptive identity note. Preserve pose and scenery, allowing hand changes for prop removal. Continue incoming clothing if present; no replacement outfit is selected. Synthetic output is not identity evidence."
+  "notes": "Character-specific enhancement audition: the figure frame comes from Seraphine's art identity and a reusable neutral figure detail is selected separately. Preserve source hair, eye color, skin tone and facial likeness in accordance with the adaptive identity note. Preserve pose and scenery, allowing hand changes for prop removal. Continue incoming clothing if present; no replacement outfit is selected. Synthetic output is not identity evidence. Edit alignment supersedes earlier notes about appearance, outfit and setting; visual acceptance remains open.",
+  "keyDetails": [
+    "hair",
+    "ownBust",
+    "eyes",
+    "skin"
+  ]
 }

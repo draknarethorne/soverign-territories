@@ -1,0 +1,29 @@
+{
+  "artId": "female-edit-full-basic",
+  "kind": "base-set",
+  "stage": "edit",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "template": "data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt",
+  "output": "prompts/sovereign-females/Female/0_Edit/full/Female_Edit_Full_Basic.txt",
+  "denoise": "~1.0",
+  "edit_name": "Full Basic",
+  "components": {
+    "view": "data/art/edits/policies/pose-preserve.json",
+    "background": "data/art/reference/background/preserve-scenery.json",
+    "lighting": "data/art/studio/lighting/neutral-frontal.json",
+    "photo_style": "data/art/studio/photography/beauty-85mm.json",
+    "camera": "data/art/studio/framing/canvas-expand-preserve-angle.json",
+    "edit_task": "data/art/edits/full/source-extension.json",
+    "result": "data/art/edits/full/source-result.json",
+    "likeness": "data/art/reference/appearance/preserve-face-shape.json",
+    "wearing": "data/art/edits/variants/outfit-continuation.json",
+    "face_policy": "data/art/reference/appearance/preserve-face-expression-makeup.json"
+  },
+  "notes": "Scaffolded Edit recipe; visual acceptance remains open.",
+  "keyDetails": [
+    "hair",
+    "ownBust",
+    "eyes",
+    "skin"
+  ]
+}

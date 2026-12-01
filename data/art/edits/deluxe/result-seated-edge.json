@@ -1,0 +1,8 @@
+{
+  "id": "deluxe-result-seated-edge",
+  "kind": "edit",
+  "name": "Deluxe seated edge result",
+  "extends": "data/art/edits/policies/result-reference-audition.json",
+  "compatibleStages": ["edit"],
+  "description": "{{BASE}} A coherent seated-edge portrait in the selected setting and outfit."
+}

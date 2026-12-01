@@ -1,0 +1,11 @@
+{
+  "id": "edit-deluxe-wearing-placeholder",
+  "kind": "custom-policy",
+  "name": "Deluxe Custom: wearing",
+  "target": "wearing",
+  "mode": "append",
+  "compatibleStages": [
+    "edit"
+  ],
+  "description": ""
+}

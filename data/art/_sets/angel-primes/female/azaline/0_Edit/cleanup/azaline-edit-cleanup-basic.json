@@ -14,13 +14,14 @@
     "photo_style": "data/art/studio/photography/beauty-85mm.json",
     "edit_task": "data/art/edits/cleanup/basic.json",
     "result": "data/art/edits/policies/result-clear-props-keep-jewelry.json",
-    "key_block": "Critical details:",
-    "bust": "data/art/edits/variants/figure-bust.json",
-    "body": "{{FIGURE_FRAME}}",
-    "skin_edit": "data/art/reference/appearance/skin-slightly-warmer-even.json",
-    "likeness": "data/art/reference/appearance/preserve-features.json",
-    "wearing": "data/art/reference/wardrobe/existing-fitted.json",
-    "hair_policy": "data/art/edits/policies/hair-preserve.json"
+    "likeness": "data/art/reference/appearance/preserve-face-shape.json",
+    "wearing": "data/art/reference/wardrobe/existing-fitted.json"
   },
-  "notes": "Supported non-explicit Cleanup Basic adaptation. Input is a selected photo or generated image; output is synthetic and never identity-core evidence. Character audition selects the identity frame and retains this family's other source-relative choices; the neutral figure detail and output need visual review."
+  "notes": "Supported non-explicit Cleanup Basic adaptation. Input is a selected photo or generated image; output is synthetic and never identity-core evidence. Character audition selects the identity frame and retains this family's other source-relative choices; the neutral figure detail and output need visual review. Edit alignment supersedes earlier notes about appearance, outfit and setting; visual acceptance remains open.",
+  "keyDetails": [
+    "hair",
+    "ownBust",
+    "eyes",
+    "skin"
+  ]
 }

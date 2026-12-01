@@ -1,0 +1,11 @@
+{
+  "id": "edit-background-result-placeholder",
+  "kind": "custom-policy",
+  "name": "Background Custom: result",
+  "target": "result",
+  "mode": "append",
+  "compatibleStages": [
+    "edit"
+  ],
+  "description": ""
+}

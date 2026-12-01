@@ -59,6 +59,12 @@ automatically.
   existing consumers until their transition is reviewed.
 - Place source-versus-identity choices in the assembly and selected pieces.
   Preserve source details unless a particular workflow selects a change.
+- A reusable face-likeness selection can serve Edit, Alpha and pose shells;
+  its presence does not imply a particular model needs an extra prefix.
+  Separate facial identity from skin, expression and framing decisions.
+  Shared pose shells currently emit the selected likeness text, not its
+  component negatives. See [Prime inputs](prime-flows.md) for FireRed's
+  additional Prime anchor and its comparison gate.
 - The ordered Edit and Alpha shells can select `SKIN_EDIT` for an independent
   skin finish. Select the source or identity tone separately and avoid
   conflicting finish or tone instructions.
@@ -75,10 +81,10 @@ automatically.
   Avoid accumulating overlapping exclusions merely because they appear in
   different pieces or in a source. The user observed poorer results from
   overloaded negatives; this is not a controlled performance measurement.
-  The ordered Edit and Alpha reference shells deduplicate exact component
-  negative phrases in template order, without splitting phrases or changing
-  positive anchors. Static template negatives and other shells are not
-  automatically deduplicated.
+  The ordered Edit and Alpha reference shells, and Alpha edits with a
+  selected view, deduplicate exact component negative phrases in template
+  order without splitting phrases or changing positive anchors. Static
+  template negatives and other shells are not automatically deduplicated.
 
 `components.<slot>` names become template tokens such as `{{WEARING}}`.
 The [field vocabulary](../../data/art/_schema/field-vocabulary.json)
@@ -106,15 +112,31 @@ around it. Other templates and cards without that selection retain their
 existing block. Literal custom blocks must explicitly provide their own
 post-detail content.
 
-Generic Female Prime and all 15 current outfit assemblies use
+Generic Female Prime and the 15 pre-variant outfit assemblies use
 [`alpha-reference-human.txt`](../../data/art/_templates/heroes/1_Alpha/alpha-reference-human.txt).
 The shell accepts gaze separately from eye detail and expression. The 14
-source-inspired auditions select camera gaze; the two physique-preserving
-outfit auditions do not select a new gaze.
+pre-variant source-inspired Prime/outfit auditions select camera gaze; the
+two physique-preserving outfit auditions do not select a new gaze.
+Its order follows the Edit shell: view, environment and camera, edit and
+result, selected identity/figure and likeness, then appearance details. A
+selected `face_policy` can add a final reinforcement, as in Edit; it is
+optional and must agree with selected expression and makeup. `PHOTO_STYLE`
+is self-describing, while the template supplies labels such as `Pose`,
+`Background`, `Lighting`, `Camera` and `Likeness`.
 The older Prime-outfit reference template remains in place for compatibility;
-other Alpha templates still have consumers. Named Prime, footwear and experimental/bare families require
-separate source, identity, default-input and negative review before changing
-them; generic Female is not a substitute for named character data.
+no active assembly currently selects it. Other Alpha templates still have
+consumers. Legacy pose and first-shot base
+shells now expose reusable studio selections. Alpha edits preserve the
+incoming pose without a view; a selected reusable view requests a pose change
+without banning it. Legacy first-shot shells place their task and identity
+anchors before the view; pose-driven Bare, footwear and celestial edits put
+the view and studio selections before their task and concluding preservation
+anchor. These differences reflect their existing purposes, not a proven
+model ranking. Explicit hair
+policies take precedence over identity-style defaults. Named-character
+source, identity, input and visual review remains necessary; generic Female
+is not a substitute for named character data. See the
+[Alpha studio pose options](../../data/art/README.md#alpha-studio-pose-options).
 
 A separate Alpha gown replacement audition explicitly discards the previous
 garment design while reusing its colors and fabric if present. It is an

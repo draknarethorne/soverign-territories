@@ -1,0 +1,32 @@
+{
+  "artId": "baracel-edit-full-custom",
+  "kind": "base-set",
+  "stage": "edit",
+  "heroArt": "data/art/heroes/angel-primes/male/baracel.json",
+  "template": "data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt",
+  "output": "prompts/angel-primes/male/Baracel/0_Edit/full/Baracel_Edit_Full_Custom.txt",
+  "denoise": "~1.0",
+  "edit_name": "Full Custom",
+  "components": {
+    "view": "data/art/edits/policies/pose-selected-hands.json",
+    "background": "data/art/reference/background/preserve-scenery.json",
+    "lighting": "data/art/studio/lighting/neutral-frontal.json",
+    "photo_style": "data/art/studio/photography/beauty-85mm.json",
+    "camera": "data/art/studio/framing/canvas-expand-preserve-angle.json",
+    "edit_task": "data/art/edits/full/source-extension.json",
+    "result": "data/art/edits/full/source-result.json",
+    "key_block": "Critical details:\nHair: {{HAIR}}\nEyes: {{EYE}}\nSkin: {{SKIN}}",
+    "hair": "data/art/edits/policies/hair-preserve.json",
+    "eye": "data/art/reference/appearance/preserve-eye-color.json",
+    "skin": "data/art/reference/appearance/preserve-skin-tone.json",
+    "body": "data/art/edits/policies/body-preserve.json",
+    "likeness": "data/art/reference/appearance/preserve-features.json",
+    "wearing": "data/art/edits/variants/outfit-continuation.json",
+    "face_policy": "data/art/reference/appearance/preserve-face-expression-makeup.json",
+    "custom_background": "data/art/policies/custom/edit-full-background-placeholder.json",
+    "custom_edit_task": "data/art/policies/custom/edit-full-edit-task-placeholder.json",
+    "custom_result": "data/art/policies/custom/edit-full-result-placeholder.json",
+    "custom_wearing": "data/art/policies/custom/edit-full-wearing-placeholder.json"
+  },
+  "notes": "Scaffolded Edit recipe; visual acceptance remains open."
+}

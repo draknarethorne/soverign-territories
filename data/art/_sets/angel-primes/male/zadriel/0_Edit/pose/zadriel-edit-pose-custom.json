@@ -1,0 +1,32 @@
+{
+  "artId": "zadriel-edit-pose-custom",
+  "kind": "base-set",
+  "stage": "edit",
+  "heroArt": "data/art/heroes/angel-primes/male/zadriel.json",
+  "template": "data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt",
+  "output": "prompts/angel-primes/male/Zadriel/0_Edit/pose/Zadriel_Edit_Pose_Custom.txt",
+  "denoise": "~0.9-1.0",
+  "edit_name": "Pose Custom",
+  "components": {
+    "edit_task": "data/art/edits/pose/source-pose.json",
+    "likeness": "data/art/reference/appearance/preserve-face-shape.json",
+    "view": "data/art/studio/views/body/grounded-three-quarter.json",
+    "camera": "data/art/edits/policies/framing-full-length.json",
+    "background": "data/art/reference/background/preserve-scenery.json",
+    "lighting": "data/art/studio/lighting/neutral-frontal.json",
+    "photo_style": "data/art/studio/photography/beauty-85mm.json",
+    "result": "data/art/edits/policies/result-reference-audition.json",
+    "wearing": "data/art/edits/variants/adapted-source-fabric.json",
+    "custom_background": "data/art/policies/custom/edit-pose-background-placeholder.json",
+    "custom_edit_task": "data/art/policies/custom/edit-pose-edit-task-placeholder.json",
+    "custom_result": "data/art/policies/custom/edit-pose-result-placeholder.json",
+    "custom_wearing": "data/art/policies/custom/edit-pose-wearing-placeholder.json",
+    "body": "{{FIGURE}}"
+  },
+  "notes": "Scaffolded Edit recipe; visual acceptance remains open.",
+  "keyDetails": [
+    "hair",
+    "eyes",
+    "skin"
+  ]
+}
