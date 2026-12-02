@@ -1062,9 +1062,8 @@ def engine_prompt(cfg, item, pos):
     return pos
 
 
-EXPERIMENT_PHOTO_STEMS = ("_Alpha_2_BareBase", "_Alpha_2_NeutralBase",
-                          "_Alpha_1b_BareBase", "_Alpha_1b_NeutralBase")
-PHOTO_STEMS = ("_Alpha_1_Prime", "_Alpha_1_Prime_Audition") + EXPERIMENT_PHOTO_STEMS
+FIRST_SHOT_PHOTO_STEMS = ("_Alpha_2_BareBase", "_Alpha_2_BareNeutral")
+PHOTO_STEMS = ("_Alpha_1_Prime", "_Alpha_1_Prime_Audition") + FIRST_SHOT_PHOTO_STEMS
 
 
 def takes_photo(item):
@@ -2173,7 +2172,7 @@ def cmd_make(args):
         if engine == "firered" and not (args.stage or args.cls):
             # the class list limits what --create builds; a FireRed workflow that already exists (an Alpha test card, a Final) is always refreshed
             its = [i for i in its if class_of(i["stage"]) in cfg["engines"]["firered"].get("classes", ["scene"])
-                   or i.get("flow") or i["stem"].endswith(EXPERIMENT_PHOTO_STEMS) or (engine_roots(cfg)["firered"] / i["group"] / i["hero"] / f"{i['name']}.json").exists()]
+                   or i.get("flow") or i["stem"].endswith(FIRST_SHOT_PHOTO_STEMS) or (engine_roots(cfg)["firered"] / i["group"] / i["hero"] / f"{i['name']}.json").exists()]
         its = [i for i in its if engine in cfg.get("stageEngines", {}).get(i["stage"], [engine])]  # e.g. final is FireRed only
         items += its
     if args.group:

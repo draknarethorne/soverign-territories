@@ -17,7 +17,6 @@ Environment: {{BACKGROUND}}.
 ?{{BODY_CONTOUR}}
 
 Wearing {{WEARING}}.
-
 ?Headwear: {{HEADWEAR}}.
 
 {{POSE}}

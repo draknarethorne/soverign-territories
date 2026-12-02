@@ -14,7 +14,7 @@ RENAMED_PREFIXES = (
     ("X_Pose_", "Layer_"),
     ("X_Head", "Head"),
     ("Alpha_1b_BareBase", "Alpha_2_BareBase"),
-    ("Alpha_1b_NeutralBase", "Alpha_2_NeutralBase"),
+    ("Alpha_1b_NeutralBase", "Alpha_2_BareNeutral"),
     ("Alpha_2b_Celestial", "Alpha_4_Outfits_Celestial"),
 )
 

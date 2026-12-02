@@ -9,6 +9,8 @@ Pose: {{VIEW}}
 ?{{CUSTOM_VIEW}}
 ?Gesture: {{GESTURE}}
 
+Likeness: {{LIKENESS}}
+
 Background: {{BACKGROUND}}
 ?{{CUSTOM_BACKGROUND}}
 Lighting: {{LIGHTING}}
@@ -25,6 +27,9 @@ Result:
 {{RESULT}}
 ?{{CUSTOM_RESULT}}
 
+?Wearing: {{WEARING}}
+?{{CUSTOM_WEARING}}
+
 ?{{ORDERED_KEY_BLOCK}}
 ?Bust: {{BUST}}
 ?{{KEY_AFTER_BUST}}
@@ -33,10 +38,6 @@ Result:
 ?Neck and shoulders: {{NECK_SHOULDERS}}
 ?Skin: {{SKIN_EDIT}}
 
-Likeness: {{LIKENESS}}
-
-?Wearing: {{WEARING}}
-?{{CUSTOM_WEARING}}
 ?Footwear: {{LEGS_FEET}}
 ?Hair: {{HAIR_POLICY}}
 ?Eyes: {{EYE_DETAIL}}

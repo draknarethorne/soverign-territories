@@ -622,7 +622,7 @@ class FlowTests(unittest.TestCase):
                      "Female_Alpha_1_Prime_AR",
                      "Seraphine_Alpha_1_Prime_Ordered_3QG",
                      "Female_Alpha_2_BareBase_Crouch",
-                     "Female_Alpha_2_NeutralBase_A",
+                     "Female_Alpha_2_BareNeutral_A",
                      "Female_Alpha_1_Prime_Studio_ThreeQuarter"):
             with self.subTest(stem=stem):
                 self.assertTrue(cw.takes_photo({"stage": "alpha", "stem": stem}))
@@ -778,14 +778,16 @@ class FirstShotTests(unittest.TestCase):
         lay = cw.art_layout
         card = {"stage": "alpha", "artId": "angelica-alpha-bare-base", "components": {}}
         self.assertEqual(lay.family(card, "angel-primes"), ["base", "bare-base"])
-        card["artId"] = "angelica-alpha-neutral-base"
-        self.assertEqual(lay.family(card, "angel-primes"), ["base", "neutral-base"])
+        card["artId"] = "angelica-alpha-bare-neutral"
+        self.assertEqual(lay.family(card, "angel-primes"), ["base", "bare-neutral"])
         card["artId"] = "angelica-alpha-1b-bare-base"
         self.assertEqual(lay.family(card, "angel-primes"), ["base", "bare-base"])
         dirs = lay.dirs_for("alpha", ["base", "bare-base"])
-        self.assertEqual(dirs, ["1_Alpha", "2_Bare", "bare-base"])
+        self.assertEqual(dirs, ["1_Alpha", "2_Bare", "base"])
         self.assertEqual(lay.parse_dirs(dirs), ("alpha", ["base", "bare-base"]))
-        self.assertEqual(lay.dirs_for("alpha", ["base", "neutral-base"]), ["1_Alpha", "2_Bare", "neutral-base"], "P2 and P3 never share a folder")
+        neutral_dirs = lay.dirs_for("alpha", ["base", "bare-neutral"])
+        self.assertEqual(neutral_dirs, ["1_Alpha", "2_Bare", "neutral"], "Bare Base and Bare Neutral never share a folder")
+        self.assertEqual(lay.parse_dirs(neutral_dirs), ("alpha", ["base", "bare-neutral"]))
         self.assertEqual(lay.parse_dirs(["1_Alpha", "1b_Experiments", "bare-base"]), ("alpha", ["base", "bare-base"]))
         self.assertEqual(lay.parse_dirs(["1_Alpha", "2_Bare"]), ("alpha", ["bare"]))
         self.assertEqual(lay.parse_dirs(["1_Alpha", "2_Bare", "other"]), ("alpha", ["bare", "other"]))
@@ -798,7 +800,7 @@ class FirstShotTests(unittest.TestCase):
             ("angelica-alpha-bare-preserve-a", ["bare", "preserve"], "prime"),
             ("female-alpha-barefoot-3qr", ["footwear", "barefoot"], "bare"),
             ("female-alpha-heels-crouch", ["footwear", "heels"], "bare"),
-            ("angelica-alpha-outfit-celestial-plate-fitted-a", ["outfits", "celestial", "plate"], "prime"),
+            ("angelica-alpha-outfit-celestial-plate-fitted-a", ["outfits", "celestial", "platefitted"], "prime"),
         ):
             card = {"stage": "alpha", "artId": art_id, "poseSource": "data/art/_sets/source.json"}
             with self.subTest(art_id=art_id):
@@ -839,6 +841,20 @@ class FirstShotTests(unittest.TestCase):
         self.assertEqual(cw.input_role(cfg, "Angelica", "alpha", family, "Angelica_Qwen_Alpha_2b_CelestialCore"), "prime")
         self.assertEqual(cw.default_input(cfg, "Angelica", "alpha", family, "Angelica_Qwen_Alpha_4_Outfits_CelestialCore"), cfg["inputs"]["Angelica"]["prime"])
         self.assertEqual(cw.input_role(cfg, "Female", "alpha", family, "Female_Qwen_Alpha_4_Outfits_Covered_Celestial"), "photo")
+
+    def test_fitted_celestial_assemblies_use_platefitted_for_sources_and_outputs(self):
+        lay = cw.art_layout
+        card = {
+            "stage": "alpha",
+            "artId": "angelica-alpha-outfit-celestial-plate-fitted",
+            "output": "prompts/angel-primes/female/Angelica/1_Alpha/4_Outfits/celestial/platefitted/Angelica_Alpha_4_Outfits_CelestialPlateFitted.txt",
+        }
+        fitted_dirs = ["1_Alpha", "4_Outfits", "celestial", "platefitted"]
+        self.assertEqual(lay.card_dirs(card, "angel-primes"), fitted_dirs)
+        self.assertEqual(
+            lay.output_for(card, "angel-primes", "Angelica", "Angelica_Alpha_4_Outfits_CelestialPlateFitted", division="female"),
+            card["output"],
+        )
 
     def test_outfit_family_routes_prompt_workflow_output_and_photo_input(self):
         lay = cw.art_layout
@@ -1028,17 +1044,16 @@ class FirstShotTests(unittest.TestCase):
         def item(stem, family=()):
             return {"stage": "alpha", "family": list(family), "stem": stem}
         for stem, fam in (("Alice_Alpha_1_Prime", ()), ("Alice_Alpha_1_Prime_Audition", ()),
-                          ("Alice_Alpha_2_BareBase", ("base", "bare-base")), ("Alice_Alpha_2_NeutralBase", ("base", "neutral-base")),
-                          ("Alice_Alpha_1b_BareBase", ("base", "bare-base")), ("Alice_Alpha_1b_NeutralBase", ("base", "neutral-base"))):
+                          ("Alice_Alpha_2_BareBase", ("base", "bare-base")), ("Alice_Alpha_2_BareNeutral", ("base", "bare-neutral"))):
             self.assertTrue(cw.takes_photo(item(stem, fam)), stem)
         self.assertFalse(cw.takes_photo(item("Alice_Alpha_2_Bare", ("bare",))))
         self.assertFalse(cw.takes_photo(item("Alice_Alpha_2b_CelestialSuit", ("bare", "celestial"))))
         self.assertFalse(cw.takes_photo({"stage": "poses", "family": [], "stem": "Alice_X_Pose"}))
 
-    def test_an_alternate_flow_gives_the_experiment_bases_own_variants(self):
+    def test_an_alternate_flow_gives_first_shot_bases_own_variants(self):
         tmp = pathlib.Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, tmp, True)
-        for sub, stem in (("1_Prime", "Alice_Alpha_1_Prime"), ("2_Bare/bare-base", "Alice_Alpha_2_BareBase"), ("2_Bare/neutral-base", "Alice_Alpha_2_NeutralBase")):
+        for sub, stem in (("1_Prime", "Alice_Alpha_1_Prime"), ("2_Bare/base", "Alice_Alpha_2_BareBase"), ("2_Bare/neutral", "Alice_Alpha_2_BareNeutral")):
             d = tmp / "set-a" / "Alice" / "1_Alpha" / sub
             d.mkdir(parents=True)
             (d / f"{stem}.txt").write_text("=== x ===\n\nprompt:\n\nhello\n\n----------\nnegative prompt:\n\nbad\n")
@@ -1046,11 +1061,13 @@ class FirstShotTests(unittest.TestCase):
         with mock.patch.object(cw, "PROMPTS", tmp):
             names = {i["name"]: i for i in cw.prompt_index(cfg)}
         self.assertEqual(sorted(names), ["Alice_Qwen_Alpha_1_Prime", "Alice_Qwen_Alpha_1_Prime_Alternate", "Alice_Qwen_Alpha_2_BareBase", "Alice_Qwen_Alpha_2_BareBase_Alternate",
-                                         "Alice_Qwen_Alpha_2_NeutralBase", "Alice_Qwen_Alpha_2_NeutralBase_Alternate"])
-        self.assertIn("1_Alpha/2_Bare/bare-base/", names["Alice_Qwen_Alpha_2_BareBase_Alternate"]["prefix"], "output folders keep P2 and P3 apart")
-        self.assertIn("1_Alpha/2_Bare/neutral-base/", names["Alice_Qwen_Alpha_2_NeutralBase"]["prefix"])
+                                         "Alice_Qwen_Alpha_2_BareNeutral", "Alice_Qwen_Alpha_2_BareNeutral_Alternate"])
+        self.assertIn("1_Alpha/2_Bare/base/", names["Alice_Qwen_Alpha_2_BareBase_Alternate"]["prefix"], "output folders keep P2 and P3 apart")
+        self.assertIn("1_Alpha/2_Bare/neutral/", names["Alice_Qwen_Alpha_2_BareNeutral"]["prefix"])
         self.assertEqual(names["Alice_Qwen_Alpha_2_BareBase"]["family"], ["base", "bare-base"])
         self.assertTrue(cw.takes_photo(names["Alice_Qwen_Alpha_2_BareBase"]))
+        self.assertEqual(names["Alice_Qwen_Alpha_2_BareNeutral"]["family"], ["base", "bare-neutral"])
+        self.assertTrue(cw.takes_photo(names["Alice_Qwen_Alpha_2_BareNeutral"]))
         self.assertEqual(cw.input_role({"inputs": {"Alice": {}}, "inputRoles": {"alpha/base": "photo", "default": "bare"}}, "Alice", "alpha", ["base", "bare-base"]), "photo")
 
 

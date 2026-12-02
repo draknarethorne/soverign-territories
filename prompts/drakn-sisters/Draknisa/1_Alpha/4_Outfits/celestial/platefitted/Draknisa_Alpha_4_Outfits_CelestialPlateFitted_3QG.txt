@@ -1,0 +1,35 @@
+=== Draknisa Thorne · Alpha 2 Bare: Bare edit: celestial plate armor, form-fitting (group: Alpha, edit step on the selected Prime) — Edit (img2img) ===
+Incoming image: a selected source photo or generated image of Draknisa Thorne. This pass removes clothing, applies her individual build and sets her likeness (hair, eyes, skin, bust) for every later stage. Feed the result to Barefoot, Heels and the armor and showcase stages. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
+Edit the incoming image: remove all clothing, swimwear, straps, strings, jewelry and shoes from the subject.
+
+Result: she is wearing celestial armor of polished platinum: two small ornate filigree plates, each in the form of a fanned scallop shell with ribbed edges, each curved to follow the natural contour of the breast and sitting close against the skin, hugging the form, covering the centre of each breast fully, and one matching small ornate plate in the form of a small pearl-set shell pointing down curved to follow the contour of the pelvic area, tapering and sitting flush against the skin, covering the whole front of the pelvic area completely; every plate is engraved with rolling wave lines and a seed pearl at each hinge and set with a pearl; each plate hangs against the skin held by magic alone, weightless and unconnected to any other; the rest of the torso, the sides of the hips, the back, shoulders and arms are bare skin
+
+Critical details - these must be clearly visible:
+Hair: dark chocolate-brown hair, glossy and deep, a soft dip-dye of deep teal on only the last few inches of the ends, blended gently upward, the rest of the hair keeping its natural base colour.
+Bust: prominently full, pointy nipples, large and firm breasts, classically proportioned bust, softly rounded and well supported with natural medium detail, lifted high and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Eyes: deep sapphire irises with radiating deep teal striations and an oceanic indigo limbal ring.
+Skin: warm sun-kissed medium tan complexion, evenly tanned.
+
+Body: shape the figure to this individual build, keeping her height and facial identity: lithe, supple dancer physique with flowing, serpentine human grace; soft, completely flat midriff tapering smoothly into an exceptionally narrow waist; smooth, slender arms with graceful wrists; shapely feminine hips, gently curved, with supple, pronounced curves; pelvic area has proper shadowing and shading, detailed anatomy; very long, smooth, slender legs with dancer-like fluid lines.
+
+Pose: Show a full-body grounded three-quarter standing pose with the body turned slightly toward the camera, weight shifted naturally, one foot slightly forward and the forward knee softly bent. Keep the face visible, arms relaxed and feet balanced for the selected footwear.
+Background: a plain neutral light-grey seamless studio backdrop
+Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+Camera: Show the complete person from head to both feet with comfortable space around the silhouette. Keep the camera level and proportions natural.
+
+Keep the face, hairstyle, expression, makeup as in the incoming image. Show the complete figure from head to feet; where the Critical details above differ from the incoming image, the Critical details win.
+
+----------------------------------------------------------------
+negative prompt:
+
+hidden face, unbalanced stance,
+colored studio backdrop, busy background,
+cropped head, cropped hands, cropped feet, foreshortened legs,
+bikini bottom, bikini top, flat discs, plates standing out, plates sticking out, straps, strings, chains, large plates, full coverage, extra people, extra limbs, extra digits, deformed hands, changed face, all-over teal hair, all-over blue hair, fully dyed hair, green eyes, brown eyes, grey eyes, hazel eyes, amber eyes, red eyes, violet eyes, flat chest, small bust, narrow bust, flattened breasts, drooping breasts, sagging bust, low-hanging breasts, wide-set breasts, wide cleavage gap, reduced bust size, breasts spread apart, separated breasts, gap between breasts, widely spaced bikini cups, pale skin, fair skin, washed-out skin, text, watermark, logo.

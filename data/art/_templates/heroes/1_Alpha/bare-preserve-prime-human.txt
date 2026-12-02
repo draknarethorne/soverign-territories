@@ -5,11 +5,6 @@ Denoise ~0.8-0.9.
 ----------------------------------------------------------------
 prompt:
 
-?Pose: {{VIEW}}
-?Background: {{BACKGROUND}}
-?Lighting: {{LIGHTING}}
-?{{PHOTO_STYLE}}
-?Camera: {{CAMERA}}
 ?Likeness: {{LIKENESS}}
 
 Edit the incoming image: remove all clothing, swimwear, straps, strings, jewelry and shoes from the subject.
@@ -17,6 +12,12 @@ Edit the incoming image: remove all clothing, swimwear, straps, strings, jewelry
 Result: she is wearing {{WEARING}}
 
 Body: shape the figure to this individual build, keeping her {{ALPHA_BODY_KEEP}}: {{FIGURE}}.
+
+?Pose: {{VIEW}}
+?Background: {{BACKGROUND}}
+?Lighting: {{LIGHTING}}
+?{{PHOTO_STYLE}}
+?Camera: {{CAMERA}}
 
 Preserve the face, hairstyle, eye appearance, skin tone, makeup, expression{{ALPHA_KEEP_POSE_PLAIN}}{{ALPHA_PRIME_CONTEXT}}. Apply the requested clothing removal and body changes while keeping those {{ALPHA_REFERENCE}} details unchanged.
 

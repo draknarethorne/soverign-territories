@@ -4,11 +4,6 @@ Incoming image: a selected source photo or generated image of Remiah Stormcrown.
 ----------------------------------------------------------------
 prompt:
 
-Pose: Show a relaxed three-quarter standing pose, body turned about 45 degrees toward the camera, weight on one leg, one hand resting naturally on the hip and the other arm relaxed. Keep the face visible toward the camera.
-Background: a plain neutral light-grey seamless studio backdrop
-Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
-Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
-Camera: Show the complete person from head to both feet with comfortable space around the silhouette. Keep the camera level and proportions natural.
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
 Edit the incoming image: remove all clothing, swimwear, straps, strings, jewelry and shoes from the subject.
@@ -22,6 +17,12 @@ Eyes: bright electric-blue irises with radiating white-gold striations and a dee
 Skin: warm olive complexion, evenly toned and clear.
 
 Body: shape the figure to this individual build, keeping her height and facial identity: slender, lean, agile build of average height; quick and light; flat, narrow midriff with visible toned abs and a tight waist; lean arms with visible tone through the shoulders and forearms; narrow hips with a gentle curve; pelvic area has proper shadowing and shading, detailed anatomy; long, lean legs with athletic tone.
+
+Pose: Show a relaxed three-quarter standing pose, body turned about 45 degrees toward the camera, weight on one leg, one hand resting naturally on the hip and the other arm relaxed. Keep the face visible toward the camera.
+Background: a plain neutral light-grey seamless studio backdrop
+Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+Camera: Show the complete person from head to both feet with comfortable space around the silhouette. Keep the camera level and proportions natural.
 
 Keep the face, hairstyle, expression, makeup as in the incoming image. Show the complete figure from head to feet; where the Critical details above differ from the incoming image, the Critical details win.
 

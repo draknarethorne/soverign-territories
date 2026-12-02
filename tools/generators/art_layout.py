@@ -142,7 +142,7 @@ def alpha_outfit_family(card, root):
     art_id = card["artId"]
     if "-alpha-outfit-celestial-" in art_id:
         name = art_id.split("-alpha-outfit-celestial-", 1)[1]
-        kind = name.split("-", 1)[0]
+        kind = "platefitted" if name == "plate-fitted" or name.startswith("plate-fitted-") else name.split("-", 1)[0]
         return ["outfits", "celestial", kind]
     wear = card.get("components", {}).get("wearing", "")
     if wear.startswith("data/art/wardrobe/"):
@@ -213,10 +213,11 @@ def family(card, group, root=None):
             return ["prime", "ordered"]
         if "-alpha-outfit-" in art_id:
             return alpha_outfit_family(card, root or ROOT)
-        if art_id.endswith(("-alpha-bare-base", "-alpha-neutral-base")):
+        if art_id.endswith(("-alpha-bare-base", "-alpha-bare-neutral")):
             return ["base", art_id.split("-alpha-", 1)[1]]
         if "-alpha-1b-" in art_id:
-            return ["base", art_id.split("-alpha-1b-", 1)[1]]
+            legacy_family = art_id.split("-alpha-1b-", 1)[1]
+            return ["base", "bare-neutral" if legacy_family == "neutral-base" else legacy_family]
         if "-alpha-2b-celestial" in art_id:
             return ["outfits", "celestial"]
         if "-alpha-bare-preserve" in art_id:
@@ -251,7 +252,8 @@ def phase_path(stage, family):
         if fam[:1] == ["outfits"]:
             return ["1_Alpha", "4_Outfits", *fam[1:]]
         if fam[:1] == ["base"] and len(fam) > 1:
-            return ["1_Alpha", "2_Bare", *fam[1:]]
+            first_shot = {"bare-base": "base", "bare-neutral": "neutral"}.get(fam[1], fam[1])
+            return ["1_Alpha", "2_Bare", first_shot, *fam[2:]]
         if fam[:1] == ["bare"]:
             if fam[1:] == ["preserve"]:
                 return ["1_Alpha", "2_Bare", "preserve"]
@@ -301,9 +303,14 @@ def parse_dirs(dirs):
         if sub == "1_Prime":
             return "alpha", ["prime", *tail] if tail else []
         if sub == "1b_Experiments":
-            return "alpha", ["base", *tail]
+            legacy_tail = ["bare-neutral" if tail[:1] == ["neutral-base"] else tail[0], *tail[1:]] if tail else []
+            return "alpha", ["base", *legacy_tail]
         if sub == "2_Bare":
-            return "alpha", (["base", *tail] if tail[:1] in (["bare-base"], ["neutral-base"]) else ["bare", *tail])
+            if tail[:1] == ["base"]:
+                return "alpha", ["base", "bare-base", *tail[1:]]
+            if tail[:1] == ["neutral"]:
+                return "alpha", ["base", "bare-neutral", *tail[1:]]
+            return "alpha", ["bare", *tail]
         if sub == "2b_Experiments":
             return "alpha", ["bare", *tail]
         if sub == "3_Footwear":

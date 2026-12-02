@@ -17,9 +17,7 @@ Studio backdrop: {{BACKGROUND}}.
 ?{{BODY_CONTOUR}}
 
 Wearing {{WEARING}}.
-
 ?Headwear: {{HEADWEAR}}.
-
 ?Jewelry: {{JEWELRY}}.
 ?Arms: {{ARMS}}.
 ?Back: {{BACK}}.

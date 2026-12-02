@@ -12,7 +12,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 GROUPS = ("angel-primes", "drakn-sisters", "sovereign-females", "sovereign-males")
 CONSTRUCT = {
     "pose-female-human.txt", "pose-male-human.txt",
-    "base-bare-human.txt", "base-neutral-human.txt", "alpha-reference-human.txt",
+    "bare-base-human.txt", "bare-neutral-human.txt", "alpha-reference-human.txt",
 }
 PRESERVE = {
     "bare-human.txt", "bare-male-human.txt", "bare-preserve-prime-human.txt",

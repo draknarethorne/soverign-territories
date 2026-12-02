@@ -21,11 +21,8 @@ Location: {{BACKGROUND}}.
 Shot: {{FRAMING}}.
 
 Wearing {{WEARING}}.
-
 ?Headwear: {{HEADWEAR}}.
-
 ?Jewelry: {{JEWELRY}}.
-
 ?Legs & feet: {{LEGS_FEET}}.
 
 {{POSE}}

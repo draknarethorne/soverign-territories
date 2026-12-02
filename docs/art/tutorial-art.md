@@ -69,7 +69,7 @@ own and why an issue in the Prime is caught at `2_Studies` or `3_Layers` and fix
 Skip any of them when you trust the result; they are kept because they make a problem cheap to find. Experiments that did not hold up (the bare-chest study and the covering
 experiments: pasties, contoured, paint) were dropped.
 
-**Installed first-shot experiments.** Two existing variants start from the same photo in `1_Alpha/2_Bare/`: `neutral-base` (P2, a skin-tone base layer) and `bare-base` (P3). Their current comparison commands remain in [prime-flows.md](prime-flows.md#comparing-prime-renders). The [manual migration plan](../plans/2026-10-22-manual-prompts-to-art-library.md) owns the remaining edit variants, revised Prime/Bare, and eventual retirement only after replacements pass. Celestial edits now live under `4_Outfits/celestial` and retain Prime input. Do not require another old winner comparison or regenerate/delete experiments merely because their plan was archived.
+**Installed first-shot variants.** Bare Base and Bare Neutral start from the same photo in `1_Alpha/2_Bare/`, under `base` and `neutral`; their generated prompt basenames are `BareBase` and `BareNeutral`. Bare preservation variants live in `2_Bare/preserve`. The current comparison commands remain in [prime-flows.md](prime-flows.md#comparing-prime-renders). The [manual migration plan](../plans/2026-10-22-manual-prompts-to-art-library.md) owns the remaining edit variants and revised Prime/Bare work. Celestial edits now live under `4_Outfits/celestial` and retain Prime input.
 
 | Phase | Folder (under `<Hero>/` in the workspace) | Incoming image | Produces |
 | --- | --- | --- | --- |

@@ -4,11 +4,6 @@ Incoming image: a selected source photo or generated image of Drakniya Thorne. T
 ----------------------------------------------------------------
 prompt:
 
-Pose: Show a full-body grounded three-quarter standing pose with the body turned slightly toward the camera, weight shifted naturally, one foot slightly forward and the forward knee softly bent. Keep the face visible, arms relaxed and feet balanced for the selected footwear.
-Background: a plain neutral light-grey seamless studio backdrop
-Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
-Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
-Camera: Show the complete person from head to both feet with comfortable space around the silhouette. Keep the camera level and proportions natural.
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
 Edit the incoming image: remove all clothing, swimwear, straps, strings, jewelry and shoes from the subject.
@@ -22,6 +17,12 @@ Eyes: deep forest-emerald irises with radiating sage striations and a dark pine 
 Skin: warm sun-kissed golden-olive tan complexion, evenly tanned.
 
 Body: shape the figure to this individual build, keeping her height and facial identity: lithe, wiry athletic build; low-fat runner physique with wood-elven agility; tight, lithe midriff with faint oblique fluting and subtle vertical definition; slender waist tapering cleanly into the hips; slender, lightly defined arms; subtle deltoid contours and lithe forearms; shapely feminine hips, gently curved, with an athletic pelvis; pelvic area has proper shadowing and shading, detailed anatomy; very long, lean athletic legs; subtly toned quadriceps and elongated calves.
+
+Pose: Show a full-body grounded three-quarter standing pose with the body turned slightly toward the camera, weight shifted naturally, one foot slightly forward and the forward knee softly bent. Keep the face visible, arms relaxed and feet balanced for the selected footwear.
+Background: a plain neutral light-grey seamless studio backdrop
+Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+Camera: Show the complete person from head to both feet with comfortable space around the silhouette. Keep the camera level and proportions natural.
 
 Keep the face, hairstyle, expression, makeup as in the incoming image. Show the complete figure from head to feet; where the Critical details above differ from the incoming image, the Critical details win.
 

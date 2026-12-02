@@ -91,7 +91,6 @@ Use current runbooks for commands, not a dated experiment or a proposal:
 | Inspection, prepared clean-start, galleries and staged actions | [Likeness guide](art/likeness.md) |
 | Create art/video JSON and run generation | [Art tutorial](art/tutorial-art.md), [video tutorial](art/tutorial-video.md), [workflow source of truth](../workflows/README.md) |
 | Organize and review prompt sections | [Prompt structure](art/prompt-structure.md) |
-| Review known omissions and adaptations | [Prompt migration omissions](art/prompt-migration-omissions.md) |
 | Select images, export rendering batches and review results | [Reference-rendering runbook](../workflows/README.md#offline-reference-rendering-foundation) |
 | Rules and acceptance limits | [Processing contract](art/likeness-processing-contract.md), [curation foundations](art/likeness-curation-contract.md), [ordered active work](plans/README.md#current-library-work-order-oct-23) |
 | Dated observations/rationale, not current commands | [Sandbox trial](art/likeness-sandbox-trial.md), [library context](art/library-reconciliation-context.md), [prompt migration context](art/prompt-migration-context.md), [pipeline design history](art/comfyui-art-pipeline.md), [template analysis](art/template-analysis-findings.md) |

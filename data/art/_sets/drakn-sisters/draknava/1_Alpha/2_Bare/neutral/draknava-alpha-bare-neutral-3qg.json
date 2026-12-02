@@ -1,0 +1,18 @@
+{
+  "artId": "draknava-alpha-bare-neutral-3qg",
+  "notes": "Grounded three-quarter variant of data/art/_sets/drakn-sisters/draknava/1_Alpha/2_Bare/neutral/draknava-alpha-bare-neutral.json.",
+  "poseSource": "data/art/_sets/drakn-sisters/draknava/1_Alpha/2_Bare/neutral/draknava-alpha-bare-neutral.json",
+  "kind": "base-set",
+  "stage": "alpha",
+  "heroArt": "data/art/heroes/drakn-sisters/draknava-thorne.json",
+  "template": "data/art/_templates/heroes/1_Alpha/experiments/bare-neutral-human.txt",
+  "output": "prompts/drakn-sisters/Draknava/1_Alpha/2_Bare/neutral/Draknava_Alpha_2_BareNeutral_3QG.txt",
+  "denoise": "~1.0",
+  "figureProfile": "standard",
+  "components": {
+    "view": "data/art/studio/views/body/three-quarter-studio.json",
+    "background": "data/art/backgrounds/studio/light-grey-seamless.json",
+    "lighting": "data/art/studio/lighting/neutral-frontal.json",
+    "camera": "data/art/edits/policies/framing-full-length.json"
+  }
+}

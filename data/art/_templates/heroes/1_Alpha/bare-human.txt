@@ -4,11 +4,6 @@ Incoming image: a selected source photo or generated image of {{HERO}}. This pas
 ----------------------------------------------------------------
 prompt:
 
-?Pose: {{VIEW}}
-?Background: {{BACKGROUND}}
-?Lighting: {{LIGHTING}}
-?{{PHOTO_STYLE}}
-?Camera: {{CAMERA}}
 ?Likeness: {{LIKENESS}}
 
 Edit the incoming image: remove all clothing, swimwear, straps, strings, jewelry and shoes from the subject.
@@ -18,6 +13,12 @@ Result: she is wearing {{WEARING}}
 ?{{KEY_BLOCK}}
 
 Body: shape the figure to this individual build, keeping her {{ALPHA_BODY_KEEP}}: {{FIGURE}}.
+
+?Pose: {{VIEW}}
+?Background: {{BACKGROUND}}
+?Lighting: {{LIGHTING}}
+?{{PHOTO_STYLE}}
+?Camera: {{CAMERA}}
 
 Keep the face, hairstyle, expression, makeup{{ALPHA_KEEP_POSE_LIST}}{{ALPHA_KEEP_CONTEXT}}; where the Critical details above differ from the incoming image, the Critical details win.
 

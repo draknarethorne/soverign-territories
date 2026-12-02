@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
 
+Environment: a busy modern city street in daylight, glass-fronted shops and parked cars along the pavement, pedestrians softly out of focus, natural overcast light.
+
+Setting: a real, contemporary location photographed on site - natural, believable lighting and modern surroundings, as a candid lifestyle photograph.
+
 Critical details - these must be clearly visible:
 Hair: the exact hair colour of the reference image, unchanged, with natural shine.
 Eyes: the reference image's own eye colour, unchanged, in clear irises with crisp definition.
@@ -20,10 +24,6 @@ Wearing a long tan waxed-canvas trench coat with a wide collar, buckled shoulder
 A candid high-fashion editorial shot, relaxed casual stroll, soft natural movement. Light breeze. strolling casually, body relaxed and unposed, weight shifting naturally with each step. level, relaxed, facing forward. soft, easy gaze to camera. relaxed, natural smile. arms swinging loosely and naturally with the stroll.
 
 Soft overcast daylight only.
-
-Environment: a busy modern city street in daylight, glass-fronted shops and parked cars along the pavement, pedestrians softly out of focus, natural overcast light.
-
-Setting: a real, contemporary location photographed on site - natural, believable lighting and modern surroundings, as a candid lifestyle photograph.
 
 ----------------------------------------------------------------
 negative prompt:

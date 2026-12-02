@@ -1,0 +1,20 @@
+{
+  "artId": "draknora-alpha-outfit-celestial-plate-fitted-crouch",
+  "notes": "Crouch variant of data/art/_sets/drakn-sisters/draknora/1_Alpha/4_Outfits/celestial/platefitted/draknora-alpha-outfit-celestial-plate-fitted.json. The selected view requests this pose from the incoming image.",
+  "poseSource": "data/art/_sets/drakn-sisters/draknora/1_Alpha/4_Outfits/celestial/platefitted/draknora-alpha-outfit-celestial-plate-fitted.json",
+  "kind": "base-set",
+  "stage": "alpha",
+  "heroArt": "data/art/heroes/drakn-sisters/draknora-thorne.json",
+  "name": "Bare edit: celestial plate armor, form-fitting",
+  "components": {
+    "wearing": "data/art/heroes/drakn-sisters/draknora/armor/celestial-plate-fitted.json",
+    "view": "data/art/studio/views/body/crouched-forward-camera.json",
+    "background": "data/art/backgrounds/studio/light-grey-seamless.json",
+    "lighting": "data/art/studio/lighting/neutral-frontal.json",
+    "camera": "data/art/edits/policies/framing-full-length.json",
+    "photo_style": "data/art/studio/photography/beauty-85mm.json"
+  },
+  "template": "data/art/_templates/heroes/1_Alpha/bare-human.txt",
+  "denoise": "~0.5-0.7",
+  "output": "prompts/drakn-sisters/Draknora/1_Alpha/4_Outfits/celestial/platefitted/Draknora_Alpha_4_Outfits_CelestialPlateFitted_Crouch.txt"
+}

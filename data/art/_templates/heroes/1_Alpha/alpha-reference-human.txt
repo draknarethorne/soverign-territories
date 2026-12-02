@@ -8,12 +8,6 @@ prompt:
 Pose: {{VIEW}}
 ?Gesture: {{GESTURE}}
 
-Background: {{BACKGROUND}}
-Lighting: {{LIGHTING}}
-{{PHOTO_STYLE}}
-
-Camera: {{CAMERA}}
-
 Edit the incoming image: {{EDIT_TASK}}
 
 Result:
@@ -36,6 +30,11 @@ Likeness: {{LIKENESS}}
 ?Gaze: {{GAZE}}
 ?Expression: {{EXPRESSION}}
 ?{{FACE_POLICY}}
+
+Background: {{BACKGROUND}}
+Lighting: {{LIGHTING}}
+{{PHOTO_STYLE}}
+Camera: {{CAMERA}}
 
 ----------------------------------------------------------------
 negative prompt:

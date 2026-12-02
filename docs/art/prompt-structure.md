@@ -6,8 +6,6 @@ template has been migrated. The [art data reference](../../data/art/README.md)
 owns the data layout and generator contract. The
 [workflow plan](../plans/2026-10-22-manual-prompts-to-art-library.md)
 owns source comparisons, pending changes and acceptance gates.
-The [omissions ledger](prompt-migration-omissions.md) records known
-adaptations, exclusions and source comparisons still to do.
 
 ## Purpose and ordering
 

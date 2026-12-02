@@ -8,6 +8,10 @@ Photo-realistic glamour portrait, full-body shot, head to toe, 85mm portrait pho
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
 
+Environment: a deep red-rock canyon in a high-fantasy realm, carved stone statues and ancient ruined stairways in the cliff walls, warm dust-gold light, scattered boulders.
+
+Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
+
 Critical details - these must be clearly visible:
 Hair: dark brown hair, short and rugged.
 Eyes: deep umber irises with faint rust striations and a dark iron limbal ring.
@@ -26,10 +30,6 @@ Holding a massive two-handed greataxe, its Deep Rust Brown-toned stone head boun
 A few fine motes of warm amber dust drift around his feet in the warm light - understated.
 
 Eyes: the natural deep umber irises kept intact, with a faint warm amber glow just kindling around the inner rim of each iris, pupils clear and dark, subtle and understated.
-
-Environment: a deep red-rock canyon in a high-fantasy realm, carved stone statues and ancient ruined stairways in the cliff walls, warm dust-gold light, scattered boulders.
-
-Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
 
 ----------------------------------------------------------------
 negative prompt:

@@ -141,13 +141,17 @@ campaigns remain local operational acceptance, not routine CI.
 
 ### Prompt-generation tests
 
-Across phases, test component selection, substitution, ordering, optional
-sections, negatives and preservation behavior with controlled fixtures.
-Integration tests may check that the currently selected data renders, but
-should not freeze hand-edited JSON descriptions or assume different
-assemblies remain text-identical. Use exact strings for controlled fixture
-values and deliberate same-input compatibility checks, not as snapshots of
-editable art direction.
+Across phases, test component selection, substitution, required tags,
+optional sections, negatives and preservation behavior. Assert prompt ordering
+only with controlled fixtures when order itself is the behavior under test.
+Integration tests over live assemblies and templates should verify selected
+tags and semantic content without fixing section order or freezing hand-edited
+JSON descriptions. Prefer checking required template slots, stable section
+tags, and selected-token presence independently; do not require mutable
+component text to stay adjacent to a label. Do not assume different assemblies
+remain text-identical. Use exact strings for controlled fixture values and
+deliberate same-input compatibility checks, not as snapshots of editable art
+direction.
 
 ### Test scratch
 

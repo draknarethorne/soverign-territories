@@ -5,11 +5,6 @@ Denoise ~0.8-0.9.
 ----------------------------------------------------------------
 prompt:
 
-Pose: Show a full-body grounded three-quarter standing pose with the body turned slightly toward the camera, weight shifted naturally, one foot slightly forward and the forward knee softly bent. Keep the face visible, arms relaxed and feet balanced for the selected footwear.
-Background: a plain neutral light-grey seamless studio backdrop
-Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
-Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
-Camera: Show the complete person from head to both feet with comfortable space around the silhouette. Keep the camera level and proportions natural.
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
 Edit the incoming image: remove all clothing, swimwear, straps, strings, jewelry and shoes from the subject.
@@ -17,6 +12,12 @@ Edit the incoming image: remove all clothing, swimwear, straps, strings, jewelry
 Result: she is wearing nothing but bare skin from head to toe, with natural, realistic, detailed anatomy; nipples firm, perky and aroused; body rendered naturally as a real body would look; completely bare natural skin;, keeping her natural skin tone (fair warm-neutral complexion with a soft undertone, evenly toned and luminous), including the shoulders, arms, back, stomach, hips, thighs, legs and bare feet; the natural shape, fullness and cleavage of the bust stay clearly visible; natural shape of her pelvis with low placed lips visible (Mons Pubis, Labia Majora lips slit), proper shadowing and shading
 
 Body: shape the figure to this individual build, keeping her height and facial identity: medium height, balanced, well-proportioned build; a natural, approachable presence; natural, softly defined waist with a flat, faintly toned midriff; very large, full and naturally rounded bust, softly enhanced - breasts lifted and centred with a gentle push-up-bra style contour, forming a narrow décolletage; soft, naturally rounded shape throughout; hard nipples, realistic skin texture and natural, anatomically accurate detail; graceful arms with soft, gentle tone; softly rounded, balanced hips; pelvic area has proper shadowing and shading, detailed anatomy; legs of medium length in easy proportion, softly toned thighs.
+
+Pose: Show a full-body grounded three-quarter standing pose with the body turned slightly toward the camera, weight shifted naturally, one foot slightly forward and the forward knee softly bent. Keep the face visible, arms relaxed and feet balanced for the selected footwear.
+Background: a plain neutral light-grey seamless studio backdrop
+Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+Camera: Show the complete person from head to both feet with comfortable space around the silhouette. Keep the camera level and proportions natural.
 
 Preserve the face, hairstyle, eye appearance, skin tone, makeup, expression exactly as in the incoming image. Show the complete figure from head to feet. Apply the requested clothing removal and body changes while keeping those image details unchanged.
 

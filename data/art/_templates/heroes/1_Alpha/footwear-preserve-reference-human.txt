@@ -5,10 +5,6 @@ Incoming image: a selected source photo or generated image. Denoise {{DENOISE}}.
 prompt:
 
 ?Pose: {{VIEW}}
-?Background: {{BACKGROUND}}
-?Lighting: {{LIGHTING}}
-?{{PHOTO_STYLE}}
-?Camera: {{CAMERA}}
 ?Likeness: {{LIKENESS}}
 
 {{ALPHA_FOOTWEAR_POSE}}
@@ -21,6 +17,11 @@ Footwear: {{LEGS_FEET}}
 Result: Preserve the person's recognizable face, body proportions, hair, eye
 and skin colors, expression, makeup, clothing and accessories. Keep the
 same setting{{ALPHA_FOOTWEAR_END}}.
+
+?Background: {{BACKGROUND}}
+?Lighting: {{LIGHTING}}
+?{{PHOTO_STYLE}}
+?Camera: {{CAMERA}}
 
 ----------------------------------------------------------------
 negative prompt:

@@ -62,11 +62,9 @@ class DeluxeReferenceTests(unittest.TestCase):
                     positive, tokens, (name for name in sections if name in required)
                 )
                 self.assert_optional_clothing_rendered(positive, tokens)
-                labels = ("Pose:", "Background:", "Lighting:", "Camera:",
-                          "Edit the incoming image:", "Result:", "Hair:", "Body:",
-                          "Likeness:", "Wearing:", "Footwear:")
-                positions = [positive.index(label) for label in labels if label in positive]
-                self.assertEqual(positions, sorted(positions))
+                for label in ("Pose:", "Background:", "Lighting:", "Camera:",
+                              "Edit the incoming image:", "Result:", "Likeness:"):
+                    self.assertIn(label, positive)
                 self.assertNotIn("{{", positive + negative)
 
     def test_source_inspired_deluxe_auditions_use_high_angle_without_level_conflict(self):

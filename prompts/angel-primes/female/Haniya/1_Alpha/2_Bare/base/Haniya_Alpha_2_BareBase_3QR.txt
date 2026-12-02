@@ -1,0 +1,45 @@
+=== Haniya Verdane · Alpha 2 Bare Base: the first shot as a bare figure (group: Alpha) — Build (img2img) ===
+Incoming image: a real/AI source photo of the subject (the full photo, a frame, or a headshot). Builds her head-to-toe figure directly: the face and skin tone from the photo, her build from the art data. The Bare Figure step is not needed after this one: this image is the body master. Compare with the swimsuit Prime and Bare Neutral. Denoise ~1.0.
+
+----------------------------------------------------------------
+prompt:
+
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
+Remove the source outfit and build the full figure from the reference image in the bare-skin result described below.
+
+Wearing: nothing but bare skin from head to toe, with natural, realistic, detailed anatomy; nipples firm, perky and aroused; body rendered naturally as a real body would look; completely bare natural skin;, keeping her natural skin tone, including the shoulders, arms, back, stomach, hips, thighs, legs and bare feet; the natural shape, fullness and cleavage of the bust stay clearly visible; natural shape of her pelvis with low placed lips visible (Mons Pubis, Labia Majora lips slit), proper shadowing and shading.
+
+Critical details - these must be clearly visible:
+Hair: warm strawberry-blonde hair with soft golden lights, bouncy and full of life.
+Bust: very full, perky, youthful bust, high-set and firm with a fresh rounded shape and delicate natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; pointy nipples; realistic skin texture and natural, anatomically accurate detail.
+Eyes: bright spring-green irises with radiating golden striations and a soft moss limbal ring.
+Skin: light peachy complexion with a warm blush undertone and a few faint freckles, evenly toned.
+
+Professional head-to-toe, full-body studio beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+
+Background: a plain neutral light-grey seamless studio backdrop.
+Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
+Camera: Show the complete person from head to both feet with comfortable space around the silhouette. Keep the camera level and proportions natural.
+
+Face: copied exactly from the reference image: the same bone structure, eye shape and spacing, brows, nose, lips and jawline.
+From the reference: her face and her skin tone. Everything else is built as described here.
+Head: keep the face visible in the selected pose, as the same person.
+
+Framing: the whole body from the top of the head to the feet in the picture; where the reference shows only her head and upper body, continue the figure downward to the feet.
+
+Show a relaxed three-quarter standing pose, body turned about 45 degrees toward the camera, weight on one leg, one hand resting naturally on the hip and the other arm relaxed. Keep the face visible toward the camera.
+
+Body: shape the figure to this individual build, whatever the reference shows: petite, short, compact build with a youthful, springy frame; small, neat waist with a flat, softly toned midriff; slim, light arms; softly curved, neat feminine hips; pelvic area has proper shadowing and shading, detailed anatomy; shorter, slender, light legs in neat proportion.
+Hair: swept entirely to one side, draped forward over the shoulder in a glamorous sweep; light breeze (fully replace the source photo's hairstyle).
+Makeup: soft and natural - gold-toned eyeshadow, a light natural blush, groomed brows, softly defined eyes. Reset any heavy makeup from the source photo. Fingernails and toenails natural or Light Emerald.
+Eyes: both eyes matched, level and symmetrical, wide open and looking straight at the camera, crisp catchlights; black lush lashes.
+Lips: natural, subtle berry-tinted satin - keep lips natural.
+Expression: a relaxed, warm, softly alluring smile - lips gently parted with at most a hint of the upper teeth, the corners of the mouth lifted just enough to show soft smile creases and faint dimples, cheeks only slightly raised and the eyes kept wide open, chin very slightly lowered, brows relaxed, eyes warm and engaged with the camera (replace the source photo's expression entirely).
+
+----------------------------------------------------------------
+negative prompt:
+
+straight-on rigid A-pose, hidden face, unbalanced stance,
+cropped head, cropped hands, cropped feet, foreshortened legs,
+bikini, black bikini, swimsuit, bra, panties, thong, straps, strings, ties, waistband, lingerie, lace, fabric, chains, jewelry, shoes, pasties, stickers, body paint, painted body, white spots, polka dots, dark clothing, headshot, close-up, cropped body, cropped feet, censored, blurred, mosaic, extra people, props, extra limbs, extra fingers, extra digits, deformed hands, extra feet, recolored eyes, glowing eyes, blue eyes, brown eyes, grey eyes, hazel eyes, amber eyes, red eyes, violet eyes, wide smile, broad grin, toothy smile, showing all teeth, laughing, cheeks pushed high, squinting smile, closed neutral mouth, flat expression, resting face, pout, asymmetrical eyes, crossed eyes, eyes looking away, flat chest, small bust, narrow bust, flattened breasts, drooping breasts, sagging bust, low-hanging breasts, wide-set breasts, wide cleavage gap, reduced bust size, breasts spread apart, separated breasts, gap between breasts, widely spaced bikini cups, hair covering breasts, black hair, brown hair, red hair, grey hair, uniform flat one-tone hair, pale skin, washed-out skin, ruddy skin, heavy makeup, illustration, painting, 3d render, cgi, cartoon, anime, airbrushed, plastic skin, text, watermark, logo.

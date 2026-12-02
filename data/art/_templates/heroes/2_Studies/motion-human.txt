@@ -19,13 +19,9 @@ Maintain the existing outfit and hairstyle expressly.
 {{BREEZE}}
 
 Body: {{BODY}}
-
 Head: {{HEAD}}
-
 Gaze: {{GAZE}}
-
 Expression: {{EXPRESSION}}
-
 Eyes: natural studio eyes.
 
 Pose: {{POSE}}

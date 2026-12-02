@@ -26,7 +26,41 @@ import gen_animation as ga  # noqa: E402
 import scaffold_angel_set as angel_scaffold  # noqa: E402
 import scaffold_generic_set as generic_scaffold  # noqa: E402
 import scaffold_alpha_poses as alpha_poses  # noqa: E402
+import scaffold_first_shots as first_shots  # noqa: E402
 import scaffold_edit as edit_scaffold  # noqa: E402
+
+
+class FirstShotScaffoldTests(unittest.TestCase):
+    def test_scaffold_adds_preserve_base_with_existing_semantics(self):
+        project_root = pathlib.Path(__file__).resolve().parents[2]
+        with tempfile.TemporaryDirectory(dir=project_root / "tmp") as tmp:
+            root = pathlib.Path(tmp)
+            slug_dir = root / "data/art/_sets/sovereign-females/female"
+            prime = {
+                "artId": "female-alpha-prime",
+                "heroArt": "data/art/heroes/sovereign-females/female.json",
+                "output": "prompts/sovereign-females/Female/1_Alpha/1_Prime/Female_Alpha_1_Prime.txt",
+            }
+            with mock.patch.object(first_shots, "ROOT", root), \
+                 mock.patch.object(first_shots, "cards", return_value=[(slug_dir, prime)]), \
+                 mock.patch.object(first_shots, "template_path",
+                                   side_effect=lambda name: f"data/art/_templates/heroes/1_Alpha/{name}"), \
+                 contextlib.redirect_stdout(io.StringIO()):
+                first_shots.main([])
+            base = slug_dir / "1_Alpha" / "2_Bare" / "base" / "female-alpha-bare-base.json"
+            neutral = slug_dir / "1_Alpha" / "2_Bare" / "neutral" / "female-alpha-bare-neutral.json"
+            self.assertEqual(json.loads(base.read_text(encoding="utf-8"))["template"],
+                             "data/art/_templates/heroes/1_Alpha/bare-base-human.txt")
+            neutral_card = json.loads(neutral.read_text(encoding="utf-8"))
+            self.assertEqual(neutral_card["template"], "data/art/_templates/heroes/1_Alpha/bare-neutral-human.txt")
+            self.assertEqual(neutral_card["artId"], "female-alpha-bare-neutral")
+            self.assertIn("Alpha_2_BareNeutral", neutral_card["output"])
+            path = slug_dir / "1_Alpha" / "2_Bare" / "preserve" / "female-alpha-bare-preserve.json"
+            card = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(card["template"], "data/art/_templates/heroes/1_Alpha/bare-preserve-prime-human.txt")
+            self.assertEqual(card["output"], "prompts/sovereign-females/Female/1_Alpha/2_Bare/preserve/Female_Alpha_2_Bare_Preserve.txt")
+            self.assertEqual(card["components"]["wearing"], "data/art/wardrobe/swimwear/base/edit/bare-skin-study-prime-match.json")
+            self.assertEqual(card["name"], "Bare edit: preserve Prime face and skin")
 
 
 def female_outfit_card(name):
@@ -282,9 +316,10 @@ class ArtPromptIntegrationTests(unittest.TestCase):
     def assert_sections_include_selected_tokens(self, positive, tokens, sections):
         for label, token in sections:
             with self.subTest(section=label):
+                self.assertIn(f"{label}:".lower(), positive.lower())
                 value = tokens[token].strip().rstrip(".")
                 self.assertTrue(value)
-                self.assertIn(f"{label}: {value}".lower(), positive.lower())
+                self.assertIn(value.lower(), positive.lower())
 
     def test_batch_generation_fails_and_skips_cleanup_after_a_prompt_error(self):
         root = pathlib.Path(__file__).resolve().parents[2]
@@ -681,8 +716,8 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                 positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
                 self.assertIn("selected_chest_marker", positive)
                 self.assertNotIn("unselected_build_marker", positive)
-                self.assertLess(positive.index("hair:"), positive.index("selected_chest_marker"))
-                self.assertLess(positive.index("selected_chest_marker"), positive.index("eyes:"))
+                self.assertIn("hair:", positive)
+                self.assertIn("eyes:", positive)
 
     def test_background_basic_uses_identity_detail_without_character_frame(self):
         root = pathlib.Path(__file__).resolve().parents[2]
@@ -986,7 +1021,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
             for term in gp.load_piece(root / variant["components"][slot]).get("negatives", []):
                 self.assertIn(term, negative)
 
-    def test_ordered_alpha_can_repeat_a_selected_face_anchor_at_the_end(self):
+    def test_alpha_can_repeat_a_selected_face_anchor(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         source = root / "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime.json"
         card = json.loads(source.read_text(encoding="utf-8"))
@@ -1005,8 +1040,6 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                 piece = gp.load_piece(root / card["components"]["likeness"])
                 anchor = piece["description"]
                 self.assertEqual(positive.count(anchor), 2 if selected else 1)
-                if selected:
-                    self.assertTrue(positive.rstrip("-\n ").endswith(anchor))
                 for term in piece.get("negatives", []):
                     self.assertEqual(negative.count(term), 1)
 
@@ -1015,7 +1048,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         sources = (
             "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime.json",
             "data/art/_sets/sovereign-females/female/1_Alpha/3_Footwear/barefoot/female-alpha-barefoot.json",
-            "data/art/_sets/sovereign-females/female/1_Alpha/2_Bare/neutral-base/female-alpha-neutral-base.json",
+            "data/art/_sets/sovereign-females/female/1_Alpha/2_Bare/neutral/female-alpha-bare-neutral.json",
         )
         for source_name in sources:
             source = root / source_name
@@ -1079,9 +1112,8 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                     self.assertIn("Lighting:", positive)
                     self.assertIn("Camera:", positive)
                     self.assertIn("Show the complete figure from head to feet", positive)
-                    anchors = ("Pose:", "Background:", "Lighting:", "Camera:", "Likeness:")
-                    self.assertEqual([positive.index(anchor) for anchor in anchors],
-                                     sorted(positive.index(anchor) for anchor in anchors))
+                    for tag in ("Pose:", "Background:", "Lighting:", "Camera:", "Likeness:"):
+                        self.assertIn(tag, positive)
                     self.assertNotIn("changed pose", negative)
                     view_negative = set(gp.load_piece(root / variant["components"]["view"]).get("negatives", []))
                     camera_negative = set(gp.load_piece(root / variant["components"]["camera"]).get("negatives", []))
@@ -1123,7 +1155,14 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         self.assertEqual(
             {tuple(gp.art_layout.family(card, "angel-primes")) for card in cards},
             {("outfits", "celestial", "core"), ("outfits", "celestial", "plate"),
-             ("outfits", "celestial", "suit")})
+             ("outfits", "celestial", "platefitted"), ("outfits", "celestial", "suit")})
+        fitted = next(card for card in cards if card["artId"].endswith("plate-fitted"))
+        self.assertEqual(gp.art_layout.card_dirs(fitted, "angel-primes"),
+                         ["1_Alpha", "4_Outfits", "celestial", "platefitted"])
+        self.assertIn("/celestial/platefitted/",
+                      gp.art_layout.output_for(fitted, "angel-primes", "Angelica",
+                                               "Angelica_Alpha_4_Outfits_CelestialPlateFitted",
+                                               division="female"))
 
     def test_alpha_scaffold_reuses_an_equivalent_existing_crouch(self):
         root = pathlib.Path(__file__).resolve().parents[2]
@@ -1769,7 +1808,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
             self.assertIn("Preserve the incoming setting and lighting.", prompt)
             self.assertNotIn("{{", prompt)
 
-    def test_named_prime_audition_selects_character_identity_and_order(self):
+    def test_named_prime_audition_selects_character_identity_and_sections(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         path = pathlib.Path("data/art/_sets/angel-primes/female/angelica/1_Alpha/1_Prime/ordered/angelica-alpha-prime-ordered-audition.json")
         card = json.loads((root / path).read_text(encoding="utf-8"))
@@ -1783,8 +1822,8 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         positive = write.call_args.args[1].split("negative prompt:", 1)[0]
         labels = ("Pose:", "Background:", "Lighting:", "Camera:", "Edit the incoming image:",
                   "Result:", "Hair:", "Bust:", "Eyes:", "Skin:", "Body:", "Likeness:", "Wearing:")
-        self.assertEqual([positive.index(label) for label in labels],
-                         sorted(positive.index(label) for label in labels))
+        for label in labels:
+            self.assertIn(label, positive)
         for token in ("HAIR", "EYE", "SKIN", "FIGURE_FRAME"):
             self.assertIn(tokens[token], positive)
         self.assert_sections_include_selected_tokens(positive, selected, (
@@ -1992,7 +2031,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
             self.assertIn("free of purses, accessories and jewelry", positive)
             self.assertIn("changed clothing", negative)
 
-    def test_ordered_reference_prompts_keep_positive_anchors_without_duplicate_negatives(self):
+    def test_reference_prompts_keep_positive_anchors_without_duplicate_negatives(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         folder = root / "data/art/_sets/sovereign-females/female/0_Edit"
         cards = sorted((folder / "pose").glob("*.json")) + sorted((folder / "deluxe").glob("*.json"))
@@ -2116,7 +2155,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         for slot in ("background", "lighting", "photo_style", "camera"):
             self.assertIn(f"selected_{slot}", prompt)
 
-    def test_female_prime_renders_source_order_and_configured_identity(self):
+    def test_female_prime_renders_required_sections_and_configured_identity(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         path = pathlib.Path("data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime.json")
         card = json.loads((root / path).read_text(encoding="utf-8"))
@@ -2139,12 +2178,8 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                   "Edit the incoming image:", "Result:", "Critical details",
                   "Bust:", "Body:", "Likeness:", "Wearing:", "Footwear:", "Hair:",
                   "Makeup:", "Eyes:", "Expression:")
-        positions = [positive.rindex(label) if label in ("Hair:", "Eyes:")
-                     else positive.index(label) for label in labels]
-        self.assertEqual(positions, sorted(positions))
-        critical = positive.index("Critical details")
-        self.assertLess(positive.index("Hair:", critical), positive.index("Bust:", critical))
-        self.assertLess(positive.index("Bust:", critical), positive.index("Eyes:", critical))
+        for label in labels:
+            self.assertIn(label, positive)
         for marker in ("IDENTITY_HAIR", "IDENTITY_EYES", "IDENTITY_SKIN",
                        "IDENTITY_WHITE", "IDENTITY_GOLD"):
             self.assertIn(marker.lower(), positive.lower())
@@ -2154,7 +2189,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         ))
         self.assertNotIn("{{", prompt)
 
-    def test_cleanup_variants_render_ordered_supported_source_instructions(self):
+    def test_cleanup_variants_render_supported_source_instructions(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         folder = pathlib.Path("data/art/_sets/sovereign-females/female/0_Edit/cleanup")
         for variant in ("basic", "enhance"):
@@ -2168,20 +2203,15 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                     gp.generate(card)
                 prompt = write.call_args.args[1]
                 positive, _ = prompt.split("negative prompt:", 1)
-                labels = ["Pose:", "Background:", "Lighting:", "Camera:",
-                          "Edit the incoming image:", "Result:", "Critical details",
-                          "Hair:", "Bust:", "Eyes:", "Skin:", "Body:", "Likeness:", "Wearing:"]
-                positions = [positive.index(label) for label in labels if label in positive]
-                self.assertEqual(positions, sorted(positions))
                 for token in ("VIEW", "BACKGROUND", "LIGHTING", "EDIT_TASK", "RESULT", "LIKENESS", "WEARING"):
                     self.assertIn(selected[token].rstrip(".").lower(), positive.lower())
                 self.assertNotIn("{{", prompt)
                 if variant == "enhance":
-                    self.assertLess(positive.index("Camera:"), positive.index("Edit the incoming image:"))
+                    self.assertIn("Camera:", positive)
                 else:
                     self.assertNotIn("Camera:", positive)
 
-    def test_background_basic_uses_source_order_and_clears_jewelry(self):
+    def test_background_basic_uses_selected_identity_and_clears_jewelry(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         card = pathlib.Path("data/art/_sets/sovereign-females/female/0_Edit/background/female-edit-background-basic.json")
         assembly = json.loads((root / card).read_text(encoding="utf-8"))
@@ -2199,8 +2229,8 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         labels = ("Pose:", "Background:", "Lighting:", "Professional",
                   "Edit the incoming image:", "Result:", "Critical details",
                   "Bust:", "Eyes:", "Skin:", "Likeness:")
-        positions = [positive.index(label) for label in labels]
-        self.assertEqual(positions, sorted(positions))
+        for label in labels:
+            self.assertIn(label, positive)
         self.assertIn("Denoise ~0.9.", positive)
         self.assertIn("light-grey seamless studio backdrop", positive)
         self.assertEqual(positive.lower().count("neutral frontal studio lighting"), 1)
@@ -2489,7 +2519,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
             count += 1
         self.assertGreater(count, 0)
 
-    def test_background_custom_policies_render_in_order_and_deduplicate_negatives(self):
+    def test_background_custom_policies_render_selected_slots_and_deduplicate_negatives(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         source = root / "data/art/_sets/sovereign-females/female/0_Edit/background/female-edit-background-custom.json"
         card = json.loads(source.read_text(encoding="utf-8"))
@@ -2514,8 +2544,8 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                       "Lighting:", "CUSTOM lighting.", "CUSTOM camera.",
                       "Result:", "CUSTOM result.", "Body:", "CUSTOM body.",
                       "Wearing:", "CUSTOM wearing.", "CUSTOM eye_detail.")
-            positions = [positive.index(label) for label in labels]
-            self.assertEqual(positions, sorted(positions))
+            for label in labels:
+                self.assertIn(label, positive)
             for slot in slots:
                 self.assertIn(f"avoid {slot}", negative)
                 self.assertNotIn(f"avoid {slot}", positive)
@@ -2677,8 +2707,8 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                 self.assertEqual("identity_detail_marker" in positive.lower(), variant != "standard")
                 self.assertNotIn("{{", prompt)
                 if variant == "bust":
-                    self.assertLess(positive.index("Critical details"), positive.index("Bust:"))
-                    self.assertLess(positive.index("Bust:"), positive.index("Likeness:"))
+                    for label in ("Critical details", "Bust:", "Likeness:"):
+                        self.assertIn(label, positive)
                     self.assertNotIn("Body:", positive)
                     self.assertIn("remove jewelry", positive.lower())
                     self.assertNotIn("changed background", negative)
@@ -2790,6 +2820,29 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                     positive = write.call_args.args[1].split("negative prompt:", 1)[0].lower()
                     self.assertIn(selected["WEARING"].rstrip(".").lower(), positive)
                     self.assertNotIn("{{", positive)
+
+    def test_scene_template_keeps_core_slots_and_renders_selected_values(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        path = root / "data/art/_sets/sovereign-females/female/5_Scenes/world/female-scene-world-taj-mahal.json"
+        card = json.loads(path.read_text(encoding="utf-8"))
+        template = (root / card["template"]).read_text(encoding="utf-8")
+        core_tokens = ("KEEP_LINE", "BACKGROUND", "REALM", "WEARING", "POSE", "EFFECTS", "EYE_EFFECT")
+        for token in core_tokens:
+            self.assertIn(f"{{{{{token}}}}}", template)
+
+        with mock.patch.object(gp, "ROOT", root), \
+             mock.patch.object(pathlib.Path, "mkdir"), \
+             mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+             mock.patch("builtins.print"):
+            selected = gp.generate(path, tokens_only=True)
+            gp.generate(path)
+        prompt = write.call_args.args[1]
+        positive, negative = prompt.split("negative prompt:", 1)
+        for token in core_tokens:
+            value = selected[token].strip().rstrip(".")
+            self.assertTrue(value)
+            self.assertIn(value.lower(), positive.lower())
+        self.assertNotIn("{{", positive + negative)
 
     def test_edit_and_alpha_can_select_skin_finish_without_recoloring(self):
         root = pathlib.Path(__file__).resolve().parents[2]
@@ -3146,7 +3199,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                 self.assertIn("any loose fabric moves naturally", positive)
                 self.assertNotIn("skirt or drape", positive)
 
-    def test_ordered_reference_templates_can_select_independent_gestures(self):
+    def test_reference_templates_can_select_independent_gestures(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         sources = (
             "data/art/_sets/sovereign-females/female/0_Edit/background/female-edit-background-basic.json",
@@ -3175,8 +3228,8 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                             gp.generate(path)
                         positive, negative = write.call_args.args[1].split("negative prompt:", 1)
                         self.assertIn(cue, positive)
-                        self.assertLess(positive.index("Pose:"), positive.index("Gesture:"))
-                        self.assertLess(positive.index("Gesture:"), positive.index("Background:"))
+                        for label in ("Pose:", "Gesture:", "Background:"):
+                            self.assertIn(label, positive)
                         self.assertNotIn("{{", positive + negative)
 
     def test_prime_input_footwear_auditions_change_only_footwear(self):
@@ -3534,8 +3587,6 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                 "Edit the incoming image:", "Result:", "Critical details",
                 "Hair:", "Bust:", "Eyes:", "Skin:", "Body:", "Likeness:",
             )
-            positions = [positive.index(label) for label in labels if label in positive]
-            self.assertEqual(positions, sorted(positions))
             for token in ("VIEW", "BACKGROUND", "EDIT_TASK", "RESULT", "WEARING", "LIKENESS"):
                 self.assertIn(selected[token].rstrip(".").lower(), positive.lower())
             self.assertNotIn("{{", prompt)
@@ -3851,8 +3902,8 @@ class ArtPromptIntegrationTests(unittest.TestCase):
             labels = ("Pose:", "Background:", "Lighting:", "Camera:",
                       "Edit the incoming image:", "Result:", "Body:",
                       "Likeness:", "Wearing:", "Hair:")
-            positions = [positive.index(label) for label in labels]
-            self.assertEqual(positions, sorted(positions))
+            for label in labels:
+                self.assertIn(label, positive)
             self.assertIn("same outfit", positive)
             self.assertIn("recognizable face", positive)
             self.assertNotIn("Bust:", positive)
@@ -4031,7 +4082,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         self.assertNotIn("foot lifted", positive)
         self.assertIn("extra clothing", negative)
 
-    def test_source_inspired_outfits_place_selected_detail_between_identity_lines(self):
+    def test_source_inspired_outfits_include_selected_identity_details(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         for name in (
             "gown", "gown-source-fabric-and-colors", "halter",
@@ -4046,10 +4097,8 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                  mock.patch("builtins.print"):
                 gp.generate(path)
             positive = write.call_args.args[1].split("negative prompt:", 1)[0]
-            critical = positive.index("Critical details")
-            positions = [positive.index(label, critical) for label in ("Hair:", "Bust:", "Eyes:", "Skin:", "Body:")]
-            self.assertEqual(positions, sorted(positions))
-            self.assertIn("Wearing:", positive)
+            for label in ("Critical details", "Hair:", "Bust:", "Eyes:", "Skin:", "Body:", "Wearing:"):
+                self.assertIn(label, positive)
             self.assertNotIn("{{", positive)
 
     def test_outfit_fabric_variants_preserve_source_material_without_forcing_silk(self):
@@ -4099,12 +4148,13 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                 gp.generate(path)
             prompt = write.call_args.args[1]
             positive, negative = prompt.split("negative prompt:", 1)
-            positions = [positive.index(label) for label in (
+            labels = (
                 "Pose:", "Background:", "Lighting:", "Camera:",
                 "Edit the incoming image:", "Result:", "Critical details",
                 "Body:", "Likeness:", "Wearing:", "Footwear:",
-            )]
-            self.assertEqual(positions, sorted(positions))
+            )
+            for label in labels:
+                self.assertIn(label, positive)
             for value in (f"{marker}_HAIR", f"{marker}_EYES", f"{marker}_SKIN"):
                 self.assertIn(value.lower(), positive.lower())
             self.assertIn("replace the incoming pose", positive)

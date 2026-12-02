@@ -10,10 +10,11 @@ only, with realistic photographic detail and natural skin texture.
 
 {{EDIT_TASK}}
 
+?Clothing: {{WEARING}}
+
 Face: {{FACE_POLICY}}
 Hair: {{HAIR_POLICY}}
 Physique: {{BODY_POLICY}}
-?Clothing: {{WEARING}}
 ?Footwear: {{LEGS_FEET}}
 Pose: {{VIEW}}
 Framing: {{FRAMING}}

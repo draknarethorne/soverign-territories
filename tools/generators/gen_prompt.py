@@ -354,8 +354,8 @@ TEMPLATE_KEY_DEFAULTS = {
     "celestial-experiment-human.txt": ["hair", "ownBust", "eyes", "skin"],
     "bare-male-human.txt": ["hair", "eyes", "skin"],
     # The first-shot base variants retain their distinct figure profiles.
-    "base-bare-human.txt": ["hair", "ownBust", "eyes", "skin"],
-    "base-neutral-human.txt": ["hair", "bust", "eyes", "skin", "legs"],
+    "bare-base-human.txt": ["hair", "ownBust", "eyes", "skin"],
+    "bare-neutral-human.txt": ["hair", "bust", "eyes", "skin", "legs"],
 }
 # The edit stages run at a high denoise (_templates/heroes/*.txt, 0.7 to 0.95), where the incoming image no longer pins the likeness, so they state it too: the same
 # hair, eyes, skin and own-bust lines as the Prime and Bare steps. Hair edits do not restate the hair; a staged scene only restates the face.
@@ -827,7 +827,7 @@ def generate(card_path, tokens_only=False):
                 "likeness", "data/art/reference/appearance/preserve-face-shape.json")
         if pathlib.PurePosixPath(card["template"]).name in (
                 "pose-female-human.txt", "pose-male-human.txt",
-                "base-bare-human.txt", "base-neutral-human.txt"):
+                "bare-base-human.txt", "bare-neutral-human.txt"):
             components = card.setdefault("components", {})
             components.setdefault("view", f"data/art/studio/views/body/standing-a-pose-legacy-{sex}.json")
             components.setdefault("photo_style", f"data/art/studio/photography/base-{sex}-85mm.json")

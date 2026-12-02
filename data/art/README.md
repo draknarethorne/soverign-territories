@@ -416,7 +416,7 @@ Video effect pieces live in `data/animation/motions/`: `ambient/` (snow, rain, m
 
 ## Card and output folders: families
 
-A card is filed under the **pipeline phase** its work belongs to and a **family** below it, and its prompt and rendered images use the
+A card is filed under the **pipeline phase** its work belongs to and a **family** below it. Its prompt and rendered images use the
 same folders, so the card source, the prompts and ComfyUI read the same way and a folder holds only closely related work. The phase and
 family come from the card itself (`tools/generators/art_layout.py`, enforced by the validator), never from a hand-typed folder:
 
@@ -435,7 +435,7 @@ stage folder. A card's `stage` field still names its kind of work (`edit`, `pose
 | --- | --- | --- |
 | edit | `cleanup`, `background`, `enhance`, `full` (family derived from the `edit_task` piece's tags) | Optional task-based source editing. Generic Female Cleanup, Background, Enhance and Full include ordered, component-selected adaptations; Deluxe remains a separately gated pilot. Workflow regeneration, rendering and visual acceptance are separate gates. |
 | scene (sisters) | `signature` (signature, shiny, holo, lineup), `glamour` (glamour, test, elegant casting, evening, robe), `story` (dawn, battle, bond), `themes` | A shiny or holo card sits beside its signature card. Other groups keep scenes flat. |
-| alpha | `[]` (`1_Prime`), `prime/ordered`, `bare` and `base` (`2_Bare`), `footwear/<type>` (`3_Footwear`), `outfits` (`4_Outfits`, with wardrobe families) | First-shot and ordered Prime variants use the original photo. Bare preservation lives in `2_Bare/preserve`; footwear uses `3_Footwear/barefoot` or `heels`. Celestial outfits group under `celestial/core`, `plate`, `suit` or `covered`. `Alpha_4_Outfits_Celestial<Name>` edits retain Prime input; generic outfit adaptations use photo input. Legacy Prime outfit prompts and reference bindings remain at their existing paths pending a coordinated transition. |
+| alpha | `[]` (`1_Prime`), `prime/ordered`, `bare`, `base` and `neutral` (`2_Bare`), `footwear/<type>` (`3_Footwear`), `outfits` (`4_Outfits`, with wardrobe families) | First-shot and ordered Prime variants use the original photo. Bare Base and Bare Neutral use `2_Bare/base` and `2_Bare/neutral`, with matching `bare-base` and `bare-neutral` source IDs and `BareBase` and `BareNeutral` prompt basenames; Bare preservation lives in `2_Bare/preserve`. Footwear uses `3_Footwear/barefoot` or `heels`. Celestial outfits group under `celestial/core`, `plate`, `platefitted`, `suit` or `covered`. `Alpha_4_Outfits_Celestial<Name>` edits retain Prime input; generic outfit adaptations use photo input. Legacy Prime outfit prompts and reference bindings remain at their existing paths pending a coordinated transition. |
 | poses | views; underlayer tests by piece type: `base` (neutral skin-tone layer), `backless`, `lingerie`, `athletic`, `one-piece`, `bikini`, `swimwear` | Fed the Bare image, never the photo. The type is read from the underlayer piece's tags. Dragons, bound heroes and the Angel Primes keep their X Pose at the root until they get an Alpha chain. |
 | head | golden head at the root; `views`; `closeups` (framing and expressions) | |
 | clothing | `dresses`, `gowns`, `sets` for library pieces; a sister's own pieces stay in the stage folder | |
@@ -448,8 +448,7 @@ The output folder also starts with the set, so `Draknara/` and `Drakness/` sit u
 dragons) never mixes with them.
 
 A folder only exists to group related cards; one-card groups stay flat. Workflow file names stay flat; the SaveImage prefix (the output folder) is the prompt's
-folder, so the cards, the prompts and the render folders can never drift apart. `tools/workflows/organize_outputs.py` sorts images rendered earlier into the same
-folders (preview first, then `--apply`).
+folder, so the cards, prompts and render folders stay aligned. `tools/workflows/organize_outputs.py` sorts images rendered earlier into the same folders (preview first, then `--apply`).
 
 ## Angel Primes: the clean test bed
 

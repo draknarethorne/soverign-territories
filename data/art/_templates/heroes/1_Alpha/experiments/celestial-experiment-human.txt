@@ -5,20 +5,21 @@ Denoise ~0.5-0.7.
 ----------------------------------------------------------------
 prompt:
 
-?Pose: {{VIEW}}
-?Background: {{BACKGROUND}}
-?Lighting: {{LIGHTING}}
-?{{PHOTO_STYLE}}
-?Camera: {{CAMERA}}
 ?Likeness: {{LIKENESS}}
 
-Replace the source outfit completely with the celestial design described in Result below. Apply the design directly to the body, matching its specified placement and coverage; keep every area described as bare skin visibly natural skin.
+Replace the source outfit completely with the bare-skin celestial design described in Result below. Apply the design directly to the body, matching its specified placement and coverage; keep every area described as bare skin visibly natural skin.
 
 Result: {{WEARING}}
 
 ?{{KEY_BLOCK}}
 
 Body: shape the figure to this individual build, keeping her {{ALPHA_BODY_KEEP}}: {{FIGURE}}.
+
+?Pose: {{VIEW}}
+?Background: {{BACKGROUND}}
+?Lighting: {{LIGHTING}}
+?{{PHOTO_STYLE}}
+?Camera: {{CAMERA}}
 
 Keep the face, hairstyle, expression, makeup{{ALPHA_KEEP_POSE_LIST}}{{ALPHA_KEEP_CONTEXT}}; where the Critical details above differ from the incoming image, the Critical details win.
 
