@@ -17,14 +17,20 @@ not the current sandbox publication. Manual source drafts stay untouched.
 
 **Status:** proposed for user review; not implemented or selected for
 execution. This plan owns the direction and preserved feedback; the linked
-[supporting plan](workflow-placement/README.md) details WFP1-WFP7 as deferred
+[supporting plan](workflow-placement/README.md) details WFP0-WFP7 as deferred
 companion work. The existing spine's WF1, P9 and P19 retain their independent
 integration, documentation and workspace-inventory responsibilities. No
 Queue focus or milestone is changed. The user requested documentation first,
 followed by review before deciding how to proceed.
 
-**Goal:** valid new, moved and renamed art assemblies flow dynamically through
-generation into workspace folders based on their actual source locations.
+**Goal:** valid new, moved and renamed art and animation assemblies flow
+dynamically through generation into workspace folders based on their actual
+source locations, with the same processing and output-prefix rules. Phase 0
+organizes animation sources into the intended phase/family structure.
+Workspaces select a source set or character subtree and use the same relative
+layout across homes, without per-workflow routing setup. Remove obsolete
+workspace/workflow placement logic and its configuration as part of phased
+implementation, and provide progress, diagnostics and measured phase timings.
 Keep generated repository artifacts flat/stable where practical, and remove
 or consolidate obsolete steps and mappings when their other consumers are
 proven safe. Renames may lose Git history if reliable detection is unavailable.
@@ -4228,7 +4234,7 @@ From a deployment perspective, you can override anything I was working on locall
 
 ## Dec 2 deployed workflow structure - verbatim feedback and chat
 
-Coverage: WFP1-WFP7 in the supporting plan; P9 retains related runbook updates, P19 retains
+Coverage: WFP0-WFP7 in the supporting plan; P9 retains related runbook updates, P19 retains
 workspace inventory and manual-source reconciliation. The original feedback
 remains in place pending review; this copy is not a filing or apply receipt.
 Its original trailing spaces are intentionally preserved in the quoted block.
@@ -4300,4 +4306,12 @@ Please update the document and include that as my preference from the audit.  Th
 How confident are you in the plans and have you done enough discovery of the code to know what you need to do to stay aligned to the approach?  I would want some level of automatic replacement for files we know we're processing - but in the case of finding something like the 2 examples I do want to keep, we would report that.  I hope that makes sense in trying to handle when I do move or renamed files and not leaving behind so many orphans.  If that's complicated and I must refrain from saving or dropping files into the location where we deploy files - I could accept that and focus on using my zz_ locations - it's just much less convenient.  So I guess it depends on whether or not we are tracking what we are deploying each time in manifests to detect for those types of moves and even understanding when a new data/art .json file is added that didn't exist before.  A master mainfest of what is currently deployed vs. tracing historical could prove useful.
 
 Please work on the next steps to flesh out the design to a point where we are very confident in starting the coding process.  I'll return tomorrow and we can then decide on any open questions or agree to move forward.
+
+What I'd like to see is that with a workspace we just assign higher level sets of workflows to publish - like the one for Drakness should just worry about the higher level folder that is deployed and it takes all the workflows in that area of the _set instead of listing out all the workflows in that workspace.  Would that also be a simplification we could do as part of this work?  Basically it just allows me to have a unique workspace for a single character if I choose, but I don't need ability to specific different workflows for that character in that workspace.  That was an over-engieering body of work.
+
+That's exactly what I want to get into the design - simplification of all the pieces that organically grew and make it difficult to just drop in a new .json files into a _set and have it automatically deploy to which ever workspaces that hero is tied to.
+
+Yes, that's exactly what I want - whatever the structure of the source .json files is - that's how things are deployed and we never need this workspace and workflow specific logic and it can be removed entirely and clean-up the files that are storing it as part of the work.  I'm also thinking the plan and design need to break into phases for implementation and we'd also want to ensure that proper logging, console output and even some performance metrics and timings are in place around any key areas that may take time.
+
+I see the data/animation needs the same approach and that means we need to re-organize the data/animation _sets appropriately as part of the work.  Don't make an exception to the rule - force me to organize the source animation .json files the same way we do with the data/art it should be 100% consistent in how they are processed and deployed.  Same with the saveimage prefix and everything - same rules for data/art and data/animation.  So we'll need a phase 0 to stop and organize the video's into the proper structure of the .json files in data/animation ... that's what I want 100% consistency between the two.
 ```
