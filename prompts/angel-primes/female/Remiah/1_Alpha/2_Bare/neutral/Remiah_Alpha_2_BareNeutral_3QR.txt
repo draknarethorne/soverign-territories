@@ -15,7 +15,7 @@ From the reference: her face and her skin tone. Everything else is built as desc
 Head: keep the face visible in the selected pose, as the same person.
 
 Critical details - these must be clearly visible:
-Hair: sleek dark-brown hair with a subtle storm-violet sheen.
+Hair: deep dark-brown hair with a subtle storm-violet highlight sheen.
 Bust: full, firm, voluptuous, noticeably enlarged, lifted high and pressed together at the centre in a deep, crisp, clearly defined cleavage held high, even where the reference bust is smaller or spread apart.
 Eyes: bright electric-blue irises with radiating white-gold striations and a deep indigo limbal ring.
 Skin: warm olive complexion, evenly toned and clear.

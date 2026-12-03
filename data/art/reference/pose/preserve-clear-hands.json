@@ -4,5 +4,5 @@
   "name": "Preserve pose while clearing hands",
   "compatibleStages": ["edit", "alpha"],
   "tags": ["reference", "pose", "preserve-source"],
-  "description": "Keep the same overall pose, body position and angle; adapt the hands as needed to remove held objects."
+  "description": "Keep the same overall pose, body position and angle of the incoming image; adapt any visible hands as needed to remove held objects."
 }

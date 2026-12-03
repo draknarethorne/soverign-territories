@@ -58,6 +58,7 @@ it is not another working agreement or permission to change models.
 | Tutorial | `mvp/tutorial-flow.md` | Owns required onboarding sequence. |
 | Runtime data contracts | `../data/schemas/*.json` | Schemas, validators, and runtime tooling are authoritative. |
 | Art-direction pipeline | `../data/art/README.md` | Authoritative for how card art is produced (identity files, components, templates, `gen_prompt.py`). |
+| Source-driven workflow generation | [Design proposal](design/art-workflow-generation.md) | Proposed source-folder placement and flat generated storage; not the current runtime contract or implementation approval. |
 | How to create art and video | `art/tutorial-art.md`, `art/tutorial-video.md` | Step-by-step for writing and tuning the art and animation JSON, by hand or with an AI assistant. |
 | Original photos | `art/original-photos.md` | Flow chooser, runtime requirements, retained originals/variants, maintained full/head/chest outputs and recovery. Prepared sandbox integration exists; direct legacy originals/incremental production cutover remains gated. |
 | Library/art execution order | [Reset spine](plans/2026-11-05-priority-reset.md#execution-spine) and [planning agreement](plans/README.md#the-pattern) | One active milestone queue; domain contracts/deferred tasks stay holding. Proposals and historical schedules do not authorize mutation or Production. |

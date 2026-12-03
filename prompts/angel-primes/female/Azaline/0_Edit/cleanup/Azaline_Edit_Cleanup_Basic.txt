@@ -5,7 +5,7 @@ Denoise ~0.9.
 ----------------------------------------------------------------
 prompt:
 
-Pose: Keep the same overall pose, body position and angle; adapt the hands as needed to remove held objects.
+Pose: Keep the same overall pose, body position and angle of the incoming image; adapt any visible hands as needed to remove held objects.
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
@@ -21,10 +21,10 @@ The subject is wearing nothing but bare skin with natural, realistic, detailed a
 Wearing: Keep the existing outfit with a fitted silhouette and its existing coverage.
 
 Critical details - these must be clearly visible:
-Hair: sleek jet-black hair with a cold blue-steel sheen.
+Hair: jet-black hair with a cold blue-steel highlight sheen.
 Bust: firm large and full, firm, high conical bust, pointed and lifted with a sharp clean line and delicate natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; large pointed and hard nipples; realistic skin texture and natural, anatomically accurate detail.
 Eyes: pale steel-blue irises with radiating frost-white striations and a deep navy limbal ring.
-Skin: fair neutral-cool complexion with a faint blue-pink undertone, evenly toned and smooth.
+Skin: warm neutral-cool complexion with a faint blue-pink undertone, evenly toned and smooth.
 
 ----------------------------------------------------------------
 negative prompt:

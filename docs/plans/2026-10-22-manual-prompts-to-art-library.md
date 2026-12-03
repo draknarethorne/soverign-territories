@@ -13,6 +13,32 @@ source-faithful `0_Edit`/`1_Prime` work with rendering R44. P14-P17 fidelity,
 token reconciliation and set relocation remain prerequisites for that work,
 not the current sandbox publication. Manual source drafts stay untouched.
 
+## Dec 2 source-driven generation and workspace placement plan
+
+**Status:** proposed for user review; not implemented or selected for
+execution. This plan owns the direction and preserved feedback; the linked
+[supporting plan](workflow-placement/README.md) details WFP1-WFP7 as deferred
+companion work. The existing spine's WF1, P9 and P19 retain their independent
+integration, documentation and workspace-inventory responsibilities. No
+Queue focus or milestone is changed. The user requested documentation first,
+followed by review before deciding how to proceed.
+
+**Goal:** valid new, moved and renamed art assemblies flow dynamically through
+generation into workspace folders based on their actual source locations.
+Keep generated repository artifacts flat/stable where practical, and remove
+or consolidate obsolete steps and mappings when their other consumers are
+proven safe. Renames may lose Git history if reliable detection is unavailable.
+The [proposed internal design](../design/art-workflow-generation.md) owns
+the detailed target, exceptions, failure cases and acceptance examples; the
+[Angel Primes audit](../audits/2026-12-02-deployed-workflow-structure.md)
+records observations and the user's current preference.
+
+The supporting plan includes ordered work, dependencies, exact
+review/implementation/publication gates and acceptance criteria. Related raw
+user direction and the original feedback note are preserved
+verbatim at the end of this plan. The ignored feedback source remains in
+place for review and has not been filed.
+
 ## Dec 1 Edit series consistency review
 
 **Status:** the approved Edit alignment has been generated and deployed to the
@@ -4199,3 +4225,79 @@ The only way that prose would be right for tests is if we have test or mock data
 From a deployment perspective, you can override anything I was working on locally in the workspaces - as long as there is a tmp backup to recover from.
 ```
 <!-- markdownlint-enable MD013 -->
+
+## Dec 2 deployed workflow structure - verbatim feedback and chat
+
+Coverage: WFP1-WFP7 in the supporting plan; P9 retains related runbook updates, P19 retains
+workspace inventory and manual-source reconciliation. The original feedback
+remains in place pending review; this copy is not a filing or apply receipt.
+Its original trailing spaces are intentionally preserved in the quoted block.
+
+### Source: `feedback/deployed_workflow_structure.md`
+
+```text
+# Deployed Workflow Structure
+
+We need to audit the deployed workflow structure to ensure it aligns with our intended design and operational requirements.  We spent time to fix up the location of the .json files in the data/art for the sets, but the mapping for a few things being deployed aren't in alignment with the work we did to deploy and some older/residual files are in place. This audit will help us identify discrepancies, remove outdated files, and ensure that the deployed structure accurately reflects our intended organization and workflow.
+
+## Audit Steps
+
+1. **Review Deployed Files**: Examine the current deployed files and their locations to identify any discrepancies with the intended structure.
+2. **Compare with Intended Structure**: Cross-check the deployed structure against the intended organization and workflow to spot misalignments.
+3. **Identify Outdated Files**: Look for older or residual files that are no longer relevant and should be removed.
+4. **Update Mappings**: Correct any mappings that are not in alignment with the deployed structure.
+5. **Document Changes**: Keep a record of the changes made during the audit for future reference and accountability.
+6. **Verify Deployment**: After making adjustments, verify that the deployed structure now accurately reflects the intended organization and workflow.
+
+## Specific Issues
+
+- 2_Bare/base is still deployed to 2_Bare/bare-base
+- I manually deleted 2_Bare/neutral-base for Angelica - but it exists in Azaline and others alongside 2_Bare/neutral
+- 2_Bare/neutral has some files for FireRed in 3G, 3R, and Crouch subdirectories
+- 3_Footwear has some files directly there and other files in 3_Footwear/barefoot and 3_Footwear/heels and based on the .json files all should be in either barefoot or heels
+- 4_Outfits has several issues that do not align to the data/art ... I'll let you sort them out.
+- There could be more examples, but these are the ones I was checking in 1_Alpha and it's indicative of the types of discrepancies we might encounter in other phases as well.
+
+## Notes
+
+- You can start by auditing the Angel Primes workspace for where the workflow .json files are in contrast to the original intended structure and re-organization we did in the data/art for the angel primes set.  Pay close attention to any discrepancies and make note of any outdated or misaligned files that need to be addressed.
+
+I understand that the data/art structure doesn't directly imply where the final generated workflow will land, but that's something we need to figure out if we can simplify and reduce mapping and ensure a more streamlined deployment process.  That would mean, that by default we align to the structure of a new .json file and it's intended directory structure and only have some sort of mapping as an exception.  It seems like it's more the rule to map things than an exception.
+
+Basically the audit should review both the output that was delivered along with the actual code and how it determines the structure for where the workflow lands.
+
+I want that audit, analysis done - no changes, just the audit and you can recommend simplifications or adaptations.  Just don't change anything.  Maybe we put more structure into where the generated workflow files land and reduce the need for extensive mapping.  Today they land in a flat directory structure during generation, but preserving the original structure of the data/art might reduce any mapping required and simplify the process.
+
+- Focus on understanding the current mapping logic and how it affects the final deployment structure.
+- Identify areas where the mapping can be simplified or eliminated by preserving the original directory structure.
+- Pay attention to any inconsistencies between the intended structure and the deployed structure, and document them thoroughly.
+- Consider the impact of any proposed changes on the overall workflow and deployment process, ensuring that simplifications do not introduce new issues.
+
+Essentially, then if I drop in a new .json file into the data/art for any _set, it will automatically follow the intended directory structure and reduce the need for additional mapping, assuming the deployment process respects the original structure.  The names of the files can change during the process, but the structure would remain in tact and not require additional steps.
+
+That's one approach - another is a more dynamic approach that would still support a flatter generated structure, but then rely on the data/art structure for the placement during deployment or a pre-generated manifest for the deployment from generation which indicates more dynamically where things should go.
+
+Maybe there is a third that simpler and still is much more dynamic in terms of the structure.
+
+## Orphans
+
+Given we have also moved things around, sometimes there are orphans that are existing in the workspace and we also would need to start to clean-up those files as part of the process.  Sometimes, I might have one dropped there by hand, so we'd need to carefully distinguish between intentional and unintentional orphans and handle them accordingly.  
+
+I don't have a specific approach in mind, but as part of the audit we'll need to address that and then think about orphan clean-up while not disrupting intentional files that might co-exist in the same workflow directory.  I don't know what this truly means at this point - but knowing just how many orphans there are will help me with an approach.  I don't want it to be overcomplicated process.
+```
+
+### Subsequent user clarifications
+
+```text
+The two angelica Alpha_2_Bare are fine - but the neutral base are true orphans for clean-up.  Also note - we're only looking at the Angel workspace - this problem exists in other workspaces.  ... now, in terms of the solution, do any of them offer an ability to simplify steps in the process and potentially eliminate translation or mappings and allow some code or steps to be removed?  Or do the all still require the same steps in the flow?  I want that included as a way to look at potential benefits of code maintenance based on the solution as well as consequence for long term adjustment or re-adjustment of the source .json files - but in my ideal world ... adding a new .json file into data/art (if valid) should produce a prompt, workflow and be able for automatic deployment and not require additional work or steps to run.  It seems like this is a complication in todays generation pipeline.
+
+Could we use the source folder for the data/art as the authority, but still support a dynamic new file that automatcally flows all the way through without anything else done - ultimately, the simplicity of not keeping things flat for generated files is fine as long as it's all automatic and dynamically handled when new files are dopped into place and doesn't require an in-direction that isn't based on the source location.
+
+What I was asking is if we can keep the flat structures for prompts and workflows. The reasion is that since they are stored in git and shfiting them around just because I am changing the source .json in a data/set to help the final destination would likely cause deletes and re-adds in git (which I think is why things ended up the way they are in the first place) and we'd lose history on generated files since we would add new and delete old instead of keeping them flat.  But the problem was the choice of what was used for the deployment location.  In the early, early days - those were aligned by hand, in terms of the logic - but with growth of the data/set, we need to evolve and adapt.
+
+Please update the document and include that as my preference from the audit.  Then we need a docs/plan and potentially updating docs/design or any other documentation that aligns with how the internals of the generation process work.  The priority is on a) dynamic support for data/art for new files, moved files, renamed files and the placement in the workspace aligns to those principles.  b) maintaining the flattened generated files for simplicity of structural changes that might happen, although renames will be an issue - but I can deal with any loss of history if automatic detection is not possible.  c) simplifying anything in the process as we do the work, if we find steps to reduce or consolidate or obsolete.  Once you have the documentation ready, I can review and we can think about next steps to get this done so the workspaces can get organized properly for me to actually test things.
+
+How confident are you in the plans and have you done enough discovery of the code to know what you need to do to stay aligned to the approach?  I would want some level of automatic replacement for files we know we're processing - but in the case of finding something like the 2 examples I do want to keep, we would report that.  I hope that makes sense in trying to handle when I do move or renamed files and not leaving behind so many orphans.  If that's complicated and I must refrain from saving or dropping files into the location where we deploy files - I could accept that and focus on using my zz_ locations - it's just much less convenient.  So I guess it depends on whether or not we are tracking what we are deploying each time in manifests to detect for those types of moves and even understanding when a new data/art .json file is added that didn't exist before.  A master mainfest of what is currently deployed vs. tracing historical could prove useful.
+
+Please work on the next steps to flesh out the design to a point where we are very confident in starting the coding process.  I'll return tomorrow and we can then decide on any open questions or agree to move forward.
+```

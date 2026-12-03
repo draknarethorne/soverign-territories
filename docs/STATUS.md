@@ -1,10 +1,19 @@
 # Project Status
 
-**Updated:** 2026-12-02 · This is the one working document: where the project is, what has
+**Updated:** 2026-12-03 · This is the one working document: where the project is, what has
 been decided, what is open, and what is next. Rules live in the canonical docs listed in
 [README.md](README.md); this file only tracks state and decisions.
 
 ## Current checkpoint
+
+**Dec3 workflow refresh:** the user's Edit, Alpha template and identity edits
+were regenerated and patch-deployed in two passes: 1,462 workspace updates,
+then 1,312 after further hair-colour changes. Workspace-local backup receipts
+were verified. Drakn Sisters, Drakness, Angel Primes and Sovereign Females
+reported zero stale or missing generated workflows; inputs and output prefixes
+were checked on representative updates. This is not a placement audit or
+render acceptance. The source-driven placement
+[design](design/art-workflow-generation.md) remains proposed for review.
 
 **Dec2 prompt audit:** negation phrase matches are advisory only, not a prompt
 generation gate. Cleanup, preservation and other negative instructions are
