@@ -1,7 +1,6 @@
 @echo off
 call "%~dp0_env.cmd"
-rem negation-audit            find negations (do not, never, no X, not Y) in the positive prompts: a model reads them as the thing named
-rem negation-audit --check    exit 1 if a command or flip-risk phrase is left (validate.cmd runs this)
-rem negation-audit --review   also list the generic no/not/nothing/without phrases
+rem negation-audit            report heuristic phrase matches for contextual review; advisory only
+rem negation-audit --review   also list generic no/not/nothing/without matches
 %PY% tools\art\negation_audit.py %*
 call "%~dp0_end.cmd" %errorlevel%

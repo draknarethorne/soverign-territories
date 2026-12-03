@@ -79,6 +79,16 @@ class QualitySelectionTests(unittest.TestCase):
         plan = quality.select(["tools\\workflows\\comfy_workflows.py"])
         self.assertEqual(set(plan["scopes"]), {"workflow", "intake", "library", "data"})
 
+    def test_data_scope_reports_negation_patterns_without_a_blocking_flag(self):
+        commands = quality.commands_for({"full": False, "scopes": ["data"], "mutations": False})
+        audit = [
+            command for command in commands
+            if any("negation_audit.py" in argument for argument in command)
+        ]
+        self.assertEqual(len(audit), 1)
+        self.assertIn("--no-sources", audit[0])
+        self.assertNotIn("--check", audit[0])
+
     def test_intake_selects_rebase_and_retention_consumers(self):
         plan = quality.select(["tools/art/intake_library/overlays.py"])
         commands = quality.commands_for(plan)

@@ -18,18 +18,13 @@ Skin: deep warm brown complexion with a golden undertone, evenly toned.
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the cuirass is moulded over his chest and shoulders so the strong, defined shape of his torso reads through it, the waist is defined and the fit follows his athletic build.
 
 Wearing a boiled-leather cuirass in Deep Sienna carved with grey patterns, layered leather pauldrons and tassets, over a padded shirt.
-
 Arms: bare arms.
-
 Jewelry: a simple copper chain with a small pendant.
-
 Back: the back of the armor fully visible.
-
 Legs & feet: bare feet.
 
 Holding empty hands relaxed at the sides.
-
-Overall, a clean studio presentation of hardened leather cuirass.
+Overall: a clean studio presentation of hardened leather cuirass.
 
 Eyes: natural studio eyes.
 

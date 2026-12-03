@@ -7,6 +7,8 @@ prompt:
 
 Pose: Keep the existing pose, hand positions and camera angle unchanged.
 
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
 Background: Keep the original scenery detailed and clear.
 Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
 Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
@@ -18,15 +20,14 @@ Edit the incoming image: Extend the incoming image to show the person from head 
 Result:
 A complete photographic view of the same person, with visible details and surroundings continued naturally into the extended image.
 
+Wearing: Continue the existing outfit into every newly revealed area with the same fabric, colors, pattern and cut, completing it as one coherent garment from neckline to hem and down to the shoes; do not add, remove or substitute garments.
+
 Critical details - these must be clearly visible:
 Hair: dark chocolate-brown hair, glossy and deep, a soft dip-dye of deep teal on only the last few inches of the ends, blended gently upward, the rest of the hair keeping its natural base colour.
 Bust: prominently full, pointy nipples, large and firm breasts, classically proportioned bust, softly rounded and well supported with natural medium detail, lifted high and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
 Eyes: deep sapphire irises with radiating deep teal striations and an oceanic indigo limbal ring.
 Skin: warm sun-kissed medium tan complexion, evenly tanned.
 
-Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
-
-Wearing: Continue the existing outfit into every newly revealed area with the same fabric, colors, pattern and cut, completing it as one coherent garment from neckline to hem and down to the shoes; do not add, remove or substitute garments.
 Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------

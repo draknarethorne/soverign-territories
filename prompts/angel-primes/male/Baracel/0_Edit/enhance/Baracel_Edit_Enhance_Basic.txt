@@ -7,6 +7,8 @@ prompt:
 
 Pose: Keep the existing pose, hand positions and camera angle unchanged.
 
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
 Background: Keep the original scenery detailed and clear.
 Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
 Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
@@ -18,15 +20,14 @@ Edit the incoming image: Extend the incoming image and scenery as needed while c
 Result:
 A complete photographic view of the same person, with visible details and surroundings continued naturally into the extended image.
 
+Wearing: Adapt the incoming outfit to a contoured, fitted silhouette. Preserve the incoming outfit's fabric or material as well. Use its visible colors, pattern, texture and trim as if tailoring from the original garment. If only a little fabric is visible, use its color as a cue; if none is visible, choose a suitable fabric and color.
+
 Critical details - these must be clearly visible:
 Hair: dark brown hair with faint copper lights.
 Chest: deep, thick, powerful chest.
 Eyes: deep brown irises with faint amber striations and a dark iron limbal ring.
 Skin: deep warm brown complexion with a golden undertone, evenly toned.
 
-Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
-
-Wearing: Adapt the incoming outfit to a contoured, fitted silhouette. Preserve the incoming outfit's fabric or material as well. Use its visible colors, pattern, texture and trim as if tailoring from the original garment. If only a little fabric is visible, use its color as a cue; if none is visible, choose a suitable fabric and color.
 Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------

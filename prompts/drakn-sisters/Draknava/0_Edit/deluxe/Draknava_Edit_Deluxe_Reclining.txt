@@ -7,6 +7,8 @@ prompt:
 
 Pose: Show the person resting in a relaxed recline on top of the neatly made bed, upper back comfortably supported by pillows, legs resting naturally along the bed and arms placed neutrally at the sides. Keep the whole figure visible in a wide, full-length view.
 
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
 Background: A comfortable bedroom informed by the incoming scene's visible colors, light, time of day and any view, where those cues are available. Choose a coherent setting for details not visible in the source.
 Lighting: Use soft bedroom lighting informed by the incoming scene's visible light and time of day, with a natural choice when those cues are unavailable.
 Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
@@ -18,15 +20,14 @@ Edit the incoming image: Remove logos, icons and overlays. Remove props and non-
 Result:
 Keep one person only, with realistic photographic detail and natural skin texture. Remove visible text, logos, watermarks and interface icons. Preserve visible hands, fingers and feet without duplicating limbs. Any newly visible details are synthesized, not recovered from the original. A coherent reclining portrait in the selected setting and outfit.
 
+Wearing: Tailor a flowing evening robe for the selected reclining pose. Preserve the incoming outfit's fabric or material as well. Use its visible colors, pattern, texture and trim as if tailoring from the original garment. If only a little fabric is visible, use its color as a cue; if none is visible, choose a suitable fabric and color.
+
 Critical details - these must be clearly visible:
 Hair: soft silvery ash hair, soft and sultry with a breezy, airy sheen, flowing, noticeable seafoam pearlescent streaks swept in one direction along the lengths as if carried by a breeze, bright against the base colour and catching the light, tone-on-tone dimension.
 Eyes: silver-grey irises with radiating pale jade striations and a deep slate limbal ring.
 Skin: light sun-kissed fair tan complexion, evenly tanned.
 Body: lithe, gymnastic wood-elven build; coiled-spring agility and athletic balance; narrow gymnastic torso; tight waistline with faint oblique lines and a firm core tapering cleanly into the hips; very full, generous, heavy bust with a soft natural weight and a gentle outward swell, broad natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; large nipples; realistic skin texture and natural, anatomically accurate detail; slender, toned arms; firm athletic triceps and slender, dexterous wrists; shapely feminine hips, gently curved, compact and agile; pelvic area has proper shadowing and shading, detailed anatomy; very long, springy athletic legs; defined calves and toned thighs
 
-Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
-
-Wearing: Tailor a flowing evening robe for the selected reclining pose. Preserve the incoming outfit's fabric or material as well. Use its visible colors, pattern, texture and trim as if tailoring from the original garment. If only a little fabric is visible, use its color as a cue; if none is visible, choose a suitable fabric and color.
 Footwear: high-heeled shoes
 
 ----------------------------------------------------------------

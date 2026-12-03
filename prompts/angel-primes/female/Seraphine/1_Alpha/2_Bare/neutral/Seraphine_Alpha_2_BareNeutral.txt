@@ -10,22 +10,16 @@ Remove the source outfit and build the full figure from the reference image in t
 
 Wearing nothing but: a seamless, skin-tone-matched base layer that follows the body exactly, one smooth continuous surface in the wearer's own skin tone; bare feet planted flat on the floor, slightly apart with the toes pointing forward, natural relaxed toes.
 
+Face: copied exactly from the reference image: the same bone structure, eye shape and spacing, brows, nose, lips and jawline.
+From the reference: her face and her skin tone. Everything else is built as described here.
+Head: keep the face visible in the selected pose, as the same person.
+
 Critical details - these must be clearly visible:
 Hair: soft rose-gold blonde hair, silky and luminous with a gentle dawn sheen.
 Bust: full, firm, voluptuous, noticeably enlarged, lifted high and pressed together at the centre in a deep, crisp, clearly defined cleavage held high, even where the reference bust is smaller or spread apart.
 Eyes: pale sky-blue irises with radiating dawn-gold striations and a soft rose-gold limbal ring.
 Skin: fair porcelain complexion with a warm rosy undertone, evenly toned and luminous.
 Legs: very long, slender legs with slim, tapering thighs.
-
-Professional head-to-toe, full-body studio beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
-
-Background: a plain neutral light-grey seamless studio backdrop.
-Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
-Camera: Show the complete person from head to both feet with comfortable space around the silhouette. Keep the camera level and proportions natural.
-
-Face: copied exactly from the reference image: the same bone structure, eye shape and spacing, brows, nose, lips and jawline.
-From the reference: her face and her skin tone. Everything else is built as described here.
-Head: keep the face visible in the selected pose, as the same person.
 
 Framing: the whole body from the top of the head to the feet in the picture; where the reference shows only her head and upper body, continue the figure downward to the feet.
 
@@ -37,6 +31,11 @@ Makeup: soft and natural - gold-toned eyeshadow, a light natural blush, groomed 
 Eyes: both eyes matched, level and symmetrical, wide open and looking straight at the camera, crisp catchlights; black lush lashes.
 Lips: natural, subtle berry-tinted satin - keep lips natural.
 Expression: a relaxed, warm, softly alluring smile - lips gently parted with at most a hint of the upper teeth, the corners of the mouth lifted just enough to show soft smile creases and faint dimples, cheeks only slightly raised and the eyes kept wide open, chin very slightly lowered, brows relaxed, eyes warm and engaged with the camera (replace the source photo's expression entirely).
+
+Professional head-to-toe, full-body studio beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+Background: a plain neutral light-grey seamless studio backdrop.
+Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
+Camera: Show the complete person from head to both feet with comfortable space around the silhouette. Keep the camera level and proportions natural.
 
 ----------------------------------------------------------------
 negative prompt:

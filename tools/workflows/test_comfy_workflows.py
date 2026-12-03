@@ -578,6 +578,7 @@ class FlowTests(unittest.TestCase):
         self.assertEqual(sorted(names), ["Alice_Qwen_Alpha_1_Prime", "Alice_Qwen_Alpha_1_Prime_Alternate", "Alice_Qwen_Alpha_2_Bare"], "only the Prime has flows")
         v = names["Alice_Qwen_Alpha_1_Prime_Alternate"]
         self.assertEqual((v["flow"], v["path"], v["prefix"].rsplit("/", 1)[-1]), ("alternate", names["Alice_Qwen_Alpha_1_Prime"]["path"], "Alice_Qwen_Alpha_1_Prime_Alternate"), "the same prompt, its own output prefix")
+        self.assertEqual(v["prefix"].rsplit("/", 2)[-2], "Alternate")
         self.assertNotIn("flow", names["Alice_Qwen_Alpha_1_Prime"])
         self.assertEqual(cw.flow_index(cfg), {"Alice_Qwen_Alpha_1_Prime_Alternate": "alternate", "Alice_FireRed_Alpha_1_Prime_Alternate": "alternate"})
         self.assertEqual(cw.flow_photo(cfg, "alternate", "Alice"), "alice_image_1_alt_944x1104.png")
@@ -1069,6 +1070,101 @@ class FirstShotTests(unittest.TestCase):
         self.assertEqual(names["Alice_Qwen_Alpha_2_BareNeutral"]["family"], ["base", "bare-neutral"])
         self.assertTrue(cw.takes_photo(names["Alice_Qwen_Alpha_2_BareNeutral"]))
         self.assertEqual(cw.input_role({"inputs": {"Alice": {}}, "inputRoles": {"alpha/base": "photo", "default": "bare"}}, "Alice", "alpha", ["base", "bare-base"]), "photo")
+
+
+class WorkflowSubsectionTests(unittest.TestCase):
+    def prompt_items(self, definitions):
+        with tempfile.TemporaryDirectory(dir=cw.ROOT / "tmp") as tmp:
+            prompts = pathlib.Path(tmp)
+            for directory, stems in definitions:
+                folder = prompts / "sovereign-females" / "Female" / directory
+                folder.mkdir(parents=True, exist_ok=True)
+                for stem in stems:
+                    (folder / f"{stem}.txt").write_text("fixture", encoding="utf-8")
+            with mock.patch.object(cw, "PROMPTS", prompts):
+                return cw.prompt_index(cw.load_cfg())
+
+    def test_exact_primary_and_suffix_variants_change_only_the_saveimage_path(self):
+        items = self.prompt_items([
+            ("0_Edit/background", (
+                "Female_Edit_Background_SubsectionFixture",
+                "Female_Edit_Background_SubsectionFixture_Basic",
+            )),
+            ("1_Alpha/1_Prime/ordered", (
+                "Female_Alpha_1_Prime_Ordered_3QG",
+                "Female_Alpha_1_Prime_Ordered_3QR",
+                "Female_Alpha_1_Prime_Ordered_3QL",
+                "Female_Alpha_1_Prime_Ordered_Audition",
+            )),
+        ])
+        indexed = {item["stem"]: item for item in items}
+
+        base = indexed["Female_Edit_Background_SubsectionFixture"]
+        variant = indexed["Female_Edit_Background_SubsectionFixture_Basic"]
+        self.assertEqual(base["name"], "Female_Qwen_Edit_Background_SubsectionFixture")
+        self.assertEqual(base["prefix"], "sovereign-females/Female/0_Edit/background/Female_Qwen_Edit_Background_SubsectionFixture")
+        self.assertEqual(variant["name"], "Female_Qwen_Edit_Background_SubsectionFixture_Basic")
+        self.assertEqual(variant["prefix"], "sovereign-females/Female/0_Edit/background/Basic/Female_Qwen_Edit_Background_SubsectionFixture_Basic")
+        self.assertEqual(
+            indexed["Female_Alpha_1_Prime_Ordered_3QG"]["prefix"],
+            "sovereign-females/Female/1_Alpha/1_Prime/ordered/3G/Female_Qwen_Alpha_1_Prime_Ordered_3QG",
+        )
+        self.assertEqual(
+            indexed["Female_Alpha_1_Prime_Ordered_3QR"]["prefix"],
+            "sovereign-females/Female/1_Alpha/1_Prime/ordered/3R/Female_Qwen_Alpha_1_Prime_Ordered_3QR",
+        )
+        self.assertEqual(
+            indexed["Female_Alpha_1_Prime_Ordered_3QL"]["prefix"],
+            "sovereign-females/Female/1_Alpha/1_Prime/ordered/3L/Female_Qwen_Alpha_1_Prime_Ordered_3QL",
+        )
+        self.assertEqual(
+            indexed["Female_Alpha_1_Prime_Ordered_Audition"]["prefix"],
+            "sovereign-females/Female/1_Alpha/1_Prime/ordered/Audition/Female_Qwen_Alpha_1_Prime_Ordered_Audition",
+        )
+
+    def test_directory_remainders_and_directory_primary_fallbacks(self):
+        items = self.prompt_items([
+            ("3_Layers/bikini", (
+                "Female_Layer_AngelicPastelBikini",
+                "Female_Layer_ArmorBikini",
+                "Female_Layer_Classic_Bikini",
+            )),
+            ("3_Layers/one-piece", (
+                "Female_Layer_CutoutMonokini",
+                "Female_Layer_One_Piece",
+                "Female_Layer_SecondSkinBodysuit",
+            )),
+            ("3_Layers/custom-silhouette", (
+                "Female_Layer_CustomSilhouetteOne",
+                "Female_Layer_Alternative",
+            )),
+        ])
+        indexed = {item["stem"]: item for item in items}
+
+        self.assertEqual(
+            indexed["Female_Layer_AngelicPastelBikini"]["prefix"],
+            "sovereign-females/Female/3_Layers/bikini/AngelicPastel/Female_Qwen_Layer_AngelicPastelBikini",
+        )
+        self.assertEqual(
+            indexed["Female_Layer_ArmorBikini"]["prefix"],
+            "sovereign-females/Female/3_Layers/bikini/Armor/Female_Qwen_Layer_ArmorBikini",
+        )
+        self.assertEqual(
+            indexed["Female_Layer_One_Piece"]["prefix"],
+            "sovereign-females/Female/3_Layers/one-piece/Female_Qwen_Layer_One_Piece",
+        )
+        self.assertEqual(
+            indexed["Female_Layer_CutoutMonokini"]["prefix"],
+            "sovereign-females/Female/3_Layers/one-piece/CutoutMonokini/Female_Qwen_Layer_CutoutMonokini",
+        )
+        self.assertEqual(
+            indexed["Female_Layer_CustomSilhouetteOne"]["prefix"],
+            "sovereign-females/Female/3_Layers/custom-silhouette/One/Female_Qwen_Layer_CustomSilhouetteOne",
+        )
+        self.assertEqual(
+            indexed["Female_Layer_Alternative"]["prefix"],
+            "sovereign-females/Female/3_Layers/custom-silhouette/Alternative/Female_Qwen_Layer_Alternative",
+        )
 
 
 class SeedTests(unittest.TestCase):

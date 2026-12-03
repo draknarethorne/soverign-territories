@@ -19,18 +19,13 @@ Skin: light peachy complexion with a warm blush undertone and a few faint freckl
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the breastplate or bodice is moulded over the bust, lifting and supporting it into a full, firm, rounded form with a crisp, clearly defined cleavage line at the centre; the waist is cinched and defined and the hips follow their natural curve.
 
 Wearing a chainmail hauberk of riveted steel rings over a padded Spring Emerald gambeson, a leather belt at the waist with gold buckles, a mail coif resting at the collar.
-
 Arms: bare arms.
-
 Jewelry: a simple antique gold necklace and small matching earrings.
-
 Back: the back of the armor fully visible.
-
 Legs & feet: bare feet.
 
 Holding empty hands relaxed at the sides.
-
-Overall, a clean studio presentation of chainmail hauberk.
+Overall: a clean studio presentation of chainmail hauberk.
 
 Eyes: natural studio eyes.
 

@@ -8,12 +8,6 @@ prompt:
 Pose: Stand mostly toward the camera at a slight angle, with feet comfortably apart, weight on one leg, one hip shifted to the side and one heel slightly raised. Lean gently forward, keeping the elbows away from the body; place one hand on the lower thigh and raise the other near the face. Keep the face visible toward the camera.
 Gesture: Raise one hand near the lips in a blowing-kiss gesture.
 
-Background: a plain neutral light-grey seamless studio backdrop
-Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
-Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
-
-Camera: Pull the camera back to reveal the complete figure and show the feet. Include the surrounding scene and extend it seamlessly as needed. Frame the surrounding scene as a wide environmental film still.
-
 Edit the incoming image: Remove logos, icons and overlays. Remove props and accessories, including purses, cups, glasses and items held in the hands. Remove jewelry. Crop top and bottom borders that are not part of the background; extend the selected background as needed.
 
 Result:
@@ -35,6 +29,11 @@ Makeup: soft, natural makeup and natural-looking lips.
 Eyes: Both eyes matched, level and symmetrical, wide open with crisp catchlights and natural lashes.
 Gaze: eyes to camera.
 Expression: Gently purse the lips as if blowing a kiss.
+
+Background: a plain neutral light-grey seamless studio backdrop
+Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+Camera: Pull the camera back to reveal the complete figure and show the feet. Include the surrounding scene and extend it seamlessly as needed. Frame the surrounding scene as a wide environmental film still.
 
 ----------------------------------------------------------------
 negative prompt:

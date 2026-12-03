@@ -5,10 +5,6 @@ Incoming image: a selected source photo or generated image. Denoise ~0.5-0.7.
 prompt:
 
 Pose: Show a full-body grounded three-quarter standing pose with the body turned slightly toward the camera, weight shifted naturally, one foot slightly forward and the forward knee softly bent. Keep the face visible, arms relaxed and feet balanced for the selected footwear.
-Background: a plain neutral light-grey seamless studio backdrop
-Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
-Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
-Camera: Show the complete person from head to both feet with comfortable space around the silhouette. Keep the camera level and proportions natural.
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
 Show the complete figure from head to feet, adjusting the feet as needed for the selected footwear.
@@ -21,6 +17,11 @@ Footwear: bare feet planted flat on the floor, slightly apart with the toes poin
 Result: Preserve the person's recognizable face, body proportions, hair, eye
 and skin colors, expression, makeup, clothing and accessories. Keep the
 same setting, while adopting the selected pose.
+
+Background: a plain neutral light-grey seamless studio backdrop
+Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+Camera: Show the complete person from head to both feet with comfortable space around the silhouette. Keep the camera level and proportions natural.
 
 ----------------------------------------------------------------
 negative prompt:

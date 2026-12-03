@@ -7,6 +7,8 @@ prompt:
 
 Pose: Show the person seated upright near the edge of the bed, torso comfortably straight, shoulders relaxed, feet resting naturally on the floor and hands resting neutrally on the lap. Keep the whole figure visible in a wide, level full-length view.
 
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
 Background: A comfortable bedroom informed by the incoming scene's visible colors, light, time of day and any view, where those cues are available. Choose a coherent setting for details not visible in the source.
 Lighting: Use soft bedroom lighting informed by the incoming scene's visible light and time of day, with a natural choice when those cues are unavailable.
 Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
@@ -18,15 +20,13 @@ Edit the incoming image: Remove logos, icons and overlays. Remove props and non-
 Result:
 Keep one person only, with realistic photographic detail and natural skin texture. Remove visible text, logos, watermarks and interface icons. Preserve visible hands, fingers and feet without duplicating limbs. Any newly visible details are synthesized, not recovered from the original. A coherent seated portrait in the selected setting and outfit.
 
+Wearing: Tailor casual indoor separates for the selected seated pose. Preserve the incoming outfit's fabric or material as well. Use its visible colors, pattern, texture and trim as if tailoring from the original garment. If only a little fabric is visible, use its color as a cue; if none is visible, choose a suitable fabric and color.
+
 Critical details - these must be clearly visible:
 Hair: dark green-black hair with a faint venom-green sheen.
 Eyes: acid yellow-green irises with faint violet striations and a blackened limbal ring.
 Skin: pale olive complexion with a cool undertone, evenly toned.
 Body: lean, sinewy, sly build; fluid and predatory; lean, sinewy, sharply cut chest; lean, ropey, quick arms; narrow, lean waist; long, lean, quick legs
-
-Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
-
-Wearing: Tailor casual indoor separates for the selected seated pose. Preserve the incoming outfit's fabric or material as well. Use its visible colors, pattern, texture and trim as if tailoring from the original garment. If only a little fabric is visible, use its color as a cue; if none is visible, choose a suitable fabric and color.
 
 ----------------------------------------------------------------
 negative prompt:

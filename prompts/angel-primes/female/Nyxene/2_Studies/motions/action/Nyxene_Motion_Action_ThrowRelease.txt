@@ -23,13 +23,9 @@ Maintain the existing outfit and hairstyle expressly.
 Light breeze.
 
 Body: a long step forward, torso rotating through the throw.
-
 Head: turned toward the target.
-
 Gaze: locked on the target.
-
 Expression: sharp, focused determination.
-
 Eyes: natural studio eyes.
 
 Pose: the throwing arm extended forward just after release, the other arm pulled back.

@@ -1096,13 +1096,11 @@ element's hue (Dorian is a darker "Storm Gold" so he is not a twin of Drakneta).
   `wardrobe/swimwear/triangle-bikini.json`; outfits and scenes can also override colour directly in their own pieces.
 - Eyes avoid repeating the primary where it would blur the identity (Draknava silver-grey, Drakneta espresso-brown).
 
-## Write positives, not negations
+## Prompt wording and negation review
 
-An image model reads a negation as the thing it names: "do not recolour" recolours, "no squint" squints, "not glowing" glows, "rather than drooping" droops. So the positive prompt says only what should be there.
-Say "natural studio eyes", not "eyes, not glowing"; "evenly tanned", not "evenly tanned, no pale areas"; "keep the face, expression and pose", not "change nothing else"; "still air", not "no breeze".
-If the positive half is already in the sentence, drop the negative half. What must be kept out belongs in the piece's `negatives` list (the negative prompt, which the Qwen workflows have; FireRed has none, so a FireRed prompt has to be a positive).
-`python tools/art/negation_audit.py` (`bin\negation-audit.cmd`, run by `validate.cmd`) scans every generated positive prompt: **command** phrases (do not, never, avoid) and a list of known **flip-risk** qualifiers fail the check, any other no/not/nothing/without is listed under `--review` for a look,
-and each phrase is traced to the data file it comes from, so the fix goes to the source. `data/art/_settings/negation-audit.json` holds the rules and the allowlist (video prompts, which have no negative prompt; gameplay-card lore; brand text).
+Prefer clear, direct wording for the intended result, and use the `negatives` field for exclusions when that fits the task and engine. Image cleanup and preservation work can also require explicit negative instructions in the positive prompt, especially for engines without a negative-prompt input; decide from the intended edit and observed output rather than a blanket wording rule.
+
+`python tools/art/negation_audit.py` (`bin\negation-audit.cmd`, included in validation) reports heuristic command-like, potential flip-risk and other phrase matches in generated positive prompts. These are advisory review candidates only: they do not pass or fail prompts, generation or deployment. The report can trace wording to source files, but context and intended effects determine whether it should change. `data/art/_settings/negation-audit.json` contains the report patterns and paths excluded from its counts.
 `python tools/art/identity_audit.py` (`bin\identity-audit.cmd`, run by `validate.cmd`) checks that every angel, sister and bound hero defines hair, eye and skin colour (with negatives) and that the Prime prompt carries them, so no prompt needs a hand edit; for angels it also checks that the Bare prompt applies the individual build and that no female build uses a body-builder word (toned abs, arms and legs are fine).
 `python tools/art/codex_drift.py` (`bin\codex-drift.cmd`, run by `validate.cmd`) compares the roster pages in `docs/codex/heroes` (the SD roster tables, the sister, bound, dragon and angel pages) with the cards and identity JSON. The JSON wins, so a difference means the page needs updating; change the data first, then the page.
 

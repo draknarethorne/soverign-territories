@@ -19,18 +19,13 @@ Skin: pale olive complexion with a faint cool-grey cast, evenly toned, smooth an
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the breastplate or bodice is moulded over the bust, lifting and supporting it into a full, firm, rounded form with a crisp, clearly defined cleavage line at the centre; the waist is cinched and defined and the hips follow their natural curve.
 
 Wearing an alchemist's venom-leathers: a fitted corset of Toxic Orchid Magenta dragonhide with brass buckles and a bandolier of glowing vials, a short ruffled skirt over armoured thigh straps and a hooded half-cape with a high collar.
-
 Arms: bare arms.
-
 Jewelry: a simple tarnished brass necklace and small matching earrings.
-
 Back: the back of the armor fully visible.
-
 Legs & feet: bare feet.
 
 Holding empty hands relaxed at the sides.
-
-Overall, a clean studio presentation of the battle gear.
+Overall: a clean studio presentation of the battle gear.
 
 Eyes: natural studio eyes.
 

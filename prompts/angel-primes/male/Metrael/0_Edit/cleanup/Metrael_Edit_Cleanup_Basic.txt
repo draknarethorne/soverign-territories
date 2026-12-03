@@ -7,6 +7,8 @@ prompt:
 
 Pose: Keep the same overall pose, body position and angle; adapt the hands as needed to remove held objects.
 
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
 Background: Keep the original scenery detailed and clear.
 Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
 Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
@@ -16,15 +18,13 @@ Edit the incoming image: Remove logos, icons and overlays. Remove props and non-
 Result:
 The subject is wearing nothing but bare skin with natural, realistic, detailed anatomy; nipples firm, perky and aroused; body rendered naturally as a real body would look; completely bare natural skin. Hands free of held items; the person is free of purses and non-jewelry accessories. Retain existing jewelry.
 
+Wearing: Keep the existing outfit with a fitted silhouette and its existing coverage.
+
 Critical details - these must be clearly visible:
 Hair: ash-grey silver hair, fine and neat.
 Chest: lean, even, lightly defined chest.
 Eyes: pale frost-blue irises with faint ice-white striations and a deep slate limbal ring.
 Skin: cool fair complexion, evenly toned and smooth.
-
-Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
-
-Wearing: Keep the existing outfit with a fitted silhouette and its existing coverage.
 
 ----------------------------------------------------------------
 negative prompt:

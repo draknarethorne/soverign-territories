@@ -7,6 +7,8 @@ prompt:
 
 Pose: Show the person resting comfortably on their back on top of the neatly made bed, head supported by a pillow, legs resting naturally and arms placed neutrally alongside the body. Use a wide, moderately elevated full-length view that keeps the whole figure visible without distortion.
 
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
 Background: A comfortable bedroom informed by the incoming scene's visible colors, light, time of day and any view, where those cues are available. Choose a coherent setting for details not visible in the source.
 Lighting: Use soft bedroom lighting informed by the incoming scene's visible light and time of day, with a natural choice when those cues are unavailable.
 Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
@@ -18,15 +20,13 @@ Edit the incoming image: Remove logos, icons and overlays. Remove props and non-
 Result:
 Keep one person only, with realistic photographic detail and natural skin texture. Remove visible text, logos, watermarks and interface icons. Preserve visible hands, fingers and feet without duplicating limbs. Any newly visible details are synthesized, not recovered from the original. A coherent resting portrait in the selected setting and outfit.
 
+Wearing: Tailor soft sleepwear for the selected resting pose. Preserve the incoming outfit's fabric or material as well. Use its visible colors, pattern, texture and trim as if tailoring from the original garment. If only a little fabric is visible, use its color as a cue; if none is visible, choose a suitable fabric and color.
+
 Critical details - these must be clearly visible:
 Hair: soft rose-gold blonde hair, silky and luminous with a gentle dawn sheen.
 Eyes: pale sky-blue irises with radiating dawn-gold striations and a soft rose-gold limbal ring.
 Skin: fair porcelain complexion with a warm rosy undertone, evenly toned and luminous.
 Body: tall, graceful, elegant build; long-limbed with a regal bearing; slim, softly defined waist; gently full, firm, perfect pointed nipples, high and softly rounded bust with an elegant, symmetrical shape and small refined natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail; long, slender, graceful arms; shapely feminine hips, gently curved; pelvic area has proper shadowing and shading, detailed anatomy; very long, slender legs with a graceful line
-
-Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
-
-Wearing: Tailor soft sleepwear for the selected resting pose. Preserve the incoming outfit's fabric or material as well. Use its visible colors, pattern, texture and trim as if tailoring from the original garment. If only a little fabric is visible, use its color as a cue; if none is visible, choose a suitable fabric and color.
 
 ----------------------------------------------------------------
 negative prompt:

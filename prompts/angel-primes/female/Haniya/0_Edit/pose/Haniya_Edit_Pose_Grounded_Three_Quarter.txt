@@ -7,6 +7,8 @@ prompt:
 
 Pose: Show a relaxed three-quarter standing pose with both feet flat on the floor, spaced hip-width apart with a clear gap between them. Place the left foot half a foot-length forward and keep the forward knee softly bent. Both heels and all toes remain visibly planted on the studio floor, with the entire sole of each foot touching the floor from heel to toe. Keep the rear leg comfortably straight, arms relaxed and the face visible toward the camera.
 
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
 Background: Keep the original scenery detailed and clear.
 Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
 Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
@@ -18,15 +20,13 @@ Edit the incoming image: Create a full-length view of the same person in the sel
 Result:
 Keep one person only, with realistic photographic detail and natural skin texture. Remove visible text, logos, watermarks and interface icons. Preserve visible hands, fingers and feet without duplicating limbs. Any newly visible details are synthesized, not recovered from the original.
 
+Wearing: Adapt the incoming outfit to a contoured, fitted silhouette. Preserve the incoming outfit's fabric or material as well. Use its visible colors, pattern, texture and trim as if tailoring from the original garment. If only a little fabric is visible, use its color as a cue; if none is visible, choose a suitable fabric and color.
+
 Critical details - these must be clearly visible:
 Hair: warm strawberry-blonde hair with soft golden lights, bouncy and full of life.
 Eyes: bright spring-green irises with radiating golden striations and a soft moss limbal ring.
 Skin: light peachy complexion with a warm blush undertone and a few faint freckles, evenly toned.
 Body: petite, short, compact build with a youthful, springy frame; small, neat waist with a flat, softly toned midriff; very full, perky, youthful bust, high-set and firm with a fresh rounded shape and delicate natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; pointy nipples; realistic skin texture and natural, anatomically accurate detail; slim, light arms; softly curved, neat feminine hips; pelvic area has proper shadowing and shading, detailed anatomy; shorter, slender, light legs in neat proportion
-
-Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
-
-Wearing: Adapt the incoming outfit to a contoured, fitted silhouette. Preserve the incoming outfit's fabric or material as well. Use its visible colors, pattern, texture and trim as if tailoring from the original garment. If only a little fabric is visible, use its color as a cue; if none is visible, choose a suitable fabric and color.
 
 ----------------------------------------------------------------
 negative prompt:

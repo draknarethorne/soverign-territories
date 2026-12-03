@@ -7,6 +7,8 @@ prompt:
 
 Pose: Keep the existing pose, hand positions and camera angle unchanged.
 
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
 Background: Keep the original scenery detailed and clear.
 Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
 Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
@@ -18,15 +20,14 @@ Edit the incoming image: Extend the incoming image to show the person from head 
 Result:
 A complete photographic view of the same person, with visible details and surroundings continued naturally into the extended image.
 
+Wearing: Adapt the original outfit into a two-piece string bikini. Preserve the incoming outfit's fabric or material as well. Use its visible colors, pattern, texture and trim as if tailoring from the original garment. If only a little fabric is visible, use its color as a cue; if none is visible, choose a suitable fabric and color.
+
 Critical details - these must be clearly visible:
 Hair: sleek dark-brown hair with a subtle storm-violet sheen.
 Eyes: bright electric-blue irises with radiating white-gold striations and a deep indigo limbal ring.
 Skin: warm olive complexion, evenly toned and clear.
 Body: slender, lean, agile build of average height; quick and light; flat, narrow midriff with visible toned abs and a tight waist; very large and full, firm augmented, high and compactly rounded bust with a tight pronounced inner curve and refined natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; large and hard nipples; realistic skin texture and natural, anatomically accurate detail; lean arms with visible tone through the shoulders and forearms; narrow hips with a gentle curve; pelvic area has proper shadowing and shading, detailed anatomy; long, lean legs with athletic tone
 
-Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
-
-Wearing: Adapt the original outfit into a two-piece string bikini. Preserve the incoming outfit's fabric or material as well. Use its visible colors, pattern, texture and trim as if tailoring from the original garment. If only a little fabric is visible, use its color as a cue; if none is visible, choose a suitable fabric and color.
 Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------

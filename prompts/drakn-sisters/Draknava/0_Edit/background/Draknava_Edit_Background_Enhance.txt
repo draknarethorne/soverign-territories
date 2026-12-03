@@ -7,6 +7,8 @@ prompt:
 
 Pose: Keep the same overall pose, body position and angle; adapt the hands as needed to remove held objects.
 
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
 Background: a plain neutral light-grey seamless studio backdrop
 Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
 Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
@@ -18,15 +20,14 @@ Edit the incoming image: Remove logos, icons and overlays. Remove props and acce
 Result:
 Hands free of held items; the person is free of purses, accessories and jewelry.
 
+Wearing: Continue the existing outfit into every newly revealed area with the same fabric, colors, pattern and cut, completing it as one coherent garment from neckline to hem and down to the shoes; do not add, remove or substitute garments.
+
 Critical details - these must be clearly visible:
 Hair: soft silvery ash hair, soft and sultry with a breezy, airy sheen, flowing, noticeable seafoam pearlescent streaks swept in one direction along the lengths as if carried by a breeze, bright against the base colour and catching the light, tone-on-tone dimension.
 Eyes: silver-grey irises with radiating pale jade striations and a deep slate limbal ring.
 Skin: light sun-kissed fair tan complexion, evenly tanned.
 Body: lithe, gymnastic wood-elven build; coiled-spring agility and athletic balance; narrow gymnastic torso; tight waistline with faint oblique lines and a firm core tapering cleanly into the hips; very full, generous, heavy bust with a soft natural weight and a gentle outward swell, broad natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; large nipples; realistic skin texture and natural, anatomically accurate detail; slender, toned arms; firm athletic triceps and slender, dexterous wrists; shapely feminine hips, gently curved, compact and agile; pelvic area has proper shadowing and shading, detailed anatomy; very long, springy athletic legs; defined calves and toned thighs
 
-Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
-
-Wearing: Continue the existing outfit into every newly revealed area with the same fabric, colors, pattern and cut, completing it as one coherent garment from neckline to hem and down to the shoes; do not add, remove or substitute garments.
 Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------

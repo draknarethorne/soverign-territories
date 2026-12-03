@@ -5,10 +5,6 @@ Incoming image: a selected source photo or generated image. Denoise ~0.5-0.7.
 prompt:
 
 Pose: Show a relaxed crouch with the torso facing the camera, turned slightly to one side and leaning forward, with one shoulder lowered. Keep the knees comfortably apart and one heel raised; rest one hand on the knee and the other on the hip. Keep the face visible toward the camera.
-Background: a plain neutral light-grey seamless studio backdrop
-Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
-Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
-Camera: Show the complete person from head to both feet with comfortable space around the silhouette. Keep the camera level and proportions natural.
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
 Show the complete figure from head to feet, adjusting the feet as needed for the selected footwear.
@@ -21,6 +17,11 @@ Footwear: high-heeled shoes
 Result: Preserve the person's recognizable face, body proportions, hair, eye
 and skin colors, expression, makeup, clothing and accessories. Keep the
 same setting, while adopting the selected pose.
+
+Background: a plain neutral light-grey seamless studio backdrop
+Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+Camera: Show the complete person from head to both feet with comfortable space around the silhouette. Keep the camera level and proportions natural.
 
 ----------------------------------------------------------------
 negative prompt:

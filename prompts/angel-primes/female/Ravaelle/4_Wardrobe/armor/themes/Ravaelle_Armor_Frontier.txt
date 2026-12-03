@@ -19,18 +19,13 @@ Skin: fair cool-neutral complexion with a faint pearl undertone, evenly toned an
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the breastplate or bodice is moulded over the bust, lifting and supporting it into a full, firm, rounded form with a crisp, clearly defined cleavage line at the centre; the waist is cinched and defined and the hips follow their natural curve.
 
 Wearing frontier armor - a cropped Pearl Aqua leather duster over a studded corset-vest, platinum conchos and spurs, a double gunbelt with holsters and leather bracers.
-
 Arms: bare arms.
-
 Jewelry: a simple platinum necklace and small matching earrings.
-
 Back: the back of the armor fully visible.
-
 Legs & feet: bare feet.
 
 Holding empty hands relaxed at the sides.
-
-Overall, a clean studio presentation of gunslinger duster armor.
+Overall: a clean studio presentation of gunslinger duster armor.
 
 Eyes: natural studio eyes.
 

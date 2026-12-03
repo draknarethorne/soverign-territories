@@ -19,18 +19,13 @@ Skin: fair warm-neutral complexion with a soft undertone, evenly toned and lumin
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the breastplate or bodice is moulded over the bust, lifting and supporting it into a full, firm, rounded form with a crisp, clearly defined cleavage line at the centre; the waist is cinched and defined and the hips follow their natural curve.
 
 Wearing dark witch armor - a sculpted Soft Pearl White leather bustier with gold skull studs, ragged cloth tassets, bat-wing shoulder guards and a belt of potion vials and charms.
-
 Arms: bare arms.
-
 Jewelry: a simple gold necklace and small matching earrings.
-
 Back: the back of the armor fully visible.
-
 Legs & feet: bare feet.
 
 Holding empty hands relaxed at the sides.
-
-Overall, a clean studio presentation of graveyard witch armor.
+Overall: a clean studio presentation of graveyard witch armor.
 
 Eyes: natural studio eyes.
 

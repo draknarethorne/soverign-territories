@@ -7,6 +7,8 @@ prompt:
 
 Pose: Keep the same overall pose, body position and angle; adapt the hands as needed to remove held objects.
 
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
 Background: a plain neutral light-grey seamless studio backdrop
 Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
 Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
@@ -16,15 +18,14 @@ Edit the incoming image: Remove logos, icons and overlays. Remove props and acce
 Result:
 Hands free of held items; the person is free of purses, accessories and jewelry.
 
+Wearing: Adapt the original outfit into a two-piece string bikini. Preserve the incoming outfit's fabric or material as well. Use its visible colors, pattern, texture and trim as if tailoring from the original garment. If only a little fabric is visible, use its color as a cue; if none is visible, choose a suitable fabric and color.
+
 Critical details - these must be clearly visible:
 Hair: pale luminous champagne-gold blonde hair, soft and sultry with a gentle radiant sheen, classic evenly woven bright sun-gold foil highlights running through the lengths, bright and luminous, with a polished glossy finish.
 Eyes: radiant topaz-gold irises with radiating solar champagne striations and a warm bronze limbal ring.
 Skin: warm radiant fair-golden tan complexion, evenly tanned.
 Body: lithe yet taut athletic build; firm, disciplined warrior-cleric bearing; flat, firm midriff with subtle core tone and a faint vertical linea alba; tight waist tapering into the hips; very full, large and ample bust with a generous, softly rounded shape and a heavy natural swell, generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; pointed and perky nipples aroused; realistic skin texture and natural, anatomically accurate detail; slender, defined arms; light deltoid contours and firm forearms; shapely feminine hips, gently curved, square and grounded; pelvic area has proper shadowing and shading, detailed anatomy; very long, toned athletic legs with firm quadriceps contours
 
-Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
-
-Wearing: Adapt the original outfit into a two-piece string bikini. Preserve the incoming outfit's fabric or material as well. Use its visible colors, pattern, texture and trim as if tailoring from the original garment. If only a little fabric is visible, use its color as a cue; if none is visible, choose a suitable fabric and color.
 Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------

@@ -10,32 +10,31 @@ Remove the source outfit and build the full figure from the reference image in t
 
 Wearing: nothing but bare skin from head to toe, with natural, realistic, detailed anatomy; nipples firm, perky and aroused; body rendered naturally as a real body would look; completely bare natural skin;, keeping her natural skin tone, including the shoulders, arms, back, stomach, hips, thighs, legs and bare feet; the natural shape, fullness and cleavage of the bust stay clearly visible; natural shape of her pelvis with low placed lips visible (Mons Pubis, Labia Majora lips slit), proper shadowing and shading.
 
+Face: copied exactly from the reference image: the same bone structure, eye shape and spacing, brows, nose, lips and jawline.
+From the reference: her face and her skin tone. Everything else is built as described here.
+Head: keep the face visible in the selected pose, as the same person.
+
 Critical details - these must be clearly visible:
 Hair: medium bronze-brown hair, rich and warm, fine, sun-kissed warm caramel babylights woven softly through the mid-lengths and ends for a natural lived-in shimmer.
 Bust: extremely full, pointy nipples, noticeably enlarged bust with a high, youthful, perky lift - firm and upright, small refined natural detail, lifted and pressed toward the centre line; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
 Eyes: rich malachite-hazel irises with radiating terracotta striations and a dark umber limbal ring.
 Skin: deep sun-weathered terracotta tan complexion, evenly tanned.
 
-Professional head-to-toe, full-body studio beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
-
-Background: a plain neutral light-grey seamless studio backdrop.
-Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
-Camera: Show the complete person from head to both feet with comfortable space around the silhouette. Keep the camera level and proportions natural.
-
-Face: copied exactly from the reference image: the same bone structure, eye shape and spacing, brows, nose, lips and jawline.
-From the reference: her face and her skin tone. Everything else is built as described here.
-Head: keep the face visible in the selected pose, as the same person.
-
 Framing: the whole body from the top of the head to the feet in the picture; where the reference shows only her head and upper body, continue the figure downward to the feet.
 
 Show a relaxed crouch with the torso facing the camera, turned slightly to one side and leaning forward, with one shoulder lowered. Keep the knees comfortably apart and one heel raised; rest one hand on the knee and the other on the hip. Keep the face visible toward the camera.
 
-Body: shape the figure to this individual build, whatever the reference shows: lithe yet taut athletic build; slender, long-limbed, functionally fit with subtle warrior muscle tone; flat, firm midriff with subtle abdominal tone; faint vertical linea alba and soft oblique contours; tight waist tapering cleanly into the hips; slender, lightly defined arms; faint deltoid contours and lean, toned forearms; shapely feminine hips, gently curved; pelvic area has proper shadowing and shading, detailed anatomy; very long, lean athletic legs; subtly toned thighs and slender calves with graceful definition.
+Figure: lithe yet taut athletic build; slender, long-limbed, functionally fit with subtle warrior muscle tone; flat, firm midriff with subtle abdominal tone; faint vertical linea alba and soft oblique contours; tight waist tapering cleanly into the hips; slender, lightly defined arms; faint deltoid contours and lean, toned forearms; shapely feminine hips, gently curved; pelvic area has proper shadowing and shading, detailed anatomy; very long, lean athletic legs; subtly toned thighs and slender calves with graceful definition.
 Hair: hair fully let down and loose, parted in the exact centre, the front sections swept slightly back and away from the face so the eyes, brows and temples are fully clear, the rest falling forward over the front of both shoulders to rest on the shoulders and upper arms beside the breasts, full length and ends visible, keeping the subject's own natural texture; chest and décolletage open; a very slight lift from a light breeze below (fully replace the source photo's hairstyle).
 Makeup: soft and natural - warm bronze-taupe-toned eyeshadow, a light natural warm terracotta blush, groomed warm bronze-brown brows, softly defined eyes. Reset any heavy makeup from the source photo. Fingernails and toenails natural or Light Terracotta.
 Eyes: both eyes matched, level and symmetrical, wide open and looking straight at the camera, crisp catchlights; dark brown lush lashes.
 Lips: natural, subtle terracotta-rose-tinted satin - keep lips natural.
 Expression: a relaxed, warm, softly alluring smile - lips gently parted with at most a hint of the upper teeth, the corners of the mouth lifted just enough to show soft smile creases and faint dimples, cheeks only slightly raised and the eyes kept wide open, chin very slightly lowered, brows relaxed, eyes warm and engaged with the camera (replace the source photo's expression entirely).
+
+Professional head-to-toe, full-body studio beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+Background: a plain neutral light-grey seamless studio backdrop.
+Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
+Camera: Show the complete person from head to both feet with comfortable space around the silhouette. Keep the camera level and proportions natural.
 
 ----------------------------------------------------------------
 negative prompt:

@@ -7,6 +7,8 @@ prompt:
 
 Pose: Keep the same overall pose, body position and angle; adapt the hands as needed to remove held objects.
 
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure; preserve expression and eye color.
+
 Background: a plain neutral light-grey seamless studio backdrop
 Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
 Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
@@ -16,13 +18,12 @@ Edit the incoming image: Remove logos, icons and overlays. Remove props and acce
 Result:
 Hands free of held items; the person is free of purses, accessories and jewelry.
 
+Wearing: Keep the existing outfit, preserving its fabric, colors and coverage.
+
 Critical details - these must be clearly visible:
 Chest: broad, defined, sculpted chest.
 Skin: Keep the incoming skin tone and tan.
 
-Likeness: Maintain strict fidelity to the reference person's facial features and bone structure; preserve expression and eye color.
-
-Wearing: Keep the existing outfit, preserving its fabric, colors and coverage.
 Hair: Keep the incoming hairstyle, hair length, texture and color.
 
 ----------------------------------------------------------------

@@ -601,7 +601,7 @@ workspace copies before any cleanup. Angelica's Bare preserve workflow now
 uses the `Bare_Preserve` name; existing selected image filenames remain
 unchanged until deliberately replaced.
 
-The card folders, the prompts and the ComfyUI output all use these phase folders (`art_layout.phase_path` maps a stage and family to its phase, `parse_dirs` goes back); the SaveImage prefix is the prompt's folder.
+The card folders, the prompts and the ComfyUI output all use these phase folders (`art_layout.phase_path` maps a stage and family to its phase, `parse_dirs` goes back). The SaveImage prefix keeps the prompt's existing folder and workflow name; when a folder contains multiple workflows, the generator derives subsections from sibling names and directory components, leaving a primary flat. Underscore-separated suffixes become hyphenated labels, and numeric `nQ...` aliases are normalized by pattern rather than per-alias lookup. The subsection affects only the output path, not prompt or workflow filenames; new directory components and suffix aliases do not require a generator lookup-table update.
 ComfyUI shows these as folders.
 `tidy` moves loose files into them (and removes folders it empties); curated files go to a `zz_Curated/` folder, test files to `zz_Test/` and shots to `zz_Shots/`, which sort after every stage folder (flat in a single-hero workspace, one folder per hero in a shared one). Staged scenes (`Scene_Staged_*`) are built and kept in the repo but only added to a workspace with `deploy --include staged`, so the lists hold the scenes you are working on.
 

@@ -8,6 +8,8 @@ prompt:
 Pose: Show the person seated upright near the edge of the bed, torso comfortably straight, shoulders relaxed, feet resting naturally on the floor and hands resting neutrally on the lap. Keep the whole figure visible in a wide, level full-length view.
 Cross her ankles and turn her knees slightly toward the camera.
 
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
 Background: An elegant hotel suite with cream linen bedding, a carved wooden headboard and a brass bedside lamp.
 Lighting: Use soft bedroom lighting informed by the incoming scene's visible light and time of day, with a natural choice when those cues are unavailable.
 Add a warm glow from the bedside lamp and soft window daylight from the left.
@@ -22,14 +24,13 @@ Result:
 Keep one person only, with realistic photographic detail and natural skin texture. Remove visible text, logos, watermarks and interface icons. Preserve visible hands, fingers and feet without duplicating limbs. Any newly visible details are synthesized, not recovered from the original. A coherent seated portrait in the selected setting and outfit.
 Keep the person and room naturally integrated in the selected pose.
 
+Dress her in a knee-length deep-emerald satin wrap dress.
+
 Critical details - these must be clearly visible:
 Eyes: the reference image's own eye colour, unchanged, in clear irises with crisp definition.
 Skin: natural skin tone exactly as in the reference image, evenly toned.
 Body: Use a softly athletic silhouette with gently defined shoulders and a balanced waist.
 
-Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
-
-Dress her in a knee-length deep-emerald satin wrap dress.
 Footwear: high-heeled shoes
 Hair: Keep the incoming hair color; style it in loose, glossy waves swept over one shoulder.
 

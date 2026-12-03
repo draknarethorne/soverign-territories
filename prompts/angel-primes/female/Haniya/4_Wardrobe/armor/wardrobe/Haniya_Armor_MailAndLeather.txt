@@ -19,18 +19,13 @@ Skin: light peachy complexion with a warm blush undertone and a few faint freckl
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the breastplate or bodice is moulded over the bust, lifting and supporting it into a full, firm, rounded form with a crisp, clearly defined cleavage line at the centre; the waist is cinched and defined and the hips follow their natural curve.
 
 Wearing a short chain-mail shirt with gold leather shoulder guards, a studded leather belt and a split leather skirt, the arms bare.
-
 Arms: bare arms.
-
 Jewelry: a simple antique gold necklace and small matching earrings.
-
 Back: the back of the armor fully visible.
-
 Legs & feet: bare feet.
 
 Holding empty hands relaxed at the sides.
-
-Overall, a clean studio presentation of mail and leather.
+Overall: a clean studio presentation of mail and leather.
 
 Eyes: natural studio eyes.
 

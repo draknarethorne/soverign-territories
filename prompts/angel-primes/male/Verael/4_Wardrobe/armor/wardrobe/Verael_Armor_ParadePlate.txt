@@ -18,18 +18,13 @@ Skin: warm tan complexion, evenly toned.
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the cuirass is moulded over his chest and shoulders so the strong, defined shape of his torso reads through it, the waist is defined and the fit follows his athletic build.
 
 Wearing gleaming parade plate etched with antique bronze filigree and brown enamel, a sunburst on the breastplate, winged pauldrons and a long Forest Green tabard open at the sides.
-
 Arms: bare arms.
-
 Jewelry: a simple antique bronze chain with a small pendant.
-
 Back: the back of the armor fully visible.
-
 Legs & feet: bare feet.
 
 Holding empty hands relaxed at the sides.
-
-Overall, a clean studio presentation of ceremonial plate armor.
+Overall: a clean studio presentation of ceremonial plate armor.
 
 Eyes: natural studio eyes.
 

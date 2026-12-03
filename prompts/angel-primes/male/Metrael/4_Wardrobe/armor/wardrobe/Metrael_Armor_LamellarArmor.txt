@@ -18,18 +18,13 @@ Skin: cool fair complexion, evenly toned and smooth.
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the cuirass is moulded over his chest and shoulders so the strong, defined shape of his torso reads through it, the waist is defined and the fit follows his athletic build.
 
 Wearing laced lamellar armor of small Winter Slate lacquered plates bound with white cord, flared shoulder guards, a lamellar skirt to the knee and a polished silver clasp at the chest.
-
 Arms: bare arms.
-
 Jewelry: a simple polished silver chain with a small pendant.
-
 Back: the back of the armor fully visible.
-
 Legs & feet: bare feet.
 
 Holding empty hands relaxed at the sides.
-
-Overall, a clean studio presentation of lamellar armor.
+Overall: a clean studio presentation of lamellar armor.
 
 Eyes: natural studio eyes.
 

@@ -7,6 +7,8 @@ prompt:
 
 Pose: Re-pose the person: turn the body about three-quarters away from the camera and turn the head back to look over the near shoulder toward the lens, chin slightly lowered, back straight and shoulders relaxed.
 
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
 Background: Keep the original scenery detailed and clear.
 Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
 Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
@@ -18,15 +20,14 @@ Edit the incoming image: Extend the incoming scenery as needed while arranging t
 Result:
 A complete photographic view of the same person, with visible details and surroundings continued naturally into the extended image.
 
+Wearing: Adapt the incoming outfit to a contoured, fitted silhouette. Preserve the incoming outfit's fabric or material as well. Use its visible colors, pattern, texture and trim as if tailoring from the original garment. If only a little fabric is visible, use its color as a cue; if none is visible, choose a suitable fabric and color.
+
 Critical details - these must be clearly visible:
 Hair: blue-black hair with a cold midnight sheen, long and sleek.
 Eyes: deep garnet-red irises with radiating dark-violet striations and a black limbal ring.
 Skin: pale cool alabaster complexion, evenly toned and flawless.
 Body: tall, statuesque, commanding build with long lines; long, narrow waist with a flat midriff and crisp, defined abs; very full, firm, high, statuesque bust, boldly rounded with generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; large nipples realistic skin texture and natural, anatomically accurate detail; long, elegant arms with lean, defined lines; shapely feminine hips, gently curved; pelvic area has proper shadowing and shading, detailed anatomy; very long, elegant legs with sleek, toned thighs
 
-Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
-
-Wearing: Adapt the incoming outfit to a contoured, fitted silhouette. Preserve the incoming outfit's fabric or material as well. Use its visible colors, pattern, texture and trim as if tailoring from the original garment. If only a little fabric is visible, use its color as a cue; if none is visible, choose a suitable fabric and color.
 Eyes: Keep the incoming eye color. Both eyes matched and symmetrical, open with crisp catchlights and natural lashes.
 Expression: A subtle knowing smirk, with a slight uptick at one corner of the mouth.
 Keep the original face and makeup.

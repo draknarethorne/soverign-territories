@@ -41,7 +41,7 @@ filters:  --hero H  --group G  --stage S  --class studio|scene  --match TEXT   (
           deploy needs at least one filter, or --all.
 
 The four values that always agree for a prompt Hero_Stage_Name.txt:
-  positive prompt, negative prompt, SaveImage prefix <set>/<Hero>/<stage>/[family/]<Hero>_Qwen_<Stage>_<Name>, workflow file <Hero>_Qwen_<Stage>_<Name>.json
+  positive prompt, negative prompt, SaveImage prefix <set>/<Hero>/<stage>/[family/][subsection/]<Hero>_Qwen_<Stage>_<Name>, workflow file <Hero>_Qwen_<Stage>_<Name>.json
 Nothing is ever deleted, and every overwritten workspace file is first copied to workflows/.sync/backup/.
 """
 import argparse
@@ -1087,6 +1087,156 @@ def flow_photo(cfg, flow, hero):
     return cfg.get("flows", {}).get(flow, {}).get("photos", {}).get(hero)
 
 
+SUBSECTION_WORD_BOUNDARY = re.compile(r"(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|_")
+SUBSECTION_QUARTER_ALIAS = re.compile(r"^(\d+)Q(?=[A-Z])")
+
+
+def _workflow_name_tokens(name):
+    tokens = []
+    start = 0
+    for boundary in SUBSECTION_WORD_BOUNDARY.finditer(name):
+        token = name[start:boundary.start()]
+        if token:
+            tokens.append((token, start))
+        start = boundary.end()
+    token = name[start:]
+    if token:
+        tokens.append((token, start))
+    return tokens
+
+
+def _common_workflow_name_prefix(names):
+    token_lists = [_workflow_name_tokens(name) for name in sorted(names)]
+    common = []
+    for position in range(min(map(len, token_lists))):
+        column = [tokens[position][0] for tokens in token_lists]
+        if len(set(column)) != 1:
+            break
+        common.append(column[0])
+    return common
+
+
+def _contains_token_sequence(tokens, candidate):
+    return any(
+        tokens[position:position + len(candidate)] == candidate
+        for position in range(len(tokens) - len(candidate) + 1)
+    )
+
+
+def _directory_component_names(component):
+    name = "".join(
+        token[:1].upper() + token[1:]
+        for token in re.split(r"[-_ ]+", component)
+        if token
+    )
+    names = [name]
+    if name.endswith("ies") and len(name) > 3:
+        names.append(name[:-3] + "y")
+    elif name.endswith("es") and len(name) > 2:
+        names.append(name[:-2])
+    elif name.endswith("s") and len(name) > 1:
+        names.append(name[:-1])
+    return names
+
+
+def _strip_directory_prefix(value, component):
+    if value[:len(component)].casefold() != component.casefold():
+        return value
+    remainder = value[len(component):]
+    if not remainder or remainder[0] == "_" or remainder[0].isupper():
+        return remainder.lstrip("_")
+    return value
+
+
+def _strip_directory_suffix(value, component):
+    if not value.casefold().endswith(component.casefold()):
+        return value
+    start = len(value) - len(component)
+    if (start == 0 or value[start - 1] == "_"
+            or (value[start].isupper() and value[start - 1].islower())):
+        return value[:start].rstrip("_")
+    return value
+
+
+def _subsection_label(tail, title_case=False):
+    tokens = []
+    for token in tail.split("_"):
+        if not token:
+            continue
+        token = SUBSECTION_QUARTER_ALIAS.sub(r"\1", token)
+        if title_case:
+            token = token[:1].upper() + token[1:]
+        tokens.append(token)
+    return "-".join(tokens)
+
+
+def _fallback_subsection(name, common_prefix, dirs):
+    name_tokens = _workflow_name_tokens(name)
+    if len(common_prefix) >= len(name_tokens):
+        return None
+
+    tail = name[name_tokens[len(common_prefix)][1]:]
+    for directory in dirs[1:]:
+        for directory_name in _directory_component_names(directory):
+            directory_tokens = [token for token, _ in _workflow_name_tokens(directory_name)]
+            if _contains_token_sequence(common_prefix, directory_tokens):
+                continue
+            if re.sub(r"[^a-z0-9]", "", tail.casefold()) == re.sub(
+                    r"[^a-z0-9]", "", directory_name.casefold()):
+                tail = ""
+                break
+            tail = _strip_directory_prefix(tail, directory_name)
+            tail = _strip_directory_suffix(tail, directory_name)
+        if not tail:
+            break
+    return _subsection_label(tail, title_case=True) if tail else None
+
+
+def _prompt_logical_name(item):
+    hero_prefix = item["hero"] + "_"
+    if not item["stem"].startswith(hero_prefix):
+        raise ValueError(f"Prompt stem {item['stem']!r} does not start with hero {item['hero']!r}")
+    return item["stem"][len(hero_prefix):]
+
+
+def _add_output_subsections(items):
+    by_directory = collections.defaultdict(list)
+    for item in items:
+        directory = item["prefix"].rsplit("/", 1)[0]
+        by_directory[directory].append(item)
+
+    subsections = {}
+    for directory, entries in by_directory.items():
+        names = {_prompt_logical_name(item) for item in entries}
+        base_names = {
+            name for name in names
+            if any(other.startswith(name + "_") for other in names)
+        }
+        common_prefix = _common_workflow_name_prefix(names)
+        for item in entries:
+            name = _prompt_logical_name(item)
+            subsection = None
+            if len(names) > 1 and name not in base_names:
+                matching_bases = [base for base in base_names if name.startswith(base + "_")]
+                if matching_bases:
+                    base = max(matching_bases, key=len)
+                    subsection = _subsection_label(name[len(base) + 1:])
+                else:
+                    subsection = _fallback_subsection(name, common_prefix, item["dirs"])
+            if subsection:
+                subsections[(directory, name)] = subsection
+
+    result = []
+    for item in items:
+        directory = item["prefix"].rsplit("/", 1)[0]
+        subsection = subsections.get((directory, _prompt_logical_name(item)))
+        if subsection:
+            parent, filename = item["prefix"].rsplit("/", 1)
+            item = {**item, "prefix": f"{parent}/{subsection}/{filename}"}
+        result.append(item)
+    return result
+
+
 def prompt_index(cfg, engine="qwen"):
     out = []
     reference_root = PROMPTS.joinpath(*pathlib.PurePosixPath(reference_prompt_bindings.PROMPT_ROOT).parts[1:])
@@ -1107,14 +1257,14 @@ def prompt_index(cfg, engine="qwen"):
         namespace = output_namespace(cfg, group, hero)
         if division and division not in art_layout.divisions(namespace):
             raise ValueError(f"output namespace {namespace!r} does not declare division {division!r} for {p}")
-        out.append({"path": p, "group": group, "hero": hero, "stage": stagedir, "family": family, "stem": stem, "name": name,
+        out.append({"path": p, "group": group, "hero": hero, "stage": stagedir, "family": family, "dirs": dirs, "stem": stem, "name": name,
                     "prefix": "/".join([namespace] + ([division] if division else []) + [hero] + dirs + [name])})
     # a flow is a second way to run the Prime: the same prompt, another incoming image (workspaces.json flows). Its workflow sits beside the normal one and carries the flow's name
     for flow in cfg.get("flows", {}):
         suffix = flow_suffix(flow)
         for it in [i for i in out if takes_photo(i) and flow_photo(cfg, flow, i["hero"])]:
             out.append({**it, "stem": f"{it['stem']}_{suffix}", "name": f"{it['name']}_{suffix}", "prefix": f"{it['prefix']}_{suffix}", "flow": flow})
-    return out
+    return _add_output_subsections(out)
 
 
 def flow_index(cfg):

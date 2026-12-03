@@ -7,12 +7,6 @@ prompt:
 
 Pose: Show a relaxed crouch with the torso facing the camera, turned slightly to one side and leaning forward, with one shoulder lowered. Keep the knees comfortably apart and one heel raised; rest one hand on the knee and the other on the hip. Keep the face visible toward the camera.
 
-Background: a plain neutral light-grey seamless studio backdrop
-Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
-Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
-
-Camera: Show the complete person from head to both feet with comfortable space around the silhouette. Keep the camera level and proportions natural.
-
 Edit the incoming image: Create a full-length pose audition of the same person. Change the pose and studio presentation only, following the selected pose and framing instructions.
 
 Result:
@@ -25,6 +19,11 @@ Likeness: Preserve the same person's recognizable face, expression, eye color an
 Wearing: Keep the same outfit. Preserve the fabric, colors, coverage and accessories.
 Hair: Keep the incoming hairstyle, hair length, texture and color.
 Expression: preserve the incoming facial expression.
+
+Background: a plain neutral light-grey seamless studio backdrop
+Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+Camera: Show the complete person from head to both feet with comfortable space around the silhouette. Keep the camera level and proportions natural.
 
 ----------------------------------------------------------------
 negative prompt:

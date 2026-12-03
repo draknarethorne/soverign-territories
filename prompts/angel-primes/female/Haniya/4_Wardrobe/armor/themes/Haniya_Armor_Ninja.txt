@@ -19,18 +19,13 @@ Skin: light peachy complexion with a warm blush undertone and a few faint freckl
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the breastplate or bodice is moulded over the bust, lifting and supporting it into a full, firm, rounded form with a crisp, clearly defined cleavage line at the centre; the waist is cinched and defined and the hips follow their natural curve.
 
 Wearing stealth armor - a fitted black leather cuirass with Spring Emerald lacing, a hooded half-cape, antique gold forearm plates, a harness of kunai pouches and wrapped thighs.
-
 Arms: bare arms.
-
 Jewelry: a simple antique gold necklace and small matching earrings.
-
 Back: the back of the armor fully visible.
-
 Legs & feet: bare feet.
 
 Holding empty hands relaxed at the sides.
-
-Overall, a clean studio presentation of shadowclan light armor.
+Overall: a clean studio presentation of shadowclan light armor.
 
 Eyes: natural studio eyes.
 

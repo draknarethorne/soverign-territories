@@ -1,10 +1,30 @@
 # Project Status
 
-**Updated:** 2026-11-25 · This is the one working document: where the project is, what has
+**Updated:** 2026-12-02 · This is the one working document: where the project is, what has
 been decided, what is open, and what is next. Rules live in the canonical docs listed in
 [README.md](README.md); this file only tracks state and decisions.
 
 ## Current checkpoint
+
+**Dec2 prompt audit:** negation phrase matches are advisory only, not a prompt
+generation gate. Cleanup, preservation and other negative instructions are
+reviewed in the context of the requested image edit and engine. The report
+patterns remain available for contextual review.
+
+**Dec2 workflow baseline:** 8,916 prompts were regenerated from art JSON.
+Qwen, MiniMax and FireRed workflows were rebuilt, including 175 new FireRed
+Alpha graphs, then patch-deployed with verified local backups to Drakn Sisters,
+Drakness, Angel Primes and Sovereign Females. All four homes now report zero
+stale or missing generated workflows. Curated, shot, install-only and legacy
+items were preserved. No renders were run; manual ComfyUI review remains open.
+Detailed counts and backup receipts are in the
+[daily recap](recap/2026-12-02-2148-recap.md).
+
+**Dec2 data-scope note:** validation still reports 20 bust/hips documentation
+differences for the ten Drakn Sisters between the identity JSON and the
+[physique page](codex/heroes/drakn_sisters_physique.md). The JSON remains the
+source of truth; this unrelated documentation drift was not changed during
+workflow deployment.
 
 **Nov25 custom policies:** explicitly selected, reusable append/replace
 policies now have populated Edit and Prime examples and a separate video
@@ -4475,7 +4495,7 @@ Five steps (0 to 4), done in this order. Each one ends with a pause: a summary o
 "Do not recolour" recoloured and "no pale areas" paled: a model reads a negation as the thing it names. A scan of all 5,475 positive prompts found **39,755 negation hits**, nearly all from a few shared sources (the angels' palette strings, the eye-effect pieces, the contour pieces, the sisters' build text, the studio lighting, the realms and the shared templates).
 They are removed at the source (243 data files plus the hair-motion scaffold; about 50 rules, each dropping a tail whose positive half was already in the sentence) and all prompts regenerated: **0 command phrases ("do not", "never", "avoid") and 0 flip-risk phrases are left**; the generic review list fell from about 31,000 hits to about 360 (descriptive ones such as "without bulk"), plus 1,428 in allowlisted video prompts.
 Examples: `do not recolour` (5,687), `do not alter undertone` (3,260), `no backlight or rim light` (3,300), `no gap between them ... rather than drooping` (2,540), `not glowing` (1,886), `no pale areas` (1,447), `no footwear` (1,299), `not squinting` and `no squint` (about 2,500), `nothing from the modern world` (929), `no breeze` became `still air`, and "Change nothing else: keep" became "Keep".
-`tools/art/negation_audit.py` (`bin\negation-audit.cmd`) now keeps it that way: `validate.cmd` runs it in check mode, and the rules and allowlist are in `data/art/_settings/negation-audit.json`. The README rule is "Write positives, not negations".
+At the time, `tools/art/negation_audit.py` (`bin\negation-audit.cmd`) and `validate.cmd` enforced these phrase rules. **Dec 2, 2026 update:** the phrase scan is now advisory only; intended cleanup and preservation wording is reviewed in context, not rejected by a phrase match. Report patterns and excluded paths remain in `data/art/_settings/negation-audit.json`.
 **Left on purpose:** the video prompts (no negative prompt on the video model), gameplay-card lore (the card owns it), brand text ("no text"). (The 2b covering experiments, which said "only these three coverings", were dropped Oct 11.)
 **Also done (Oct 9):** "lightly enhanced" and "gently enhanced" in the angels' skin, hair and eye strings (24 identities) invited change as much as the old negatives did, so they now say "exactly as in the reference image".
 They keep only the detail (evenly toned, healthy shine and dimension, crisp definition).

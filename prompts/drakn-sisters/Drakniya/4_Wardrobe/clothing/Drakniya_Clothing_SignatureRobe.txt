@@ -19,14 +19,11 @@ Skin: warm sun-kissed golden-olive tan complexion, evenly tanned.
 Fit the outfit closely to the body in the incoming image, following her contour at the bust, waist, hips and legs unless this prompt says otherwise: the garment supports and lifts the bust like a well-made structured bodice or a push-up, shaping it into a full, firm, rounded form with a crisp, clearly defined cleavage at the centre; the waist is defined and the hips follow their natural curve, as a real fitted garment on her body would.
 
 Wearing a floor-length ceremonial druid-robe of layered Emerald Green and sage silk cut into overlapping leaf shapes, wide bell sleeves, a mantle of living ivy and small flowers over the shoulders, an open front over a fitted Emerald Green bodice and long slit skirt, a woven antique gold belt hung with seed-pods and small bells, a trailing hem of fern fronds.
-
 Arms: bare arms.
-
 Jewelry: a simple antique gold necklace and small matching earrings.
-
 Legs & feet: bare feet.
 
-Overall, a clean studio presentation of the signature robe (drakniya).
+Overall: a clean studio presentation of the signature robe (drakniya).
 
 Eyes: natural studio eyes.
 
