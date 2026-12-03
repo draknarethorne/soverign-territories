@@ -76,7 +76,7 @@ How-to: [likeness](../art/likeness.md), [original photos](../art/original-photos
 - [x] 4.2b (corrected Oct 11) The frame experiment used a separate `flows.frame` input and `_Frame` Prime workflows beside the normal workflows. That flow and its generated assets were retired and archived on Oct 19; the normal photo flow remains.
 - [x] 4.2c FireRed identity lock: `engines.firered.primeFace` puts `1_Alpha/firered-prime-face-lock.txt` in front of the FireRed Prime prompt; Qwen is untouched.
 - [x] 4.2d `bin\compare-primes.cmd`: newest render of each variant per hero, a picture and a face score against the photo each flow started from, with the average per variant.
-The remaining active Prime-path comparison is consolidated into E6 of [the first-shot plan](2026-10-22-manual-prompts-to-art-library.md): test P1/P2/P3 with Qwen and FireRed as appropriate; do not test frame variants.
+The remaining active Prime-path comparison is consolidated into E6 of [the first-shot plan](_archive/completed/2026-10-22-manual-prompts-to-art-library.md) (archived Dec 3; open workflow work moved to the [source-driven art pipeline plan](2026-12-03-source-driven-art-pipeline.md)): test P1/P2/P3 with Qwen and FireRed as appropriate; do not test frame variants.
 - [ ] **P3 ai** 4.4 If the active Prime tests show a specific need, consider a face pass with two images (bare bust plus original headshot), a beta template and a generator change. Do not add a pose-frame input.
 
 ## Result so far

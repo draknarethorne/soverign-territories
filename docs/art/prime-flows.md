@@ -4,11 +4,11 @@ The Prime (`Alpha 1 Prime`) turns a hero's chosen source photo into a clean,
 head-to-toe A-pose. The currently configured input is the hero's original,
 scaled to 944x1104 and stored in `workspaces.json` under `photos`.
 
-**Oct 22 review:** this guide describes installed paths. The
-[manual migration plan](../plans/2026-10-22-manual-prompts-to-art-library.md)
-owns the future `0_Edit` and revised Prime/Bare approach. It retires `1b` only
-after replacements pass and leaves `2b` unchanged. No new prompt order,
-input-role change or experiment removal was applied during plan reconciliation.
+**Oct 22 review:** this guide describes installed paths. The archived
+[manual migration plan](../plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md)
+delivered `0_Edit`; remaining work is in the
+[source-driven art pipeline plan](../plans/2026-12-03-source-driven-art-pipeline.md).
+`1b_Experiments` has since been retired; `2b` is unchanged.
 
 ## Current Prime path
 

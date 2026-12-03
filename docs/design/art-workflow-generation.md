@@ -5,9 +5,8 @@ the current runtime contract or authorization to implement, migrate, deploy
 or remove files.
 The [art-data reference](../../data/art/README.md) and
 [workflow runbook](../../workflows/README.md) describe current behavior.
-The [workflow plan](../plans/2026-10-22-manual-prompts-to-art-library.md#dec-2-source-driven-generation-and-workspace-placement-plan)
-owns the direction, with ordered work and gates in its
-[supporting plan](../plans/workflow-placement/README.md); the
+The [source-driven art pipeline plan](../plans/2026-12-03-source-driven-art-pipeline.md)
+owns the direction, ordered work and gates; the
 [Angel Primes audit](../audits/2026-12-02-deployed-workflow-structure.md)
 owns the observed snapshot.
 
@@ -551,7 +550,7 @@ any enabled trigger:
 
 ## Migration and acceptance
 
-The [implementation phases and gates](../plans/workflow-placement/README.md#implementation-phases-and-gates)
+The [implementation phases and gates](../plans/2026-12-03-source-driven-art-pipeline.md#implementation-phases-and-gates)
 sequence animation source organization, review, contracts, generation,
 reconciliation, automation and removal, migration review, and rollout.
 Instrumentation is introduced during

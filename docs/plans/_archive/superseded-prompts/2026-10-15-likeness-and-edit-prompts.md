@@ -19,12 +19,12 @@ marked transferred, not checked off as implemented.
 
 | Source item | Live owner | Destination / disposition |
 | --- | --- | --- |
-| open-1 | [2026-10-22-manual-prompts-to-art-library.md](../../2026-10-22-manual-prompts-to-art-library.md) | P1 |
-| open-2 | [2026-10-22-manual-prompts-to-art-library.md](../../2026-10-22-manual-prompts-to-art-library.md) | P2/P3 |
-| open-3 | [2026-10-22-manual-prompts-to-art-library.md](../../2026-10-22-manual-prompts-to-art-library.md) | P5/P6/P7 |
+| open-1 | [2026-10-22-manual-prompts-to-art-library.md](../completed/2026-10-22-manual-prompts-to-art-library.md) | P1 |
+| open-2 | [2026-10-22-manual-prompts-to-art-library.md](../completed/2026-10-22-manual-prompts-to-art-library.md) | P2/P3 |
+| open-3 | [2026-10-22-manual-prompts-to-art-library.md](../completed/2026-10-22-manual-prompts-to-art-library.md) | P5/P6/P7 |
 | open-4 | [2026-10-22-gallery-review-layout.md](../../2026-10-22-gallery-review-layout.md) | L10; tooling D10 remains human ranking acceptance |
-| open-5 | [2026-10-22-manual-prompts-to-art-library.md](../../2026-10-22-manual-prompts-to-art-library.md) | P10 |
-| open-6 | [2026-10-22-manual-prompts-to-art-library.md](../../2026-10-22-manual-prompts-to-art-library.md) | P3 |
+| open-5 | [2026-10-22-manual-prompts-to-art-library.md](../completed/2026-10-22-manual-prompts-to-art-library.md) | P10 |
+| open-6 | [2026-10-22-manual-prompts-to-art-library.md](../completed/2026-10-22-manual-prompts-to-art-library.md) | P3 |
 
 ## Result of reconciliation
 

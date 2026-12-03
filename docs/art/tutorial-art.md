@@ -7,16 +7,16 @@ test, or a new hero. It assumes nothing. The reference for *why* the folders are
 
 > **Current migration boundary (Oct 2026):** The `edit` stage is now supported by the schemas,
 > layout and workflow routing. One generic Female `0c_Cleanup_Basic` card, prompt template and
-> repository workflow have been generated as a pilot; it has not been deployed. The remaining
-> manual edit variants and revised Prime/Bare prompts are not migrated, and the stage-input and
-> promoted-output contracts remain open. See [the active plan](../plans/2026-10-22-manual-prompts-to-art-library.md).
+> repository workflow were generated and deployed; the manual migration plan is complete and
+> archived. Stage-input, promoted-output and source-driven placement work continue in
+> [the active plan](../plans/2026-12-03-source-driven-art-pipeline.md).
 >
 > The agreed progression is image-first and branchable: the user selects a source and a
 > stage, then explicitly chooses which results to advance or promote. `0_Edit` is optional, not
 > mandatory intake cleanup or a prerequisite to every Alpha job. The user wants unusual creative
 > inputs to remain selectable without a compatibility warning or block; technical and source-safety
 > checks still apply. The revised phase goals and source-first reset are planned in the
-> [workflow plan](../plans/2026-10-22-manual-prompts-to-art-library.md#source-first-reset-and-priorities),
+> archived [workflow plan](../plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md#source-first-reset-and-priorities),
 > not yet implemented or visually accepted. The conventional sequence below describes current
 > workflows and will be revisited after the updated manual sources are available.
 >
@@ -69,7 +69,7 @@ own and why an issue in the Prime is caught at `2_Studies` or `3_Layers` and fix
 Skip any of them when you trust the result; they are kept because they make a problem cheap to find. Experiments that did not hold up (the bare-chest study and the covering
 experiments: pasties, contoured, paint) were dropped.
 
-**Installed first-shot variants.** Bare Base and Bare Neutral start from the same photo in `1_Alpha/2_Bare/`, under `base` and `neutral`; their generated prompt basenames are `BareBase` and `BareNeutral`. Bare preservation variants live in `2_Bare/preserve`. The current comparison commands remain in [prime-flows.md](prime-flows.md#comparing-prime-renders). The [manual migration plan](../plans/2026-10-22-manual-prompts-to-art-library.md) owns the remaining edit variants and revised Prime/Bare work. Celestial edits now live under `4_Outfits/celestial` and retain Prime input.
+**Installed first-shot variants.** Bare Base and Bare Neutral start from the same photo in `1_Alpha/2_Bare/`, under `base` and `neutral`; their generated prompt basenames are `BareBase` and `BareNeutral`. Bare preservation variants live in `2_Bare/preserve`. The current comparison commands remain in [prime-flows.md](prime-flows.md#comparing-prime-renders). The [source-driven art pipeline plan](../plans/2026-12-03-source-driven-art-pipeline.md) owns remaining workflow work; the archived [manual migration plan](../plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md) records the edit-variant history. Celestial edits now live under `4_Outfits/celestial` and retain Prime input.
 
 | Phase | Folder (under `<Hero>/` in the workspace) | Incoming image | Produces |
 | --- | --- | --- | --- |

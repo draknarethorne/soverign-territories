@@ -2,7 +2,7 @@
 
 **Status:** active (execution spine: FAST likeness, LEAN/FULL acceptance, then character art)
 
-**Queue focus:** RA2d, RA2j, IU16, IU10, IU14, IU12, T29, T30, IU4, IU11, RA2o, IU15, IU3, IU5, WF1, WFR1, WFE2, WFA1, WFM1
+**Queue focus:** RA2d, RA2j, IU16, IU10, IU14, IU12, T29, T30, IU4, IU11, RA2o, IU15, IU3, IU5
 
 **Feedback rebase applied (Sandbox):** `feedback-rebase-20261122-02`
 applied rules (a)–(i): duplicates archived, band-aligned formation,
@@ -305,6 +305,11 @@ preserves its open decisions, dependencies and machine-specific evidence;
 it is not their completion or authorization to mutate Production. Harbor
 remains responsible for selecting holding tasks through this spine.
 
+**Dec 3 workflow consolidation:** Beacon's workflow stream now has its own
+active plan, the [source-driven art pipeline plan](2026-12-03-source-driven-art-pipeline.md),
+with its own Queue focus; the WF tasks below are records only. This spine
+keeps the library stream.
+
 Beacon's bounded companion is **workflow integration**, not a second library
 milestone: prepare the static/dynamic ComfyUI direction against existing
 workflow and rendering contracts while Harbor's library work continues.
@@ -313,7 +318,7 @@ generation, deployment and rendering retain separate gates. Coordinate shared
 workflow selections, source identity and Gallery
 result/lineage interfaces with Harbor instead of building competing owners.
 
-- [ ] **P1 ai** WF1 Prepare a read-only ComfyUI workflow integration plan for
+- **WF1 [done 2026-12-03; the design, consolidation audit and source-driven art pipeline plan are delivered]** Prepare a read-only ComfyUI workflow integration plan for
   Beacon: map existing static stage templates and supported source-bound
   on-demand jobs, identify gaps and user decisions for custom prompts and
   eventual `zz_shots` replacement, and specify the interface with Harbor's
@@ -329,14 +334,14 @@ result/lineage interfaces with Harbor instead of building competing owners.
   while output migration and rollout remain open.
   **Exit:** a source-grounded current-versus-target map, ordered next slices, explicit
   unresolved decisions and deployment/rendering gates in the existing
-  [manual workflow plan](2026-10-22-manual-prompts-to-art-library.md#nov-24-source-comparison-and-integrated-workflow-work).
+  [manual workflow plan](_archive/completed/2026-10-22-manual-prompts-to-art-library.md#nov-24-source-comparison-and-integrated-workflow-work).
 
 - [x] **P1 ai** WFC2 Implement the user-selected, additive Sovereign Females
   Background Custom pilot using optional user-editable policies, preserving
   existing workflow output when no custom text is selected. Verify policy
   placement, schema, prompt and generated graph; workspace publication and
   human visual acceptance remain separately gated. See the
-  [custom policy proposal](2026-10-22-manual-prompts-to-art-library.md#nov-25-custom-art-policy-review-proposal).
+  [custom policy proposal](_archive/completed/2026-10-22-manual-prompts-to-art-library.md#nov-25-custom-art-policy-review-proposal).
   Generator regression hook and populated Qwen-widget fixture passed; the
   selected prompt and repository graph agree, and the graph preview is
   unchanged. Routine checks and isolated quick mutations passed. The
@@ -350,7 +355,7 @@ result/lineage interfaces with Harbor instead of building competing owners.
   demonstrate shared policies in Edit and Prime and validate stage-specific
   behavior. Record actual coverage, conflicts and any separate animation,
   workspace or visual-acceptance gates in the
-  [custom policy plan](2026-10-22-manual-prompts-to-art-library.md#nov-25-custom-art-policy-review-proposal).
+  [custom policy plan](_archive/completed/2026-10-22-manual-prompts-to-art-library.md#nov-25-custom-art-policy-review-proposal).
   **Nov25 implementation closeout:** populated shared Edit/Prime examples,
   explicit template anchors, append/replace and an opt-in video example are
   fixture-tested; the selected three repository graph previews are unchanged
@@ -363,12 +368,12 @@ result/lineage interfaces with Harbor instead of building competing owners.
   integration and acceptance. Next gate: user review of examples, followed by
   separately authorized input selection and deployment.
 
-- [ ] **P1 ai** WFM1 Move motion studies from `Bench/motion` to
+- **WFM1 [move done; visual review dropped 2026-12-03 by user decision; Female input availability transferred to WFI1]** Move motion studies from `Bench/motion` to
   `2_Studies/motions` across the existing art sets, generated prompts and
   workflow routing. Preserve source wording, identities, manual work,
   existing images and frozen evidence. Check scaffold and downstream
   consumers; inventory installed workspaces and report safe migration and
-  cleanup steps separately. See the [motion migration contract](2026-10-22-manual-prompts-to-art-library.md#nov-25-motion-studies-migration).
+  cleanup steps separately. See the [motion migration contract](_archive/completed/2026-10-22-manual-prompts-to-art-library.md#nov-25-motion-studies-migration).
   **Nov25 rollout:** 489 installed graphs across four available homes were
   patched, backed up, moved and verified; old empty Bench trees were removed.
   The later WFO1 retirement removed the 40 old Male copies with a verified
@@ -415,7 +420,7 @@ result/lineage interfaces with Harbor instead of building competing owners.
   prompts match generation, and repeat tidy previews found zero moves.
   Workflow-scope regression and routine checks passed. Planned homes and
   human visual acceptance remain separate.
-  See the [organization contract](2026-10-22-manual-prompts-to-art-library.md#nov-25-phase-organization-reset).
+  See the [organization contract](_archive/completed/2026-10-22-manual-prompts-to-art-library.md#nov-25-phase-organization-reset).
 
 - [x] **P1 ai** WFC1 Implement the user-selected, supported `0c_Cleanup`
   slice from manual-plan P14-P16: review and bind the three saved Cleanup
@@ -427,9 +432,9 @@ result/lineage interfaces with Harbor instead of building competing owners.
   authorized by this slice. Three assemblies are fixture-tested; the
   37 focused tests, art validation and `bin\check.cmd` passed. No workflow
   generation, deployment, render or visual acceptance occurred. See the
-  [mapping and exclusions](2026-10-22-manual-prompts-to-art-library.md#wfc1-cleanup-source-binding-and-approved-mapping).
+  [mapping and exclusions](_archive/completed/2026-10-22-manual-prompts-to-art-library.md#wfc1-cleanup-source-binding-and-approved-mapping).
 
-- [ ] **P1 ai** WFR1 Register Sovereign Females as the generic Female
+- **WFR1 [transferred 2026-12-03 to WFP6 in the source-driven art pipeline plan]** Register Sovereign Females as the generic Female
   workspace home, separate it from Angel Primes character routing, and
   protect existing reference-job artifacts. Preserve existing workspace
   copies and repository data paths; test routing and collision safeguards.
@@ -450,7 +455,7 @@ result/lineage interfaces with Harbor instead of building competing owners.
   execution suites passed 171 tests; the new launchers were exercised against
   disposable workspace fixtures, including hash verification and tampering.
   No live backup or restore was tested. See the
-  [backup decision](2026-10-22-manual-prompts-to-art-library.md#nov-24-integrated-vocabulary-and-workspace-direction).
+  [backup decision](_archive/completed/2026-10-22-manual-prompts-to-art-library.md#nov-24-integrated-vocabulary-and-workspace-direction).
 
 - [x] **P1 ai** WFB1 Implement the supported, source-bound Background Basic
   slice from manual-plan P14-P16: retain its existing output identity and
@@ -463,7 +468,7 @@ result/lineage interfaces with Harbor instead of building competing owners.
   negation audit passed. Shared Cleanup prompts matched their pre-change
   fixture renderings. No prompt or workflow files were generated.
 
-- [ ] **P1 ai** WFE2 Complete the agreed supported non-Bare `0_Edit` source
+- **WFE2 [closed 2026-12-03 by user decision with the manual migration]** Complete the agreed supported non-Bare `0_Edit` source
   variants in bounded family batches. Bind saved sources, reuse shared
   template vocabulary and pieces, preserve existing generation, and
   fixture-test ordered prompts, identity selections and negatives. Explicitly
@@ -472,17 +477,17 @@ result/lineage interfaces with Harbor instead of building competing owners.
   Full. All 18 existing generic Female Edit cards now use the ordered shell;
   source-specific details remain adapted or omitted. The user removed the
   Deluxe manual-only gate; source review and visual acceptance remain open.
-  See the [fixture results and exclusions](2026-10-22-manual-prompts-to-art-library.md#supported-edit-family-fixture-results).
+  See the [fixture results and exclusions](_archive/completed/2026-10-22-manual-prompts-to-art-library.md#supported-edit-family-fixture-results).
   Eight previously missing generic Edit prompts and workflows have since been
   created additively in the repository and their prompt, input and legacy
   prefix checked. No existing generated files were overwritten by that batch. The clarified
-  [workspace and character direction](2026-10-22-manual-prompts-to-art-library.md#nov-24-generic-workspace-and-character-direction)
+  [workspace and character direction](_archive/completed/2026-10-22-manual-prompts-to-art-library.md#nov-24-generic-workspace-and-character-direction)
   records subsequent additive installations, protected legacy outputs and
   remaining input blockers.
   Finish the remaining source comparison and review before closing this task.
   Generation, publication and visual acceptance remain separate gates.
 
-- [ ] **P1 ai** WFA1 Integrate the user-selected `1_Alpha/4_Outfits` phase
+- **WFA1 [transferred 2026-12-03 to WFP6 in the source-driven art pipeline plan]** Integrate the user-selected `1_Alpha/4_Outfits` phase
   and reconcile existing Alpha data, templates and consumers without dropping
   prior generation. An A-pose source-outfit adaptation and family/photo-input
   routing are fixture-tested. Generic Female Prime now has a separately
@@ -496,7 +501,7 @@ result/lineage interfaces with Harbor instead of building competing owners.
   named identity/default-input behavior, cross-stage vocabulary and
   Bench/Studies roles before further changes. Coordinate reference consumers
   with Harbor. Generation, publication and visual acceptance remain separate
-  gates. See the [source and layout comparison](2026-10-22-manual-prompts-to-art-library.md#prime-source-comparison-and-next-decision).
+  gates. See the [source and layout comparison](_archive/completed/2026-10-22-manual-prompts-to-art-library.md#prime-source-comparison-and-next-decision).
 
 **Nov 16 focused continuation:** the
 [SIMPLE review, tuning and housekeeping contract](2026-11-16-simple-review-and-tuning.md)
@@ -1226,7 +1231,7 @@ unresolved human identity acceptance remains open.
 - [ ] **P1 ai** IU14 Auditing Review placements so no photo goes to Review
   where a rival scores higher by the route margin, per the [named-core fix contract](2026-11-22-identity-universe-sandbox.md#nov-23-named-core-fix-contract).
 - [ ] **P2 either** IU15 Designing a Sandbox-local workflow selection store
-  (coordinated with Beacon/WF1) per the [named-core fix contract](2026-11-22-identity-universe-sandbox.md#nov-23-named-core-fix-contract).
+  (coordinated with Beacon; workflow selection follows the source-driven plan's WFP4/WFP5) per the [named-core fix contract](2026-11-22-identity-universe-sandbox.md#nov-23-named-core-fix-contract).
 - [ ] **P1 ai** IU16 Retaining user-named identities across rebases (catalogue
   marker, small-Potential and fresh-release exemptions, forced category
   release) per the [retention contract](2026-11-22-identity-universe-sandbox.md#nov-24-named-identity-retention-and-gate-round-2-approved).
@@ -2853,15 +2858,15 @@ unselected residual task ownership stay in their domain references.
 | Bounded performance / machine transition | [Performance](2026-10-28-intake-performance.md) T29/T20-T22 plus gallery L18 core; conditional extras; T27 new-machine tuning; T17-T19 statistics/profiles and other retained work | Follow the agreed bounded gate, not exhaustive optimization |
 | Storage/recovery/configuration | [Storage](2026-10-28-storage-operations-and-retention.md) S27/S30 replay/evidence and retention audit, S32 direct-sandbox scope, S24/S25 dependency/quality acceptance, S16 Production runbook, configuration work | Reuse current shared run evidence across owners; no duplicate replay, broad pruning or configuration redesign merely to close old boxes |
 | Spelling / machine transition | [Spelling](2026-11-02-sovereign-spelling-rename.md) SP1-SP7: historical-path/local-path choices, rename, environment recreation and validation across three machines | Settled processing/evidence first, corrected naming before new clone; never rename live paths |
-| Manual source / D | [Manual migration](2026-10-22-manual-prompts-to-art-library.md) P14-P16/P21 exact current-source fidelity/order/token mapping, P6 visual review; P11-P13 lineage/branches and staged variants | Current bytes plus user oversight, supported clauses and explicit exclusions; prior pilot transport is not fidelity acceptance |
+| Manual source / D | [Manual migration](_archive/completed/2026-10-22-manual-prompts-to-art-library.md) P14-P16/P21 exact current-source fidelity/order/token mapping, P6 visual review; P11-P13 lineage/branches and staged variants | Current bytes plus user oversight, supported clauses and explicit exclusions; prior pilot transport is not fidelity acceptance |
 | Generic workspace / E | Same manual owner P17/P19/P20 generic Female relocation, scoped workspace configuration, generic output/shot naming and old-series retirement | Generic first; named-person jobs later on demand; no broad deletion or accidental male/Deluxe activation |
-| Rendering / F and later automation G | [Reference rendering](2026-10-25-reference-rendering.md) R44 source-category routing, R16 stage chain, R8/R21/R24 selected pullback, R23 local execution, R39 ranking and audition acceptance | Source-faithful bounded renders and explicit lineage before API batches/GUI automation; old receipts stay readable |
-| Final art/video / F | [Finals](2026-10-09-finals-and-mvp.md) source/input selection and changed-input checks, current rendered-size acceptance, one clip per template and reel framing; later multi-image/game-animation work | All cast workflow/lower-stage coverage plus representative approaches through video, not full-roster final-video completion first |
+| Rendering / F and later automation G | [Reference rendering](_archive/superseded-prompts/2026-10-25-reference-rendering.md) R44 source-category routing, R16 stage chain, R8/R21/R24 selected pullback, R23 local execution, R39 ranking and audition acceptance | Source-faithful bounded renders and explicit lineage before API batches/GUI automation; old receipts stay readable |
+| Final art/video / F | [Finals](_archive/superseded-prompts/2026-10-09-finals-and-mvp.md) source/input selection and changed-input checks, current rendered-size acceptance, one clip per template and reel framing; later multi-image/game-animation work | All cast workflow/lower-stage coverage plus representative approaches through video, not full-roster final-video completion first |
 | Classification / later G | [Tidy/classification](2026-10-11-tidy-junk-organise.md) element/profile review, conditional face-pass experiment | Explicit later selection; not a cast-quality or prompt-migration prerequisite |
 | Artists / later G | [Artist acceptance](2026-10-12-artists-reset-and-auto-crop.md) A3 crosscheck review and A4 remaining overlay/framing cases | Separate Artist scope, not full cast art gate |
 | Game data/design / independent later choice | [Roadmap/data](2026-10-12-roadmap-and-mvp-data.md) Darkness/Light cards/decks/products, rule decisions, signature/companion art and later element content | Independent game track; select necessary signature-content gaps when rendering exposes them, not all MVP data first |
 | Tooling/housekeeping / later G or demonstrated blocker | [Tooling](2026-10-12-tooling-debt.md) day-close checks, status/ranking UX, atomic writes/line endings, suspension investigation and non-art docs | Do not turn day-close automation or general debt into a new art prerequisite |
-| Structural/CLI cleanup / later G | [Structure](2026-10-20-art-tools-structure.md) bounded extractions/shared engine/caller inventory; [CLI proposal](2026-10-09-cli-simplification.md) remaining command folds/forwarders | No broad refactor now; zero open boxes in a proposal is not evidence it is completed |
+| Structural/CLI cleanup / later G | [Structure](2026-10-20-art-tools-structure.md) bounded extractions/shared engine/caller inventory; [CLI proposal](_archive/superseded-prompts/2026-10-09-cli-simplification.md) remaining command folds/forwarders | No broad refactor now; zero open boxes in a proposal is not evidence it is completed |
 | Sequencing/consolidation / this owner | Priority PR1/PR2/PR3/PR4 and the five-note source ledger | Preserve exact task/context transfers if later merging owners; no file-count-driven archival |
 
 ### Critical path versus work that can wait

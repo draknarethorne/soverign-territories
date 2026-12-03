@@ -21,10 +21,11 @@ For the current source-bound ordering and reuse approach, see
 ## Golden rules
 
 **Oct 22 review:** the block order below documents existing guidance, not an
-accepted universal rewrite of today's templates. The
-[manual prompt migration plan](../plans/2026-10-22-manual-prompts-to-art-library.md)
-owns reconciliation of the new manual order, tokens and per-stage keep/reset
-semantics. Existing generation stays unchanged until that pilot is approved.
+accepted universal rewrite of today's templates. The archived
+[manual prompt migration plan](../plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md)
+records the reconciliation of the manual order, tokens and per-stage
+keep/reset semantics; the delivered ordering standard is in
+[prompt-structure.md](prompt-structure.md).
 Explicit edit/removal instructions can accompany a positive intended result;
 do not treat the old avoidance of negative wording as a blanket ban.
 

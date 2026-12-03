@@ -25,7 +25,7 @@ marked transferred, not checked off as implemented.
 | G2 | [2026-10-22-review-actions.md](../../2026-10-22-review-actions.md) | A4 |
 | G3 | [2026-10-22-review-actions.md](../../2026-10-22-review-actions.md) | A4 |
 | H2 | [2026-10-20-art-tools-structure.md](../../2026-10-20-art-tools-structure.md) | E2/E2a-E2d |
-| H4 | [2026-10-09-cli-simplification.md](../../2026-10-09-cli-simplification.md) | finals 6.3b/6.5; approval still required |
+| H4 | [2026-10-09-cli-simplification.md](../superseded-prompts/2026-10-09-cli-simplification.md) | finals 6.3b/6.5; approval still required |
 | H5 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E12 |
 | H6 | [2026-10-22-review-actions.md](../../2026-10-22-review-actions.md) | A8; future scope |
 

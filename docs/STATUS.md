@@ -15,6 +15,17 @@ were checked on representative updates. This is not a placement audit or
 render acceptance. The source-driven placement
 [design](design/art-workflow-generation.md) remains proposed for review.
 
+**Dec3 workflow plan consolidation:** the manual migration plan was closed and
+archived; the workflow-placement sheet, CLI simplification, finals/MVP and
+reference-rendering plans were archived as superseded. Every open task has a
+recorded disposition in the
+[source-driven art pipeline plan](plans/2026-12-03-source-driven-art-pipeline.md#transfer-ledger-2026-12-03),
+now the single active workflow plan (Queue focus WFP0, WFP1). Library tasks
+from reference rendering were handed to the other machine through a
+[collaboration note](collab/2026-12-03-workflow-plan-consolidation/README.md).
+The spine keeps the library stream. Plan-stream rules are in the
+[planning agreement](plans/README.md#stream-rules-dec-3-consolidation).
+
 **Dec2 prompt audit:** negation phrase matches are advisory only, not a prompt
 generation gate. Cleanup, preservation and other negative instructions are
 reviewed in the context of the requested image edit and engine. The report
@@ -43,7 +54,7 @@ repository graph previews match. Metadata is not an emitted prompt token,
 template preservation can conflict, and MiniMax has no negative widget.
 Images, workspace deployment and human visual acceptance remain separate
 gates. See the [custom policy contract](../data/art/README.md#custom-policies-across-phases)
-and [workflow plan](plans/2026-10-22-manual-prompts-to-art-library.md#nov-25-custom-art-policy-review-proposal).
+and [workflow plan](plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md#nov-25-custom-art-policy-review-proposal).
 
 **Nov25 motion studies:** all 463 motion assemblies and prompts now use
 `2_Studies/motions`, as do their 463 generated Qwen and six existing FireRed
@@ -63,7 +74,7 @@ active installed homes with verified local backups. Planned Male, Drakn Bound
 and Elder Dragons homes remain uninstalled; 20 Bound/Dragon Head assemblies
 had no repository graphs to migrate. Old images and manual work remain
 untouched. Female input availability and human render acceptance remain open.
-Inventory and evidence are in the [workflow plan](plans/2026-10-22-manual-prompts-to-art-library.md#nov-25-phase-organization-reset).
+Inventory and evidence are in the [workflow plan](plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md#nov-25-phase-organization-reset).
 
 **Nov25 generic namespace simplification:** 107 Female and 20 Male assemblies,
 their identities, active prompts and generated workflows use the dedicated
@@ -77,7 +88,7 @@ support was removed. The Female setup preview shows 132 aligned, none missing;
 it also proposes copying 34 historical candidates, so review before applying.
 The configured Female photo and Prime input are absent from its actual
 running input root. Evidence and remaining gates are in the
-[workflow plan](plans/2026-10-22-manual-prompts-to-art-library.md#nov-25-generic-namespace-simplification).
+[workflow plan](plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md#nov-25-generic-namespace-simplification).
 
 **Nov23 machine split:** Harbor leads likeness, Gallery, studio, named-intake
 and image processing on the new machine; Beacon provides old-machine help
@@ -192,7 +203,7 @@ Sovereign Females namespace: nine Studies auditions opt into their card
 denoise ranges and nine other phase auditions preserve existing prompts and
 settings. Configured inputs are absent; denoise discrepancies, phase
 normalization and visual acceptance remain open. The
-[workflow plan](plans/2026-10-22-manual-prompts-to-art-library.md#nov-24-source-comparison-and-integrated-workflow-work)
+[workflow plan](plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md#nov-24-source-comparison-and-integrated-workflow-work)
 records the counts and the transition gate.
 Seven additional card-range Wardrobe, Scene and Bench denoise comparisons and
 two visibility-compatible back/profile Studies auditions are installed
@@ -236,7 +247,7 @@ repository graphs and 48 installed patches and backups were verified.
 Twelve generic Alpha outfit auditions now select source-inspired slender
 heels; their installed patches and backup were verified, not visually accepted.
 See the
-[workflow plan](plans/2026-10-22-manual-prompts-to-art-library.md#nov-24-source-comparison-and-integrated-workflow-work)
+[workflow plan](plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md#nov-24-source-comparison-and-integrated-workflow-work)
 and [execution spine](plans/2026-11-05-priority-reset.md#execution-spine).
 
 **Nov22–23 new-PC Sandbox work:** the other-machine plan and recap report
@@ -3675,7 +3686,7 @@ Oct 14 photo-library follow-up: the people gallery now shows prospect-to-sister 
 
 Oct 14 report update: `_reports` is organized into `library`, `runs`, `comparisons` and `analysis`; the gallery now shows each paired Angel's Sister, canonical hair color and top three eligible Prospect alternatives, with all eligible candidates ranked in `comparisons/pairings/angel-prospect-candidates.md`. Promotion remains a previewable CLI operation, not a browser action.
 
-Oct 15 historical state: the photo-library run was in sync and reports ready for review. Manual drafts under `prompts/_edit/female` remain working references, not generated outputs or approved template changes. The [current migration plan](plans/2026-10-22-manual-prompts-to-art-library.md) supersedes the earlier wait-for-readiness sequence.
+Oct 15 historical state: the photo-library run was in sync and reports ready for review. Manual drafts under `prompts/_edit/female` remain working references, not generated outputs or approved template changes. The [current migration plan](plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md) supersedes the earlier wait-for-readiness sequence.
 
 Oct 19 working state: the verified pre-run snapshot is `B:\Sovereign Territories\_backup\library-20261019-125822`; the retry snapshot is
 `library-20261019-140638` (7,107 files / 3,868,753,524 bytes). Prime frame generation/configuration is removed and 972 library images, 9

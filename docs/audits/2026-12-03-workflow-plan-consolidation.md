@@ -1,8 +1,38 @@
 # Workflow-generation plan consolidation audit
 
-**Date:** 2026-12-03. **Status:** proposed for user review. Nothing has
-been archived, transferred, ticked or moved. The proposed successor is
-[the source-driven art pipeline plan](../plans/2026-12-03-source-driven-art-pipeline.md).
+**Date:** 2026-12-03. **Status:** applied 2026-12-03 after the user's Q&A
+approval. The successor is
+[the source-driven art pipeline plan](../plans/2026-12-03-source-driven-art-pipeline.md);
+its [transfer ledger](../plans/2026-12-03-source-driven-art-pipeline.md#transfer-ledger-2026-12-03)
+is the authoritative disposition record. The tables below are the original
+proposal, kept for comparison.
+
+## Outcome
+
+The user approved consolidating all five sources: the manual plan with its
+placement sheet, CLI simplification, finals and MVP, reference rendering and
+the spine's workflow tasks. All were archived; the successor is the only
+active workflow plan, with Queue focus WFP0, WFP1. Final decisions that
+differ from the proposal below:
+
+| Item | Proposed | Decided |
+| --- | --- | --- |
+| Scheduling | Successor owns the workflow stream | Approved; one active plan per stream added to the [planning agreement](../plans/README.md#stream-rules-dec-3-consolidation) |
+| Reference rendering, finals and MVP | Stay holding | Archived as superseded; every open task given a disposition |
+| P6 | User decision | Dropped |
+| P10 | Successor `you` task | Closed; `prompts/_edit` stays where it is |
+| P11, P12 | Move to R16 | Moved to WFP8 (on-demand rendering, phase 8) |
+| PAR1-PAR7 | Successor backlog | Dropped; later render problems are filed as bugs |
+| WFE2, WFM1 | PAR backlog | WFE2 closed; WFM1 Female input availability moved to WFI1 |
+| Finals input tasks (I1, I2, 5b, photo choice) | Not listed | Merged into WFI1 (choose and set hero input photos) |
+| Finals 8.7 and `docs/mvp` recheck | Not listed | Moved to the [roadmap plan](../plans/2026-10-12-roadmap-and-mvp-data.md) (R16, R15) |
+| Other finals tasks | Not listed | Dropped: contact-sheet helper, `_curated`/`_test` rearrangement, Git LFS watch, 3.8, 7.3, 8.5, 8.6 |
+| Reference rendering group B | Not listed | WFP8: R44, R1c, R2, R4, R5, R7, R9, R10, R16, R33 |
+| Reference rendering group A (Gallery and library) | Not listed | Handed to Harbor in a [collaboration note](../collab/2026-12-03-workflow-plan-consolidation/README.md) |
+| Reference rendering group C | Not listed | Dropped: R3, R6, R21, R27, R31, R35, R37, R40 |
+
+The user's answers are preserved verbatim in the successor plan's raw
+direction section.
 
 **Scope:** plans and execution-spine tasks related to prompt, template,
 workflow generation, animation and workspace deployment. Library, likeness,
@@ -14,11 +44,11 @@ listed below.
 
 The user considers the manual-prompt migration complete and the current
 direction is source-driven generation and deployment. The
-[manual prompts plan](../plans/2026-10-22-manual-prompts-to-art-library.md)
+[manual prompts plan](../plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md)
 has grown to 4,317 lines with 27 open boxes mixing delivered migration work,
 user render checks, superseded workspace scoping and the new direction.
 Its new-direction tasks live in a nested
-[workflow-placement sheet](../plans/workflow-placement/README.md) that the
+[workflow-placement sheet](../plans/_archive/superseded-prompts/2026-12-02-workflow-placement.md) that the
 queue generator never reads, while the old plan's tasks all appear.
 
 ### Observed drift
@@ -49,12 +79,12 @@ Apply all of this in one batch so no task has two owners or none.
 
 | Plan | Open | Proposed disposition |
 | --- | --- | --- |
-| [Manual prompts to art library](../plans/2026-10-22-manual-prompts-to-art-library.md) | 27 | Close as `done` by user decision; transfer residuals; archive to `_archive/completed/` |
-| [Workflow placement sheet](../plans/workflow-placement/README.md) | 8 | Merge WFP0-WFP7 into successor unchanged; archive as superseded |
+| [Manual prompts to art library](../plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md) | 27 | Close as `done` by user decision; transfer residuals; archive to `_archive/completed/` |
+| [Workflow placement sheet](../plans/_archive/superseded-prompts/2026-12-02-workflow-placement.md) | 8 | Merge WFP0-WFP7 into successor unchanged; archive as superseded |
 | [Priority reset spine](../plans/2026-11-05-priority-reset.md) | 5 workflow | Replace WF1, WFR1, WFE2, WFA1, WFM1 boxes with transfer records; drop them from spine Queue focus; Harbor's tasks untouched |
-| [Reference rendering](../plans/2026-10-25-reference-rendering.md) | 27 | Stay holding; receive P11/P12 into R16; R44 stays as the on-request path builder the successor must coordinate with |
-| [Finals and MVP](../plans/2026-10-09-finals-and-mvp.md) | 18 | Stay holding; transfer I3, 6.3b and 6.5 |
-| [CLI simplification](../plans/2026-10-09-cli-simplification.md) | 0 | Archive as `dropped (superseded; not completed)`; its only purpose was 6.3b/6.5 |
+| [Reference rendering](../plans/_archive/superseded-prompts/2026-10-25-reference-rendering.md) | 27 | Stay holding; receive P11/P12 into R16; R44 stays as the on-request path builder the successor must coordinate with |
+| [Finals and MVP](../plans/_archive/superseded-prompts/2026-10-09-finals-and-mvp.md) | 18 | Stay holding; transfer I3, 6.3b and 6.5 |
+| [CLI simplification](../plans/_archive/superseded-prompts/2026-10-09-cli-simplification.md) | 0 | Archive as `dropped (superseded; not completed)`; its only purpose was 6.3b/6.5 |
 | [Art tools structure](../plans/2026-10-20-art-tools-structure.md) | 10 | Out of scope (likeness/library code) |
 | [Tooling debt](../plans/2026-10-12-tooling-debt.md) | 11 | Out of scope; D6 (atomic `workspaces.json` writes) and D24 (`comfy_workflows.py` size) are noted as inputs to successor phase 4/5, not transferred |
 
@@ -134,7 +164,7 @@ should point to the successor.
 
 ## Decisions for the user
 
-Ask one at a time before applying:
+Resolved on 2026-12-03; see [Outcome](#outcome). Original questions:
 
 1. **Scheduling.** The planning agreement allows one active spine. Options:
    (a) the successor becomes the active owner of the workflow companion
@@ -151,7 +181,7 @@ Ask one at a time before applying:
    edited by Harbor; agree on a moment to apply so the other machine has
    pushed first.
 
-## Apply checklist (after approval)
+## Apply checklist (applied 2026-12-03)
 
 1. Pull and reconcile concurrent edits from the other machine.
 2. Move the context listed above into canonical homes; retarget links.

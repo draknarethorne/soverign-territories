@@ -7,7 +7,8 @@ description: "Use when preparing, inspecting or troubleshooting source-bound Com
 
 Read the current Queue focus through the
 [planning agreement](../../../docs/plans/README.md), the
-[reference-rendering contract](../../../docs/plans/2026-10-25-reference-rendering.md),
+[source-driven art pipeline plan](../../../docs/plans/2026-12-03-source-driven-art-pipeline.md) (WFP8 rendering),
+the archived [reference-rendering history](../../../docs/plans/_archive/superseded-prompts/2026-10-25-reference-rendering.md),
 the [workflow runbook](../../../workflows/README.md) and
 [launcher help](../../../bin/help.cmd). The rendering backlog is not
 activated just because a batch can be prepared. Identify the authorized

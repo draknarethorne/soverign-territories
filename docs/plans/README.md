@@ -1,16 +1,20 @@
 # Plans of action
 
-One execution spine, ordered milestones, and domain references/backlog.
+One active plan per independent stream, ordered phases or milestones, and
+domain references/backlog.
 Where to look: **what needs you, by priority, is [../todo.md](../todo.md)** (generated from the plans); what is decided is [../STATUS.md](../STATUS.md); how each day went is [../recap/](../recap).
 
 ## The pattern
 
-1. Start with the [reset execution spine](2026-11-05-priority-reset.md#execution-spine),
-   not the newest dated paragraph or every domain's old checklist.
-2. Work one milestone to an explicit finish line. Its **Queue focus**
-   selects the actionable slice; later milestone tasks are not current work.
+1. Start with the active plan for your stream, not the newest dated paragraph
+   or every domain's old checklist. Two streams are active: the library
+   stream's [execution spine](2026-11-05-priority-reset.md#execution-spine)
+   and the workflow stream's
+   [source-driven art pipeline plan](2026-12-03-source-driven-art-pipeline.md).
+2. Work one milestone or phase to an explicit finish line. Each active plan
+   declares its own **Queue focus**; later tasks are not current work.
 3. Keep technical rules and detailed contracts in their established homes.
-   The spine owns selected executable tasks, ordering and closeout; domain
+   Active plans own selected executable tasks, ordering and closeout; domain
    plans retain deferred tasks and preserved sources, not competing queues.
 4. Transfer a task before activating it: same stable ID where possible,
    source/destination ledger, source checkbox replaced by a transfer record,
@@ -20,21 +24,33 @@ Where to look: **what needs you, by priority, is [../todo.md](../todo.md)** (gen
    unresolved exceptions and live owners, then next entry gate and Queue
    focus. Reuse shared run evidence; do not re-run a pipeline per owner.
 
+### Stream rules (Dec 3 consolidation)
+
+- **One active plan per stream.** A stream is an independent body of work
+  with its own machine/agent lead and Queue focus. Do not open a second
+  active plan inside a stream; close or merge first.
+- **A task lives in exactly one plan.** Other plans hold plain-text transfer
+  records, never a second open box.
+- **A reset is a one-time event.** A priority reset re-aligns plans and
+  then closes; it does not become a long-lived home for new work.
+- **New ideas join their stream's plan** as tasks or later phases, not as a
+  new plan. A genuinely new stream needs an explicit user decision.
+- **Review holding plans at each phase close.** Close, merge or drop tasks
+  whose direction has changed, and archive a plan once nothing remains.
 ## Now, next and holding
 
 | Window | Single authoritative execution home | Boundary |
 | --- | --- | --- |
 | Now | [M1 / current Queue focus](2026-11-05-priority-reset.md#execution-spine) | Harbor leads likeness, Gallery, studio, intake and processing through existing owners; Beacon assists those only when directly requested. Human acceptance and recovery gates remain open. Preserve run15, run13 and frozen Source. |
 | Next | [M2-M6](2026-11-05-priority-reset.md#execution-spine) | Trusted cast -> selections -> source fidelity -> generic female pilot -> character art/video; advance only at entry gates |
-| Companion | [WF1/WFC1/WFM1/WFO workflow work](2026-11-05-priority-reset.md#execution-spine); spelling/new-PC track | Beacon's [integrated workflow plan](2026-10-22-manual-prompts-to-art-library.md#nov-24-source-comparison-and-integrated-workflow-work) covers `0_Edit`, Alpha phase organization and motion Studies. Phase organization is rolled out to available homes and old Male clones retired; source comparison and visual acceptance remain open. Spelling still waits for settled processing/evidence and paired baseline. |
+| Workflow stream | [Source-driven art pipeline plan](2026-12-03-source-driven-art-pipeline.md), Queue focus WFP0, WFP1 | Beacon leads. Source-driven generation and deployment, one prefix and placement rule for art and animation, then on-demand rendering (phase 8). Earlier workflow plans are archived; their tasks are mapped in its transfer ledger. Spelling/new-PC track stays with the spine. |
 | Holding | Remaining open domain tasks in the [inventory](#plans) | Deferred, not completed; select/transfer only needed tasks at a milestone gate |
 
-The spine is the **only active plan** in the reset stream. Domain plans use
-`holding` and explicit resume gates; a contract may be consulted without
-reactivating its backlog. There are 26 current plan files: one active,
-24 holding and one proposed. No complete source plan was archived because
-each still owns independent deferred work or preserved current contracts.
-Do not add another active plan simply because a task touches another system.
+The spine is the active plan for the library stream and the source-driven
+art pipeline plan for the workflow stream. Domain plans use `holding` and
+explicit resume gates; a contract may be consulted without reactivating its
+backlog. There are 23 current plan files: two active and 21 holding. Do not
+add another active plan simply because a task touches another system.
 An independent project priority needs an explicit scheduling decision.
 
 The [likeness numbered phase sheets](likeness_process/README.md) are
@@ -44,7 +60,7 @@ missing implementation, dependencies and exit gates. Task checkboxes remain
 in the existing spine/domain owners; the nested sheets are not silently
 ignored execution queues. The generated todo reader selects dated
 top-level plans; this structure deliberately adds no second queue or
-generator change. The 26-plan count above refers to those dated plans.
+generator change. The 23-plan count above refers to those dated plans.
 
 `bin\todo.cmd` remains the supported generator. Its existing active/focus
 mechanism now enforces this narrow queue without a runtime/tooling change:
@@ -88,7 +104,7 @@ duplicate intake/replay. Storage's independent FULL recovery scope remains
 separate from disposable LEAN. Under delegated planning authority, select
 `C:\Sovereign-Territories\sovereign-territories` as this machine's later
 target; SP1's choices are settled, migration remains holding. The
-[workspace scope](2026-10-22-manual-prompts-to-art-library.md#nov-5-1635-bounded-workspace-decisions-before-implementation)
+[workspace scope](_archive/completed/2026-10-22-manual-prompts-to-art-library.md#nov-5-1635-bounded-workspace-decisions-before-implementation)
 is female-first/generic-first, named jobs on demand, with Males/experimental
 drafts deferred and no blind reset of manual/curated files. Runtime,
 configuration, installed files and library roots are untouched.
@@ -390,7 +406,7 @@ Root migration/`_Intake` S17-S19 remains proposed, not installed behavior.
 | Kind of document | Where | Rule |
 | --- | --- | --- |
 | Raw feedback and draft thinking | `feedback/<topic>.md` (git-ignored), or directly in chat | Brain-dumps, review notes and drafts, free-form. Preserve each file until its complete text is captured word for word in the owning plan and coverage is verified. Never bulk-clear this directory |
-| Execution spine | [Priority reset](2026-11-05-priority-reset.md#execution-spine) | Current ordered milestone tasks, transfers, gates and closeouts; only active plan in this stream |
+| Active stream plans | [Priority reset](2026-11-05-priority-reset.md#execution-spine) (library); [source-driven art pipeline](2026-12-03-source-driven-art-pipeline.md) (workflow) | Current ordered milestone or phase tasks, transfers, gates and closeouts; one active plan per stream, each with its own Queue focus |
 | Domain reference/backlog | `docs/plans/YYYY-MM-DD-<slug>.md` (this folder, tracked) | Contracts, detailed evidence/source coverage and deferred tasks; select/transfer work before execution, preserve raw words at the end |
 | A finished plan | `docs/plans/_archive/` | `Status: done` or `dropped`, with a `Result` section; it stays as history and is ignored when reading |
 | Current state | [../STATUS.md](../STATUS.md) | Decisions and open questions only. It does not list the plans: this README does |
@@ -674,13 +690,12 @@ earlier 30.
 
 | Plan | Status | What it is |
 | --- | --- | --- |
-| [2026-11-05-priority-reset.md](2026-11-05-priority-reset.md) | active | Sole execution spine: M1 LEAN finish line, M2 trusted cast, M3 selections, M4 fidelity, M5 generic workspace, M6 art/video, M7 deliberate backlog selection; explicit source transfers and bounded companion setup |
+| [2026-11-05-priority-reset.md](2026-11-05-priority-reset.md) | active | Library stream execution spine: M1 LEAN finish line, M2 trusted cast, M3 selections, M4 fidelity, M5 generic workspace, M6 art/video, M7 deliberate backlog selection; explicit source transfers and bounded companion setup |
+| [2026-12-03-source-driven-art-pipeline.md](2026-12-03-source-driven-art-pipeline.md) | active | Workflow stream plan: source-driven prompt/workflow generation and deployment for art and animation (WFP0-WFP7), on-demand rendering (WFP8) and hero inputs (WFI1); transfer ledger for the Dec 3 consolidation |
 | [2026-11-09-likeness-process-reassessment.md](2026-11-09-likeness-process-reassessment.md) | holding | Requirements/raw Q&A and evidence owner; [numbered phase contracts](likeness_process/README.md) map the complete outcome. OST2 baseline is RA1; remaining OST8 reformation construction transfers to RA2b shadow stage; RA2d accepts rules, RA2c owns full replay/install; cues/layout retain gates |
 | [2026-11-12-member-refinement-scope-test.md](2026-11-12-member-refinement-scope-test.md) | holding | Earlier Q&A/raw sources and normal/directed evidence; concrete Nov 16 review concerns carry forward to the focused contract, not another queue or permission to revive experiments |
 | [2026-11-16-simple-review-and-tuning.md](2026-11-16-simple-review-and-tuning.md) | holding | Concise RA2j/RA2d/RA2o contract: failed-publication readiness, human placement/category tuning, then bounded plan housekeeping and conditional publication; exact thresholds unchanged |
 | [2026-11-22-identity-universe-sandbox.md](2026-11-22-identity-universe-sandbox.md) | holding | Identity-universe sandbox contract (Angelica first): universe builder, blank/gate/hand-picked experiments and findings; executed through spine IU1–IU5; Production and main Sandbox read-only |
-| [2026-10-09-finals-and-mvp.md](2026-10-09-finals-and-mvp.md) | holding | Resume selected-source/finals/video tests after prepared-library acceptance; no current-input reset |
-| [2026-10-09-cli-simplification.md](2026-10-09-cli-simplification.md) | proposed | Historical inventory supporting only the remaining command folds/forwarders (finals 6.3b/6.5); no new consolidation approved |
 | [2026-10-11-tidy-junk-organise.md](2026-10-11-tidy-junk-organise.md) | holding | Resume selected element/profile classification after prepared-library review; face-pass experiment conditional |
 | [2026-10-12-artists-reset-and-auto-crop.md](2026-10-12-artists-reset-and-auto-crop.md) | holding | Resume Artist-specific review with intake I74 or explicit request; no new reset |
 | [2026-10-12-roadmap-and-mvp-data.md](2026-10-12-roadmap-and-mvp-data.md) | holding | Explicitly select the independent Darkness/Light data or game-design track after this milestone |
@@ -691,11 +706,9 @@ earlier 30.
 | [2026-10-22-identity-family-naming.md](2026-10-22-identity-family-naming.md) | holding | N16/N7 transferred; N15 merged into spine LY4 with Families/history acceptance; naming correction/provenance backlog retained |
 | [2026-10-22-review-actions.md](2026-10-22-review-actions.md) | holding | Resume deliberate action UAT on installed baseline, or narrow verified recovery blocker; pending actions untouched |
 | [2026-10-22-face-analysis-evaluation.md](2026-10-22-face-analysis-evaluation.md) | holding | Labelled ambiguity after installed review, or actual blocking alignment defect; no speculative model dependency |
-| [2026-10-22-manual-prompts-to-art-library.md](2026-10-22-manual-prompts-to-art-library.md) | holding | Prepared-input review and explicit selection before P14-P17 fidelity/token/set work; manual drafts preserved |
 | [2026-10-22-library-upkeep.md](2026-10-22-library-upkeep.md) | holding | Actual derivative/input defect or accepted baseline before U1/U3/U6/U7 follow-through; no independent maintenance now |
 | [2026-10-23-image-intake-preparation.md](2026-10-23-image-intake-preparation.md) | holding | I60 transferred to spine M2; I26 topology and migration planning transferred to library-layout LY16/LY20; remaining F01-F31/named-case/recipe/UX/Artist scope stays deferred, not completed |
 | [2026-10-23-cast-seeded-library-rebase.md](2026-10-23-cast-seeded-library-rebase.md) | holding | C12/C13/C7 execution transferred; technical contracts, broader scenarios and Production acceptance retained |
-| [2026-10-25-reference-rendering.md](2026-10-25-reference-rendering.md) | holding | Verified rebase/prepared inputs plus manual fidelity and R44 routing before bounded Prime batch; no queue during install block |
 | [2026-10-28-intake-performance.md](2026-10-28-intake-performance.md) | holding | T29/T30/T20-T22 execution transferred; full benchmark/continuous-run contracts retained; measured extras, statistics/profiles and new-PC tuning deferred |
 | [2026-11-02-library-layout.md](2026-11-02-library-layout.md) | holding | LY4/LY11 transferred to spine; source contracts, installed evidence, cap/maintenance/layout/retirement backlog and [multi-studio proposal](2026-11-02-library-layout.md#nov-21-multiple-studios-and-transition-proposal) retained |
 | [2026-11-02-sovereign-spelling-rename.md](2026-11-02-sovereign-spelling-rename.md) | holding | SP1 planning choices settled, including corrected local target and useful historical prose; migration/dependency previews and three-machine execution wait for settled processing/evidence |
@@ -707,6 +720,23 @@ also record the Oct 23 foundation-first scheduling pivot. The
 records scope/task/context coverage. Revisit those questions one at a time;
 historical counts are not new runtime acceptance.
 
+### Retired in the Dec 3 workflow consolidation
+
+The user consolidated workflow, template, generation, deployment and
+rendering planning into the
+[source-driven art pipeline plan](2026-12-03-source-driven-art-pipeline.md).
+Its [transfer ledger](2026-12-03-source-driven-art-pipeline.md#transfer-ledger-2026-12-03)
+maps every open task; the
+[consolidation audit](../audits/2026-12-03-workflow-plan-consolidation.md)
+records the decisions.
+
+| Plan | Status | Disposition |
+| --- | --- | --- |
+| [Oct 22 manual prompts to art library](_archive/completed/2026-10-22-manual-prompts-to-art-library.md) | done | Migration delivered; P9/P11/P12/P19 transferred, fidelity tasks closed and PAR reviews dropped by user decision |
+| [Dec 2 workflow placement sheet](_archive/superseded-prompts/2026-12-02-workflow-placement.md) | dropped | WFP0-WFP7 moved unchanged to the successor |
+| [Oct 9 CLI simplification](_archive/superseded-prompts/2026-10-09-cli-simplification.md) | dropped | Remaining folds/forwarders are part of WFP5 |
+| [Oct 9 finals and MVP](_archive/superseded-prompts/2026-10-09-finals-and-mvp.md) | dropped | Input photos to WFI1, I3 to WFP6, command folds to WFP5, 8.7 and the `docs/mvp` recheck to the roadmap; optional ideas dropped |
+| [Oct 25 reference rendering](_archive/superseded-prompts/2026-10-25-reference-rendering.md) | dropped | Rendering core to WFP8; Gallery/likeness follow-ups handed to the library stream; pilot reviews dropped |
 ### Retired in the Oct 22 reconciliation
 
 These links are historical records, not current execution instructions.

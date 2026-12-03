@@ -7,51 +7,24 @@
 
 ## Open work, by priority
 
-### Your queue: needs your hands or a decision (5)
+### Either of us (6)
 
 **P1 (blocks other work, or cheap and valuable)**
 
-- [ ] P6 Render/review the pilot with the agreed source images and engines (Angelica, alpha/female, Drakness as appropriate). Record seed, input, denoise and prompt version; judge likeness, framing, intended body, skin, ... ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
-
-**P2 (normal)**
-
-- [ ] PAR1 Render and review a sample from each new family (Sister motions and layers, male showcases, generic ports, scene videos) before promoting any result. Gate: R44 rendering selection. ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
-- [ ] PAR4 Render one hero's backstage scenes, showcases and a video, and judge whether the costume, practical wings and production set read as a believable BTS still. Gate: R44 rendering selection. ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
-- [ ] PAR6 Render a sample from each portfolio family (a showcase per mood, a scene and video per family) and flag looks that fail the identity or read as costume-shop. Gate: R44 rendering selection. ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
-
-**P3 (later, or ideas)**
-
-- [ ] P10 Archive the manual source directory only after every selected statement is verified incorporated or explicitly retained/deferred, and the user confirms the working batch is no longer needed. ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
-
-### Either of us (7)
-
-**P1 (blocks other work, or cheap and valuable)**
-
-- [ ] P2 Resolve QP1-QP4 one at a time. Produce a source-line to existing/new token, component, identity field or template-static-text map. Separate visible labels from machine tokens and field names. Identify all existing consumers ... ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
 - [ ] RA2d Establish leakage-safe evaluation groups and agree numeric recovery/false-merge/reference-contamination/churn bounds before choosing or enabling a new member rule. Owns this evaluation/acceptance portion transferred from ... ([priority reset](plans/2026-11-05-priority-reset.md))
 - [ ] IU10 Reviewing grouping rules from universe evidence; the user decides per the [identity-universe contract](2026-11-22-identity-universe-sandbox.md#nov-23-universe-testing-feedback). ([priority reset](plans/2026-11-05-priority-reset.md))
 - [ ] IU4 Hand-picked Angelica core: tooling prepares `Various/Angelica/gallery` staging and candidates; the user selects; then run and compare per the [identity-universe contract](2026-11-22-identity-universe-sandbox.md). ([priority reset](plans/2026-11-05-priority-reset.md))
+- [ ] WFP0 Organize animation source assemblies before the unified pipeline implementation. Inventory every source, its intended phase/family, current outputs, explicit references, scaffold/test consumers and case-insensitive ... ([source driven art pipeline](plans/2026-12-03-source-driven-art-pipeline.md))
+- [ ] WFP1 Review the proposed design with the user. Work out how to deliver the selected source-folder authority and flat generated storage, including prompt migration and stable names, source-reference and rename handling, ... ([source driven art pipeline](plans/2026-12-03-source-driven-art-pipeline.md))
 
 **P2 (normal)**
 
-- [ ] P19 Verify the workspace inventory and old-to-new reference/collision map against the Nov 5 scope decisions below; bring remaining conflicts to the user one at a time: what Sovereign Females/Males contain versus Angel Primes ... ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
-- [ ] P9 Refresh tutorials, art structure/template references, help and selected downstream input roles. Confirm whether old alternate Prime-B work is fully obsolete; do not silently replace old input picks. ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
-- [ ] IU15 Designing a Sandbox-local workflow selection store (coordinated with Beacon/WF1) per the [named-core fix contract](2026-11-22-identity-universe-sandbox.md#nov-23-named-core-fix-contract). ([priority reset](plans/2026-11-05-priority-reset.md))
+- [ ] IU15 Designing a Sandbox-local workflow selection store (coordinated with Beacon; workflow selection follows the source-driven plan's WFP4/WFP5) per the [named-core fix ... ([priority reset](plans/2026-11-05-priority-reset.md))
 
-### For the assistant, when you say go (34)
+### For the assistant, when you say go (10)
 
 **P1 (blocks other work, or cheap and valuable)**
 
-- [ ] P14 Complete the source-to-output fidelity ledger for the user-selected, revised `0_Edit` and `1_Alpha` source set after it is available and hashed. The old 31-file `prompts/_edit/female` inventory is historical comparison ... ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
-- [ ] P15 Reconcile manual labels with existing schemas/tokens before adding fields. Keep independently placed Bust and Body instructions where intended; map build/torso/arms/hips/legs, hair colour/style/texture, eyes/gaze, ... ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
-- [ ] P16 Implement and test supported source-faithful template families after P14/P15 mapping review, preserving the manual section order and independently emitted features. Test two deliberately different person-data fixtures plus ... ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
-- [ ] P17 Move the generic Female test-bed assembly from `data/art/_sets/angel-primes/alpha/female` to the user-requested `data/art/_sets/soverign-females/female`, retaining the supplied machine-path spelling while the workspace ... ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
-- [ ] P11 Define stage-input contracts that allow user-selected branch progression (original or generated) instead of a mandatory single-chain path. Document typical inputs without warning or blocking deliberate creative choices; ... ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
-- [ ] P12 Define promoted-output directory structure for selected generated images so Gallery lineage remains clear by stage and recipe while preserving existing identity-core/original boundaries. ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
-- [ ] P13 Inventory every remaining manual `0_Edit` variant and map its preservation/change intent, input role and component slots. Optimize supported instructions against the user-selected revised sources; the older three-quarter ... ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
-- [ ] P1 Snapshot the selected manual files and record hashes, intent, tested status, labels, input/output role, engine and source notes. Include naming/workflow notes; flag contradictory text and duplicates. The current source ... ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
-- [ ] P4 Define `0_Edit` stage/schema/layout and supported variants, assembly JSON, reusable pieces and template tokens in contract-first order. Update generator defaults, template lookup, scaffolds, denoise/header resolution, ... ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
-- [ ] P5 Implement one agreed `0_Edit` plus Prime/Bare pilot using selected manual references. Preserve the intended prompt section order and deduplicate statements through reusable data; explicitly test per-stage keep/reset ... ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
 - [ ] RA2j Restoring the normal FULL/LEAN/FAST intake flow and separating exclusive experimental execution. **Integrated completion follow-up:** the [selected ... ([priority reset](plans/2026-11-05-priority-reset.md))
 - [ ] IU16 Retaining user-named identities across rebases (catalogue marker, small-Potential and fresh-release exemptions, forced category release) per the [retention ... ([priority reset](plans/2026-11-05-priority-reset.md))
 - [ ] IU14 Auditing Review placements so no photo goes to Review where a rival scores higher by the route margin, per the [named-core fix contract](2026-11-22-identity-universe-sandbox.md#nov-23-named-core-fix-contract). ([priority reset](plans/2026-11-05-priority-reset.md))
@@ -61,27 +34,10 @@
 - [ ] RA2o Reconciling current plans after the focused SIMPLE review/tuning contract is formalized and the run evidence/handoff is stable. **Nov21:** reconcile the affected current and historical protection and release guidance with ... ([priority reset](plans/2026-11-05-priority-reset.md))
 - [ ] IU3 Running at least two gate variations on the Angelica universe and comparing outcomes per the [identity-universe contract](2026-11-22-identity-universe-sandbox.md). ([priority reset](plans/2026-11-05-priority-reset.md))
 - [ ] IU5 Writing the universe findings and proposed configuration changes for user review before the next full rebase per the [identity-universe contract](2026-11-22-identity-universe-sandbox.md). ([priority reset](plans/2026-11-05-priority-reset.md))
-- [ ] WF1 Prepare a read-only ComfyUI workflow integration plan for Beacon: map existing static stage templates and supported source-bound on-demand jobs, identify gaps and user decisions for custom prompts and eventual `zz_shots` ... ([priority reset](plans/2026-11-05-priority-reset.md))
-- [ ] WFR1 Register Sovereign Females as the generic Female workspace home, separate it from Angel Primes character routing, and protect existing reference-job artifacts. Preserve existing workspace copies and repository data paths; ... ([priority reset](plans/2026-11-05-priority-reset.md))
-- [ ] WFE2 Complete the agreed supported non-Bare `0_Edit` source variants in bounded family batches. Bind saved sources, reuse shared template vocabulary and pieces, preserve existing generation, and fixture-test ordered prompts, ... ([priority reset](plans/2026-11-05-priority-reset.md))
-- [ ] WFA1 Integrate the user-selected `1_Alpha/4_Outfits` phase and reconcile existing Alpha data, templates and consumers without dropping prior generation. An A-pose source-outfit adaptation and family/photo-input routing are ... ([priority reset](plans/2026-11-05-priority-reset.md))
-- [ ] WFM1 Move motion studies from `Bench/motion` to `2_Studies/motions` across the existing art sets, generated prompts and workflow routing. Preserve source wording, identities, manual work, existing images and frozen evidence. ... ([priority reset](plans/2026-11-05-priority-reset.md))
 
 **P2 (normal)**
 
-- [ ] P20 Add Sovereign Females first (Sovereign Males later, separately selected) to `workspaces.json` with scoped workflow selection (which templates or stages go to which workspace). Preview owned generated replacements while ... ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
-- [ ] P21 Compare the manual prompts' section order (pose, background, camera and other details) with every template family, and propose an ordering standard as part of P7. Gate: P14 ledger. ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
-- [ ] P3 Rationalize selected anatomy/vocabulary with existing art definitions: body versus pose, complexion versus skin finish, facial structure versus expression, hair color/texture versus style, camera versus lighting/background, ... ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
-- [ ] P7 Write the accepted prompt standard and recurring audit checklist, then migrate approved template families/identities incrementally. Verify token resolution, component inheritance and all unrelated outputs by bytes. Validate ... ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
-- [ ] P8 After replacements pass, retire `1b_Experiments` across cards, templates only if unused, scaffolds, prompts, generated workflows, comparisons and installed copies with caller/reference inventory and recovery. Preserve ... ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
 - [ ] IU11 Testing tighter universe selection (group yellow plus per-image check against the seed's top 9) per the [identity-universe contract](2026-11-22-identity-universe-sandbox.md#nov-23-universe-testing-feedback). ([priority reset](plans/2026-11-05-priority-reset.md))
-
-**P3 (later, or ideas)**
-
-- [ ] PAR2 Tokenise the shared `showcase-photo-human.txt` pronouns and retire the male copy, if the template gains a pronoun mechanism. Gate: PAR1. ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
-- [ ] PAR3 Give generic Male a `0_Edit` ladder, deploying when Sovereign Males is installed. Gate: P20 male selection. ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
-- [ ] PAR5 If PAR4 works, offer a `0_Edit` backstage background option and add more BTS props and poses. Gate: PAR4. ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
-- [ ] PAR7 After PAR6, retune the failing pieces and add more portfolio looks (hairstyle and makeup sessions, design-event fittings, more water and mountain shoots). Gate: PAR6. ([manual prompts to art library](plans/2026-10-22-manual-prompts-to-art-library.md))
 
 <details>
 <summary>Deferred work by owning plan</summary>
@@ -92,10 +48,9 @@ Open tasks remain in their owning plans; holding is not completion. Use [Now / n
 
 | Plan | Scheduling | Open tasks outside focus |
 | --- | --- | ---: |
-| [2026-10-09-finals-and-mvp.md](plans/2026-10-09-finals-and-mvp.md) | holding | 18 |
 | [2026-10-11-tidy-junk-organise.md](plans/2026-10-11-tidy-junk-organise.md) | holding | 2 |
 | [2026-10-12-artists-reset-and-auto-crop.md](plans/2026-10-12-artists-reset-and-auto-crop.md) | holding | 2 |
-| [2026-10-12-roadmap-and-mvp-data.md](plans/2026-10-12-roadmap-and-mvp-data.md) | holding | 13 |
+| [2026-10-12-roadmap-and-mvp-data.md](plans/2026-10-12-roadmap-and-mvp-data.md) | holding | 15 |
 | [2026-10-12-tooling-debt.md](plans/2026-10-12-tooling-debt.md) | holding | 11 |
 | [2026-10-20-art-tools-structure.md](plans/2026-10-20-art-tools-structure.md) | holding | 10 |
 | [2026-10-22-face-analysis-evaluation.md](plans/2026-10-22-face-analysis-evaluation.md) | holding | 4 |
@@ -106,33 +61,38 @@ Open tasks remain in their owning plans; holding is not completion. Use [Now / n
 | [2026-10-22-review-actions.md](plans/2026-10-22-review-actions.md) | holding | 10 |
 | [2026-10-23-cast-seeded-library-rebase.md](plans/2026-10-23-cast-seeded-library-rebase.md) | holding | 8 |
 | [2026-10-23-image-intake-preparation.md](plans/2026-10-23-image-intake-preparation.md) | holding | 56 |
-| [2026-10-25-reference-rendering.md](plans/2026-10-25-reference-rendering.md) | holding | 27 |
 | [2026-10-28-intake-performance.md](plans/2026-10-28-intake-performance.md) | holding | 14 |
 | [2026-10-28-storage-operations-and-retention.md](plans/2026-10-28-storage-operations-and-retention.md) | holding | 14 |
 | [2026-11-02-library-layout.md](plans/2026-11-02-library-layout.md) | holding | 13 |
 | [2026-11-02-sovereign-spelling-rename.md](plans/2026-11-02-sovereign-spelling-rename.md) | holding | 6 |
 | [2026-11-05-priority-reset.md](plans/2026-11-05-priority-reset.md) | active | 17 |
 | [2026-11-09-likeness-process-reassessment.md](plans/2026-11-09-likeness-process-reassessment.md) | holding | 6 |
+| [2026-12-03-source-driven-art-pipeline.md](plans/2026-12-03-source-driven-art-pipeline.md) | active | 8 |
 
 </details>
 
 <details>
-<summary>Archived plans (10 historical records, not all completed)</summary>
+<summary>Archived plans (15 historical records, not all completed)</summary>
 
 ### Archived plans
 
 Use the [archive guide](guidelines/ARCHIVE-GUIDE.md) for topic navigation. `dropped` means superseded, not implemented.
 
 - **done**: [Plan: names that follow the photos, the new Various batch, headshots, look-alike guard](plans/_archive/completed/2026-10-10-names-ingest-headshots.md)
+- **done**: [2026-10-22: manual prompt migration into reusable art data](plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md)
 - **done**: [2026-10-22: preservation-first plan reconciliation](plans/_archive/completed/2026-10-22-plan-reconciliation.md)
 - **dropped**: [2026-10-19: library management rebaseline](plans/_archive/superseded-library/2026-10-19-library-management-rebaseline.md)
 - **dropped**: [2026-10-19: library rebaseline, frame retirement and Angel Primes shots](plans/_archive/superseded-library/2026-10-19-library-rebaseline-and-frame-retirement.md)
 - **dropped**: [2026-10-20: self-healing likeness library and review workflow](plans/_archive/superseded-library/2026-10-20-likeness-library-self-healing.md)
 - **dropped**: [2026-10-21: likeness rebaseline, family naming, and matcher simplification](plans/_archive/superseded-library/2026-10-21-likeness-rebaseline-and-family-naming.md)
+- **dropped**: [2026-10-09: step back on the command line (comfy_workflows.py and bin\*.cmd)](plans/_archive/superseded-prompts/2026-10-09-cli-simplification.md)
+- **dropped**: [2026-10-09 plan: finals, candidates, source photos and the MVP scope](plans/_archive/superseded-prompts/2026-10-09-finals-and-mvp.md)
 - **dropped**: [Plan: a simpler first shot (bare or neutral base), the Prime flows, and the clean-up](plans/_archive/superseded-prompts/2026-10-11-first-shot-flows.md)
 - **dropped**: [Plan: Prime prompts (pose first), frames, library sync, seeds and inputs](plans/_archive/superseded-prompts/2026-10-12-prime-prompts-frames-and-inputs.md)
 - **dropped**: [2026-10-12: prompt template standards](plans/_archive/superseded-prompts/2026-10-12-prompt-template-standards.md)
 - **dropped**: [2026-10-15: likeness reports and manual edit prompts](plans/_archive/superseded-prompts/2026-10-15-likeness-and-edit-prompts.md)
+- **dropped**: [2026-10-25: gallery-driven reference rendering](plans/_archive/superseded-prompts/2026-10-25-reference-rendering.md)
+- **dropped**: [Source-driven generation and workspace placement plan](plans/_archive/superseded-prompts/2026-12-02-workflow-placement.md)
 
 </details>
 

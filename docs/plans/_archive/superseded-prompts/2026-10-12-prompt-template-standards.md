@@ -19,17 +19,17 @@ marked transferred, not checked off as implemented.
 
 | Source item | Live owner | Destination / disposition |
 | --- | --- | --- |
-| T0 | [2026-10-22-manual-prompts-to-art-library.md](../../2026-10-22-manual-prompts-to-art-library.md) | P1/P5/P6 |
-| S0 | [2026-10-22-manual-prompts-to-art-library.md](../../2026-10-22-manual-prompts-to-art-library.md) | P2/P5/P6 |
-| S1 | [2026-10-22-manual-prompts-to-art-library.md](../../2026-10-22-manual-prompts-to-art-library.md) | P7 |
-| S2 | [2026-10-22-manual-prompts-to-art-library.md](../../2026-10-22-manual-prompts-to-art-library.md) | P3/P7 |
-| S3 | [2026-10-22-manual-prompts-to-art-library.md](../../2026-10-22-manual-prompts-to-art-library.md) | P6/P7 |
-| S4 | [2026-10-22-manual-prompts-to-art-library.md](../../2026-10-22-manual-prompts-to-art-library.md) | P5/P7 |
-| S5 | [2026-10-22-manual-prompts-to-art-library.md](../../2026-10-22-manual-prompts-to-art-library.md) | P3 |
-| S6 | [2026-10-22-manual-prompts-to-art-library.md](../../2026-10-22-manual-prompts-to-art-library.md) | P3 |
-| S7 | [2026-10-22-manual-prompts-to-art-library.md](../../2026-10-22-manual-prompts-to-art-library.md) | P6 |
-| S8 | [2026-10-22-manual-prompts-to-art-library.md](../../2026-10-22-manual-prompts-to-art-library.md) | P7 |
-| S9 | [2026-10-22-manual-prompts-to-art-library.md](../../2026-10-22-manual-prompts-to-art-library.md) | P7 |
+| T0 | [2026-10-22-manual-prompts-to-art-library.md](../completed/2026-10-22-manual-prompts-to-art-library.md) | P1/P5/P6 |
+| S0 | [2026-10-22-manual-prompts-to-art-library.md](../completed/2026-10-22-manual-prompts-to-art-library.md) | P2/P5/P6 |
+| S1 | [2026-10-22-manual-prompts-to-art-library.md](../completed/2026-10-22-manual-prompts-to-art-library.md) | P7 |
+| S2 | [2026-10-22-manual-prompts-to-art-library.md](../completed/2026-10-22-manual-prompts-to-art-library.md) | P3/P7 |
+| S3 | [2026-10-22-manual-prompts-to-art-library.md](../completed/2026-10-22-manual-prompts-to-art-library.md) | P6/P7 |
+| S4 | [2026-10-22-manual-prompts-to-art-library.md](../completed/2026-10-22-manual-prompts-to-art-library.md) | P5/P7 |
+| S5 | [2026-10-22-manual-prompts-to-art-library.md](../completed/2026-10-22-manual-prompts-to-art-library.md) | P3 |
+| S6 | [2026-10-22-manual-prompts-to-art-library.md](../completed/2026-10-22-manual-prompts-to-art-library.md) | P3 |
+| S7 | [2026-10-22-manual-prompts-to-art-library.md](../completed/2026-10-22-manual-prompts-to-art-library.md) | P6 |
+| S8 | [2026-10-22-manual-prompts-to-art-library.md](../completed/2026-10-22-manual-prompts-to-art-library.md) | P7 |
+| S9 | [2026-10-22-manual-prompts-to-art-library.md](../completed/2026-10-22-manual-prompts-to-art-library.md) | P7 |
 
 ## Result of reconciliation
 

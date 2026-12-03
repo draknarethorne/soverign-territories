@@ -36,7 +36,8 @@ The decisions behind it stay in `STATUS.md` (the MVP is Darkness and Light, the 
 - [ ] **P2 ai** R3 D2 Rule reconciliation. Re-check `combat-calculation-spec.md` and `deck-progression-rules.md` against the 8-tier model and the MVP elements (the Light and Darkness duality, Neutral normal). The docs audit also found the MVP and design docs still carry July 2026 text.
 - [ ] **P3 you** R4 G2 Plan the next cycle (Fire, Grass, Water, Earth) once the Darkness and Light beta has shown what a full element costs.
 - [ ] **P3 either** R5 Art for the 15 legacy heroes that lack art identities, plus full sets for Darkness and Light first, then Grass, Fire, Water and Earth.
-- [ ] **P2 you** R6 Answer or deliberately defer the remaining `STATUS.md` decisions O2–O11: vision-card acquisition, Transcendent legality, the Neutral deck rule, the angels' spells, the story link angel to sister, `AP-###`, roster page names, Draknara wording, and the Drakn Bound men in the 1_Alpha chain. O12 video format and duration are decided; the render test is tracked once at 8.5 of the finals plan.
+- [ ] **P2 you** R6 Answer or deliberately defer the remaining `STATUS.md` decisions O2–O11: vision-card acquisition, Transcendent legality, the Neutral deck rule, the angels' spells, the story link angel to sister, `AP-###`, roster page names, Draknara wording, and the Drakn Bound men in the 1_Alpha chain. O12 video format and duration are decided; the finals plan's render test (8.5) was dropped by user decision on 2026-12-03.
+- [ ] **P3 ai** R15 When the starter decks are rebuilt around Darkness and Light (R2), recheck `docs/mvp/` and `deck-progression-rules.md`; on Oct 9 they only said "10 elements, cosmetic in the MVP". Transferred 2026-12-03 from finals and MVP.
 
 ## Steps 3 and 4 of the Oct 8 agreed steps
 
@@ -51,4 +52,6 @@ The decisions behind it stay in `STATUS.md` (the MVP is Darkness and Light, the 
 - [ ] **P3 either** R13 Title and key-art scene from the text-to-image templates (`ST0_*_Text`) as a card in the pipeline; an item stage for weapons and armor; use the other `ST` templates (polish, finals) to generate their own prompts.
 - [ ] **P2 ai** R14 The documentation audit's other items that are not decisions, and a launcher check, now with the art and video tutorials (the audit is in `docs/audits/2026-10-12-docs-audit.md`).
 
-Video rendering and review is tracked once in [the finals plan](2026-10-09-finals-and-mvp.md), step 8.5.
+Reel/video templates are delivered; their render check (finals 8.5) was dropped by user decision on 2026-12-03, and size or crop problems found later are treated as bugs in the [source-driven art pipeline plan](2026-12-03-source-driven-art-pipeline.md).
+
+- [ ] **P3 you** R16 Later (backlog): game animation and animated cards. A different approach from the reels: PNG sequences that Unity plays, not MiniMax clips. Listed in STATUS Deferred. Transferred 2026-12-03 from finals and MVP (8.7).

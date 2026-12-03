@@ -1,27 +1,36 @@
 # 2026-10-22: manual prompt migration into reusable art data
 
-**Status:** active selected WF1/WFE2/WFA1 slices; migration and visual
-acceptance unfinished. Remaining contracts below stay deferred until selected.
+> **Superseded:** 2026-12-03 14:20:00 -06:00 (local offset recorded).
+> **Reason:** the manual prompt migration is complete; the user consolidated
+> all workflow, template, generation and deployment work into one plan.
+> **Successors:** [source-driven art pipeline plan](../../2026-12-03-source-driven-art-pipeline.md).
+> **Unfinished work:** every open task now has a plain-text record; transferred
+> work lives only in the successor's
+> [transfer ledger](../../2026-12-03-source-driven-art-pipeline.md#transfer-ledger-2026-12-03).
+> **Context:** Edit series decisions moved to the
+> [art-data reference](../../../../data/art/README.md#edit-series-decisions-dec-1);
+> the [consolidation audit](../../../audits/2026-12-03-workflow-plan-consolidation.md)
+> records each disposition.
+> **Completion:** the migration scope is delivered; archival is not visual
+> acceptance, which moved to the successor.
 
-**Stream placement:** M4 source fidelity -> M5 generic workspace -> M6 cast
-art in the [execution spine](2026-11-05-priority-reset.md#execution-spine).
-Select/transfer only that milestone's tasks before execution; the remaining
-boxes here are deferred contracts/backlog, not another active work queue.
+**Status:** done (manual migration delivered; remaining tasks transferred or
+closed by user decision on 2026-12-03)
 
-**Resume gate:** verified prepared-library inputs and explicit selection of
-source-faithful `0_Edit`/`1_Prime` work with rendering R44. P14-P17 fidelity,
-token reconciliation and set relocation remain prerequisites for that work,
-not the current sandbox publication. Manual source drafts stay untouched.
+## Result
+
+Delivered: the `0_Edit` stage and its six Edit families, the prompt-ordering
+standard, retirement of `1b_Experiments`, the generic Female set relocation
+and the Dec 1 Edit alignment, regenerated and deployed to four workspaces.
+Closed without implementation by user decision: the remaining manual-draft
+fidelity tasks (P1-P3, P13-P16) and `prompts/_edit` archival (P10). Dropped:
+the PAR render reviews and P6/P20. Transferred: P9 to WFP5, P19 to WFP2/WFP6,
+P11/P12 to WFP8. The sections below are history.
 
 ## Dec 2 source-driven generation and workspace placement plan
 
-**Status:** proposed for user review; not implemented or selected for
-execution. This plan owns the direction and preserved feedback; the linked
-[supporting plan](workflow-placement/README.md) details WFP0-WFP7 as deferred
-companion work. The existing spine's WF1, P9 and P19 retain their independent
-integration, documentation and workspace-inventory responsibilities. No
-Queue focus or milestone is changed. The user requested documentation first,
-followed by review before deciding how to proceed.
+**Status:** moved 2026-12-03 to the successor plan, which now owns this
+direction, WFP0-WFP8 and the preserved Dec 2 feedback.
 
 **Goal:** valid new, moved and renamed art and animation assemblies flow
 dynamically through generation into workspace folders based on their actual
@@ -34,9 +43,9 @@ implementation, and provide progress, diagnostics and measured phase timings.
 Keep generated repository artifacts flat/stable where practical, and remove
 or consolidate obsolete steps and mappings when their other consumers are
 proven safe. Renames may lose Git history if reliable detection is unavailable.
-The [proposed internal design](../design/art-workflow-generation.md) owns
+The [proposed internal design](../../../design/art-workflow-generation.md) owns
 the detailed target, exceptions, failure cases and acceptance examples; the
-[Angel Primes audit](../audits/2026-12-02-deployed-workflow-structure.md)
+[Angel Primes audit](../../../audits/2026-12-02-deployed-workflow-structure.md)
 records observations and the user's current preference.
 
 The supporting plan includes ordered work, dependencies, exact
@@ -483,12 +492,12 @@ The pair-only scaffolder limitation below is historical; the expanded
 batch now includes both three-quarter choices and crouch.
 
 - Added one Female Prime relaxed-A comparison and a reusable
-  [`standing-a-pose-relaxed` view](../../data/art/studio/views/body/standing-a-pose-relaxed.json).
+  [`standing-a-pose-relaxed` view](../../../../data/art/studio/views/body/standing-a-pose-relaxed.json).
   It keeps A-pose arms and adds a small weight shift, forward foot and
   optional relaxed knee. The strict baseline and shared legacy defaults are
   unchanged. P6 owns same-source visual comparison before broad adoption.
 - A compatible
-  [`crouched-forward-camera` view](../../data/art/studio/views/body/crouched-forward-camera.json)
+  [`crouched-forward-camera` view](../../../../data/art/studio/views/body/crouched-forward-camera.json)
   already exists and is selected by the Female silk-crouch assembly. A new
   construction recipe can select that view; an input-preserving Bare or
   footwear recipe instead needs an already crouched source. The existing
@@ -614,7 +623,7 @@ are superseded by the explicit pose selection correction below.
 
 - The user clarified that hand-edited JSON is data, not a fixed prompt
   snapshot, across all phases. The
-  [quality contract](../guidelines/QUALITY-GATES.md#prompt-generation-tests)
+  [quality contract](../../../guidelines/QUALITY-GATES.md#prompt-generation-tests)
   now calls for feature and selected-component checks, using controlled
   fixtures for exact replacement and negative behavior.
 - Updated selected Edit, Alpha, Deluxe, Studies, Wardrobe and Scene tests
@@ -665,7 +674,7 @@ are impact checks and possible future audits, not implementation scope.
 ### Inventory and source-chain findings
 
 Counts are a Nov 30 snapshot of parseable, non-archive JSON under
-[`data/art/_sets`](../../data/art/_sets/), grouped by physical phase folder;
+[`data/art/_sets`](../../../../data/art/_sets), grouped by physical phase folder;
 they are not a claim that every card is an appropriate full-body humanoid
 candidate or that every workspace is installed:
 
@@ -679,7 +688,7 @@ candidate or that every workspace is installed:
 | Elder Dragons | 10 | Text-to-image dragon X-pose cards, not photo-relative human studio edits; require a separate species-appropriate assessment. |
 
 The comparable `0_Edit` inventory contains 711 assemblies, all selecting
-[`edit-cleanup-human.txt`](../../data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt).
+[`edit-cleanup-human.txt`](../../../../data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt).
 They all select view, background, lighting, photography, edit task, result
 and likeness; 542 select a camera, and hair policy is chosen where appropriate.
 Its ordered shell allows optional sections, custom anchors, and distinct
@@ -688,7 +697,7 @@ evidence of visual success. Reuse their vocabulary and placement rather than
 assuming every Edit selection is suitable for a foundational Alpha image.
 
 Of the physical Alpha inventory, 50 assemblies use the ordered
-[`alpha-reference-human.txt`](../../data/art/_templates/heroes/1_Alpha/alpha-reference-human.txt)
+[`alpha-reference-human.txt`](../../../../data/art/_templates/heroes/1_Alpha/alpha-reference-human.txt)
 and explicitly select view, background, lighting, photo style, camera,
 likeness and hair policy. These include the generic Female Prime and Outfits
 and ordered named-character Primes. Its required camera differs from Edit's
@@ -697,21 +706,21 @@ template must actually expose a selected slot. Map those differences rather
 than blindly renaming slots. The other Alpha families still use older shells.
 
 An assembly selects its identity, template, components, output and denoise;
-[`gen_prompt.py`](../../tools/generators/gen_prompt.py) resolves identity
+[`gen_prompt.py`](../../../../tools/generators/gen_prompt.py) resolves identity
 fields, selected pieces, inheritance and some stage defaults. A short JSON
 is therefore not necessarily a short prompt. Template text, stage defaults,
 identity defaults, literal or overridden slots, inherited pieces, custom
 policies, positive/negative output and engine processing all matter.
-[`art-card.schema.json`](../../data/art/_schema/art-card.schema.json),
-[`art-piece.schema.json`](../../data/art/_schema/art-piece.schema.json) and
-the [art reference](../../data/art/README.md) remain the data contracts.
+[`art-card.schema.json`](../../../../data/art/_schema/art-card.schema.json),
+[`art-piece.schema.json`](../../../../data/art/_schema/art-piece.schema.json) and
+the [art reference](../../../../data/art/README.md) remain the data contracts.
 Defaults apply only when the relevant token is exposed; background is already
 a component even in the old pose template, but photography, pose, face and
 some framing instructions remain static there.
 
-[`scaffold_hero_core.py`](../../tools/generators/scaffold_hero_core.py) creates
+[`scaffold_hero_core.py`](../../../../tools/generators/scaffold_hero_core.py) creates
 the baseline Prime/Bare/Footwear recipes; the shared Writer skips existing
-paths and outputs. [`scaffold_first_shots.py`](../../tools/generators/scaffold_first_shots.py)
+paths and outputs. [`scaffold_first_shots.py`](../../../../tools/generators/scaffold_first_shots.py)
 adds missing female first-shot bases and writes by default; `--check` is its
 read-only listing. Neither migrates existing cards. A change to scaffolder
 defaults is not a migration of existing assemblies.
@@ -736,13 +745,13 @@ constructing a three-quarter pose as different operations. List all proposed
 new paths and collisions before writing; no unsupported blanket cross-product
 or silently skipped family.
 
-[`standing-a-pose.json`](../../data/art/studio/views/body/standing-a-pose.json),
-[`grounded-three-quarter.json`](../../data/art/studio/views/body/grounded-three-quarter.json),
-[`relaxed-three-quarter.json`](../../data/art/studio/views/body/relaxed-three-quarter.json)
+[`standing-a-pose.json`](../../../../data/art/studio/views/body/standing-a-pose.json),
+[`grounded-three-quarter.json`](../../../../data/art/studio/views/body/grounded-three-quarter.json),
+[`relaxed-three-quarter.json`](../../../../data/art/studio/views/body/relaxed-three-quarter.json)
 and the Edit pose selections are reusable starting points. Their hand, leg,
 camera, framing and negatives differ. Grounded currently demands both feet
 flat and bans a raised heel, while the
-[workflow runbook](../../workflows/README.md#shared-clothed-edit-recipes)
+[workflow runbook](../../../../workflows/README.md#shared-clothed-edit-recipes)
 records that a lifted heel is acceptable for the referenced comparisons.
 Do not silently treat that exact-contact wording as a visual acceptance
 requirement; choose or design compatible pieces and review the result.
@@ -753,15 +762,15 @@ not imposed on every card or treated as a substitute for the requested pair.
 
 | Concern | Current evidence | Proposed Alpha treatment |
 | --- | --- | --- |
-| Facial likeness | Edit selects source-relative likeness components; legacy Alpha writes its own face instruction. [Prime input guide](../art/prime-flows.md) notes FireRed's separate face lock. | Select an explicit face-preservation piece in each new compatible shell; retain distinct deliberate eye, skin, body and hair changes. Do not promise exact face reconstruction, especially where a source is partial. Compare Qwen and FireRed with actual fixed inputs. |
-| Identity and hair | Legacy `HAIR_ESTABLISH` resolves identity color/style; [the Sister style](../../data/art/races/human/cosmetics/hair/down/center-part-natural.json) already specifies hair forward. The ordered [swept-reference piece](../../data/art/reference/appearance/hair-down-swept-reference.json) inherits [forward placement](../../data/art/reference/appearance/hair-down-reference.json). Other cards preserve incoming hair or select identity `HAIRSTYLE`; these are not equivalent. | Map source-preserve versus identity color, style, texture, length and placement separately. Reuse or extend compatible pieces so longer hair can fall forward and remain visible without covering the face. Respect short hair and intentional updos; a preservation-only edit should not silently restyle hair. Compare generated positive and negative instructions for conflicts. |
+| Facial likeness | Edit selects source-relative likeness components; legacy Alpha writes its own face instruction. [Prime input guide](../../../art/prime-flows.md) notes FireRed's separate face lock. | Select an explicit face-preservation piece in each new compatible shell; retain distinct deliberate eye, skin, body and hair changes. Do not promise exact face reconstruction, especially where a source is partial. Compare Qwen and FireRed with actual fixed inputs. |
+| Identity and hair | Legacy `HAIR_ESTABLISH` resolves identity color/style; [the Sister style](../../../../data/art/races/human/cosmetics/hair/down/center-part-natural.json) already specifies hair forward. The ordered [swept-reference piece](../../../../data/art/reference/appearance/hair-down-swept-reference.json) inherits [forward placement](../../../../data/art/reference/appearance/hair-down-reference.json). Other cards preserve incoming hair or select identity `HAIRSTYLE`; these are not equivalent. | Map source-preserve versus identity color, style, texture, length and placement separately. Reuse or extend compatible pieces so longer hair can fall forward and remain visible without covering the face. Respect short hair and intentional updos; a preservation-only edit should not silently restyle hair. Compare generated positive and negative instructions for conflicts. |
 | View and framing | Edit and ordered Alpha select `VIEW` and camera independently; the old pose shell hard-codes an A-pose and full-body photo text. | Use a selected compatible view plus full-figure camera/framing; avoid contradictory square-facing, fixed hand/foot and pose-specific negatives. Keep the face visible and head-to-feet framing where intended. |
-| Backdrop and light | Edit selects separate background and light; legacy default [grey-even](../../data/art/backgrounds/studio/grey-even.json) bundles studio background and lighting. Some preservation edits say to retain a grey setting. | For creation variants select background and lighting independently; for preservation edits preserve the actual selected source setting unless an explicit change is intended. Review bundled pieces before layering separate light. Changes to a shared piece only affect cards which select or inherit it and are regenerated. |
-| Photo style and camera | Edit uses [beauty photography](../../data/art/studio/photography/beauty-85mm.json) and selects a framing where needed; legacy shells hard-code lens and photography. | Move reusable production details behind selectable slots in new or safely migrated shells. Audit overlap between photo-style lens and camera/framing so they do not conflict. Keep phase-specific edit/result drivers in templates. |
+| Backdrop and light | Edit selects separate background and light; legacy default [grey-even](../../../../data/art/backgrounds/studio/grey-even.json) bundles studio background and lighting. Some preservation edits say to retain a grey setting. | For creation variants select background and lighting independently; for preservation edits preserve the actual selected source setting unless an explicit change is intended. Review bundled pieces before layering separate light. Changes to a shared piece only affect cards which select or inherit it and are regenerated. |
+| Photo style and camera | Edit uses [beauty photography](../../../../data/art/studio/photography/beauty-85mm.json) and selects a framing where needed; legacy shells hard-code lens and photography. | Move reusable production details behind selectable slots in new or safely migrated shells. Audit overlap between photo-style lens and camera/framing so they do not conflict. Keep phase-specific edit/result drivers in templates. |
 | Anchors and negatives | Edit and ordered Alpha support different optional/custom sections; exact component-negative deduplication is limited to those two templates. Legacy static negatives can contradict other poses. | Compare resolved positive and negative output, explicit custom anchors, empty optional slots and ordering. Use concise, targeted negatives and test semantic cues rather than exact editable prose. |
 
-The FireRed [face-lock fragment](../../data/art/_templates/heroes/1_Alpha/firered-prime-face-lock.txt)
-is prepended by [`engine_prompt`](../../tools/workflows/comfy_workflows.py)
+The FireRed [face-lock fragment](../../../../data/art/_templates/heroes/1_Alpha/firered-prime-face-lock.txt)
+is prepended by [`engine_prompt`](../../../../tools/workflows/comfy_workflows.py)
 for FireRed Alpha stems containing `_Alpha_1_Prime`. At audit time it asked
 for a square-facing head and full-body framing; it now retains likeness in
 the selected pose. New three-quarter workflows must
@@ -777,13 +786,13 @@ installed, manually selected or frozen workflows have no dependencies.
 
 | Item | Observed use | Disposition before any cleanup |
 | --- | --- | --- |
-| [female pose template](../../data/art/_templates/heroes/1_Alpha/pose-female-human.txt) and [male pose template](../../data/art/_templates/heroes/1_Alpha/pose-male-human.txt) | Female: 67 `alpha` and 465 `pose` cards; male: 12 `alpha` and 111 `pose` cards, including Bound. | **In use**, including Layers and phase-root poses. Do not globally change or retire for Alpha-only work. |
-| [Prime outfit reference template](../../data/art/_templates/heroes/1_Alpha/prime-outfit-reference-human.txt) | Zero direct `_sets` assembly references in this snapshot; the [workflow runbook](../../workflows/README.md) still describes it. | Candidate for a full reference and compatibility audit, not removal. Frozen shared recipes bind retained generated Prime outfit prompts through [reference_prompt_bindings.py](../../tools/generators/reference_prompt_bindings.py); those prompts and existing recipe IDs need their own provenance and consumer checks. |
-| [FireRed face-lock fragment](../../data/art/_templates/heroes/1_Alpha/firered-prime-face-lock.txt) | Zero assembly references, but configured in [workspaces.json](../../workflows/workspaces.json) and read by workflow generation. | **In use**; not an orphan template. |
-| [Bare preserve-Prime shell](../../data/art/_templates/heroes/1_Alpha/bare-preserve-prime-human.txt), [footwear preservation shell](../../data/art/_templates/heroes/1_Alpha/footwear-preserve-reference-human.txt) and [celestial experiment shell](../../data/art/_templates/heroes/1_Alpha/experiments/celestial-experiment-human.txt) | One, two and four direct Alpha assemblies respectively. | Low usage is not unused. Retain the distinct preservation and input semantics. |
-| [first-shot base templates](../../data/art/_templates/heroes/1_Alpha/experiments/) | 22 assemblies each for neutral and bare bases, plus active scaffolder references. | **In use**. P8 owns any later retirement after replacement, reference mapping and acceptance; do not follow the scaffolder's old winner/removal narrative as current authority. |
-| [relaxed front staggered piece](../../data/art/studio/views/body/relaxed-front-staggered.json) | No literal assembly reference found in the non-archive set inventory; it extends another view. | A possible reusable front/weight-shift option, not proven dead. Check indirect references, recipes and tests before classifying it. |
-| [hair-down base pieces](../../data/art/reference/appearance/hair-down-natural.json) | No direct assembly selection of the base files, but the swept reference extends them and is selected by 37 set assemblies. | **In use indirectly** through `extends`; do not delete as apparently unreferenced JSON. |
+| [female pose template](../../../../data/art/_templates/heroes/1_Alpha/pose-female-human.txt) and [male pose template](../../../../data/art/_templates/heroes/1_Alpha/pose-male-human.txt) | Female: 67 `alpha` and 465 `pose` cards; male: 12 `alpha` and 111 `pose` cards, including Bound. | **In use**, including Layers and phase-root poses. Do not globally change or retire for Alpha-only work. |
+| [Prime outfit reference template](../../../../data/art/_templates/heroes/1_Alpha/prime-outfit-reference-human.txt) | Zero direct `_sets` assembly references in this snapshot; the [workflow runbook](../../../../workflows/README.md) still describes it. | Candidate for a full reference and compatibility audit, not removal. Frozen shared recipes bind retained generated Prime outfit prompts through [reference_prompt_bindings.py](../../../../tools/generators/reference_prompt_bindings.py); those prompts and existing recipe IDs need their own provenance and consumer checks. |
+| [FireRed face-lock fragment](../../../../data/art/_templates/heroes/1_Alpha/firered-prime-face-lock.txt) | Zero assembly references, but configured in [workspaces.json](../../../../workflows/workspaces.json) and read by workflow generation. | **In use**; not an orphan template. |
+| [Bare preserve-Prime shell](../../../../data/art/_templates/heroes/1_Alpha/bare-preserve-prime-human.txt), [footwear preservation shell](../../../../data/art/_templates/heroes/1_Alpha/footwear-preserve-reference-human.txt) and [celestial experiment shell](../../../../data/art/_templates/heroes/1_Alpha/experiments/celestial-experiment-human.txt) | One, two and four direct Alpha assemblies respectively. | Low usage is not unused. Retain the distinct preservation and input semantics. |
+| [first-shot base templates](../../../../data/art/_templates/heroes/1_Alpha/experiments) | 22 assemblies each for neutral and bare bases, plus active scaffolder references. | **In use**. P8 owns any later retirement after replacement, reference mapping and acceptance; do not follow the scaffolder's old winner/removal narrative as current authority. |
+| [relaxed front staggered piece](../../../../data/art/studio/views/body/relaxed-front-staggered.json) | No literal assembly reference found in the non-archive set inventory; it extends another view. | A possible reusable front/weight-shift option, not proven dead. Check indirect references, recipes and tests before classifying it. |
+| [hair-down base pieces](../../../../data/art/reference/appearance/hair-down-natural.json) | No direct assembly selection of the base files, but the swept reference extends them and is selected by 37 set assemblies. | **In use indirectly** through `extends`; do not delete as apparently unreferenced JSON. |
 
 Before any later retirement, inventory direct and indirect `extends`/`includes`
 references, generator defaults and scaffolders, tests, documentation,
@@ -814,13 +823,13 @@ generated files are removed by this audit.
    preview/check/apply workflow. Preview must show exact source, new JSON,
    prompt/workflow destinations, pose, input role and collisions; applying
    twice must not rewrite existing cards or duplicate outputs. Test
-   [`art_layout.family`](../../tools/generators/art_layout.py) and output
+   [`art_layout.family`](../../../../tools/generators/art_layout.py) and output
    naming: current suffix-sensitive routing can misclassify a newly suffixed
    footwear/base variant. New IDs and output stems must be unique and land in
    the intended family; preserve existing reference prompt bindings.
 4. **P11 + WFA1: preserve input routing.** Test photo, Prime and Bare roles,
    exact workflow overrides, the celestial exception and chosen alternate
-   inputs in [workspaces.json](../../workflows/workspaces.json). A role names
+   inputs in [workspaces.json](../../../../workflows/workspaces.json). A role names
    a configured file; it does not automatically select the corresponding
    A/three-quarter render. Preserve workspace-selected inputs and support
    deliberate user selection without replacing defaults.
@@ -850,7 +859,7 @@ generated files are removed by this audit.
 **Status:** generated and deployed, not rendered or visually accepted. The user
 asked for an audit of every `_sets` phase, then confirmed: "So expanding on all
 phases is important for all sets." The rules and per-set results are in the
-[art-data reference](../../data/art/README.md#angel-primes-the-clean-test-bed). Male video prompts
+[art-data reference](../../../../data/art/README.md#angel-primes-the-clean-test-bed). Male video prompts
 now use pronoun tokens in cameras, motions, default world, audio and constraints;
 regenerating every video changed only male prompts.
 
@@ -868,19 +877,19 @@ two candid motions were added. For all 34 heroes, 408 cards were created add-onl
 5 scenes, 2 showcases and 5 videos each, prompts generated with 0 failures. Graphs
 were built with 0 missing. Deployed add-only: Angel Primes 264, Drakn Sisters 200
 (120 BTS plus the 80 restored modern items) and Sovereign Females 12. The recipe is in the
-[art-data reference](../../data/art/README.md#angel-primes-the-clean-test-bed).
+[art-data reference](../../../../data/art/README.md#angel-primes-the-clean-test-bed).
 
-- [ ] **P2 you** PAR1 Render and review a sample from each new family (Sister
+- **PAR1 [dropped 2026-12-03 by user decision; render reviews of superseded content batches]** Render and review a sample from each new family (Sister
   motions and layers, male showcases, generic ports, scene videos) before
   promoting any result. Gate: R44 rendering selection.
-- [ ] **P3 ai** PAR2 Tokenise the shared `showcase-photo-human.txt` pronouns and
+- **PAR2 [dropped 2026-12-03 by user decision; render reviews of superseded content batches]** Tokenise the shared `showcase-photo-human.txt` pronouns and
   retire the male copy, if the template gains a pronoun mechanism. Gate: PAR1.
-- [ ] **P3 ai** PAR3 Give generic Male a `0_Edit` ladder, deploying when Sovereign Males
+- **PAR3 [dropped 2026-12-03 by user decision; render reviews of superseded content batches]** Give generic Male a `0_Edit` ladder, deploying when Sovereign Males
   is installed. Gate: P20 male selection.
-- [ ] **P2 you** PAR4 Render one hero's backstage scenes, showcases and a video,
+- **PAR4 [dropped 2026-12-03 by user decision; render reviews of superseded content batches]** Render one hero's backstage scenes, showcases and a video,
   and judge whether the costume, practical wings and production set read as a
   believable BTS still. Gate: R44 rendering selection.
-- [ ] **P3 ai** PAR5 If PAR4 works, offer a `0_Edit` backstage background option
+- **PAR5 [dropped 2026-12-03 by user decision; render reviews of superseded content batches]** If PAR4 works, offer a `0_Edit` backstage background option
   and add more BTS props and poses. Gate: PAR4.
 
 **Sovereign Females Model Portfolio:** the user asked for a non-character theme
@@ -901,12 +910,12 @@ Evidence: 0 prompt failures after fixing missing `jewelry`/`legs_feet` slots,
 `bin\check.cmd` passed, validator self-test 53/53, unit tests 258 OK, graphs
 0 missing, 155 deployed add-only to Sovereign Females (380 kept on re-check).
 Nothing was rendered. The recipe is in the
-[art-data reference](../../data/art/README.md#angel-primes-the-clean-test-bed).
+[art-data reference](../../../../data/art/README.md#angel-primes-the-clean-test-bed).
 
-- [ ] **P2 you** PAR6 Render a sample from each portfolio family (a showcase per
+- **PAR6 [dropped 2026-12-03 by user decision; render reviews of superseded content batches]** Render a sample from each portfolio family (a showcase per
   mood, a scene and video per family) and flag looks that fail the identity or
   read as costume-shop. Gate: R44 rendering selection.
-- [ ] **P3 ai** PAR7 After PAR6, retune the failing pieces and add more portfolio
+- **PAR7 [dropped 2026-12-03 by user decision; render reviews of superseded content batches]** After PAR6, retune the failing pieces and add more portfolio
   looks (hairstyle and makeup sessions, design-event fittings, more water and
   mountain shoots). Gate: PAR6.
 
@@ -922,7 +931,7 @@ by this proposal. User wording is preserved at the end of this plan.
 **WFC2 initial result:** eight empty additive policies, one generic Female
 Edit assembly, its generated prompt and Qwen repository graph were
 implemented. WFC3 extends and populates that example. The
-[data contract](../../data/art/README.md#custom-policies-across-phases) owns
+[data contract](../../../../data/art/README.md#custom-policies-across-phases) owns
 selection and privacy. No workspace deployment, render or human visual
 acceptance occurred.
 
@@ -940,7 +949,7 @@ hair and eyeliner examples are selected by separate Edit and Prime assemblies;
 video has its own camera and world examples. Focused generator and workflow
 fixtures pass, the three selected repository graph previews match generated
 prompts, and isolated quick mutations pass. The
-[data contract](../../data/art/README.md#custom-policies-across-phases)
+[data contract](../../../../data/art/README.md#custom-policies-across-phases)
 records stage semantics and limitations, including unsupported arbitrary
 metadata, preservation conflicts and MiniMax's missing negative widget. No
 workspace deployment, image/video rendering or human visual acceptance has
@@ -971,7 +980,7 @@ There are 15 existing Edit policy JSON files, including separate result
 policies for clearing props while retaining or removing jewelry. Shared
 appearance, pose and background pieces already live under `reference/`;
 lighting, camera/framing and figure pieces live under `studio/`. The
-[art-data reference](../../data/art/README.md#pieces-that-build-on-pieces-extends)
+[art-data reference](../../../../data/art/README.md#pieces-that-build-on-pieces-extends)
 owns their current composition rules. Piece `tags` are descriptive metadata,
 not prompt instructions; a template token is a separate insertion point.
 
@@ -1001,7 +1010,7 @@ refinement must leave current output unchanged.
 ### Candidate attachment map
 
 The names below are **logical policy areas**, not a promise that every
-template has each slot. The [custom policy contract](../../data/art/README.md#custom-policies-across-phases)
+template has each slot. The [custom policy contract](../../../../data/art/README.md#custom-policies-across-phases)
 describes implemented selection and anchor behavior; semantic choices remain
 specific to each family.
 
@@ -1232,7 +1241,7 @@ was checked to differ only in SaveImage prefix fields. The generic scaffold
 finds all baseline cards. Before rollout, scoped tidy preview identified 26 Drakness, 306
 Angel Primes, 15 Sovereign Females and 148 Drakn Sisters workflows to move;
 planned and unavailable workspaces were skipped. At that preview point no
-installations, existing images or manual work were changed. The [runbook](../../workflows/README.md#updating-existing-motion-installations)
+installations, existing images or manual work were changed. The [runbook](../../../../workflows/README.md#updating-existing-motion-installations)
 describes backed-up patch deployment and filtered tidy as separate steps.
 The unfiltered Angel Primes count includes six old Male clones; group-scoped
 tidy excludes those until the planned Male workspace exists and the copies
@@ -1383,7 +1392,7 @@ Installed bytes, prompt pairs, configured input names and output prefixes
 were verified; repeated build/deploy previews reported four unchanged/kept.
 These are source-inspired alternatives, not exact equivalents. The input
 is absent, and source review, rendering and human acceptance remain open;
-see the [omissions ledger](../art/prompt-migration-omissions.md).
+see the [omissions ledger](../../../art/prompt-migration-omissions.md).
 The anatomy-note review now maps each of the 18 body-shape and eight
 figure-detail entries to a nearest reusable neutral component and names
 remaining independent cues in the same ledger. These are approximations,
@@ -2197,7 +2206,7 @@ gaze, hair and figure selections. They do not change existing character
 identities. The high-angle camera is selected by the four new Deluxe
 alternatives described above, not the earlier auditions whose pose pieces
 contain camera directions. The
-[omissions inventory](../art/prompt-migration-omissions.md#anatomy-note-decomposition-inventory)
+[omissions inventory](../../../art/prompt-migration-omissions.md#anatomy-note-decomposition-inventory)
 now has entry-level mappings and exclusions, but remaining unmapped details,
 integration and visual review are still open.
 
@@ -2304,7 +2313,7 @@ The source-specific Outfit 34, Gown, Halter and Silk pose directions were
 compared with their seven outfit auditions. Four reusable view pieces now
 retain their distinct heel, gesture and stride cues; the Silk blowing-kiss
 gesture is deferred because it conflicts with the selected smile. The
-[omissions ledger](../art/prompt-migration-omissions.md#known-differences-alpha-prime)
+[omissions ledger](../../../art/prompt-migration-omissions.md#known-differences-alpha-prime)
 records the adaptation and the incomplete source direction. Seven installed
 graphs were checked against their original backups: only the positive Pose
 line differs, and the negative prompts, input choices and output prefixes
@@ -2335,7 +2344,7 @@ heels. Its covered fabric is an intentional new alternative, not a faithful
 replacement for either source. It was generated and installed additively in
 Sovereign Females; its graph bytes, prompt pair and output prefix were
 verified. The configured generic input is still absent. The
-[omissions ledger](../art/prompt-migration-omissions.md#known-differences-alpha-prime)
+[omissions ledger](../../../art/prompt-migration-omissions.md#known-differences-alpha-prime)
 retains the unresolved source and visual reviews.
 
 The second Celestial source's distinct hand-on-hip, hair-touch and
@@ -2685,9 +2694,9 @@ pieces, and existing bundled background pieces remain untouched. Existing
 generated prompts and reference bindings have not been regenerated or
 changed. This covered 18 generic Female Edit assemblies then present, not
 every saved source or workspace; exclusions and acceptance remain open.
-The [prompt structure](../art/prompt-structure.md) records the ordering,
+The [prompt structure](../../../art/prompt-structure.md) records the ordering,
 vocabulary boundaries and later-stage inventory.
-The separate [omissions ledger](../art/prompt-migration-omissions.md) records
+The separate [omissions ledger](../../../art/prompt-migration-omissions.md) records
 known omitted and materially adapted intent, neutral alternatives and sources
 still needing comparison. It is not yet a complete clause-by-clause audit.
 After the six-card migration, 183 generator, Deluxe, workflow and reference
@@ -2714,7 +2723,7 @@ Reusable figure, gaze and lighting choices now include an initial
 decomposition of the manual anatomy notes. A separately selectable subtle
 rim light preserves the lighting idea without selecting the note's background
 or mood. The
-[category inventory](../art/prompt-migration-omissions.md#anatomy-note-decomposition-inventory)
+[category inventory](../../../art/prompt-migration-omissions.md#anatomy-note-decomposition-inventory)
 keeps remaining comparisons open. After these additions, 190 generator,
 Deluxe, workflow and reference-execution fixtures and `bin\check.cmd`
 passed; no character identity, generated prompt or workspace was changed.
@@ -2835,7 +2844,7 @@ which capabilities to add to Prime or Studies; no relocation is implied.
 
 #### Prime outfit layout and compatibility
 
-The canonical [art-data folder convention](../../data/art/README.md#card-and-output-folders-families)
+The canonical [art-data folder convention](../../../../data/art/README.md#card-and-output-folders-families)
 derives the same phase/family folders for assembly cards, prompts, workspace
 workflows and image prefixes. Related cards form a family; single-card groups
 stay flat. The user selected `1_Alpha/4_Outfits` for outfit auditions,
@@ -3069,7 +3078,7 @@ by recording them:
 
 There is no need for a new plan or to archive this one: its open tasks,
 preserved sources and linked rendering owners still have independent value.
-The [execution spine](2026-11-05-priority-reset.md#execution-spine) continues
+The [execution spine](../../2026-11-05-priority-reset.md#execution-spine) continues
 to select WF1 planning only; implementation, generation, deployment, render
 and library mutation are not authorized by this update.
 
@@ -3093,8 +3102,8 @@ selected-input and result/lineage interfaces with Harbor before either side
 implements shared behavior. Generated images do not become likeness-core
 evidence. The existing safety and exclusion boundaries remain in force.
 
-The current [art tutorial](../art/tutorial-art.md#the-image-chain-from-bare-skin-to-scene)
-and [armor template](../../data/art/_templates/heroes/4_Wardrobe/armor-human.txt)
+The current [art tutorial](../../../art/tutorial-art.md#the-image-chain-from-bare-skin-to-scene)
+and [armor template](../../../../data/art/_templates/heroes/4_Wardrobe/armor-human.txt)
 describe today's conventional A-pose/Alpha input assumptions, not proof
 that revised direct-source variants work. Exact pose coverage, stage
 compatibility, source-to-output lineage, naming, collections, promotion and
@@ -3104,7 +3113,7 @@ The user assigns Harbor the likeness, Gallery, studio, intake and image
 processing continuation, including unresolved library-planning questions.
 Beacon focuses on ComfyUI workflow generation/integration and assists
 Harbor's library work only when he directly requests a bounded task. The
-[handoff](../handoffs/2026-11-23-library-studio-planning/README.md)
+[handoff](../../../handoffs/2026-11-23-library-studio-planning/README.md)
 retains the library owners and exceptions. This is a division of work,
 not acceptance of pending results or permission to change shared workspaces.
 
@@ -3126,10 +3135,10 @@ remain decisions, not delivered capability. Custom prompts and an eventual
 replacement for manual `zz_shots` are in scope for planning; preserve all
 existing manual/curated shots until a separately reviewed migration.
 
-[WF1 in the spine](2026-11-05-priority-reset.md#execution-spine) selects
+[WF1 in the spine](../../2026-11-05-priority-reset.md#execution-spine) selects
 only a source-grounded current-versus-target map and handoff interfaces.
 Reuse P17/P19/P20 for workspace mapping and P21 for section order;
-[rendering R16/R44](2026-10-25-reference-rendering.md#oct-27-category-aligned-workflows-and-source-faithful-recipes)
+[rendering R16/R44](../superseded-prompts/2026-10-25-reference-rendering.md#oct-27-category-aligned-workflows-and-source-faithful-recipes)
 owns source-bound job/route and stage lineage. The existing bounded
 reference-job transport is prior art, not proof of a general dynamic
 workflow system. Harbor owns the Gallery/library selection and generated-
@@ -3143,7 +3152,7 @@ prerequisite. After trusted cast review/selections and explicit resumption,
 use verified sandbox inputs with recorded source bindings for supported
 fidelity/pilot work. Shared workspace/selection deployment retains its own
 preview and approval gates. The active installation remains untouched.
-The [priority map](2026-11-05-priority-reset.md#critical-path-versus-work-that-can-wait)
+The [priority map](../../2026-11-05-priority-reset.md#critical-path-versus-work-that-can-wait)
 owns the wider sequence; PR3 still owns the later Production comparison.
 
 **Oct 30 source coverage:** `edit_and_prime_templates.md` reinforces
@@ -3177,7 +3186,7 @@ manual prompts' ordering of pose, background, camera and other details, and
 check whether it should apply to all templates (P14/P15). The old Prime/Bare
 `bare` examples can go once the new prompts replace them.
 
-- [ ] **P2 either** P19 Verify the workspace inventory and old-to-new
+- **P19 [transferred 2026-12-03 to WFP2 and WFP6]** Verify the workspace inventory and old-to-new
   reference/collision map against the Nov 5 scope decisions below;
   bring remaining conflicts to the user one at a time:
   what Sovereign Females/Males contain versus Angel Primes and the Drakn
@@ -3185,7 +3194,7 @@ check whether it should apply to all templates (P14/P15). The old Prime/Bare
   including migration and retention, which old
   `bare`/Prime items retire, and conflicts with older docs, `_sets` and current
   generation flows.
-- [ ] **P2 ai** P20 Add Sovereign Females first (Sovereign Males later,
+- **P20 [dropped 2026-12-03; replaced by source-subtree workspace selection]** Add Sovereign Females first (Sovereign Males later,
   separately selected) to
   `workspaces.json` with scoped workflow selection (which templates or stages
   go to which workspace). Preview owned generated replacements while
@@ -3195,7 +3204,7 @@ check whether it should apply to all templates (P14/P15). The old Prime/Bare
   female series from Angel Primes only after the accepted female pilot; male
   removal/deployment is deferred. Use sync previews and tests. Gate: P19
   mapping and this plan's resume gate.
-- [ ] **P2 ai** P21 Compare the manual prompts' section order (pose, background,
+- **P21 [done; delivered by earlier slices]** Compare the manual prompts' section order (pose, background,
   camera and other details) with every template family, and propose an
   ordering standard as part of P7. Gate: P14 ledger.
 
@@ -3205,7 +3214,7 @@ check whether it should apply to all templates (P14/P15). The old Prime/Bare
 inputs only from a workspace's own tier but allows generated-image inputs
 from other tiers, including after Gallery pullback, while cross-tier likeness
 comparison stays separate. Coordinate the future tier/workspace mapping with
-[LY16/LY17/LY18](2026-11-02-library-layout.md#nov-21-multiple-studios-and-transition-proposal);
+[LY16/LY17/LY18](../../2026-11-02-library-layout.md#nov-21-multiple-studios-and-transition-proposal);
 the user selects physical Generated folders per person, while generated-image
 ownership and other pullback details remain open. This is a future contract,
 not an implemented mapping or permission to change the current pilot or
@@ -3238,7 +3247,7 @@ and lineage; this section deliberately creates no competing path builder.
 ## Oct 27: source-faithful prompt reconciliation and Female test bed
 
 The user's complete 11:05 chat is preserved at the end of this plan.
-The [intake review owner](2026-10-23-image-intake-preparation.md#oct-27-1105-review-driven-crop-erase-and-framing-refinement)
+The [intake review owner](../../2026-10-23-image-intake-preparation.md#oct-27-1105-review-driven-crop-erase-and-framing-refinement)
 preserves the separate feedback document and owns the immediate crop/erase/
 framing benchmark. Neither new prompt renders nor the full rebase should
 outrun that review. The previous shared preservation recipes were deliberately
@@ -3271,7 +3280,7 @@ Generic Female also has adaptive colour language but fixed physique defaults.
 Neither that placeholder nor fixed example-person colours should leak into
 every dynamic person's resolved prompt.
 
-- [ ] **P1 ai** P14 Complete the source-to-output fidelity ledger for the
+- **P14 [closed 2026-12-03 by user decision; manual draft migration complete, not implemented as written]** Complete the source-to-output fidelity ledger for the
   user-selected, revised `0_Edit` and `1_Alpha` source set after it is
   available and hashed. The old 31-file `prompts/_edit/female` inventory
   is historical comparison material, not the definitive new source set.
@@ -3283,7 +3292,7 @@ every dynamic person's resolved prompt.
   never concatenate conflicting instructions or call a safe slice complete.
   Use the existing 24-file disposition inventory as a starting point, not
   evidence of line-level fidelity. Source files remain untouched.
-- [ ] **P1 ai** P15 Reconcile manual labels with existing schemas/tokens before
+- **P15 [closed 2026-12-03 by user decision; manual draft migration complete, not implemented as written]** Reconcile manual labels with existing schemas/tokens before
   adding fields. Keep independently placed Bust and Body instructions where
   intended; map build/torso/arms/hips/legs, hair colour/style/texture, eyes/gaze,
   skin/finish, face/expression/makeup, pose, wardrobe, camera, lighting and
@@ -3295,7 +3304,7 @@ every dynamic person's resolved prompt.
   in a resolved job/card override. Category/cast membership is routing, not
   another copy of a person's anatomy or appearance. Specify precedence and
   visible preserve/change provenance; reject unresolved/conflicting values.
-- [ ] **P1 ai** P16 Implement and test supported source-faithful template
+- **P16 [closed 2026-12-03 by user decision; manual draft migration complete, not implemented as written]** Implement and test supported source-faithful template
   families after P14/P15 mapping review, preserving the manual section order
   and independently emitted features. Test two deliberately different
   person-data fixtures plus generic preserve-source mode: no fixed-person
@@ -3306,7 +3315,7 @@ every dynamic person's resolved prompt.
   model and settings; document every intentional difference. Generated
   prompts come only from the pipeline, not manual edits. P6 remains visual
   acceptance; P11/P12 and rendering R16 still own branch/lineage contracts.
-- [ ] **P1 ai** P17 Move the generic Female test-bed assembly from
+- **P17 [done; delivered by earlier slices]** Move the generic Female test-bed assembly from
   `data/art/_sets/angel-primes/alpha/female` to the user-requested
   `data/art/_sets/soverign-females/female`, retaining the supplied machine-path
   spelling while the workspace display name remains **Sovereign Females**.
@@ -3328,13 +3337,13 @@ P14/P15 are the immediate prompt work and refine P1-P3/QP4; P16 delivers the
 remaining P4/P5/P13 fidelity work. P17 is the approved direction to plan and
 execute with reference/preview gates, not a claim that the move has happened.
 New dynamic workflows should use category/person paths through
-[rendering R44](2026-10-25-reference-rendering.md#oct-27-category-aligned-workflows-and-source-faithful-recipes);
+[rendering R44](../superseded-prompts/2026-10-25-reference-rendering.md#oct-27-category-aligned-workflows-and-source-faithful-recipes);
 the old `Reference`-only publication direction is superseded for new jobs,
 not retroactively for frozen batches. No other plan is closed by this change.
 
 ## Oct 25 reference-rendering handoff
 
-The [active reference-rendering plan](2026-10-25-reference-rendering.md)
+The [active reference-rendering plan](../superseded-prompts/2026-10-25-reference-rendering.md)
 owns dedicated workspace, frozen per-image requests, batch/API execution and
 Gallery results. This plan retains shared female prompt/component review,
 `0_Edit` stage integration and Prime/Bare input-role semantics.
@@ -3359,7 +3368,7 @@ The later overnight authorization permits documented sandbox execution and
 isolated pilot publication, superseding the earlier execution-only permission
 gate below. It does not turn the manual binding into a shared generated recipe.
 This plan remains the owner of stage/schema/layout/input-role integration;
-the [rendering plan](2026-10-25-reference-rendering.md) owns isolated job
+the [rendering plan](../superseded-prompts/2026-10-25-reference-rendering.md) owns isolated job
 preparation, server execution and Gallery request/result actions.
 
 1. Inventory selected manual `zz_shots` and their matching source prompts under
@@ -3398,12 +3407,12 @@ separate originals/core evidence from synthetic generated derivatives.
   components and `_sets` assembly so generated workflows can run without manual
   `zz_shots` editing. Delivered the generic Female `0c_Cleanup_Basic` slice;
   later variants and visual acceptance remain open.
-- [ ] **P1 ai** P11 Define stage-input contracts that allow user-selected branch
+- **P11 [transferred 2026-12-03 to WFP8]** Define stage-input contracts that allow user-selected branch
   progression (original or generated) instead of a mandatory single-chain path.
   Document typical inputs without warning or blocking deliberate creative
   choices; retain technical, safety and source-integrity checks. Align with
   rendering R16.
-- [ ] **P1 ai** P12 Define promoted-output directory structure for selected
+- **P12 [transferred 2026-12-03 to WFP8]** Define promoted-output directory structure for selected
   generated images so Gallery lineage remains clear by stage and recipe while
   preserving existing identity-core/original boundaries.
 
@@ -3416,11 +3425,11 @@ collection, with independent component-driven controls rather than fixed
 prompts. The approved three-quarter variants include a grounded, forward-foot,
 bent-knee stance. The goal is to audition character looks and select useful
 Prime inputs, not always preserve the original physique.
-The [rendering clarification](2026-10-25-reference-rendering.md#oct-26-2148-character-auditions-not-faithful-body-restoration)
+The [rendering clarification](../superseded-prompts/2026-10-25-reference-rendering.md#oct-26-2148-character-auditions-not-faithful-body-restoration)
 owns the complete verbatim request, audition batch and rendered-resemblance
 comparison. This plan owns reusable components, templates and input roles.
 
-- [ ] **P1 ai** P13 Inventory every remaining manual `0_Edit` variant and map
+- **P13 [closed 2026-12-03 by user decision; manual draft migration complete, not implemented as written]** Inventory every remaining manual `0_Edit` variant and map
   its preservation/change intent, input role and component slots. Optimize
   supported instructions against the user-selected revised sources; the
   older three-quarter recipe is comparative evidence, not the new baseline.
@@ -3448,7 +3457,7 @@ assemblies now reuse the preservation and pose pieces under `1_Alpha/1_Prime`,
 with generated prompts, repository workflows and execution bindings. Old `0d`
 IDs remain compatibility pilots; existing frozen batches and outputs are not
 renamed. Lifted heels are accepted. The complete continuation is preserved in
-the [rendering owner](2026-10-25-reference-rendering.md#oct-26-2312-continuation-finish-the-whole-pipeline).
+the [rendering owner](../superseded-prompts/2026-10-25-reference-rendering.md#oct-26-2312-continuation-finish-the-whole-pipeline).
 The 63-job cast sample contains cleanup and both Prime views for 10 Sisters
 and 11 Angels; visual acceptance is pending, not inferred from compilation.
 
@@ -3529,7 +3538,7 @@ manual edit variants, revised Alpha, Studies or later stages.
 
 ## Oct 23 input dependency
 
-[Intake preparation](2026-10-23-image-intake-preparation.md) now precedes
+[Intake preparation](../../2026-10-23-image-intake-preparation.md) now precedes
 broad library/action testing. Source inventory here can continue, but QP2/QP3
 must map immutable raw, conservative prepared/analysis, optional repaired display
 and advanced edit outputs explicitly before migrating input roles or retargeting.
@@ -3603,7 +3612,7 @@ from the source body. Studies/footwear/layers remain optional diagnostic steps,
 not deleted merely because Prime/Bare changes.
 
 Earlier evidence is retained in the
-[prompt migration reference](../art/prompt-migration-context.md). It includes:
+[prompt migration reference](../../../art/prompt-migration-context.md). It includes:
 frame retirement; random seeds except chosen finals; input sync independent
 of retargeting; FireRed's lack of a separate negative prompt; precise
 head-to-toe/feet instructions; explicit removal plus positive outcome;
@@ -3623,48 +3632,48 @@ sequence for Prime/Bare, then apply demonstrated structural lessons to Studies
 and later phases. Execution/Gallery work can progress independently but must
 consume the same accepted generated recipes.
 
-- [ ] **P1 ai** P1 Snapshot the selected manual files and record hashes,
+- **P1 [closed 2026-12-03 by user decision; manual draft migration complete, not implemented as written]** Snapshot the selected manual files and record hashes,
   intent, tested status, labels, input/output role, engine and source notes.
   Include naming/workflow notes; flag contradictory text and duplicates.
   The current source directory may change during the audit: re-read before
   each migration and never delete the user's working files.
-- [ ] **P1 either** P2 Resolve QP1-QP4 one at a time. Produce a source-line
+- **P2 [closed 2026-12-03 by user decision; manual draft migration complete, not implemented as written]** Resolve QP1-QP4 one at a time. Produce a source-line
   to existing/new token, component, identity field or template-static-text map.
   Separate visible labels from machine tokens and field names. Identify all
   existing consumers before aliases/renames; do not require data duplication.
-- [ ] **P2 ai** P3 Rationalize selected anatomy/vocabulary with existing art
+- **P3 [closed 2026-12-03 by user decision; manual draft migration complete, not implemented as written]** Rationalize selected anatomy/vocabulary with existing art
   definitions: body versus pose, complexion versus skin finish, facial
   structure versus expression, hair color/texture versus style, camera versus
   lighting/background, clothing versus material, eyes/gaze and makeup.
   Split compound statements where reusable concerns differ. Audit all current
   hero skin-tone wording; report neutral alternatives without bulk identity
   changes. Decide whether a curated vocabulary reference is useful.
-- [ ] **P1 ai** P4 Define `0_Edit` stage/schema/layout and supported variants,
+- **P4 [done; delivered by earlier slices]** Define `0_Edit` stage/schema/layout and supported variants,
   assembly JSON, reusable pieces and template tokens in contract-first order.
   Update generator defaults, template lookup, scaffolds, denoise/header
   resolution, workflow role/name mapping, sync/deploy and finals/status/queue
   consumers. Avoid mistaking a folder name for an existing JSON `stage`.
-- [ ] **P1 ai** P5 Implement one agreed `0_Edit` plus Prime/Bare pilot using
+- **P5 [done; delivered by earlier slices]** Implement one agreed `0_Edit` plus Prime/Bare pilot using
   selected manual references. Preserve the intended prompt section order and
   deduplicate statements through reusable data; explicitly test per-stage
   keep/reset semantics and FireRed lock behavior where applicable.
-- [ ] **P1 you** P6 Render/review the pilot with the agreed source images
+- **P6 [dropped 2026-12-03 by user decision; pilot superseded]** Render/review the pilot with the agreed source images
   and engines (Angelica, alpha/female, Drakness as appropriate). Record seed,
   input, denoise and prompt version; judge likeness, framing, intended body,
   skin, makeup/accessories and outcome separately before approving rollout.
-- [ ] **P2 ai** P7 Write the accepted prompt standard and recurring audit
+- **P7 [done; delivered by earlier slices]** Write the accepted prompt standard and recurring audit
   checklist, then migrate approved template families/identities incrementally.
   Verify token resolution, component inheritance and all unrelated outputs by
   bytes. Validate schemas/data, generators and workflow tests through supported
   launchers; exercise preview before generation/deployment.
-- [ ] **P2 ai** P8 After replacements pass, retire `1b_Experiments` across
+- **P8 [done; delivered by earlier slices]** After replacements pass, retire `1b_Experiments` across
   cards, templates only if unused, scaffolds, prompts, generated workflows,
   comparisons and installed copies with caller/reference inventory and
   recovery. Preserve hand-tuned `zz_` work. Assert `2b_Experiments` unchanged.
-- [ ] **P2 either** P9 Refresh tutorials, art structure/template references,
+- **P9 [transferred 2026-12-03 to WFP5]** Refresh tutorials, art structure/template references,
   help and selected downstream input roles. Confirm whether old alternate
   Prime-B work is fully obsolete; do not silently replace old input picks.
-- [ ] **P3 you** P10 Archive the manual source directory only after every
+- **P10 [closed 2026-12-03 by user decision; prompts/_edit stays in place]** Archive the manual source directory only after every
   selected statement is verified incorporated or explicitly retained/deferred,
   and the user confirms the working batch is no longer needed.
 
@@ -3809,7 +3818,7 @@ Hope this helps and please make sure to ask me questions where we have conflicts
 ## Nov 23 machine split and workflow direction - verbatim chat
 
 Coverage: machine ownership and deferred library decisions -> the
-[Harbor handoff](../handoffs/2026-11-23-library-studio-planning/README.md);
+[Harbor handoff](../../../handoffs/2026-11-23-library-studio-planning/README.md);
 Beacon's bounded workflow-planning lane -> spine WF1 and the Nov 23
 companion section above. Implementation remains in its existing owners.
 

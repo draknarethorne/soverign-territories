@@ -3,7 +3,7 @@
 This is a **working review ledger**, not a complete clause-by-clause audit.
 It records known material differences and identifies sources still needing
 comparison. Names below identify the saved manual workflows; their hashes and
-the current mapping are in the [workflow plan](../plans/2026-10-22-manual-prompts-to-art-library.md#nov-24-source-comparison-and-integrated-workflow-work).
+the mapping are in the archived [manual migration plan](../plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md#nov-24-source-comparison-and-integrated-workflow-work).
 The manual sources remain unchanged. No generated prompt, workflow, render
 or visual result is implied by an assembly being fixture-tested.
 
@@ -29,7 +29,7 @@ repository auditions as Bound coverage. The Sister and male Angel auditions
 remain repository-only, not installed or visually accepted. Source selection,
 workspace publication and the planned-home transition remain separate gates,
 owned by the
-[workflow plan](../plans/2026-10-22-manual-prompts-to-art-library.md#nov-24-source-comparison-and-integrated-workflow-work).
+[source-driven art pipeline plan](../plans/2026-12-03-source-driven-art-pipeline.md).
 
 ## Known differences: Edit
 
@@ -164,7 +164,7 @@ must not be silently substituted for these sources.
 | `Edit_0f_Full_Bare_Pose` | Full Extension or a separate pose audition | Background, lighting, camera, hair and skin source sections match the saved Full source; pose, eyes, likeness and wardrobe/result intent differ. No exact combined alternative is selected. |
 
 These comparisons use section equality, not a clause-by-clause semantic audit.
-The [historical manual-draft inventory](../plans/2026-10-22-manual-prompts-to-art-library.md#manual-edit-inventory-disposition-24-source-files)
+The [historical manual-draft inventory](../plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md#manual-edit-inventory-disposition-24-source-files)
 predates the newer saved graphs and is not their current implementation status.
 
 ## Known differences: Alpha Prime

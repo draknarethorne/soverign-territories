@@ -1,14 +1,19 @@
 # Source-driven generation and workspace placement plan
 
-**Status:** Proposed, review pending; no implementation or workspace action is
-authorized. This supporting plan belongs to the existing
-[manual workflow plan](../2026-10-22-manual-prompts-to-art-library.md#dec-2-source-driven-generation-and-workspace-placement-plan);
-it is not a new active plan or Queue focus. The parent owns the exact user
-feedback, WF1/P9/P19 integration and the decision to select/transfer work.
-The [internal design proposal](../../design/art-workflow-generation.md) owns
-the target behavior and acceptance scenarios; the
-[audit](../../audits/2026-12-02-deployed-workflow-structure.md) owns observed
-Angel Primes evidence.
+> **Superseded:** 2026-12-03 14:20:00 -06:00 (local offset recorded).
+> **Reason:** the supporting sheet was folded into the single source-driven
+> workflow plan when the user consolidated workflow planning.
+> **Successors:** [source-driven art pipeline plan](../../2026-12-03-source-driven-art-pipeline.md); its [transfer ledger](../../2026-12-03-source-driven-art-pipeline.md#transfer-ledger-2026-12-03) maps every task.
+> **Unfinished work:** WFP0-WFP7 moved unchanged; WFP8 and WFI1 were added there.
+> **Context:** target behavior in the [design](../../../design/art-workflow-generation.md); dispositions in the [consolidation audit](../../../audits/2026-12-03-workflow-plan-consolidation.md).
+> **Completion:** archival is not implementation; WFP0-WFP7 remain open in the successor.
+
+**Status:** dropped (superseded; not completed)
+
+## Result
+
+No WFP task was implemented here; the sheet's content now lives in the
+successor plan. The text below is history.
 
 ## Outcome and boundaries
 
@@ -82,7 +87,7 @@ benchmark, unattended writer or workspace migration.
 
 ## Ordered work
 
-- [ ] **P1 either** WFP0 Organize animation source assemblies before the
+- **WFP0 [moved 2026-12-03 unchanged to the source-driven art pipeline plan]** Organize animation source assemblies before the
   unified pipeline implementation. Inventory every source, its intended
   phase/family, current outputs, explicit references, scaffold/test consumers
   and case-insensitive collisions. Review a one-to-one move manifest,
@@ -94,7 +99,7 @@ benchmark, unattended writer or workspace migration.
   if schema/validator behavior changes. Update directly related current
   documentation after the moves. **Gate:** review the exact move map before
   applying; no workspace publication or rendered-output cleanup follows.
-- [ ] **P1 either** WFP1 Review the proposed design with the user. Work out
+- **WFP1 [moved 2026-12-03 unchanged to the source-driven art pipeline plan]** Review the proposed design with the user. Work out
   how to deliver the selected source-folder authority and flat generated
   storage, including prompt migration and stable names, source-reference
   and rename handling, manifest ownership/adoption, manual edits, unattended
@@ -104,7 +109,7 @@ benchmark, unattended writer or workspace migration.
   review expected differences. **Gate:**
   explicit design/implementation selection; this documentation is not
   implementation approval.
-- [ ] **P1 ai** WFP2 Inventory the actual source/output and consumer graph,
+- **WFP2 [moved 2026-12-03 unchanged to the source-driven art pipeline plan]** Inventory the actual source/output and consumer graph,
   current nested prompt paths, flat repo graphs, case/name collisions,
   references, manual exceptions and active engine/home routes. Identify
   placement-only branches versus stage, input, video, flow, final and
@@ -117,7 +122,7 @@ benchmark, unattended writer or workspace migration.
   collision and per-workspace inventories, including exact adoption
   candidates and incomplete reference coverage. Produce a read-only
   migration/compatibility proposal; preserve character and assembly wording.
-- [ ] **P1 ai** WFP3 After design approval, specify the source/path and
+- **WFP3 [moved 2026-12-03 unchanged to the source-driven art pipeline plan]** After design approval, specify the source/path and
   identity contract and update schema/validation before code. Preserve
   existing names, reference checks and semantic stage/input rules; remove
   duplicated path inference only after dependent behavior is accounted for.
@@ -125,7 +130,7 @@ benchmark, unattended writer or workspace migration.
   animation identity, shared output-prefix rules, subtree selection and
   source-folder move semantics before asserting automatic reference
   resolution. Test new families and aliases without per-file mapping changes.
-- [ ] **P1 ai** WFP4 Implement and fixture-test source-derived placement and
+- **WFP4 [moved 2026-12-03 unchanged to the source-driven art pipeline plan]** Implement and fixture-test source-derived placement and
   flat generation, including add, move, proven and ambiguous rename, shared
   component changes, collision/refusal, stable generated paths and preservation
   of graph input behavior and the common image/video prefix rules. Implement
@@ -137,7 +142,7 @@ benchmark, unattended writer or workspace migration.
   correlated diagnostics and per-home outcomes as each slice is implemented.
   Run focused regressions and, for schema/validator changes, the required
   isolated validation.
-- [ ] **P1 ai** WFP5 Implement the approved coordinated preview/apply/check
+- **WFP5 [moved 2026-12-03 unchanged to the source-driven art pipeline plan]** Implement the approved coordinated preview/apply/check
   and enabled automatic trigger selected at WFP1, with restart catch-up, visible
   failures, incomplete-write handling, dependency catch-up, locking and
   safe recovery. No additional per-file setup for ordinary valid supported
@@ -145,14 +150,14 @@ benchmark, unattended writer or workspace migration.
   branches, entries and files without deleting unrelated live settings; close
   the removal ledger and update supported launcher help and runbooks. Test
   visible progress, partial failure, timing and read-only preview behavior.
-- [ ] **P1 either** WFP6 Review the one-time prompt-storage migration and
+- **WFP6 [moved 2026-12-03 unchanged to the source-driven art pipeline plan]** Review the one-time prompt-storage migration and
   exact workspace reconciliation, bootstrap adoption evidence, collisions,
   source references, backup receipts and rollback. Inventory Angel Primes
   first, then each additional affected workspace. Preview the 80 Angel Primes
   `NeutralBase` orphans and stale repo copies separately; retain both
   Angelica exceptions. **Gate:** explicit scope and apply approval; no
   unreviewed orphan deletion or workspace writes.
-- [ ] **P1 either** WFP7 After separately authorized migration/publication,
+- **WFP7 [moved 2026-12-03 unchanged to the source-driven art pipeline plan]** After separately authorized migration/publication,
   verify actual physical paths, graph inputs, image prefixes, backups and
   idempotent rerun in each selected workspace. The user then inspects and
   tests the organized workspaces. Record actual acceptance and unresolved

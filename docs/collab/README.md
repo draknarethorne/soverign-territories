@@ -124,9 +124,10 @@ For a complete agent/session continuation and its required files, use the
 [handoff guide](../handoffs/README.md). Keep related questions and answers
 here, with links to the handoff; an ignored payload is not transferred by Git.
 
-## Open thread
+## Open threads
 
 - [New-PC rehearsal and other-machine handoff](2026-11-21-new-pc-rehearsal/README.md)
+- [Workflow plan consolidation (Dec 3)](2026-12-03-workflow-plan-consolidation/README.md)
 
 Use the [on-demand procedure](../../.github/skills/ai-collaboration/SKILL.md)
 when writing or answering a message.

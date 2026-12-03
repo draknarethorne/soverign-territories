@@ -1,15 +1,31 @@
 # 2026-10-09: step back on the command line (comfy_workflows.py and bin\*.cmd)
 
-**Status:** proposed (remaining folds/forwarders only; no additional consolidation approved)
+> **Superseded:** 2026-12-03 14:20:00 -06:00 (local offset recorded).
+> **Reason:** the proposal's remaining folds and forwarders became one
+> source-driven command-consolidation task when the user consolidated
+> workflow planning.
+> **Successors:** [source-driven art pipeline plan](../../2026-12-03-source-driven-art-pipeline.md); its [transfer ledger](../../2026-12-03-source-driven-art-pipeline.md#transfer-ledger-2026-12-03) maps every task.
+> **Unfinished work:** no open boxes remained; finals 6.3b/6.5 (command folds,
+> forwarder removal) moved to WFP5.
+> **Context:** supported commands in [bin help](../../../../bin/help.cmd) and the [workflow runbook](../../../../workflows/README.md); dispositions in the [consolidation audit](../../../audits/2026-12-03-workflow-plan-consolidation.md).
+> **Completion:** archival is not approval of any command removal.
+
+**Status:** dropped (superseded; not completed)
+
+## Result
+
+Earlier simplifications described below were delivered; no further folds were
+approved. Remaining command consolidation is part of WFP5 and needs user
+approval. The text below is history.
 
 **Stream placement:** M7 proposal, not accepted runtime scope. The
-[execution spine](2026-11-05-priority-reset.md#execution-spine) must select
+[execution spine](../../2026-11-05-priority-reset.md#execution-spine) must select
 and transfer a supported task before any command/default removal; this
 documentation consolidation is not approval for those changes.
 
 ## Oct 25: continued simplification interest
 
-The [gallery continuation](2026-10-22-gallery-review-layout.md#oct-25-0913-intake-integration-and-next-safe-work)
+The [gallery continuation](../../2026-10-22-gallery-review-layout.md#oct-25-0913-intake-integration-and-next-safe-work)
 holds the user's new request to simplify actions/parameters after image work.
 Inventory and accurate help can proceed without intake-quality feedback. Current
 launcher help now describes v16 crop/crop/LaMa/frame and apply-only model downloads.

@@ -1254,7 +1254,7 @@ Every row is mandatory in I30/I36, including observations with pleasing results.
 General Angelica cleanup approval is positive evidence for those inspected
 results only. It does not accept unknown logo masks or leg/hair loss.
 Prompt fidelity, person-data deduplication and the Sovereign Females test-bed
-move belong to [manual migration](2026-10-22-manual-prompts-to-art-library.md#oct-27-source-faithful-prompt-reconciliation-and-female-test-bed);
+move belong to [manual migration](_archive/completed/2026-10-22-manual-prompts-to-art-library.md#oct-27-source-faithful-prompt-reconciliation-and-female-test-bed);
 dynamic category paths belong to rendering R44, not native intake renaming.
 
 ## Oct 26 guiding boundary for intake
@@ -1598,7 +1598,7 @@ preserved as an earlier alternative, not a second current design or execution
 queue.
 
 **Oct 25, 20:44 clarification:** the
-[reference-rendering plan](2026-10-25-reference-rendering.md#various-subject-profiles-and-future-support)
+[reference-rendering plan](_archive/superseded-prompts/2026-10-25-reference-rendering.md#various-subject-profiles-and-future-support)
 recommends keeping Various neutral while using dedicated rendering workspaces
 such as the user-chosen Sovereign Females (later Oct 25 decision, replacing
 proposed Reference Female). Do not rename Various to Female or add subject-kind

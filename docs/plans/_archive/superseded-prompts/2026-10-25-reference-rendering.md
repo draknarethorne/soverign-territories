@@ -1,11 +1,29 @@
 # 2026-10-25: gallery-driven reference rendering
 
-**Status:** holding (Oct 30 scheduling; completed render receipts retained, downstream integration/acceptance open)
+> **Superseded:** 2026-12-03 14:20:00 -06:00 (local offset recorded).
+> **Reason:** on-demand rendering becomes phase 8 of the single source-driven
+> workflow plan, adopting its naming, prefix and manifest rules; Gallery and
+> likeness follow-ups belong to the library stream.
+> **Successors:** [source-driven art pipeline plan](../../2026-12-03-source-driven-art-pipeline.md); its [transfer ledger](../../2026-12-03-source-driven-art-pipeline.md#transfer-ledger-2026-12-03) maps every task.
+> **Unfinished work:** R44, R2, R4, R5, R7, R9, R10, R16, R33, R1c -> WFP8;
+> R8, R11, R22, R23, R24, R28, R34, R36, R39 -> library stream via the
+> [collaboration note](../../../collab/2026-12-03-workflow-plan-consolidation/README.md);
+> R3, R6, R21, R27, R31, R35, R37, R40 dropped by user decision.
+> **Context:** completed render receipts and pilot evidence remain below and in their recorded locations; dispositions in the [consolidation audit](../../../audits/2026-12-03-workflow-plan-consolidation.md).
+> **Completion:** archival is not acceptance of any render or routing change.
+
+**Status:** dropped (superseded; not completed)
+
+## Result
+
+The Gallery-driven pilot, its receipts and outputs were delivered and remain
+readable. Remaining work was transferred or dropped as listed above. The text
+below is history.
 
 **Stream placement:** R44 supports M5 routing; selected stage/pullback
 coverage supports M6; API/GUI batching remains M7 unless explicitly needed.
 Select/transfer the bounded task IDs through the
-[execution spine](2026-11-05-priority-reset.md#execution-spine), not the
+[execution spine](../../2026-11-05-priority-reset.md#execution-spine), not the
 whole rendering backlog.
 
 **Resume gate:** verified rebase and prepared-input review, then source-faithful
@@ -20,7 +38,7 @@ selection. Verified sandbox inputs may be used with explicit source bindings;
 R44/manual fidelity, request preview, workspace/shared-selection approval
 and bounded render acceptance still apply. No queue or deployment starts
 during the active installation. See the
-[priority sequence](2026-11-05-priority-reset.md#critical-path-versus-work-that-can-wait);
+[priority sequence](../../2026-11-05-priority-reset.md#critical-path-versus-work-that-can-wait);
 Production path comparison/publication remains priority PR3.
 
 ## Oct 30: generated-image round-trip coverage
@@ -29,7 +47,7 @@ Production path comparison/publication remains priority PR3.
 other tiers as workflow inputs even after Gallery pullback, while original
 Gallery-photo inputs are restricted to the workspace's tier. Coordinate
 lineage and access semantics with
-[LY18](2026-11-02-library-layout.md#later-gallery-and-per-workflow-image-lifecycle)
+[LY18](../../2026-11-02-library-layout.md#later-gallery-and-per-workflow-image-lifecycle)
 and P19/P20. The user confirms generated images never enter the likeness
 core and selects a physical Generated folder inside each person's directory,
 shown alongside Gallery and Review. This supersedes the separate synthetic
@@ -79,18 +97,18 @@ return selected outputs to `gallery_generated` through the existing guarded
 pullback. This is I55/R38/R40 follow-through, not acceptance of R44 routing,
 permission to rewrite old jobs or production authorization.
 The complete direction and likeness/history requirements live in
-[intake's Oct 28 continuation](2026-10-23-image-intake-preparation.md#oct-28-approved-prepared-image-matching-and-full-sandbox-iteration).
+[intake's Oct 28 continuation](../../2026-10-23-image-intake-preparation.md#oct-28-approved-prepared-image-matching-and-full-sandbox-iteration).
 
 ## Oct 27: category-aligned workflows and source-faithful recipes
 
 The 11:05 direction is preserved once in
-[manual migration](2026-10-22-manual-prompts-to-art-library.md#oct-27-chat-direction-verbatim).
+[manual migration](../completed/2026-10-22-manual-prompts-to-art-library.md#oct-27-chat-direction-verbatim).
 Intake I30-I37 now leads with a bounded named-case regression review; do not
 queue another broad sample while the source preparation and prompt fidelity
 are being reconciled. The 117 completed comparison outputs remain useful
 evidence, not acceptance of an exact manual-prompt migration.
 
-- [ ] **P1 ai** R44 Replace the new-job `reference/<person>/...` workflow/
+- **R44 [transferred 2026-12-03 to WFP8]** Replace the new-job `reference/<person>/...` workflow/
   SaveImage naming policy with verified source-category/person routing, e.g.
   `Angels/<person>/1_Alpha/1_Prime/<name>_Qwen_Alpha_<recipe>__<timestamp>__<batch>__<job>`
   and corresponding Models/Prospects/Potentials/Sisters paths. Define loose
@@ -113,7 +131,7 @@ evidence, not acceptance of an exact manual-prompt migration.
 
 Manual migration P14-P16 owns wording/order, token reconciliation and person
 data resolution; P17 owns the generic Female test-bed move and workspace home.
-The [Nov 5 workspace decisions](2026-10-22-manual-prompts-to-art-library.md#nov-5-1635-bounded-workspace-decisions-before-implementation)
+The [Nov 5 workspace decisions](../completed/2026-10-22-manual-prompts-to-art-library.md#nov-5-1635-bounded-workspace-decisions-before-implementation)
 retain generic-first/on-demand jobs and defer Males/experimental drafts.
 For generic unresolved identity, retain a stable source-bound label and
 explicitly unknown category/person; never fabricate a cast identity from
@@ -189,7 +207,7 @@ Current continuation evidence:
   assessment errors. Matching preview safely exposed a current original /
   newer Various duplicate-ID continuity edge case. The verified-recovery
   guard and regression are recorded in the
-  [rebase owner](2026-10-23-cast-seeded-library-rebase.md#oct-27-complete-preparation-matching-preview-continuity-correction);
+  [rebase owner](../../2026-10-23-cast-seeded-library-rebase.md#oct-27-complete-preparation-matching-preview-continuity-correction);
   preview retry reuses this run and never installs assignments.
 - The waiting render sequencer initially treated the runner's transient
   persisted submission intent as a terminal failure. It now holds downstream
@@ -309,7 +327,7 @@ manual decisions or unrelated server jobs. Production cutover remains separate.
 
 ### Overnight acceptance evidence
 
-- [ ] **P1 ai** R11 Execute the recoverable all-input sandbox run and record
+- **R11 [handed 2026-12-03 to the library stream via collaboration note]** Execute the recoverable all-input sandbox run and record
   preparation/matching/install totals, preserved cast/curation, holds, recovery
   and Gallery entry links in the rebase owner.
 - [x] **P1 ai** R12 Bind supported manual graphs, durable scoped execution and
@@ -329,7 +347,7 @@ manual decisions or unrelated server jobs. Production cutover remains separate.
   `bin\validate.cmd --isolated --quick`: one disposable data/tools copy and
   an ownership-checked private journal. All 19 quick mutation cases pass;
   the live art-piece schema hash is unchanged before/after the test.
-- [ ] **P1 ai** R16 Define and implement the first publishable stage-chain
+- **R16 [transferred 2026-12-03 to WFP8]** Define and implement the first publishable stage-chain
   contract (`0_Edit` -> `1_Alpha` -> `2_Studies` -> `3_Layers` ->
   `4_Wardrobes` -> `5_Scene`) with explicit selected sources, branchable
   stage-to-stage inputs and deterministic promoted-output paths. The arrows
@@ -339,7 +357,7 @@ manual decisions or unrelated server jobs. Production cutover remains separate.
   authorization requirements. Start with Sovereign Females and expand by
   validated recipe inventory; the revised phase direction and pending
   manual-source gate live in the
-  [workflow plan](2026-10-22-manual-prompts-to-art-library.md#source-first-reset-and-priorities).
+  [workflow plan](../completed/2026-10-22-manual-prompts-to-art-library.md#source-first-reset-and-priorities).
 
 ### Implemented integration evidence
 
@@ -458,14 +476,14 @@ from a button. Decisions taken under the standing authority (rationale inline):
   pagination, full-size view and pull-back manifest export.
 - [x] **P1 ai** R20 `pull` command: verified copy, standard naming, 944x1104
   padded copy and lineage sidecar; pulled renders selectable as sources.
-- [ ] **P1 you** R21 Try the flow on real images: filter "Needs cleanup",
+- **R21 [dropped 2026-12-03 by user decision; pilot-era review]** Try the flow on real images: filter "Needs cleanup",
   select some, export, run, browse outputs, pull one back; report naming or
   folder changes you want.
-- [ ] **P2 ai** R22 Face-similarity ranking of each job's outputs against its
+- **R22 [handed 2026-12-03 to the library stream via collaboration note]** Face-similarity ranking of each job's outputs against its
   source (suggest best of N); auto-pull stays opt-in.
-- [ ] **P2 ai** R23 Loopback local service so Gallery buttons run the
+- **R23 [handed 2026-12-03 to the library stream via collaboration note]** Loopback local service so Gallery buttons run the
   whitelisted CLI steps (prepare/compile/run/status/pull) and refresh pages.
-- [ ] **P2 ai** R24 Show pulled renders in the People drill-down per person and
+- **R24 [handed 2026-12-03 to the library stream via collaboration note]** Show pulled renders in the People drill-down per person and
   in intake run views.
 
 ### Oct 26 implementation evidence (R17-R20)
@@ -548,11 +566,11 @@ Batches (all via `bin\render-reference.cmd`, one sample each):
   photo key and writes only with `--apply`; every bound recipe has a clothed
   prompt; CLI flag scoping).
 - [x] **P1 ai** R26 Bind `0b Background Basic` and `0d Deluxe Pose (clothed)`.
-- [ ] **P1 you** R27 Review the large run on the Outputs page (filter batch
+- **R27 [dropped 2026-12-03 by user decision; pilot-era review]** Review the large run on the Outputs page (filter batch
   `cleanup-0c0d-20261026` / `cleanup-0b0c-20261026`): judge the auto-pulled
   `0c` cleanups, pick any `0d` poses or `0b`/`0c` results worth pulling, and
   accept or change the clothed-only `0d` rule.
-- [ ] **P2 either** R28 Take the 23 unmapped `Various\gallery` screenshots
+- **R28 [handed 2026-12-03 to the library stream via collaboration note]** Take the 23 unmapped `Various\gallery` screenshots
   through intake into Photo Review, then rerun `overlay-scan`.
 - [x] **P2 you** R29 Choose the standard studio backdrop for the preparation
   stages (`0_Edit`, `1_Alpha`, `2_Studies`, `3_Layers`). Decided Oct 26
@@ -628,7 +646,7 @@ acceptable, because the sandbox re-do rebuilds everything anyway.
 - ComfyUI keeps open tabs in memory. A tab that was open before the rewrite
   still shows cream, and saving it writes cream back. Reload or close open
   tabs; `backdrop.cmd --workspaces --check` finds any regressions.
-- [ ] **P2 you** R31 Reload the open ComfyUI tabs, then render one updated
+- **R31 [dropped 2026-12-03 by user decision; pilot-era review]** Reload the open ComfyUI tabs, then render one updated
   `zz_shots` Alpha (`1_Prime` or `2_Bare`) to confirm the grey reads well on
   the hero workflows.
 
@@ -667,7 +685,7 @@ and spends the prompt on the scene.
   chat Oct 26 at 21:48, including a second review pose: both feet grounded,
   one foot forward and that knee bent. Exact naming and a universal default
   scene seed were not approved; keep pose selectable.
-- [ ] **P1 ai** R33 Add the body-pose pieces and a pose-choosing `0d` recipe
+- **R33 [transferred 2026-12-03 to WFP8]** Add the body-pose pieces and a pose-choosing `0d` recipe
   (data-driven `0_Edit`), with templates for the three-quarter Prime and
   Bare variants for card characters.
 
@@ -694,7 +712,7 @@ person.
 - The safe direction is to use likeness on renders as a drift check: after
   assignment, reject a render whose face moved away from its person. This is
   what makes automatic best-of-N picking trustworthy (see 4).
-- [ ] **P2 ai** R34 Render-assisted suggestions: a `likeness` step that ranks
+- **R34 [handed 2026-12-03 to the library stream via collaboration note]** Render-assisted suggestions: a `likeness` step that ranks
   pulled renders whose source is unassigned and writes suggestions on the
   source photo for Review. Order: design rule (here), sidecar field, tool,
   Review filter, tests.
@@ -710,9 +728,9 @@ person.
   never used for identity suggestions, and show as their own Gallery filter.
 - Real-person references stay clothed, with an explicitly selected adult
   profile (the existing contract).
-- [ ] **P2 you** R35 Choose which body profiles, if any, are offered by
+- **R35 [dropped 2026-12-03 by user decision; pilot-era review]** Choose which body profiles, if any, are offered by
   default on the `0d` pose set.
-- [ ] **P3 ai** R36 Add the `designEdit` lineage field and Gallery filter.
+- **R36 [handed 2026-12-03 to the library stream via collaboration note]** Add the `designEdit` lineage field and Gallery filter.
 
 ### 4. Should intake render a deluxe pose for every photo first?
 
@@ -743,14 +761,14 @@ The aim is a uniform, scene-ready gallery. The question is the order.
   overlay scan and cleanup batches will cover every category, not only
   `Various`. Queue them in loads of 200 or fewer with the resumable driver,
   after the scan reports the count.
-- [ ] **P1 you** R37 Approve the staged per-person preparation (instead of
+- **R37 [dropped 2026-12-03 by user decision; pilot-era review]** Approve the staged per-person preparation (instead of
   rendering every photo before assignment), and N per person.
 - [x] **P2 ai** R38 `cleanup-batch --per-person N --recipe ...`: choose the
   top N assigned photos per person and build the batches. Implemented
   resolution-first sampling with stable person IDs, exact-byte duplicate
   suppression and explicit exclusions; no claimed face/outfit quality ranking.
   `--sources` narrows the sample; preview never writes and apply only proposes.
-- [ ] **P2 ai** R39 Rank best-of-N results with separate technical-quality,
+- **R39 [handed 2026-12-03 to the library stream via collaboration note]** Rank best-of-N results with separate technical-quality,
   source-face fidelity and cross-character resemblance signals. Facial drift
   is a review flag, not a universal artistic rejection gate (Oct 26, 21:48
   clarification below). Automatic pull-back still needs reviewed criteria.
@@ -776,7 +794,7 @@ slot, even when generation changes its appearance.
 | Original-photo identity | Determine which real source photos belong to one person | Existing identity/core/anchor rules; renders never become evidence |
 | Rendered-character resemblance | Discover which candidate characters look alike after the same preparation/Prime treatment | Side-by-side artistic review, with source, recipe, profile and seed lineage; no source-person merge |
 
-The existing [family plan](2026-10-22-identity-family-naming.md) owns
+The existing [family plan](../../2026-10-22-identity-family-naming.md) owns
 organizational resemblance groups and names. Rendering owns the comparison
 inputs. A rendered-lookalike suggestion can inform a deliberate virtual-family
 or casting choice: avoid similar-looking Angels, or intentionally choose them.
@@ -801,7 +819,7 @@ resemblance persistent; one seed or one pose can be misleading.
   through the migration review; do not inject the whole file. Explicit sexual
   anatomy/arousal content and real-person nudification are outside this work.
 - Full `0_Edit` optimization belongs to the
-  [manual migration plan](2026-10-22-manual-prompts-to-art-library.md).
+  [manual migration plan](../completed/2026-10-22-manual-prompts-to-art-library.md).
   Retain every source variant in the inventory, classify its intended change,
   and record acceptance or exclusion; do not silently flatten all variants
   into the existing faithful-cleanup recipe.
@@ -832,7 +850,7 @@ entire taxonomy. Full migration, restored Gallery freshness and render
 comparison UI are assistant work. R37's exact N and R35's default profiles
 remain open; this message is not a numerical approval.
 
-- [ ] **P1 ai** R40 Prepare the bounded character-audition comparison after
+- **R40 [dropped 2026-12-03 by user decision; pilot-era review]** Prepare the bounded character-audition comparison after
   R33 and the migration recipe controls are available: preview exact sources,
   resolved profiles, job count and output lineage before queueing. Include
   both approved poses, control/design comparisons and direct-original Prime.
@@ -970,7 +988,7 @@ and lessons for Studies/later templates remain manual migration P1-P9, not
 silently replaced by the runner.
 
 This is the focused successor to generation exploration A8 in the
-[manual-action plan](2026-10-22-review-actions.md#oct-25-1734-gallery-driven-generation-exploration-a8).
+[manual-action plan](../../2026-10-22-review-actions.md#oct-25-1734-gallery-driven-generation-exploration-a8).
 That discussion and its raw words stay intact as rationale. This plan owns
 render requests, workspace isolation, input staging, execution receipts and
 generation results. It does not take over intake acceptance, identity matching,
@@ -1009,26 +1027,26 @@ legacy/manual path. Using a provisional source does not accept intake.
 
 ## Current machinery to reuse, not bypass
 
-- [Workflow configuration](../../workflows/workspaces.json) owns installed
+- [Workflow configuration](../../../../workflows/workspaces.json) owns installed
   workspace paths, engines and existing set homes. Existing defaults are
   hero-scoped; they are not per-person experiment state.
-- [Workflow materializer](../../tools/workflows/comfy_workflows.py) already
+- [Workflow materializer](../../../../tools/workflows/comfy_workflows.py) already
   handles production prompt patching, master selection and engine differences.
   The pilot's API adapter binds only one inspected frozen manual subgraph shape;
   it is not another production workflow generator or a universal UI converter.
   As shared migration lands, consume its validated exports rather than grow
   this temporary binding into a parallel template system.
-- [Prompt generator](../../tools/generators/gen_prompt.py) resolves identities,
+- [Prompt generator](../../../../tools/generators/gen_prompt.py) resolves identities,
   components and design profiles. Add a validated ephemeral reference context,
   not edits to Female's saved identity or shared hero `photos`/`inputs`.
-- [Input sync](../../tools/workflows/sync_inputs.py) is legacy basename discovery.
+- [Input sync](../../../../tools/workflows/sync_inputs.py) is legacy basename discovery.
   The new runner stages a verified explicit source; it must not search by
   basename or trust a pre-existing input file merely because the name exists.
 - Editable ST masters contain UI graphs/subgraphs. Derive and validate API
   exports for reviewed graph shapes, bound to master/export hashes. Retain
   editable UI job copies for manual inspection; do not submit UI JSON to `/prompt`
   or introduce an untested universal graph converter.
-- [Manual prompt migration](2026-10-22-manual-prompts-to-art-library.md) owns
+- [Manual prompt migration](../completed/2026-10-22-manual-prompts-to-art-library.md) owns
   `0_Edit`, revised Prime/Bare and token semantics. Its source text is not
   automatically accepted as a reusable reference recipe.
 
@@ -1116,7 +1134,7 @@ in a catalogue, including disabled entries with their blocking reason.
   before every render.
   The user's Oct 25, 21:36 suggestion makes Sovereign Females the first formal
   edit proving ground, analogous to the intake sandbox. The
-  [manual migration pilot](2026-10-22-manual-prompts-to-art-library.md#oct-25-2136-sovereign-females-as-the-formal-edit-pilot)
+  [manual migration pilot](../completed/2026-10-22-manual-prompts-to-art-library.md#oct-25-2136-sovereign-females-as-the-formal-edit-pilot)
   owns selecting/migrating a manual variant and gradual accepted rollout.
   The initial A-pose proof above is not a prerequisite to inventorying edits;
   choose the first executable pilot after the variant/input-role review.
@@ -1161,7 +1179,7 @@ Implemented launcher: `bin\render-reference.cmd`, a thin entry to one Python
 runner shared by GUI/service callers. Input freezing remains offline; separate
 explicit commands compile/stage supported graphs and submit bounded jobs.
 Operational examples and the current schema live in the
-[workflow runbook](../../workflows/README.md#offline-reference-rendering-foundation).
+[workflow runbook](../../../../workflows/README.md#offline-reference-rendering-foundation).
 
 ```bat
 rem Offline input evidence.
@@ -1317,19 +1335,19 @@ foundation approval does not authorize a whole-library run.
   Sovereign Females directory. Under overnight authority the pilot explicitly
   binds the actual misspelled root, recording it in compile/execution evidence;
   no rename, settings edit or server restart. Later Male/Animals names are undecided.
-- [ ] **P2 either** R1c Correct the workspace input-directory spelling during a
+- **R1c [transferred 2026-12-03 to WFP8]** Correct the workspace input-directory spelling during a
   deliberately stopped maintenance window, then re-probe/rebind future jobs.
   Preserve the pilot's historical mapping and staged input evidence.
-- [ ] **P1 ai** R2 Define request/resolved/receipt schemas, recipe capabilities,
+- **R2 [transferred 2026-12-03 to WFP8]** Define request/resolved/receipt schemas, recipe capabilities,
   appearance modes, root/domain binding and lifecycle; add validator tests before
   runtime. Request schema, frozen/compiled evidence checks, capability validation
   and execution receipts are implemented/tested for the pilot. Broader recipe
   appearance modes and permanent resolved/receipt schema contracts remain open.
   Preserve old defaults and stable source/identity semantics.
-- [ ] **P1 either** R3 Review the two proposed clothed A-pose profiles and
+- **R3 [dropped 2026-12-03 by user decision; pilot-era review]** Review the two proposed clothed A-pose profiles and
   their preserve/reset behavior from actual resolved prompts; approve the first
   recipe and sample sources. Manual migration owns shared template/token changes.
-- [ ] **P1 ai** R4 Implement offline preview/prepare/check and the thin launcher
+- **R4 [transferred 2026-12-03 to WFP8]** Implement offline preview/prepare/check and the thin launcher
   for render-ready jobs after R2/R3; R0a is the input-only subset. Clone job-owned
   UI workflows and explicitly stage workspace inputs. Register
   workspace job ownership and guard generic cleanup/pull/reset/deploy behavior.
@@ -1338,33 +1356,33 @@ foundation approval does not authorize a whole-library run.
   intentionally outside the legacy hero-home registry: generic explicit
   maintenance refuses it as unknown, default maintenance cannot select it.
   Formal ownership registration/maintenance integration remains open here.
-- [ ] **P1 ai** R5 Bind one reviewed Qwen API graph to its master, preflight
+- **R5 [transferred 2026-12-03 to WFP8]** Bind one reviewed Qwen API graph to its master, preflight
   endpoint/model/node capabilities, then implement explicit submit/status/collect
   and durable uncertain-submission recovery. Depend on R4 and verified R1 mapping;
   start with mocked transport and one explicitly approved real job. Binding,
   failure/uncertain/reconcile tests, scoped status/retention and four completed
   live outputs are implemented; user visual acceptance remains R6.
-- [ ] **P1 you** R6 Accept the bounded transport pilot: two selected sources,
+- **R6 [dropped 2026-12-03 by user decision; pilot-era review]** Accept the bounded transport pilot: two selected sources,
   four clothed edit jobs, controlled recorded seeds/settings and no cross-job
   input/result mixup. Inspect face/hair/eye/skin preservation, framing and
   hands/feet. The proposed second appearance profile still needs R3/R2 before
   a separate body-design comparison; this faithful-only pilot cannot prove it.
   A passed API transaction is not visual acceptance.
-- [ ] **P2 ai** R7 Add compatible female flow catalogue coverage and explicit
+- **R7 [transferred 2026-12-03 to WFP8]** Add compatible female flow catalogue coverage and explicit
   selected-result continuation after the pilot; inventory every unsupported
   entry with a reason. Four pilot modes and hash/provenance-verified retained
   continuation are implemented; broader catalogue remains open.
   Coordinate `0_Edit` with migration P4; do not alter `2b`.
-- [ ] **P2 ai** R8 Add Gallery export and read-only generation results through
+- **R8 [handed 2026-12-03 to the library stream via collaboration note]** Add Gallery export and read-only generation results through
   shared UI/data helpers after R4 receipts exist; submission stays CLI first.
   Cover assigned/unassigned/Artist provenance, stale sources and mobile navigation.
   Static export/results, People masthead and exact Photo Review deep links are
   implemented/tested; full fresh sandbox publication, Artist entry integration
   and real-page user acceptance remain open.
-- [ ] **P2 either** R9 Agree storage/backup/retention limits and safe run filing
+- **R9 [transferred 2026-12-03 to WFP8]** Agree storage/backup/retention limits and safe run filing
   before broader batches; then decide whether direct local-service execution is
   worthwhile. No automatic pruning, remote upload or server exposure.
-- [ ] **P3 either** R10 Extend to male/animal recipe profiles only after suitable
+- **R10 [transferred 2026-12-03 to WFP8]** Extend to male/animal recipe profiles only after suitable
   sources, algorithms and render acceptance; coordinate I26 metadata/discovery
   migration separately. Reuse the runner, not another engine or duplicated CLI.
 

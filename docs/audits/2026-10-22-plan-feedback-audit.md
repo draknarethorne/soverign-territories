@@ -90,7 +90,7 @@ Chat feedback is also preserved: protected cast rename and general protected
 manual-action unlock in the layout plan; pause/archival/context-preservation
 requests in the preserved reconciliation record. The complete latest all-plan
 and manual-prompt request is at the end of the active
-[migration plan](../plans/2026-10-22-manual-prompts-to-art-library.md).
+[migration plan](../plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md).
 Relocking staged actions remains
 undecided. No unavailable answer was turned into a silent cancellation policy.
 

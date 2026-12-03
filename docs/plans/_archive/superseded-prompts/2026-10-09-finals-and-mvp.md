@@ -1,10 +1,28 @@
 # 2026-10-09 plan: finals, candidates, source photos and the MVP scope
 
-**Status:** holding (Oct 30 scheduling; agreed scope and all open decisions remain)
+> **Superseded:** 2026-12-03 14:20:00 -06:00 (local offset recorded).
+> **Reason:** the finals, input-photo and video checks belong either to the
+> single source-driven workflow plan or to the roadmap; the remaining
+> optional ideas were dropped by the user.
+> **Successors:** [source-driven art pipeline plan](../../2026-12-03-source-driven-art-pipeline.md); its [transfer ledger](../../2026-12-03-source-driven-art-pipeline.md#transfer-ledger-2026-12-03) maps every task.
+> **Unfinished work:** I1, I2, 5b and the per-card photo steps -> WFI1; I3 -> WFP6;
+> 6.3b/6.5 -> WFP5; 8.7 and the `docs/mvp` recheck -> [roadmap and MVP data plan](../../2026-10-12-roadmap-and-mvp-data.md);
+> the contact-sheet helper, `_curated`/`_test` rearrangement, Git LFS watch,
+> 3.8, 7.3, 8.5 and 8.6 were dropped by user decision.
+> **Context:** input-photo procedure in the [original photos runbook](../../../art/original-photos.md); dispositions in the [consolidation audit](../../../audits/2026-12-03-workflow-plan-consolidation.md).
+> **Completion:** archival is not acceptance of finals or video output.
+
+**Status:** dropped (superseded; not completed)
+
+## Result
+
+Finals sorting, the video templates and most command folds described below
+were delivered earlier. Input selection, render checks and optional ideas
+were transferred or dropped as listed above. The text below is history.
 
 **Stream placement:** selected current inputs support M3; representative
 finals/video acceptance supports M6. Other scope stays M7 backlog in the
-[execution spine](2026-11-05-priority-reset.md#execution-spine).
+[execution spine](../../2026-11-05-priority-reset.md#execution-spine).
 Transfer only selected IDs before execution; old character lists are not
 automatic current input choices.
 
@@ -12,7 +30,7 @@ automatic current input choices.
 priority selection. Finals, video tests, source picks and command folds do not
 block the current sandbox install. Recheck current inputs; old hero lists are
 historical, not instructions to reapply cast choices.
-Plans follow the current [planning and feedback process](README.md): file/chat feedback becomes an agreed plan, this index lists plans, and finished plans are archived.
+Plans follow the current [planning and feedback process](../../README.md): file/chat feedback becomes an agreed plan, this index lists plans, and finished plans are archived.
 
 ## Review and questions: 2026-10-22 16:26 -05:00
 
@@ -23,20 +41,20 @@ No runtime acceptance is inferred from this documentation audit.
 Ask the user which current source/pick or render test to do next; unresolved
 CLI folds remain 6.3b/6.5, supported by the proposed CLI inventory.
 New prompt shape is owned by the
-[manual migration plan](2026-10-22-manual-prompts-to-art-library.md), not by an
+[manual migration plan](../completed/2026-10-22-manual-prompts-to-art-library.md), not by an
 obligatory old Prime/Bare comparison. Existing final inputs remain explicit.
 
 ### Inputs transferred from the Oct 12 Prime plan
 
-- [ ] **P1 you** I1 Recheck current Angel Primes inputs/renders after source
+- **[transferred 2026-12-03 to WFI1]** I1 Recheck current Angel Primes inputs/renders after source
   changes, resolving only currently missing Prime outputs. Old seven-name
   lists are historical. The four explicit Oct 19 cast replacements remain
   user choices, not an instruction to reapply them. Pick/re-render only when
   current status shows it is needed, then pull the chosen input. Share the
   current input/status inventory with existing 5b; don't execute it twice.
-- [ ] **P1 you** I2 Replace male Angel / `Male` placeholder photos with
+- **[transferred 2026-12-03 to WFI1]** I2 Replace male Angel / `Male` placeholder photos with
   chosen originals, normalize and explicitly select their workflow inputs.
-- [ ] **P2 either** I3 Inventory the two old installed-only Drakness
+- **[transferred 2026-12-03 to WFP6]** I3 Inventory the two old installed-only Drakness
   `X_Pose` MiniMax videos and Sovereign Dawn sample workflows with missing
   inputs. Ask whether to pull videos as curated or retire recoverably;
   resolve sample inputs. Separately decide whether `refresh` should include
@@ -115,15 +133,15 @@ Scenes and key shots come after. Promoting a new final for a slot archives the o
 
 ### Phase 1: source photos and picks (you, existing tools)
 
-- [x] Tooling built Oct 9: `bin\originals.cmd` keeps the photo library in step (names follow the folder an original is in, scaled copies are made, copies of removed originals move to `gallery_944x1104_org`) and re-points a chosen photo that was renamed (`inputs photos`). Guide: [docs/art/original-photos.md](../art/original-photos.md). Run on the whole library the same day: 28 originals renamed, 976 copies made at 944x1104, the previous scaled folders kept as `gallery_944x1104_org`,
+- [x] Tooling built Oct 9: `bin\originals.cmd` keeps the photo library in step (names follow the folder an original is in, scaled copies are made, copies of removed originals move to `gallery_944x1104_org`) and re-points a chosen photo that was renamed (`inputs photos`). Guide: [docs/art/original-photos.md](../../../art/original-photos.md). Run on the whole library the same day: 28 originals renamed, 976 copies made at 944x1104, the previous scaled folders kept as `gallery_944x1104_org`,
   11 angels' photos re-pointed.
-- [x] Likeness reorganisation ran Oct 9; enduring rationale is retained in the [curation contract](../art/likeness-curation-contract.md). Backup first (`B:\Soverign Territories\_backup`); sister and angel folders cleaned; Artists grouped into 20 people; `Prospects\Various` emptied; sisters checked around Drakness; 7 angels paired to their sisters by face and set in `workspaces.json` and the Angel Primes workflows; 3 angels kept for lack of a candidate. These are dated outcomes, not current counts or permissions.
+- [x] Likeness reorganisation ran Oct 9; enduring rationale is retained in the [curation contract](../../../art/likeness-curation-contract.md). Backup first (`B:\Soverign Territories\_backup`); sister and angel folders cleaned; Artists grouped into 20 people; `Prospects\Various` emptied; sisters checked around Drakness; 7 angels paired to their sisters by face and set in `workspaces.json` and the Angel Primes workflows; 3 angels kept for lack of a candidate. These are dated outcomes, not current counts or permissions.
 - [x] **P1 you** The Oct 9 pair audit and `pairs_final.png` are superseded by the Oct 19 library rebaseline. Review current post-run photo outcomes through R11 and current Angel-to-Prospect rankings through D10; do not use the old Draknoxa counts or candidate list.
 - [x] **P1 you** The original-photo procedure is consolidated into the top-tier-card selection below. The old count of 12 heroes without photos is an Oct 9 snapshot, not current state.
-- [ ] **P1 you** For each top-tier card (22 angels, 10 sisters, 10 bound heroes, 10 dragons), decide the original photo; batch results may replace some. After image-processing acceptance, use [supported maintenance and selected-input steps](../art/original-photos.md#deliberate-photo-maintenance), then `inputs set HERO --photo NAME` and `inputs reset --hero HERO` for an approved configured-library selection. Use `inputs photos --dry-run` for the missing-photo list; do not run legacy `originals` over prepared sandbox photos.
-- [ ] **P2 you** Set it in the workspace and run `inputs pull -w "<workspace>"` so it is written into `workspaces.json`.
-- [ ] **P2 you** Settle the identity JSON first, then re-run Prime and Bare in batches and pick; keep saving candidates until then.
-- [ ] **P3 ai** Optional (only if wanted): a contact-sheet helper that lists the source photos in use per hero, so the choice is easy to compare.
+- **[transferred 2026-12-03 to WFI1]** For each top-tier card (22 angels, 10 sisters, 10 bound heroes, 10 dragons), decide the original photo; batch results may replace some. After image-processing acceptance, use [supported maintenance and selected-input steps](../../../art/original-photos.md#deliberate-photo-maintenance), then `inputs set HERO --photo NAME` and `inputs reset --hero HERO` for an approved configured-library selection. Use `inputs photos --dry-run` for the missing-photo list; do not run legacy `originals` over prepared sandbox photos.
+- **[transferred 2026-12-03 to WFI1]** Set it in the workspace and run `inputs pull -w "<workspace>"` so it is written into `workspaces.json`.
+- **[transferred 2026-12-03 to WFI1]** Settle the identity JSON first, then re-run Prime and Bare in batches and pick; keep saving candidates until then.
+- **[dropped 2026-12-03 by user decision]** Optional (only if wanted): a contact-sheet helper that lists the source photos in use per hero, so the choice is easy to compare.
 
 ### Phase 2: candidate and final convention (tool change; built Oct 9 on the provisional D2 and D3)
 
@@ -149,15 +167,15 @@ Run in this order; each step previews first, and everything is recoverable (git 
 - [x] 3. `finals reclassify` again: 0 to move, 0 duplicates.
 - [x] 4. Applied on the live Angel Primes workspace (with your go-ahead, Oct 9): `finals sort -w "Angel Primes" --apply` moved the 72 numbered saves into `zz_Candidates/<female|male>/<Hero>/1_Alpha/...`; a second preview shows 0 to move and `pull` shows them already in the repo. `cleanup` and `tidy` previews are clean for every workspace (nothing to remove or move). Drakn Sisters, Drakness, Sovereign Dawn Series and Sovereign Territories had nothing to file.
 - [x] 5. Decided (Oct 9): keep the Drakn Sisters copy of `Drakness_Qwen_Alpha_2_Bare_Skin` (seed 517397163969845). It is in the repo; the Drakness workspace copy (seed 119517098111188) was backed up to `workflows/.sync/backup/20261009-125558/Drakness/` and replaced.
-- [ ] **P1 you** 5b. Recheck the current Angel Primes `status` after the selected-photo changes and resolve any remaining `inputs-changed (mixed)` workflows. The old 11-hero count is an Oct 9 snapshot. A placeholder `<Hero>_Qwen_Alpha_1_Prime_00000.png` means "not chosen yet"; nothing is overwritten, and `inputs reset` stops while inputs are unresolved.
+- **[transferred 2026-12-03 to WFI1]** 5b. Recheck the current Angel Primes `status` after the selected-photo changes and resolve any remaining `inputs-changed (mixed)` workflows. The old 11-hero count is an Oct 9 snapshot. A placeholder `<Hero>_Qwen_Alpha_1_Prime_00000.png` means "not chosen yet"; nothing is overwritten, and `inputs reset` stops while inputs are unresolved.
   When you settle a hero's Prime, record it with `finals promote NAME --use-as prime --apply` (Phase 3.4) or `inputs set HERO --prime NAME --apply`.
-- [ ] **P3 you** 6. Later rounds: `_curated` and `_test` in the repo are not rearranged (hand-written names); structure them only if a name resolves and you want it.
+- **[dropped 2026-12-03 by user decision]** 6. Later rounds: `_curated` and `_test` in the repo are not rearranged (hand-written names); structure them only if a name resolves and you want it.
 
 ### Phase 2c: a final keeps its image (built Oct 9, D3)
 
 - [x] `pull` (or `finals images --apply`) copies the render of every final into `assets/art/<set>/<Hero>/<phase>/<Hero>_<Engine>_<Stage>.png`; a newer final of the same stage replaces it (the old image goes to backup); candidates and shots never get an image (D6). `finals images` also reports the PNG total of `assets/art` for the size watch.
 - [x] A final can be any stage: `promote` and `status` do not limit it to the four slots.
-- [ ] **P3 either** Run it once the first finals exist, and watch the size; decide Git LFS only if it grows.
+- **[dropped 2026-12-03 by user decision]** Run it once the first finals exist, and watch the size; decide Git LFS only if it grows.
 
 ### Phase 3: finals feed the art data
 
@@ -178,7 +196,7 @@ ComfyUI refuses to promote it, so `make` sets the inner sampler's control to fix
 - [x] 3.5 Engines: a Qwen and a FireRed final of a stage each keep their own record, and the engine that feeds the next stage is simply the engine of the final you promote with `--use-as`, so no extra setting is needed: promote the FireRed Prime `--use-as prime` to test the FireRed chain.
 - [x] 3.6 Tests (Oct 9): record round trip, hand edits kept, `make` replay, record lookup, `--use-as` (a plain promote changes no default), todo smoke tests. Still to add if wanted: extra Load Image nodes surviving `inputs reset` (the code only touches the first, and was not changed).
 - [x] 3.7 Docs: workflows README (finals, record, images, `--use-as`), art README (`finals/`), help and launchers. tutorial-art.md is not changed yet.
-- [ ] **P3 you** 3.8 **Deferred (Oct 9, your call):** several input images belong to a next phase of artwork, only if scenes made as they are today do not give a good result.
+- **[dropped 2026-12-03 by user decision]** 3.8 **Deferred (Oct 9, your call):** several input images belong to a next phase of artwork, only if scenes made as they are today do not give a good result.
   It means rendering weapons, backgrounds and wardrobe individually instead of as part of a scene, so nothing here is built until you have been through the current process. What exists: the Qwen and FireRed subgraphs already accept three images (`image`, `image2`, `image3`; Flux has two Load Image nodes) but the generated workflows wire only one Load Image, and the tool only repoints the first.
   Today extra Load Image nodes you add by hand are left alone. If you want them generated, a card could list its inputs by role (background, person, wardrobe, weapon) and `make` would add and wire the nodes; decide after you have tried a few multi-image scenes by hand.
 
@@ -200,7 +218,7 @@ ComfyUI refuses to promote it, so `make` sets the inner sampler's control to fix
 - [x] STATUS: the element decision, O1 (answered), and the "Next work" list now say Darkness and Light first.
 - [x] `sovereign_dawn_codex.md` and `game-bible.md` staged-rollout text, and the `copilot-instructions.md` element line.
 - [x] `combat-calculation-spec.md`: Grass is recorded in the next cycle with Fire, Water and Earth; the MVP only needs the Light and Darkness duality.
-- [ ] **P3 ai** `docs/mvp/` and `deck-progression-rules.md` were checked: they only say "10 elements, cosmetic in the MVP", so nothing else needed changing. Re-check when the starter decks are rebuilt around Darkness and Light.
+- **[transferred 2026-12-03 to the roadmap and MVP data plan]** `docs/mvp/` and `deck-progression-rules.md` were checked: they only say "10 elements, cosmetic in the MVP", so nothing else needed changing. Re-check when the starter decks are rebuilt around Darkness and Light.
 - [x] Angels keep going in parallel as the test bed; no full Fire/Grass/Water/Earth deck in the MVP.
 
 ### Phase 6: step back on the command line (D7)
@@ -211,9 +229,9 @@ The zz_ ideas (candidates, shots, curated, finals, test) all still hold; the que
 - [x] 6.2 Answers (Oct 9): C1 yes, preview by default everywhere with `--apply` (the launchers add `--apply`, so your habits do not change); C2 left to me (I chose the launcher changes below); C3 one `audit` front door (my recommendation: it lists what exists and runs the cheap checks, and the old `*-audit` launchers keep working); C4 yes, `inputs` as actions; C5 yes, `status` shows candidates and finals.
 - [x] 6.3 Built Oct 9, and the old switches removed (you chose to break old habits): every changing command previews unless `--apply` (`--dry-run` always previews); `deploy --include curated,shots,tests,staged,finals` and `--mode patch|new|existing|overwrite` (replace 8 switches); `pull --only shots|templates|finals` (replaces 2); `inputs status|pull|reset|fix|set HERO` (replaces 5 flags); `status` lists candidates and finals;
   `setup` uses the new spellings; `bin\audit.cmd NAME|all`; the launchers add `--apply` and the shots, curated and templates ones use the new options. Tests: `test_cli_surface.py` (9) plus the 47 existing ones, updated to the new spellings (the old switches are rejected, tested).
-- [ ] **P3 you** 6.3b Not done on purpose (needs a separate decision): folding `tidy`, `finals sort` and `finals reclassify` into one `tidy` (`tidy --repo`), folding `list` into `status`, and removing the `--class` flag in favour of `--stage scene|studio`.
+- **[transferred 2026-12-03 to WFP5]** 6.3b Not done on purpose (needs a separate decision): folding `tidy`, `finals sort` and `finals reclassify` into one `tidy` (`tidy --repo`), folding `list` into `status`, and removing the `--class` flag in favour of `--stage scene|studio`.
 - [x] 6.4 `bin\help.cmd` and `workflows/README.md` describe the new spellings (a note at the top explains preview-by-default and the replacements).
-- [ ] **P3 you** 6.5 After a few weeks, remove the forwarders you no longer type.
+- **[transferred 2026-12-03 to WFP5]** 6.5 After a few weeks, remove the forwarders you no longer type.
 
 ### Phase 7: image and video sizes (added Oct 9, you raised it)
 
@@ -232,26 +250,26 @@ Stills should keep the standard size (`workspaces.json` `standardSize`, 944x1104
 - [x] 7.2 Fix: `tools/workflows/align_templates.py` sets the resize nodes of the repo templates; `make` applies the same policy to every edit workflow it builds or refreshes; `deploy` applies it to the workflows a workspace already holds (prompt, seed and input untouched, a backup first). Run on all five workspaces: 1,593 FireRed workflows refreshed; Qwen workflows needed nothing.
   **Correction (same day):** my first pass used 1.042176, counting a megapixel as 1,000,000; ComfyUI counts 1024 x 1024, which would have made FireRed 967x1130. It is corrected to 0.993896 and re-applied everywhere (the check below now tests the real arithmetic).
   `test_templates.py` fails if a template pulled back from a workspace undoes it (then run `align_templates.py --apply`).
-- [ ] **P1 you** 7.3 Yours: render one FireRed Bare or scene from a 944x1104 input and confirm the output is 944x1104. Flux is not used by `make`, so only check it if you use it by hand. If a size is still off, tell me which template.
+- **[dropped 2026-12-03 by user decision]** 7.3 Yours: render one FireRed Bare or scene from a 944x1104 input and confirm the output is 944x1104. Flux is not used by `make`, so only check it if you use it by hand. If a size is still off, tell me which template.
 - 7.4 Note: the FireRed brand workflows in Sovereign Territories came from the same edit template and also moved from 1.0 MP to 0.993896 MP (about 5% fewer pixels than before, since 1 MP is 1,048,576); harmless, and brand plates are set by their own prompts.
 - 7.5 Video size and duration moved to Phase 8 (built; try the two templates).
 
 ### Phase 8: video (added Oct 9, you raised it; the new iv2 template)
 
-Full analysis: [docs/art/minimax-h3-video-templates.md](../art/minimax-h3-video-templates.md). In short: our old `ST6_MiniMax_Video` was the older image-to-video template, not the r2v; the iv2 you saved is its newer version. The old one is archived as `workflows/_archive/ST6_MiniMax_Video_legacy.json`.
+Full analysis: [docs/art/minimax-h3-video-templates.md](../../../art/minimax-h3-video-templates.md). In short: our old `ST6_MiniMax_Video` was the older image-to-video template, not the r2v; the iv2 you saved is its newer version. The old one is archived as `workflows/_archive/ST6_MiniMax_Video_legacy.json`.
 
 - [x] 8.1 Analysis (Oct 9): ST6 against iv2 (a `ResolutionSelector`, landscape 1344x768 and 5 s defaults, turbo off, the int8 video VAE which is not installed, a cleaner outer node, notes, and two unconnected helper nodes that could read the size from the image); the node source for the constraints; the r2v for later.
 - [x] 8.2 The finding that matters: `MiniMaxH3ImageToVideo` takes sizes in steps of 32 and **stretches the first frame to the canvas**. Our default 640x960 (2:3) against 944x1104 stills (0.855) squeezed the picture by about 22%. `ResolutionSelector` has no aspect near 0.855 (nearest 3:4 = 12% off). Our 944x1104 is not a multiple of 32, so a clip that keeps the still's shape needs its own size: 928x1088 (0.853) at 0.95 MP.
 - [x] 8.3 Decided (you delegated it; the videos are for Facebook reels): two templates instead of one, picked by the card's `format`. `ST6_MiniMax_Reel` (default): 9:16, 640x1152, the still cover-cropped to it. `ST6_MiniMax_Match`: the still's shape, 928x1088 for a 944x1104 still. Both: 8 s, turbo on, the video VAE we have installed (fp16). The iv2's int8 video VAE is not needed.
 - [x] 8.4 Built: `tools/workflows/video_templates.py` (builds both from the legacy template and checks the links), `video_template()` and `set_video` in `comfy_workflows.py` (a wired width or height is left alone), a `Format:` header in the video prompts, the card `size` field retired (the title and key-art clips use `"format": "match"`), `tools/workflows/test_video_templates.py`.
   All 102 video prompts and workflows regenerated and deployed over the existing ones in the four workspaces that hold them (the two stale `X_Pose` Drakness copies in the repo were dropped; the workspaces still have them under `7_Video/poses`).
-- [ ] **P1 you** 8.5 Yours: open one clip from each template in ComfyUI (I could not open them here), run it, and check it is not squeezed and the reel crop frames the hero. Tell me what to change: the megapixels, the length, turbo off, or the crop.
-- [ ] **P3 you** 8.6 Later, with the multi-image phase (3.8): test the r2v (reference to video) with a background, a Bare_Skin image and armor as separate references.
-- [ ] **P3 you** 8.7 Later (backlog): game animation and animated cards. A different approach from the reels: PNG sequences that Unity plays, not MiniMax clips. Listed in STATUS Deferred.
+- **[dropped 2026-12-03 by user decision]** 8.5 Yours: open one clip from each template in ComfyUI (I could not open them here), run it, and check it is not squeezed and the reel crop frames the hero. Tell me what to change: the megapixels, the length, turbo off, or the crop.
+- **[dropped 2026-12-03 by user decision]** 8.6 Later, with the multi-image phase (3.8): test the r2v (reference to video) with a background, a Bare_Skin image and armor as separate references.
+- **[transferred 2026-12-03 to the roadmap and MVP data plan]** 8.7 Later (backlog): game animation and animated cards. A different approach from the reels: PNG sequences that Unity plays, not MiniMax clips. Listed in STATUS Deferred.
 
 ## The daily pattern (my view)
 
-The [plans README](README.md) owns the current intake, lifecycle and hygiene
+The [plans README](../../README.md) owns the current intake, lifecycle and hygiene
 rules. It supersedes this plan's original tmp-only draft, STATUS-listing and
 finished-plan retention proposal. Raw feedback is now kept safely in
 `feedback/` until verified incorporation; direct chat feedback is captured too.

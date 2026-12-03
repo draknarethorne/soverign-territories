@@ -663,7 +663,7 @@ approved reversible installation, not more preparation.
 ## Oct 26 late: fresh all-input retry in progress
 
 The renewed end-to-end authorization is preserved in the
-[rendering owner](2026-10-25-reference-rendering.md#oct-26-2312-continuation-finish-the-whole-pipeline).
+[rendering owner](_archive/superseded-prompts/2026-10-25-reference-rendering.md#oct-26-2312-continuation-finish-the-whole-pipeline).
 Started a **new** intake-only run
 `Working\_sandbox-state\clean-rebase-20261027-full-intake` after its read-only
 preview: 2,741 outcomes, 74 newer-byte replacements, 41 additions; about

@@ -7,13 +7,15 @@
   `5814fb1921d88816124af31a6d00ff05728ef6b5`.
 - **Delivery at creation:** local handoff; the next session had not yet acknowledged it.
   It does not change task ownership or grant new execution authority.
+- **Dec 3 update:** the workflow plan named below is archived; open workflow
+  work is owned by the [source-driven art pipeline plan](../../plans/2026-12-03-source-driven-art-pipeline.md).
 
 ## Recipient continuation - Nov 23
 
 The successor Beacon (`agent-c67234b7d95a`) read this handoff. The user
 prioritized the revised source-first `0_Edit`/`1_Alpha` plan and will prepare
 the current curated workflows on this machine. The existing
-[workflow plan](../../plans/2026-10-22-manual-prompts-to-art-library.md#source-first-reset-and-priorities)
+[workflow plan](../../plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md#source-first-reset-and-priorities)
 records the agreed phase direction, raw feedback, remaining source/approval
 gates and the intended first Drakness static pilot for user verification.
 No new workflow, workspace deployment or render has been performed.
@@ -46,7 +48,7 @@ generated-image lineage need coordination, not duplicate implementations.
 
 1. Read the current checkpoint in [status](../../STATUS.md), the current
    Queue focus and WF1 in the [execution spine](../../plans/2026-11-05-priority-reset.md#execution-spine),
-   and the [Nov 23 workflow direction](../../plans/2026-10-22-manual-prompts-to-art-library.md#nov-23-beacon-workflow-planning-companion).
+   and the [Nov 23 workflow direction](../../plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md#nov-23-beacon-workflow-planning-companion).
    Read the [workflow runbook](../../../workflows/README.md) and
    [art-data reference](../../../data/art/README.md) as needed. Use bounded
    sections rather than loading the full likeness history.
@@ -93,5 +95,5 @@ reconcile any later changes rather than overwrite them with this snapshot.
 | --- | ---: | --- |
 | [Status](../../STATUS.md) | 344724 | `29060a19a054c567c2d54b26325bcb4fcc31bf89598ff49928e6dc4c50bd6e16` |
 | [Execution spine](../../plans/2026-11-05-priority-reset.md) | 235110 | `7cd4eb6ac69919d0be9edd65b25226ec197999d98ab19e0ed26d3d52ebf09a43` |
-| [Workflow plan](../../plans/2026-10-22-manual-prompts-to-art-library.md) | 58279 | `64afaa60567908655c66ba5a643daf97ff8c466f34084ea88d4f66d04f9b5a3c` |
+| [Workflow plan](../../plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md) | 58279 | `64afaa60567908655c66ba5a643daf97ff8c466f34084ea88d4f66d04f9b5a3c` |
 | [Workflow runbook](../../../workflows/README.md) | 68848 | `826ac55f80a2f183f1fadce4eafec949d6caa12df89a061c72fb96a05feb3999` |

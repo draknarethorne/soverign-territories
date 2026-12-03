@@ -83,8 +83,10 @@ UI graph converter or completed template migration.
 `probe` checks a local server read-only. No command changes Female defaults,
 cast identities or source photos. The separately explicit `manual-prefixes`
 command backs up and corrects inherited output prefixes in this clone only.
-The [rendering plan](../docs/plans/2026-10-25-reference-rendering.md) owns the
-remaining capability, workspace/server and Gallery integration gates.
+The [source-driven art pipeline plan](../docs/plans/2026-12-03-source-driven-art-pipeline.md) (WFP8) owns the
+remaining rendering capability and workspace/server gates; Gallery integration
+belongs to the library stream. The archived
+[rendering plan](../docs/plans/_archive/superseded-prompts/2026-10-25-reference-rendering.md) holds the pilot history.
 Sovereign Females is registered as the generic Female home. The reference
 runner still owns its `Reference` paths, which the generic workspace index
 excludes; registering the workspace does not authorize edits to those jobs.
@@ -103,8 +105,9 @@ is skipped until installed and explicitly activated. The obsolete 40-file Male
 clone was removed from Sovereign Females after comparison and a verified local
 backup. The Female setup preview also proposes copying 34 historical candidates;
 review that selection separately before applying setup.
-The [migration plan](../docs/plans/2026-10-22-manual-prompts-to-art-library.md#nov-25-generic-namespace-simplification)
-records the workspace relocation and remaining gates.
+The archived [migration plan](../docs/plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md#nov-25-generic-namespace-simplification)
+records the workspace relocation; remaining gates are in the
+[source-driven art pipeline plan](../docs/plans/2026-12-03-source-driven-art-pipeline.md).
 The generic Prime audition is a first-shot workflow, not an automatically
 selected final; promote a chosen result explicitly before using it as a
 downstream input. The prompt cleanup command retains registered reference

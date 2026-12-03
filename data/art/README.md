@@ -1193,13 +1193,162 @@ replace each affected policy explicitly: for example, a held item may require
 both `edit_task` and `result`, and a new background may also require replacing
 source-scenery instructions in those slots. Replacement does not silently
 alter other controls.
-These repository selections have not yet been regenerated, installed or
-visually accepted; regression and remaining reconciliation gates are tracked
-in the [workflow plan](../../docs/plans/2026-10-22-manual-prompts-to-art-library.md#dec-1-edit-series-consistency-review).
-
 These controls do not implement per-job GUI physique/hair overrides or imply
 a visual-quality approval. See [shared execution recipes](../../workflows/README.md#shared-clothed-edit-recipes)
 for the generation commands and runtime graph/settings boundary.
+
+These selections were regenerated and deployed on Dec 3; visual acceptance
+remains open. The agreed series rules follow.
+
+#### Edit series decisions (Dec 1)
+
+User decisions from the Dec 1 Edit series review, moved here from the archived
+manual prompts plan. Selection is not proof of rendered results; visual
+acceptance is tracked in the [source-driven art pipeline plan](../../docs/plans/2026-12-03-source-driven-art-pipeline.md).
+
+- **Basic:** focus on the character's hair color, eyes, skin and bust without
+  applying the broader body/figure aspects intended for `1_Prime`. Edit
+  should not totally transform the person in the incoming image. Preserve
+  facial likeness as requested for all Edit variants. Apply this definition
+  across families while respecting appropriate character and input context;
+  handling of identities with adaptive appearance remains a decision.
+- **Background Basic follow-up:** the user reports that bust is not being
+  applied as intended. The sampled generic, Angelica and Drakness cards select
+  `figure-bust`, but that piece describes a general figure rather than the
+  character's specific bust. Check the full identity-to-prompt path and
+  conflicts, then compare renders; do not treat selection as proof of the
+  desired output. Existing Basic recipes also need their Prime-frame/body
+  selection reviewed against the agreed scope.
+- **Enhance:** add more of the character's figure and characteristics that
+  would otherwise be introduced in `1_Alpha`. Background, Cleanup and
+  Enhance variants should preserve the incoming pose; if framing is expanded,
+  continue that same pose rather than substituting a generic or new pose.
+  Their respective backdrop and cleanup operations still follow each series'
+  stated purpose. For `-enhance` and `-plus`, use the character's full
+  figure details for both female and male characters, rather than only a
+  generic bust and character frame.
+- **Character-specific figure:** the generic female set may use a generic
+  figure; named characters should use their own body art files. Trace how
+  those data resolve into the prompts rather than assuming a selected generic
+  component supplies character-specific features. Respect Basic's narrower
+  attribute scope even when sourcing those features from character data.
+- **Generic versus named consistency:** generic Female intentionally derives
+  hair, eyes and skin from the incoming image, while named identities provide
+  their own values. Keep that distinction, but align the variant purposes:
+  the sampled generic Background Basic currently adds a generic body and bust,
+  and all 32 sampled named Background Basic cards select an identity frame.
+  Basic should instead select the appropriate identity bust or chest without
+  the broader frame. The hand-curated identities remain unchanged.
+- **Male Bust equivalent:** provide a chest-only counterpart sourced from
+  the male character's own art data. Existing `-frame` workflows are
+  frame-focused alternatives, not chest-only equivalents; preserve them
+  unless their disposition is separately approved. The user also wants male
+  figure enhancement at the same level as female figure enhancement, in
+  parallel rather than with a reduced scope.
+- **Full versus Full Enhance:** plain `edit-full` extends the incoming image
+  into a head-to-toe view, including from a headshot, without applying
+  character characteristics. Expand the background and infer a pose
+  consistent with the visible source rather than imposing an unrelated
+  pose. Full Enhance is a distinct variant that adds character enhancements.
+  The user reports that the current Full result does not yet meet this
+  intent; assess selected components and rendered behavior separately.
+- **Unsuffixed versus suffixed:** standard unsuffixed Background, Cleanup and
+  Full preserve the incoming person's characteristics. Suffixed variants
+  apply selected character characteristics incrementally, according to
+  their level, rather than unconditionally preserving source appearance.
+  Custom remains user-directed. Character-specific selections should be
+  sourced from that character's art data, not a generic stand-in.
+- **Enhance clothing purpose:** Enhance also develops a more contoured outfit
+  and can change or remove outerwear to show more of the figure, while keeping
+  the incoming pose and extending the existing scenery. Standard Enhance
+  preserves the incoming person's characteristics while adapting the outfit;
+  its suffixed variants add their respective character characteristics. The
+  outfit policies still need design and review.
+- **Pose outfit:** the Pose series changes to its selected pose, retains the
+  existing background, applies character enhancements and uses the same
+  contoured-outfit/outerwear adaptation as Enhance.
+- **Custom controls:** each Edit series needs a predefined `-custom` with
+  suitable editable placeholder JSON pieces. A custom policy may append or
+  replace as appropriate; make its selected mode and purpose clear. Use
+  replacement when the intent is to override a default, not append a
+  conflicting instruction. When no override is supplied, retain the default.
+  Interesting examples such as holding a coffee cup or wine glass must not
+  conflict with default clear-hands or prop-removal instructions. Test each
+  control and replacement of its corresponding negative independently,
+  without altering unrelated workflows.
+- **Custom cross-slot conflicts:** the user selected explicit replacement of
+  each relevant Custom control rather than automatic changes to other controls.
+  For a held item, replace both task and result where both clear props; for a
+  different setting, also replace any task or result that requires source
+  scenery. Unchanged controls retain their selected defaults.
+- **Plus outfit:** use Plus across the families to give a clearer view of
+  the enhanced character while retaining the source context and pose, with
+  each family handling its own background/environment. Use a standard
+  two-piece string bikini for female characters and an appropriate equivalent
+  for male characters, reusing the existing outfit's fabric rather than
+  inventing new fabric. This differs from the contoured-outfit and outerwear
+  changes used by the other Enhance variants. If only a shoulder or small
+  amount of fabric is visible, use its color as a cue. If no fabric is
+  visible, allow the model to choose rather than forcing an invented source.
+- **Azaline appearance:** use her existing listed character palette in
+  suffixed variants: black hair with a blue-steel sheen, pale steel-blue
+  eyes and a fair neutral-cool complexion; unsuffixed variants continue to
+  preserve source appearance. The later data-ownership clarification means
+  her hand-curated identity and conflicting note must not be edited here.
+- **Other adaptive Angel Primes:** apply the same rule to the 19 other
+  Angel Prime art files with that adaptive note: use each character's listed
+  colors in suffixed variants, while preserving source appearance in
+  unsuffixed variants. Leave the hand-curated notes and identity data intact;
+  surface the note conflict and any missing or ambiguous values.
+- **Hand-curated data ownership:** character art identities and other
+  pre-existing hand-curated JSON are user-maintained. Do not edit them or
+  copy their descriptions into new JSON; build and maintain the assembly
+  framework and allow the existing data to flow through it. The user rejected
+  duplicating figure descriptions into Edit-specific data.
+- **Character fields clarification:** use the existing character fields
+  through the framework, even when a field combines details. The user owns
+  curating those fields; new framework data must not copy their descriptions
+  or add those details. Do not silently filter existing character data or
+  substitute a generic description.
+- **Non-explicit outfit adaptation:** the user approved updating the previous
+  exclusion of clothing removal from real-person photo workflows for
+  non-explicit outfit adaptations. The requested changes include fitting
+  clothing, removing an outer jacket, and adapting existing fabric into the
+  Plus outfit. New framework data should not add explicit anatomical
+  descriptions; existing user-curated identity fields flow through as clarified
+  above. This does not claim existing prompts or installed workflows have changed.
+- **Positive outfit wording:** describe the desired final garment and how it
+  derives from the incoming outfit's visible fabric and color, rather than
+  emphasizing removal. For example, specify the intended two-piece style and
+  source fabric so the model need not choose an unrelated color. The existing
+  same-fabric two-piece piece is the starting point; extend this approach to
+  other selected clothing options, including the approved Deluxe directions.
+  Apply the previously agreed fallback when no fabric is visible.
+
+#### Deluxe starting direction (approved)
+
+Keep the existing bedroom pose choices and custom controls; apply full
+character enhancements and preserve facial identity, while deliberately
+changing the pose. Use visible source fabric as an outfit cue and source
+scenery, time-of-day and lighting as setting cues where available. Do not
+pretend that an unseen detail is known. Each pose has a distinct wardrobe
+direction, with an appropriate equivalent for different characters:
+
+| Existing pose group | Proposed outfit/setting direction |
+| --- | --- |
+| Seated upright | Casual indoor clothing; source-informed bedroom. |
+| Seated edge | Morning-style robe; bedroom light informed by the source. |
+| Resting | Sleepwear; calm bedroom setting. |
+| Side resting | A coordinated sleepwear set; softer bedroom setting. |
+| Side propped | Relaxed indoor clothing; source-informed window/view. |
+| Reclining | An evening robe or gown; source-informed room and light. |
+| Resting propped | Comfortable lounge clothing; source-informed room. |
+| Relaxed edge | A summer-weight or swimwear option when the scene fits. |
+
+These are approved starting directions, not fixed time-of-day claims or a
+decision to add new workflow variants. Check actual active pose inventory and
+reusable pieces before implementation; allow the custom controls to override
+defaults.
 
 Every studio-backdrop stage uses the **same** studio eyes and makeup, so a full-body shot and the close-up agree.
 Glow is only ever added in `scene` stages.

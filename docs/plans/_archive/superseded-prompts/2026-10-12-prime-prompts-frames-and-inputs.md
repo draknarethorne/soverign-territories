@@ -19,15 +19,15 @@ marked transferred, not checked off as implemented.
 
 | Source item | Live owner | Destination / disposition |
 | --- | --- | --- |
-| T2 | [2026-10-22-manual-prompts-to-art-library.md](../../2026-10-22-manual-prompts-to-art-library.md) | P2/P4/P5/P7 |
-| T4 | [2026-10-22-manual-prompts-to-art-library.md](../../2026-10-22-manual-prompts-to-art-library.md) | P5/P6 |
-| T5 | [2026-10-09-finals-and-mvp.md](../../2026-10-09-finals-and-mvp.md) | I1 |
-| T6 | [2026-10-09-finals-and-mvp.md](../../2026-10-09-finals-and-mvp.md) | I2 |
-| T7 | [2026-10-09-finals-and-mvp.md](../../2026-10-09-finals-and-mvp.md) | I3 |
-| T9 | [2026-10-22-manual-prompts-to-art-library.md](../../2026-10-22-manual-prompts-to-art-library.md) | P2/P7 |
+| T2 | [2026-10-22-manual-prompts-to-art-library.md](../completed/2026-10-22-manual-prompts-to-art-library.md) | P2/P4/P5/P7 |
+| T4 | [2026-10-22-manual-prompts-to-art-library.md](../completed/2026-10-22-manual-prompts-to-art-library.md) | P5/P6 |
+| T5 | [2026-10-09-finals-and-mvp.md](2026-10-09-finals-and-mvp.md) | I1 |
+| T6 | [2026-10-09-finals-and-mvp.md](2026-10-09-finals-and-mvp.md) | I2 |
+| T7 | [2026-10-09-finals-and-mvp.md](2026-10-09-finals-and-mvp.md) | I3 |
+| T9 | [2026-10-22-manual-prompts-to-art-library.md](../completed/2026-10-22-manual-prompts-to-art-library.md) | P2/P7 |
 | L4 | [2026-10-22-library-upkeep.md](../../2026-10-22-library-upkeep.md) | U3 |
 | L7 | [2026-10-22-library-upkeep.md](../../2026-10-22-library-upkeep.md) | U4 |
-| T11 | [2026-10-22-manual-prompts-to-art-library.md](../../2026-10-22-manual-prompts-to-art-library.md) | P9 |
+| T11 | [2026-10-22-manual-prompts-to-art-library.md](../completed/2026-10-22-manual-prompts-to-art-library.md) | P9 |
 
 ## Result of reconciliation
 

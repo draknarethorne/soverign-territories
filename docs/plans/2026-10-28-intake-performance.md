@@ -2132,7 +2132,7 @@ This already has owners, so no new structure is invented here:
   [gallery review layout](2026-10-22-gallery-review-layout.md) (safe run
   inventory and pruning with dependency checks). The preparation history links
   into these runs, so nothing can be deleted until L20 defines the keep rules.
-- ComfyUI outputs: **R9** in [reference rendering](2026-10-25-reference-rendering.md)
+- ComfyUI outputs: **WFP8** (formerly R9) in the [source-driven art pipeline plan](2026-12-03-source-driven-art-pipeline.md)
   (storage, backup and retention limits, safe run filing).
 
 - [x] **P2 you** T4 Sandbox retention is now owned by storage S10: keep the

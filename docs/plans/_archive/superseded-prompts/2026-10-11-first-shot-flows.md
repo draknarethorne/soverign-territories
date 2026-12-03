@@ -19,8 +19,8 @@ marked transferred, not checked off as implemented.
 
 | Source item | Live owner | Destination / disposition |
 | --- | --- | --- |
-| E6 | [2026-10-22-manual-prompts-to-art-library.md](../../2026-10-22-manual-prompts-to-art-library.md) | P1/P5/P6 |
-| E7 | [2026-10-22-manual-prompts-to-art-library.md](../../2026-10-22-manual-prompts-to-art-library.md) | P8/P9 |
+| E6 | [2026-10-22-manual-prompts-to-art-library.md](../completed/2026-10-22-manual-prompts-to-art-library.md) | P1/P5/P6 |
+| E7 | [2026-10-22-manual-prompts-to-art-library.md](../completed/2026-10-22-manual-prompts-to-art-library.md) | P8/P9 |
 
 ## Result of reconciliation
 

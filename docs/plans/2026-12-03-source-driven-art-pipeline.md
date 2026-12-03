@@ -1,10 +1,19 @@
 # 2026-12-03: source-driven art and animation pipeline
 
-**Status:** proposed; review pending. Not in the execution queue until the
-[consolidation audit](../audits/2026-12-03-workflow-plan-consolidation.md)
-decisions are agreed and applied. Until then the
-[manual prompts plan](2026-10-22-manual-prompts-to-art-library.md) and its
-[workflow-placement sheet](workflow-placement/README.md) remain the owners.
+**Status:** active (sole plan for workflow, template, prompt generation,
+deployment and on-demand rendering work)
+
+**Queue focus:** WFP0, WFP1
+
+**Stream:** the workflow stream. Library, likeness, Gallery and intake work
+belong to the library stream's own active plan. This plan replaced the
+manual prompts, workflow-placement, CLI simplification, finals and
+reference rendering plans on 2026-12-03; every unfinished task from them
+has a disposition in the
+[transfer ledger](#transfer-ledger-2026-12-03) and the
+[consolidation audit](../audits/2026-12-03-workflow-plan-consolidation.md).
+New workflow-area ideas join this plan as backlog; they do not start a
+parallel plan.
 
 **Design:** the [art workflow generation design](../design/art-workflow-generation.md)
 owns target behavior, exceptions, failure cases and acceptance scenarios.
@@ -43,8 +52,9 @@ progress and phase timings are part of each phase, not a later add-on.
   receipts and selected inputs.
 - Each workspace migration and publication needs its own preview and
   approval. Tests and previews are not human acceptance.
-- On-request named jobs keep using reference rendering's R44 path builder;
-  this plan does not create a competing output convention.
+- On-demand rendering (phase 8) adopts this plan's naming and prefix rules
+  with its own top-level rendering folder; there is one output convention,
+  not a competing R44 policy.
 - Library, likeness, Gallery and intake work belong to Harbor's owners.
 
 ## Implementation phases and gates
@@ -63,6 +73,7 @@ still requires the relevant user approval.
 | 5. Automation and removal | WFP5 | Implement the approved enabled trigger, catch-up and dependency handling; retire obsolete placement-only branches, configuration and files after consumer migration. Update help/runbooks and verify the removal ledger and focused regressions. |
 | 6. Migration review | WFP6 | Preview prompt migration, adoption and exact per-workspace changes, collisions, prefix differences, recovery and known orphan candidates. Obtain separate approval for each migration/publication scope; retain protected/manual work. |
 | 7. Rollout and acceptance | WFP7 | Apply only separately approved batches, verify actual paths, logs, receipts, backups and no-op reruns, then obtain the user's visual/operational review. Record unresolved exceptions and measured results without claiming unmeasured speedups. |
+| 8. On-demand rendering and inputs | WFP8, WFI1 | Start by agreeing the rendering naming/folder contract with the user; then rebuild Gallery-selected render jobs on the shared naming, prefix and manifest rules. Hero input photo selection (WFI1) follows organized workspaces. |
 
 WFP4 and WFP5 span phases because each owns a coherent existing task; the
 phase gates separate their generation, reconciliation and automation slices.
@@ -107,6 +118,7 @@ benchmark, unattended writer or workspace migration.
   collision and per-workspace inventories, including exact adoption
   candidates and incomplete reference coverage. Produce a read-only
   migration/compatibility proposal; preserve character and assembly wording.
+  Absorbs manual P19's workspace inventory and old-to-new collision map.
 - [ ] **P1 ai** WFP3 After design approval, specify the source/path and
   identity contract and update schema/validation before code. Preserve
   existing names, reference checks and semantic stage/input rules; remove
@@ -135,20 +147,70 @@ benchmark, unattended writer or workspace migration.
   branches, entries and files without deleting unrelated live settings; close
   the removal ledger and update supported launcher help and runbooks. Test
   visible progress, partial failure, timing and read-only preview behavior.
+  Absorbs manual P9 (tutorials, template references, help and downstream
+  input roles; confirm old alternate Prime-B work is obsolete without
+  silently replacing input picks) and finals 6.3b/6.5: propose folding
+  `tidy`, `finals sort` and `finals reclassify` into one `tidy`, `list`
+  into `status`, `--class` into `--stage scene|studio`, and removing
+  forwarders that are no longer typed. Command removals need user approval.
 - [ ] **P1 either** WFP6 Review the one-time prompt-storage migration and
   exact workspace reconciliation, bootstrap adoption evidence, collisions,
   source references, backup receipts and rollback. Inventory Angel Primes
   first, then each additional affected workspace. Preview the 80 Angel Primes
   `NeutralBase` orphans and stale repo copies separately; retain both
-  Angelica exceptions. **Gate:** explicit scope and apply approval; no
+  Angelica exceptions. Absorbs manual P19's per-workspace conflicts,
+  WFR1's Sovereign Females publication residual, WFA1's legacy generated
+  Prime prompt compatibility transition, and finals I3: the two old
+  installed-only Drakness `X_Pose` MiniMax videos (pull as curated or retire
+  recoverably, user's choice) and Sovereign Dawn sample workflows with
+  missing inputs. **Gate:** explicit scope and apply approval; no
   unreviewed orphan deletion or workspace writes.
 - [ ] **P1 either** WFP7 After separately authorized migration/publication,
   verify actual physical paths, graph inputs, image prefixes, backups and
   idempotent rerun in each selected workspace. The user then inspects and
   tests the organized workspaces. Record actual acceptance and unresolved
   exceptions; tests or previews alone are not human acceptance.
+- [ ] **P2 either** WFP8 On-demand rendering on the shared rules. Begin with
+  a user review of the rendering naming and folder contract: workflows and
+  outputs follow this plan's naming structure under a separate top-level
+  rendering folder, instead of photo IDs embedded in names. Then rebuild
+  Gallery-selected render jobs on the shared prefix rule and deployment
+  manifest, so there is one naming system and one ownership record. Existing
+  pilot outputs, receipts and legacy `reference/<person>/...` and
+  `person-first-v2` paths stay readable and are never renamed. **Gate:**
+  WFP7 and the user's phase 8 contract decision. Consolidated requirements
+  from reference rendering (recorded so nothing depends on the archive):
+  - R44: route by verified category/person from request context, never by
+    parsing display names; define loose Various placement and a stable
+    label for unassigned sources; freeze context and source lineage in the
+    receipt; handle same-name identities, slug collisions, path length,
+    repeated runs and versioned policy.
+  - R2/R4: request, resolved and receipt schemas with validator tests;
+    offline preview/prepare/check through one thin launcher; job-owned
+    workflow clones and explicit input staging, registered in the shared
+    manifest so cleanup, pull, reset and deploy cannot touch them.
+  - R5: API binding with endpoint/model/node preflight, explicit
+    submit/status/collect and durable uncertain-submission recovery.
+  - R7/R10/R33: recipe catalogue with unsupported entries listed with a
+    reason; pose-choosing Edit recipe; male/animal profiles only after
+    suitable sources.
+  - R16 with manual P11/P12: branchable stage-to-stage inputs (original or
+    generated) without creative warnings or blocks, and deterministic
+    promoted-output folders that keep Gallery lineage clear.
+  - R9/R1c: agreed storage, backup and retention limits before broader
+    batches (no automatic pruning or remote exposure); correct the workspace
+    input-directory spelling in a stopped maintenance window.
+- [ ] **P2 you** WFI1 Choose and set hero input photos from the Gallery
+  selections once workspaces are organized: Angel Primes inputs, replacement
+  of male placeholder photos, an original for each top-tier card (angels,
+  sisters, bound heroes, dragons), resolving `inputs-changed` workflows and
+  recording settled Primes. Use the supported `inputs` commands and the
+  [original photos runbook](../art/original-photos.md); settle identity JSON
+  before re-running Prime/Bare. Replaces finals I1, I2, 5b and the
+  per-card photo steps. **Gate:** WFP7 and the library stream's selections.
 
-**Dependencies:** WFP0 -> WFP1 -> WFP2 -> WFP3 -> WFP4 -> WFP5 -> WFP6 -> WFP7.
+**Dependencies:** WFP0 -> WFP1 -> WFP2 -> WFP3 -> WFP4 -> WFP5 -> WFP6 -> WFP7
+-> WFP8 and WFI1.
 WFP2's evidence may refine WFP1 before implementation. Apply and human
 acceptance remain separate gates even if development is selected later.
 
@@ -183,44 +245,49 @@ Before WFP1 closes, the user should be able to inspect:
    placement and output-prefix rules. Implementation proof belongs to later
    phases.
 
-## Transferred residuals (on activation)
+## Transfer ledger (2026-12-03)
 
-These enter this plan only when the audit is applied; until then their
-current owners remain authoritative. IDs are kept.
+User decisions from the Dec 3 consolidation Q&A (verbatim answers below).
+"Closed" means closed by the user's decision, not implemented. Source plans
+keep a one-line record per task pointing here; only this plan holds open
+boxes for transferred work.
 
-- P9 and P19 merge into WFP5 (runbooks/help) and WFP2/WFP6 (workspace
-  inventory and per-workspace migration).
-- WFR1's publication residual and WFA1's legacy generated Prime
-  compatibility transition merge into WFP6.
-- Finals I3 (installed-only Drakness `X_Pose` MiniMax videos) merges into
-  WFP6 orphan review; finals 6.3b/6.5 command folds join phase 5.
+| Source | IDs | Disposition |
+| --- | --- | --- |
+| Manual prompts | P4, P5, P7, P8, P17, P21 | Done: `0_Edit` stage, pilot superseded by delivered slices, prompt standard, `1b_Experiments` retired, Female set relocated, ordering standard |
+| Manual prompts | P1, P2, P3, P13, P14, P15, P16 | Closed: the manual draft migration is complete; drafts are no longer the target |
+| Manual prompts | P6, PAR1-PAR7 | Dropped: render reviews of superseded pilots and content batches |
+| Manual prompts | P10 | Closed: `prompts/_edit` stays where it is; no archive task |
+| Manual prompts | P9 | Merged into WFP5 |
+| Manual prompts | P19 | Merged into WFP2 and WFP6 |
+| Manual prompts | P20 | Dropped: per-workflow workspace selection is replaced by source-subtree selection; Sovereign Females is registered |
+| Manual prompts | P11, P12 | Merged into WFP8 |
+| Workflow-placement sheet | WFP0-WFP7 | Moved unchanged into this plan |
+| Priority reset spine | WF1 | Done: design, audit and this plan |
+| Priority reset spine | WFE2 | Closed with the manual migration |
+| Priority reset spine | WFR1, WFA1 | Merged into WFP6 |
+| Priority reset spine | WFM1 | Delivered move; visual review dropped with PAR; Female input availability is part of WFI1 |
+| Finals and MVP | I1, I2, 5b, per-card photo selection, `inputs pull`, identity-then-Prime/Bare | Merged into WFI1 |
+| Finals and MVP | I3 | Merged into WFP6 |
+| Finals and MVP | 6.3b, 6.5 | Merged into WFP5 |
+| Finals and MVP | contact-sheet helper, `_curated`/`_test` rearrangement, Git LFS watch, 3.8, 8.6, 7.3, 8.5 | Dropped: optional ideas or one-off render checks; size or crop problems found later are bugs |
+| Finals and MVP | 8.7, `docs/mvp` recheck | Moved to the [roadmap and MVP data plan](2026-10-12-roadmap-and-mvp-data.md) |
+| CLI simplification | none open | Archived; its only residual was finals 6.3b/6.5 |
+| Reference rendering | R44, R2, R4, R5, R7, R9, R10, R16, R33, R1c | Merged into WFP8 |
+| Reference rendering | R3, R6, R21, R27, R31, R35, R37, R40 | Dropped: reviews of October pilot runs under superseded rules |
+| Reference rendering | R8, R11, R22, R23, R24, R28, R34, R36, R39 | Handed to the library stream through the [collaboration note](../collab/2026-12-03-workflow-plan-consolidation/README.md) |
 
-### Art acceptance backlog
-
-Holding until WFP7 delivers organized workspaces the user can test.
-
-- [ ] **P2 you** PAR1 Render and review a sample from each new family (Sister
-  motions and layers, male showcases, generic ports, scene videos) before
-  promoting any result. Include Female input availability (WFM1) and Edit
-  series review (WFE2). Gate: WFP7.
-- [ ] **P3 ai** PAR2 Tokenise the shared `showcase-photo-human.txt` pronouns
-  and retire the male copy, if the template gains a pronoun mechanism.
-  Gate: PAR1.
-- [ ] **P3 ai** PAR3 Give generic Male a `0_Edit` ladder, deploying when
-  Sovereign Males is installed. Gate: Sovereign Males selection.
-- [ ] **P2 you** PAR4 Render one hero's backstage scenes, showcases and a
-  video, and judge whether the costume, practical wings and production set
-  read as a believable BTS still. Gate: WFP7.
-- [ ] **P3 ai** PAR5 If PAR4 works, offer a `0_Edit` backstage background
-  option and add more BTS props and poses. Gate: PAR4.
-- [ ] **P2 you** PAR6 Render a sample from each portfolio family (a showcase
-  per mood, a scene and video per family) and flag looks that fail the
-  identity or read as costume-shop. Gate: WFP7.
-- [ ] **P3 ai** PAR7 After PAR6, retune the failing pieces and add more
-  portfolio looks (hairstyle and makeup sessions, design-event fittings,
-  more water and mountain shoots). Gate: PAR6.
-- [ ] **P3 you** P10 Archive the `prompts/_edit` manual source directory
-  once the user confirms it is no longer needed. Never automatic.
+Context with a live home: Edit series decisions are in the
+[art-data reference](../../data/art/README.md#edit-series-decisions-dec-1);
+custom policies in the
+[art-data reference](../../data/art/README.md#custom-policies-across-phases);
+prompt structure in [prompt-structure.md](../art/prompt-structure.md);
+source mapping in [prompt-migration-omissions.md](../art/prompt-migration-omissions.md);
+target pipeline behavior in the [design](../design/art-workflow-generation.md).
+Still-valid Nov 5 workspace scope: Female-first and generic-first homes,
+named jobs on demand (WFP8), Sovereign Males deferred until selected, and no
+blind reset of manual or curated files. Dated rollout receipts and raw
+sources remain in the archived plans as history.
 
 ## Raw user direction
 
@@ -234,10 +301,44 @@ Follow-up scope answer: "only things related to the workflow generation are
 what we need - the other agent is working on all library related plans and
 hopefully those will get the same treatment as what we're doing."
 
+### Dec 3 consolidation Q&A - verbatim chat and form answers
+
+```text
+I agree with the decisions - but let's go through Q&A to make sure we're on same page, when asking a question make sure the context is solid and why you recommend an option so I don't have to ask a qualifying question back.
+```
+
+Workflow queue arrangement (form answer):
+
+```text
+Yes, one shared execution spine and it should be new one and not an old one.  If we pull in work that is related to this work from another, that's fine.  But the goal is to archive all old plans and only have 1 active plan for this work.  But we should ask if unfinished work is part of this plan or part of another plan.  We may need to update guidance docs as what I have found is having so many active plans that cross-the-same boundaries is causing major issue in actually closing out work.  Does that make sense or did I mis-understand the question.
+```
+
+```text
+Ok - so I think part of the issue is having a single TODO list?  Is that the spine we're talking about?
+```
+
+```text
+Ok - so that was supposed to be a one-time priority reset to re-align how things worked and not a long living document and what happened was things spurred off into many unclosable plans, where ideas formed new plans without closing old plans and our process has gotten messed up.  So - what I was hoping here was to focus on the creation of so many workflow, template, etc... plans and start to consolidate on the vision forward and close out plans and tasks we are no longer needing or have been done and if we need a new plan for work not part of the scope of our specific plan for the workflow structure efforts, we might consolidate old plans to reduce the number of workflow/template/generation commands.
+```
+
+Form answers to Questions 1-7, as recorded (field: value):
+
+```text
+Q1 plans: manual, cli, finals, reference, spine-wf
+Q2 close: P1, P2, P3, P13, P14, P15, P16, WFE2
+Q3 approve: true; changes: (blank)
+Q4 par: drop-all; p10: close-leave-folder
+Q5 a_inputs: merge-one; rest: true; changes: (blank)
+Q6 direction: We'll keep the on-demand rendering as part of phase 8.  There's also some changes I want to align on names of workflows, output, etc... it should align to how we're forming up the naming structure in this work, but would have a separate top-level folder for it's "rendering" instead of image id's in names.  But we can flesh those things out in at the beginning of phase 8 .
+Q6 group_a: Yes, via a collab note - but we may need a new plan for that so the collab note isn't the plan.  Or if it's short enough in a collab note that's fine.
+Q6 group_c: true
+Q7 focus: WFP0-WFP1; guidance: true; timing: pull-then-apply
+```
+
 ### Dec 2 deployed workflow structure - verbatim feedback and chat
 
-Coverage: WFP0-WFP7 above. Copied from the manual prompts plan, which
-remains the primary copy until this plan is activated.
+Coverage: WFP0-WFP7 above. Copied from the archived manual prompts plan;
+this plan is now the primary copy.
 
 #### Source: `feedback/deployed_workflow_structure.md`
 
