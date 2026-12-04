@@ -7,6 +7,11 @@ def nz(a):
     return a / np.where(n == 0, 1, n)
 
 
+def trusted_orange_rival_safe(own, rival, orange_floor, yellow_floor, margin):
+    """Keep asserted orange evidence when a rival is below yellow or trails by the required margin."""
+    return own >= rival + margin or orange_floor <= own < yellow_floor and rival < yellow_floor
+
+
 def core_scores(vecs, seed=None, first=0.2, thr=0.3, rounds=3, fallback_best=False):
     """Score each vector against a refined core, leaving it out of its own score."""
     vecs = np.asarray(vecs)

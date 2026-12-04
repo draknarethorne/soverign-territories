@@ -3138,6 +3138,71 @@ class FragmentProposalTests(unittest.TestCase):
 
 
 class ReconciliationTests(unittest.TestCase):
+    def test_voter_continuity_requalifies_only_valid_independent_evidence(self):
+        from tools.art.likeness_library import trusted_vote_continuity
+
+        def assess(condition):
+            folder = "Prospects/Home"
+            photos = [FakePhoto(name, [1., 0.]) for name in ("a", "b", "candidate")]
+            hashes = {"a": "a" * 64, "b": "b" * 64, "candidate": "c" * 64}
+            for photo in photos:
+                photo.path = pathlib.Path(folder) / "gallery" / photo.name
+                photo.faces, photo.f2 = 1, 0.
+            if condition == "duplicate":
+                hashes["candidate"] = hashes["a"]
+            if condition == "multiple_faces":
+                photos[-1].faces = 2
+            membership = {
+                "personId": "home", "status": "supported", "coreUse": True,
+                "referenceVersion": "f" * 64,
+                "assignmentEvidence": {"trustedSourceVote": {
+                    "sourceSha256": "e" * 64,
+                    "measurementSha256": hashes["candidate"],
+                    "referenceVersion": "f" * 64,
+                }},
+            }
+            records = {
+                name: {"contentSha256": hashes[name], "protected": False}
+                for name in hashes
+            }
+            records["candidate"]["membership"] = membership
+            if condition == "protected":
+                records["candidate"]["protected"] = True
+            elif condition == "rejected":
+                records["candidate"]["rejectedPersonIds"] = ["home"]
+            elif condition == "stale":
+                records["candidate"]["contentSha256"] = "d" * 64
+            catalog = {"photos": records}
+            before = copy.deepcopy(catalog)
+            space = SimpleNamespace(photos=photos, by_key={folder: photos},
+                                    st={"minFace": 60, "multiFace": .3})
+            cores = {folder: {"corePhotoIds": ["a", "b"], "personIds": ["home"],
+                              "vector": np.array([1., 0.]), "photoScores": {}}}
+            policy = {
+                "scoreBands": {"orange": {"minimum": .15}, "yellow": {"minimum": .3}},
+                "categoryPolicies": {"Prospects": {"photoRouteMargin": .1}},
+                "photoRouting": {"minimumMargin": .1, "minimumOwnCoreLead": .1},
+            }
+            diagnostics = []
+            restored = trusted_vote_continuity.restore(
+                space, catalog, cores, policy, photo_id_fn=lambda name: name,
+                content_sha256_fn=lambda path: hashes[path.name],
+                workflow_ids={"candidate"} if condition == "workflow" else set(),
+                diagnostics=diagnostics,
+            )
+            self.assertEqual(catalog, before)
+            return restored, cores[folder]["corePhotoIds"], diagnostics
+
+        restored, voters, _ = assess(None)
+        self.assertEqual([row["photoId"] for row in restored], ["candidate"])
+        self.assertEqual(voters, ["a", "b", "candidate"])
+        for condition in ("protected", "rejected", "stale", "duplicate", "workflow", "multiple_faces"):
+            with self.subTest(condition=condition):
+                restored, voters, diagnostics = assess(condition)
+                self.assertEqual(restored, [])
+                self.assertEqual(voters, ["a", "b"])
+                self.assertTrue(any("candidate" in row for row in diagnostics))
+
     def test_high_group_cast_resemblance_does_not_consume_a_competing_identity(self):
         from tools.art.likeness_library.policy import load_policy
 
