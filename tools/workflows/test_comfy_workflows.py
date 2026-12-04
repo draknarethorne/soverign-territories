@@ -1506,6 +1506,61 @@ class HandMadeGuardTests(unittest.TestCase):
             moved = list(cw.storage_root(w.cfg, "backup").rglob("Alice_Qwen_Scene_Old.json"))
             self.assertEqual(len(moved), 1)
 
+    def test_orphan_cleanup_workspace_backups_apply_filters_and_preserve_top_level_files(self):
+        with World() as w:
+            video = w.put("A-Home", "Alice/7_Video/poses/Alice_MiniMax_Video_Old.json")
+            video_before = video.read_bytes()
+            top_level = w.put("A-Home", "Alice_MiniMax_Video_TopLevel.json")
+            alpha = w.put("A-Home", "Alice/1_Alpha/Alice_MiniMax_Alpha_2_Bare.json")
+            other_engine = w.put("A-Home", "Alice/7_Video/poses/Alice_Qwen_Video_Old.json")
+            other_group = w.put("A-Home", "Bob/7_Video/poses/Bob_MiniMax_Video_Old.json")
+            hand = w.put("A-Home", "zz_Curated/Alice_MiniMax_Video_Hand.json")
+            args = (
+                "cleanup", "--orphans", "--match", "MiniMax_", "-w", "A-Home",
+                "--group", "set-a", "--stage", "video", "--engine", "minimax",
+                "--workspace-backups",
+            )
+
+            out, code = w.run(*args, "--dry-run")
+            self.assertIsNone(code)
+            self.assertIn("would move  A-Home: Alice/7_Video/poses/Alice_MiniMax_Video_Old.json", out)
+            self.assertNotIn("TopLevel", out)
+            self.assertNotIn("Alpha_2_Bare", out)
+            self.assertNotIn("Qwen_Video", out)
+            self.assertNotIn("Bob_MiniMax", out)
+            self.assertNotIn("Video_Hand", out)
+            backup_root = w.tmp / "installs" / "A-Home" / ".sovereign" / "workflow-backups"
+            self.assertFalse(backup_root.exists())
+
+            out, code = w.run(*args, "--apply")
+            self.assertIsNone(code)
+            self.assertFalse(video.exists())
+            self.assertTrue(top_level.exists())
+            self.assertTrue(alpha.exists())
+            self.assertTrue(other_engine.exists())
+            self.assertTrue(other_group.exists())
+            self.assertTrue(hand.exists())
+            saved = list(backup_root.rglob(video.name))
+            self.assertEqual(len(saved), 1)
+            self.assertEqual(saved[0].read_bytes(), video_before)
+            run = next(backup_root.iterdir()).name
+            out, code = w.run("backup-check", "A-Home", run)
+            self.assertIsNone(code)
+            self.assertIn("verified 1 workspace backup", out)
+            self.assertFalse((w.tmp / "production").exists())
+
+    def test_orphan_workspace_backup_receipt_failure_leaves_source_untouched(self):
+        with World() as w:
+            source = w.put("A-Home", "Alice/7_Video/Alice_MiniMax_Video_Old.json")
+            before = source.read_bytes()
+            with mock.patch.object(cw, "record_backup_receipt", side_effect=OSError("receipt failed")):
+                with self.assertRaisesRegex(OSError, "receipt failed"):
+                    w.run(
+                        "cleanup", "--orphans", "--match", "Alice_MiniMax_Video_",
+                        "-w", "A-Home", "--workspace-backups", "--apply",
+                    )
+            self.assertEqual(source.read_bytes(), before)
+
 
 class SavedShotTests(unittest.TestCase):
     """A workflow ComfyUI saved from a render (Hero_Qwen_..._00004_) keeps the seed of that render. Left loose in the list it is a candidate (not a shot, not install-only);

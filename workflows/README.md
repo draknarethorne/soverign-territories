@@ -61,6 +61,18 @@ first; `--apply` copies each source into its workspace-local backup with a
 hash receipt, checks it and the home graph again, then removes the source
 copy. Verify the resulting run with `bin\workspace-backup-check.cmd`.
 
+For renamed or removed generated workflows, orphan cleanup can use a
+workspace-local backup. For example:
+
+```text
+python tools\workflows\comfy_workflows.py cleanup --orphans --match "MiniMax_Video_" -w "Drakn Sisters" --stage video --engine minimax --workspace-backups
+```
+
+Use `--group`, `--hero`, `--stage` and `--engine` to narrow the preview;
+workspace-root files and hand-made `zz_`, curated and test workflows are
+preserved. Preview first, then add `--apply` and verify the run with
+`bin\workspace-backup-check.cmd`.
+
 When explicitly authorized to retire a generic clone before its home is
 installed, `cleanup` also supports `--retire-planned-home` with a specific
 `--group`, `--hero` and `--workspace-backups`. This only selects generated,

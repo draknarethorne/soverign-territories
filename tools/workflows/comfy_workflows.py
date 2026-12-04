@@ -1975,11 +1975,14 @@ def same_with_output_prefix_map(source, destination, old_prefix, new_prefix):
 
 def cleanup_orphans(cfg, args):
     """Move workflows named like generated ones that no prompt in the repo defines any more (a renamed or removed card) to backup.
-    Needs --match (end it with $ for a regex) so only what you name is touched; zz_ folders, curated and test files are never moved."""
+    Needs --match (end it with $ for a regex) so only what you name is touched; workspace-root, zz_, curated and test files are never moved."""
     if not args.match:
         sys.exit("--orphans needs --match, e.g. --match \"_X_Pose(_Barefoot|_Heels)?$\"")
     repo, cur, tst = repo_files(cfg), curated_files(), test_files()
-    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    groups = hero_groups()
+    stamp = datetime.datetime.now().strftime(
+        "%Y%m%d-%H%M%S-%f" if args.workspace_backups else "%Y%m%d-%H%M%S"
+    )
     apply = args.apply and not args.dry_run
     moved = 0
     for ws in args.workspace or list(cfg["workspaces"]):
@@ -1988,27 +1991,47 @@ def cleanup_orphans(cfg, args):
                 ready_or_skip(cfg, ws, args.root)
             continue
         d = install_dir(cfg, ws, args.root)
+        local_backup = workspace_backup_root(cfg, ws, args.root) if args.workspace_backups else None
+        if local_backup:
+            print(f"  workspace backups: {local_backup / stamp} (created only for moves)")
         gone = []
         for name, p in sorted(install_files(cfg, ws, args.root).items()):
             h = hero_of(name)
             if not h or name in repo or name in cur or name in tst or is_template(cfg, name) or excluded(cfg, name):
                 continue
             rel = p.relative_to(d)
-            if is_hand_made(cfg, ws, p, args.root) or (args.hero and h.lower() != args.hero.lower()) or not name_matches(args.match, name):
+            if (
+                rel.parent == pathlib.Path(".")
+                or is_hand_made(cfg, ws, p, args.root)
+                or (args.hero and h.lower() != args.hero.lower())
+                or (args.group and groups[h] != args.group)
+                or not stage_ok(args, name)
+                or not name_matches(args.match, name)
+            ):
                 continue
             print(f"  {'move ' if apply else 'would move'}  {ws}: {rel.as_posix()}")
             moved += 1
             gone.append(p)
             if apply:
-                b = storage_root(cfg, "backup") / stamp / (ws + " (orphans)") / rel
-                b.parent.mkdir(parents=True, exist_ok=True)
-                shutil.move(str(p), str(b))
-                record_backup_receipt(cfg, stamp, p, b)
-                record_backup_receipt(cfg, stamp, p, b)
+                if local_backup:
+                    with p.open("rb") as current:
+                        digest = hashlib.file_digest(current, "sha256").hexdigest()
+                    workspace_backup(cfg, stamp, local_backup, d, p)
+                    with p.open("rb") as current:
+                        if hashlib.file_digest(current, "sha256").hexdigest() != digest:
+                            raise ValueError(f"workspace workflow changed during backup: {p}")
+                    p.unlink()
+                else:
+                    b = storage_root(cfg, "backup") / stamp / (ws + " (orphans)") / rel
+                    b.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.move(str(p), str(b))
+                    record_backup_receipt(cfg, stamp, p, b)
         if gone:
-            for folder in (prune_empty_dirs(d, apply) if apply else empty_dirs(d, gone)):
+            for folder in ([] if local_backup else
+                           prune_empty_dirs(d, apply) if apply else empty_dirs(d, gone)):
                 print(f"  {'removed' if apply else 'would remove'} empty folder  {ws}: {folder.relative_to(d).as_posix()}")
-    print(f"orphans: {moved} workflow(s) " + ("moved to workflows/.sync/backup" if apply else "would be moved (preview; use --apply)"))
+    destination = "moved to workspace-local backups" if args.workspace_backups else "moved to workflows/.sync/backup"
+    print(f"orphans: {moved} workflow(s) " + (destination if apply else "would be moved (preview; use --apply)"))
 
 
 def cmd_cleanup(args):
@@ -2033,8 +2056,8 @@ def cmd_cleanup(args):
                 any(not re.fullmatch(r"[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*", part) for part in parts)):
             sys.exit("--prefix-map requires two distinct relative output roots OLD=NEW")
         prefix_map = parts
-    if args.workspace_backups and (args.orphans or args.loose):
-        sys.exit("--workspace-backups cannot be combined with --orphans or --loose")
+    if args.workspace_backups and args.loose:
+        sys.exit("--workspace-backups cannot be combined with --loose")
     if args.orphans:
         return cleanup_orphans(cfg, args)
     if not args.workspace:

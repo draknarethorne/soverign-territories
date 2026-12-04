@@ -268,6 +268,7 @@ echo    workspaces.cmd                  workspaces, homes, what each accepts and
 echo    publish.cmd HERO "WS" [STAGE] [--workspace-backups] [--dry-run]  deploy with optional per-workspace backups; preview first
 echo    workspace-backup-check.cmd "WS" RUN  verify one workspace-local deploy backup receipt and hashes, read-only
 echo    cleanup.cmd "WS" [filters] [--workspace-backups] [--prefix-map "OLD=NEW"] [--apply]  preview/move matching non-home workflows to backup
+echo    cleanup.cmd --orphans --match REGEX -w "WS" [--stage STAGE] [--engine ENGINE] [--workspace-backups] [--apply]  retire renamed/removed generated workflows safely
 echo    tidy.cmd "WS"^|all [--stage STAGE] [--group GROUP] [--apply]  sort workflows; filtered runs leave empty folders alone
 echo.
 echo  DEPLOY AND PULL, FINER CONTROL
