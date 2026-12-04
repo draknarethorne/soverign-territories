@@ -91,6 +91,7 @@ read a pushed revision.
 
 | Handoff | State |
 | --- | --- |
+| [Pull, reconcile and push](2026-12-04-pull-reconcile-push/README.md) | Local Harbor continuation; merge of Beacon's 16 commits pending, push needs user confirmation. |
 | [Beacon art and workflow continuation](2026-11-23-beacon-workflow-continuation/README.md) | Same-machine successor acknowledged; source-first workflow work is waiting for the user's curated files. |
 | [Library, studio and Gallery planning](2026-11-23-library-studio-planning/README.md) | Harbor acknowledged the handoff; shared interface and other decisions remain open. |
 | [Cleaned SIMPLE rehearsal](2026-11-21-cleaned-simple-rehearsal/README.md) | Historical cleanup-plan evidence; both rehearsals completed, no new replay authorized. |
