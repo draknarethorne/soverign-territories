@@ -79,8 +79,35 @@ def membership_excluded(catalog, photo_ids=(), *, require_record=True):
     return excluded
 
 
-def audit_person(vectors, photo_ids, *, anchor_ids=(), protected_ids=(), stale_ids=(), ambiguous_ids=(), excluded_ids=(),
-                 minimum_core=3, seed_floor=0.2, core_minimum=0.3):
+def trusted_voter_ids(catalog, person_id, photo_ids, *, stale_ids=(), ambiguous_ids=()):
+    """Find current, content-bound trusted voters without creating manual anchors."""
+    if not person_id:
+        return set()
+    blocked = set(stale_ids) | set(ambiguous_ids)
+    voters = set()
+    for photo_id in photo_ids:
+        record = catalog.get("photos", {}).get(photo_id, {})
+        membership = record.get("membership") or {}
+        vote = (membership.get("assignmentEvidence") or {}).get("trustedSourceVote") or {}
+        if (
+            photo_id not in blocked
+            and membership.get("personId") == person_id
+            and membership.get("status") == "supported"
+            and membership.get("assignmentDisposition") == "supported"
+            and membership.get("coreUse") is True
+            and not record.get("rejectedPersonIds")
+            and vote.get("measurementSha256")
+            and vote["measurementSha256"] == record.get("contentSha256")
+            and vote.get("sourceSha256")
+            and vote.get("referenceVersion")
+            and vote["referenceVersion"] == membership.get("referenceVersion")
+        ):
+            voters.add(photo_id)
+    return voters
+
+
+def audit_person(vectors, photo_ids, *, anchor_ids=(), retained_ids=(), protected_ids=(), stale_ids=(), ambiguous_ids=(), excluded_ids=(),
+                 minimum_core=3, seed_floor=0.2, core_minimum=0.3, anchors_only=False):
     """Score one folder, keeping trusted anchors distinct from provisional core members."""
     vectors = np.asarray(vectors, dtype=float)
     if vectors.size == 0:
@@ -118,17 +145,19 @@ def audit_person(vectors, photo_ids, *, anchor_ids=(), protected_ids=(), stale_i
         i for i, photo_id in enumerate(photo_ids)
         if i not in blocked_indices and (i not in protected_indices or i in anchor_indices)
     ]
+    retained_indices = [i for i in eligible if photo_ids[i] in retained_ids]
+    seed_indices = sorted(set(anchor_indices) | set(retained_indices))
 
     core_indices = []
     mode = "none"
-    if anchor_indices:
-        mode = "trusted"
-        seed = nz(vectors[anchor_indices].mean(0))
-        candidate_indices = [i for i in eligible if i not in anchor_indices]
+    if seed_indices:
+        mode = "trusted" if anchor_indices else "provisional"
+        seed = nz(vectors[seed_indices].mean(0))
+        candidate_indices = [] if anchors_only else [i for i in eligible if i not in seed_indices]
         candidate_indices = [
             i for i in candidate_indices if float(vectors[i] @ seed) >= seed_floor
         ]
-        core_indices = list(anchor_indices)
+        core_indices = list(seed_indices)
         if candidate_indices:
             _, candidate_core, _ = core_scores(
                 vectors[candidate_indices],
@@ -138,7 +167,7 @@ def audit_person(vectors, photo_ids, *, anchor_ids=(), protected_ids=(), stale_i
                 fallback_best=True,
             )
             core_indices.extend(candidate_indices[i] for i in candidate_core)
-    elif eligible:
+    elif eligible and not anchors_only:
         mode = "provisional"
         _, provisional_core, _ = core_scores(
             vectors[eligible],
@@ -151,7 +180,7 @@ def audit_person(vectors, photo_ids, *, anchor_ids=(), protected_ids=(), stale_i
     core_indices = _filter_core_by_leave_one_out(
         vectors,
         core_indices,
-        anchor_indices,
+        seed_indices,
         core_minimum,
     )
     scores = [None] * len(vectors)

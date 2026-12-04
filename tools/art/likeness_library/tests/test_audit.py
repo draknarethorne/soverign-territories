@@ -14,7 +14,7 @@ import numpy as np
 ROOT = pathlib.Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT))
 from tools.art import likeness  # noqa: E402
-from tools.art.likeness_library.audit import audit_person  # noqa: E402
+from tools.art.likeness_library.audit import audit_person, trusted_voter_ids  # noqa: E402
 
 
 class AuditPhoto:
@@ -74,6 +74,58 @@ class LikenessAuditTests(unittest.TestCase):
         self.assertEqual(set(result["core_indices"]), {0, 1, 2})
         self.assertEqual(result["protected_indices"], [3])
         self.assertLess(result["scores"][3], 0.1)
+
+    def test_previously_qualified_voters_survive_core_reconstruction(self):
+        vectors = np.array([[1.0, 0.0]] * 7 + [[0.1, np.sqrt(0.99)]] * 4 + [[-1.0, 0.0]])
+        ids = [f"photo-{index}" for index in range(len(vectors))]
+        result = audit_person(
+            vectors, ids, retained_ids=ids[:11], excluded_ids={ids[10]},
+            stale_ids={ids[9]}, core_minimum=0.38, seed_floor=0.38,
+        )
+        self.assertEqual(set(result["core_indices"]), set(range(9)))
+        self.assertEqual(result["anchor_indices"], [])
+        self.assertEqual(result["mode"], "provisional")
+        self.assertLess(result["scores"][11], 0)
+
+    def test_strict_core_uses_only_valid_anchors_and_retained_voters(self):
+        vectors = np.array([[1.0, 0.0], [1.0, 0.0], [1.0, 0.0]])
+        ids = ["anchor", "retained", "unqualified"]
+        result = audit_person(
+            vectors, ids, anchor_ids={"anchor"}, retained_ids={"retained"},
+            anchors_only=True,
+        )
+        self.assertEqual(result["core_indices"], [0, 1])
+        self.assertEqual(result["anchor_indices"], [0])
+        empty = audit_person(vectors, ids, anchors_only=True)
+        self.assertEqual(empty["core_indices"], [])
+        self.assertEqual(empty["scores"], [None, None, None])
+
+    def test_only_current_bound_trusted_votes_are_retained(self):
+        digest = "a" * 64
+        reference = "b" * 64
+        membership = {
+            "personId": "person", "status": "supported", "coreUse": True,
+            "assignmentDisposition": "supported", "referenceVersion": reference,
+            "assignmentEvidence": {"trustedSourceVote": {
+                "sourceSha256": "c" * 64, "measurementSha256": digest,
+                "referenceVersion": reference,
+            }},
+        }
+        catalog = {"photos": {
+            "valid": {"contentSha256": digest, "membership": membership},
+            "stale": {"contentSha256": digest, "membership": membership},
+            "rejected": {"contentSha256": digest, "membership": membership,
+                         "rejectedPersonIds": ["person"]},
+            "wrong-bytes": {"contentSha256": "d" * 64, "membership": membership},
+            "unbound": {"contentSha256": digest, "membership": {
+                **membership, "assignmentEvidence": {},
+            }},
+        }}
+        self.assertEqual(
+            trusted_voter_ids(catalog, "person", catalog["photos"], stale_ids={"stale"}),
+            {"valid"},
+        )
+        self.assertFalse(trusted_voter_ids(catalog, "another-person", catalog["photos"]))
 
     def test_stale_and_ambiguous_metadata_decisions_are_not_applied(self):
         vectors = np.array([
