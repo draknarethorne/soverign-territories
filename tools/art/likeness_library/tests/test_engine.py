@@ -19,6 +19,20 @@ from likeness_library.engine import Embedder
 
 
 class LikenessEngineTests(unittest.TestCase):
+    def test_legacy_measurement_refuses_before_filesystem_or_embedding(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = pathlib.Path(temporary)
+            embedder = Embedder(root)
+            for operation, args in (
+                (embedder.load, ()),
+                (embedder, (root / "missing.jpg",)),
+                (embedder.faces, (None,)),
+            ):
+                with self.subTest(operation=operation):
+                    with self.assertRaisesRegex(RuntimeError, "Old likeness processing is disabled"):
+                        operation(*args)
+            self.assertEqual(list(root.iterdir()), [])
+
     def test_read_only_domain_cannot_save_cache_or_download_missing_models(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = pathlib.Path(temporary)
@@ -30,7 +44,7 @@ class LikenessEngineTests(unittest.TestCase):
                 cache = Cache(root / "cache.json")
                 cache.save()
                 self.assertFalse(cache.path.exists())
-                with self.assertRaisesRegex(ValueError, "existing local model"):
+                with self.assertRaisesRegex(RuntimeError, "Old likeness processing is disabled"):
                     Embedder(root).load()
                 download.assert_not_called()
                 self.assertFalse((root / "models").exists())

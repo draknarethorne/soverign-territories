@@ -89,6 +89,10 @@ class Embedder:
         return provenance, identity
 
     def load(self):
+        raise RuntimeError(
+            "Old likeness processing is disabled; the new likeness_pipeline tool "
+            "is not yet available. See docs/design/likeness-processing.md."
+        )
         import cv2
 
         models = self.model_root / "models"
@@ -119,6 +123,10 @@ class Embedder:
             raise ValueError(f"cannot initialize local YuNet/SFace models: {error}") from error
 
     def __call__(self, path):
+        raise RuntimeError(
+            "Old likeness processing is disabled; the new likeness_pipeline tool "
+            "is not yet available. See docs/design/likeness-processing.md."
+        )
         import cv2
 
         if self.det is None:
@@ -273,6 +281,10 @@ class Embedder:
 
     def faces(self, image):
         """Return human and non-human face boxes in the source image's pixels."""
+        raise RuntimeError(
+            "Old likeness processing is disabled; the new likeness_pipeline tool "
+            "is not yet available. See docs/design/likeness-processing.md."
+        )
         import cv2
 
         if self.det is None:
