@@ -25,6 +25,32 @@ class NormalImportTests(unittest.TestCase):
         self.scratch = ROOT / "tmp" / "normal-flow-restoration"
         self.scratch.mkdir(parents=True, exist_ok=True)
 
+    def test_selected_named_processing_controllers_are_disabled_before_access(self):
+        from tools.art.likeness_library import normal_named_import
+
+        with tempfile.TemporaryDirectory(dir=self.scratch) as temporary:
+            root = pathlib.Path(temporary)
+            sentinel = root / "sentinel.txt"
+            sentinel.write_text("unchanged", encoding="utf-8")
+            for name, args in (
+                ("_preview_once", (root, ["Name"])),
+                ("preview", (root, ["Name"])),
+                ("measurement_inventory", (root, ["Name"])),
+                ("prepare_measurements", (root, ["Name"], "run")),
+                ("check_measurements", (root, "run")),
+                ("bind_preview", (root, ["Name"], "run")),
+                ("apply", (root, ["Name"], "run")),
+                ("check_or_recover", (root, "run")),
+            ):
+                with self.subTest(controller=name):
+                    with self.assertRaisesRegex(
+                        RuntimeError,
+                        "Old likeness processing is disabled; the new likeness_pipeline tool is not yet available",
+                    ):
+                        getattr(normal_named_import, name)(*args, api=None)
+                    self.assertEqual(list(root.iterdir()), [sentinel])
+            self.assertEqual(sentinel.read_text(encoding="utf-8"), "unchanged")
+
     def test_receipt_replacement_retries_transient_lock_and_surfaces_persistent_lock(self):
         from tools.art.likeness_library import report_assets
 
