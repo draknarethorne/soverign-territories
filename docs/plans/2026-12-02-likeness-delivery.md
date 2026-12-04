@@ -1,6 +1,10 @@
 # Likeness delivery: one simple path
 
 **Status:** supporting delivery plan; implementation and acceptance are open.
+**Dec 4:** its new-tool approach (steps 2-3 and the cutover below) is
+withdrawn; the work now follows the
+[future state](../design/likeness-processing-future-state.md#direction-simplify-the-existing-path)
+by incrementally simplifying the existing path. This plan awaits rewrite.
 The [execution spine](2026-11-05-priority-reset.md#execution-spine) remains
 the only active queue. This document orders the selected likeness work; it
 does not create new task IDs, independently activate holding work, authorize
@@ -192,8 +196,9 @@ completion.
 
 ### New tool and cutover coverage
 
-The user's requests below are covered by the
-[tool boundary and cutover design](../design/likeness-processing.md#tool-and-code-boundary):
+The user's requests below were covered by the tool boundary and cutover
+design, withdrawn on Dec 4 (preserved in Git history of
+`docs/design/likeness-processing.md`):
 IU19/IU12 and the likeness slice of E4 build the new named tool and shared
 engine in steps 2-3; RA2j owns transactions, recovery and old-route cutover;
 RA2d/IU14 own decision and acceptance evidence; RA2o owns documentation and

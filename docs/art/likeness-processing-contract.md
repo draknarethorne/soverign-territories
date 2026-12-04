@@ -7,9 +7,10 @@ dated run record; [likeness guide](likeness.md) owns runnable command syntax.
 The older phase/example command names below are design illustrations, not
 additional shipped CLI contracts. Production remains unapproved.
 
-For the focused target architecture, lifecycle and examples, see the
-[likeness processing design](../design/likeness-processing.md). This
-contract remains the authority for selected rules; the design is not an
+For the target, see the
+[likeness future state](../design/likeness-processing-future-state.md); for
+what runs today, the [current state](../design/likeness-processing.md). This
+contract remains the authority for selected rules; neither document is an
 implementation or acceptance claim.
 
 ## Latest precedence and ownership

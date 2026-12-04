@@ -38,12 +38,13 @@ remaining decisions and obligations keep their explicit owners.
 Do not add another active plan simply because a task touches another system.
 An independent project priority needs an explicit scheduling decision.
 
-For the current likeness work, start with the
-[five-step delivery plan](2026-12-02-likeness-delivery.md). It orders existing
-spine owners and supersedes older delivery sequences. The
-[likeness design](../design/likeness-processing.md) explains the target
-system; the processing contract owns selected rules. Neither creates a
-second queue or retires untransferred work.
+For the current likeness work, the
+[likeness future state](../design/likeness-processing-future-state.md) is the
+target; the [current state](../design/likeness-processing.md) records what
+runs today. The [five-step delivery plan](2026-12-02-likeness-delivery.md)'s
+new-tool approach was withdrawn on Dec 4 and awaits rewrite. The processing
+contract owns selected rules. None of these creates a second queue or
+retires untransferred work.
 
 The [likeness numbered phase sheets](likeness_process/README.md) are
 supporting delivery contracts under the existing reassessment, not seven

@@ -6,13 +6,15 @@ been decided, what is open, and what is next. Rules live in the canonical docs l
 
 ## Current checkpoint
 
-**Dec 2 likeness direction:** The
-[five-step delivery plan](plans/2026-12-02-likeness-delivery.md) and
-[likeness design](design/likeness-processing.md) are the current target,
-not the older scoped red-release and rehearsal instructions below. The
-shared decision engine and durable trusted protection are not yet delivered;
-the last expanded preview was stopped without an apply. Human identity and
-crop acceptance and Production remain separate gates.
+**Dec 4 likeness direction:** The
+[likeness future state](design/likeness-processing-future-state.md) is the
+target, reached by incrementally simplifying the existing path; the
+[current state](design/likeness-processing.md) records today's flow and the
+fresh 248-photo timing baseline. The Dec 2
+[delivery plan](plans/2026-12-02-likeness-delivery.md)'s new-tool approach
+is withdrawn and awaits rewrite. Durable automatic protection is not yet in
+the routine path. Human identity and crop acceptance and Production remain
+separate gates.
 
 ### Dated checkpoints (historical)
 
