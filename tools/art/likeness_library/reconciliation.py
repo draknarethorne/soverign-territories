@@ -4,7 +4,7 @@ import heapq
 
 import numpy as np
 
-from .audit import audit_person, core_excluded_protection, membership_excluded
+from .audit import audit_person, core_excluded_protection, membership_excluded, trusted_voter_ids
 from .scoring import nz
 from . import protection, rejections
 
@@ -18,15 +18,63 @@ def frozen_identity_cores(
     additional_photos=(),
     policy=None,
     require_single_face=False,
+    trusted_sources=None,
+    measurement_sha256_fn=None,
+    workflow_ids=None,
 ):
-    """Build immutable person-core vectors using only current, unambiguous metadata."""
+    """Build immutable cores; optional trusted sources are caller-bound original SHA-256 values."""
+    if trusted_sources is None:
+        trusted_sources = {}
+    if not isinstance(trusted_sources, dict):
+        raise ValueError("trusted sources must be a folder-to-ID/hash mapping")
+    trusted_ids, trusted_hashes = {}, {}
+    for folder, sources in trusted_sources.items():
+        if not isinstance(folder, str) or not isinstance(sources, dict) or not sources:
+            raise ValueError("trusted source folder requires a nonempty ID/hash mapping")
+        for photo_id, digest in sources.items():
+            if (not isinstance(photo_id, str) or not photo_id or not isinstance(digest, str)
+                    or len(digest) != 64 or any(char not in "0123456789abcdef" for char in digest)):
+                raise ValueError(f"{folder}: invalid trusted source binding")
+            for value, owners in ((photo_id, trusted_ids), (digest, trusted_hashes)):
+                if value in owners and owners[value] != folder:
+                    raise ValueError("trusted source ID or bytes are shared across identities")
+                owners[value] = folder
     all_photos = list(space.photos) + list(additional_photos)
     id_counts = {}
+    source_photos = {}
+    for photo in space.photos:
+        photo_id = photo_id_fn(photo.name)
+        if photo_id:
+            source_photos[photo_id] = photo
     for photo in all_photos:
         photo_id = photo_id_fn(photo.name)
         if photo_id:
             id_counts[photo_id] = id_counts.get(photo_id, 0) + 1
     ambiguous_ids = {photo_id for photo_id, count in id_counts.items() if count > 1}
+    trusted_measurements, measurement_owners = {}, {}
+    for folder, sources in trusted_sources.items():
+        photos = space.by_key.get(folder, [])
+        by_id = {photo_id_fn(photo.name): photo for photo in photos}
+        trusted_measurements[folder] = {}
+        for photo_id, digest in sources.items():
+            photo = by_id.get(photo_id)
+            if photo is None:
+                candidate = source_photos.get(photo_id)
+                if candidate is not None and getattr(candidate, "key", None) == folder:
+                    photo = candidate
+            if photo_id in ambiguous_ids or photo is None:
+                raise ValueError(f"{folder}: trusted source {photo_id} is ambiguous or unavailable")
+            if content_sha256_fn(photo.path) != digest:
+                raise ValueError(f"{folder}: trusted source {photo_id} changed since binding")
+            measured = (measurement_sha256_fn(photo.path)
+                        if measurement_sha256_fn is not None else digest)
+            if (not isinstance(measured, str) or len(measured) != 64
+                    or any(char not in "0123456789abcdef" for char in measured)):
+                raise ValueError(f"{folder}: invalid trusted measurement hash")
+            if measured in measurement_owners and measurement_owners[measured] != folder:
+                raise ValueError("trusted measurement content is shared across identities")
+            measurement_owners[measured] = folder
+            trusted_measurements[folder][photo_id] = measured
 
     stale_ids, protected_ids = set(), set()
     for photo in all_photos:
@@ -43,13 +91,23 @@ def frozen_identity_cores(
     for person_id, person in catalog.get("people", {}).items():
         records_by_folder.setdefault(person["folder"], []).append((person_id, person))
 
-    cores, diagnostics, effective_anchor_ids = {}, [], set()
+    cores, diagnostics, effective_anchor_ids, voter_details, retained_details = {}, [], set(), {}, {}
     for folder in sorted(space.by_key):
         records = records_by_folder.get(folder, [])
         if len(records) > 1:
             diagnostics.append(f"{folder}: conflicting catalogue records; skipped")
             continue
         photos = space.by_key[folder]
+        person_id, person = records[0] if records else (None, None)
+        strict = trusted_sources.get(folder)
+        previous_voters = set()
+        if strict is None and person:
+            for photo in photos:
+                photo_id = photo_id_fn(photo.name)
+                membership = catalog.get("photos", {}).get(photo_id, {}).get("membership", {})
+                if (membership.get("personId") == person_id
+                        and membership.get("status") == "supported" and membership.get("coreUse") is True):
+                    previous_voters.add(photo_id)
         usable = [
             photo for photo in photos if photo.usable(space.st["minFace"])
             and (
@@ -58,40 +116,98 @@ def frozen_identity_cores(
             )
         ]
         if not usable:
+            if previous_voters:
+                diagnostics.append(
+                    f"{folder}: previously supported coreUse members omitted from reconstructed "
+                    f"voting core: {', '.join(sorted(previous_voters))}; catalogue membership was not changed"
+                )
             continue
-        person_id, person = records[0] if records else (None, None)
         if person and person.get("mergedInto"):
             diagnostics.append(f"{folder}: merged identity history is not an active reference; skipped")
             continue
         if require_single_face and person and person.get("identityStatus") == "provisional":
             diagnostics.append(f"{folder}: provisional container has no reference authority; skipped")
             continue
-        anchor_ids = set(person["identityAnchors"]) if person else set()
+        stored_anchors = set(person["identityAnchors"]) if person else set()
+        anchor_ids = set(strict) if strict is not None else stored_anchors
         photo_ids = [photo_id_fn(photo.name) for photo in usable]
         category = folder.split("/", 1)[0]
         category_policy = (policy or {}).get("categoryPolicies", {}).get(category, {})
+        retained_ids = trusted_voter_ids(
+            catalog, person_id,
+            [photo_id_fn(photo.name) for photo in usable
+             if getattr(photo, "faces", -1) == 1 and getattr(photo, "f2", 0.) <= space.st.get("multiFace", 0.3)],
+            stale_ids=stale_ids, ambiguous_ids=ambiguous_ids,
+        ) if strict is None else set()
+        if workflow_ids is not None:
+            retained_ids -= set(workflow_ids)
         effective_anchor_ids.update(
-            (anchor_ids & set(photo_ids)) - stale_ids - ambiguous_ids
+            (stored_anchors & set(photo_ids)) - stale_ids - ambiguous_ids
         )
+        excluded = membership_excluded(catalog, photo_ids, require_record=category != "Artists")
+        if strict is not None:
+            if anchor_ids & stale_ids:
+                raise ValueError(f"{folder}: trusted source conflicts with stale catalogue decisions")
+            excluded -= {photo_id for photo_id in anchor_ids if photo_id not in catalog.get("photos", {})}
+            eligible = sorted((anchor_ids & set(photo_ids)) - excluded)
+            parent = {photo_id: photo_id for photo_id in eligible}
+
+            def find(photo_id):
+                while parent[photo_id] != photo_id:
+                    parent[photo_id] = parent[parent[photo_id]]
+                    photo_id = parent[photo_id]
+                return photo_id
+
+            first = {}
+            for photo_id in eligible:
+                for key in (("source", strict[photo_id]),
+                            ("measurement", trusted_measurements[folder][photo_id])):
+                    previous = first.setdefault(key, photo_id)
+                    parent[find(photo_id)] = find(previous)
+            groups = {}
+            for photo_id in eligible:
+                groups.setdefault(find(photo_id), []).append(photo_id)
+            for members in groups.values():
+                excluded.update(sorted(members)[1:])
         result = audit_person(
             np.asarray([photo.vec for photo in usable]),
             photo_ids,
             anchor_ids=anchor_ids,
+            retained_ids=retained_ids,
             protected_ids=core_excluded_protection(catalog, protected_ids),
             stale_ids=stale_ids,
             ambiguous_ids=ambiguous_ids,
-            excluded_ids=membership_excluded(catalog, photo_ids, require_record=category != "Artists"),
+            excluded_ids=excluded,
             minimum_core=category_policy.get("minimumUsablePhotosForOutlierActions", 3),
             core_minimum=category_policy.get("identityCoreMinimumSimilarity", 0.3),
             seed_floor=category_policy.get("identityCoreMinimumSimilarity", 0.3),
+            anchors_only=strict is not None,
         )
+        if retained_ids:
+            baseline = audit_person(
+                np.asarray([photo.vec for photo in usable]), photo_ids, anchor_ids=anchor_ids,
+                protected_ids=core_excluded_protection(catalog, protected_ids),
+                stale_ids=stale_ids, ambiguous_ids=ambiguous_ids, excluded_ids=excluded,
+                minimum_core=category_policy.get("minimumUsablePhotosForOutlierActions", 3),
+                core_minimum=category_policy.get("identityCoreMinimumSimilarity", 0.3),
+                seed_floor=category_policy.get("identityCoreMinimumSimilarity", 0.3),
+            )
+            retained_details[folder] = (
+                retained_ids, usable, {photo_ids[index] for index in baseline["core_indices"]},
+            )
+        if previous_voters:
+            voter_details[folder] = (previous_voters, usable, category_policy, result)
         if not result["core_indices"]:
+            if strict is not None:
+                raise ValueError(f"{folder}: trusted source reference core is unavailable")
             diagnostics.append(f"{folder}: no eligible identity core; skipped")
             continue
         core_vector = nz(np.mean(
             [usable[index].vec for index in result["core_indices"]],
             axis=0,
         ))
+        if strict is not None and not np.linalg.norm(core_vector):
+            raise ValueError(f"{folder}: trusted source reference core has no direction")
         cores[folder] = {
             "vector": core_vector,
             "side": "Artists" if folder.startswith("Artists/") else "Prospects",
@@ -106,8 +222,81 @@ def frozen_identity_cores(
                 photo.name: result["scores"][index]
                 for index, photo in enumerate(usable)
             },
+            **({"trustedSourceHashes": dict(sorted(strict.items()))} if strict is not None else {}),
+            **({"trustedMeasurementHashes": dict(sorted(trusted_measurements[folder].items()))}
+               if strict is not None else {}),
+            **({"trustedVotingPhotoIds": [photo_ids[index] for index in result["core_indices"]]}
+               if strict is not None else {}),
         }
 
+    missing = set(trusted_sources) - set(cores)
+    if missing:
+        raise ValueError("trusted source core unavailable: " + ", ".join(sorted(missing)))
+    yellow = (policy or {}).get("scoreBands", {}).get("yellow", {}).get("minimum", 0.3)
+    orange = (policy or {}).get("scoreBands", {}).get("orange", {}).get("minimum", 0.15)
+    for folder, (retained_ids, usable, baseline_ids) in retained_details.items():
+        core = cores.get(folder)
+        if core is None:
+            continue
+        retained = retained_ids & set(core["corePhotoIds"])
+        for photo in usable:
+            photo_id = photo_id_fn(photo.name)
+            if photo_id not in retained:
+                continue
+            home = core["photoScores"].get(photo.name)
+            rivals = [
+                (float(np.clip(photo.vec @ other["vector"], -1., 1.)), other_folder)
+                for other_folder, other in cores.items() if other_folder != folder
+            ]
+            best = max(rivals) if rivals else None
+            conflict = home is not None and (
+                home < orange or best is not None and best[0] >= yellow and best[0] >= home
+            )
+            if photo_id not in baseline_ids or conflict:
+                rival_text = f"{best[1]} {best[0]:.3f}" if best else "unavailable"
+                home_text = f"{home:.3f}" if home is not None else "unavailable"
+                diagnostics.append(
+                    f"{folder}: retained previously asserted voter {photo_id}; "
+                    f"rebuilt home score {home_text}, best rival {rival_text}; "
+                    + ("conflict requires review; " if conflict else "")
+                    + "retention does not establish identity or create a manual anchor"
+                )
+    if workflow_ids is not None:
+        from . import trusted_vote_continuity
+
+        restored = trusted_vote_continuity.restore(
+            space, catalog, cores, policy, photo_id_fn=photo_id_fn, content_sha256_fn=content_sha256_fn,
+            measurement_sha256_fn=measurement_sha256_fn, workflow_ids=set(workflow_ids),
+            strict_folders=trusted_sources, ambiguous_ids=ambiguous_ids, diagnostics=diagnostics,
+        )
+        for item in restored:
+            rival = (f'{item["bestRivalScore"]:.3f}' if item["bestRivalScore"] is not None else "none")
+            diagnostics.append(
+                f'{item["folder"]}: requalified previously asserted voter {item["photoId"]}; '
+                f'at that requalification step independent home score {item["ownScore"]:.3f}, best rival {rival}, '
+                f'required lead {item["requiredMargin"]:.3f}; catalogue membership was not changed'
+            )
+    for folder, (previous_voters, usable, category_policy, result) in voter_details.items():
+        core = cores.get(folder)
+        omitted = sorted(previous_voters - set(core["corePhotoIds"] if core else ()))
+        if not omitted:
+            continue
+        scores_by_id = {
+            photo_id_fn(photo.name): (core["photoScores"].get(photo.name) if core else result["scores"][index])
+            for index, photo in enumerate(usable) if photo_id_fn(photo.name) not in ambiguous_ids
+        }
+        comparisons = [
+            f"{photo_id} (rebuilt-core score {scores_by_id[photo_id]:.3f})"
+            if scores_by_id.get(photo_id) is not None else f"{photo_id} (score unavailable)"
+            for photo_id in omitted
+        ]
+        diagnostics.append(
+            f"{folder}: previously supported coreUse members omitted from reconstructed "
+            f"voting core: {', '.join(comparisons)}; "
+            f"core minimum {category_policy.get('identityCoreMinimumSimilarity', 0.3):.3f}. "
+            "Scores compare with the rebuilt core and do not by themselves explain earlier "
+            "selection or exclusion; catalogue membership was not changed"
+        )
     return cores, protected_ids | ambiguous_ids | effective_anchor_ids, diagnostics
 
 
@@ -459,11 +648,17 @@ def plan_reconciliation(
             raise ValueError(f"{photo_id}: side must be Prospects or Artists")
         vector = np.asarray(candidate.get("vector"), dtype=float)
         if vector.ndim != 1 or not vector.size or not np.isfinite(vector).all() or np.linalg.norm(vector) == 0:
+            placement = {}
+            if policy is not None and admission_context is not None:
+                from .planner import loose_waiting_review
+
+                placement = loose_waiting_review(candidate, policy)
             held.append({
                 "photoId": photo_id,
                 "sourceFolder": candidate.get("sourceFolder"),
                 "sourceBucket": candidate.get("sourceBucket"),
                 "reason": "missing or invalid face vector",
+                **placement,
             })
             continue
         if dimensions and vector.size not in dimensions:

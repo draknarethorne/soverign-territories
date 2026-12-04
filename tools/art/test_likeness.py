@@ -379,6 +379,126 @@ class LikenessTests(unittest.TestCase):
         self.assertIn("Various/Sydney Sky -> Potentials/Sydney Sky (NEW folder)", out)
         self.assertEqual(len(self.names("Potentials", "Lia Joyce")), 3)
 
+    def test_named_match_does_not_round_scores_into_automatic_thresholds(self):
+        from likeness_library import named_intake
+
+        policy = L.load_policy()
+        vectors = [np.array([1., 0.]), np.array([1., 0.])]
+
+        def core(score):
+            return np.array([score, np.sqrt(1 - score * score)])
+
+        below_minimum = named_intake.clear_match(
+            vectors, {"Sisters/A": core(.54996)}, policy,
+        )
+        self.assertEqual(below_minimum["decision"], "no-match")
+
+        below_margin = named_intake.clear_match(
+            vectors, {"Sisters/A": core(.75), "Sisters/B": core(.65004)}, policy,
+        )
+        self.assertEqual(below_margin["decision"], "no-match")
+        qualifying = named_intake.clear_match(
+            vectors, {"Sisters/A": core(.75), "Sisters/B": core(.6499)}, policy,
+        )
+        self.assertEqual(qualifying["decision"], "match")
+        close = named_intake.clear_match(
+            vectors, {"Sisters/A": core(.75004), "Sisters/B": core(.75003)}, policy,
+        )
+        self.assertEqual(close["best"], [.75004, "Sisters/A"])
+        self.assertEqual(close["rival"], [.75003, "Sisters/B"])
+        self.assertEqual(close["decision"], "no-match")
+
+    def test_named_match_does_not_count_byte_duplicates_as_independent_photos(self):
+        self.seed_catalog()
+        self.add("Potentials", "Lia Joyce", "lia", 3)
+        self.add("Prospects", "Other Person", "other", 3)
+        self.add("Various", "Sydney Sky", "lia", 2)
+        gallery = self.lib / "Various" / "Sydney Sky" / "gallery"
+        first, second = sorted(gallery.glob("*.jpg"))
+        second.write_bytes(first.read_bytes())
+
+        out = self.run_tool("seed")
+
+        self.assertIn("fewer than the merge rule's usable photos", out)
+        self.assertNotIn("clearly matches", out)
+        self.assertEqual(len(list(gallery.glob("*.jpg"))), 2)
+
+    def test_named_match_excludes_conflicting_versions_of_a_source_id(self):
+        self.seed_catalog()
+        self.add("Potentials", "Lia Joyce", "lia", 3)
+        self.add("Prospects", "Other Person", "other", 3)
+        gallery = self.lib / "Various" / "Sydney Sky" / "gallery"
+        gallery.mkdir(parents=True)
+        (gallery / "facebook_1_123.jpg").write_text("lia|11")
+        (gallery / "sydney_sky_image_123.jpg").write_text("lia|12")
+        (gallery / "facebook_1_124.jpg").write_text("lia|13")
+
+        for options in ((), ("--no-match",)):
+            with self.subTest(options=options):
+                out = self.run_tool("seed", *options, apply=True)
+                self.assertIn("HOLD Various/Sydney Sky", out)
+                self.assertIn("1 same-ID version conflict(s)", out)
+                self.assertNotIn("clearly matches", out)
+                self.assertEqual(len(list(gallery.glob("*.jpg"))), 3)
+
+    def test_seed_respects_recorded_rejection_on_original_filename(self):
+        self.seed_catalog()
+        person_id = self.register("Prospects/Other", {
+            "originalName": "Other", "currentName": "Other", "originalSource": "catalogue-registration",
+        })
+        gallery = self.lib / "Various" / "Jane Doe" / "gallery"
+        gallery.mkdir(parents=True)
+        rejected = gallery / "facebook_1_123.jpg"
+        rejected.write_text("jane|123")
+        (gallery / "facebook_1_124.jpg").write_text("jane|124")
+        catalog = self.catalog()
+        catalog["photos"]["photo:image_123"] = {
+            "contentSha256": L.metadata.content_sha256(rejected),
+            "protected": False, "rejectedPersonIds": [person_id],
+        }
+        (self.lib / ".likeness-library.json").write_text(json.dumps(catalog), encoding="utf-8")
+
+        preview = self.run_tool("seed", "--no-match")
+
+        self.assertIn("kept in place: facebook_1_123.jpg", preview)
+        self.assertIn("1 named-folder photo(s) would move", preview)
+        self.run_tool("seed", "--no-match", apply=True)
+        self.assertTrue(rejected.is_file())
+        self.assertEqual(len(self.names("Potentials", "Jane Doe")), 1)
+
+    def test_seed_holds_distinct_named_folders_with_shared_id_or_bytes(self):
+        self.seed_catalog()
+        person_id = self.register("Prospects/Other", {
+            "originalName": "Other", "currentName": "Other", "originalSource": "catalogue-registration",
+        })
+        alice = self.lib / "Various" / "Alice" / "gallery"
+        bob = self.lib / "Various" / "Bob" / "gallery"
+        carol = self.lib / "Various" / "Carol" / "gallery"
+        alice.mkdir(parents=True)
+        bob.mkdir(parents=True)
+        carol.mkdir(parents=True)
+        (alice / "facebook_1_100.jpg").write_text("alice|100")
+        (bob / "facebook_2_100.jpg").write_text("bob|100")
+        (alice / "facebook_1_101.jpg").write_text("shared|101")
+        (carol / "facebook_3_102.jpg").write_text("shared|101")
+        catalog = self.catalog()
+        catalog["photos"]["photo:image_100"] = {
+            "contentSha256": L.metadata.content_sha256(alice / "facebook_1_100.jpg"),
+            "protected": False, "rejectedPersonIds": [person_id],
+        }
+        (self.lib / ".likeness-library.json").write_text(json.dumps(catalog), encoding="utf-8")
+
+        for options in ((), ("--no-match",)):
+            with self.subTest(options=options):
+                out = self.run_tool("seed", *options, apply=True)
+                self.assertIn("HOLD Various/Alice", out)
+                self.assertIn("HOLD Various/Bob", out)
+                self.assertIn("HOLD Various/Carol", out)
+                self.assertIn("shared ID or content across named identities", out)
+                self.assertEqual(len(list(alice.glob("*.jpg"))), 2)
+                self.assertEqual(len(list(bob.glob("*.jpg"))), 1)
+                self.assertEqual(len(list(carol.glob("*.jpg"))), 1)
+
     def setUp(self):
         (ROOT / "tmp").mkdir(exist_ok=True)
         self.temporary = tempfile.TemporaryDirectory(prefix="likeness-tests-", dir=ROOT / "tmp")

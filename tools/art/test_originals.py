@@ -33,22 +33,6 @@ def jpeg(path, size=(60, 30), orientation=None):
 
 @unittest.skipIf(Image is None, "Pillow is not installed")
 class OriginalsTests(unittest.TestCase):
-    def test_legacy_face_provider_refuses_before_config_or_filesystem_work(self):
-        source = self.lib / "Prospects" / "sentinel.jpg"
-        source.write_bytes(b"unchanged")
-        for mode in ("--dry-run", "--check", "--apply"):
-            with self.subTest(mode=mode), contextlib.redirect_stderr(io.StringIO()) as errors:
-                with mock.patch.object(cw, "load_cfg") as load_config:
-                    self.assertEqual(originals.main(["--root", str(self.lib), mode]), 1)
-                load_config.assert_not_called()
-                self.assertIn("Old likeness processing is disabled", errors.getvalue())
-        with self.assertRaisesRegex(RuntimeError, "Old likeness processing is disabled"):
-            originals.Faces(self.lib)
-        with self.assertRaisesRegex(RuntimeError, "Old likeness processing is disabled"):
-            object.__new__(originals.Faces).of(source)
-        self.assertEqual(source.read_bytes(), b"unchanged")
-        self.assertEqual(list((self.lib / "Prospects").iterdir()), [source])
-
     def test_selected_framing_keeps_names_unselected_images_and_derivatives(self):
         gallery = self.gallery("Prospects", "Known")
         selected = gallery / "oldprefix_image_123456.jpg"

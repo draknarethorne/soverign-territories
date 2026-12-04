@@ -229,7 +229,9 @@ def collect(receipt_path, *, read_bytes=None):
     data = {
         "normalReport": True, "run": str(receipt_path), "runId": receipt["runId"],
         "workingRoot": str(root), "libraryRoot": str(library), "status": receipt["status"], "rows": rows,
+        "trustedSourceAssessmentPublicationBlocked": plan.get("trustedSourceAssessmentPublicationBlocked") is True,
         "createdAt": receipt.get("createdAt"), "profile": receipt.get("profile"),
+        "disposableNoBackup": bool(plan.get("disposableNoBackup")),
         "castSeedPolicy": "saved SIMPLE reference policy",
         "sourceManifestSHA256": _sha(json.dumps(hashes, sort_keys=True).encode("utf-8")),
         "sourceOverlaySHA256": None, "newIdentities": sorted(new_people - old_people),
@@ -240,6 +242,7 @@ def collect(receipt_path, *, read_bytes=None):
         "contentArchives": content_archives,
         "unresolvedDuplicateIds": plan.get("unresolvedDuplicateIds", []),
         "collisionGroups": {pid: group for pid, group in collision_groups.items() if len(group) > 1},
+        "coreDiagnostics": plan.get("coreDiagnostics", []),
         "recordedAudit": plan.get("frozenConsistencyCheck", {}),
         "phaseLog": plan.get("phaseLog", []),
         "phaseCounts": {key: plan[key] for key in (
@@ -269,7 +272,155 @@ def collect(receipt_path, *, read_bytes=None):
         _attach_review(data, read_bytes=read_bytes)
     else:
         data["snapshotDiagnostics"].append("Preview only: current Review is not final-placement evidence.")
+        _attach_preparation_preview(data, plan, read_bytes=read_bytes)
+        assessments = {}
+        for row in plan.get("trustedSourceAssessment", []):
+            photo_id = row["photoId"]
+            if photo_id in assessments:
+                raise ValueError(f"duplicate trusted source assessment: {photo_id}")
+            assessments[photo_id] = row
+        data["preRegroupingTrustedAssessments"] = assessments
+        data["initialTrustedCoreContinuity"] = plan.get("initialTrustedCoreContinuity")
+        data["approvedTrustedReviewChoices"] = plan.get("approvedTrustedReviewChoices", [])
+        data["preRegroupingNamedReview"] = {
+            photo_id: row for photo_id, row in assessments.items()
+            if row.get("namedReviewEligible") is True
+        }
+        red_candidates = {}
+        for row in plan.get("trustedRedCandidates", []):
+            photo_id = row["photoId"]
+            if photo_id in red_candidates:
+                raise ValueError(f"duplicate trusted red candidate: {photo_id}")
+            red_candidates[photo_id] = row
+        data["trustedRedCandidates"] = red_candidates
+        data["trustedRedAssessmentStatus"] = plan.get("trustedRedAssessmentStatus")
+        red_preview = plan.get("trustedRedRoutingPreview") or {}
+        red_routing = red_preview.get("result") or {}
+        red_decisions = {}
+        for row in red_routing.get("assignments", []) + red_routing.get("held", []):
+            photo_id = row["photoId"]
+            if photo_id in red_decisions:
+                raise ValueError(f"duplicate trusted red routing decision: {photo_id}")
+            red_decisions[photo_id] = row
+        data["trustedRedRoutingPreview"] = red_decisions
+        data["trustedRedRoutingExcluded"] = {}
+        for row in red_preview.get("excluded", []):
+            photo_id = row["photoId"]
+            if photo_id in red_decisions or photo_id in data["trustedRedRoutingExcluded"]:
+                raise ValueError(f"duplicate trusted red routing decision: {photo_id}")
+            data["trustedRedRoutingExcluded"][photo_id] = row
+        fresh_by_id = {}
+        for row in (plan.get("freshSourceAssessment") or {}).get("assessment", []):
+            photo_id = row["photoId"]
+            if photo_id in fresh_by_id:
+                raise ValueError(f"duplicate fresh-source assessment: {photo_id}")
+            fresh_by_id[photo_id] = row
+        data["freshSourceById"] = fresh_by_id
+        stabilized = plan.get("trustedJointGroupingEvidence", {}).get("stabilizedRegrouping", {})
+        data["jointDiagnosticDeferred"] = (
+            plan.get("trustedJointGroupingDiagnostic", {}).get("status") == "deferred"
+        )
+        seed_inclusive = stabilized.get("seedInclusiveDispositions")
+        evidence = seed_inclusive if seed_inclusive is not None else stabilized.get("dispositions")
+        if evidence is not None:
+            decisions = evidence.get("decisions")
+            if not isinstance(decisions, list):
+                raise ValueError("joint diagnostic decisions must be an array")
+            by_id = {}
+            for decision in decisions:
+                photo_id = decision["photoId"]
+                if photo_id in by_id:
+                    raise ValueError(f"duplicate joint diagnostic decision: {photo_id}")
+                by_id[photo_id] = decision
+            data["jointDiagnostic"] = by_id
+            data["jointDiagnosticIncludesSeeds"] = seed_inclusive is not None
+        if stabilized.get("unambiguousNamedSeeds") is not None:
+            data["jointSeeds"] = stabilized["unambiguousNamedSeeds"]
+            grouping = stabilized.get("final", {}).get("grouping", {})
+            data["jointSeedCandidates"] = grouping.get("sourceSeedCandidates", {})
+            data["jointSeedQualifications"] = grouping.get("sourceSeedQualifications", {})
     return data
+
+
+def _attach_preparation_preview(data, plan, *, read_bytes=None):
+    preparation = plan.get("preparationRoot")
+    if not preparation:
+        return
+    expected_manifest = _digest_value(plan["preparationManifestSHA256"])
+    root = pathlib.Path(data["workingRoot"])
+    folder = _under(root, pathlib.Path(preparation))
+    manifest = _under(root, folder / "manifest.json")
+    payload = (manifest.read_bytes() if manifest.is_file() else None) if read_bytes is None else read_bytes(manifest)
+    if payload is None:
+        data["snapshotDiagnostics"].append("Saved preparation manifest unavailable; processed previews unavailable.")
+        return
+    if _sha(payload) != expected_manifest:
+        raise ValueError("saved preparation manifest differs from the preview receipt")
+    saved = json.loads(payload)
+    photos = saved["photos"]
+    sources = {item["source"]: item for item in photos}
+    if len(sources) != len(photos):
+        raise ValueError("saved preparation contains duplicate source paths")
+    aliases = (plan.get("preparationReuse") or {}).get("selectedSourceAliases") or {}
+    data["inputs"][str(manifest)] = expected_manifest
+    data["inputBytes"] += len(payload)
+    for row in data["rows"]:
+        alias = aliases.get(row["source"])
+        if alias and alias.get("sourceSha256") != row["sha256"]:
+            raise ValueError(f"saved preparation alias differs from source: {row['source']}")
+        source = alias["preparedSource"] if alias else row["source"]
+        record = sources.get(source)
+        if record is None or record.get("sourceSha256") != row["sha256"]:
+            row["preparedPreviewNote"] = "No source-bound prepared photo recorded."
+            continue
+        selected = record.get("recommendation", {}).get("use", "none")
+        if selected in ("original", "none"):
+            row.update(
+                preparedPreview=str(_under(root, root.joinpath(*_relative(row["source"]).parts))),
+                preparedSelection=selected,
+                preparedPreviewNote="Original selected; current source not rehashed or installed",
+            )
+            continue
+        else:
+            variant = record.get("variants", {}).get(selected)
+            if not variant:
+                raise ValueError(f"selected preparation variant missing: {source}")
+            relative = variant.get("thumbnail") or variant["path"]
+            digest = variant.get("thumbnailSha256") if variant.get("thumbnail") else variant["sha256"]
+        _digest_value(digest)
+        target = _under(root, folder.joinpath(*_relative(relative).parts))
+        row.update(
+            preparedPreview=str(target), preparedSelection=selected,
+            preparedAssetSource=str(target), preparedAssetSHA256=digest,
+            preparedPreviewNote="Saved selected preparation preview; not installed",
+        )
+
+
+def _prepared_preview_assets(data, out):
+    assets = {}
+    root = pathlib.Path(data["workingRoot"])
+    folder = _under(root, out.parent / (out.stem + "-files"))
+    for row in data["rows"]:
+        source = row.get("preparedAssetSource")
+        if not source:
+            continue
+        path = _under(root, pathlib.Path(source))
+        if not path.is_file():
+            row["preparedPreview"] = None
+            row["preparedPreviewNote"] = "Saved selected preparation preview unavailable."
+            continue
+        payload = path.read_bytes()
+        digest = row["preparedAssetSHA256"]
+        if _sha(payload) != digest:
+            raise ValueError(f"saved selected preparation preview changed: {path}")
+        suffix = path.suffix.lower()
+        if suffix not in (".jpg", ".jpeg", ".png", ".webp"):
+            raise ValueError(f"unsupported selected preparation preview format: {path}")
+        target = _under(root, folder / (digest + suffix))
+        assets[target] = payload
+        row["preparedPreview"] = str(target)
+        row["preparedAssetVerified"] = True
+    return assets
 
 
 def _attach_review(data, *, read_bytes=None):
@@ -623,6 +774,8 @@ def _audit(data, out):
         parts.append(
             f'<tr id="photo-{_sha(row["destination"].encode("utf-8"))}" data-finding="{int(bool(item["flags"]))}"><td>'
             + rebase_recap._person_link(row["newPerson"], data, out.parent, bucket=row["newBucket"])
+            + "<br>" + rebase_recap._thumb(row, data, out.parent)
+            + "<br>" + rebase_recap._destination_links(row, data, out.parent)
             + "<br>" + _photo_link(row, data, out.parent) + "<br>" + html.escape(row["photoId"] or row["destination"])
             + "</td><td>" + rebase_recap._score_text(item["score"])
             + (f'<br>Unrounded: {html.escape(str(item["score"]))}' if item["score"] is not None else "")
@@ -645,6 +798,201 @@ def _photo_link(row, data, out_dir):
     query = urllib.parse.urlencode({"person": row["newPerson"], "bucket": row["newBucket"].title()})
     href = rebase_recap._href(review, out_dir) + "?" + query
     return f'<a href="{html.escape(href, quote=True)}" target="_blank" rel="noopener noreferrer">Review identity</a>'
+
+
+def _joint_seed_section(data, out_dir):
+    evidence = data.get("jointSeeds")
+    if evidence is None:
+        return ""
+    rows_by_id = collections.defaultdict(list)
+    for row in data["rows"]:
+        rows_by_id[row["photoId"]].append(row)
+    parts = [
+        "<h2 id=joint-seeds>Named seed assessment (diagnostic only)</h2>",
+        "<p>Unique candidate seeds were tested against conditional rivals. These results do not "
+        "establish a name or authorize publication.</p>",
+        "<table><tr><th>Supplied name</th><th>Result</th><th>Recorded evidence</th></tr>",
+    ]
+    results = [(folder, "No local multi-photo seed", None) for folder in evidence.get("noSeedFolders", [])]
+    results += [(folder, "Competing seeds; not ranked", None)
+                for folder in evidence.get("competingSeedFolders", [])]
+    results += [(folder, "Unique seed failed", failure)
+                for folder, failure in evidence.get("failedNamedSeeds", {}).items()]
+    results += [(folder, "Unique seed conditionally qualified", None)
+                for folder in evidence.get("qualifiedNamedSeeds", {})]
+    def failed_photo(photo_id):
+        matches = rows_by_id.get(photo_id, [])
+        if len(matches) != 1:
+            return "<br>Failed photo unavailable or source ID ambiguous."
+        return "<br>" + rebase_recap._thumb(matches[0], data, out_dir) + "<br>" + html.escape(matches[0]["source"])
+
+    def competing_seeds(folder):
+        candidates = data.get("jointSeedCandidates", {}).get(folder, [])
+        if not candidates:
+            return "<br>Saved competing seed details unavailable."
+        qualifications = data.get("jointSeedQualifications", {}).get(folder, {})
+        held = {item["clusterId"]: item for item in qualifications.get("held", [])}
+        qualified = {item["clusterId"] for item in qualifications.get("qualified", [])}
+        pieces = [
+            "<p>Local seed candidates, not ranked or selected. Formation scores describe the saved "
+            "grouping, not final identity matches. Rival bounds are upper bounds, not actual rival scores.</p>"
+        ]
+        for candidate in candidates:
+            cluster_id = candidate["clusterId"]
+            ids = candidate["photoIds"]
+            core_ids = set(candidate["corePhotoIds"])
+            scores = (candidate.get("formation") or {}).get("memberScores") or {}
+            qualification = held.get(cluster_id)
+            outcome = ("held" if qualification else "conditionally qualified" if cluster_id in qualified
+                       else "qualification unavailable")
+            pieces.append(f'<details><summary>Seed {html.escape(cluster_id)}: {len(ids)} photo(s); '
+                          f'{html.escape(outcome)}</summary>')
+            if qualification:
+                failure = qualification.get("failure") or {}
+                pieces.append("<p>" + html.escape(str(qualification.get("reason", "Reason not recorded."))))
+                if failure.get("photoId"):
+                    pieces.append("<br>Failed photo: " + html.escape(str(failure["photoId"])))
+                if failure.get("ownScore") is not None:
+                    pieces.append("<br>Own score: " + rebase_recap._score_text(failure["ownScore"]))
+                if failure.get("requiredMargin") is not None:
+                    pieces.append("<br>Required margin: " + rebase_recap._score_text(failure["requiredMargin"]))
+                bounds = failure.get("rivalBounds") or {}
+                if bounds:
+                    pieces.append("<br>Rival upper bounds: " + "; ".join(
+                        html.escape(str(name)) + " " + rebase_recap._score_text(score)
+                        for name, score in sorted(bounds.items())
+                    ))
+                pieces.append("</p>")
+            pieces.append("<div class=grid>")
+            for photo_id in ids:
+                matches = rows_by_id.get(photo_id, [])
+                if len(matches) != 1:
+                    pieces.append("<figure>Source unavailable or ambiguous: "
+                                  + html.escape(str(photo_id)) + "</figure>")
+                    continue
+                row = matches[0]
+                pieces.append("<figure>" + rebase_recap._thumb(row, data, out_dir)
+                              + "<br>" + html.escape(row["source"])
+                              + "<br>Formation score: " + rebase_recap._score_text(scores.get(photo_id))
+                              + ("; proposed core candidate" if photo_id in core_ids else "")
+                              + "</figure>")
+            pieces.append("</div></details>")
+        return "".join(pieces)
+
+    for folder, result, failure in sorted(results, key=lambda item: item[0]):
+        explanation = ""
+        if result == "Competing seeds; not ranked":
+            explanation += competing_seeds(folder)
+        if failure:
+            explanation = html.escape(str(failure.get("reason", "Reason not recorded.")))
+            photo_id = failure.get("failedPhotoId")
+            if photo_id:
+                explanation += failed_photo(photo_id)
+                member = failure.get("members", {}).get(photo_id, {})
+                decision = member.get("decision") or {}
+                if decision.get("bestMatch") is not None:
+                    explanation += ("<br>Best conditional comparison: "
+                                    + html.escape(str(decision["bestMatch"])) + " ("
+                                    + rebase_recap._score_text(decision.get("bestScore")) + ")")
+                margin = (decision.get("routingEvidence") or {}).get("margin")
+                if margin is not None:
+                    explanation += "<br>Saved comparison lead: " + rebase_recap._score_text(margin)
+                bounds = member.get("unavailableRivalScoreBounds") or {}
+                if bounds:
+                    explanation += "<br>Unavailable-rival upper bounds: " + "; ".join(
+                        html.escape(str(name)) + " " + rebase_recap._score_text(score)
+                        for name, score in sorted(bounds.items())
+                    )
+        withdrawn = evidence.get("withdrawnSeedEvidence", {}).get(folder, [])
+        if withdrawn:
+            explanation += f"<br>{len(withdrawn)} earlier seed member(s) withdrawn during rechecking."
+            for item in withdrawn:
+                details = item.get("failure") or {}
+                explanation += "<br>" + html.escape(str(details.get("reason", "Reason not recorded.")))
+                if details.get("failedPhotoId"):
+                    explanation += failed_photo(details["failedPhotoId"])
+        parts.append(f"<tr><td>{html.escape(str(folder))}</td><td>{html.escape(result)}</td>"
+                     f"<td class=t>{explanation or 'No further evidence recorded.'}</td></tr>")
+    return "".join(parts) + "</table>"
+
+
+def _joint_preview_guide(data, out_dir):
+    decisions = data.get("jointDiagnostic")
+    if decisions is None:
+        if data.get("jointDiagnosticDeferred"):
+            return ("<h2 id=diagnostic-guide>Joint regrouping deferred</h2>"
+                    "<p>Deep joint regrouping was explicitly skipped. The trusted-source "
+                    "publication blocker remains in effect.</p>")
+        return ""
+    rows_by_id = collections.defaultdict(list)
+    for row in data["rows"]:
+        rows_by_id[row["photoId"]].append(row)
+    groups = collections.defaultdict(list)
+    for photo_id, entry in decisions.items():
+        status = entry.get("status")
+        if status in ("supported", "grouped", "matched"):
+            location = "Diagnostic Gallery alternative"
+            target = entry.get("destination") or "target unavailable"
+        elif status == "review":
+            location = "Diagnostic Review alternative"
+            target = entry.get("reviewDestination") or "target unavailable"
+        elif status == "hold":
+            source_rows = rows_by_id.get(photo_id, [])
+            location = "Diagnostic hold at source"
+            target = (pathlib.PurePosixPath(source_rows[0]["source"]).parent.as_posix()
+                      if len(source_rows) == 1 else "source unavailable or ambiguous")
+        else:
+            location, target = "Unknown diagnostic", "target unavailable"
+        groups[(location, target)].append((photo_id, entry))
+    parts = [
+        "<h2 id=diagnostic-guide>How to read this preview</h2>",
+        "<p><strong>No photos have been moved by this preview.</strong> The groupings and counts below are "
+        "diagnostic alternatives, not planned moves or the finished Gallery or Review. They may differ "
+        "from the destinations in the source table and must not be added to its counts. Names and destinations can change "
+        "after final checks; a similarity score alone does not prove a separate person.</p>",
+        "<ul><li><b>Supported:</b> the supplied name passed this diagnostic's independent core comparison; "
+        "it is a Gallery candidate for that name, not a confirmed final placement.</li>"
+        "<li><b>Grouped:</b> a conditional proposed group passed the diagnostic's checks. Its displayed "
+        "name and Gallery grouping are provisional, not proof of a separate identity.</li>"
+        "<li><b>Matched:</b> a photo passed the diagnostic match to a proposed identity; if its target "
+        "differs from the supplied name, this is a conditional rival proposal, not a completed release.</li>"
+        "<li><b>Review:</b> the comparison is uncertain; the conditional target is a Review bucket, "
+        "not a confirmed Gallery membership.</li>"
+        "<li><b>Hold:</b> evidence or a safeguard prevented a safe placement; the photo remains staged "
+        "in its source location in this diagnostic, not silently placed in a Gallery.</li></ul>",
+        "<p>Original and selected prepared images are shown separately when the receipt-bound preparation "
+        "is available. Prepared thumbnails are checked against the saved manifest when the report "
+        "is generated; selected originals are not rehashed. Neither is an installed result. "
+        "Reconstructed pixels are estimates. "
+        "Rival scores and upper bounds are comparisons, not proof of identity.</p>",
+        "<h3>Diagnostic alternatives (not planned destinations)</h3>",
+    ]
+    if data.get("jointDiagnosticIncludesSeeds"):
+        parts.insert(-1, "<p>These destinations include conditionally qualified unambiguous "
+                     "named seeds, rechecked together with the other proposed groups and supported "
+                     "sources. They do not establish final names or permit publication.</p>")
+    review_count = len(data.get("preRegroupingNamedReview", {}))
+    if review_count:
+        parts.insert(-1, f"<p>{review_count} pre-regrouping assessment(s) eligible for named Review. "
+                     "This is earlier evidence, not a final placement; later regrouping and publication "
+                     "checks may change the result. See each photo's diagnostic for the saved scores.</p>")
+    for (location, target), entries in sorted(groups.items()):
+        parts.append(f'<details><summary>{html.escape(location)}: {html.escape(str(target))} '
+                     f'({len(entries)} photo(s))</summary><div class=grid>')
+        for photo_id, entry in sorted(entries):
+            matches = rows_by_id.get(photo_id, [])
+            if len(matches) != 1:
+                parts.append("<figure>Source unavailable or ambiguous.</figure>")
+                continue
+            row = matches[0]
+            anchor = rebase_recap._anchor("diagnostic-photo", row["source"])
+            parts.append(
+                f'<figure>{rebase_recap._thumb(row, data, out_dir)}<br>'
+                f'{html.escape(str(entry.get("status", "unavailable")))} · '
+                f'<a href="#{anchor}">Reason and scores</a><br>{html.escape(row["source"])}</figure>'
+            )
+        parts.append("</div></details>")
+    return "".join(parts)
 
 
 _PHASE_DETAILS = {
@@ -705,14 +1053,16 @@ def _phase_sections(data):
         title = html.escape(name)
         purpose, keys = _PHASE_DETAILS.get(name, ("Purpose not recorded.", ()))
         if name.startswith("settle-pass-"):
-            purpose = ("Rebuild each identity from its planned members, rescore them leave-one-out, release "
-                       "red/orange members and rematch them under the normal rules.")
+            purpose = ("Current policy: rescore planned members leave-one-out; only non-core, unprotected red "
+                       "members below 0.05 may move, and only to a proven rival. Retain all other core "
+                       "membership and flag unresolved red/orange members. Saved outcomes remain run-bound.")
         if name == "fresh-source-release-selection":
             values = [f"{key}: {counts.get(key) if counts.get(key) is not None else 'unavailable'}"
                       for key in keys]
         elif name.startswith("settle-pass-"):
             values = [f"{key}: {phase[key]}" for key in (
-                "releasedCount", "movedCount", "remainingFlaggedCount", "newIdentityCount",
+                "releasedCount", "movedCount", "remainingFlaggedCount", "retainedUnderMinimumCount",
+                "newIdentityCount",
             ) if key in phase]
         else:
             values = [f"{key}: {counts[key]}" for key in keys if key in counts]
@@ -748,6 +1098,99 @@ def _phase_sections(data):
             + '</ol><h2>Processing step details</h2><ol>' + "".join(details) + "</ol>")
 
 
+def _approved_trusted_review_section(data, out_dir):
+    choices = data.get("approvedTrustedReviewChoices", [])
+    if not choices or not data.get("trustedSourceAssessmentPublicationBlocked"):
+        return ""
+    parts = [
+        '<h2 id="approved-review">Approved Review choices awaiting publication</h2>',
+        "<p>These are the saved explicit choices, not installed or final moves. "
+        "Publication is blocked and a new preview must revalidate them. "
+        "The source table shows planning placeholders, not these Review targets.</p>",
+        "<table><tr><th>Photo</th><th>Supplied identity</th><th>Approved Review target</th></tr>",
+    ]
+    for choice in choices:
+        rows = [
+            row for row in data["rows"]
+            if row["photoId"] == choice["photoId"] and row["source"] == choice["source"]
+            and row["sha256"] == choice["sourceSha256"]
+        ]
+        photo = (rebase_recap._thumb(rows[0], data, out_dir) if len(rows) == 1
+                 else "Source unavailable or ambiguous")
+        parts.append(
+            "<tr><td>" + photo + "<br>" + html.escape(choice["photoId"]) + "</td>"
+            "<td>" + html.escape(choice["sourceFolder"]) + "</td>"
+            "<td>" + html.escape(choice["approvedReviewDestination"]) + "/review</td></tr>"
+        )
+    return "".join(parts) + "</table>"
+
+
+def _trusted_core_continuity_section(data, out_dir):
+    continuity = data.get("initialTrustedCoreContinuity")
+    if not continuity:
+        return ""
+    rows_by_id = collections.defaultdict(list)
+    for row in data["rows"]:
+        rows_by_id[row["photoId"]].append(row)
+    assessments = data.get("preRegroupingTrustedAssessments", {})
+
+    def photo(photo_id):
+        rows = rows_by_id.get(photo_id, [])
+        if len(rows) != 1:
+            return "<p>" + html.escape(photo_id) + ": source unavailable or ambiguous</p>"
+        return rebase_recap._thumb(rows[0], data, out_dir)
+
+    protected = continuity.get("protectedPhotoIds", [])
+    lost = continuity.get("lostPhotoIds", [])
+    conflicts = continuity.get("conflictedPhotoIds", [])
+    review_released = continuity.get("releasedToRivalReviewPhotoIds", [])
+    parts = [
+        '<h2 id="trusted-core-continuity">Trusted core protection evidence</h2>',
+        f"<p>{len(protected)} initially supported voters protected during assessment; "
+        f"{len(lost)} lost, {len(review_released)} released to close-rival nonvoting Review, "
+        f"and {len(conflicts)} with later rival or availability conflicts. "
+        "Scores are comparisons at different assessment steps, not proof of identity. "
+        "These are preview diagnostics, not installed decisions.</p>",
+    ]
+    if lost:
+        parts.append("<p>Lost voter IDs: " + html.escape(", ".join(lost)) + "</p>")
+    if review_released:
+        parts.append("<p>Close-rival Review release IDs: " + html.escape(", ".join(review_released)) + "</p>")
+    for photo_id in conflicts:
+        assessment = assessments.get(photo_id, {})
+        conflict = assessment.get("intakeCoreProtectionConflict") or {}
+        home = assessment.get("sourceFolder")
+        scores = conflict.get("scores") or {}
+        rivals = [(score, folder) for folder, score in scores.items()
+                  if folder != home and isinstance(score, (int, float)) and not isinstance(score, bool)]
+        rival = max(rivals) if rivals else None
+        home_score = rebase_recap._score_text(scores.get(home))
+        rival_text = (
+            f"{html.escape(rival[1])} {rebase_recap._score_text(rival[0])}"
+            if rival else "unavailable"
+        )
+        reason = conflict.get("reason") or "reason unavailable"
+        parts.append(
+            '<div class="family-member">'
+            f'<strong>{html.escape(photo_id)}</strong> — {html.escape(home or "home unavailable")}; '
+            f'later home {home_score}, highest rival {rival_text}. {html.escape(reason)}'
+            f'{photo(photo_id)}</div>'
+        )
+    for folder, groups in sorted((continuity.get("disconnectedCoreGroups") or {}).items()):
+        parts.append(
+            f'<h3>{html.escape(folder)}: disconnected supported components</h3>'
+            "<p>Components have below-orange links between them; this does not prove different people "
+            "or authorize a split.</p>"
+        )
+        for index, group in enumerate(groups, 1):
+            parts.append(f'<details><summary>Component {index}: {len(group)} photo(s)</summary><div class="cards">')
+            for photo_id in group:
+                parts.append("<figure>" + photo(photo_id) + "<figcaption>" + html.escape(photo_id)
+                             + "</figcaption></figure>")
+            parts.append("</div></details>")
+    return "".join(parts)
+
+
 def render(data, out, *, audit=False, others=()):
     recap_name = data.get("recapPageName", data["runId"] + ".html")
     audit_name = data.get("auditPageName", data["runId"] + "-audit.html")
@@ -756,11 +1199,16 @@ def render(data, out, *, audit=False, others=()):
         f'<h1>SIMPLE {"audit" if audit else "movement recap"}: {html.escape(data["runId"])}</h1>',
         f'<p>Status: <b>{html.escape(data["status"])}</b>; profile: {html.escape(str(data["profile"]))}. '
         "Saved run evidence, not a new grouping run. Current-file links are not fresh byte certification.</p>",
+        ('<p class="warn"><strong>Publication blocked.</strong> The source table contains provisional '
+         'destinations and planning placeholders, not a publishable move plan or installed results. '
+         'Source images do not certify identity or matching pixels.</p>'
+         if data.get("trustedSourceAssessmentPublicationBlocked") else ""),
         '<nav><a href="index.html">All saved recaps</a> · '
         f'<a href="{html.escape(recap_name)}">Movement recap</a> · '
         f'<a href="{html.escape(audit_name)}">Placement audit</a> · '
         f'<a href="{html.escape(section_prefix)}#steps">Processing steps</a> · '
-        f'<a href="{html.escape(section_prefix)}#flows">Where photos went</a> · '
+        f'<a href="{html.escape(section_prefix)}#flows">'
+        f'{"Provisional flows" if data.get("trustedSourceAssessmentPublicationBlocked") else "Where photos went"}</a> · '
         f'<a href="{html.escape(section_prefix)}#continuity">Identity continuity</a> · '
         f'<a href="{html.escape(section_prefix)}#collisions">ID collisions</a> · '
         '<a href="#audit">Audit evidence</a> · '
@@ -770,12 +1218,20 @@ def render(data, out, *, audit=False, others=()):
         f'+ {data["supersededVersions"]} superseded native versions.</b> '
         f'Non-voting archive destinations: {data["duplicateArchives"]}. '
         "Continuity tables count source rows, not extra current photos or votes.</p>",
+        ('<p class="warn"><strong>Reference reconstruction diagnostics:</strong> '
+         'These describe the saved reference build, not a change to catalogue membership.</p><ul>'
+         + "".join("<li>" + html.escape(value) + "</li>" for value in data.get("coreDiagnostics", []))
+         + "</ul>" if data.get("coreDiagnostics") else ""),
     ]
     if audit:
         body.append(_audit(data, out))
     else:
         body += [
+            _approved_trusted_review_section(data, out.parent),
+            _trusted_core_continuity_section(data, out.parent),
+            _joint_preview_guide(data, out.parent),
             _phase_sections(data),
+            _joint_seed_section(data, out.parent),
             rebase_recap._flow_section(data, out.parent),
             rebase_recap._continuity_section(data, out.parent),
             _collision_section(data, out.parent),
@@ -792,10 +1248,13 @@ def render(data, out, *, audit=False, others=()):
     script = """function filters(){const q=(document.getElementById('filter')||document.getElementById('audit-filter')).value.toLowerCase();
 const c=document.getElementById('changed'),f=document.getElementById('flagged');
 for(const r of document.querySelectorAll('tr[data-kind],tr[data-finding]')){
-r.hidden=!!((c&&c.checked&&r.dataset.kind==='stayed')||(f&&f.checked&&r.dataset.finding==='0')||(q&&!r.textContent.toLowerCase().includes(q))) }}
+let text=r.textContent;for(const detail of r.querySelectorAll('[data-filter-exclude]'))text=text.replace(detail.textContent,'');
+r.hidden=!!((c&&c.checked&&r.dataset.kind==='stayed')||(f&&f.checked&&r.dataset.finding==='0')||(q&&!text.toLowerCase().includes(q))) }}
 for(const e of document.querySelectorAll('input'))e.addEventListener('input',filters);filters();
 function reveal(){const target=document.getElementById(location.hash.slice(1));if(!target)return;
 const f=document.getElementById('flagged');if(target.matches('tr[data-finding]')&&f){f.checked=false;filters()}
+if(target.matches('tr[data-kind]')&&target.hidden){document.getElementById('filter').value='';
+document.getElementById('changed').checked=false;filters()}
 target.scrollIntoView({block:'start'})}window.addEventListener('hashchange',reveal);reveal();"""
     page = ("<!doctype html><html><head><meta charset=utf-8><title>SIMPLE run recap and audit</title>"
             f"<style>{gallery_chrome.CSS}{rebase_recap.STYLE}</style></head><body>"
@@ -906,12 +1365,20 @@ def _retirement_section(data, out_dir):
         return ""
     applied = data["status"] == "applied"
     root = pathlib.Path(data["workingRoot"])
+    transaction = (
+        "reset-only publication transaction; recovery requires a clean Sandbox reset. Nothing was deleted."
+        if applied else
+        "reset-only transaction; recovery would require a clean Sandbox reset."
+    ) if data.get("disposableNoBackup") else (
+        "recoverable publication transaction; recovery restores them. Nothing was deleted."
+        if applied else "recoverable transaction."
+    )
     parts = ['<h2 id="retired-identities">Emptied identities retired</h2>',
              f'<p>{len(folders)} identity folder(s) kept no Gallery or Review original after this run, so '
              + ("they were moved intact (with any derivative folders) to retired storage inside the same "
-                "recoverable publication transaction; recovery restores them. Nothing was deleted."
                 if applied else
-                "apply will move them intact to retired storage inside the same recoverable transaction.")
+                "apply will move them intact to retired storage inside the same ")
+             + transaction
              + " Sisters/Angels folders are never retired automatically.</p>"]
     if not folders:
         return "".join(parts)
@@ -1052,24 +1519,31 @@ def _settle_section(data, out_dir):
         '<h2 id="settle">Settle passes</h2>',
         f'<p>Before publication, each identity was rebuilt from its final planned members (existing and '
         f'admitted; match-only dominant-face photos, non-voters and Review placements never vote; one vote '
-        f'per content), every planned Gallery member was rescored leave-one-out, and red/orange members '
-        f'were released and rematched under the normal rules, up to {html.escape(str(settle.get("maximumPasses")))} '
-        f'passes. Cast seeds, protected or explicit placements and existing members this run did not place '
-        f'are never released. {len(passes)} pass(es) ran; '
+        f'per content), and each planned Gallery member was rescored leave-one-out. Current policy flags '
+        f'red/orange members, but only non-core, unprotected red members below 0.05 can move, and only to a proven '
+        f'non-cast rival with at least two members, a yellow-or-better score and the configured minimum lead. '
+        f'The rematch must land at that rival; otherwise the source placement is retained. Core and protected '
+        f'members, orange members and red members scoring 0.05 or higher stay in place. Provisional identities '
+        f'below the minimum usable size are reported, not dissolved. The bound limit was '
+        f'{html.escape(str(settle.get("maximumPasses")))} pass(es). Saved outcomes below remain bound to the '
+        f'policy used for this run. {len(passes)} pass(es) ran; '
         + ("the last pass changed nothing." if settle.get("converged") else
            "the pass limit was reached while photos were still moving.") + "</p>",
         '<table><tr><th>Pass</th><th>Time</th><th>Flagged</th><th>Released</th><th>Moved</th>'
+        '<th>Under-minimum identities</th>'
         '<th>Still flagged after</th><th>New identities</th></tr>',
     ]
     for item in passes:
         parts.append(
             f'<tr><td>{item["pass"]}</td><td>{timing(item["pass"])}</td><td>{item["flaggedCount"]}</td>'
             f'<td>{item["releasedCount"]}</td><td>{item["movedCount"]}</td>'
+            f'<td>{len(item.get("retainedUnderMinimum", []))}</td>'
             f'<td>{item["remainingFlaggedCount"]}</td><td>{len(item.get("newIdentities", []))}</td></tr>'
         )
     parts.append("</table>")
     for item in passes:
-        if not item.get("released") and not item.get("singlePhotoReductions"):
+        if (not item.get("released") and not item.get("singlePhotoReductions")
+                and not item.get("retainedUnderMinimum")):
             continue
         parts.append(f'<h3 id="settle-pass-{item["pass"]}">Pass {item["pass"]}</h3>')
         if item.get("released"):
@@ -1092,6 +1566,16 @@ def _settle_section(data, out_dir):
                 f'({html.escape(reduction["photoId"])}) → {html.escape(reduction["outcome"])}; best rival '
                 f'{html.escape(str(gate.get("bestRival")))} {rebase_recap._score_text(gate.get("bestRivalScore"))}.</p>'
             )
+        under_minimum = item.get("retainedUnderMinimum", [])
+        if under_minimum:
+            parts.append('<h4>Provisional identities retained below minimum</h4><ul>')
+            for group in under_minimum:
+                photos = ", ".join(html.escape(photo_id) for photo_id in group.get("photoIds", []))
+                parts.append(
+                    f'<li>{html.escape(group["identity"])}: {len(group.get("photoIds", []))} photo(s) '
+                    f'({photos}); minimum {group.get("minimumUsablePhotos", "not recorded")}</li>'
+                )
+            parts.append("</ul>")
     unsettled = settle.get("didNotSettle", [])
     parts.append(f'<h3 id="did-not-settle">Did not settle ({len(unsettled)})</h3>')
     if not unsettled:
@@ -1099,16 +1583,30 @@ def _settle_section(data, out_dir):
         return "".join(parts)
     parts.append("<p>Planned Gallery members still red or orange after the last pass. Reported only; "
                  "they are not looped further.</p>"
-                 '<table><tr><th>Photo</th><th>Identity</th><th>Score</th><th>Reason</th></tr>')
+                 '<table><tr><th>Photo</th><th>Identity</th><th>Score</th><th>Reason</th>'
+                 '<th>Best rival</th><th>Rival score</th><th>Rival lead</th></tr>')
     for row in unsettled:
         released_in = row.get("releasedInPasses") or []
         reason = html.escape(row["reason"]) + (
             f'<br><span class=muted>released in pass {", ".join(map(str, released_in))}</span>' if released_in else "")
+        best_rival = row.get("bestRival")
+        best_rival_text = (
+            html.escape(best_rival) if isinstance(best_rival, str) else
+            "none found" if "bestRival" in row else "not recorded"
+        )
+        rival_score = (
+            rebase_recap._score_text(row.get("bestRivalScore"))
+            if "bestRivalScore" in row else "not recorded"
+        )
+        rival_lead = (
+            rebase_recap._score_text(row.get("rivalLead"))
+            if "rivalLead" in row else "not recorded"
+        )
         parts.append(
             f'<tr><td>{photo(row["photoId"])}</td>'
             f'<td>{rebase_recap._person_link(row["identity"], data, out_dir, bucket="gallery")}</td>'
             f'<td>{rebase_recap._score_text(row.get("score"))} {html.escape(str(row.get("band") or ""))}</td>'
-            f'<td>{reason}</td></tr>'
+            f'<td>{reason}</td><td>{best_rival_text}</td><td>{rival_score}</td><td>{rival_lead}</td></tr>'
         )
     return "".join(parts + ["</table>"])
 
@@ -1187,6 +1685,7 @@ def publish(receipt, *, out=None, compare=(), check=False, apply=False, bind_red
     out = _under(root, pathlib.Path(out).absolute() if out else folder / (name + ".html"))
     audit = out.with_name(out.stem + "-audit.html")
     data.update(recapPageName=out.name, auditPageName=audit.name)
+    assets = _prepared_preview_assets(data, out)
     others = [collect(path) for path in compare]
     for other in others:
         if other["sourceManifestSHA256"] != data["sourceManifestSHA256"]:
@@ -1209,6 +1708,7 @@ def publish(receipt, *, out=None, compare=(), check=False, apply=False, bind_red
         "receipt": str(pathlib.Path(receipt).absolute()), "inputs": data["inputs"],
         "producer": {str(path): _sha(path.read_bytes()) for path in producers},
         "outputs": {str(path): _sha(text.encode("utf-8")) for path, text in outputs.items()},
+        "preparedPreviewAssets": {str(path): _sha(payload) for path, payload in assets.items()},
         "sourceRows": data["physicalSources"], "distinctDestinations": data["physicalDestinations"],
         "coalescedAliasTargets": data["coalescedAliases"], "snapshotMatched": data["snapshotMatched"],
         "supersededNativeVersions": data["supersededVersions"],
@@ -1235,6 +1735,10 @@ def publish(receipt, *, out=None, compare=(), check=False, apply=False, bind_red
             path = _under(root, pathlib.Path(path))
             if not path.is_file() or _sha(path.read_bytes()) != expected:
                 raise ValueError(f"recap/audit output missing or changed: {path}")
+        for path, expected in manifest["preparedPreviewAssets"].items():
+            path = _under(root, pathlib.Path(path))
+            if not path.is_file() or _sha(path.read_bytes()) != expected:
+                raise ValueError(f"prepared preview asset missing or changed: {path}")
         index = out.parent / "index.html"
         index_text = index.read_text(encoding="utf-8") if index.is_file() else ""
         if any(rebase_recap._safe_link(path, path.stem, out.parent) not in index_text for path in outputs):
@@ -1243,6 +1747,13 @@ def publish(receipt, *, out=None, compare=(), check=False, apply=False, bind_red
         for path, expected in data["inputs"].items():
             if _sha(pathlib.Path(path).read_bytes()) != expected:
                 raise ValueError(f"saved report input changed while rendering: {path}")
+        for path, payload in assets.items():
+            if path.exists() and (not path.is_file() or _sha(path.read_bytes()) != _sha(payload)):
+                raise ValueError(f"prepared preview asset already exists with different bytes: {path}")
+        for path, payload in assets.items():
+            if not path.exists():
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(payload)
         for path, text in outputs.items():
             rebase_recap._write(path, text, newline="\n")
         rebase_recap._write(state, json.dumps(manifest, indent=2) + "\n", newline="\n")

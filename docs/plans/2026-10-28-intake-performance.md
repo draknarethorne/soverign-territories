@@ -2,6 +2,18 @@
 
 **Status:** holding (performance contracts/evidence; selected core execution transferred)
 
+**Dec 2 precedence:** The [processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
+owns selected likeness rules, the [design](../design/likeness-processing.md)
+describes the target, and the [delivery plan](2026-12-02-likeness-delivery.md)
+orders its work through the spine. Daily intake and rebase use one shared
+decision engine with different starting populations; protected identities
+can accept qualified arrivals and the post-grouping audit does not move
+photos or change protection or votes. These targets are not yet accepted or
+fully implemented. Older run orders, refinement/settlement behavior, profile
+proposals, worker defaults and commands below are dated evidence, not
+current normal-flow instructions or permission to repeat a run. Their
+surviving performance and independent task owners remain open.
+
 **Resume gate:** the reset spine's Nov17 selection delivered the bounded
 SIMPLE canonical-reader/shared-proof/provenance reconnection after the
 writer completed. The [timed reports-only baseline](../recap/2026-11-16-simple-rebase-recap.md#nov-17-timed-reports-only-baseline)
@@ -21,15 +33,15 @@ The [exact request](#nov-21-per-machine-tuning-and-skills---verbatim-chat)
 is preserved below. T29/T30 remain the executable owners in the spine; this
 holding plan is their evidence and method, not another queue.
 
-**Nov 23 follow-up (user-selected, after the Most Wanted baseline):** this
+**Nov 23 follow-up (historical request after the Most Wanted baseline):** this
 new PC has an AMD Ryzen 9 9900X (12 cores/24 threads), 31.2 GB RAM and an
-RTX 5080. SIMPLE preparation currently caps `--preparation-workers` at 3 and
-defaults to 1. The `most-wanted-baseline-01` run used 1 worker. After it
-finishes, measure 1, 3 and candidate 4/6/8 workers on the same 275-image
-Most Wanted set, in separate disposable universe roots. Record wall time,
-peak memory and output-hash parity, then propose a per-machine default and
-an extended cap. Raising the cap is a code change with tests; changing the
-default is the user's decision.
+RTX 5080. At that checkpoint SIMPLE preparation capped
+`--preparation-workers` at 3 and defaulted to 1; `most-wanted-baseline-01`
+used 1 worker. The request was to compare 1, 3 and candidate 4/6/8 workers
+on the same 275-image set in separate disposable roots, recording wall time,
+peak memory and output-hash parity before choosing a default and cap. The
+later mechanism and trial below record the actual selection and tested
+settings; they do not establish that 6/8-worker trials occurred.
 
 **Nov 23 per-machine mechanism (user-approved, implemented):** every
 parallel pool runs through image preparation, so its workers and native
@@ -218,7 +230,7 @@ existing-cache probe does not establish a whole-run gain, justify a new
 cache, or replace mutation/invalidation tests.
 
 **Nov 16 SIMPLE applicability:** the
-[focused carry-forward inventory](2026-11-16-simple-review-and-tuning.md#simple-performance-carry-forward-retained-pieces-versus-missing-integration)
+[focused carry-forward inventory](_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#simple-performance-carry-forward-retained-pieces-versus-missing-integration)
 distinguishes retained shared implementations, normal-coordinator integration
 gaps and earlier worker prototypes. It selects no live-run runtime change or
 whole-backlog reactivation. Use current acceptance evidence, then select the
@@ -294,7 +306,7 @@ fix. Broader T29/T30, worker and derivative contracts are not closed.
 
 ### Nov 11 FAST likeness-first profile clarification
 
-The user's current FAST rebase intent is owned by the
+The Nov 11 FAST rebase intent is documented in the
 [phase07 profile contract](likeness_process/07_rebase_and_acceptance.md#nov-11-fast-likeness-first-rebase-contract):
 minimum image analysis for intake/likeness, real assignments and file
 move/rename lifecycle, but no composition/cleanup/enhancement or 944x1104
@@ -1049,11 +1061,12 @@ code, implementation hashes, policies or active inputs during that run.**
 Implementation resumes after its results/evidence are recorded. This is
 future work, not parallelism delivered by the earlier read-cache changes.
 
-LEAN's finish line remains correctness and measured major bottlenecks,
-not exhausting all possible optimizations. Use one shared benchmark/evidence
-set across owners, not another full rebase for every task. LEAN processing
-is the routine preference; disposable recovery is sandbox-only and
-Production stays protective. More workers must not weaken FULL guarantees.
+The Nov 5 LEAN finish line emphasized correctness and measured major
+bottlenecks, not exhausting all possible optimizations. Reuse shared
+benchmark/evidence across owners, not another full rebase for every task.
+That historical LEAN preference does not replace the Dec 2 delivery order;
+disposable recovery remains sandbox-only and Production stays protective.
+More workers must not weaken FULL guarantees.
 
 ### Priority, benefit and risk
 
@@ -1133,13 +1146,15 @@ machine. Subcomponents of a phase overlap; do not sum overlapping budgets.
   exact image/decision equivalence. Prior three-versus-four-worker results
   on this machine are not a cap for new hardware; more workers are not
   automatically faster. FULL validation remains separately scheduled there.
-- [ ] **P3 ai** T28 Holding: after larger measured targets, profile matching/
-  refinement and propose any independent comparison/vectorization slice.
-  Resume only if it remains a major bottleneck and the user selects it.
-  Frozen references, sequential pass/core rebuilding, deterministic ties,
-  quality/rejection/protection gates and ordered publication remain intact.
+- [ ] **P3 ai** T28 Holding: after larger measured targets, profile matching
+  and propose any independent comparison/vectorization slice. Resume only if
+  it remains a major bottleneck and the user selects it. Apply the Dec 2
+  shared-engine and nonmoving-audit contract rather than requiring historical
+  frozen references and sequential refinement/core-rebuilding passes; retain
+  deterministic decisions, quality, rejection and protection safeguards, and
+  ordered publication.
 
-Order (refined at 14:41): active-run evidence -> T29 baseline -> T20 ->
+Historical Nov 5 order (refined at 14:41): active-run evidence -> T29 baseline -> T20 ->
 T21/T22 and gallery L18. T25 and T23/T24/T26 require the extras gate above;
 T27 belongs to new-machine
 setup, not the current install. T17 supplies missing measurements without
@@ -1147,7 +1162,7 @@ requiring a new broad instrumentation project before every bounded test.
 No numerical speedup is promised. Acceptance is lower verified wall time
 with unchanged pixels, routes, manifest entries and diagnostics, not 100% CPU.
 
-**Scheduling:** T16 installed measurements and actual viewers passed.
+**Historical scheduling:** T16 installed measurements and actual viewers passed.
 The historical scheduling paragraph below is superseded for the newly
 approved T20-T28 slices by the Nov 5 order above.
 Next, after storage budget review: T17 statistics before bounded I68/I69 experiments.
@@ -1195,6 +1210,8 @@ load and was repeated twice. Every parallel run gave **byte-identical**
 outputs: the same 30/30 outcomes and recommendations and all 126 variant files.
 
 ### Decisions
+
+These are the Oct 28 decisions for that implementation and machine.
 
 - **Process pool, whole images per task.** `image_preparation.publish` sends
   each image to a spawned worker; rows are written back in input order, so the
@@ -1818,10 +1835,12 @@ This adds next-round priorities, not changes to the bound v23 run.
   stage timings, overlay-type/detail counts and per-image/bottleneck UX;
   preparation timing is not mislabeled as complete-run timing.
 - [ ] **P2 ai** T18 Propose versioned data-driven recipe steps/order/branches
-  and profile contracts: FULL preserves current behavior; FAST evaluates cheap
-  size/aspect/overlay composition gates; OVERLAY-ONLY skips composition and
-  reaches explicitly configured enhancements/exit sooner. Specify selective
-  reprocessing for composition and enhancement on/off policy. Compare immutable
+  and profile contracts. Earlier proposals had FULL preserve then-current
+  behavior, FAST evaluate cheap size/aspect/overlay composition gates, and
+  OVERLAY-ONLY skip composition to reach configured enhancements/exit sooner.
+  Those FAST and OVERLAY-ONLY ideas remain proposals, not the selected
+  likeness-first FAST contract below. Specify selective reprocessing for
+  composition and enhancement on/off policy. Compare immutable
   same-input runs for missed overlays/composition, detail, recommendations,
   elapsed time and bytes; the suggested 90% control rate must be measured.
   Processing profiles and storage modes (LEAN/COLLAGE, storage S25) are
@@ -1911,7 +1930,7 @@ The existing 8.5 GiB historical comparison-render byte measurement is separate.
 | Lower-resolution or lighter subject detector | Potentially reduce the pre-first-step cost while retaining a subject estimate. | Hair, feet, small faces and mask boundaries may be lost; crop/erase guards depend on those masks. This is a new model/recipe experiment, not a transparent LEAN optimization. |
 | Worker/thread tuning | Compare the established three-worker default with the explicit four-worker run on the same bounded input set. | Earlier tests found four no faster. Concurrent ComfyUI/VS Code load affects results; more workers may increase memory pressure. Do not tune against unrelated total-run times. |
 
-**Recommended order:** first remove duplicate verification/navigation work
+**Historical Nov 4 recommended order:** first remove duplicate verification/navigation work
 under layout's exact-behavior gates, then profile a bounded fixed cohort using
 exclusive timers. Only then choose a FAST/OVERLAY-ONLY experiment. Keep separate
 storage and processing axes: FULL versus LEAN tells us which evidence to keep;

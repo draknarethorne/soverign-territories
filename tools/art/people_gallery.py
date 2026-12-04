@@ -38,7 +38,7 @@ import likeness  # noqa: E402
 import originals  # noqa: E402
 import people  # noqa: E402
 from likeness_library import domains, fictional_relationships, gallery_chrome, group_views, identity_names, preparation_provenance, protection, report_assets  # noqa: E402
-from likeness_library.audit import audit_person, catalog_photo_flags, core_excluded_protection, identity_order_key, membership_excluded  # noqa: E402
+from likeness_library.audit import audit_person, catalog_photo_flags, core_excluded_protection, identity_order_key, membership_excluded, trusted_voter_ids  # noqa: E402
 from likeness_library.cross_reference import CATEGORY_ORDER, rank_identity_centroids, score_band  # noqa: E402
 from likeness_library.metadata import (  # noqa: E402
     content_sha256, load_catalog, path_for_root, photo_id_from_name, with_configured_anchors,
@@ -242,6 +242,9 @@ def add_pairing_navigation(rows, sections=None):
 
 def collect(cfg, st, work, space, groups, rend=None, catalog=None, policy=None):
     """Build one row per person, with at most nine original-photo thumbnails."""
+    from likeness_library import cast_workflow
+
+    cfg = cast_workflow.effective_for_root(cfg, work)
     domains.require_general_space(space)
     st = st or likeness.SETTINGS
     policy = policy or default_policy()
@@ -291,6 +294,12 @@ def collect(cfg, st, work, space, groups, rend=None, catalog=None, policy=None):
             [photo.vec for photo in usable],
             ids,
             anchor_ids=anchors,
+            retained_ids=trusted_voter_ids(
+                catalog, person_records[0][0] if person else None,
+                [photo_id_from_name(photo.name) for photo in usable
+                 if getattr(photo, "faces", -1) == 1 and getattr(photo, "f2", 0.) <= st.get("multiFace", 0.3)],
+                stale_ids=stale_ids, ambiguous_ids=ambiguous_ids,
+            ),
             protected_ids=core_excluded_protection(catalog, protected_ids),
             excluded_ids=membership_exclusions,
             stale_ids=stale_ids,

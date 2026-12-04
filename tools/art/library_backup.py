@@ -6,8 +6,9 @@
 
 The snapshot includes the work root except prior backups and the work-root
 archive, configured ComfyUI inputs and the repository workspace configuration.
-Routine snapshots omit hash-verified People and Artist browser outputs, retaining
-their manifests; restore requires rebuilding those views. --full keeps outputs.
+Snapshots omit exactly reproducible managed derivatives. Routine snapshots also
+omit hash-verified People and Artist browser outputs, retaining their manifests;
+restore requires rebuilding those views. --full keeps browser outputs.
 ComfyUI output renders are not changed by the library pipeline and are not copied.
 The default backup root remains <work>\\_backup.
 """
@@ -125,16 +126,74 @@ def derivative_omissions(work):
                     payload = derivatives.render(source, framing, record.get("box"))
                     if hashlib.sha256(payload).hexdigest() != record["sha256"]:
                         continue
+                    payload = derivatives.render_pixels(source, framing, record.get("box"), prepared=False)
+                    if hashlib.sha256(payload).hexdigest() != record["sha256"]:
+                        continue
                     omissions[key] = {
                         "backup": (pathlib.Path("work-root") / key).as_posix(),
                         "sourceBackup": (pathlib.Path("work-root") / source_key).as_posix(),
                         "sourceSha256": record["sourceSha256"], "sha256": record["sha256"],
                         "recipe": derivatives.RECIPE, "framing": framing, "box": record.get("box"),
+                        "recoveryPrepared": False,
                         "size": len(payload), "mtimeNs": target.stat().st_mtime_ns,
                         "atimeNs": target.stat().st_atime_ns,
                     }
                 except (OSError, ValueError, KeyError, TypeError):
                     continue
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+    return omissions
+
+
+def scoped_derivative_omissions(work, paths):
+    """Prove scoped derivatives and identify the originals needed for recovery."""
+    from likeness_library import derivatives
+
+    work = pathlib.Path(work).resolve()
+    scoped = {pathlib.Path(path).resolve() for path in paths}
+    omissions = {}
+    manifests = {}
+    for target in sorted(scoped):
+        if work not in target.parents or not target.is_file():
+            continue
+        parts = target.relative_to(work).parts
+        indexes = [index for index, part in enumerate(parts) if part == "944x1104"]
+        if len(indexes) != 1 or indexes[0] == 0:
+            continue
+        owner = work.joinpath(*parts[:indexes[0]])
+        manifest = derivatives.manifest_path(owner)
+        if not manifest.is_file():
+            continue
+        try:
+            if owner not in manifests:
+                manifests[owner] = derivatives.load(owner)
+            key = target.relative_to(owner).as_posix()
+            record = manifests[owner]["entries"][key]
+            source = (owner / record["source"]).resolve()
+            if (not source.is_file() or source.parent.name not in ("gallery", "review")
+                    or source.parent.parent != owner or source.is_symlink()):
+                continue
+            framing = next((mode for mode in ("padded", "head", "chest")
+                            if derivatives.relative_target(source, mode).as_posix() == key), None)
+            if (not framing or record.get("recipe") != derivatives.RECIPE
+                    or derivatives.digest(source) != record["sourceSha256"]
+                    or derivatives.digest(target) != record["sha256"]):
+                continue
+            # Scoped snapshots do not necessarily include retained preparation.
+            payload = derivatives.render_pixels(source, framing, record.get("box"), prepared=False)
+            if hashlib.sha256(payload).hexdigest() != record["sha256"]:
+                continue
+            relative = target.relative_to(work).as_posix()
+            source_relative = source.relative_to(work).as_posix()
+            omissions[relative] = {
+                "backup": (pathlib.PurePosixPath("work-root") / relative).as_posix(),
+                "sourceBackup": (pathlib.PurePosixPath("work-root") / source_relative).as_posix(),
+                "sourceSha256": record["sourceSha256"], "sha256": record["sha256"],
+                "recipe": derivatives.RECIPE, "framing": framing, "box": record.get("box"),
+                "recoveryPrepared": False,
+                "size": len(payload), "mtimeNs": target.stat().st_mtime_ns,
+                "atimeNs": target.stat().st_atime_ns,
+            }
         except (OSError, ValueError, KeyError, TypeError):
             continue
     return omissions
@@ -157,7 +216,12 @@ def _regenerated(root, manifest):
             raise OSError("derivative recovery filename does not match recipe")
         if derivatives.digest(source) != entry["sourceSha256"]:
             raise OSError(f"derivative recovery source checksum mismatch: {source}")
-        payload = derivatives.render(source, entry["framing"], entry.get("box"))
+        if "recoveryPrepared" in entry:
+            if entry["recoveryPrepared"] is not False:
+                raise OSError("unsupported scoped derivative recovery preparation")
+            payload = derivatives.render_pixels(source, entry["framing"], entry.get("box"), prepared=False)
+        else:
+            payload = derivatives.render(source, entry["framing"], entry.get("box"))
         if len(payload) != entry["size"] or hashlib.sha256(payload).hexdigest() != entry["sha256"]:
             raise OSError(f"derivative cannot be regenerated exactly: {target_relative}")
         seen.add(target_relative.as_posix())
@@ -384,9 +448,12 @@ def latest_work_root_backup(work_root):
 
 
 def create_backup(work_root, inputs_root=None, config_path=None, stamp=None, apply=True, extra_sources=(),
-                  *, scoped_sources=None, recovery=None, include_regenerable=False):
-    """Preview or create a complete snapshot; publish its manifest only after all copies verify."""
+                  *, scoped_sources=None, recovery=None, include_regenerable=False,
+                  omit_scoped_derivatives=False):
+    """Create or preview a snapshot; legacy include_regenerable retains browser files only."""
     work = pathlib.Path(work_root).resolve()
+    if not isinstance(omit_scoped_derivatives, bool):
+        raise ValueError("scoped derivative omission must be a boolean")
     if scoped_sources is None:
         source_list = sources(work, inputs_root, config_path, extra_sources)
     else:
@@ -396,21 +463,49 @@ def create_backup(work_root, inputs_root=None, config_path=None, stamp=None, app
         if any(not label or pathlib.Path(label).name != label or label in (".", "..")
                or any(char in label for char in "\\/:") for label, _, _ in source_list):
             raise ValueError("unsafe scoped backup source label")
+    if omit_scoped_derivatives:
+        if (scoped_sources is None or any(not source.is_file() for _, source, _ in source_list)
+                or len({source for _, source, _ in source_list}) != len(source_list)
+                or any(label == "work-root" for label, _, _ in source_list)):
+            raise ValueError("scoped derivative omission requires distinct explicit files and reserved work-root")
     entries, total = [], 0
-    omissions = (
-        derivative_omissions(work)
-        if scoped_sources is None and not include_regenerable
-        else {}
-    )
+    if scoped_sources is None:
+        omissions = derivative_omissions(work)
+    elif omit_scoped_derivatives:
+        omissions = scoped_derivative_omissions(work, [source for _, source, _ in source_list])
+    else:
+        omissions = {}
+    support_sources = set()
+    if omit_scoped_derivatives:
+        selected_sources = {source for _, source, _ in source_list}
+        for item in omissions.values():
+            relative = pathlib.PurePosixPath(item["sourceBackup"])
+            source = work.joinpath(*relative.parts[1:])
+            if source not in selected_sources:
+                support_sources.add(source)
+        used_labels = {label for label, _, _ in source_list}
+        for index, source in enumerate(sorted(support_sources)):
+            label = f"regeneration-support-{index:04d}"
+            if label in used_labels:
+                raise ValueError(f"scoped backup label reserved for derivative recovery: {label}")
+            source_list.append((label, source, False))
+    scoped_layout = omit_scoped_derivatives and bool(omissions)
     report_omissions = (
         generated_report_omissions(work)
         if scoped_sources is None and not include_regenerable
         else {}
     )
+
+    def omitted(label, path, relative):
+        if omit_scoped_derivatives and work in path.parents:
+            return path.relative_to(work).as_posix() in omissions
+        return label == "work-root" and (
+            relative.as_posix() in omissions or relative.as_posix() in report_omissions
+        )
+
     for label, source, exclude in source_list:
         for path, relative in _files(source, exclude):
-            if label == "work-root" and (relative.as_posix() in omissions
-                                         or relative.as_posix() in report_omissions):
+            if omitted(label, path, relative):
                 continue
             size = path.stat().st_size
             entries.append((label, path, relative, size))
@@ -420,13 +515,16 @@ def create_backup(work_root, inputs_root=None, config_path=None, stamp=None, app
         print(f"  {label}: {source}", flush=True)
     if scoped_sources is None:
         print("  excluded from work-root: _backup, _archive")
+        print(f"  omitted {len(omissions)} exactly reproducible managed derivatives; edited/unproven files retained")
         if include_regenerable:
-            print("  backup mode: full (includes managed derivatives and generated browser files)")
+            print("  backup mode: full (includes generated browser files)")
         else:
-            print(f"  omitted {len(omissions)} exactly reproducible managed derivatives; edited/unproven files retained")
             print(f"  omitted {len(report_omissions)} hash-verified generated browser files; regenerate after restore")
     else:
         print("  scope: explicit transaction sources; not a full-library snapshot")
+        if omit_scoped_derivatives:
+            print(f"  omitted {len(omissions)} exactly reproducible managed derivatives; edited/unproven files retained")
+            print(f"  added {len(support_sources)} original source(s) needed for exact regeneration")
     if not apply:
         return None
 
@@ -448,14 +546,14 @@ def create_backup(work_root, inputs_root=None, config_path=None, stamp=None, app
 
     manifest_files = []
     try:
-        root_map = {label: source for label, source, _ in source_list}
         for label, source, exclude_library_storage in source_list:
             if source.is_dir():
                 for relative in _directories(source, exclude_library_storage):
                     (snapshot / label / relative).mkdir(parents=True, exist_ok=True)
         for label, source_file, relative, expected_size in entries:
-            source_root = root_map[label]
-            target = snapshot / label / relative
+            target = (snapshot / "work-root" / source_file.relative_to(work)
+                      if scoped_layout and work in source_file.parents
+                      else snapshot / label / relative)
             target.parent.mkdir(parents=True, exist_ok=True)
             before = source_file.stat()
             digest = hashlib.sha256()
@@ -479,14 +577,14 @@ def create_backup(work_root, inputs_root=None, config_path=None, stamp=None, app
                 "backup": str(target.relative_to(snapshot)),
                 "size": copied,
                 "sha256": digest.hexdigest(),
+                **({"regenerationSupport": True} if source_file in support_sources else {}),
             })
 
         for label, source, exclude_library_storage in source_list:
             current = {
                 (relative.as_posix(), path.stat().st_size)
                 for path, relative in _files(source, exclude_library_storage)
-                if not (label == "work-root" and (relative.as_posix() in omissions
-                                                  or relative.as_posix() in report_omissions))
+                if not omitted(label, path, relative)
             }
             expected = {
                 (relative.as_posix(), size)
@@ -495,15 +593,22 @@ def create_backup(work_root, inputs_root=None, config_path=None, stamp=None, app
             }
             if current != expected:
                 raise OSError(f"source file list changed while backing up: {source}")
-        if scoped_sources is None and not include_regenerable:
+        if scoped_sources is None:
             checked = derivative_omissions(work)
             def stable(records):
                 return {key: {k: v for k, v in value.items() if k != "atimeNs"}
                         for key, value in records.items()}
             if stable(checked) != stable(omissions):
                 raise OSError("managed derivative proof changed during backup")
-            if generated_report_omissions(work) != report_omissions:
+            if not include_regenerable and generated_report_omissions(work) != report_omissions:
                 raise OSError("generated browser ownership proof changed during backup")
+        elif omit_scoped_derivatives:
+            checked = scoped_derivative_omissions(work, [source for _, source, _ in source_list])
+            def stable_scoped(records):
+                return {key: {k: v for k, v in value.items() if k != "atimeNs"}
+                        for key, value in records.items()}
+            if stable_scoped(checked) != stable_scoped(omissions):
+                raise OSError("scoped managed derivative proof changed during backup")
 
         manifest = {
             "status": "complete",
@@ -560,7 +665,7 @@ def main(argv=None):
     parser.add_argument("--restore", metavar="SNAPSHOT", help="materialize full recovery into a new destination")
     parser.add_argument("--destination", help="new nonexisting recovery directory; live data is never overwritten")
     parser.add_argument("--full", action="store_true",
-                        help="include managed derivatives and generated browser files (complete monthly snapshots)")
+                        help="include generated browser files; proven reproducible derivatives remain omitted")
     parser.add_argument("--root", help="photo library root (default: workspaces.json paths.productionRoot)")
     parser.add_argument("--inputs", help="ComfyUI inputs root (default: workspaces.json paths.inputsRoot)")
     parser.add_argument("--benchmark", metavar="SNAPSHOT",

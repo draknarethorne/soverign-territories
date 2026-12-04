@@ -7,8 +7,15 @@ and preserves chronological access to manually archived records.
 
 ## Pinned and current
 
+**Dec 2 precedence:** resume likeness work at the
+[five-step delivery plan](../plans/2026-12-02-likeness-delivery.md) and
+[design](../design/likeness-processing.md). Earlier pins below preserve
+receipts and other-machine state, not instructions to restart an old
+settlement or gate experiment.
+
 | State | Recap | Why it remains active |
 | --- | --- | --- |
+| **Paused — Most Wanted** | [Standalone expectations and restart point](../plans/2026-11-22-identity-universe-sandbox.md#nov-27-most-wanted-standalone-expected-outcome-and-restart-point) | User's 13-name expectation, blocked diagnostic, preserved evidence and next gate; resume only after discussion. |
 | **Pinned — resume** | [Sandbox red release and refreshed viewers](2026-11-21-new-pc-recap.md#sandbox-red-release-and-refreshed-viewers) | Current partial Sandbox apply, viewer paths, recovery caveat and remaining workflow/threshold gates. |
 | Earlier installed baselines | [Old-PC SIMPLE](2026-11-11-1141-recap.md#nov21-old-pc-simple-rehearsal) and [new-PC SIMPLE](2026-11-11-1141-recap.md#new-pc-simple-rehearsal) | Independent installed results, recovery and timings; human review remains open. Run15, run13 and frozen Source are preserved. |
 | Daily reflection | [Nov 20-21 new-PC recap](2026-11-21-new-pc-recap.md) | Machine setup, paired rehearsal comparison, red-member direction and remaining gates. |

@@ -25,6 +25,10 @@ These have `Status: dropped`, not completed. Current ownership:
 - [Prime, frames and inputs](superseded-prompts/2026-10-12-prime-prompts-frames-and-inputs.md).
 - [Prompt template standards](superseded-prompts/2026-10-12-prompt-template-standards.md).
 - [Likeness and edit prompts](superseded-prompts/2026-10-15-likeness-and-edit-prompts.md).
+- [CLI simplification proposal](superseded-prompts/2026-10-09-cli-simplification.md):
+  outdated command inventory, not an accepted removal plan. Remaining folds
+  and forwarder decisions stay in finals 6.3b/6.5; archive does not complete
+  them or approve a launcher change.
 
 ## Superseded library and identity plans
 
@@ -39,6 +43,19 @@ These also have `Status: dropped`. Current ownership:
 - [Rebaseline and frame retirement](superseded-library/2026-10-19-library-rebaseline-and-frame-retirement.md).
 - [Self-healing library](superseded-library/2026-10-20-likeness-library-self-healing.md).
 - [Rebaseline and family naming](superseded-library/2026-10-21-likeness-rebaseline-and-family-naming.md).
+- [Tidy, junk and classification](superseded-library/2026-10-11-tidy-junk-organise.md):
+  historical library cleanup and preserved source; user-led classification
+  transferred to spine TC1 and the conditional two-image face-pass evaluation
+  to TC2. Neither transfer completes the work or activates it.
+- [Member-refinement scope test](superseded-library/2026-11-12-member-refinement-scope-test.md)
+  and [SIMPLE review and tuning](superseded-library/2026-11-16-simple-review-and-tuning.md):
+  their dated delivery sequences and scoped red overrides are superseded by
+  the [shared-engine delivery plan](../2026-12-02-likeness-delivery.md).
+  Preserve their raw feedback, failed/successful run evidence and links.
+  RA2j retains profile/recovery and experimental isolation; RA2d owns rule
+  evidence/human acceptance; RA2b/RA2c and OST4-OST7 retain gated
+  experimental work; T29/T30 retain performance and RA2o documentation.
+  Archival does not complete those obligations.
 
 Preserve these records and their task maps; do not execute them as a second
-backlog. See the [archive guide](../../archive-guide.md).
+backlog. See the [archive guide](../../guidelines/ARCHIVE-GUIDE.md).

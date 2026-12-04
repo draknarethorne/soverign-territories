@@ -87,19 +87,6 @@ class LikenessAuditTests(unittest.TestCase):
         self.assertEqual(result["mode"], "provisional")
         self.assertLess(result["scores"][11], 0)
 
-    def test_strict_core_uses_only_valid_anchors_and_retained_voters(self):
-        vectors = np.array([[1.0, 0.0], [1.0, 0.0], [1.0, 0.0]])
-        ids = ["anchor", "retained", "unqualified"]
-        result = audit_person(
-            vectors, ids, anchor_ids={"anchor"}, retained_ids={"retained"},
-            anchors_only=True,
-        )
-        self.assertEqual(result["core_indices"], [0, 1])
-        self.assertEqual(result["anchor_indices"], [0])
-        empty = audit_person(vectors, ids, anchors_only=True)
-        self.assertEqual(empty["core_indices"], [])
-        self.assertEqual(empty["scores"], [None, None, None])
-
     def test_only_current_bound_trusted_votes_are_retained(self):
         digest = "a" * 64
         reference = "b" * 64

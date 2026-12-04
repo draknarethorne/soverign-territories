@@ -187,6 +187,15 @@ class NormalFinishTests(unittest.TestCase):
             self.publish()
         self.assertIsNone(reads.active())
 
+    def test_published_gallery_carries_current_maintenance_state(self):
+        import gallery_maintenance
+
+        self.publish()
+        library = gallery_maintenance.folders(self.cfg, self.root)
+        self.assertFalse(gallery_maintenance.reports_pending(
+            self.root, library, self.cache.path, None, self.out,
+        ))
+
     def test_held_alias_keeps_diagnostic_and_does_not_inherit_prepared_pixels(self):
         alias = self.native.parent.parent / "review" / "incoming_copy_image_123.jpg"
         alias.parent.mkdir(parents=True)

@@ -5,6 +5,16 @@
 **Resume gate:** select a protected FULL recovery/comparison or other
 specific storage slice through the reset spine; no duplicate disposable replay.
 
+**Dec 2 precedence:** The [processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
+owns selected likeness rules, the [design](../design/likeness-processing.md)
+explains the target, and the [delivery plan](2026-12-02-likeness-delivery.md)
+orders existing owners. Intake and rebase use one decision engine; protected
+members stay, eligible arrivals can join protected identities, and the
+post-grouping audit does not move photos. This target is not yet accepted.
+Older replay instructions, defaults, waivers and cast-only routing below are
+dated evidence, not current authorization or an alternative normal flow.
+FULL/materialized recovery remains distinct from disposable Sandbox recovery.
+
 ## Milestone transfer record
 
 Nov 5 16:45: S30 execution transfers with the same ID to the
@@ -127,6 +137,8 @@ retire
 <!-- markdownlint-enable MD013 -->
 
 ## Nov 5 16:35 acceptance sharing, not duplicate replay
+
+This is the historical Nov 5 continuation, not a current run instruction.
 
 Use layout LY4's current saved-input continuation for applicable installed
 routes, Gallery/Overview/Review, retained lineage and timing evidence in
@@ -474,11 +486,16 @@ runs keep their recorded mode when the option is omitted; historical recipes
 keep FULL compatibility. This does not change ordinary production intake,
 authorize FAST processing or migrate existing evidence.
 
-- [ ] **P1 ai** S27 Complete the isolated full replay, installed verification,
-  Gallery/Overview/Review/history and materialized backup recovery; persist
-  phase times, overlapping storage scopes, equality results and baseline
-  seals. Show denominators and volume/load limitations. Reject worse image
-  outcomes and do not infer a speedup from file-count reductions.
+- [ ] **P1 ai** S27 Retain the independent FULL comparison and materialized
+  backup recovery acceptance, including installed verification and
+  Gallery/Overview/Review/history evidence where applicable. When selected
+  through the spine, reuse applicable evidence and bind comparisons to their
+  inputs, policies and profiles; record phase times, overlapping storage
+  scopes, equality results, baseline seals, denominators and volume/load
+  limitations. Old matching destinations are evidence, not required identity
+  truth under the Dec 2 design. Investigate worse image-quality outcomes before
+  acceptance; do not infer speedup from file-count reductions or initiate a
+  duplicate replay just to close this task.
 - [x] **P1 ai** S28 Finish same-state FULL/default backup and STORED/hybrid
   deduplicated archive measurements, exact archive materialization and
   ordinary recovery. Decide the routine/cold-history recommendation from
@@ -492,34 +509,41 @@ authorize FAST processing or migrate existing evidence.
   explicitly approved final purge. Refuse silent permanent-delete fallback
   when the volume/API cannot recycle. No production pruning until these
   sandbox gates pass; do not delete unique legacy recovery bytes by age.
-**Transferred contract: S30 -> [reset S30](2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger); completion tracked only in the spine.** After the replay blocker is resolved, audit real
+**Transferred contract: S30 -> [reset S30](2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger); completion tracked only in the spine.** Historical scope: audit real
   Various-to-Sister/Angel admissions, cast core/workflow retention,
   eligible low-score releases/Review/reassignment, and original-name plus
   surname presentation. Cross-reference the existing cast and naming
   owners rather than building another matcher or naming engine. A plausible
   likeness is not a fabricated same-person decision; existing ambiguity,
   protection and explicit review gates must remain visible.
-- [ ] **P1 ai** S32 Redesign the replay before any rerun: **run directly in
+- [ ] **P1 ai** S32 If a replay is separately selected, redesign it to **run directly in
   the sandbox** (`B:\Sovereign Territories Sandbox\Working`) so results land
   in their real Gallery/Review/history locations for the user to inspect; never
-  copy the whole sandbox into repository `tmp` (user direction, Nov 2). Use the
-  sandbox's own backup as the restore point instead of extra full trees;
+  copy the whole sandbox into repository `tmp` (user direction, Nov 2). For
+  a protected recovery profile, use an independently verified sandbox backup
+  as the restore point instead of unnecessary extra full trees;
   no duplicate pre-install plus installed full backups plus a full restored
   tree. Prefer one backup, manifest-hash restore verification of a bounded
-  sample or streamed compare, and refusal when preview peak bytes/files exceed
-  free space. Preview total files written/deleted, since hundreds of thousands
+  sample or streamed compare as appropriate to the selected proof, and refuse
+  when preview peak bytes/files exceed free space. A bounded sample does not
+  replace S27's independent materialized recovery proof. Preview total files
+  written/deleted, since hundreds of thousands
   of small-file creates/deletes through the security filter drove the Nov 2
   stalls (confirmed: the same deletion with Acronis off took 210 s with no
-  stalls). Exclude replay scratch from Acronis before re-enabling it. Rerun S27
-  only after S32; the corrected `tmp\r4\n` replay was deleted on Nov 2.
+  stalls). Address replay scratch and Acronis exposure before re-enabling it.
+  Apply S32 before any selected replay, not as a requirement to create another;
+  the corrected `tmp\r4\n` replay was deleted on Nov 2. Disposable reset-only
+  and protected FULL recovery have different backup requirements.
 - [x] **P1 either** S33 Agree the per-person directory contract and compact
   `gallery_intake` (user request, Nov 2). **Decided Nov 2** via the
   [library layout](2026-11-02-library-layout.md) LY1: person folders keep only
   `gallery`, `review` and one `944x1104` folder; history moves to
   `_processing`; LEAN keeps no unselected alternatives or redundant `control`
   copies. No in-place compaction or migration: the clean reset/rebase (layout
-  LY4) builds the compact store, after which the old sandbox `_backup` and
-  `fresh-v23` state are retired. The inventory that drove the decision:
+  LY4) was to build the compact store, after which the old sandbox `_backup` and
+  `fresh-v23` state were candidates for retirement. That historical sequence
+  does not itself clear their current dependencies or authorize deletion.
+  The inventory that drove the decision:
   Nov 2 stat/manifest-only sandbox
   inventory (282 person/pool folders, no stray directories): `gallery` 1.39 GB,
   `gallery_org` 0.45 GB, `gallery_944x1104`/`headshot_`/`chest_` 7.9 GB,
@@ -541,7 +565,7 @@ authorize FAST processing or migrate existing evidence.
   `_backup` (42 GB) and `_sandbox-state\fresh-v23-20261029` (33 GB) both
   remain needed after S27.
 
-**S30 contract proof, not full-population acceptance:** 91 existing
+**Historical S30 contract proof, not current routing or full-population acceptance:** 91 existing
 cast/core/name regressions passed, followed by 60 naming/action regressions
 including a new Angel/Sister Review-to-Gallery approval and exact undo test.
 Fixed cast slots, protected identity metadata, recorded original/current
@@ -665,6 +689,8 @@ human acceptance remains open. Padding cannot restore already-cropped pixels.
 
 ### Lifecycle and removal boundary
 
+The following is the Oct 31 lifecycle recommendation, not a current default.
+
 Routine: current guarded recipe + LEAN; explicit FULL for diagnostics.
 After acceptance, COLLAGE is the leading low-file-count visual-history
 candidate; COMPACT is optional when separate reduced stages are useful.
@@ -708,6 +734,8 @@ manifest, or planned production operation. No production photo or production
 backup is in scope for the first manual cleanup.
 
 ## Current evidence
+
+The following inventory records the Oct 28-29 state, not the current library.
 
 - The verified v21b intake contains 2,741 outcomes for the 2,700 immutable
   inputs plus 41 current Various inputs. Its report is under
@@ -1572,7 +1600,9 @@ storage cleanup.
   separating future display categories from physical roots.
 - [ ] **P2 ai** S18 Propose a versioned category/global configuration contract,
   validate it, migrate one low-risk consumer at a time, and test that current
-  category routing, protection and likeness thresholds remain unchanged.
+  behavior is preserved unless an independently approved rule change applies.
+  For likeness routing, protection and score gates, use the Dec 2 processing
+  contract rather than freezing superseded behavior.
 - [ ] **P2 either** S19 Review the configuration proposal before broad
   category-driven logic migration. Adding a category must not silently change
   storage paths, protection or matching behavior.
@@ -1584,10 +1614,10 @@ storage cleanup.
 
 ## Scope and guardrails
 
-- The user has waived recovery of generated sandbox state. This changes the
-  planned cleanup from selective report/backup pruning to a whole-Working
-  rebuild once the storage layout is ready; it does not waive protection for
-  active source photos or authorize changes to Production.
+- The Oct 29 waiver of generated sandbox recovery applied to that scoped
+  Working rebuild, not every future run. Preserve current recovery and evidence
+  dependencies and select the applicable profile before any reset; active
+  source photos and Production remain protected.
 - The existing Source snapshot predates current Production. Refresh it only
   through an explicit, hash-verified baseline operation; the old snapshot is
   not a current-production copy. The active Working-only photos and metadata
@@ -1595,9 +1625,9 @@ storage cleanup.
 - The reset preview must distinguish `Working` from its sibling immutable
   `Source` snapshot. Do not delete the whole Sandbox parent or Source as an
   interpretation of "reset Working."
-- The exact reset target, Production baseline, full Working apply and
-  post-reset hash audit are verified under S14. The fresh pipeline/move/undo
-  acceptance remains open under S15/S20.
+- The Oct 29 reset target, Production baseline, Working apply and post-reset
+  hash audit are recorded under S14. S15's Oct 31 undo-readiness audit closed;
+  S20 measurement and current delivery and human acceptance remain separate.
 - No production cleanup, source mutation, or production rebase is authorized
   by this plan.
 - No deletion based solely on a name, age, recipe version, or apparent duplicate.

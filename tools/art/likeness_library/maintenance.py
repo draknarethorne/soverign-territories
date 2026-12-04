@@ -4,7 +4,7 @@ import json
 import pathlib
 import uuid
 
-from . import domains, metadata, rejections, retained_preparation
+from . import domains, metadata, rejections, retained_preparation, seeded_folders
 from .identity_maintenance import category_destination_available, relocated_path
 from .sandbox import is_normal_flow_proof_path, is_sandbox_working_path
 from tools.workflows import comfy_workflows as cw
@@ -59,8 +59,9 @@ def proposed_moves(report, photos, root, *, duplicate_archives=None):
             "sha256": metadata.content_sha256(source), "reason": row["reason"],
             **{key: row[key] for key in (
                 "castAdmission", "referenceVersion", "referenceEligible", "supportPhotoIds",
-                "normalAdmission", "namedIntakeGate",
-                "routingEvidence", "destinationType", "faceQuality", "singlePhoto",
+                "normalAdmission", "namedIntakeGate", "namedIntakeReview",
+                "routingEvidence", "destinationType", "faceQuality", "singlePhoto", "manualIntakeOnly",
+                "directNamedIntakeSource",
             ) if key in row},
             **({"preparationOnly": True, "membershipOnly": True} if source == destination else {}),
         })
@@ -76,10 +77,17 @@ def validate_moves(root, moves, identity_actions=(), *, exact_alias_targets=None
         for name in ("source", "destination"):
             value = row[name]
             relative = pathlib.PurePosixPath(value)
+            direct_named_source = (
+                name == "source" and (
+                    row.get("trustedNamedIntake") or row.get("directNamedIntakeSource") is True
+                )
+                and seeded_folders.is_direct_named_source(value)
+            )
             if (
                 "\\" in value or ":" in value or relative.is_absolute()
                 or len(relative.parts) < 3 or any(part in (".", "..", "") for part in value.split("/"))
-                or (row.get("kind") != "identity-file" and relative.parts[-2] not in ("gallery", "review"))
+                or (row.get("kind") != "identity-file" and relative.parts[-2] not in ("gallery", "review")
+                    and not direct_named_source)
                 or relative.parts[0] not in ("Angels", "Sisters", "Models", "Prospects", "Potentials", "Artists", "Various")
             ):
                 raise ValueError(f"unsafe reconciliation {name}: {value}")
@@ -213,7 +221,10 @@ def _validate_permissions(root, moves, policy, cfg, identity_actions=(), *, rele
             if parts[-2] == "gallery" and not cast_receiving and not (override and not receiving) and (
                 rules.get("identityProtectedByDefault") or folder in protected_folders
             ):
-                raise ValueError(f"protected Gallery cannot change membership: {folder}")
+                raise ValueError(
+                    f"protected Gallery cannot change membership: {folder} "
+                    f"({row['source']} -> {row['destination']})"
+                )
         if (
             source[-2] == "gallery" and source[0] != "Various"
             and not policy["categoryPolicies"][source[0]]["automaticSplitEnabled"] and not override
@@ -326,6 +337,11 @@ def _updated_catalog(catalog, moves, policy, identity_actions=()):
         if row.get("kind") == "identity-file":
             continue
         parts = pathlib.PurePosixPath(row["destination"]).parts
+        if "manualIntakeOnly" in row and (
+            row["manualIntakeOnly"] is not True or parts[:2] != ("Various", "review") or len(parts) != 3
+            or row.get("normalAdmission") is not True or row.get("referenceEligible") is not False
+        ):
+            raise ValueError(f'{row["photoId"]}: invalid manual intake waiting disposition')
         if parts[0] != "Various":
             folder = "/".join(parts[:-2])
             if folder not in people:
@@ -343,6 +359,7 @@ def _updated_catalog(catalog, moves, policy, identity_actions=()):
                 people[folder] = person
                 updated["people"][person_id] = person
         photo_record = updated["photos"].setdefault(row["photoId"], {})
+        previous_checksum = photo_record.get("contentSha256")
         photo_record.update({
             "contentSha256": row["sha256"],
             "protected": photo_record.get("protected", False),
@@ -366,17 +383,42 @@ def _updated_catalog(catalog, moves, policy, identity_actions=()):
             tentative = parts[-2] != "gallery" or bool(admission and admission["mode"] == "optimistic-gallery")
             if tentative and photo_record["protected"]:
                 raise ValueError("protected membership cannot be replaced by an unconfirmed assignment")
+            trusted_vote = row.get("trustedSourceVote")
+            trusted_conflict = row.get("trustedCoreConflict")
+            if (trusted_conflict is None and trusted_vote and person
+                    and old.get("personId") == person["id"] and previous_checksum == row["sha256"]):
+                trusted_conflict = old.get("assignmentEvidence", {}).get("trustedCoreConflict")
+            if trusted_conflict is not None and (
+                not trusted_vote or not isinstance(trusted_conflict, dict)
+                or (row.get("trustedCoreConflict") is not None and trusted_conflict.get("homeFolder") != folder)
+            ):
+                raise ValueError(f'{row["photoId"]}: protected conflict lacks its trusted Gallery voter')
+            if trusted_vote is not None and (
+                row.get("trustedNamedIntake") is not True or row.get("normalAdmission") is not True
+                or not row.get("referenceEligible") or tentative
+                or len(pathlib.PurePosixPath(row["source"]).parts) not in (3, 4)
+                or pathlib.PurePosixPath(row["source"]).parts[0] != "Various"
+                or person is None or parts[0] not in ("Models", "Prospects", "Potentials")
+                or trusted_vote.get("measurementSha256") != row["sha256"]
+                or trusted_vote.get("referenceVersion") != row["referenceVersion"]
+            ):
+                raise ValueError(f'{row["photoId"]}: invalid trusted voter publication binding')
             photo_record["membership"] = {
                 "personId": person["id"] if person else None, "groupId": None,
                 "status": "tentative" if tentative else "supported",
                 "coreUse": bool(not tentative and row.get("referenceEligible")),
                 "reason": row["reason"],
                 "referenceVersion": row["referenceVersion"],
+                **({"manualIntakeOnly": True} if row.get("manualIntakeOnly") else {}),
                 "assignmentDisposition": "provisional" if tentative else "supported",
                 "sourcePersonIds": sorted(set(old.get("sourcePersonIds", ())) | (
                     {old["personId"]} if old.get("personId") else set()
                 )),
-                **({"assignmentEvidence": {"castAdmission": admission}} if admission else {}),
+                **({"assignmentEvidence": {
+                    **({"castAdmission": admission} if admission else {}),
+                    **({"trustedSourceVote": trusted_vote} if trusted_vote else {}),
+                    **({"trustedCoreConflict": trusted_conflict} if trusted_conflict is not None else {}),
+                }} if admission or trusted_vote else {}),
             }
     metadata.validate_catalog(updated)
     return updated

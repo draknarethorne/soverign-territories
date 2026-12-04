@@ -1,14 +1,22 @@
 # Nov 16: SIMPLE review, category tuning and plan housekeeping
 
-**Status:** holding (focused contract selected through execution-spine RA2j,
-T29/T30, RA2d and RA2o; not another active queue)
+**Dec 2 precedence:** historical red/orange release and protection overrides
+below were scoped to earlier Sandbox work, not the current normal flow. Use
+the [likeness delivery plan](../../2026-12-02-likeness-delivery.md) and
+[processing contract](../../../art/likeness-processing-contract.md#latest-precedence-and-ownership)
+for the current shared-engine and audit-only target. This record retains
+evidence and independent open obligations; old run instructions are not
+permission to replay them.
+
+**Status:** dropped (superseded delivery sequence; evidence and surviving
+RA2j, T29/T30, RA2d and RA2o obligations remain, not a second active queue)
 
 **Purpose:** use the reviewable SIMPLE baseline for the user's scoped
 red-member release and independently measured per-machine performance,
 while reconciling older plans without losing their obligations.
 Do not resume experiments merely because they appear in historical plans.
 
-**Execution owner:** [the sole spine](2026-11-05-priority-reset.md).
+**Execution owner:** [the sole spine](../../2026-11-05-priority-reset.md).
 RA2j owns publication/check/viewer readiness; RA2d owns human review and rule
 acceptance; T29/T30 own the selected performance follow-up; RA2o owns the
 subsequent documentation housekeeping. Open checkboxes stay in that spine.
@@ -20,7 +28,7 @@ run, not a new red-member run.
 ## Nov 21: red-member release planning
 
 **Nov 22 identity-universe sandbox:** transferred to its own plan,
-[identity-universe sandboxes](2026-11-22-identity-universe-sandbox.md),
+[identity-universe sandboxes](../../2026-11-22-identity-universe-sandbox.md),
 executed through spine tasks IU1–IU5. The user's Angelica universe note is
 preserved verbatim there.
 
@@ -188,7 +196,7 @@ Confirmed rules (implemented and applied in Sandbox run
   identities retired" recap section. Add `bin\retire-empty.cmd`
   preview/apply/check for manual catch-up. An emptied Sisters/Angels folder
   stops the run with a report. The later
-  [generated-only decision](2026-11-02-library-layout.md#nov-22-generated-only-identity-retirement---verbatim-form-answer)
+  [generated-only decision](../../2026-11-02-library-layout.md#nov-22-generated-only-identity-retirement---verbatim-form-answer)
   retires a person with no Gallery/Review originals even if Generated has
   files; preserve that folder and its history. Reconcile the existing cast
   stop and retired-output access before implementation. Pruning stays manual.
@@ -519,7 +527,7 @@ scores in the named people categories, 102 orange Gallery and seven orange
 Review photos, with 88 unscored named Gallery photos. This does not cover the
 separate Artist domain or prove identity correctness. The refreshed Yvette
 Review arrival scored approximately 0.380199; this is not identity approval.
-See the [new-PC recap](../recap/2026-11-21-new-pc-recap.md#sandbox-red-release-and-refreshed-viewers)
+See the [new-PC recap](../../../recap/2026-11-21-new-pc-recap.md#sandbox-red-release-and-refreshed-viewers)
 for actual viewer paths and recovery caveats. Shared workflows were not
 updated, and the isolated replacement/consumer transaction remains open.
 No orange photo was released by that earlier experiment.
@@ -722,7 +730,7 @@ same photo in one manifest, and requires the configured library root for a
 workflow action; selected-ID discovery also includes flow-specific inputs.
 Those guards do not establish a safe Sandbox replacement-and-release
 transaction. Harbor asked Beacon for existing transaction evidence in the
-[workflow coordination question](../collab/2026-11-21-new-pc-rehearsal/messages/20261121T175951Z-agent-d01e8fdb3329-05.md).
+[workflow coordination question](../../../collab/2026-11-21-new-pc-rehearsal/messages/20261121T175951Z-agent-d01e8fdb3329-05.md).
 The admission code now has a fixture-tested reference rebuild that can
 remove specified IDs and drops empty or zero-vector cores. Its cast routing
 also excludes a detached outlier's former owner when explicitly marked for red
@@ -958,7 +966,7 @@ Beacon confirmed the existing actions cannot provide the combined transaction:
 flow overrides, nested/manual consumers, duplicate basenames and pre-existing
 input bytes need explicit coverage, and unknown consumers must hold the
 affected release. Old-PC same-input worker and memory comparisons remain
-unmeasured; see the [coordination answers](../collab/2026-11-21-new-pc-rehearsal/messages/20261121T175951Z-agent-d01e8fdb3329-05.md).
+unmeasured; see the [coordination answers](../../../collab/2026-11-21-new-pc-rehearsal/messages/20261121T175951Z-agent-d01e8fdb3329-05.md).
 The user was unavailable to resolve same-run return. Keep the proposed hold
 as a conservative design assumption, not an enabled policy, until the
 remaining routing and transaction boundaries are confirmed.
@@ -1026,7 +1034,7 @@ remaining routing and transaction boundaries are confirmed.
    reviewed ComfyUI render fidelity; similarity or a name is not proof of
    identity. Do not change ranges or launch render jobs from this plan.
    **T29/T30** retains
-   [per-machine performance work](2026-10-28-intake-performance.md#nov-21-per-machine-tuning)
+   [per-machine performance work](../../2026-10-28-intake-performance.md#nov-21-per-machine-tuning)
    without competing with live jobs; **RA2o** reconciles affected documents,
    without archiving unique history.
 
@@ -1049,7 +1057,7 @@ The spine's RA2j follow-up stages three changes/decisions before a fresh preview
   raw aliases and earlier versions under `_duplicates`; a verified prepared
   native is not a newer edit just because its pixels were processed. Route
   the keeper under the normal rules. Keep byte, date, archive and hold evidence
-  in the saved movement recap. See the [runbook](../art/likeness.md#draft-sandbox-likeness-policy).
+  in the saved movement recap. See the [runbook](../../../art/likeness.md#draft-sandbox-likeness-policy).
   An apply cannot complete with duplicate active IDs in SIMPLE's general
   library scope. Ordinary timestamp ties have a recorded deterministic keeper;
   a protected Gallery conflict also selects a keeper and archives the other
@@ -1165,7 +1173,7 @@ raw-baseline edits.
 Sandbox publication for review, then commit/push at a verified checkpoint.
 Fresh LEAN `simple-rebase-20261119-15` passed preview, apply, check and repeat
 on cleaned Working with no reset or Production rebase. The
-[installed run15 evidence](../recap/2026-11-18-simple-foundation.md#nov-20-installed-cleaned-baseline-run15)
+[installed run15 evidence](../../../recap/2026-11-18-simple-foundation.md#nov-20-installed-cleaned-baseline-run15)
 verifies all 180 replacement inputs, complete source accounting, no
 unresolved IDs and no existing cast Gallery departures. Actual viewers
 were browser checked. RA2d can now review identity placement and crop
@@ -1493,7 +1501,7 @@ start/readiness/log/completion receipts use the same run13 execution
 directory. Preserve the runtime/policy/input freeze; no reset, reuse flag,
 changed receipt or competing writer.
 
-Today's [execution recap](../recap/2026-11-18-simple-foundation.md) owns
+Today's [execution recap](../../../recap/2026-11-18-simple-foundation.md) owns
 dated performance/debugging evidence; the gates above remain authoritative.
 
 ### Nov19 installed run13 closeout
@@ -1978,13 +1986,13 @@ dated implementation evidence remain in their original homes:
 | [Protected Gallery/workflow-selection request](2026-11-12-member-refinement-scope-test.md#nov-16-post-apply-protected-member-and-workflow-selection-review) | Carry forward under RA2d; not delivered by retaining existing owners |
 | [Incoming Angel/Sister gate question](2026-11-12-member-refinement-scope-test.md#nov-16-incoming-angelsister-admission-gates) | Carry forward under RA2d; separate admission from removal |
 | [Category-threshold question](2026-11-12-member-refinement-scope-test.md#nov-16-incoming-threshold-hierarchy-for-the-next-review) | Carry forward under RA2d; latest ordering below supersedes uncertainty about the desired broad hierarchy, not the numerical defaults |
-| [Timed SIMPLE recap](../recap/2026-11-16-simple-rebase-recap.md) | Single home for run counts, measured timings, core inventory and gate diagnostics |
-| [Collaboration-efficiency audit](../audits/2026-11-05-copilot-efficiency/README.md) | Reuse its one-spine, bounded-context and evidence-reuse principles; no new tooling rollout |
+| [Timed SIMPLE recap](../../../recap/2026-11-16-simple-rebase-recap.md) | Single home for run counts, measured timings, core inventory and gate diagnostics |
+| [Collaboration-efficiency audit](../../../audits/2026-11-05-copilot-efficiency/README.md) | Reuse its one-spine, bounded-context and evidence-reuse principles; no new tooling rollout |
 
 ### Current state: machine-complete run and reviewable saved-run reports
 
 Run09 apply/check/repeat exited0; no writer remains. The
-[timed completion and reconnection evidence](../recap/2026-11-16-simple-rebase-recap.md#nov-17-completion-and-report-reconnection)
+[timed completion and reconnection evidence](../../../recap/2026-11-16-simple-rebase-recap.md#nov-17-completion-and-report-reconnection)
 owns timings, hashes, browser results and performance limitations.
 Saved-run recap/audit and shared reader/proof/provenance wiring are
 implemented and fixture-tested; the report-only baseline is installed and
@@ -2014,7 +2022,7 @@ guard correctly refused it; Review incorrectly let that refusal abort the
 viewer instead of showing an actionable diagnostic. The narrow viewer fix
 passes140affected tests and the actual-byte held-alias proof. Crop/admission
 guards and policy are unchanged. The
-[timed recap](../recap/2026-11-16-simple-rebase-recap.md#apply08-review-rollback-and-repair)
+[timed recap](../../../recap/2026-11-16-simple-rebase-recap.md#apply08-review-rollback-and-repair)
 owns exact source names, preservation hashes and proof evidence.
 
 Run09 `simple-rebase-20261117-09` started05:36:43Z/23:36CST under attached
@@ -2038,7 +2046,7 @@ two already-tested viewer module bindings.
 RA2j accepts this **specific proved exception**, not a blanket relaxation
 of source/move/policy parity. Preserve both proofs, the old stop and the
 complete old/new name crosswalk linked from the
-[timed recap](../recap/2026-11-16-simple-rebase-recap.md#run09-saved-preview-naming-exception).
+[timed recap](../../../recap/2026-11-16-simple-rebase-recap.md#run09-saved-preview-naming-exception).
 Use the saved09preview unchanged with current binding checks; any further
 difference/failure stops continuation. Old provisional directories are
 verified empty and absent from frozen Source; new destinations are absent.
@@ -2098,7 +2106,7 @@ The restart reuses the fully verified completed preparation, but preserves
 run07's unsealed stage as evidence and must stage products again under
 run08. This may take hours; do not claim a supported old-stage resume.
 **Later disposition:** the user approved
-[retiring the failed run07 stage](2026-10-28-storage-operations-and-retention.md#nov-22-historical-run07-failed-stage-retirement)
+[retiring the failed run07 stage](../../2026-10-28-storage-operations-and-retention.md#nov-22-historical-run07-failed-stage-retirement)
 after verifying its image survivors and preserving all metadata, the failure
 receipt and its independently copied staged catalogue. Run09 remains.
 The controller stops on native failure or changed audited outcomes, preserving
@@ -2120,7 +2128,7 @@ copied old viewers or isolated staging as the finished result.
 bounded SIMPLE viewer/read-reuse work is the next AI implementation priority,
 before another expensive replay or optional tuning/housekeeping. Human
 placement review can proceed independently. The
-[recovered log evidence and confirmed module/session split](2026-10-28-intake-performance.md#nov-17-recovered-timing-evidence-and-simple-reuse-boundary)
+[recovered log evidence and confirmed module/session split](../../2026-10-28-intake-performance.md#nov-17-recovered-timing-evidence-and-simple-reuse-boundary)
 are preserved in the existing performance owner; no new performance plan
 or live runtime change is needed.
 
@@ -2128,7 +2136,7 @@ The SIMPLE restoration was not a wholesale rollback of the shared tools,
 but it did not retain every optimized orchestration path. Source inspection
 finds concrete integration gaps, not evidence that every earlier threading
 idea was production-ready. The
-[performance contract and prior measurements](2026-10-28-intake-performance.md#nov-6-bounded-implementation-and-paired-evidence)
+[performance contract and prior measurements](../../2026-10-28-intake-performance.md#nov-6-bounded-implementation-and-paired-evidence)
 remain the historical evidence home; this table scopes their SIMPLE relevance.
 
 | Mechanism | Verified current state | Bounded follow-up |
@@ -2189,7 +2197,7 @@ per-photo audit links, shared proof/provenance and canonical reader scope.
 Future normal preview/applied receipts automatically publish their reports.
 Report failure after publication explicitly identifies the saved applied
 receipt and requests report-only repair, never reset/republication.
-The [timed evidence](../recap/2026-11-16-simple-rebase-recap.md#nov-17-completion-and-report-reconnection)
+The [timed evidence](../../../recap/2026-11-16-simple-rebase-recap.md#nov-17-completion-and-report-reconnection)
 distinguishes actual browser/report checks, fixture parity and small-sample
 measurements from remaining whole-viewer/human/performance gates.
 
@@ -2237,7 +2245,7 @@ complete. Do not start a second baseline while this job exists.
 **Complete:** generation/repeat/independent check and recap preview/apply/
 check exited0; representative actual browser acceptance is recorded in
 `browser-acceptance.json` beside the machine status. The
-[timed closeout](../recap/2026-11-16-simple-rebase-recap.md#nov-17-timed-reports-only-baseline)
+[timed closeout](../../../recap/2026-11-16-simple-rebase-recap.md#nov-17-timed-reports-only-baseline)
 owns exact timings/read counts, source conservation and diagnostic changes.
 No writer remains; do not restart this completed baseline.
 
@@ -2658,10 +2666,10 @@ Do not run a threshold-only comparison before resolving this behavioral
 gap. This is a clarification of the existing rebase objective, **not a
 new requirement to defer behind another incoming-only run**.
 
-The [established outcome contract](2026-11-09-likeness-process-reassessment.md)
+The [established outcome contract](../../2026-11-09-likeness-process-reassessment.md)
 already requires upward recovery, strong-identity continuity, same-person
 consolidation and independently qualified reference growth. Its
-[Nov10 implementation-gap finding](2026-11-09-likeness-process-reassessment.md#nov-10-1514-outcome-correction-and-numbered-delivery-phases)
+[Nov10 implementation-gap finding](../../2026-11-09-likeness-process-reassessment.md#nov-10-1514-outcome-correction-and-numbered-delivery-phases)
 explicitly distinguishes full-population scoring from full-population
 reformation and identifies fragments competing as separate rivals. Current
 SIMPLE's retained Gallery partitions do not deliver that outcome. Do not
@@ -2726,7 +2734,7 @@ contract after its gate. Keep the following concrete items together:
 
 The full-hierarchy entry review above supersedes temporary cast/Model
 Gallery equality as the proposed next comparison; final tuning is pending. The
-canonical [policy](../../data/art/likeness-engine-policy.json) still contains
+canonical [policy](../../../../data/art/likeness-engine-policy.json) still contains
 the pre-change runtime values until the selected contract is implemented.
 Do not present selected defaults as already installed. Incoming similarity, rival margin, core
 construction, group clustering, category assignment and photo-count rules
@@ -2745,8 +2753,8 @@ demonstrated error. A high count alone is not a quality verdict.
 name and high-scoring photos protected, allows that a very low-scoring
 submission may be wrong, and expects a clearly matched existing identity to
 be corrected rather than always creating another. The
-[N13 contract](2026-10-22-identity-family-naming.md#oct-30-named-and-unnamed-various-acceptance-contract)
-and [LY19 discussion](2026-11-02-library-layout.md#named-intake-clarification-original-name-recovery)
+[N13 contract](../../2026-10-22-identity-family-naming.md#oct-30-named-and-unnamed-various-acceptance-contract)
+and [LY19 discussion](../../2026-11-02-library-layout.md#named-intake-clarification-original-name-recovery)
 refine the historical blanket membership wording below. The user selects
 automatic reassignment of a very low-scoring submitted photo to a stronger
 eligible match when normal matching and protection rules allow, and normal
@@ -2942,7 +2950,7 @@ execution spine; do not copy all historical experiments into this contract.
 
 For each proposed archive, first dispose of every residual request and
 record its owner. Only wholly completed/superseded plans can move, using
-`git mv` and the [archive guide](../guidelines/ARCHIVE-GUIDE.md), with incoming links,
+`git mv` and the [archive guide](../../../guidelines/ARCHIVE-GUIDE.md), with incoming links,
 physical indexes and generated readers repaired together. Do not bulk-delete
 plans, feedback, legacy tmp notes, live photo sources or run evidence.
 Current navigation/status repairs are not completion of this wider cleanup.
@@ -2989,9 +2997,9 @@ check or claim a failed install is ready because documentation lint passes.
 
 ### Next chat: start here
 
-Read this plan, the [spine](2026-11-05-priority-reset.md), the pinned
-[handoff](../recap/2026-11-11-1141-recap.md) and the
-[timed recap](../recap/2026-11-16-simple-rebase-recap.md).
+Read this plan, the [spine](../../2026-11-05-priority-reset.md), the pinned
+[handoff](../../../recap/2026-11-11-1141-recap.md) and the
+[timed recap](../../../recap/2026-11-16-simple-rebase-recap.md).
 Recheck run/process/worktree state and reuse `run09-apply-continuation` if alive.
 Await its completion/failure notification rather than polling or starting
 another writer. On failure preserve the exact step/producer evidence, trace
@@ -3402,7 +3410,7 @@ Yes, let's do that we just need to keep fine tuning things
 Each run is getting a bit better than the last run ... I'm glad we stopped the experiments and went back to the basics and doing the SIMPLE flow ... I was too far off course with all the experiments at the time.  They will be useful later - like ensuring there is an audit to catch things like we're finding and flagging if something is left in Various and why, checking for images with higher rivals somewhere other than where they are at - mis-placed images.
 ```
 
-The [new-PC handoff](../recap/2026-11-11-1141-recap.md#new-pc-simple-rehearsal)
+The [new-PC handoff](../../../recap/2026-11-11-1141-recap.md#new-pc-simple-rehearsal)
 records the replay recommendation and how to make a comparable timing run.
 
 ```text

@@ -6,7 +6,7 @@ import re
 
 import numpy as np
 
-from . import metadata, protection, rejections
+from . import metadata, protection, rejections, seeded_folders
 from .face_quality import reference_quality
 from .policy import cast_seed_settings, evaluate_photo_route, score_band, validate_score_bands
 from .scoring import nz
@@ -20,7 +20,8 @@ NAMED_RETAINED_UNSCORED = frozenset((
 ))
 
 
-def fresh_baseline_release_candidates(rows, policy, named_folders=()):
+def fresh_baseline_release_candidates(rows, policy, named_folders=(), *, trusted_sources=None,
+                                      cast_core_release=False):
     """Assess a complete frozen named-Gallery inventory before identity formation.
 
     Selection is red/orange/unscored own scores plus, for Sisters/Angels only,
@@ -28,6 +29,9 @@ def fresh_baseline_release_candidates(rows, policy, named_folders=()):
     ``seedTopCount``/``seedReleaseBelow``); cast seed members are exempt from
     band release. Unscored members of user-named identities (``named_folders``,
     IU16) are retained; their red/orange members are still released.
+    With ``cast_core_release``, scored cast members below their category's
+    independent-core minimum are also released; cast members without an
+    independent comparison are retained and flagged for review.
     The caller must bind each centered vector to its prepared measurement hash
     and the listed source bytes, establish quality/reference eligibility,
     effective trusted-anchor status and ambiguity from the initial source
@@ -41,8 +45,28 @@ def fresh_baseline_release_candidates(rows, policy, named_folders=()):
 
     if not isinstance(rows, list):
         raise ValueError("fresh baseline Gallery inventory must be an array")
+    if type(cast_core_release) is not bool:
+        raise ValueError("cast core release must be explicit")
+    if trusted_sources is None:
+        trusted_sources = {}
+    if not isinstance(trusted_sources, dict):
+        raise ValueError("trusted sources must be a folder-to-ID/hash mapping")
+    trusted_ids, trusted_hashes = {}, {}
+    for folder, sources in trusted_sources.items():
+        if not isinstance(folder, str) or not isinstance(sources, dict) or not sources:
+            raise ValueError("trusted source folder requires a nonempty ID/hash mapping")
+        for photo_id, digest in sources.items():
+            if (not isinstance(photo_id, str) or not photo_id or not isinstance(digest, str)
+                    or not re.fullmatch(r"[0-9a-f]{64}", digest)):
+                raise ValueError(f"{folder}: invalid trusted source binding")
+            for value, owners_by_value in ((photo_id, trusted_ids), (digest, trusted_hashes)):
+                if value in owners_by_value and owners_by_value[value] != folder:
+                    raise ValueError("trusted source ID or bytes are shared across identities")
+                owners_by_value[value] = folder
     validate_score_bands(policy["scoreBands"])
     seed_settings = cast_seed_settings(policy)
+    if cast_core_release and seed_settings["enabled"]:
+        raise ValueError("cast core release cannot be combined with cast seed selection")
     categories = {"Sisters", "Angels", "Models", "Prospects", "Potentials"}
     owners, paths, ids, dimensions = {}, set(), set(), set()
     checked = []
@@ -51,15 +75,30 @@ def fresh_baseline_release_candidates(rows, policy, named_folders=()):
             raise ValueError("fresh baseline Gallery row must be an object")
         photo_id, owner, path = row.get("photoId"), row.get("owner"), row.get("currentPath")
         digest, measured = row.get("sha256"), row.get("measurementSha256")
+        trust = trusted_sources.get(owner, {})
+        trusted = photo_id in trust
+        parts = path.split("/") if isinstance(path, str) else []
+        valid_location = (
+            len(parts) == 4 and (
+                parts[:3] == owner.split("/") + ["gallery"]
+                if isinstance(owner, str) else False
+            )
+        ) or (
+            trusted and parts[:1] == ["Various"]
+            and ((len(parts) == 4 and parts[2] == "gallery")
+                 or seeded_folders.is_direct_named_source(path))
+        )
         if (not isinstance(photo_id, str) or not photo_id
                 or not isinstance(owner, str) or len(owner.split("/")) != 2
                 or owner.split("/")[0] not in categories
                 or not owner.split("/")[1]
                 or not isinstance(path, str) or "\\" in path or ":" in path
-                or len(path.split("/")) != 4 or path.split("/")[:3] != owner.split("/") + ["gallery"]
+                or not valid_location
                 or any(part in ("", ".", "..") for part in path.split("/"))
                 or not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)):
             raise ValueError("fresh baseline row lacks a valid ID, Gallery path or source SHA-256")
+        if photo_id in trusted_ids and (trusted_ids[photo_id] != owner or trust[photo_id] != digest):
+            raise ValueError(f"{photo_id}: trusted source ownership or bytes changed")
         if photo_id in ids or path.casefold() in paths:
             raise ValueError("fresh baseline inventory has ambiguous IDs or paths")
         ids.add(photo_id)
@@ -95,6 +134,8 @@ def fresh_baseline_release_candidates(rows, policy, named_folders=()):
         checked.append((row, vector))
     if len(dimensions) > 1:
         raise ValueError("fresh baseline centered vector dimensions differ")
+    if set(trusted_ids) - ids:
+        raise ValueError("trusted source inventory is unavailable")
 
     # A content hash can vote at most once in the entire initial inventory.
     voting_hashes, voting_measurements = set(), set()
@@ -109,6 +150,10 @@ def fresh_baseline_release_candidates(rows, policy, named_folders=()):
                 raise ValueError("fresh baseline duplicate content has multiple reference votes")
             voting_hashes.add(row["sha256"])
             voting_measurements.add(row["measurementSha256"])
+    for owner, sources in trusted_sources.items():
+        if not any(row["owner"] == owner and row["photoId"] in sources and row["referenceEligible"]
+                   for row, _vector in checked):
+            raise ValueError(f"{owner}: trusted source reference core is unavailable")
 
     assessed, bindings, blocked = [], [], []
     for row, vector in sorted(checked, key=lambda item: (item[0]["currentPath"].casefold(), item[0]["currentPath"])):
@@ -125,6 +170,9 @@ def fresh_baseline_release_candidates(rows, policy, named_folders=()):
             "rejectionMetadataStale": row["rejectionMetadataStale"],
             "score": None, "band": None, "comparisonCoreMode": None, "comparisonReferences": [],
         }
+        is_trusted = photo_id in trusted_sources.get(owner, {})
+        if is_trusted:
+            evidence["trustedSource"] = True
         reason = None
         if row["sourceAmbiguous"] or row["identityAmbiguous"]:
             reason = "source or identity ambiguity requires resolution"
@@ -140,6 +188,8 @@ def fresh_baseline_release_candidates(rows, policy, named_folders=()):
             refs = sorted(
                 ((other, other_vector) for other, other_vector in checked
                  if other["owner"] == owner and other["referenceEligible"]
+                 and (owner not in trusted_sources
+                      or other["photoId"] in trusted_sources[owner])
                  and other["photoId"] != photo_id and other["sha256"] != row["sha256"]
                  and other["measurementSha256"] != row["measurementSha256"]),
                 key=lambda item: (item[0]["currentPath"].casefold(), item[0]["currentPath"]),
@@ -151,10 +201,12 @@ def fresh_baseline_release_candidates(rows, policy, named_folders=()):
                 audit = audit_person(
                     [ref_vector for _, ref_vector in refs],
                     [ref["photoId"] for ref, _ in refs],
-                    anchor_ids=[ref["photoId"] for ref, _ in refs if ref["identityAnchor"]],
+                    anchor_ids=[ref["photoId"] for ref, _ in refs
+                                if ref["identityAnchor"] or owner in trusted_sources],
                     minimum_core=rules["minimumUsablePhotosForOutlierActions"],
                     core_minimum=rules["identityCoreMinimumSimilarity"],
                     seed_floor=rules["identityCoreMinimumSimilarity"],
+                    anchors_only=owner in trusted_sources,
                 )
                 chosen = [refs[index] for index in audit["core_indices"]]
                 evidence["comparisonCoreMode"] = audit["mode"]
@@ -172,7 +224,8 @@ def fresh_baseline_release_candidates(rows, policy, named_folders=()):
                 reason = "no independent comparison reference"
         evidence["unavailableReason"] = reason
         reasons = []
-        named_owner = owner in set(named_folders)
+        cast_core = cast_core_release and owner.split("/", 1)[0] in CAST and not is_trusted
+        named_owner = owner in set(named_folders) and not cast_core
         if evidence["score"] is None:
             # IU16: a named identity keeps members that are unscored only for lack of evidence;
             # rejections, stale metadata and ambiguity still release them.
@@ -185,7 +238,20 @@ def fresh_baseline_release_candidates(rows, policy, named_folders=()):
             evidence["namedRetained"] = True
         elif evidence["band"] in ("red", "orange"):
             reasons.append(f'band:{evidence["band"]}')
+        if cast_core:
+            minimum = policy["categoryPolicies"][owner.split("/")[0]]["identityCoreMinimumSimilarity"]
+            evidence["castCoreMinimum"] = minimum
+            if evidence["score"] is None and reason in (
+                "no independent comparison reference", "independent comparison core unavailable",
+            ):
+                reasons.clear()
+                evidence["castCoreReviewRequired"] = True
+            elif evidence["score"] is not None and evidence["score"] < minimum:
+                reasons.append("below-cast-core-minimum")
         evidence["selectionReasons"] = reasons
+        if is_trusted:
+            evidence["selectionReasons"] = []
+            evidence["trustedSourceRetained"] = True
         evidence["castSeed"] = None
         block_reasons = []
         if row["sourceAmbiguous"] or row["identityAmbiguous"]:
@@ -213,6 +279,7 @@ def fresh_baseline_release_candidates(rows, policy, named_folders=()):
         "castSeed": seed,
         "policyEvidence": {
             "version": policy.get("version"),
+            **({"castCoreRelease": True} if cast_core_release else {}),
             "scoreBands": json.loads(json.dumps(policy["scoreBands"])),
             "photoRoutingReviewMinimum": policy.get("photoRouting", {}).get("reviewMinimum"),
             "castReviewMinimum": policy.get("castAdmission", {}).get("reviewMinimum"),
@@ -262,7 +329,7 @@ def _apply_cast_seed(assessed, settings):
                 # Scored rows can only carry band reasons; the seed overrides them.
                 row["castSeed"]["exemptedSelectionReasons"] = list(row["selectionReasons"])
                 row["selectionReasons"].clear()
-            elif not row["selectionReasons"]:
+            elif not row["selectionReasons"] and not row.get("trustedSource"):
                 row["selectionReasons"].append("cast-seed-release")
         identities[owner] = {
             "memberCount": len(members), "scoredCount": len(scored),
@@ -273,7 +340,8 @@ def _apply_cast_seed(assessed, settings):
                                      if "cast-seed-release" in row["selectionReasons"]],
             "bandReleasedPhotoIds": [row["photoId"] for row in scored
                                      if any(reason.startswith("band:") for reason in row["selectionReasons"])],
-            "unscoredReleasedPhotoIds": sorted(row["photoId"] for row in members if row["score"] is None),
+            "unscoredReleasedPhotoIds": sorted(row["photoId"] for row in members
+                                               if row["score"] is None and not row.get("trustedSource")),
         }
     return {
         "scope": "Sisters/Angels named Galleries in the fresh Sandbox source release only",
@@ -292,6 +360,8 @@ def reference_rows(space, cores, catalog):
         checksum = metadata.content_sha256(photo.path)
         rows[photo.key].append({
             "photoId": photo_id, "sha256": checksum, "vector": photo.vec,
+            **({"measurementSha256": cores[photo.key]["trustedMeasurementHashes"][photo_id]}
+               if "trustedMeasurementHashes" in cores[photo.key] else {}),
             "qualityEligible": (
                 photo.usable(space.st["minFace"]) and photo.faces == 1
                 and getattr(photo, "f2", 0.) <= space.st["multiFace"]
@@ -301,7 +371,9 @@ def reference_rows(space, cores, catalog):
     return rows
 
 
-def context(cores, references, policy, *, locked=False):
+def context(cores, references, policy, *, locked=False, lower_category_routing=True):
+    if type(lower_category_routing) is not bool:
+        raise ValueError("lower-category photo routing must be explicit")
     basis = {
         folder: protection._independent([
             row for row in rows
@@ -320,6 +392,7 @@ def context(cores, references, policy, *, locked=False):
     }
     return {
         "references": references, "independent": basis, "locked": locked,
+        "lowerCategoryRouting": lower_category_routing,
         "castVectors": {
             folder: core["vector"] for folder, core in cores.items() if folder.split("/", 1)[0] in CAST
         },
@@ -468,13 +541,25 @@ def cast_route(candidate, cores, policy, admission):
     return "held", {**row, "preserveStaged": True, "reason": "cast Review admission is disabled"}
 
 
-def refresh_references(cores, references, *, retire_ids=(), retire_sha256=()):
+def refresh_references(cores, references, *, retire_ids=(), retire_sha256=(), retire_measurement_sha256=()):
     """Rebuild frozen cores without retired IDs or content, without mutating inputs."""
     retired, retired_content = set(retire_ids), set(retire_sha256)
+    retired_measurements = set(retire_measurement_sha256)
+    for folder, rows in references.items():
+        trusted = cores[folder].get("trustedSourceHashes")
+        if trusted is not None and any(trusted.get(row["photoId"]) != row["sha256"] for row in rows):
+            raise ValueError(f"{folder}: reference is not bound to a trusted source")
+        measured = cores[folder].get("trustedMeasurementHashes")
+        if measured is not None:
+            if any(measured.get(row["photoId"]) != row.get("measurementSha256") for row in rows):
+                raise ValueError(f"{folder}: reference measurement is not bound to the trusted source")
+            if len({row["measurementSha256"] for row in rows}) != len(rows):
+                raise ValueError(f"{folder}: duplicate trusted reference measurement")
     remaining = {
         folder: [
             row for row in rows
             if row["photoId"] not in retired and row["sha256"] not in retired_content
+            and row.get("measurementSha256") not in retired_measurements
         ]
         for folder, rows in references.items()
     }
@@ -1025,12 +1110,74 @@ def reconsider_nonvoting_holds(api, candidates, cores, references, settings, pol
         canonical_sources, locked=locked,
     )
     by_id = {row["photoId"]: row for row in candidates}
-    unresolved = [
-        row for row in scored["results"]
-        if not row["decision"].get("destination") and not row["decision"].get("reviewDestination")
-        and row["decision"].get("reason") ==
-        "unresolved arrival awaits the one qualified reference boundary"
-    ]
+    from .policy import lower_decisive_lead, lower_photo_route
+
+    for row in scored["results"]:
+        decision = row["decision"]
+        if decision.get("reason") != "close identity rivals need review; nonvoting Review":
+            continue
+        comparisons = sorted(
+            (
+                item for item in row.get("comparisons", [])
+                if item["folder"].split("/", 1)[0] in ("Models", "Prospects", "Potentials")
+                and item["score"] >= policy["scoreBands"]["orange"]["minimum"]
+            ),
+            key=lambda item: (-item["score"], item["folder"]),
+        )
+        lower = lower_photo_route(policy, comparisons[0]["folder"].split("/", 1)[0]) if comparisons else None
+        if (lower is not None and len(comparisons) > 1
+                and not lower_decisive_lead(
+                    comparisons[0]["score"] - comparisons[1]["score"], lower["reviewMaximumLead"],
+                )):
+            row["decision"] = {
+                **decision, "destination": None, "reviewDestination": None,
+                "preserveStaged": True, "referenceEligible": False,
+                "reason": "existing identity rivalry needs review; non-voting source remains staged",
+            }
+
+    unresolved = []
+    for row in scored["results"]:
+        decision = row["decision"]
+        if (decision.get("destination") or decision.get("reviewDestination")
+                or decision.get("reason") != "unresolved arrival awaits the one qualified reference boundary"):
+            continue
+        comparisons = row.get("comparisons", [])
+        cast_match = locked and any(
+            item["folder"].split("/", 1)[0] in CAST
+            and item["score"] >= policy["highCastSimilarityMinimum"]
+            for item in comparisons
+        )
+        lower_matches = sorted(
+            (
+                item for item in comparisons
+                if item["folder"].split("/", 1)[0] in ("Models", "Prospects", "Potentials")
+            ),
+            key=lambda item: (-item["score"], item["folder"]),
+        )
+        lower_matches = [
+            item for item in lower_matches
+            if item["score"] >= policy["scoreBands"]["orange"]["minimum"]
+        ]
+        lower = lower_photo_route(policy, lower_matches[0]["folder"].split("/", 1)[0]) if lower_matches else None
+        ambiguous_matches = (
+            lower is not None and len(lower_matches) > 1
+            and not lower_decisive_lead(
+                lower_matches[0]["score"] - lower_matches[1]["score"],
+                lower["reviewMaximumLead"],
+            )
+        )
+        if cast_match or ambiguous_matches:
+            row["decision"] = {
+                **decision, "destination": None, "reviewDestination": None,
+                "preserveStaged": True, "referenceEligible": False,
+                "reason": (
+                    "non-voting provisional follow blocked by cast lock"
+                    if cast_match else
+                    "non-voting provisional follow blocked because existing identity rivals need review"
+                ),
+            }
+            continue
+        unresolved.append(row)
     followed = follow_nonvoting_provisional(
         {"results": unresolved}, [by_id[row["photoId"]] for row in unresolved],
         voting_candidates, report["assignments"] + report["held"], report.get("clusters", []), locked=locked,
@@ -1071,6 +1218,7 @@ def reconsider_nonvoting_holds(api, candidates, cores, references, settings, pol
                 and score <= 1. and margin <= 2.
                 and evaluate_photo_route(
                     category, score=score, margin=margin, policy=policy, propose=True,
+                    lower_category_routing=False,
                 )["decision"] == "auto-route"
             )
             proof["distinctIdentityMargin"] = margin
@@ -3004,7 +3152,10 @@ def _released_bindings(candidates, bindings):
         by_id.setdefault(candidate.get("photoId"), []).append(candidate)
     checked, paths = {}, set()
     for binding in bindings:
-        if not isinstance(binding, dict) or set(binding) != {"photoId", "currentPath", "sha256"}:
+        if not isinstance(binding, dict) or set(binding) not in (
+            {"photoId", "currentPath", "sha256"},
+            {"photoId", "currentPath", "sha256", "trustedSourceFolder", "measurementSha256"},
+        ):
             raise ValueError("invalid released candidate binding")
         photo_id, source, digest = binding["photoId"], binding["currentPath"], binding["sha256"]
         if (not isinstance(photo_id, str) or not photo_id or not isinstance(source, str)
@@ -3015,17 +3166,45 @@ def _released_bindings(candidates, bindings):
         path = pathlib.PurePosixPath(source)
         matches = by_id.get(photo_id, [])
         standard = matches[0].get("releaseStandardName") if len(matches) == 1 else None
+        trusted = "trustedSourceFolder" in binding
+        if trusted:
+            owner = binding["trustedSourceFolder"]
+            measurement = binding["measurementSha256"]
+            valid_path = (
+                path.parts[0] == "Various" and (
+                    len(path.parts) == 3 and seeded_folders.is_seed_name(path.parts[1])
+                    or len(path.parts) == 4 and path.parts[2] in ("gallery", "review")
+                    and seeded_folders.is_seed_name(path.parts[1])
+                )
+            )
+            valid_owner = (
+                isinstance(owner, str) and len(owner.split("/")) == 2
+                and owner.split("/")[0] in {"Models", "Prospects", "Potentials"}
+                and owner.split("/")[1] not in ("", ".", "..")
+                and "\\" not in owner and ":" not in owner
+            )
+            if (not valid_path or not valid_owner or not isinstance(measurement, str)
+                    or not re.fullmatch(r"[0-9a-f]{64}", measurement)
+                    or len(matches) != 1 or matches[0].get("sourceFolder") != owner
+                    or matches[0].get("measurementSha256") != measurement
+                    or matches[0].get("trustedNamedSource") != source):
+                raise ValueError(f"{photo_id}: invalid trusted named release binding")
+        else:
+            valid_path = (
+                path.parts[0] in {"Sisters", "Angels", "Models", "Prospects", "Potentials", "Various"}
+                and len(path.parts) in (3, 4)
+                and (path.parts[0] == "Various") == (len(path.parts) == 3)
+                and path.parent.name in ("gallery", "review")
+            )
         if (path.is_absolute() or path.parts[0] not in
                 {"Sisters", "Angels", "Models", "Prospects", "Potentials", "Various"}
-                or len(path.parts) not in (3, 4)
-                or (path.parts[0] == "Various") != (len(path.parts) == 3)
-                or path.parent.name not in ("gallery", "review")
+                or not valid_path
                 or (metadata.photo_id_from_name(path.name) != photo_id
                     and (not isinstance(standard, str) or metadata.photo_id_from_name(standard) != photo_id))
                 or photo_id in checked or source.casefold() in paths):
             raise ValueError(f"{photo_id}: invalid or ambiguous released source binding")
         if (len(matches) != 1 or matches[0].get("sha256") != digest
-                or matches[0].get("sourceFolder") != path.parent.parent.as_posix()
+                or (not trusted and matches[0].get("sourceFolder") != path.parent.parent.as_posix())
                 or matches[0].get("sourceBucket") != "Pool"
                 or matches[0].get("regroupReview") is not True
                 or matches[0].get("rebaseCandidate") is not True):
@@ -3053,11 +3232,15 @@ def _rescore_released_holds(api, candidates, decisions, current, current_rows, r
         if row["photoId"] in retired_ids
     }
     release_hashes = {binding["sha256"] for binding in bindings.values()}
+    release_measurements = {
+        binding["measurementSha256"] for binding in bindings.values() if "measurementSha256" in binding
+    }
     # Never allow a released photo, identical content, or any departing reference
     # to be part of this final independent assessment.
     frozen, rows = refresh_references(
         current, current_rows, retire_ids=set(retired_ids) | set(bindings),
         retire_sha256=retired_hashes | release_hashes,
+        retire_measurement_sha256=release_measurements,
     )
     counts_id, counts_hash = {}, {}
     for refs in rows.values():
@@ -3077,6 +3260,7 @@ def _rescore_released_holds(api, candidates, decisions, current, current_rows, r
     frozen, rows = refresh_references(frozen, independent_rows)
     ctx = context(frozen, rows, policy, locked=locked)
     ctx["deferGrouping"] = True
+    ctx["redRelease"] = any(row.get("redRelease") and row.get("detachedOutlier") for row in guarded)
     for candidate in sorted(guarded, key=lambda row: row["photoId"]):
         excluded = rejections.excluded_folders([candidate], frozen)
         if candidate.get("detachedOutlier"):
@@ -3157,19 +3341,26 @@ def _rescore_released_holds(api, candidates, decisions, current, current_rows, r
                 f'reference version: {ctx["referenceVersion"]}'
             )
             decisions[candidate["photoId"]] = unresolved_release_review(
-                decisions[candidate["photoId"]], comparisons, locked=locked,
+                decisions[candidate["photoId"]], comparisons, locked=locked, policy=policy,
             )
 
 
-def unresolved_release_review(decision, comparisons, *, locked=False):
+def unresolved_release_review(decision, comparisons, *, locked=False, policy=None):
     """Send an unresolved released photo to its highest-scoring rival's Review, else Various Review.
 
     Review is not identity membership and grants no reference vote. ``comparisons``
     must already exclude rejected, cast-separated and retired evidence.
     """
+    from .policy import default_policy, lower_photo_route
+
+    policy = policy or default_policy()
     rivals = [
         row for row in comparisons
         if not (locked and row["folder"].split("/", 1)[0] in CAST)
+        and (
+            lower_photo_route(policy, row["folder"].split("/", 1)[0]) is None
+            or row["score"] >= lower_photo_route(policy, row["folder"].split("/", 1)[0])["minimum"]
+        )
     ]
     target = f'{rivals[0]["folder"]}/review' if rivals else "Various/review"
     return {
@@ -3186,18 +3377,27 @@ def unresolved_release_review(decision, comparisons, *, locked=False):
 
 
 def two_round_plan(api, candidates, cores, references, settings, policy, names_taken, *,
-                   locked=False, released_bindings=None, named_folders=()):
+                   locked=False, released_bindings=None, named_folders=(), allow_reference_growth=True,
+                   collect_unformed_groups=False, lower_category_routing=True):
     """Resolve members first; optionally rescore caller-verified released guard holds.
 
     The caller must verify each binding's source bytes and supply only voting
     candidates. The optional final assessment never recruits or forms identities.
+    Fixed-reference diagnostics can disable recruitment into existing cores.
     """
     release = _released_bindings(candidates, released_bindings) if released_bindings is not None else {}
+    detached = {
+        row["photoId"] for row in candidates if row.get("redRelease") and row.get("detachedOutlier")
+    }
+    if detached - set(release):
+        raise ValueError("detached release candidates require bound source evidence")
+    if type(lower_category_routing) is not bool:
+        raise ValueError("lower-category photo routing must be explicit")
     initial = {folder: dict(core) for folder, core in cores.items()}
     original_rows = {folder: list(rows) for folder, rows in references.items()}
     current, current_rows = initial, original_rows
     by_id = {row["photoId"]: row for row in candidates}
-    decisions, clusters, histories = {}, [], []
+    decisions, clusters, histories, unformed_groups = {}, [], [], []
     snapshots = {}
 
     def route(rows, frozen, ctx):
@@ -3227,9 +3427,14 @@ def two_round_plan(api, candidates, cores, references, settings, policy, names_t
 
     pending = list(candidates)
     for round_index in (1, 2):
-        ctx = context(current, current_rows, policy, locked=locked)
+        ctx = context(
+            current, current_rows, policy, locked=locked,
+            lower_category_routing=lower_category_routing,
+        )
         ctx["namedFolders"] = set(named_folders)
+        ctx["redRelease"] = bool(detached)
         ctx["deferGrouping"] = round_index == 1
+        ctx["collectUnformedGroups"] = collect_unformed_groups
         snapshots[str(round_index)] = {
             "referenceVersion": ctx["referenceVersion"],
             "photoIds": {folder: list(core["corePhotoIds"]) for folder, core in sorted(current.items())},
@@ -3293,6 +3498,7 @@ def two_round_plan(api, candidates, cores, references, settings, policy, names_t
             round_rows.extend(rows)
             retired_ids.update(leaving(rows))
             clusters.extend(report.get("clusters", []))
+            unformed_groups.extend(report.get("unformedDiagnosticGroups", []))
         for row in round_rows:
             row["normalAdmission"] = True
             row.setdefault("referenceVersion", ctx["referenceVersion"])
@@ -3315,6 +3521,12 @@ def two_round_plan(api, candidates, cores, references, settings, policy, names_t
         for decision in sorted(round_rows, key=lambda row: row["photoId"]):
             target = decision.get("destination")
             if not target or target not in current or decision.get("castAdmission", {}).get("mode") == "optimistic-gallery":
+                continue
+            if not allow_reference_growth:
+                decision["referenceEligible"] = False
+                continue
+            if "trustedSourceHashes" in current[target]:
+                decision["referenceEligible"] = False
                 continue
             candidate = by_id[decision["photoId"]]
             if candidate["sourceFolder"] == target or not candidate.get("qualityEligible"):
@@ -3359,7 +3571,7 @@ def two_round_plan(api, candidates, cores, references, settings, policy, names_t
         ]
     assignments = [row for row in decisions.values() if row.get("destination")]
     held = [row for row in decisions.values() if not row.get("destination")]
-    return {
+    result = {
         "assignments": sorted(assignments, key=lambda row: row["photoId"]),
         "held": sorted(held, key=lambda row: row["photoId"]), "clusters": clusters,
         "candidateCount": len(candidates), "assignedCount": len(assignments), "heldCount": len(held),
@@ -3370,6 +3582,9 @@ def two_round_plan(api, candidates, cores, references, settings, policy, names_t
             for row in held
         ) or any(row.get("castAdmission", {}).get("mode") == "optimistic-gallery" for row in assignments),
     }
+    if collect_unformed_groups:
+        result["unformedDiagnosticGroups"] = unformed_groups
+    return result
 
 
 def validate_move(move, policy):
@@ -3433,18 +3648,35 @@ def _settle_members(entries, decisions):
     return members
 
 
-def _settle_voters(members, decisions, released=()):
+def _settle_voters(members, decisions, released=(), *, identity_meta=None):
     """One reference vote per content among single-face, voting, non-optimistic members."""
     voters = {}
     for folder, rows in sorted(members.items()):
+        trusted = (identity_meta or {}).get(folder, {}).get("trustedSourceHashes")
+        measurements = (identity_meta or {}).get(folder, {}).get("trustedMeasurementHashes")
+        allowed_voters = (identity_meta or {}).get(folder, {}).get("trustedVotingPhotoIds")
         seen = {}
+        seen_measurements = set()
         for entry in sorted(rows, key=lambda row: row["photoId"]):
             decision = decisions.get(entry["photoId"]) or {}
+            if trusted is not None:
+                if entry["photoId"] not in trusted:
+                    continue
+                if trusted[entry["photoId"]] != entry["sha256"]:
+                    raise ValueError(f'{folder}: trusted source {entry["photoId"]} changed during settle')
+                if measurements is not None and (
+                    measurements.get(entry["photoId"]) != entry.get("measurementSha256")
+                ):
+                    raise ValueError(f'{folder}: trusted measurement {entry["photoId"]} changed during settle')
             if (not entry["voter"] or entry["photoId"] in released
+                    or allowed_voters is not None and entry["photoId"] not in allowed_voters
                     or (decision.get("castAdmission") or {}).get("mode") == "optimistic-gallery"
-                    or entry["sha256"] in seen):
+                    or entry["sha256"] in seen
+                    or measurements is not None and entry["measurementSha256"] in seen_measurements):
                 continue
             seen[entry["sha256"]] = entry
+            if measurements is not None:
+                seen_measurements.add(entry["measurementSha256"])
         voters[folder] = list(seen.values())
     return voters
 
@@ -3459,6 +3691,8 @@ def _settle_scores(members, voters, policy):
                 others = [
                     row["vector"] for row in voters.get(folder, [])
                     if row["photoId"] != entry["photoId"] and row["sha256"] != entry["sha256"]
+                    and (not entry.get("measurementSha256")
+                         or row.get("measurementSha256") != entry["measurementSha256"])
                 ]
                 if others:
                     center = nz(np.sum(others, axis=0))
@@ -3485,6 +3719,8 @@ def _settle_cores(voters, identity_meta):
         refs[folder] = [
             {"photoId": row["photoId"], "sha256": row["sha256"], "vector": row["vector"],
              "qualityEligible": True,
+             **({"measurementSha256": row["measurementSha256"]}
+                if "measurementSha256" in row else {}),
              **{key: row["candidateState"][key] for key in ("rejectedPersonIds", "rejectionMetadataStale")
                 if key in row.get("candidateState", {})}}
             for row in rows
@@ -3507,8 +3743,8 @@ def _settle_rivals(entry, cores, policy, *, locked, exclude=()):
 
 
 def settle_passes(api, entries, decisions, clusters, identity_meta, settings, policy, names_taken, *,
-                  locked=False, max_passes=3, candidate_for=None, clock=None):
-    """Rebuild planned identities, release red/orange members and rematch them, up to ``max_passes``.
+                  locked=False, max_passes=1, candidate_for=None, clock=None):
+    """Audit low scores and move only non-core, unprotected red outliers to proven rivals.
 
     ``entries`` are every measured planned photo: ``photoId``, ``sha256``,
     centered ``vector``, ``sourceFolder``, ``sourceLocation`` (folder, bucket
@@ -3522,21 +3758,19 @@ def settle_passes(api, entries, decisions, clusters, identity_meta, settings, po
     ``decisions`` (photo ID to decision) and ``clusters`` are updated in place.
     Each pass rescores every planned Gallery member leave-one-out against its
     identity's other voters (one vote per content; match-only, non-voters,
-    optimistic and Review placements never vote), releases red/orange
-    members except cast seeds and exempt photos, and rematches the released
-    photos together against the identities rebuilt without them through the
-    shared planner (existing Gallery or Review, band-aligned new identities,
-    single-photo gate), falling back to the highest rival's Review or Various
-    Review. Identities reduced to one photo follow the single-photo rule.
+    optimistic and Review placements never vote). Red/orange members are
+    flagged, but only non-core, unprotected red members scoring below 0.05
+    move, and only when a non-cast rival has at least two members, a
+    yellow-or-better score and the configured minimum lead. Rematches must
+    land at that rival; otherwise the source placement is retained. Core and
+    protected members remain untouched, and provisional groups below the
+    minimum usable size are reported rather than reduced or dissolved.
     Passes stop when a pass changes no planned location; flags left after
     the final pass are reported as did-not-settle. Deterministic; no I/O.
     """
     import time
 
-    from .planner import SINGLE_PHOTO_LABEL
-
     clock = clock or time.perf_counter
-    reduced = set()
     by_id = {entry["photoId"]: entry for entry in entries}
     if len(by_id) != len(entries):
         raise ValueError("settle entries have ambiguous photo IDs")
@@ -3544,15 +3778,25 @@ def settle_passes(api, entries, decisions, clusters, identity_meta, settings, po
     yellow = policy["scoreBands"]["yellow"]["minimum"]
     taken = set(names_taken) | {cluster["destination"].split("/", 1)[1] for cluster in clusters if cluster.get("destination")}
     passes, timings, released_ever = [], [], {}
-    starting_members = {folder: len(rows) for folder, rows in _settle_members(entries, decisions).items()}
     starting_cluster_members = {
         cluster["destination"]: sorted(
             entry["photoId"] for entry in _settle_members(entries, decisions).get(cluster["destination"], [])
         )
         for cluster in clusters if cluster.get("destination")
     }
+    core_photo_ids = set()
 
     def exempt(entry, folder):
+        photo_id = entry["photoId"]
+        candidate = entry.get("candidate") or {}
+        decision = decisions.get(photo_id) or {}
+        if photo_id in core_photo_ids:
+            return "core member retained regardless of score"
+        if (identity_meta.get(folder, {}).get("identityProtected")
+                or candidate.get("identityProtected") or decision.get("identityProtected")):
+            return "protected identity retained"
+        if candidate.get("protected") or decision.get("protected"):
+            return "protected photo retained"
         if entry.get("seedOf") == folder:
             return "cast seed member (exempt)"
         if entry.get("exemptReason"):
@@ -3564,27 +3808,48 @@ def settle_passes(api, entries, decisions, clusters, identity_meta, settings, po
 
     def assess():
         members = _settle_members(entries, decisions)
-        voters = _settle_voters(members, decisions)
+        voters = _settle_voters(members, decisions, identity_meta=identity_meta)
         return members, voters, _settle_scores(members, voters, policy)
+
+    def refresh_core_photo_ids(current_voters):
+        core_photo_ids.clear()
+        core_photo_ids.update(row["photoId"] for voter_rows in current_voters.values() for row in voter_rows)
+        core_photo_ids.update(
+            photo_id for cluster in clusters for photo_id in cluster.get("corePhotoIds", ())
+        )
+        core_photo_ids.update(
+            photo_id for photo_id, decision in decisions.items() if decision.get("referenceEligible")
+        )
 
     def provisional(folder):
         return next((cluster for cluster in clusters if cluster.get("destination") == folder), None)
 
     members, voters, scores = assess()
+    refresh_core_photo_ids(voters)
     lead = policy["photoRouting"]["minimumOwnCoreLead"]
+    minimum_identity_by_category = {
+        rule["category"]: rule["minimumUsablePhotos"] for rule in policy["categoryAssignmentRules"]
+    }
 
     def below_category_bar(pid):
         # A member admitted on its category's Gallery bar is not released for clearing it.
+        from .policy import lower_photo_route
+
         folder = scores[pid]["identity"]
         rules = policy["categoryPolicies"].get(folder.split("/", 1)[0], {})
-        bar = rules.get("photoRouteMinimum")
+        lower = lower_photo_route(policy, folder.split("/", 1)[0])
+        bar = lower["minimum"] if lower else rules.get("photoRouteMinimum")
         return folder.split("/", 1)[0] in CAST or bar is None or scores[pid]["score"] is None or scores[pid]["score"] < bar
 
     def rival_target(pid, cores):
-        """IU17: an original member may leave only for a clearly better established rival."""
+        """Return a proven higher-scoring rival for a non-core ultra-red member."""
         entry, row = by_id[pid], scores[pid]
-        if (not entry.get("rivalRelease") or entry.get("exemptReason") or entry.get("seedOf")
-                or row["score"] is None or entry["vector"] is None):
+        if (pid in core_photo_ids or exempt(entry, row["identity"]) in (
+                "core member retained regardless of score", "protected identity retained", "protected photo retained")
+                or entry.get("exemptReason") or entry.get("seedOf")
+                or (entry.get("stayExemptReason") and not entry.get("rivalRelease"))
+                or row["band"] != "red" or row["score"] is None or row["score"] >= .05
+                or not below_category_bar(pid) or entry["vector"] is None):
             return None
         sizes = {folder: len(rows) for folder, rows in members.items()}
         rivals = [rival for rival in _settle_rivals(entry, cores, policy, locked=locked, exclude={row["identity"]})
@@ -3593,30 +3858,33 @@ def settle_passes(api, entries, decisions, clusters, identity_meta, settings, po
             return rivals[0]["folder"]
         return None
 
+    retained_after_rival_mismatch = {}
     for pass_index in range(1, max_passes + 1):
+        refresh_core_photo_ids(voters)
         started = clock()
         before = {entry["photoId"]: settle_location(entry, decisions.get(entry["photoId"])) for entry in entries}
-        flagged = sorted(pid for pid, row in scores.items()
-                         if row["band"] in SETTLE_RELEASE_BANDS and below_category_bar(pid))
+        flagged = sorted(pid for pid, row in scores.items() if row["band"] in SETTLE_RELEASE_BANDS)
         pass_cores, _pass_refs = _settle_cores(voters, identity_meta)
         rival_for = {}
         for pid in flagged:
-            if exempt(by_id[pid], scores[pid]["identity"]) is not None and by_id[pid].get("rivalRelease"):
-                target = rival_target(pid, pass_cores)
-                if target:
-                    rival_for[pid] = target
-        release = [pid for pid in flagged if exempt(by_id[pid], scores[pid]["identity"]) is None or pid in rival_for]
+            target = rival_target(pid, pass_cores)
+            if target:
+                rival_for[pid] = target
+        release = sorted(rival_for)
         release_scores = {pid: dict(scores[pid]) for pid in release}
         record = {
             "pass": pass_index, "memberCount": len(scores),
             "scoredCount": sum(row["score"] is not None for row in scores.values()),
             "flaggedCount": len(flagged), "releasedCount": len(release),
-            "released": [], "newIdentities": [], "singlePhotoReductions": [],
+            "released": [], "newIdentities": [], "singlePhotoReductions": [], "retainedUnderMinimum": [],
         }
         if release:
             released = set(release)
-            cores, refs = _settle_cores(_settle_voters(members, decisions, released), identity_meta)
+            cores, refs = _settle_cores(
+                _settle_voters(members, decisions, released, identity_meta=identity_meta), identity_meta,
+            )
             ctx = context(cores, refs, policy, locked=locked)
+            ctx["redRelease"] = any(by_id[pid].get("castReleaseDetached") for pid in release)
             candidates = []
             for pid in release:
                 entry = by_id[pid]
@@ -3629,7 +3897,9 @@ def settle_passes(api, entries, decisions, clusters, identity_meta, settings, po
                     "side": "Prospects", "vector": entry["vector"], "sha256": entry["sha256"],
                     "regroupReview": True, "rebaseCandidate": True, "protected": False,
                     "workflowSelected": False, "identityProtected": False,
-                    "explicitReviewPlacement": False, "detachedOutlier": False,
+                    "explicitReviewPlacement": False,
+                    "redRelease": bool(entry.get("castReleaseDetached")),
+                    "detachedOutlier": bool(entry.get("castReleaseDetached")),
                     **({} if entry["voter"] else {"referenceQualityEligible": False}),
                 })
             result = api.plan_reconciliation(
@@ -3647,11 +3917,13 @@ def settle_passes(api, entries, decisions, clusters, identity_meta, settings, po
                 row, entry = rows[pid], by_id[pid]
                 if pid in rival_for:
                     landed = row.get("destination") or (row.get("reviewDestination") or "").rsplit("/", 1)[0]
-                    if landed != rival_for[pid]:
-                        # IU17: no churn; an original member stays home unless it lands at its rival.
+                    if landed != rival_for[pid] or row.get("preserveStaged"):
+                        # Do not let a general rematch override the proven destination.
+                        retained_after_rival_mismatch[pid] = rival_for[pid]
                         record.setdefault("rivalReleaseKept", []).append(
                             {"photoId": pid, "identity": scores[pid]["identity"], "rival": rival_for[pid]})
                         continue
+                retained_after_rival_mismatch.pop(pid, None)
                 previous = "/".join(before[pid])
                 decision = {
                     **row, "normalAdmission": True, "referenceVersion": ctx["referenceVersion"],
@@ -3663,8 +3935,10 @@ def settle_passes(api, entries, decisions, clusters, identity_meta, settings, po
                     if "castAdmission" in decision:
                         # Cast evidence that did not place the photo cannot own a fallback Review.
                         decision["castAdmissionEvidence"] = decision.pop("castAdmission")
+                    excluded = {entry["sourceFolder"]} if entry.get("castReleaseDetached") else set()
                     decision = unresolved_release_review(
-                        decision, _settle_rivals(entry, cores, policy, locked=locked), locked=locked,
+                        decision, _settle_rivals(entry, cores, policy, locked=locked, exclude=excluded),
+                        locked=locked, policy=policy,
                     )
                 elif decision.get("destination") and provisional(decision["destination"]) is not None:
                     # Joining a provisional identity planned in this run, not an existing folder.
@@ -3683,15 +3957,8 @@ def settle_passes(api, entries, decisions, clusters, identity_meta, settings, po
                 )
                 decisions[pid] = decision
                 released_ever.setdefault(pid, []).append(pass_index)
-            for destination, cluster in sorted(new_clusters.items()):
-                clusters.append({**cluster, "settlePass": pass_index})
-                starting_cluster_members[destination] = sorted(cluster["photoIds"])
-                taken.add(destination.split("/", 1)[1])
-                record["newIdentities"].append({
-                    "destination": destination, "photoIds": list(cluster["photoIds"]),
-                    "singlePhoto": bool(cluster.get("singlePhoto")),
-                })
-        # Identities reduced to one photo follow the single-photo rule.
+        # Settlement must not implicitly retire the surviving core when a
+        # proven outlier leaves a provisional group.
         current = _settle_members(entries, decisions)
         for cluster in [item for item in clusters if item.get("destination")]:
             ids = sorted(entry["photoId"] for entry in current.get(cluster["destination"], []))
@@ -3702,67 +3969,17 @@ def settle_passes(api, entries, decisions, clusters, identity_meta, settings, po
                 clusters.remove(cluster)
             else:
                 cluster["photoIds"] = ids
-                cluster["corePhotoIds"] = sorted(set(cluster.get("corePhotoIds", ())) & set(ids)) or ids
-                if len(ids) > 1 and cluster.pop("singlePhoto", None):
-                    # A single-photo Potential that gains photos is no longer labelled single.
-                    cluster.pop("singlePhotoLabel", None)
-                    for photo_id in ids:
-                        (decisions.get(photo_id) or {}).pop("singlePhoto", None)
-        post_cores, post_refs = _settle_cores(_settle_voters(current, decisions), identity_meta)
-        post_version = None
+                cluster["corePhotoIds"] = sorted(set(cluster.get("corePhotoIds", ())) & set(ids))
+        record["retainedUnderMinimum"] = []
         for folder, rows in sorted(current.items()):
-            if len(rows) != 1 or folder.split("/", 1)[0] in CAST or folder in reduced:
-                continue
-            cluster = provisional(folder)
-            if cluster is not None and cluster.get("singlePhoto"):
-                continue  # already formed as a single-photo Potential under the gate
-            if cluster is None and starting_members.get(folder, 0) < 2:
-                continue  # an existing identity this settle did not reduce
-            entry = rows[0]
-            if entry["vector"] is None or not entry["scorable"]:
-                continue
-            reduced.add(folder)
-            rivals = _settle_rivals(entry, post_cores, policy, locked=locked, exclude={folder})
-            gate = {
-                "yellowMinimum": yellow, "bestRival": rivals[0]["folder"] if rivals else None,
-                "bestRivalScore": round(rivals[0]["score"], 4) if rivals else None,
-            }
-            outcome = {"identity": folder, "photoId": entry["photoId"], "singlePhotoGate": gate}
-            if rivals and rivals[0]["score"] >= yellow:
-                rival = rivals[0]["folder"]
-                rules = policy["categoryPolicies"][rival.split("/", 1)[0]]
-                if not rules["reviewAdmissionEnabled"] or exempt(entry, folder):
-                    outcome["outcome"] = "kept; rival Review unavailable or photo exempt"
-                else:
-                    if post_version is None:
-                        post_version = context(post_cores, post_refs, policy, locked=locked)["referenceVersion"]
-                    decisions[entry["photoId"]] = {
-                        "photoId": entry["photoId"], "sourceFolder": entry["sourceFolder"],
-                        "sourceBucket": "Pool", "destination": None, "reviewDestination": f"{rival}/review",
-                        "preserveStaged": False, "referenceEligible": False, "normalAdmission": True,
-                        "referenceVersion": post_version,
-                        "bestMatch": rival, "bestScore": round(rivals[0]["score"], 4),
-                        "singlePhotoGate": gate,
-                        "settle": {"pass": pass_index, "releasedFrom": folder, "releaseScore": None,
-                                   "releaseBand": None, "previousLocation": f"{folder}/gallery",
-                                   "singlePhotoReduction": True},
-                        "reason": (f"settle pass {pass_index}: identity reduced to one photo; it reaches yellow "
-                                   f"against {rival}; sent to that rival's Review"),
-                    }
-                    if cluster is not None:
-                        clusters.remove(cluster)
-                    outcome["outcome"] = f"{rival}/review"
-            elif cluster is not None:
-                cluster.update(singlePhoto=True, singlePhotoLabel=SINGLE_PHOTO_LABEL)
-                decision = decisions.get(entry["photoId"])
-                if decision is not None:
-                    decision.update(singlePhoto=True, singlePhotoGate=gate)
-                    decision["reason"] = decision.get("reason", "") + f"; {SINGLE_PHOTO_LABEL} after settle pass {pass_index}"
-                outcome["outcome"] = "single-photo Potential"
-            else:
-                outcome["outcome"] = "kept; every existing rival scores below yellow"
-            record["singlePhotoReductions"].append(outcome)
+            minimum = minimum_identity_by_category.get(folder.split("/", 1)[0])
+            if provisional(folder) is not None and minimum is not None and len(rows) < minimum:
+                record["retainedUnderMinimum"].append({
+                    "identity": folder, "photoIds": sorted(entry["photoId"] for entry in rows),
+                    "minimumUsablePhotos": minimum,
+                })
         members, voters, scores = assess()
+        refresh_core_photo_ids(voters)
         after = {entry["photoId"]: settle_location(entry, decisions.get(entry["photoId"])) for entry in entries}
         moved = sorted(pid for pid in after if after[pid] != before[pid])
         for pid in release:
@@ -3779,18 +3996,38 @@ def settle_passes(api, entries, decisions, clusters, identity_meta, settings, po
         if not moved:
             break
     did_not_settle = []
+    final_cores, _final_refs = _settle_cores(voters, identity_meta)
     for pid, row in sorted(scores.items()):
+        entry = by_id[pid]
+        reason = (
+            "rematch did not land at the proven rival; retained at the source"
+            if pid in retained_after_rival_mismatch else exempt(by_id[pid], row["identity"])
+        )
         if row["band"] not in SETTLE_RELEASE_BANDS:
             continue
-        reason = exempt(by_id[pid], row["identity"])
         if reason is None:
-            reason = (
-                "released and rematched but still red/orange" if pid in released_ever
-                else "flagged after the final settle pass"
-            )
+            if row["score"] is None:
+                reason = "score unavailable; retained for audit"
+            elif row["band"] != "red" or row["score"] >= .05:
+                reason = "score is not below the conservative red release threshold (<0.05)"
+            elif rival_target(pid, final_cores) is None:
+                reason = "no proven higher-scoring rival; retained for audit"
+            elif pid in released_ever:
+                reason = "released to a proven rival; final score remains red/orange"
+            else:
+                reason = "retained for audit"
+        rivals = (_settle_rivals(entry, final_cores, policy, locked=locked, exclude={row["identity"]})
+                  if entry["vector"] is not None else [])
+        best_rival = rivals[0] if rivals else None
         did_not_settle.append({
             "photoId": pid, "identity": row["identity"], "score": row["score"], "band": row["band"],
             "reason": reason, "releasedInPasses": released_ever.get(pid, []),
+            "bestRival": best_rival["folder"] if best_rival else None,
+            "bestRivalScore": best_rival["score"] if best_rival else None,
+            "rivalLead": (
+                best_rival["score"] - row["score"]
+                if best_rival and row["score"] is not None else None
+            ),
         })
     return {
         "maximumPasses": max_passes, "passCount": len(passes),

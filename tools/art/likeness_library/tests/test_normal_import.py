@@ -8,8 +8,10 @@ import hashlib
 import io
 import json
 import os
+import runpy
 import sys
 import shutil
+import subprocess
 from types import SimpleNamespace
 from unittest import mock
 
@@ -24,32 +26,6 @@ class NormalImportTests(unittest.TestCase):
     def setUp(self):
         self.scratch = ROOT / "tmp" / "normal-flow-restoration"
         self.scratch.mkdir(parents=True, exist_ok=True)
-
-    def test_selected_named_processing_controllers_are_disabled_before_access(self):
-        from tools.art.likeness_library import normal_named_import
-
-        with tempfile.TemporaryDirectory(dir=self.scratch) as temporary:
-            root = pathlib.Path(temporary)
-            sentinel = root / "sentinel.txt"
-            sentinel.write_text("unchanged", encoding="utf-8")
-            for name, args in (
-                ("_preview_once", (root, ["Name"])),
-                ("preview", (root, ["Name"])),
-                ("measurement_inventory", (root, ["Name"])),
-                ("prepare_measurements", (root, ["Name"], "run")),
-                ("check_measurements", (root, "run")),
-                ("bind_preview", (root, ["Name"], "run")),
-                ("apply", (root, ["Name"], "run")),
-                ("check_or_recover", (root, "run")),
-            ):
-                with self.subTest(controller=name):
-                    with self.assertRaisesRegex(
-                        RuntimeError,
-                        "Old likeness processing is disabled; the new likeness_pipeline tool is not yet available",
-                    ):
-                        getattr(normal_named_import, name)(*args, api=None)
-                    self.assertEqual(list(root.iterdir()), [sentinel])
-            self.assertEqual(sentinel.read_text(encoding="utf-8"), "unchanged")
 
     def test_receipt_replacement_retries_transient_lock_and_surfaces_persistent_lock(self):
         from tools.art.likeness_library import report_assets
@@ -274,6 +250,131 @@ class NormalImportTests(unittest.TestCase):
                     image_preparation.models.path("person")
                 download.assert_not_called()
 
+    def test_disposable_publication_skips_backup_and_requires_reset_after_failure(self):
+        from tools.art.likeness_library import normal_transaction, metadata
+
+        with tempfile.TemporaryDirectory(dir=self.scratch) as temporary:
+            root = pathlib.Path(temporary) / "Sovereign Territories Sandbox" / "Working"
+            source = root / "Various" / "gallery" / "arrival.jpg"
+            source.parent.mkdir(parents=True)
+            source.write_bytes(b"original")
+            stage = root / "_reports" / "run" / "publication"
+            staged = stage / "Potentials" / "Owner" / "gallery" / "owner.jpg"
+            staged.parent.mkdir(parents=True)
+            staged.write_bytes(b"output")
+            journal = stage.parent / "journal.json"
+            with mock.patch("tools.art.library_backup.create_backup", side_effect=AssertionError("backup called")):
+                normal_transaction.publish(
+                    root, stage, [source.relative_to(root).as_posix()], journal=journal,
+                    bindings={}, profile="lean", run_id="disposable",
+                    expected_sources={source.relative_to(root).as_posix(): metadata.content_sha256(source)},
+                    disposable_no_backup=True,
+                )
+            data = normal_transaction.verify(root, journal)
+            self.assertEqual(data["recovery"], "reset-only")
+            self.assertNotIn("backup", data)
+            with self.assertRaisesRegex(ValueError, "reset-only"):
+                normal_transaction.recover(root, journal, apply=True)
+
+            second = root / "Various" / "gallery" / "second.jpg"
+            second.write_bytes(b"second")
+            stage2 = root / "_reports" / "failed" / "publication"
+            staged2 = stage2 / "Potentials" / "Owner" / "gallery" / "second.jpg"
+            staged2.parent.mkdir(parents=True)
+            staged2.write_bytes(b"second output")
+            failed = stage2.parent / "journal.json"
+            with self.assertRaisesRegex(OSError, "reset-required"):
+                normal_transaction.publish(
+                    root, stage2, [second.relative_to(root).as_posix()], journal=failed,
+                    bindings={}, profile="fast", run_id="failure",
+                    disposable_no_backup=True, finalizer=lambda: (_ for _ in ()).throw(ValueError("viewer failed")),
+                )
+            self.assertEqual(json.loads(failed.read_text(encoding="utf-8"))["status"], "reset-required")
+            with self.assertRaisesRegex(ValueError, "reset-only"):
+                normal_transaction.recover(root, failed, apply=True)
+
+    def test_disposable_publication_rejects_production_full_and_external_targets(self):
+        from tools.art.likeness_library import normal_transaction
+
+        with tempfile.TemporaryDirectory(dir=self.scratch) as temporary:
+            base = pathlib.Path(temporary)
+            for root, profile in (
+                (base / "Production", "lean"),
+                (base / "Sovereign Territories Sandbox" / "Working", "full"),
+            ):
+                stage = root / "_reports" / "run" / "publication"
+                stage.mkdir(parents=True)
+                with self.assertRaisesRegex(ValueError, "Sandbox Working and LEAN or FAST"):
+                    normal_transaction.publish(
+                        root, stage, [], journal=stage.parent / "journal.json", bindings={},
+                        profile=profile, run_id="invalid", disposable_no_backup=True,
+                    )
+            root = base / "Sovereign Territories Sandbox" / "Working"
+            stage = root / "_reports" / "external" / "publication"
+            stage.mkdir(parents=True)
+            with self.assertRaisesRegex(ValueError, "external targets"):
+                normal_transaction.publish(
+                    root, stage, [], journal=stage.parent / "journal.json", bindings={},
+                    profile="lean", run_id="invalid", disposable_no_backup=True,
+                    external_updates=[{"target": str(base / "external")}],
+                )
+
+    def test_disposable_publication_refuses_source_changed_after_initial_validation(self):
+        from tools.art.likeness_library import normal_transaction, metadata
+
+        with tempfile.TemporaryDirectory(dir=self.scratch) as temporary:
+            root = pathlib.Path(temporary) / "Sovereign Territories Sandbox" / "Working"
+            source = root / "Various" / "gallery" / "arrival.jpg"
+            source.parent.mkdir(parents=True)
+            source.write_bytes(b"original")
+            stage = root / "_reports" / "race" / "publication"
+            destination = stage / "Potentials" / "Owner" / "gallery" / "owner.jpg"
+            destination.parent.mkdir(parents=True)
+            destination.write_bytes(b"output")
+            expected = metadata.content_sha256(source)
+            digest = metadata.content_sha256
+            count = 0
+
+            def change_after_first_check(path):
+                nonlocal count
+                if pathlib.Path(path) == source:
+                    count += 1
+                    if count == 2:
+                        source.write_bytes(b"changed by another writer")
+                return digest(path)
+
+            journal = stage.parent / "journal.json"
+            with mock.patch.object(normal_transaction.metadata, "content_sha256", side_effect=change_after_first_check):
+                with self.assertRaisesRegex(ValueError, "changed before disposable publication"):
+                    normal_transaction.publish(
+                        root, stage, [source.relative_to(root).as_posix()], journal=journal,
+                        bindings={}, profile="lean", run_id="race", disposable_no_backup=True,
+                        expected_sources={source.relative_to(root).as_posix(): expected},
+                    )
+            self.assertFalse(journal.exists())
+            self.assertTrue(destination.is_file())
+
+    def test_disposable_publication_rejects_conflicting_preserved_source_binding(self):
+        from tools.art.likeness_library import normal_transaction, metadata
+
+        with tempfile.TemporaryDirectory(dir=self.scratch) as temporary:
+            root = pathlib.Path(temporary) / "Sovereign Territories Sandbox" / "Working"
+            source = root / "Various" / "gallery" / "arrival.jpg"
+            source.parent.mkdir(parents=True)
+            source.write_bytes(b"original")
+            stage = root / "_reports" / "conflict" / "publication"
+            stage.mkdir(parents=True)
+            relative = source.relative_to(root).as_posix()
+            journal = stage.parent / "journal.json"
+            with self.assertRaisesRegex(ValueError, "source bindings conflict"):
+                normal_transaction.publish(
+                    root, stage, [], journal=journal, bindings={}, profile="lean", run_id="conflict",
+                    expected_sources={relative: "0" * 64},
+                    preserved_sources={relative: metadata.content_sha256(source)}, disposable_no_backup=True,
+                )
+            self.assertFalse(journal.exists())
+            self.assertEqual(source.read_bytes(), b"original")
+
     def test_native_replacement_transaction_restores_arrival_owner_and_exact_metadata(self):
         from tools.art.likeness_library import normal_transaction, metadata
 
@@ -292,7 +393,7 @@ class NormalImportTests(unittest.TestCase):
             (stage / ".likeness-library.json").write_bytes(b'{"updated":true}\n')
             journal = stage.parent / "journal.json"
 
-            def backup(_root, *, apply, scoped_sources):
+            def backup(_root, *, apply, scoped_sources, omit_scoped_derivatives):
                 folder = root / "_backup" / "proof"
                 folder.mkdir(parents=True, exist_ok=True)
                 entries = []
@@ -365,6 +466,91 @@ class NormalImportTests(unittest.TestCase):
             self.assertEqual(arrival.read_bytes(), b"new raw")
             self.assertEqual(catalogue.read_bytes(), b'{"prior":true}\n')
 
+    def test_same_name_split_file_publication_recovers_both_identity_histories(self):
+        from tools.art.likeness_library import normal_transaction, metadata
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = pathlib.Path(temporary).resolve()
+            before = {
+                "Prospects/Trusted/gallery/retained_image_101.jpg": b"trusted old photo",
+                "Prospects/Trusted/gallery/remainder_image_102.jpg": b"other person",
+                "Prospects/Trusted/gallery/z_trusted.txt": b"name: Trusted\nold identity history\n",
+                "Various/Trusted/gallery/incoming_image_103.jpg": b"trusted incoming photo",
+                ".likeness-library.json": b'{"person_old":"Prospects/Trusted"}\n',
+            }
+            after = {
+                "Prospects/Generated/gallery/remainder_image_102.jpg": b"other person",
+                "Prospects/Generated/gallery/z_generated.txt": b"name: Generated\nold identity history\n",
+                "Prospects/Trusted/gallery/incoming_image_103.jpg": b"trusted incoming photo",
+                "Prospects/Trusted/gallery/z_trusted.txt": b"name: Trusted\nnew identity history\n",
+                ".likeness-library.json": b'{"person_old":"Prospects/Generated","person_new":"Prospects/Trusted"}\n',
+            }
+            for relative, content in before.items():
+                path = root / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(content)
+            stage = root / "_reports" / "run" / "stage"
+            for relative, content in after.items():
+                path = stage / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(content)
+
+            def backup(_root, *, apply, scoped_sources, omit_scoped_derivatives):
+                folder = root / "_backup" / "split-proof"
+                folder.mkdir(parents=True, exist_ok=True)
+                entries = []
+                for index, (_label, path) in enumerate(scoped_sources):
+                    name = f"{index}.original"
+                    shutil.copyfile(path, folder / name)
+                    entries.append({"source": str(path), "backup": name, "sha256": metadata.content_sha256(path)})
+                (folder / "manifest.json").write_text(json.dumps({"entries": entries}), encoding="utf-8")
+                return folder
+
+            journal = stage.parent / "journal.json"
+            sources = [path for path in before if not path.endswith("retained_image_101.jpg")]
+            with mock.patch("tools.art.library_backup.create_backup", side_effect=backup):
+                normal_transaction.publish(
+                    root, stage, sources, journal=journal, bindings={}, profile="fast", run_id="split-proof",
+                    expected_sources={path: metadata.content_sha256(root / path) for path in before},
+                    exclusive_targets=[
+                        "Prospects/Generated/gallery/remainder_image_102.jpg",
+                        "Prospects/Generated/gallery/z_generated.txt",
+                        "Prospects/Trusted/gallery/incoming_image_103.jpg",
+                    ],
+                )
+            normal_transaction.verify(root, journal)
+            for relative, content in after.items():
+                self.assertEqual((root / relative).read_bytes(), content)
+            self.assertEqual((root / "Prospects/Trusted/gallery/retained_image_101.jpg").read_bytes(),
+                             b"trusted old photo")
+            normal_transaction.recover(root, journal, apply=True)
+            for relative, content in before.items():
+                self.assertEqual((root / relative).read_bytes(), content)
+            for relative in set(after) - set(before):
+                self.assertFalse((root / relative).exists())
+            replace = normal_transaction._replace
+            calls = 0
+
+            def interrupted_replace(*args, **kwargs):
+                nonlocal calls
+                calls += 1
+                if calls == 2:
+                    raise OSError("injected split publication failure")
+                return replace(*args, **kwargs)
+
+            with (mock.patch("tools.art.library_backup.create_backup", side_effect=backup),
+                  mock.patch.object(normal_transaction, "_replace", side_effect=interrupted_replace)):
+                with self.assertRaisesRegex(OSError, "rolled-back"):
+                    normal_transaction.publish(
+                        root, stage, sources, journal=stage.parent / "failure-journal.json",
+                        bindings={}, profile="fast", run_id="split-failure",
+                        expected_sources={path: metadata.content_sha256(root / path) for path in before},
+                    )
+            for relative, content in before.items():
+                self.assertEqual((root / relative).read_bytes(), content)
+            for relative in set(after) - set(before):
+                self.assertFalse((root / relative).exists())
+
     def test_recovery_preserves_file_appearing_at_removed_source(self):
         from tools.art.likeness_library import normal_transaction
 
@@ -424,6 +610,24 @@ class NormalImportTests(unittest.TestCase):
         ):
             with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
                 normal_import._validate_requested_receipt(receipt, changed_args, bindings)
+
+    def test_repeat_refuses_changed_shared_implementation(self):
+        from tools.art.likeness_library import metadata
+
+        api = SimpleNamespace(metadata=metadata)
+        bindings = normal_import._bindings(api, {}, {})
+        original_hash = metadata.content_sha256
+
+        receipt = {"profile": "lean", "selectedPhotoIds": [], "bindings": bindings}
+        for filename in ("library_backup.py", "trusted_vote_continuity.py", "likeness-library.schema.json"):
+            with self.subTest(filename=filename):
+                def changed(path):
+                    return "0" * 64 if pathlib.Path(path).name == filename else original_hash(path)
+
+                with mock.patch.object(metadata, "content_sha256", side_effect=changed):
+                    current = normal_import._bindings(api, {}, {})
+                with self.assertRaisesRegex(ValueError, "policy, configuration or shared implementation"):
+                    normal_import._validate_requested_receipt(receipt, SimpleNamespace(profile="lean", photo_id=[]), current)
 
     def test_recovery_refuses_changed_snapshot_manifest(self):
         from tools.art.likeness_library import normal_transaction
@@ -541,6 +745,119 @@ class NormalImportTests(unittest.TestCase):
             normal_transaction.recover(root, journal, apply=True)
             self.assertEqual(source.read_bytes(), b"source")
 
+    def test_interrupted_exclusive_directory_creation_requires_inspection(self):
+        from tools.art.likeness_library import normal_transaction
+
+        with tempfile.TemporaryDirectory(dir=self.scratch) as temporary:
+            root = pathlib.Path(temporary).resolve()
+            source = root / "source.jpg"
+            source.write_bytes(b"source")
+            stage = root / "_reports" / "run" / "publication"
+            (stage / "generated").mkdir(parents=True)
+            (stage / "generated" / "hold.jpg").write_bytes(b"staged")
+            journal = stage.parent / "journal.json"
+            real_write = normal_transaction.write
+
+            def interrupt(path, data, *, exclusive=False):
+                if data.get("createdPublicationParents") and "pendingCreatedDirectory" not in data:
+                    raise KeyboardInterrupt("injected crash after directory creation")
+                real_write(path, data, exclusive=exclusive)
+
+            with mock.patch.object(normal_transaction, "write", side_effect=interrupt):
+                with self.assertRaises(KeyboardInterrupt):
+                    normal_transaction.publish(
+                        root, stage, [source.name], journal=journal, bindings={}, profile="fast",
+                        run_id="directory-interruption", exclusive_targets=["generated/hold.jpg"],
+                    )
+            generated = root / "generated"
+            self.assertTrue(generated.is_dir())
+            for apply in (False, True):
+                with self.assertRaisesRegex(ValueError, "ambiguous created directory"):
+                    normal_transaction.recover(root, journal, apply=apply)
+                self.assertEqual(source.read_bytes(), b"source")
+                self.assertTrue(generated.is_dir())
+            generated.rmdir()
+            normal_transaction.recover(root, journal, apply=True)
+            self.assertEqual(source.read_bytes(), b"source")
+
+    def test_exclusive_identity_directory_preserves_racing_user_content(self):
+        from tools.art.likeness_library import normal_transaction
+
+        with tempfile.TemporaryDirectory(dir=self.scratch) as temporary:
+            root = pathlib.Path(temporary).resolve()
+            source = root / "source.jpg"
+            source.write_bytes(b"source")
+            stage = root / "_reports" / "run" / "publication"
+            (stage / "generated").mkdir(parents=True)
+            (stage / "generated" / "hold.jpg").write_bytes(b"staged")
+            journal = stage.parent / "journal.json"
+            generated = root / "generated"
+            generated.mkdir()
+            note = generated / "manual.txt"
+            note.write_bytes(b"user")
+            kwargs = {
+                "journal": journal, "bindings": {}, "profile": "fast", "run_id": "directory-race",
+                "exclusive_targets": ["generated/hold.jpg"], "exclusive_directories": ["generated"],
+            }
+            with self.assertRaisesRegex(ValueError, "exclusive publication directory already exists"):
+                normal_transaction.publish(root, stage, [source.name], **kwargs)
+            self.assertEqual(note.read_bytes(), b"user")
+            note.unlink()
+            generated.rmdir()
+            real_write = normal_transaction.write
+
+            def race(path, data, *, exclusive=False):
+                real_write(path, data, exclusive=exclusive)
+                if data.get("pendingCreatedDirectory") == "generated" and not generated.exists():
+                    generated.mkdir()
+                    note.write_bytes(b"user")
+
+            with mock.patch.object(normal_transaction, "write", side_effect=race):
+                with self.assertRaisesRegex(OSError, "rollback-failed"):
+                    normal_transaction.publish(root, stage, [source.name], **kwargs)
+            self.assertEqual(note.read_bytes(), b"user")
+            self.assertEqual(source.read_bytes(), b"source")
+            with self.assertRaisesRegex(ValueError, "ambiguous created directory"):
+                normal_transaction.recover(root, journal, apply=True)
+            note.unlink()
+            generated.rmdir()
+            normal_transaction.recover(root, journal, apply=True)
+            self.assertEqual(source.read_bytes(), b"source")
+
+    def test_exclusive_identity_directory_detects_content_added_during_publication(self):
+        from tools.art.likeness_library import normal_transaction
+
+        with tempfile.TemporaryDirectory(dir=self.scratch) as temporary:
+            root = pathlib.Path(temporary).resolve()
+            source = root / "source.jpg"
+            source.write_bytes(b"source")
+            stage = root / "_reports" / "run" / "publication"
+            (stage / "generated").mkdir(parents=True)
+            (stage / "generated" / "hold.jpg").write_bytes(b"staged")
+            journal = stage.parent / "journal.json"
+            note = root / "generated" / "manual.txt"
+            replace = normal_transaction._replace
+
+            def race(source_path, target_path, *args, **kwargs):
+                replace(source_path, target_path, *args, **kwargs)
+                if target_path == root / "generated" / "hold.jpg":
+                    note.write_bytes(b"user")
+
+            with mock.patch.object(normal_transaction, "_replace", side_effect=race):
+                with self.assertRaisesRegex(OSError, "rollback-failed.*unexpected created-directory content"):
+                    normal_transaction.publish(
+                        root, stage, [source.name], journal=journal, bindings={}, profile="fast",
+                        run_id="directory-content-race", exclusive_targets=["generated/hold.jpg"],
+                        exclusive_directories=["generated"],
+                    )
+            self.assertEqual(note.read_bytes(), b"user")
+            with self.assertRaisesRegex(ValueError, "unexpected created-directory content"):
+                normal_transaction.recover(root, journal, apply=True)
+            note.unlink()
+            normal_transaction.recover(root, journal, apply=True)
+            self.assertEqual(source.read_bytes(), b"source")
+            self.assertFalse((root / "generated").exists())
+
     def test_interrupted_finalizer_preserves_unrecorded_report_outputs(self):
         from tools.art.likeness_library import normal_transaction
 
@@ -580,6 +897,112 @@ class NormalImportTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "interrupted viewer finalization"):
                     normal_transaction.recover(root, journal, apply=apply)
                 self.assertEqual(report.read_bytes(), b"new viewer")
+
+    def test_hard_interruption_during_finalizer_preserves_evidence(self):
+        from tools.art.likeness_library import normal_transaction
+
+        with tempfile.TemporaryDirectory(dir=self.scratch) as temporary:
+            root = pathlib.Path(temporary).resolve()
+            source = root / "source.jpg"
+            source.write_bytes(b"source")
+            stage = root / "_reports" / "run" / "publication"
+            stage.mkdir(parents=True)
+            (stage / "published.jpg").write_bytes(b"published")
+            report = root / "_reports" / "library" / "viewer.html"
+            report.parent.mkdir(parents=True)
+            report.write_bytes(b"prior viewer")
+            journal = stage.parent / "journal.json"
+            script = """
+import os
+import pathlib
+import sys
+from tools.art.likeness_library import normal_transaction
+root = pathlib.Path(sys.argv[1])
+stage = root / "_reports" / "run" / "publication"
+journal = stage.parent / "journal.json"
+def finish():
+    (root / "_reports" / "library" / "viewer.html").write_bytes(b"partial viewer")
+    os._exit(23)
+normal_transaction.publish(
+    root, stage, ["source.jpg"], journal=journal, bindings={}, profile="fast",
+    run_id="hard-interruption", finalizer=finish, report_directories=("_reports/library",),
+)
+"""
+            child = subprocess.run(
+                [sys.executable, "-c", script, str(root)], cwd=ROOT, capture_output=True, timeout=60,
+            )
+            self.assertEqual(child.returncode, 23, child.stderr.decode(errors="replace"))
+            self.assertEqual(report.read_bytes(), b"partial viewer")
+            self.assertEqual((root / "published.jpg").read_bytes(), b"published")
+            self.assertEqual(json.loads(journal.read_text(encoding="utf-8"))["pendingFinalizer"],
+                             ["_reports/library"])
+            for apply in (False, True):
+                with self.assertRaisesRegex(ValueError, "interrupted viewer finalization"):
+                    normal_transaction.recover(root, journal, apply=apply)
+                self.assertEqual(report.read_bytes(), b"partial viewer")
+                self.assertEqual((root / "published.jpg").read_bytes(), b"published")
+
+    def test_hard_interruption_before_viewer_writes_recovers_only_unchanged_reports(self):
+        from tools.art.likeness_library import normal_transaction
+
+        with tempfile.TemporaryDirectory(dir=self.scratch) as temporary:
+            root = pathlib.Path(temporary).resolve()
+            source = root / "source.jpg"
+            source.write_bytes(b"source")
+            stage = root / "_reports" / "run" / "publication"
+            stage.mkdir(parents=True)
+            (stage / "published.jpg").write_bytes(b"published")
+            report = root / "_reports" / "library" / "viewer.html"
+            report.parent.mkdir(parents=True)
+            report.write_bytes(b"prior viewer")
+            journal = stage.parent / "journal.json"
+            script = """
+import os
+import pathlib
+import sys
+from tools.art.likeness_library import normal_transaction
+root = pathlib.Path(sys.argv[1])
+stage = root / "_reports" / "run" / "publication"
+normal_transaction.publish(
+    root, stage, ["source.jpg"], journal=stage.parent / "journal.json",
+    bindings={}, profile="fast", run_id="before-viewer-write",
+    finalizer=lambda: os._exit(23), report_directories=("_reports/library",),
+)
+"""
+            child = subprocess.run(
+                [sys.executable, "-c", script, str(root)], cwd=ROOT, capture_output=True, timeout=60,
+            )
+            self.assertEqual(child.returncode, 23, child.stderr.decode(errors="replace"))
+            self.assertEqual(json.loads(journal.read_text(encoding="utf-8"))["pendingFinalizer"],
+                             ["_reports/library"])
+            normal_transaction.recover(root, journal)
+            report.write_bytes(b"newer viewer")
+            with self.assertRaisesRegex(ValueError, "interrupted viewer finalization"):
+                normal_transaction.recover(root, journal, apply=True)
+            report.write_bytes(b"prior viewer")
+            report.unlink()
+            with self.assertRaisesRegex(ValueError, "interrupted viewer finalization"):
+                normal_transaction.recover(root, journal, apply=True)
+            report.write_bytes(b"prior viewer")
+            extra = report.parent / "new.html"
+            extra.write_bytes(b"unrecorded")
+            with self.assertRaisesRegex(ValueError, "interrupted viewer finalization"):
+                normal_transaction.recover(root, journal, apply=True)
+            extra.unlink()
+            replace = normal_transaction._replace
+
+            def interrupt_restore(saved, target, *args, **kwargs):
+                if target == source:
+                    raise KeyboardInterrupt("injected recovery interruption")
+                return replace(saved, target, *args, **kwargs)
+
+            with mock.patch.object(normal_transaction, "_replace", side_effect=interrupt_restore):
+                with self.assertRaises(KeyboardInterrupt):
+                    normal_transaction.recover(root, journal, apply=True)
+            normal_transaction.recover(root, journal, apply=True)
+            self.assertEqual(source.read_bytes(), b"source")
+            self.assertEqual(report.read_bytes(), b"prior viewer")
+            self.assertFalse((root / "published.jpg").exists())
 
     def test_external_transaction_rolls_back_and_recovers_exact_bytes(self):
         from tools.art.likeness_library import normal_transaction
@@ -1210,7 +1633,7 @@ class NormalImportTests(unittest.TestCase):
                 self.assertTrue(old.exists())
                 self.assertTrue(incoming.exists())
 
-                def backup(_root, *, apply, scoped_sources):
+                def backup(_root, *, apply, scoped_sources, omit_scoped_derivatives):
                     folder = root / "_backup" / "proof"
                     folder.mkdir(parents=True)
                     entries = []
@@ -1275,7 +1698,7 @@ class NormalImportTests(unittest.TestCase):
                     likeness.cw.load_cfg(), {}, cache,
                 )
 
-                def backup_main(_root, *, apply, scoped_sources):
+                def backup_main(_root, *, apply, scoped_sources, omit_scoped_derivatives):
                     folder = root / "_backup" / "main-proof"
                     folder.mkdir(parents=True)
                     entries = []
@@ -1428,7 +1851,7 @@ class NormalImportTests(unittest.TestCase):
             self.assertTrue(source.exists())
             self.assertEqual((stage / pathlib.PurePosixPath(moves[0]["destination"])).read_bytes(), source.read_bytes())
 
-            def backup(_root, *, apply, scoped_sources):
+            def backup(_root, *, apply, scoped_sources, omit_scoped_derivatives):
                 folder = root / "_backup" / "proof"
                 folder.mkdir(parents=True)
                 entries = []
@@ -1481,7 +1904,7 @@ class NormalImportTests(unittest.TestCase):
                 dict(report), [{}], [photo], SimpleNamespace(), catalog, {}, {}, cache,
             )
 
-            def backup(_root, *, apply, scoped_sources):
+            def backup(_root, *, apply, scoped_sources, omit_scoped_derivatives):
                 folder = root / "_backup" / "proof"
                 folder.mkdir(parents=True)
                 entries = []
@@ -1824,6 +2247,216 @@ class NormalImportTests(unittest.TestCase):
         self.assertIn("--profile", help_text)
         self.assertIn("--dry-run", help_text)
         self.assertIn("--check", help_text)
+        self.assertIn("--cast-slot", help_text)
+
+    def test_selected_named_preview_requires_scope_and_cannot_apply(self):
+        from tools.art import likeness
+        from tools.art.likeness_library import normal_named_import, sandbox
+
+        with contextlib.redirect_stderr(io.StringIO()), \
+                mock.patch.object(likeness.cw, "load_cfg", return_value={}), \
+                mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True), \
+                mock.patch.object(normal_named_import, "preview", return_value={"readOnly": True}) as preview:
+            for args in (
+                ["--named-recovery-preview", "--named-folder", "Alice"],
+                ["--root", str(ROOT), "--named-recovery-preview"],
+                ["--root", str(ROOT), "--named-folder", "Alice"],
+                ["--root", str(ROOT), "--named-recovery-preview", "--named-folder", "Alice", "--apply"],
+                ["--root", str(ROOT), "--named-recovery-preview", "--named-folder", "Alice", "--photo-id", "x"],
+            ):
+                with self.assertRaises(SystemExit):
+                    normal_import.main(args)
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(normal_import.main([
+                    "--root", str(ROOT), "--named-recovery-preview", "--named-folder", "Alice",
+                ]), 0)
+            preview.assert_called_once()
+
+    def test_named_measurement_cli_requires_explicit_sandbox_selection_and_run(self):
+        from tools.art import likeness
+        from tools.art.likeness_library import normal_named_import, sandbox
+
+        with contextlib.redirect_stderr(io.StringIO()), \
+                mock.patch.object(likeness.cw, "load_cfg", return_value={}), \
+                mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True), \
+                mock.patch.object(normal_named_import, "measurement_inventory",
+                                  return_value={"measurementSourceCount": 2}) as inventory, \
+                mock.patch.object(normal_named_import, "check_measurements",
+                                  return_value=(ROOT / "cache.json", {})) as check, \
+                mock.patch.object(normal_named_import, "prepare_measurements", return_value=(
+                    ROOT / "cache.json", {"measurementProof": {}}, ["Various/Alice/gallery/one.jpg"],
+                )) as prepare:
+            for args in (
+                ["--named-recovery-measure", "--named-folder", "Alice", "--run-id", "r1"],
+                ["--root", str(ROOT), "--named-recovery-measure", "--run-id", "r1"],
+                ["--root", str(ROOT), "--named-recovery-measure", "--named-folder", "Alice"],
+                ["--root", str(ROOT), "--named-recovery-measure", "--named-folder", "Alice",
+                 "--run-id", "../unsafe"],
+                ["--root", str(ROOT), "--named-recovery-measure", "--named-folder", "Alice",
+                 "--run-id", "r1", "--apply"],
+                ["--root", str(ROOT), "--named-recovery-measure", "--named-folder", "Alice",
+                 "--run-id", "r1", "--recover"],
+                ["--root", str(ROOT), "--named-recovery-measure-preview", "--named-folder", "Alice",
+                 "--run-id", "r1"],
+                ["--root", str(ROOT), "--named-recovery-measure-check"],
+                ["--root", str(ROOT), "--named-recovery-measure-check", "--run-id", "r1",
+                 "--named-folder", "Alice"],
+                ["--root", str(ROOT), "--named-recovery-measure-check", "--run-id", "r1",
+                 "--cache", str(ROOT / "cache.json")],
+                ["--root", str(ROOT), "--named-recovery-measure-resume"],
+                ["--root", str(ROOT), "--named-recovery-measure-resume", "--run-id", "r1",
+                 "--named-folder", "Alice"],
+                ["--root", str(ROOT), "--named-recovery-measure-resume", "--run-id", "r1",
+                 "--cache", str(ROOT / "cache.json")],
+                ["--root", str(ROOT), "--named-recovery-measure-resume", "--run-id", "r1",
+                 "--cast-slot", "Alice=Sisters/Slot"],
+                ["--root", str(ROOT), "--named-recovery-measure-check", "--run-id", "r1",
+                 "--cast-slot", "Alice=Sisters/Slot"],
+            ):
+                with self.assertRaises(SystemExit):
+                    normal_import.main(args)
+            with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=False):
+                with self.assertRaises(SystemExit):
+                    normal_import.main([
+                        "--root", str(ROOT), "--named-recovery-measure", "--named-folder", "Alice",
+                        "--run-id", "r1",
+                    ])
+            def inventory_with_progress(*_args, **_kwargs):
+                print("inventory progress")
+                return {"measurementSourceCount": 2}
+
+            inventory.side_effect = inventory_with_progress
+            with contextlib.redirect_stdout(io.StringIO()) as output, \
+                    contextlib.redirect_stderr(io.StringIO()) as progress:
+                self.assertEqual(normal_import.main([
+                    "--root", str(ROOT), "--named-recovery-measure-preview", "--named-folder", "Alice",
+                ]), 0)
+            self.assertEqual(json.loads(output.getvalue())["measurementSourceCount"], 2)
+            self.assertIn("inventory progress", progress.getvalue())
+            inventory.assert_called_once()
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(normal_import.main([
+                    "--root", str(ROOT), "--named-recovery-measure-check", "--run-id", "r1",
+                ]), 0)
+            self.assertTrue(json.loads(output.getvalue())["verified"])
+            check.assert_called_once()
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(normal_import.main([
+                    "--root", str(ROOT), "--named-recovery-measure", "--named-folder", "Alice",
+                    "--run-id", "r1", "--cast-slot", "Alice=Sisters/Slot",
+                ]), 0)
+            self.assertEqual(prepare.call_args.kwargs["cast_choices"], ["Alice=Sisters/Slot"])
+            self.assertEqual(json.loads(output.getvalue())["cache"], str(ROOT / "cache.json"))
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(normal_import.main([
+                    "--root", str(ROOT), "--named-recovery-measure-resume", "--run-id", "r1",
+                ]), 0)
+            self.assertEqual(json.loads(output.getvalue())["cache"], str(ROOT / "cache.json"))
+            self.assertEqual(prepare.call_count, 2)
+            self.assertTrue(prepare.call_args.kwargs["resume"])
+
+    def test_named_transaction_cli_enforces_scope_and_explicit_recovery(self):
+        from tools.art import likeness
+        from tools.art.likeness_library import normal_named_import, sandbox
+
+        base = ["--root", str(ROOT), "--profile", "fast", "--run-id", "r1"]
+        with contextlib.redirect_stderr(io.StringIO()), \
+                mock.patch.object(likeness.cw, "load_cfg", return_value={}), \
+                mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True), \
+                mock.patch.object(normal_named_import, "bind_preview",
+                                  return_value=(ROOT / "preview.json", {"moves": []})) as bind, \
+                mock.patch.object(normal_named_import, "apply", return_value=ROOT / "receipt.json") as apply, \
+                mock.patch.object(normal_named_import, "check_or_recover",
+                                  return_value={"status": "verified"}) as check:
+            for args in (
+                ["--named-recovery-bind", "--profile", "fast", "--run-id", "r1", "--named-folder", "Alice"],
+                ["--root", str(ROOT), "--named-recovery-bind", "--run-id", "r1", "--named-folder", "Alice"],
+                base + ["--named-recovery-bind"],
+                base + ["--named-recovery-bind", "--named-folder", "Alice", "--sandbox-apply-draft"],
+                base + ["--named-recovery-apply", "--named-folder", "Alice", "--apply"],
+                base + ["--named-recovery-apply", "--named-folder", "Alice", "--photo-id", "x"],
+                base + ["--named-recovery-check", "--named-folder", "Alice"],
+                base + ["--named-recovery-recover", "--cache", str(ROOT / "cache.json")],
+                base + ["--named-recovery-recover-apply", "--sandbox-apply-draft"],
+                base + ["--named-recovery-check", "--cast-slot", "Alice=Sisters/Slot"],
+                base + ["--named-recovery-check", "--trusted-review", "photo:image_1=Alice=" + "a" * 64],
+                base + ["--named-recovery-recover-apply", "--cast-slot", "Alice=Sisters/Slot"],
+                base + ["--cast-slot", "Alice=Sisters/Slot"],
+                base + ["--apply", "--disposable-no-backup"],
+                base + ["--named-recovery-check", "--disposable-no-backup"],
+                ["--root", str(ROOT), "--profile", "full", "--run-id", "r1",
+                 "--named-recovery-bind", "--named-folder", "Alice", "--disposable-no-backup"],
+                ["--root", str(ROOT), "--profile", "fast", "--run-id", "../unsafe",
+                 "--named-recovery-check"],
+            ):
+                with self.subTest(args=args), self.assertRaises(SystemExit):
+                    normal_import.main(args)
+            with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=False):
+                with self.assertRaises(SystemExit):
+                    normal_import.main(base + ["--named-recovery-apply", "--named-folder", "Alice"])
+            with contextlib.redirect_stdout(io.StringIO()):
+                review = "photo:image_1=Alice=" + "a" * 64
+                self.assertEqual(normal_import.main(
+                    base + ["--named-recovery-bind", "--named-folder", "Alice",
+                            "--cast-slot", "Alice=Sisters/Slot", "--trusted-review", review],
+                ), 0)
+                self.assertEqual(bind.call_args.kwargs["cast_choices"], ["Alice=Sisters/Slot"])
+                self.assertEqual(bind.call_args.kwargs["review_choices"], [{
+                    "photoId": "photo:image_1", "targetName": "Alice", "sourceSha256": "a" * 64,
+                }])
+                self.assertEqual(normal_import.main(
+                    base + ["--named-recovery-apply", "--named-folder", "Alice", "--sandbox-apply-draft",
+                            "--cast-slot", "Alice=Sisters/Slot", "--trusted-review", review],
+                ), 0)
+                self.assertEqual(apply.call_args.kwargs["cast_choices"], ["Alice=Sisters/Slot"])
+                self.assertEqual(apply.call_args.kwargs["review_choices"], bind.call_args.kwargs["review_choices"])
+                for mode in ("--named-recovery-check", "--named-recovery-recover",
+                             "--named-recovery-recover-apply"):
+                    self.assertEqual(normal_import.main(base + [mode]), 0)
+            bind.assert_called_once()
+            self.assertTrue(apply.call_args.kwargs["sandbox_override"])
+            self.assertEqual(
+                [(call.kwargs["recover"], call.kwargs["recover_apply"]) for call in check.call_args_list],
+                [(False, False), (True, False), (True, True)],
+            )
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(normal_import.main(
+                    base + ["--named-recovery-bind", "--named-folder", "Alice", "--disposable-no-backup"],
+                ), 0)
+                self.assertTrue(bind.call_args.kwargs["disposable_no_backup"])
+                self.assertIn("reset-only", json.loads(output.getvalue())["recovery"])
+                output.seek(0)
+                output.truncate()
+                self.assertEqual(normal_import.main(
+                    base + ["--named-recovery-apply", "--named-folder", "Alice", "--disposable-no-backup"],
+                ), 0)
+                self.assertTrue(apply.call_args.kwargs["disposable_no_backup"])
+                self.assertIn("reset-only", json.loads(output.getvalue())["recovery"])
+            for profile in ("lean", "full"):
+                args = ["--root", str(ROOT), "--profile", profile, "--run-id", "r1"]
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(normal_import.main(
+                        args + ["--named-recovery-bind", "--named-folder", "Alice"],
+                    ), 0)
+                    self.assertEqual(normal_import.main(
+                        args + ["--named-recovery-bind-resume", "--named-folder", "Alice"],
+                    ), 0)
+                    self.assertTrue(bind.call_args.kwargs["resume"])
+                    self.assertEqual(normal_import.main(
+                        args + ["--named-recovery-apply", "--named-folder", "Alice"],
+                    ), 0)
+                    self.assertEqual(normal_import.main(args + ["--named-recovery-check"]), 0)
+                self.assertEqual(bind.call_args.kwargs["profile"], profile)
+                self.assertEqual(apply.call_args.kwargs["profile"], profile)
+                self.assertEqual(check.call_args.kwargs["profile"], profile)
+    def test_normal_import_script_mode_loads_named_admission_context(self):
+        from tools.art.likeness_library import normal_admission
+
+        script = runpy.run_path(str(ROOT / "tools" / "art" / "likeness_library" / "normal_import.py"))
+        with mock.patch.object(normal_admission, "reference_rows", return_value={}), \
+                mock.patch.object(normal_admission, "context", return_value={}):
+            context = script["_admission_context"](None, {}, {"people": {}}, {})
+        self.assertEqual(context["namedFolders"], set())
 
     def test_legacy_help_does_not_import_experimental_reformation(self):
         from tools.art import likeness
@@ -2089,7 +2722,7 @@ class RetainedOriginalIntakeTests(unittest.TestCase):
         stage = self.root / "transaction" / "stage"
         stage.mkdir(parents=True)
 
-        def backup(_root, *, apply, scoped_sources):
+        def backup(_root, *, apply, scoped_sources, omit_scoped_derivatives):
             folder = self.root / "backup"
             folder.mkdir()
             entries = []
@@ -2317,10 +2950,10 @@ class SmallPotentialReleaseIntakeTests(unittest.TestCase):
         outcomes = self.outcomes(report)
         lone = outcomes["Potentials/Lone:photo:image_10"]
         self.assertEqual((lone["outcome"], lone["final"]), ("moved-gallery", "Models/Alpha/gallery"))
-        # Below yellow against every identity: the singleton stays where it is.
-        self.assertEqual(outcomes["Potentials/Far:photo:image_30"]["outcome"], "kept")
-        self.assertEqual(release["emptiedGalleries"], ["Potentials/Lone"])
-        self.assertEqual((release["releasedPhotoCount"], release["movedCount"], release["keptCount"]), (2, 1, 1))
+        # An explicitly released, unmatched singleton waits in Various Review.
+        self.assertEqual(outcomes["Potentials/Far:photo:image_30"]["outcome"], "moved-review")
+        self.assertEqual(release["emptiedGalleries"], ["Potentials/Far", "Potentials/Lone"])
+        self.assertEqual((release["releasedPhotoCount"], release["movedCount"], release["keptCount"]), (2, 2, 0))
         # Released Potentials lend no core: only Alpha and the unreleased Pair are compared.
         self.assertEqual(report["eligibleIdentityCount"], 2)
         timing = release["timing"]
@@ -2329,7 +2962,10 @@ class SmallPotentialReleaseIntakeTests(unittest.TestCase):
         self.assertIn("1 arrival + 2 released candidates", timing["scope"])
         # The two-photo Potential is untouched at a limit of one.
         self.assertNotIn("photo:image_20", {row["photoId"] for row in report["assignments"] + report["held"]})
-        self.assertNotIn("photo:image_30", {row["photoId"] for row in report["assignments"] + report["held"]})
+        self.assertEqual(
+            next(row for row in report["held"] if row["photoId"] == "photo:image_30")["reviewDestination"],
+            "Various/review",
+        )
         # Publication moves the released photo with the destination's standard name.
         from tools.art.likeness_library import maintenance
 
@@ -2344,7 +2980,8 @@ class SmallPotentialReleaseIntakeTests(unittest.TestCase):
         self.assertEqual((move["source"], move["destination"]),
                          ("Potentials/Lone/gallery/lone_image_10.jpg", "Models/Alpha/gallery/alpha_image_10.jpg"))
         self.assertTrue(move["intakeReleasedPotential"])
-        self.assertNotIn("photo:image_30", {row["photoId"] for row in moves})
+        far_move = next(row for row in moves if row["photoId"] == "photo:image_30")
+        self.assertTrue(far_move["destination"].startswith("Various/review/"))
 
     def test_limit_two_releases_two_photo_potential_and_zero_disables(self):
         report, *_ = self.plan(2)
@@ -2354,25 +2991,24 @@ class SmallPotentialReleaseIntakeTests(unittest.TestCase):
         outcomes = self.outcomes(report)
         for key in ("Potentials/Pair:photo:image_20", "Potentials/Pair:photo:image_21"):
             self.assertEqual(outcomes[key]["final"], "Models/Alpha/gallery")
-        self.assertEqual(release["emptiedGalleries"], ["Potentials/Lone", "Potentials/Pair"])
+        self.assertEqual(release["emptiedGalleries"], ["Potentials/Far", "Potentials/Lone", "Potentials/Pair"])
         disabled, *_ = self.plan(0)
         self.assertFalse(disabled["intakePotentialRelease"]["enabled"])
         self.assertEqual(disabled["intakePotentialRelease"]["releasedPotentials"], [])
         self.assertNotIn("photo:image_10", {row["photoId"] for row in disabled["assignments"] + disabled["held"]})
 
-    def test_released_singleton_merges_with_matching_arrival_into_its_own_folder(self):
+    def test_released_singleton_and_matching_arrival_wait_individually(self):
         self.paths[b"arrival"].write_bytes(b"near far")
         self.api.Cache(None).emb[hashlib.sha1(b"near far").hexdigest()] = {
             "v": [0., -.65, -.76], "faces": 1, "f2": 0., "px": 1000, "box": [.3, .2, .3, .3], "t": .1,
         }
         report, *_ = self.plan(1)
-        arrival = next(row for row in report["assignments"] if row["photoId"] == "photo:image_99")
-        self.assertEqual(arrival["destination"], "Potentials/Far")
-        self.assertEqual(arrival["intakePotentialJoin"]["target"], "Potentials/Far")
+        waiting = {row["photoId"]: row for row in report["held"]}
+        self.assertEqual(waiting["photo:image_99"]["reviewDestination"], "Various/review")
+        self.assertEqual(waiting["photo:image_30"]["reviewDestination"], "Various/review")
         self.assertEqual(report["clusters"], [])
-        self.assertEqual(self.outcomes(report)["Potentials/Far:photo:image_30"]["outcome"], "kept")
-        merge = report["intakePotentialRelease"]["merges"][0]
-        self.assertEqual((merge["target"], merge["photoIds"]), ("Potentials/Far", ["photo:image_30", "photo:image_99"]))
+        self.assertEqual(self.outcomes(report)["Potentials/Far:photo:image_30"]["outcome"], "moved-review")
+        self.assertEqual(report["intakePotentialRelease"]["merges"], [])
 
 
 if __name__ == "__main__":

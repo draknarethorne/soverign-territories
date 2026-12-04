@@ -571,7 +571,7 @@ class DirectedReformationTests(unittest.TestCase):
         self.assertFalse(any(row["coreUse"] for row in stages["references"]["rows"]))
         self.assertTrue(any(row["coreUse"] for row in stages["publication"]["rows"]))
 
-    def test_source_incompatible_cohort_gets_provisional_noncore_owner_without_weak_score_eviction(self):
+    def test_source_incompatible_cast_cohort_stays_in_its_fixed_gallery(self):
         fixture = self.fixture()
         rows, measured, _catalog, cohorts, add = fixture
         weak = add("Sisters/Sister Source", 8, count=2, pair=.75)
@@ -586,34 +586,18 @@ class DirectedReformationTests(unittest.TestCase):
         )
         by_id = {row["photoId"]: row for row in output}
         weak_rows = [by_id[photo_id] for photo_id in weak]
-        self.assertTrue(all(row["destination"].startswith("Potentials/Nova ") for row in weak_rows))
-        self.assertTrue(all(row["destination"].endswith("/gallery/" + pathlib.PurePosixPath(row["source"]).name)
-                            for row in weak_rows))
-        self.assertTrue(all(row["membership"]["assignmentDisposition"] == "provisional"
+        self.assertTrue(all(row["destination"] == row["source"] for row in weak_rows))
+        self.assertTrue(all(row["destination"].startswith("Sisters/Sister Source/gallery/")
                             and not row["membership"]["coreUse"]
                             for row in weak_rows))
-        self.assertEqual(len({row["membership"]["personId"] for row in weak_rows}), 1)
-        owner = next(person for person in fixture[2]["people"].values()
-                     if person["id"] == weak_rows[0]["membership"]["personId"])
-        self.assertEqual(owner["identityStatus"], "provisional")
-        provenance = weak_rows[0]["membership"]["assignmentEvidence"]["sourceReferenceEvidence"]
-        self.assertIsNotNone(provenance)
-        self.assertEqual(provenance["requiredIndependentPairSupport"], 3)
-        self.assertGreater(provenance["candidateReferenceCount"], 0)
-        from tools.art.likeness_library import group_views, review_gallery
-        self.assertIn("Frozen source-reference provenance:", review_gallery.SCRIPT)
-        with tempfile.TemporaryDirectory() as temporary:
-            pages = group_views.publish(fixture[2], [], pathlib.Path(temporary))
-            group_id = weak_rows[0]["membership"]["groupId"]
-            group_page = pages[f"photo-groups/{group_id}/index.html"].decode("utf-8")
-            self.assertIn("Frozen source-reference provenance", group_page)
-        self.assertEqual(report["evaluation"]["sourceIncompatibleProvisionalAssignments"], 2)
+        self.assertFalse(any(set(container["memberPhotoIds"]) & set(weak)
+                             for container in report["provisionalContainers"]))
         source_candidates = next(item for item in report["residualClassifications"]
                                  if set(item["memberPhotoIds"]) == set(weak))
         self.assertEqual(set(source_candidates["sourceIncompatiblePhotoIds"]), set(weak))
-        self.assertEqual(source_candidates["qualifiedReferencePhotoIds"], [])
-        self.assertEqual(source_candidates["disposition"], "independent-reference-insufficient")
-        self.assertTrue(all(row["source"] != row["destination"] for row in weak_rows))
+        self.assertEqual(source_candidates["classification"]["category"], "Review")
+        self.assertTrue(source_candidates["classification"]["reviewRequired"])
+        self.assertEqual(source_candidates["disposition"], "classification-review-hold")
         decisions = directed.unpack_runtime_decisions(report["decisionEvidence"])
         self.assertTrue(all(decisions[pid]["sourceIncompatibility"]["qualified"] for pid in weak))
         self.assert_reference_exports(output, report, fixture[2])
@@ -825,27 +809,27 @@ class DirectedReformationTests(unittest.TestCase):
         held_fixture = copy.deepcopy(fixture)
         held_output, held_report = self.run_fixture(held_fixture)
         held = held_report["residualClassifications"][0]
-        self.assertEqual(held["classification"]["category"], "Models")
+        self.assertEqual(held["classification"]["category"], "Prospects")
         self.assertTrue(held["classification"]["reviewRequired"])
         self.assertEqual(held["disposition"], "classification-review-hold")
-        self.assertTrue(held["qualifiedReferencePhotoIds"])
         self.assertFalse(held_report["independentIdentities"])
+        self.assertFalse(any(set(container["memberPhotoIds"]) & set(incoming)
+                             for container in held_report["provisionalContainers"]))
         for row in held_output:
             if row["photoId"] in incoming:
-                self.assertTrue(row["destination"].startswith("Potentials/"))
-                self.assertEqual(row["membership"]["assignmentDisposition"], "provisional")
-                self.assertFalse(row["membership"]["coreUse"])
-                self.assertEqual(row["directedReformation"]["independentCandidateFolder"],
-                                 held["candidateFolder"])
+                self.assertEqual(row["destination"], row["source"])
+                self.assertEqual(row["directedReformation"]["independentCandidateDisposition"],
+                                 "classification-review-hold")
         policy = load_policy()
         policy["castReviewMinimum"] = .54
         output, report = self.run_fixture(fixture, policy=policy)
         independent = next(item for item in report["independentIdentities"]
                            if set(item["memberPhotoIds"]) == set(incoming))
-        self.assertTrue(independent["folder"].startswith("Models/"))
+        self.assertTrue(independent["folder"].startswith("Prospects/"))
+        self.assertEqual(independent["classification"]["category"], "Prospects")
         self.assertGreaterEqual(independent["classification"]["castSimilarity"], .4)
         self.assertLess(independent["classification"]["castSimilarity"], .55)
-        self.assertTrue(all(row["destination"].startswith("Models/")
+        self.assertTrue(all(row["destination"].startswith("Prospects/")
                             for row in output if row["photoId"] in incoming))
         measurement = next(item for item in report["residualClassifications"]
                            if set(item["memberPhotoIds"]) == set(incoming))
@@ -865,18 +849,37 @@ class DirectedReformationTests(unittest.TestCase):
                 (rows, *fixture[1:]),
                 directed_recipe="directed-corrective-starting-050",
             )
-            self.assertEqual(len(fixture[2]["people"]), 1)
-            self.assertEqual(len(fixture[2]["photoGroups"]), 1)
             self.assertFalse(report["independentIdentities"])
-            self.assertEqual(len(report["provisionalContainers"]), 1)
-            self.assertEqual(report["assignmentSummary"]["activeVarious"], 0)
             if count == 1:
+                self.assertEqual(len(fixture[2]["people"]), 1)
+                self.assertEqual(len(fixture[2]["photoGroups"]), 1)
+                self.assertEqual(len(report["provisionalContainers"]), 1)
+                self.assertEqual(report["assignmentSummary"]["activeVarious"], 0)
                 for row in output:
                     self.assertEqual(row["membership"]["assignmentDisposition"], "provisional")
                     self.assertFalse(row["membership"]["coreUse"])
                 self.assert_reference_exports(output, report, fixture[2])
                 continue
+
             held = report["residualClassifications"][0]
+            if count == 2:
+                self.assertEqual(held["classification"]["category"], "Review")
+                self.assertTrue(held["classification"]["reviewRequired"])
+                self.assertEqual(held["disposition"], "classification-review-hold")
+                self.assertFalse(report["provisionalContainers"])
+                self.assertFalse(fixture[2]["people"])
+                self.assertFalse(fixture[2]["photoGroups"])
+                self.assertEqual(report["assignmentSummary"]["activeVarious"], count)
+                for row in output:
+                    self.assertEqual(row["destination"], row["source"])
+                    self.assertEqual(row["directedReformation"]["independentCandidateDisposition"],
+                                     "classification-review-hold")
+                continue
+
+            self.assertEqual(len(fixture[2]["people"]), 1)
+            self.assertEqual(len(fixture[2]["photoGroups"]), 1)
+            self.assertEqual(len(report["provisionalContainers"]), 1)
+            self.assertEqual(report["assignmentSummary"]["activeVarious"], 0)
             self.assertEqual(held["classification"]["category"], "Potentials")
             self.assertTrue(held["candidateFolder"].startswith("Potentials/Nova "))
             self.assertEqual(held["disposition"], "independent-reference-insufficient")

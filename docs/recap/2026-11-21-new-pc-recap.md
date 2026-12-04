@@ -12,7 +12,7 @@ Sandbox. Apply took 1h18m59s (publication 76.4 min, including about 18 min of
 viewer input sealing) and the check took 30.7s. Planning steps took about 3
 minutes, including two settle passes under 1s. Outcome and the remaining
 Angelica lookalike decision are recorded in the
-[focused plan](../plans/2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning).
+[focused plan](../plans/_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning).
 Recap: `Working\_reports\library\rebase-recap\applied\feedback-rebase-20261122-02.html`.
 
 ## Nov 22: fresh post-intake rebase
@@ -43,7 +43,7 @@ Publication and the viewer refresh each spent about 17-18 minutes resealing
 30,785 viewer inputs (15.5 GB). Released photos went to 100 named Galleries,
 62 named Reviews, 18 new identities and 70 Various Review (single-face
 quality failures). Remaining flags and decisions are in the
-[focused plan](../plans/2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning).
+[focused plan](../plans/_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning).
 Production was not changed.
 
 ## Nov 22: integrated release preview
@@ -54,7 +54,7 @@ verified 20,774 source files and found 14 released candidates ineligible under
 the single-face quality gate and 11 still held after independent residual-core
 scoring. The 219-photo cohort still needs truthful routing,
 retirement, a complete movement report and installed viewer acceptance. The
-[focused plan](../plans/2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning)
+[focused plan](../plans/_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning)
 records the sealed preparation and next gate. The combined rebase,
 reconciliation, import, movement-history and retirement suites passed 290 tests,
 and `bin\check.cmd` passed; those

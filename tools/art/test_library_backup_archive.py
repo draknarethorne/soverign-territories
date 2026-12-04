@@ -116,23 +116,192 @@ class ArchiveTests(unittest.TestCase):
             "inputs": [{"source": source.relative_to(work).as_posix()}],
         }
         (report / "gallery-manifest.json").write_text(json.dumps(report_manifest), encoding="utf-8")
-        snapshot = backup.create_backup(work, stamp="derivative", apply=True)
-        manifest = (snapshot / "manifest.json").read_bytes()
-        self.assertEqual(len(json.loads(manifest)["regenerable"]), 1)
-        self.assertEqual(len(json.loads(manifest)["generatedReports"]), 1)
-        bundle = self.root / "derivative-bundle"
+        for full in (False, True):
+            with self.subTest(full=full):
+                tag = "full" if full else "routine"
+                snapshot = backup.create_backup(work, stamp=tag, apply=True, include_regenerable=full)
+                manifest = (snapshot / "manifest.json").read_bytes()
+                self.assertEqual(len(json.loads(manifest)["regenerable"]), 1)
+                self.assertEqual(len(json.loads(manifest)["generatedReports"]), 0 if full else 1)
+                bundle = self.root / f"{tag}-bundle"
+                archive.pack(snapshot, bundle, apply=True)
+                shutil.rmtree(snapshot)
+                archive.check_bundle(bundle)
+                materialized = archive.restore(bundle, self.root / f"{tag}-materialized", apply=True)
+                self.assertEqual((materialized / "manifest.json").read_bytes(), manifest)
+                self.assertTrue(backup.verify_backup(materialized))
+                recovered = backup.restore_backup(materialized, self.root / f"{tag}-recovered", apply=True)
+                restored = recovered / "work-root" / target.relative_to(work)
+                self.assertEqual(restored.read_bytes(), expected)
+                self.assertEqual(restored.stat().st_mtime_ns, mtime)
+                self.assertEqual(json.loads((recovered / "work-root" / "_reports" / "artists" /
+                                            "gallery-manifest.json").read_bytes()), report_manifest)
+                if full:
+                    self.assertEqual((recovered / "work-root" / "_reports" / "artists" /
+                                      "artists_gallery.html").read_bytes(), page)
+
+    def test_legacy_snapshot_omits_proven_derivative_and_restores_exactly(self):
+        from PIL import Image
+        from likeness_library import derivatives
+
+        work = self.root / "legacy-work"
+        original = work / "People" / "Photo" / "gallery" / "source.png"
+        original.parent.mkdir(parents=True)
+        Image.new("RGB", (37, 53), (70, 95, 160)).save(original)
+        derivatives.maintain(original, None, 0, apply=True)
+        derivative = original.parent.parent / derivatives.relative_target(original, "padded")
+        unproven = derivative.parent / "unproven.png"
+        unproven.write_bytes(b"edited or unowned")
+        edited_original = original.parent / "edited-source.png"
+        Image.new("RGB", (43, 61), (90, 50, 20)).save(edited_original)
+        derivatives.maintain(edited_original, None, 0, apply=True)
+        edited = edited_original.parent.parent / derivatives.relative_target(edited_original, "padded")
+        edited.write_bytes(b"edited managed derivative")
+        with mock.patch.object(backup, "derivative_omissions", return_value={}):
+            snapshot = backup.create_backup(work, stamp="legacy", apply=True)
+        original_manifest = (snapshot / "manifest.json").read_bytes()
+        derivative_path = "work-root/" + derivative.relative_to(work).as_posix()
+        unproven_path = "work-root/" + unproven.relative_to(work).as_posix()
+        edited_path = "work-root/" + edited.relative_to(work).as_posix()
+        index = archive.inventory(snapshot)
+        files = {row["path"]: row for row in index["files"]}
+        self.assertEqual(index["recipe"], archive.REGENERATING_RECIPE)
+        self.assertEqual([proof["backup"] for proof in index["archiveRegenerable"]], [derivative_path])
+        bundle = self.bundle
+        snapshot_source = snapshot / "work-root" / original.relative_to(work)
+        source_bytes, source_stat = snapshot_source.read_bytes(), snapshot_source.stat()
+        build_zip = archive.build_zip
+
+        def build_with_source_drift(*args):
+            build_zip(*args)
+            snapshot_source.write_bytes(b"changed after proof")
+
+        with mock.patch.object(archive, "build_zip", side_effect=build_with_source_drift):
+            with self.assertRaisesRegex(ValueError, "snapshot manifest/payload mismatch"):
+                archive.pack(snapshot, bundle, apply=True)
+        self.assert_no_stage()
+        snapshot_source.write_bytes(source_bytes)
+        os.utime(snapshot_source, ns=(source_stat.st_atime_ns, source_stat.st_mtime_ns))
+        archive.pack(snapshot, bundle, apply=True)
+        with zipfile.ZipFile(bundle / "payload.zip") as packed:
+            self.assertNotIn("payload/" + files[derivative_path]["sha256"], packed.namelist())
+            self.assertIn("payload/" + files[unproven_path]["sha256"], packed.namelist())
+            self.assertIn("payload/" + files[edited_path]["sha256"], packed.namelist())
+        self.assertEqual(archive.pack(snapshot, bundle, apply=True)["recipe"], archive.REGENERATING_RECIPE)
+        shutil.rmtree(snapshot)
+        shutil.rmtree(work)
+        self.assertEqual(archive.check_bundle(bundle)[1], index)
+        if os.name == "nt":
+            result = subprocess.run(
+                ["cmd", "/c", str(backup.ROOT / "bin" / "backup-archive.cmd"), "--check", str(bundle)],
+                cwd=backup.ROOT, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        materialized = archive.restore(bundle, self.root / "legacy-materialized", apply=True)
+        self.assertEqual(archive.inventory(materialized), index)
+        self.assertEqual((materialized / "manifest.json").read_bytes(), original_manifest)
+        self.assertTrue(backup.verify_backup(materialized))
+        self.assertEqual((materialized / unproven_path).read_bytes(), b"edited or unowned")
+        self.assertEqual((materialized / edited_path).read_bytes(), b"edited managed derivative")
+        recovered = backup.restore_backup(materialized, self.root / "legacy-recovered", apply=True)
+        archive.recovery_check(materialized, recovered, index)
+        self.assertEqual(archive.pack(materialized, self.root / "repacked", apply=False), index)
+
+        def tamper_proof(members):
+            rewritten = []
+            for info, payload in members:
+                if info.filename == "snapshot.json":
+                    forged = json.loads(payload)
+                    forged["archiveRegenerable"][0]["framing"] = "head"
+                    payload = archive.canonical(forged)
+                    receipt_path = bundle / "receipt.json"
+                    receipt = json.loads(receipt_path.read_bytes())
+                    receipt["indexSha256"] = archive.sha(payload)
+                    receipt_path.write_bytes(archive.canonical(receipt))
+                rewritten.append((info, payload))
+            return rewritten
+
+        self.rewrite_zip(tamper_proof)
+        with self.assertRaisesRegex(ValueError, "invalid archive derivative proof"):
+            archive.check_bundle(bundle)
+
+    def test_legacy_archive_keeps_preparation_dependent_derivative(self):
+        from PIL import Image, ImageDraw
+        from likeness_library import derivatives, retained_preparation
+
+        work = self.root / "prepared-work"
+        original = work / "People" / "Photo" / "gallery" / "source.png"
+        original.parent.mkdir(parents=True)
+        image = Image.new("RGB", (100, 800), (80, 110, 150))
+        draw = ImageDraw.Draw(image)
+        draw.rectangle((0, 740, 99, 756), fill="black")
+        draw.rectangle((0, 772, 99, 799), fill="white")
+        image.save(original)
+        with mock.patch.object(retained_preparation, "source_is_prepared", return_value=True):
+            derivatives.maintain(original, None, 0, apply=True)
+            output = original.parent.parent / derivatives.relative_target(original, "padded")
+            expected = output.read_bytes()
+            with mock.patch.object(backup, "derivative_omissions", return_value={}):
+                snapshot = backup.create_backup(work, stamp="prepared-legacy", apply=True)
+        relative = "work-root/" + output.relative_to(work).as_posix()
+        index = archive.inventory(snapshot)
+        row = next(row for row in index["files"] if row["path"] == relative)
+        self.assertNotIn(relative, {proof["backup"] for proof in index.get("archiveRegenerable", [])})
+        archive.pack(snapshot, self.bundle, apply=True)
+        with zipfile.ZipFile(self.bundle / "payload.zip") as packed:
+            self.assertIn("payload/" + row["sha256"], packed.namelist())
+        shutil.rmtree(work)
+        materialized = archive.restore(self.bundle, self.root / "prepared-materialized", apply=True)
+        self.assertEqual((materialized / relative).read_bytes(), expected)
+
+    def test_existing_v1_archive_of_legacy_derivatives_remains_usable(self):
+        from PIL import Image
+        from likeness_library import derivatives
+
+        work = self.root / "legacy-v1-work"
+        original = work / "People" / "Photo" / "gallery" / "source.png"
+        original.parent.mkdir(parents=True)
+        Image.new("RGB", (37, 53), (70, 95, 160)).save(original)
+        derivatives.maintain(original, None, 0, apply=True)
+        with mock.patch.object(backup, "derivative_omissions", return_value={}):
+            snapshot = backup.create_backup(work, stamp="legacy-v1", apply=True)
+        real_inventory = archive.inventory
+        bundle = self.root / "legacy-v1"
+        with mock.patch.object(
+            archive, "inventory",
+            side_effect=lambda path, **kwargs: real_inventory(path, omit_derivatives=False),
+        ):
+            archive.pack(snapshot, bundle, apply=True)
+        self.assertEqual(archive.pack(snapshot, bundle, apply=True)["recipe"], archive.RECIPE)
+        restored = archive.restore(bundle, self.root / "legacy-v1-restored", apply=True)
+        self.assertTrue(backup.verify_backup(restored))
+        recovered = backup.restore_backup(restored, self.root / "legacy-v1-recovered", apply=True)
+        archive.recovery_check(restored, recovered, archive.check_bundle(bundle)[1])
+
+    def test_review_derivative_framings_regenerate_from_archive(self):
+        from PIL import Image
+        from likeness_library import derivatives
+
+        work = self.root / "review-work"
+        original = work / "People" / "Photo" / "review" / "source.png"
+        original.parent.mkdir(parents=True)
+        Image.new("RGB", (640, 960), (70, 95, 160)).save(original)
+        derivatives.maintain(original, [.3, .2, .3, .35], 200, apply=True, faces=1)
+        paths = [original.parent.parent / derivatives.relative_target(original, framing)
+                 for framing in ("padded", "head", "chest")]
+        self.assertTrue(all(path.is_file() for path in paths))
+        with mock.patch.object(backup, "derivative_omissions", return_value={}):
+            snapshot = backup.create_backup(work, stamp="review", apply=True)
+        index = archive.inventory(snapshot)
+        self.assertEqual(len(index["archiveRegenerable"]), 3)
+        bundle = self.root / "review-bundle"
         archive.pack(snapshot, bundle, apply=True)
         shutil.rmtree(snapshot)
-        archive.check_bundle(bundle)
-        materialized = archive.restore(bundle, self.root / "derivative-materialized", apply=True)
-        self.assertEqual((materialized / "manifest.json").read_bytes(), manifest)
-        self.assertTrue(backup.verify_backup(materialized))
-        recovered = backup.restore_backup(materialized, self.root / "derivative-recovered", apply=True)
-        restored = recovered / "work-root" / target.relative_to(work)
-        self.assertEqual(restored.read_bytes(), expected)
-        self.assertEqual(restored.stat().st_mtime_ns, mtime)
-        self.assertEqual(json.loads((recovered / "work-root" / "_reports" / "artists" /
-                                    "gallery-manifest.json").read_bytes()), report_manifest)
+        materialized = archive.restore(bundle, self.root / "review-materialized", apply=True)
+        for path in paths:
+            self.assertEqual(
+                (materialized / "work-root" / path.relative_to(work)).read_bytes(), path.read_bytes()
+            )
 
     def test_materialize_reads_unique_archive_payloads_once_in_physical_order(self):
         self.pack()
@@ -229,6 +398,51 @@ class ArchiveTests(unittest.TestCase):
         result = archive.prune_source(self.snapshot, self.bundle, materialized, recovered)
         self.assertEqual(result["status"], "complete")
         self.assertTrue(result["permanentDeletionExplicit"])
+
+    def test_derivative_omitting_archive_supports_verified_retirement(self):
+        from PIL import Image
+        from likeness_library import derivatives
+
+        original = self.work / "People" / "Photo" / "gallery" / "source.png"
+        original.parent.mkdir(parents=True)
+        Image.new("RGB", (37, 53), (70, 95, 160)).save(original)
+        derivatives.maintain(original, None, 0, apply=True)
+        with mock.patch.object(backup, "derivative_omissions", return_value={}):
+            self.snapshot = backup.create_backup(self.work, stamp="legacy-derivatives", apply=True)
+        backup.create_backup(self.work, stamp="zz-latest", apply=True)
+        self.library_mode()
+        materialized, recovered = self.proofs()
+        self.assertEqual(archive.check_bundle(self.bundle)[1]["recipe"], archive.REGENERATING_RECIPE)
+        archive.prune_source(self.snapshot, self.bundle, materialized, recovered, apply=True)
+        self.assertFalse(self.snapshot.exists())
+        self.assertTrue(backup.verify_backup(materialized))
+        archive.check_bundle(self.bundle)
+
+    def test_existing_v1_derivative_archive_supports_verified_retirement(self):
+        from PIL import Image
+        from likeness_library import derivatives
+
+        original = self.work / "People" / "Photo" / "gallery" / "source.png"
+        original.parent.mkdir(parents=True)
+        Image.new("RGB", (37, 53), (70, 95, 160)).save(original)
+        derivatives.maintain(original, None, 0, apply=True)
+        with mock.patch.object(backup, "derivative_omissions", return_value={}):
+            self.snapshot = backup.create_backup(self.work, stamp="legacy-v1", apply=True)
+        backup.create_backup(self.work, stamp="zz-latest", apply=True)
+        self.library_mode()
+        real_inventory = archive.inventory
+        with mock.patch.object(
+            archive, "inventory",
+            side_effect=lambda path, **kwargs: real_inventory(path, omit_derivatives=False),
+        ):
+            self.pack()
+        self.assertEqual(archive.check_bundle(self.bundle)[1]["recipe"], archive.RECIPE)
+        materialized, recovered = self.root / "v1-materialized", self.root / "v1-recovered"
+        archive.restore(self.bundle, materialized, apply=True)
+        backup.restore_backup(materialized, recovered, apply=True)
+        archive.prune_source(self.snapshot, self.bundle, materialized, recovered, apply=True)
+        self.assertFalse(self.snapshot.exists())
+        archive.check_bundle(self.bundle)
 
     def test_library_prune_refuses_only_or_latest_snapshot(self):
         self.library_mode()

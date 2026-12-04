@@ -3,14 +3,14 @@
 **Status:** Nov18-19 execution installed and machine/browser verified;
 human acceptance remains open. Final repository hygiene passes.
 
-The [owning contract](../plans/2026-11-16-simple-review-and-tuning.md#nov18-1721-authorization-execute-and-deliver-actual-moves)
+The [owning contract](../plans/_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#nov18-1721-authorization-execute-and-deliver-actual-moves)
 and [execution spine](../plans/2026-11-05-priority-reset.md) own selected
 rules, exact user sources, unfinished tasks and publication permission.
 This is today's evidence/reflection, not a second plan.
 
 ## Nov 19 frozen replay follow-up
 
-The [replay contract](../plans/2026-11-16-simple-review-and-tuning.md#nov-19-post-run13-tuning)
+The [replay contract](../plans/_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#nov-19-post-run13-tuning)
 keeps original named-folder and Various paths, raises only the starting core
 floors, and resolves same-ID copies before scoring. The frozen-baseline
 launcher avoided the old Working long-path failure by preserving the whole
@@ -98,7 +98,7 @@ review these results.
 
 ### Nov 20 disposition feedback after run15
 
-The [owning follow-up](../plans/2026-11-16-simple-review-and-tuning.md#nov-20-review-and-various-dispositions)
+The [owning follow-up](../plans/_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#nov-20-review-and-various-dispositions)
 separates three code changes from the remaining policy questions. Untouched
 Review joins ordinary candidate grouping; explicit placement and photo/
 workflow decisions remain guarded. Distinct-ID exact Various copies and
@@ -107,7 +107,7 @@ destinations and recap accounting. Fixture transaction/check/recovery and
 retained lineage pass. No new Sandbox or Production run was performed;
 the run15 receipt and installed viewers are unchanged.
 
-The [retained-original check](../plans/2026-11-16-simple-review-and-tuning.md#nov-20-review-and-various-dispositions)
+The [retained-original check](../plans/_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#nov-20-review-and-various-dispositions)
 also identified all 80 known retained-original duplicates without image
 processing or library writes. The affected rebase and recap suites passed
 59 tests, including bound preview, apply, check, repeat and recovery.
@@ -276,7 +276,7 @@ failure and do not overwrite run10's preserved origin/preparation.
 
 Run13 apply completed exit0 after **13,237.457 seconds**, at Nov19 01:48 CST.
 Its journal is `applied`; no writer remains. The
-[installed closeout](../plans/2026-11-16-simple-review-and-tuning.md#nov19-installed-run13-closeout)
+[installed closeout](../plans/_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#nov19-installed-run13-closeout)
 owns exact hashes, conservation, movement/browser results and residuals.
 There are 733 executed publication rows, including 123 cast Gallery and
 271 cast Review admissions, with no cast Gallery departures. Drakness
@@ -330,7 +330,7 @@ does not claim remote CI or human identity/crop acceptance.
 ## Reflection
 
 **Nov 19 follow-up:** run13's user review selected higher core floors and
-recoverable same-ID archives ahead of matching. The [owning plan](../plans/2026-11-16-simple-review-and-tuning.md#nov-19-post-run13-tuning)
+recoverable same-ID archives ahead of matching. The [owning plan](../plans/_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#nov-19-post-run13-tuning)
 records the Review-floor counterfactual and deferred case. A synthetic
 cache-only FAST launcher preview produced one keeper, one proposed archive
 and an ID-collisions section verified in the browser. The final protected

@@ -94,7 +94,7 @@ Keeping an original note does not approve every phrase in it.
 
 Current work: the migration plan; source/input picks and missing renders:
 [finals plan](../plans/2026-10-09-finals-and-mvp.md); conditional two-image pass:
-[classification/tidy plan](../plans/2026-10-11-tidy-junk-organise.md);
+[historical classification/tidy plan](../plans/_archive/superseded-library/2026-10-11-tidy-junk-organise.md);
 library refresh/near-duplicate decisions:
 [upkeep plan](../plans/2026-10-22-library-upkeep.md).
 The retired source records retain complete original discussions and historical

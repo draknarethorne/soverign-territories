@@ -153,6 +153,7 @@ class VerifiedRebaseSuccessor:
                 or self.journal.get("bindings") != self.saved.get("bindings")
                 or self.journal.get("externalAfter") or self.journal.get("pendingFinalizer")):
             raise ValueError("corrected rebase journal is not bound to its receipt")
+        normal_transaction.require_recovery_snapshot(self.journal, "corrected rebase lineage")
         self.backup = normal_recap._under(self.root, pathlib.Path(self.journal["backup"]).absolute())
         if self.root not in self.backup.parents:
             raise ValueError("corrected rebase recovery snapshot is outside Sandbox")
@@ -295,6 +296,7 @@ def verified_release_chain(root, reports, prior_run, continuation_runs, *, succe
                 or data.get("root") != str(root) or data.get("runId") != run_id
                 or data.get("externalAfter") or data.get("pendingFinalizer")):
             raise ValueError(f"{run_id}: unsupported release lineage journal")
+        normal_transaction.require_recovery_snapshot(data, f"{run_id}: release lineage")
         report_bytes = read(report)
         report_data = json.loads(report_bytes)
         report_relative = report.relative_to(root).as_posix()

@@ -21,7 +21,7 @@ future work. Human identity and crop acceptance remain open.
 | --- | --- | ---: | --- | --- |
 | `payload/simple-run14-various-cleanup.json` | Reviewed portable cleanup plan for the original frozen Source; optional historical evidence, not needed to review the completed installs. | 805,854 bytes | `2a1a34699bf025560c3c4af79a9f0a46d8896df1458aaedf4685deaaa6e85914` | Beacon's local payload copy verified. Harbor previously received and verified this hash through a private transfer; that does not prove a copy exists at this new payload path. |
 
-The [original cleanup record](../../plans/2026-11-16-simple-review-and-tuning.md#nov-19-post-run13-tuning)
+The [original cleanup record](../../plans/_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#nov-19-post-run13-tuning)
 and [historical machine handoff](../../recap/2026-11-11-1141-recap.md#new-pc-simple-rehearsal)
 describe its scope and baseline conditions. The frozen Source hash in that
 handoff is not an assertion about a recipient's present Working tree.

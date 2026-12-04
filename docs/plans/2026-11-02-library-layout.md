@@ -5,6 +5,16 @@
 **Resume gate:** select a remaining layout task through the reset spine;
 do not reactivate this entire historical checklist.
 
+**Dec 2 precedence:** The [processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
+owns selected likeness rules, the [design](../design/likeness-processing.md)
+explains the target, and the [five-step delivery plan](2026-12-02-likeness-delivery.md)
+orders existing owners. Daily intake and rebase share one decision engine;
+their starting populations differ, and the follow-up audit does not move
+photos. The target is not yet implemented or accepted. Earlier instructions,
+run authorizations, estimates and verbatim answers below are dated evidence,
+not a competing normal flow or permission to run. Independent layout tasks
+and their owners remain open; Production and retirement stay separately gated.
+
 ## Milestone transfer record
 
 Nov 5 16:45 authorization: LY4 and LY11 execution moves to the
@@ -38,7 +48,7 @@ or Production write is authorized by this proposal.
 The user wants **female people, male people and creatures/animals as
 top-level separations**, with three tiers for each and separate intake,
 galleries, applicable rules and workspace use. The three tiers are a
-developing concept, not yet three final names or nine approved directories.
+developing concept with selected names, not nine approved directories.
 The user's clarification below supersedes the earlier A/B framing. Moving
 between tiers, comparing new images to existing likeness without changing
 those existing identities, and routine processing without a Sandbox are
@@ -75,7 +85,7 @@ assumed portable merely because a folder can be renamed.
 | Subject/comparison domain | The explicitly selected compatible population for detecting, grouping and matching | Female/male/creature and creature-kind boundaries, mixed-subject safeguards, and any authorized exceptions |
 | Person/creature identity | A stable identity with names, evidence, history, protections and optional character-slot association | Shared versus studio-local identity IDs and how cross-studio references are resolved |
 | Photo and source | Original bytes, photo ID, provenance, retained processing and membership decisions | Single canonical copy versus separately owned copies, and duplicate/version handling |
-| Intake | A studio's loose pool plus optional named-person submissions | Display name `Intake` versus `Various`, exact folder syntax, and named-folder protection |
+| Intake | A studio's loose pool plus optional named-person submissions | Future `Intake` migration, exact folder syntax, and named-folder protection |
 
 These are separable dimensions: a person's studio, category, character role,
 subject type and card use need not all be encoded in one folder name.
@@ -163,10 +173,11 @@ their transaction and other dependency details remain to be specified.
 For people in Forge, the user selects Potentials and Prospects rather than
 the cast-oriented Models category. Potentials are newer identities with a
 small photo set; Prospects are more established identities for lower-card
-work, not automatically Apex cast candidates. The current draft's one-to-four
-versus five-or-more usable Gallery photos is a starting point to validate,
-not an implemented Forge policy. Do not infer a tier move from category
-classification. The user selects the same Potentials and Prospects
+work, not automatically Apex cast candidates. The earlier one-to-four versus
+five-or-more sketch is historical; the selected non-cast ladder is Potential
+3-4, Prospect 5-9 and Model 10+ for new identities. Forge/Lab category
+application still needs design and validation. Do not infer a tier move
+from category classification. The user selects the same Potentials and Prospects
 organization for Lab identities; in Lab, Prospect means an established
 identity, not that it is planned for a card. Within Forge or Lab, transitions
 between Potentials and Prospects are automatic under the applicable rules as
@@ -234,7 +245,8 @@ the existing matching core under its normal core-quality rules; the comparison
 alone never changes that core. For a new non-duplicate photo, the user
 accepts all normal automatic matching rules, including the required rival
 margin, as sufficient for this addition without separate human confirmation.
-The naming-only rival-margin exception does not waive photo-admission gates.
+The exact rival-clarity and Review eligibility rules remain open under the
+Dec 2 design; the naming-only exception does not waive photo-admission gates.
 The reverse direction follows the same approach: a top-tier arrival that
 qualifies as a lower-tier person goes to that existing person, without
 automatically promoting them. Define duplicate handling and the exact
@@ -359,9 +371,11 @@ an intentional named-folder correction from ordinary N14 oldest-original
 merge continuity; do not silently let an older generated name defeat the
 user-supplied original.
 
-For a new named batch whose photos do not form one reliable core, the user
-selects automatically choosing the best-supported group to carry the
-supplied name rather than requiring review or a manually chosen anchor. In a
+**Nov 22 group-selection decisions, requiring reconciliation with the Dec 2
+trusted-reference design:** For a new named batch whose photos do not form
+one reliable core, the user selected automatically choosing the
+best-supported group to carry the supplied name rather than requiring
+review or a manually chosen anchor. In a
 comparison between a coherent six-distinct-photo group and a coherent
 two-photo group containing an existing exact duplicate, the user selects the
 larger group for the name. An exact duplicate shows continuity but does not
@@ -381,7 +395,10 @@ appropriate, following matching, quality, protection and duplicate rules.
 Define coherent-group eligibility, insufficient evidence and acceptance cases
 before implementation. Preserve the submitted-name assertion and photo/source
 history, and make the selection and reasons reviewable. This does not
-authorize an indiscriminate merge of existing identities.
+authorize an indiscriminate merge of existing identities. IU10/RA2d and
+N12/N13 must reconcile these cases with the provisional representative,
+same-folder variations and local unresolved-reference handling before
+implementation; do not treat an appearance group as an independent rival.
 
 **Nov 21 decision:** a named folder expresses the user's correction intent:
 create an identity with that original name or automatically correct the
@@ -461,40 +478,24 @@ The user wants the name to stay with the core and **high-scoring photos
 protected**, while recognizing that a very low-scoring photo may be an
 accidental inclusion. Do not equate every expression/pose variation with a
 wrong person, or make every incoming photo an unquestioned core anchor.
-Preserve the submitted set's source evidence and evaluate individual photos
-against appropriate core/quality evidence. For ordinary named intake or later
-normal processing, the user selects automatic reassignment of a very
-low-scoring submitted photo to a stronger eligible match when normal matching
-and protection rules allow. This is per-photo, not a whole-identity merge;
-retain source/name history and make the move traceable and recoverable.
-Existing explicit protections are not silently bypassed. The low-score
-boundary and protection acquisition remain open. If a very low-scoring
-photo has no eligible rival, the user selects normal unassigned-photo
-routing, including a new identity when eligible, rather than a special
-named-folder-only hold. Apply the relevant quality, routing, formation and
-protection rules; preserve the asserted name and source history even if the
-photo is assigned elsewhere or held. Name intent and a matching score do not
-establish that every member of an existing mixed group is the same person.
+Preserve the submitted set's source evidence and assess individual photos
+against independent core/quality evidence. The Dec 2 contract protects
+initially trusted green, yellow and orange photos, including nonvoters;
+protected photos and existing cores stay. A reliably scored unprotected,
+non-core trusted photo strictly below 0.05 enters matching without requiring
+a rival. If unmatched, it waits in `Various\review` and is retried at most
+once with each subsequent intake until resolved. Unreliable reference
+evidence instead follows the local named Review hold and scoped recovery;
+it is not a low score. Initial unprotected red handling at or above the
+purple boundary remains open.
+Preserve asserted name, source history, explicit protections and recoverability.
 
-For ordinary refinement of an established named identity, the user selects
-a stricter eligibility boundary for its explicitly named non-core photos
-than ordinary below-category-entry refinement: the own-identity score must
-also be orange or red (strictly below 0.30). Both conditions apply, without
-rounding the boundary; an unavailable score is not a low score. This does
-not change initial named-intake eligibility, special rebase release,
-destination gates or genuine protections. The selected no-rival normal
-routing above is a named-photo exception to ordinary refinement's usual
-requirement for a qualifying rival; specify its source/reference handling
-and apply normal safety and recovery gates before implementation.
-
-For later ordinary intake, the user also selects releasing a one-photo named
-Potential for normal rescoring like other one-photo Potentials, despite its
-unavailable own-identity score. Apply the selected small-Potential intake
-policy and normal protection, matching and routing safeguards; preserve the
-asserted name and source history regardless of the resulting placement.
-This does not make an unavailable score low or bypass a genuine lock. Resolve
-identity/name continuity and any emptied-folder retirement through their
-existing contracts, not by silently discarding the name.
+The Nov 22 below-entry plus strictly-below-0.30 ordinary-refinement rule
+and named-singleton release are historical, not current normal intake
+instructions. Daily intake does not sweep existing members; rebase pools
+eligible unprotected non-core members under the shared engine. Existing
+named/protected identities remain; unmatched singles do not form new
+identities. The verbatim decisions remain below for N13/LY19 and RA2d.
 
 An illustrative acceptance case is a uniquely bound existing photo
 duplicated in `Ela Model`, alongside new Ela photos. Show the duplicate,
@@ -506,11 +507,11 @@ Exercise same-person continuity without swallowing an entire mixed group,
 and verify repeat intake and exact undo. Comparison across studio tiers stays
 advisory; any cross-tier move or correction has its own authorization.
 
-**Still to decide:** protection evidence and initial named-intake outlier
-eligibility; the evidence for the preferred swap versus fallback and effects
+**Still to decide:** independent-reference reliability, other initial red
+handling and the evidence for the preferred swap versus fallback and effects
 on the other person's names; competing-identity minimum evidence, ties,
-no-evidence cases and explicit locks. The named refinement cutoff and naming
-margin exception are selected, not implemented.
+no-evidence cases and explicit locks. The naming margin exception is selected
+for name correction only, not implemented.
 
 ### Matching, intake and identity safeguards to design
 
@@ -725,21 +726,12 @@ Answer in rounds; none of these are silently settled by this proposal.
    photos as named intake alongside the children. Each future tier has its
    own `Intake` folder; define safe migration and compatibility with the
    current `Various` paths without delaying the current named-intake work.
-9. **Protection:** the user selects normal-rule automatic reassignment for a
-   very low-scoring named photo with a stronger eligible match and normal
-   unassigned routing without an eligible rival; named single-photo Potentials
-   are released for normal rescoring during later intake. Established named
-   non-core photos require both below-entry and orange/red own score in
-   ordinary refinement. What protection evidence and initial-intake outlier
-   eligibility apply? For an incoherent new named batch, automatic
-   best-supported-group selection prefers a larger coherent group over a
-   smaller group with an exact duplicate in the stated case, but balances
-   size with matching strength. An existing exact duplicate breaks an
-   equal-size, similarly consistent tie. If no duplicate breaks an otherwise
-   equal tie, choose automatically and show the choice. Other photos route
-   normally; define the balance, coherence and insufficient-evidence handling.
-   Preserve source/name provenance; expression or pose alone is not proof of
-   a mistake.
+9. **Protection and named-group evidence:** apply the Dec 2 trusted-photo
+   protection, purple release, local unresolved hold and scoped retry above.
+   How should independent references and other initial red handling work?
+   Reconcile the earlier best-supported-group, duplicate tie-break and
+   automatic-choice decisions with the current trusted-reference design;
+   preserve source/name provenance and do not treat pose alone as a mistake.
 10. **Name conflicts:** given that pre-Sandbox Production history may
     contain repeated bug-driven identity/name changes, what evidence is
     reliable enough to choose a swap? With a clear identity, use a random
@@ -819,7 +811,13 @@ R44, I21/I23 and L12/L19, not a second Gallery or workflow engine.
 
 ## Nov 5 16:35: one run, separate acceptance gates
 
-The current remaining operation is saved-input continuation acceptance,
+The Nov 2-5 execution, status, layout and retirement statements from here
+through the copy/verification proposals are dated records, not current
+instructions. The spine owns LY4/LY11 status and all present sequencing;
+the remaining open LY checkboxes below stay holding. No historical snapshot
+or run-state retirement is automatic.
+
+At this checkpoint the remaining operation was saved-input continuation acceptance,
 not another full Production reset or intake. LY4 collects one shared set
 of installation/check exit results, diagnostics, actual run/receipt
 identifiers, phase times and Gallery/Overview/Review browser evidence.
@@ -1197,9 +1195,9 @@ check passed afterwards.
   to the new API; run the affected test files. Done Nov 2.
 - [ ] **P2 ai** LY3b Install moves the selected run artifacts into `_processing`
   instead of copying (decision d), keeping the run's undo/replay receipts valid.
-**Transferred contract: LY4 -> [reset LY4](2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger); completion tracked only in the spine.** Complete the authorized continuation's install/check/
-  viewer evidence and classify diagnostics; share it with acceptance owners.
-  Do not repeat reset/intake solely to close this task. Historical scope:
+**Transferred contract: LY4 -> [reset LY4](2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger); status and completion are tracked only in the spine.** Historical contract: collect the authorized continuation's install/check/
+  viewer evidence and classify diagnostics for acceptance owners.
+  Do not repeat reset/intake solely to close this task. Earlier scope:
   reset the sandbox from production (`sandbox-reset --full` plus
   the carried bundle), run the clean LEAN rebase in place with per-step timings
   (Acronis off), verify Gallery/Overview/Review, then hand to storage S32/S27
@@ -1907,8 +1905,8 @@ I haven't reviewed all the questions - but ultimately I want to separate our mal
 Coverage: supplied original-name recovery, duplicates and history -> N12/N13;
 high-scoring protection and low-scoring exceptions -> N13/LY19; normal
 category rules -> processing contract; cross-studio extension -> LY19.
-Confirmation was resolved by the following response; thresholds and
-outlier handling remain open.
+Confirmation was resolved by the following response; reference reliability
+and other initial red handling remain open under Dec 2 precedence.
 
 <!-- markdownlint-disable MD013 -->
 ````text
@@ -2006,10 +2004,9 @@ accept
 
 ## Nov 22 named intake outlier decision - verbatim form answer
 
-Coverage: normal-rule automatic reassignment of a low-scoring named photo with
-an eligible stronger match -> N13/LY19; numerical boundaries remain open.
-This does not authorize an intake run or extend the separately scoped rebase
-override.
+Coverage: historical low-scoring named-photo reassignment -> N13/LY19.
+Dec 2 selects the purple boundary and protection rules above; other initial
+red handling remains open. This does not authorize an intake run.
 
 <!-- markdownlint-disable MD013 -->
 ```text
@@ -2021,9 +2018,9 @@ reassign
 
 ## Nov 22 named intake without eligible rival - verbatim form answer
 
-Coverage: normal unassigned-photo routing for a low-scoring named photo with
-no eligible rival -> N13/LY19, subject to normal quality, formation and
-protection rules; preserve name/source provenance and report the disposition.
+Coverage: historical no-rival routing -> N13/LY19. The Dec 2 trusted-purple
+no-placement hold and scoped retry govern the selected case; preserve
+name/source provenance and report the disposition.
 
 <!-- markdownlint-disable MD013 -->
 ```text
@@ -2134,7 +2131,7 @@ isolated
 ## Nov 22 physical tier folders - verbatim form answer
 
 Coverage: each subject group's tiers use separate physical folders, not only
-views over a shared library -> LY16/LY18. Folder names, exact paths, workspace
+views over a shared library -> LY16/LY18. Exact paths, workspace
 mapping and authorized migration remain open.
 
 <!-- markdownlint-disable MD013 -->
@@ -2722,9 +2719,9 @@ normal
 
 ## Nov 22 named singleton decision - verbatim form answer
 
-Coverage: later-intake release and normal rescoring of a named single-photo
-Potential -> N13/LY19 and the existing small-Potential settle contract;
-preserve name/source history and normal protections. No run is authorized.
+Coverage: historical later-intake singleton release -> N13/LY19. The Dec 2
+design does not sweep existing members during daily intake; preserve
+name/source history and protections. No run is authorized.
 
 <!-- markdownlint-disable MD013 -->
 ```text
@@ -2764,9 +2761,9 @@ random
 
 ## Nov 22 named refinement boundary - verbatim form answer
 
-Coverage: stricter ordinary-refinement eligibility for explicitly named
-non-core photos in established named identities -> N13/LY19, coordinating RA2d
-and targeted refinement; the next answer selects the exact cutoff.
+Coverage: historical ordinary-refinement eligibility for explicitly named
+non-core photos -> N13/LY19 and RA2d. Daily intake does not sweep existing
+members under the Dec 2 design.
 
 <!-- markdownlint-disable MD013 -->
 ```text
@@ -2778,8 +2775,8 @@ stricter
 
 ## Nov 22 named refinement cutoff - verbatim form answer
 
-Coverage: orange/red own score, strictly below 0.30, in addition to the
-ordinary below-entry test for named non-core refinement -> N13/LY19/RA2d.
+Coverage: historical below-entry and strictly-below-0.30 refinement cutoff
+-> N13/LY19/RA2d, superseded for normal flow by the Dec 2 design.
 Unavailable scores are not low scores; no runtime or policy is changed here.
 
 <!-- markdownlint-disable MD013 -->

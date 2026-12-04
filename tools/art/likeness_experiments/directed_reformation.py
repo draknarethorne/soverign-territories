@@ -2970,6 +2970,7 @@ def regroup_runtime(rows, valid_vectors, catalog, policy, selected, run_id, *, r
     unmatched = [
         pid for pid in intake_ids if pid in evidence.eligible
         and not decision_by_id[pid]["placementBlocks"]
+        and decision_by_id[pid].get("independentCandidateDisposition") != "classification-review-hold"
         and not decision_by_id[pid].get("explicitIntentFolder")
         and not evidence.source[pid].get("reasons")
         and not decision_by_id[pid].get("assignmentGallery")

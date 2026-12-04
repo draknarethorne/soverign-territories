@@ -2,18 +2,18 @@
 
 **Status:** holding (Oct 30 scheduling; independent tooling debt, current queue/lifecycle slice delivered)
 
-**Stream placement:** M7 unless a demonstrated blocker or setup requirement
+**Stream placement:** holding unless a demonstrated blocker or setup requirement
 is selected/transferred through the
 [execution spine](2026-11-05-priority-reset.md#execution-spine).
 Do not reactivate all tooling debt alongside current delivery.
 
 **Resume gate:** a demonstrated blocker or an explicitly selected tooling
-slice after sandbox acceptance. Existing guardrails still apply while this
+slice through the spine. Existing guardrails still apply while this
 plan is on hold; do not reopen broad CI/refactoring work merely to install.
 
 ## Oct 25: Python processing runtime
 
-The launchers already run Python 3.14.3. No global interpreter replacement or
+At the Oct 25 checkpoint the launchers ran Python 3.14.3. No global interpreter replacement or
 ComfyUI environment change is needed to use the installed modern image stack.
 D14 records repeatable dependency setup and expanded CI, not an unmeasured
 performance claim. Python 3.12 compatibility remains; new 3.12/3.13 CI jobs
@@ -137,12 +137,28 @@ Found while building and running the artists reset, the crop and the routine, wr
 - [ ] **P2 ai** D13 Continue the non-archive documentation review outside
   `docs/art`, using current-guide/proposal/evidence/superseded classifications.
   The complete art-directory slice is D15 below, not an unfinished reread.
+  Also owns the remaining non-decision findings and launcher check
+  transferred from [roadmap R14](2026-10-12-roadmap-and-mvp-data.md#related-art-and-transferred-work):
+  review the dated audit against current code and tutorials before resolving
+  each item; transfer does not mean the findings or check are complete.
   Preserve unique context and incoming references before any further archival;
   a repository-wide inventory is not proof each other document was read.
-  At the planning checkpoint after installed-baseline review, select the
-  first bounded slice and record reviewed files/dispositions, not another
-  whole-repository reorganization. Keep the storage-before-next-run gate.
+  Select bounded slices through the spine and record reviewed files and
+  dispositions, not another whole-repository reorganization. Respect
+  applicable storage gates before a future run.
   Use the remaining D13 findings to scope D4's read-only automation separately.
+  **Dec 2 partial workflow-plan inspection:** manual migration P14-P16/P21
+  retain source fidelity and reusable prompt ownership; P11/P12 coordinate
+  stage/lineage interfaces with rendering R16, and rendering R44 owns new-job
+  source-category routing while old receipts retain their paths. Older source
+  inventories, pilots and Reference-root examples are historical where
+  superseded.   Both plans retain independent open work. A subsequent complete read of
+  both plans, including their raw-source sections, confirmed the ownership
+  boundaries; it did not audit every linked external plan or establish
+  implementation acceptance. Rendering R34 remains a proposal needing an
+  explicit non-authoritative review contract. The source-retirement task
+  formerly duplicated pilot P10 and is now P22; it remains conditional on
+  coverage and user confirmation.
 - [x] **P2 ai** D15 Read every active `docs/art` document in full before the
   review-first recap; reconcile current commands/authority, classify all 21,
   combine enduring reorganisation rationale into curation and archive only
@@ -255,9 +271,10 @@ The user's Oct 27 recap feedback is preserved verbatim below. Coverage:
   is recorded in D4's day-close verification summary. Passing automated checks
   must remain distinct from visual acceptance, user decisions, and unresolved
   cases.
-- The request to keep important recaps accessible and archive older recaps is
-  not implemented. No recap or source feedback is archived by this update.
-  D16 tracks the still-open recap pin/archive policy and its safe review flow.
+- At the Oct 29 follow-up, the request to keep important recaps accessible and
+  archive older recaps was not implemented, and no recap or source feedback
+  was archived by that update. The later D16 result below records the manual
+  pin/archive policy and reviewed moves.
 
 - [x] **P2 either** D16 Define and implement recap index lifecycle behavior:
   make important recaps visibly pinned/current and provide a clear archive
@@ -311,7 +328,7 @@ generated queue shows linked deferred counts. This completes the bounded
 priority/lifecycle review, not D4's future day-close automation or D13's
 repository-wide non-art documentation audit.
 
-The next operational milestone is the fresh sandbox rebase and its actual
+At that Oct 30 checkpoint the next operational milestone was the fresh sandbox rebase and its actual
 Gallery/Overview/Review history and face-evidence acceptance, not another
 unrelated tooling expansion. Storage reset is verified; remaining storage
 lifecycle gaps are explicitly open under S1/S4/S5/S11, not presumed finished.

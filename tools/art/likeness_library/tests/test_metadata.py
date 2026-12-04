@@ -143,6 +143,24 @@ class LikenessMetadataTests(unittest.TestCase):
         }
         metadata.validate_catalog(self.valid)
 
+    def test_manual_waiting_is_unassigned_and_nonvoting(self):
+        photo_id = "photo:image_123456"
+        membership = {
+            "personId": None, "groupId": None, "status": "tentative", "coreUse": False,
+            "reason": "waiting", "referenceVersion": "b" * 64, "manualIntakeOnly": True,
+        }
+        self.valid["photos"][photo_id] = {
+            "contentSha256": "a" * 64, "protected": False, "membership": membership,
+        }
+        metadata.validate_catalog(self.valid)
+        membership["coreUse"] = True
+        with self.assertRaisesRegex(ValueError, "manual intake waiting"):
+            metadata.validate_catalog(self.valid)
+        membership["coreUse"] = False
+        membership["manualIntakeOnly"] = False
+        with self.assertRaises(ValueError):
+            metadata.validate_catalog(self.valid)
+
     def test_person_folder_change_preserves_person_id_and_records_history(self):
         person_id = "person_0123456789abcdef0123456789abcdef"
         self.valid["people"][person_id] = {

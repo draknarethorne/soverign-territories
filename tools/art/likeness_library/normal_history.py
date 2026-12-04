@@ -49,7 +49,7 @@ def retired(root, directory):
 
 
 def stage(root, stage_root, moves, *, vacated=()):
-    from . import retained_preparation as retained
+    from . import retained_preparation as retained, seeded_folders
 
     root, stage_root = pathlib.Path(root).resolve(), pathlib.Path(stage_root).resolve()
     indexes = {}
@@ -57,6 +57,8 @@ def stage(root, stage_root, moves, *, vacated=()):
         target = safe(root, move["destination"])
         previous = target if move["destination"] not in vacated and target.is_file() else safe(root, move["source"])
         current = previous.relative_to(root).as_posix()
+        if previous == safe(root, move["source"]) and seeded_folders.is_direct_named_source(current):
+            continue
         claimed = retained.claims_photo(root, previous)
         if not claimed and previous == safe(root, move["source"]):
             continue

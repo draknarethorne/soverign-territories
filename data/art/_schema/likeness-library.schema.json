@@ -60,6 +60,7 @@
         "groupId": {"type": ["string", "null"], "pattern": "^group_[0-9a-f]{32}$"},
         "status": {"enum": ["supported", "tentative", "unresolved", "quality-hold"]},
         "coreUse": {"type": "boolean"},
+        "manualIntakeOnly": {"const": true},
         "reason": {"type": "string", "minLength": 1},
         "referenceVersion": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
         "assignmentDisposition": {"enum": ["supported", "tentative-parent", "provisional", "exception"]},
@@ -67,6 +68,28 @@
         "assignmentEvidence": {
           "type": "object", "additionalProperties": false,
           "properties": {
+            "trustedSourceVote": {
+              "type": "object", "additionalProperties": false,
+              "required": ["sourceSha256", "measurementSha256", "referenceVersion"],
+              "properties": {
+                "sourceSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                "measurementSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                "referenceVersion": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+              }
+            },
+            "trustedCoreConflict": {
+              "type": "object", "additionalProperties": false,
+              "required": ["homeFolder", "scores", "referenceVersion", "reason"],
+              "properties": {
+                "homeFolder": {"type": "string", "minLength": 1},
+                "scores": {
+                  "type": "object", "minProperties": 2,
+                  "additionalProperties": {"type": "number", "minimum": -1, "maximum": 1}
+                },
+                "referenceVersion": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                "reason": {"type": "string", "minLength": 1}
+              }
+            },
             "castAdmission": {
               "type": "object", "additionalProperties": false,
               "required": ["mode", "winner", "score", "margin", "alternatives", "closePairs"],

@@ -38,6 +38,9 @@ cast Gallery protection is separate from grouping and incoming Review.
 What you asked for today (your notes are at the end, word for word) and what was done. The commands are in [../art/likeness.md](../art/likeness.md), the runbook in
 [../art/original-photos.md](../art/original-photos.md).
 
+The following table and result are Oct 12 history, not current commands,
+inventory or proof that this machine's `tmp` is empty.
+
 | Ask | Done |
 | --- | --- |
 | Reset the Artists folders without criss-crossed images | `likeness artists --from` rebuilt them from the Oct 9 backup; every photo is under the artist it came from (checked against the backup). Safety copy: `_backup\2026-10-12-before-artists-reset` |

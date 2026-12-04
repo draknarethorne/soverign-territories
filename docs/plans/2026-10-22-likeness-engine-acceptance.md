@@ -2,11 +2,16 @@
 
 **Status:** holding (engine contracts/calibration backlog; current acceptance transferred)
 
-**Nov 21 scoped precedence:** the user permits qualifying red members to
-leave despite membership protections in the planned
-[red-member cleanup](2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning).
-This supersedes blanket retention only for that scope, not the independent
-quality, reference, recovery or Production gates below.
+**Dec 2 precedence:** the
+[current design](../design/likeness-processing.md) selects durable trusted
+protection and a nonmoving audit. The Nov 21 scoped
+[red-member cleanup](_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning)
+is historical Sandbox evidence, not current normal-flow authority.
+Independent quality, recovery and Production gates remain.
+Earlier E15/E18 instructions for automatic post-routing movement and the
+cast-only startup described below are historical where inconsistent with
+the shared trusted-identity flow. Retain their cases and evidence; separately
+invoked maintenance is not an implicit rebase or intake phase.
 
 ## Milestone transfer record
 
@@ -226,18 +231,18 @@ follow-up move pass.
   mixed Prospect clusters and newly formed or changed identities. Expose
   results through recap L23 and record whether another comparison pass is
   needed. Gate: stable final membership and verified features.
-- [ ] **P1 ai** E15 Under E7, run a bounded in-place refinement inside the
-  rebase plan (14:17 request below): frozen references per pass, existing
-  route/merge/category gates, deterministic ties, maximum passes, oscillation
-  detection and explicit unresolved outcomes, including identity merges as
-  membership evolves. Implemented and unit-tested in
+- [ ] **P1 ai** E15 Review the historical bounded refinement and audit cases
+  under E7 against the current shared-engine design. Preserve frozen evidence,
+  deterministic outcomes, protection and explicit uncertainty; do not make
+  in-place post-routing movement or identity merges part of normal rebase.
+  The earlier implementation was unit-tested in
   `likeness_library/refinement.py` (moves, held-Review attach, cast lookalikes
   to cast Review only, reciprocal-best cluster merges with oldest-name
   continuity, reclassification/dissolution, locked/protected/rejected photos
   frozen); evidence is in the plan's `membershipRefinement`, the audit state
-  `refined-then-audited` and recap section `refinement`. Remaining: inspect
-  the Nov 3 source rehearsal's refinement and audit output, then tune.
-  Gate: E14 evidence reviewed against the user's visual review.
+  `refined-then-audited` and recap section `refinement`. Review the Nov 3
+  rehearsal's evidence for relevant acceptance cases rather than tuning the
+  old pass as the normal flow. Gate: E14 evidence and user visual review.
 - [ ] **P1 you** E16 Decide how released cast photos that re-form their own
   cluster are handled. In the Nov 3 `fresh-20261103-core` preview, retained
   cast members score higher against clusters built from that same cast
@@ -463,8 +468,8 @@ These are verified transfers of unfinished scope, not completed implementation.
   addition/enablement of a supported class. A viewer config export affects
   only a subsequent explicit sandbox command, never current placement.
 - [ ] **P1 ai** E4 Verify repeatable clean scenarios from the same immutable
-  snapshot after Phase 3 evidence is available. Consume the cast plan's
-  optional candidate mode; do not duplicate its seed/release implementation. Preserve
+  snapshot under the current shared-engine design. Evaluate retained cast
+  cases without requiring a separate legacy cast-only seed/release path. Preserve
   per-photo source/hash/destination, names, exclusions, config and timing.
   Keep old names only for continuity after scoring, never as reference seeds.
 - [ ] **P1 ai** E5 Complete full-path shared-engine acceptance for frozen
@@ -478,11 +483,11 @@ These are verified transfers of unfinished scope, not completed implementation.
   Define usable-photo versus repairable/uncertain criteria and action-specific
   precision/recall targets. Measure missed matches, false merges, fragmentation
   and hold/Review volume separately; folder labels are not ground truth.
-- [ ] **P1 ai** E7 Explain and test the six residual post-rebase moves,
-  including the Uma Merritt hold. Prove bounded no-reset convergence on
-  labelled real data with affected-identity merges/splits and final-core
-  checks; never infer convergence from draft-disabled moves or cascade
-  recursively through established cores without an approved rule.
+- [ ] **P1 ai** E7 Explain the six historical residual post-rebase moves,
+  including the Uma Merritt hold, and retain labelled cases for final-core
+  checks, repeatability and visible audit flags. Do not require automatic
+  post-rebase moves or infer correctness from draft-disabled moves; separately
+  selected maintenance must have its own decision and acceptance.
 - [ ] **P1 you** E8 Stage the separate 200+ image batch after the baseline
   review; exercise ordinary intake without reset. Inspect merges, splits,
   promotion/demotion, Review and protected cases. Keep later Demon
@@ -517,8 +522,8 @@ These are verified transfers of unfinished scope, not completed implementation.
 - [ ] **P1 ai** P3 Verify a fresh external backup, restore procedure and
   immediate source/hash revalidation before applying any production move.
 - [ ] **P1 ai** P4 Implement and run the recoverable production adapter only
-  after P1-P3. Use cast-only initialization and flattened candidates with the
-  shared engine; never apply sandbox paths or substitute category-only moves.
+  after P1-P3. Use the accepted shared trusted-identity engine; never apply
+  sandbox paths or substitute category-only moves.
   Verify conservation, histories, catalogue references, Review and undo.
 - [ ] **P1 you** P5 Inspect refreshed production galleries and ComfyUI
   references; report false assignments or missing history before the next batch.
@@ -530,7 +535,7 @@ These are verified transfers of unfinished scope, not completed implementation.
 Close only after labelled clean and incremental acceptance, approved production
 rebuilding, verified recovery and user inspection. Task transfer is not evidence
 that any of these gates passed. Historical source words and execution records
-remain preserved in the retired records. This successor is active after
+remain preserved in the retired records. This successor remains holding after
 context/task transfer verification; durable rules and evidence are in the
 live references linked above. No production apply is authorized by archival.
 

@@ -5,6 +5,7 @@ import json
 import math
 import os
 import pathlib
+import shutil
 import time
 
 from PIL import Image, ImageOps
@@ -104,6 +105,82 @@ def _verified(source, framing, box, data):
             or (framing != "padded" and box is not None and record.get("box") != list(box))):
         raise ValueError(f"Stale or edited maintained {framing}: {target}; run maintenance")
     return target, record
+
+
+def plan_remainder_split(root, split):
+    """Partition only fully verified derivatives belonging to the frozen original inventory."""
+    from .normal_transaction import safe
+
+    root = pathlib.Path(root).resolve()
+    owner = safe(root, split["sourceFolder"])
+    manifest = manifest_path(owner)
+    if not manifest.exists():
+        return None
+    data = load(owner)
+    if not isinstance(data, dict) or set(data) != {"entries"} or not isinstance(data["entries"], dict):
+        raise ValueError(f"{manifest}: unsupported derivative manifest")
+    partition = split["photoPartition"]
+    disposition = {
+        row["source"]: "kept" for row in partition["keptTrustedPhotos"]
+    } | {
+        row["source"]: "displaced" for row in partition["displacedPhotos"]
+    } | {
+        source: "outgoing" for source in partition["otherDispositions"]
+    }
+    records = []
+    for key, entry in sorted(data["entries"].items()):
+        if not isinstance(key, str) or not isinstance(entry, dict) or not isinstance(entry.get("source"), str):
+            raise ValueError(f"{manifest}: malformed derivative entry")
+        source_relative = (pathlib.PurePosixPath(split["sourceFolder"]) / entry["source"]).as_posix()
+        if source_relative not in disposition:
+            raise ValueError(f"{manifest}: derivative source is outside the frozen split inventory")
+        source = safe(root, source_relative)
+        matches = [kind for kind in KINDS if relative_target(source, kind).as_posix() == key]
+        if len(matches) != 1:
+            raise ValueError(f"{manifest}: unsupported derivative path {key}")
+        target, _record = _verified(source, matches[0], entry.get("box"), data)
+        relative = target.relative_to(root).as_posix()
+        safe(root, relative)
+        records.append({
+            "source": source_relative, "path": relative, "sha256": entry["sha256"],
+            "disposition": disposition[source_relative], "key": key,
+        })
+    return {
+        "manifest": manifest.relative_to(root).as_posix(), "sha256": digest(manifest), "records": records,
+    }
+
+
+def stage_remainder_split(root, stage, split):
+    """Stage verified displaced derivatives and divide their owner manifests."""
+    from .normal_transaction import safe
+
+    root, stage = pathlib.Path(root).resolve(), pathlib.Path(stage).resolve()
+    plan = plan_remainder_split(root, split)
+    if plan != split.get("derivativePlan"):
+        raise ValueError(f"{split['sourceFolder']}: derivative ownership changed since preview")
+    if plan is None:
+        return {}
+    displaced = [row for row in plan["records"] if row["disposition"] == "displaced"]
+    if not displaced:
+        return {}
+    data = load(safe(root, split["sourceFolder"]))
+    displaced_keys = {row["key"] for row in displaced}
+    old_data = {"entries": {key: value for key, value in data["entries"].items() if key not in displaced_keys}}
+    new_data = {"entries": {key: value for key, value in data["entries"].items() if key in displaced_keys}}
+    save(safe(stage, split["sourceFolder"]), old_data)
+    save(safe(stage, split["destinationFolder"]), new_data)
+    removed = {}
+    for row in displaced:
+        source = safe(root, row["path"])
+        destination = safe(stage, (pathlib.PurePosixPath(split["destinationFolder"]) / row["key"]).as_posix())
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        if destination.exists() or destination.is_symlink():
+            raise ValueError(f"staged derivative destination already exists: {destination}")
+        shutil.copy2(source, destination)
+        if digest(destination) != row["sha256"]:
+            raise ValueError(f"derivative changed during split staging: {row['path']}")
+        removed[row["path"]] = row["sha256"]
+    return removed
 
 
 def render(source, framing, box):

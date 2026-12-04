@@ -39,6 +39,11 @@ a backup of every historical archive or the proposed independent raw store.
 Phase 1 must define protection of that raw store separately. Active Amelia
 rename undo is not settled; the Draknoxa/Lia Joyce swap is not applied.
 
+Nov 25 update: `--full` still includes generated browser files, but proven
+regenerable derivatives are now omitted and regenerated on restore. Scoped
+transaction and other archive/copy paths retain separate behavior pending the
+[universal exclusion work](2026-11-22-identity-universe-sandbox.md#nov-25-cast-contamination-and-disposable-test-feedback).
+
 ## Review and questions: 2026-10-22 16:21 -05:00
 
 This plan retains unfinished library work that is neither matcher acceptance
@@ -102,7 +107,9 @@ identity are not reasons for automatic retirement.
   included. Edited/unknown/unmanifested report files remain included; FULL and
   scoped transaction snapshots retain generated files. Restored browser reports
   are regenerated explicitly, separate from exact standard-derivative restore.
-  Track thumbnail count/bytes on report generation and do not bless old assets
+  The Oct 23 FULL snapshot behavior described above is historical; the Nov 25
+  update at the top records its later derivative exclusion. Track thumbnail
+  count/bytes on report generation and do not bless old assets
   as regenerable without reproducing the exact payload. User words are retained
   in [layout's Oct 23 authorization](2026-10-22-gallery-review-layout.md).
 - [ ] **P1 ai** U7 Integrate accepted preparation with existing derivatives

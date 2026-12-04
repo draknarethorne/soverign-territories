@@ -99,9 +99,13 @@ class RejectionTests(unittest.TestCase):
         self.reject()
         for count in (1, 2, 5):
             result = self.plan(cast=True, group=count)
-            for row in result["assignments"] + result["held"]:
-                self.assertNotEqual(row.get("destination"), "Angels/Alice")
-                self.assertNotEqual(row.get("reviewDestination"), "Angels/Alice/review")
+            rejected = next(
+                row for row in result["assignments"] + result["held"]
+                if row["photoId"] == self.photo_id
+            )
+            self.assertEqual(rejected["excludedIdentityIds"], [self.ids[0]])
+            self.assertNotEqual(rejected.get("destination"), "Angels/Alice")
+            self.assertNotEqual(rejected.get("reviewDestination"), "Angels/Alice/review")
 
     def test_merged_successors_and_stable_category_rename_cannot_bypass_exclusion(self):
         self.catalog["people"][self.ids[2]]["mergedInto"] = self.ids[0]

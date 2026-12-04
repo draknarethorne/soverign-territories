@@ -1,5 +1,12 @@
 # Likeness library
 
+This guide describes existing commands and observed behavior, not a claim
+that the [shared-engine target](../design/likeness-processing.md) is
+implemented. Where older behavior differs, the
+[processing contract](likeness-processing-contract.md#latest-precedence-and-ownership)
+owns the selected target; follow the
+[delivery plan](../plans/2026-12-02-likeness-delivery.md) for remaining work.
+
 `bin\likeness.cmd` analyzes faces in the local original-photo library. It helps
 answer three different questions:
 
@@ -30,6 +37,15 @@ does not invoke likeness experiments. Without
 repeat `--photo-id` to select a smaller batch. Plain filenames receive IDs
 from the original bytes through the existing content-name convention; valid
 embedded IDs remain unchanged. Full original hashes guard short-ID collisions.
+Each eligible arrival is compared to the frozen existing cores before an
+unmatched arrival can form a new identity. A close rival, quality failure or
+protection can instead require Review or leave the photo staged. Existing
+Gallery measurements must be current in the cache; missing measurements stop
+the plan rather than silently excluding identities. This path does not yet
+intake trusted named folders or reclaim photos already in other identities.
+Existing `namedIntake` identities use the shared named-arrival Gallery and
+near-miss Review gates. Daily intake records their frozen-reference version
+and does not immediately promote those arrivals into reference votes.
 Preview reports normalization without renaming primary inputs; apply journals
 it with publication, including held arrivals. Invalid or ambiguous prepared
 lineage is explicit, not silently omitted. The launcher previews by default; only add
@@ -118,6 +134,8 @@ Native publication journals support `--recover --run-id ID` (preview) and
 receipt exists. Recovery verifies snapshot hashes and refuses unexpected
 newer content. Injected publication-copy failure is fixture-tested to restore
 old native, incoming original and exact catalogue bytes.
+Normal intake, selected named recovery and SIMPLE rebase verify native and
+disposition hashes returned by product staging before publication.
 Publication staging writes an explicit local `.likeness-library.json`;
 the existing-catalogue reader's global fallback is never a staging destination.
 Publication snapshots an existing local catalogue as an overwritten staged
@@ -156,6 +174,12 @@ independently qualified reference boundary and a second matching round.
 Publication happens once. Unresolved existing Gallery owners are retained;
 Review cannot form or recruit another fragment.
 
+Preview and apply stop when named inputs are pending unless the explicit
+Sandbox-only trusted named intake mode described below is selected. This
+includes files directly under `Various\<Name>` and in its `gallery` or
+`review` subfolders. Do not work around the stop by running `seed`; its
+separate named-intake caution below still applies.
+
 The draft [policy](../../data/art/likeness-engine-policy.json) owns the
 receiving floors and approved close pairs. Cast admission compares against
 other Angels/Sisters; lower scores remain audit evidence, not vetoes.
@@ -193,7 +217,7 @@ matching, and is not accepted with `--reuse-preparation`, FAST or
 check/recovery. Each machine keeps its own local file, chosen only after its
 bounded measurements, resource and parity checks. Small sidecar trials do not certify
 a whole rebase.
-The [implementation/acceptance ledger](../plans/2026-11-16-simple-review-and-tuning.md#implemented-foundation-fixture-proof-not-a-library-run)
+The [implementation/acceptance ledger](../plans/_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#implemented-foundation-fixture-proof-not-a-library-run)
 distinguishes fixture/browser proof from installed and human acceptance.
 
 ### Code ownership and evidence
@@ -241,9 +265,11 @@ threshold and individual source-core member support; it does not suppress
 rivals, authorize whole-group moves or grow reference cores. Its holds are
 not photo-admission vetoes: the selected per-member Gallery gates do not
 require this stronger whole-fragment diagnostic to pass. Selected
-upward-recovery/default/run-lock/reference-boundary behavior is implemented
+upward-recovery/default/run-lock/reference-boundary behavior was implemented
 and fixture-tested as recorded in the
-[current foundational contract](../plans/2026-11-16-simple-review-and-tuning.md#next-simple-run-foundational-corrective-contract).
+[historical foundational contract](../plans/_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#next-simple-run-foundational-corrective-contract).
+The [current design](../design/likeness-processing.md) selects the replacement
+decision flow; the historical behavior is not acceptance of that target.
 Old receipts retain their original code/policy bindings.
 
 | Area | Owned path | Evidence label and boundary |
@@ -1086,22 +1112,21 @@ people inside Artists (`Artists\<Artist>\<Person>`). The artist folders
 themselves, top-level `Artists`, and `Various` are mixed/source folders, not
 person identities.
 
-Prospects normally have at least five usable Gallery photos; Potentials have
-one to four and remain active for future matching. Only eligible Prospects are
-Angel replacement candidates. The sandbox policy treats `Models` as a
-distinct active category; historical Model paths still need an explicit
-migration rule. See the
+The draft policy uses three to four usable photos for a new Potential, five
+to nine for a Prospect and ten or more for a Model. Unmatched singles and
+sub-minimum candidates wait individually in `Various/review`, rather than
+forming new identities. Only eligible Prospects are Angel replacement
+candidates. Existing named or protected identities are not silently migrated.
+Historical Model paths still need an explicit migration rule. See the
 [processing contract](likeness-processing-contract.md).
 
 ### Draft sandbox likeness policy
 
 The versioned source is
 [`likeness-engine-policy.json`](../../data/art/likeness-engine-policy.json).
-It keeps the gallery bands above and currently classifies one-to-four usable
-photos as Potentials, five-or-more with cast similarity below 0.40 as
-Prospects, and five-or-more with cast similarity from 0.40 to below 0.55 as
-Models. Similarity of 0.55 or higher remains a cast-review threshold, not
-proof of identity.
+It keeps the gallery bands above and uses the count-based category ladder
+described above. Cast resemblance remains matching and Review evidence, not
+a prerequisite for the Model label or proof of identity.
 
 The draft core/action values are category-specific: Prospects and Potentials
 use 0.20 as the minimum core similarity and 0.30 as the Review-suggestion
@@ -1110,11 +1135,13 @@ Angels and Sisters use 0.38 for core membership and 0.15 for red-band Review
 suggestions. These are core-selection floors, not Gallery admission or
 removal thresholds. Eligible anchors and the provisional single-reference
 fallback still apply. Existing cast Gallery placements are not eligible to
-move cross-cast or down. Candidate grouping uses a
-separate 0.25 average-linkage threshold and retains pairs and singletons.
-Robust provisional cores exclude red outliers. Photo-to-core attachment and
-group-to-core attachment use distinct tier thresholds; an action-support
-minimum does not erase a small candidate group.
+move cross-cast or down under ordinary processing. SIMPLE candidate grouping
+uses the configured yellow score-band minimum (currently 0.30) and centroid
+linkage; the separate identity-cluster setting serves legacy and experimental
+callers. Unmatched groups below the three-photo formation minimum wait
+individually for Review. Robust provisional cores exclude red outliers. Photo-to-core
+attachment and group-to-core attachment use distinct tier thresholds; minimum
+evidence for destructive actions is separate from identity formation.
 
 SIMPLE resolves same-ID collisions after inventory and lineage verification,
 before preparation, initial cores or matching. Exact copies yield one keeper.
@@ -1338,7 +1365,10 @@ manifest path traversal, source drift, and unsafe category paths. It does not
 change `Source`, Artists, Sisters, Angels, cache files, reports, workspace
 configuration, or any path outside `Working`. It verifies the full snapshot
 before every preview or apply, so expect time proportional to the source
-library size.
+library size. Exactly reproducible managed derivatives in restored categories
+are regenerated in the staged Working tree rather than copied; preview reports
+their count. Edited or unproven files remain copied and all staged files must
+match the Source manifest before installation.
 
 This is a legacy guarded category reset, not the classifier or the complete
 rebase; it does not rebuild catalogue decisions or retained photo lineage.
@@ -1565,7 +1595,12 @@ bin\sandbox-baseline.cmd --root "B:\Sovereign Territories Sandbox\Working" --run
 ```
 
 Preview first and inspect `resetReady`, the exact replaced Working entries,
-Source refresh/counts/exclusions and empty carry-forward. Apply stages and
+Source refresh/counts/exclusions and empty carry-forward. The preview and
+Source manifest list `omittedDerivatives`: managed 944x1104 outputs are
+excluded only when their original and current bytes verify and an exact
+rerender also succeeds without the excluded preparation store. Originals,
+edited, unproven and preparation-dependent images remain included.
+Regenerate omitted outputs for Gallery use. Apply stages and
 verifies Production bytes, refreshes Source and its manifest together, then
 uses the existing reset journal to build Working from verified Source with
 explicit no-history mode. Its fixed OS-locked transaction and compact receipt
@@ -1574,7 +1609,11 @@ baseline recovery evidence, not another active source library. It retains
 neither old Working catalogue/history nor unique experimental photos. It
 requires an existing valid Sandbox layout; it is not an arbitrary-directory
 initialization/deletion command. Interrupted source publication rolls back;
-an interrupted Working reset resumes the existing journal. Repeat apply with
+an interrupted Working reset resumes the existing journal only with the
+same bound implementation, including derivative proof and rendering helpers,
+and derivative-omission mode. An older or changed
+transaction is refused; preserve its state for recovery rather than rewriting
+its journal. Repeat apply with
 the same run ID verifies the completed baseline rather than resetting twice.
 Use a new run ID for a deliberately new baseline.
 
@@ -1682,7 +1721,8 @@ SIMPLE treats untouched Review as eligible for ordinary candidate grouping
 alongside new arrivals, not as a lock or as a vote for the previous owner.
 Explicit Review placements, photo and workflow locks, and rejected matches
 remain respected. This does not change cast admission priority or allow
-automatic departures from an existing Angel or Sister Gallery.
+automatic departures from an existing Angel or Sister Gallery unless the
+explicit fresh-source-release mode described below is selected.
 
 SIMPLE reports two recoverable dispositions separately: safe distinct-ID
 Various copies whose bytes match a keeper go to `_duplicates`; unbound
@@ -1763,20 +1803,63 @@ an explicit user Review placement still stops the run. Admission moves
 without a reference version fail at preview. First verified on the Sandbox
 as `fresh-post-intake-20261122-04`.
 
+With the current policy's `castAdmission.seedEnabled: false`, this mode also
+selects eligible Sisters and Angels Gallery members below their category's
+own-core minimum for reassessment; their fixed character slots remain.
+Missing independent core evidence is held for review rather than treated as
+proof for release. Existing protection and ambiguity gates still apply.
+This cast-core behavior has fixture coverage; a real run and human review
+remain separate acceptance gates.
+
+For explicitly disposable LEAN or FAST SIMPLE runs, repeat
+`--disposable-no-backup` on preview and apply with an explicit Sandbox Working
+root. The transaction creates no backup and cannot roll back; a failed or
+interrupted publication requires a clean Sandbox reset. The preview, journal
+and receipt identify this mode. FULL still requires its recoverable backup;
+preparation and duplicate-archive copies remain in this partial mode. Do not
+use it where exact recovery or recovery-based lineage is required.
+
+For trusted named intake into a deliberately selected fixed cast slot, add
+`--trusted-named-intake --cast-slot "PERSON=Sisters/SLOT"` (or
+`Angels/SLOT`) to the fresh-source-release preview and repeat both on apply.
+The Sandbox-only choice is bound to the preview; it preserves the character
+key and holds unresolved old members and name collisions. Automatic selection
+of a uniquely best-supported differently named slot also uses independent
+old Gallery evidence and at least two distinct supplied Gallery contents.
+Ties, unavailable rivals, competing claims and protection hold the choice.
+Close rivals are reported; this name choice does not override photo-level
+admission. Preliminary selection uses original pixels in every profile;
+FULL/LEAN still apply their prepared-pixel gates. Installed and human
+acceptance remain open. After
+reviewing plausible or unavailable cast evidence, `--cast-slot "PERSON=NEW"`
+records an explicit new-person decision; it does not override photo or
+duplicate holds.
+
 #### Settle passes and intake small-Potential release
 
-Every SIMPLE rebase with normal two-round admission then runs bounded settle
-passes before publication (`identityActions.settlePassMaximum`, default 3;
-0 disables). Each pass rebuilds every identity from its final planned
+Every SIMPLE rebase with normal two-round admission then runs an audit-first
+settle pass before publication (`identityActions.settlePassMaximum`, default
+1; 0 disables). Each pass rebuilds every identity from its final planned
 Gallery members, existing and admitted. Match-only dominant-face photos,
 non-voters, optimistic cast placements and Review placements never vote, and
 duplicate content gets one vote. Each planned Gallery member is rescored
 against its identity's other voters (leave-one-out). Red and orange members
-are released and rematched together through the shared planner against the
-identities rebuilt without them: an existing Gallery or Review, a
-band-aligned new identity, the single-photo gate, or else the highest
-rival's Review or Various Review. An identity this run reduced to one photo
-follows the single-photo rule. Passes stop when a pass moves nothing.
+are flagged, but settlement releases only a non-core, unprotected red member
+with a score below 0.05 and a proven non-cast rival. The rival must have at
+least two members, score yellow or better, and meet the configured minimum
+lead. A released photo must land in that rival's Gallery or Review; if the
+planner does not place it there, settlement keeps its source placement.
+
+Core status is established by current voting references, provisional cluster
+core IDs and explicitly reference-eligible decisions. Core members remain in
+place regardless of score; protection gates also remain in force. Orange
+members and red members scoring 0.05 or higher are audit-only. No generic
+Various Review fallback or settlement-driven single-photo reduction is
+performed. Provisional identities left below the minimum usable size are
+retained and recorded as under-minimum evidence rather than dissolved or
+reclassified. This deliberately prevents settlement from shrinking an
+identity's core; ordinary admission, explicit source-release eligibility and
+independent protection checks remain separate.
 
 Photos the run placed can be released unless a protection, explicit Review
 placement or stale rejection exempts them. Original named-Gallery members
@@ -1786,14 +1869,33 @@ joins the bound release cohort with its source path and SHA-256, so its
 membership and anchors are retired and the release permission override
 covers its move. When the opt-in cast seed is enabled
 (`castAdmission.seedEnabled`, default false), its top-N seeds stay exempt.
-Settle releases only red and orange members; yellow members stay, and the
-user rejects any that belong elsewhere. In any other rebase original
+In a fresh Sandbox source release without trusted named arrivals and without
+the opt-in cast seed, initial Sisters/Angels Gallery members scoring below
+their category's independent-core minimum are also released. The former cast
+slot is excluded when these released members are routed. A member without an
+independent comparison is retained and flagged for review, not assumed to be
+a supported core member. This does not establish trusted-folder or
+incremental-intake parity. Settle passes themselves release only red and
+orange members. In any other rebase original
 members are scored and reported, never released. Members still red or
 orange after the last pass are listed
-as "did not settle". Each pass records a `settle-pass-N` phase with its
-timing, released, moved and still-flagged counts. The recap adds "Settle
-passes" and "Did not settle" sections. The settle evidence and resulting
-decisions are fingerprinted, and apply refuses a changed outcome.
+as "did not settle", with the best rival score and lead shown for diagnosis.
+Each pass records a `settle-pass-N` phase with its timing, released, moved,
+still-flagged and under-minimum counts. The recap adds "Settle passes" and
+"Did not settle" sections. The settle evidence and resulting decisions are
+fingerprinted, and apply refuses a changed outcome.
+
+When a selected Sister or Angel photo is renamed in its Gallery, SIMPLE
+follows that same photo ID. If it leaves the Gallery, SIMPLE previews a
+replacement from the remaining eligible single-face Gallery photos, ranked by
+leave-one-out similarity (or the sole eligible photo). It refuses a missing or
+ambiguous replacement on the configured main Sandbox. Its apply journals the
+base and flow selections in local likeness storage, without modifying shared
+workflow configuration. Universes retain proposal-only behavior. Main-Sandbox
+Overview, Review, photo-action validation and later normal intake read the
+local selection. Changed configuration or selected original bytes invalidate
+it. This path has fixture and transaction-recovery coverage, not yet installed
+or browser acceptance.
 
 Normal intake (`bin\library.cmd`) first releases existing Potentials with at
 most `identityActions.intakeReleasePotentialMaxPhotos` Gallery photos
@@ -1934,9 +2036,10 @@ ID rather than overwriting old evidence.
 Normal preview/applied receipts now publish report-only recap/audit pages
 under `_reports\library\rebase-recap` for previews and its `applied`
 subdirectory for applied receipts. Each directory has its own index:
-post-transaction reporting must not overwrite preview artifacts sealed by
-publication. Do not regenerate sealed historical previews in place; use
-`--out` to select a separate report path if new rendering is needed.
+these independently generated recaps are outside the publication journal
+and its recovery snapshot because the applied index is updated after the
+transaction. Recovery leaves them in place; verify them separately and use
+`--out` for new rendering rather than overwriting historical evidence.
 The movement recap lists ordered phases and their purposes, recorded counts
 and measured elapsed seconds. Reused preparation reports only current reuse
 verification time, not its historical preparation time. Publication timing
@@ -1965,7 +2068,26 @@ current destinations. Superseded native versions remain visible as history,
 not extra current members or borrowers of the replacement's Review evidence.
 Review links open separate
 tabs; section anchors remain local and per-photo audit links reveal hidden
-nonfinding rows. Reports use existing cached thumbnails only.
+nonfinding rows. SIMPLE preview photos link to their existing source files,
+not planned destinations; applied photos link to current destinations, using
+cached thumbnails when available. These links are not rehashed, and missing
+or superseded files are identified rather than shown as current photos.
+Source images may differ from the prepared matching pixels.
+When a preview has saved joint-regrouping diagnostics, its photo table also
+shows each uniquely bound photo's conditional disposition, target, recorded
+reason and comparison. These diagnostics are not final placements or authority
+to apply; ambiguous source IDs and unavailable evidence are explicitly marked.
+When saved seed-assessment evidence is available, the recap also identifies
+missing, competing and failed named seeds and links unambiguous failed or
+withdrawn source photos. Competing local seeds show their saved source and
+prepared photos, formation scores and qualification failures when available;
+rival upper bounds are not measured rival scores or final identity decisions.
+When the preview receipt binds a preparation manifest, the recap also shows
+the saved selected prepared photo alongside the original. It checks the
+manifest binding and selected preview bytes, then publishes small report-only
+image copies alongside the recap. The original source is not rehashed; missing
+prepared files stay explicit. Conditional destination groups and diagnostic
+labels are not an installed Gallery or Review.
 
 Audit findings combine recorded consistency evidence with a path/native-
 hash-bound **saved** Review snapshot; they are not fresh inference, an
@@ -2057,22 +2179,62 @@ rehashes every recorded copy.
   that contributed a photo now in the seed is listed as
   `shares-N-seed-photo(s)`. Hop 2 uses `--hop2-band` (default green). Every
   photo goes to `Various/gallery` under its original name. Its bytes are
-  verified against the pre-rebase SHA-256 and kept a second time in
+  verified against the pre-rebase SHA-256 and normally kept a second time in
   `Universe-Source`. The sealed LEAN preparation is copied at the same
   path relative to Working, so `normal-rebase.cmd --reuse-preparation` can
   verify it in place. The universe's origin seal records the main-Sandbox
   path. Every artifact and frozen input is still rehashed. *named* adds empty
   `Various/<Seed>/gallery` folders for a hand-picked core.
-- **empty:** `--mode empty [--source-folder DIR]` creates the layout with no
+- **empty:** `--mode empty [--source-folder DIR | --source-various DIR]` creates the layout with no
   catalogue, cache or history. With a source folder, it copies every top-level
   image in DIR, read-only, into `Various/gallery` with names and modified times
   preserved, verifying each copy by SHA-256. Then run a SIMPLE rebase from
   scratch with a Working-local `--cache` and no `--reuse-preparation`. The
   preview warns about a workflow-selected photo that arrives under a name
-  without its stable ID. The SIMPLE rebase refuses to rename such a photo
-  (`protected or workflow-selected photo cannot move`), so hold it out of
-  `Various\gallery` first. The tool reports this but never renames or skips
-  the photo.
+  without its stable ID. The tool reports this but never renames or skips
+  the photo; universe workflow replacements remain proposal-only. Named
+  folders retain the independent-assessment and cast-binding gates. A
+  singleton trusted arrival with no prior source or catalogue record is not
+  a workflow-selected replacement merely because its ID matches shared
+  configuration; trusted replacements of existing selected sources and
+  recorded locks remain held.
+
+  For an independent clean Universe trial, do not carry catalogue, cache,
+  preparation, decisions or other metadata from an earlier Universe attempt.
+  Prior state is appropriate only for an explicitly requested continuation,
+  not a repeat comparison of the same original inputs.
+- **current:** `--mode current --seed CATEGORY/Name [--seed CATEGORY/Name ...]
+  --rival-band green` selects current rebased Sandbox identities, scored
+  rivals, and incompletely measured folders as unscored holds. Only eligible
+  single-face Gallery references vote. Preview binds source inventory,
+  catalogue, preparation, retained processing and local workflow selections;
+  apply requires its exact `--snapshot-sha256`, and `--check` verifies the
+  copy. This mode is inherently reset-only and does not accept
+  `--disposable-no-backup`. Rebuild viewers separately. Scores and holds are
+  not identity decisions.
+- **snapshot:** `--mode snapshot --snapshot-source production|working
+  --disposable-no-backup` previews a full-library clone from configured
+  Production or main Sandbox Working into a new universe. Apply repeats the
+  options with `--snapshot-sha256 HASH` from that preview; source contents,
+  configuration and implementation are checked again before publication.
+  The clone has a local catalogue, photo directories, caches and retained
+  processing data. Backup, archive and report history are excluded; rebuild
+  viewers before use. Exactly reproducible managed derivatives are generated
+  in Working rather than copied; unproven or edited files remain. Valid
+  Working-local cast selections carry into the clone, and subsequent
+  replacements are local to it. This mode is reset-only, with no
+  `Universe-Source` or rollback. Its check verifies the original inventory,
+  including empty directories; after changes, check the later run separately.
+  Fixture validation is not installed or browser acceptance.
+
+For explicitly disposable blank, named or empty universes, pass
+`--disposable-no-backup` on preview and apply; snapshot mode requires it,
+and current mode is already reset-only. Selected originals are copied
+to Working without a second `Universe-Source`; retain external inputs if
+needed. Blank/named modes still copy sealed preparation and Working evidence.
+This is reset-only, and the universe `--check` refuses to claim moved or
+changed Working photos were verified after a rebase. Verify that applied
+rebase separately.
 
 The manifest and the thumbnail membership report (by original and current
 owner) are in `Working\_reports\library\universe\`.
@@ -2712,9 +2874,235 @@ for review, not an identity claim or photo-move instruction.
 
 ### Sort and route photos
 
+**Named-intake caution:** the current `seed` face-only rule can mistake
+distinct look-alikes for one identity. Exact-byte copies no longer count as
+separate match witnesses, and conflicting incoming versions with one
+normalized ID hold the named folder even with `--no-match`. A shared
+normalized ID or exact content across different named folders holds each
+affected folder, including when a source photo is skipped for a rejection.
+These checks do not establish whole-person identity or reconcile
+existing-library duplicates.
+Recorded photo rejections are checked against the normalized ID, including
+original filenames; rejected photos remain in the named source folder.
+Avoid applying named-folder seed where this matters until the
+[identity evidence gate](../plans/2026-11-22-identity-universe-sandbox.md#nov-24-distinct-look-alikes-and-contaminated-memberships)
+is resolved. `--no-match` skips face matching but still joins an existing
+folder with the same name; it does not resolve a contaminated name collision.
+
+For selected named recovery and trusted SIMPLE rebase, fresh named inputs may
+be directly in `Various\<Name>`, in `Various\<Name>\gallery`, or in both;
+`review` is also supported. Direct files are fresh arrivals, not retained
+preparation. Filenames can contain another person's prefix or a Facebook ID;
+the normalized ID and original bytes still undergo the collision checks below.
+The legacy `seed` command only reads named `gallery` and `review` subfolders.
+
+For a read-only inventory of named inputs against existing general-library
+Gallery and Review photos, run:
+
+```bat
+bin\normal-rebase.cmd --root "ABSOLUTE_SANDBOX_WORKING" --named-intake-preview
+bin\normal-rebase.cmd --root "ABSOLUTE_SANDBOX_WORKING" --named-intake-preview --named-folder "FIRST NAME" --named-folder "SECOND NAME"
+```
+
+The JSON summarizes each identity and lists normalized IDs, SHA-256 hashes,
+same-ID existing versions, same-byte different-ID copies and conflicts
+between trusted folders. It includes Review-only folders and distinguishes
+verified retained-original links from unverified different-byte versions.
+It identifies one possible Gallery reference per distinct trusted content;
+an identity with conflicting trusted IDs or cross-identity bytes has no
+reference candidates. For a same-directory Gallery ID with exactly one
+original-style name and otherwise character-style names, it identifies the
+preferred original and excludes the other versions from reference candidates.
+These are not quality-qualified face votes.
+Optional `--named-folder` selects report rows by folder name; other pending
+named folders are still hashed and checked for ID/content conflicts. Unknown,
+duplicate or ambiguous names fail explicitly. This selector is only valid for
+the inventory and must not be used as a rebase/apply selector.
+It does not score faces, decide identity, create a rebase preview or authorize
+moves. It is not an atomic snapshot; sources can change during or between
+runs. Repeating it reads current files and writes no library products or receipt.
+
+For an explicitly authorized Sandbox experiment, `--trusted-named-intake`
+with `--fresh-source-release` creates a bound SIMPLE preview. Repeat both
+flags on apply and review the exact preview first. Supplied named photos are
+retained for that run; same-ID exact copies are archived recoverably, while
+an unprotected, ungrouped catalogue-bound native may be archived when its
+verified retained original exactly matches the incoming source. The displaced
+native, manifest and retained artifacts are bound and revalidated for
+publication. Such a verified replacement can also support complete old-identity
+reclaim when every old photo reaches one trusted Gallery and the other
+continuity safeguards pass. Other different-byte same-ID collisions remain
+held except when one original-style Gallery source and character-style versions
+arrive in the same Gallery directory: the original is preferred and the other
+versions are recorded and archived recoverably. Leading-dot Facebook names
+count as original-style. The ID and filename preference are not proof that
+different-byte versions depict the same photo. Existing locks, selected
+references, protected ownership and other collision safeguards still apply.
+This preference also applies to selected named recovery. Other members are
+assessed under the existing rival rules.
+An explicit human Review decision for an initially qualified trusted voter
+can be supplied with
+`--trusted-review "PHOTO_ID=TARGET_NAME=SOURCE_SHA256"` on a Sandbox
+trusted rebase or selected named recovery preview/bind. Repeat every choice
+on apply. The planner verifies the source and prepared-measurement bindings,
+rejects ambiguous content, existing manual protections and rejected targets,
+and removes the chosen photo from reference voting before reassessment.
+The target must be an unambiguous Models, Prospects or Potentials identity.
+This is a nonvoting Review placement, not automatic Gallery admission; other
+continuity, category and publication blockers still apply. The saved preview
+binds the resulting choices and must be re-created if sources or code change.
+Trusted references are source- and measurement-bound, with one vote per
+content. A trusted source that fails face quality remains hash-bound for
+assessment and Review, but cannot vote in the identity core. Both selected
+and rebase previews independently assess supplied photos. Clear rivals may
+route normally and ambiguous photos may go to nonvoting Review when each
+asserted identity retains a supported core and the other gates pass.
+For the approved Sandbox experiment, independently supported non-cast
+trusted sources may retain Gallery membership and vote at the configured
+orange band floor. This is separate from the Gallery-entry rule for new,
+unasserted arrivals. Source and measurement aliases cannot vote for
+themselves, and quality, protections and rejected identities still apply.
+For an asserted orange source, each measured rival or conservative rival
+bound must either be below yellow or trail the home score by the required
+margin. Yellow-or-higher rivals therefore retain the margin safeguard.
+Assessment records `trustedOrangeAdmission` for eligible orange sources;
+it does not establish identity accuracy. A red source is not retained by
+this exception. Later reconstruction applies the same orange rival rule only
+to voters with valid trusted-source bindings; generic voters keep the
+ordinary margin.
+A previously rejected voter can rejoin only after a joint leave-one-out
+reassessment confirms every retained voter. If an asserted identity lacks
+supported sources or a protection blocks disposition, publication is blocked;
+other preview decisions remain provisional. Conflicting
+names, source versions, locks or uncertain prepared aliases stop the run.
+In a SIMPLE rebase, newly supported lower-category sources after settlement
+remain nonvoting. With complete independent scores and no protection,
+rejection or unavailable-reference conflict, a highest score at or above
+orange goes to Gallery when its lead exceeds 0.01; otherwise it goes to
+nonvoting Review. A trusted source within the close-score window is preferred
+for Review. This placement does not restore a reference vote or change a core.
+For a protected initial trusted voter with complete measured home and rival
+scores, a later score decline or competing identity is review evidence rather
+than a reason to remove the voter or block a Sandbox apply. The voter remains
+in its named Gallery and core, and its catalogue membership records the assessment's
+reference version, scores and reason. Native Gallery and Photo Review flag
+the saved conflict and display the scores; they are historical assessment
+evidence, not proof of identity or a current-score guarantee. Missing or
+unavailable rival evidence, a lost voter, disconnected supported cores,
+invalid bindings and other critical safety failures remain blockers.
+For the lower-category Sandbox trial, one narrower exception applies when an
+initially supported voter was released to a clear rival and its final
+assessment instead finds its home red and two independently scored
+orange-or-better lower-category rivals within the Review lead. With complete
+evidence and no manual protection or rejection restriction, it goes to the
+highest rival's nonvoting Review, not Gallery. The continuity report records
+that Review release separately. A SIMPLE rebase must revalidate the same
+conditions after settlement; changed or unavailable evidence remains a
+publication blocker. This does not alter settlement's core protection or
+decide identity.
+For an unprotected trusted source independently matched to another
+lower-category identity, the orange floor and configured 0.01 close-rival
+lead determine Gallery versus Review; either placement is nonvoting.
+Cast destinations retain their separate category gates. An independently assessed,
+permitted named Review recommendation is also honored for a held source;
+unavailable rival evidence and staged holds are not bypassed.
+Unblocked selected-intake and SIMPLE previews also record held non-cast
+sources that score red against current candidate-independent home references,
+provided quality, protection and content-alias checks pass. The recap labels
+these as diagnostic candidates, not releases or placements. A blocked
+assessment does not mean that no red sources exist. Routing these candidates
+through normal grouping remains unfinished. An unblocked preview may also
+show a separate bound grouping simulation; it is not the proposed move and
+does not authorize publication.
+An otherwise eligible, non-cast asserted photo that does not qualify for
+Gallery may be routed to its named nonvoting Review when its independent
+home score reaches orange, every measured rival and unavailable-rival bound
+is below yellow, and the home identity is not rejected. Missing rival
+evidence, protection, stale rejection data or a red home score does not
+qualify for that routing. This does not bypass the publication guard.
+An ordinary reference rebuild reports catalogue members marked supported and
+`coreUse` that it omits from the reconstructed voting core. The saved SIMPLE
+recap displays these diagnostics with available rebuilt-core scores and the
+core minimum. Those scores do not alone explain earlier selection or exclusion.
+The diagnostics do not change membership or prove identity. Newly published
+eligible non-cast trusted voters carry source, installed-measurement and
+reference bindings separately from manual anchors. When workflow evidence is
+available, later core reconstruction may requalify them against current
+independent home and established rival references, quality and exclusions;
+the reconstruction does not change catalogue membership. Where evaluated,
+diagnostics identify the first blocking eligibility, binding, score or rival
+gate; trial scores describe that requalification step, not a final identity
+decision. Incoming unassigned photos are not established rivals. Missing or
+changed evidence fails closed.
+Older records without these bindings are not automatically backfilled.
+Isolated publication and subsequent-intake fixtures exercise this continuity;
+real-run and human acceptance remain open.
+When a non-cast trusted rival loses its core, assessment may retain support
+only if an independent reference-span upper bound proves that the rival cannot
+reach the winning score and required margin. The bound may also use pairwise
+agreement to bound normalized means of possible remaining reference subsets;
+this avoids treating arbitrary directions from a rank-deficient span as
+possible cores. Where the references share a separating hemisphere, a
+nonnegative-cone certificate may tighten the bound; its residual term
+preserves the upper bound even when the iterative approximation has not
+converged. All bounds are conservative
+uncertainty evidence, not a rival score or a reference vote. Missing
+independent evidence, cast or nontrusted rival cores still hold assessment;
+an asserted identity without supported sources still blocks publication.
+When the initial trusted assessment is blocked, the rebase receipt also
+contains `trustedJointGroupingEvidence`: a read-only ordinary pooled grouping
+of the named inputs, with asserted source-folder counts and per-folder
+coherent seed candidates containing at least two reference-quality photos.
+For a trusted named rebase preview, `--skip-joint-diagnostic` explicitly
+defers this deep grouping and records that fact in the receipt and recap;
+the initial assessment and publication blocker still apply. The option is
+preview-only. A blocked preview is refused before apply replanning.
+The diagnostic also conditionally checks each seed's independent members
+against the supplied external cores and conservative possible-subset bounds
+for other eligible named-input photos. A unique conditional candidate is not
+an automatic selection or authorization to vote; multiple qualifying groups
+remain unresolved. This check is not complete all-rival qualification:
+Named-source cores
+are excluded for this diagnostic, so its generated names and groups are not
+identity decisions and do not authorize publication. Cast sources, rejected
+identities, shared content and overlap with retained references remain held;
+existing rivals inside an excluded named folder are not represented.
+The fixed-group qualification and `supportedReferenceRegrouping` are also
+read-only: the latter retains supported named cores, withdraws unsupported
+votes, and tests supported sources against conditionally qualified organic
+groups. Group qualification is conditional on the supplied remaining
+references; withdrawn named cores and later reference changes are not a
+final disposition. Arrivals cannot grow existing references during this
+fixed-reference diagnostic. An additional diagnostic repeatedly withdraws
+newly unsupported votes until the named references stabilize, bounds
+withdrawn named rivals without making them voters, and reassesses individual
+nonvoting matches against the final qualified groups. The same evidence is
+available for blocked selected named intake. It does not choose asserted
+names or authorize publication; held and protected sources remain unresolved.
+Within this diagnostic, an orange-or-better trusted source contested only by
+an independent, same-source, one-voter joint proposal is held for nonvoting
+Review rather than automatically matched to that proposal. Named Review still
+requires all other rivals and bounds below yellow. In the later disposition
+simulation, incomplete or stronger rival evidence leads to generic Review;
+initial assessment retains its ordinary rival path if that safeguard fails.
+This does not suppress the provisional group itself, change real placement,
+or establish that the photos depict the same person.
+If every Gallery/Review original of an emptied old identity reaches one
+trusted Gallery, including byte-identical copies archived against their
+trusted keeper, the preview proposes retaining the old catalogue identity as
+merged history. A shared ID with different bytes alone does not establish
+recovery; an unresolved reclaim blocks retirement on apply. Partial, split,
+Review-only or blocked recovery does not merge it. Protected identities,
+anchors, family, photo-group and rejection
+dependencies hold the continuity decision. Cast folders are never
+automatically retired. Explicit or independently supported automatic slot
+binding can correct a differently named cast person, but unresolved old
+members and name collisions still hold publication. A successful
+technical run is not human identity or crop acceptance.
+
 | Command | Purpose |
 | --- | --- |
-| `seed [--apply]` | Named-folder drop: every photo in `Various\<Name>\gallery` is that person. Joins the existing person `<Name>`; else an identity (any category) the folder clearly matches by the merge rule, whose person name is corrected to `<Name>` (names swap with a holder of `<Name>`, or it gets a generated name; cast slots never change; undo with `likeness-actions.cmd undo`, then `likeness undo`); else a new Prospect/Potential. `--no-match` skips matching. Apply marks the person `namedIntake` (a Sandbox/universe writes its local catalogue). SIMPLE rebases retain named identities like Angels/Sisters (no small-Potential release; near-miss/tie Review; Potential Gallery bar for arrivals); `normal-rebase.cmd --release-named-category CATEGORY` forces one category back. `library.cmd` runs it as step 0. |
+| `seed [--apply]` | Legacy whole-folder route: assumes every photo in `Various\<Name>\gallery` is that person; it does not independently assess misplaced supplied photos. Do not use it to bypass the named-intake evidence gate above. It joins an existing name or applies its legacy matching/name-correction rules, otherwise creating a Prospect/Potential; `--no-match` skips face matching but still joins an existing same-name folder. Apply marks `namedIntake` in the relevant catalogue. Default `library.cmd` intake selects `Various\gallery`; its explicit selected named-recovery mode has separate experimental gates. |
 | `sort [--singles] [--assign SCORE] [--plan FILE] [--sheet FILE.png]` | Route `Various` photos to known people or new Prospects/Potentials under current rules. |
 | `reconcile [--out FILE.json] [--policy FILE] [--apply]` | Shared incoming/Review proposal; preview by default. Apply requires an approved policy, verified backup, revalidation and a move/catalogue journal. Sandbox draft experiments require `--sandbox-apply-draft`. |
 | `reconcile --undo JOURNAL.json [--apply]` | Preview or reverse a verified reconciliation journal. Changed photos or later catalogue decisions block automatic undo; retain the full backup. |

@@ -22,6 +22,13 @@ def safe(root, relative):
     return target
 
 
+def require_recovery_snapshot(journal, context):
+    if journal.get("recovery") == "reset-only":
+        raise ValueError(f"{context} requires recovery bytes; this publication is reset-only")
+    if not journal.get("backup") or not journal.get("backupManifestSHA256"):
+        raise ValueError(f"{context} requires a bound recovery snapshot")
+
+
 def _external_target(path, allowed_roots):
     path = pathlib.Path(path)
     if not path.is_absolute() or path.resolve() != path:
@@ -61,6 +68,28 @@ def _replace(source, destination, checksum, token=None, *, exclusive=False):
         shutil.copystat(source, staged)
         if metadata.content_sha256(staged) != checksum:
             raise OSError(f"normal transaction copy changed: {source}")
+        if exclusive:
+            os.link(staged, destination)
+        else:
+            os.replace(staged, destination)
+    finally:
+        if created and staged.exists():
+            staged.unlink()
+
+
+def _replace_generated(payload, destination, checksum, entry, token, *, exclusive=False):
+    if hashlib.sha256(payload).hexdigest() != checksum:
+        raise OSError("regenerated transaction recovery bytes changed")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    staged = _swap_path(destination, token)
+    created = False
+    try:
+        with staged.open("xb") as target:
+            created = True
+            target.write(payload)
+        if metadata.content_sha256(staged) != checksum:
+            raise OSError("regenerated transaction recovery copy changed")
+        os.utime(staged, ns=(entry["atimeNs"], entry["mtimeNs"]))
         if exclusive:
             os.link(staged, destination)
         else:
@@ -118,6 +147,26 @@ def _check_retired_inventory(root, row, location):
         raise ValueError(f"retired folder content changed; preserve and inspect: {row[location]}")
 
 
+def _check_created_directories(root, data):
+    created = data.get("createdPublicationParents", [])
+    created_paths = {row["path"] for row in created}
+    for row in created:
+        target = safe(root, row["path"])
+        if not target.exists():
+            continue
+        stat = target.stat()
+        if not target.is_dir() or (stat.st_dev, stat.st_ino) != (row["device"], row["inode"]):
+            raise ValueError(f"normal recovery refuses changed created directory: {row['path']}")
+        for child in target.rglob("*"):
+            relative = child.relative_to(root).as_posix()
+            safe(root, relative)
+            if (child.is_symlink() or
+                    (child.is_dir() and relative not in created_paths) or
+                    (not child.is_dir() and relative not in data["after"])):
+                raise ValueError(f"normal recovery refuses unexpected created-directory content: {relative}")
+    return created
+
+
 def verify(root, journal, *, applied=True, allowed_external_roots=()):
     if pathlib.Path(root).resolve() not in pathlib.Path(journal).resolve().parents:
         raise ValueError("normal publication journal must stay inside its library")
@@ -149,23 +198,96 @@ def verify(root, journal, *, applied=True, allowed_external_roots=()):
             elif not target.is_file() or metadata.content_sha256(target) != state["sha256"]:
                 raise ValueError(f"external published content changed: {target}")
     if applied:
+        _check_created_directories(pathlib.Path(root).resolve(), data)
         for relative in data["removed"]:
             if safe(root, located(data, relative, states)).exists():
                 raise ValueError(f"normal removed source reappeared: {relative}")
     return data
 
 
-def _restore(root, data, allowed_external_roots=(), *, apply=True, journal=None):
-    if "pendingFinalizer" in data:
+def _unchanged_finalizer_reports(root, data, before):
+    directories = data["pendingFinalizer"]
+    if not isinstance(directories, list) or not directories or not all(
+        isinstance(item, str) for item in directories
+    ):
+        raise ValueError("normal recovery has an invalid interrupted viewer finalization record")
+    exclusions = data.get("reportExclusions", [])
+    if not isinstance(exclusions, list) or not all(isinstance(item, str) for item in exclusions):
+        raise ValueError("normal recovery has invalid report exclusions")
+    for relative in exclusions:
+        safe(root, relative)
+        if not any(relative.casefold().startswith(directory.casefold() + "/") for directory in directories):
+            raise ValueError("normal recovery has invalid report exclusions")
+    expected = {}
+    for source, entry in before.items():
+        path = pathlib.Path(source)
+        if root in path.parents:
+            relative = path.relative_to(root).as_posix()
+            if (any(relative.startswith(directory + "/") for directory in directories)
+                    and not _under_report_exclusion(relative, exclusions)):
+                expected[relative] = entry["sha256"]
+    current = {}
+    for relative in directories:
+        directory = safe(root, relative)
+        if directory.exists() and not directory.is_dir():
+            raise ValueError("normal recovery refuses interrupted viewer finalization; preserve and inspect its report directories")
+        if directory.is_dir():
+            for path in directory.rglob("*"):
+                item = path.relative_to(root).as_posix()
+                safe(root, item)
+                if _under_report_exclusion(item, exclusions):
+                    continue
+                if path.is_file():
+                    current[item] = metadata.content_sha256(path)
+                elif not path.is_dir():
+                    raise ValueError("normal recovery refuses interrupted viewer finalization; preserve and inspect its report directories")
+    if current != expected:
         raise ValueError("normal recovery refuses interrupted viewer finalization; preserve and inspect its report directories")
+
+
+def _under_report_exclusion(relative, exclusions):
+    folded = relative.casefold()
+    return any(folded == excluded.casefold() or folded.startswith(excluded.casefold() + "/")
+               for excluded in exclusions)
+
+
+def _restore(root, data, allowed_external_roots=(), *, apply=True, journal=None):
+    from tools.art import library_backup
+
     backup = pathlib.Path(data["backup"])
     manifest_bytes = (backup / "manifest.json").read_bytes()
     if ("backupManifestSHA256" in data
             and hashlib.sha256(manifest_bytes).hexdigest() != data["backupManifestSHA256"]):
         raise ValueError("normal recovery snapshot manifest changed; preserve and inspect")
     manifest = json.loads(manifest_bytes)
-    before = {entry["source"]: entry for entry in manifest["entries"]}
-    for entry in before.values():
+    if any("regenerationSupport" in entry and entry["regenerationSupport"] is not True
+           for entry in manifest["entries"]):
+        raise ValueError("normal recovery has an invalid regeneration support entry")
+    sources = [entry["source"] for entry in manifest["entries"]]
+    if len(sources) != len(set(sources)):
+        raise ValueError("normal recovery has duplicate snapshot sources")
+    support = {entry["source"] for entry in manifest["entries"] if entry.get("regenerationSupport")}
+    required_support = set()
+    for entry in manifest.get("regenerable", []):
+        relative = pathlib.PurePosixPath(entry["sourceBackup"])
+        if not relative.parts or relative.parts[0] != "work-root":
+            raise ValueError("normal recovery has an invalid regeneration source")
+        required_support.add(str(safe(root, pathlib.PurePosixPath(*relative.parts[1:]).as_posix())))
+    if not support <= required_support:
+        raise ValueError("normal recovery has an unrelated regeneration support entry")
+    before = {entry["source"]: entry for entry in manifest["entries"]
+              if not entry.get("regenerationSupport")}
+    for relative, _payload, entry in library_backup._regenerated(backup.resolve(), manifest):
+        relative = relative.as_posix()
+        if not relative.startswith("work-root/"):
+            raise ValueError("normal recovery has an invalid regenerated derivative path")
+        original = safe(root, relative[len("work-root/"):])
+        if str(original) in before:
+            raise ValueError("normal recovery has duplicate original and regenerated bytes")
+        before[str(original)] = {"sha256": entry["sha256"], "regenerated": entry}
+    if "pendingFinalizer" in data:
+        _unchanged_finalizer_reports(root, data, before)
+    for entry in manifest["entries"]:
         archived = backup / pathlib.PurePosixPath(entry["backup"])
         if not archived.is_file() or metadata.content_sha256(archived) != entry["sha256"]:
             raise ValueError(f"normal recovery snapshot changed: {archived}")
@@ -190,6 +312,12 @@ def _restore(root, data, allowed_external_roots=(), *, apply=True, journal=None)
         target = safe(root, pending)
         if target.exists() or target.is_symlink():
             raise ValueError(f"normal recovery refuses ambiguous exclusive target; preserve and inspect: {target}")
+    pending_directory = data.get("pendingCreatedDirectory")
+    if pending_directory is not None:
+        target = safe(root, pending_directory)
+        if target.exists() or target.is_symlink():
+            raise ValueError(f"normal recovery refuses ambiguous created directory; preserve and inspect: {target}")
+    created_parents = _check_created_directories(root, data)
     pending_external = data.get("pendingExternalExclusive")
     if pending_external is not None:
         target = _external_target(pending_external, allowed_external_roots)
@@ -244,6 +372,9 @@ def _restore(root, data, allowed_external_roots=(), *, apply=True, journal=None)
     if pending_restore is not None:
         del data["pendingRestoreExclusive"]
         write(journal, data)
+    if pending_directory is not None:
+        del data["pendingCreatedDirectory"]
+        write(journal, data)
     # Return emptied identity folders first (reverse order) so every file
     # restoration below targets its original, pre-publication path.
     rows = data.get("retiredFolders", ())
@@ -273,17 +404,34 @@ def _restore(root, data, allowed_external_roots=(), *, apply=True, journal=None)
             del data["pendingRestoreExclusive"]
             write(journal, data)
 
+    regeneration = iter(library_backup._regenerated(backup.resolve(), manifest))
     for relative, entry in before_relative.items():
         target = safe(root, relative)
         if relative not in absent_before_restore:
             accepted = {entry["sha256"], data["after"].get(relative)}
             if not target.is_file() or metadata.content_sha256(target) not in accepted:
                 raise ValueError(f"normal recovery refuses changed content during restoration: {relative}")
-        restore_file(
-            backup / pathlib.PurePosixPath(entry["backup"]),
-            target, entry["sha256"],
-            relative in absent_before_restore, {"relative": relative},
-        )
+        if "regenerated" in entry:
+            if relative in absent_before_restore:
+                data["pendingRestoreExclusive"] = {"relative": relative}
+                write(journal, data)
+            try:
+                regenerated_path, payload, _ = next(regeneration)
+            except StopIteration as exc:
+                raise ValueError(f"normal recovery could not regenerate: {relative}") from exc
+            if regenerated_path.as_posix() != "work-root/" + relative:
+                raise ValueError(f"normal recovery derivative order changed: {relative}")
+            _replace_generated(payload, target, entry["sha256"], entry["regenerated"], token,
+                               exclusive=relative in absent_before_restore)
+            if relative in absent_before_restore:
+                del data["pendingRestoreExclusive"]
+                write(journal, data)
+        else:
+            restore_file(
+                backup / pathlib.PurePosixPath(entry["backup"]),
+                target, entry["sha256"],
+                relative in absent_before_restore, {"relative": relative},
+            )
         if relative in data.get("beforeModifiedNs", {}):
             target = safe(root, relative)
             os.utime(target, ns=(target.stat().st_atime_ns, data["beforeModifiedNs"][relative]))
@@ -310,10 +458,22 @@ def _restore(root, data, allowed_external_roots=(), *, apply=True, journal=None)
             )
         elif target.exists():
             target.unlink()
+    for row in reversed(created_parents):
+        target = safe(root, row["path"])
+        if target.exists():
+            stat = target.stat()
+            if not target.is_dir() or (stat.st_dev, stat.st_ino) != (row["device"], row["inode"]):
+                raise ValueError(f"normal recovery refuses changed created directory: {row['path']}")
+            try:
+                target.rmdir()
+            except OSError as exc:
+                raise ValueError(f"normal recovery refuses nonempty created directory: {row['path']}") from exc
 
 
 def recover(root, journal, *, apply=False, allowed_external_roots=()):
     data = verify(root, journal, applied=False, allowed_external_roots=allowed_external_roots)
+    if data.get("recovery") == "reset-only":
+        raise ValueError("disposable publication is reset-only; no transaction backup or rollback exists")
     if data["status"] not in ("applied", "publishing", "rollback-failed", "rolled-back", "recovering"):
         raise ValueError(f"normal transaction state cannot be recovered: {data['status']}")
     if data["status"] == "applied":
@@ -329,9 +489,11 @@ def recover(root, journal, *, apply=False, allowed_external_roots=()):
 
 
 def publish(root, stage, source_relatives, *, journal, bindings, profile, run_id, expected_sources=None,
+            expected_staged=None,
             expected_modified_ns=None,
-            preserved_sources=None, finalizer=None, report_directories=(),
-            external_updates=(), allowed_external_roots=(), exclusive_targets=(), retire_folders=()):
+            preserved_sources=None, finalizer=None, report_directories=(), report_exclusions=(),
+            external_updates=(), allowed_external_roots=(), exclusive_targets=(), exclusive_directories=(),
+            retire_folders=(), disposable_no_backup=False):
     """Publish one staged batch; optionally retire emptied identity folders in the same journal.
 
     ``retire_folders`` rows (``source``/``destination`` Working-relative
@@ -344,7 +506,19 @@ def publish(root, stage, source_relatives, *, journal, bindings, profile, run_id
     from tools.art import library_backup
 
     root, stage = pathlib.Path(root).resolve(), pathlib.Path(stage).resolve()
+    if not isinstance(disposable_no_backup, bool):
+        raise ValueError("disposable no-backup mode must be explicit")
+    if disposable_no_backup:
+        from . import sandbox
+
+        if not sandbox.is_sandbox_working_path(root) or profile not in ("lean", "fast"):
+            raise ValueError("disposable no-backup publication requires Sandbox Working and LEAN or FAST")
+        if external_updates:
+            raise ValueError("disposable no-backup publication cannot modify external targets")
     source_relatives = tuple(source_relatives)
+    if any((preserved_sources or {}).get(relative, checksum) != checksum
+           for relative, checksum in (expected_sources or {}).items()):
+        raise ValueError("normal expected and preserved source bindings conflict")
     if root not in stage.parents:
         raise ValueError("normal publication staging must stay within its library")
     journal = pathlib.Path(journal).absolute()
@@ -380,6 +554,9 @@ def publish(root, stage, source_relatives, *, journal, bindings, profile, run_id
         path.relative_to(stage).as_posix(): metadata.content_sha256(path)
         for path in stage.rglob("*") if path.is_file()
     }
+    for relative, checksum in (expected_staged or {}).items():
+        if relative not in targets or targets[relative] != checksum:
+            raise ValueError(f"staged publication differs from its bound hash: {relative}")
     exclusive = set(exclusive_targets)
     if not exclusive.issubset(targets):
         raise ValueError("exclusive publication targets must be staged files")
@@ -387,9 +564,29 @@ def publish(root, stage, source_relatives, *, journal, bindings, profile, run_id
         target = safe(root, relative)
         if target.exists() or target.is_symlink():
             raise ValueError(f"exclusive publication target already exists: {relative}")
+    exclusive_folders = list(exclusive_directories)
+    if len(exclusive_folders) != len({relative.casefold() for relative in exclusive_folders}):
+        raise ValueError("exclusive publication directories must be unique")
+    for relative in exclusive_folders:
+        target = safe(root, relative)
+        if (not any(path.casefold().startswith(relative.casefold() + "/") for path in exclusive)
+                or any(other != relative and
+                       (relative.casefold().startswith(other.casefold() + "/")
+                        or other.casefold().startswith(relative.casefold() + "/"))
+                       for other in exclusive_folders)):
+            raise ValueError(f"exclusive directory must own a disjoint exclusive target: {relative}")
+        if target.exists() or target.is_symlink():
+            raise ValueError(f"exclusive publication directory already exists: {relative}")
     if any(safe(root, relative).exists() for relative in targets if relative.startswith("_duplicates/")):
         raise ValueError("normal duplicate archive target already exists")
     report_roots = [safe(root, relative) for relative in report_directories]
+    for relative in report_exclusions:
+        excluded = safe(root, relative)
+        if not any(directory in excluded.parents for directory in report_roots):
+            raise ValueError(f"excluded report directory must be inside a report root: {relative}")
+        if any(_under_report_exclusion(item, (relative,)) for item in
+               set(targets) | set(source_relatives) | set(preserved_sources or {})):
+            raise ValueError(f"excluded report directory overlaps publication inputs or outputs: {relative}")
     journal_relative = journal.relative_to(root).as_posix()
     if (journal_relative in set(targets) | set(source_relatives) | set(preserved_sources or {})
             or stage == journal or stage in journal.parents
@@ -420,6 +617,7 @@ def publish(root, stage, source_relatives, *, journal, bindings, profile, run_id
         path.relative_to(root).as_posix()
         for directory in report_roots if directory.exists()
         for path in directory.rglob("*") if path.is_file()
+        and not _under_report_exclusion(path.relative_to(root).as_posix(), report_exclusions)
     }
     before_paths = set(source_relatives) | set(preserved_sources or {}) | report_before | {
         relative for relative in targets if safe(root, relative).exists()
@@ -438,28 +636,49 @@ def publish(root, stage, source_relatives, *, journal, bindings, profile, run_id
     for relative, checksum in {**(expected_sources or {}), **(preserved_sources or {})}.items():
         if metadata.content_sha256(safe(root, relative)) != checksum:
             raise ValueError(f"normal frozen source changed before snapshot: {relative}")
-    backup = library_backup.create_backup(root, apply=True, scoped_sources=before)
-    manifest_path = pathlib.Path(backup) / "manifest.json"
-    manifest_bytes = manifest_path.read_bytes()
-    manifest_hash = hashlib.sha256(manifest_bytes).hexdigest()
-    snapshot = json.loads(manifest_bytes)
-    frozen_sources = {entry["source"]: entry["sha256"] for entry in snapshot["entries"]}
+    if disposable_no_backup:
+        frozen_sources = {str(path): metadata.content_sha256(path) for _label, path in before}
+    else:
+        backup = library_backup.create_backup(
+            root, apply=True, scoped_sources=before, omit_scoped_derivatives=True,
+        )
+        manifest_path = pathlib.Path(backup) / "manifest.json"
+        manifest_bytes = manifest_path.read_bytes()
+        manifest_hash = hashlib.sha256(manifest_bytes).hexdigest()
+        snapshot = json.loads(manifest_bytes)
+        frozen_sources = {entry["source"]: entry["sha256"] for entry in snapshot["entries"]}
+        for entry in snapshot.get("regenerable", []):
+            relative = pathlib.PurePosixPath(entry["backup"])
+            if not relative.parts or relative.parts[0] != "work-root":
+                raise ValueError("scoped derivative snapshot has an unsafe source")
+            source = safe(root, pathlib.PurePosixPath(*relative.parts[1:]).as_posix())
+            if str(source) in frozen_sources:
+                raise ValueError("scoped derivative snapshot has duplicate sources")
+            frozen_sources[str(source)] = entry["sha256"]
     for source, checksum in frozen_sources.items():
         if metadata.content_sha256(pathlib.Path(source)) != checksum:
             raise ValueError(f"normal source changed after snapshot: {source}")
+    if disposable_no_backup:
+        for relative, checksum in {**(expected_sources or {}), **(preserved_sources or {})}.items():
+            path = safe(root, relative)
+            if metadata.content_sha256(path) != checksum or (
+                str(path) in frozen_sources and frozen_sources[str(path)] != checksum
+            ):
+                raise ValueError(f"normal frozen source changed before disposable publication: {relative}")
     for path, state in external.items():
         if frozen_sources.get(path) != state["beforeSha256"]:
             raise ValueError(f"external snapshot differs from preview: {path}")
         if state["beforeSha256"] is None and pathlib.Path(path).exists():
             raise ValueError(f"external target appeared after preview: {path}")
     check_modified()
-    if metadata.content_sha256(manifest_path) != manifest_hash:
+    if not disposable_no_backup and metadata.content_sha256(manifest_path) != manifest_hash:
         raise ValueError("normal snapshot manifest changed before publication")
     data = {
         "schemaVersion": 1, "kind": "normal-publication", "status": "publishing",
         "root": str(root), "runId": run_id, "profile": profile, "bindings": bindings,
         "swapToken": uuid.uuid4().hex,
-        "backup": str(backup), "backupManifestSHA256": manifest_hash,
+        **({"recovery": "reset-only"} if disposable_no_backup else
+           {"backup": str(backup), "backupManifestSHA256": manifest_hash}),
         "after": {**targets, **(preserved_sources or {})},
         "removed": sorted(set(source_relatives) - set(targets)),
         **({"externalAfter": {
@@ -469,9 +688,29 @@ def publish(root, stage, source_relatives, *, journal, bindings, profile, run_id
         **({"beforeModifiedNs": {relative: expected_modified_ns[relative] for relative in before_paths
                                 if relative in expected_modified_ns}} if expected_modified_ns else {}),
         **({"retiredFolders": retirements} if retirements else {}),
+        **({"reportExclusions": list(report_exclusions)} if report_exclusions else {}),
     }
     write(journal, data, exclusive=True)
+
+    def create_directory(parent):
+        folder_relative = parent.relative_to(root).as_posix()
+        data["pendingCreatedDirectory"] = folder_relative
+        write(journal, data)
+        parent.mkdir()
+        stat = parent.stat()
+        data.setdefault("createdPublicationParents", []).append({
+            "path": folder_relative, "device": stat.st_dev, "inode": stat.st_ino,
+        })
+        del data["pendingCreatedDirectory"]
+        write(journal, data)
+
     try:
+        for relative in exclusive_folders:
+            target = safe(root, relative)
+            missing = [parent for parent in target.parents if root in parent.parents and not parent.exists()]
+            for parent in reversed(missing):
+                create_directory(parent)
+            create_directory(target)
         for relative, checksum in targets.items():
             target = safe(root, relative)
             if target.exists() and not target.is_file():
@@ -480,6 +719,9 @@ def publish(root, stage, source_relatives, *, journal, bindings, profile, run_id
             if current != frozen_sources.get(str(target)):
                 raise ValueError(f"normal target changed during publication: {relative}")
             if relative in exclusive:
+                missing = [parent for parent in target.parents if root in parent.parents and not parent.exists()]
+                for parent in reversed(missing):
+                    create_directory(parent)
                 data["pendingExclusive"] = relative
                 write(journal, data)
                 _replace(safe(stage, relative), target, checksum, data["swapToken"], exclusive=True)
@@ -526,6 +768,7 @@ def publish(root, stage, source_relatives, *, journal, bindings, profile, run_id
             row["state"] = "retired"
             del data["pendingFolderRetirement"]
             write(journal, data)
+        _check_created_directories(root, data)
         if finalizer is not None:
             data["pendingFinalizer"] = list(report_directories)
             write(journal, data)
@@ -536,6 +779,7 @@ def publish(root, stage, source_relatives, *, journal, bindings, profile, run_id
                     path.relative_to(root).as_posix(): metadata.content_sha256(path)
                     for directory in report_roots if directory.exists()
                     for path in directory.rglob("*") if path.is_file()
+                    and not _under_report_exclusion(path.relative_to(root).as_posix(), report_exclusions)
                 }
                 data["after"].update(report_after)
                 data["removed"] = sorted(set(data["removed"]) | (report_before - set(report_after)))
@@ -545,12 +789,15 @@ def publish(root, stage, source_relatives, *, journal, bindings, profile, run_id
         write(journal, data)
         verify(root, journal, allowed_external_roots=allowed_external_roots)
     except Exception as exc:
-        try:
-            _restore(root, data, allowed_external_roots, journal=journal)
-            data["status"] = "rolled-back"
-        except Exception as rollback:
-            data["status"] = "rollback-failed"
-            data["rollbackError"] = str(rollback)
+        if disposable_no_backup:
+            data["status"] = "reset-required"
+        else:
+            try:
+                _restore(root, data, allowed_external_roots, journal=journal)
+                data["status"] = "rolled-back"
+            except Exception as rollback:
+                data["status"] = "rollback-failed"
+                data["rollbackError"] = str(rollback)
         data["error"] = str(exc)
         write(journal, data)
         raise OSError(f"normal publication failed ({data['status']}): {exc}; journal={journal}") from exc

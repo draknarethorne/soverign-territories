@@ -237,11 +237,44 @@ def _released_source_lineage(catalog, source_catalog, moves):
 
 
 def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, policy, archives=None, junk=None,
-          red_snapshot_candidates=None, red_routing_plan=None, released_source_catalog=None):
+          red_snapshot_candidates=None, red_routing_plan=None, released_source_catalog=None,
+          trusted_named_bindings=None, trusted_complete_reclaims=None, trusted_remainder_splits=(),
+          trusted_cast_corrections=()):
     """Stage products; optional released_source_catalog is the caller-verified pre-retirement catalogue."""
     from . import maintenance, derivatives, normal_history
     from .normal_transaction import safe
 
+    if trusted_named_bindings is not None:
+        from . import named_intake
+
+        named_intake.require_cast_correction_coverage(
+            root, catalog, trusted_named_bindings, trusted_cast_corrections,
+        )
+    elif trusted_cast_corrections:
+        raise ValueError("cast corrections require trusted named bindings")
+    split_catalog = None
+    if trusted_remainder_splits:
+        from . import named_intake
+
+        if (profile != "fast" or prepared or junk or released_source_catalog is not None
+                or red_snapshot_candidates is not None or red_routing_plan is not None
+                or trusted_named_bindings is None):
+            raise ValueError("remainder staging requires unprepared FAST selected named recovery")
+        for split in trusted_remainder_splits:
+            names = [
+                name for name, folder in trusted_named_bindings.items()
+                if folder == split["sourceFolder"]
+            ]
+            if len(names) != 1 or names[0] != pathlib.PurePosixPath(split["sourceFolder"]).name:
+                raise ValueError("remainder staging requires an exact same-name trusted folder")
+        asset_plans = named_intake.validate_basic_remainder_assets(root, cfg, trusted_remainder_splits)
+        for split in trusted_remainder_splits:
+            current = asset_plans[split["sourceFolder"]]
+            if any(split.get(key) != value for key, value in current.items()):
+                raise ValueError(f"{split['sourceFolder']}: remainder asset evidence changed since preview")
+        split_catalog = named_intake.staged_remainder_catalog(
+            root, catalog, cfg, trusted_remainder_splits, moves, archives or {},
+        )
     released_lineage = None
     if released_source_catalog is not None:
         if red_snapshot_candidates is not None or red_routing_plan is not None:
@@ -279,13 +312,37 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
     measured = {metadata.photo_id_from_name(photo.name): photo for photo in photos}
     updated_moves = []
     removed = {}
+    split_derivative_sources = set()
+    retained_remainder_transfers = {}
+    if trusted_remainder_splits:
+        removed.update(named_intake.stage_remainder_histories(root, stage_root, trusted_remainder_splits))
+        for split in trusted_remainder_splits:
+            removed.update(derivatives.stage_remainder_split(root, stage_root, split))
+            split_derivative_sources.update(
+                row["source"] for row in (
+                    split["photoPartition"]["keptTrustedPhotos"] + split["photoPartition"]["displacedPhotos"]
+                )
+            )
+            for transfer in (split.get("retainedPlan") or {}).get("transfers", []):
+                if transfer["sourcePhoto"] in retained_remainder_transfers:
+                    raise ValueError("remainder retained preparation repeats a source")
+                retained_remainder_transfers[transfer["sourcePhoto"]] = transfer
 
     def stage_retained(move):
+        from . import seeded_folders
+
+        if seeded_folders.is_direct_named_source(move["source"]):
+            return False
         transfer = retained_preparation.plan_transfer(
-            root, move["source"], move["destination"], generation=stage_root.parent.name,
+            root, move["source"], move["destination"],
+            generation=None if move["source"] in retained_remainder_transfers else stage_root.parent.name,
         )
         if not transfer:
+            if move["source"] in retained_remainder_transfers:
+                raise ValueError(f"{move['source']}: retained preparation disappeared during staging")
             return False
+        if move["source"] in retained_remainder_transfers and transfer != retained_remainder_transfers[move["source"]]:
+            raise ValueError(f"{move['source']}: retained preparation changed since preview")
         retained_preparation.validate_transfers(root, [transfer])
         for artifact in transfer["files"]:
             destination = safe(stage_root, artifact["destination"])
@@ -295,9 +352,15 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
                 raise ValueError(f"retained preparation artifact changed during staging: {artifact['source']}")
         safe(stage_root, transfer["files"][-1]["destination"]).write_bytes(transfer["manifestAfter"].encode("utf-8"))
         safe(stage_root, transfer["detailDestination"]).write_bytes(transfer["detailAfter"].encode("utf-8"))
+        if move["source"] in retained_remainder_transfers:
+            removed.update({artifact["source"]: artifact["sha256"] for artifact in transfer["files"]})
         return True
 
     def retire_derivatives(move):
+        from . import seeded_folders
+
+        if seeded_folders.is_direct_named_source(move["source"]):
+            return
         source = safe(root, move["source"])
         owner = source.parent.parent
         staged_owner = stage_root / owner.relative_to(root)
@@ -344,6 +407,29 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
         checksum = metadata.content_sha256(target)
         if red_catalog is not None and checksum != move["sha256"]:
             raise ValueError(f"red hold source changed during staging: {move['source']}")
+        trusted_vote = move.get("trustedSourceVote")
+        if trusted_vote is not None:
+            source_parts = pathlib.PurePosixPath(move["source"]).parts
+            owner = pathlib.PurePosixPath(move["destination"]).parent.parent.as_posix()
+            if (len(source_parts) not in (3, 4) or source_parts[0] != "Various"
+                    or trusted_named_bindings is None
+                    or trusted_named_bindings.get(source_parts[1]) != owner
+                    or trusted_vote.get("sourceSha256") != move["sha256"]
+                    or trusted_vote.get("measurementSha256") != checksum):
+                raise ValueError(f'{move["photoId"]}: trusted voter staging binding changed')
+        trusted_red = move.get("trustedRedRelease")
+        if trusted_red is not None:
+            source_parts = pathlib.PurePosixPath(move["source"]).parts
+            if (not isinstance(trusted_red, dict)
+                    or set(trusted_red) != {"sourceFolder", "sourceSha256", "measurementSha256", "referenceVersion"}
+                    or len(source_parts) not in (3, 4) or source_parts[0] != "Various"
+                    or trusted_named_bindings is None
+                    or trusted_named_bindings.get(source_parts[1]) != trusted_red["sourceFolder"]
+                    or trusted_red["sourceSha256"] != move["sha256"]
+                    or trusted_red["measurementSha256"] != checksum
+                    or not isinstance(trusted_red["referenceVersion"], str)
+                    or not trusted_red["referenceVersion"]):
+                raise ValueError(f'{move["photoId"]}: trusted red release staging binding changed')
         updated_moves.append({**move, "sha256": checksum})
         if move.get("membershipOnly"):
             if move["source"] != move["destination"] or checksum != move["sha256"]:
@@ -373,7 +459,7 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
             prior = derivatives.load(old_folder)
             if prior["entries"]:
                 derivatives.save(target.parent.parent, prior)
-        if profile == "fast":
+        if profile == "fast" and move["source"] not in split_derivative_sources:
             prior = derivatives.load(target.parent.parent)
             for key, entry in list(prior["entries"].items()):
                 if entry["source"] != target.relative_to(target.parent.parent).as_posix():
@@ -385,7 +471,7 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
                 del prior["entries"][key]
             if derivatives.manifest_path(target.parent.parent).exists():
                 derivatives.save(target.parent.parent, prior)
-        else:
+        elif profile != "fast":
             photo = measured[move["photoId"]]
             _changes, diagnostics = derivatives.maintain(
                 target, photo.box, photo.px, apply=True, faces=photo.faces,
@@ -407,7 +493,33 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
             "photoId": move["photoId"], "native": move["destination"], "sha256": checksum,
             "framing": framing,
         })
-    updated = red_catalog["catalog"] if red_catalog is not None else maintenance._updated_catalog(catalog, updated_moves, policy)
+    updated = red_catalog["catalog"] if red_catalog is not None else maintenance._updated_catalog(
+        split_catalog if split_catalog is not None else catalog, updated_moves, policy,
+    )
+    if trusted_named_bindings is not None:
+        from . import named_intake
+
+        for name, folder in trusted_named_bindings.items():
+            if not any(
+                move.get("trustedNamedIntake") is True
+                and pathlib.PurePosixPath(move["source"]).parts[:2] == ("Various", name)
+                and pathlib.PurePosixPath(move["destination"]).parent.parent.as_posix() == folder
+                for move in moves
+            ):
+                raise ValueError(f"{name}: staged trusted identity lacks a bound source move")
+        named_intake.mark_staged(updated, trusted_named_bindings)
+        for split in trusted_remainder_splits:
+            name = pathlib.PurePosixPath(split["sourceFolder"]).name
+            people = [
+                person for person in updated["people"].values()
+                if person["folder"] == split["sourceFolder"] and not person.get("mergedInto")
+            ]
+            if len(people) != 1:
+                raise ValueError("staged trusted identity is missing or ambiguous after remainder split")
+            people[0]["names"] = {
+                "originalName": name, "currentName": name, "originalSource": "named-intake",
+            }
+        metadata.validate_catalog(updated)
     archived_retirement = False
     for row in archived:
         photo_id = row["photoId"]
@@ -433,8 +545,32 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
                 raise ValueError(f"{photo_id}: released normal admission has no staged membership")
             membership["sourcePersonIds"] = sorted(set(membership.get("sourcePersonIds", ())) | previous)
         metadata.validate_catalog(updated)
+    if trusted_complete_reclaims is not None:
+        if trusted_named_bindings is None:
+            raise ValueError("trusted complete reclaims require named identity bindings")
+        if any(row["destinationFolder"] not in trusted_named_bindings.values() for row in trusted_complete_reclaims):
+            raise ValueError("complete reclaim destination is not a trusted named identity")
+        from . import named_intake
+
+        named_intake.apply_complete_reclaims(updated, trusted_complete_reclaims)
+    if trusted_cast_corrections:
+        from . import named_intake
+
+        if trusted_named_bindings is None or any(
+            trusted_named_bindings.get(row["name"]) != row["folder"] for row in trusted_cast_corrections
+        ):
+            raise ValueError("cast corrections require the same trusted named bindings")
+        history_removed, _exclusive = named_intake.stage_cast_corrections(
+            root, stage_root, updated, cfg, trusted_cast_corrections,
+        )
+        if set(history_removed) & set(removed):
+            raise ValueError("cast correction history overlaps another staged removal")
+        removed.update(history_removed)
     normal_history.stage(
-        root, stage_root, disposed + [move for move in updated_moves if not move.get("membershipOnly")],
+        root, stage_root, disposed + [
+            move for move in updated_moves
+            if not move.get("membershipOnly") and move["source"] not in retained_remainder_transfers
+        ],
         **({"vacated": archives} if archives else {}),
     )
     for move in moves:

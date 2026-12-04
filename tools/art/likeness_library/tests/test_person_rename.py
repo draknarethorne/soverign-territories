@@ -466,6 +466,337 @@ class PersonRenameTests(unittest.TestCase):
         self.catalog.clear()
         self.catalog.update(copy.deepcopy(updated))
 
+    def test_remainder_name_preparation_preserves_identity_and_history_without_writes(self):
+        import base64
+        from tools.art.likeness_library import named_intake
+
+        self.catalog["people"][self.person_id]["protected"] = False
+        self.catalog["photos"]["photo:image_123456"] = {
+            "contentSha256": metadata.content_sha256(self.photo), "protected": False,
+        }
+        original = copy.deepcopy(self.catalog)
+        history = self.history.read_bytes()
+        tree = person_rename.tree_hash(self.folder)
+        plan = named_intake.prepare_remainder_rename(
+            self.root, self.catalog, {}, "Prospects/Old Name", "Generated Name",
+        )
+        self.assertEqual(plan["personId"], self.person_id)
+        self.assertEqual(plan["destinationFolder"], "Prospects/Generated Name")
+        self.assertEqual(plan["names"]["currentName"], "Generated Name")
+        self.assertEqual(plan["names"]["originalSource"], "generated")
+        self.assertEqual(base64.b64decode(plan["history"]["oldHistoryBase64"]), history)
+        self.assertEqual(self.catalog, original)
+        self.assertEqual(person_rename.tree_hash(self.folder), tree)
+        self.assertFalse((self.root / plan["destinationFolder"]).exists())
+        self.history.write_bytes(history + b"changed")
+        errors, _plans = person_rename.validate({"actions": [plan["action"]]}, self.root, self.catalog, {})
+        self.assertTrue(any("changed" in error for error in errors))
+
+    def test_remainder_name_preparation_refuses_protected_or_referenced_identity(self):
+        from tools.art.likeness_library import named_intake
+
+        with self.assertRaisesRegex(ValueError, "protected"):
+            named_intake.prepare_remainder_rename(
+                self.root, self.catalog, {}, "Prospects/Old Name", "Generated Name",
+            )
+        person = self.catalog["people"][self.person_id]
+        person["protected"] = False
+        self.catalog["photos"]["photo:image_123456"] = {
+            "contentSha256": metadata.content_sha256(self.photo), "protected": False,
+        }
+        person["namedIntake"] = {"recordedAt": "2026-10-22T14:00:00Z", "sourceFolder": "Various/Old Name"}
+        with self.assertRaisesRegex(ValueError, "prior trusted-name provenance"):
+            named_intake.prepare_remainder_rename(
+                self.root, self.catalog, {}, "Prospects/Old Name", "Generated Name",
+            )
+        del person["namedIntake"]
+        record = self.catalog["photos"]["photo:image_123456"]
+        record["protected"] = True
+        with self.assertRaisesRegex(ValueError, "protected photo"):
+            named_intake.prepare_remainder_rename(
+                self.root, self.catalog, {}, "Prospects/Old Name", "Generated Name",
+            )
+        record["protected"] = False
+        record["contentSha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "stale photo bytes"):
+            named_intake.prepare_remainder_rename(
+                self.root, self.catalog, {}, "Prospects/Old Name", "Generated Name",
+            )
+        record["contentSha256"] = metadata.content_sha256(self.photo)
+        with self.assertRaisesRegex(ValueError, "workflow-selected"):
+            named_intake.prepare_remainder_rename(
+                self.root, self.catalog, {"photos": {"hero": self.photo.name}},
+                "Prospects/Old Name", "Generated Name",
+            )
+        self.catalog["photos"]["photo:image_999999"] = {
+            "contentSha256": "0" * 64, "protected": False, "membership": {"personId": self.person_id},
+        }
+        with self.assertRaisesRegex(ValueError, "membership outside"):
+            named_intake.prepare_remainder_rename(
+                self.root, self.catalog, {}, "Prospects/Old Name", "Generated Name",
+            )
+        with self.assertRaisesRegex(ValueError, "fixed cast"):
+            named_intake.prepare_remainder_rename(
+                self.root, self.catalog, {}, "Sisters/Slot", "Generated Name",
+            )
+
+    def test_remainder_catalogue_split_preserves_old_identity_and_rebinds_only_supported_photo(self):
+        from tools.art.likeness_library import (
+            derivatives, maintenance, named_intake, normal_products, normal_transaction, retained_preparation,
+        )
+        from tools.art.likeness_library.policy import load_policy
+
+        (self.folder / "head" / "derived.jpg").unlink()
+        (self.folder / "head").rmdir()
+        (self.folder / "empty").rmdir()
+        self.catalog["people"][self.person_id]["protected"] = False
+        review = self.folder / "review" / "old_image_654321.jpg"
+        for photo_id, path, status in (
+            ("photo:image_123456", self.photo, "supported"),
+            ("photo:image_654321", review, "unresolved"),
+        ):
+            self.catalog["photos"][photo_id] = {
+                "contentSha256": metadata.content_sha256(path), "protected": False,
+                "membership": {
+                    "personId": self.person_id, "groupId": None, "status": status, "coreUse": False,
+                    "reason": "existing membership", "referenceVersion": "a" * 64,
+                },
+            }
+        for path in (self.photo, review):
+            preparation = self.root / "_reports" / "fixture-preparation" / path.stem
+            preparation.mkdir(parents=True)
+            (preparation / "original.jpg").write_bytes(path.read_bytes())
+            (preparation / "detail.html").write_text('<body><a href="../original.jpg">Original</a></body>', encoding="utf-8")
+            row = {
+                "source": path.relative_to(self.root).as_posix(), "photoId": metadata.photo_id_from_name(path.name),
+                "sourceSha256": metadata.content_sha256(path), "retained": "original.jpg",
+                "detail": "detail.html", "detailSha256": metadata.content_sha256(preparation / "detail.html"),
+                "processing": {"final": "original"}, "sourceScope": {"matchingDomain": "general"},
+                "outcome": "compared", "variants": {},
+            }
+            retained_preparation.stage_photo(
+                self.root, row["source"], preparation, row, recipe={"id": "fixture"}, storage_mode="full",
+            )
+        derivative_data = {"entries": {}}
+        derivative_paths = {}
+        for path in (self.photo, review):
+            relative = derivatives.relative_target(path, "padded")
+            derivative = self.folder / relative
+            derivative.parent.mkdir(parents=True, exist_ok=True)
+            derivative.write_bytes(b"derivative for " + path.read_bytes())
+            derivative_paths[path] = derivative
+            derivative_data["entries"][relative.as_posix()] = {
+                "source": path.relative_to(self.folder).as_posix(), "sourceSha256": metadata.content_sha256(path),
+                "sha256": metadata.content_sha256(derivative), "box": None,
+                "recipe": derivatives.RECIPE, "sourcePrepared": True,
+            }
+        derivatives.save(self.folder, derivative_data)
+        old_manifest = derivatives.manifest_path(self.folder)
+        old_manifest_bytes = old_manifest.read_bytes()
+        original = copy.deepcopy(self.catalog)
+        plan = named_intake.prepare_remainder_rename(
+            self.root, self.catalog, {}, "Prospects/Old Name", "Generated Name",
+        )
+        kept = {
+            "photoId": "photo:image_123456", "source": "Prospects/Old Name/gallery/old_image_123456.jpg",
+            "sha256": metadata.content_sha256(self.photo),
+        }
+        displaced = {
+            "photoId": "photo:image_654321", "source": "Prospects/Old Name/review/old_image_654321.jpg",
+            "destination": "Prospects/Generated Name/review/old_image_654321.jpg",
+            "sha256": metadata.content_sha256(review),
+        }
+        plan["photoPartition"] = {
+            "keptTrustedPhotos": [kept], "displacedPhotos": [displaced], "otherDispositions": [],
+        }
+        plan.update(named_intake.validate_basic_remainder_assets(self.root, {}, [plan])["Prospects/Old Name"])
+        retained_detail = self.root / pathlib.PurePosixPath(plan["retainedPlan"]["transfers"][0]["detailSource"])
+        prior_detail = retained_detail.read_bytes()
+        retained_detail.write_bytes(b"edited")
+        with self.assertRaisesRegex(ValueError, "retained preparation is stale"):
+            named_intake.validate_basic_remainder_assets(self.root, {}, [plan])
+        retained_detail.write_bytes(prior_detail)
+        unowned_processing = retained_detail.parent / "unowned.txt"
+        unowned_processing.write_bytes(b"unowned")
+        with self.assertRaisesRegex(ValueError, "untracked files"):
+            named_intake.validate_basic_remainder_assets(self.root, {}, [plan])
+        unowned_processing.unlink()
+        external_index = self.root / "_processing" / "Prospects" / "Former Owner" / ".normal-history.json"
+        external_index.parent.mkdir(parents=True)
+        external_index.write_text(json.dumps({
+            "formatVersion": 1, "entries": {"former": {"current": review.relative_to(self.root).as_posix()}},
+        }), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "external historical evidence"):
+            named_intake.validate_basic_remainder_assets(self.root, {}, [plan])
+        external_index.unlink()
+        derivative_paths[review].write_bytes(b"edited")
+        with self.assertRaisesRegex(ValueError, "Stale or edited maintained"):
+            named_intake.validate_basic_remainder_assets(self.root, {}, [plan])
+        derivative_paths[review].write_bytes(b"derivative for review")
+        unmanaged = derivative_paths[review].parent / "unmanaged.png"
+        unmanaged.write_bytes(b"unmanaged")
+        with self.assertRaisesRegex(ValueError, "unsupported auxiliary file"):
+            named_intake.validate_basic_remainder_assets(self.root, {}, [plan])
+        unmanaged.unlink()
+        moves = [
+            {**kept, "destination": kept["source"], "membershipOnly": True, "preparationOnly": True,
+             "normalAdmission": True, "reason": "individually supported trusted photo",
+             "referenceVersion": "b" * 64},
+            displaced,
+        ]
+        staged = named_intake.staged_remainder_catalog(self.root, self.catalog, {}, [plan], moves, {})
+        updated = maintenance._updated_catalog(staged, moves, load_policy())
+        old = updated["people"][self.person_id]
+        self.assertEqual(old["folder"], "Prospects/Generated Name")
+        self.assertEqual(old["names"]["originalSource"], "generated")
+        self.assertEqual(updated["photos"]["photo:image_654321"]["membership"],
+                         original["photos"]["photo:image_654321"]["membership"])
+        trusted = updated["photos"]["photo:image_123456"]["membership"]
+        self.assertNotEqual(trusted["personId"], self.person_id)
+        self.assertEqual(updated["people"][trusted["personId"]]["folder"], "Prospects/Old Name")
+        self.assertIn(self.person_id, trusted["sourcePersonIds"])
+        self.assertEqual(self.catalog, original)
+        incomplete = copy.deepcopy(plan)
+        incomplete["photoPartition"]["displacedPhotos"] = []
+        with self.assertRaisesRegex(ValueError, "exact original inventory"):
+            named_intake.staged_remainder_catalog(self.root, self.catalog, {}, [incomplete], moves, {})
+        self.assertEqual(self.catalog, original)
+
+        arrival = self.root / "Various" / "Old Name" / "gallery" / "facebook_1_314159.jpg"
+        arrival.parent.mkdir(parents=True)
+        arrival.write_bytes(b"trusted incoming")
+        trusted_move = {
+            "photoId": "photo:image_314159", "source": arrival.relative_to(self.root).as_posix(),
+            "destination": "Prospects/Old Name/gallery/old_image_314159.jpg",
+            "sha256": metadata.content_sha256(arrival), "normalAdmission": True,
+            "trustedNamedIntake": True, "referenceVersion": "b" * 64,
+            "reason": "explicit trusted source",
+        }
+        stage = self.root / "_reports" / "run" / "stage"
+        _published, staged_catalog, removed = normal_products.stage(
+            self.root, stage, moves + [trusted_move], None, profile="fast", photos=[], cfg={},
+            catalog=self.catalog, policy=load_policy(), trusted_named_bindings={"Old Name": "Prospects/Old Name"},
+            trusted_remainder_splits=[plan],
+        )
+        self.assertEqual(staged_catalog["people"][self.person_id]["folder"], "Prospects/Generated Name")
+        new_id = staged_catalog["photos"]["photo:image_123456"]["membership"]["personId"]
+        self.assertEqual(staged_catalog["people"][new_id]["names"]["originalSource"], "named-intake")
+        self.assertEqual((stage / "Prospects" / "Generated Name" / "review" / review.name).read_bytes(), b"review")
+        generated_owner = stage / "Prospects" / "Generated Name"
+        moved_derivative = generated_owner / derivatives.relative_target(review, "padded")
+        self.assertEqual(moved_derivative.read_bytes(), derivative_paths[review].read_bytes())
+        self.assertEqual(len(derivatives.load(generated_owner)["entries"]), 1)
+        self.assertEqual(len(derivatives.load(stage / "Prospects" / "Old Name")["entries"]), 1)
+        retained_transfer = plan["retainedPlan"]["transfers"][0]
+        self.assertIsNotNone(retained_preparation.verify_link(stage, displaced["destination"], displaced["photoId"]))
+        self.assertIn(b"2026-10-10 arrived", (stage / "Prospects" / "Generated Name" / "gallery" / "z_generated_name.txt").read_bytes())
+        self.assertEqual((stage / "Prospects" / "Old Name" / "gallery" / "z_old_name.txt").read_bytes(),
+                         b"name: Old Name\n")
+        self.assertIn("Prospects/Old Name/gallery/z_old_name.txt", removed)
+        self.assertEqual(self.history.read_bytes(), b"name: Old Name\r\nroles: hero\r\n2026-10-10 arrived\r\n")
+        self.assertEqual(self.catalog, original)
+
+        catalog_path = self.root / ".likeness-library.json"
+        metadata.save_catalog(self.catalog, catalog_path)
+        prior_catalog = catalog_path.read_bytes()
+        all_moves = moves + [trusted_move]
+        sources = {move["source"] for move in all_moves} | set(removed) | {catalog_path.name}
+        expected = {relative: metadata.content_sha256(self.root / relative) for relative in sources}
+        exclusive = [
+            displaced["destination"],
+            "Prospects/Generated Name/gallery/z_generated_name.txt",
+            trusted_move["destination"],
+            derivatives.manifest_path(generated_owner).relative_to(stage).as_posix(),
+            moved_derivative.relative_to(stage).as_posix(),
+        ] + [row["destination"] for row in retained_transfer["files"]]
+        journal = stage.parent / "publication-journal.json"
+        normal_transaction.publish(
+            self.root, stage, sorted(sources), journal=journal, bindings={}, profile="fast",
+            run_id="split-fixture", expected_sources=expected, exclusive_targets=exclusive,
+            exclusive_directories=["Prospects/Generated Name", plan["retainedPlan"]["destinationOwner"]],
+        )
+        normal_transaction.verify(self.root, journal)
+        self.assertEqual((self.root / displaced["destination"]).read_bytes(), b"review")
+        self.assertFalse(derivative_paths[review].exists())
+        self.assertTrue(derivative_paths[self.photo].exists())
+        self.assertIsNotNone(retained_preparation.verify_link(self.root, displaced["destination"], displaced["photoId"]))
+        self.assertIsNotNone(retained_preparation.verify_link(self.root, kept["source"], kept["photoId"]))
+        self.assertFalse(review.exists())
+        self.assertFalse(arrival.exists())
+        self.assertEqual(metadata.load_catalog(catalog_path)["people"][self.person_id]["folder"],
+                         "Prospects/Generated Name")
+        manual = self.root / "Prospects" / "Generated Name" / "review" / "manual-note.txt"
+        manual.write_text("new user content", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "unexpected created-directory content"):
+            normal_transaction.recover(self.root, journal, apply=True)
+        self.assertEqual(manual.read_text(encoding="utf-8"), "new user content")
+        self.assertEqual(metadata.load_catalog(catalog_path)["people"][self.person_id]["folder"],
+                         "Prospects/Generated Name")
+        manual.unlink()
+        normal_transaction.recover(self.root, journal, apply=True)
+        self.assertEqual(catalog_path.read_bytes(), prior_catalog)
+        self.assertEqual(review.read_bytes(), b"review")
+        self.assertEqual(arrival.read_bytes(), b"trusted incoming")
+        self.assertEqual(old_manifest.read_bytes(), old_manifest_bytes)
+        self.assertEqual(derivative_paths[review].read_bytes(), b"derivative for review")
+        self.assertIsNotNone(retained_preparation.verify_link(self.root, displaced["source"], displaced["photoId"]))
+        self.assertIsNotNone(retained_preparation.verify_link(self.root, kept["source"], kept["photoId"]))
+        self.assertEqual(self.history.read_bytes(), b"name: Old Name\r\nroles: hero\r\n2026-10-10 arrived\r\n")
+        for relative in exclusive:
+            self.assertFalse((self.root / relative).exists())
+        self.assertFalse((self.root / "Prospects" / "Generated Name").exists())
+
+    def test_remainder_name_generation_reserves_new_trusted_names(self):
+        from tools.art.likeness_library import named_intake
+
+        api = mock.Mock()
+        api.invent_name.return_value = "Fresh Name"
+        with mock.patch.object(named_intake, "prepare_remainder_rename", return_value={"sourceFolder": "Prospects/Old Name"}):
+            report = named_intake.prepare_remainder_renames(
+                self.root, self.catalog, {}, api, [{"sourceFolder": "Prospects/Old Name"}], [],
+                reserved_names=["Another Trusted Name"],
+            )
+        self.assertEqual(len(report["prepared"]), 1)
+        self.assertIn("Another Trusted Name", api.invent_name.call_args.args[1])
+
+    def test_basic_remainder_staging_refuses_unaccounted_assets_and_processing_history(self):
+        from tools.art.likeness_library import named_intake, retained_preparation
+
+        self.catalog["people"][self.person_id]["protected"] = False
+        self.catalog["photos"]["photo:image_123456"] = {
+            "contentSha256": metadata.content_sha256(self.photo), "protected": False,
+        }
+        plan = named_intake.prepare_remainder_rename(
+            self.root, self.catalog, {}, "Prospects/Old Name", "Generated Name",
+        )
+        plan["photoPartition"] = {
+            "keptTrustedPhotos": [{
+                "photoId": "photo:image_123456", "source": self.photo.relative_to(self.root).as_posix(),
+            }],
+            "displacedPhotos": [{
+                "photoId": "photo:image_654321",
+                "source": (self.folder / "review" / "old_image_654321.jpg").relative_to(self.root).as_posix(),
+            }],
+            "otherDispositions": [],
+        }
+        with self.assertRaisesRegex(ValueError, "unsupported auxiliary directory"):
+            named_intake.validate_basic_remainder_assets(self.root, {}, [plan])
+        (self.folder / "head" / "derived.jpg").unlink()
+        (self.folder / "head").rmdir()
+        (self.folder / "empty").rmdir()
+        named_intake.validate_basic_remainder_assets(self.root, {}, [plan])
+        extra = self.folder / "gallery" / "notes.txt"
+        extra.write_text("unaccounted", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "unsupported auxiliary file"):
+            named_intake.validate_basic_remainder_assets(self.root, {}, [plan])
+        extra.unlink()
+        processing = self.root / pathlib.PurePosixPath(retained_preparation._processing_prefix(self.root, {}))
+        processing = processing / "Prospects" / "Old Name"
+        processing.mkdir(parents=True)
+        (processing / ".normal-history.json").write_text("{}", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "historical, unowned or missing files"):
+            named_intake.validate_basic_remainder_assets(self.root, {}, [plan])
+
     def prepare_cast_snapshot(self):
         cast = self.root / "Sisters" / "Draknisa"
         cast.parent.mkdir()

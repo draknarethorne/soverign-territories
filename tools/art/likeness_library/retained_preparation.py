@@ -179,7 +179,7 @@ def _thumbnails(row):
             for field in ("path", "padded") if field in record and "thumbnail" in record}
 
 
-def _detail_navigation(root, current, detail, domain, *, include_gallery_navigation=False):
+def _detail_navigation(root, current, detail, domain, *, photo_id=None, include_gallery_navigation=False):
     """Link only existing local views; derivative manifest is the availability proof."""
     from . import derivatives
 
@@ -210,6 +210,8 @@ def _detail_navigation(root, current, detail, domain, *, include_gallery_navigat
     for label, path in links:
         href = quote(os.path.relpath(path, target.parent).replace(os.sep, "/"), safe="/._-")
         anchors.append(f'<a href="{html.escape(href, quote=True)}">{html.escape(label)}</a>')
+    if photo_id:
+        anchors.append(f'<span>Current photo ID: {html.escape(photo_id)}</span>')
     return '<nav class="retained-navigation" aria-label="Retained intake navigation">' + " · ".join(anchors) + "</nav>"
 
 
@@ -226,8 +228,10 @@ def refresh_detail(root, current_photo, photo_id=None, *, include_gallery_naviga
     text = re.sub(r"(?i)matching (?:is |has )?not (?:been )?run", "recipe comparison predates publication", text)
     text = text.replace("Sidecar comparisons only · No library changes",
                         "Retained recipe evidence · Current native publication linked above")
+    text = text.replace("Photo ID: ", "Source photo ID: ", 1)
     navigation = _detail_navigation(
         root, data["current"], data["detail"], data["domain"],
+        photo_id=data["photoId"],
         include_gallery_navigation=include_gallery_navigation,
     )
     if '<nav class="retained-navigation"' in text:
@@ -362,7 +366,9 @@ def stage_photo(root, destination, preparation_root, preparation_row, *, recipe,
     text = re.sub(r"(?i)matching (?:is |has )?not (?:been )?run", "recipe comparison predates publication", text)
     text = text.replace("Sidecar comparisons only · No library changes",
                         "Retained recipe evidence · Current native publication linked above")
-    navigation = _detail_navigation(root, destination, detail_relative, domain)
+    text = text.replace("Photo ID: ", "Source photo ID: ", 1)
+    current_photo_id = metadata.photo_id_from_name(native.name) or row.get("photoId")
+    navigation = _detail_navigation(root, destination, detail_relative, domain, photo_id=current_photo_id)
     text = re.sub(r"(<body[^>]*>)", lambda match: match[1] + navigation, text, count=1)
     if detail_relative in payloads:
         raise ValueError("detail collides with retained variant")
@@ -370,7 +376,7 @@ def stage_photo(root, destination, preparation_root, preparation_row, *, recipe,
     data = {
         "formatVersion": LEAN_VERSION if shared else FULL_VERSION, "sourceSha256": source_hash, "setKey": set_key,
         "original": original_relative, "current": destination, "currentSha256": native_hash,
-        "photoId": metadata.photo_id_from_name(native.name) or row.get("photoId"),
+        "photoId": current_photo_id,
         "domain": domain, "recipe": recipe,
         "selected": selected, "detail": detail_relative, "detailSourceSha256": row["detailSha256"],
         "artifactMap": artifact_map, "omitted": omitted,
@@ -688,9 +694,10 @@ def plan_transfer(root, source, destination, *, generation=None):
         updated["artifactMap"][key] = moved(relative)
     detail_before = _safe(root, data["detail"]).read_text(encoding="utf-8")
     detail_after = _retarget_native(detail_before, root, source, destination, data["detail"], updated["detail"])
+    detail_after = detail_after.replace("Photo ID: ", "Source photo ID: ", 1)
     detail_after = re.sub(
         r'<nav class="retained-navigation".*?</nav>',
-        _detail_navigation(root, destination, updated["detail"], data["domain"]),
+        _detail_navigation(root, destination, updated["detail"], data["domain"], photo_id=updated["photoId"]),
         detail_after, count=1, flags=re.S,
     )
     for entry in updated["artifacts"]:
@@ -766,6 +773,74 @@ def owned_files(root, current_photo, photo_id=None):
         raise ValueError("cannot inventory stale or invalid retained preparation")
     transfer = plan_transfer(root, current, current)
     return [{"path": row["source"], "sha256": row["sha256"]} for row in transfer["files"]]
+
+
+def plan_remainder_split(root, cfg, split):
+    """Partition active retained sets only; historical or unowned evidence stays held."""
+    from .normal_history import INDEX
+
+    root = pathlib.Path(root).resolve()
+    if _processing_prefix(root, cfg) != _processing_prefix(root):
+        raise ValueError("configured processing root differs from retained preparation")
+    owner = _processing_prefix(root, cfg) + "/" + split["sourceFolder"]
+    directory = _safe(root, owner)
+    if not directory.exists():
+        return None
+    if not directory.is_dir():
+        raise ValueError(f"{owner}: retained preparation owner is not a directory")
+    if (directory / INDEX).exists():
+        raise ValueError(f"{owner}: retained preparation has historical, unowned or missing files")
+    partition = split["photoPartition"]
+    known, transfers = {}, []
+    for row in partition["keptTrustedPhotos"] + partition["displacedPhotos"]:
+        source = row["source"]
+        if not claims_photo(root, source):
+            continue
+        files = owned_files(root, source, row["photoId"])
+        for item in files:
+            if item["path"] in known and known[item["path"]] != item["sha256"]:
+                raise ValueError(f"{item['path']}: conflicting retained preparation ownership")
+            known[item["path"]] = item["sha256"]
+        if row in partition["displacedPhotos"]:
+            transfer = plan_transfer(root, source, row["destination"])
+            if transfer is None:
+                raise ValueError(f"{source}: retained preparation disappeared during split planning")
+            transfers.append(transfer)
+    for source in partition["otherDispositions"]:
+        if claims_photo(root, source):
+            raise ValueError(f"{source}: outgoing retained history needs separate reconciliation")
+    actual = set()
+    for path in directory.rglob("*"):
+        relative = path.relative_to(root).as_posix()
+        _safe(root, relative)
+        if path.is_file():
+            actual.add(relative)
+        elif not path.is_dir():
+            raise ValueError(f"{relative}: unsupported retained preparation entry")
+    if actual != set(known):
+        raise ValueError(f"{owner}: retained preparation has historical, unowned or missing files")
+    if transfers:
+        validate_transfers(root, transfers)
+        transferred_sources = {transfer["sourcePhoto"] for transfer in transfers}
+        processing = _safe(root, _processing_prefix(root, cfg))
+        for index in processing.rglob(INDEX):
+            _safe(root, index.relative_to(root).as_posix())
+            data = json.loads(index.read_text(encoding="utf-8"))
+            if not isinstance(data, dict) or not isinstance(data.get("entries"), dict):
+                raise ValueError(f"{index}: malformed normal native-history index")
+            for entry in data["entries"].values():
+                if not isinstance(entry, dict):
+                    raise ValueError(f"{index}: malformed normal native-history entry")
+                if entry.get("current") in transferred_sources:
+                    raise ValueError(f"{index}: transferred photo has external historical evidence")
+    target_owner = _processing_prefix(root, cfg) + "/" + split["destinationFolder"]
+    if transfers and _safe(root, target_owner).exists():
+        raise ValueError(f"{target_owner}: retained preparation destination owner already exists")
+    return {
+        "owner": owner, "destinationOwner": target_owner,
+        "files": [{"path": path, "sha256": checksum} for path, checksum in sorted(known.items())],
+        "transfers": sorted(transfers, key=lambda row: row["sourcePhoto"]),
+    }
 
 
 def execute_transfer(root, transfer, *, reverse=False):

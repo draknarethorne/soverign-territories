@@ -2,11 +2,12 @@
 
 **Status:** holding (Oct 30 scheduling; tested transactions retained, broader scenario acceptance open)
 
-**Nov 21 scoped precedence:** a red workflow-selected member can be released
-under the user's [future cleanup direction](2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning),
-with a valid higher-scoring replacement and a recoverable selection update.
-The older general workflow constraint remains outside that scope; this does
-not authorize unrelated action UAT or settle an active undo.
+**Dec 2 precedence:** the prior scoped
+[red cleanup](_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning)
+is historical Sandbox evidence. The
+[current design](../design/likeness-processing.md) retains workflow
+selections and durable trusted protection; normal follow-up audit does not
+move members. This does not authorize action UAT or settle an active undo.
 
 **Stream placement:** only actions needed for M3 accepted selections may be
 selected/transferred through the
@@ -50,7 +51,7 @@ sketch, defines the unified `actions` payload.
 Before A2 ask what whole-person rejection should mean; don't invent it from
 photo rejection. Before protected unlock implementation, layout L6 must settle
 whether relocking retains, disables or cancels staged actions.
-Before A9 ask whether explicit core exclusion needs a separate control after
+Before A13 decide whether explicit core exclusion needs a separate control after
 explaining anchor/protection behavior. Production remains a separate gate.
 
 ## Scope
@@ -194,10 +195,12 @@ from the similarly named photo action.
   the preserved exploration below supplies rationale, not a competing task list.
   Broader art-authoring remains future scope, not silently approved here.
   A7 keeps manual-action execution UX; render requests use a distinct manifest.
-- [ ] **P2 either** A9 Inventory explicit core-membership choices alongside
+- [ ] **P2 either** A13 Inventory explicit core-membership choices alongside
   approval, anchors and protection. Explain existing behavior and decide
   whether a separate manual core exclusion/override is needed; do not use
   protection as an undocumented substitute or imply the requested UI exists.
+  Renumbered from the second A9 to distinguish the already delivered
+  registered-photo Junk task above; this work remains open.
 - [ ] **P2 either** A10 Review action-file intake and completed-batch filing.
   The browser currently downloads to its normal location; the user manually
   placed the Draknisa export in the sandbox's `_actions` directory. Explore

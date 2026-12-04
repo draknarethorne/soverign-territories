@@ -3,36 +3,6 @@
 Current runbook for source photos, retained preparation, maintained derivatives,
 backups and selected workflow inputs. Use the guarded commands, not manual
 deletion or folder moves, when a photo has catalogue decisions or retained sets.
-The old likeness face-model headshot provider is disabled. Independent
-originals framing requires `--no-headshots`; an explicitly supplied face
-provider is separate. This does not authorize changes to source libraries.
-
-## Create a clean Universe
-
-The parent must be an existing directory named `Sovereign Territories
-Universes`; each name must be new. Select one library type: `female`, `male`,
-`creature` or `artist`. For a populated Universe the source must contain
-folders, not loose top-level files. Source folders and their contents are
-copied unchanged into the new `Working\Intake`. The creator does not interpret
-names or `z_` files, deduplicate, process images, assign identities or touch
-the source. It refuses linked inputs and overlapping Production or main
-Sandbox roots.
-
-Preview first and supply its `planSha256` to apply:
-
-```bat
-bin\universe-create.cmd --parent "B:\Sovereign Territories Universes" --name NAME --library-type female --source "B:\Most Wanted" --dry-run
-bin\universe-create.cmd --parent "B:\Sovereign Territories Universes" --name NAME --library-type female --source "B:\Most Wanted" --apply --sha256 PREVIEW_SHA256
-bin\universe-create.cmd --parent "B:\Sovereign Territories Universes" --name NAME --check
-```
-
-Omit `--source` in both preview and apply to create an empty Universe. The
-check verifies the creation receipt and copied bytes; later manual additions
-are reported separately and are permitted. A partial failure leaves the
-incomplete new directory in place for inspection and fails explicitly; the
-tool never overwrites it or automatically deletes it. A changed source
-requires a new preview. Creation does not start intake or authorize a
-Production change.
 
 ## Choose the right flow
 
@@ -40,7 +10,16 @@ Production change.
 | --- | --- | --- |
 | Inspect crop/erase candidates without changing sources | `bin\prepare-images.cmd` | Sandbox sidecars; v20 recommended sequence, no identity assignment |
 | Start the selected clean Production rehearsal | `bin\sandbox-baseline.cmd --root WORKING --dry-run` | Guarded Production -> verified/refreshed Source -> clean Working, with explicit no-history reset. Preview, run-ID apply and baseline check; whole-library SIMPLE composition has separate acceptance |
+| Clone a full library into a disposable universe | `bin\universe-sandbox.cmd --name ID --mode snapshot --snapshot-source production\|working --disposable-no-backup` | Preview binds a read-only Production or main Working source. Apply requires the printed `--snapshot-sha256`; check verifies the copied inventory. Reports and backup/archive history are not copied; rebuild viewers. |
+| Create a selective universe from current rebased Sandbox state | `bin\universe-sandbox.cmd --name ID --mode current --seed CATEGORY/Name [--seed CATEGORY/Name ...] [--rival-band green]` | Reset-only copy; source Working is unchanged. Only normal single-face-quality Gallery photos vote in centroids. Candidate folders with any missing or ineligible measurement are copied and flagged as unscored holds, not treated as non-rivals. Binds selected trees, catalogue dependencies, sealed preparation/cache, retained-processing links and filtered Sandbox-local cast selections. Preview is read-only; apply requires its printed `--snapshot-sha256`; check verifies the bound copy and retained links. Unsupported metadata still stops explicitly. |
 | Reassess the verified clean whole-library baseline | `bin\normal-rebase.cmd --root WORKING --profile lean --run-id RUN --dry-run` | Stable SIMPLE preparation/manifest preview, same-run apply and output check; no experimental merges/appearances. Reuse an active job and its preparation, not another reset |
+| Inspect pending trusted named folders | `bin\normal-rebase.cmd --root WORKING --named-intake-preview [--named-folder NAME ...]` | Sandbox-only, read-only ID and SHA-256 evidence, including conflicts with unselected named folders; not an intake, identity decision or rebase apply plan |
+| Inventory selected recovery measurements | `bin\library.cmd --root WORKING --named-recovery-measure-preview --named-folder NAME [--named-folder NAME ...]` | Experimental, read-only Sandbox source scope, hashes and byte counts. Automatic cast binding needs current raw measurements first; missing evidence or unresolved collisions can stop inventory. |
+| Inspect selected named recovery evidence | `bin\library.cmd --root WORKING --named-recovery-preview --named-folder NAME [--named-folder NAME ...]` | Experimental Sandbox-only matching evidence; requires a local catalogue and current source/model-bound cached measurements for every selected source and rival. Guarded archives include exact copies and a catalogue-bound displaced native whose verified retained original is the incoming source. Unverified different-byte collisions, protected/grouped membership and other conflicts still hold. An ID alone does not establish that different bytes are the same photo. Archive paths in this unbound preview are illustrative. No preparation, bound apply or publication occurs. |
+| Bind and review selected recovery | `bin\library.cmd --root WORKING --profile lean --run-id RUN --named-recovery-bind --named-folder NAME [--cache CACHE]` | Experimental Sandbox-only scoped plan; FULL/LEAN prepare all unretained sources in the measurement scope and write separate measurement evidence. FAST skips preparation. Review moves, holds and archives before applying. |
+| Resume a selected recovery binding | `bin\library.cmd --root WORKING --profile lean --run-id RUN --named-recovery-bind-resume --named-folder NAME [--cache CACHE]` | Resumes bound per-image preparation checkpoints or reuses complete origin-sealed preparation after verification. Measurements restart; existing measurement output requires inspection. |
+| Apply/check or recover bound recovery | `bin\library.cmd --root WORKING --profile lean --run-id RUN --named-recovery-apply --named-folder NAME [--cache CACHE]` | Experimental Sandbox-only publication; the exact preview, profile, selection, cache and policy must match. Check and recovery use the bound run, not folder/cache arguments. Installed and human acceptance remain separate. |
+| Preview a trusted named experiment | `bin\normal-rebase.cmd --root WORKING --profile lean --run-id RUN --fresh-source-release --trusted-named-intake --dry-run` | Sandbox-only; review source/version dispositions, rival routing and complete-reclaim proposals before a bound apply. `--skip-joint-diagnostic` defers deep blocked-case regrouping in a preview, but does not permit a blocked apply. Unresolved name collisions and human review remain open |
 | Prepare immutable inputs through the legacy retained-cast flow | `bin\sandbox-rebase.cmd` | Existing historical flow, not the selected SIMPLE clean-start sequence |
 | Observe/resume a legacy sandbox rebase | `bin\rebase-flow.cmd` | Existing timing/recovery orchestration; not proof of strict Source refresh or the stable SIMPLE composition |
 | Maintain names/derivatives and refresh galleries without matching | `bin\people-gallery.cmd` | Preview/check/apply with backup and action-undo guards |
@@ -57,6 +36,154 @@ included in the new test. Reuse Source only after proving it matches the
 selected Production baseline; refresh it through verified staging otherwise.
 Normal incoming-ID/replacement behavior remains a separate flow and live
 acceptance gate; it does not make old experimental Working authoritative.
+For ordinary `Various\gallery` intake, matching considers eligible existing
+identities before forming a new group. A clear match may join an existing
+Gallery; a close rival can require review instead. These are policy-gated
+matching outcomes, not proof of identity.
+
+For experimental selected recovery and trusted SIMPLE rebase, a known-person
+set may contain fresh files directly in `Various\<Name>`, in
+`Various\<Name>\gallery`, or in both; `review` remains supported. Direct
+files are fresh arrivals, not retained preparation. Existing-person prefixes
+in filenames do not establish identity: normalized IDs and exact bytes still
+undergo collision and source checks. The legacy `seed` command only reads
+the `gallery` and `review` subfolders.
+
+For experimental selected recovery, inventory first where evidence permits, then use
+`bin\library.cmd --root WORKING --named-recovery-measure --named-folder NAME --run-id RUN`
+(repeat `--named-folder` for each selected folder). This runs local inference
+for missing or stale measurements and writes a separate cache at the configured
+Working reports root under `runs\normal-named-intake-RUN-measurements.json`;
+it never overwrites a completed cache or changes the original cache. It does not
+perform FULL/LEAN image preparation, qualify rivals or publish assignments.
+The inventory separately counts unretained measurement sources and their
+original bytes; this is a scope estimate, not a prepared-output size or
+permission to prepare the entire library.
+After each 128 newly inferred sources it atomically replaces a separate
+run-bound checkpoint beside the final cache. With no other writer, resume
+an interrupted inference using
+`--named-recovery-measure-resume --run-id RUN` and the same root and policy;
+do not pass a folder or cache override. Resume rechecks the full inventory,
+catalogue, original source cache, model, policy, configuration and code before
+reusing checkpoint evidence. Work since the last checkpoint is repeated;
+if no checkpoint was reached, start a new run. Preserve any interrupted
+`.partial` files. The final cache is published atomically without replacing
+an existing file; if interrupted before publication, resume from the last
+checkpoint. If a final cache already exists, preserve it and check it.
+Automatic cast pre-binding first measures old Gallery and supplied originals;
+that preliminary work is not checkpointed until assessment and classification
+complete, so interruption there can repeat it. Later checkpoint cadence and
+real-library throughput have not been measured.
+Use `--named-recovery-measure-check --run-id RUN` with the same root and policy
+to recheck its bindings without inference or writes. Then pass the printed
+cache path as `--cache CACHE` to `--named-recovery-preview` with the same
+folder selection and policy. That later preview can still refuse unqualified
+rivals or unresolved collisions; none of these commands applies recovery.
+
+For an explicitly authorized Sandbox recovery experiment, ensure there is no
+other writer and inspect the bound preview before applying. Use a new safe
+run ID for `--named-recovery-bind`; repeat every selected `--named-folder`
+and the same cache and policy on `--named-recovery-apply`. Add
+`--sandbox-apply-draft` only when explicitly authorizing draft policy for
+that Sandbox apply. Check with `--named-recovery-check` and the same root,
+run ID and policy. `--named-recovery-recover` previews rollback;
+`--named-recovery-recover-apply` executes it for recoverable runs. For an
+explicitly disposable LEAN/FAST experiment, repeat `--disposable-no-backup`
+on bind and apply instead: it skips the transaction backup, and a failed or
+interrupted publication requires a clean Sandbox reset, not rollback.
+Preparation and duplicate-archive copies still remain. FULL does not support
+this option. For an explicit differently named fixed cast slot, add
+`--cast-slot "PERSON=Sisters/SLOT"` (or `Angels/SLOT`) to bind and apply;
+repeat it for multiple selected names and on a binding resume. This is
+Sandbox-only. The slot key stays fixed, and unresolved old members,
+protections or name collisions can hold publication. Both selected intake and
+trusted rebase can instead select a uniquely best-supported differently named
+slot from at least two independently sourced supplied Gallery photos against
+old, independent Gallery evidence. Exact ties, unavailable rivals, conflicting
+slot claims and protections prevent automatic selection. Close rivals remain
+visible: name selection does not bypass photo-level admission or review gates.
+The preliminary selection scores source-original pixels in every profile;
+FULL/LEAN then assess prepared pixels through their usual gates. This is
+fixture evidence, not installed or human acceptance. After reviewing
+plausible or unavailable cast evidence, `--cast-slot "PERSON=NEW"` records
+an explicit new-person decision without overriding photo or duplicate holds.
+For a pending viewer-finalizer
+journal, shared recovery proceeds only if every report file in its recorded
+directories exactly matches the pre-publication snapshot. Changed, missing
+or new report files are refused; preserve partial outputs and the journal for
+inspection. This check is not a concurrent-writer lock. Specify the same explicit `--profile lean`, `full` or `fast`
+throughout. FULL/LEAN bind performs real preparation and local inference for
+the measurement population, including unretained rival Gallery and Review
+sources; it also measures original pixels for unchanged viewers. Check the
+inventory and available space first. Preparation outputs and the separate
+native measurement cache remain under the Sandbox reports root; originals
+and the source cache are not changed by binding. If binding stops before the
+native cache is written, `--named-recovery-bind-resume` with the same root,
+run ID and profile can resume per-image preparation from a recorded start
+binding or verify and reuse complete origin-sealed preparation. Repeat the
+selected folders and any cache or policy overrides. A new start binding
+records the source inventory, catalogue, cache, policy, configuration,
+recipe, Python distribution versions, actual local preparation-model hashes
+and non-test tool implementation hashes. Changed bindings are rejected;
+older incomplete runs without this binding cannot resume. Incomplete
+preparation also requires its original origin-start record; an interruption
+before that record is written cannot be resumed. It reassesses current state
+and repeats inference, not partial inference. A changed manifest or artifact
+is rejected. An unsealed completed
+preparation output, existing native cache or completed preview cannot use
+this continuation; preserve the evidence and inspect it or start a new run.
+The separate raw-measurement resume described above does not resume
+native binding. FAST does not prepare images. Snapshot rechecking is not a
+concurrency lock, and real-library throughput is unmeasured. A successful
+check is not browser or human identity/crop acceptance. Production remains
+separate. Unresolved fixed-cast member dispositions and name collisions
+remain held.
+If an existing same-name identity contains assessed photos that do not qualify
+for that trusted identity, selected preview lists them in `sameNameRemainders`.
+An experimental FAST bound preview can propose a generated-name split for a
+non-cast identity only when its original photos, name history and catalogue
+memberships can be partitioned and its assets are supported. The old person ID
+and remaining photos move to the generated name; individually supported photos
+and the incoming trusted photos retain the trusted name. Preview assesses
+incoming photos independently. An experimental selected FAST fixture can route
+a clear rival or hold an ambiguous photo outside the trusted core when each
+asserted identity retains a supported core and protections permit it.
+Publication remains blocked when that core is unavailable or a protected
+hold requires review; other decisions are provisional in the blocked case.
+Trusted rebase reassesses supplied photos and recovery proposals after settlement;
+it can route a clear rival or hold ambiguity outside the core when the final
+evidence and protections permit. Missing rival cores, lost source support or
+changed recovery destinations block publication. FAST fixtures cover this
+rebase path; selected FULL and LEAN fixtures also cover rival routing and
+ambiguous holds with real preparation and recovery. Direct files under a
+named folder also have FAST fixture coverage for rival and Review routing,
+publication and recovery in selected intake, and rival publication and
+recovery in rebase. Direct-source provenance does not assert identity support
+or grant a reference vote. Rebase cross-profile and installed acceptance
+remain open. Verified owned
+derivatives and active retained preparation sets are partitioned with their
+source photos when their ownership and bytes verify; edited, missing or
+unowned assets remain held. Retained histories, including external history
+indexes referencing a transferred photo, remain held. Review
+`sameNameRemainderSplits`, moves and holds before applying. This path has
+fixture-level publication and rollback evidence, not an installed Sandbox
+acceptance. FULL/LEAN, fixed cast, protected or dependent identities,
+unresolved nonvoting copies and unsupported auxiliary assets remain held;
+`sameNameRemainderPublicationBlocked` indicates the bound plan's decision.
+The unbound matching preview does not authorize or propose publication.
+Trusted rebase similarly lists and stops publication for assessed photos that
+remain in the same-name identity after its own routing; it may instead route
+a released photo elsewhere under existing rules. These guards do not establish
+that unassessed photos belong to the trusted person. FAST selected recovery
+can bind a nonvoting Gallery copy to an individually admitted photo in the
+same identity when their original bytes are identical, without adding a vote;
+the evidence appears in `sameNameExactSupportedCopies`. Other same-name
+nonvoting copies remain held unless rebase routes or archives them elsewhere.
+Review lists a missing catalogue identity separately as recoverably retired
+only when an applied publication journal binds the current catalogue and its
+retirement and rollback evidence still verifies. Other missing or ambiguous
+folders remain warnings; this does not repair the catalogue or rewrite
+existing receipts.
 
 `rebase-manifest.cmd --apply` writes only a new JSON/CSV review proposal under
 Sandbox Working `_reports\library\rebase-manifests\RUN`; it does not approve
@@ -296,7 +423,9 @@ avoiding repeated SHA-256 directory names and Windows path-length failures.
 The manifest maps each exact source artifact path to its published path;
 detail links are rewritten without changing artifact bytes or checksums.
 Retained detail pages identify themselves as retained intake evidence, with
-current-native and available gallery/history return links. The shared
+current-native and available gallery/history return links. They distinguish
+the preparation source's photo ID (which may be unregistered) from the
+current published photo ID in the retained navigation. The shared
 `retained_preparation.refresh_detail(root, current_photo, photo_id=None)`
 refreshes navigation after viewers and maintained derivatives exist, updating
 the detail and manifest checksums together. It links full/head/chest outputs
@@ -600,6 +729,12 @@ Use absolute paths. This bounded experiment allows at most 20,000 snapshot
 files / 2 GiB and writes only below ignored repository temporary storage.
 Without an explicit library root it cannot pack the 42-GB baseline. Exact payloads
 are packed once with path/mtime aliases, including the original manifest.
+For older snapshots that still contain managed derivatives, packing omits
+only files proven reproducible byte-for-byte from a retained source without
+external preparation. The independent bundle check rerenders them, and
+materialization reconstructs the exact original snapshot and manifest.
+Edited, unowned and otherwise unproven files remain packed. Older v1 bundles
+remain readable; omission-enabled bundles use the v2 recipe.
 Hybrid stores compressed image formats and deflates text; `--format stored`
 is the control. Independent check needs no source snapshot. Materialization
 reconstructs the directory snapshot for ordinary verification and recovery,
@@ -609,7 +744,8 @@ and materialization **plus** ordinary restore time, not extraction alone.
 The menu's backup entry offers this preview. It never removes the original
 snapshot or makes the archive eligible for automatic backup selection.
 Default directory backups omit only proven regenerable derivatives/browser
-files; `--full` retains them. Generated browser pages need rebuilding after
+files; `--full` retains generated browser files but still omits proven
+regenerable derivatives. Generated browser pages need rebuilding after
 default recovery. A collage is never an exact backup, and automatic
 backup/report PRUNE is not enabled by this experiment.
 
@@ -1179,8 +1315,9 @@ for real gallery acceptance and remaining layout work.
 
 ### Legacy incremental ingest (paused, not the prepared clean-start flow)
 
-1. General incoming photos go into `Various\gallery`; known-person sets go into
-   `Various\<Name>\gallery`. Known Artist inputs belong to that artist's gallery,
+1. General incoming photos go into `Various\gallery`; known-person sets for
+   selected recovery or trusted SIMPLE rebase go directly into `Various\<Name>`
+   or into `Various\<Name>\gallery`. Known Artist inputs belong to that artist's gallery,
    not the general pool. Do not infer Artist provenance from an unknown copy.
 2. `bin\library-preview.cmd` previews the installed incremental steps below;
    it is not a simulation of the new prepared-source flow.
@@ -1213,9 +1350,16 @@ For high-volume maintenance, run `bin\people-gallery-review.cmd` when only
 the review page needs refreshing. That page includes every Gallery and
 Review photo, core-similarity ordering, identity/protection state, filters and
 content-cached lazy-loaded thumbnails. Search matches the folder, filename,
-reason and the closest identities displayed on each photo; the Person
+reason, hold tag and the closest identities displayed on each photo; the Person
 dropdown still restricts results to that exact owner. Closest matches are
-similarity evidence, not identity or routing decisions. Per-photo controls stage anchor,
+current similarity evidence, not identity or routing decisions. For Various
+Review, the visible placement explanation and tags use a uniquely bound applied
+rebase receipt, current catalogue, publication journal and native content; when
+that evidence is missing, stale or ambiguous, the reason is shown as unavailable.
+Saved placement scores can differ from recalculated current matches. `Face`
+identifies an unmet trusted single-face quality requirement, not necessarily an
+unusable image; `Low match` and `Rival` describe saved routing evidence.
+Per-photo controls stage anchor,
 protection, Review, Reject-to-Various, Review approval, recoverable retirement
 or unwanted/unusable Junk; use the
 downloaded manifest with `bin\likeness-actions.cmd validate FILE.json` or
@@ -1282,9 +1426,16 @@ with size and SHA-256; every run verifies the copied file list, sizes and
 hashes before proceeding. ComfyUI output renders are not included because the
 library routine does not modify them. To make a snapshot on demand,
 `bin\library-backup.cmd` previews by default; add `--apply` to create it, or `--verify <snapshot>` to recheck one.
-Routine/action backups omit only proven regenerable managed derivatives.
-For a complete monthly snapshot that also stores generated derivatives, use
-`bin\library-backup.cmd --full --apply`.
+Full-library snapshots omit only managed derivatives proven regenerable
+byte-for-byte without retained-preparation dependencies.
+`bin\library-backup.cmd --full --apply` retains generated browser files, but
+still omits proven derivatives. Normal publication's scoped backup also omits
+an exactly reproducible managed derivative when it can regenerate without
+retained-preparation dependencies. It saves the source if needed for recovery
+without treating that supporting copy as a file to overwrite on undo. Its
+journal restores derivative bytes exactly; edited, unproven, or otherwise
+unrecoverable derivatives remain copied. Other scoped backup paths retain their
+existing behavior.
 A failed copy is marked `INCOMPLETE.txt` and is not a usable snapshot.
 On Windows, snapshot copy and verification use extended-length paths so
 retained nested sandbox state can be backed up even when Windows long-path
@@ -1465,8 +1616,9 @@ workflow-selected names are retained, and no workflow choices are rewritten.
 
 **Exact derivative omissions.** Full snapshots omit only exact manifest-owned
 padded/head/chest filenames whose source hash, output hash, supported recipe
-and a fresh in-memory rerender all agree byte-for-byte. Provenance, original
-sources and all unknown, modified or unreproducible files remain copied.
+and both normal and preparation-free in-memory rerenders agree byte-for-byte.
+Provenance, original sources, preparation-dependent outputs and all unknown,
+modified or unreproducible files remain copied.
 No suffix-based `_944x1104` exclusion is used. Snapshot manifests record every
 omission's original path, recipe, face box, source/output hashes, size and times.
 Backup verification independently rerenders from the **copied snapshot**
@@ -1519,7 +1671,7 @@ required. Threshold changes belong in the versioned policy, not `--min`.
 
 | Step | What | Where the originals of a change are kept |
 | --- | --- | --- |
-| 0 `likeness seed` | every `Various\<Name>\gallery` (and `review`) folder joins the person called `<Name>`: an existing person of that name, else an identity its faces clearly match (merge rule; that person's name is corrected to `<Name>`, see [likeness](likeness.md)), else a new Prospect (5+ photos) or Potential; an ambiguous name is held; photos rejected for that person stay | `z_<name>.txt` history; `likeness undo` |
+| 0 `likeness seed` | every `Various\<Name>\gallery` (and `review`) folder joins the person called `<Name>`: an existing person of that name, else an identity its faces match by the merge rule, else a new Prospect (5+ photos) or Potential; an ambiguous name is held; photos rejected for that person stay. **Caution:** face-only matching can conflate look-alikes; see the [named-intake warning](likeness.md#sort-and-route-photos) before applying. | `z_<name>.txt` history; `likeness undo` |
 | 1 `originals` | names every original after its folder, makes the scaled copy and headshot | old scaled copies: `_archive\<folder>\gallery_944x1104_org`; old headshots: `_archive\<folder>\headshot_944x1104_org` |
 | 2 `duplicates` | the same picture twice (any folder, any name) | the extra copy: `_archive\<folder>\gallery_duplicates` |
 | 3 `likeness crop` | legacy face-guided app-bar/other-subject/background crop for unprepared photos; verified prepared natives skip it; it cannot guarantee limbs are kept | the uncropped photo: `_archive\<folder>\gallery_uncropped` (`likeness crop --undo` puts the last batch back) |
@@ -1530,6 +1682,10 @@ required. Threshold changes belong in the versioned policy, not `--min`.
 | 6 `likeness retire-empty` | prospect folders with no original photos in either `gallery` or `review` are moved intact to `_retired`; folders with review photos and the `Various` pool are left alone | `_retired` |
 | 7 `duplicates`, `originals` again | the moves create new names; `originals --check` must say IN SYNC | |
 | 8 `sync-inputs`, 9 `crosscheck`, `index` | workflow inputs; the look-alike report; the people index | |
+
+Legacy seed evaluates its match threshold and rival margin using unrounded
+scores; the console displays rounded scores. This does not resolve its
+face-only matching limitation.
 
 **Prime partial-body frame flow retired (Oct 19).** See [Retired frame images](#retired-prime-partial-body-frames) for what changed and where the preserved files went. Maintained `944x1104\chest` viewer crops are separate from that retired flow; their visual acceptance remains open.
 
@@ -1578,6 +1734,37 @@ reported for you to resolve. Once the incoming set has one unambiguous file, old
 `_archive\<their folder>\gallery_replaced`, and the incoming copy stays in the pool to be classified again. Byte-identical copies remain
 ordinary duplicates. A changed file with a different ID cannot be recognized as a replacement automatically.
 
+For a separate original-source tree, use
+`bin\duplicates.cmd tree --root "SOURCE" --destination "DUPLICATES" --output "C:\Sovereign-Territories\tmp\PREVIEW"`.
+This recursive preview does not use or change the library's keeper rules and
+never moves photos. It writes HTML, CSV and JSON evidence under the ignored
+repository `tmp` directory; use a new output directory to avoid overwriting an
+earlier preview. Re-run the same command with `--check` to compare the source
+inventory, duplicate-candidate hashes and destination collisions with the
+saved evidence without writing it.
+
+The preview prefers recognizable original-style names, including leading-dot
+Facebook names, then the uniquely newest
+modification time; ties and non-photo files are held. Name classification is
+heuristic. Identical SHA-256 files and same-ID files with different bytes are
+distinguished; the latter can be different versions or unrelated collisions,
+not proof that either can be discarded. Unsupported filename IDs can still
+match by exact bytes. Offline or linked files/directories and read errors are
+reported as incomplete evidence. Review proposed moves and holds before
+separately authorizing cleanup; proposed same-ID, different-byte versions
+remain distinct files in the destination.
+
+On Windows, after review and authorization, use the same arguments with
+`--apply-sha256 HASH --run-id ID`, where HASH is the SHA-256 of the reviewed
+`duplicates-preview.json`. The source and destination must be on the same
+volume. Apply rechecks the full preview, moves only proposed files without
+overwriting, preserves their relative paths, and records the reviewed preview
+and an append-only move journal in `DUPLICATES\_duplicate-receipts\ID`.
+It stops on an error; an interrupted run requires receipt inspection rather
+than a blind retry. Use `--verify-run ID` instead of `--apply-sha256` and
+`--run-id` for a read-only check of moved bytes, source absence and retained
+keepers. Holds are not moved.
+
 ### Deliberate photo maintenance
 
 1. Keep incoming general and named-person sources in Various until their
@@ -1601,7 +1788,7 @@ Not every photo has a headshot, by design: a headshot needs a face big enough to
 | Rename | Each original prefix follows its current folder; stable IDs are retained. Use supported moves rather than manually shuffling retained/catalogued photos. A collision is held with a warning. |
 | Move | Scaled copies still in the former `gallery_944x1104`, `headshot_944x1104`, `chest_944x1104` (and `review_*`) folders are renamed into `944x1104\full`, `head`, `chest` (`review\...` for review copies) with the derivative manifest; conflicts stay put and are reported. |
 | Scale | Each original is fitted inside 944x1104 (the shape is kept, EXIF rotation applied), centred on light grey (`originals.STUDIO_GREY`, 190,190,190; cream until Oct 26), saved as `944x1104\full\<name>_944x1104.png`. A phone screenshot of Facebook (tall, with the app's light navigation bar along the bottom) is first cut down to the picture itself, without the bars, caption and icons (`tools/art/screens.py`), unless her head reaches into them. A copy already newer than its original is skipped (`--force` redoes all). |
-| Headshots | The old likeness face-model provider is disabled; `--no-headshots` skips this step. |
+| Headshots | Each original with a clear face also gets `944x1104\head\<name>_head_944x1104.png` (see Headshots). `--no-headshots` skips this step. |
 | Prune | A scaled copy that no original in that folder makes any more is **moved to `_archive\<the folder's path>\gallery_944x1104_org`**, never deleted (a headshot goes to the matching `headshot_944x1104_org`), so the person folders stay free of old copies. `originals --archive-old --apply` moves the `_org` folders that were left in the library (with a manifest; `--undo-archive` reverses it). Other files in the scaled folder are left alone. |
 | Re-point | With the work done, a chosen photo (`photos` in `workspaces.json`) that was renamed is found again by its id: `workspaces.json`, the generated workflows that load it (repo and workspaces; a changed workspace file is backed up first) and the workspace input folders are updated. The same step is available alone as `bin\inputs.cmd photos` (preview with `--dry-run`). |
 
@@ -1620,10 +1807,7 @@ remain open. They are not the retired frames; see [prime-flows.md](prime-flows.m
 
 ### Headshots
 
-A supplied independent face provider can support the behavior described
-below; the old likeness face-model provider is disabled.
-
-Previously, a headshot used the likeness tool's face detector and cache, cropped the face to about 2.5 face heights around it in the standard 944x1104 shape and scaled it up; it was never letterboxed. A photo with no face, a face under 60 px, or a crop too small to scale up without turning to mush got none. The whole library was about 0.9 GB.
+A headshot is the face of an original, found with the likeness tool's face detector (the same cache, so a photo is only looked at once), cropped to about 2.5 face heights around it in the standard 944x1104 shape and scaled up; it is never letterboxed. A photo with no face, a face under 60 px, or a crop too small to scale up without turning to mush gets none (the run reports how many were skipped). The whole library is about 0.9 GB.
 
 To try one as a Prime input: `bin\inputs.cmd set Seraphine --photo seraphine_image_<id>_head_944x1104.png`, then `bin\inputs.cmd reset --hero Seraphine`. `inputs photos` leaves a chosen headshot alone; it never swaps it back for the full photo.
 

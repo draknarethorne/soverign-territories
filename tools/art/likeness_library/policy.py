@@ -22,16 +22,16 @@ def _number(value, label, minimum=-1.0, maximum=1.0):
 CAST_SEED_KEYS = frozenset(("seedEnabled", "seedTopCount", "seedReleaseBelow"))
 CAST_SEED_DEFAULTS = {"seedTopCount": 9, "seedReleaseBelow": 0.60}
 SETTLE_KEYS = frozenset(("settlePassMaximum", "intakeReleasePotentialMaxPhotos"))
-SETTLE_DEFAULTS = {"settlePassMaximum": 3, "intakeReleasePotentialMaxPhotos": 1}
+SETTLE_DEFAULTS = {"settlePassMaximum": 1, "intakeReleasePotentialMaxPhotos": 1}
 
 
 def settle_settings(policy):
     """Return the validated settle-pass and intake small-Potential release limits.
 
-    ``settlePassMaximum`` bounds the SIMPLE rebase settle passes (0 disables);
-    ``intakeReleasePotentialMaxPhotos`` is the largest existing Potential
-    (Gallery photo count) released for rescoring at the start of normal intake
-    (0 disables).
+    ``settlePassMaximum`` bounds audit-first SIMPLE rebase settlement (0
+    disables; the default is one pass). ``intakeReleasePotentialMaxPhotos``
+    is the largest existing Potential (Gallery photo count) released for
+    rescoring at the start of normal intake (0 disables).
     """
     identity = policy.get("identityActions") if isinstance(policy, dict) else None
     if not isinstance(identity, dict):
@@ -424,7 +424,7 @@ def validate_policy(policy):
         raise ValueError("lookalike minimumIndependentPhotos must be an integer >= 2")
 
     photo_routing = policy["photoRouting"]
-    if set(photo_routing) - {"namedReviewMinimum"} != {
+    if set(photo_routing) - {"namedReviewMinimum", "lowerCategory"} != {
         "reviewMinimum",
         "automaticRouteMinimum",
         "minimumMargin",
@@ -440,6 +440,11 @@ def validate_policy(policy):
     if "namedReviewMinimum" in photo_routing and _number(
             photo_routing["namedReviewMinimum"], "named-intake Review minimum") > route_review:
         raise ValueError("named-intake Review minimum must be at or below the review minimum")
+    if "lowerCategory" in photo_routing:
+        lower = photo_routing["lowerCategory"]
+        if not isinstance(lower, dict) or set(lower) != {"reviewMaximumLead"}:
+            raise ValueError("photoRouting/lowerCategory keys are incomplete or unsupported")
+        _number(lower["reviewMaximumLead"], "lower-category review maximum lead", 0., 2.)
 
     protection = policy["protection"]
     if set(protection) - {"automatic"} != {
@@ -641,6 +646,15 @@ def classify_category(
                 "review cast match before assigning it as a Potential"
             )
         return review_result(reason)
+    if usable_photo_count < min(rule["minimumUsablePhotos"] for rule in config["categoryAssignmentRules"]):
+        return {
+            "category": "Review",
+            "reviewRequired": True,
+            "reason": "too few usable photos to form an identity",
+            "castSimilarity": cast_similarity,
+            "reviewDestination": None,
+            "reviewAlternatives": [],
+        }
     for rule in config["categoryAssignmentRules"]:
         if usable_photo_count < rule["minimumUsablePhotos"]:
             continue
@@ -882,6 +896,21 @@ def evaluate_cast_admission(category, *, score, margin, independent_support,
             f"approved {category} Gallery admission against one frozen all-category reference set"}
 
 
+LOWER_CATEGORIES = frozenset(("Models", "Prospects", "Potentials"))
+
+
+def lower_photo_route(policy, category):
+    """Individual lower-category route thresholds, separate from group formation gates."""
+    lower = policy["photoRouting"].get("lowerCategory") if category in LOWER_CATEGORIES else None
+    if lower is None:
+        return None
+    return {**lower, "minimum": policy["scoreBands"]["orange"]["minimum"]}
+
+
+def lower_decisive_lead(lead, maximum):
+    return lead > maximum and not math.isclose(lead, maximum, rel_tol=0., abs_tol=1e-12)
+
+
 def evaluate_photo_route(
     category,
     *,
@@ -892,6 +921,7 @@ def evaluate_photo_route(
     workflow_selected=False,
     policy=None,
     propose=False,
+    lower_category_routing=False,
 ):
     """Decide whether a candidate photo may be routed into an identity."""
     config = policy or default_policy()
@@ -905,13 +935,16 @@ def evaluate_photo_route(
     if identity_protected or category_rules["identityProtectedByDefault"]:
         return {"decision": "blocked", "reason": "protected identity cannot receive automatic moves"}
     routing = config["photoRouting"]
-    if score < routing["reviewMinimum"]:
+    if type(lower_category_routing) is not bool:
+        raise ValueError("lower-category photo routing must be explicit")
+    lower = lower_photo_route(config, category) if lower_category_routing else None
+    if score < (lower["minimum"] if lower else routing["reviewMinimum"]):
         return {"decision": "no-match", "reason": "below visual review threshold"}
     if (
         (config["status"] == "approved" or propose)
         and category_rules["automaticPhotoRoutingEnabled"]
-        and score >= category_rules["photoRouteMinimum"]
-        and margin >= category_rules["photoRouteMargin"]
+        and (lower_decisive_lead(margin, lower["reviewMaximumLead"]) if lower else
+             score >= category_rules["photoRouteMinimum"] and margin >= category_rules["photoRouteMargin"])
     ):
         return {
             "decision": "auto-route", "reason": "category photo-match thresholds satisfied",

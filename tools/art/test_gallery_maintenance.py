@@ -63,6 +63,16 @@ class MaintenanceTests(unittest.TestCase):
         return {p.relative_to(self.root).as_posix(): p.read_bytes()
                 for p in self.root.rglob("*") if p.is_file()}
 
+    def test_reports_detect_changed_workflow_selection_and_domain_implementation(self):
+        baseline = upkeep.report_state(self.root, [self.folder], self.cache, None)
+        digest = upkeep.metadata.content_sha256
+        for changed in ("cast_workflow.py", "domains.py"):
+            def updated(path):
+                return "0" * 64 if pathlib.Path(path).name == changed else digest(path)
+
+            with self.subTest(changed=changed), mock.patch.object(upkeep.metadata, "content_sha256", side_effect=updated):
+                self.assertNotEqual(baseline, upkeep.report_state(self.root, [self.folder], self.cache, None))
+
     def test_reports_only_never_runs_photo_housekeeping(self):
         import people_gallery
         import likeness
@@ -658,6 +668,25 @@ class MaintenanceTests(unittest.TestCase):
         self.assertEqual(actual, expected)
         with self.assertRaises(ValueError):
             upkeep.library_backup.restore_backup(backup, destination, apply=True)
+
+    def test_full_backup_regenerates_proven_derivatives(self):
+        self.assertEqual(self.call("--apply"), 0)
+        source = self.gallery / "fixed_slot_image_123.jpg"
+        chest, _ = derivatives.verified(source, "chest", self.box)
+        chest.write_bytes(b"hand edited")
+        expected = {p.relative_to(self.root).as_posix(): p.read_bytes()
+                    for p in self.root.rglob("*") if p.is_file() and "_backup" not in p.parts}
+        backup = upkeep.library_backup.create_backup(self.root, stamp="full-omission", include_regenerable=True)
+        manifest = json.loads((backup / "manifest.json").read_text(encoding="utf-8"))
+        self.assertGreater(len(manifest["regenerable"]), 0)
+        self.assertEqual((backup / "work-root" / chest.relative_to(self.root)).read_bytes(), b"hand edited")
+        for entry in manifest["regenerable"]:
+            self.assertFalse((backup / pathlib.PurePath(entry["backup"])).exists())
+        destination = self.root / "restored-full"
+        upkeep.library_backup.restore_backup(backup, destination, apply=True)
+        actual = {p.relative_to(destination / "work-root").as_posix(): p.read_bytes()
+                  for p in (destination / "work-root").rglob("*") if p.is_file()}
+        self.assertEqual(actual, expected)
 
     def test_backup_keeps_unknown_recipe_and_fails_if_regeneration_recipe_changes(self):
         self.call("--apply")

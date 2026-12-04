@@ -7,36 +7,30 @@
 
 ## Open work, by priority
 
-### Either of us (4)
+### Either of us (3)
 
 **P1 (blocks other work, or cheap and valuable)**
 
 - [ ] RA2d Establish leakage-safe evaluation groups and agree numeric recovery/false-merge/reference-contamination/churn bounds before choosing or enabling a new member rule. Owns this evaluation/acceptance portion transferred from ... ([priority reset](plans/2026-11-05-priority-reset.md))
-- [ ] IU10 Reviewing grouping rules from universe evidence; the user decides per the [identity-universe contract](2026-11-22-identity-universe-sandbox.md#nov-23-universe-testing-feedback). ([priority reset](plans/2026-11-05-priority-reset.md))
-- [ ] IU4 Hand-picked Angelica core: tooling prepares `Various/Angelica/gallery` staging and candidates; the user selects; then run and compare per the [identity-universe contract](2026-11-22-identity-universe-sandbox.md). ([priority reset](plans/2026-11-05-priority-reset.md))
+- [ ] IU10 Reviewing grouping rules from universe evidence, using delegated recommendations within the selected design and retaining user-only decisions and acceptance gates. ([priority reset](plans/2026-11-05-priority-reset.md))
 
 **P2 (normal)**
 
 - [ ] IU15 Designing a Sandbox-local workflow selection store (coordinated with Beacon/WF1) per the [named-core fix contract](2026-11-22-identity-universe-sandbox.md#nov-23-named-core-fix-contract). ([priority reset](plans/2026-11-05-priority-reset.md))
 
-### For the assistant, when you say go (11)
+### For the assistant, when you say go (9)
 
 **P1 (blocks other work, or cheap and valuable)**
 
-- [ ] RA2j Restoring the normal FULL/LEAN/FAST intake flow and separating exclusive experimental execution. **Integrated completion follow-up:** the [selected ... ([priority reset](plans/2026-11-05-priority-reset.md))
-- [ ] IU16 Retaining user-named identities across rebases (catalogue marker, small-Potential and fresh-release exemptions, forced category release) per the [retention ... ([priority reset](plans/2026-11-05-priority-reset.md))
-- [ ] IU14 Auditing Review placements so no photo goes to Review where a rival scores higher by the route margin, per the [named-core fix contract](2026-11-22-identity-universe-sandbox.md#nov-23-named-core-fix-contract). ([priority reset](plans/2026-11-05-priority-reset.md))
-- [ ] IU12 Taking `Various/<Name>` photos as native named intake in the SIMPLE rebase (no separate `seed` step) per the [identity-universe contract](2026-11-22-identity-universe-sandbox.md#nov-23-iu9-named-core-most-wanted-run). ([priority reset](plans/2026-11-05-priority-reset.md))
+- [ ] IU19 Building and verifying selected incremental trusted named-folder recovery and confirming ordinary `Various/gallery` routing, per the [full ... ([priority reset](plans/2026-11-05-priority-reset.md))
+- [ ] RA2j Restoring the normal FULL/LEAN/FAST intake flow and separating exclusive experimental execution. **Dec 2 precedence:** the shared intake/rebase engine, durable trusted protection and nonmoving audit replace the older ... ([priority reset](plans/2026-11-05-priority-reset.md))
+- [ ] IU16 Retaining user-named identities, valid cores and protected members across rebases, with durable identity and source history. ([priority reset](plans/2026-11-05-priority-reset.md))
+- [ ] IU14 Verifying eligible stronger-rival placement and Review outcomes during initial matching, and nonmoving audit flags afterward. A raw higher score alone is not permission to move a protected photo. ([priority reset](plans/2026-11-05-priority-reset.md))
+- [ ] IU12 Taking `Various/<Name>` photos as native named rebase inputs without a separate seed step, using the shared decision engine and preserving trusted names, protection and source history. ([priority reset](plans/2026-11-05-priority-reset.md))
 - [ ] T29 Freeze same-machine representative generation/no-op, warm/cache phase baselines before runtime/path changes, with input/config/ code/resource IDs, timings, read/byte counts and output contracts. **Nov21:** maintain ... ([priority reset](plans/2026-11-05-priority-reset.md))
 - [ ] T30 Remove established repeated work across phase and standalone/continuous boundaries; publish per-hotspot ownership, cost, cache dependencies/invalidation, tests and fixed/deferred/no-gain status. Coordinator decisions, ... ([priority reset](plans/2026-11-05-priority-reset.md))
-- [ ] RA2o Reconciling current plans after the focused SIMPLE review/tuning contract is formalized and the run evidence/handoff is stable. **Nov21:** reconcile the affected current and historical protection and release guidance with ... ([priority reset](plans/2026-11-05-priority-reset.md))
-- [ ] IU3 Running at least two gate variations on the Angelica universe and comparing outcomes per the [identity-universe contract](2026-11-22-identity-universe-sandbox.md). ([priority reset](plans/2026-11-05-priority-reset.md))
-- [ ] IU5 Writing the universe findings and proposed configuration changes for user review before the next full rebase per the [identity-universe contract](2026-11-22-identity-universe-sandbox.md). ([priority reset](plans/2026-11-05-priority-reset.md))
+- [ ] RA2o Reconciling plans, feedback and navigation with the five-step delivery and current design, preserving unfinished independent work, historical evidence and explicit task owners. **Historical Nov21 scope:** reconcile the ... ([priority reset](plans/2026-11-05-priority-reset.md))
 - [ ] WF1 Prepare a read-only ComfyUI workflow integration plan for Beacon: map existing static stage templates and supported source-bound on-demand jobs, identify gaps and user decisions for custom prompts and eventual `zz_shots` ... ([priority reset](plans/2026-11-05-priority-reset.md))
-
-**P2 (normal)**
-
-- [ ] IU11 Testing tighter universe selection (group yellow plus per-image check against the seed's top 9) per the [identity-universe contract](2026-11-22-identity-universe-sandbox.md#nov-23-universe-testing-feedback). ([priority reset](plans/2026-11-05-priority-reset.md))
 
 <details>
 <summary>Deferred work by owning plan</summary>
@@ -47,10 +41,9 @@ Open tasks remain in their owning plans; holding is not completion. Use [Now / n
 
 | Plan | Scheduling | Open tasks outside focus |
 | --- | --- | ---: |
-| [2026-10-09-finals-and-mvp.md](plans/2026-10-09-finals-and-mvp.md) | holding | 18 |
-| [2026-10-11-tidy-junk-organise.md](plans/2026-10-11-tidy-junk-organise.md) | holding | 2 |
+| [2026-10-09-finals-and-mvp.md](plans/2026-10-09-finals-and-mvp.md) | holding | 21 |
 | [2026-10-12-artists-reset-and-auto-crop.md](plans/2026-10-12-artists-reset-and-auto-crop.md) | holding | 2 |
-| [2026-10-12-roadmap-and-mvp-data.md](plans/2026-10-12-roadmap-and-mvp-data.md) | holding | 13 |
+| [2026-10-12-roadmap-and-mvp-data.md](plans/2026-10-12-roadmap-and-mvp-data.md) | holding | 9 |
 | [2026-10-12-tooling-debt.md](plans/2026-10-12-tooling-debt.md) | holding | 11 |
 | [2026-10-20-art-tools-structure.md](plans/2026-10-20-art-tools-structure.md) | holding | 10 |
 | [2026-10-22-face-analysis-evaluation.md](plans/2026-10-22-face-analysis-evaluation.md) | holding | 4 |
@@ -67,13 +60,14 @@ Open tasks remain in their owning plans; holding is not completion. Use [Now / n
 | [2026-10-28-storage-operations-and-retention.md](plans/2026-10-28-storage-operations-and-retention.md) | holding | 14 |
 | [2026-11-02-library-layout.md](plans/2026-11-02-library-layout.md) | holding | 13 |
 | [2026-11-02-sovereign-spelling-rename.md](plans/2026-11-02-sovereign-spelling-rename.md) | holding | 6 |
-| [2026-11-05-priority-reset.md](plans/2026-11-05-priority-reset.md) | active | 17 |
+| [2026-11-05-priority-reset.md](plans/2026-11-05-priority-reset.md) | active | 23 |
 | [2026-11-09-likeness-process-reassessment.md](plans/2026-11-09-likeness-process-reassessment.md) | holding | 6 |
+| [2026-11-22-identity-universe-sandbox.md](plans/2026-11-22-identity-universe-sandbox.md) | holding | 4 |
 
 </details>
 
 <details>
-<summary>Archived plans (10 historical records, not all completed)</summary>
+<summary>Archived plans (14 historical records, not all completed)</summary>
 
 ### Archived plans
 
@@ -81,10 +75,14 @@ Use the [archive guide](guidelines/ARCHIVE-GUIDE.md) for topic navigation. `drop
 
 - **done**: [Plan: names that follow the photos, the new Various batch, headshots, look-alike guard](plans/_archive/completed/2026-10-10-names-ingest-headshots.md)
 - **done**: [2026-10-22: preservation-first plan reconciliation](plans/_archive/completed/2026-10-22-plan-reconciliation.md)
+- **dropped**: [Plan: tidy the library, junk and screenshots, organise people for the lower tiers](plans/_archive/superseded-library/2026-10-11-tidy-junk-organise.md)
 - **dropped**: [2026-10-19: library management rebaseline](plans/_archive/superseded-library/2026-10-19-library-management-rebaseline.md)
 - **dropped**: [2026-10-19: library rebaseline, frame retirement and Angel Primes shots](plans/_archive/superseded-library/2026-10-19-library-rebaseline-and-frame-retirement.md)
 - **dropped**: [2026-10-20: self-healing likeness library and review workflow](plans/_archive/superseded-library/2026-10-20-likeness-library-self-healing.md)
 - **dropped**: [2026-10-21: likeness rebaseline, family naming, and matcher simplification](plans/_archive/superseded-library/2026-10-21-likeness-rebaseline-and-family-naming.md)
+- **dropped**: [2026-11-12: test the scope of existing-member refinement](plans/_archive/superseded-library/2026-11-12-member-refinement-scope-test.md)
+- **dropped**: [Nov 16: SIMPLE review, category tuning and plan housekeeping](plans/_archive/superseded-library/2026-11-16-simple-review-and-tuning.md)
+- **dropped**: [2026-10-09: step back on the command line (comfy_workflows.py and bin\*.cmd)](plans/_archive/superseded-prompts/2026-10-09-cli-simplification.md)
 - **dropped**: [Plan: a simpler first shot (bare or neutral base), the Prime flows, and the clean-up](plans/_archive/superseded-prompts/2026-10-11-first-shot-flows.md)
 - **dropped**: [Plan: Prime prompts (pose first), frames, library sync, seeds and inputs](plans/_archive/superseded-prompts/2026-10-12-prime-prompts-frames-and-inputs.md)
 - **dropped**: [2026-10-12: prompt template standards](plans/_archive/superseded-prompts/2026-10-12-prompt-template-standards.md)

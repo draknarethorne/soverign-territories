@@ -146,9 +146,16 @@ def validate(document, root, catalog, cfg, *, _participants=()):
         recorded_name = (identity_names.snapshot(person, source) or {}).get("currentName") or person["displayName"]
         if recorded_name != action["expectedRecordedName"]:
             raise ValueError("recorded person name is stale; regenerate the gallery")
-        if not valid_name(name) or name.casefold() == (
+        existing_names = identity_names.snapshot(person, source) or {}
+        original = existing_names.get("originalName")
+        original_only_correction = (
+            cast and action.get("nameCorrection") == "named-intake"
+            and name.casefold() == recorded_name.casefold()
+            and (not original or original.casefold() != name.casefold())
+        )
+        if not valid_name(name) or (name.casefold() == (
             recorded_name if cast else source.name
-        ).casefold():
+        ).casefold() and not original_only_correction):
             raise ValueError("use a new Windows-safe identity name; case-only renames are not supported")
         _check_name_available(root, catalog, name, _participants or (action["personId"],))
         destination = source if cast else _folder(root, f"{source.parent.name}/{name}")
@@ -164,6 +171,10 @@ def validate(document, root, catalog, cfg, *, _participants=()):
         old = histories[0] if histories else None
         old_bytes = old.read_bytes() if old else b""
         lines = old_bytes.decode("utf-8").splitlines(keepends=True)
+        if cast and action.get("nameCorrection") == "named-intake" and old and person.get("names"):
+            history_name = people.name_of(source)
+            if not history_name or history_name.casefold() != recorded_name.casefold():
+                raise ValueError("cast catalogue and name/history record disagree; resolve before correction")
         # Preserve every original history byte after the name line.
         history = "".join(lines[1:] if lines and lines[0].lower().startswith("name:") else lines)
         if history and not history.endswith("\n"):

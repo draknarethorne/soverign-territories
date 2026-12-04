@@ -2,18 +2,27 @@
 
 **Status:** holding (supporting phase contracts, not another execution queue)
 
+**Dec 2 precedence:** the
+[five-step delivery plan](../2026-12-02-likeness-delivery.md) is the current
+likeness execution sequence. These sheets retain earlier evidence and
+untransferred obligations; their historical "next coding slice" and
+delivery order do not override the selected shared-engine path.
+
 **Resume gate:** the [reset spine](../2026-11-05-priority-reset.md#execution-spine)
 selects the current implementation slice. These sheets do not independently
 authorize tuning, model downloads, physical migration or installation.
 
-**Requirements owner:** the
-[main reassessment](../2026-11-09-likeness-process-reassessment.md).
-Its complete Q&A, raw messages and dated evidence remain there, unchanged.
-These numbered sheets break down delivery, not move or replace those rules.
+**Historical requirements and evidence:** the
+[main reassessment](../2026-11-09-likeness-process-reassessment.md)
+retains its Q&A, raw messages and dated evidence. The
+[processing contract](../../art/likeness-processing-contract.md#latest-precedence-and-ownership)
+owns selected current rules; the
+[design](../../design/likeness-processing.md) describes the target.
+These sheets retain supporting work, not an independent delivery sequence.
 The [planning agreement](../README.md#the-pattern) still applies.
 
 **Nov 12 refinement:** the
-[directed-reformation Q&A answers 1-13](../2026-11-12-member-refinement-scope-test.md#nov-12-directed-reformation-qa)
+[directed-reformation Q&A answers 1-13](../_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-12-directed-reformation-qa)
 supplement, rather than replace, the Nov 9 whole-process answers. RA2b now
 selects bounded saved-input shadow implementation and recipe comparison.
 Phase02/04 own grouping/reference behavior; phase05/06 retain downstream
@@ -22,14 +31,15 @@ installation. The FAST cast-placement incident remains unaccepted in phase07.
 
 ## What the research actually establishes
 
-**Nov 13:** [agreed outcome goals and A01-A17](../2026-11-09-likeness-process-reassessment.md#iteration-acceptance-checklist)
-govern selected RA2j repair and re-audit. The clean directed preview is
+**Nov 13 historical context:** [outcome goals and A01-A17](../2026-11-09-likeness-process-reassessment.md#iteration-acceptance-checklist)
+record earlier RA2j repair and re-audit expectations, subject to Dec 2
+precedence above. The clean directed preview was
 incomplete; no new install is approved. RA2h's operational FAST evidence is
 historical, including its placement incident; its installed organisation was
 replaced by the clean baseline. The table retains earlier component
 experiments and their limits, not present-day behavioral acceptance.
-The [full audit](../2026-11-12-member-refinement-scope-test.md#nov-13-full-reassessment-audit)
-owns current gaps and repair exits. All phase sheets remain supporting
+The [full audit](../_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-13-full-reassessment-audit)
+records historical gaps and repair exits. All phase sheets remain supporting
 holding contracts, not parallel active queues.
 
 | Delivered increment | What it actually permits | What it does not demonstrate |

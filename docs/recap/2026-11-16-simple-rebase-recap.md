@@ -224,13 +224,13 @@ fallback-catalogue repair passes71targeted tests and run08 restarted
 at17:04CST with completed-preparation reuse. Reuse attached
 `run08-controller`; a parity audit gates automatic apply/check/repeat.
 Installed/browser acceptance remains open; the
-[focused continuation](../plans/2026-11-16-simple-review-and-tuning.md)
+[focused continuation](../plans/_archive/superseded-library/2026-11-16-simple-review-and-tuning.md)
 owns readiness, human review/tuning and bounded plan housekeeping.
 
 The user requests all remaining steps and a recap of what each step did,
 available viewers and observed timings. The
 [execution spine](../plans/2026-11-05-priority-reset.md) owns RA2j;
-[detailed evidence and exact user source](../plans/2026-11-12-member-refinement-scope-test.md#nov-16-all-steps-authorization-and-pre-publication-vector-audit)
+[detailed evidence and exact user source](../plans/_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-16-all-steps-authorization-and-pre-publication-vector-audit)
 own the acceptance gates. Production remains read-only.
 
 ## Steps and measured timings
@@ -447,7 +447,7 @@ leading25. The raw record is preserved; the evidence explicitly records
 the actual preview SHA:
 `2531fc8a6ca9398f70654ab85072bf1ca638912f92c76eeb7d131da124f320a6`.
 
-The [next-entry contract](../plans/2026-11-16-simple-review-and-tuning.md#current-blocker-failed-publication-not-a-finished-installation)
+The [historical publication record](../plans/_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#historical-publication-failures-and-saved-preview-continuation)
 requires focused reproduction/repair and supported hash-bound reuse rather
 than hand-publication, a catalogue-copy bypass, reset or assumed stage resume.
 Current proposal/reference evidence is inspectable; final Gallery/Overview/
@@ -462,7 +462,7 @@ Review acceptance and the conditional commit/push gate remain unmet.
   root Various Gallery short-circuits nested-folder discovery, and flat
   photos lack a discovered Gallery/Review bucket. Those11are outside this
   run's matching/renaming, not rejected by score. The
-  [focused plan](../plans/2026-11-16-simple-review-and-tuning.md#named-incoming-folder-coverage-question)
+  [focused plan](../plans/_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#named-incoming-folder-coverage-question)
   records intake coverage and supplied-name semantics for follow-up;
   no live input/runtime change is made during publication.
 - Baseline: 11,048 managed files / 5,496,847,211 bytes. Of these, 5,469
@@ -621,5 +621,5 @@ selection rules: low-scoring existing Sister/Angel photos should be eligible
 for qualified regrouping, including workflow-selected ones. Current run07
 does not rival-reassign existing Gallery members; successful installation
 does not accept that as the final intended policy. Spine RA2d owns the
-[exact source and bounded comparison](../plans/2026-11-12-member-refinement-scope-test.md#nov-16-post-apply-protected-member-and-workflow-selection-review),
+[exact source and bounded comparison](../plans/_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-16-post-apply-protected-member-and-workflow-selection-review),
 after current installed/browser checks and before any approved rule change.

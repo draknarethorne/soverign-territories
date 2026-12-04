@@ -1,10 +1,23 @@
 # Project Status
 
-**Updated:** 2026-11-23 · This is the one working document: where the project is, what has
+**Updated:** 2026-12-02 · This is the one working document: where the project is, what has
 been decided, what is open, and what is next. Rules live in the canonical docs listed in
 [README.md](README.md); this file only tracks state and decisions.
 
 ## Current checkpoint
+
+**Dec 2 likeness direction:** The
+[five-step delivery plan](plans/2026-12-02-likeness-delivery.md) and
+[likeness design](design/likeness-processing.md) are the current target,
+not the older scoped red-release and rehearsal instructions below. The
+shared decision engine and durable trusted protection are not yet delivered;
+the last expanded preview was stopped without an apply. Human identity and
+crop acceptance and Production remain separate gates.
+
+### Dated checkpoints (historical)
+
+The dated instructions and run details below describe their original
+checkpoints; they do not override the current direction or authorize a run.
 
 **Nov23 machine split:** Harbor leads likeness, Gallery, studio, named-intake
 and image processing on the new machine; Beacon provides old-machine help
@@ -54,14 +67,14 @@ sequence. The later feedback rebase is recorded above.
 Human identity/crop acceptance and hold resolution remain open. No
 Production or shared workflows changed. The
 [execution spine](plans/2026-11-05-priority-reset.md) owns the next steps;
-the [focused plan](plans/2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning)
+the [focused plan](plans/_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning)
 retains detailed run evidence and unresolved gates.
 
 **Nov21 orange/red Sandbox release:** the user selects release of orange and
 red core-similarity members across identity groupings, beginning with
 Sisters and Angels. The scoped run may override member protections and
 workflow selection, with a higher-scoring replacement and traceable
-destinations. [The focused plan](plans/2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning)
+destinations. [The focused plan](plans/_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning)
 owns selection, unresolved transactions and audit. Sandbox-only experiment
 `red-release-sandbox-20261121-01` moved seven red photos and passed its
 publication check and recovery preview. The later
@@ -80,7 +93,7 @@ had no eligible rival core. The final checked Review has zero orange/red or
 unavailable scores among named-person photos. Independent rival scores are
 recorded in the release reports; they are not own-identity scores, and three
 quality-failed photos remain low-confidence holds. See the
-[focused plan](plans/2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning)
+[focused plan](plans/_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning)
 for non-voting and duplicate safeguards. Browser checks opened both viewers
 and a retained detail; human identity/crop acceptance remains open. Three workflow-selected
 releases (one red and two orange) remain unreplaced; the red photo was moved
@@ -107,7 +120,7 @@ comparison remain open. No old-PC writer remained at that closeout. Run15,
 the failed stage, frozen Source and Production were preserved. The following
 dated statements are historical.
 
-Post-run13: the [next-preview contract](plans/2026-11-16-simple-review-and-tuning.md#nov-19-post-run13-tuning)
+Post-run13: the [next-preview contract](plans/_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#nov-19-post-run13-tuning)
 stages stricter starting cores and resolves duplicate IDs before matching.
 Keep cast Review at 0.35 and outbound cast placement locked. Replay from the
 frozen Production-derived Source, not run13's inputs or results. Baseline
@@ -134,7 +147,7 @@ Overview, Review and the applied recap/audit were verified in the browser.
 No writer remains. Human placement and crop review is next under RA2d;
 no rerun is needed to start it.
 
-The [Review feedback follow-up](plans/2026-11-16-simple-review-and-tuning.md#nov-20-review-and-various-dispositions)
+The [Review feedback follow-up](plans/_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#nov-20-review-and-various-dispositions)
 implements ordinary grouping for untouched Review, recoverable distinct-ID
 duplicates and confirmed no-face junk. Isolated transaction checks pass;
 run15 remains unchanged. Lower-core
@@ -147,7 +160,7 @@ subsequent new-PC execution.
 
 **Nov19 installed SIMPLE result.** LEAN run13 applied successfully on existing
 Sandbox Working without reset or repeated preparation. The
-[installed closeout](plans/2026-11-16-simple-review-and-tuning.md#nov19-installed-run13-closeout)
+[installed closeout](plans/_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#nov19-installed-run13-closeout)
 records apply/check/repeat exit0 and actual Gallery/Overview/Review, retained
 detail/history and applied recap/audit browser evidence. No run13 writer remains.
 There are 733 publication rows (686 changed paths, 47 same-path updates),
@@ -200,7 +213,7 @@ the current read-only Production check stops at two byte-identical Various
 sources with a tied timestamp. See the [execution spine](plans/2026-11-05-priority-reset.md#nov19-new-machine-comparison-direction).
 
 **Earlier Nov18 fixture checkpoint (superseded by installed run13).** The
-[implementation closeout](plans/2026-11-16-simple-review-and-tuning.md#implemented-foundation-fixture-proof-not-a-library-run)
+[implementation closeout](plans/_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#implemented-foundation-fixture-proof-not-a-library-run)
 records **296 passing focused tests**, including upward lower-core recovery,
 one qualified reference boundary/two rounds, retained-native publication/
 exact recovery, persistent non-core/protection guards and both viewers.
@@ -208,7 +221,7 @@ Synthetic Gallery browser evidence shows the warning; Review rendered-page
 evidence passes, with a screenshot-scroll timeout explicitly retained.
 
 Cast receiving ignores lower-category rival scores, not other cast rivals.
-The [approved close-pair exception](plans/2026-11-16-simple-review-and-tuning.md#nov18-optimistic-gallery-exception-for-approved-close-pairs)
+The [approved close-pair exception](plans/_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#nov18-optimistic-gallery-exception-for-approved-close-pairs)
 starts with Drakness/Nyxene: otherwise qualified admissions can enter Gallery
 unconfirmed/non-core/unprotected when every blocking cast rival is approved.
 Weak likeness or unrelated ambiguity remains non-recruiting Review.
@@ -234,11 +247,11 @@ slow, not a claimed whole-apply speedup. Old normal versus full maintained
 context changes displayed core/rival/score diagnostics; repeat is stable.
 Future policy comparisons must use the same coordinator or prove context
 parity. No rebase, inference, placement, threshold or Production changes.
-The [focused contract](plans/2026-11-16-simple-review-and-tuning.md#selected-timed-viewer-baseline-before-configuration-changes)
+The [focused contract](plans/_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#selected-timed-viewer-baseline-before-configuration-changes)
 and [timed evidence](recap/2026-11-16-simple-rebase-recap.md#nov-17-timed-reports-only-baseline)
 own bindings, differences, browser proof and remaining performance/human gates.
 
-**Nov 16 focused continuation:** [SIMPLE review, tuning and plan housekeeping](plans/2026-11-16-simple-review-and-tuning.md)
+**Nov 16 focused continuation:** [SIMPLE review, tuning and plan housekeeping](plans/_archive/superseded-library/2026-11-16-simple-review-and-tuning.md)
 is the concise next-session contract under spine RA2j/RA2d/RA2o.
 **Nov17 completed baseline:** run09 apply/check/repeat exited0; no writer
 remains. Saved-receipt movement recap and placement/reference audit are
@@ -248,7 +261,7 @@ independent seals. The
 [timed evidence](recap/2026-11-16-simple-rebase-recap.md#nov-17-completion-and-report-reconnection)
 owns counts, receipt hash, tests, browser observations and bounded real-data
 measurements; no whole-run speedup is claimed.
-The [latest feedback and ordered follow-ons](plans/2026-11-16-simple-review-and-tuning.md#nov-17-selected-recap-audit-and-performance-reconnection)
+The [latest feedback and ordered follow-ons](plans/_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#nov-17-selected-recap-audit-and-performance-reconnection)
 separate this baseline from cast-admission configuration, later
 Prospects/Potentials tuning and future rebuilding/refinement application.
 Thresholds, protection, policy and Production are unchanged.
@@ -292,7 +305,7 @@ after acceptance, with an explicit practical-value/complexity check.
 **Overnight SIMPLE execution authorized:** the user delegates clear prior
 documented choices, permits discarding all old Working history and requests
 full fresh intake through files/manifests and actual GUI verification.
-[RA2j authorization and coverage](plans/2026-11-12-member-refinement-scope-test.md#overnight-clean-simple-execution-and-viewer-acceptance)
+[RA2j authorization and coverage](plans/_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#overnight-clean-simple-execution-and-viewer-acceptance)
 keep Production read-only and human identity/crop acceptance separate.
 Normal restoration/organization are verified. Guarded
 [Production -> Source -> clean Working](art/likeness.md#clean-production-source-refresh-and-working-reset)
@@ -351,7 +364,7 @@ new input population.
 Various imports and rebase are different scopes. Restore the good-enough
 FULL/LEAN/FAST normal flow, with exclusive experiments under a separate
 package/entrypoint composing stable pieces. Spine RA2j owns the
-[replacement build and bounded proof contract](plans/2026-11-12-member-refinement-scope-test.md#nov-15-selected-normal-flow-and-experimental-composition-contract).
+[replacement build and bounded proof contract](plans/_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-15-selected-normal-flow-and-experimental-composition-contract).
 No fourth matching engine, global normal-import regrouping or further
 directed retry. First acceptance is a reversible <=16-photo Sandbox
 mini-library. Bounded machine restoration now passes: selected preparation,
@@ -359,7 +372,7 @@ shared matching, scoped audit/rivals/family, prepared-update recovery and
 actual viewers. Parent verifies172affected tests,22bound hashes, live29
 launcher check and loaded Gallery/Overview/Review images. Human identity/crop
 approval and full-library compatibility are separate gates. The
-[owning checkpoint](plans/2026-11-12-member-refinement-scope-test.md#current-checkpoint-corrective-implementation-and-original-input-recovery)
+[owning checkpoint](plans/_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#current-checkpoint-corrective-implementation-and-original-input-recovery)
 records frozen revisions, the repaired staging-catalogue incident and verified
 empty-template attribution; original newline bytes were not captured.
 Supporting utilities are moved and independently checked; no eligible
@@ -368,7 +381,7 @@ experiments; final53focused tests and live29check pass with unchanged normal
 bindings. Stable whole-library composition remains gated on the proposed
 source/reference/candidate manifest; legacy multi-pass rebase is not selected.
 User selects the
-[proposed full-rebase manifest](plans/2026-11-12-member-refinement-scope-test.md#nov-15-approved-full-rebase-manifest-scope):
+[proposed full-rebase manifest](plans/_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-15-approved-full-rebase-manifest-scope):
 Production originals plus verified unique Sandbox arrivals, qualified frozen
 cores and non-core Gallery/Review/Various candidates, names/locks preserved.
 First manifest preview exposed a cache-boundary bug: duplicate imported
@@ -381,7 +394,7 @@ corrected:22parent tests and a read-only8,759-row preview pass with zero scan
 issues,24missing IDs and317verified versions. Exact identical Production
 copies still block source qualification; proposal-only canonical/alias
 handling is under repair, with all bytes/decisions preserved. See the
-[diagnosis](plans/2026-11-12-member-refinement-scope-test.md#nov-15-full-manifest-cache-boundary-diagnosis).
+[diagnosis](plans/_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-15-full-manifest-cache-boundary-diagnosis).
 That correction passes25parent tests/help/bindings; read-onlyr03completes
 exit0with8,759rows/zero issues,1,634Production aliases,2,182cross-root
 aliases,719verified versions and1,319unresolved rows. No cores qualify.
@@ -394,14 +407,14 @@ precedence: new same-ID incoming original wins, or its verified matching
 Sandbox prepared version; preserve older versions and explicit decisions.
 The named-Production-first choice is superseded before implementation.
 Retained worker implements/tests the
-[approved proposal-only version boundary](plans/2026-11-12-member-refinement-scope-test.md#nov-15-incoming-replacement-and-matching-prepared-version-precedence).
+[approved proposal-only version boundary](plans/_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-15-incoming-replacement-and-matching-prepared-version-precedence).
 User also requests the established incoming-ID generation for originals
 without valid IDs, preserving existing IDs and pre-processing source identity.
 No new scan/apply/inference/cleanup or final-ID approval.
 Next is corrected source/writer preflight and manifest verification for actual-ID review;
 no immediate reset/publication or new numerical policy is approved.
 After those gates, user permits a
-[checked clean Sandbox restart/fresh stable rebase](plans/2026-11-12-member-refinement-scope-test.md#nov-15-clean-sandbox-restart-after-core-restoration)
+[checked clean Sandbox restart/fresh stable rebase](plans/_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-15-clean-sandbox-restart-after-core-restoration)
 to retire obsolete experimental outputs. Source/decision coverage and
 writer checks precede any cleanup; no current-area wipe is underway.
 Current Working read-only preview refuses3,268missing current measurements;
@@ -415,14 +428,14 @@ process thoroughly and consider separating source preparation/944framing
 from likeness before further work. No active job; r03failed at average-link
 cap before result/capture/install, evidence preserved. No further repair/
 retry/pixel processing is selected pending agreement. The
-[primary feedback/command findings](plans/2026-11-12-member-refinement-scope-test.md#nov-15-basic-steps-and-image-only-separation-feedback)
+[primary feedback/command findings](plans/_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-15-basic-steps-and-image-only-separation-feedback)
 own exact requests, existing capability boundaries and proposed simplification.
 Both feedback originals remain in place; Production untouched.
 
 ### Prior corrective cycle, superseded as immediate execution authority
 
 **Nov 14 corrective cycle approved and implementation active:** user accepts
-the [six-part repair contract](plans/2026-11-12-member-refinement-scope-test.md#nov-14-approved-corrective-rebase-contract)
+the [six-part repair contract](plans/_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-14-approved-corrective-rebase-contract)
 under spine RA2j. Worker `corrective-runtime-repair`
 (`4cf732a7-b6ea-420a-afb2-a579adfb513a`) owns bounded runtime/tests; the old
 worker is unavailable. Parent owns full-population comparisons and actual
@@ -442,7 +455,7 @@ under unchanged2,000,000cap for the saved failing pool, no gate/witness change.
 Frozen fingerprint `8d7946dd48722c24528aff54e14b2c8ed39d85da904bd1139d619ae54d624467`;
 all13hashes matched at launch. Original-source045-r02preview/shell2426
 exited2 at64MiB immutable-boundary evidence limit; no result/capture/install.
-The [primary checkpoint](plans/2026-11-12-member-refinement-scope-test.md#current-checkpoint-corrective-implementation-and-original-input-recovery)
+The [primary checkpoint](plans/_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#current-checkpoint-corrective-implementation-and-original-input-recovery)
 owns the now-tested lossless representation repair and retained worker's
 one supervised045-r03execution assignment. Runtime refrozen; parent owns
 acceptance; startup log is confirmed and completion evidence pending. No install. Full
@@ -467,7 +480,7 @@ but none has a destination>=0.60. Existing source-owned members cannot enter
 new independent-owner creation. Tentative cast assignment still inherits
 the four-support cast/protection gate;150provisional photos belong to
 2-4member cohorts unable to supply four other reference witnesses.
-The [score/gate trace](plans/2026-11-12-member-refinement-scope-test.md#nov-14-score-weak-member-release-and-provisional-fragmentation-trace)
+The [score/gate trace](plans/_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-14-score-weak-member-release-and-provisional-fragmentation-trace)
 owns exact evidence, feedback and recommended bounded adaptations.
 No runtime/threshold/library change or new run follows from this diagnosis.
 Historical check confirms ordinary cast core0.30, clean-rebase seed0.40,
@@ -475,7 +488,7 @@ then directed qualification0.60plus four pair supporters; the preserved
 0.60discussion was an illustrative continuity/correction example, not
 explicit selection of that combined rule. Earlier average-linkage0.25
 grouping differs from current complete-link0.45owner formation. The
-[historical discussion record](plans/2026-11-12-member-refinement-scope-test.md#nov-14-historical-gate-check-and-discussion-boundary)
+[historical discussion record](plans/_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-14-historical-gate-check-and-discussion-boundary)
 owns evidence and pending gate decisions. Discussion precedes further changes.
 
 **Dominant-provisional10 installed and verified:** original3,290content tuples and
@@ -716,7 +729,7 @@ check, supported Sandbox install and actual consumer verification remain to
 be performed; no outcome success claimed yet. This supersedes preview-only/
 installation permission holds below for this one candidate. LEAN/disposable
 recovery; no new reset/intake/extraction, Production/shared-workspace changes
-or commit/push. [Exact authority](plans/2026-11-12-member-refinement-scope-test.md#nov-13-complete-sandbox-execution-authority).
+or commit/push. [Exact authority](plans/_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-13-complete-sandbox-execution-authority).
 
 **Nov 13 goals agreed; runtime repair selected:** front-door
 [goals and A01-A17 iteration checklist](plans/2026-11-09-likeness-process-reassessment.md#end-goals-and-operating-principles---nov-13-agreement)
@@ -736,7 +749,7 @@ review rejects treating the proposal as complete regrouping: unmatched
 incoming clusters did not become new identities. Read-only inspection also
 finds missing lower-category target owners, unavailable cast reference
 views, asymmetric cast admission and exported references disagreeing with
-qualification. [The full audit](plans/2026-11-12-member-refinement-scope-test.md#nov-13-full-reassessment-audit)
+qualification. [The full audit](plans/_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-13-full-reassessment-audit)
 owns counts, code/config evidence and complete requirement coverage.
 RA2n closes on the coverage map; RA2j is reopened; RA2k baseline remains valid. RA2l human
 proposal acceptance and RA2m installation are blocked. No active job,
@@ -845,7 +858,7 @@ evidence is preserved outside Working with verified hashes. Preservation
 removed manifests needed by reset's processed-copy classifier: 943 prepared
 copies were unintentionally carried, then individually hash-verified and
 moved to external holding without deletion. The original receipt is unchanged;
-the [baseline disposition](plans/2026-11-12-member-refinement-scope-test.md#nov-12-1457-approved-execution-transfer)
+the [baseline disposition](plans/_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-12-1457-approved-execution-transfer)
 records this correction and zero remaining active carry forwards.
 RA2j/RA2k implementation and baseline viewer are verified: 168 focused tests
 and routine checks pass. The source-only viewer separates 5,480 originals
@@ -857,7 +870,7 @@ has run. Production remains read-only. Old shadow bindings are now
 historical, not a valid viewer of reset Working or proof of baseline acceptance.
 
 **Nov 12 directed-reformation Q&A selected shadow implementation:** answers
-1-13 in the [scope-test source](plans/2026-11-12-member-refinement-scope-test.md#nov-12-directed-reformation-qa)
+1-13 in the [scope-test source](plans/_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-12-directed-reformation-qa)
 now select bounded RA2b saved-input shadow behavior and explicit recipe
 comparison. The [phase02 contract](plans/likeness_process/02_identity_reformation.md#nov-12-directed-reformation-contract)
 owns upward canonical consolidation, named supported/tentative groups across
@@ -877,7 +890,7 @@ photos into Draknora; all initial cast placements and 589 strong cast-core
 members stay put. Eight Sabine-source photos remain held. Thirty-four
 directed regressions pass; all 3,290 current image mappings resolve.
 The
-[scope-test checkpoint](plans/2026-11-12-member-refinement-scope-test.md#current-implementation-checkpoint-partial-not-ready-for-installation)
+[scope-test checkpoint](plans/_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#earlier-shadow-implementation-checkpoint-historical-not-installation-acceptance)
 owns the final viewer, exact exceptions and no-growth deltas. Earlier
 report01-04 are development history. No active job or installed change;
 next is human RA2d review, not recipe selection, recovery or Production.
@@ -911,7 +924,7 @@ but also routed 303 cast-origin photos out; neither direction proves
 correctness. The likely gap is that global regrouping rebuilds targets and
 rewrites routes without a source-association fallback when evidence is weak.
 The [Q&A reconciliation](plans/likeness_process/07_rebase_and_acceptance.md#nov-12-whole-process-qa-reconciliation)
-and [proposed scope test](plans/2026-11-12-member-refinement-scope-test.md)
+and [proposed scope test](plans/_archive/superseded-library/2026-11-12-member-refinement-scope-test.md)
 record that earlier comparison. Answers 1-13 above now resolve tentative
 routing and select bounded shadow code only; recovery, installed threshold
 changes and a new installed run remain unapproved.
@@ -2412,6 +2425,10 @@ below are historical checkpoints, not current process status.
 
 ## Where we are
 
+This is a historical project-area snapshot, not a current inventory or
+authority for likeness processing. See the current checkpoint above and the
+linked domain documents for present status.
+
 Design and art are ahead of gameplay data. The repo has no Unity project yet.
 
 | Area | State |
@@ -2431,6 +2448,9 @@ Design and art are ahead of gameplay data. The repo has no Unity project yet.
 ## Plans and the queue
 
 The plans, their status and what each is are listed in [plans/README.md](plans/README.md); what is open, by priority and owner (what needs you first), is [todo.md](todo.md), generated from them. This document holds only what is decided and what is still a question.
+
+The dated decisions and run instructions that follow are preserved history;
+they do not authorize a new run or override the current checkpoint.
 
 **Oct 28 prepared-image decision:** final intake recommendations now supply
 Gallery, likeness and ComfyUI; the obscured original is not preferred merely
@@ -4163,6 +4183,9 @@ Order: Drakn Bound first (its heroes mirror the sisters, so the generators alrea
 
 ## Open decisions
 
+This is the earlier game/art decision inventory; check current canonical
+contracts and owning plans before treating any row as unresolved today.
+
 | ID | Question | Notes |
 | --- | --- | --- |
 | O1 | ~~3 or 5 elements in the first public release?~~ Answered Oct 9 | The MVP is Darkness and Light only; Fire, Grass, Water and Earth are the next cycle, added for the real release. The cost of one full element (seen from the sisters and angels) is the reason. |
@@ -4371,7 +4394,12 @@ Also new: two realms (`fantasy-gothic` for the fallen and grieving, `fantasy-pas
 
 ## Next work
 
-The MVP data track (G1 Darkness and Light set, D3 starter decks, D2 rule reconciliation, G2 the next cycle), steps 3 and 4 of the Oct 8 steps and the art and video track are in [plans/2026-10-12-roadmap-and-mvp-data.md](plans/2026-10-12-roadmap-and-mvp-data.md), and so in [todo.md](todo.md).
+The MVP data track and Oct 8 signature/companion work remain in the
+[roadmap plan](plans/2026-10-12-roadmap-and-mvp-data.md). Deferred scene,
+underlayer and related art/video tests are in the
+[finals plan](plans/2026-10-09-finals-and-mvp.md#deferred-art-and-render-tests).
+Neither holding plan is automatically selected by the
+[current queue](todo.md).
 
 ## Data debt
 

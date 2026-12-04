@@ -2,6 +2,14 @@
 
 **Status:** holding (naming contracts and deferred backlog; current acceptance transferred)
 
+**Dec 2 precedence:** the [likeness design](../design/likeness-processing.md)
+and [delivery plan](2026-12-02-likeness-delivery.md) govern shared intake/
+rebase matching, trusted protection and audit. Earlier singleton sweeping,
+release and refinement descriptions below are historical where inconsistent
+with that flow. Naming provenance, corrections, collision handling and family
+work remain open under their existing owners; no name or policy is changed
+by this notice.
+
 ## Milestone transfer record
 
 Nov 5 16:45: N16 and N7 execution moves with the same IDs to the
@@ -380,6 +388,47 @@ current display name too, including when a different family name was assigned.
 Preserve previous original/current names and family history, and do not change
 the fixed character name or slot.
 
+**Nov 24 contaminated-identity clarification:** the supplied folder asserts
+the person's name. Reclaim matching photos individually rather than
+renaming a mixed old identity wholesale. If any old photos remain with the
+old identity, it keeps its existing name and identity. The user describes
+claiming the supplied name and likely retiring the older name only when
+100% of that identity's photos have been reclaimed and its gallery is empty.
+An empty folder alone is not evidence that all its photos were reclaimed by
+the asserted person. Account for Gallery and Review, protected cast slots,
+history and recoverable versions before a correction or retirement.
+This clarifies the earlier best-supported correction for contaminated
+memberships; photo-level evidence and the exact cast/name-collision
+transaction remain implementation gates. See IU18's
+[scenario and verbatim clarification](2026-11-22-identity-universe-sandbox.md#nov-24-trusted-named-intake-applied-universe-result).
+
+**Nov 25 same-name contamination clarification:** the supplied name follows
+the trusted folder and its individually recovered photos. If an existing
+identity already has that name but retains unrecovered photos, free the
+trusted name by giving the remainder a generated name or a prior name whose
+continuity can be verified; do not assume an old history entry belongs to it.
+If the old identity is fully recovered, correct its name while preserving
+continuity and fixed character slots. A partially recovered identity with a
+different name keeps that name and its remaining photos. This is target
+behavior, not evidence that implementation or automatic identity matching is
+complete. Preserve the existing photo-level, protection and recovery gates.
+The [source and implementation ownership](2026-11-22-identity-universe-sandbox.md#incremental-trusted-named-intake-and-full-library-proof)
+remain with IU18 and IU19.
+
+**Nov 25 cast binding decision:** for a trusted person name that differs from
+the recorded name behind an Angel/Sister slot, propose the slot from strong
+photo and duplicate evidence, automatically use clear supported matches, and
+require an explicit choice when ambiguous. Preserve the fixed character key,
+the asserted person name and correction history. Assess old members
+individually; release unsupported members through normal matching rather than
+leaving them in the old identity's Review. A clear rival may receive them;
+otherwise normal placement and quality gates apply. Before a supplied photo
+can vote in the trusted core, assess it independently against its own folder
+and eligible rivals; clear misplacements follow normal routing, and ambiguous
+photos remain out of the core for review. These decisions are implementation
+targets, not proof that existing matching can reliably classify each photo.
+See the [universe implementation and acceptance owner](2026-11-22-identity-universe-sandbox.md#nov-25-cast-contamination-and-disposable-test-feedback).
+
 A score or duplicate alone does not authorize a whole-group merge. When a
 chosen named group matches two established identities about equally, the user
 selects automatically choosing and showing the best-supported identity for
@@ -390,6 +439,18 @@ to bypass genuine protections. Define competing-match evidence, minimum
 acceptable match, ties and no-evidence cases before implementation; preserve
 the alternatives and reversible history. A different old name alone does not
 defeat the supplied correction intent.
+
+**Nov 25 best-fit clarification:** anchor the asserted identity to the
+best-supported fit available from the evidence at the time. Route an
+independently established clear rival normally; place an uncertain photo in
+Review rather than making it a trusted-core vote or treating an unresolved
+comparison as a confirmed identity. Preserve the alternatives, evidence and
+per-photo provenance. The overlapping-old-core implementation and its
+acceptance remain with IU19/IU12 in the
+[universe plan](2026-11-22-identity-universe-sandbox.md#nov-25-cast-contamination-and-disposable-test-feedback);
+this clarification does not establish that the current hold behavior has
+been corrected.
+
 **Name collision clarification:** if another identity
 uses the asserted name, the user wants a swap or a new random name for that
 other identity, not loss of the asserted name or a forced merge. Coordinate
@@ -423,20 +484,22 @@ rival, use normal unassigned-photo routing, including new-identity formation
 where eligible, subject to applicable quality and protection rules. Preserve
 the supplied-name/source provenance and report the outcome. Protection
 evidence and initial-intake outlier eligibility remain open.
-**Named singleton clarification:** a one-photo named Potential is released
+**Historical named singleton clarification:** a one-photo named Potential was to be released
 for normal rescoring during later ordinary intake like other singletons; its
 own-identity score is unavailable, not zero. Preserve supplied-name/source
 history and apply normal protections and the selected small-Potential policy;
-do not silently discard the name or bypass genuine locks.
-For ordinary refinement of established named identities, explicitly named
+do not silently discard the name or bypass genuine locks. The Dec 2 design
+instead retains existing named identities and limits automatic Review retry
+to its specified exceptions.
+For the earlier ordinary refinement of established named identities, explicitly named
 non-core photos must score both below their category's entry threshold and
 orange/red (strictly below 0.30) to be reconsidered. Unavailable scores are
 not low scores. The selected normal routing without an eligible rival is a
 named-photo exception to ordinary refinement's usual qualifying-rival rule;
 specify source/reference handling with the refinement owner before
 implementation. This does not bypass protections or change destination gates.
-This is selected target behavior and open acceptance scope, not a new active
-queue, permission to run, or an implemented capability. The exact
+That dated rule and its acceptance scope are historical where superseded;
+they are not permission to run or an implemented capability. The exact
 [automatic-correction response](2026-11-02-library-layout.md#nov-21-automatic-name-correction-chat-verbatim)
 is preserved in the layout plan.
 
@@ -478,11 +541,13 @@ name-overwrite promise.
   expression/pose variation, and compare every photo against normal core/
   Review thresholds. Verify the selected automatic outlier reassignment and
   no-eligible-rival normal routing, and blocking by genuine protections,
-  with source/name history and exact undo. Exercise a named singleton in
-  later intake, including unavailable own score, eligible rival/no rival,
-  name continuity and any recoverable retirement. Exercise best-supported
-  group selection for an incoherent new batch, including ties and
-  insufficient evidence under the subsequently selected rules.
+  with source/name history and exact undo. Exercise an existing named
+  singleton, including unavailable own score, eligible rival/no rival,
+  name continuity and any recoverable retirement, without adding an
+  automatic daily sweep or blanket Review retry. Exercise provisional
+  reference selection for an incoherent new batch, including ties and
+  insufficient evidence; without a reliable reference use the selected
+  local unresolved hold rather than forcing a choice.
   A folder assertion does not make all its faces identical:
   detect mixed people, ambiguity and conflicts before mutating.
   Test new plus duplicate arrivals, existing cast/core membership, matches

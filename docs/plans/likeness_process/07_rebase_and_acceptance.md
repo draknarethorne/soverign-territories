@@ -2,6 +2,12 @@
 
 **Status:** holding (spine RA2j repair and RA2l review precede separate RA2m installation gate)
 
+**Dec 2 precedence:** follow the [current design](../../design/likeness-processing.md)
+and [five-step delivery plan](../2026-12-02-likeness-delivery.md) for rebase,
+intake and acceptance. Earlier saved-input, reference-growth and automatic
+refinement sequences below are historical evidence, not a parallel delivery
+order or permission to move protected members or run settlement.
+
 **Resume gate:** accepted candidate rule/state and integrated dependencies
 from [02](02_identity_reformation.md)-[06](06_groups_viewers_and_actions.md),
 [01's accepted evaluation](01_evidence_and_evaluation.md), and RA2c
@@ -19,7 +25,7 @@ acceptance; other owners consume shared evidence rather than rerun intake.
 
 **Nov 13 current boundary:** follow the
 [agreed goals and iteration checklist](../2026-11-09-likeness-process-reassessment.md#iteration-acceptance-checklist)
-and [complete audit](../2026-11-12-member-refinement-scope-test.md#nov-13-full-reassessment-audit).
+and [complete audit](../_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-13-full-reassessment-audit).
 RA2j repairs the maintained path before a corrected cached proposal;
 RA2l owns proposal review and RA2m separately approved installation.
 Current Production-derived Sandbox baseline and prepared3,290 outcomes are
@@ -192,12 +198,12 @@ source evidence is weak and another parent is only tentative: preserve it
 under its source as non-core, route it to the tentative parent's Review area
 with source lineage retained, or keep its physical home and create a Review
 task. Resolve this before selecting a code fix. The
-[scope-test proposal](../2026-11-12-member-refinement-scope-test.md) records
+[scope-test proposal](../_archive/superseded-library/2026-11-12-member-refinement-scope-test.md) records
 the receipt-only audit and separated shadow-test path. No code change,
 threshold selection, recovery or new run is authorized by this reconciliation.
 
 **Subsequent Nov 12 Q&A disposition:** answers 1-13 in the
-[scope-test source](../2026-11-12-member-refinement-scope-test.md#nov-12-directed-reformation-qa)
+[scope-test source](../_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-12-directed-reformation-qa)
 now select bounded saved-measurement shadow code and recipe comparison under
 RA2b. Named tentative links retain their physical homes; strongly qualified
 consolidation/correction can move automatically in a later authorized

@@ -54,7 +54,7 @@ Everything was backed up first (`_backup\2026-10-10-before-names-ingest`: the Va
 
 ## Oct 11: tidy, junk, kept apart, Azaline
 
-Plan: [2026-10-11-tidy-junk-organise.md](../../../plans/2026-10-11-tidy-junk-organise.md).
+Plan: [2026-10-11-tidy-junk-organise.md](../../../plans/_archive/superseded-library/2026-10-11-tidy-junk-organise.md).
 
 | Area | What happened |
 | --- | --- |

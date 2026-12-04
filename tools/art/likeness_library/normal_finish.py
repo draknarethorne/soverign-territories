@@ -4,11 +4,11 @@ import html
 import pathlib
 
 from . import identity_families, metadata
-from .policy import evaluate_photo_consistency
+from .policy import evaluate_photo_consistency, evaluate_photo_route
 from .reconciliation import frozen_identity_cores
 
 
-def cores(api, space, catalog, policy):
+def cores(api, space, catalog, policy, *, workflow_ids=None, measurement_sha256_fn=None):
     eligible = api.Space(
         [photo for photo in space.photos if photo.path.parent.name == "gallery"],
         space.st, mean=space.mean,
@@ -17,6 +17,7 @@ def cores(api, space, catalog, policy):
         eligible, catalog, photo_id_fn=metadata.photo_id_from_name,
         content_sha256_fn=metadata.content_sha256, policy=policy,
         require_single_face="castAdmission" in policy,
+        workflow_ids=workflow_ids, measurement_sha256_fn=measurement_sha256_fn,
     )
     return {key: value for key, value in result.items() if not key.startswith("Various")}, diagnostics
 
@@ -32,8 +33,11 @@ def comparisons(core_map):
     }
 
 
-def check_batch(api, space, catalog, policy, moves, *, update_ids=()):
-    frozen, diagnostics = cores(api, space, catalog, policy)
+def check_batch(api, space, catalog, policy, moves, *, update_ids=(), workflow_ids=None,
+                measurement_sha256_fn=None):
+    frozen, diagnostics = cores(
+        api, space, catalog, policy, workflow_ids=workflow_ids, measurement_sha256_fn=measurement_sha256_fn,
+    )
     evidence, corrections, recommendations = [], [], []
     protected_folders = {
         person["folder"] for person in catalog.get("people", {}).values() if person.get("protected")
@@ -59,8 +63,10 @@ def check_batch(api, space, catalog, policy, moves, *, update_ids=()):
                 route = move["routingEvidence"]
                 # IU16 gate round 2: a named-intake arrival was admitted on the Potential bar.
                 gate = "Potentials" if move.get("namedIntakeGate") else folder.split("/", 1)[0]
-                rules = policy["categoryPolicies"][gate]
-                if route["winner"] != folder or route["score"] < rules["photoRouteMinimum"] or route["margin"] < rules["photoRouteMargin"]:
+                decision = evaluate_photo_route(gate, score=route["score"], margin=route["margin"],
+                                                policy=policy, propose=True,
+                                                lower_category_routing=move.get("normalAdmission") is True)
+                if route["winner"] != folder or decision["decision"] != "auto-route":
                     raise ValueError("bound normal Gallery admission does not satisfy its selected receiving gates")
             evidence.append({
                 "photoId": move["photoId"], "folder": folder,
@@ -170,8 +176,10 @@ def family_and_final(api, root, stage_root, projected_space, catalog, policy, mo
     }
 
 
-def viewers(api, root, cfg, space, cache, moves, policy_path=None, *, profile="lean"):
+def viewers(api, root, cfg, space, cache, moves, policy_path=None, *, profile="lean",
+            publication_evidence=None):
     from tools.art import people_gallery
+    import gallery_maintenance
     from likeness_library import preparation_provenance, review_gallery, verification_reads
     from . import normal_history
 
@@ -202,8 +210,12 @@ def viewers(api, root, cfg, space, cache, moves, policy_path=None, *, profile="l
         provenance = preparation_provenance.build_index(root, out, [], "general", cfg=cfg)
         if people_gallery.main(arguments, context=context, provenance=provenance) != 0 or review_gallery.main(
             arguments, context=context, provenance=provenance, embed=cache_only,
+            publication_evidence=publication_evidence,
         ) != 0:
             raise ValueError("shared normal viewer publication failed")
+        gallery_maintenance.record_report_state(
+            root, gallery_maintenance.folders(cfg, root), cache.path, policy_path, out,
+        )
     (out / "native-generations.html").write_text(normal_history.render(root), encoding="utf-8")
     treatment = (
         "FAST: image editing and 944 framing are deferred; raw pixels are not certified clean."
@@ -218,13 +230,23 @@ def viewers(api, root, cfg, space, cache, moves, policy_path=None, *, profile="l
         '<a href="native-generations.html">Immutable native history</a> · '
         '<a href="intake_runs.html">Recipe details</a></p>',
     ]
+    catalog = metadata.load_catalog(metadata.path_for_root(root))
     for photo in final.photos:
         uri = photo.path.as_uri()
         photo_id = metadata.photo_id_from_name(photo.name)
+        membership = catalog["photos"].get(photo_id, {}).get("membership", {})
+        conflict = membership.get("assignmentEvidence", {}).get("trustedCoreConflict")
+        conflict_text = ""
+        if conflict:
+            scores = sorted(conflict["scores"].items(), key=lambda item: (-item[1], item[0]))
+            conflict_text = "<br><strong>Protected core conflict</strong> (saved intake evidence): " + html.escape(
+                "; ".join(f"{folder} {score:.3f}" for folder, score in scores)
+            )
         gallery.append(
             '<figure style="display:inline-block;vertical-align:top;width:260px">'
             '<a href="' + html.escape(uri, quote=True) + '"><img loading="lazy" style="max-width:250px;max-height:300px" src="' +
             html.escape(uri, quote=True) + '"></a><figcaption>' + html.escape(photo.key + " / " + photo.name) +
+            conflict_text +
             '<br><a href="people_gallery_review.html?photo=' + html.escape(photo_id or "", quote=True) +
             '">Review / scores</a></figcaption></figure>'
         )

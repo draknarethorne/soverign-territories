@@ -2799,7 +2799,11 @@ class CleanRebaseTests(unittest.TestCase):
                 },
             )
         folders = {"/".join(row["destination"].split("/")[:2]) for row in result["photos"]}
-        self.assertEqual(len(folders), 2)
+        self.assertEqual(folders, {"Various/review"})
+        self.assertEqual(
+            {row["destination"].split("/")[-1] for row in result["photos"]},
+            {self.source_photo.name, other.name},
+        )
 
     def test_heap_clustering_matches_brute_force_average_linkage(self):
         rng = np.random.default_rng(41)

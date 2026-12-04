@@ -108,6 +108,29 @@ class FreshBaselineReleaseTests(unittest.TestCase):
         self.assertEqual(target["score"], 1.)
         self.assertEqual([ref["photoId"] for ref in target["comparisonReferences"]], ["photo:image_2"])
 
+    def test_trusted_sources_remain_and_old_gallery_cannot_vote_for_itself(self):
+        owner = "Potentials/Trusted"
+        trusted = row(1, [1., 0.], owner=owner, reference=True)
+        trusted["currentPath"] = "Various/Trusted/gallery/facebook_1_1.jpg"
+        old = row(2, [0., 1.], owner=owner, reference=True)
+        candidate = row(3, [0., 1.], owner=owner)
+        bindings = {owner: {trusted["photoId"]: trusted["sha256"]}}
+
+        result = normal_admission.fresh_baseline_release_candidates(
+            [trusted, old, candidate], self.policy, {owner}, trusted_sources=bindings,
+        )
+
+        evidence = {item["photoId"]: item for item in result["assessment"]}
+        self.assertNotIn(trusted["photoId"], {item["photoId"] for item in result["bindings"]})
+        self.assertEqual(evidence[candidate["photoId"]]["score"], 0.)
+        self.assertEqual([ref["photoId"] for ref in evidence[candidate["photoId"]]["comparisonReferences"]],
+                         [trusted["photoId"]])
+        self.assertIn(candidate["photoId"], {item["photoId"] for item in result["bindings"]})
+        with self.assertRaisesRegex(ValueError, "trusted.*unavailable"):
+            normal_admission.fresh_baseline_release_candidates(
+                [old, candidate], self.policy, {owner}, trusted_sources=bindings,
+            )
+
     def test_unavailable_quality_rejections_and_ambiguity_are_visible(self):
         rows = [row(1, None),
                 row(2, [1., 0.], qualityEligible=False),
@@ -203,6 +226,26 @@ class CastSeedSelectionTests(unittest.TestCase):
         self.policy["castAdmission"].update(seedEnabled=True, seedTopCount=top, seedReleaseBelow=below)
         return normal_admission.fresh_baseline_release_candidates(rows, self.policy)
 
+    def test_confirmed_trusted_cast_sources_remain_even_when_below_seed(self):
+        owner = "Sisters/Example"
+        rows = [row(1, [1., 0.], owner=owner, reference=True),
+                row(2, [-1., 0.], owner=owner, reference=True),
+                row(3, None, owner=owner)]
+        for item in rows:
+            item["currentPath"] = item["currentPath"].replace(owner, "Various/Trusted")
+        trusted = {owner: {item["photoId"]: item["sha256"] for item in rows}}
+        self.policy["castAdmission"].update(seedEnabled=True, seedTopCount=1, seedReleaseBelow=.60)
+
+        result = normal_admission.fresh_baseline_release_candidates(
+            rows, self.policy, trusted_sources=trusted,
+        )
+
+        self.assertEqual(result["bindings"], [])
+        self.assertTrue(all(item["trustedSourceRetained"] for item in result["assessment"]))
+        seed = result["castSeed"]["identities"][owner]
+        self.assertEqual(seed["seedReleasedPhotoIds"], [])
+        self.assertEqual(seed["unscoredReleasedPhotoIds"], [])
+
     @staticmethod
     def selected(result):
         return {item["photoId"].removeprefix("photo:image_") for item in result["bindings"]}
@@ -270,6 +313,60 @@ class CastSeedSelectionTests(unittest.TestCase):
         self.policy["castAdmission"]["seedTopCount"] = 0
         with self.assertRaisesRegex(ValueError, "seedTopCount"):
             normal_admission.fresh_baseline_release_candidates(rows, self.policy)
+
+
+class FreshCastCoreReleaseTests(unittest.TestCase):
+    def setUp(self):
+        self.policy = load_policy()
+
+    def test_cast_releases_below_independent_core_threshold_even_when_named(self):
+        owner = "Sisters/Example"
+        threshold = self.policy["categoryPolicies"]["Sisters"]["identityCoreMinimumSimilarity"]
+        rows = [row(i, [1., 0.], owner=owner, reference=True) for i in range(1, 5)]
+        rows += [row(5, angle(threshold - .01), owner=owner),
+                 row(6, angle(threshold + .01), owner=owner)]
+        result = normal_admission.fresh_baseline_release_candidates(
+            rows, self.policy, {owner}, cast_core_release=True,
+        )
+        evidence = {item["photoId"]: item for item in result["assessment"]}
+        self.assertIn("photo:image_5", {item["photoId"] for item in result["bindings"]})
+        self.assertNotIn("photo:image_6", {item["photoId"] for item in result["bindings"]})
+        self.assertIn("below-cast-core-minimum", evidence["photo:image_5"]["selectionReasons"])
+        self.assertEqual(evidence["photo:image_5"]["castCoreMinimum"], threshold)
+
+    def test_cast_with_no_independent_reference_is_retained_and_flagged(self):
+        item = row(1, [1., 0.], reference=True)
+        result = normal_admission.fresh_baseline_release_candidates(
+            [item], self.policy, cast_core_release=True,
+        )
+        self.assertEqual(result["bindings"], [])
+        self.assertTrue(result["assessment"][0]["castCoreReviewRequired"])
+
+    def test_quality_failure_still_releases_and_ambiguous_source_blocks(self):
+        rows = [row(i, [1., 0.], reference=True) for i in range(1, 4)]
+        rows += [row(4, None), row(5, [1., 0.], sourceAmbiguous=True)]
+        result = normal_admission.fresh_baseline_release_candidates(
+            rows, self.policy, cast_core_release=True,
+        )
+        self.assertIn("photo:image_4", {item["photoId"] for item in result["bindings"]})
+        self.assertIn("photo:image_5", {item["photoId"] for item in result["blockedBindings"]})
+
+    def test_cast_seed_cannot_be_combined_with_cast_core_release(self):
+        self.policy["castAdmission"]["seedEnabled"] = True
+        with self.assertRaisesRegex(ValueError, "cannot be combined"):
+            normal_admission.fresh_baseline_release_candidates(
+                [row(1, [1., 0.])], self.policy, cast_core_release=True,
+            )
+
+    def test_non_cast_and_default_behavior_are_unchanged(self):
+        owner = "Models/Example"
+        rows = [row(i, [1., 0.], owner=owner, reference=True) for i in range(1, 5)]
+        rows.append(row(5, angle(.31), owner=owner))
+        default = normal_admission.fresh_baseline_release_candidates(rows, self.policy)
+        cast_mode = normal_admission.fresh_baseline_release_candidates(
+            rows, self.policy, cast_core_release=True,
+        )
+        self.assertEqual(default["bindings"], cast_mode["bindings"])
 
 
 class NamedGalleryNonvotingTests(unittest.TestCase):

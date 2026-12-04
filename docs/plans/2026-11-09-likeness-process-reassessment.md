@@ -1,25 +1,41 @@
 # Revisiting the likeness process: identity, references and bounded experiments
 
+**Dec 2 precedence:** the
+[five-step delivery plan](2026-12-02-likeness-delivery.md) owns the current
+work order; the [design](../design/likeness-processing.md) describes the
+target flow and the
+[processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
+owns selected rules. This holding plan preserves historical Q&A, evidence,
+untransferred obligations and raw user messages; it is not a parallel
+execution sequence. Earlier proposals for normal automatic settlement or
+movement, singleton routing, legacy numeric cutoffs and fixed experiment
+order do not override the Dec 2 sources. Secondary-evidence and evaluation
+obligations remain open only at their separately gated owners; transfers
+recorded here do not close their unfinished outcomes.
+
 **Status:** holding
 
-**Nov 15 current delivery boundary:** the user selects restoration of normal
-FULL/LEAN/FAST imports and separate experimental composition under spine
-RA2j. The [replacement build contract](2026-11-12-member-refinement-scope-test.md#nov-15-selected-normal-flow-and-experimental-composition-contract)
-owns exact clarifications and the bounded first proof. The goals below
-remain long-term reassessment contracts, not permission to run rebase,
-auto-merge groups or form appearances during routine small intake.
-Normal and rebase scopes share proven primitives; unproven additions remain
-behind their own execution path until explicitly accepted.
+**Historical Nov 15 boundary (superseded Dec 2):** the user selected
+restoration of normal FULL/LEAN/FAST imports and separate experimental
+composition under the then-current spine RA2j. The
+[archived build contract](_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-15-selected-normal-flow-and-experimental-composition-contract)
+preserves those exact clarifications and the bounded first proof. It is
+historical evidence, not the current normal-flow contract or permission for
+automatic settlement. The goals below remain historical reassessment
+requirements; use the Dec 2 delivery plan and processing contract for any
+current sequencing or rule conflict.
 
 ## End goals and operating principles - Nov 13 agreement
 
 **Agreed Nov 13 after follow-up Q&A.** This is the front-door summary of the
-existing Q&A, not a new execution queue. The user selects repair, iterative
-outcome audit, then design/configuration simplification evaluation.
-The clarified 0.80 starting-backbone rule is distinct from later admission/
-reassignment gates and is not a permanent placement lock. Exact feedback lives in
-[the scope-test source record](2026-11-12-member-refinement-scope-test.md#nov-13-1009-goals-first-repair-and-simplification-request).
-The Nov 13 audit remains evidence that the current proposal is incomplete.
+existing Q&A, not a new execution queue. At that time, the user selected
+repair, iterative outcome audit, then design/configuration simplification;
+that order is historical and does not replace the Dec 2 delivery plan. The
+discussed 0.80 starting-backbone value is not a current numeric rule; use the
+processing contract for current reference behavior. Exact feedback lives in
+[the scope-test source record](_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-13-1009-goals-first-repair-and-simplification-request).
+The Nov 13 audit remains evidence that the proposal at that time was
+incomplete; it is not an audit of the Dec 2 design or implementation path.
 
 1. **One coherent identity library, not just better scores.** Starting from
    the approved existing organisation plus incoming Various photos, recover
@@ -76,14 +92,15 @@ The Nov 13 audit remains evidence that the current proposal is incomplete.
 
 ### Strong Gallery members: agreed starting-backbone intent
 
-**Earlier Nov 15 execution pause, superseded by normal-flow build selection:** the user's
-[basic-step/image-only feedback](2026-11-12-member-refinement-scope-test.md#nov-15-basic-steps-and-image-only-separation-feedback)
+**Earlier Nov 15 execution pause, superseded by the Dec 2 delivery path:** the user's
+[basic-step/image-only feedback](_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-15-basic-steps-and-image-only-separation-feedback)
 requires thorough step review and agreement before further repairs/runs.
-This supersedes the following continuation approval as immediate scheduling
-authority, not its historical goals. No new numeric rule, in-place image
-processing or944regeneration is selected merely by discussing simplification.
+This superseded the following continuation approval as immediate
+scheduling authority, not its historical goals. No new numeric rule,
+in-place image processing or regeneration was selected merely by discussing
+simplification.
 
-The [Nov 14 corrective-cycle approval](2026-11-12-member-refinement-scope-test.md#nov-14-approved-corrective-rebase-contract)
+The [Nov 14 corrective-cycle approval](_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-14-approved-corrective-rebase-contract)
 now selects bounded implementation and same-input comparisons of these
 separate operations, followed by verified Sandbox execution under spine
 RA2j. Earlier discussion-only stops below are historical; no candidate
@@ -103,7 +120,7 @@ selection if a higher cutoff starves valid identities of useful references.
 These are comparison candidates, not three installed policies or a change
 to other gates. Choosing a lower starting cutoff does not itself repair
 the unintended downstream 0.60/four-pair qualification coupling.
-The [primary source record](2026-11-12-member-refinement-scope-test.md#nov-14-starting-cast-core-scope-clarification)
+The [primary source record](_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-14-starting-cast-core-scope-clarification)
 preserves the latest words and RA2j/RA2d ownership.
 
 **Operational purpose clarified:** prevent weak existing cast members from
@@ -187,13 +204,20 @@ incremental commit/push of verified changes. Numeric gate adaptations should
 be recommended from measured evidence, not silently relaxed to meet a count.
 Preserve Production and human identity/visual acceptance as separate gates.
 Exact sources and implementation ownership are in the
-[clarification record](2026-11-12-member-refinement-scope-test.md#nov-13-intake-completion-clarification-and-publication-authority).
+[clarification record](_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-13-intake-completion-clarification-and-publication-authority).
 
 ### Iteration acceptance checklist
 
-RA2j owns implementation and each iteration's audit; RA2l owns the resulting
-human-readable outcome review and RA2d owns numerical/independent acceptance.
-The [source and checklist coverage](2026-11-12-member-refinement-scope-test.md#nov-13-follow-up-agreement-and-outcome-expectations)
+This A01-A17 checklist is historical acceptance context, not the current
+execution sequence or a duplicate set of Queue tasks. Preserve its evidence
+requirements where relevant; current owners and rule gates come from the
+Dec 2 delivery plan, contract and spine.
+
+The historical owner split assigned implementation/audit to RA2j,
+human-readable outcome review to RA2l, and numerical/independent acceptance
+to RA2d. Current execution owners are assigned by the Dec 2 delivery plan
+and spine, not by this dated checklist.
+The [source and checklist coverage](_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-13-follow-up-agreement-and-outcome-expectations)
 preserves the full request. These are inspection requirements, **not quotas**
 or permission to tune until desired counts appear:
 
@@ -252,45 +276,38 @@ accuracy. Keep readiness classification, secondary-cue experiments, fictional
 role automation and live GUI actions explicitly owned/deferred rather than
 quietly making every one a prerequisite for the bounded rebase repair.
 
-**Agreed sequence:** RA2j repairs the audited maintained-path
-defects with focused end-to-end regression fixtures; re-audit against all
-Q1-40/answers1-13 and the goals above; then assess measured gate/configuration
-conflicts and simplify the implementation before a cached proposal/viewer
-review under RA2l. If face-only remains inadequate, test bounded
-secondary/contextual evidence before asking the user to resolve individual
-cases. RA2d owns numerical acceptance and RA2m installation.
-No new reset/intake/extraction or installation is selected by this agreement;
-the clarified starting-backbone rule belongs only to the explicit
-experimental repair, not an unannounced global admission-policy change.
-The execution spine remains sole owner.
+**Historical Nov 13/15 sequence (superseded Dec 2):** RA2j repair, a
+re-audit against Q&A1-40/A01-A17, simplification and a cached review under
+RA2l were the proposed order at that time. The five-step delivery plan now
+owns current sequencing and the spine owns task execution; do not treat the
+old RA2j/RA2l route or proposed starting-backbone value as current work or
+policy. Earlier RA3-RA7 outputs remain bounded evidence, not proof of a
+complete rebase. Secondary-cue evidence, numerical acceptance and Sandbox
+installation remain separately gated where the current plan requires them.
 
-**Resume gate:** follow the
-[numbered delivery map](likeness_process/README.md), especially phase02's
-bounded-incomplete reformation state and remaining lifecycle. RA3-RA7 and the returned reviews
-provide components/evidence, not a complete regrouping rebase. The spine's
-RA2b now distinguishes opt-in shadow construction from accepted runtime
-activation; RA2d still owns leakage-safe evaluation and numeric acceptance
-before tuning/selecting/enabling a changed rule. Secondary cues must be
-tested before rebase acceptance if face-only cannot meet the outcome;
-physical migration, installation, downloads and intake remain separately
-gated. Holding describes this domain plan's queue status, not absence of
-authorization for selected implementation.
+**Resume gate:** start with the
+[five-step delivery plan](2026-12-02-likeness-delivery.md) and current spine.
+The [numbered delivery map](likeness_process/README.md) and phase02 retain
+supporting history and technical contracts; their older sequencing does not
+override current owners. Use the relevant phase evidence to trace incomplete
+outcomes, not to reactivate an independent queue. A holding status describes
+this domain plan, not authorization to run an experiment or change runtime.
 
-**Owner:** this plan owns the likeness-process reassessment, its evolving
-requirements and gated shadow-experiment design. Outfit/series cues are
-one optional experiment, not the organising purpose of the whole review.
+**Record and ownership:** this plan preserves the historical reassessment,
+its Q&A, evidence and untransferred obligations. Outfit/series cues are one
+separately gated experiment, not the organising purpose of the whole review.
 The [execution spine](2026-11-05-priority-reset.md) remains the sole active
-plan. OST2 transfers to its RA1 entry below; this domain plan does not
-become a second active queue.
+queue; the Dec 2 delivery plan owns current likeness sequencing. The
+historical OST2 transfer to RA1 is recorded below; this plan is not a second
+active queue or an independent execution authority.
 
-**Q&A precedence:** numbered answers below record evolving target requirements
-and supersede earlier proposed shorthand where explicitly clarified. They
-do not change current runtime policy. In particular, Gallery is broader than
-core, ordinary rejection can be reversed on materially changed evidence,
-and character protection does not freeze all unprotected photo memberships.
-The original series pilot remains holding. The latest approval selects
-incremental work toward stable likeness results, not an immediate pipeline
-rewrite or directory migration.
+**Historical Q&A precedence:** numbered answers below record the evolving
+target requirements and supersede earlier shorthand where explicitly
+clarified; they do not themselves define current runtime policy. In
+particular, the Q&A's target distinction between Gallery and core, rejection
+reconsideration and character protection remains evidence, not an automatic
+normal-settlement rule. The original series pilot remains holding. Use the
+Dec 2 contract and delivery plan for current rules and work order.
 
 ## Nov 11 progress reconciliation and appearance planning
 
@@ -1978,7 +1995,12 @@ download-to-disk success is claimed; copyable JSON is tested instead.
 Test labels are cleared and the packet is left open on Angelica with zero
 reviewed pairs. The RA1 receipt/check still passes unchanged.
 
-## Current recommendation: evolve one engine, test in isolated chunks
+## Earlier implementation strategy: evolve one engine, test in isolated chunks
+
+The following strategy and delivery chunks record the recommendation at
+the time. The Dec 2 five-step plan now owns current sequencing; retain these
+details as historical rationale only where they are consistent with that
+plan and the current processing contract.
 
 ### Nov 9 completed human packet and clarification ledger
 
@@ -2748,10 +2770,11 @@ No new full intake is a prerequisite merely to test changed decision rules.
   member recovery, distinct-person contamination, remaining uncertainty,
   reference diversity and candidate readiness against labelled/held-out cases.
 
-**Immediate next decision:** approve a bounded evidence/consumer assessment
-and its no-mutation deliverable after reviewing this strategy, or refine the
-requirements further. Do not jump directly to feature implementation, a
-directory migration or another installed rebase.
+**Historical next decision at the time:** approve a bounded evidence/consumer
+assessment or refine the requirements before implementation. This is
+superseded by the Dec 2 five-step delivery path; it is not a current stop
+condition or a separate approval gate. Directory migration, Sandbox
+installation and Production remain separately gated by their current owners.
 
 ## Original theory and question
 
@@ -3979,17 +4002,44 @@ expectation that the current separate identities must all consolidate.
 
 ## Test sequence and decisions
 
-OST2's baseline foundation is now selected through the spine; other
-implementation tasks remain subject to the gates below.
+OST2's baseline foundation was transferred to RA1 in the spine. The older
+OST8 reformation-construction slice was transferred to RA2b. Those transfers
+recorded ownership at the time; neither transfer closes the complete
+replay, reformation, evaluation or installation outcome.
 
-**Nov 10 15:14 precedence:** the phase map and RA2b transfer distinguish
-non-installable construction from tuning/rule selection/activation.
-OST1/OST3 and applicable replay/evaluation evidence remain acceptance
-dependencies; their unfinished numerical budgets do not prohibit building
-the selected opt-in reformation state and regression tests. The older
-"after separate authorization" shorthand does not create an indefinite
-evaluation-only loop. Secondary experiments still need their bounded
-scope/model/resource authorization, and installation has its own gate.
+The table reconciles the original checklist against the Dec 2 delivery path.
+Items remain open unless their current owner records the exact exit evidence.
+This is a source ledger, not a second queue; the historical checkboxes below
+are preserved and do not set current execution order.
+
+| Item | Dec 2 disposition | Current home or boundary |
+| --- | --- | --- |
+| OST1 | Earlier conceptual Q&A is preserved; any unresolved design decisions and measurable acceptance remain open. Do not repeat already answered questions. | Step 1 design; RA2d retains evidence and acceptance decisions. |
+| OST2 | Transferred to RA1; its bounded baseline foundation is reported delivered, but does not prove complete final-stage replay. | Preserve the transfer record; complete-contract proof follows the delivery plan. |
+| OST3 | Open: representative, leakage-safe evaluation allocation and unresolved labels are not closed by development fixtures. | RA2d and Step 4; keep raw feedback unchanged. |
+| OST4 | Open, separately gated secondary-cue/cache evidence; not a mandatory sequence after OST8 and not authorization for downloads or extraction. | Phase03/OST4; select a bounded slice only through the current plan and spine. |
+| OST5 | Earlier per-photo reports do not close the complete evidence/viewer cycle; verify it in the integrated path rather than starting a parallel report queue. | Integrated evidence and viewers under the delivery plan's Steps 2-5. |
+| OST6 | Open: recovery, false-merge, contamination, uncertainty and cost acceptance remain evidence-dependent. | RA2d and Step 4. |
+| OST7 | Open: final disposition and integration acceptance are not implied by prior experiments. | The Dec 2 delivery plan controls implementation and its Steps 4-5 gates. |
+| OST8 | The bounded construction slice transferred historically to RA2b; delivered candidates do not prove accepted lifecycle or complete regrouping. | Phase02 retains supporting evidence; current work follows the Dec 2 plan and its existing owners. |
+
+### Historical sequencing note
+
+The ordering below was written for the earlier OST sequence. In particular,
+The OST8-before-OST4 order and the serial OST4-to-OST5-to-OST6-to-OST7 chain
+are not the current delivery order. Keep genuine evidence dependencies
+(bounded cue selection, independent acceptance, and the final installation
+gate) but use the Dec 2 five-step plan for sequencing. Nothing here closes
+an obligation or authorizes normal automatic settlement.
+
+**Historical Nov 10 15:14 note:** the phase map and RA2b transfer
+distinguished non-installable construction from tuning/rule selection/
+activation. This remains evidence about the former work, not the current
+execution sequence. The Dec 2 delivery plan and the current spine govern
+what proceeds; numerical acceptance remains an explicit gate before changed
+rules are accepted, and installation retains its own gate. Any secondary
+experiment still requires its separately bounded scope and applicable
+authorization.
 
 - [ ] **P1 you** OST1 Complete whole-process Q&A; agree hypothesis boundaries,
   identity/category meanings and aged variants, representative identity labels,
@@ -4019,14 +4069,16 @@ to enable changed rules.
   false merges, unresolved cases and measured cost against agreed targets.
 - [ ] **P1 you** OST7 Decide no-gain/defer, revise the theory, or explicitly
   authorize a narrowly specified engine integration and saved-input replay.
-The Nov 9 approval permits RA1/OST2's non-mutating baseline work before
-remaining OST1 labels/criteria are settled. OST3 follows that baseline;
-OST8 requires OST1/OST3 and the appropriate stage-level replay baseline.
-OST4 requires recorded OST8 disposition and authorization,
-not a mandatory successful face-only improvement. OST5 requires OST4;
-OST6 requires OST5; OST7 requires the applicable OST8/OST6 evidence.
-Failure or no gain is a legitimate disposition, not permission to expand
-or execute the next test automatically.
+The original Nov 9/10 OST dependencies are retained as historical
+traceability, not as the current serial schedule. RA1's transfer covered
+only its bounded baseline foundation; OST3 and OST6 evidence remains open,
+and OST8's former construction transfer does not satisfy current delivery
+steps. OST4 remains a separately gated experiment when selected evidence
+shows it is needed; a successful face-only result is not a prerequisite to
+considering it, nor does the old sequence activate it. The Dec 2 delivery
+plan now governs implementation, proof and Sandbox entry/exit. Failure or
+no gain remains a valid evidence outcome, not permission to expand scope or
+silently advance a separate experiment.
 
 Acceptance targets must be fixed before tuning and include false merges,
 not just reunified photos. Compare isolated face/reference/member-assessment

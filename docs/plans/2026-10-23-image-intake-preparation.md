@@ -1,9 +1,10 @@
 # 2026-10-23: source-preserving image intake and preparation
 
-**Status:** holding (intake contracts and named-case/recipe backlog; current acceptance transferred)
+**Status:** holding (historical intake contracts/evidence and deferred named-case/recipe backlog; I60 transferred, not completed)
 
 **Resume gate:** select a demonstrated current-case blocker or a later
-recipe/UX/Artist slice through the reset spine, not a new full intake.
+recipe/UX/Artist slice through the reset spine; this plan does not authorize
+a new full intake or create a second queue.
 
 ## Milestone transfer record
 
@@ -13,10 +14,70 @@ The complete source contract, scope/quality rules, raw requests and dated
 evidence below remain here. Other open intake tasks stay holding; neither
 transfer nor a successful artifact check is human quality acceptance.
 
-**Scheduling:** I59 installed evidence/navigation is verified; now: the current
-human-review baseline. I68-I70 are the next bounded quality round after
-baseline publication and the storage budget review; I71-I76 and other open
-scope remain visible here without flooding today's queue.
+## Dec 2 precedence and item disposition
+
+The [reset spine](2026-11-05-priority-reset.md#execution-spine) remains the
+only active queue. The current likeness delivery order is the
+[five-step plan](2026-12-02-likeness-delivery.md); the
+[likeness design](../design/likeness-processing.md) describes its target, and
+the [processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
+owns selected behavior. This holding plan preserves intake evidence and
+deferred obligations; its dated sequences and unchecked boxes are not a
+second execution queue or permission to run an old intake/rebase.
+
+The Dec 2 contract selects a **nonmoving audit after grouping** for normal
+daily intake and rebase, superseding older automatic-settlement instructions.
+A separately invoked movement-capable maintenance tool is only a possibility,
+not selected work or authorization. The current five-step delivery and
+contract also supersede older likeness/rebase sequencing below. Preparation
+evidence and genuinely independent intake work remain here only as deferred
+scope; resolve any conflict in favor of the current contract. Production
+changes, source migration and image processing remain separately gated.
+
+The following obligations remain open in this holding record, not activated
+by their old priority labels:
+
+- I60 transferred to spine M2 and remains open; it is not the current Queue
+  focus or proof of human acceptance.
+- I24's named-intake verification and I26's topology/inventory/migration
+  work remain at their recorded library-layout gates; the old root and
+  `_Intake` proposals do not authorize a path change.
+- I68-I70 retain the v23 named-case audit, mask/flow comparison and calibrated
+  enhancement-selection work. F13-F27 are evidence inputs, not separate
+  implementation tasks or a requirement to repeat the old full run.
+- I40 and I64-I67 retain separately gated advanced-erasure, repair-quality/
+  threshold, Grok-reference and small-face disposition questions. I39-I43 and
+  I47-I54 record partial or delivered historical iterations; their old sample
+  and rebase instructions do not replace the current I60/I68-I70 evidence.
+- I71-I73 retain report UX, shared presentation and terminology review;
+  I74 retains the not-yet-delivered Production Artist-preparation exclusion;
+  I75 retains source/assigned-name normalization audit; I76 retains clearer
+  Junk reporting; I77 retains the eligible process-input/configuration
+  reference inventory. These remain deferred under their recorded owners.
+- I44-I46 retain face-usability, reversible Junk and replacement/duplicate
+  continuity requirements where not already accepted by their current owners.
+  T17/S24 statistics and storage review, plus F08-F09/F28 retention work,
+  keep their linked performance/storage owners; they do not activate a new
+  run.
+- F30-F31's root split and `_Intake` rename remain proposals, not approved
+  migrations. The old FULL/FAST/OVERLAY-ONLY/CUSTOM recipe ideas likewise
+  do not authorize a new processing mode; any later recipe/configuration work
+  needs its owning plan and gate.
+- I61's close/archive condition is not met by this cleanup; the plan and its
+  preserved sources stay in place until every independent scope has a
+  verified disposition.
+
+Other unchecked I1-I67 entries and older phase/experiment checklists retain
+their recorded historical or conditional status. An unchecked box is neither
+current Queue work nor proof of completion; use explicit transfer records and
+current owners to establish status. Preserve all verbatim source sections
+below unchanged.
+
+**Historical Oct 30 scheduling snapshot (superseded):** I59's installed
+evidence/navigation had been verified; C7/I60 was then the human-review
+baseline, with I68-I70 described as the next bounded quality round after
+baseline publication and storage review. “Now” and “next” referred to that
+date, not the current delivery order.
 
 ## Oct 30, 12:31: full human-review feedback reconciliation
 
@@ -39,6 +100,11 @@ Reported defects below are human observations awaiting exact native/trace
 reproduction, not newly verified diagnoses.
 
 ### Execution order and acceptance boundaries
+
+**Historical Oct 30 sequence; not current authority.** The five-step delivery
+plan and Dec 2 processing contract above supersede this sequence. The
+observations and acceptance evidence below remain part of the record, but
+their former “next” labels do not activate a run or change the current queue.
 
 1. **Existing baseline completed Oct 31:** C6/I59/T16 installed checks and
    actual Gallery/Overview/Review/history/face links passed without reboot.

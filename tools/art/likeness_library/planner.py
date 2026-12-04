@@ -4,7 +4,7 @@ import hashlib
 import numpy as np
 
 from .audit import audit_person
-from .policy import classify_category, evaluate_photo_route, formation_minimums
+from .policy import classify_category, evaluate_photo_route, formation_minimums, lower_decisive_lead, lower_photo_route
 from .rejections import excluded_folders
 from .scoring import nz
 
@@ -44,7 +44,7 @@ def _band_trim(rows, minimum):
 def _rank(vector, cores, side, excluded=()):
     return sorted(
         (
-            (float(vector @ core["vector"]), folder)
+            (float(np.clip(vector @ core["vector"], -1., 1.)), folder)
             for folder, core in cores.items()
             if core["side"] == side and folder not in excluded
         ),
@@ -61,9 +61,25 @@ def _core(rows, minimum):
     return audit["core_vector"], set(audit["core_indices"])
 
 
+def loose_waiting_review(row, policy):
+    """Route eligible loose arrivals to nonvoting Review, never protected placements."""
+    if (
+        row.get("looseIntakeReview") is True
+        and row.get("sourceFolder") == "Various" and row.get("sourceBucket") == "Pool"
+        and row.get("side") == "Prospects"
+        and not any(row.get(key) for key in (
+            "protected", "workflowSelected", "identityProtected", "explicitReviewPlacement",
+            "rejectionMetadataStale",
+        ))
+        and min(rule["minimumUsablePhotos"] for rule in policy["categoryAssignmentRules"]) > 1
+    ):
+        return {"reviewDestination": "Various/review", "referenceEligible": False, "manualIntakeOnly": True}
+    return {"preserveStaged": True}
+
+
 def plan_candidates(candidates, cores, policy, name_factory, names_taken, cluster_fn, *, admission_context=None):
     """Keep grouping, matching, classification and proposed action states separate."""
-    held, assignments, clusters = [], [], []
+    held, assignments, clusters, diagnostic_groups = [], [], [], []
     routing = policy["photoRouting"]
     categories = policy["categoryPolicies"]
     cast = {
@@ -92,6 +108,25 @@ def plan_candidates(candidates, cores, policy, name_factory, names_taken, cluste
             cast_margin=ranked[0][0] - ranked[1][0] if len(ranked) > 1 else 2.,
         )
 
+    def normal_admission_evidence(extra):
+        destination = extra.get("destination") or extra.get("reviewDestination")
+        if not (
+            admission_context is not None
+            and admission_context.get("lowerCategoryRouting", True) is True
+            and isinstance(destination, str)
+        ):
+            return {}
+        target = destination.rsplit("/", 1)[0] if destination.endswith("/review") else destination
+        if not lower_photo_route(policy, target.split("/", 1)[0]):
+            return {}
+        version = admission_context.get("referenceVersion")
+        if not isinstance(version, str) or not version:
+            return {}
+        result = {"normalAdmission": True, "referenceVersion": version}
+        if destination.endswith("/review"):
+            result["referenceEligible"] = False
+        return result
+
     def evidence(rows, ranked, reason, **extra):
         group_id = _group_id(rows)
         return [
@@ -105,7 +140,13 @@ def plan_candidates(candidates, cores, policy, name_factory, names_taken, cluste
                     "winner": ranked[0][1], "score": ranked[0][0],
                     "margin": ranked[0][0] - ranked[1][0] if len(ranked) > 1 else 2.,
                 }} if ranked else {}),
+                **normal_admission_evidence(extra),
                 "reason": reason, **extra,
+                **({"directNamedIntakeSource": True} if row.get("directNamedIntakeSource") else {}),
+                **({"manualIntakeOnly": True}
+                   if admission_context is not None and row.get("looseIntakeReview")
+                   and extra.get("reviewDestination") == "Various/review"
+                   else {}),
                 **({"faceQuality": row["faceQuality"]} if row.get("faceQuality") else {}),
                 **({"referenceEligible": False} if row.get("referenceQualityEligible") is False else {}),
             }
@@ -113,6 +154,12 @@ def plan_candidates(candidates, cores, policy, name_factory, names_taken, cluste
         ]
 
     for row in candidates:
+        lower_routing = (
+            admission_context is not None
+            and admission_context.get("lowerCategoryRouting", True) is True
+            and not row.get("castReleaseDetached")
+            and row.get("sourceFolder", "").split("/", 1)[0] not in CAST_CATEGORIES
+        )
         if admission_context is not None:
             from .normal_admission import cast_route
 
@@ -121,7 +168,7 @@ def plan_candidates(candidates, cores, policy, name_factory, names_taken, cluste
                 held.extend(evidence(
                     [row], [], "single-face candidate quality is unavailable or ineligible"
                     + (f"; {quality['reason']}" if quality.get("reason") else ""),
-                    preserveStaged=True,
+                    **loose_waiting_review(row, policy),
                 ))
                 continue
             cast_result = None if admission_context.get("skipCast") else cast_route(row, cores, policy, admission_context)
@@ -162,7 +209,38 @@ def plan_candidates(candidates, cores, policy, name_factory, names_taken, cluste
             from .normal_admission import beats_home, home_score
 
             home = home_score(row, cores, admission_context)
-            if not beats_home(ranked[0][0], home, policy):
+            source = row["sourceFolder"]
+            lower = lower_photo_route(policy, source.split("/", 1)[0]) if lower_routing else None
+            if lower and home is not None and source not in excluded([row], cores):
+                if (row.get("rebaseCandidate") and row.get("sourceBucket") == "Gallery"
+                        and row.get("referenceQualityEligible") is False):
+                    held.extend(evidence(
+                        [row], ranked, "non-voting Gallery member cannot authorize automatic reassignment",
+                        preserveStaged=True, homeScore=round(home, 4),
+                    ))
+                    continue
+                if home >= lower["minimum"]:
+                    ranked = sorted(
+                        [*ranked, (home, source)], key=lambda item: (-item[0], item[1].casefold()),
+                    )
+                if ranked[0][1] == source and (
+                    len(ranked) == 1 or lower_decisive_lead(ranked[0][0] - ranked[1][0],
+                                                            lower["reviewMaximumLead"])
+                ):
+                    held.extend(evidence(
+                        [row], ranked, "home identity retained: no decisive eligible rival",
+                        preserveStaged=True, homeScore=round(home, 4),
+                    ))
+                    continue
+                if any(row.get(flag) for flag in (
+                    "protected", "workflowSelected", "identityProtected", "explicitReviewPlacement",
+                )):
+                    held.extend(evidence(
+                        [row], ranked, "protected Gallery member retained despite rival evidence",
+                        preserveStaged=True, homeScore=round(home, 4),
+                    ))
+                    continue
+            elif home is not None and not beats_home(ranked[0][0], home, policy):
                 held.extend(evidence(
                     [row], ranked,
                     "home identity retained: no other identity beats the home score by the own-core lead",
@@ -188,9 +266,28 @@ def plan_candidates(candidates, cores, policy, name_factory, names_taken, cluste
         lead = score - ranked[1][0] if len(ranked) > 1 else 2.
         named = (admission_context or {}).get("namedFolders") or set()
         arrival = not (row.get("rebaseCandidate") and row["sourceBucket"] == "Gallery")
+        lower = (
+            lower_photo_route(policy, core.get("category", folder.split("/", 1)[0]))
+            if lower_routing else None
+        )
+        if lower and score >= lower["minimum"] and not lower_decisive_lead(lead, lower["reviewMaximumLead"]):
+            target = folder
+            asserted = row.get("assertedSourceFolder")
+            own = next((value for value, key in ranked if key == asserted), None)
+            if (asserted in named and own is not None and own >= lower["minimum"]
+                    and not lower_decisive_lead(score - own, lower["reviewMaximumLead"])
+                    and lower_photo_route(policy, asserted.split("/", 1)[0])
+                    and categories[asserted.split("/", 1)[0]]["reviewAdmissionEnabled"]):
+                target = asserted
+            if categories[target.split("/", 1)[0]]["reviewAdmissionEnabled"]:
+                held.extend(evidence(
+                    [row], ranked, "close identity rivals need review; nonvoting Review",
+                    reviewDestination=f"{target}/review", preserveStaged=False,
+                ))
+                continue
         # Named-intake Review rules wait for round 2, after new identities could form.
         named_review_round = not (admission_context or {}).get("deferGrouping")
-        if (folder in named and folder not in cast and arrival and rules["reviewAdmissionEnabled"]
+        if (lower is None and folder in named and folder not in cast and arrival and rules["reviewAdmissionEnabled"]
                 and named_review_round
                 and routing.get("namedReviewMinimum") is not None
                 and routing["namedReviewMinimum"] <= score < routing["reviewMinimum"]
@@ -200,7 +297,7 @@ def plan_candidates(candidates, cores, policy, name_factory, names_taken, cluste
                 [row], ranked, "near miss for a user-named identity; Review only, no reference vote",
                 reviewDestination=f"{folder}/review", namedIntakeReview="near-miss",
             ))
-        elif folder in cast or score < routing["reviewMinimum"]:
+        elif folder in cast or score < (lower["minimum"] if lower else routing["reviewMinimum"]):
             if (row.get("rebaseCandidate") and row["sourceBucket"] == "Gallery"
                     and not (admission_context and admission_context.get("redRelease") and row.get("redRelease"))):
                 held.extend(evidence([row], ranked, "higher match is below entry floor; current Gallery owner retained",
@@ -225,6 +322,7 @@ def plan_candidates(candidates, cores, policy, name_factory, names_taken, cluste
             # Gate round 2, change 3: arrivals to a named Prospect/Model use the Potential Gallery bar.
             "Potentials" if folder in named and arrival else core.get("category", folder.split("/", 1)[0]),
             score=score, margin=lead, policy=policy, propose=True,
+            lower_category_routing=lower_routing,
         )["decision"] == "auto-route":
             assignments.extend(evidence(
                 [row], ranked, "qualified photo match against frozen identity core",
@@ -339,6 +437,36 @@ def plan_candidates(candidates, cores, policy, name_factory, names_taken, cluste
             blocked.update(folder for folder in cores if folder.split("/", 1)[0] in CAST_CATEGORIES)
         return _rank(row["vector"], cores, row["side"], excluded=blocked)
 
+    def single_photo_review(row):
+        rivals = single_photo_rivals(row)
+        gate = {
+            "yellowMinimum": yellow,
+            "bestRival": rivals[0][1] if rivals else None,
+            "bestRivalScore": round(rivals[0][0], 4) if rivals else None,
+        }
+        if not rivals:
+            return rivals, gate, None
+        folder = rivals[0][1]
+        rules = categories[cores[folder].get("category", folder.split("/", 1)[0])]
+        lower = (
+            lower_photo_route(policy, cores[folder].get("category", folder.split("/", 1)[0]))
+            if lower_routing else None
+        )
+        if lower:
+            gate["reviewMinimum"] = lower["minimum"]
+        if rivals[0][0] < (lower["minimum"] if lower else yellow):
+            return rivals, gate, None
+        own = folder == row["sourceFolder"] and row["sourceBucket"] == "Review"
+        destination = f"{folder}/review" if rules["reviewAdmissionEnabled"] and not own else None
+        return rivals, gate, evidence(
+            [row], rivals,
+            "leftover photo reaches the Review floor against an existing identity; sent to that rival's Review"
+            if destination else
+            "leftover photo reaches the Review floor against an existing identity whose Review is unavailable; held",
+            reviewDestination=destination, singlePhotoGate=gate,
+            **({"preserveStaged": True} if not destination else {}),
+        )
+
     taken = {name.casefold() for name in names_taken}
     for index, group in enumerate(groups):
         if index in consumed:
@@ -363,33 +491,47 @@ def plan_candidates(candidates, cores, policy, name_factory, names_taken, cluste
         gate = None
         if len(rows) == 1:
             row = rows[0]
-            rivals = single_photo_rivals(row)
-            gate = {
-                "yellowMinimum": yellow,
-                "bestRival": rivals[0][1] if rivals else None,
-                "bestRivalScore": round(rivals[0][0], 4) if rivals else None,
-            }
-            if rivals and rivals[0][0] >= yellow:
-                folder = rivals[0][1]
-                rules = categories[cores[folder].get("category", folder.split("/", 1)[0])]
-                own = folder == row["sourceFolder"] and row["sourceBucket"] == "Review"
-                destination = f"{folder}/review" if rules["reviewAdmissionEnabled"] and not own else None
-                held.extend(evidence(
-                    [row], rivals,
-                    "leftover photo reaches yellow against an existing identity; sent to that rival's Review"
-                    if destination else
-                    "leftover photo reaches yellow against an existing identity whose Review is unavailable; held",
-                    reviewDestination=destination, singlePhotoGate=gate,
-                    **({"preserveStaged": True} if not destination else {}),
-                ))
+            rivals, gate, review = single_photo_review(row)
+            if review is not None:
+                held.extend(review)
                 continue
             if group.get("matchOnly"):
                 held.extend(evidence(
                     [row], rivals,
                     "match-only dominant-face photo has no existing match and cannot found a new identity",
-                    preserveStaged=True, singlePhotoGate=gate,
+                    singlePhotoGate=gate, **loose_waiting_review(row, policy),
                 ))
                 continue
+        minimum_identity = min(rule["minimumUsablePhotos"] for rule in policy["categoryAssignmentRules"])
+        if len(rows) < minimum_identity:
+            if admission_context and admission_context.get("collectUnformedGroups") and len(rows) >= 2:
+                member_ids = {row["photoId"] for row in rows}
+                diagnostic_groups.append({
+                    "clusterId": _group_id(rows),
+                    "photoIds": sorted(member_ids),
+                    "corePhotoIds": sorted(
+                        row["photoId"] for row in group["rows"] if row["photoId"] in member_ids
+                    ),
+                    "formation": {
+                        "potentialMinimum": yellow, "establishedMinimum": green,
+                        "memberScores": {
+                            photo_id: round(value, 4)
+                            for photo_id, value in sorted(formation_scores.items())
+                        },
+                        "band": "green" if formation_scores and min(formation_scores.values()) >= green
+                        else "yellow",
+                    },
+                })
+            for row in rows:
+                rivals, row_gate, review = single_photo_review(row)
+                if review is not None:
+                    held.extend(review)
+                else:
+                    held.extend(evidence(
+                        [row], rivals, "too few usable photos to form an identity; waiting individually in Various/review",
+                        reviewDestination="Various/review", referenceEligible=False, singlePhotoGate=row_gate,
+                    ))
+            continue
         cast_ranked = _rank(vector, cast, group["side"], excluded(rows, cast))
         score = cast_ranked[0][0] if cast_ranked else None
         classification = classify({**group, "rows": rows})
@@ -402,11 +544,6 @@ def plan_candidates(candidates, cores, policy, name_factory, names_taken, cluste
             ))
             continue
         established = bool(formation_scores) and min(formation_scores.values()) >= green
-        band_gate = None
-        if len(rows) >= 5 and not established and classification["category"] != "Potentials":
-            # A five-plus group that is yellow but not green forms as a Potential.
-            band_gate = "five-plus group is yellow but not green; formed as a Potential"
-            classification = {**classification, "category": "Potentials", "reason": band_gate}
         group_id = _group_id(rows)
         name = name_factory(group_id, taken)
         if not name or name.casefold() in taken:
@@ -418,7 +555,6 @@ def plan_candidates(candidates, cores, policy, name_factory, names_taken, cluste
             f"{SINGLE_PHOTO_LABEL}; new 1-photo Potential because every existing identity scores below yellow"
             if single else
             f"new coherent {len(rows)}-photo identity; classification follows final planned membership"
-            + (f"; {band_gate}" if band_gate else "")
         )
         formation_record = {
             "potentialMinimum": yellow, "establishedMinimum": green,
@@ -439,4 +575,7 @@ def plan_candidates(candidates, cores, policy, name_factory, names_taken, cluste
             score=round(score, 4) if score is not None else None,
             **({"singlePhoto": True, "singlePhotoGate": gate} if single else {}),
         ))
-    return {"assignments": assignments, "held": held, "clusters": clusters}
+    result = {"assignments": assignments, "held": held, "clusters": clusters}
+    if admission_context and admission_context.get("collectUnformedGroups"):
+        result["unformedDiagnosticGroups"] = diagnostic_groups
+    return result

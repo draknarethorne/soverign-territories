@@ -60,7 +60,7 @@ evidence or authorize rendering, pullback, migration or workspace writes.
 
 The `generated_images_to_gallery.md` request belongs to existing R8/R21/R24
 (Gallery selection, Outputs browsing and explicit selected pullback to
-`<person>/gallery_generated`), R16 (output-as-next-input and optional compatible
+the historically proposed `<person>/gallery_generated`), R16 (output-as-next-input and optional compatible
 stage chains), R44 (category/person routing), and R23 (later trusted execution/
 completion bridge, coordinated with action A7). Verify one source-to-render-to-
 pullback-to-next-job sequence with unchanged source/identity core, stable
@@ -68,6 +68,8 @@ lineage and no duplicate copies; stage compatibility and execution stay
 explicit. Delivered pilot pullback does not complete GUI integration or
 authorize automatic chains. This is an acceptance expansion of those tasks,
 not a competing generated-gallery implementation.
+The later selected direction is a physical `Generated` folder within the
+person's directory; the older path above is source wording, not its destination.
 
 ## Oct 28: post-rebase Prime sample
 
@@ -672,6 +674,11 @@ and spends the prompt on the scene.
   Bare variants for card characters.
 
 ### 2. Renders and identity re-casting
+
+**Current boundary:** R34 below is an unresolved historical proposal, not
+permission to use a render as identity evidence. Any advisory review hint
+needs an explicit contract with the likeness/Gallery owners; it must not
+establish identity or kinship or influence automatic matching.
 
 The idea: a profile shot turned face-forward by ComfyUI might now match a
 person.

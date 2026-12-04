@@ -6,6 +6,7 @@ snapshot. Whole-library reassessment remains an explicit rebase operation.
 
 import argparse
 import collections
+import contextlib
 import datetime
 import hashlib
 import json
@@ -262,7 +263,7 @@ def _membership_details(catalog, photo_id, folder, record, evidence=None):
 
 def _candidate_rows(paths, photos, catalog, locked_ids, selected_ids, metadata, rejections, *, settings=None,
                     quality=None):
-    from . import face_quality
+    from tools.art.likeness_library import face_quality
 
     by_path = {photo.path.resolve(): photo for photo in photos}
     rows = []
@@ -284,6 +285,7 @@ def _candidate_rows(paths, photos, catalog, locked_ids, selected_ids, metadata, 
             "photoId": photo_id,
             "sourceFolder": "Various",
             "sourceBucket": "Pool",
+            "looseIntakeReview": True,
             "side": "Prospects",
             "protected": bool(photo_id in locked_ids or record.get("protected")),
             "workflowSelected": photo_id in selected_ids,
@@ -330,20 +332,24 @@ def _workflow_ids(cfg, metadata):
 
 
 def _bindings(api, cfg, policy):
+    from tools.art.likeness_library import metadata as metadata_module
     from tools.art.likeness_library import policy as policy_module
 
     shared = (
-        "engine.py", "audit.py", "scoring.py", "reconciliation.py",
+        "engine.py", "audit.py", "scoring.py", "reconciliation.py", "trusted_vote_continuity.py",
         "maintenance.py", "metadata.py", "rejections.py", "policy.py", "protection.py",
         "normal_products.py", "normal_transaction.py", "retained_preparation.py",
         "normal_admission.py", "planner.py",
-        "normal_history.py", "normal_finish.py", "identity_families.py", "identity_names.py",
+        "normal_history.py", "normal_finish.py", "named_intake.py", "normal_named_import.py",
+        "identity_families.py", "identity_names.py", "cast_workflow.py", "actions.py",
         "derivatives.py", "review_gallery.py", "empty_retirement.py",
     )
     library = pathlib.Path(policy_module.__file__).parent
     artifacts = {name: library / name for name in shared}
     artifacts.update({
+        "schema:likeness-library.schema.json": metadata_module.SCHEMA_PATH,
         "art:image_preparation.py": library.parent / "image_preparation.py",
+        "art:library_backup.py": library.parent / "library_backup.py",
         "art:originals.py": library.parent / "originals.py",
         "art:duplicates.py": library.parent / "duplicates.py",
         "art:intake_library/models.py": library.parent / "intake_library" / "models.py",
@@ -510,7 +516,7 @@ def _released_move_names(moves, released_ids, api, cfg, root):
 
 def _route_plan(api, candidates, cores, settings, policy, names_taken, *, admission_context=None):
     """Keep the entire eligible core map and the common policy for every profile."""
-    return api.plan_reconciliation(
+    report = api.plan_reconciliation(
         candidates,
         cores,
         assign=settings["assign"],
@@ -523,6 +529,23 @@ def _route_plan(api, candidates, cores, settings, policy, names_taken, *, admiss
         policy=policy,
         **({"admission_context": admission_context} if admission_context is not None else {}),
     )
+    if admission_context is not None:
+        for row in report["assignments"] + report["held"]:
+            if row.get("namedIntakeGate") or row.get("namedIntakeReview"):
+                row["normalAdmission"] = True
+                row["referenceVersion"] = admission_context["referenceVersion"]
+                row["referenceEligible"] = False
+    return report
+
+
+def _admission_context(space, cores, catalog, policy):
+    from tools.art.likeness_library import named_intake, normal_admission
+
+    context = normal_admission.context(
+        cores, normal_admission.reference_rows(space, cores, catalog), policy,
+    )
+    context["namedFolders"] = named_intake.named_folders(catalog) & set(cores)
+    return context
 
 
 def _add_profile_evidence(report, cores, profile):
@@ -676,12 +699,15 @@ def _plan(api, root, profile, photo_ids, *, cache_path=None, policy_path=None,
           persist_evidence=False, sandbox_override=False, native_paths=None, update_ids=()):
     """Build one frozen-core plan; profile never alters thresholds or rival scope."""
     from tools.art import originals
+    from tools.art.likeness_library import cast_workflow
     from tools.art.likeness_library.policy import effective_settings, load_policy
     from tools.art.likeness_library.reconciliation import frozen_identity_cores
 
     domains, metadata, rejections = api.domains, api.metadata, api.rejections
     root = pathlib.Path(root).resolve()
     cfg = api.configuration()
+    selection_cfg = cast_workflow.effective_for_root(cfg, root)
+    selection_hash = cast_workflow.local_selection_hash(cfg, root)
     policy = load_policy(policy_path)
     if persist_evidence:
         from tools.art.likeness_library import maintenance
@@ -754,7 +780,7 @@ def _plan(api, root, profile, photo_ids, *, cache_path=None, policy_path=None,
                         f"automatic same-photo update {photo_id} has content-bound decisions "
                         f"({', '.join(guarded) or 'action history'}); inspect their exact bindings before replacement"
                     )
-                if photo_id in _workflow_ids(cfg, metadata):
+                if photo_id in _workflow_ids(selection_cfg, metadata):
                     raise ValueError(
                         f"automatic same-photo update {photo_id} is workflow-selected; "
                         "review the exact content binding before explicit replacement"
@@ -767,7 +793,7 @@ def _plan(api, root, profile, photo_ids, *, cache_path=None, policy_path=None,
         released_folders, released_skipped = (
             _small_potentials(
                 api, cfg, root, catalog, metadata, originals, release_limit, effective_updates,
-                _workflow_ids(cfg, metadata),
+                _workflow_ids(selection_cfg, metadata),
             ) if release_limit and selected_paths else ({}, [])
         )
         release_selection_seconds = time.perf_counter() - release_started
@@ -876,6 +902,7 @@ def _plan(api, root, profile, photo_ids, *, cache_path=None, policy_path=None,
         domains.READ_ONLY.reset(read_only_token)
         domains.CURRENT.reset(read_token)
 
+    workflow_ids = _workflow_ids(selection_cfg, metadata)
     all_cores, locked_ids, core_diagnostics = frozen_identity_cores(
         space,
         catalog,
@@ -883,6 +910,9 @@ def _plan(api, root, profile, photo_ids, *, cache_path=None, policy_path=None,
         content_sha256_fn=metadata.content_sha256,
         policy=policy,
         require_single_face="castAdmission" in policy,
+        workflow_ids=workflow_ids,
+        measurement_sha256_fn=lambda path: metadata.content_sha256(
+            (native_paths or {}).get(path.relative_to(root).as_posix(), path)),
     )
     cores = {
         folder: core for folder, core in all_cores.items()
@@ -911,8 +941,7 @@ def _plan(api, root, profile, photo_ids, *, cache_path=None, policy_path=None,
     names_taken = {
         name for _group, name, _folder in api.cw.photo_folders(cfg, root)
     }
-    workflow_ids = _workflow_ids(cfg, metadata)
-    from . import face_quality
+    from tools.art.likeness_library import face_quality
 
     redetect = face_quality.redetector(embedder)
 
@@ -926,10 +955,8 @@ def _plan(api, root, profile, photo_ids, *, cache_path=None, policy_path=None,
         selected_paths, selected_rows, catalog, locked_ids, workflow_ids, metadata, rejections,
         settings=settings if "castAdmission" in policy else None, quality=quality,
     )
-    from . import normal_admission
-
     admission_context = (
-        normal_admission.context(cores, normal_admission.reference_rows(space, cores, catalog), policy)
+        _admission_context(space, cores, catalog, policy)
         if "castAdmission" in policy else None
     )
     release_routing_started = time.perf_counter()
@@ -1010,6 +1037,7 @@ def _plan(api, root, profile, photo_ids, *, cache_path=None, policy_path=None,
         "membershipDiagnostics": _diagnose_membership(catalog, space, metadata),
         "implementationSHA256": metadata.content_sha256(pathlib.Path(__file__)),
         "bindings": _bindings(api, cfg, policy),
+        "localWorkflowSelectionSHA256": selection_hash,
         "updateTargets": update_targets,
         "updateTargetHashes": update_target_hashes,
         "sourceHashes": {
@@ -1137,20 +1165,64 @@ def _parser():
     parser.add_argument("--profile", choices=("full", "lean", "fast"), default="lean")
     parser.add_argument("--photo-id", action="append", default=[], help="select one arrival; repeat for a small explicit batch")
     parser.add_argument("--update-photo-id", action="append", default=[], help="explicit content-bound replacement retaining the existing owner; repeatable")
+    parser.add_argument("--named-folder", action="append", default=[],
+                        help="select a trusted named folder for recovery evidence or measurements; repeatable")
+    parser.add_argument("--cast-slot", action="append", default=[], metavar="NAME=Angels/SLOT|NAME=NEW",
+                        help="explicit cast slot or new-person decision; repeat on bind/apply")
+    parser.add_argument("--trusted-review", action="append", default=[],
+                        metavar="PHOTO_ID=TARGET_NAME=SOURCE_SHA256",
+                        help="explicit nonvoting Review choice for a trusted voter; repeat on bind/apply")
     parser.add_argument("--run-id", help="stable receipt name; required for --check/--undo")
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--named-recovery-preview", action="store_true",
+                      help="Sandbox-only selected named recovery evidence; no preparation or publication")
+    mode.add_argument("--named-recovery-measure-preview", action="store_true",
+                      help="Sandbox-only read-only inventory of sources for selected recovery measurements")
+    mode.add_argument("--named-recovery-measure", action="store_true",
+                      help="Sandbox-only local inference; write a separate selected-recovery evidence cache")
+    mode.add_argument("--named-recovery-measure-resume", action="store_true",
+                      help="Sandbox-only resume from a bound measurement checkpoint")
+    mode.add_argument("--named-recovery-measure-check", action="store_true",
+                      help="Sandbox-only read-only verification of a selected measurement cache")
+    mode.add_argument("--named-recovery-bind", action="store_true",
+                      help="Sandbox-only bound recovery preview; FULL/LEAN also prepare and measure scoped inputs")
+    mode.add_argument("--named-recovery-bind-resume", action="store_true",
+                      help="Sandbox-only resume FULL/LEAN binding from bound preparation checkpoints or a complete seal")
+    mode.add_argument("--named-recovery-apply", action="store_true",
+                      help="Sandbox-only apply of an exact bound recovery preview")
+    mode.add_argument("--named-recovery-check", action="store_true",
+                      help="Sandbox-only check of an applied named recovery")
+    mode.add_argument("--named-recovery-recover", action="store_true",
+                      help="Sandbox-only read-only preview of named recovery rollback")
+    mode.add_argument("--named-recovery-recover-apply", action="store_true",
+                      help="Sandbox-only execution of named recovery rollback")
     mode.add_argument("--dry-run", action="store_true", help="preview only (the default)")
     mode.add_argument("--apply", action="store_true", help="apply selected, policy-authorized arrival moves with recovery")
     mode.add_argument("--check", action="store_true", help="verify an applied run without rescoring")
     parser.add_argument("--undo", action="store_true", help="preview exact recovery; add --apply to execute it")
     parser.add_argument("--recover", action="store_true", help="recover a partial publication using its run-id; preview unless --apply")
     parser.add_argument("--sandbox-apply-draft", action="store_true", help="explicitly authorize draft policy only in sandbox Working")
+    parser.add_argument("--disposable-no-backup", action="store_true",
+                        help="selected named LEAN/FAST bind and apply only; reset-only, no transaction rollback")
     return parser
 
 
 def main(argv=None):
     parser = _parser()
     args = parser.parse_args(argv)
+    named_transaction = (args.named_recovery_bind or args.named_recovery_bind_resume
+                         or args.named_recovery_apply or args.named_recovery_check
+                         or args.named_recovery_recover or args.named_recovery_recover_apply)
+    named_mode = (args.named_recovery_preview or args.named_recovery_measure_preview
+                  or args.named_recovery_measure or args.named_recovery_measure_resume
+                  or args.named_recovery_measure_check or named_transaction)
+    if args.disposable_no_backup and not (
+        (args.named_recovery_bind or args.named_recovery_bind_resume or args.named_recovery_apply)
+        and args.profile in ("lean", "fast")
+    ):
+        parser.error("--disposable-no-backup requires selected named LEAN/FAST bind or apply")
+    if named_mode and not args.root:
+        parser.error("selected named recovery requires an explicit Sandbox Working root")
     args.photo_id = sorted(set(args.photo_id) | set(args.update_photo_id))
     from tools.art import likeness as api
     from tools.art.likeness_library import maintenance, metadata
@@ -1159,6 +1231,109 @@ def main(argv=None):
 
     cfg = api.cw.load_cfg()
     root = pathlib.Path(args.root or cw.work_root(cfg)).resolve()
+    if args.named_folder and not named_mode:
+        parser.error("--named-folder requires a selected named recovery mode")
+    if args.cast_slot and not named_mode:
+        parser.error("--cast-slot requires a selected named recovery mode")
+    if args.trusted_review and not (
+        args.named_recovery_preview or args.named_recovery_bind
+        or args.named_recovery_bind_resume or args.named_recovery_apply
+    ):
+        parser.error("--trusted-review requires selected named preview, bind or apply")
+    if named_mode:
+        from tools.art.likeness_library import normal_named_import, normal_rebase, sandbox
+
+        if not args.root or not sandbox.is_sandbox_working_path(root):
+            parser.error("selected named recovery requires an explicit Sandbox Working root")
+        bound_check = (args.named_recovery_measure_check or args.named_recovery_measure_resume or args.named_recovery_check
+                       or args.named_recovery_recover or args.named_recovery_recover_apply)
+        if bound_check and (args.named_folder or args.cache or args.cast_slot):
+            parser.error("named recovery resume, checks and recovery use the run's bound scope, choices and cache")
+        if not bound_check and not args.named_folder:
+            parser.error("selected named recovery requires at least one --named-folder")
+        if args.photo_id or args.undo or args.recover or (args.sandbox_apply_draft and not args.named_recovery_apply):
+            parser.error("selected named recovery cannot be combined with arrival or publication options")
+        supplied_args = sys.argv[1:] if argv is None else argv
+        if named_transaction and not any(item == "--profile" or item.startswith("--profile=") for item in supplied_args):
+            parser.error("selected named publication requires an explicit --profile")
+        if (args.named_recovery_preview or args.named_recovery_measure_preview) and args.run_id:
+            parser.error("read-only named recovery previews do not accept a run ID")
+        if (args.named_recovery_measure or args.named_recovery_measure_resume
+                or args.named_recovery_measure_check or named_transaction) and (
+            not args.run_id or not RUN_ID.fullmatch(args.run_id)
+        ):
+            parser.error("selected measurement and bound recovery require a safe --run-id")
+        try:
+            review_choices = normal_rebase._trusted_review_choices(args.trusted_review)
+            with contextlib.redirect_stdout(sys.stderr):
+                if args.named_recovery_bind or args.named_recovery_bind_resume:
+                    path, evidence = normal_named_import.bind_preview(
+                        root, args.named_folder, args.run_id, api=api,
+                        cache_path=args.cache, policy_path=args.policy, profile=args.profile,
+                        disposable_no_backup=args.disposable_no_backup, cast_choices=args.cast_slot,
+                        review_choices=review_choices, resume=args.named_recovery_bind_resume,
+                    )
+                    result = {
+                        "preview": str(path), "profile": args.profile, "plan": evidence,
+                        "effects": (
+                            "Bound receipt only; no image preparation."
+                            if args.profile == "fast" else
+                            ("Resumed or reused verified preparation and wrote a separate measurement cache; "
+                             if args.named_recovery_bind_resume else
+                             "Prepared all unretained measurement sources and wrote a separate measurement cache; ")
+                            +
+                            "no assignments published."
+                        ),
+                    }
+                    if args.disposable_no_backup:
+                        result["recovery"] = "reset-only; no transaction backup or rollback"
+                elif args.named_recovery_apply:
+                    path = normal_named_import.apply(
+                        root, args.named_folder, args.run_id, api=api, cache_path=args.cache,
+                        policy_path=args.policy, sandbox_override=args.sandbox_apply_draft, profile=args.profile,
+                        disposable_no_backup=args.disposable_no_backup, cast_choices=args.cast_slot,
+                        review_choices=review_choices,
+                    )
+                    result = {"receipt": str(path), "applied": True}
+                    if args.disposable_no_backup:
+                        result["recovery"] = "reset-only; no transaction backup or rollback"
+                elif args.named_recovery_check or args.named_recovery_recover or args.named_recovery_recover_apply:
+                    result = normal_named_import.check_or_recover(
+                        root, args.run_id, api=api, policy_path=args.policy,
+                        recover=args.named_recovery_recover or args.named_recovery_recover_apply,
+                        recover_apply=args.named_recovery_recover_apply, profile=args.profile,
+                    )
+                elif args.named_recovery_measure_check:
+                    cache, evidence = normal_named_import.check_measurements(
+                        root, args.run_id, api=api, policy_path=args.policy,
+                    )
+                    result = {"cache": str(cache), "measurement": evidence, "verified": True}
+                elif args.named_recovery_measure_preview:
+                    result = normal_named_import.measurement_inventory(
+                        root, args.named_folder, api=api, cache_path=args.cache, policy_path=args.policy,
+                        **({"cast_choices": args.cast_slot} if args.cast_slot else {}),
+                    )
+                elif args.named_recovery_measure:
+                    cache, evidence, refreshed = normal_named_import.prepare_measurements(
+                        root, args.named_folder, args.run_id, api=api, cache_path=args.cache, policy_path=args.policy,
+                        **({"cast_choices": args.cast_slot} if args.cast_slot else {}),
+                    )
+                    result = {"cache": str(cache), "refreshedSources": refreshed, "measurement": evidence}
+                elif args.named_recovery_measure_resume:
+                    cache, evidence, refreshed = normal_named_import.prepare_measurements(
+                        root, [], args.run_id, api=api, policy_path=args.policy, resume=True,
+                    )
+                    result = {"cache": str(cache), "refreshedSources": refreshed, "measurement": evidence}
+                else:
+                    result = normal_named_import.preview(
+                        root, args.named_folder, api=api, cache_path=args.cache, policy_path=args.policy,
+                        cast_choices=args.cast_slot, review_choices=review_choices,
+                    )
+            print(json.dumps(result, indent=2))
+            return 0
+        except (OSError, ValueError) as exc:
+            print(f"selected named recovery stopped safely: {exc}", file=sys.stderr)
+            return 1
     if args.check and args.undo:
         parser.error("--check and --undo are separate operations")
     if args.run_id and (args.check or args.undo):
@@ -1422,10 +1597,13 @@ def main(argv=None):
             args.sandbox_apply_draft,
             allow_isolated_proof=allow_isolated_proof,
         )
-        from tools.art.likeness_library import normal_products, normal_transaction, normal_finish
+        from tools.art.likeness_library import cast_workflow, normal_products, normal_transaction, normal_finish
 
         moves, report["frozenConsistencyCheck"] = normal_finish.check_batch(
             api, space, catalog, policy, moves, update_ids=report["updateTargets"],
+            workflow_ids=_workflow_ids(cast_workflow.effective_for_root(cfg, root), metadata),
+            measurement_sha256_fn=lambda path: metadata.content_sha256(
+                (prepared[2] if prepared else {}).get(path.relative_to(root).as_posix(), path)),
         )
         from tools.art.likeness_library import empty_retirement
 
@@ -1434,7 +1612,9 @@ def main(argv=None):
 
         ordinary_moves = [row for row in moves if row["photoId"] not in report["updateTargets"]]
         maintenance.validate_moves(root, ordinary_moves)
-        maintenance._validate_permissions(root, ordinary_moves, policy, cfg)
+        if cast_workflow.local_selection_hash(cfg, root) != report.get("localWorkflowSelectionSHA256"):
+            raise ValueError("Sandbox workflow selections changed before normal publication")
+        maintenance._validate_permissions(root, ordinary_moves, policy, cast_workflow.effective_for_root(cfg, root))
         for row in moves:
             if metadata.content_sha256(root / pathlib.PurePosixPath(row["source"])) != row["sha256"]:
                 raise ValueError(f"normal selected source changed before publication: {row['source']}")
@@ -1542,12 +1722,15 @@ def main(argv=None):
             report["viewerPaths"] = paths
             return paths
 
+        if cast_workflow.local_selection_hash(cfg, root) != report.get("localWorkflowSelectionSHA256"):
+            raise ValueError("Sandbox workflow selections changed during normal staging")
         journal = normal_transaction.publish(
             root, stage_root,
             [row["source"] for row in moves] + [row["source"] for row in normalizations if row["photoId"] in normalized_ids] + list(older_expected) + list(removed),
             journal=batch_run / "publication-journal.json",
             bindings=report["bindings"], profile=args.profile, run_id=run_id,
             expected_sources={**{row["source"]: row["sha256"] for row in moves}, **{row["source"]: row["sha256"] for row in normalizations if row["photoId"] in normalized_ids}, **older_expected, **report["updateTargetHashes"], **removed, **alias_bindings, **preserved},
+            expected_staged={row["native"]: row["sha256"] for row in published},
             preserved_sources=preserved, finalizer=publish_viewers,
             report_directories=[
                 report_prefix + "/library", report_prefix + "/comparisons/pairings",

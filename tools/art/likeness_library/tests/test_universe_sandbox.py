@@ -4,13 +4,16 @@ import io
 import json
 import os
 import pathlib
+import re
 import tempfile
+import types
 import unittest
 from unittest import mock
 
 import numpy as np
+from PIL import Image
 
-from tools.art.likeness_library import universe_sandbox as us
+from tools.art.likeness_library import cast_workflow, derivatives, universe_sandbox as us
 from tools.art.likeness_library.scoring import nz
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]
@@ -34,6 +37,204 @@ class FakeVectors:
 
 
 class SelectionTests(unittest.TestCase):
+    @staticmethod
+    def measurement(vector, faces=1, px=100, f2=0.0, min_face=60, multi_face=.3):
+        reasons = []
+        if faces is None:
+            reasons.append("missing face-count evidence")
+        elif faces != 1:
+            reasons.append(f"faces={faces}; normal references require exactly one face")
+        if px is None:
+            reasons.append("missing main-face pixel-size evidence")
+        elif px < min_face:
+            reasons.append(f"main face is below minFace={min_face}")
+        if f2 is None:
+            reasons.append("missing second-face ratio evidence")
+        elif f2 > multi_face:
+            reasons.append(f"f2={f2:g} exceeds multiFace={multi_face}")
+        return {
+            "vector": vector, "faces": faces, "px": px, "f2": f2,
+            "vectorAvailable": vector is not None, "referenceEligible": not reasons and vector is not None,
+            "reasons": reasons if reasons else ([] if vector is not None else ["cached face vector is missing"]),
+        }
+
+    def test_current_rivals_compare_each_seed_and_all_members(self):
+        records = [
+            {"photoId": f"photo:{index}", "folder": owner, "bucket": bucket, "name": name}
+            for index, (owner, bucket, name) in enumerate((
+                ("Angels/A", "Gallery", "a.jpg"), ("Sisters/B", "Gallery", "b.jpg"),
+                ("Potentials/Rival", "Gallery", "r.jpg"), ("Prospects/Other", "Gallery", "o.jpg"),
+                ("Prospects/Other", "Review", "unscored.jpg"),
+            ))
+        ]
+        vectors = {
+            "Angels/A/gallery/a.jpg": self.measurement([1., 0.]),
+            "Sisters/B/gallery/b.jpg": self.measurement([-1., 0.]),
+            "Potentials/Rival/gallery/r.jpg": self.measurement([-.8, .6]),
+            "Prospects/Other/gallery/o.jpg": self.measurement([0., 1.]),
+            "Prospects/Other/review/unscored.jpg": self.measurement([.1, .99]),
+        }
+        result, checks, holds, evidence, refs = us.select_current_rivals(
+            records, vectors, ["Angels/A", "Sisters/B"], .55,
+        )
+        self.assertEqual([row["folder"] for row in result], ["Potentials/Rival"])
+        self.assertEqual(holds, [])
+        rival = result[0]
+        self.assertEqual(rival["seed"], "Sisters/B")
+        self.assertAlmostEqual(rival["score"], .8)
+        self.assertEqual([row["seed"] for row in rival["seedScores"]], ["Angels/A", "Sisters/B"])
+        self.assertAlmostEqual(rival["seedScores"][0]["score"], -.8)
+        self.assertAlmostEqual(rival["seedScores"][1]["score"], .8)
+        self.assertEqual({row["folder"] for row in checks},
+                         {"Potentials/Rival", "Prospects/Other"})
+        self.assertEqual(len(evidence), 5)
+        self.assertEqual(
+            refs, {"Angels/A": ["Angels/A/gallery/a.jpg"], "Sisters/B": ["Sisters/B/gallery/b.jpg"]},
+        )
+        with self.assertRaisesRegex(us.UniverseError, "missing current seed"):
+            us.select_current_rivals(records, vectors, ["Angels/Missing"], .55)
+        with self.assertRaisesRegex(us.UniverseError, "no quality-eligible single-face"):
+            us.select_current_rivals(
+                [{"folder": "Angels/A", "bucket": "Review", "name": "review.jpg",
+                  "photoId": "photo:review"}],
+                {"Angels/A/review/review.jpg": self.measurement([1., 0.])}, ["Angels/A"], .55,
+            )
+        with self.assertRaisesRegex(us.UniverseError, "no quality-eligible single-face"):
+            us.select_current_rivals(
+                [{"folder": "Angels/A", "bucket": "Gallery", "name": "multi.jpg",
+                  "photoId": "photo:multi"}],
+                {"Angels/A/gallery/multi.jpg": self.measurement([1., 0.], faces=2, f2=.4)},
+                ["Angels/A"], .55,
+            )
+        with self.assertRaisesRegex(us.UniverseError, "no quality-eligible single-face"):
+            us.select_current_rivals(
+                [{"folder": "Angels/A", "bucket": "Gallery", "name": "high-f2.jpg",
+                  "photoId": "photo:high-f2"}],
+                {"Angels/A/gallery/high-f2.jpg": self.measurement([1., 0.], f2=.4)},
+                ["Angels/A"], .55,
+            )
+        missing, checks, holds, evidence, _refs = us.select_current_rivals(
+            records[:1] + records[2:3],
+            {"Angels/A/gallery/a.jpg": self.measurement([1., 0.])},
+            ["Angels/A"], .55,
+        )
+        self.assertEqual(missing, [])
+        self.assertEqual(checks, [])
+        self.assertEqual([row["folder"] for row in holds], ["Potentials/Rival"])
+        self.assertIn("current measurement evidence is missing", evidence[1]["reasons"])
+        with self.assertRaisesRegex(us.UniverseError, "no stable photo ID"):
+            us.select_current_rivals(
+                [{"folder": "Angels/A", "bucket": "Gallery", "name": "a.jpg"}],
+                {"Angels/A/gallery/a.jpg": self.measurement([1., 0.])}, ["Angels/A"], .55,
+            )
+        duplicate = records + [{
+            "folder": "Potentials/Rival", "bucket": "Review", "name": "copy.jpg",
+            "photoId": records[0]["photoId"],
+        }]
+        with self.assertRaisesRegex(us.UniverseError, "ambiguous current review records"):
+            us.select_current_rivals(
+                duplicate, vectors | {"Potentials/Rival/review/copy.jpg": self.measurement([1., 0.])},
+                ["Angels/A"], .55,
+            )
+
+    def test_quality_ineligible_and_missing_measurements_are_separate_conservative_holds(self):
+        records = [
+            {"photoId": "photo:seed", "folder": "Angels/Seed", "bucket": "Gallery", "name": "seed.jpg"},
+            {"photoId": "photo:rival", "folder": "Angels/Rival", "bucket": "Gallery", "name": "rival.jpg"},
+            {"photoId": "photo:multi", "folder": "Prospects/Multi", "bucket": "Gallery", "name": "multi.jpg"},
+            {"photoId": "photo:f2", "folder": "Prospects/HighF2", "bucket": "Gallery", "name": "f2.jpg"},
+            {"photoId": "photo:small", "folder": "Prospects/Small", "bucket": "Gallery", "name": "small.jpg"},
+            {"photoId": "photo:f2missing", "folder": "Prospects/NoF2", "bucket": "Review", "name": "no-f2.jpg"},
+            {"photoId": "photo:missing", "folder": "Prospects/Missing", "bucket": "Review", "name": "missing.jpg"},
+        ]
+        measurements = {
+            "Angels/Seed/gallery/seed.jpg": self.measurement([1., 0.]),
+            "Angels/Rival/gallery/rival.jpg": self.measurement([.8, .6]),
+            "Prospects/Multi/gallery/multi.jpg": self.measurement([1., 0.], faces=2, f2=.4),
+            "Prospects/HighF2/gallery/f2.jpg": self.measurement([1., 0.], f2=.4),
+            "Prospects/Small/gallery/small.jpg": self.measurement([1., 0.], px=40),
+            "Prospects/NoF2/review/no-f2.jpg": self.measurement([1., 0.], f2=None),
+        }
+        rivals, checks, holds, evidence, _references = us.select_current_rivals(
+            records, measurements, ["Angels/Seed"], .55,
+        )
+        self.assertEqual([row["folder"] for row in rivals], ["Angels/Rival"])
+        self.assertEqual({row["folder"] for row in checks}, {"Angels/Rival"})
+        self.assertEqual(
+            {row["folder"] for row in holds},
+            {"Prospects/Missing", "Prospects/Multi", "Prospects/HighF2", "Prospects/Small", "Prospects/NoF2"},
+        )
+        reasons = {
+            row["source"]: ";".join(row["reasons"])
+            for row in evidence if not row["referenceEligible"]
+        }
+        self.assertIn("faces=2", reasons["Prospects/Multi/gallery/multi.jpg"])
+        self.assertIn("f2=0.4", reasons["Prospects/HighF2/gallery/f2.jpg"])
+        self.assertIn("minFace=60", reasons["Prospects/Small/gallery/small.jpg"])
+        self.assertIn(
+            "missing second-face ratio evidence", reasons["Prospects/NoF2/review/no-f2.jpg"],
+        )
+        self.assertIn(
+            "current measurement evidence is missing",
+            reasons["Prospects/Missing/review/missing.jpg"],
+        )
+        no_rows, no_checks, no_holds, _evidence, _refs = us.select_current_rivals(
+            records[:2], measurements, ["Angels/Seed"], .55,
+            ["Angels/Seed", "Angels/Rival", "Potentials/NoReview"],
+        )
+        self.assertEqual([row["folder"] for row in no_rows], ["Angels/Rival"])
+        self.assertEqual([row["folder"] for row in no_checks], ["Angels/Rival"])
+        self.assertEqual([row["folder"] for row in no_holds], ["Potentials/NoReview"])
+
+    def test_current_catalogue_subset_rejects_unsupported_or_ambiguous_evidence(self):
+        catalog = {"schemaVersion": 1, "people": {}, "photos": {}, "actions": [{"id": "a"}]}
+        with mock.patch.object(us.metadata, "validate_catalog"):
+            with self.assertRaisesRegex(us.UniverseError, "action and photo-group"):
+                us.current_catalogue_subset(catalog, [], set())
+
+        ids = ["person_" + char * 32 for char in ("a", "b")]
+        folders = ["Prospects/A", "Potentials/B"]
+        people = {
+            pid: {"id": pid, "folder": folder, "displayName": folder.split("/")[1],
+                  "folderHistory": [], "identityAnchors": [], "protected": False}
+            for pid, folder in zip(ids, folders)
+        }
+        photos = {"photo:image_1": {"contentSha256": "1" * 64, "protected": False}}
+        catalog = {"schemaVersion": 1, "people": people, "photos": photos, "actions": []}
+        records = [
+            {"folder": folders[0], "bucket": "Gallery", "name": "a.jpg", "photoId": "photo:image_1"},
+            {"folder": folders[1], "bucket": "Review", "name": "b.jpg", "photoId": "photo:image_1"},
+        ]
+        with self.assertRaisesRegex(us.UniverseError, "ambiguous current catalogue dependency"):
+            us.current_catalogue_subset(catalog, records, {folders[0]})
+
+    def test_current_catalogue_subset_closes_source_identity_dependencies(self):
+        ids = ["person_" + char * 32 for char in ("a", "b", "c")]
+        folders = ["Prospects/A", "Potentials/B", "Potentials/C"]
+        people = {
+            pid: {"id": pid, "folder": folder, "displayName": folder.split("/")[1],
+                  "folderHistory": [], "identityAnchors": [], "protected": False}
+            for pid, folder in zip(ids, folders)
+        }
+        photos = {
+            f"photo:image_{number}": {"contentSha256": str(number) * 64, "protected": False}
+            for number in (1, 2, 3)
+        }
+        photos["photo:image_1"]["membership"] = {
+            "personId": ids[0], "groupId": None, "status": "supported", "coreUse": True,
+            "reason": "fixture", "referenceVersion": "1" * 64, "sourcePersonIds": [ids[1]],
+        }
+        catalog = {"schemaVersion": 1, "people": people, "photos": photos, "actions": []}
+        records = [{"folder": folder, "photoId": f"photo:image_{number}"}
+                   for number, folder in enumerate(folders, 1)]
+        subset, selected = us.current_catalogue_subset(catalog, records, {folders[0]})
+        self.assertEqual(selected, set(folders[:2]))
+        self.assertEqual(set(subset["people"]), set(ids[:2]))
+        self.assertEqual(set(subset["photos"]), {"photo:image_1", "photo:image_2"})
+        self.assertEqual(catalog["people"], people)
+        with self.assertRaisesRegex(us.UniverseError, "missing or ambiguous"):
+            us.current_catalogue_subset(catalog, records + [records[0] | {"folder": "Other/D"}], {folders[0]})
+
     def world(self):
         rows = [
             row("Angels/A/gallery/a_image_1.jpg", "Angels/A", "h-a1", "photo:image_1"),
@@ -228,6 +429,549 @@ class FileTests(unittest.TestCase):
             code = us.main(list(argv))
         return code, out.getvalue()
 
+    def make_current_snapshot_fixture(self):
+        main = self.base / "Main" / "Sovereign Territories Sandbox"
+        source = main / "Working"
+        production = self.base / "Production" / "Sovereign Territories"
+        out_root = self.base / "Universes" / "current" / "Sovereign Territories Sandbox" / "Working"
+        people, photos, records, embeddings = {}, {}, [], {}
+        identities = (
+            ("Seed", "person_" + "a" * 32, "seed_image_1.jpg", [1., 0.]),
+            ("Rival", "person_" + "b" * 32, "rival_image_2.jpg", [.8, .6]),
+            ("Outside", "person_" + "c" * 32, "outside_image_3.jpg", [0., 1.]),
+        )
+        cfg = {"paths": {"sandboxWorkingRoot": str(source)},
+               "photos": {hero: filename for hero, _pid, filename, _vector in identities}}
+        for hero, person_id, filename, vector in identities:
+            folder = f"Angels/{hero}"
+            photo_id = us.metadata.photo_id_from_name(filename)
+            path = source / folder / "gallery" / filename
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes((hero + " photo").encode())
+            digest = us._sha256(path)
+            people[person_id] = {
+                "id": person_id, "folder": folder, "displayName": hero,
+                "folderHistory": [], "identityAnchors": [], "protected": False,
+            }
+            photos[photo_id] = {"contentSha256": digest, "protected": False}
+            records.append({"photoId": photo_id, "folder": folder, "bucket": "Gallery", "name": filename})
+            embeddings[hashlib.sha1(path.read_bytes()).hexdigest()] = {
+                "faces": 1, "px": 100, "f2": 0.0, "v": vector, "s": [],
+            }
+        extra_name = "seed_image_4.jpg"
+        extra_path = source / "Angels" / "Seed" / "gallery" / extra_name
+        extra_path.write_bytes(b"Seed multi-face photo")
+        extra_id = us.metadata.photo_id_from_name(extra_name)
+        photos[extra_id] = {"contentSha256": us._sha256(extra_path), "protected": False}
+        records.append({
+            "photoId": extra_id, "folder": "Angels/Seed", "bucket": "Gallery", "name": extra_name,
+        })
+        embeddings[hashlib.sha1(extra_path.read_bytes()).hexdigest()] = {
+            "faces": 2, "px": 100, "f2": 0.4, "v": [0., 1.], "s": [],
+        }
+        f2_name = "seed_image_5.jpg"
+        f2_path = source / "Angels" / "Seed" / "gallery" / f2_name
+        f2_path.write_bytes(b"Seed high-f2 photo")
+        f2_id = us.metadata.photo_id_from_name(f2_name)
+        photos[f2_id] = {"contentSha256": us._sha256(f2_path), "protected": False}
+        records.append({"photoId": f2_id, "folder": "Angels/Seed", "bucket": "Gallery", "name": f2_name})
+        embeddings[hashlib.sha1(f2_path.read_bytes()).hexdigest()] = {
+            "faces": 1, "px": 100, "f2": 0.4, "v": [-1., 0.], "s": [],
+        }
+        outside_path = source / "Angels" / "Outside" / "gallery" / "outside_image_3.jpg"
+        embeddings[hashlib.sha1(outside_path.read_bytes()).hexdigest()]["f2"] = 0.4
+        sidecar = source / "Angels" / "Seed" / "gallery" / "seed-notes.json"
+        sidecar.write_text('{"keep": true}', encoding="utf-8")
+        catalog_path = source / ".likeness-library.json"
+        catalog_path.parent.mkdir(parents=True, exist_ok=True)
+        catalog_path.write_text(json.dumps({
+            "schemaVersion": 1, "people": people, "photos": photos, "actions": [],
+        }), encoding="utf-8")
+        review = source / "_reports" / "library" / "people_gallery_review.html"
+        review.parent.mkdir(parents=True, exist_ok=True)
+        review.write_text(
+            '<script id="review-data" type="application/json">' + json.dumps(records) + "</script>",
+            encoding="utf-8",
+        )
+        cache = source / "_likeness" / "general" / "cache.json"
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        cache.write_text(json.dumps({
+            "stat": {}, "emb": embeddings, "centeringMean": [0., 0.], "centeringDomain": "general",
+        }), encoding="utf-8")
+        run = source / "_reports" / "runs" / "normal-rebase-fixture"
+        preparation = run / "preparation" / "inputs" / "_reports" / "preparation" / "selected"
+        preparation.mkdir(parents=True)
+        manifest_path = preparation / "manifest.json"
+        manifest_path.write_text(json.dumps({"photos": []}), encoding="utf-8")
+        (preparation / "retained.jpg").write_bytes(b"prepared bytes")
+        (run / "preparation-origin.start.json").write_text("{}", encoding="utf-8")
+        (run / "preparation-origin.complete.json").write_text("{}", encoding="utf-8")
+        receipt = source / "_reports" / "runs" / "normal-rebase-fixture.json"
+        receipt.write_text(json.dumps({
+            "kind": "normal-rebase-receipt", "status": "applied", "runId": "fixture",
+            "root": str(source),
+            "plan": {
+                "preparationRoot": str(preparation),
+                "preparationManifestSHA256": us._sha256(manifest_path),
+            },
+        }), encoding="utf-8")
+
+        from tools.art.likeness_library import cast_workflow
+        from tools.workflows import comfy_workflows
+        selection_rows = []
+        for hero in ("Seed", "Outside"):
+            photo_path = pathlib.PurePosixPath(f"Angels/{hero}/gallery/{cfg['photos'][hero]}")
+            native = source.joinpath(*photo_path.parts)
+            selection_rows.append({
+                "hero": hero, "flow": None, "base": cfg["photos"][hero],
+                "after": derivatives.relative_target(photo_path, "padded").name,
+                "photoId": us.metadata.photo_id_from_name(photo_path.name),
+                "photoPath": photo_path.as_posix(), "sha256": us._sha256(native),
+            })
+        selection_path = comfy_workflows.storage_root(cfg, "likeness", root=source) / "sandbox-workflow-selections.json"
+        selection_path.parent.mkdir(parents=True, exist_ok=True)
+        selection_path.write_text(json.dumps({
+            "schemaVersion": 1, "baseConfigSha256": cast_workflow._selection_config_hash(cfg),
+            "selections": selection_rows,
+        }), encoding="utf-8")
+        argv = (
+            "--name", "current", "--mode", "current", "--seed", "Angels/Seed",
+            "--out-root", str(out_root), "--current-root", str(source),
+            "--current-receipt", str(receipt), "--current-review", str(review),
+            "--source-cache", str(cache),
+        )
+        return main, source, production, out_root, cfg, argv, catalog_path, review, cache, receipt, selection_path
+
+    def run_current_main(self, main, production, cfg, *argv):
+        with mock.patch.object(us.cw, "load_cfg", return_value=cfg), \
+                mock.patch.object(us.cw, "production_root", return_value=production), \
+                mock.patch.object(us.cw, "sandbox_work_root", return_value=main / "Working"), \
+                mock.patch.object(us, "default_paths", return_value={"mainSandbox": main}):
+            return self.run_main(*argv)
+
+    def test_current_snapshot_binds_selects_dependencies_and_filters_workflow_selections(self):
+        main, source, production, out_root, cfg, argv, catalog, review, cache, receipt, selection = (
+            self.make_current_snapshot_fixture()
+        )
+        from tools.art.likeness_library import retained_preparation
+
+        native = source / "Angels" / "Seed" / "gallery" / "seed_image_1.jpg"
+        preparation = self.base / "retained-preparation"
+        preparation.mkdir()
+        original = preparation / "original.jpg"
+        original.write_bytes(b"seed original")
+        composition = preparation / "composition.jpg"
+        composition.write_bytes(native.read_bytes())
+        detail = preparation / "detail.html"
+        detail.write_text("<html><body>retained detail</body></html>", encoding="utf-8")
+        thumbnail = preparation / "thumbnail.jpg"
+        thumbnail.write_bytes(b"thumbnail")
+        relative = native.relative_to(source).as_posix()
+        prepared_row = {
+            "source": relative, "photoId": us.metadata.photo_id_from_name(native.name),
+            "sourceSha256": us.metadata.content_sha256(original), "retained": original.name,
+            "detail": detail.name, "detailSha256": us.metadata.content_sha256(detail),
+            "sourceScope": {"matchingDomain": "general"}, "processing": {"final": "composition"},
+            "variants": {"composition": {
+                "path": composition.name, "sha256": us.metadata.content_sha256(composition),
+                "thumbnail": thumbnail.name, "thumbnailSha256": us.metadata.content_sha256(thumbnail),
+            }},
+        }
+        with mock.patch.object(us.cw, "load_cfg", return_value=cfg):
+            retained_preparation.stage_photo(
+                source, relative, preparation, prepared_row, recipe={"id": "universe-fixture"},
+            )
+            source_link = retained_preparation.verify_link(source, native, prepared_row["photoId"])
+        self.assertIsNotNone(source_link)
+        source_before = {
+            path.relative_to(source).as_posix(): us._sha256(path)
+            for path in (source / "Angels" / "Seed").rglob("*") if path.is_file()
+        }
+        code, text = self.run_current_main(main, production, cfg, *argv)
+        self.assertEqual(code, 0, text)
+        self.assertIn("high-scoring rivals (green", text)
+        digest = re.search(r"current snapshot SHA-256: ([0-9a-f]{64})", text).group(1)
+        code, repeat_text = self.run_current_main(main, production, cfg, *argv)
+        self.assertEqual(code, 0, repeat_text)
+        self.assertEqual(
+            re.search(r"current snapshot SHA-256: ([0-9a-f]{64})", repeat_text).group(1), digest,
+        )
+        self.assertFalse(out_root.exists())
+
+        code, text = self.run_current_main(
+            main, production, cfg, *argv, "--snapshot-sha256", digest, "--apply",
+        )
+        self.assertEqual(code, 0, text)
+        self.assertEqual((out_root / "Angels" / "Seed" / "gallery" / "seed-notes.json").read_text("utf-8"),
+                         '{"keep": true}')
+        self.assertTrue((out_root / "Angels" / "Rival" / "gallery" / "rival_image_2.jpg").is_file())
+        self.assertTrue((out_root / "Angels" / "Outside" / "gallery" / "outside_image_3.jpg").is_file())
+        self.assertTrue((out_root / "Angels" / "Seed" / "gallery" / "seed_image_4.jpg").is_file())
+        self.assertTrue((out_root / "_likeness" / "general" / "cache.json").is_file())
+        self.assertTrue((out_root / "_reports" / "runs" / "normal-rebase-fixture" / "preparation"
+                         / "inputs" / "_reports" / "preparation" / "selected" / "retained.jpg").is_file())
+        self.assertEqual(
+            json.loads((out_root / ".likeness-library.json").read_text("utf-8"))["people"].keys(),
+            {"person_" + "a" * 32, "person_" + "b" * 32, "person_" + "c" * 32},
+        )
+        from tools.workflows import comfy_workflows
+        cloned_selection = json.loads(
+            (comfy_workflows.storage_root(cfg, "likeness", root=out_root)
+             / "sandbox-workflow-selections.json").read_text("utf-8")
+        )
+        self.assertEqual([row["hero"] for row in cloned_selection["selections"]], ["Seed", "Outside"])
+        manifest = json.loads(
+            (out_root / "_reports" / "library" / "universe" / "universe-manifest.json").read_text("utf-8")
+        )
+        self.assertEqual(manifest["snapshotType"], "current-state-selective")
+        self.assertEqual(manifest["selectedFolders"], ["Angels/Outside", "Angels/Rival", "Angels/Seed"])
+        checks = manifest["snapshotBinding"]["rivalChecks"]
+        self.assertEqual({row["folder"] for row in checks}, {"Angels/Rival"})
+        self.assertEqual(len(checks[0]["seedScores"]), 1)
+        binding = manifest["snapshotBinding"]
+        self.assertEqual([row["folder"] for row in binding["qualityHolds"]], ["Angels/Outside"])
+        self.assertEqual(len(binding["seedReferences"]["Angels/Seed"]), 1)
+        self.assertEqual(len(binding["retainedLinks"]), 1)
+        retained = binding["retainedLinks"][0]
+        self.assertEqual(retained["current"], relative)
+        self.assertTrue((out_root / pathlib.PurePosixPath(retained["original"])).is_file())
+        self.assertTrue((out_root / pathlib.PurePosixPath(retained["detail"])).is_file())
+        with mock.patch.object(us.cw, "load_cfg", return_value=cfg):
+            clone_link = retained_preparation.verify_link(
+                out_root, out_root / pathlib.PurePosixPath(relative), prepared_row["photoId"],
+            )
+        self.assertIsNotNone(clone_link)
+        self.assertEqual(clone_link["sourceSha256"], source_link["sourceSha256"])
+        self.assertEqual(clone_link["manifest"], source_link["manifest"])
+        seed_multiface = next(
+            row for row in binding["qualityEvidence"] if row["source"].endswith("seed_image_4.jpg")
+        )
+        self.assertFalse(seed_multiface["referenceEligible"])
+        self.assertEqual(seed_multiface["referenceRole"], "seed-retained-nonreference")
+        self.assertIn("faces=2", ";".join(seed_multiface["reasons"]))
+        seed_high_f2 = next(
+            row for row in binding["qualityEvidence"] if row["source"].endswith("seed_image_5.jpg")
+        )
+        self.assertFalse(seed_high_f2["referenceEligible"])
+        self.assertIn("f2=0.4", ";".join(seed_high_f2["reasons"]))
+        report = (out_root / "_reports" / "library" / "universe" / "index.html").read_text("utf-8")
+        self.assertIn("Exhaustive current rival checks", report)
+        self.assertIn("Conservative unscored folders", report)
+        self.assertIn("seed_image_4.jpg", report)
+        self.assertEqual(source_before, {
+            path.relative_to(source).as_posix(): us._sha256(path)
+            for path in (source / "Angels" / "Seed").rglob("*") if path.is_file()
+        })
+
+        code, text = self.run_current_main(main, production, cfg, "--name", "current",
+                                           "--mode", "current", "--out-root", str(out_root), "--check")
+        self.assertEqual(code, 0, text)
+        retained_detail = out_root / pathlib.PurePosixPath(retained["detail"])
+        retained_detail.write_text("<html>tampered</html>", encoding="utf-8")
+        code, text = self.run_current_main(main, production, cfg, "--name", "current",
+                                           "--mode", "current", "--out-root", str(out_root), "--check")
+        self.assertEqual(code, 1, text)
+        self.assertIn("retained-link:FAILED", text)
+        (out_root / "Angels" / "Rival" / "gallery" / "rival_image_2.jpg").write_bytes(b"tampered")
+        code, text = self.run_current_main(main, production, cfg, "--name", "current",
+                                           "--mode", "current", "--out-root", str(out_root), "--check")
+        self.assertEqual(code, 1, text)
+        self.assertIn("snapshot-file:FAILED", text)
+
+    def test_current_snapshot_refuses_stale_preview_and_conservatively_holds_incomplete_candidates(self):
+        main, source, production, out_root, cfg, argv, catalog, review, cache, receipt, selection = (
+            self.make_current_snapshot_fixture()
+        )
+        code, text = self.run_current_main(main, production, cfg, *argv)
+        self.assertEqual(code, 0, text)
+        digest = re.search(r"current snapshot SHA-256: ([0-9a-f]{64})", text).group(1)
+        sidecar = source / "Angels" / "Seed" / "gallery" / "seed-notes.json"
+        sidecar.write_text('{"keep": false}', encoding="utf-8")
+        code, text = self.run_current_main(
+            main, production, cfg, *argv, "--snapshot-sha256", digest, "--apply",
+        )
+        self.assertEqual(code, 1)
+        self.assertIn("differs from the reviewed", text)
+        self.assertFalse(out_root.exists())
+
+        # Missing face-quality data remains a visible hold, not a non-rival.
+        data = json.loads(cache.read_text("utf-8"))
+        digest_key = hashlib.sha1(
+            (source / "Angels" / "Rival" / "gallery" / "rival_image_2.jpg").read_bytes()
+        ).hexdigest()
+        data["emb"][digest_key].pop("f2")
+        cache.write_text(json.dumps(data), encoding="utf-8")
+        code, text = self.run_current_main(main, production, cfg, *argv)
+        self.assertEqual(code, 0, text)
+        self.assertIn("missing or invalid second-face ratio evidence", text)
+        self.assertIn("Angels/Rival", text)
+
+        # A missing cached vector also becomes a conservative quality hold.
+        data = json.loads(cache.read_text("utf-8"))
+        data["emb"].pop(hashlib.sha1(
+            (source / "Angels" / "Rival" / "gallery" / "rival_image_2.jpg").read_bytes()
+        ).hexdigest())
+        cache.write_text(json.dumps(data), encoding="utf-8")
+        code, text = self.run_current_main(main, production, cfg, *argv)
+        self.assertEqual(code, 0, text)
+        self.assertIn("conservative unscored folders: 2", text)
+        self.assertIn("Angels/Rival", text)
+        self.assertFalse(out_root.exists())
+
+    def test_full_snapshot_binds_source_copies_both_origins_and_checks(self):
+        main = self.base / "Main" / "Sovereign Territories Sandbox"
+        production = self.base / "Production" / "Sovereign Territories"
+        for kind, source in (("production", production), ("working", main / "Working")):
+            with self.subTest(kind=kind):
+                (source / "Sisters" / "A" / "gallery").mkdir(parents=True)
+                (source / "Various" / "gallery").mkdir(parents=True)
+                photo = source / "Sisters" / "A" / "gallery" / "a_image_1.jpg"
+                photo.write_bytes(b"photo")
+                (source / ".likeness-library.json").write_text(
+                    json.dumps({"schemaVersion": 1, "people": {}, "photos": {}, "actions": []}),
+                    encoding="utf-8",
+                )
+                for folder in ("_BACKUP", "_Archive", "_REPORTS"):
+                    (source / folder).mkdir()
+                    (source / folder / "history.txt").write_bytes(b"history")
+                out_root = self.base / kind / "Sovereign Territories Sandbox" / "Working"
+                common = ("--name", kind, "--mode", "snapshot", "--snapshot-source", kind,
+                          "--out-root", str(out_root), "--disposable-no-backup")
+                with mock.patch.object(us.cw, "load_cfg", return_value={}), \
+                        mock.patch.object(us.cw, "production_root", return_value=production), \
+                        mock.patch.object(us.cw, "sandbox_work_root", return_value=main / "Working"), \
+                        mock.patch.object(us, "default_paths", return_value={"mainSandbox": main}):
+                    code, text = self.run_main(*common)
+                    self.assertEqual(code, 0, text)
+                    digest = re.search(r"snapshot SHA-256: ([0-9a-f]{64})", text).group(1)
+                    self.assertFalse(out_root.parent.exists())
+                    photo.write_bytes(b"changed")
+                    code, text = self.run_main(*common, "--snapshot-sha256", digest, "--apply")
+                    self.assertEqual(code, 1)
+                    self.assertIn("differs from the reviewed", text)
+                    self.assertFalse(out_root.exists())
+                    photo.write_bytes(b"photo")
+                    code, text = self.run_main(*common, "--snapshot-sha256", digest, "--apply")
+                    self.assertEqual(code, 0, text)
+                    self.assertEqual((out_root / "Sisters" / "A" / "gallery" / photo.name).read_bytes(), b"photo")
+                    self.assertTrue((out_root / "Various" / "gallery").is_dir())
+                    self.assertFalse((out_root / "_backup").exists())
+                    self.assertFalse((out_root / "_archive").exists())
+                    self.assertFalse((out_root.parent / "Universe-Source").exists())
+                    self.assertEqual((source / "_REPORTS" / "history.txt").read_bytes(), b"history")
+                    code, text = self.run_main("--name", kind, "--mode", "snapshot",
+                                               "--out-root", str(out_root), "--check")
+                    self.assertEqual(code, 0, text)
+                    (out_root / "Sisters" / "A" / "gallery" / photo.name).write_bytes(b"tampered")
+                    code, text = self.run_main("--name", kind, "--mode", "snapshot",
+                                               "--out-root", str(out_root), "--check")
+                    self.assertEqual(code, 1, text)
+                    self.assertIn("snapshot-file:FAILED", text)
+                    (out_root / "Sisters" / "A" / "gallery" / photo.name).write_bytes(b"photo")
+                    (out_root / "Various" / "gallery").rmdir()
+                    code, text = self.run_main("--name", kind, "--mode", "snapshot",
+                                               "--out-root", str(out_root), "--check")
+                    self.assertEqual(code, 1, text)
+                    self.assertIn("snapshot-directory:FAILED", text)
+
+    def test_snapshot_preserves_valid_working_local_selection(self):
+        main = self.base / "Main" / "Sovereign Territories Sandbox"
+        source = main / "Working"
+        production = self.base / "Production" / "Sovereign Territories"
+        photo = source / "Sisters" / "Nyx" / "gallery" / "nyx_image_123457.jpg"
+        photo.parent.mkdir(parents=True)
+        photo.write_bytes(b"selected photo")
+        (source / ".likeness-library.json").write_text(
+            json.dumps({"schemaVersion": 1, "people": {}, "photos": {}, "actions": []}), encoding="utf-8",
+        )
+        cfg = {"paths": {"sandboxWorkingRoot": str(source)}, "photos": {"Nyx": "nyx_image_123456.jpg"}}
+        stage = source / "_reports" / "selection-stage"
+        stage.mkdir(parents=True)
+        bindings = cast_workflow.local_replacement_plan(cfg, [{
+            "identity": "Sisters/Nyx", "photoId": "photo:image_123456",
+            "replacement": {"photoId": "photo:image_123457", "finalPath": photo.relative_to(source).as_posix()},
+        }])
+        relative = cast_workflow.stage_local_selection(cfg, source, stage, bindings)
+        selection = source / pathlib.PurePosixPath(relative)
+        selection.parent.mkdir(parents=True, exist_ok=True)
+        selection.write_bytes((stage / pathlib.PurePosixPath(relative)).read_bytes())
+        out_root = self.base / "clone" / "Sovereign Territories Sandbox" / "Working"
+        common = ("--name", "clone", "--mode", "snapshot", "--snapshot-source", "working",
+                  "--out-root", str(out_root), "--disposable-no-backup")
+        with mock.patch.object(us.cw, "load_cfg", return_value=cfg), \
+                mock.patch.object(us.cw, "production_root", return_value=production), \
+                mock.patch.object(us.cw, "sandbox_work_root", return_value=source), \
+                mock.patch.object(us, "default_paths", return_value={"mainSandbox": main}):
+            code, text = self.run_main(*common)
+            self.assertEqual(code, 0, text)
+            digest = re.search(r"snapshot SHA-256: ([0-9a-f]{64})", text).group(1)
+            code, text = self.run_main(*common, "--snapshot-sha256", digest, "--apply")
+            self.assertEqual(code, 0, text)
+            self.assertTrue(cast_workflow.automatic_replacement_allowed(cfg, out_root))
+            effective = cast_workflow.effective_for_root(cfg, out_root)
+            self.assertEqual(effective["photos"]["Nyx"], "nyx_image_123457_944x1104.png")
+            self.assertEqual(cfg["photos"]["Nyx"], "nyx_image_123456.jpg")
+            manifest = out_root / "_reports" / "library" / "universe" / "universe-manifest.json"
+            original = manifest.read_bytes()
+            altered = json.loads(original)
+            altered["snapshotBinding"]["destination"] = str(source)
+            manifest.write_text(json.dumps(altered), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "binding is invalid"):
+                cast_workflow.effective_for_root(cfg, out_root)
+            manifest.write_bytes(original)
+            (out_root / photo.relative_to(source)).write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "changed"):
+                cast_workflow.effective_for_root(cfg, out_root)
+
+    def test_snapshot_regenerates_proven_derivative_instead_of_copying_it(self):
+        main = self.base / "Main" / "Sovereign Territories Sandbox"
+        production = self.base / "Production" / "Sovereign Territories"
+        photo = production / "Sisters" / "A" / "gallery" / "a_image_1.jpg"
+        photo.parent.mkdir(parents=True)
+        Image.new("RGB", (800, 1100), (20, 40, 60)).save(photo, format="JPEG")
+        (production / ".likeness-library.json").write_text(
+            json.dumps({"schemaVersion": 1, "people": {}, "photos": {}, "actions": []}), encoding="utf-8",
+        )
+        box = [.35, .2, .25, .25]
+        derivatives.maintain(photo, box, 200, apply=True, faces=1)
+        derived, _ = derivatives.verified(photo, "padded", box)
+        expected = derived.read_bytes()
+        out_root = self.base / "clone" / "Sovereign Territories Sandbox" / "Working"
+        common = ("--name", "clone", "--mode", "snapshot", "--snapshot-source", "production",
+                  "--out-root", str(out_root), "--disposable-no-backup")
+        copied = []
+        copy_verified = us._copy_verified
+
+        def capture(source, *args, **kwargs):
+            copied.append(pathlib.Path(source))
+            return copy_verified(source, *args, **kwargs)
+
+        with mock.patch.object(us.cw, "load_cfg", return_value={}), \
+                mock.patch.object(us.cw, "production_root", return_value=production), \
+                mock.patch.object(us.cw, "sandbox_work_root", return_value=main / "Working"), \
+                mock.patch.object(us, "default_paths", return_value={"mainSandbox": main}), \
+                mock.patch.object(us, "_copy_verified", side_effect=capture):
+            code, text = self.run_main(*common)
+            self.assertEqual(code, 0, text)
+            digest = re.search(r"snapshot SHA-256: ([0-9a-f]{64})", text).group(1)
+            code, text = self.run_main(*common, "--snapshot-sha256", digest, "--apply")
+            self.assertEqual(code, 0, text)
+            self.assertNotIn(derived, copied)
+            self.assertEqual((out_root / derived.relative_to(production)).read_bytes(), expected)
+
+    def test_snapshot_refuses_source_changes_during_copy_and_preserves_stage(self):
+        main = self.base / "Main" / "Sovereign Territories Sandbox"
+        production = self.base / "Production" / "Sovereign Territories"
+        photo = production / "Various" / "gallery" / "image_1.jpg"
+        photo.parent.mkdir(parents=True)
+        photo.write_bytes(b"before")
+        (production / ".likeness-library.json").write_text(
+            json.dumps({"schemaVersion": 1, "people": {}, "photos": {}, "actions": []}), encoding="utf-8",
+        )
+        out_root = self.base / "clone" / "Sovereign Territories Sandbox" / "Working"
+        common = ("--name", "clone", "--mode", "snapshot", "--snapshot-source", "production",
+                  "--out-root", str(out_root), "--disposable-no-backup")
+        copy_verified = us._copy_verified
+
+        def mutate_after_copy(source, *args, **kwargs):
+            result = copy_verified(source, *args, **kwargs)
+            if pathlib.Path(source) == photo:
+                photo.write_bytes(b"after")
+            return result
+
+        with mock.patch.object(us.cw, "load_cfg", return_value={}), \
+                mock.patch.object(us.cw, "production_root", return_value=production), \
+                mock.patch.object(us.cw, "sandbox_work_root", return_value=main / "Working"), \
+                mock.patch.object(us, "default_paths", return_value={"mainSandbox": main}):
+            code, text = self.run_main(*common)
+            self.assertEqual(code, 0, text)
+            digest = re.search(r"snapshot SHA-256: ([0-9a-f]{64})", text).group(1)
+            with mock.patch.object(us, "_copy_verified", side_effect=mutate_after_copy):
+                code, text = self.run_main(*common, "--snapshot-sha256", digest, "--apply")
+            self.assertEqual(code, 1, text)
+            self.assertIn("changed while copying", text)
+            self.assertFalse(out_root.exists())
+            self.assertTrue((out_root.parent / "Working.universe-staging").is_dir())
+            self.assertEqual(photo.read_bytes(), b"after")
+
+    def test_snapshot_localizes_external_catalogue(self):
+        main = self.base / "Main" / "Sovereign Territories Sandbox"
+        production = self.base / "Production" / "Sovereign Territories"
+        (production / "Various" / "gallery").mkdir(parents=True)
+        (production / "Various" / "gallery" / "image_1.jpg").write_bytes(b"photo")
+        catalog = self.base / "catalogue.json"
+        catalog.write_text(json.dumps({"schemaVersion": 1, "people": {}, "photos": {}, "actions": []}),
+                           encoding="utf-8")
+        out_root = self.base / "clone" / "Sovereign Territories Sandbox" / "Working"
+        common = ("--name", "clone", "--mode", "snapshot", "--snapshot-source", "production",
+                  "--out-root", str(out_root), "--disposable-no-backup")
+        with mock.patch.object(us.cw, "load_cfg", return_value={}), \
+                mock.patch.object(us.cw, "production_root", return_value=production), \
+                mock.patch.object(us.cw, "sandbox_work_root", return_value=main / "Working"), \
+                mock.patch.object(us, "default_paths", return_value={"mainSandbox": main}), \
+                mock.patch.object(us.metadata, "CATALOG_PATH", catalog):
+            code, text = self.run_main(*common)
+            self.assertEqual(code, 0, text)
+            digest = re.search(r"snapshot SHA-256: ([0-9a-f]{64})", text).group(1)
+            code, text = self.run_main(*common, "--snapshot-sha256", digest, "--apply")
+            self.assertEqual(code, 0, text)
+            self.assertEqual((out_root / ".likeness-library.json").read_bytes(), catalog.read_bytes())
+            self.assertFalse((production / ".likeness-library.json").exists())
+            code, text = self.run_main("--name", "clone", "--mode", "snapshot",
+                                       "--out-root", str(out_root), "--check")
+            self.assertEqual(code, 0, text)
+
+    def test_snapshot_preserves_retained_preparation_without_report_history(self):
+        from tools.art.likeness_library import retained_preparation
+
+        main = self.base / "Main" / "Sovereign Territories Sandbox"
+        source = main / "Working"
+        production = self.base / "Production" / "Sovereign Territories"
+        native = source / "Prospects" / "Owner" / "gallery" / "owner_image_123.jpg"
+        native.parent.mkdir(parents=True)
+        native.write_bytes(b"selected native")
+        (source / ".likeness-library.json").write_text(
+            json.dumps({"schemaVersion": 1, "people": {}, "photos": {}, "actions": []}), encoding="utf-8",
+        )
+        preparation = self.base / "preparation"
+        preparation.mkdir()
+        original = preparation / "original.jpg"
+        original.write_bytes(b"retained original")
+        variant = preparation / "native.jpg"
+        variant.write_bytes(native.read_bytes())
+        detail = preparation / "detail.html"
+        detail.write_text("<html><body></body></html>", encoding="utf-8")
+        thumbnail = preparation / "thumbnail.jpg"
+        thumbnail.write_bytes(b"thumbnail")
+        relative = native.relative_to(source).as_posix()
+        row = {
+            "source": relative, "photoId": us.metadata.photo_id_from_name(native.name),
+            "sourceSha256": us.metadata.content_sha256(original), "retained": original.name,
+            "detail": detail.name, "detailSha256": us.metadata.content_sha256(detail),
+            "sourceScope": {"matchingDomain": "general"}, "processing": {"final": "composition"},
+            "variants": {"composition": {
+                "path": variant.name, "sha256": us.metadata.content_sha256(variant),
+                "thumbnail": thumbnail.name, "thumbnailSha256": us.metadata.content_sha256(thumbnail),
+            }},
+        }
+        out_root = self.base / "clone" / "Sovereign Territories Sandbox" / "Working"
+        common = ("--name", "clone", "--mode", "snapshot", "--snapshot-source", "working",
+                  "--out-root", str(out_root), "--disposable-no-backup")
+        with mock.patch.object(us.cw, "load_cfg", return_value={}), \
+                mock.patch.object(us.cw, "production_root", return_value=production), \
+                mock.patch.object(us.cw, "sandbox_work_root", return_value=source), \
+                mock.patch.object(us, "default_paths", return_value={"mainSandbox": main}):
+            retained_preparation.stage_photo(source, relative, preparation, row, recipe={"id": "test"})
+            self.assertIsNotNone(retained_preparation.verify_link(source, native))
+            code, text = self.run_main(*common)
+            self.assertEqual(code, 0, text)
+            digest = re.search(r"snapshot SHA-256: ([0-9a-f]{64})", text).group(1)
+            code, text = self.run_main(*common, "--snapshot-sha256", digest, "--apply")
+            self.assertEqual(code, 0, text)
+            clone_native = out_root / pathlib.PurePosixPath(relative)
+            self.assertIsNotNone(retained_preparation.verify_link(out_root, clone_native))
+            self.assertFalse((out_root / "_reports" / "preparation").exists())
+
     def test_empty_mode_copies_source_folder_and_check_rehashes(self):
         source = self.base / "Most Wanted"
         source.mkdir()
@@ -291,6 +1035,9 @@ class FileTests(unittest.TestCase):
         (source / "Ada Vale" / "gallery").mkdir()
         (source / "Ada Vale" / "gallery" / "a2.png").write_bytes(b"a2")
         (source / "Ada Vale" / "deep").mkdir()
+        (source / "Various" / "gallery").mkdir(parents=True)
+        (source / "Various" / "direct.jpg").write_bytes(b"unnamed direct")
+        (source / "Various" / "gallery" / "nested.png").write_bytes(b"unnamed nested")
         (source / "_hold").mkdir()
         (source / "loose.jpg").write_bytes(b"loose")
         out_root = self.base / "w" / "Sovereign Territories Sandbox" / "Working"
@@ -298,23 +1045,132 @@ class FileTests(unittest.TestCase):
         code, text = self.run_main(*common, "--apply")
         self.assertEqual(code, 0, text)
         self.assertIn("Various/Ada Vale/gallery: 2", text)
+        self.assertIn("Various/gallery: 3", text)
         self.assertTrue((out_root / "Various" / "gallery" / "u1.jpg").is_file())
+        self.assertTrue((out_root / "Various" / "gallery" / "direct.jpg").is_file())
+        self.assertTrue((out_root / "Various" / "gallery" / "nested.png").is_file())
         self.assertEqual(sorted(path.name for path in (out_root / "Various" / "Ada Vale" / "gallery").iterdir()),
                          ["a1.jpg", "a2.png"])
         manifest = json.loads((out_root / "_reports" / "library" / "universe" / "universe-manifest.json")
                               .read_text("utf-8"))
-        self.assertEqual(manifest["foldersCopied"], {"Various/Ada Vale/gallery": 2, "Various/gallery": 1})
+        self.assertEqual(manifest["foldersCopied"], {"Various/Ada Vale/gallery": 2, "Various/gallery": 3})
         self.assertEqual({row["name"] for row in manifest["skipped"]}, {"Ada Vale/deep", "_hold", "loose.jpg"})
-        self.assertIn("seed --apply", (out_root / "README-universe.md").read_text("utf-8"))
+        readme = (out_root / "README-universe.md").read_text("utf-8")
+        self.assertIn("directly\n   into `Various\\<Name>` or `Various\\<Name>\\gallery`", readme)
+        self.assertIn("not a current inventory", readme)
+        self.assertIn("--fresh-source-release --trusted-named-intake", readme)
+        self.assertNotIn("seed --apply", readme)
         code, text = self.run_main("--name", "mw", "--mode", "empty", "--out-root", str(out_root), "--check")
         self.assertEqual(code, 0, text)
-        self.assertIn("working-photo:verified: 3", text)
+        self.assertIn("working-photo:verified: 5", text)
 
         (source / "Ada Vale" / "gallery" / "a1.jpg").write_bytes(b"clash")
         code, text = self.run_main("--name", "mw2", "--mode", "empty", "--source-various", str(source),
                                    "--out-root", str(self.base / "x" / "Sovereign Territories Sandbox" / "Working"))
         self.assertEqual(code, 1)
         self.assertIn("same file name at both levels", text)
+
+        (source / "Ada Vale" / "gallery" / "a1.jpg").unlink()
+        (source / "Various" / "gallery" / "u1.jpg").write_bytes(b"duplicate unnamed")
+        code, text = self.run_main("--name", "mw3", "--mode", "empty", "--source-various", str(source),
+                                   "--out-root", str(self.base / "y" / "Sovereign Territories Sandbox" / "Working"))
+        self.assertEqual(code, 1)
+        self.assertIn("same file name in combined unnamed pool", text)
+
+    def test_disposable_empty_universe_has_no_source_copy_and_reports_unverified_changes(self):
+        source = self.base / "drop"
+        source.mkdir()
+        (source / "photo.jpg").write_bytes(b"original")
+        out_root = self.base / "disposable" / "Sovereign Territories Sandbox" / "Working"
+        common = ("--name", "throwaway", "--mode", "empty", "--out-root", str(out_root))
+        code, text = self.run_main(*common, "--source-folder", str(source), "--disposable-no-backup")
+        self.assertEqual(code, 0, text)
+        self.assertIn("reset-only", text)
+        self.assertFalse(out_root.exists())
+        code, text = self.run_main(*common, "--source-folder", str(source), "--disposable-no-backup", "--apply")
+        self.assertEqual(code, 0, text)
+        self.assertFalse((out_root.parent / "Universe-Source").exists())
+        self.assertEqual((source / "photo.jpg").read_bytes(), b"original")
+        manifest = json.loads((out_root / "_reports" / "library" / "universe" / "universe-manifest.json").read_bytes())
+        self.assertEqual(manifest["recovery"], "reset-only")
+        self.assertEqual(len(manifest["files"]), 1)
+        self.assertIn("--disposable-no-backup", (out_root / "README-universe.md").read_text("utf-8"))
+        self.assertEqual(self.run_main(*common, "--check")[0], 0)
+        (out_root / "Various" / "gallery" / "photo.jpg").write_bytes(b"changed")
+        runs = out_root / "_reports" / "runs"
+        runs.mkdir(parents=True)
+        (runs / "normal-rebase-x.json").write_text(json.dumps({"status": "applied"}), encoding="utf-8")
+        code, text = self.run_main(*common, "--check")
+        self.assertEqual(code, 1)
+        self.assertIn("no retained source copy", text)
+        self.assertNotIn("moved-by-applied-rebase", text)
+
+    def test_disposable_selected_universes_retain_working_evidence_without_source_copy(self):
+        source_root = self.base / "source"
+        run = source_root / "_reports" / "runs" / "fixture"
+        prep = run / "preparation" / "inputs" / "_reports" / "preparation" / "selected"
+        prep.mkdir(parents=True)
+        (prep / "manifest.json").write_text("{}", encoding="utf-8")
+        (run / "preparation-origin.complete.json").write_text(json.dumps({"root": str(source_root)}), encoding="utf-8")
+        photo_path = source_root / "photo.jpg"
+        photo_path.write_bytes(b"photo")
+        evidence = source_root / "evidence.json"
+        evidence.write_text("{}", encoding="utf-8")
+        cache = source_root / "cache.json"
+        cache.write_text("{}", encoding="utf-8")
+        faces = source_root / "faces"
+        faces.mkdir()
+        (faces / "face.json").write_text("{}", encoding="utf-8")
+        digest = hashlib.sha256(b"photo").hexdigest()
+        paths = {"mainSandbox": self.base / "main", "preReceipt": evidence, "currentReceipt": evidence,
+                 "currentReview": evidence, "cache": cache, "faceEvidence": faces,
+                 "preparation": prep, "originals": []}
+        for mode, disposable in (("blank", True), ("named", True), ("blank", False)):
+            with self.subTest(mode=mode, disposable=disposable), contextlib.ExitStack() as stack:
+                out_root = self.base / (mode + str(disposable)) / "Sovereign Territories Sandbox" / "Working"
+                photo = {"destination": "Various/gallery/photo.jpg", "sourceSha256": digest,
+                         "preSource": "original/photo.jpg", "photoId": "photo:1", "seedScore": 0.9,
+                         "originalOwner": "A", "currentFolder": "A", "currentBucket": "gallery"}
+                selection = {"seeds": {"A": ["A"]}, "photos": [photo]}
+                args = types.SimpleNamespace(
+                    out_root=out_root, name="test", mode=mode, seed=["A"], include=[],
+                    expand_band="green", hop2_band="green", hops=1, max_photos=100,
+                    disposable_no_backup=disposable, pre_receipt=None, current_receipt=None,
+                    current_review=None, source_cache=None, face_evidence=None, preparation=None,
+                    preparation_sha256=us._sha256(prep / "manifest.json"), originals=[])
+                patches = {
+                    "validate_out_root": out_root, "load_pre_rows": [], "load_review_records": [],
+                    "load_current_moves": [], "current_placements": {},
+                    "load_preparation": ({}, {}), "effective_settings": {"minFace": 0},
+                    "select_universe": selection, "assign_destinations": [], "_counts": {},
+                    "_thumbnail": "thumbnail", "membership_html": "membership",
+                }
+                for name, result in patches.items():
+                    stack.enter_context(mock.patch.object(us, name, return_value=result))
+                stack.enter_context(mock.patch.object(us, "_print_preview"))
+                stack.enter_context(mock.patch.object(us.engine, "Cache"))
+                stack.enter_context(mock.patch.object(us, "Vectors"))
+                lookup = stack.enter_context(mock.patch.object(us, "Originals")).return_value
+                lookup.find.return_value = ("source", photo_path)
+                stack.enter_context(mock.patch.object(
+                    us.cw, "storage_root", side_effect=lambda cfg, kind, root: root / ("_reports" if kind == "reports" else "_likeness")))
+                self.assertEqual(us.build(args, {}, POLICY, paths, apply=True), 0)
+                self.assertEqual((out_root.parent / "Universe-Source").exists(), not disposable)
+                self.assertEqual((out_root / "Various" / "gallery" / "photo.jpg").read_bytes(), b"photo")
+                manifest = json.loads((out_root / "_reports" / "library" / "universe" /
+                                       "universe-manifest.json").read_text("utf-8"))
+                self.assertEqual(manifest["recovery"], "reset-only" if disposable else "universe-source")
+                self.assertTrue(any(row["kind"] == "preparation" for row in manifest["files"]))
+                self.assertTrue(any(row["kind"] == "working-likeness" for row in manifest["files"]))
+                self.assertEqual(any(row["kind"] == "universe-source" for row in manifest["files"]),
+                                 not disposable)
+                self.assertEqual(us.check(args, {}), 0)
+                runs = out_root / "_reports" / "runs"
+                runs.mkdir(parents=True, exist_ok=True)
+                (runs / "normal-rebase-test.json").write_text('{"status": "applied"}', encoding="utf-8")
+                (out_root / "Various" / "gallery" / "photo.jpg").write_bytes(b"changed")
+                self.assertEqual(us.check(args, {}), 1 if disposable else 0)
+                self.assertEqual(photo_path.read_bytes(), b"photo")
 
     def test_workflow_selected_arrival_is_reported_not_changed(self):
         folder = self.base / "drop"
@@ -341,6 +1197,7 @@ class FileTests(unittest.TestCase):
              "requires --mode empty"),
             (("--name", "x", "--mode", "empty", "--source-folder", str(self.base), "--source-various",
               str(self.base), "--out-root", out_root), "either"),
+            (("--name", "x", "--mode", "empty", "--check", "--disposable-no-backup"), "only for preview"),
             (("--name", "bad name", "--mode", "empty"), "--name must be"),
         ):
             with self.subTest(argv=argv), self.assertRaises(SystemExit):

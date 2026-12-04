@@ -24,6 +24,10 @@ Do not reset, refresh Source, modify Production, reuse an old cleanup plan or
 copy an entire library to repository scratch without the matching authority
 and baseline checks.
 
+For an independent clean Universe trial, follow the runbook's empty-Universe
+isolation rule: prior Universe metadata is for explicitly requested
+continuations only, not repeated comparisons of the same original inputs.
+
 ## Preview and review before any install
 
 Use the maintained SIMPLE procedure, not a legacy or experimental controller

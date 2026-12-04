@@ -662,6 +662,48 @@ function mockSession() {
             self.assertFalse(pinned)
         self.assertEqual(gallery.arrange_workflow_photo([], "none"), ([], False))
 
+    def test_sandbox_overview_uses_local_workflow_selection(self):
+        from tools.art.likeness_library import cast_workflow
+
+        self.root = self.tmp / "Sovereign Territories Sandbox" / "Working"
+        key, folder = self.add_person("Angels", "Example", 2)
+        paths = sorted((folder / "gallery").glob("*.jpg"))
+        for index, path in enumerate(paths, start=1):
+            path.rename(path.with_name(f"example_image_{index}.jpg"))
+        paths = sorted((folder / "gallery").glob("*.jpg"))
+        cfg = {"photos": {"Example": "example_image_1_944x1104.png"},
+               "paths": {"sandboxWorkingRoot": str(self.root)}}
+        stage = self.root / "reports" / "stage"
+        stage.mkdir(parents=True)
+        proposal = {
+            "identity": "Angels/Example", "photoId": "photo:image_1",
+            "replacement": {"photoId": "photo:image_2",
+                            "finalPath": paths[1].relative_to(self.root).as_posix()},
+        }
+        relative = cast_workflow.stage_local_selection(
+            cfg, self.root, stage, cast_workflow.local_replacement_plan(cfg, [proposal]),
+        )
+        store = self.root / pathlib.PurePosixPath(relative)
+        store.parent.mkdir(parents=True, exist_ok=True)
+        store.write_bytes((stage / pathlib.PurePosixPath(relative)).read_bytes())
+        photos = [
+            gallery.likeness.Photo(path, "Angels", "Example", path.stem, {
+                "v": [1., 0.], "faces": 1, "px": 200, "box": [.2, .2, .4, .4], "s": .95,
+            }) for path in paths
+        ]
+        st = gallery.likeness.settings({})
+        space = gallery.likeness.Space(photos, st, mean=[0., 0.])
+        with (
+            mock.patch.object(gallery.likeness, "library_people", return_value=[(key, folder)]),
+            mock.patch.object(gallery, "thumb_bytes", return_value=b"thumbnail"),
+            mock.patch.object(gallery, "inspect", return_value=(True, False)),
+        ):
+            rows = gallery.collect(cfg, st, self.root, space, ["Angels"], catalog={
+                "schemaVersion": 1, "people": {}, "photos": {}, "actions": [],
+            })
+        self.assertEqual(rows[0]["source"], paths[1].name)
+        self.assertEqual(cfg["photos"]["Example"], "example_image_1_944x1104.png")
+
     def test_html_and_markdown_show_person_name_after_chosen_label(self):
         folder = self.root / "Angels" / "Nyxene"
         gallery_dir = folder / "gallery"

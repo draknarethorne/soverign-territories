@@ -450,7 +450,13 @@ def _prepared_preview_target(row, data):
 def _destination_links(row, data, out_dir):
     if data.get("normalReport"):
         if data["status"] != "applied":
-            return '<span class=muted>Planned destination; not certified installed.</span>'
+            source = _working_target(row["source"], data)
+            link = (_safe_link(source, "Source photo (not rehashed)", out_dir, new_tab=True)
+                    if source is not None and source.is_file()
+                    else '<span class=muted>Source photo unavailable.</span>')
+            return link + ' · <span class=muted>Planned destination; not certified installed.</span>'
+        if row.get("supersededVersion"):
+            return '<span class=muted>Superseded source version unavailable in current report.</span>'
         target = _working_target(row["destination"], data)
         if target is None or not target.is_file():
             return '<span class=muted>Current destination unavailable; saved movement evidence retained.</span>'
@@ -522,15 +528,43 @@ def _source_link(source, row, data, out_dir):
 
 def _thumb(row, data, out_dir):
     if data.get("normalReport"):
+        if data["status"] == "applied" and row.get("supersededVersion"):
+            return '<span class=muted>Superseded source version unavailable in current report.</span>'
+        preview_run = data["status"] != "applied"
+        if preview_run:
+            parts = []
+            source = _working_target(row["source"], data)
+            if source is not None and source.is_file():
+                href = html.escape(_href(source, out_dir), quote=True)
+                parts.append(f'<a href="{href}" target="_blank" rel="noopener noreferrer">'
+                             f'<img class=source-photo loading="lazy" src="{href}" alt="Source photo"></a>'
+                             '<br><span class=muted>Source photo (not rehashed)</span>')
+            else:
+                parts.append('<span class=muted>Source photo unavailable.</span>')
+            prepared = row.get("preparedPreview")
+            if prepared and (row.get("preparedAssetVerified") or pathlib.Path(prepared).is_file()):
+                href = html.escape(_href(prepared, out_dir), quote=True)
+                label = html.escape(str(row.get("preparedSelection", "unavailable")))
+                verification = ("preview verified at generation" if row.get("preparedAssetVerified")
+                                else "not rehashed")
+                parts.append(f'<br><a href="{href}" target="_blank" rel="noopener noreferrer">'
+                             f'<img class=prepared-photo loading="lazy" src="{href}" alt="Selected prepared photo"></a>'
+                             f'<br><span class=muted>Selected preparation: {label} '
+                             f'({verification}; not installed)</span>')
+            elif prepared or row.get("preparedPreviewNote"):
+                parts.append('<br><span class=muted>Selected prepared photo unavailable.</span>')
+            return "".join(parts)
+        target = _working_target(row["source"] if preview_run else row["destination"], data)
+        if target is None or not target.is_file():
+            return '<span class=muted>Current photo unavailable.</span>'
         preview = row.get("preview")
-        if not preview or not pathlib.Path(preview).is_file():
-            return '<span class=muted>Cached thumbnail unavailable; use Photo Review.</span>'
-        target = _working_target(row["destination"], data)
-        if target is None:
-            return '<span class=muted>Unsafe destination unavailable.</span>'
+        image = (pathlib.Path(preview) if preview and pathlib.Path(preview).is_file()
+                 else target)
+        label = "Current photo (not rehashed)"
         return (f'<a href="{html.escape(_href(target, out_dir), quote=True)}" target="_blank" '
-                f'rel="noopener noreferrer"><img loading="lazy" '
-                f'src="{html.escape(_href(preview, out_dir), quote=True)}" alt=""></a>')
+                f'rel="noopener noreferrer" title="{label}"><img loading="lazy" '
+                f'src="{html.escape(_href(image, out_dir), quote=True)}" alt="{label}"></a>'
+                f'<br><span class=muted>{label}</span>')
     if data.get("historical"):
         return '<span class=muted>Historical image unavailable: compact run evidence contains no images.</span>'
     live = _working_target(row["destination"], data)
@@ -1353,8 +1387,159 @@ def _flow_section(data, out_dir):
     return "".join(parts)
 
 
+def _joint_diagnostic_cell(row, data, id_counts):
+    if id_counts[row["photoId"]] != 1:
+        return "Diagnostic unavailable: source ID is ambiguous."
+    entry = data["jointDiagnostic"].get(row["photoId"])
+    if entry is None:
+        return "Diagnostic unavailable for this source."
+    evidence = entry.get("assessment") or entry.get("qualification") or entry
+    comparison = evidence.get("decision") or {}
+    target = entry.get("destination") or entry.get("reviewDestination") or "held / no target"
+    parts = [f'<b>{html.escape(str(entry.get("status", "unavailable")))}</b>',
+             "<br>Conditional target: " + html.escape(str(target))]
+    reasons = [entry.get("reason"), evidence.get("reason")]
+    for reason in dict.fromkeys(reasons):
+        if reason:
+            parts.append("<br>" + html.escape(str(reason)))
+    orange = evidence.get("trustedOrangeAdmission")
+    if orange:
+        parts.append("<br>Trusted orange Gallery/core exception: own score "
+                     + _score_text(orange.get("ownScore"))
+                     + "; minimum " + _score_text(orange.get("minimum"))
+                     + ("; initial voter protected, rival lead not required"
+                        if orange.get("initialVoterProtected") else
+                        "; required rival margin " + _score_text(orange.get("requiredMargin"))))
+    if comparison.get("reason"):
+        label = "Ordinary unasserted-arrival comparison: " if orange else ""
+        if comparison["reason"] not in reasons:
+            parts.append("<br>" + label + html.escape(str(comparison["reason"])))
+    if comparison.get("bestMatch") is not None:
+        parts.append("<br>Best saved comparison: " + html.escape(str(comparison["bestMatch"]))
+                     + " (" + _score_text(comparison.get("bestScore")) + ")")
+    routing = comparison.get("routingEvidence") or {}
+    if routing.get("margin") is not None:
+        parts.append("<br>Saved lead over next comparison: " + _score_text(routing["margin"]))
+    scores = evidence.get("scores")
+    if isinstance(scores, dict) and scores:
+        ranked = sorted(scores.items(), key=lambda item: (-item[1], item[0]))[:5]
+        parts.append("<br>Saved comparison scores: " + ", ".join(
+            html.escape(str(folder)) + " " + _score_text(score) for folder, score in ranked
+        ))
+    bounds = evidence.get("unavailableRivalScoreBounds") or entry.get("unavailableRivalScoreBounds")
+    if bounds:
+        parts.append("<details data-filter-exclude><summary>Unavailable-rival upper bounds</summary><pre>"
+                     + html.escape(json.dumps(bounds, indent=2, sort_keys=True)) + "</pre></details>")
+    initial = data.get("preRegroupingNamedReview", {}).get(row["photoId"])
+    if initial:
+        source = initial["sourceFolder"]
+        initial_scores = initial.get("scores", {})
+        rivals = sorted(
+            ((folder, score) for folder, score in initial_scores.items() if folder != source),
+            key=lambda item: (-item[1], item[0]),
+        )[:5]
+        parts.append("<br>Pre-regrouping named Review eligibility: " + html.escape(str(source))
+                     + "; independent home score " + _score_text(initial_scores.get(source))
+                     + ". Earlier evidence, not a final placement.")
+        if rivals:
+            parts.append("<br>Earlier rival scores: " + ", ".join(
+                html.escape(str(folder)) + " " + _score_text(score) for folder, score in rivals
+            ))
+        if initial.get("unavailableRivalScoreBounds"):
+            parts.append("<details data-filter-exclude><summary>Earlier unavailable-rival upper bounds</summary><pre>"
+                         + html.escape(json.dumps(initial["unavailableRivalScoreBounds"], indent=2, sort_keys=True))
+                         + "</pre></details>")
+    assessment = data.get("preRegroupingTrustedAssessments", {}).get(row["photoId"])
+    if assessment:
+        parts.append("<details data-filter-exclude><summary>Trusted assessment history</summary>"
+                     "<p>Pre-regrouping evidence; earlier assessments are superseded, not final placements.</p>")
+        depth = 0
+        while assessment:
+            parts.append("<p>" + ("Pre-regrouping result: " if depth == 0 else "Earlier assessment: ")
+                         + html.escape(str(assessment.get("status", "unavailable"))))
+            if assessment.get("reason"):
+                parts.append("; " + html.escape(str(assessment["reason"])))
+            if assessment.get("destination"):
+                parts.append("; proposed rival " + html.escape(str(assessment["destination"])))
+            scores = assessment.get("scores") or {}
+            source = assessment.get("sourceFolder")
+            displayed = sorted(
+                ((folder, score) for folder, score in scores.items() if folder != source),
+                key=lambda item: (-item[1], item[0]),
+            )[:5]
+            if source in scores:
+                displayed.insert(0, (source, scores[source]))
+            if displayed:
+                parts.append("<br>Saved independent scores: " + ", ".join(
+                    html.escape(str(folder)) + " " + _score_text(score) for folder, score in displayed
+                ))
+            unavailable = assessment.get("unavailableRivals") or []
+            if unavailable:
+                parts.append("<br>Unavailable references: "
+                             + ", ".join(html.escape(str(folder)) for folder in unavailable))
+            bounds = assessment.get("unavailableRivalScoreBounds") or {}
+            if bounds:
+                parts.append("<br>Unavailable-rival upper bounds: " + ", ".join(
+                    html.escape(str(folder)) + " " + _score_text(score)
+                    for folder, score in sorted(bounds.items())
+                ))
+            parts.append("</p>")
+            assessment = assessment.get("priorAssessment")
+            depth += 1
+        parts.append("</details>")
+    fresh = data.get("freshSourceById", {}).get(row["photoId"])
+    if fresh:
+        selected = fresh.get("selected")
+        selection = ("selected for release" if selected is True else
+                     "not selected for release" if selected is False else "selection unavailable")
+        parts.append("<details data-filter-exclude><summary>Fresh-source release assessment</summary>"
+                     "<p>Saved own score " + _score_text(fresh.get("score"))
+                     + "; band " + html.escape(str(fresh.get("band") or "unavailable"))
+                     + "; " + selection + ".")
+        if fresh.get("trustedSourceRetained") is True:
+            parts.append(" Trusted source retained in this selection.")
+        if fresh.get("unavailableReason"):
+            parts.append(" " + html.escape(str(fresh["unavailableReason"])) + ".")
+        parts.append(" This earlier selection is not an installed placement.</p></details>")
+    return "".join(parts)
+
+
+def _trusted_red_candidate_cell(row, data, id_counts):
+    red = data.get("trustedRedCandidates", {}).get(row["photoId"])
+    if not red or id_counts[row["photoId"]] != 1:
+        return ""
+    rendered = (
+        "<p><strong>Current independent red candidate:</strong> home "
+        + html.escape(str(red["sourceFolder"])) + " " + _score_text(red.get("ownScore"))
+        + "; best rival " + _score_text(red.get("bestRivalScore"))
+        + ". Diagnostic only: this does not release or route the photo.</p>"
+    )
+    routing = data.get("trustedRedRoutingPreview", {}).get(row["photoId"])
+    if routing:
+        target = routing.get("destination") or routing.get("reviewDestination")
+        rendered += (
+            "<p><strong>Separate grouping simulation, not the planned placement:</strong> "
+            + html.escape(str(target or "no destination"))
+            + "; " + html.escape(str(routing.get("reason", "reason unavailable"))) + ".</p>"
+        )
+    excluded = data.get("trustedRedRoutingExcluded", {}).get(row["photoId"])
+    if excluded:
+        rendered += ("<p><strong>Not included in grouping simulation:</strong> "
+                     + html.escape(str(excluded.get("reason", "reason unavailable"))) + ".</p>")
+    return rendered
+
+
 def _all_rows(data, out_dir):
     final_cast = _final_cast_by_source(data)
+    planned = data.get("normalReport") and data["status"] != "applied"
+    blocked = planned and data.get("trustedSourceAssessmentPublicationBlocked")
+    change_header = "Provisional change" if blocked else "Proposed change" if planned else "Change state"
+    destination_header = (
+        "Provisional destination (publication blocked)" if blocked
+        else "Planned destination" if planned else "Final destination"
+    )
+    diagnostic = "jointDiagnostic" in data
+    id_counts = collections.Counter(row["photoId"] for row in data["rows"])
     parts = ["<h2 id=all>Every photo</h2>"
              "<p class=muted>Saved <code>bestScore</code> is the planned group-to-frozen-core match score; "
              "<code>initialBestCastScore</code> is an INITIAL per-photo comparison. Recorded audit "
@@ -1363,9 +1548,23 @@ def _all_rows(data, out_dir):
              "They are different evidence. Missing values are explicitly unmeasured/unavailable.</p>"
              "<p><input id=filter placeholder='Filter: name, person, reason...' size=50> "
              "<label><input type=checkbox id=changed checked> changed only</label></p>",
-             "<table id=photos><tr><th>Photo</th><th>Change state</th><th>Before</th><th>Final destination</th>"
+             f"<table id=photos><tr><th>Photo</th><th>{change_header}</th><th>Before</th>"
+             f"<th>{destination_header}</th>"
+             + ("<th>Joint diagnostic (not a placement)</th>" if diagnostic else "")
+             +
              "<th>Group size</th><th>Group-to-core score</th><th>Top three per-photo cast references</th>"
              "<th>Saved reason</th></tr>"]
+    red_status = data.get("trustedRedAssessmentStatus")
+    if red_status == "blocked":
+        parts.insert(1, "<p><strong>Independent red assessment blocked:</strong> no complete candidate "
+                        "list is available; an empty list does not mean there are no red photos.</p>")
+    elif red_status == "evaluated":
+        parts.insert(1, f"<p><strong>Independent red candidates:</strong> "
+                        f'{len(data.get("trustedRedCandidates", {}))} met the diagnostic safeguards. '
+                        "This is not a complete count of all red photos and does not release or route them.</p>")
+    if diagnostic:
+        parts.insert(1, "<p>Joint diagnostic decisions and group names are conditional evidence, not final "
+                        "placements or permission to apply. Source images may differ from matching pixels.</p>")
     if any("2+ faces" in row["reason"] for row in data["rows"]):
         parts.insert(1, MULTIFACE_NOTE)
     for row in sorted(data["rows"], key=lambda r: (r["kind"] == "stayed", r["oldPerson"], r["source"])):
@@ -1384,13 +1583,17 @@ def _all_rows(data, out_dir):
         group_size = str(row["groupSize"]) if row["groupSize"] is not None else "unavailable (not recorded)"
         detail = f'<br>{_safe_link(row["detail"], "intake", out_dir, new_tab=True)}' if row["detail"] else ""
         parts.append(
-            f'<tr data-kind="{row["kind"]}"><td class=t>{_thumb(row, data, out_dir)}{detail}</td>'
+            f'<tr id="{_anchor("diagnostic-photo", row["source"])}" data-kind="{row["kind"]}">'
+            f'<td class=t>{_thumb(row, data, out_dir)}{detail}</td>'
             f'<td>{html.escape("; ".join(distinctions))}</td>'
             f'<td>{_person_link(row["oldPerson"], data, out_dir)}<br>{html.escape(row["source"])}</td>'
             f'<td>{_person_link(row["newPerson"], data, out_dir, bucket=row["newBucket"])}'
             f'<br>{html.escape(row["destination"])}<br>{_destination_links(row, data, out_dir)}</td>'
+            + (f'<td>{_joint_diagnostic_cell(row, data, id_counts)}</td>' if diagnostic else "")
+            +
             f'<td>{html.escape(group_size)}</td><td>{_score_text(row["bestScore"])}</td>'
-            f'<td>{refs}</td><td>{html.escape(row["reason"])}</td></tr>')
+            f'<td>{refs}</td><td>{html.escape(row["reason"])}'
+            f'{_trusted_red_candidate_cell(row, data, id_counts)}</td></tr>')
     parts.append("</table>")
     return "".join(parts)
 
@@ -1405,6 +1608,7 @@ figure{margin:0;width:160px;font-size:12px;overflow-wrap:anywhere}figure img{wid
 object-fit:cover;border:1px solid var(--st-line);border-radius:6px}
 .family-member{margin:12px 0}.family-member img{width:110px;height:130px;object-fit:cover;border-radius:6px}
 td.t img{width:80px;height:94px;object-fit:cover;border:1px solid var(--st-line)}
+.recap-content img.source-photo,.recap-content img.prepared-photo{object-fit:contain}
 details{margin:8px 0;padding:8px 12px;border:1px solid var(--st-line);border-radius:var(--st-radius);background:var(--st-card)}
 summary{cursor:pointer;margin:4px 0;font-weight:600}.cards{display:flex;gap:10px;flex-wrap:wrap}
 .summary-cards>div{border:1px solid var(--st-line);padding:8px 12px;border-radius:var(--st-radius);background:var(--st-card)}

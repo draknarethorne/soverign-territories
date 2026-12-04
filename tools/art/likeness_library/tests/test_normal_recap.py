@@ -95,6 +95,387 @@ class NormalRecapTests(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             return rebase_recap.main([str(self.report), *args])
 
+    def test_saved_core_reconstruction_warning_is_visible_and_escaped(self):
+        self.receipt["plan"]["coreDiagnostics"] = [
+            "Prospects/Sophie: previously supported coreUse members omitted: orange<1>"
+        ]
+        self.save()
+        data = normal_recap.collect(self.report)
+        page = normal_recap.render(data, self.library / "preview.html")
+        self.assertIn("Reference reconstruction diagnostics", page)
+        self.assertIn("orange&lt;1&gt;", page)
+        self.assertNotIn("orange<1>", page)
+        self.assertIn("not a change to catalogue membership", page)
+
+    def test_preview_displays_bound_core_conflicts_and_disconnected_components(self):
+        self.receipt.update(kind="normal-rebase-preview", status="preview", publishedNative=[])
+        plan = self.receipt["plan"]
+        plan["trustedSourceAssessmentPublicationBlocked"] = True
+        plan["initialTrustedCoreContinuity"] = {
+            "protectedPhotoIds": ["photo:image_1", "photo:image_3"],
+            "lostPhotoIds": [],
+            "conflictedPhotoIds": ["photo:image_1"],
+            "disconnectedCoreGroups": {"Models/<Home>": [["photo:image_1"], ["photo:missing"]]},
+        }
+        plan["trustedSourceAssessment"] = [{
+            "photoId": "photo:image_1", "sourceFolder": "Models/<Home>",
+            "intakeCoreProtectionConflict": {
+                "scores": {"Models/<Home>": .21, "Prospects/<Rival>": .31},
+                "reason": "review <conflict>",
+            },
+        }]
+        self.save()
+        data = normal_recap.collect(self.report)
+        page = normal_recap.render(data, self.library / "preview.html")
+        self.assertIn("2 initially supported voters protected", page)
+        self.assertIn("later home 0.210, highest rival Prospects/&lt;Rival&gt; 0.310", page)
+        self.assertIn("review &lt;conflict&gt;", page)
+        self.assertIn("Models/&lt;Home&gt;: disconnected supported components", page)
+        self.assertIn("does not prove different people", page)
+        self.assertIn("photo:missing: source unavailable or ambiguous", page)
+        self.assertIn("Angels/Ava/gallery/ava_image_1.jpg", page)
+
+    def test_preview_photo_uses_existing_source_not_uninstalled_destination(self):
+        source = self.root / pathlib.PurePosixPath(self.b)
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_bytes(b"preview source")
+        self.receipt.update(kind="normal-rebase-preview", status="preview", publishedNative=[])
+        self.receipt["plan"]["trustedSourceAssessmentPublicationBlocked"] = True
+        self.save()
+        data = normal_recap.collect(self.report)
+        row = next(item for item in data["rows"] if item["source"] == self.b)
+        with mock.patch.object(rebase_recap, "_file_verification",
+                               side_effect=AssertionError("no native hash campaign")):
+            thumb = rebase_recap._thumb(row, data, self.library)
+            links = rebase_recap._destination_links(row, data, self.library)
+            page = normal_recap.render(data, self.library / "preview.html")
+        self.assertIn("Various/gallery/image_2.jpg", thumb)
+        self.assertIn('target="_blank" rel="noopener noreferrer"', thumb)
+        self.assertNotIn("Models/Bea/gallery/bea_image_2.jpg", thumb)
+        self.assertIn("Source photo (not rehashed)", links)
+        self.assertIn("publication blocked", page.lower())
+        self.assertIn("<th>Provisional destination (publication blocked)</th>", page)
+        self.assertIn("<th>Provisional change</th>", page)
+        self.assertIn("not a publishable move plan", page)
+        source.unlink()
+        self.assertIn("Source photo unavailable", rebase_recap._thumb(row, data, self.library))
+        self.assertNotIn("<a ", rebase_recap._destination_links(row, data, self.library))
+
+    def test_blocked_preview_shows_approved_review_separately_from_placeholders(self):
+        source = self.root / pathlib.PurePosixPath(self.b)
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_bytes(b"preview source")
+        self.receipt.update(kind="normal-rebase-preview", status="preview", publishedNative=[])
+        plan = self.receipt["plan"]
+        plan["trustedSourceAssessmentPublicationBlocked"] = True
+        plan["approvedTrustedReviewChoices"] = [{
+            "photoId": "photo:image_2", "source": self.b, "sourceSha256": self.h2,
+            "sourceFolder": "Models/Original", "approvedReviewDestination": "Prospects/<Bea>",
+        }, {
+            "photoId": "photo:image_3", "source": self.held, "sourceSha256": self.h1,
+            "sourceFolder": "Models/Other", "approvedReviewDestination": "Models/Other",
+        }]
+        self.save()
+        data = normal_recap.collect(self.report)
+        page = normal_recap.render(data, self.library / "preview.html")
+        self.assertIn("Approved Review choices awaiting publication", page)
+        self.assertIn("not installed or final moves", page)
+        self.assertIn("Prospects/&lt;Bea&gt;/review", page)
+        self.assertIn("Various/gallery/image_2.jpg", page)
+        self.assertIn("Source unavailable or ambiguous", page)
+        self.assertIn("Provisional destination (publication blocked)", page)
+        data["trustedSourceAssessmentPublicationBlocked"] = False
+        self.assertNotIn("Approved Review choices awaiting publication",
+                         normal_recap.render(data, self.library / "preview.html"))
+
+    def test_applied_photo_without_cached_thumbnail_links_current_native(self):
+        data = normal_recap.collect(self.report)
+        row = next(item for item in data["rows"] if item["source"] == self.a)
+        row["preview"] = None
+        thumb = rebase_recap._thumb(row, data, self.library)
+        self.assertIn("Angels/Ava/gallery/ava_image_1.jpg", thumb)
+        self.assertIn('target="_blank" rel="noopener noreferrer"', thumb)
+        row["supersededVersion"] = True
+        self.assertNotIn("<img", rebase_recap._thumb(row, data, self.library))
+        links = rebase_recap._destination_links(row, data, self.library)
+        self.assertIn("Superseded", links)
+        self.assertNotIn("<a ", links)
+
+    def test_preview_explains_deferred_joint_diagnostic(self):
+        self.receipt.update(kind="normal-rebase-preview", status="preview", publishedNative=[])
+        self.receipt["plan"]["trustedSourceAssessmentPublicationBlocked"] = True
+        self.receipt["plan"]["trustedJointGroupingDiagnostic"] = {"status": "deferred"}
+        self.save()
+        page = normal_recap.render(normal_recap.collect(self.report), self.library / "preview.html")
+        self.assertIn("Joint regrouping deferred", page)
+        self.assertIn("publication blocker remains in effect", page)
+
+    def test_preview_renders_saved_joint_evidence_without_confusing_duplicate_ids(self):
+        self.receipt.update(kind="normal-rebase-preview", status="preview", publishedNative=[])
+        decisions = [
+            {"photoId": "photo:image_1", "status": "hold", "reason": "not <qualified>",
+             "decision": {"reason": "match-only", "bestMatch": "Models/Bea", "bestScore": .18}},
+            {"photoId": "photo:image_2", "status": "grouped", "destination": "Models/Bea"},
+        ]
+        self.receipt["plan"]["trustedJointGroupingEvidence"] = {
+            "stabilizedRegrouping": {
+                "dispositions": {"decisions": decisions},
+                "unambiguousNamedSeeds": {
+                    "noSeedFolders": ["Models/Empty"],
+                    "competingSeedFolders": ["Angels/Ava"],
+                    "failedNamedSeeds": {"Angels/Ava": {
+                        "reason": "not <qualified>", "failedPhotoId": "photo:image_1",
+                        "members": {"photo:image_1": {
+                            "decision": {"bestMatch": "Models/Bea", "bestScore": .466,
+                                         "routingEvidence": {"margin": .105}},
+                            "unavailableRivalScoreBounds": {"Prospects/Other": .12},
+                        }},
+                    }},
+                },
+                "final": {"grouping": {
+                    "sourceSeedCandidates": {"Angels/Ava": [
+                        {"clusterId": "<seed>", "photoIds": ["photo:image_1", "photo:image_2"],
+                         "corePhotoIds": ["photo:image_1"],
+                         "formation": {"memberScores": {"photo:image_1": .31}}},
+                    ]},
+                    "sourceSeedQualifications": {"Angels/Ava": {"held": [
+                        {"clusterId": "<seed>", "reason": "rival <bound>",
+                         "failure": {"photoId": "photo:image_1", "ownScore": .31,
+                                     "requiredMargin": .1, "rivalBounds": {"Models/Bea": .6}}},
+                    ]}},
+                }},
+            },
+        }
+        self.save()
+        data = normal_recap.collect(self.report)
+        page = normal_recap.render(data, self.library / "preview.html")
+        self.assertIn("Joint diagnostic (not a placement)", page)
+        self.assertIn("not &lt;qualified&gt;", page)
+        self.assertIn("match-only", page)
+        self.assertIn("Diagnostic hold at source: Angels/Ava/gallery", page)
+        self.assertIn("Diagnostic unavailable: source ID is ambiguous.", page)
+        self.assertIn("Diagnostic unavailable for this source.", page)
+        self.assertIn("Named seed assessment (diagnostic only)", page)
+        self.assertIn("Best conditional comparison: Models/Bea (0.466)", page)
+        self.assertIn("Saved comparison lead: 0.105", page)
+        self.assertIn("Unavailable-rival upper bounds: Prospects/Other 0.120", page)
+        self.assertIn("No local multi-photo seed", page)
+        self.assertIn("Seed &lt;seed&gt;: 2 photo(s); held", page)
+        self.assertIn("rival &lt;bound&gt;", page)
+        self.assertIn("Rival upper bounds: Models/Bea", page)
+        self.assertIn("Source unavailable or ambiguous: photo:image_2", page)
+        self.assertIn("Formation score:", page)
+        self.assertIn("not &lt;qualified&gt;", page)
+        self.assertIn("Angels/Ava/gallery/ava_image_1.jpg", page)
+        decisions.append(decisions[0])
+        self.save()
+        with self.assertRaisesRegex(ValueError, "duplicate joint diagnostic decision"):
+            normal_recap.collect(self.report)
+
+    def test_preview_prefers_and_labels_seed_inclusive_dispositions(self):
+        self.receipt.update(kind="normal-rebase-preview", status="preview", publishedNative=[])
+        self.receipt["plan"]["trustedJointGroupingEvidence"] = {
+            "stabilizedRegrouping": {
+                "dispositions": {"decisions": [{"photoId": "photo:image_1", "status": "hold"}]},
+                "seedInclusiveDispositions": {"decisions": [
+                    {"photoId": "photo:image_1", "status": "grouped", "destination": "Models/Bea"},
+                ]},
+            },
+        }
+        self.save()
+        data = normal_recap.collect(self.report)
+        page = normal_recap.render(data, self.library / "preview.html")
+        self.assertIn("Diagnostic Gallery alternative: Models/Bea", page)
+        self.assertIn("diagnostic alternatives, not planned moves", page)
+        self.assertIn("must not be added to its counts", page)
+        self.assertIn("conditionally qualified unambiguous named seeds", page)
+        self.assertNotIn("Diagnostic hold at source: Angels/Ava/gallery", page)
+
+    def test_preview_separates_initial_named_review_evidence_from_final_diagnostic(self):
+        self.receipt.update(kind="normal-rebase-preview", status="preview", publishedNative=[])
+        self.receipt["plan"]["trustedSourceAssessmentPublicationBlocked"] = True
+        self.receipt["plan"]["trustedSourceAssessment"] = [{
+            "photoId": "photo:image_1", "sourceFolder": "Potentials/Nadia", "status": "hold",
+            "namedReviewEligible": True, "scores": {"Potentials/Nadia": .2, "Models/Other": .19},
+            "unavailableRivalScoreBounds": {"Prospects/Other": .1},
+        }]
+        self.receipt["plan"]["trustedJointGroupingEvidence"] = {
+            "stabilizedRegrouping": {"dispositions": {"decisions": [
+                {"photoId": "photo:image_1", "status": "hold"},
+            ]}},
+        }
+        self.save()
+        data = normal_recap.collect(self.report)
+        page = normal_recap.render(data, self.library / "preview.html")
+        self.assertIn("1 pre-regrouping assessment(s) eligible for named Review", page)
+        self.assertIn("not a final placement", page)
+        rendered = rebase_recap._joint_diagnostic_cell(
+            {"photoId": "photo:image_1"}, data, {"photo:image_1": 1},
+        )
+        self.assertIn("Pre-regrouping named Review eligibility", rendered)
+        self.assertIn("Potentials/Nadia", rendered)
+        self.assertIn("0.200", rendered)
+        self.assertIn("Models/Other", rendered)
+        self.assertIn("Prospects/Other", rendered)
+        self.assertIn("not a final placement", rendered)
+        self.assertNotIn("Pre-regrouping named Review eligibility", rebase_recap._joint_diagnostic_cell(
+            {"photoId": "photo:image_1"}, data, {"photo:image_1": 2},
+        ))
+
+    def test_preview_explains_withdrawn_trusted_assessment_without_claiming_placement(self):
+        data = {
+            "jointDiagnostic": {"photo:image_1": {"status": "hold"}},
+            "preRegroupingTrustedAssessments": {"photo:image_1": {
+                "status": "hold", "sourceFolder": "Prospects/Olivia", "reason": "core unavailable",
+                "unavailableRivals": ["Prospects/Olivia"],
+                "priorAssessment": {
+                    "status": "rival", "sourceFolder": "Prospects/Olivia", "destination": "Models/Rival",
+                    "scores": {"Prospects/Olivia": .12, "Models/Rival": .41},
+                    "reason": "earlier decision",
+                },
+            }},
+        }
+        rendered = rebase_recap._joint_diagnostic_cell({"photoId": "photo:image_1"}, data,
+                                                       {"photo:image_1": 1})
+        self.assertIn("Trusted assessment history", rendered)
+        self.assertIn("earlier assessments are superseded", rendered)
+        self.assertIn("core unavailable", rendered)
+        self.assertIn("Earlier assessment", rendered)
+        self.assertIn("Prospects/Olivia 0.120", rendered)
+        self.assertIn("Models/Rival 0.410", rendered)
+        self.assertIn("earlier decision", rendered)
+
+    def test_preview_explains_fresh_red_retained_without_claiming_release(self):
+        data = {
+            "jointDiagnostic": {"photo:image_1": {"status": "hold"}},
+            "freshSourceById": {"photo:image_1": {
+                "owner": "Prospects/Olivia", "score": .087, "band": "red",
+                "trustedSourceRetained": True, "selected": False,
+            }},
+        }
+        rendered = rebase_recap._joint_diagnostic_cell({"photoId": "photo:image_1"}, data,
+                                                       {"photo:image_1": 1})
+        self.assertIn("Fresh-source release assessment", rendered)
+        self.assertIn("red", rendered)
+        self.assertIn("0.087", rendered)
+        self.assertIn("not selected for release", rendered)
+        self.assertIn("Trusted source retained in this selection", rendered)
+
+    def test_preview_explains_current_red_candidate_without_claiming_release(self):
+        data = {"trustedRedCandidates": {"photo:image_1": {
+            "sourceFolder": "Prospects/<Home>", "ownScore": .087, "bestRivalScore": .2,
+        }}, "trustedRedRoutingPreview": {"photo:image_1": {
+            "destination": "Potentials/<Group>", "reason": "grouped <hypothesis>",
+        }}}
+        row = {"photoId": "photo:image_1"}
+        rendered = rebase_recap._trusted_red_candidate_cell(row, data, {"photo:image_1": 1})
+        self.assertIn("Prospects/&lt;Home&gt;", rendered)
+        self.assertIn("0.087", rendered)
+        self.assertIn("0.200", rendered)
+        self.assertIn("does not release or route", rendered)
+        self.assertIn("not the planned placement", rendered)
+        self.assertIn("Potentials/&lt;Group&gt;", rendered)
+        self.assertIn("grouped &lt;hypothesis&gt;", rendered)
+        self.assertEqual(rebase_recap._trusted_red_candidate_cell(row, data, {"photo:image_1": 2}), "")
+
+    def test_preview_distinguishes_blocked_red_diagnostic_from_evaluated(self):
+        data = {"rows": [], "trustedRedCandidates": {}, "trustedRedAssessmentStatus": "blocked"}
+        rendered = rebase_recap._all_rows(data, pathlib.Path("."))
+        self.assertIn("assessment blocked", rendered)
+        self.assertIn("does not mean there are no red photos", rendered)
+        data["trustedRedAssessmentStatus"] = "evaluated"
+        rendered = rebase_recap._all_rows(data, pathlib.Path("."))
+        self.assertIn("0 met the diagnostic safeguards", rendered)
+        self.assertIn("not a complete count", rendered)
+        del data["trustedRedAssessmentStatus"]
+        self.assertNotIn("Independent red", rebase_recap._all_rows(data, pathlib.Path(".")))
+
+    def test_receipt_red_diagnostics_are_collected_and_rendered(self):
+        self.receipt.update(kind="normal-rebase-preview", status="preview", publishedNative=[])
+        evidence = {"photoId": "photo:image_1", "sourceFolder": "Prospects/<Home>",
+                    "ownScore": .087, "bestRivalScore": .2}
+        self.receipt["plan"]["trustedRedAssessmentStatus"] = "evaluated"
+        self.receipt["plan"]["trustedRedCandidates"] = [evidence]
+        self.save()
+        data = normal_recap.collect(self.report)
+        self.assertEqual(data["trustedRedCandidates"]["photo:image_1"], evidence)
+        page = normal_recap.render(data, self.library / "preview.html")
+        self.assertIn("Prospects/&lt;Home&gt;", page)
+        self.assertIn("does not release or route", page)
+        self.receipt["plan"]["trustedRedCandidates"].append(evidence)
+        self.save()
+        with self.assertRaisesRegex(ValueError, "duplicate trusted red candidate"):
+            normal_recap.collect(self.report)
+
+    def test_preview_explains_trusted_orange_exception_separately_from_arrival_routing(self):
+        entry = {
+            "status": "supported", "destination": "Potentials/Nadia",
+            "assessment": {
+                "reason": "asserted source independently qualifies",
+                "trustedOrangeAdmission": {"ownScore": .18, "minimum": .15, "requiredMargin": .1},
+                "decision": {"reason": "near miss needs Review"},
+            },
+        }
+        rendered = rebase_recap._joint_diagnostic_cell(
+            {"photoId": "photo:image_1"}, {"jointDiagnostic": {"photo:image_1": entry}},
+            {"photo:image_1": 1},
+        )
+        self.assertIn("asserted source independently qualifies", rendered)
+        self.assertIn("Trusted orange Gallery/core exception", rendered)
+        self.assertIn("Ordinary unasserted-arrival comparison: near miss needs Review", rendered)
+
+    def test_preview_shows_receipt_bound_selected_preparation_and_original(self):
+        source = self.root / pathlib.PurePosixPath(self.b)
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_bytes(b"preview source")
+        folder = self.root / "_reports" / "preparation"
+        image = folder / "candidates" / "selected.png"
+        image.parent.mkdir(parents=True)
+        image.write_bytes(b"prepared")
+        manifest = folder / "manifest.json"
+        payload = json.dumps({"photos": [{
+            "source": self.b, "sourceSha256": self.h2,
+            "recommendation": {"use": "composition"},
+            "variants": {"composition": {"path": "candidates/selected.png",
+                                          "sha256": hashlib.sha256(b"prepared").hexdigest()}},
+        }]}).encode()
+        manifest.write_bytes(payload)
+        self.receipt.update(kind="normal-rebase-preview", status="preview", publishedNative=[])
+        self.receipt["plan"].update(preparationRoot=str(folder), preparationManifestSHA256=hashlib.sha256(payload).hexdigest())
+        self.save()
+        data = normal_recap.collect(self.report)
+        row = next(item for item in data["rows"] if item["source"] == self.b)
+        thumb = rebase_recap._thumb(row, data, self.library)
+        self.assertIn("Various/gallery/image_2.jpg", thumb)
+        self.assertIn("candidates/selected.png", thumb)
+        self.assertIn("Selected preparation: composition", thumb)
+        self.assertIn("not rehashed; not installed", thumb)
+        out = self.library / "preview-with-preparation.html"
+        self.assertEqual(self.run_report("--out", str(out), "--dry-run"), 0)
+        self.assertFalse(out.exists())
+        self.assertEqual(self.run_report("--out", str(out), "--apply"), 0)
+        self.assertEqual(self.run_report("--out", str(out), "--check"), 0)
+        assets = list((self.library / "preview-with-preparation-files").iterdir())
+        self.assertEqual(len(assets), 1)
+        self.assertEqual(assets[0].read_bytes(), b"prepared")
+        assets[0].write_bytes(b"changed")
+        self.assertEqual(self.run_report("--out", str(out), "--check"), 1)
+        image.unlink()
+        self.assertIn("Selected prepared photo unavailable", rebase_recap._thumb(row, data, self.library))
+        manifest.write_text("{}", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "manifest differs"):
+            normal_recap.collect(self.report)
+
+    def test_retirement_report_describes_reset_only_recovery(self):
+        self.receipt["plan"]["disposableNoBackup"] = True
+        self.receipt["plan"]["emptiedIdentityRetirement"] = {"folders": []}
+        self.save()
+        data = normal_recap.collect(self.report)
+        section = normal_recap._retirement_section(data, self.library)
+        self.assertIn("reset-only publication transaction", section)
+        self.assertIn("requires a clean Sandbox reset", section)
+        self.assertNotIn("recovery restores", section)
+
     def test_ordered_steps_show_measured_current_reuse_and_publication(self):
         names = [
             "source-inventory-and-sha256",
@@ -240,56 +621,52 @@ class NormalRecapTests(unittest.TestCase):
         plan["phaseLog"] = [
             {"phase": "bounded-two-round-admission", "status": "complete", "durationSeconds": 1.},
             {"phase": "settle-pass-1", "status": "complete", "durationSeconds": .25, "settlePass": 1,
-             "releasedCount": 2, "movedCount": 2, "remainingFlaggedCount": 1, "newIdentityCount": 1},
-            {"phase": "settle-pass-2", "status": "complete", "durationSeconds": .5, "settlePass": 2,
-             "releasedCount": 1, "movedCount": 0, "remainingFlaggedCount": 1, "newIdentityCount": 0},
+             "releasedCount": 1, "movedCount": 1, "remainingFlaggedCount": 2,
+             "retainedUnderMinimumCount": 1, "newIdentityCount": 0},
             {"phase": "bound-admission-and-retained-member-check", "status": "complete", "durationSeconds": 1.},
         ]
-        plan.update(settlePassCount=2, settleReleasedCount=3, settleMovedCount=2, settleDidNotSettleCount=2)
+        plan.update(settlePassCount=1, settleReleasedCount=1, settleMovedCount=1, settleDidNotSettleCount=2)
         plan["settle"] = {
-            "maximumPasses": 3, "passCount": 2, "converged": True,
+            "maximumPasses": 1, "passCount": 1, "converged": True,
             "passes": [
-                {"pass": 1, "memberCount": 9, "scoredCount": 9, "flaggedCount": 3, "releasedCount": 2,
-                 "movedCount": 2, "remainingFlaggedCount": 1, "movedPhotoIds": ["photo:image_1", "photo:image_9"],
-                 "released": [
-                     {"photoId": "photo:image_1", "identity": "Angels/Ava", "score": .2234, "band": "orange",
-                      "outcome": "Potentials/Fixture-1/gallery", "moved": True},
-                     {"photoId": "photo:image_9", "identity": "Angels/Ava", "score": .1, "band": "red",
-                      "outcome": "Sisters/Sia/review", "moved": True},
-                 ],
-                 "newIdentities": [{"destination": "Potentials/Fixture-1", "photoIds": ["photo:image_1"],
-                                    "singlePhoto": True}],
-                 "singlePhotoReductions": [{
-                     "identity": "Potentials/Pair", "photoId": "photo:image_2", "outcome": "single-photo Potential",
-                     "singlePhotoGate": {"yellowMinimum": .3, "bestRival": "Angels/Ava", "bestRivalScore": .2},
+                {"pass": 1, "memberCount": 9, "scoredCount": 9, "flaggedCount": 3, "releasedCount": 1,
+                 "movedCount": 1, "remainingFlaggedCount": 2, "movedPhotoIds": ["photo:image_9"],
+                 "released": [{"photoId": "photo:image_9", "identity": "Models/Mia", "score": .04,
+                               "band": "red", "outcome": "Prospects/Fixture/review", "moved": True}],
+                 "newIdentities": [], "singlePhotoReductions": [],
+                 "retainedUnderMinimum": [{
+                     "identity": "Potentials/Pair", "photoIds": ["photo:pair_1", "photo:pair_2"],
+                     "minimumUsablePhotos": 3,
                  }]},
-                {"pass": 2, "memberCount": 9, "scoredCount": 9, "flaggedCount": 2, "releasedCount": 1,
-                 "movedCount": 0, "remainingFlaggedCount": 1, "movedPhotoIds": [],
-                 "released": [{"photoId": "photo:image_3", "identity": "Models/Mia", "score": .12,
-                               "band": "red", "outcome": "Models/Mia/gallery", "moved": False}],
-                 "newIdentities": [], "singlePhotoReductions": []},
             ],
             "didNotSettle": [
-                {"photoId": "photo:image_3", "identity": "Models/Mia", "score": .12, "band": "red",
-                 "reason": "released and rematched but still red/orange", "releasedInPasses": [2]},
+                {"photoId": "photo:image_3", "identity": "Models/Mia", "score": .04, "band": "red",
+                 "reason": "core member retained regardless of score", "releasedInPasses": [],
+                 "bestRival": "Potentials/Pair", "bestRivalScore": .38, "rivalLead": .34},
                 {"photoId": "photo:image_4", "identity": "Angels/Ava", "score": .2, "band": "orange",
-                 "reason": "cast seed member (exempt)", "releasedInPasses": []},
+                 "reason": "core member retained regardless of score", "releasedInPasses": [],
+                 "bestRival": None, "bestRivalScore": None, "rivalLead": None},
             ],
         }
         self.save()
         page = normal_recap.render(normal_recap.collect(self.report), self.library / "recap.html")
         summary = page[page.index("Ordered processing summary"):page.index("Processing step details")]
         self.assertLess(summary.index("bounded-two-round-admission"), summary.index("settle-pass-1"))
-        self.assertLess(summary.index("settle-pass-2"), summary.index("bound-admission-and-retained-member-check"))
-        self.assertIn("0.250 seconds measured; releasedCount: 2; movedCount: 2; remainingFlaggedCount: 1", summary)
-        self.assertIn("release red/orange members and rematch them", page)
+        self.assertLess(summary.index("settle-pass-1"), summary.index("bound-admission-and-retained-member-check"))
+        self.assertIn(
+            "0.250 seconds measured; releasedCount: 1; movedCount: 1; remainingFlaggedCount: 2; "
+            "retainedUnderMinimumCount: 1",
+            summary,
+        )
+        self.assertIn("only non-core, unprotected red members below 0.05", page)
         section = page[page.index('<h2 id="settle">'):]
         section = section[:section.index("</section>")]
-        for text in ("up to 3 passes", "2 pass(es) ran", "the last pass changed nothing", "0.250 s", "0.500 s",
-                     "Potentials/Fixture-1/gallery", "Sisters/Sia/review", "0.223", "orange",
-                     "returned to the same place", "Reduced to one photo: Potentials/Pair",
-                     "single-photo Potential", "Did not settle (2)", "released and rematched but still red/orange",
-                     "released in pass 2", "cast seed member (exempt)", "photo:image_4"):
+        for text in ("1 pass(es)", "the last pass changed nothing", "0.250 s",
+                     "Prospects/Fixture/review", "0.040", "red",
+                     "Provisional identities retained below minimum", "Potentials/Pair",
+                     "photo:pair_1, photo:pair_2", "minimum 3", "Did not settle (2)",
+                     "core member retained regardless of score", "Potentials/Pair",
+                     "0.380", "0.340", "none found", "photo:image_4"):
             self.assertIn(text, section)
         self.assertLess(section.index("Settle passes"), section.index("Did not settle"))
         plan["settle"]["didNotSettle"] = []

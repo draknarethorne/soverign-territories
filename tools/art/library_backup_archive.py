@@ -4,6 +4,8 @@ The new bundle contains payload.zip and a path-bound integrity receipt. Checks
 need no source. Restore materializes the original snapshot, including its exact
 manifest, for library_backup.verify_backup/restore_backup. This is not an
 authenticated signature, ACL backup, or a concurrent-writer locking protocol.
+Exactly reproducible managed derivatives in older snapshots are regenerated
+from their archived originals instead of stored as separate payloads.
 """
 import argparse
 import hashlib
@@ -28,6 +30,7 @@ MAX_DIRS = 20_000
 MAX_ARCHIVE_BYTES = MAX_BYTES + 2 * MAX_METADATA
 LIBRARY_ROOT = None
 RECIPE = "lossless-snapshot-zip64-v1"
+REGENERATING_RECIPE = "lossless-snapshot-zip64-v2"
 TEXT = {".json", ".jsonl", ".txt", ".md", ".html", ".htm", ".csv", ".yaml",
         ".yml", ".xml", ".log", ".cmd", ".py", ".js", ".css", ".svg"}
 HEX = re.compile(r"[0-9a-f]{64}")
@@ -164,7 +167,7 @@ def metadata_bytes(path):
 
 
 def validate_rows(index):
-    if not isinstance(index, dict) or index.get("recipe") != RECIPE:
+    if not isinstance(index, dict) or index.get("recipe") not in (RECIPE, REGENERATING_RECIPE):
         raise ValueError("unsupported archive index")
     rows, dirs = index["files"], index["directories"]
     if (not isinstance(rows, list) or not 1 <= len(rows) <= MAX_FILES
@@ -195,6 +198,35 @@ def validate_rows(index):
             parent = parent.parent
     if "manifest.json" not in files or files["manifest.json"]["size"] > MAX_METADATA:
         raise ValueError("missing/oversized original snapshot manifest")
+    proofs = index.get("archiveRegenerable", [])
+    if (not isinstance(proofs, list)
+            or (index["recipe"] == RECIPE and "archiveRegenerable" in index)
+            or (index["recipe"] == REGENERATING_RECIPE and not proofs)
+            or len(proofs) > MAX_FILES):
+        raise ValueError("invalid archive derivative proofs")
+    from likeness_library import derivatives
+    seen = set()
+    for proof in proofs:
+        target = name(proof["backup"])
+        source = name(proof["sourceBackup"])
+        source_path = pathlib.PurePosixPath(source)
+        target_path = pathlib.PurePosixPath(target)
+        if (target in seen or target not in files or source not in files
+                or not source_path.parts or source_path.parts[0] != "work-root"
+                or not target_path.parts or target_path.parts[0] != "work-root"
+                or source_path.parent.name not in ("gallery", "review")
+                or proof.get("recipe") != derivatives.RECIPE
+                or proof.get("recoveryPrepared") is not False
+                or proof.get("framing") not in derivatives.KINDS
+                or (source_path.parent.parent / derivatives.relative_target(
+                    source_path, proof["framing"]
+                )).as_posix() != target
+                or files[source]["sha256"] != proof["sourceSha256"]
+                or files[target]["sha256"] != proof["sha256"]
+                or files[target]["size"] != proof["size"]
+                or files[target]["mtimeNs"] != proof["mtimeNs"]):
+            raise ValueError("invalid archive derivative proof")
+        seen.add(target)
     return files, directories
 
 
@@ -248,7 +280,7 @@ def validate_manifest(payload, files, directories=()):
     return manifest
 
 
-def inventory(snapshot):
+def inventory(snapshot, *, omit_derivatives=True):
     root = guarded(snapshot)
     if not root.is_dir():
         raise ValueError("snapshot must be a directory")
@@ -296,6 +328,18 @@ def inventory(snapshot):
              "directories": sorted(dirs, key=lambda row: row["path"])}
     files, directories = validate_rows(index)
     validate_manifest(metadata_bytes(root / "manifest.json"), files, directories)
+    work = root / "work-root"
+    if omit_derivatives and work.is_dir():
+        candidates = [root / row["path"] for row in rows
+                      if "944x1104" in pathlib.PurePosixPath(row["path"]).parts]
+        proofs = backup.scoped_derivative_omissions(work, candidates)
+        if proofs:
+            index["recipe"] = REGENERATING_RECIPE
+            index["archiveRegenerable"] = [
+                {key: value for key, value in proof.items() if key != "atimeNs"}
+                for _, proof in sorted(proofs.items())
+            ]
+            validate_rows(index)
     if len(canonical(index)) > MAX_METADATA:
         raise ValueError("archive index exceeds metadata bound")
     return index
@@ -307,9 +351,23 @@ def metrics(index):
         old = unique.setdefault(row["sha256"], row["size"])
         if old != row["size"]:
             raise ValueError("payload hash/size conflict")
-    return {"fileCount": len(index["files"]), "uniquePayloads": len(unique),
-            "logicalBytes": sum(row["size"] for row in index["files"]),
-            "uniqueBytes": sum(unique.values())}
+    stored = payload_groups(index)
+    result = {"fileCount": len(index["files"]), "uniquePayloads": len(stored),
+              "logicalBytes": sum(row["size"] for row in index["files"]),
+              "uniqueBytes": sum(unique[digest] for digest in stored)}
+    if index.get("archiveRegenerable"):
+        result["omittedDerivativeCount"] = len(index["archiveRegenerable"])
+        result["omittedDerivativeBytes"] = sum(row["size"] for row in index["archiveRegenerable"])
+    return result
+
+
+def payload_groups(index):
+    omitted = {row["backup"] for row in index.get("archiveRegenerable", [])}
+    groups = {}
+    for row in index["files"]:
+        if row["path"] not in omitted:
+            groups.setdefault(row["sha256"], []).append(row)
+    return groups
 
 
 def zip_info(member, compression):
@@ -324,9 +382,7 @@ def build_zip(path, source, index, kind):
     with zipfile.ZipFile(path, "x", allowZip64=True) as archive:
         archive.writestr(zip_info("snapshot.json", zipfile.ZIP_DEFLATED
                                  if kind == "hybrid" else zipfile.ZIP_STORED), canonical(index))
-        groups = {}
-        for row in index["files"]:
-            groups.setdefault(row["sha256"], []).append(row)
+        groups = payload_groups(index)
         for digest, rows in sorted(groups.items()):
             compress = (kind == "hybrid" and all(
                 pathlib.PurePosixPath(row["path"]).suffix.lower() in TEXT for row in rows))
@@ -378,9 +434,7 @@ def checked_archive(path, expected_index_hash, kind):
             raise ValueError("archive index checksum mismatch")
         index = read_json(raw)
         files, directories = validate_rows(index)
-        groups = {}
-        for row in files.values():
-            groups.setdefault(row["sha256"], []).append(row)
+        groups = payload_groups(index)
         if {m.filename for m in members} != {"snapshot.json", *(
                 "payload/" + digest for digest in groups)}:
             raise ValueError("archive membership mismatch")
@@ -398,6 +452,14 @@ def checked_archive(path, expected_index_hash, kind):
                     actual.update(block)
             if actual.hexdigest() != digest:
                 raise ValueError("archive payload checksum mismatch")
+        from likeness_library import derivatives
+        for proof in index.get("archiveRegenerable", []):
+            with archive.open("payload/" + proof["sourceSha256"]) as source:
+                payload = derivatives.render_pixels(
+                    source, proof["framing"], proof.get("box"), prepared=False,
+                )
+            if len(payload) != proof["size"] or sha(payload) != proof["sha256"]:
+                raise ValueError(f'archive derivative cannot be regenerated: {proof["backup"]}')
         manifest_row = files["manifest.json"]
         manifest_bytes = archive.read("payload/" + manifest_row["sha256"])
         validate_manifest(manifest_bytes, files, directories)
@@ -415,7 +477,7 @@ def check_bundle(bundle, *, published_path=None):
     seal = receipt.pop("sealSha256", None)
     if seal != sha(canonical(receipt)):
         raise ValueError("bundle receipt seal mismatch")
-    if (receipt.get("recipe") != RECIPE or receipt.get("status") != "complete"
+    if (receipt.get("recipe") not in (RECIPE, REGENERATING_RECIPE) or receipt.get("status") != "complete"
             or receipt.get("bundle") != str(guarded(published_path or root))
             or receipt.get("format") not in ("hybrid", "stored")):
         raise ValueError("bundle final path/format/status mismatch")
@@ -424,6 +486,8 @@ def check_bundle(bundle, *, published_path=None):
             or file_hash(payload) != receipt["archiveSha256"]):
         raise ValueError("archive checksum/size mismatch")
     index = checked_archive(payload, receipt["indexSha256"], receipt["format"])
+    if index["recipe"] != receipt["recipe"]:
+        raise ValueError("archive index/receipt recipe mismatch")
     if metrics(index) != receipt["metrics"]:
         raise ValueError("bundle metrics mismatch")
     for key in ("buildSeconds",):
@@ -466,7 +530,7 @@ def pack(snapshot, out, *, kind="hybrid", apply=False):
     if destination.exists():
         receipt, index = check_bundle(destination)
         if (receipt["source"] != str(source) or receipt["format"] != kind
-                or inventory(source) != index):
+                or inventory(source, omit_derivatives=index["recipe"] == REGENERATING_RECIPE) != index):
             raise ValueError("existing bundle does not match exact source/format")
         print("existing bundle verified; no rewrite")
         return receipt
@@ -484,7 +548,7 @@ def pack(snapshot, out, *, kind="hybrid", apply=False):
     started = time.perf_counter()
     try:
         build_zip(stage / "payload.zip", source, index, kind)
-        receipt = {"recipe": RECIPE, "status": "complete", "bundle": str(destination),
+        receipt = {"recipe": index["recipe"], "status": "complete", "bundle": str(destination),
                    "source": str(source), "format": kind, "metrics": metrics(index),
                    "indexSha256": sha(canonical(index)),
                    "archiveSha256": file_hash(stage / "payload.zip"),
@@ -530,9 +594,7 @@ def restore(bundle, destination, *, apply=False):
     try:
         for row in index["directories"]:
             (stage / row["path"]).mkdir(parents=True, exist_ok=True)
-        groups = {}
-        for row in index["files"]:
-            groups.setdefault(row["sha256"], []).append(row)
+        groups = payload_groups(index)
         with zipfile.ZipFile(guarded(source / "payload.zip")) as archive:
             # Match physical member order; read each unique payload only once.
             for digest, rows in sorted(groups.items()):
@@ -545,10 +607,24 @@ def restore(bundle, destination, *, apply=False):
                         with first.open("rb") as src, path.open("xb") as dst:
                             copy_payload(src, dst, row["size"])
                     os.utime(path, ns=(row["mtimeNs"], row["mtimeNs"]))
+            from likeness_library import derivatives
+            files = {row["path"]: row for row in index["files"]}
+            for proof in index.get("archiveRegenerable", []):
+                with archive.open("payload/" + proof["sourceSha256"]) as original:
+                    payload = derivatives.render_pixels(
+                        original, proof["framing"], proof.get("box"), prepared=False,
+                    )
+                if len(payload) != proof["size"] or sha(payload) != proof["sha256"]:
+                    raise ValueError(f'archive derivative cannot be regenerated: {proof["backup"]}')
+                path = guarded(stage / proof["backup"])
+                with path.open("xb") as target_file:
+                    target_file.write(payload)
+                mtime = files[proof["backup"]]["mtimeNs"]
+                os.utime(path, ns=(mtime, mtime))
         for row in sorted(index["directories"], key=lambda r: r["path"].count("/"), reverse=True):
             os.utime(stage / row["path"], ns=(row["mtimeNs"], row["mtimeNs"]))
         os.utime(stage, ns=(index["rootMtimeNs"], index["rootMtimeNs"]))
-        if inventory(stage) != index:
+        if inventory(stage, omit_derivatives=index["recipe"] == REGENERATING_RECIPE) != index:
             raise ValueError("materialized snapshot content/mtime mismatch")
         backup.verify_backup(stage)
         checked, _ = check_bundle(source)
@@ -568,7 +644,7 @@ def recovery_check(materialized, recovered, index):
     """Require actual independent snapshot and ordinary recovery, not status flags."""
     materialized, recovered = output_path(materialized), output_path(recovered)
     nonoverlap(materialized, recovered)
-    if inventory(materialized) != index:
+    if inventory(materialized, omit_derivatives=index["recipe"] == REGENERATING_RECIPE) != index:
         raise ValueError("materialized recovery differs from packed snapshot")
     backup.verify_backup(materialized)
     expected = {row["path"]: row for row in index["files"] if row["path"] != "manifest.json"}
@@ -673,7 +749,9 @@ def prune_source(snapshot, bundle, materialized, recovered, *, apply=False):
     retiring = guarded(str(source) + ".retiring")
     if source.exists() and retiring.exists():
         raise ValueError("ambiguous original and retiring snapshot")
-    if source.exists() and inventory(source) != index:
+    if source.exists() and inventory(
+        source, omit_derivatives=index["recipe"] == REGENERATING_RECIPE
+    ) != index:
         raise ValueError("source changed since archive publication")
     if not source.exists() and not resuming:
         raise ValueError("source missing without an existing retirement receipt")

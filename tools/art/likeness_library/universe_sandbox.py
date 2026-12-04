@@ -29,8 +29,18 @@ only ``--seed`` photos are the expansion reference.
 DIR (read-only) into ``Various/gallery`` with its name and times, verifies
 each copy by SHA-256 and records a manifest; ``--check`` rehashes them.
 ``--source-various DIR`` instead reads a hand-sorted Various tree: ``DIR\\gallery``
-becomes ``Various/gallery`` and every other ``DIR\\<Name>`` (or its ``gallery``)
-becomes protected named intake ``Various/<Name>/gallery``.
+and ``DIR\\Various`` (including direct images and its optional ``gallery``)
+become ``Various/gallery``; every other ``DIR\\<Name>`` (or its ``gallery``)
+becomes protected named intake ``Various/<Name>/gallery``. The combined unnamed
+pool rejects case-insensitive filename collisions.
+
+``--mode current`` starts from a rebased Sandbox Working. It retains the
+requested current identity folders, scored rivals, and every incompletely
+measured candidate as an explicit conservative hold, then closes supported
+catalogue dependencies. Only normal single-face-quality Gallery photos vote
+in centroids. It preserves current folder contents, retained preparation,
+local catalogue, preparation/cache and matching Sandbox-local selections.
+Unsupported metadata stops rather than silently shrinking the rival population.
 """
 import argparse
 import base64
@@ -327,6 +337,218 @@ def _relation(members, centroid, ref_members, ref_centroid):
 
 def _score_key(pair):
     return -2.0 if pair[0] is None else pair[0]
+
+
+def select_current_rivals(records, measurements, seeds, minimum, known_folders=None):
+    """Score only fully reference-eligible identities; retain uncertainty as holds."""
+    if not isinstance(minimum, (int, float)) or not np.isfinite(minimum) or not -1 <= minimum <= 1:
+        raise UniverseError("rival minimum must be a cosine score")
+    by_owner = collections.defaultdict(list)
+    seen_sources = set()
+    seen_photo_ids = {}
+    dimensions = set()
+    quality_evidence = []
+    for row in records:
+        folder, bucket, name = row.get("folder"), row.get("bucket"), row.get("name")
+        if (not isinstance(folder, str) or not folder or not isinstance(bucket, str)
+                or bucket.casefold() not in ("gallery", "review")
+                or not isinstance(name, str) or not name or pathlib.PurePosixPath(name).name != name
+                or "\\" in name or ":" in name):
+            raise UniverseError(f"unsupported current review record: {row!r}")
+        bucket = bucket.casefold()
+        source = (pathlib.PurePosixPath(folder) / bucket / name).as_posix()
+        if source in seen_sources:
+            raise UniverseError(f"duplicate current review record: {source}")
+        seen_sources.add(source)
+        photo_id = row.get("photoId")
+        if folder != "Various":
+            if not isinstance(photo_id, str) or not photo_id:
+                raise UniverseError(f"{source}: current rival record has no stable photo ID")
+        if isinstance(photo_id, str) and photo_id:
+            previous = seen_photo_ids.get(photo_id)
+            if previous is not None:
+                raise UniverseError(f"{photo_id}: ambiguous current review records: {previous} and {source}")
+            seen_photo_ids[photo_id] = source
+        measurement = measurements.get(source) or {
+            "vector": None, "faces": None, "px": None, "f2": None,
+            "vectorAvailable": False, "referenceEligible": False,
+            "reasons": ["current measurement evidence is missing"],
+        }
+        vector = measurement.get("vector")
+        eligible = measurement.get("referenceEligible") is True and vector is not None
+        if folder != "Various":
+            quality_evidence.append({
+                "source": source, "folder": folder, "bucket": bucket, "photoId": photo_id,
+                "faces": measurement.get("faces"), "px": measurement.get("px"),
+                "f2": measurement.get("f2"), "vectorAvailable": measurement.get("vectorAvailable") is True,
+                "referenceEligible": eligible,
+                "reasons": list(measurement.get("reasons") or ()),
+            })
+        if vector is not None:
+            vector = np.asarray(vector, dtype=float)
+            if vector.ndim != 1 or not np.isfinite(vector).all() or not np.linalg.norm(vector):
+                raise UniverseError(f"{source}: invalid rival vector")
+            dimensions.add(vector.shape)
+            vector = nz(vector)
+        by_owner[folder].append((source, bucket, vector, eligible, measurement))
+    if len(dimensions) > 1:
+        raise UniverseError("current rival vectors have inconsistent dimensions")
+    missing = set(seeds) - set(by_owner)
+    if missing:
+        raise UniverseError("missing current seed identities: " + ", ".join(sorted(missing)))
+    if "Various" in seeds:
+        raise UniverseError("Various is not a named current seed identity")
+    seed_vectors = {}
+    seed_reference_sources = set()
+    for seed in sorted(set(seeds)):
+        members = [
+            vector for source, bucket, vector, eligible, _measurement in by_owner[seed]
+            if bucket == "gallery" and eligible and vector is not None
+        ]
+        if not members:
+            raise UniverseError(
+                f"{seed}: no quality-eligible single-face current Gallery references"
+            )
+        seed_reference_sources.update(
+            source for source, bucket, vector, eligible, _measurement in by_owner[seed]
+            if bucket == "gallery" and eligible and vector is not None
+        )
+        seed_vectors[seed] = members
+    selected, checks, quality_holds = [], [], []
+    for owner, rows in sorted(by_owner.items()):
+        if owner in seed_vectors or owner == "Various":
+            continue
+        uncertain = [
+            {"source": source, "reasons": list(measurement.get("reasons") or ["not reference-eligible"])}
+            for source, _bucket, _vector, eligible, measurement in rows if not eligible
+        ]
+        if uncertain:
+            quality_holds.append({
+                "folder": owner, "reason": "one or more photos lack normal single-face reference quality",
+                "photos": uncertain,
+            })
+            continue
+        members = [vector for _source, _bucket, vector, _eligible, _measurement in rows if vector is not None]
+        if not members:
+            quality_holds.append({
+                "folder": owner, "reason": "no scoreable current photo measurements", "photos": [],
+            })
+            continue
+        gallery = [
+            vector for _source, bucket, vector, _eligible, _measurement in rows
+            if bucket == "gallery" and vector is not None
+        ]
+        own_centroid = _centroid(gallery)
+        scores = []
+        for seed, reference in seed_vectors.items():
+            score, basis = _relation(members, own_centroid, reference, _centroid(reference))
+            pairs = np.stack(members) @ np.stack(reference).T
+            pair_score = float(np.max(pairs))
+            if score is None or pair_score > score:
+                score, basis = pair_score, "member-vs-seed-member"
+            scores.append({"seed": seed, "score": score, "basis": basis})
+        best = max(scores, key=lambda row: (row["score"], row["seed"]))
+        check = {
+            "folder": owner, "score": best["score"], "basis": best["basis"], "seed": best["seed"],
+            "seedScores": scores, "selected": any(row["score"] >= minimum for row in scores),
+        }
+        checks.append(check)
+        if check["selected"]:
+            selected.append(check)
+    known = set(known_folders or ())
+    unlisted = set(by_owner) - known - {"Various"} if known_folders is not None else set()
+    if unlisted:
+        raise UniverseError("current review folders missing from catalogue: " + ", ".join(sorted(unlisted)))
+    missing_review = known - set(by_owner) - set(seeds)
+    quality_holds.extend(
+        {"folder": folder, "reason": "no current review records; rival status is unknown", "photos": []}
+        for folder in sorted(missing_review)
+    )
+    seeded = set(seeds)
+    for evidence in quality_evidence:
+        if evidence["folder"] in seeded:
+            evidence["referenceRole"] = (
+                "seed-gallery-reference" if evidence["source"] in seed_reference_sources
+                else "seed-retained-nonreference"
+            )
+        elif any(item["folder"] == evidence["folder"] for item in quality_holds):
+            evidence["referenceRole"] = "conservative-quality-hold"
+        else:
+            evidence["referenceRole"] = "scored-candidate"
+    key = lambda row: (-row["score"], row["folder"])
+    return (
+        sorted(selected, key=key), sorted(checks, key=key),
+        sorted(quality_holds, key=lambda row: row["folder"]),
+        sorted(quality_evidence, key=lambda row: row["source"]),
+        {seed: sorted(source for source in seed_reference_sources if source.startswith(seed + "/"))
+         for seed in sorted(seeds)},
+    )
+
+
+def current_catalogue_subset(catalog, records, folders):
+    """Keep selected identities and the catalogue dependencies they require."""
+    metadata.validate_catalog(catalog)
+    if catalog.get("actions") or catalog.get("photoGroups"):
+        raise UniverseError("current-state subset requires explicit action and photo-group dependency support")
+    by_id = collections.defaultdict(list)
+    for row in records:
+        if row.get("photoId"):
+            by_id[row["photoId"]].append((row["folder"], row.get("bucket"), row.get("name")))
+    people = catalog["people"]
+    selected_folders = set(folders)
+    selected_people = {pid for pid, person in people.items() if person["folder"] in selected_folders}
+    missing_folders = selected_folders - {people[pid]["folder"] for pid in selected_people}
+    if missing_folders:
+        raise UniverseError("current folders missing catalogue identities: " + ", ".join(sorted(missing_folders)))
+    selected_photos = {row["photoId"] for row in records
+                       if row.get("photoId") and row["folder"] in selected_folders}
+    if any(not row.get("photoId") for row in records if row.get("folder") in selected_folders):
+        raise UniverseError("selected current identity has a photo without a stable catalogue photo ID")
+    previous = None
+    while previous != (len(selected_folders), len(selected_people), len(selected_photos)):
+        previous = (len(selected_folders), len(selected_people), len(selected_photos))
+        for pid in list(selected_people):
+            person = people[pid]
+            if person.get("mergedInto"):
+                selected_people.add(person["mergedInto"])
+            family = person.get("family")
+            if family:
+                selected_people.add(family["referencePersonId"])
+            selected_photos.update(person["identityAnchors"])
+        for photo_id in list(selected_photos):
+            matches = by_id.get(photo_id, ())
+            folders_for_photo = {row[0] for row in matches}
+            sources_for_photo = {(row[0], row[1], row[2]) for row in matches}
+            if len(folders_for_photo) != 1 or len(sources_for_photo) != 1:
+                raise UniverseError(f"{photo_id}: missing or ambiguous current catalogue dependency")
+            selected_folders.update(folders_for_photo)
+            photo = catalog["photos"].get(photo_id, {})
+            selected_people.update(photo.get("rejectedPersonIds", ()))
+            membership = photo.get("membership") or {}
+            if membership.get("personId"):
+                selected_people.add(membership["personId"])
+            selected_people.update(membership.get("sourcePersonIds", ()))
+        for pid in selected_people:
+            if pid not in people:
+                raise UniverseError(f"{pid}: missing current catalogue identity dependency")
+            person = people[pid]
+            if not person.get("mergedInto"):
+                selected_folders.add(person["folder"])
+        selected_people.update(pid for pid, person in people.items() if person["folder"] in selected_folders)
+        for row in records:
+            if row["folder"] not in selected_folders:
+                continue
+            photo_id = row.get("photoId")
+            if not photo_id or photo_id not in catalog["photos"]:
+                raise UniverseError("selected current photo is missing its stable catalogue record")
+            selected_photos.add(photo_id)
+    subset = {
+        **{key: value for key, value in catalog.items() if key not in ("people", "photos")},
+        "people": {key: value for key, value in people.items() if key in selected_people},
+        "photos": {key: value for key, value in catalog["photos"].items() if key in selected_photos},
+    }
+    metadata.validate_catalog(subset)
+    return subset, selected_folders
 
 
 # ----------------------------------------------------------------- selection
@@ -719,34 +941,39 @@ document.querySelectorAll('img[data-id]').forEach(i=>{{if(T[i.dataset.id])i.src=
 """
 
 
-def empty_readme(out_root, cfg_policy, name, named_folders=0):
+def empty_readme(out_root, cfg_policy, name, named_folders=0, *, disposable_no_backup=False):
     root = str(out_root)
     cache = str(pathlib.Path(out_root) / "_likeness" / "general" / "cache.json")
     seed_step = f"""
-   This universe has {named_folders} named folder(s). The SIMPLE rebase reads only
-   `Various\\gallery`, so first turn each named folder into its Prospect or
-   Potential (no face matching; preview, then apply):
-
-```text
-python tools\\art\\likeness.py --root "{root}" --no-originals seed
-python tools\\art\\likeness.py --root "{root}" --no-originals seed --apply
-```
-""" if named_folders else ""
+   Initially staged named folders: {named_folders} (this is not a current inventory).
+   Named intake remains experimental; fragment-wide recovery and installed
+   acceptance are not complete. Do not use legacy seed to bypass safeguards.
+   Inventory named inputs with `--named-intake-preview`. Trusted SIMPLE rebase
+   uses `--fresh-source-release --trusted-named-intake` on its reviewed preview
+   and apply; the ordinary commands below do not process named folders.
+   See the original-photos runbook before applying.
+"""
+    disposable = " --disposable-no-backup" if disposable_no_backup else ""
+    recovery = (
+        "\nThis disposable universe has no Universe-Source copy. The rebase commands below "
+        "also use reset-only transactions; preserve external inputs if needed.\n"
+        if disposable_no_backup else ""
+    )
     return f"""# Empty universe Sandbox: {name}
 
-This Working has the Sandbox layout but no photos, catalogue, cache,
-preparation or history.
+This Working starts without a catalogue, cache, preparation or history.
+{recovery}
 
-1. Copy your originals into `Various\\gallery` (unnamed intake), or into
-   `Various\\<Name>\\gallery` when every photo in that folder is one person
-   (named intake: run `likeness.py seed` before the rebase).
+1. Copy your originals into `Various\\gallery` (unnamed intake), or directly
+   into `Various\\<Name>` or `Various\\<Name>\\gallery` to assert a person's
+   name for experimental trusted named intake. A name is not proof of identity.
 {seed_step}
-2. Preview, apply and check a SIMPLE rebase (no `--reuse-preparation`; the
-   first preview prepares and measures every photo):
+2. With no pending named folders, preview, apply and check a SIMPLE rebase
+   (no `--reuse-preparation`; the first preview prepares and measures every photo):
 
 ```text
-cmd /c bin\\normal-rebase.cmd --root "{root}" --cache "{cache}" --policy "{cfg_policy}" --profile lean --run-id {name}-01 --dry-run
-cmd /c bin\\normal-rebase.cmd --root "{root}" --cache "{cache}" --policy "{cfg_policy}" --profile lean --run-id {name}-01 --apply --sandbox-apply-draft
+cmd /c bin\\normal-rebase.cmd --root "{root}" --cache "{cache}" --policy "{cfg_policy}" --profile lean --run-id {name}-01 --dry-run{disposable}
+cmd /c bin\\normal-rebase.cmd --root "{root}" --cache "{cache}" --policy "{cfg_policy}" --profile lean --run-id {name}-01 --apply --sandbox-apply-draft{disposable}
 cmd /c bin\\normal-rebase.cmd --root "{root}" --cache "{cache}" --policy "{cfg_policy}" --profile lean --run-id {name}-01 --check
 ```
 
@@ -760,6 +987,839 @@ def _working_tree_files(root):
     for path in sorted(pathlib.Path(root).rglob("*")):
         if path.is_file():
             yield path
+
+
+def _snapshot_inventory(source, excluded):
+    """Hash a snapshot without following links or traversing excluded storage."""
+    source = pathlib.Path(source)
+    excluded = {
+        tuple(part.casefold() for part in pathlib.PurePosixPath(value).parts)
+        for value in excluded
+    }
+    files, directories = {}, []
+
+    def failed(error):
+        raise error
+
+    for current, names, filenames in os.walk(source, followlinks=False, onerror=failed):
+        parent = pathlib.Path(current)
+        kept = []
+        for name in sorted(names, key=str.casefold):
+            path = parent / name
+            relative = path.relative_to(source)
+            if tuple(part.casefold() for part in relative.parts) in excluded:
+                continue
+            if sandbox._is_reparse_point(path) or not path.is_dir():
+                raise UniverseError(f"refusing linked snapshot directory: {path}")
+            directories.append(relative.as_posix())
+            kept.append(name)
+        names[:] = kept
+        for name in sorted(filenames, key=str.casefold):
+            path = parent / name
+            relative = path.relative_to(source).as_posix()
+            if sandbox._is_reparse_point(path) or not path.is_file():
+                raise UniverseError(f"refusing linked snapshot file: {path}")
+            files[relative] = {"sha256": _sha256(path), "bytes": path.stat().st_size}
+    folded = [value.casefold() for value in [*directories, *files]]
+    if len(set(folded)) != len(folded):
+        raise UniverseError("snapshot contains paths that collide on Windows")
+    return {"directories": sorted(directories), "files": dict(sorted(files.items()))}
+
+
+def _build_snapshot(args, cfg, out_root, staging, paths, *, apply):
+    """Build a reset-only library clone from one explicitly selected live root."""
+    from tools.art import library_backup
+    from tools.art.likeness_library import cast_workflow, derivatives, normal_transaction, sandbox_baseline
+
+    source = (pathlib.Path(cw.production_root(cfg)) if args.snapshot_source == "production"
+              else pathlib.Path(paths["mainSandbox"]) / "Working")
+    if (not source.is_absolute() or not source.is_dir()
+            or any(sandbox._is_reparse_point(path) for path in (source, *source.parents))):
+        raise UniverseError(f"snapshot source is missing or unsafe: {source}")
+    source = source.resolve(strict=True)
+    if _overlaps(source, out_root.parent):
+        raise UniverseError("snapshot source overlaps the destination")
+    if args.snapshot_source == "working":
+        selection = cast_workflow._selection_path(cfg, source)[1]
+        if selection.exists():
+            cast_workflow.effective_local_selection(cfg, source)
+    else:
+        selection = cw.storage_root(cfg, "likeness", root=source) / "sandbox-workflow-selections.json"
+        if selection.exists() or selection.is_symlink():
+            raise UniverseError("Production contains a Sandbox-local selection file; inspect before snapshotting")
+    catalog = metadata.path_for_root(source)
+    if sandbox._is_reparse_point(catalog) or not catalog.is_file():
+        raise UniverseError(f"snapshot catalogue is missing or linked: {catalog}")
+    metadata.load_catalog(catalog)
+    catalog_digest = _sha256(catalog)
+    excluded = {"_archive"}
+    for name in ("backup", "reports"):
+        excluded.add(cw.storage_root(cfg, name, root=source).relative_to(source).as_posix())
+    inventory = _snapshot_inventory(source, excluded)
+    if not inventory["files"]:
+        raise UniverseError("refusing an empty snapshot source")
+    catalogue_keys = [key for key in inventory["files"] if key.casefold() == ".likeness-library.json"]
+    if catalogue_keys and catalogue_keys != [".likeness-library.json"]:
+        raise UniverseError("snapshot local catalogue must use the canonical filename")
+    local_catalog = inventory["files"].get(".likeness-library.json")
+    if local_catalog and local_catalog["sha256"] != catalog_digest:
+        raise UniverseError("snapshot catalogue changed during inventory")
+    omissions = {}
+    for relative, proof in library_backup.derivative_omissions(source).items():
+        item = inventory["files"].get(relative)
+        source_parts = pathlib.PurePosixPath(proof["sourceBackup"]).parts
+        source_relative = pathlib.PurePosixPath(*source_parts[1:]).as_posix()
+        original = inventory["files"].get(source_relative)
+        if (item and original and source_parts and source_parts[0] == "work-root"
+                and item["sha256"] == proof["sha256"] and original["sha256"] == proof["sourceSha256"]):
+            omissions[relative] = {key: proof[key] for key in (
+                "sourceBackup", "sourceSha256", "sha256", "recipe", "framing", "box", "size",
+            )}
+    def helpers():
+        return {**sandbox_baseline._implementation_hashes(),
+                "metadata.py": _sha256(pathlib.Path(metadata.__file__)),
+                "cast_workflow.py": _sha256(pathlib.Path(cast_workflow.__file__)),
+                "normal_transaction.py": _sha256(pathlib.Path(normal_transaction.__file__))}
+
+    binding = {
+        "name": args.name, "source": str(source), "sourceKind": args.snapshot_source,
+        "destination": str(out_root), "excluded": sorted(excluded),
+        "localWorkflowSelections": True,
+        "inventory": inventory,
+        "catalogue": {"path": str(catalog), "sha256": catalog_digest, "bytes": catalog.stat().st_size},
+        "omissions": omissions, "implementationSHA256": _sha256(pathlib.Path(__file__)),
+        "configurationSHA256": cast_workflow._selection_config_hash(cfg),
+        "helpers": helpers(),
+    }
+    digest = hashlib.sha256(json.dumps(binding, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    existing_parent = out_root.parent
+    while not existing_parent.exists():
+        existing_parent = existing_parent.parent
+    required = sum(item["bytes"] for item in inventory["files"].values())
+    if local_catalog is None:
+        required += catalog.stat().st_size
+    free = shutil.disk_usage(existing_parent).free
+    print(f"snapshot preview: {source} -> {out_root}")
+    print(f"  files: {len(inventory['files'])}; bytes: {required}; destination free: {free}")
+    print(f"  excluded storage: {', '.join(sorted(excluded))}; reset-only; reports must be rebuilt")
+    print(f"  reproducible derivatives to regenerate: {len(omissions)}")
+    print(f"  snapshot SHA-256: {digest}")
+    if not apply:
+        return 0
+    if args.snapshot_sha256 != digest:
+        raise UniverseError("snapshot source or implementation differs from the reviewed snapshot SHA-256")
+    if free < required:
+        raise UniverseError("snapshot destination does not have enough free space for the bound files")
+    reports_relative = cw.storage_root(cfg, "reports", root=out_root).relative_to(out_root)
+    manifest_path = staging / reports_relative / "library" / "universe" / "universe-manifest.json"
+    staging.mkdir(parents=True)
+    entries = []
+    try:
+        for relative in inventory["directories"]:
+            staging.joinpath(*sandbox._safe_source_path(relative)).mkdir(parents=True, exist_ok=True)
+        for relative, record in inventory["files"].items():
+            target = staging.joinpath(*sandbox._safe_source_path(relative))
+            if relative in omissions:
+                proof = omissions[relative]
+                parts = pathlib.PurePosixPath(proof["sourceBackup"]).parts
+                original = source.joinpath(*parts[1:])
+                payload = derivatives.render(original, proof["framing"], proof["box"])
+                if len(payload) != record["bytes"] or hashlib.sha256(payload).hexdigest() != record["sha256"]:
+                    raise UniverseError(f"snapshot derivative regeneration changed: {relative}")
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with target.open("xb") as stream:
+                    stream.write(payload)
+            else:
+                _copy_verified(source.joinpath(*sandbox._safe_source_path(relative)), target, record["sha256"])
+            entries.append({"kind": "snapshot-file", "path": f"Working/{relative}", **record})
+        if local_catalog is None:
+            target = staging / ".likeness-library.json"
+            _, size = _copy_verified(catalog, target, catalog_digest)
+            entries.append({"kind": "snapshot-file", "path": "Working/.likeness-library.json",
+                            "sha256": catalog_digest, "bytes": size})
+        if (_snapshot_inventory(source, excluded) != inventory or _sha256(catalog) != catalog_digest
+                or _sha256(pathlib.Path(__file__)) != binding["implementationSHA256"]
+                or helpers() != binding["helpers"]
+                or cast_workflow._selection_config_hash(cw.load_cfg()) != binding["configurationSHA256"]):
+            raise UniverseError("snapshot source, configuration or implementation changed while copying")
+        manifest_path.parent.mkdir(parents=True, exist_ok=True)
+        manifest = {
+            "kind": MANIFEST_KIND, "schemaVersion": SCHEMA_VERSION, "name": args.name,
+            "mode": "snapshot", "recovery": "reset-only", "snapshotSHA256": digest,
+            "snapshotBinding": binding,
+            "workingRoot": str(out_root), "localWorkflowSelections": True,
+            "snapshotSource": str(source), "excludedStorage": sorted(excluded),
+            "regeneratedDerivatives": sorted(omissions), "directories": inventory["directories"],
+            "files": entries,
+        }
+        manifest_path.write_text(json.dumps(manifest, indent=1), encoding="utf-8")
+        staging.rename(out_root)
+    except BaseException:
+        print(f"snapshot build stopped; partial staging preserved: {staging}", file=sys.stderr)
+        raise
+    print(f"snapshot applied: {out_root}; manifest: {out_root / manifest_path.relative_to(staging)}")
+    return 0
+
+
+def _safe_current_relative(value):
+    path = pathlib.PurePosixPath(value)
+    if (path.is_absolute() or not path.parts or any(
+        part in ("", ".", "..") or "\\" in part or ":" in part for part in path.parts
+    )):
+        raise UniverseError(f"unsafe current-state path: {value}")
+    return path
+
+
+def _current_inventory(source, roots, excluded=()):
+    """Hash only selected trees and their explicit dependencies."""
+    source = pathlib.Path(source)
+    files, directories = {}, set()
+    excluded = {
+        tuple(part.casefold() for part in _safe_current_relative(value).parts)
+        for value in excluded
+    }
+
+    def failed(error):
+        raise error
+
+    for relative in sorted({_safe_current_relative(value).as_posix() for value in roots}):
+        path = source.joinpath(*pathlib.PurePosixPath(relative).parts)
+        if sandbox._is_reparse_point(path):
+            raise UniverseError(f"refusing linked current-state input: {path}")
+        if path.is_file():
+            files[relative] = {"sha256": _sha256(path), "bytes": path.stat().st_size}
+            continue
+        if not path.is_dir():
+            raise UniverseError(f"missing current-state input: {path}")
+        for current, names, filenames in os.walk(path, followlinks=False, onerror=failed):
+            current_path = pathlib.Path(current)
+            rel_dir = current_path.relative_to(source).as_posix()
+            directories.add(rel_dir)
+            kept = []
+            for name in sorted(names, key=str.casefold):
+                child = current_path / name
+                relative_parts = child.relative_to(source).parts
+                if tuple(part.casefold() for part in relative_parts) in excluded:
+                    continue
+                if sandbox._is_reparse_point(child) or not child.is_dir():
+                    raise UniverseError(f"refusing linked current-state directory: {child}")
+                directories.add(child.relative_to(source).as_posix())
+                kept.append(name)
+            names[:] = kept
+            for name in sorted(filenames, key=str.casefold):
+                child = current_path / name
+                rel_file = child.relative_to(source).as_posix()
+                if tuple(part.casefold() for part in pathlib.PurePosixPath(rel_file).parts) in excluded:
+                    continue
+                if sandbox._is_reparse_point(child) or not child.is_file():
+                    raise UniverseError(f"refusing linked current-state file: {child}")
+                files[rel_file] = {"sha256": _sha256(child), "bytes": child.stat().st_size}
+    folded = [value.casefold() for value in [*directories, *files]]
+    if len(set(folded)) != len(folded):
+        raise UniverseError("selected current-state paths collide on Windows")
+    return {"directories": sorted(directories), "files": dict(sorted(files.items()))}
+
+
+def _sha1_file(path):
+    digest = hashlib.sha1()
+    with pathlib.Path(path).open("rb") as stream:
+        for block in iter(lambda: stream.read(CHUNK), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def _current_vectors(records, root, cache, settings):
+    mean = cache.centering_mean
+    if mean is None or cache.centering_domain not in (None, "general"):
+        raise UniverseError("current cache has no supported general-domain centering mean")
+    mean = np.asarray(mean, dtype=float)
+    if mean.ndim != 1 or not np.isfinite(mean).all():
+        raise UniverseError("current cache centering mean is invalid")
+    measurements = {}
+    for row in records:
+        if (not isinstance(row, dict) or not isinstance(row.get("folder"), str)
+                or not isinstance(row.get("bucket"), str) or not isinstance(row.get("name"), str)):
+            raise UniverseError("current review contains a record without folder, bucket and name")
+        if row["folder"] == "Various":
+            continue
+        relative = _safe_current_relative(
+            (pathlib.PurePosixPath(row["folder"]) / row["bucket"].lower() / row["name"]).as_posix()
+        )
+        path = pathlib.Path(root).joinpath(*relative.parts)
+        if sandbox._is_reparse_point(path) or not path.is_file():
+            raise UniverseError(f"current review photo is missing or linked: {relative}")
+        data = cache.emb.get(_sha1_file(path)) or {}
+        malformed_cache_entry = not isinstance(data, dict)
+        if malformed_cache_entry:
+            data = {}
+        faces_value, px_value, f2_value = data.get("faces"), data.get("px"), data.get("f2")
+        faces = faces_value if type(faces_value) is int and faces_value >= 0 else None
+        px = (float(px_value) if isinstance(px_value, (int, float)) and not isinstance(px_value, bool)
+              and np.isfinite(px_value) and px_value >= 0 else None)
+        f2 = (float(f2_value) if isinstance(f2_value, (int, float)) and not isinstance(f2_value, bool)
+              and np.isfinite(f2_value) and 0 <= f2_value <= 1 else None)
+        reasons = []
+        if malformed_cache_entry:
+            reasons.append("malformed cache entry")
+        if not data:
+            if not malformed_cache_entry:
+                reasons.append("no cache entry for current content digest")
+        if faces is None:
+            reasons.append("missing or invalid face-count evidence")
+        elif faces != 1:
+            reasons.append(f"faces={faces}; normal references require exactly one face")
+        if px is None:
+            reasons.append("missing or invalid main-face pixel-size evidence")
+        elif px < settings["minFace"]:
+            reasons.append(f"main face is below minFace={settings['minFace']}")
+        if f2 is None:
+            reasons.append("missing or invalid second-face ratio evidence")
+        elif f2 > settings["multiFace"]:
+            reasons.append(f"f2={f2:g} exceeds multiFace={settings['multiFace']}")
+
+        raw = data.get("v")
+        vector = None
+        if raw is None:
+            reasons.append("cached face vector is missing")
+        else:
+            try:
+                raw_vector = np.asarray(raw, dtype=float)
+            except (TypeError, ValueError):
+                raw_vector = np.asarray([], dtype=float)
+            if (raw_vector.ndim != 1 or raw_vector.shape != mean.shape
+                    or not np.isfinite(raw_vector).all() or not np.linalg.norm(raw_vector)):
+                reasons.append("cached face vector is invalid or mismatches the saved centering mean")
+            else:
+                centered = nz(raw_vector - mean)
+                if not np.isfinite(centered).all() or not np.linalg.norm(centered):
+                    reasons.append("centered face vector is unusable")
+                else:
+                    vector = centered
+        measurements[relative.as_posix()] = {
+            "vector": vector, "faces": faces, "px": px, "f2": f2,
+            "vectorAvailable": vector is not None, "referenceEligible": not reasons,
+            "reasons": reasons,
+        }
+    return measurements
+
+
+def _retained_link_evidence(folder, link):
+    return {
+        "folder": folder, "current": link["current"], "photoId": link["photoId"],
+        "manifest": link["manifest"], "original": link["original"], "detail": link["detail"],
+        "sourceSha256": link["sourceSha256"], "currentSha256": link["currentSha256"],
+        "recipe": link["recipe"], "formatVersion": link["formatVersion"],
+        "artifacts": sorted(
+            ({"path": row["path"], "sha256": row["sha256"]} for row in link["artifacts"]),
+            key=lambda row: row["path"],
+        ),
+    }
+
+
+def _current_retained_processing(source, cfg, folders):
+    """Bind and validate each selected owner's complete live retained-processing tree."""
+    from . import normal_history, retained_preparation
+
+    prefix = _safe_current_relative(retained_preparation._processing_prefix(source, cfg)).as_posix()
+    roots, links = [], []
+    for folder in sorted(set(folders)):
+        owner_relative = _safe_current_relative(f"{prefix}/{folder}").as_posix()
+        owner_path = pathlib.Path(source).joinpath(*pathlib.PurePosixPath(owner_relative).parts)
+        if not owner_path.exists() and not sandbox._is_reparse_point(owner_path):
+            continue
+        if sandbox._is_reparse_point(owner_path) or not owner_path.is_dir():
+            raise UniverseError(f"selected retained-processing owner is missing or unsafe: {owner_relative}")
+        roots.append(owner_relative)
+        try:
+            retired = normal_history.retired(source, owner_path)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            raise UniverseError(f"selected retained-processing history is invalid: {owner_relative}: {exc}") from exc
+
+        children = sorted(owner_path.iterdir(), key=lambda item: item.name.casefold())
+        if len(children) > retained_preparation.MAX_SETS + 1:
+            raise UniverseError(f"selected retained-processing owner exceeds the set limit: {owner_relative}")
+        for child in children:
+            if sandbox._is_reparse_point(child):
+                raise UniverseError(f"linked selected retained-processing path: {child}")
+            if child.name == normal_history.INDEX and child.is_file():
+                continue
+            if not child.is_dir() or not re.fullmatch(r"[0-9a-f]{32}", child.name):
+                raise UniverseError(f"unsupported selected retained-processing entry: {child}")
+            manifest = child / retained_preparation.MANIFEST
+            if sandbox._is_reparse_point(manifest):
+                raise UniverseError(f"linked selected retained-processing manifest: {manifest}")
+            if not manifest.exists():
+                if any(child.iterdir()):
+                    raise UniverseError(f"incomplete selected retained-processing set: {child}")
+                continue
+            if manifest in retired:
+                continue
+            try:
+                data = retained_preparation._load(manifest)
+                current = _safe_current_relative(data["current"]).as_posix()
+                if retained_preparation._owner(current, source, cfg) != folder:
+                    raise ValueError("manifest points outside its selected identity")
+                verified = retained_preparation.verify_link(source, current, data.get("photoId"))
+                expected_manifest = manifest.relative_to(source).as_posix()
+                if verified is None or verified["manifest"] != expected_manifest:
+                    raise ValueError("retained link does not verify against its complete artifact set")
+                links.append(_retained_link_evidence(folder, verified))
+            except (OSError, ValueError, KeyError, TypeError) as exc:
+                raise UniverseError(
+                    f"selected retained-processing link is incomplete or invalid: {manifest}: {exc}"
+                ) from exc
+    return sorted(set(roots)), sorted(links, key=lambda row: (row["folder"], row["current"]))
+
+
+def _verify_retained_link(root, expected):
+    from . import retained_preparation
+
+    try:
+        actual = retained_preparation.verify_link(root, expected["current"], expected["photoId"])
+        return actual is not None and _retained_link_evidence(expected["folder"], actual) == expected
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+
+
+def _resolve_current_seeds(requested, folders):
+    folded = collections.defaultdict(list)
+    for folder in folders:
+        folded[folder.casefold()].append(folder)
+    resolved = []
+    for request in requested:
+        if not isinstance(request, str) or "/" not in request:
+            raise UniverseError(f"current-state seeds must be exact CATEGORY/Name folders: {request!r}")
+        matches = folded.get(request.casefold(), [])
+        if len(matches) != 1:
+            reason = "missing" if not matches else "ambiguous"
+            raise UniverseError(f"{reason} current seed folder: {request}")
+        if matches[0] not in resolved:
+            resolved.append(matches[0])
+    if not resolved:
+        raise UniverseError("current-state snapshot requires at least one --seed")
+    return sorted(resolved)
+
+
+def _current_receipt(path, root):
+    data = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    if (data.get("kind") != "normal-rebase-receipt" or data.get("status") != "applied"
+            or pathlib.Path(data.get("root", "")).resolve() != pathlib.Path(root).resolve()):
+        raise UniverseError(f"current receipt is not an applied rebase of {root}: {path}")
+    if not isinstance(data.get("runId"), str) or not data["runId"]:
+        raise UniverseError("current receipt has no supported run ID")
+    plan = data.get("plan")
+    if not isinstance(plan, dict):
+        raise UniverseError("current receipt has no supported rebase plan")
+    preparation = plan.get("preparationRoot")
+    prep_sha = plan.get("preparationManifestSHA256")
+    if not preparation or not re.fullmatch(r"[0-9a-f]{64}", str(prep_sha or "")):
+        raise UniverseError("current receipt does not bind a reusable preparation manifest")
+    return data, pathlib.Path(preparation).resolve(), prep_sha
+
+
+def _latest_current_receipt(root, cfg):
+    runs = cw.storage_root(cfg, "reports", root=root) / "runs"
+    candidates = []
+    for path in runs.glob("normal-rebase-*.json"):
+        if path.name.endswith("-preview.json"):
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if (data.get("kind") == "normal-rebase-receipt" and data.get("status") == "applied"
+                and pathlib.Path(data.get("root", "")).resolve() == pathlib.Path(root).resolve()):
+            candidates.append((data.get("createdAt", ""), path.stat().st_mtime_ns, path))
+    if not candidates:
+        raise UniverseError(f"no applied current rebase receipt under {runs}")
+    candidates.sort()
+    return candidates[-1][2]
+
+
+def _workflow_subset(cfg, source, selected_folders):
+    from . import cast_workflow
+
+    relative, path = cast_workflow._selection_path(cfg, source)
+    if not path.exists():
+        return relative, None, None
+    cast_workflow.effective_local_selection(cfg, source)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    selected = {
+        row["hero"].casefold()
+        for row in data["selections"]
+        if "/".join(pathlib.PurePosixPath(row["photoPath"]).parts[:2]).casefold()
+        in {folder.casefold() for folder in selected_folders}
+    }
+    filtered = {
+        **data,
+        "selections": [
+            row for row in data["selections"]
+            if row["hero"].casefold() in selected
+            and "/".join(pathlib.PurePosixPath(row["photoPath"]).parts[:2]).casefold()
+            in {folder.casefold() for folder in selected_folders}
+        ],
+    }
+    return relative, path, filtered
+
+
+def _current_report(name, seeds, rivals, checks, folders, dependency_folders, count, band, minimum,
+                    seed_references, quality_evidence, quality_holds, min_face, multi_face):
+    def rows_for(values):
+        rendered = []
+        for row in values:
+            comparisons = "; ".join(
+                "{}: {:.4f} [{}]".format(item["seed"], item["score"], item["basis"])
+                for item in row["seedScores"]
+            )
+            rendered.append(
+                f"<tr><td>{_esc(row['folder'])}</td><td>{_esc(row['score'])}</td>"
+                f"<td>{_esc(row['seed'])}</td><td>{_esc(row['basis'])}</td><td>{_esc(row['selected'])}</td>"
+                f"<td>{_esc(comparisons)}</td></tr>"
+            )
+        return "".join(rendered)
+
+    rows = rows_for(rivals)
+    checked_rows = rows_for(checks)
+    held_rows = "".join(
+        f"<tr><td>{_esc(row['folder'])}</td><td>{_esc(row['reason'])}</td>"
+        f"<td>{_esc(', '.join(photo['source'] for photo in row['photos']))}</td></tr>"
+        for row in quality_holds
+    )
+    uncertain_rows = "".join(
+        f"<tr><td>{_esc(row['source'])}</td><td>{_esc(row['faces'])}</td>"
+        f"<td>{_esc(row['px'])}</td><td>{_esc(row['f2'])}</td>"
+        f"<td>{_esc('yes' if row['vectorAvailable'] else 'no')}</td>"
+        f"<td>{_esc('; '.join(row['reasons']))}</td></tr>"
+        for row in quality_evidence if not row["referenceEligible"]
+    )
+    reference_rows = "".join(
+        f"<li>{_esc(seed)}: {len(sources)} reference(s) — {_esc(', '.join(sources))}</li>"
+        for seed, sources in seed_references.items()
+    )
+    return f"""<!doctype html><html><meta charset="utf-8"><title>{_esc(name)} current snapshot</title>
+<h1>Current-state universe: {_esc(name)}</h1><p>Seeds: {_esc(', '.join(seeds))}</p>
+<p>Rival inclusion threshold: {_esc(band)} &ge; {_esc(minimum)}. The all-checks table records each comparison
+against every seed for fully measured candidates. Only single-face Gallery references meeting
+minFace={_esc(min_face)} and f2&lt;={_esc(multi_face)} vote in centroids.</p>
+<p>Candidate folders with any missing or quality-ineligible photo are copied as conservative holds,
+separately from scored rivals; their incomplete evidence is not treated as a non-rival.</p>
+<p>Selected folders: {len(folders)}; catalogue dependency folders: {len(dependency_folders)};
+copied files: {count}.</p><h2>High-scoring rivals</h2><table><thead><tr>
+<th>Folder</th><th>Best score</th><th>Best seed</th><th>Basis</th><th>Included</th><th>All seed comparisons</th></tr></thead><tbody>{rows}</tbody></table>
+<h2>Exhaustive current rival checks</h2><table><thead><tr>
+<th>Folder</th><th>Best score</th><th>Best seed</th><th>Basis</th><th>Included</th><th>All seed comparisons</th></tr></thead><tbody>{checked_rows}</tbody></table>
+<h2>Conservative unscored folders</h2><table><thead><tr><th>Folder</th><th>Reason</th><th>Uncertain photos</th>
+</tr></thead><tbody>{held_rows}</tbody></table>
+<h2>Seed reference evidence</h2><ul>{reference_rows}</ul>
+<h2>All quality-ineligible named photos</h2><table><thead><tr><th>Source</th><th>Faces</th><th>px</th><th>f2</th>
+<th>Vector usable</th><th>Reason(s)</th></tr></thead><tbody>{uncertain_rows}</tbody></table>
+<h2>Selected folders</h2><ul>{''.join(f'<li>{_esc(folder)}</li>' for folder in folders)}</ul></html>
+"""
+
+
+def _build_current_snapshot(args, cfg, policy, out_root, staging, paths, *, apply):
+    from . import cast_workflow, normal_history, retained_preparation
+
+    source = pathlib.Path(args.current_root or (pathlib.Path(paths["mainSandbox"]) / "Working")).expanduser()
+    if (not source.is_absolute() or not source.is_dir()
+            or any(sandbox._is_reparse_point(path) for path in (source, *source.parents))):
+        raise UniverseError(f"current Sandbox source is missing or unsafe: {source}")
+    source = source.resolve(strict=True)
+    if not sandbox.is_sandbox_working_path(source):
+        raise UniverseError("--current-root must be a Sandbox Working directory")
+    if _overlaps(source, out_root.parent) or _overlaps(source, pathlib.Path(cw.production_root(cfg))):
+        raise UniverseError("current Sandbox source overlaps the destination or Production")
+
+    catalog_path = metadata.path_for_root(source)
+    local_catalog = source / ".likeness-library.json"
+    if catalog_path.resolve() != local_catalog.resolve() or sandbox._is_reparse_point(local_catalog):
+        raise UniverseError("current-state snapshot requires a local, unlinked .likeness-library.json")
+    catalog = metadata.load_catalog(local_catalog)
+    review_path = pathlib.Path(args.current_review or (
+        cw.storage_root(cfg, "reports", root=source) / "library" / "people_gallery_review.html"
+    )).resolve()
+    if (not review_path.is_file() or sandbox._is_reparse_point(review_path)
+            or _overlaps(review_path, out_root.parent)):
+        raise UniverseError(f"current review is missing or unsafe: {review_path}")
+    records = load_review_records(review_path)
+    catalogue_folders = [person["folder"] for person in catalog["people"].values()]
+    seeds = _resolve_current_seeds(args.seed, catalogue_folders)
+    for row in records:
+        if not isinstance(row, dict):
+            raise UniverseError("current review contains a malformed record")
+
+    review_folders = {row.get("folder") for row in records if isinstance(row.get("folder"), str)}
+    missing_seeds = set(seeds) - review_folders
+    if missing_seeds:
+        raise UniverseError("current seeds missing from review: " + ", ".join(sorted(missing_seeds)))
+    storage = cw.storage_root(cfg, "likeness", root=source)
+    if args.source_cache:
+        cache_path = pathlib.Path(args.source_cache).resolve()
+    else:
+        cache_dir = storage / "general"
+        candidates = sorted(cache_dir.glob("*cache.json")) if cache_dir.is_dir() else []
+        default_cache = cache_dir / "cache.json"
+        if default_cache.is_file():
+            cache_path = default_cache
+        elif len(candidates) == 1:
+            cache_path = candidates[0]
+        elif len(candidates) > 1:
+            raise UniverseError("current Sandbox has multiple candidate caches; supply --source-cache explicitly")
+        else:
+            cache_path = default_cache
+    cache_path = cache_path.resolve()
+    if not cache_path.is_file() or _overlaps(cache_path, out_root.parent):
+        raise UniverseError(f"current cache is missing or unsafe: {cache_path}")
+    try:
+        cache_path.relative_to(source)
+    except ValueError as exc:
+        raise UniverseError("current cache must be inside the current Sandbox Working") from exc
+    cache = engine.Cache(cache_path)
+    settings = effective_settings(cfg, policy)
+    measurements = _current_vectors(records, source, cache, settings)
+    band_minimum = _band_minimum(policy, args.rival_band)
+    rivals, rival_checks, quality_holds, quality_evidence, seed_references = select_current_rivals(
+        records, measurements, seeds, band_minimum, catalogue_folders,
+    )
+
+    requested_folders = sorted(
+        set(seeds) | {row["folder"] for row in rivals} | {row["folder"] for row in quality_holds}
+    )
+    subset, closed_folders = current_catalogue_subset(catalog, records, requested_folders)
+    if not set(requested_folders) <= closed_folders:
+        raise UniverseError("current catalogue dependency closure dropped a selected folder")
+    held_folders = {row["folder"] for row in quality_holds}
+    for folder in sorted(closed_folders - review_folders - set(seeds)):
+        if folder not in held_folders:
+            quality_holds.append({
+                "folder": folder, "reason": "catalogue dependency has no current review records; "
+                "rival status is unknown", "photos": [],
+            })
+    quality_holds.sort(key=lambda row: row["folder"])
+    for folder in closed_folders:
+        _safe_current_relative(folder)
+        path = source.joinpath(*pathlib.PurePosixPath(folder).parts)
+        if sandbox._is_reparse_point(path) or not path.is_dir():
+            raise UniverseError(f"selected current identity folder is missing or linked: {folder}")
+
+    receipt_path = pathlib.Path(args.current_receipt or _latest_current_receipt(source, cfg)).resolve()
+    if (not receipt_path.is_file() or sandbox._is_reparse_point(receipt_path)
+            or _overlaps(receipt_path, out_root.parent)):
+        raise UniverseError(f"current rebase receipt is missing or unsafe: {receipt_path}")
+    receipt, preparation, preparation_sha = _current_receipt(receipt_path, source)
+    if args.preparation and pathlib.Path(args.preparation).resolve() != preparation:
+        raise UniverseError("--preparation differs from the current receipt's bound preparation")
+    if args.current_preparation_sha256 and args.current_preparation_sha256 != preparation_sha:
+        raise UniverseError("--current-preparation-sha256 differs from the current receipt")
+    preparation = pathlib.Path(args.preparation or preparation).resolve()
+    try:
+        preparation.relative_to(source)
+    except ValueError as exc:
+        raise UniverseError("current preparation must be inside the current Sandbox Working") from exc
+    if _sha256(preparation / "manifest.json") != preparation_sha:
+        raise UniverseError("current preparation manifest differs from the applied rebase receipt")
+    prep_run = preparation.parents[4]
+    if not (prep_run / "preparation-origin.start.json").is_file() or not (
+        prep_run / "preparation-origin.complete.json"
+    ).is_file():
+        raise UniverseError("current preparation is missing its origin seals")
+
+    selection_relative, selection_path, selection_data = _workflow_subset(cfg, source, closed_folders)
+    retained_roots, retained_links = _current_retained_processing(source, cfg, closed_folders)
+    face_evidence = pathlib.Path(args.face_evidence or (storage / "general" / "face-evidence")).resolve()
+    roots = [*sorted(closed_folders), cache_path.relative_to(source).as_posix(),
+             local_catalog.relative_to(source).as_posix(),
+             prep_run.joinpath("preparation").relative_to(source).as_posix(),
+             prep_run.joinpath("preparation-origin.start.json").relative_to(source).as_posix(),
+             prep_run.joinpath("preparation-origin.complete.json").relative_to(source).as_posix()]
+    roots.extend(retained_roots)
+    if face_evidence.exists():
+        try:
+            roots.append(face_evidence.relative_to(source).as_posix())
+        except ValueError as exc:
+            raise UniverseError("current face evidence must be inside the current Sandbox") from exc
+    elif args.face_evidence:
+        raise UniverseError(f"current face evidence is missing: {face_evidence}")
+    if selection_path is not None:
+        roots.append(selection_relative)
+    for relative in ("_origins.json", "_cleanup_hold.json"):
+        if (source / relative).is_file():
+            roots.append(relative)
+    source_inventory = _current_inventory(source, roots)
+    source_files = source_inventory["files"]
+    if selection_path is not None and selection_relative not in source_files:
+        raise UniverseError("local workflow-selection file is not in the current inventory")
+
+    selection_bytes = None
+    if selection_data is not None:
+        selection_bytes = (json.dumps(selection_data, indent=1) + "\n").encode("utf-8")
+    catalogue_bytes = (json.dumps(subset, indent=1) + "\n").encode("utf-8")
+    output_files = dict(source_files)
+    output_files[".likeness-library.json"] = {
+        "sha256": hashlib.sha256(catalogue_bytes).hexdigest(), "bytes": len(catalogue_bytes),
+    }
+    if selection_bytes is not None:
+        output_files[selection_relative] = {
+            "sha256": hashlib.sha256(selection_bytes).hexdigest(), "bytes": len(selection_bytes),
+        }
+    directories = set(source_inventory["directories"])
+    for relative in output_files:
+        parent = pathlib.PurePosixPath(relative).parent
+        while parent.parts:
+            directories.add(parent.as_posix())
+            parent = parent.parent
+    directories.update(("Various", "Various/gallery"))
+
+    if not out_root.is_absolute() or out_root.exists() or staging.exists():
+        raise UniverseError(f"refusing to reuse an existing or invalid destination: {out_root}")
+    evidence = {
+        "currentReceipt": {"path": str(receipt_path), "sha256": _sha256(receipt_path)},
+        "currentReview": {"path": str(review_path), "sha256": _sha256(review_path)},
+        "catalogue": {"path": str(local_catalog), "sha256": _sha256(local_catalog)},
+        "cache": {"path": str(cache_path), "sha256": _sha256(cache_path)},
+        "preparationManifest": {"path": str(preparation / "manifest.json"), "sha256": preparation_sha},
+    }
+    policy_path = pathlib.Path(args.policy).resolve() if args.policy else ROOT / "data" / "art" / "likeness-engine-policy.json"
+    if not policy_path.is_file() or sandbox._is_reparse_point(policy_path):
+        raise UniverseError(f"current likeness policy is missing or unsafe: {policy_path}")
+    evidence["policy"] = {"path": str(policy_path), "sha256": _sha256(policy_path)}
+    if selection_path is not None:
+        evidence["workflowSelections"] = {"path": str(selection_path), "sha256": _sha256(selection_path)}
+    helper_paths = {
+        "cast_workflow.py": pathlib.Path(cast_workflow.__file__),
+        "engine.py": pathlib.Path(engine.__file__),
+        "metadata.py": pathlib.Path(metadata.__file__),
+        "normal_history.py": pathlib.Path(normal_history.__file__),
+        "retained_preparation.py": pathlib.Path(retained_preparation.__file__),
+        "scoring.py": pathlib.Path(nz.__module__ and sys.modules[nz.__module__].__file__),
+    }
+    helper_hashes = {label: _sha256(path) for label, path in helper_paths.items()}
+    binding = {
+        "snapshotType": "current-state-selective", "currentSelectionVersion": 2, "name": args.name,
+        "source": str(source), "destination": str(out_root), "sourceKind": "working",
+        "sourceRunId": receipt["runId"], "seeds": seeds,
+        "rivalBand": args.rival_band, "rivalMinimum": band_minimum,
+        "rivals": rivals, "rivalChecks": rival_checks, "selectedFolders": sorted(requested_folders),
+        "dependencyFolders": sorted(closed_folders - set(requested_folders)),
+        "qualityRule": {
+            "name": "normal-single-face-reference", "faces": 1,
+            "minFace": settings["minFace"], "f2Maximum": settings["multiFace"],
+            "candidateHandling": "include-whole-folder-as-unscored-hold-if-any-photo-is-ineligible",
+        },
+        "seedReferences": seed_references, "qualityEvidence": quality_evidence,
+        "qualityHolds": quality_holds,
+        "retainedProcessingRoots": retained_roots, "retainedLinks": retained_links,
+        "catalogueSHA256": evidence["catalogue"]["sha256"],
+        "catalogueSubsetSHA256": hashlib.sha256(catalogue_bytes).hexdigest(),
+        "sourceInventory": source_inventory, "inventory": {
+            "directories": sorted(directories), "files": dict(sorted(output_files.items())),
+        },
+        "evidence": evidence, "implementationSHA256": _sha256(pathlib.Path(__file__)),
+        "helpers": helper_hashes,
+        "configurationSHA256": cast_workflow._selection_config_hash(cfg),
+        "policySHA256": hashlib.sha256(json.dumps(policy, sort_keys=True, separators=(",", ":")).encode()).hexdigest(),
+        "preparationManifestSHA256": preparation_sha,
+        "preparationRoot": preparation.relative_to(source).as_posix(),
+        "localWorkflowSelections": True,
+    }
+    digest = hashlib.sha256(json.dumps(binding, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    copy_bytes = sum(row["bytes"] for row in output_files.values())
+    print(f"current-state universe preview: {source} -> {out_root}")
+    print(f"  seeds: {', '.join(seeds)}; high-scoring rivals ({args.rival_band} >= {band_minimum}): {len(rivals)}")
+    for check in rival_checks:
+        comparisons = ", ".join(
+            f"{row['seed']}={row['score']:.4f}/{row['basis']}" for row in check["seedScores"]
+        )
+        decision = "include" if check["selected"] else "not selected"
+        print(f"    checked {check['folder']}: {comparisons} [{decision}]")
+    print(f"  selected folders: {len(requested_folders)}; dependency folders: {len(closed_folders - set(requested_folders))}")
+    print(f"  conservative unscored folders: {len(quality_holds)}; retained links: {len(retained_links)}")
+    for hold in quality_holds:
+        print(f"    unscored: {hold['folder']}: {hold['reason']}")
+    for row in quality_evidence:
+        if not row["referenceEligible"]:
+            print(f"    quality hold: {row['source']}: {'; '.join(row['reasons'])}")
+    print(f"  bound files: {len(output_files)}; bytes: {copy_bytes}; source photo records: "
+          f"{sum(row.get('folder') in closed_folders for row in records)}")
+    print(f"  current snapshot SHA-256: {digest}")
+    if not apply:
+        return 0
+    if args.snapshot_sha256 != digest:
+        raise UniverseError("current source, selection or implementation differs from the reviewed snapshot SHA-256")
+    parent = out_root.parent
+    while not parent.exists():
+        parent = parent.parent
+    if shutil.disk_usage(parent).free < copy_bytes:
+        raise UniverseError("universe destination does not have enough free space for the bound files")
+
+    entries = []
+    try:
+        staging.mkdir(parents=True)
+        for relative in sorted(directories):
+            staging.joinpath(*_safe_current_relative(relative).parts).mkdir(parents=True, exist_ok=True)
+        for relative, expected in output_files.items():
+            target = staging.joinpath(*_safe_current_relative(relative).parts)
+            if relative == ".likeness-library.json":
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(catalogue_bytes)
+            elif relative == selection_relative and selection_bytes is not None:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(selection_bytes)
+            else:
+                _copy_verified(source.joinpath(*_safe_current_relative(relative).parts), target,
+                               source_files[relative]["sha256"])
+            if target.stat().st_size != expected["bytes"] or _sha256(target) != expected["sha256"]:
+                raise UniverseError(f"current snapshot copy verification failed: {relative}")
+            entries.append({"kind": "snapshot-file", "path": f"Working/{relative}", **expected})
+        if (_current_inventory(source, roots) != source_inventory
+                or _sha256(local_catalog) != evidence["catalogue"]["sha256"]
+                or _sha256(cache_path) != evidence["cache"]["sha256"]
+                or _sha256(review_path) != evidence["currentReview"]["sha256"]
+                or _sha256(receipt_path) != evidence["currentReceipt"]["sha256"]
+                or _sha256(policy_path) != evidence["policy"]["sha256"]
+                or _sha256(pathlib.Path(__file__)) != binding["implementationSHA256"]
+                or {label: _sha256(path) for label, path in helper_paths.items()} != helper_hashes
+                or cast_workflow._selection_config_hash(cw.load_cfg()) != binding["configurationSHA256"]):
+            raise UniverseError("current source, metadata, evidence or configuration changed while copying")
+        for retained_link in retained_links:
+            if not _verify_retained_link(staging, retained_link):
+                raise UniverseError(
+                    f"retained-processing link failed after transfer: {retained_link['current']}"
+                )
+        reports_relative = cw.storage_root(cfg, "reports", root=out_root).relative_to(out_root)
+        report_dir = staging / reports_relative / "library" / "universe"
+        report_dir.mkdir(parents=True, exist_ok=True)
+        report_path = report_dir / "index.html"
+        report_path.write_text(
+            _current_report(
+                args.name, seeds, rivals, rival_checks, sorted(requested_folders),
+                sorted(closed_folders - set(requested_folders)), len(output_files),
+                args.rival_band, band_minimum, seed_references, quality_evidence, quality_holds,
+                settings["minFace"], settings["multiFace"],
+            ),
+            encoding="utf-8",
+        )
+        manifest = {
+            "kind": MANIFEST_KIND, "schemaVersion": SCHEMA_VERSION, "name": args.name,
+            "mode": "snapshot", "snapshotType": "current-state-selective",
+            "currentSelectionVersion": 2,
+            "snapshotSHA256": digest, "snapshotBinding": binding, "workingRoot": str(out_root),
+            "localWorkflowSelections": True, "recovery": "reset-only",
+            "directories": sorted(directories), "files": entries,
+            "sourceRunId": receipt["runId"],
+            "sourceReceipt": str(receipt_path), "sourcePreparationManifestSHA256": preparation_sha,
+            "selectedFolders": sorted(requested_folders), "dependencyFolders": sorted(closed_folders - set(requested_folders)),
+            "qualityHolds": quality_holds, "retainedLinks": retained_links,
+            "currentReportSHA256": _sha256(report_path),
+        }
+        manifest_path = report_dir / "universe-manifest.json"
+        manifest_path.write_text(json.dumps(manifest, indent=1), encoding="utf-8")
+        staging.rename(out_root)
+    except BaseException:
+        print(f"current-state snapshot stopped; partial staging preserved: {staging}", file=sys.stderr)
+        raise
+    print(f"current-state universe applied: {out_root}; manifest: {out_root / manifest_path.relative_to(staging)}")
+    return 0
 
 
 def build(args, cfg, policy, paths, *, apply):
@@ -776,9 +1836,14 @@ def build(args, cfg, policy, paths, *, apply):
         "seeds": args.seed, "includes": args.include,
         "expandBand": args.expand_band,
         "hop2Band": args.hop2_band, "hops": args.hops, "maxPhotos": args.max_photos,
+        "disposableNoBackup": args.disposable_no_backup,
     }
     if args.mode == "empty":
         return _build_empty(args, cfg, out_root, staging, pristine_root, parameters, apply=apply, started=started)
+    if args.mode == "snapshot":
+        return _build_snapshot(args, cfg, out_root, staging, paths, apply=apply)
+    if args.mode == "current":
+        return _build_current_snapshot(args, cfg, policy, out_root, staging, paths, apply=apply)
 
     sources = {
         "preReceipt": pathlib.Path(args.pre_receipt or paths["preReceipt"]),
@@ -831,6 +1896,8 @@ def build(args, cfg, policy, paths, *, apply):
             missing.append(photo["preSource"])
     counts = _counts(selection, staging_folders)
     _print_preview(selection, counts, missing, time.perf_counter() - started)
+    if args.disposable_no_backup:
+        print("  reset-only: no Universe-Source copy; sealed preparation and Working evidence remain")
     if missing:
         raise UniverseError(f"{len(missing)} selected photo(s) have no verified pre-rebase bytes; refusing")
     if not apply:
@@ -846,6 +1913,7 @@ def build(args, cfg, policy, paths, *, apply):
             for label, path in sources.items()
         },
         "preparationManifestSHA256": args.preparation_sha256,
+        "recovery": "reset-only" if args.disposable_no_backup else "universe-source",
         "originalsRoots": [str(path) for path in originals_roots],
         "counts": counts, "selection": selection, "stagingFolders": staging_folders, "files": [],
     }
@@ -861,10 +1929,11 @@ def build(args, cfg, policy, paths, *, apply):
             relative = pathlib.PurePosixPath(photo["destination"])
             digest, size = _copy_verified(photo["bytesPath"], staging.joinpath(*relative.parts), photo["sourceSha256"])
             files.append({"kind": "working-photo", "path": f"Working/{relative}", "sha256": digest, "bytes": size})
-            pristine = pristine_root.joinpath(*relative.parts)
-            digest, size = _copy_verified(photo["bytesPath"], pristine, photo["sourceSha256"])
-            files.append({"kind": "universe-source", "path": f"{PRISTINE}/{relative}", "sha256": digest, "bytes": size})
-            thumbs[photo["photoId"]] = _thumbnail(pristine)
+            if not args.disposable_no_backup:
+                pristine = pristine_root.joinpath(*relative.parts)
+                digest, size = _copy_verified(photo["bytesPath"], pristine, photo["sourceSha256"])
+                files.append({"kind": "universe-source", "path": f"{PRISTINE}/{relative}", "sha256": digest, "bytes": size})
+            thumbs[photo["photoId"]] = _thumbnail(staging.joinpath(*relative.parts))
         reports_relative = cw.storage_root(cfg, "reports", root=out_root).relative_to(out_root)
         likeness_relative = cw.storage_root(cfg, "likeness", root=out_root).relative_to(out_root)
         prep = sources["preparation"]
@@ -889,8 +1958,10 @@ def build(args, cfg, policy, paths, *, apply):
         if _sha256(staging / prep_run_relative / prep.relative_to(run_dir) / "manifest.json") != args.preparation_sha256:
             raise UniverseError("copied preparation manifest differs from the requested seal")
         cache_relative = likeness_relative / "general" / sources["cache"].name
-        for target_root, kind, prefix in ((staging, "working-likeness", "Working"),
-                                          (pristine_root, "universe-source", PRISTINE)):
+        targets = [(staging, "working-likeness", "Working")]
+        if not args.disposable_no_backup:
+            targets.append((pristine_root, "universe-source", PRISTINE))
+        for target_root, kind, prefix in targets:
             digest, size = _copy_verified(sources["cache"], target_root / cache_relative)
             files.append({"kind": kind, "path": f"{prefix}/{cache_relative.as_posix()}", "sha256": digest, "bytes": size})
             for path in _working_tree_files(sources["faceEvidence"]):
@@ -927,8 +1998,9 @@ def build(args, cfg, policy, paths, *, apply):
 
 def _named_readme(selection, staging_folders):
     lines = ["# Named hand-pick staging", "",
-             "Move the photos you are sure are this person from `Various/gallery` into the folder below.",
-             "That folder is protected named intake: the next SIMPLE rebase keeps it together.", ""]
+             "Move photos you identify as this person from `Various/gallery` into the folder below.",
+             "Named intake remains experimental: independent assessment and routing are incomplete,",
+             "and differently named cast binding remains open. Review the runbook before applying.", ""]
     lines += [f"- `{folder}`" for folder in staging_folders]
     lines += ["", "## Candidates (seed score, original owner, current owner)", ""]
     for photo in sorted(selection["photos"], key=lambda row: -(row["seedScore"] or -1)):
@@ -976,11 +2048,12 @@ def source_folder_plan(folder, out_root, cfg):
 def source_various_plan(folder, out_root, cfg):
     """A hand-sorted ``Various`` tree: ``gallery`` stays unnamed; each other subfolder is named intake.
 
-    ``DIR/gallery/*`` -> ``Various/gallery``; ``DIR/<Name>/*`` and ``DIR/<Name>/gallery/*`` ->
-    ``Various/<Name>/gallery``. Top-level files of DIR and deeper folders are skipped and listed.
+    ``DIR/gallery/*`` plus ``DIR/Various/*`` and ``DIR/Various/gallery/*`` -> ``Various/gallery``.
+    Other ``DIR/<Name>/*`` and ``DIR/<Name>/gallery/*`` -> ``Various/<Name>/gallery``.
+    Top-level files of DIR and deeper folders are skipped and listed.
     """
     folder = _validated_source(folder, out_root, cfg, "--source-various")
-    planned, skipped = [], []
+    planned, skipped, unnamed_images = [], [], []
     for entry in sorted(folder.iterdir(), key=lambda item: item.name.casefold()):
         if sandbox._is_reparse_point(entry):
             skipped.append({"name": entry.name, "reason": "linked entry"})
@@ -990,7 +2063,20 @@ def source_various_plan(folder, out_root, cfg):
             continue
         if entry.name.casefold() == "gallery":
             images, extra = _top_level_images(entry, entry.name, "nested folder inside gallery")
-            planned += [(path, f"Various/gallery/{path.name}") for path in images]
+            unnamed_images += images
+            skipped += extra
+            continue
+        if entry.name.casefold() == "various":
+            images, extra = _top_level_images(entry, entry.name, "nested folder (only Various/gallery is read)")
+            inner = entry / "gallery"
+            if inner.is_dir() and not sandbox._is_reparse_point(inner):
+                extra = [row for row in extra if row["name"].casefold() != f"{entry.name}/gallery".casefold()]
+                more, deeper = _top_level_images(
+                    inner, f"{entry.name}/gallery", "nested folder inside Various/gallery",
+                )
+                images += more
+                extra += deeper
+            unnamed_images += images
             skipped += extra
             continue
         if entry.name.startswith((".", "_")) or entry.name != entry.name.strip():
@@ -1009,6 +2095,11 @@ def source_various_plan(folder, out_root, cfg):
             raise UniverseError(f"{entry.name}: same file name at both levels: {', '.join(clashes[:5])}")
         planned += [(path, f"Various/{entry.name}/gallery/{path.name}") for path in images]
         skipped += extra
+    names = collections.Counter(path.name.casefold() for path in unnamed_images)
+    clashes = sorted(name for name, count in names.items() if count > 1)
+    if clashes:
+        raise UniverseError(f"Various: same file name in combined unnamed pool: {', '.join(clashes[:5])}")
+    planned += [(path, f"Various/gallery/{path.name}") for path in unnamed_images]
     return folder, planned, skipped
 
 
@@ -1047,6 +2138,7 @@ def _build_empty(args, cfg, out_root, staging, pristine_root, parameters, *, app
     parameters = {key: parameters[key] for key in ("name", "mode", "outRoot")}
     parameters["sourceFolder"] = args.source_folder
     parameters["sourceVarious"] = args.source_various
+    parameters["disposableNoBackup"] = args.disposable_no_backup
     if args.source_various:
         folder, images, skipped = source_various_plan(args.source_various, out_root, cfg)
     elif args.source_folder:
@@ -1063,6 +2155,8 @@ def _build_empty(args, cfg, out_root, staging, pristine_root, parameters, *, app
     by_folder = collections.Counter(row["destination"].rsplit("/", 1)[0] for row in planned)
     print(f"empty universe Sandbox preview: {out_root}")
     print("  layout: Various/gallery, reports root with universe manifest; no catalogue, cache, preparation or history")
+    if args.disposable_no_backup:
+        print("  reset-only: no Universe-Source copy; external inputs are not changed")
     if folder is not None:
         print(f"  source folder (read-only): {folder}")
         print(f"  images to copy: {len(planned)} "
@@ -1090,8 +2184,10 @@ def _build_empty(args, cfg, out_root, staging, pristine_root, parameters, *, app
             print(f"copying {len(planned)} originals (SHA-256 verified) ...", flush=True)
         for row in planned:
             relative = pathlib.PurePosixPath(row["destination"])
-            for target_root, kind, prefix in ((staging, "working-photo", "Working"),
-                                              (pristine_root, "universe-source", PRISTINE)):
+            targets = [(staging, "working-photo", "Working")]
+            if not args.disposable_no_backup:
+                targets.append((pristine_root, "universe-source", PRISTINE))
+            for target_root, kind, prefix in targets:
                 digest, size = _copy_verified(row["source"], target_root.joinpath(*relative.parts), row["sha256"])
                 if (target_root.joinpath(*relative.parts)).stat().st_mtime_ns != row["mtimeNs"]:
                     raise UniverseError(f"copy did not preserve the modified time: {relative}")
@@ -1100,7 +2196,8 @@ def _build_empty(args, cfg, out_root, staging, pristine_root, parameters, *, app
         policy_path = pathlib.Path(args.policy) if args.policy else ROOT / "data" / "art" / "likeness-engine-policy.json"
         named_folders = sum(1 for key in by_folder if key != "Various/gallery")
         (staging / "README-universe.md").write_text(
-            empty_readme(out_root, policy_path, args.name, named_folders), encoding="utf-8")
+            empty_readme(out_root, policy_path, args.name, named_folders,
+                         disposable_no_backup=args.disposable_no_backup), encoding="utf-8")
         manifest = {
             "kind": MANIFEST_KIND, "schemaVersion": SCHEMA_VERSION, "name": args.name, "mode": "empty",
             "createdAt": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
@@ -1108,6 +2205,7 @@ def _build_empty(args, cfg, out_root, staging, pristine_root, parameters, *, app
             "implementationSHA256": metadata.content_sha256(pathlib.Path(__file__)),
             "sourceFolder": None if folder is None else str(folder),
             "sourceLayout": "various" if args.source_various else "flat",
+            "recovery": "reset-only" if args.disposable_no_backup else "universe-source",
             "foldersCopied": dict(sorted(by_folder.items())),
             "skipped": skipped,
             "workflowSelectedArrivals": selected_arrivals,
@@ -1191,12 +2289,100 @@ def check(args, cfg):
     results = collections.Counter()
     failures = []
     base = out_root.parent
+    if manifest["mode"] == "snapshot":
+        from . import normal_transaction
+
+        binding = manifest["snapshotBinding"]
+        binding_digest = hashlib.sha256(
+            json.dumps(binding, sort_keys=True, separators=(",", ":")).encode()
+        ).hexdigest()
+        if (binding_digest != manifest["snapshotSHA256"] or binding["destination"] != str(out_root)
+                or binding["name"] != manifest["name"] or manifest["workingRoot"] != str(out_root)
+                or binding["localWorkflowSelections"] is not True
+                or manifest["localWorkflowSelections"] is not True):
+            raise UniverseError("snapshot manifest differs from its bound inventory")
+        if binding.get("snapshotType") == "current-state-selective":
+            inventory = binding["inventory"]
+            if (manifest.get("snapshotType") != "current-state-selective"
+                    or binding.get("currentSelectionVersion") != 2
+                    or manifest.get("currentSelectionVersion") != 2
+                    or manifest["directories"] != inventory["directories"]
+                    or manifest.get("selectedFolders") != binding["selectedFolders"]
+                    or manifest.get("dependencyFolders") != binding["dependencyFolders"]
+                    or manifest.get("qualityHolds") != binding.get("qualityHolds")
+                    or manifest.get("retainedLinks") != binding.get("retainedLinks")):
+                raise UniverseError("current-state snapshot differs from its bound selection")
+            included_folders = set(binding["selectedFolders"]) | set(binding["dependencyFolders"])
+            held_folders = {row["folder"] for row in binding.get("qualityHolds", [])}
+            scored_folders = {row["folder"] for row in binding.get("rivals", [])}
+            if not held_folders <= included_folders or held_folders & scored_folders:
+                raise UniverseError("current-state quality holds are not separately included from scored rivals")
+            quality_rows = {row["source"]: row for row in binding.get("qualityEvidence", [])}
+            for seed in binding.get("seeds", []):
+                references = binding.get("seedReferences", {}).get(seed, [])
+                if not references or any(
+                    (row := quality_rows.get(source)) is None
+                    or row["folder"] != seed or row["bucket"] != "gallery"
+                    or row["referenceEligible"] is not True
+                    for source in references
+                ):
+                    raise UniverseError(f"{seed}: bound seed references are missing or ineligible")
+            metadata.load_catalog(out_root / ".likeness-library.json")
+            from . import cast_workflow
+            cast_workflow.effective_local_selection(cfg, out_root)
+            report_path = reports.joinpath(*UNIVERSE_REPORTS) / "index.html"
+            if (not report_path.is_file() or sandbox._is_reparse_point(report_path)
+                    or _sha256(report_path) != manifest.get("currentReportSHA256")):
+                results["snapshot-report:FAILED"] += 1
+                failures.append("current-state quality report is missing or differs from its bound digest")
+            for retained_link in binding.get("retainedLinks", []):
+                if not _verify_retained_link(out_root, retained_link):
+                    results["retained-link:FAILED"] += 1
+                    failures.append(f"retained-processing link failed: {retained_link.get('current')}")
+            directory_set = set(inventory["directories"])
+            roots = sorted(
+                relative for relative in directory_set
+                if pathlib.PurePosixPath(relative).parent.as_posix() not in directory_set
+            )
+            roots.extend(
+                relative for relative in inventory["files"]
+                if not any(relative.startswith(folder + "/") for folder in roots)
+            )
+            reports_relative = cw.storage_root(cfg, "reports", root=out_root).relative_to(out_root)
+            actual_inventory = _current_inventory(
+                out_root, roots, excluded=[(reports_relative / "library").as_posix()],
+            )
+            if actual_inventory != inventory:
+                results["snapshot-inventory:FAILED"] += 1
+                failures.append("current-state snapshot files differ from their bound inventory")
+            expected = {"Working/" + path: row for path, row in inventory["files"].items()}
+        else:
+            if manifest["directories"] != binding["inventory"]["directories"]:
+                raise UniverseError("snapshot directories differ from their bound inventory")
+            expected = {"Working/" + path: row for path, row in binding["inventory"]["files"].items()}
+            if "Working/.likeness-library.json" not in expected:
+                expected["Working/.likeness-library.json"] = {
+                    key: binding["catalogue"][key] for key in ("bytes", "sha256")
+                }
+        entries = manifest["files"]
+        actual = {row["path"]: {"bytes": row["bytes"], "sha256": row["sha256"]} for row in entries}
+        if len(entries) != len(actual) or actual != expected or any(
+            row["kind"] != "snapshot-file" for row in entries
+        ):
+            raise UniverseError("snapshot manifest files differ from its bound inventory")
+        for relative in manifest["directories"]:
+            path = normal_transaction.safe(out_root, relative)
+            if not path.is_dir() or sandbox._is_reparse_point(path):
+                failures.append("Working/" + relative)
+                results["snapshot-directory:FAILED"] += 1
+            else:
+                results["snapshot-directory:verified"] += 1
     for entry in manifest["files"]:
         path = base.joinpath(*pathlib.PurePosixPath(entry["path"]).parts)
         ok = path.is_file() and path.stat().st_size == entry["bytes"] and _sha256(path) == entry["sha256"]
         if ok:
             results[f"{entry['kind']}:verified"] += 1
-        elif entry["kind"] == "working-photo" and applied:
+        elif entry["kind"] == "working-photo" and applied and manifest.get("recovery") != "reset-only":
             # An applied rebase moves and renames Working photos; Universe-Source keeps the originals.
             results[f"{entry['kind']}:moved-by-applied-rebase"] += 1
         elif entry["kind"] == "working-likeness" and receipts:
@@ -1224,6 +2410,8 @@ def check(args, cfg):
         print(f"  evidence {key}: {value}")
     for path in failures[:20]:
         print(f"  FAILED {path}")
+    if failures and applied and manifest.get("recovery") == "reset-only":
+        print("  reset-only universe has no retained source copy; verify the applied rebase separately")
     if not manifest["files"] and not (out_root / "Various" / "gallery").is_dir():
         failures.append("Working/Various/gallery")
     return 1 if failures else 0
@@ -1238,7 +2426,13 @@ def _parser():
     parser.add_argument("--expand-band", choices=BANDS, default="yellow", help="hop-1 band (default yellow)")
     parser.add_argument("--hop2-band", choices=BANDS, default="green", help="hop-2 band (default green)")
     parser.add_argument("--hops", type=int, choices=(0, 1, 2), default=1)
-    parser.add_argument("--mode", choices=("blank", "named", "empty"), default="blank")
+    parser.add_argument("--mode", choices=("blank", "named", "empty", "snapshot", "current"), default="blank")
+    parser.add_argument("--snapshot-source", choices=("production", "working"),
+                        help="snapshot mode: read-only Production or main Sandbox Working")
+    parser.add_argument("--snapshot-sha256", help="snapshot mode: reviewed preview binding required for apply")
+    parser.add_argument("--current-root", help="current mode: rebased Sandbox Working (defaults to main Working)")
+    parser.add_argument("--rival-band", choices=BANDS,
+                        help="current mode: include identities reaching this score band against any seed")
     parser.add_argument("--max-photos", type=int, default=1500, help="upper bound on selected photos")
     parser.add_argument("--policy", help="likeness policy JSON (score bands, minFace)")
     parser.add_argument("--pre-receipt", help="pre-rebase applied receipt with plan.sourceRows")
@@ -1247,12 +2441,15 @@ def _parser():
     parser.add_argument("--source-cache", help="face-vector cache to read and copy")
     parser.add_argument("--face-evidence", help="face-evidence folder to copy")
     parser.add_argument("--preparation", help="sealed selected-preparation folder to reuse")
-    parser.add_argument("--preparation-sha256", default=PREPARATION_SHA256)
+    parser.add_argument("--preparation-sha256")
+    parser.add_argument("--current-preparation-sha256", help="current mode: expected applied preparation manifest SHA-256")
     parser.add_argument("--originals", action="append", help="extra original-bytes roots (Source or backup); repeatable")
     parser.add_argument("--source-folder", help="--mode empty: read-only folder whose top-level images are copied "
                                                 "into Various/gallery")
-    parser.add_argument("--source-various", help="--mode empty: read-only hand-sorted Various tree; gallery -> "
-                                                 "Various/gallery, every other <Name> -> Various/<Name>/gallery")
+    parser.add_argument("--source-various", help="--mode empty: read-only hand-sorted tree; gallery and child "
+                                                 "Various -> Various/gallery, other <Name> -> Various/<Name>/gallery")
+    parser.add_argument("--disposable-no-backup", action="store_true",
+                        help="preview/apply: do not copy Universe-Source; reset-only")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", help="preview only (the default)")
     mode.add_argument("--apply", action="store_true", help="build the universe Sandbox")
@@ -1265,18 +2462,52 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if not NAME.fullmatch(args.name):
         parser.error("--name must be letters, digits, dot, underscore or hyphen")
-    if args.mode != "empty" and not args.seed and not args.check:
-        parser.error("--seed is required unless --mode empty")
-    if args.mode == "empty" and (args.seed or args.include):
-        parser.error("--mode empty takes no --seed/--include")
+    if args.mode not in ("empty", "snapshot") and not args.seed and not args.check:
+        parser.error("--seed is required unless --mode empty or snapshot")
+    if args.mode in ("empty", "snapshot") and (args.seed or args.include):
+        parser.error("--mode empty or snapshot takes no --seed/--include")
+    if args.mode == "snapshot" and not args.check and not args.snapshot_source:
+        parser.error("--mode snapshot requires --snapshot-source")
+    if args.mode not in ("snapshot", "current") and (args.snapshot_source or args.snapshot_sha256):
+        parser.error("--snapshot-source and --snapshot-sha256 require --mode snapshot")
+    if args.mode == "current" and args.snapshot_source:
+        parser.error("--snapshot-source is not used by current-state snapshots")
+    if args.mode != "current" and (
+        args.current_root or args.current_preparation_sha256 or args.rival_band is not None
+    ):
+        parser.error("--current-root, --current-preparation-sha256 and --rival-band require --mode current")
+    if args.mode == "current" and args.rival_band is None:
+        args.rival_band = "green"
+    if args.mode == "snapshot" and not args.check and not args.disposable_no_backup:
+        parser.error("--mode snapshot requires --disposable-no-backup (reset-only)")
+    if args.mode == "snapshot" and args.apply and not re.fullmatch(r"[0-9a-f]{64}", args.snapshot_sha256 or ""):
+        parser.error("--mode snapshot --apply requires the reviewed --snapshot-sha256")
+    if args.mode == "current" and args.apply and not re.fullmatch(r"[0-9a-f]{64}", args.snapshot_sha256 or ""):
+        parser.error("--mode current --apply requires the reviewed --snapshot-sha256")
+    if args.mode == "snapshot" and any((
+        args.pre_receipt, args.current_receipt, args.current_review, args.source_cache,
+        args.face_evidence, args.preparation, args.originals,
+    )):
+        parser.error("--mode snapshot does not take selected-universe evidence options")
+    if args.mode == "current" and (args.include or args.pre_receipt or args.originals or args.disposable_no_backup):
+        parser.error("--mode current takes --seed but not --include, --pre-receipt, --originals or "
+                     "--disposable-no-backup")
+    if args.mode != "current" and args.current_preparation_sha256:
+        parser.error("--current-preparation-sha256 requires --mode current")
+    if args.mode == "current" and args.preparation_sha256:
+        parser.error("--preparation-sha256 is for pre-rebase selection; use --current-preparation-sha256")
     if args.source_folder and args.mode != "empty":
         parser.error("--source-folder requires --mode empty")
     if args.source_various and args.mode != "empty":
         parser.error("--source-various requires --mode empty")
     if args.source_folder and args.source_various:
         parser.error("use either --source-folder or --source-various")
+    if args.disposable_no_backup and args.check:
+        parser.error("--disposable-no-backup is only for preview or apply")
     if args.max_photos < 1:
         parser.error("--max-photos must be positive")
+    if args.preparation_sha256 is None:
+        args.preparation_sha256 = PREPARATION_SHA256
     if not re.fullmatch(r"[0-9a-f]{64}", args.preparation_sha256.lower()):
         parser.error("--preparation-sha256 must be 64 hex digits")
     args.preparation_sha256 = args.preparation_sha256.lower()

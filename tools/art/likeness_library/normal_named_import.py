@@ -1,5 +1,6 @@
 """Sandbox evidence and guarded FAST publication for selected trusted folders."""
 import argparse
+import functools
 import importlib.metadata
 import json
 import os
@@ -13,6 +14,17 @@ from . import normal_finish, normal_products, normal_transaction, reconciliation
 from .policy import effective_settings, load_policy
 
 MEASUREMENT_CHECKPOINT_INTERVAL = 128
+
+
+def _general_domain(function):
+    @functools.wraps(function)
+    def scoped(*args, api, **kwargs):
+        token = api.domains.CURRENT.set("general")
+        try:
+            return function(*args, api=api, **kwargs)
+        finally:
+            api.domains.CURRENT.reset(token)
+    return scoped
 
 
 def _identity_folders(root, cfg, api):
@@ -79,15 +91,12 @@ def _selected_measurement(data):
     )
 
 
+@_general_domain
 def _preview_once(root, names, *, api, cache_path=None, policy_path=None, include_runtime=False,
                   archive_run_id="selected-evidence", refresh_missing=False, _measurements_only=False,
                   _inventory_only=False, _checkpoint=None, _native_paths=None, _cache=None,
                   _basic_remainder_split=False, cast_choices=(), review_choices=(), _formation_overrides=None):
     """Assess current members without preparing, publishing, or narrowing rival evidence."""
-    raise RuntimeError(
-        "Old likeness processing is disabled; the new likeness_pipeline tool is not yet available. "
-        "See docs/design/likeness-processing.md."
-    )
     root = pathlib.Path(root).resolve()
     if not names:
         raise ValueError("selected named recovery requires at least one explicit folder name")
@@ -794,10 +803,6 @@ def preview(root, names, *, api, cache_path=None, policy_path=None, include_runt
             archive_run_id="selected-evidence", refresh_missing=False, _measurements_only=False,
             _inventory_only=False, _checkpoint=None, _native_paths=None, _cache=None,
             _basic_remainder_split=False, cast_choices=(), review_choices=()):
-    raise RuntimeError(
-        "Old likeness processing is disabled; the new likeness_pipeline tool is not yet available. "
-        "See docs/design/likeness-processing.md."
-    )
     options = dict(
         api=api, cache_path=cache_path, policy_path=policy_path, archive_run_id=archive_run_id,
         refresh_missing=refresh_missing, _measurements_only=_measurements_only,
@@ -821,13 +826,10 @@ def preview(root, names, *, api, cache_path=None, policy_path=None, include_runt
     return (report, runtime) if include_runtime else report
 
 
+@_general_domain
 def measurement_inventory(root, names, *, api, cache_path=None, policy_path=None, cast_choices=(),
                           _refresh_missing=False):
     """Preview the exact source scope of the separate measurement operation."""
-    raise RuntimeError(
-        "Old likeness processing is disabled; the new likeness_pipeline tool is not yet available. "
-        "See docs/design/likeness-processing.md."
-    )
     root = pathlib.Path(root).resolve()
     if not sandbox.is_sandbox_working_path(root):
         raise ValueError("selected named measurements require Sandbox Working")
@@ -944,13 +946,10 @@ def _write_measurement_cache(root, path, value):
             os.unlink(temporary)
 
 
+@_general_domain
 def prepare_measurements(root, names, run_id, *, api, cache_path=None, policy_path=None, resume=False,
                          cast_choices=()):
     """Write a separate Sandbox evidence cache; do not modify the source cache or photos."""
-    raise RuntimeError(
-        "Old likeness processing is disabled; the new likeness_pipeline tool is not yet available. "
-        "See docs/design/likeness-processing.md."
-    )
     root = pathlib.Path(root).resolve()
     if not sandbox.is_sandbox_working_path(root):
         raise ValueError("selected named measurements require Sandbox Working")
@@ -1016,12 +1015,9 @@ def prepare_measurements(root, names, run_id, *, api, cache_path=None, policy_pa
     return output, report, runtime["refreshedMeasurements"]
 
 
+@_general_domain
 def check_measurements(root, run_id, *, api, policy_path=None):
     """Recheck measurement bindings without inference or writes."""
-    raise RuntimeError(
-        "Old likeness processing is disabled; the new likeness_pipeline tool is not yet available. "
-        "See docs/design/likeness-processing.md."
-    )
     root = pathlib.Path(root).resolve()
     if not sandbox.is_sandbox_working_path(root):
         raise ValueError("selected named measurements require Sandbox Working")
@@ -1069,12 +1065,9 @@ def _paths(root, cfg, api, run_id):
     return preview_path, run, receipt
 
 
+@_general_domain
 def bind_preview(root, names, run_id, *, api, cache_path=None, policy_path=None, profile="fast", resume=False,
                  disposable_no_backup=False, cast_choices=(), review_choices=()):
-    raise RuntimeError(
-        "Old likeness processing is disabled; the new likeness_pipeline tool is not yet available. "
-        "See docs/design/likeness-processing.md."
-    )
     root = pathlib.Path(root).resolve()
     if not sandbox.is_sandbox_working_path(root):
         raise ValueError("selected named recovery requires Sandbox Working")
@@ -1206,12 +1199,9 @@ def bind_preview(root, names, run_id, *, api, cache_path=None, policy_path=None,
     return path, report
 
 
+@_general_domain
 def apply(root, names, run_id, *, api, cache_path=None, policy_path=None, sandbox_override=False, profile="fast",
           disposable_no_backup=False, cast_choices=(), review_choices=()):
-    raise RuntimeError(
-        "Old likeness processing is disabled; the new likeness_pipeline tool is not yet available. "
-        "See docs/design/likeness-processing.md."
-    )
     root = pathlib.Path(root).resolve()
     if not sandbox.is_sandbox_working_path(root):
         raise ValueError("selected named recovery requires Sandbox Working")
@@ -1421,11 +1411,8 @@ def apply(root, names, run_id, *, api, cache_path=None, policy_path=None, sandbo
     return receipt
 
 
+@_general_domain
 def check_or_recover(root, run_id, *, api, policy_path=None, recover=False, recover_apply=False, profile=None):
-    raise RuntimeError(
-        "Old likeness processing is disabled; the new likeness_pipeline tool is not yet available. "
-        "See docs/design/likeness-processing.md."
-    )
     root = pathlib.Path(root).resolve()
     if not sandbox.is_sandbox_working_path(root):
         raise ValueError("selected named recovery requires Sandbox Working")

@@ -13,7 +13,6 @@ import numpy as np
 
 import comfy_workflows as cw
 import originals
-from face_detection import HUMAN_BEST, HUMAN_MIN, human_rows
 from likeness_library import domains
 from likeness_library.scoring import nz
 from likeness_library.policy import effective_settings
@@ -23,6 +22,7 @@ MODEL_URLS = {
     "face_detection_yunet_2023mar.onnx": "https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx",
     "face_recognition_sface_2021dec.onnx": "https://github.com/opencv/opencv_zoo/raw/main/models/face_recognition_sface/face_recognition_sface_2021dec.onnx",
 }
+HUMAN_BEST, HUMAN_MIN = 0.9, 0.85
 SETTINGS = effective_settings({})
 
 
@@ -89,10 +89,6 @@ class Embedder:
         return provenance, identity
 
     def load(self):
-        raise RuntimeError(
-            "Old likeness processing is disabled; the new likeness_pipeline tool "
-            "is not yet available. See docs/design/likeness-processing.md."
-        )
         import cv2
 
         models = self.model_root / "models"
@@ -123,10 +119,6 @@ class Embedder:
             raise ValueError(f"cannot initialize local YuNet/SFace models: {error}") from error
 
     def __call__(self, path):
-        raise RuntimeError(
-            "Old likeness processing is disabled; the new likeness_pipeline tool "
-            "is not yet available. See docs/design/likeness-processing.md."
-        )
         import cv2
 
         if self.det is None:
@@ -281,10 +273,6 @@ class Embedder:
 
     def faces(self, image):
         """Return human and non-human face boxes in the source image's pixels."""
-        raise RuntimeError(
-            "Old likeness processing is disabled; the new likeness_pipeline tool "
-            "is not yet available. See docs/design/likeness-processing.md."
-        )
         import cv2
 
         if self.det is None:
@@ -314,6 +302,11 @@ class Embedder:
             )
 
         return boxes(humans), boxes([row for row in rows if not any(row is human for human in humans)])
+
+
+def human_rows(rows):
+    best = max(float(row[-1]) for row in rows)
+    return [row for row in rows if float(row[-1]) >= HUMAN_MIN] if best >= HUMAN_BEST else list(rows)
 
 
 class Cache:

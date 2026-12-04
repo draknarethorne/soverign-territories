@@ -63,6 +63,7 @@ def _bind_first_moves(root, reports, run, publication, *, successor=None):
         return path.read_bytes() if successor is None else successor.required(path)
 
     journal = json.loads(read(journal_path))
+    normal_transaction.require_recovery_snapshot(journal, f"{run}: release lineage")
     backup = pathlib.Path(journal["backup"]).resolve()
     if root not in backup.parents:
         raise ValueError(f"{run}: recovery snapshot outside Sandbox")
@@ -127,6 +128,7 @@ def _corrected(root, receipt, records, expected_cohort, *, retirement_view=None)
     if (journal.get("runId") != saved.get("runId") or journal.get("bindings") != saved.get("bindings")
             or journal.get("externalAfter") or journal.get("pendingFinalizer")):
         raise ValueError("corrected rebase journal is not bound to its receipt")
+    normal_transaction.require_recovery_snapshot(journal, "corrected rebase lineage")
     backup = pathlib.Path(journal["backup"]).absolute()
     normal_recap._under(root, backup)
     manifest = normal_recap._under(root, backup / "manifest.json")

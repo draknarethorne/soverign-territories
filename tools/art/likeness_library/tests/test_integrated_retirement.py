@@ -348,7 +348,7 @@ class IntakeRetirementTests(unittest.TestCase):
             dict(report), [{}], [photo], SimpleNamespace(photos=[]), catalog, {}, load_policy(), cache,
         )
 
-        def backup(_root, *, apply, scoped_sources):
+        def backup(_root, *, apply, scoped_sources, omit_scoped_derivatives):
             folder = self.root / "_backup" / "proof"
             folder.mkdir(parents=True)
             entries = []

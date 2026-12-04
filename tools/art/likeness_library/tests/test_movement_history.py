@@ -97,6 +97,17 @@ class MovementHistoryTests(unittest.TestCase):
             return history.publish(self.root, self.receipt, self.audit, self.review_dir,
                                    runs or ["first", "second"], "_reports", "history1", **kwargs)
 
+    def test_release_history_refuses_reset_only_journal(self):
+        journal = self.root / "_reports" / "runs" / "first" / "publication-journal.json"
+        journal.write_text(json.dumps({
+            "kind": "normal-publication", "status": "applied", "root": str(self.root),
+            "runId": "first", "recovery": "reset-only",
+        }), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "requires recovery bytes.*reset-only"):
+            REAL_BIND_FIRST(self.root, "_reports", "first", {"moves": []})
+        with self.assertRaisesRegex(ValueError, "requires recovery bytes.*reset-only"):
+            REAL_CHAIN(self.root, "_reports", "first", [])
+
     def test_preview_write_repeat_check_and_missing_image_states(self):
         out = self.root / "_reports" / "library" / "movement-history" / "history1" / "index.html"
         self.publish()

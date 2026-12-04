@@ -666,7 +666,7 @@ consume the same accepted generated recipes.
 - [ ] **P2 either** P9 Refresh tutorials, art structure/template references,
   help and selected downstream input roles. Confirm whether old alternate
   Prime-B work is fully obsolete; do not silently replace old input picks.
-- [ ] **P3 you** P10 Archive the manual source directory only after every
+- [ ] **P3 you** P22 Archive the manual source directory only after every
   selected statement is verified incorporated or explicitly retained/deferred,
   and the user confirms the working batch is no longer needed.
 
@@ -688,7 +688,7 @@ Transferred tasks remain unfinished unless explicitly superseded below.
 | Oct 12 standards S1, S2, S3 | P3/P7: written standard, template/skin/inheritance audit and user batch choice |
 | Oct 12 standards S4, S7, S8 | P5/P6/P7: small approved tested batches and byte preservation |
 | Oct 12 standards S5, S6, S9 | P3/P7: selected vocabulary mapping and recurring audit |
-| Oct 15 six open items, in order | P1, P2/P3, P5-P7, layout L10 + tooling D10, P10, P3 |
+| Oct 15 six open items, in order | P1, P2/P3, P5-P7, layout L10 + tooling D10, P22 (manual-source retirement; formerly P10), P3 |
 
 Prior exact user discussions and historical execution logs remain preserved
 in their retired source records. All current constraints and unfinished

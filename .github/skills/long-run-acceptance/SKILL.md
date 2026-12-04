@@ -16,6 +16,14 @@ input IDs, allowed fixes/restarts and commit/push authority. Keep human
 identity/quality approval and Production/shared-workspace publication separate.
 Read [launcher help](../../../bin/help.cmd); reuse supported commands.
 
+For explicitly disposable Sandbox/universe experiments, prefer a supported
+no-backup mode when rollback or backup testing is not needed. Record its
+reset-only limitation and preserve source inputs, required receipts and GUI
+dependencies. Not every workflow supports this mode: never bypass required
+backup or rollback checks, and keep Production and reusable baselines separate.
+The requested broader no-backup and generated-derivative exclusion work
+remains tracked in the [universe plan](../../../docs/plans/2026-11-22-identity-universe-sandbox.md).
+
 When the user authorizes a Sandbox apply, proceed with a bounded test and
 verify the actual result afterward; unavailable Production or other-machine
 evidence need not block an isolated Sandbox experiment. State what is not

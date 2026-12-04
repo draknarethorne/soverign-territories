@@ -30,6 +30,7 @@ REPORT_IMPLEMENTATION = (
         "review_gallery.py", "preparation_provenance.py", "preparation_history.py",
         "retained_preparation.py", "verification_reads.py", "derivatives.py", "fast_preparation.py",
         "gallery_chrome.py", "group_views.py", "report_assets.py", "policy.py", "engine.py", "scoring.py",
+        "cast_workflow.py", "domains.py",
         "fictional_relationships.py", "fictional_relationships.js",
         "thumbnails.py", "identity_names.py", "metadata.py", "audit.py", "rejections.py",
     )),
@@ -123,6 +124,17 @@ def reports_pending(root, library, cache_path, policy_path, output):
     return pending
 
 
+def record_report_state(root, library, cache_path, policy_path, output):
+    output = pathlib.Path(output)
+    state = {"inputs": report_state(root, library, cache_path, policy_path),
+             "reports": {name: derivatives.digest(output / name)
+                         for name in ("people_gallery_review.html", "people_gallery.html")}}
+    state_path = output / ".gallery-maintenance-report-state.json"
+    stage = state_path.with_suffix(".json.pending")
+    stage.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+    os.replace(stage, state_path)
+
+
 def refresh_reports(root, library, cache_path, policy_path, output):
     from likeness_library import domains, preparation_provenance, review_gallery
     import people_gallery
@@ -141,13 +153,7 @@ def refresh_reports(root, library, cache_path, policy_path, output):
             for generate, kwargs in ((review_gallery.main, {"embed": cache_only}), (people_gallery.main, {})):
                 if generate(shared, context=context, provenance=provenance, **kwargs):
                     raise ValueError("gallery report refresh failed")
-    state = {"inputs": report_state(root, library, cache_path, policy_path),
-             "reports": {name: derivatives.digest(output / name)
-                         for name in ("people_gallery_review.html", "people_gallery.html")}}
-    state_path = output / ".gallery-maintenance-report-state.json"
-    stage = state_path.with_suffix(".json.pending")
-    stage.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
-    os.replace(stage, state_path)
+    record_report_state(root, library, cache_path, policy_path, output)
 
 
 def run(args, cfg):

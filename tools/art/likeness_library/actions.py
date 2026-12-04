@@ -274,14 +274,14 @@ def plan_workflow_photo_retarget(workflow, before, after):
     return planned, sorted(changed)
 
 
-def workflow_replacement_bindings(cfg, photo_id, hero, replacement_name):
+def workflow_replacement_bindings(cfg, photo_id, hero, replacement_name, *, allow_same_photo=False):
     """Plan configured selection changes only; do not modify workflows or configuration."""
     if (not isinstance(hero, str) or not hero or not isinstance(replacement_name, str)
             or not replacement_name or "/" in replacement_name or "\\" in replacement_name
             or ":" in replacement_name):
         raise ValueError("workflow replacement requires an owner and a simple image filename")
     replacement_id = metadata.photo_id_from_name(replacement_name)
-    if not photo_id or not replacement_id or replacement_id == photo_id:
+    if not photo_id or not replacement_id or (replacement_id == photo_id and not allow_same_photo):
         raise ValueError("workflow replacement requires distinct, identifiable photo IDs")
     bindings = selected_photo_bindings(cfg)
     if any(item["photoId"] is None and item["hero"].casefold() == hero.casefold() for item in bindings):
@@ -312,7 +312,11 @@ def _require_configured_work_root(root, cfg):
 
 def validate_manifest(document, root, catalog, pool_folder="Prospects/Various", chosen_ids=(), cfg=None):
     """Return structural/current-library errors and safe preview records; perform no writes."""
+    from likeness_library import cast_workflow
+
     root = pathlib.Path(root).resolve()
+    cfg = cast_workflow.effective_for_root(cfg or {}, root)
+    chosen_ids = set(chosen_ids) | selected_photo_ids(cfg)
     schema = json.loads(MANIFEST_SCHEMA.read_text(encoding="utf-8"))
     validator = Draft7Validator(schema, format_checker=FormatChecker())
     errors = [
@@ -1017,10 +1021,12 @@ def _undo_retained(root, batch, reverse_plans, cfg=None):
 
 def apply_actions(document, root, catalog, cfg, pool_folder, *, backup_fn=None, save_fn=None, scoped_rename=False):
     """Back up, revalidate, apply staged actions transactionally, and save an audit history."""
+    from likeness_library import cast_workflow
+
     root = pathlib.Path(root).resolve()
     if any(action["type"] in WORKFLOW_ACTIONS for action in document["actions"]):
         _require_configured_work_root(root, cfg)
-    chosen_ids = selected_photo_ids(cfg)
+    chosen_ids = selected_photo_ids(cast_workflow.effective_for_root(cfg, root))
     errors, plans = validate_manifest(document, root, catalog, pool_folder, chosen_ids, cfg)
     if errors:
         raise ValueError("cannot apply invalid manifest:\n  " + "\n  ".join(errors))
@@ -1143,6 +1149,10 @@ def _safe_relative_path(root, relative):
 
 def plan_undo(catalog, root, batch_id=None, chosen_ids=(), cfg=None):
     """Plan undo of the newest non-undone action batch and detect later state changes."""
+    from likeness_library import cast_workflow
+
+    cfg = cast_workflow.effective_for_root(cfg or {}, root)
+    chosen_ids = set(chosen_ids) | selected_photo_ids(cfg)
     action_records = catalog["actions"]
     undone = {
         action["undoes"]
@@ -1299,8 +1309,10 @@ def plan_undo(catalog, root, batch_id=None, chosen_ids=(), cfg=None):
 
 def undo_actions(catalog, root, cfg, pool_folder, *, batch_id=None, backup_fn=None, save_fn=None):
     """Back up and transactionally undo the newest action batch."""
+    from likeness_library import cast_workflow
+
     root = pathlib.Path(root).resolve()
-    chosen_ids = selected_photo_ids(cfg)
+    chosen_ids = selected_photo_ids(cast_workflow.effective_for_root(cfg, root))
     errors, selected_batch, reverse_plans = plan_undo(catalog, root, batch_id, chosen_ids, cfg)
     if errors:
         raise ValueError("cannot undo action batch:\n  " + "\n  ".join(errors))
@@ -1453,11 +1465,6 @@ def main(argv=None):
     undo_parser.add_argument("--apply", action="store_true", help="create a verified backup and undo the batch")
     args = parser.parse_args(argv)
 
-    if args.command == "quality":
-        print("Old likeness processing is disabled; the new likeness_pipeline tool is not yet available. "
-              "See docs/design/likeness-processing.md.", file=sys.stderr)
-        return 1
-
     try:
         cfg = likeness.cw.load_cfg()
         if args.command == "quality":
@@ -1475,8 +1482,10 @@ def main(argv=None):
         catalog = metadata.load_catalog(catalog_path)
         save_catalog = lambda data: metadata.save_catalog(data, catalog_path)
         pool_folder = likeness.pool_home(likeness.settings(cfg))
+        from likeness_library import cast_workflow
+
+        chosen_ids = selected_photo_ids(cast_workflow.effective_for_root(cfg, root))
         if args.command == "undo":
-            chosen_ids = selected_photo_ids(cfg)
             errors, batch_id, undo_plans = plan_undo(
                 catalog, root, args.batch_id, chosen_ids, cfg
             )
@@ -1512,7 +1521,7 @@ def main(argv=None):
 
         manifest = load_manifest(args.manifest)
         errors, plans = validate_manifest(
-            manifest, root, catalog, pool_folder, selected_photo_ids(cfg), cfg
+            manifest, root, catalog, pool_folder, chosen_ids, cfg
         )
     except (OSError, json.JSONDecodeError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)

@@ -9,13 +9,12 @@ automation and supersedes earlier audit-only lower-tier restrictions.
 
 ## Current precedence over historical proposals
 
-- The Nov 21 user-selected red-member cleanup permits overriding membership
-  protections, including workflow selection, for qualifying red members in
-  that future scoped run. It does not erase source/history, dispense with a
-  safe workflow replacement transaction, or change ordinary processing.
-  See the [focused plan](../plans/2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning);
-  the later Nov 21 request authorizes a validated Sandbox apply, not
-  Production changes; the release is not yet implemented.
+- The Nov 21 red-member cleanup and its scoped protection override are
+  [historical Sandbox evidence](../plans/_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning),
+  not current normal-flow authority. The
+  [latest processing precedence](likeness-processing-contract.md#latest-precedence-and-ownership)
+  selects durable trusted protection and a nonmoving audit; neither that
+  evidence nor the new target authorizes Production changes.
 - The versioned manifest uses the unified `actions` array. Earlier separate
   person-action delivery sketches are not a second payload contract.
 - The tracked production catalogue and isolated sandbox-local catalogue
@@ -94,8 +93,8 @@ current owners must establish present acceptance separately.
 | Keep versus identify | A photo may be protected because the user likes it without contributing to the identity core. A trusted identity photo may be an anchor without being a preferred art or workflow photo. |
 | Angels and Sisters | Protect their galleries from automatic outlier movement. A user can explicitly send an individual photo to Review; any cast-wide force/rebaseline behavior requires a deliberate opt-in and preview. |
 | Prospects | Use the Oct 21 tier-aware action policy: eligible unprotected identities may attach, merge/split and reclassify automatically under validated rules. Selective Review is for uncertainty, not a mandatory intermediate for every lower-tier action. |
-| Potentials | Preserve valid pairs and unmatched singletons, keep them matchable, and allow configured organic growth. Group formation is separate from minimum evidence for destructive cleanup. The older minimum-three clustering gate is not a goal. |
-| Review and incoming photos | Reconcile both in the same maintenance run. A bounded follow-up audit may use new clusters to resolve remaining same-run candidates, so they do not require a second user-triggered run. |
+| Potentials | The later [processing contract](likeness-processing-contract.md#latest-precedence-and-ownership) selects at least three usable photos to form a new Potential. Unmatched singles and sub-minimum candidates wait individually in `Various/review`; action-support thresholds remain separate. Existing named or protected identities are not silently migrated. |
+| Review and incoming photos | Process new arrivals and any Review photos explicitly returned or selected for intake through the shared matching rules. Do not automatically reintake every existing Review hold. |
 | Historical cast-audit priority (Oct 20) | The report-only cast audit was a diagnostic milestone, not a permanent prohibition on tier-aware automation. Current work belongs to the engine acceptance plan; selective cast Review never silently admits candidates to cast Gallery/core. Preserve former-identity history and do not classify from raw counts alone. |
 | Retirement | Distinguish retiring one unusable photo from retiring an entire person. Photo retirement is a recoverable archive that does not re-enter matching; person retirement uses the existing command to return that person's photos to `Various` for normal reprocessing. Whole-folder archival remains a separately labeled operation. |
 | User interface | Keep People Gallery as a concise overview and a separate review/maintenance gallery for large folders, scores and staged actions. The browser is a staging/export surface, never a direct filesystem writer. Photo and person changes use typed entries in the versioned manifest's unified `actions` array; the CLI validates, previews, backs up, applies and supports undo. The old separate `personActions` sketch is superseded. |

@@ -8,6 +8,7 @@ import os
 import pathlib
 import runpy
 import subprocess
+import sys
 import tempfile
 import unittest
 from types import SimpleNamespace
@@ -17,10 +18,99 @@ import numpy as np
 from PIL import Image
 
 from tools.art import machine_tuning, originals
-from tools.art.likeness_library import metadata, normal_products, normal_rebase
+from tools.art.likeness_library import metadata, named_intake, normal_products, normal_rebase
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]
+
+
+class TrustedReclaimTests(unittest.TestCase):
+    def setUp(self):
+        self.old = "person_" + "a" * 32
+        self.target = "person_" + "b" * 32
+        self.catalog = {
+            "schemaVersion": 1, "actions": [], "photos": {},
+            "people": {
+                self.old: {"id": self.old, "folder": "Potentials/Old", "displayName": "Old",
+                           "folderHistory": [], "identityAnchors": []},
+                self.target: {"id": self.target, "folder": "Prospects/Trusted", "displayName": "Trusted",
+                              "folderHistory": [], "identityAnchors": []},
+            },
+        }
+        self.first = "Potentials/Old/gallery/old_image_1.jpg"
+        self.second = "Potentials/Old/review/old_image_2.jpg"
+        self.incoming = "Various/Trusted/gallery/facebook_1_2.jpg"
+        self.moves = [
+            {"source": self.first, "destination": "Prospects/Trusted/gallery/trusted_image_1.jpg",
+             "photoId": "photo:image_1", "normalAdmission": True},
+            {"source": self.incoming, "destination": "Prospects/Trusted/gallery/trusted_image_2.jpg",
+             "photoId": "photo:image_2", "sha256": "a" * 64,
+             "normalAdmission": True, "trustedNamedIntake": True},
+        ]
+        self.archives = {self.second: {
+            "source": self.second, "destination": "_duplicates/old_image_2.jpg",
+            "selectedSource": self.incoming, "photoId": "photo:image_2", "sha256": "a" * 64,
+        }}
+        self.retired = [{"source": "Potentials/Old", "photos": [
+            {"source": self.first, "destination": self.moves[0]["destination"]},
+            {"source": self.second, "destination": self.archives[self.second]["destination"]},
+        ]}]
+        self.bindings = {"Trusted": "Prospects/Trusted"}
+
+    def plan(self):
+        return named_intake.plan_complete_reclaims(
+            self.retired, self.moves, self.archives, self.bindings, self.catalog,
+        )
+
+    def test_complete_reclaim_includes_old_review_and_trusted_archive(self):
+        result = self.plan()
+        self.assertEqual(result["held"], [])
+        self.assertEqual(result["complete"], [{
+            "sourceFolder": "Potentials/Old", "sourcePersonId": self.old,
+            "destinationFolder": "Prospects/Trusted",
+            "photoIds": ["photo:image_1", "photo:image_2"],
+        }])
+
+    def test_partial_split_or_tentative_recovery_does_not_merge_old_identity(self):
+        self.retired.clear()
+        self.assertEqual(self.plan()["complete"], [])
+        self.setUp()
+        self.moves[0]["destination"] = "Models/Other/gallery/other_image_1.jpg"
+        result = self.plan()
+        self.assertEqual(result["complete"], [])
+        self.assertTrue(result["held"])
+        self.setUp()
+        self.moves[0]["destination"] = "Prospects/Trusted/review/trusted_image_1.jpg"
+        result = self.plan()
+        self.assertEqual(result["complete"], [])
+        self.assertTrue(result["held"])
+
+    def test_different_bytes_under_same_id_do_not_prove_complete_reclaim(self):
+        self.archives[self.second]["sha256"] = "b" * 64
+        result = self.plan()
+        self.assertEqual(result["complete"], [])
+        self.assertTrue(result["held"])
+
+    def test_complete_reclaim_preserves_old_record_and_membership_lineage(self):
+        result = self.plan()["complete"]
+        for photo_id in ("photo:image_1", "photo:image_2"):
+            self.catalog["photos"][photo_id] = {
+                "contentSha256": "a" * 64, "protected": False,
+                "membership": {"personId": self.target, "groupId": None, "status": "supported",
+                               "coreUse": False, "reason": "fixture", "referenceVersion": "1" * 64},
+            }
+        named_intake.apply_complete_reclaims(self.catalog, result)
+        self.assertEqual(self.catalog["people"][self.old]["mergedInto"], self.target)
+        self.assertEqual(self.catalog["people"][self.old]["displayName"], "Old")
+        for photo in self.catalog["photos"].values():
+            self.assertIn(self.old, photo["membership"]["sourcePersonIds"])
+        metadata.validate_catalog(self.catalog)
+
+    def test_protected_or_referenced_old_identity_is_held(self):
+        self.catalog["people"][self.old]["protected"] = True
+        result = self.plan()
+        self.assertEqual(result["complete"], [])
+        self.assertIn("protected", result["held"][0]["reason"])
 
 
 class ReleasedPhotoBindingsTests(unittest.TestCase):
@@ -197,6 +287,1567 @@ class NormalRebaseTests(unittest.TestCase):
         path.write_bytes(data)
         return path
 
+    def test_new_named_formation_accepts_empty_derivative_shell_but_not_files(self):
+        shell = self.root / "Potentials" / "Nadia"
+        for folder in ("gallery", "review", "944x1104/full", "944x1104/head", "944x1104/chest"):
+            (shell / pathlib.PurePosixPath(folder)).mkdir(parents=True)
+        args = (
+            self.root, self.empty_catalog(), {"Nadia": "Potentials/Nadia"}, [], [], {},
+            {"categoryAssignmentRules": [{"category": "Potentials", "minimumUsablePhotos": 3}]},
+            lambda _photo, _source: {}, {},
+        )
+        self.assertIsNone(named_intake.new_named_formation(*args)["Nadia"]["category"])
+        (shell / "944x1104" / "head" / "unresolved.png").write_bytes(b"unresolved")
+        with self.assertRaisesRegex(ValueError, "lacks identity evidence"):
+            named_intake.new_named_formation(*args)
+
+    def link_directory(self, link, destination):
+        try:
+            link.symlink_to(destination, target_is_directory=True)
+        except OSError as exc:
+            if os.name != "nt":
+                self.skipTest(f"directory symlinks unavailable: {exc}")
+            result = subprocess.run(
+                [os.environ["COMSPEC"], "/c", "mklink", "/J", str(link), str(destination)],
+                capture_output=True, text=True,
+            )
+            if result.returncode:
+                self.skipTest(f"directory links unavailable: {result.stderr or result.stdout}")
+
+    def test_selected_recovery_rejects_linked_run_directory(self):
+        from tools.art.likeness_library import normal_named_import
+
+        reports = self.root / "_reports"
+        reports.mkdir()
+        destination = self.root / "other"
+        destination.mkdir()
+        self.link_directory(reports / "runs", destination)
+        api = SimpleNamespace(cw=SimpleNamespace(storage_root=lambda *_args, **_kwargs: reports))
+        with self.assertRaisesRegex(ValueError, "linked/escaping"):
+            normal_named_import._paths(self.root, {}, api, "run1")
+        self.assertEqual(list(destination.iterdir()), [])
+
+    def test_selected_recovery_rejects_linked_journal(self):
+        from tools.art.likeness_library import normal_named_import
+
+        reports = self.root / "_reports"
+        run = reports / "runs" / "normal-named-intake-run1"
+        run.mkdir(parents=True)
+        destination = self.root / "other"
+        destination.mkdir()
+        self.link_directory(run / "publication-journal.json", destination)
+        api = SimpleNamespace(
+            cw=SimpleNamespace(storage_root=lambda *_args, **_kwargs: reports),
+            configuration=lambda: {},
+            domains=SimpleNamespace(CURRENT=contextvars.ContextVar("test-domain", default="general")),
+        )
+        with mock.patch.object(normal_named_import.sandbox, "is_sandbox_working_path", return_value=True):
+            with self.assertRaisesRegex(ValueError, "linked/escaping"):
+                normal_named_import.check_or_recover(self.root, "run1", api=api, recover=True, recover_apply=True)
+        self.assertEqual(list(destination.iterdir()), [])
+
+    def test_measurement_checkpoint_survives_abrupt_interruption(self):
+        from tools.art.likeness_library import normal_named_import
+
+        checkpoint = {
+            "path": self.root / "reports" / "checkpoint.json", "runId": "run1",
+            "scope": {"root": str(self.root)},
+        }
+        cache = SimpleNamespace(stat={}, emb={"old": {"faces": 0}}, centering_mean=[0.0],
+                                centering_domain="general")
+        normal_named_import._write_measurement_checkpoint(self.root, checkpoint, cache, ["old"])
+        original = checkpoint["path"].read_bytes()
+        script = """
+import os, pathlib, sys
+from types import SimpleNamespace
+from unittest import mock
+from tools.art.likeness_library import normal_named_import
+root = pathlib.Path(sys.argv[1])
+checkpoint = {"path": root / "reports" / "checkpoint.json", "runId": "run1", "scope": {"root": str(root)}}
+cache = SimpleNamespace(stat={}, emb={"new": {"faces": 0}}, centering_mean=[0.0], centering_domain="general")
+with mock.patch.object(normal_named_import.os, "replace", side_effect=lambda *_args: os._exit(23)):
+    normal_named_import._write_measurement_checkpoint(root, checkpoint, cache, ["new"])
+"""
+        result = subprocess.run([sys.executable, "-c", script, str(self.root)], cwd=ROOT, capture_output=True)
+        self.assertEqual(result.returncode, 23)
+        self.assertEqual(checkpoint["path"].read_bytes(), original)
+        self.assertEqual(len(list(checkpoint["path"].parent.glob("checkpoint.json.*.partial"))), 1)
+
+    def test_measurement_cache_is_atomic_and_never_overwrites(self):
+        from tools.art.likeness_library import normal_named_import
+
+        target = self.root / "reports" / "measurements.json"
+        script = """
+import os, pathlib, sys
+from unittest import mock
+from tools.art.likeness_library import normal_named_import
+root = pathlib.Path(sys.argv[1])
+method = "rename" if os.name == "nt" else "link"
+with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args: os._exit(23)):
+    normal_named_import._write_measurement_cache(root, root / "reports" / "measurements.json", {"ok": True})
+"""
+        result = subprocess.run([sys.executable, "-c", script, str(self.root)], cwd=ROOT, capture_output=True)
+        self.assertEqual(result.returncode, 23)
+        self.assertFalse(target.exists())
+        self.assertEqual(len(list(target.parent.glob("measurements.json.*.partial"))), 1)
+        normal_named_import._write_measurement_cache(self.root, target, {"ok": True})
+        original = target.read_bytes()
+        with self.assertRaisesRegex(ValueError, "already exists"):
+            normal_named_import._write_measurement_cache(self.root, target, {"ok": False})
+        self.assertEqual(target.read_bytes(), original)
+
+    def test_pending_named_sources_block_rebase_before_any_processing(self):
+        source = self.photo("Various/Sydney Sky/gallery/facebook_123_456.jpg", b"trusted original")
+        for apply in (False, True):
+            with self.subTest(apply=apply):
+                api = mock.Mock()
+                with self.assertRaisesRegex(ValueError, "pending named folders: Various/Sydney Sky"):
+                    normal_rebase._plan(self.root, "fast", "named-test", api=api, for_apply=apply)
+                self.assertEqual(source.read_bytes(), b"trusted original")
+                api.configuration.assert_not_called()
+
+    def test_pool_and_empty_named_folders_do_not_trigger_named_source_guard(self):
+        self.photo("Various/gallery/image_123.jpg", b"pool")
+        self.photo("Various/duplicates/gallery/image_456.jpg", b"duplicate")
+        (self.root / "Various" / "Empty Person" / "gallery").mkdir(parents=True)
+        api = mock.Mock()
+        api.configuration.side_effect = RuntimeError("configuration reached")
+        with self.assertRaisesRegex(RuntimeError, "configuration reached"):
+            normal_rebase._plan(self.root, "fast", "named-test", api=api)
+
+    def test_named_inventory_binds_same_ids_and_distinguishes_different_bytes(self):
+        self.photo("Various/Rachel/gallery/facebook_1_100.jpg", b"same")
+        self.photo("Various/Rachel/gallery/facebook_1_101.jpg", b"new")
+        self.photo("Various/Rachel/gallery/facebook_1_102.jpg", b"same")
+        self.photo("Prospects/Old/gallery/old_image_100.jpg", b"same")
+        self.photo("Prospects/Old/gallery/old_image_101.jpg", b"old")
+        self.photo("Sisters/A/review/a_image_103.jpg", b"separate")
+        api = self.stub_api([
+            ("Various", "Various", self.root / "Various"),
+            ("Prospects", "Old", self.root / "Prospects" / "Old"),
+            ("Sisters", "A", self.root / "Sisters" / "A"),
+        ])
+        before = {p.relative_to(self.root).as_posix(): p.read_bytes()
+                  for p in self.root.rglob("*") if p.is_file()}
+
+        report = normal_rebase._named_intake_inventory(self.root, {}, api)
+        rows = {row["photoId"]: row for row in report["namedSources"]}
+
+        self.assertEqual(report, normal_rebase._named_intake_inventory(self.root, {}, api))
+        self.assertEqual((report["namedSourceCount"], report["existingSourceCount"]), (3, 3))
+        self.assertEqual(report["identities"][0]["distinctContentCount"], 2)
+        self.assertEqual(report["identities"][0]["independentGallerySourceCount"], 2)
+        self.assertEqual(sum(row["trustedReferenceCandidate"] for row in rows.values()), 2)
+        self.assertEqual(report["identities"][0]["sameIdExistingPairsByRelationship"], {
+            "different-bytes-unverified-lineage": 1, "identical": 1,
+        })
+        self.assertTrue(rows["photo:image_100"]["sameIdExisting"][0]["sameBytes"])
+        self.assertFalse(rows["photo:image_101"]["sameIdExisting"][0]["sameBytes"])
+        self.assertEqual(rows["photo:image_101"]["sameIdExisting"][0]["byteRelationship"],
+                         "different-bytes-unverified-lineage")
+        self.assertEqual(rows["photo:image_100"]["sameIdExisting"][0]["owner"], "Prospects/Old")
+        self.assertEqual(rows["photo:image_102"]["sameBytesDifferentIdExisting"][0]["photoId"],
+                         "photo:image_100")
+        self.assertEqual(len(rows["photo:image_100"]["sameContentTrustedSources"]), 1)
+        self.assertEqual(before, {p.relative_to(self.root).as_posix(): p.read_bytes()
+                                  for p in self.root.rglob("*") if p.is_file()})
+
+    def test_named_inventory_reports_conflicting_trusted_ids_and_content(self):
+        self.photo("Various/Alice/gallery/facebook_1_100.jpg", b"same")
+        self.photo("Various/Bob/gallery/facebook_2_100.jpg", b"different")
+        self.photo("Various/Bob/gallery/facebook_2_101.jpg", b"same")
+        api = self.stub_api([("Various", "Various", self.root / "Various")])
+
+        report = normal_rebase._named_intake_inventory(self.root, {}, api)
+        rows = {row["source"]: row for row in report["namedSources"]}
+
+        self.assertTrue(rows["Various/Alice/gallery/facebook_1_100.jpg"]["trustedIdConflict"])
+        self.assertTrue(rows["Various/Bob/gallery/facebook_2_100.jpg"]["trustedIdConflict"])
+        self.assertTrue(rows["Various/Alice/gallery/facebook_1_100.jpg"]["trustedContentConflict"])
+        self.assertTrue(rows["Various/Bob/gallery/facebook_2_101.jpg"]["trustedContentConflict"])
+        self.assertFalse(rows["Various/Bob/gallery/facebook_2_101.jpg"]["trustedIdConflict"])
+        self.assertTrue(all(not row["trustedReferenceCandidate"] for row in rows.values()))
+        self.assertTrue(all(row["referenceCandidatesHeld"] for row in report["identities"]))
+
+    def test_named_inventory_shows_preferred_original_and_nonvoting_version(self):
+        self.photo("Various/Alice/gallery/.facebook_1_100.jpg", b"original")
+        self.photo("Various/Alice/gallery/alice_image_100.jpg", b"modified")
+        api = self.stub_api([])
+        report = normal_rebase._named_intake_inventory(self.root, {}, api, names=["Alice"])
+        rows = {row["source"]: row for row in report["namedSources"]}
+        original = rows["Various/Alice/gallery/.facebook_1_100.jpg"]
+        alternate = rows["Various/Alice/gallery/alice_image_100.jpg"]
+        self.assertTrue(original["trustedVersionPreference"]["isSelected"])
+        self.assertFalse(alternate["trustedVersionPreference"]["isSelected"])
+        self.assertTrue(original["trustedReferenceCandidate"])
+        self.assertFalse(alternate["trustedReferenceCandidate"])
+        self.assertFalse(report["identities"][0]["referenceCandidatesHeld"])
+        self.assertEqual(report["identities"][0]["independentGallerySourceCount"], 1)
+        normal_rebase._trusted_named_bindings(self.root, [], self.empty_catalog(), names=["Alice"])
+
+    def test_selected_named_inventory_checks_unselected_trusted_conflicts(self):
+        self.photo("Various/Alice/gallery/facebook_1_100.jpg", b"same")
+        self.photo("Various/Bob/gallery/facebook_2_100.jpg", b"different")
+        self.photo("Various/Bob/gallery/facebook_2_101.jpg", b"same")
+        api = self.stub_api([("Various", "Various", self.root / "Various")])
+
+        report = normal_rebase._named_intake_inventory(self.root, {}, api, names=["alice"])
+
+        self.assertEqual(report["selectedNames"], ["Alice"])
+        self.assertEqual(report["unselectedNames"], ["Bob"])
+        self.assertEqual(report["namedSourceCount"], 1)
+        row = report["namedSources"][0]
+        self.assertTrue(row["trustedIdConflict"])
+        self.assertTrue(row["trustedContentConflict"])
+        self.assertEqual(row["sameIdTrustedSources"], ["Various/Bob/gallery/facebook_2_100.jpg"])
+        self.assertEqual(row["sameContentTrustedSources"], ["Various/Bob/gallery/facebook_2_101.jpg"])
+        self.assertFalse(row["trustedReferenceCandidate"])
+
+    def test_selected_named_inventory_refuses_unknown_and_duplicate_names(self):
+        self.photo("Various/Alice/gallery/facebook_1_100.jpg", b"same")
+        api = self.stub_api([])
+        for names in (["missing"], ["Alice", "alice"]):
+            with self.subTest(names=names), self.assertRaises(ValueError):
+                normal_rebase._named_intake_inventory(self.root, {}, api, names=names)
+
+    def test_named_inventory_review_never_adds_a_reference_candidate(self):
+        self.photo("Various/Alice/gallery/facebook_1_100.jpg", b"same")
+        self.photo("Various/Alice/review/facebook_1_101.jpg", b"same")
+        self.photo("Various/Alice/review/facebook_1_102.jpg", b"different")
+
+        report = normal_rebase._named_intake_inventory(self.root, {}, self.stub_api([]))
+
+        self.assertEqual(report["identities"][0]["independentGallerySourceCount"], 1)
+        candidates = [row for row in report["namedSources"] if row["trustedReferenceCandidate"]]
+        self.assertEqual([row["photoId"] for row in candidates], ["photo:image_100"])
+
+    def test_fresh_assessment_uses_named_sources_not_contaminated_gallery(self):
+        from tools.art.likeness_library.policy import load_policy
+
+        trusted_path = self.photo("Various/Alice/gallery/facebook_1_100.jpg", b"trusted")
+        old_version = self.photo("Potentials/Alice/gallery/alice_image_100.jpg", b"old version")
+        old_member = self.photo("Potentials/Alice/gallery/alice_image_101.jpg", b"old member")
+        owner = "Potentials/Alice"
+
+        def source(path, photo_id, status):
+            return {
+                "source": path.relative_to(self.root).as_posix(), "sourceHash": metadata.content_sha256(path),
+                "photoId": photo_id, "standardName": f'alice_{photo_id.split(":")[1]}.jpg',
+                "group": "Potentials", "owner": owner, "bucket": "gallery", "sourceStatus": status,
+            }
+
+        trusted = source(trusted_path, "photo:image_100", "eligible")
+        archived = source(old_version, "photo:image_100", "duplicate-archive")
+        candidate = source(old_member, "photo:image_101", "eligible")
+        photos = {
+            trusted["source"]: SimpleNamespace(vec=np.array([1., 0.]), faces=1, f2=0., usable=lambda _: True),
+            candidate["source"]: SimpleNamespace(vec=np.array([0., 1.]), faces=1, f2=0., usable=lambda _: True),
+        }
+        sources = {owner: {trusted["photoId"]: trusted["sourceHash"]}}
+
+        report = normal_rebase._fresh_gallery_assessment(
+            self.root, [trusted, archived, candidate], [trusted, candidate], [], photos, {},
+            {"people": {}, "photos": {}}, {"minFace": 60, "multiFace": 0.3}, load_policy(),
+            named_folders={owner}, trusted_sources=sources,
+        )
+
+        self.assertEqual([row["photoId"] for row in report["bindings"]], ["photo:image_101"])
+        scored = next(row for row in report["assessment"] if row["photoId"] == "photo:image_101")
+        self.assertEqual(scored["score"], 0.)
+        self.assertEqual(scored["comparisonReferences"][0]["photoId"], trusted["photoId"])
+
+    def test_trusted_source_takes_precedence_and_archives_exact_copies(self):
+        trusted_path = self.photo("Various/Alice/gallery/facebook_1_100.jpg", b"trusted")
+        old_path = self.photo("Prospects/Old/gallery/old_image_100.jpg", b"trusted")
+        duplicate_path = self.photo("Various/Alice/gallery/facebook_1_101.jpg", b"trusted")
+        owner = "Potentials/Alice"
+
+        def source(path, photo_id, group, folder):
+            return {
+                "source": path.relative_to(self.root).as_posix(), "sourceHash": metadata.content_sha256(path),
+                "photoId": photo_id, "standardName": f'alice_{photo_id.split(":")[1]}.jpg',
+                "originalName": path.name, "group": group, "folderName": folder,
+                "owner": f"{group}/{folder}", "bucket": "gallery", "idBasis": "filename",
+                "sourceStatus": "unclassified",
+            }
+
+        trusted = source(trusted_path, "photo:image_100", "Potentials", "Alice")
+        old = source(old_path, "photo:image_100", "Prospects", "Old")
+        duplicate = source(duplicate_path, "photo:image_101", "Potentials", "Alice")
+        rows = [old, duplicate, trusted]
+        claims = {
+            row["photoId"]: {"source": row["source"], "sha256": row["sourceHash"], "owner": owner}
+            for row in (trusted, duplicate)
+        }
+
+        active, held, _, _, _ = normal_rebase._classify_sources(
+            self.root, rows, {}, {"people": {}, "photos": {}, "actions": []}, self.stub_api([]),
+            archive_collisions=True, trusted_claims=claims,
+        )
+
+        self.assertIn(trusted, active)
+        self.assertEqual(old["sourceStatus"], "duplicate-archive")
+        self.assertEqual(old["selectedSource"], trusted["source"])
+        self.assertIn(duplicate, held)
+        self.assertEqual(duplicate["sourceStatus"], "same-content-nonvoting")
+        self.assertEqual(duplicate["contentVoteCanonicalId"], trusted["photoId"])
+
+    def test_trusted_source_does_not_override_a_recorded_photo_lock(self):
+        source = self.photo("Various/Alice/gallery/facebook_1_100.jpg", b"trusted")
+        old = self.photo("Prospects/Old/gallery/old_image_100.jpg", b"old")
+        photo_id = "photo:image_100"
+        rows = [{
+            "source": path.relative_to(self.root).as_posix(), "sourceHash": metadata.content_sha256(path),
+            "photoId": photo_id, "standardName": "alice_image_100.jpg", "originalName": path.name,
+            "group": group, "folderName": name, "owner": f"{group}/{name}",
+            "bucket": "gallery", "idBasis": "filename", "sourceStatus": "unclassified",
+        } for path, group, name in ((source, "Potentials", "Alice"), (old, "Prospects", "Old"))]
+        catalog = {"people": {}, "photos": {photo_id: {
+            "contentSha256": metadata.content_sha256(old), "protected": True,
+        }}, "actions": []}
+        claims = {photo_id: {"source": rows[0]["source"], "sha256": rows[0]["sourceHash"],
+                             "owner": "Potentials/Alice"}}
+
+        active, held, _, _, _ = normal_rebase._classify_sources(
+            self.root, rows, {}, catalog, self.stub_api([]),
+            archive_collisions=True, trusted_claims=claims,
+        )
+
+        self.assertEqual(active, [])
+        self.assertEqual(len(held), 2)
+        self.assertTrue(all("lock" in row["reason"] for row in held))
+
+    def test_single_trusted_arrival_does_not_replace_a_selected_photo(self):
+        source = self.photo("Various/Alice/gallery/slot_image_100.jpg", b"trusted")
+        row = {
+            "source": source.relative_to(self.root).as_posix(), "sourceHash": metadata.content_sha256(source),
+            "photoId": "photo:image_100", "standardName": "alice_image_100.jpg", "originalName": source.name,
+            "group": "Potentials", "folderName": "Alice", "owner": "Potentials/Alice",
+            "bucket": "gallery", "idBasis": "filename", "sourceStatus": "unclassified",
+        }
+        claim = {"photo:image_100": {"source": row["source"], "sha256": row["sourceHash"],
+                                     "owner": row["owner"]}}
+        cfg = {"photos": {"Slot": "slot_image_100.jpg"}}
+        catalog = {"people": {}, "photos": {}, "actions": []}
+        active, held, _, _, _ = normal_rebase._classify_sources(
+            self.root, [row], cfg, catalog, self.stub_api([]),
+            archive_collisions=True, trusted_claims=claim,
+        )
+        self.assertEqual(active, [row])
+        self.assertEqual(held, [])
+
+        old = self.photo("Prospects/Old/gallery/old_image_100.jpg", b"trusted")
+        prior = {**row, "source": old.relative_to(self.root).as_posix(), "originalName": old.name,
+                 "group": "Prospects", "folderName": "Old", "owner": "Prospects/Old",
+                 "sourceStatus": "unclassified"}
+        arrival = {**row, "sourceStatus": "unclassified"}
+        active, held, _, _, _ = normal_rebase._classify_sources(
+            self.root, [arrival, prior], cfg, catalog, self.stub_api([]),
+            archive_collisions=True, trusted_claims=claim,
+        )
+        self.assertEqual(active, [])
+        self.assertEqual(len(held), 2)
+
+        recorded = {"people": {}, "photos": {"photo:image_100": {"contentSha256": "b" * 64}},
+                    "actions": []}
+        active, held, _, _, _ = normal_rebase._classify_sources(
+            self.root, [{**row, "sourceStatus": "unclassified"}], cfg, recorded, self.stub_api([]),
+            archive_collisions=True, trusted_claims=claim,
+        )
+        self.assertEqual(active, [])
+        self.assertEqual(len(held), 1)
+
+    def test_trusted_named_bindings_keep_distinct_assertions_and_existing_slots(self):
+        self.photo("Various/Alice/gallery/facebook_1_100.jpg", b"alice")
+        self.photo("Various/Bob/gallery/facebook_1_101.jpg", b"bob")
+        existing = [
+            ("Prospects", "Alice", self.root / "Prospects" / "Alice"),
+            ("Sisters", "Slot", self.root / "Sisters" / "Slot"),
+        ]
+        catalog = {"people": {
+            "alice": {"folder": "Prospects/Alice", "displayName": "Alice"},
+            "bob": {"folder": "Sisters/Slot", "displayName": "Slot",
+                    "names": {"currentName": "Bob"}},
+        }, "photos": {}}
+        bindings = normal_rebase._trusted_named_bindings(self.root, existing, catalog)
+        self.assertEqual(bindings["Alice"], "Prospects/Alice")
+        self.assertEqual(bindings["Bob"], "Sisters/Slot")
+        selected = normal_rebase._trusted_named_bindings(self.root, existing, catalog, names=["bob"])
+        self.assertEqual(selected, {"Bob": "Sisters/Slot"})
+
+    def test_differently_bound_exact_cast_sources_are_held_not_merged(self):
+        digest = "a" * 64
+        incoming = {"source": "Various/Alice/gallery/a.jpg", "sourceHash": digest,
+                    "owner": "Potentials/Alice", "photoId": "photo:image_1"}
+        for category in ("Angels", "Sisters"):
+            for bucket in ("gallery", "review"):
+                for photo_id in ("photo:image_1", "photo:image_2"):
+                    with self.subTest(category=category, bucket=bucket, photo_id=photo_id):
+                        cast = {"source": f"{category}/Slot/{bucket}/b.jpg", "sourceHash": digest,
+                                "owner": f"{category}/Slot", "photoId": photo_id}
+                        with self.assertRaisesRegex(ValueError, "cast.*choice.*Various/Alice.*Slot"):
+                            normal_rebase._require_resolved_cast_duplicate_bindings([incoming, cast], [incoming])
+
+    def test_selected_automatic_cast_choice_reclassifies_exact_duplicate_before_inventory(self):
+        from tools.art.likeness_library import normal_named_import, sandbox
+
+        old = self.photo("Sisters/Slot/gallery/slot_image_123.jpg", b"identical")
+        self.photo("Various/Named/gallery/named_image_123.jpg", b"identical")
+        self.photo("Various/Named/gallery/named_image_124.jpg", b"other")
+        person_id = "person_" + "a" * 32
+        catalog = self.empty_catalog()
+        catalog["people"][person_id] = {
+            "id": person_id, "folder": "Sisters/Slot", "displayName": "Slot",
+            "folderHistory": [], "identityAnchors": [], "protected": False,
+            "names": {"originalName": "Old Person", "currentName": "Old Person",
+                      "originalSource": "recorded-history"},
+        }
+        metadata.save_catalog(catalog, self.root / ".likeness-library.json")
+        api = self.stub_api([("Sisters", "Slot", old.parent.parent)])
+        evidence = {"choices": {"Named": "Sisters/Slot"}, "evidence": {}, "measurementProof": {}}
+        with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True), \
+                mock.patch.object(normal_rebase, "_assess_automatic_cast", return_value=evidence):
+            inventory = normal_named_import.measurement_inventory(self.root, ["Named"], api=api)
+        self.assertEqual(inventory["bindings"], {"Named": "Sisters/Slot"})
+        self.assertEqual(inventory["automaticCastEvidence"], evidence)
+        self.assertEqual(inventory["castSlotChoices"], {})
+        self.assertTrue(all(row["owner"] == "Sisters/Slot" for row in inventory["sources"]
+                            if row["source"].startswith("Various/Named/")))
+
+    def test_explicit_cast_choice_requires_unique_existing_safe_slot_and_name(self):
+        self.photo("Various/Alice/gallery/facebook_1_100.jpg", b"alice")
+        self.photo("Various/Bob/gallery/facebook_1_101.jpg", b"bob")
+        self.photo("Sisters/Slot/gallery/slot_image_200.jpg", b"slot")
+        catalog = {"people": {
+            "slot": {"folder": "Sisters/Slot", "displayName": "Slot",
+                     "names": {"currentName": "Old Person"}},
+        }, "photos": {}}
+        folders = [("Sisters", "Slot", self.root / "Sisters" / "Slot")]
+        choice = ["Alice=Sisters/Slot"]
+        result = normal_rebase._trusted_named_bindings(self.root, folders, catalog, cast_choices=choice)
+        self.assertEqual(result["Alice"], "Sisters/Slot")
+        self.assertEqual(normal_rebase._resolved_cast_slot_choices(result, choice), {"Alice": "Sisters/Slot"})
+        self.assertEqual(normal_rebase._cast_slot_choices(["Alice=Example=Sisters/Slot=One"]), {
+            "alice=example": ("Alice=Example", "Sisters/Slot=One"),
+        })
+        self.assertEqual(normal_rebase._parser().parse_args(["--cast-slot", choice[0]]).cast_slot, choice)
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            normal_rebase.main(["--cast-slot", choice[0]])
+        for invalid in (
+            ["Missing=Sisters/Slot"], ["Alice=Models/Slot"], ["Alice=Sisters/../Slot"],
+            ["Alice=Sisters/Missing"], ["Alice=Sisters/Slot", "alice=Sisters/Slot"],
+            ["Alice=Sisters/Slot", "Bob=Sisters/Slot"],
+        ):
+            with self.subTest(choice=invalid), self.assertRaises(ValueError):
+                normal_rebase._trusted_named_bindings(self.root, folders, catalog, cast_choices=invalid)
+        conflicting = copy.deepcopy(catalog)
+        conflicting["people"]["other"] = {"folder": "Models/Alice", "displayName": "Alice"}
+        with self.assertRaisesRegex(ValueError, "held by another identity"):
+            normal_rebase._trusted_named_bindings(self.root, folders, conflicting, cast_choices=choice)
+        ambiguous = copy.deepcopy(catalog)
+        ambiguous["people"]["other"] = {"folder": "Sisters/Slot", "displayName": "Other"}
+        with self.assertRaisesRegex(ValueError, "one active"):
+            normal_rebase._trusted_named_bindings(self.root, folders, ambiguous, cast_choices=choice)
+        catalog["people"]["slot"]["mergedInto"] = "other"
+        with self.assertRaisesRegex(ValueError, "one active"):
+            normal_rebase._trusted_named_bindings(self.root, folders, catalog, cast_choices=choice)
+
+    def test_cast_character_key_is_not_an_implicit_person_binding(self):
+        self.photo("Various/Slot/gallery/facebook_1_100.jpg", b"unrelated person")
+        self.photo("Sisters/Slot/gallery/slot_image_200.jpg", b"cast")
+        folders = [("Sisters", "Slot", self.root / "Sisters" / "Slot")]
+        catalog = {"people": {
+            "slot": {"folder": "Sisters/Slot", "displayName": "Slot",
+                     "names": {"currentName": "Different Person"}},
+        }, "photos": {}}
+        with self.assertRaisesRegex(ValueError, "character key.*explicit cast slot choice"):
+            normal_rebase._trusted_named_bindings(self.root, folders, catalog)
+        self.assertEqual(normal_rebase._trusted_named_bindings(
+            self.root, folders, catalog, cast_choices=["Slot=Sisters/Slot"],
+        ), {"Slot": "Sisters/Slot"})
+        catalog["people"]["slot"].pop("names")
+        with self.assertRaisesRegex(ValueError, "explicit cast slot choice"):
+            normal_rebase._trusted_named_bindings(self.root, folders, catalog)
+        catalog["people"]["slot"]["names"] = {"currentName": "Slot"}
+        self.assertEqual(normal_rebase._trusted_named_bindings(self.root, folders, catalog), {"Slot": "Sisters/Slot"})
+
+    def test_new_identity_cast_review_boundary_and_missing_aliases_fail_closed(self):
+        policy = normal_rebase.load_policy()
+        threshold = policy["scoreBands"]["yellow"]["minimum"]
+        row = {"source": "Various/Trusted/gallery/facebook_1_100.jpg", "owner": "Prospects/Trusted",
+               "photoId": "photo:image_100", "sourceHash": "1" * 64, "trustedSource": True}
+        old = {"source": "Sisters/Slot/gallery/slot_image_200.jpg", "owner": "Sisters/Slot",
+               "photoId": "photo:image_200", "sourceHash": "2" * 64}
+        old_two = {"source": "Sisters/Slot/gallery/slot_image_201.jpg", "owner": "Sisters/Slot",
+                   "photoId": "photo:image_201", "sourceHash": "3" * 64}
+        catalog = {"people": {"slot": {"folder": "Sisters/Slot"}}}
+        refs = {"Sisters/Slot": [{"photoId": old["photoId"], "sha256": old["sourceHash"],
+                                  "vector": np.array([1., 0.]), "qualityEligible": True},
+                                 {"photoId": old_two["photoId"], "sha256": old_two["sourceHash"],
+                                  "vector": np.array([1., 0.]), "qualityEligible": True}]}
+        cores = {"Sisters/Slot": {"vector": np.array([1., 0.])}}
+        measurements = {row["source"]: "a" * 64, old["source"]: "b" * 64, old_two["source"]: "c" * 64}
+        photo = SimpleNamespace(usable=lambda _minimum: True, faces=1, f2=0.)
+
+        def verify(score, **kwargs):
+            photo.vec = np.array([score, np.sqrt(1 - score * score)])
+            named_intake.require_no_unresolved_cast_conflict(
+                self.root, catalog, {"Trusted": row["owner"]}, [row, old, old_two], [row], {row["source"]: photo},
+                measurements, cores, refs, {"minFace": 1, "multiFace": .3}, policy, **kwargs,
+            )
+
+        verify(threshold - .001)
+        with self.assertRaisesRegex(ValueError, "plausible cast"):
+            verify(threshold + .001)
+        measurements[old["source"]] = measurements[row["source"]]
+        with self.assertRaisesRegex(ValueError, "missing independent cast references"):
+            verify(0.)
+        verify(0., choices={"Trusted": "NEW"})
+        photo.faces = 0
+        with self.assertRaisesRegex(ValueError, "eligible measurement"):
+            verify(0.)
+
+    def test_selected_rival_cannot_bypass_old_cast_member_gates(self):
+        from tools.art.likeness_library import normal_admission
+
+        source, target, rival = "Sisters/Slot", "Prospects/Other", "Models/Rival"
+        policy = normal_rebase.load_policy()
+        candidate = {
+            "photoId": "photo:image_1", "sha256": "a" * 64, "sourceFolder": source,
+            "sourceBucket": "Review", "castCorrectionAssessment": True,
+            "qualityEligible": True, "vector": np.array([1., 0.]),
+        }
+        cores = {
+            source: {"vector": np.array([0., 1.])},
+            target: {"vector": np.array([1., 0.])},
+            rival: {"vector": np.array([1., 0.])},
+        }
+        decision = {
+            "photoId": candidate["photoId"], "destination": target,
+            "normalAdmission": True, "reason": "fixture",
+        }
+        with mock.patch.object(normal_admission, "_validate_red_references"), \
+             mock.patch.object(normal_admission, "refresh_references", side_effect=lambda *a, **k: (cores, {})), \
+             mock.patch.object(normal_admission, "two_round_plan",
+                               return_value={"assignments": [decision], "held": []}):
+            def assess():
+                return named_intake.plan_selected_recovery(
+                    None, [candidate], cores, {}, {}, policy, {source, target}, set(),
+                )
+
+            self.assertFalse(assess()["proposals"])  # tied, even though target is selected
+            cores[rival]["vector"] = np.array([0., 1.])
+            self.assertEqual(len(assess()["proposals"]), 1)  # clear Review rival
+            candidate["sourceBucket"] = "Gallery"
+            self.assertFalse(assess()["proposals"])  # Gallery protection is not bypassed
+
+    def test_rebase_cache_staging_refuses_stale_outside_and_colliding_targets(self):
+        source = self.root / "cache.json"
+        source.write_bytes(b"before")
+        relative, digest = normal_rebase._rebase_cache_binding(self.root, source)
+        stage = self.root / "stage"
+        stage.mkdir()
+        cache = SimpleNamespace(stat={}, emb={}, centering_mean=None, centering_domain=None)
+        source.write_bytes(b"concurrent edit")
+        with self.assertRaisesRegex(ValueError, "cache changed"):
+            normal_rebase._stage_rebase_cache(self.root, stage, cache, relative, digest, [])
+        self.assertEqual(source.read_bytes(), b"concurrent edit")
+        with self.assertRaisesRegex(ValueError, "inside Sandbox"):
+            normal_rebase._rebase_cache_binding(self.root, self.root.parent / "outside-cache.json")
+        source.write_bytes(b"before")
+        (stage / "cache.json").write_bytes(b"other staged output")
+        with self.assertRaisesRegex(ValueError, "overlaps"):
+            normal_rebase._stage_rebase_cache(self.root, stage, cache, relative, digest, [])
+        self.assertEqual((stage / "cache.json").read_bytes(), b"other staged output")
+
+    def test_cast_duplicate_guard_accepts_only_same_binding_or_different_bytes(self):
+        incoming = {"source": "Various/Alice/gallery/a.jpg", "sourceHash": "a" * 64,
+                    "owner": "Sisters/Slot", "photoId": "photo:image_1"}
+        cast = {"source": "Sisters/Slot/gallery/b.jpg", "sourceHash": "a" * 64,
+                "owner": "Sisters/Slot", "photoId": "photo:image_2"}
+        normal_rebase._require_resolved_cast_duplicate_bindings([incoming, cast], [incoming])
+        incoming["owner"] = "Potentials/Alice"
+        cast["sourceHash"] = "b" * 64
+        normal_rebase._require_resolved_cast_duplicate_bindings([incoming, cast], [incoming])
+
+    def test_trusted_named_selection_preserves_all_folder_rebase_scope(self):
+        for index in range(62):
+            self.photo(f"Various/Person {index:02d}/gallery/facebook_1_{1000 + index}.jpg",
+                       f"source-{index}".encode())
+        catalog = {"people": {}, "photos": {}}
+        all_bindings = normal_rebase._trusted_named_bindings(self.root, [], catalog)
+        selected = normal_rebase._trusted_named_bindings(self.root, [], catalog, names=["Person 00"])
+
+        self.assertEqual(len(all_bindings), 62)
+        self.assertEqual(selected, {"Person 00": all_bindings["Person 00"]})
+
+    def test_selected_binding_refuses_conflicts_with_unselected_named_sources(self):
+        catalog = {"people": {}, "photos": {}}
+        self.photo("Various/Alice/gallery/facebook_1_100.jpg", b"alice")
+        self.photo("Various/Bob/gallery/facebook_2_100.jpg", b"bob")
+        with self.assertRaisesRegex(ValueError, "conflict.*Alice"):
+            normal_rebase._trusted_named_bindings(self.root, [], catalog, names=["Alice"])
+
+    def test_selected_binding_checks_content_even_with_different_photo_ids(self):
+        catalog = {"people": {}, "photos": {}}
+        self.photo("Various/Alice/gallery/facebook_1_100.jpg", b"shared")
+        self.photo("Various/Bob/gallery/facebook_2_101.jpg", b"shared")
+        with self.assertRaisesRegex(ValueError, "conflict.*Alice"):
+            normal_rebase._trusted_named_bindings(self.root, [], catalog, names=["Alice"])
+
+    def test_unrelated_conflicting_names_do_not_block_selected_binding(self):
+        catalog = {"people": {}, "photos": {}}
+        self.photo("Various/Alice/gallery/facebook_1_100.jpg", b"alice")
+        self.photo("Various/Bob/gallery/facebook_2_101.jpg", b"shared")
+        self.photo("Various/Carol/gallery/facebook_3_102.jpg", b"shared")
+        self.assertEqual(
+            normal_rebase._trusted_named_bindings(self.root, [], catalog, names=["Alice"]),
+            {"Alice": "Potentials/Alice"},
+        )
+
+    def test_selected_recovery_preview_reads_library_without_publishing(self):
+        from tools.art.likeness_library import normal_named_import, reconciliation
+
+        old_one = self.photo("Prospects/Old/gallery/old_image_101.jpg", b"old one")
+        old_two = self.photo("Prospects/Old/gallery/old_image_102.jpg", b"old two")
+        recovered = self.photo("Prospects/Old/review/old_image_103.jpg", b"recover")
+        pool_review = self.photo("Various/review/various_image_104.jpg", b"pool review")
+        unselected_arrival = self.photo("Various/gallery/various_image_105.jpg", b"unselected arrival")
+        first = self.photo("Various/Nadia/gallery/facebook_1_201.jpg", b"named one")
+        second = self.photo("Various/Nadia/gallery/facebook_1_202.jpg", b"named two")
+        unselected = self.photo("Various/Other/gallery/facebook_1_301.jpg", b"unselected")
+        person_id = "person_" + "a" * 32
+        catalog = self.empty_catalog()
+        catalog["people"][person_id] = {
+            "id": person_id, "folder": "Prospects/Old", "displayName": "Old",
+            "folderHistory": [], "identityAnchors": [], "protected": False,
+        }
+        nadia_id = "person_" + "b" * 32
+        catalog["people"][nadia_id] = {
+            "id": nadia_id, "folder": "Potentials/Nadia", "displayName": "Nadia",
+            "folderHistory": [], "identityAnchors": [], "protected": False,
+        }
+        for path in (old_one, old_two, recovered):
+            photo_id = metadata.photo_id_from_name(path.name)
+            catalog["photos"][photo_id] = {
+                "contentSha256": metadata.content_sha256(path), "protected": False,
+                "membership": {
+                    "personId": person_id, "groupId": None,
+                    "status": "supported", "coreUse": True,
+                    "reason": "fixture", "referenceVersion": "1" * 64,
+                },
+            }
+        metadata.save_catalog(catalog, self.root / ".likeness-library.json")
+        api = self.stub_api([("Prospects", "Old", self.root / "Prospects" / "Old")])
+        api.__file__ = str(ROOT / "tools" / "art" / "likeness.py")
+        api.plan_reconciliation = reconciliation.plan_reconciliation
+        api.invent_name = lambda seed, _taken: "Fixture-" + seed[:8]
+        model = {"fixture": "model"}
+        model_id = hashlib.sha256(json.dumps(model, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        api.Embedder._model_identity = lambda _self, _cv2: (model, model_id)
+        api.Embedder.model_id = model_id
+        vectors = {
+            old_one: [1., 0., 0.], old_two: [.8, .6, 0.], recovered: [0., 0., 1.],
+            pool_review: [0., 0., 1.],
+            first: [0., .3, np.sqrt(.91)], second: [0., -.3, np.sqrt(.91)],
+        }
+        cache = api.Cache(None)
+        cache.centering_mean, cache.centering_domain = [0., 0., 0.], "general"
+        cache.sha = lambda path: hashlib.sha1(pathlib.Path(path).read_bytes()).hexdigest()
+        for path, vector in vectors.items():
+            cache.emb[hashlib.sha1(path.read_bytes()).hexdigest()] = {
+                "v": vector, "faces": 1, "px": 1000, "f2": 0., "s": 0.9, "t": "fixture",
+                "alignmentEvidence": {
+                    "state": "read-only-not-persisted", "sourceSha256": metadata.content_sha256(path),
+                    "model": model, "modelId": model_id,
+                },
+            }
+        api.Cache = lambda _path: cache
+
+        from tools.art.likeness_library import sandbox
+
+        def scoped_cache_path(_args, root):
+            self.assertEqual(api.domains.CURRENT.get(), "general")
+            return root / "cache.json"
+
+        api.cache_path = scoped_cache_path
+        previous_domain = api.domains.CURRENT.set("artists")
+        self.addCleanup(api.domains.CURRENT.reset, previous_domain)
+        with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True), \
+                mock.patch.object(api, "Embedder", side_effect=AssertionError("unexpected model access")), \
+                mock.patch.object(api, "Cache", side_effect=AssertionError("unexpected cache access")):
+            inventory = normal_named_import.measurement_inventory(self.root, ["Nadia"], api=api)
+        self.assertEqual(inventory["measurementSourceCount"], len(vectors))
+        self.assertEqual(inventory["unretainedMeasurementSourceCount"], len(vectors))
+        self.assertEqual(inventory["unretainedMeasurementSourceBytes"],
+                         sum(path.stat().st_size for path in vectors))
+        self.assertEqual({row["source"] for row in inventory["sources"]},
+                         {path.relative_to(self.root).as_posix() for path in vectors})
+        self.assertEqual(api.domains.CURRENT.get(), "artists")
+        classify = normal_rebase._classify_sources
+        for relative in ("Prospects/Old/gallery/late_image_999.jpg", "Models/New/gallery/late_image_999.jpg"):
+            with self.subTest(late_rival=relative):
+                late = self.root / pathlib.PurePosixPath(relative)
+
+                def add_late_rival(*args, **kwargs):
+                    result = classify(*args, **kwargs)
+                    self.photo(relative, b"late rival")
+                    return result
+
+                try:
+                    with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True), \
+                            mock.patch.object(normal_rebase, "_classify_sources", side_effect=add_late_rival):
+                        with self.assertRaisesRegex(ValueError, "rival inventory"):
+                            normal_named_import.measurement_inventory(self.root, ["Nadia"], api=api)
+                finally:
+                    if late.exists():
+                        late.unlink()
+                    if relative.startswith("Models/"):
+                        late.parent.rmdir()
+                        late.parent.parent.rmdir()
+        old_digest = hashlib.sha1(old_one.read_bytes()).hexdigest()
+        named_digest = hashlib.sha1(first.read_bytes()).hexdigest()
+        review_digest = hashlib.sha1(pool_review.read_bytes()).hexdigest()
+        old_measurement = cache.emb.pop(old_digest)
+        named_measurement = cache.emb[named_digest]
+        review_measurement = cache.emb[review_digest]
+        named_measurement["alignmentEvidence"]["modelId"] = "stale"
+        cache.emb[review_digest] = {"faces": 0, "t": 0.5}
+        with self.assertRaisesRegex(ValueError, "zero-face measurement lacks current source/model provenance"):
+            normal_named_import.preview(self.root, ["Nadia"], api=api)
+        self.assertEqual(api.domains.CURRENT.get(), "artists")
+
+        def inference(path):
+            self.assertTrue(api.domains.READ_ONLY.get())
+            checksum = metadata.content_sha256(path)
+            if path == pool_review:
+                return {"faces": 0, "t": 0.5}
+            return {
+                "v": vectors[path], "faces": 1, "px": 1000, "f2": 0., "s": 0.9, "t": "fixture",
+                "alignmentEvidence": {
+                    "state": "read-only-not-persisted", "sourceSha256": checksum,
+                    "model": model, "modelId": model_id,
+                },
+            }
+
+        with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True), \
+                mock.patch.object(api.Embedder, "__call__", side_effect=RuntimeError("inference failed"), create=True):
+            with self.assertRaisesRegex(RuntimeError, "inference failed"):
+                normal_named_import.prepare_measurements(self.root, ["Nadia"], "failed-measure", api=api)
+            output, _, _ = normal_named_import._paths(self.root, api.configuration(), api, "failed-measure")
+            self.assertFalse(output.with_name("normal-named-intake-failed-measure-measurements.json").exists())
+            self.assertTrue(all(path.is_file() for path in vectors))
+            self.assertEqual(api.domains.CURRENT.get(), "artists")
+
+        with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True), \
+                mock.patch.object(api.Embedder, "model_id", "changed"), \
+                mock.patch.object(api.Embedder, "__call__", side_effect=inference, create=True):
+            with self.assertRaisesRegex(ValueError, "models changed before.*inference"):
+                normal_named_import.prepare_measurements(self.root, ["Nadia"], "changed-model", api=api)
+
+        from tools.art.likeness_library.engine import Cache
+
+        source_cache = self.root / "measurement-source.json"
+        source_cache.write_text(json.dumps({
+            "stat": cache.stat, "emb": cache.emb, "centeringMean": cache.centering_mean,
+            "centeringDomain": cache.centering_domain,
+        }), encoding="utf-8")
+        source_bytes = source_cache.read_bytes()
+        calls = []
+
+        def interrupted(path):
+            calls.append(path)
+            if len(calls) == 2:
+                raise RuntimeError("interrupted inference")
+            return inference(path)
+
+        with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True), \
+                mock.patch.object(api, "Cache", side_effect=lambda path: Cache(path)), \
+                mock.patch.object(normal_named_import, "MEASUREMENT_CHECKPOINT_INTERVAL", 1), \
+                mock.patch.object(api.Embedder, "__call__", side_effect=interrupted, create=True):
+            with self.assertRaisesRegex(RuntimeError, "interrupted inference"):
+                normal_named_import.prepare_measurements(
+                    self.root, ["Nadia"], "resumable", api=api, cache_path=source_cache,
+                )
+            preview_path, _, _ = normal_named_import._paths(self.root, api.configuration(), api, "resumable")
+            checkpoint = preview_path.with_name("normal-named-intake-resumable-measurement-checkpoint.json")
+            checkpoint_bytes = checkpoint.read_bytes()
+            self.assertEqual(len(json.loads(checkpoint_bytes)["selectedNamedCheckpoint"]["refreshedSources"]), 1)
+            with self.assertRaisesRegex(ValueError, "checkpoint already exists"):
+                normal_named_import.prepare_measurements(
+                    self.root, ["Nadia"], "resumable", api=api, cache_path=source_cache,
+                )
+            altered = json.loads(checkpoint_bytes)
+            altered["emb"].clear()
+            checkpoint.write_text(json.dumps(altered), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "checkpoint cache evidence is corrupt"):
+                normal_named_import.prepare_measurements(self.root, [], "resumable", api=api, resume=True)
+            checkpoint.write_bytes(checkpoint_bytes)
+            source_cache.write_bytes(source_bytes + b" ")
+            with self.assertRaisesRegex(ValueError, "source cache changed"):
+                normal_named_import.prepare_measurements(self.root, [], "resumable", api=api, resume=True)
+            source_cache.write_bytes(source_bytes)
+            with mock.patch.object(normal_rebase, "_bindings", return_value={"changed": True}):
+                with self.assertRaisesRegex(ValueError, "checkpoint scope or bindings changed"):
+                    normal_named_import.prepare_measurements(self.root, [], "resumable", api=api, resume=True)
+            with mock.patch.object(api.Embedder, "_model_identity", return_value=({"fixture": "new"}, "new")):
+                with self.assertRaisesRegex(ValueError, "checkpoint scope or bindings changed"):
+                    normal_named_import.prepare_measurements(self.root, [], "resumable", api=api, resume=True)
+            old_bytes = old_two.read_bytes()
+            old_two.write_bytes(b"changed rival")
+            with self.assertRaises(ValueError):
+                normal_named_import.prepare_measurements(self.root, [], "resumable", api=api, resume=True)
+            old_two.write_bytes(old_bytes)
+            self.assertEqual(checkpoint.read_bytes(), checkpoint_bytes)
+            calls.clear()
+            with self.assertRaisesRegex(RuntimeError, "interrupted inference"):
+                normal_named_import.prepare_measurements(self.root, [], "resumable", api=api, resume=True)
+            self.assertEqual(
+                len(json.loads(checkpoint.read_bytes())["selectedNamedCheckpoint"]["refreshedSources"]), 2,
+            )
+        with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True), \
+                mock.patch.object(api, "Cache", side_effect=lambda path: Cache(path)), \
+                mock.patch.object(normal_named_import, "MEASUREMENT_CHECKPOINT_INTERVAL", 1), \
+                mock.patch.object(api.Embedder, "__call__", side_effect=inference, create=True) as resumed:
+            output, measured_report, refreshed = normal_named_import.prepare_measurements(
+                self.root, [], "resumable", api=api, resume=True,
+            )
+            self.assertEqual(len(refreshed), 3)
+            self.assertEqual(resumed.call_count, 1)
+            self.assertEqual(source_cache.read_bytes(), source_bytes)
+            checked, evidence = normal_named_import.check_measurements(self.root, "resumable", api=api)
+            self.assertEqual((checked, evidence), (output, measured_report))
+            with self.assertRaisesRegex(ValueError, "already exists"):
+                normal_named_import.prepare_measurements(self.root, [], "resumable", api=api, resume=True)
+
+        with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True), \
+                mock.patch.object(api.Embedder, "__call__", side_effect=inference, create=True), \
+                mock.patch.object(reconciliation, "frozen_identity_cores",
+                                  side_effect=ValueError("unqualified rival fixture")):
+            output, measured_report, refreshed = normal_named_import.prepare_measurements(
+                self.root, ["Nadia"], "measure", api=api,
+            )
+            with self.assertRaisesRegex(ValueError, "unqualified rival fixture"):
+                normal_named_import.preview(self.root, ["Nadia"], api=api, cache_path=output)
+            self.assertEqual(set(refreshed), {
+                old_one.relative_to(self.root).as_posix(), first.relative_to(self.root).as_posix(),
+                pool_review.relative_to(self.root).as_posix(),
+            })
+            self.assertEqual(measured_report["measurementProof"]["modelId"], model_id)
+            saved_cache = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(saved_cache["emb"][old_digest]["alignmentEvidence"]["sourceSha256"],
+                             metadata.content_sha256(old_one))
+            self.assertEqual(saved_cache["emb"][named_digest]["alignmentEvidence"]["modelId"], model_id)
+            self.assertEqual(saved_cache["emb"][review_digest]["detectionEvidence"]["modelId"], model_id)
+            self.assertEqual(saved_cache["selectedNamedEvidence"]["measurement"]["measurementProof"],
+                             measured_report["measurementProof"])
+            reloaded = Cache(output)
+            self.assertIn(old_digest, reloaded.emb)
+            self.assertIn(named_digest, reloaded.emb)
+            self.assertIn(review_digest, reloaded.emb)
+            with mock.patch.object(api, "Cache", side_effect=lambda path: Cache(path)), \
+                    mock.patch.object(api.Embedder, "__call__", side_effect=AssertionError("unexpected inference")):
+                original_bytes = output.read_bytes()
+                checked_path, checked = normal_named_import.check_measurements(self.root, "measure", api=api)
+                self.assertEqual(checked_path, output)
+                self.assertEqual(checked, measured_report)
+                self.assertEqual(output.read_bytes(), original_bytes)
+                saved_cache["selectedNamedEvidence"]["measurement"]["measurementProof"]["modelId"] = "tampered"
+                output.write_text(json.dumps(saved_cache), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "evidence changed"):
+                    normal_named_import.check_measurements(self.root, "measure", api=api)
+                output.write_bytes(original_bytes)
+                prior_source = first.read_bytes()
+                first.write_bytes(b"changed")
+                with self.assertRaises(ValueError):
+                    normal_named_import.check_measurements(self.root, "measure", api=api)
+                first.write_bytes(prior_source)
+            with self.assertRaisesRegex(ValueError, "already exists"):
+                normal_named_import.prepare_measurements(self.root, ["Nadia"], "measure", api=api)
+        cache.emb[old_digest] = old_measurement
+        cache.emb[review_digest] = review_measurement
+        named_measurement["alignmentEvidence"]["modelId"] = model_id
+        cache.emb[named_digest] = named_measurement
+
+        for invalid in ({"faces": -1, "t": 0.5}, {"faces": 1, "t": 0.5}):
+            with self.subTest(invalid_measurement=invalid):
+                cache.emb[old_digest] = invalid
+                with self.assertRaisesRegex(ValueError, "requires current measurements"):
+                    normal_named_import.preview(self.root, ["Nadia"], api=api)
+                with mock.patch.object(api.Embedder, "__call__", side_effect=inference, create=True):
+                    _, refreshed = normal_named_import.preview(
+                        self.root, ["Nadia"], api=api, refresh_missing=True, _measurements_only=True,
+                    )
+                self.assertIn(old_one.relative_to(self.root).as_posix(), refreshed["refreshedMeasurements"])
+                self.assertEqual(cache.emb[old_digest]["alignmentEvidence"]["modelId"], model_id)
+        cache.emb[old_digest] = old_measurement
+
+        prepared = {
+            path.relative_to(self.root).as_posix(): self.photo(
+                f"_reports/native-evidence/{index}.jpg", b"prepared-" + path.read_bytes(),
+            )
+            for index, path in enumerate(vectors)
+        }
+        prepared_vectors = {prepared[path.relative_to(self.root).as_posix()]: vector
+                            for path, vector in vectors.items()}
+
+        def infer_prepared(path):
+            return {
+                "v": prepared_vectors[path], "faces": 1, "px": 1000, "f2": 0., "s": 0.9, "t": "fixture",
+                "alignmentEvidence": {
+                    "state": "read-only-not-persisted", "sourceSha256": metadata.content_sha256(path),
+                    "model": model, "modelId": model_id,
+                },
+            }
+
+        with mock.patch.object(api.Embedder, "__call__", side_effect=infer_prepared, create=True):
+            raw_evidence, _ = normal_named_import.preview(
+                self.root, ["Nadia"], api=api, _measurements_only=True,
+            )
+            native_evidence, runtime = normal_named_import.preview(
+                self.root, ["Nadia"], api=api, _measurements_only=True,
+                refresh_missing=True, _native_paths=prepared,
+            )
+            self.assertEqual(set(runtime["refreshedMeasurements"]), set(prepared))
+            self.assertEqual(raw_evidence["sourceHashes"], native_evidence["sourceHashes"])
+            self.assertNotEqual(raw_evidence["measurementProof"], native_evidence["measurementProof"])
+            for native in prepared.values():
+                digest = hashlib.sha1(native.read_bytes()).hexdigest()
+                self.assertEqual(cache.emb[digest]["alignmentEvidence"]["sourceSha256"],
+                                 metadata.content_sha256(native))
+            with self.assertRaisesRegex(ValueError, "exactly the unretained measurement scope"):
+                normal_named_import.preview(self.root, ["Nadia"], api=api, _native_paths={})
+            saved_natives = {path: path.read_bytes() for path in prepared.values()}
+            for content in saved_natives.values():
+                cache.emb.pop(hashlib.sha1(content).hexdigest())
+
+            def mutate_during_inference(path):
+                result = infer_prepared(path)
+                path.write_bytes(b"changed while measuring")
+                return result
+
+            with mock.patch.object(api.Embedder, "__call__", side_effect=mutate_during_inference, create=True):
+                with self.assertRaisesRegex(ValueError, "prepared measurement changed during assessment"):
+                    normal_named_import.preview(
+                        self.root, ["Nadia"], api=api, refresh_missing=True, _native_paths=prepared,
+                    )
+            for path, content in saved_natives.items():
+                path.write_bytes(content)
+            prepared[first.relative_to(self.root).as_posix()].write_bytes(
+                prepared[old_one.relative_to(self.root).as_posix()].read_bytes()
+            )
+            with self.assertRaisesRegex(ValueError, "prepared content aliases a trusted source"):
+                normal_named_import.preview(self.root, ["Nadia"], api=api, _native_paths=prepared)
+
+        report = normal_named_import.preview(self.root, ["Nadia"], api=api)
+        self.assertEqual(api.domains.CURRENT.get(), "artists")
+
+        json.dumps(report, allow_nan=False)
+        self.assertTrue(report["readOnly"])
+        self.assertEqual(report["bindings"], {"Nadia": "Potentials/Nadia"})
+        self.assertEqual(report["unselectedNames"], ["Other"])
+        self.assertEqual(len(report["proposedMoves"]), 4)
+        self.assertEqual(sum(bool(move.get("trustedNamedIntake")) for move in report["proposedMoves"]), 2)
+        self.assertNotIn(unselected_arrival.relative_to(self.root).as_posix(), report["sourceHashes"])
+        self.assertEqual(
+            [(row["source"], row["destination"]) for row in report["proposals"]],
+            [("Prospects/Old/review/old_image_103.jpg", "Potentials/Nadia"),
+             ("Various/review/various_image_104.jpg", "Potentials/Nadia")],
+        )
+        self.assertTrue(all(path.is_file() for path in vectors))
+        self.assertEqual(unselected.read_bytes(), b"unselected")
+        self.assertEqual(unselected_arrival.read_bytes(), b"unselected arrival")
+        self.assertFalse((self.root / "Potentials" / "Nadia").exists())
+        from tools.art.likeness_library import maintenance, normal_finish, sandbox
+
+        with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True), \
+                mock.patch.object(maintenance, "require_authorization"), \
+                mock.patch.object(normal_finish, "viewers", return_value=[]):
+            from tools.art import library_backup
+
+            create_backup = library_backup.create_backup
+            normal_named_import.bind_preview(self.root, ["Nadia"], "interrupted", api=api)
+            with mock.patch.object(
+                library_backup, "create_backup",
+                side_effect=lambda *args, **kwargs: create_backup(*args, stamp="named-interrupted", **kwargs),
+            ), mock.patch.object(normal_finish, "viewers", side_effect=RuntimeError("fixture interruption")):
+                with self.assertRaisesRegex(OSError, "rolled-back.*fixture interruption"):
+                    normal_named_import.apply(self.root, ["Nadia"], "interrupted", api=api)
+            self.assertTrue(all(path.is_file() for path in vectors))
+            normal_named_import.check_or_recover(self.root, "interrupted", api=api, recover=True)
+            from tools import art
+            from tools.art.likeness_library import normal_import
+
+            arguments = [
+                "--root", str(self.root), "--profile", "fast", "--run-id", "selected",
+            ]
+            with mock.patch.object(art, "likeness", api, create=True), \
+                    mock.patch.object(api.cw, "load_cfg", return_value={}, create=True), \
+                    contextlib.redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(normal_import.main(
+                    arguments + ["--named-recovery-bind", "--named-folder", "Nadia"],
+                ), 0)
+                preview_path = pathlib.Path(json.loads(output.getvalue())["preview"])
+            self.assertTrue(preview_path.is_file())
+            with self.assertRaisesRegex(ValueError, "cache path changed"):
+                normal_named_import.apply(
+                    self.root, ["Nadia"], "selected", api=api, cache_path=self.root / "other-cache.json",
+                )
+            unselected.write_bytes(b"changed pending source")
+            with self.assertRaisesRegex(ValueError, "changed since preview"):
+                normal_named_import.apply(self.root, ["Nadia"], "selected", api=api)
+            unselected.write_bytes(b"unselected")
+            with mock.patch.object(art, "likeness", api, create=True), \
+                    mock.patch.object(api.cw, "load_cfg", return_value={}, create=True), \
+                    contextlib.redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(normal_import.main(
+                    arguments + ["--named-recovery-apply", "--named-folder", "Nadia"],
+                ), 0)
+                receipt = pathlib.Path(json.loads(output.getvalue())["receipt"])
+            self.assertTrue(receipt.is_file())
+            with mock.patch.object(art, "likeness", api, create=True), \
+                    mock.patch.object(api.cw, "load_cfg", return_value={}, create=True), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(normal_import.main(arguments + ["--named-recovery-check"]), 0)
+            with mock.patch.object(normal_rebase, "_bindings", return_value={"changed": True}):
+                for recover in (False, True):
+                    with self.assertRaisesRegex(ValueError, "implementation changed"):
+                        normal_named_import.check_or_recover(self.root, "selected", api=api, recover=recover)
+            journal_path = receipt.parent / "publication-journal.json"
+            journal = json.loads(journal_path.read_text(encoding="utf-8"))
+            for alteration in ({"runId": "different-run"}, {"profile": "full"}, {"bindings": {}}):
+                journal_path.write_text(json.dumps(dict(journal, **alteration)), encoding="utf-8")
+                for recover in (False, True):
+                    with self.assertRaisesRegex(ValueError, "journal does not match"):
+                        normal_named_import.check_or_recover(self.root, "selected", api=api, recover=recover)
+            journal_path.write_text(json.dumps(journal), encoding="utf-8")
+            self.assertFalse(recovered.exists())
+            self.assertFalse(first.exists())
+            self.assertTrue(all((self.root / move["destination"]).is_file() for move in report["proposedMoves"]))
+            self.assertEqual(unselected.read_bytes(), b"unselected")
+            self.assertEqual(unselected_arrival.read_bytes(), b"unselected arrival")
+            with mock.patch.object(art, "likeness", api, create=True), \
+                    mock.patch.object(api.cw, "load_cfg", return_value={}, create=True), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(normal_import.main(arguments + ["--named-recovery-recover"]), 0)
+                self.assertEqual(normal_import.main(arguments + ["--named-recovery-recover-apply"]), 0)
+            self.assertTrue(all(path.is_file() for path in vectors))
+        from tools.art.likeness_library import derivatives, retained_preparation
+
+        for profile in ("lean", "full"):
+            with self.subTest(profile=profile):
+                prepared_result = {}
+                native_vectors = {}
+
+                def prepare_fixture(root, _cfg, run, _profile, sources):
+                    output = run / "preparation" / "inputs" / "_reports" / "preparation" / "selected"
+                    output.mkdir(parents=True)
+                    (output / "manifest.json").write_text(profile, encoding="utf-8")
+                    native = {}
+                    for index, source in enumerate(sources):
+                        relative = source.relative_to(root).as_posix()
+                        target = output / f"{index}.jpg"
+                        target.write_bytes(profile.encode() + b"-native-" + source.read_bytes())
+                        native[relative] = target
+                        native_vectors[target] = vectors[source]
+                    result = (output, {"recipe": {"id": "fixture"},
+                                       "photos": [{"source": source} for source in native]}, native)
+                    prepared_result["value"] = result
+                    return result, {"seal": "fixture"}
+
+                def infer_native(path):
+                    return {
+                        "v": native_vectors[path], "faces": 1, "px": 1000, "f2": 0., "s": .9, "t": "fixture",
+                        "alignmentEvidence": {
+                            "state": "read-only-not-persisted", "sourceSha256": metadata.content_sha256(path),
+                            "model": model, "modelId": model_id,
+                        },
+                    }
+
+                def reuse_fixture(_root, output, _sources, _profile, expected):
+                    result = prepared_result["value"]
+                    if metadata.content_sha256(pathlib.Path(output) / "manifest.json") != expected:
+                        raise ValueError("fixture preparation manifest changed")
+                    return result
+
+                run_id = "native-" + profile
+                with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True), \
+                        mock.patch.object(maintenance, "require_authorization"), \
+                        mock.patch.object(normal_finish, "viewers", return_value=[]), \
+                        mock.patch.object(normal_rebase, "_prepare_with_origin", side_effect=prepare_fixture), \
+                        mock.patch.object(normal_rebase, "_validate_preparation_reuse", return_value={"seal": "fixture"}), \
+                        mock.patch.object(normal_products, "reuse_prepared", side_effect=reuse_fixture), \
+                        mock.patch.object(retained_preparation, "stage_photo"), \
+                        mock.patch.object(derivatives, "maintain", return_value=([], [])), \
+                        mock.patch.object(derivatives, "verified", side_effect=ValueError("no derivative")), \
+                        mock.patch.object(derivatives, "expected_unavailability", return_value="fixture"), \
+                        mock.patch.object(api.Embedder, "__call__", side_effect=infer_native, create=True), \
+                        mock.patch.object(
+                            library_backup, "create_backup",
+                            side_effect=lambda *args, **kwargs: create_backup(*args, stamp=run_id, **kwargs),
+                        ):
+                    bound_path, native_report = normal_named_import.bind_preview(
+                        self.root, ["Nadia"], run_id, api=api, profile=profile,
+                    )
+                    self.assertEqual(set(native_report["nativeMeasurementHashes"]), set(prepared_result["value"][2]))
+                    bound = json.loads(bound_path.read_text(encoding="utf-8"))
+                    original_bound = bound_path.read_bytes()
+                    bound["preparation"]["root"] = str(self.root / "other-preparation")
+                    bound_path.write_text(json.dumps(bound), encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, "preparation path does not bind"):
+                        normal_named_import.apply(self.root, ["Nadia"], run_id, api=api, profile=profile)
+                    bound_path.write_bytes(original_bound)
+                    bound = json.loads(original_bound)
+                    evidence_cache = pathlib.Path(bound["nativeEvidence"]["path"])
+                    original_cache = evidence_cache.read_bytes()
+                    evidence_cache.write_bytes(b"changed cache")
+                    with self.assertRaisesRegex(ValueError, "measurement cache changed"):
+                        normal_named_import.apply(self.root, ["Nadia"], run_id, api=api, profile=profile)
+                    evidence_cache.write_bytes(original_cache)
+                    manifest = prepared_result["value"][0] / "manifest.json"
+                    original_manifest = manifest.read_bytes()
+                    manifest.write_bytes(b"changed manifest")
+                    with self.assertRaisesRegex(ValueError, "manifest changed"):
+                        normal_named_import.apply(self.root, ["Nadia"], run_id, api=api, profile=profile)
+                    manifest.write_bytes(original_manifest)
+                    source_cache = pathlib.Path(bound["cache"])
+                    self.assertFalse(source_cache.exists())
+                    source_cache.write_bytes(b"new source cache")
+                    with self.assertRaisesRegex(ValueError, "source cache changed"):
+                        normal_named_import.apply(self.root, ["Nadia"], run_id, api=api, profile=profile)
+                    source_cache.unlink()
+                    receipt = normal_named_import.apply(self.root, ["Nadia"], run_id, api=api, profile=profile)
+                    normal_named_import.check_or_recover(self.root, run_id, api=api, profile=profile)
+                    published = json.loads(receipt.read_text(encoding="utf-8"))["publishedNative"]
+                    self.assertTrue(all(
+                        row["sha256"] == metadata.content_sha256(self.root / pathlib.PurePosixPath(row["native"]))
+                        for row in published
+                    ))
+                    with self.assertRaisesRegex(ValueError, "requested profile"):
+                        normal_named_import.check_or_recover(self.root, run_id, api=api, profile="fast")
+                    normal_named_import.check_or_recover(
+                        self.root, run_id, api=api, recover=True, recover_apply=True, profile=profile,
+                    )
+                    self.assertTrue(all(path.is_file() for path in vectors))
+        duplicate = self.photo("Prospects/Old/gallery/old_image_201.jpg", first.read_bytes())
+        photo_id = metadata.photo_id_from_name(duplicate.name)
+        catalog["photos"][photo_id] = {
+            "contentSha256": metadata.content_sha256(first), "protected": False,
+            "membership": {
+                "personId": person_id, "groupId": None, "status": "supported", "coreUse": True,
+                "reason": "old identity", "referenceVersion": "1" * 64,
+            },
+        }
+        metadata.save_catalog(catalog, self.root / ".likeness-library.json")
+        with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True), \
+                mock.patch.object(maintenance, "require_authorization"), \
+                mock.patch.object(normal_finish, "viewers", return_value=[]), \
+                mock.patch.object(
+                    library_backup, "create_backup",
+                    side_effect=lambda *args, **kwargs: create_backup(*args, stamp="named-exact-copy", **kwargs),
+                ):
+            _, evidence = normal_named_import.bind_preview(self.root, ["Nadia"], "exact-copy", api=api)
+            source = duplicate.relative_to(self.root).as_posix()
+            archive = evidence["duplicateArchives"][source]
+            self.assertEqual(archive["sha256"], metadata.content_sha256(first))
+            receipt = normal_named_import.apply(self.root, ["Nadia"], "exact-copy", api=api)
+            normal_named_import.check_or_recover(self.root, "exact-copy", api=api)
+            self.assertFalse(duplicate.exists())
+            self.assertEqual((self.root / archive["destination"]).read_bytes(), b"named one")
+            updated = metadata.load_catalog(self.root / ".likeness-library.json")
+            self.assertIn(person_id, updated["photos"][photo_id]["membership"]["sourcePersonIds"])
+            self.assertTrue(old_one.exists())
+            self.assertTrue(old_two.exists())
+            normal_named_import.check_or_recover(self.root, "exact-copy", api=api, recover=True, recover_apply=True)
+            self.assertEqual(duplicate.read_bytes(), first.read_bytes())
+            self.assertEqual(metadata.load_catalog(self.root / ".likeness-library.json"), catalog)
+            self.assertTrue(receipt.is_file())
+        duplicate.write_bytes(b"old distinct version")
+        previous_membership = catalog["photos"][photo_id].pop("membership")
+        catalog["photos"][photo_id]["contentSha256"] = metadata.content_sha256(duplicate)
+        metadata.save_catalog(catalog, self.root / ".likeness-library.json")
+        with self.assertRaisesRegex(ValueError, "same-ID sources have different bytes"):
+            normal_named_import.preview(self.root, ["Nadia"], api=api)
+        self.assertEqual(duplicate.read_bytes(), b"old distinct version")
+        self.assertEqual(metadata.load_catalog(self.root / ".likeness-library.json"), catalog)
+        duplicate.write_bytes(first.read_bytes())
+        catalog["photos"][photo_id]["contentSha256"] = metadata.content_sha256(duplicate)
+        catalog["photos"][photo_id]["membership"] = previous_membership
+        catalog["photos"][photo_id]["protected"] = True
+        metadata.save_catalog(catalog, self.root / ".likeness-library.json")
+        with self.assertRaisesRegex(ValueError, "unresolved source or rival dispositions"):
+            normal_named_import.preview(self.root, ["Nadia"], api=api)
+        catalog["photos"][photo_id]["protected"] = False
+        duplicate.write_bytes(b"different old version")
+        catalog["photos"][photo_id]["contentSha256"] = metadata.content_sha256(duplicate)
+        metadata.save_catalog(catalog, self.root / ".likeness-library.json")
+        with self.assertRaisesRegex(ValueError, "unresolved source or rival dispositions"):
+            normal_named_import.preview(self.root, ["Nadia"], api=api)
+        duplicate.write_bytes(first.read_bytes())
+        catalog["photos"][photo_id]["contentSha256"] = metadata.content_sha256(duplicate)
+        metadata.save_catalog(catalog, self.root / ".likeness-library.json")
+        key = hashlib.sha1(old_one.read_bytes()).hexdigest()
+        evidence = cache.emb.pop(key)
+        with self.assertRaisesRegex(ValueError, "current measurements.*old_image_101"):
+            normal_named_import.preview(self.root, ["Nadia"], api=api)
+        cache.emb[key] = evidence
+        evidence["alignmentEvidence"]["modelId"] = "stale"
+        with self.assertRaisesRegex(ValueError, "source/model provenance"):
+            normal_named_import.preview(self.root, ["Nadia"], api=api)
+        evidence["alignmentEvidence"]["modelId"] = model_id
+        proof = normal_rebase._fresh_measurement_proof
+
+        def mutate_after_measurement(*args):
+            result = proof(*args)
+            recovered.write_bytes(b"changed")
+            return result
+
+        with mock.patch.object(normal_rebase, "_fresh_measurement_proof", side_effect=mutate_after_measurement):
+            with self.assertRaisesRegex(ValueError, "source or catalogue changed"):
+                normal_named_import.preview(self.root, ["Nadia"], api=api)
+        for path in (old_one, old_two, recovered):
+            catalog["photos"].pop(metadata.photo_id_from_name(path.name))
+            path.unlink()
+        metadata.save_catalog(catalog, self.root / ".likeness-library.json")
+        with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True), \
+                mock.patch.object(maintenance, "require_authorization"), \
+                mock.patch.object(normal_finish, "viewers", return_value=[]), \
+                mock.patch.object(
+                    library_backup, "create_backup",
+                    side_effect=lambda *args, **kwargs: create_backup(*args, stamp="named-complete-copy", **kwargs),
+                ):
+            _, evidence = normal_named_import.bind_preview(self.root, ["Nadia"], "complete-copy", api=api)
+            self.assertEqual(evidence["completeReclaims"]["complete"][0]["sourcePersonId"], person_id)
+            normal_named_import.apply(self.root, ["Nadia"], "complete-copy", api=api)
+            updated = metadata.load_catalog(self.root / ".likeness-library.json")
+            self.assertIn("mergedInto", updated["people"][person_id])
+            self.assertFalse(duplicate.exists())
+            normal_named_import.check_or_recover(self.root, "complete-copy", api=api, recover=True, recover_apply=True)
+            self.assertEqual(duplicate.read_bytes(), first.read_bytes())
+            self.assertEqual(metadata.load_catalog(self.root / ".likeness-library.json"), catalog)
+        cross = self.photo("Prospects/Old/gallery/old_image_299.jpg", first.read_bytes())
+        cross_id = metadata.photo_id_from_name(cross.name)
+        catalog["photos"][cross_id] = {
+            "contentSha256": metadata.content_sha256(cross), "protected": False,
+            "membership": {
+                "personId": person_id, "groupId": None, "status": "supported", "coreUse": True,
+                "reason": "old identity", "referenceVersion": "1" * 64,
+            },
+        }
+        metadata.save_catalog(catalog, self.root / ".likeness-library.json")
+        with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True), \
+                mock.patch.object(maintenance, "require_authorization"), \
+                mock.patch.object(normal_finish, "viewers", return_value=[]), \
+                mock.patch.object(
+                    library_backup, "create_backup",
+                    side_effect=lambda *args, **kwargs: create_backup(*args, stamp="named-cross-copy", **kwargs),
+                ):
+            _, evidence = normal_named_import.bind_preview(self.root, ["Nadia"], "cross-copy", api=api)
+            cross_source = cross.relative_to(self.root).as_posix()
+            self.assertEqual(evidence["duplicateArchives"][cross_source]["selectedPhotoId"], photo_id)
+            normal_named_import.apply(self.root, ["Nadia"], "cross-copy", api=api)
+            updated = metadata.load_catalog(self.root / ".likeness-library.json")
+            self.assertNotIn("membership", updated["photos"][cross_id])
+            self.assertIn("mergedInto", updated["people"][person_id])
+            normal_named_import.check_or_recover(self.root, "cross-copy", api=api, recover=True, recover_apply=True)
+            self.assertEqual(cross.read_bytes(), first.read_bytes())
+            self.assertEqual(metadata.load_catalog(self.root / ".likeness-library.json"), catalog)
+        catalog["photos"][cross_id]["protected"] = True
+        metadata.save_catalog(catalog, self.root / ".likeness-library.json")
+        with self.assertRaisesRegex(ValueError, "unresolved source or rival dispositions"):
+            normal_named_import.preview(self.root, ["Nadia"], api=api)
+        catalog["photos"][cross_id]["protected"] = False
+        catalog["photos"][cross_id]["rejectedPersonIds"] = [person_id]
+        metadata.save_catalog(catalog, self.root / ".likeness-library.json")
+        with self.assertRaisesRegex(ValueError, "unresolved source or rival dispositions"):
+            normal_named_import.preview(self.root, ["Nadia"], api=api)
+        catalog["photos"][cross_id].pop("rejectedPersonIds")
+        second_copy = self.photo("Prospects/Old/gallery/old_image_202.jpg", second.read_bytes())
+        second_id = metadata.photo_id_from_name(second_copy.name)
+        catalog["photos"][second_id] = {
+            "contentSha256": metadata.content_sha256(second_copy), "protected": False,
+            "membership": {
+                "personId": person_id, "groupId": None, "status": "supported", "coreUse": True,
+                "reason": "old identity", "referenceVersion": "1" * 64,
+            },
+        }
+        metadata.save_catalog(catalog, self.root / ".likeness-library.json")
+        with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True), \
+                mock.patch.object(maintenance, "require_authorization"), \
+                mock.patch.object(normal_finish, "viewers", return_value=[]), \
+                mock.patch.object(
+                    library_backup, "create_backup",
+                    side_effect=lambda *args, **kwargs: create_backup(*args, stamp="named-duplicate-only", **kwargs),
+                ):
+            _, evidence = normal_named_import.bind_preview(self.root, ["Nadia"], "duplicate-only", api=api)
+            self.assertEqual(len(evidence["duplicateArchives"]), 3)
+            normal_named_import.apply(self.root, ["Nadia"], "duplicate-only", api=api)
+            updated = metadata.load_catalog(self.root / ".likeness-library.json")
+            named = next(person for person in updated["people"].values()
+                         if person["folder"] == "Potentials/Nadia")
+            self.assertEqual(named["namedIntake"]["sourceFolder"], "Various/Nadia")
+            self.assertEqual(updated["people"][person_id]["mergedInto"], named["id"])
+            normal_named_import.check_or_recover(self.root, "duplicate-only", api=api, recover=True, recover_apply=True)
+            self.assertEqual(second_copy.read_bytes(), second.read_bytes())
+            self.assertEqual(metadata.load_catalog(self.root / ".likeness-library.json"), catalog)
+        same_id = self.photo("Various/Nadia/review/facebook_1_201.jpg", first.read_bytes())
+        same_content = self.photo("Various/Nadia/gallery/facebook_1_203.jpg", first.read_bytes())
+        with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True), \
+                mock.patch.object(maintenance, "require_authorization"), \
+                mock.patch.object(normal_finish, "viewers", return_value=[]), \
+                mock.patch.object(
+                    library_backup, "create_backup",
+                    side_effect=lambda *args, **kwargs: create_backup(*args, stamp="named-incoming-copies", **kwargs),
+                ):
+            _, evidence = normal_named_import.bind_preview(self.root, ["Nadia"], "incoming-copies", api=api)
+            sources = {row["source"]: row for row in evidence["selectedSources"]}
+            self.assertEqual(sources[same_id.relative_to(self.root).as_posix()]["sourceStatus"], "duplicate-archive")
+            self.assertFalse(sources[same_id.relative_to(self.root).as_posix()]["referenceEligible"])
+            self.assertEqual(sources[same_content.relative_to(self.root).as_posix()]["sourceStatus"],
+                             "same-content-nonvoting")
+            self.assertFalse(sources[same_content.relative_to(self.root).as_posix()]["referenceEligible"])
+            destination = next(row["destination"] for row in evidence["proposedMoves"]
+                               if row["source"] == same_content.relative_to(self.root).as_posix())
+            normal_named_import.apply(self.root, ["Nadia"], "incoming-copies", api=api)
+            self.assertTrue((self.root / destination).is_file())
+            normal_named_import.check_or_recover(self.root, "incoming-copies", api=api, recover=True, recover_apply=True)
+            self.assertEqual(same_id.read_bytes(), first.read_bytes())
+            self.assertEqual(same_content.read_bytes(), first.read_bytes())
+        bob = [
+            self.photo("Various/Bob/gallery/facebook_1_401.jpg", b"bob one"),
+            self.photo("Various/Bob/gallery/facebook_1_402.jpg", b"bob two"),
+        ]
+        for path, vector in zip(bob, ([1., 0., 0.], [.8, .6, 0.])):
+            cache.emb[cache.sha(path)] = {
+                "v": vector, "faces": 1, "px": 1000, "f2": 0., "s": .9, "t": "fixture",
+                "alignmentEvidence": {
+                    "state": "read-only-not-persisted", "sourceSha256": metadata.content_sha256(path),
+                    "model": model, "modelId": model_id,
+                },
+            }
+        stamps = iter(("named-batch-one", "named-batch-two"))
+        with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True), \
+                mock.patch.object(maintenance, "require_authorization"), \
+                mock.patch.object(normal_finish, "viewers", return_value=[]), \
+                mock.patch.object(
+                    library_backup, "create_backup",
+                    side_effect=lambda *args, **kwargs: create_backup(*args, stamp=next(stamps), **kwargs),
+                ):
+            normal_named_import.bind_preview(self.root, ["Nadia"], "batch-one", api=api)
+            normal_named_import.apply(self.root, ["Nadia"], "batch-one", api=api)
+            before_bob = metadata.load_catalog(self.root / ".likeness-library.json")
+            nadia = next(person for person in before_bob["people"].values()
+                         if person["displayName"] == "Nadia")
+            nadia_photos = {
+                photo_id: record for photo_id, record in before_bob["photos"].items()
+                if record.get("membership", {}).get("personId") == nadia["id"]
+            }
+            _, bob_plan = normal_named_import.bind_preview(self.root, ["Bob"], "batch-two", api=api)
+            self.assertIn("photo:image_203", {row["photoId"] for row in bob_plan["nonVotingSources"]})
+            self.assertEqual(bob_plan["duplicateArchives"], {})
+            normal_named_import.apply(self.root, ["Bob"], "batch-two", api=api)
+            after_bob = metadata.load_catalog(self.root / ".likeness-library.json")
+            self.assertEqual(after_bob["people"][nadia["id"]], nadia)
+            self.assertEqual({photo_id: after_bob["photos"][photo_id] for photo_id in nadia_photos},
+                             nadia_photos)
+            self.assertFalse(any(person["displayName"] == "Bob" for person in after_bob["people"].values()))
+            bob_sources = {path.relative_to(self.root).as_posix() for path in bob}
+            bob_moves = [move for move in bob_plan["proposedMoves"] if move["source"] in bob_sources]
+            self.assertEqual(len(bob_moves), 2)
+            self.assertTrue(all(not move["referenceEligible"] for move in bob_moves))
+            normal_named_import.check_or_recover(self.root, "batch-two", api=api, recover=True, recover_apply=True)
+            normal_named_import.check_or_recover(self.root, "batch-one", api=api, recover=True, recover_apply=True)
+            self.assertTrue(all(path.is_file() for path in [first, second, same_id, same_content, *bob]))
+
+    def test_selected_recovery_never_falls_back_to_another_catalogue(self):
+        from tools.art.likeness_library import normal_named_import
+
+        self.photo("Various/Nadia/gallery/facebook_1_201.jpg", b"named")
+        with self.assertRaisesRegex(ValueError, "local catalogue"):
+            normal_named_import.preview(self.root, ["Nadia"], api=self.stub_api([]))
+
+    def test_trusted_named_bindings_fail_on_ambiguous_names(self):
+        self.photo("Various/Alice/gallery/facebook_1_100.jpg", b"alice")
+        existing = [
+            ("Prospects", "Alice", self.root / "Prospects" / "Alice"),
+            ("Models", "Alice", self.root / "Models" / "Alice"),
+        ]
+        with self.assertRaisesRegex(ValueError, "ambiguous"):
+            normal_rebase._trusted_named_bindings(
+                self.root, existing, {"people": {}, "photos": {}},
+            )
+
+    def test_trusted_source_claims_reject_conflicting_ids_and_content(self):
+        alice = self.photo("Various/Alice/gallery/facebook_1_100.jpg", b"alice")
+        bob = self.photo("Various/Bob/gallery/facebook_1_101.jpg", b"bob")
+        folders = [
+            ("Prospects", "Alice", alice.parent.parent),
+            ("Prospects", "Bob", bob.parent.parent),
+        ]
+        rows, _, _ = normal_rebase._hash_sources(self.root, {}, self.stub_api([]), folders=folders)
+        claims, references = normal_rebase._trusted_source_claims(rows)
+        self.assertEqual(len(claims), 2)
+        self.assertEqual(set(references), {"Prospects/Alice", "Prospects/Bob"})
+        conflict = copy.deepcopy(rows)
+        conflict[1]["sourceHash"] = conflict[0]["sourceHash"]
+        with self.assertRaisesRegex(ValueError, "shared"):
+            normal_rebase._trusted_source_claims(conflict)
+        conflict = copy.deepcopy(rows)
+        conflict[1]["photoId"] = conflict[0]["photoId"]
+        with self.assertRaisesRegex(ValueError, "conflict"):
+            normal_rebase._trusted_source_claims(conflict)
+
+    def test_trusted_named_versions_keep_original_and_preserve_alternate(self):
+        original = self.photo("Various/Alice/gallery/.facebook_1_100.jpg", b"original")
+        alternate = self.photo("Various/Alice/gallery/alice_image_100.jpg", b"modified")
+        api = self.stub_api([])
+        folders = [("Prospects", "Alice", original.parent.parent)]
+        rows, _, _ = normal_rebase._hash_sources(self.root, {}, api, folders=folders)
+        claims, references = normal_rebase._trusted_source_claims(rows)
+        photo_id = "photo:image_100"
+        self.assertEqual(claims[photo_id]["source"], original.relative_to(self.root).as_posix())
+        self.assertEqual(references["Prospects/Alice"][photo_id], metadata.content_sha256(original))
+        active, held, _, _, _ = normal_rebase._classify_sources(
+            self.root, rows, {}, self.empty_catalog(), api, archive_collisions=True,
+            trusted_claims=claims, allow_exact_trusted_membership=True,
+        )
+        self.assertFalse(held)
+        self.assertEqual([row["source"] for row in active], [original.relative_to(self.root).as_posix()])
+        archived = next(row for row in rows if row["source"] == alternate.relative_to(self.root).as_posix())
+        self.assertEqual(archived["sourceStatus"], "duplicate-archive")
+        self.assertIn("same-ID named version", archived["reason"])
+        self.assertEqual(alternate.read_bytes(), b"modified")
+
+        protected = self.empty_catalog()
+        protected["photos"][photo_id] = {"contentSha256": metadata.content_sha256(alternate), "protected": True}
+        rows, _, _ = normal_rebase._hash_sources(self.root, {}, api, folders=folders)
+        _, held, _, _, _ = normal_rebase._classify_sources(
+            self.root, rows, {}, protected, api, archive_collisions=True, trusted_claims=claims,
+        )
+        self.assertEqual(len(held), 2)
+
+    def test_trusted_named_versions_reject_ambiguous_or_cross_owner_cases(self):
+        first = self.photo("Various/Alice/gallery/.facebook_1_100.jpg", b"original")
+        second = self.photo("Various/Alice/gallery/alice_image_100.jpg", b"modified")
+        api = self.stub_api([])
+        folders = [("Prospects", "Alice", first.parent.parent)]
+        rows, _, _ = normal_rebase._hash_sources(self.root, {}, api, folders=folders)
+        cross_owner = copy.deepcopy(rows)
+        cross_owner[1]["owner"] = "Prospects/Bob"
+        with self.assertRaisesRegex(ValueError, "conflicting"):
+            normal_rebase._trusted_source_claims(cross_owner)
+        ambiguous = copy.deepcopy(rows)
+        next(row for row in ambiguous if row["source"].endswith(second.name))["source"] = (
+            "Various/Alice/gallery/facebook_2_100.jpg"
+        )
+        with self.assertRaisesRegex(ValueError, "conflicting"):
+            normal_rebase._trusted_source_claims(ambiguous)
+        review = copy.deepcopy(rows)
+        review[1]["bucket"] = "review"
+        with self.assertRaisesRegex(ValueError, "conflicting"):
+            normal_rebase._trusted_source_claims(review)
+
+    def test_trusted_preparation_alias_with_different_source_bytes_is_held(self):
+        rows = [
+            {"source": "Various/A/gallery/a.jpg", "owner": "Prospects/A",
+             "photoId": "a", "sourceHash": "1" * 64, "trustedSource": True},
+            {"source": "Prospects/B/gallery/b.jpg", "owner": "Prospects/B",
+             "photoId": "b", "sourceHash": "2" * 64},
+        ]
+        with self.assertRaisesRegex(ValueError, "prepared.*trusted"):
+            normal_rebase._validate_trusted_measurements(
+                rows, {"Various/A/gallery/a.jpg": "3" * 64, "Prospects/B/gallery/b.jpg": "3" * 64},
+            )
+        rows[1]["sourceHash"] = rows[0]["sourceHash"]
+        normal_rebase._validate_trusted_measurements(
+            rows, {"Various/A/gallery/a.jpg": "3" * 64, "Prospects/B/gallery/b.jpg": "3" * 64},
+        )
+
+    def test_named_inventory_includes_review_only_folders_without_counting_its_sources(self):
+        self.photo("Various/Alice/gallery/facebook_1_100.jpg", b"same")
+        self.photo("Various/review/various_image_100.jpg", b"same")
+        self.photo("Prospects/Old/review/old_image_100.jpg", b"different")
+        api = self.stub_api([("Various", "Alice", self.root / "Various" / "Alice")])
+
+        report = normal_rebase._named_intake_inventory(self.root, {}, api)
+
+        self.assertEqual(report["existingSourceCount"], 2)
+        matches = report["namedSources"][0]["sameIdExisting"]
+        self.assertEqual({row["owner"] for row in matches}, {"Various", "Prospects/Old"})
+        self.assertEqual({row["sameBytes"] for row in matches}, {True, False})
+
+    def test_named_inventory_distinguishes_verified_retained_original(self):
+        self.photo("Various/Alice/gallery/facebook_1_100.jpg", b"raw original")
+        old = self.photo("Prospects/Old/gallery/old_image_100.jpg", b"prepared")
+        self.assertIsNotNone(self.retain_original(old, b"raw original"))
+        api = self.stub_api([])
+
+        report = normal_rebase._named_intake_inventory(self.root, {}, api)
+
+        match = report["namedSources"][0]["sameIdExisting"][0]
+        self.assertFalse(match["sameBytes"])
+        self.assertEqual(match["byteRelationship"], "verified-retained-original")
+
+    def test_named_inventory_surfaces_invalid_retained_lineage(self):
+        self.photo("Various/Alice/gallery/facebook_1_100.jpg", b"raw original")
+        old = self.photo("Prospects/Old/gallery/old_image_100.jpg", b"prepared")
+        self.assertIsNotNone(self.retain_original(old, b"raw original"))
+        old.write_bytes(b"edited")
+
+        report = normal_rebase._named_intake_inventory(self.root, {}, self.stub_api([]))
+
+        match = report["namedSources"][0]["sameIdExisting"][0]
+        self.assertEqual(match["sourceStatus"], "held")
+        self.assertIn("invalid or conflicting", match["sourceHoldReason"])
+        self.assertEqual(match["byteRelationship"], "different-bytes-unverified-lineage")
+
+    def test_named_inventory_refuses_missing_root(self):
+        with self.assertRaisesRegex(ValueError, "root does not exist"):
+            normal_rebase._named_intake_inventory(self.root / "missing", {}, self.stub_api([]))
+
+    def test_named_inventory_cannot_be_combined_with_publication(self):
+        with contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit):
+                normal_rebase._parser().parse_args(["--named-intake-preview", "--apply"])
+
+    def test_named_inventory_cli_requires_an_explicit_sandbox_and_rejects_rebase_options(self):
+        from tools.art import likeness
+
+        with mock.patch.object(likeness, "configuration", return_value={}), \
+                mock.patch.object(normal_rebase, "is_sandbox_working_path", return_value=True), \
+                contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit):
+                normal_rebase.main(["--named-intake-preview"])
+            with self.assertRaises(SystemExit):
+                normal_rebase.main([
+                    "--root", str(self.root), "--named-intake-preview", "--reconsider-holds",
+                ])
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                status = normal_rebase.main(["--root", str(self.root), "--named-intake-preview"])
+        self.assertEqual(status, 0)
+        self.assertEqual(json.loads(output.getvalue())["namedSourceCount"], 0)
+
+    def test_named_folder_selector_cannot_be_used_for_a_rebase(self):
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            normal_rebase.main(["--root", str(self.root), "--named-folder", "Alice", "--dry-run"])
+
+    def test_named_inventory_cli_selects_only_requested_folder(self):
+        from tools.art import likeness
+
+        self.photo("Various/Alice/gallery/facebook_1_100.jpg", b"alice")
+        self.photo("Various/Bob/gallery/facebook_2_101.jpg", b"bob")
+        with mock.patch.object(likeness, "configuration", return_value={}), \
+                mock.patch.object(normal_rebase, "is_sandbox_working_path", return_value=True), \
+                contextlib.redirect_stdout(io.StringIO()) as output:
+            status = normal_rebase.main([
+                "--root", str(self.root), "--named-intake-preview", "--named-folder", "Alice",
+            ])
+        self.assertEqual(status, 0)
+        report = json.loads(output.getvalue())
+        self.assertEqual(report["selectedNames"], ["Alice"])
+        self.assertEqual(report["unselectedNames"], ["Bob"])
+        self.assertEqual([row["identity"] for row in report["namedSources"]], ["Alice"])
+
     def folders(self, *rows):
         return list(rows)
 
@@ -278,6 +1929,871 @@ class NormalRebaseTests(unittest.TestCase):
             domains=SimpleNamespace(CURRENT=Token(), READ_ONLY=Token()),
         )
 
+    def test_native_bind_rejects_model_change_between_assessments(self):
+        from tools.art.likeness_library import normal_named_import, sandbox
+
+        api = self.stub_api([])
+        first = {"measurementProof": {"modelId": "first", "model": {"version": 1}}}
+        second = {"measurementProof": {"modelId": "second", "model": {"version": 2}}}
+        runtime = {"cache": object()}
+        with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True), \
+                mock.patch.object(normal_named_import, "measurement_inventory", return_value={"sources": []}), \
+                mock.patch.object(normal_named_import, "preview", side_effect=[(first, runtime), (second, runtime)]):
+            with self.assertRaisesRegex(ValueError, "models changed between"):
+                normal_named_import.bind_preview(self.root, ["Nadia"], "model-change", api=api, profile="lean")
+        path, _, _ = normal_named_import._paths(self.root, api.configuration(), api, "model-change")
+        self.assertFalse(path.exists())
+
+    def test_native_bind_resume_refuses_fast_and_incomplete_preparation(self):
+        from tools.art.likeness_library import normal_named_import, sandbox
+
+        api = self.stub_api([])
+        inventory = {"sources": [{"source": "Various/Nadia/gallery/photo.jpg",
+                                  "retainedPreparation": False}]}
+        with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True), \
+                mock.patch.object(normal_named_import, "measurement_inventory", return_value=inventory):
+            with self.assertRaisesRegex(ValueError, "requires a FULL or LEAN"):
+                normal_named_import.bind_preview(self.root, ["Nadia"], "resume", api=api, resume=True)
+            with self.assertRaisesRegex(ValueError, "requires bound incomplete preparation or a complete seal"):
+                normal_named_import.bind_preview(self.root, ["Nadia"], "resume", api=api,
+                                                 profile="lean", resume=True)
+
+    def test_native_cast_choice_profiles_with_real_preparation_and_recovery(self):
+        self._native_cast_profiles_with_real_preparation_and_recovery(automatic=False)
+
+    def test_native_automatic_cast_profiles_with_real_preparation_and_recovery(self):
+        self._native_cast_profiles_with_real_preparation_and_recovery(automatic=True)
+
+    def _native_cast_profiles_with_real_preparation_and_recovery(self, *, automatic):
+        import image_preparation
+        from tools import art
+        from tools.art import image_preparation as origin_preparation, library_backup
+        from tools.art.likeness_library import engine, maintenance, normal_finish, normal_import, normal_named_import, reconciliation, sandbox
+        from tools.workflows import comfy_workflows as cw
+
+        self.assertEqual(origin_preparation.RECIPE, image_preparation.RECIPE)
+        self.root = self.root.parent / "Sovereign Territories Sandbox" / "Working"
+        self.root.mkdir(parents=True)
+        self.assertTrue(sandbox.is_sandbox_working_path(self.root))
+        specs = [
+            ("Various/Trusted/gallery/facebook_1_201.jpg", (80, 50, 70), [.32, 0., np.sqrt(1 - .32 ** 2)]),
+            ("Various/Trusted/gallery/facebook_1_202.jpg", (90, 60, 80), [-.32, 0., np.sqrt(1 - .32 ** 2)]),
+            ("Various/Trusted/gallery/facebook_1_203.jpg", (100, 70, 90), [0., .32, np.sqrt(1 - .32 ** 2)]),
+            ("Various/Trusted/gallery/facebook_1_204.jpg", (110, 75, 95), [0., -.32, np.sqrt(1 - .32 ** 2)]),
+            ("Prospects/Rival/gallery/rival_image_301.jpg", (130, 80, 100), [1., 0., 0.]),
+            ("Prospects/Rival/gallery/rival_image_302.jpg", (140, 90, 110), [.99, .1, 0.]),
+        ]
+        if automatic:
+            specs[-2:] = [
+                ("Prospects/Rival/gallery/rival_image_301.jpg", (130, 80, 100), [.1, 0., -np.sqrt(.99)]),
+                ("Prospects/Rival/gallery/rival_image_302.jpg", (140, 90, 110), [-.1, 0., -np.sqrt(.99)]),
+            ]
+            for index in range(6):
+                specs.append((f"Prospects/Rival/gallery/rival_image_{310 + index}.jpg",
+                              (150 + index, 100 + index, 120 + index), [0., 0., -1.]))
+            specs.extend([
+                ("Sisters/Slot/gallery/slot_image_401.jpg", (40, 100, 50), [.27, 0., np.sqrt(1 - .27 ** 2)]),
+                ("Sisters/Slot/gallery/slot_image_402.jpg", (50, 110, 60), [-.27, 0., np.sqrt(1 - .27 ** 2)]),
+                ("Sisters/Slot/gallery/slot_image_403.jpg", (60, 120, 70), [0., .27, np.sqrt(1 - .27 ** 2)]),
+                ("Sisters/Slot/gallery/slot_image_404.jpg", (70, 130, 80), [0., -.27, np.sqrt(1 - .27 ** 2)]),
+            ])
+        vectors = {}
+        for relative, color, vector in specs:
+            path = self.root / pathlib.PurePosixPath(relative)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            Image.new("RGB", (160, 240), color).save(path)
+            vectors[path] = vector
+        old_folder = self.root / "Sisters" / "Slot"
+        history = old_folder / "gallery" / "z_old_person.txt"
+        history.parent.mkdir(parents=True, exist_ok=True)
+        history.write_text("Name: Old Person\n2020-01-01 new person\n", encoding="utf-8")
+        person_id = "person_" + "a" * 32
+        catalog = self.empty_catalog()
+        catalog["people"][person_id] = {
+            "id": person_id, "folder": "Sisters/Slot", "displayName": "Slot",
+            "folderHistory": [], "identityAnchors": [], "protected": False,
+            "names": {"originalName": "Old Original", "currentName": "Old Person", "originalSource": "recorded-history"},
+        }
+        for path in vectors:
+            if old_folder in path.parents:
+                catalog["photos"][metadata.photo_id_from_name(path.name)] = {
+                    "contentSha256": metadata.content_sha256(path), "protected": False,
+                    "membership": {"personId": person_id, "groupId": None, "status": "supported",
+                                   "coreUse": True, "reason": "fixture", "referenceVersion": "1" * 64},
+                }
+        catalogue = self.root / ".likeness-library.json"
+        metadata.save_catalog(catalog, catalogue)
+        cfg = cw.load_cfg()
+        api = self.stub_api([("Sisters", "Slot", old_folder),
+                             ("Prospects", "Rival", self.root / "Prospects" / "Rival")])
+        api.configuration = lambda: cfg
+        api.cw.storage_root = lambda config, kind, root: cw.storage_root(config, kind, root=root)
+        api.Cache = engine.Cache
+        api.__file__ = str(ROOT / "tools" / "art" / "likeness.py")
+        api.plan_reconciliation = reconciliation.plan_reconciliation
+        api.invent_name = lambda seed, _taken: "Fixture-" + seed[:8]
+        model = {"fixture": "model"}
+        model_id = hashlib.sha256(json.dumps(model, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        api.Embedder._model_identity = lambda _self, _cv2: (model, model_id)
+        api.Embedder.model_id = model_id
+        cache = self.root / "cache.json"
+        cache.write_text(json.dumps({"stat": {}, "emb": {}, "centeringMean": [0., 0., 0.],
+                                     "centeringDomain": "general"}), encoding="utf-8")
+        originals = {path: path.read_bytes() for path in vectors}
+        catalogue_before, history_before = catalogue.read_bytes(), history.read_bytes()
+        models = self.root / "fixture-models"
+        models.mkdir()
+        for spec in image_preparation.models.MODELS.values():
+            (models / spec["file"]).write_bytes(b"fixture model")
+        detector = models / "face.onnx"
+        detector.write_bytes(b"fixture detector")
+        native_vectors = {}
+        actual_prepare = normal_rebase._prepare_with_origin
+
+        def prepare(*args, **kwargs):
+            prepared, seal = actual_prepare(*args, **kwargs)
+            for source, native in prepared[2].items():
+                native_vectors[native] = vectors[self.root / pathlib.PurePosixPath(source)]
+            return prepared, seal
+
+        def infer(path):
+            vector = vectors[path] if path in vectors else native_vectors[path]
+            return {"v": vector, "faces": 1, "px": 1000, "f2": 0., "s": .9, "t": "fixture",
+                    "box": [.3, .2, .4, .4], "alignmentEvidence": {
+                        "state": "read-only-not-persisted", "sourceSha256": metadata.content_sha256(path),
+                        "model": model, "modelId": model_id,
+                    }}
+
+        backup = library_backup.create_backup
+        choice = [] if automatic else ["--cast-slot", "Trusted=Sisters/Slot"]
+        with contextlib.ExitStack() as stack:
+            stack.enter_context(mock.patch.object(maintenance, "require_authorization"))
+            stack.enter_context(mock.patch.object(normal_finish, "viewers", return_value=[]))
+            stack.enter_context(mock.patch.object(image_preparation.preparation_geometry, "detect_faces",
+                                                 return_value=([[50., 40., 60., 70.]], "fixture")))
+            stack.enter_context(mock.patch.object(image_preparation.pipeline.subjects, "detect", return_value=None))
+            stack.enter_context(mock.patch.object(image_preparation.pipeline.fill, "fill",
+                                                 side_effect=lambda image, _mask: image))
+            stack.enter_context(mock.patch.object(image_preparation.models, "folder", return_value=models))
+            stack.enter_context(mock.patch.object(image_preparation.preparation_geometry, "local_model", return_value=detector))
+            stack.enter_context(mock.patch.object(image_preparation.cw, "load_cfg", return_value=cfg))
+            prep = stack.enter_context(mock.patch.object(normal_rebase, "_prepare_with_origin", side_effect=prepare))
+            stack.enter_context(mock.patch.object(normal_rebase, "_ensure_intake_viewer", return_value="fixture"))
+            stack.enter_context(mock.patch.object(normal_rebase, "_validate_stable_viewers", return_value=[]))
+            stack.enter_context(mock.patch.object(normal_rebase.normal_recap, "publish"))
+            stack.enter_context(mock.patch.object(api.Embedder, "__call__", side_effect=infer, create=True))
+            stack.enter_context(mock.patch.object(art, "likeness", api, create=True))
+            stack.enter_context(mock.patch.object(api.cw, "load_cfg", return_value=cfg, create=True))
+            for profile in ("lean", "full"):
+                for entry in ("selected", "rebase"):
+                    with self.subTest(profile=profile, entry=entry), mock.patch.object(
+                        library_backup, "create_backup",
+                        side_effect=lambda *args, **kwargs: backup(
+                            *args, stamp="real-cast-" + profile + "-" + entry, **kwargs,
+                        ),
+                    ), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as errors:
+                        run_id = "real-cast-" + profile + "-" + entry
+                        common = ["--root", str(self.root), "--profile", profile, "--run-id", run_id]
+                        planned = common + ["--cache", str(cache)]
+                        start_count = prep.call_count
+                        if entry == "selected":
+                            action = lambda args: normal_import.main(args)
+                            bind = ["--named-recovery-bind", "--named-folder", "Trusted"] + choice
+                            apply = ["--named-recovery-apply", "--named-folder", "Trusted"] + choice
+                            check, recover = ["--named-recovery-check"], ["--named-recovery-recover-apply"]
+                        else:
+                            action = lambda args: normal_rebase.main(args)
+                            bind = ["--fresh-source-release", "--trusted-named-intake"] + choice
+                            apply = bind + ["--apply"]
+                            check, recover = ["--check"], ["--recover-apply"]
+                        self.assertEqual(action(planned + bind), 0, errors.getvalue())
+                        self.assertGreater(prep.call_count, start_count)
+                        preview_path = (
+                            normal_named_import._paths(self.root, cfg, api, run_id)[0] if entry == "selected"
+                            else normal_rebase._receipt_path(self.root, run_id, cfg, preview=True)
+                        )
+                        plan = json.loads(preview_path.read_text(encoding="utf-8"))["plan"]
+                        self.assertFalse(plan["trustedSourceAssessmentPublicationBlocked"],
+                                         (plan["trustedSourceAssessment"],
+                                          plan.get("trustedFinalSourceAssessmentBlockers")))
+                        self.assertEqual(plan["castSlotChoices"], {} if automatic else {"Trusted": "Sisters/Slot"})
+                        if automatic:
+                            self.assertEqual(plan["automaticCastEvidence"]["choices"], {"Trusted": "Sisters/Slot"})
+                        moves = plan["proposedMoves"] if entry == "selected" else plan["moves"]
+                        supplied = [row for row in moves if row.get("trustedNamedIntake")]
+                        self.assertEqual(len(supplied), 4)
+                        for row in supplied:
+                            self.assertEqual(row["castAdmission"]["mode"], "supported-gallery")
+                            self.assertNotIn(row["photoId"], row["supportPhotoIds"])
+                            self.assertGreaterEqual(len(set(row["supportPhotoIds"])), 2)
+                        cache_before_apply = cache.read_bytes()
+                        self.assertEqual(action(planned + apply), 0, errors.getvalue())
+                        if entry == "rebase" and profile == "lean":
+                            published_cache = cache.read_bytes()
+                            cache.write_bytes(b"unexpected cache edit")
+                            self.assertEqual(action(common + check), 1)
+                            self.assertIn("normal published content changed", errors.getvalue())
+                            cache.write_bytes(published_cache)
+                        self.assertEqual(action(common + check), 0, errors.getvalue())
+                        person = metadata.load_catalog(catalogue)["people"][person_id]
+                        self.assertEqual((person["folder"], person["displayName"]), ("Sisters/Slot", "Slot"))
+                        self.assertEqual((person["names"]["originalName"], person["names"]["currentName"]),
+                                         ("Trusted", "Trusted"))
+                        self.assertEqual(action(common + recover), 0, errors.getvalue())
+                        self.assertEqual({path: path.read_bytes() for path in vectors}, originals)
+                        self.assertEqual((catalogue.read_bytes(), history.read_bytes()),
+                                         (catalogue_before, history_before))
+                        self.assertEqual(cache.read_bytes(), cache_before_apply)
+
+            if automatic:
+                return
+
+            # A different fixture has old mixed members; no permission guard is mocked.
+            for relative, color, vector in (
+                ("Sisters/Slot/gallery/slot_image_101.jpg", (50, 20, 40), [0., 0., 1.]),
+                ("Sisters/Slot/review/slot_image_102.jpg", (60, 30, 50), [1., 0., 0.]),
+            ):
+                path = self.root / pathlib.PurePosixPath(relative)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                Image.new("RGB", (160, 240), color).save(path)
+                vectors[path] = vector
+            mixed_before = {path: path.read_bytes() for path in vectors}
+            for profile in ("lean", "full"):
+                for entry in ("selected", "rebase"):
+                    with self.subTest(profile=profile, entry="mixed-" + entry), mock.patch.object(
+                        library_backup, "create_backup",
+                        side_effect=lambda *args, **kwargs: backup(
+                            *args, stamp="mixed-" + profile + "-" + entry, **kwargs,
+                        ),
+                    ), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as errors:
+                        run_id = "mixed-" + profile + "-" + entry
+                        common = ["--root", str(self.root), "--profile", profile, "--run-id", run_id]
+                        planned = common + ["--cache", str(cache)]
+                        if entry == "selected":
+                            action = lambda args: normal_import.main(args)
+                            bind = ["--named-recovery-bind", "--named-folder", "Trusted"] + choice
+                            apply = ["--named-recovery-apply", "--named-folder", "Trusted"] + choice
+                            check, recover = ["--named-recovery-check"], ["--named-recovery-recover-apply"]
+                            path = normal_named_import._paths(self.root, cfg, api, run_id)[0]
+                        else:
+                            action = lambda args: normal_rebase.main(args)
+                            bind = ["--fresh-source-release", "--trusted-named-intake"] + choice
+                            apply = bind + ["--apply"]
+                            check, recover = ["--check"], ["--recover-apply"]
+                            path = normal_rebase._receipt_path(self.root, run_id, cfg, preview=True)
+                        self.assertEqual(action(planned + bind), 0, errors.getvalue())
+                        plan = json.loads(path.read_text(encoding="utf-8"))["plan"]
+                        self.assertFalse(plan["castNameCorrections"]["held"])
+                        members = {row["photoId"]: row for row in plan["castNameCorrections"]["prepared"][0]["members"]}
+                        self.assertEqual(members["photo:image_101"]["disposition"], "independently-supported")
+                        self.assertEqual(members["photo:image_102"]["disposition"], "normal-outgoing")
+                        self.assertTrue(members["photo:image_102"]["decision"]["destination"].startswith("Prospects/Rival/"))
+                        cache_before_apply = cache.read_bytes()
+                        self.assertEqual(action(planned + apply), 0, errors.getvalue())
+                        self.assertEqual(action(common + check), 0, errors.getvalue())
+                        person = metadata.load_catalog(catalogue)["people"][person_id]
+                        self.assertEqual((person["folder"], person["displayName"]), ("Sisters/Slot", "Slot"))
+                        self.assertEqual(person["names"]["currentName"], "Trusted")
+                        self.assertEqual(action(common + recover), 0, errors.getvalue())
+                        self.assertEqual({path: path.read_bytes() for path in vectors}, mixed_before)
+                        self.assertEqual((catalogue.read_bytes(), history.read_bytes(), cache.read_bytes()),
+                                         (catalogue_before, history_before, cache_before_apply))
+
+            with mock.patch.object(
+                library_backup, "create_backup",
+                side_effect=lambda *args, **kwargs: backup(*args, stamp="mixed-failure", **kwargs),
+            ), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as errors:
+                args = ["--root", str(self.root), "--profile", "lean", "--run-id", "mixed-failure",
+                        "--cache", str(cache), "--fresh-source-release", "--trusted-named-intake"] + choice
+                self.assertEqual(normal_rebase.main(args), 0, errors.getvalue())
+                cache_before_apply = cache.read_bytes()
+                with mock.patch.object(normal_finish, "viewers", side_effect=OSError("injected finalizer failure")):
+                    self.assertEqual(normal_rebase.main(args + ["--apply"]), 1, errors.getvalue())
+                self.assertIn("rolled-back", errors.getvalue())
+                self.assertEqual({path: path.read_bytes() for path in vectors}, mixed_before)
+                self.assertEqual((catalogue.read_bytes(), history.read_bytes(), cache.read_bytes()),
+                                 (catalogue_before, history_before, cache_before_apply))
+
+    def test_category_replan_reuses_real_preparation_and_replays_both_native_profiles(self):
+        import image_preparation
+        from tools import art
+        from tools.art import image_preparation as origin_preparation, library_backup
+        from tools.art.likeness_library import (
+            engine, maintenance, normal_finish, normal_import, normal_named_import, reconciliation,
+        )
+        from tools.workflows import comfy_workflows as cw
+
+        self.assertEqual(origin_preparation.RECIPE, image_preparation.RECIPE)
+        self.root = self.root.parent / "Sovereign Territories Sandbox" / "Working"
+        self.root.mkdir(parents=True)
+        vectors = {}
+        for index in range(11):
+            path = self.root / "Various" / "Trusted" / "gallery" / f"facebook_1_{201 + index}.jpg"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            Image.new("RGB", (160, 240), (30 + index * 10, 50, 80)).save(path)
+            vectors[path] = [0., 0., 1.] if index < 9 else [1., 0., 0.]
+        for index in range(2):
+            path = self.root / "Models" / "Rival" / "gallery" / f"rival_image_{301 + index}.jpg"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            Image.new("RGB", (160, 240), (80, 100 + index * 10, 70)).save(path)
+            vectors[path] = [1., 0., 0.]
+        original = {path: path.read_bytes() for path in vectors}
+        catalog = self.empty_catalog()
+        person_id = "person_" + "a" * 32
+        catalog["people"][person_id] = {
+            "id": person_id, "folder": "Models/Rival", "displayName": "Rival",
+            "folderHistory": [], "identityAnchors": [], "protected": False,
+        }
+        for path in vectors:
+            if "Rival" in path.parts:
+                catalog["photos"][metadata.photo_id_from_name(path.name)] = {
+                    "contentSha256": metadata.content_sha256(path), "protected": False,
+                    "membership": {"personId": person_id, "groupId": None, "status": "supported",
+                                   "coreUse": True, "reason": "fixture", "referenceVersion": "1" * 64},
+                }
+        catalogue = self.root / ".likeness-library.json"
+        metadata.save_catalog(catalog, catalogue)
+        original_catalogue = catalogue.read_bytes()
+        cfg = cw.load_cfg()
+        api = self.stub_api([("Models", "Rival", self.root / "Models" / "Rival")])
+        api.configuration = lambda: cfg
+        api.cw.storage_root = lambda config, kind, root: cw.storage_root(config, kind, root=root)
+        api.Cache = engine.Cache
+        api.__file__ = str(ROOT / "tools" / "art" / "likeness.py")
+        api.plan_reconciliation = reconciliation.plan_reconciliation
+        api.invent_name = lambda seed, _taken: "Fixture-" + seed[:8]
+        model = {"fixture": "model"}
+        model_id = hashlib.sha256(json.dumps(model, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        api.Embedder._model_identity = lambda _self, _cv2: (model, model_id)
+        api.Embedder.model_id = model_id
+        cache = self.root / "cache.json"
+        cache.write_text(json.dumps({"stat": {}, "emb": {}, "centeringMean": [0., 0., 0.],
+                                     "centeringDomain": "general"}), encoding="utf-8")
+        models = self.root / "fixture-models"
+        models.mkdir()
+        for spec in image_preparation.models.MODELS.values():
+            (models / spec["file"]).write_bytes(b"fixture model")
+        detector = models / "face.onnx"
+        detector.write_bytes(b"fixture detector")
+        actual_prepare = normal_rebase._prepare_with_origin
+        native_vectors = {}
+
+        def prepare(*args, **kwargs):
+            prepared, seal = actual_prepare(*args, **kwargs)
+            for source, native in prepared[2].items():
+                native_vectors[native] = vectors[self.root / pathlib.PurePosixPath(source)]
+            return prepared, seal
+
+        def infer(path):
+            vector = vectors[path] if path in vectors else native_vectors[path]
+            return {"v": vector, "faces": 1, "px": 1000, "f2": 0., "s": .9, "t": "fixture",
+                    "box": [.3, .2, .4, .4], "alignmentEvidence": {
+                        "state": "read-only-not-persisted", "sourceSha256": metadata.content_sha256(path),
+                        "model": model, "modelId": model_id,
+                    }}
+
+        backup = library_backup.create_backup
+        with contextlib.ExitStack() as stack:
+            stack.enter_context(mock.patch.object(maintenance, "require_authorization"))
+            stack.enter_context(mock.patch.object(normal_finish, "viewers", return_value=[]))
+            stack.enter_context(mock.patch.object(image_preparation.preparation_geometry, "detect_faces",
+                                                 return_value=([[50., 40., 60., 70.]], "fixture")))
+            stack.enter_context(mock.patch.object(image_preparation.pipeline.subjects, "detect", return_value=None))
+            stack.enter_context(mock.patch.object(image_preparation.pipeline.fill, "fill",
+                                                 side_effect=lambda image, _mask: image))
+            stack.enter_context(mock.patch.object(image_preparation.models, "folder", return_value=models))
+            stack.enter_context(mock.patch.object(image_preparation.preparation_geometry, "local_model",
+                                                 return_value=detector))
+            stack.enter_context(mock.patch.object(image_preparation.cw, "load_cfg", return_value=cfg))
+            prep = stack.enter_context(mock.patch.object(normal_rebase, "_prepare_with_origin", side_effect=prepare))
+            stack.enter_context(mock.patch.object(normal_rebase, "_ensure_intake_viewer", return_value="fixture"))
+            stack.enter_context(mock.patch.object(normal_rebase, "_validate_stable_viewers", return_value=[]))
+            stack.enter_context(mock.patch.object(normal_rebase.normal_recap, "publish"))
+            stack.enter_context(mock.patch.object(api.Embedder, "__call__", side_effect=infer, create=True))
+            stack.enter_context(mock.patch.object(art, "likeness", api, create=True))
+            stack.enter_context(mock.patch.object(api.cw, "load_cfg", return_value=cfg, create=True))
+            for profile in ("lean", "full"):
+                for entry in ("selected", "rebase"):
+                    with self.subTest(profile=profile, entry=entry), mock.patch.object(
+                        library_backup, "create_backup",
+                        side_effect=lambda *args, **kwargs: backup(
+                            *args, stamp="replan-" + profile + "-" + entry, **kwargs,
+                        ),
+                    ), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as errors:
+                        run_id = "real-replan-" + profile + "-" + entry
+                        common = ["--root", str(self.root), "--profile", profile, "--run-id", run_id]
+                        planned = common + ["--cache", str(cache)]
+                        if entry == "selected":
+                            action = normal_import.main
+                            bind = ["--named-recovery-bind", "--named-folder", "Trusted"]
+                            apply = ["--named-recovery-apply", "--named-folder", "Trusted"]
+                            check, recover = ["--named-recovery-check"], ["--named-recovery-recover-apply"]
+                            receipt = normal_named_import._paths(self.root, cfg, api, run_id)[0]
+                        else:
+                            action = normal_rebase.main
+                            bind = ["--fresh-source-release", "--trusted-named-intake"]
+                            apply = bind + ["--apply"]
+                            check, recover = ["--check"], ["--recover-apply"]
+                            receipt = normal_rebase._receipt_path(self.root, run_id, cfg, preview=True)
+                        before = prep.call_count
+                        self.assertEqual(action(planned + bind), 0, errors.getvalue())
+                        self.assertEqual(prep.call_count, before + 1)
+                        plan = json.loads(receipt.read_text(encoding="utf-8"))["plan"]
+                        self.assertEqual(plan["finalNamedFormation"]["Trusted"]["folder"], "Prospects/Trusted")
+                        self.assertEqual(plan["finalNamedFormation"]["Trusted"]["usablePhotos"], 9)
+                        self.assertTrue(plan["formationReplan"])
+                        self.assertFalse(plan["trustedSourceAssessmentPublicationBlocked"])
+                        cache_before_apply = cache.read_bytes()
+                        self.assertEqual(action(planned + apply), 0, errors.getvalue())
+                        self.assertEqual(prep.call_count, before + 1)
+                        self.assertEqual(action(common + check), 0, errors.getvalue())
+                        self.assertEqual(action(common + recover), 0, errors.getvalue())
+                        self.assertEqual({path: path.read_bytes() for path in vectors}, original)
+                        self.assertEqual(catalogue.read_bytes(), original_catalogue)
+                        self.assertEqual(cache.read_bytes(), cache_before_apply)
+
+    def test_native_profiles_with_real_preparation_and_transaction(self):
+        import image_preparation
+        from tools import art
+        from tools.art import image_preparation as origin_preparation, library_backup, likeness
+        from tools.art.likeness_library import engine, maintenance, normal_finish, normal_import, normal_named_import, reconciliation, sandbox
+        from tools.workflows import comfy_workflows as cw
+
+        self.assertEqual(origin_preparation.RECIPE, image_preparation.RECIPE)
+        self.root = self.root.parent / "Sovereign Territories Sandbox" / "Working"
+        self.root.mkdir(parents=True)
+        self.assertTrue(sandbox.is_sandbox_working_path(self.root))
+        specs = [
+            ("Prospects/Old/gallery/old_image_101.jpg", (50, 20, 40), [1., 0., 0.]),
+            ("Prospects/Old/gallery/old_image_102.jpg", (60, 30, 50), [.8, .6, 0.]),
+            ("Prospects/Old/review/old_image_103.jpg", (70, 40, 60), [0., 0., 1.]),
+            ("Various/Nadia/gallery/facebook_1_201.jpg", (80, 50, 70), [0., .3, np.sqrt(.91)]),
+            ("Various/Nadia/gallery/facebook_1_202.jpg", (90, 60, 80), [0., -.3, np.sqrt(.91)]),
+            ("Various/Nadia/gallery/facebook_1_203.jpg", (100, 70, 90), [1., 0., 0.]),
+            ("Various/Nadia/gallery/facebook_1_205.jpg", (110, 75, 95),
+             [0., -1., 0.]),
+        ]
+        vectors = {}
+        for relative, color, vector in specs:
+            path = self.root / pathlib.PurePosixPath(relative)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            Image.new("RGB", (160, 240), color).save(path)
+            vectors[path] = vector
+        cross_id = self.root / "Prospects" / "Old" / "gallery" / "old_image_204.jpg"
+        cross_id.write_bytes((self.root / "Various" / "Nadia" / "gallery" / "facebook_1_201.jpg").read_bytes())
+        vectors[cross_id] = [0., .3, np.sqrt(.91)]
+        old_version = self.root / "Prospects" / "Old" / "gallery" / "old_image_201.jpg"
+        old_version.write_bytes((self.root / "Various" / "Nadia" / "gallery" / "facebook_1_201.jpg").read_bytes())
+        vectors[old_version] = [0., .3, np.sqrt(.91)]
+        unselected_arrival = self.root / "Various" / "gallery" / "various_image_900.jpg"
+        unselected_arrival.parent.mkdir(parents=True)
+        Image.new("RGB", (160, 240), (150, 100, 110)).save(unselected_arrival)
+        arrival_before = unselected_arrival.read_bytes()
+        originals_before = {path: path.read_bytes() for path in vectors}
+        old_folder = self.root / "Prospects" / "Old"
+        person_id = "person_" + "a" * 32
+        catalog = self.empty_catalog()
+        catalog["people"][person_id] = {
+            "id": person_id, "folder": "Prospects/Old", "displayName": "Old",
+            "folderHistory": [], "identityAnchors": [], "protected": False,
+        }
+        nadia_id = "person_" + "b" * 32
+        catalog["people"][nadia_id] = {
+            "id": nadia_id, "folder": "Potentials/Nadia", "displayName": "Nadia",
+            "folderHistory": [], "identityAnchors": [], "protected": False,
+        }
+        for path in vectors:
+            if old_folder in path.parents:
+                catalog["photos"][metadata.photo_id_from_name(path.name)] = {
+                    "contentSha256": metadata.content_sha256(path), "protected": False,
+                    "membership": {"personId": person_id, "groupId": None, "status": "supported",
+                                   "coreUse": True, "reason": "fixture", "referenceVersion": "1" * 64},
+                }
+                if path == old_version:
+                    catalog["photos"][metadata.photo_id_from_name(path.name)].pop("membership")
+        metadata.save_catalog(catalog, self.root / ".likeness-library.json")
+        initial_catalogue = (self.root / ".likeness-library.json").read_bytes()
+        cfg = cw.load_cfg()
+        api = self.stub_api([("Prospects", "Old", old_folder)])
+        api.configuration = lambda: cfg
+        api.cw.storage_root = lambda config, kind, root: cw.storage_root(config, kind, root=root)
+        api.Cache = engine.Cache
+        api.__file__ = str(ROOT / "tools" / "art" / "likeness.py")
+        api.plan_reconciliation = reconciliation.plan_reconciliation
+        api.invent_name = lambda seed, _taken: "Fixture-" + seed[:8]
+        model = {"fixture": "model"}
+        model_id = hashlib.sha256(json.dumps(model, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        api.Embedder._model_identity = lambda _self, _cv2: (model, model_id)
+        api.Embedder.model_id = model_id
+        cache = self.root / "cache.json"
+        cache.write_text(json.dumps({"stat": {}, "emb": {}, "centeringMean": [0., 0., 0.],
+                                     "centeringDomain": "general"}), encoding="utf-8")
+        cache_before = cache.read_bytes()
+
+        def require_restored_fixture(profile):
+            missing = [str(path) for path in vectors if not path.is_file()]
+            self.assertFalse(missing, f"{profile}: fixture not restored; refusing subsequent profiles: {missing}")
+            self.assertEqual({path: path.read_bytes() for path in vectors}, originals_before,
+                             f"{profile}: fixture sources not restored; refusing subsequent profiles")
+            self.assertEqual((self.root / ".likeness-library.json").read_bytes(), initial_catalogue,
+                             f"{profile}: fixture catalogue not restored; refusing subsequent profiles")
+            self.assertEqual(cache.read_bytes(), cache_before,
+                             f"{profile}: fixture cache not restored; refusing subsequent profiles")
+
+        model_folder = self.root / "fixture-models"
+        model_folder.mkdir()
+        for spec in image_preparation.models.MODELS.values():
+            (model_folder / spec["file"]).write_bytes(b"fixture model")
+        face_model = model_folder / "face.onnx"
+        face_model.write_bytes(b"fixture detector")
+        actual_prepare = normal_rebase._prepare_with_origin
+        native_vectors = {}
+
+        def prepare(*args, **kwargs):
+            prepared, seal = actual_prepare(*args, **kwargs)
+            for source, native in prepared[2].items():
+                native_vectors[native] = vectors[self.root / pathlib.PurePosixPath(source)]
+            return prepared, seal
+
+        def infer(path):
+            vector = vectors[path] if path in vectors else native_vectors[path]
+            return {"v": vector, "faces": 1, "px": 1000, "f2": 0., "s": .9, "t": "fixture",
+                    "box": [.3, .2, .4, .4], "alignmentEvidence": {
+                        "state": "read-only-not-persisted", "sourceSha256": metadata.content_sha256(path),
+                        "model": model, "modelId": model_id,
+                    }}
+
+        actual_viewers = normal_finish.viewers
+
+        def verify_viewer_inputs(_api, _root, _cfg, _space, viewer_cache, _moves, _policy, *,
+                                 profile, publication_evidence=None):
+            for path in (self.root / "Prospects" / "Old" / "gallery" / "old_image_101.jpg",
+                         self.root / "Prospects" / "Old" / "gallery" / "old_image_102.jpg"):
+                measurement = viewer_cache.emb[viewer_cache.sha(path)]
+                self.assertEqual(measurement["alignmentEvidence"]["sourceSha256"], metadata.content_sha256(path))
+            photos = []
+            for photo in _space.photos:
+                rebuilt = likeness.Photo(photo.path, photo.group, photo.folder, photo.sha, viewer_cache.emb[photo.sha])
+                rebuilt.name = photo.name
+                photos.append(rebuilt)
+            space = likeness.Space(photos, _space.st, mean=_space.mean)
+            outputs = actual_viewers(
+                likeness, _root, _cfg, space, viewer_cache, _moves, _policy, profile=profile,
+                publication_evidence=publication_evidence,
+            )
+            self.assertTrue(all(pathlib.Path(path).is_file() for path in outputs))
+            return outputs
+
+        create_backup = library_backup.create_backup
+        with mock.patch.object(maintenance, "require_authorization"), \
+                mock.patch.object(normal_finish, "viewers", side_effect=verify_viewer_inputs), \
+                mock.patch.object(image_preparation.preparation_geometry, "detect_faces",
+                                  return_value=([[50., 40., 60., 70.]], "fixture")), \
+                mock.patch.object(image_preparation.pipeline.subjects, "detect", return_value=None), \
+                mock.patch.object(image_preparation.pipeline.fill, "fill", side_effect=lambda image, _mask: image), \
+                mock.patch.object(image_preparation.models, "folder", return_value=model_folder), \
+                mock.patch.object(image_preparation.preparation_geometry, "local_model", return_value=face_model), \
+                mock.patch.object(image_preparation.cw, "load_cfg", return_value=cfg), \
+                mock.patch.object(normal_rebase, "_prepare_with_origin", side_effect=prepare), \
+                mock.patch.object(api.Embedder, "__call__", side_effect=infer, create=True), \
+                mock.patch.object(art, "likeness", api, create=True), \
+                mock.patch.object(api.cw, "load_cfg", return_value=cfg, create=True):
+            worker = image_preparation.checkpoint_render_worker
+            for profile in ("lean", "full"):
+                with self.subTest(partial_profile=profile):
+                    run_id = "partial-" + profile
+                    args = ["--root", str(self.root), "--profile", profile, "--run-id", run_id]
+                    completed = []
+
+                    def interrupt_worker(*values, **keywords):
+                        if values[3] == 1:
+                            raise ValueError("fixture interruption during preparation")
+                        completed.append(values[3])
+                        return worker(*values, **keywords)
+
+                    with mock.patch.object(image_preparation, "checkpoint_render_worker", side_effect=interrupt_worker), \
+                            contextlib.redirect_stderr(io.StringIO()):
+                        self.assertEqual(normal_import.main(
+                            args + ["--named-recovery-bind", "--named-folder", "Nadia"],
+                        ), 1)
+                    self.assertEqual(completed, [0])
+                    preview_path, _, _ = normal_named_import._paths(self.root, cfg, api, run_id)
+                    prep_run = preview_path.parent / f"normal-rebase-named-intake-{run_id}-preview"
+                    start = prep_run / "selected-binding.start.json"
+                    before = start.read_bytes()
+                    data = json.loads(before)
+                    key = next(iter(data["implementations"]))
+                    data["implementations"][key] = "0" * 64
+                    start.write_text(json.dumps(data), encoding="utf-8")
+                    with contextlib.redirect_stderr(io.StringIO()):
+                        self.assertEqual(normal_import.main(
+                            args + ["--named-recovery-bind-resume", "--named-folder", "Nadia"],
+                        ), 1)
+                    start.write_bytes(before)
+                    original_hash = metadata.content_sha256
+                    helper = ROOT / "tools" / "art" / "intake_library" / "pipeline.py"
+
+                    def changed_helper(path):
+                        if pathlib.Path(path) == helper:
+                            return "f" * 64
+                        return original_hash(path)
+
+                    with mock.patch.object(metadata, "content_sha256", side_effect=changed_helper), \
+                            contextlib.redirect_stderr(io.StringIO()) as errors:
+                        self.assertEqual(normal_import.main(
+                            args + ["--named-recovery-bind-resume", "--named-folder", "Nadia"],
+                        ), 1)
+                    self.assertIn("start binding changed", errors.getvalue())
+                    face_model.write_bytes(b"changed detector")
+                    with contextlib.redirect_stderr(io.StringIO()) as errors:
+                        self.assertEqual(normal_import.main(
+                            args + ["--named-recovery-bind-resume", "--named-folder", "Nadia"],
+                        ), 1)
+                    self.assertIn("start binding changed", errors.getvalue())
+                    face_model.write_bytes(b"fixture detector")
+                    changed = self.root / "Various" / "Nadia" / "gallery" / "facebook_1_201.jpg"
+                    changed_before = changed.read_bytes()
+                    changed.write_bytes(changed_before + b"changed")
+                    with contextlib.redirect_stderr(io.StringIO()):
+                        self.assertEqual(normal_import.main(
+                            args + ["--named-recovery-bind-resume", "--named-folder", "Nadia"],
+                        ), 1)
+                    changed.write_bytes(changed_before)
+                    resumed = []
+
+                    def resumed_worker(*values, **keywords):
+                        resumed.append(values[3])
+                        return worker(*values, **keywords)
+
+                    with mock.patch.object(image_preparation, "checkpoint_render_worker", side_effect=resumed_worker), \
+                            contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as errors:
+                        self.assertEqual(normal_import.main(
+                            args + ["--named-recovery-bind-resume", "--named-folder", "Nadia"],
+                        ), 0, errors.getvalue())
+                    self.assertTrue(resumed)
+                    self.assertNotIn(0, resumed)
+                    with mock.patch.object(
+                        library_backup, "create_backup",
+                        side_effect=lambda *values, **keywords: create_backup(
+                            *values, stamp=run_id, **keywords,
+                        ),
+                    ), contextlib.redirect_stdout(io.StringIO()):
+                        self.assertEqual(normal_import.main(
+                            args + ["--named-recovery-apply", "--named-folder", "Nadia"],
+                        ), 0)
+                        self.assertEqual(normal_import.main(args + ["--named-recovery-check"]), 0)
+                        self.assertEqual(normal_import.main(args + ["--named-recovery-recover-apply"]), 0)
+                    self.assertEqual({path: path.read_bytes() for path in vectors}, originals_before)
+                    self.assertEqual(cache.read_bytes(), cache_before)
+                require_restored_fixture("partial-" + profile)
+
+            for profile in ("lean", "full"):
+                with self.subTest(profile=profile), mock.patch.object(
+                    library_backup, "create_backup",
+                    side_effect=lambda *args, **kwargs: create_backup(*args, stamp="real-" + profile, **kwargs),
+                ):
+                    run_id = "real-" + profile
+                    args = ["--root", str(self.root), "--profile", profile, "--run-id", run_id]
+                    actual_preview = normal_named_import.preview
+
+                    def interrupted(*values, **keywords):
+                        if keywords.get("_measurements_only"):
+                            raise ValueError("fixture interruption after preparation")
+                        return actual_preview(*values, **keywords)
+
+                    with mock.patch.object(normal_named_import, "preview", side_effect=interrupted), \
+                            contextlib.redirect_stderr(io.StringIO()) as errors:
+                        self.assertEqual(normal_import.main(
+                            args + ["--named-recovery-bind", "--named-folder", "Nadia"],
+                        ), 1)
+                    self.assertIn("fixture interruption after preparation", errors.getvalue())
+                    preview_path, _, _ = normal_named_import._paths(self.root, cfg, api, run_id)
+                    prep = (preview_path.parent
+                            / f"normal-rebase-named-intake-{run_id}-preview"
+                            / "preparation" / "inputs" / "_reports" / "preparation" / "selected")
+                    manifest = prep / "manifest.json"
+                    before = manifest.read_bytes()
+                    manifest.write_bytes(before + b" ")
+                    with contextlib.redirect_stderr(io.StringIO()):
+                        self.assertEqual(normal_import.main(
+                            args + ["--named-recovery-bind-resume", "--named-folder", "Nadia"],
+                        ), 1)
+                    manifest.write_bytes(before)
+                    _start, complete = normal_rebase._preparation_origin_paths(prep)
+                    saved_seal = complete.with_name("fixture-origin.complete.json")
+                    complete.rename(saved_seal)
+                    with contextlib.redirect_stderr(io.StringIO()):
+                        self.assertEqual(normal_import.main(
+                            args + ["--named-recovery-bind-resume", "--named-folder", "Nadia"],
+                        ), 1)
+                    saved_seal.rename(complete)
+                    native_cache = preview_path.with_name(f"normal-named-intake-{run_id}-native-measurements.json")
+                    native_cache.write_bytes(b"existing evidence")
+                    with contextlib.redirect_stderr(io.StringIO()):
+                        self.assertEqual(normal_import.main(
+                            args + ["--named-recovery-bind-resume", "--named-folder", "Nadia"],
+                        ), 1)
+                    self.assertEqual(native_cache.read_bytes(), b"existing evidence")
+                    native_cache.unlink()
+                    changed = self.root / "Various" / "Nadia" / "gallery" / "facebook_1_201.jpg"
+                    changed_before = changed.read_bytes()
+                    changed.write_bytes(changed_before + b"changed")
+                    with contextlib.redirect_stderr(io.StringIO()):
+                        self.assertEqual(normal_import.main(
+                            args + ["--named-recovery-bind-resume", "--named-folder", "Nadia"],
+                        ), 1)
+                    changed.write_bytes(changed_before)
+                    other_profile = "full" if profile == "lean" else "lean"
+                    wrong_profile = ["--root", str(self.root), "--profile", other_profile, "--run-id", run_id]
+                    with contextlib.redirect_stderr(io.StringIO()):
+                        self.assertEqual(normal_import.main(
+                            wrong_profile + ["--named-recovery-bind-resume", "--named-folder", "Nadia"],
+                        ), 1)
+
+                    def changed_after_assessment(*values, **keywords):
+                        result = actual_preview(*values, **keywords)
+                        if "_native_paths" in keywords:
+                            changed.write_bytes(changed_before + b"changed during assessment")
+                        return result
+
+                    with mock.patch.object(normal_named_import, "preview", side_effect=changed_after_assessment), \
+                            contextlib.redirect_stderr(io.StringIO()):
+                        self.assertEqual(normal_import.main(
+                            args + ["--named-recovery-bind-resume", "--named-folder", "Nadia"],
+                        ), 1)
+                    changed.write_bytes(changed_before)
+                    with contextlib.redirect_stdout(io.StringIO()) as output, mock.patch.object(
+                        normal_rebase, "_prepare_with_origin", side_effect=AssertionError("unexpected preparation"),
+                    ):
+                        self.assertEqual(normal_import.main(
+                            args + ["--named-recovery-bind-resume", "--named-folder", "Nadia"],
+                        ), 0)
+                    bound_output = json.loads(output.getvalue())
+                    report = bound_output["plan"]
+                    assessment = next(
+                        row for row in report["trustedSourceAssessment"] if row["photoId"] == "photo:image_203"
+                    )
+                    self.assertEqual((assessment["status"], assessment["destination"]), ("rival", "Prospects/Old"))
+                    misplaced = next(row for row in report["proposedMoves"] if row["photoId"] == "photo:image_203")
+                    self.assertTrue(misplaced["destination"].startswith("Prospects/Old/gallery/"))
+                    self.assertFalse(misplaced["referenceEligible"])
+                    ambiguous = next(
+                        row for row in report["trustedSourceAssessment"] if row["photoId"] == "photo:image_205"
+                    )
+                    self.assertEqual(ambiguous["status"], "hold")
+                    held = next(row for row in report["proposedMoves"] if row["photoId"] == "photo:image_205")
+                    self.assertTrue(held["destination"].startswith("Various/review/"))
+                    self.assertFalse(held["referenceEligible"])
+                    bound = json.loads(pathlib.Path(bound_output["preview"]).read_text(encoding="utf-8"))
+                    evidence_cache = pathlib.Path(bound["nativeEvidence"]["path"])
+                    self.assertEqual(set(report["duplicateArchives"]), {
+                        cross_id.relative_to(self.root).as_posix(), old_version.relative_to(self.root).as_posix(),
+                    })
+                    with contextlib.redirect_stdout(io.StringIO()) as output:
+                        self.assertEqual(normal_import.main(
+                            args + ["--named-recovery-apply", "--named-folder", "Nadia"],
+                        ), 0)
+                    receipt_path = pathlib.Path(json.loads(output.getvalue())["receipt"])
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        self.assertEqual(normal_import.main(args + ["--named-recovery-check"]), 0)
+                    self.assertEqual(metadata.content_sha256(evidence_cache), bound["nativeEvidence"]["sha256"])
+                    self.assertEqual(unselected_arrival.read_bytes(), arrival_before)
+                    receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+                    self.assertTrue(receipt["publishedNative"])
+                    for path in (self.root / "Prospects" / "Old" / "gallery" / "old_image_101.jpg",
+                                 self.root / "Prospects" / "Old" / "gallery" / "old_image_102.jpg"):
+                        self.assertEqual(path.read_bytes(), originals_before[path])
+                    self.assertTrue(receipt["finalComparisonAndFamily"]["unrelatedPeopleUnchanged"])
+                    for move in report["proposedMoves"]:
+                        self.assertEqual(metadata.content_sha256(self.root / pathlib.PurePosixPath(move["destination"])),
+                                         report["nativeMeasurementHashes"][move["source"]])
+                    for archive in report["duplicateArchives"].values():
+                        self.assertEqual(metadata.content_sha256(self.root / pathlib.PurePosixPath(archive["destination"])),
+                                         archive["sha256"])
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        self.assertEqual(normal_import.main(args + ["--named-recovery-recover-apply"]), 0)
+                    self.assertEqual({path: path.read_bytes() for path in vectors}, originals_before)
+                    self.assertEqual(cache.read_bytes(), cache_before)
+                require_restored_fixture("real-" + profile)
+
+            cross_id.unlink()
+            old_version.unlink()
+            unselected_arrival.unlink()
+            catalog = metadata.load_catalog(self.root / ".likeness-library.json")
+            for path in (cross_id, old_version):
+                catalog["photos"].pop(metadata.photo_id_from_name(path.name))
+            metadata.save_catalog(catalog, self.root / ".likeness-library.json")
+            vectors[self.root / "Various" / "Nadia" / "gallery" / "facebook_1_201.jpg"] = [0., 0., 1.]
+            vectors[self.root / "Various" / "Nadia" / "gallery" / "facebook_1_202.jpg"] = [0., .01, np.sqrt(.9999)]
+            vectors[self.root / "Various" / "Nadia" / "gallery" / "facebook_1_205.jpg"] = [0., -1., 0.]
+            for number, color in ((206, (125, 70, 90)), (207, (135, 80, 100))):
+                path = self.root / "Various" / "Nadia" / "gallery" / f"facebook_1_{number}.jpg"
+                Image.new("RGB", (160, 240), color).save(path)
+                vectors[path] = [0., 0., 1.]
+            rebase_originals = {path: path.read_bytes() for path in vectors if path.exists()}
+            catalogue_before = (self.root / ".likeness-library.json").read_bytes()
+            for profile in ("lean", "full"):
+                with self.subTest(rebase_profile=profile), mock.patch.object(
+                    library_backup, "create_backup",
+                    side_effect=lambda *args, **kwargs: create_backup(*args, stamp="rebase-" + profile, **kwargs),
+                ):
+                    run_id = "rebase-" + profile
+                    args = ["--root", str(self.root), "--profile", profile, "--run-id", run_id,
+                            "--fresh-source-release", "--trusted-named-intake", "--sandbox-apply-draft"]
+                    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as errors:
+                        self.assertEqual(normal_rebase.main(args), 0, errors.getvalue())
+                        preview = normal_rebase._receipt_path(self.root, run_id, cfg, preview=True)
+                        plan = json.loads(preview.read_text(encoding="utf-8"))["plan"]
+                        self.assertFalse(plan["trustedSourceAssessmentPublicationBlocked"],
+                                         str(plan["trustedSourceAssessment"]))
+                        final = {row["photoId"]: row for row in plan["trustedFinalSourceAssessment"]}
+                        self.assertEqual((final["photo:image_203"]["status"], final["photo:image_203"]["destination"]),
+                                         ("rival", "Prospects/Old"))
+                        self.assertEqual(final["photo:image_205"]["status"], "hold", str(final["photo:image_205"]))
+                        moves = {row["photoId"]: row for row in plan["moves"]}
+                        self.assertTrue(moves["photo:image_203"]["destination"].startswith("Prospects/Old/gallery/"))
+                        self.assertTrue(moves["photo:image_205"]["destination"].startswith("Various/review/"))
+                        self.assertEqual(normal_rebase.main(args + ["--apply"]), 0, errors.getvalue())
+                        for photo_id in ("photo:image_203", "photo:image_205"):
+                            self.assertTrue((self.root / pathlib.PurePosixPath(moves[photo_id]["destination"])).is_file())
+                        self.assertEqual(normal_rebase.main(
+                            ["--root", str(self.root), "--profile", profile, "--run-id", run_id, "--check"]
+                        ), 0, errors.getvalue())
+                        viewer = self.root / "_reports" / "library" / "people_gallery.html"
+                        viewer_before = viewer.read_bytes()
+                        viewer.write_bytes(b"unexpected change")
+                        self.assertEqual(normal_rebase.main(
+                            ["--root", str(self.root), "--profile", profile, "--run-id", run_id, "--check"]
+                        ), 1)
+                        viewer.write_bytes(viewer_before)
+                        recap = self.root / "_reports" / "library" / "rebase-recap" / "applied" / "index.html"
+                        recap_before = recap.read_bytes()
+                        self.assertEqual(normal_rebase.main(
+                            ["--root", str(self.root), "--profile", profile, "--run-id", run_id, "--recover-apply"]
+                        ), 0, errors.getvalue())
+                        self.assertEqual(recap.read_bytes(), recap_before)
+                    self.assertEqual({path: path.read_bytes() for path in rebase_originals}, rebase_originals)
+                    self.assertEqual((self.root / ".likeness-library.json").read_bytes(), catalogue_before)
+
+    def test_interrupted_viewer_check_excludes_recap_but_not_other_reports(self):
+        from tools.art.likeness_library import normal_transaction
+
+        report = self.photo("_reports/library/viewer.html", b"before")
+        recap = self.photo("_reports/library/rebase-recap/applied/index.html", b"new recap")
+        data = {
+            "pendingFinalizer": ["_reports/library"],
+            "reportExclusions": ["_reports/library/rebase-recap"],
+        }
+        before = {str(report): {"sha256": metadata.content_sha256(report)}}
+        normal_transaction._unchanged_finalizer_reports(self.root, data, before)
+        report.write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "interrupted viewer finalization"):
+            normal_transaction._unchanged_finalizer_reports(self.root, data, before)
+        self.assertEqual(recap.read_bytes(), b"new recap")
+        data["reportExclusions"] = ["_reports/other"]
+        with self.assertRaisesRegex(ValueError, "invalid report exclusions"):
+            normal_transaction._unchanged_finalizer_reports(self.root, data, before)
+
     def source_rows(self, cfg=None):
         cfg = cfg or {}
         folders = []
@@ -292,6 +2808,44 @@ class NormalRebaseTests(unittest.TestCase):
 
     def empty_catalog(self):
         return {"schemaVersion": 1, "people": {}, "photos": {}, "actions": []}
+
+    def test_manual_waiting_review_is_not_archived_as_cross_id_duplicate(self):
+        waiting = self.photo("Various/review/various_image_401.jpg", b"identical")
+        self.photo("Various/gallery/various_image_402.jpg", b"identical")
+        catalog = self.empty_catalog()
+        catalog["photos"]["photo:image_401"] = {
+            "contentSha256": metadata.content_sha256(waiting), "protected": False,
+            "membership": {
+                "personId": None, "groupId": None, "status": "tentative", "coreUse": False,
+                "reason": "waiting", "referenceVersion": "a" * 64, "manualIntakeOnly": True,
+            },
+        }
+        rows = self.source_rows()
+        _active, held, _aliases, _updates, _workflow_ids = normal_rebase._classify_sources(
+            self.root, rows, {}, catalog, None, archive_collisions=True,
+        )
+        item = next(row for row in held if row["source"] == "Various/review/various_image_401.jpg")
+        self.assertEqual(item["sourceStatus"], "same-content-nonvoting")
+        self.assertNotIn(item["source"], normal_rebase._duplicate_archives(self.root, rows, "fixture"))
+
+    def test_manual_waiting_review_same_id_collision_requires_resolution(self):
+        waiting = self.photo("Various/review/various_image_401.jpg", b"original")
+        self.photo("Various/gallery/other_image_401.jpg", b"changed")
+        catalog = self.empty_catalog()
+        catalog["photos"]["photo:image_401"] = {
+            "contentSha256": metadata.content_sha256(waiting), "protected": False,
+            "membership": {
+                "personId": None, "groupId": None, "status": "tentative", "coreUse": False,
+                "reason": "waiting", "referenceVersion": "a" * 64, "manualIntakeOnly": True,
+            },
+        }
+        rows = self.source_rows()
+        _active, held, _aliases, _updates, _workflow_ids = normal_rebase._classify_sources(
+            self.root, rows, {}, catalog, None, archive_collisions=True,
+        )
+        self.assertEqual(len(held), 2)
+        self.assertTrue(all(row["versionConflict"] for row in held))
+        self.assertEqual(normal_rebase._duplicate_archives(self.root, rows, "fixture"), {})
 
     def retain_original(self, keeper, data):
         from tools.art.likeness_library import retained_preparation
@@ -828,7 +3382,7 @@ class NormalRebaseTests(unittest.TestCase):
         self.assertEqual(permissions.call_args.kwargs["released_bindings"], bindings)
         self.assertTrue(all(path.exists() for path in paths))
 
-    def test_released_identical_copy_is_archived_and_keeper_joins_provisional_cluster(self):
+    def test_released_identical_copy_is_archived_and_pair_waits_individually(self):
         from tools.art.likeness_library.reconciliation import plan_reconciliation
 
         canonical = self.photo("Various/gallery/various_image_201.jpg", b"duplicate content")
@@ -868,11 +3422,12 @@ class NormalRebaseTests(unittest.TestCase):
                 self.root, "fast", "cluster-fixture", api=api, released_bindings=bindings,
                 for_apply=True, reuse_plan=report,
             )
-        self.assertEqual(len(report["clusters"]), 1)
+        self.assertEqual(report["clusters"], [])
         self.assertEqual(applied["releasedPlanFingerprint"], report["releasedPlanFingerprint"])
-        cluster = report["clusters"][0]
-        self.assertEqual(set(cluster["photoIds"]), {canonical_id, independent_id})
-        self.assertNotIn(duplicate_id, cluster["corePhotoIds"])
+        held = {row["photoId"]: row for row in report["held"]}
+        for photo_id in (canonical_id, independent_id):
+            self.assertEqual(held[photo_id]["reviewDestination"], "Various/review")
+            self.assertFalse(held[photo_id]["referenceEligible"])
         # Item (a): a released byte-identical copy is archived like any duplicate;
         # only its keeper is placed by matching, and it is never scored separately.
         duplicate_relative = duplicate.relative_to(self.root).as_posix()
@@ -890,7 +3445,7 @@ class NormalRebaseTests(unittest.TestCase):
             sum(metadata.photo_id_from_name(photo.name) == duplicate_id for photo in space.photos), 0,
         )
         keeper_move = next(row for row in report["moves"] if row["photoId"] == canonical_id)
-        self.assertTrue(keeper_move["destination"].startswith(cluster["destination"] + "/gallery/"))
+        self.assertTrue(keeper_move["destination"].startswith("Various/review/"))
         self.assertTrue(all(path.exists() for path in (canonical, independent, duplicate)))
 
     def test_selected_policy_reassesses_lower_core_and_retained_members_without_publishing(self):
@@ -1663,16 +4218,23 @@ class NormalRebaseTests(unittest.TestCase):
         }
         observed = {}
 
-        def check_batch(_api, _space, _catalog, _policy, moves, *, update_ids=()):
+        def check_batch(_api, _space, _catalog, _policy, moves, *,
+                        update_ids=(), workflow_ids=None, measurement_sha256_fn=None):
             observed["moves"] = list(moves)
             observed["updateIds"] = set(update_ids)
+            observed["workflowIds"] = workflow_ids
+            observed["measurement"] = measurement_sha256_fn
             return list(moves), {"passCount": 1}
 
+        measurement = lambda _path: "c" * 64
         with mock.patch.object(normal_rebase.normal_finish, "check_batch", side_effect=check_batch):
             checked, audit = normal_rebase._check_frozen_consistency(
                 None, None, {}, {}, [pool_move, identity_move],
+                workflow_ids={"photo:image_905"}, measurement_sha256_fn=measurement,
             )
         self.assertEqual(observed["moves"], [identity_move])
+        self.assertEqual(observed["workflowIds"], {"photo:image_905"})
+        self.assertIs(observed["measurement"], measurement)
         self.assertEqual(checked, [identity_move, pool_move])
         self.assertEqual(audit["poolRetention"], [{
             "photoId": "photo:image_903",
@@ -1683,6 +4245,46 @@ class NormalRebaseTests(unittest.TestCase):
                 "without applying identity-category consistency policy"
             ),
         }])
+
+    def test_named_native_preparation_is_reusable_for_both_profiles(self):
+        import image_preparation
+        from tools.art.likeness_library import retained_preparation
+        from tools.workflows import comfy_workflows as cw
+
+        source = self.root / "Various" / "Nadia" / "facebook_1_905.jpg"
+        source.parent.mkdir(parents=True)
+        Image.new("RGB", (160, 240), (90, 40, 20)).save(source)
+        original = source.read_bytes()
+        cfg = cw.load_cfg()
+        with mock.patch.object(image_preparation.preparation_geometry, "detect_faces",
+                               return_value=([[50., 40., 60., 70.]], "fixture")), \
+                mock.patch.object(image_preparation.pipeline.subjects, "detect", return_value=None), \
+                mock.patch.object(image_preparation.pipeline.fill, "fill",
+                                  side_effect=lambda image, _mask: image), \
+                mock.patch.object(image_preparation.cw, "load_cfg", return_value=cfg):
+            for profile in ("lean", "full"):
+                with self.subTest(profile=profile):
+                    run = (cw.storage_root(cfg, "reports", root=self.root) / "runs"
+                           / f"normal-rebase-named-intake-test-{profile}-preview")
+                    prepared, seal = normal_rebase._prepare_with_origin(self.root, cfg, run, profile, [source])
+                    manifest_hash = metadata.content_sha256(prepared[0] / "manifest.json")
+                    reused = normal_products.reuse_prepared(self.root, prepared[0], [source], profile, manifest_hash)
+                    verified = normal_rebase._validate_preparation_reuse(self.root, cfg, profile, reused, [source])
+                    self.assertEqual(verified["generationSeal"], seal)
+                    self.assertEqual(set(reused[2]), {source.relative_to(self.root).as_posix()})
+                    self.assertTrue(next(iter(reused[2].values())).is_file())
+                    stage = self.root / ("stage-" + profile)
+                    destination = "Potentials/Nadia/gallery/nadia_image_905.jpg"
+                    native = stage / destination
+                    native.parent.mkdir(parents=True)
+                    native.write_bytes(next(iter(reused[2].values())).read_bytes())
+                    row = {**prepared[1]["photos"][0], "photoId": "photo:image_905"}
+                    retained_preparation.stage_photo(
+                        stage, destination, prepared[0], row,
+                        recipe=prepared[1]["recipe"], storage_mode=profile,
+                    )
+                    self.assertIsNotNone(retained_preparation.verify_link(stage, native, "photo:image_905"))
+                    self.assertEqual(source.read_bytes(), original)
 
     def test_reused_preparation_requires_exact_recipe_configuration_profile_and_sources(self):
         from tools.art import image_preparation
@@ -2437,7 +5039,8 @@ class NormalRebaseTests(unittest.TestCase):
         self.assertEqual(move["faceQuality"]["class"], "dominant-face")
         self.assertFalse(move["referenceEligible"])
         ambiguous = decisions[ambiguous_id]
-        self.assertTrue(ambiguous["preserveStaged"])
+        self.assertEqual(ambiguous["reviewDestination"], "Various/review")
+        self.assertFalse(ambiguous["referenceEligible"])
         self.assertIn("second face is at least 50%", ambiguous["reason"])
         self.assertEqual(ambiguous["faceQuality"]["class"], "multi-face-held")
 
@@ -2764,7 +5367,10 @@ class NormalRebaseTests(unittest.TestCase):
 
     def test_moved_workflow_photo_proposes_best_remaining_gallery_photo(self):
         def photo(*vector):
-            return SimpleNamespace(vec=np.asarray(vector, dtype=float) / np.linalg.norm(vector))
+            return SimpleNamespace(
+                vec=np.asarray(vector, dtype=float) / np.linalg.norm(vector),
+                faces=1, f2=0., usable=lambda _minimum: True,
+            )
 
         raw = {
             "Angels/A/gallery/a_image_1.jpg": photo(1, 0, 0),
@@ -2777,14 +5383,39 @@ class NormalRebaseTests(unittest.TestCase):
         moves = [{"photoId": "photo:image_1", "source": "Angels/A/gallery/a_image_1.jpg",
                   "destination": "Potentials/P/review/p_image_1.jpg"}]
         proposals = normal_rebase._workflow_replacement_proposals(
-            {"photo:image_1", "photo:image_4"}, active, moves, raw,
+            {"photo:image_1", "photo:image_4"}, active, moves, raw, settings={"minFace": 0, "multiFace": .2},
         )
         self.assertEqual(len(proposals), 1)
         self.assertEqual(proposals[0]["identity"], "Angels/A")
         self.assertEqual(proposals[0]["replacement"]["photoId"], "photo:image_2")
         self.assertFalse(proposals[0]["configurationChanged"])
         renamed = [{**moves[0], "destination": "Angels/A/gallery/a_image_1_new.jpg"}]
-        self.assertEqual(normal_rebase._workflow_replacement_proposals({"photo:image_1"}, active, renamed, raw), [])
+        proposals = normal_rebase._workflow_replacement_proposals(
+            {"photo:image_1"}, active, renamed, raw, settings={"minFace": 0, "multiFace": .2},
+        )
+        self.assertEqual(proposals[0]["replacement"]["photoId"], "photo:image_1")
+        self.assertEqual(proposals[0]["replacement"]["finalPath"], renamed[0]["destination"])
+
+    def test_workflow_replacement_skips_unusable_photos_and_reports_empty_gallery(self):
+        source = "Angels/A/gallery/a_image_1.jpg"
+        survivor = "Angels/A/gallery/a_image_2.jpg"
+        moved = [{"photoId": "photo:image_1", "source": source,
+                  "destination": "Potentials/P/review/p_image_1.jpg"}]
+        active = [{"photoId": "photo:image_1", "source": source},
+                  {"photoId": "photo:image_2", "source": survivor}]
+        good = SimpleNamespace(vec=np.array([1., 0.]), faces=1, f2=0., usable=lambda _: True)
+        multi = SimpleNamespace(vec=np.array([1., 0.]), faces=2, f2=.5, usable=lambda _: True)
+        settings = {"minFace": 0, "multiFace": .2}
+        result = normal_rebase._workflow_replacement_proposals(
+            {"photo:image_1"}, active, moved, {source: good, survivor: multi}, settings=settings,
+        )
+        self.assertIsNone(result[0]["replacement"])
+        self.assertEqual(result[0]["state"], "blocked")
+        result = normal_rebase._workflow_replacement_proposals(
+            {"photo:image_1"}, active, moved, {source: good, survivor: good}, settings=settings,
+        )
+        self.assertEqual(result[0]["replacement"]["photoId"], "photo:image_2")
+        self.assertIsNone(result[0]["replacement"]["ownScore"])
 
     def test_unrequested_workers_follow_preview_or_this_machine(self):
         api = self.stub_api([])
@@ -3102,9 +5733,13 @@ class NormalRebaseTests(unittest.TestCase):
         from tools.workflows import comfy_workflows
 
         policy = normal_rebase.load_policy()
-        for has_local, report_fails in ((False, False), (True, False), (False, True)):
-            with self.subTest(has_local=has_local, report_fails=report_fails):
-                root = self.root / f"{has_local}-{report_fails}"
+        for has_local, report_fails, disposable in (
+            (False, False, False), (True, False, False), (False, True, False), (False, False, True),
+        ):
+            with self.subTest(has_local=has_local, report_fails=report_fails, disposable=disposable):
+                root = self.root / f"{has_local}-{report_fails}-{disposable}"
+                if disposable:
+                    root = root / "Sovereign Territories Sandbox" / "Working"
                 source = root / "Various" / "gallery" / "various_image_912.jpg"
                 source.parent.mkdir(parents=True)
                 source.write_bytes(b"selected original")
@@ -3126,13 +5761,14 @@ class NormalRebaseTests(unittest.TestCase):
                     "phaseLog": [{"phase": "final-rival-family-viewer-publication", "status": "apply-only"}],
                     "sourceHashes": {relative: move["sha256"]},
                     "incomingUpdates": {}, "exactAliasTargets": {},
+                    "disposableNoBackup": disposable,
                     "emptiedIdentityRetirement": {"retiredRoot": "_retired", "folders": []},
                     "sourceRows": [{
                         "source": relative, "sourceHash": move["sha256"],
                         "photoId": move["photoId"],
                     }],
                 }
-                cache = SimpleNamespace(stat={}, save=lambda: None)
+                cache = SimpleNamespace(stat={}, emb={}, centering_mean=None, centering_domain=None)
                 run = root / "reports" / "runs" / "normal-rebase-catalogue-proof"
                 plan = (
                     report, [SimpleNamespace(path=source, name=source.name)],
@@ -3172,10 +5808,14 @@ class NormalRebaseTests(unittest.TestCase):
                     contextlib.redirect_stdout(io.StringIO()),
                     contextlib.redirect_stderr(io.StringIO()) as errors,
                 ):
-                    result = normal_rebase.main([
+                    arguments = [
                         "--root", str(root), "--profile", "fast",
                         "--run-id", "catalogue-proof", "--apply", "--sandbox-apply-draft",
-                    ])
+                        "--cache", str(root / "cache.json"),
+                    ]
+                    if disposable:
+                        arguments.append("--disposable-no-backup")
+                    result = normal_rebase.main(arguments)
                 self.assertEqual(result, int(report_fails), errors.getvalue())
                 receipt = root / "reports" / "runs" / "normal-rebase-catalogue-proof.json"
                 saved_phase = json.loads(receipt.read_text(encoding="utf-8"))["plan"]["phaseLog"][-1]
@@ -3190,9 +5830,32 @@ class NormalRebaseTests(unittest.TestCase):
                 self.assertTrue(local.is_file())
                 self.assertEqual(fallback.read_bytes(), fallback_bytes)
                 journal = run / "publication-journal.json"
-                normal_rebase.normal_transaction.verify(root, journal)
+                journal_data = normal_rebase.normal_transaction.verify(root, journal)
+                if disposable:
+                    from tools.art.likeness_library import sandbox_red_release
+
+                    self.assertEqual(journal_data["recovery"], "reset-only")
+                    self.assertNotIn("backup", journal_data)
+                    self.assertEqual(normal_rebase._check(root, receipt)["status"], "applied")
+                    original_receipt = receipt.read_bytes()
+                    tampered = json.loads(original_receipt)
+                    tampered["plan"]["disposableNoBackup"] = False
+                    receipt.write_text(json.dumps(tampered), encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, "recovery mode differs"):
+                        normal_rebase._check(root, receipt)
+                    receipt.write_bytes(original_receipt)
+                    with self.assertRaisesRegex(ValueError, "reset-only"):
+                        normal_rebase._recovery_receipt(root, receipt)
+                    with self.assertRaisesRegex(ValueError, "requires recovery bytes.*reset-only"):
+                        sandbox_red_release.VerifiedRebaseSuccessor(root, receipt)
+                    with self.assertRaisesRegex(ValueError, "reset-only"):
+                        normal_rebase.normal_transaction.recover(root, journal, apply=True)
+                    self.assertFalse(source.exists())
+                    self.assertEqual(fallback.read_bytes(), fallback_bytes)
+                    continue
                 normal_rebase.normal_transaction.recover(root, journal, apply=True)
                 self.assertEqual(source.read_bytes(), b"selected original")
+                self.assertFalse((root / "cache.json").exists())
                 self.assertEqual(local.exists(), has_local)
                 if has_local:
                     self.assertEqual(local.read_bytes(), fallback_bytes)
@@ -3636,7 +6299,7 @@ class SettlePassTests(unittest.TestCase):
         decisions = {"z": self.admitted("z", "Models/Gamma"), "w": self.admitted("w", "Models/Gamma")}
         return entries, decisions
 
-    def test_member_orange_after_admission_is_released_and_rematched(self):
+    def test_member_orange_after_admission_is_not_released_below_gallery_bar(self):
         entries = [
             self.entry("a1", "Models/Alpha", (1, 0, 0)),
             self.entry("a2", "Models/Alpha", (1, .05, 0)),
@@ -3648,68 +6311,154 @@ class SettlePassTests(unittest.TestCase):
         decisions = {"x": self.admitted("x", "Models/Alpha")}
         result, _clusters = self.settle(entries, decisions)
         first = result["passes"][0]
-        self.assertEqual((first["flaggedCount"], first["releasedCount"], first["movedCount"]), (1, 1, 1))
-        self.assertEqual(first["released"][0]["band"], "orange")
-        self.assertEqual(first["released"][0]["outcome"], "Models/Beta/gallery")
-        self.assertEqual(decisions["x"]["destination"], "Models/Beta")
-        self.assertEqual(decisions["x"]["settle"]["releasedFrom"], "Models/Alpha")
-        self.assertTrue(decisions["x"]["normalAdmission"])
-        self.assertFalse(decisions["x"]["referenceEligible"])
-        self.assertTrue(decisions["x"]["referenceVersion"])
-        self.assertEqual(result["passCount"], 2)
-        self.assertEqual(result["passes"][1]["releasedCount"], 0)
+        self.assertEqual((first["flaggedCount"], first["releasedCount"], first["movedCount"]), (1, 0, 0))
+        self.assertEqual(first["remainingFlaggedCount"], 1)
+        self.assertEqual(decisions["x"]["destination"], "Models/Alpha")
+        self.assertNotIn("settle", decisions["x"])
+        self.assertEqual(result["passCount"], 1)
         self.assertTrue(result["converged"])
-        self.assertEqual(result["didNotSettle"], [])
+        self.assertEqual(
+            [(row["photoId"], row["band"], row["reason"]) for row in result["didNotSettle"]],
+            [("x", "orange", "core member retained regardless of score")],
+        )
 
-    def test_pass_limit_reports_did_not_settle_and_more_passes_settle_it(self):
+    def test_settle_does_not_return_detached_cast_member_to_original_slot(self):
+        entries = [
+            self.entry("s1", "Sisters/Seed", (1, 0, .1)),
+            self.entry("s2", "Sisters/Seed", (1, 0, -.1)),
+            self.entry("m1", "Models/Other", (0, 1, .1)),
+            self.entry("m2", "Models/Other", (0, 1, -.1)),
+            self.entry("x", "Sisters/Seed", (1, 0, 0), castReleaseDetached=True),
+        ]
+        decisions = {"x": self.admitted("x", "Models/Other")}
+        result, _clusters = self.settle(entries, decisions, passes=1)
+        self.assertEqual(result["passes"][0]["released"], [])
+        self.assertNotEqual(decisions["x"].get("destination"), "Sisters/Seed")
+        self.assertNotEqual(decisions["x"].get("reviewDestination"), "Sisters/Seed/review")
+
+    def test_core_red_member_is_retained_without_a_release_cascade(self):
         entries, decisions = self.chain()
         limited, _clusters = self.settle(copy.deepcopy(entries), copy.deepcopy(decisions), passes=1)
         self.assertEqual(limited["passCount"], 1)
-        self.assertEqual(limited["passes"][0]["released"][0]["photoId"], "z")
+        self.assertEqual(limited["passes"][0]["released"], [])
         self.assertEqual(limited["passes"][0]["remainingFlaggedCount"], 1)
-        self.assertFalse(limited["converged"])
-        self.assertEqual([(row["photoId"], row["band"], row["reason"]) for row in limited["didNotSettle"]],
-                         [("w", "orange", "flagged after the final settle pass")])
+        self.assertTrue(limited["converged"])
+        self.assertEqual({row["photoId"] for row in limited["didNotSettle"]}, {"z"})
+        self.assertTrue(all(row["reason"] == "core member retained regardless of score"
+                            for row in limited["didNotSettle"]))
         settled, _clusters = self.settle(entries, decisions, passes=3)
-        self.assertEqual([item["releasedCount"] for item in settled["passes"]], [1, 1, 0])
-        self.assertEqual(settled["didNotSettle"], [])
-        # z left as a single-photo Potential (c); once w is released it scores well there and joins it.
-        self.assertEqual(decisions["z"]["destination"], decisions["w"]["destination"])
-        self.assertEqual(decisions["w"]["destinationType"], "provisional")
-        self.assertEqual(settled["passes"][0]["newIdentities"][0]["singlePhoto"], True)
-        self.assertEqual(_clusters[0]["photoIds"], ["w", "z"])
-        self.assertNotIn("singlePhoto", _clusters[0])
-        self.assertNotIn("singlePhoto", decisions["z"])
+        self.assertEqual([item["releasedCount"] for item in settled["passes"]], [0])
+        self.assertEqual({row["photoId"] for row in settled["didNotSettle"]}, {"z"})
+        self.assertEqual(decisions["z"]["destination"], "Models/Gamma")
+        self.assertEqual(decisions["w"]["destination"], "Models/Gamma")
+        self.assertEqual(_clusters, [])
+        self.assertEqual(settled["passes"][0]["newIdentities"], [])
 
     def test_original_low_member_leaves_only_for_a_clearly_better_established_rival(self):
         stay = "existing member outside a release cohort; settle releases only photos this run placed"
 
-        def fixture(odd_vector, **extra):
+        def fixture(odd_vector, *, voter=False, **extra):
             return [
                 self.entry("a1", "Prospects/Alpha", (1, 0, 0)),
                 self.entry("a2", "Prospects/Alpha", (1, .05, 0)),
                 self.entry("a3", "Prospects/Alpha", (1, -.05, 0)),
                 self.entry("b1", "Potentials/Beta", (0, 1, .05)),
                 self.entry("b2", "Potentials/Beta", (0, 1, -.05)),
-                self.entry("odd", "Prospects/Alpha", odd_vector, stayExemptReason=stay, rivalRelease=True, **extra),
+                self.entry("odd", "Prospects/Alpha", odd_vector, voter=voter,
+                           stayExemptReason=stay, rivalRelease=True, **extra),
             ]
 
         decisions = {}
-        result, _ = self.settle(fixture((.1, .99, 0)), decisions)
+        result, _ = self.settle(fixture((.04, .999, 0)), decisions)
         self.assertEqual(decisions["odd"]["destination"], "Potentials/Beta")
         self.assertEqual(decisions["odd"]["settle"]["releasedFrom"], "Prospects/Alpha")
-        # No clearly better rival (low everywhere): the original member stays home.
+        # A low-scoring member without a qualifying rival stays home.
         decisions = {}
-        result, _ = self.settle(fixture((.1, .1, .99)), decisions)
+        result, _ = self.settle(fixture((.04, .1, .995)), decisions)
         self.assertNotIn("odd", decisions)
         self.assertEqual(result["passes"][0]["releasedCount"], 0)
-        # Without IU17 eligibility, or with a real protection, it is never released.
-        for extra in ({"rivalRelease": False}, {"exemptReason": "protected photo"}):
+        # A higher-than-cutoff score, core membership, or protection blocks release.
+        cases = (
+            ((.06, .998, 0), False, {}),
+            ((.04, .999, 0), True, {}),
+            ((.04, .999, 0), False, {"exemptReason": "protected photo"}),
+            ((.04, .999, 0), False, {"rivalRelease": False}),
+        )
+        for odd_vector, voter, extra in cases:
             decisions = {}
-            entries = fixture((.1, .99, 0))
+            entries = fixture(odd_vector, voter=voter)
             entries[-1].update(extra)
-            self.settle(entries, decisions)
+            result, _ = self.settle(entries, decisions)
             self.assertNotIn("odd", decisions)
+            self.assertEqual(result["passes"][0]["releasedCount"], 0)
+
+        decisions = {}
+        with mock.patch.object(self.api, "plan_reconciliation", return_value={
+            "assignments": [{"photoId": "odd", "destination": "Models/Wrong"}],
+            "held": [], "clusters": [],
+        }):
+            result, _ = self.settle(fixture((.04, .999, 0)), decisions)
+        self.assertNotIn("odd", decisions)
+        self.assertEqual(result["passes"][0]["released"][0]["moved"], False)
+        self.assertEqual(result["passes"][0]["rivalReleaseKept"][0]["rival"], "Potentials/Beta")
+        self.assertEqual(result["didNotSettle"][0]["reason"],
+                         "rematch did not land at the proven rival; retained at the source")
+
+        decisions = {}
+        result, _ = self.settle(fixture((.04, .999, 0)), decisions, passes=0)
+        self.assertEqual(result["passCount"], 0)
+        self.assertEqual(
+            result["didNotSettle"][0]["reason"],
+            "existing member outside a release cohort; settle releases only photos this run placed",
+        )
+        self.assertNotIn("odd", decisions)
+
+    def test_release_preserves_under_minimum_provisional_core_for_audit(self):
+        entries = [
+            self.entry("p1", "Various", (1, 0, 0), sourceLocation=("Various", "gallery")),
+            self.entry("p2", "Various", (1, .01, 0), sourceLocation=("Various", "gallery")),
+            self.entry("odd", "Various", (0, 1, 0), voter=False, sourceLocation=("Various", "gallery")),
+            self.entry("r1", "Models/Rival", (0, 1, 0)),
+            self.entry("r2", "Models/Rival", (0, 1, .01)),
+        ]
+        decisions = {
+            "p1": self.admitted("p1", "Potentials/Pair", "pair"),
+            "p2": self.admitted("p2", "Potentials/Pair", "pair"),
+            "odd": self.admitted("odd", "Potentials/Pair", "pair"),
+        }
+        clusters = [{
+            "clusterId": "pair", "destination": "Potentials/Pair", "destinationType": "provisional",
+            "photoIds": ["p1", "p2", "odd"], "corePhotoIds": ["p1", "p2"],
+        }]
+
+        result, retained = self.settle(entries, decisions, clusters)
+
+        self.assertEqual([item["photoId"] for item in result["passes"][0]["released"]], ["odd"])
+        self.assertEqual(decisions["odd"]["destination"], "Models/Rival")
+        self.assertEqual(retained[0]["photoIds"], ["p1", "p2"])
+        self.assertEqual(retained[0]["corePhotoIds"], ["p1", "p2"])
+        self.assertEqual(result["passes"][0]["retainedUnderMinimum"], [{
+            "identity": "Potentials/Pair", "photoIds": ["p1", "p2"], "minimumUsablePhotos": 3,
+        }])
+
+    def test_under_minimum_audit_uses_the_provisional_category_rule(self):
+        entries = [
+            self.entry("m1", "Various", (1, 0, 0), sourceLocation=("Various", "gallery")),
+            self.entry("m2", "Various", (1, .01, 0), sourceLocation=("Various", "gallery")),
+        ]
+        decisions = {
+            pid: self.admitted(pid, "Models/Pair", "pair") for pid in ("m1", "m2")
+        }
+        clusters = [{
+            "clusterId": "pair", "destination": "Models/Pair", "destinationType": "provisional",
+            "photoIds": ["m1", "m2"], "corePhotoIds": ["m1", "m2"],
+        }]
+
+        result, _retained = self.settle(entries, decisions, clusters)
+
+        self.assertEqual(result["passes"][0]["retainedUnderMinimum"], [{
+            "identity": "Models/Pair", "photoIds": ["m1", "m2"], "minimumUsablePhotos": 10,
+        }])
 
     def test_member_above_its_category_bar_is_not_released_as_orange(self):
         policy = copy.deepcopy(self.policy)
@@ -3742,22 +6491,21 @@ class SettlePassTests(unittest.TestCase):
             self.entry("s2", "Sisters/Cast", (1, .05, 0)),
             self.entry("s3", "Sisters/Cast", (1, .05, .05)),
             self.entry("seed", "Sisters/Cast", (.2, 0, .98), seedOf="Sisters/Cast"),
-            self.entry("kept", "Sisters/Cast", (.2, .98, 0), exemptReason="protected photo"),
+            self.entry("kept", "Sisters/Cast", (.2, .98, 0), voter=False, exemptReason="protected photo"),
             self.entry("stay", "Sisters/Cast", (.2, -.98, 0), stayExemptReason="existing member outside a release cohort"),
             self.entry("loose", "Sisters/Cast", (.25, 0, -.97)),
         ]
-        result, clusters = self.settle(entries, {})
+        decisions = {}
+        result, clusters = self.settle(entries, decisions)
         released = [item["photoId"] for item in result["passes"][0]["released"]]
-        self.assertEqual(released, ["loose"])
+        self.assertEqual(released, [])
         reasons = {row["photoId"]: row["reason"] for row in result["didNotSettle"]}
-        self.assertEqual(reasons["seed"], "cast seed member (exempt)")
+        self.assertEqual(reasons["seed"], "core member retained regardless of score")
         self.assertEqual(reasons["kept"], "protected photo")
-        self.assertEqual(reasons["stay"], "existing member outside a release cohort")
-        # The released cast member matches nothing at yellow: (c) single-photo Potential.
-        self.assertEqual(len(clusters), 1)
-        self.assertTrue(clusters[0]["singlePhoto"])
-        self.assertTrue(clusters[0]["destination"].startswith("Potentials/"))
-        self.assertEqual(clusters[0]["photoIds"], ["loose"])
+        self.assertEqual(reasons["stay"], "core member retained regardless of score")
+        self.assertEqual(reasons["loose"], "core member retained regardless of score")
+        self.assertEqual(clusters, [])
+        self.assertNotIn("loose", decisions)
 
     def reduced(self, rival):
         entries = [
@@ -3773,27 +6521,55 @@ class SettlePassTests(unittest.TestCase):
         result, clusters = self.settle(entries, decisions, clusters)
         return result, decisions, clusters
 
-    def test_identity_reduced_to_one_photo_follows_single_photo_rule(self):
+    def test_orange_core_members_remain_in_under_minimum_provisional_identity(self):
         result, decisions, clusters = self.reduced((0, 0, 1))
-        self.assertEqual(sorted(item["photoId"] for item in result["passes"][0]["released"]), ["p2", "p3"])
-        pair = next(cluster for cluster in clusters if cluster["destination"] == "Potentials/Pair")
-        self.assertEqual(pair["photoIds"], ["p1"])
-        self.assertTrue(pair["singlePhoto"])
-        self.assertTrue(decisions["p1"]["singlePhoto"])
-        reduction = result["passes"][0]["singlePhotoReductions"][0]
-        self.assertEqual((reduction["photoId"], reduction["outcome"]), ("p1", "single-photo Potential"))
-        # Released members that match nothing at yellow become labelled single-photo Potentials.
-        singles = [cluster for cluster in clusters if cluster["destination"] != "Potentials/Pair"]
-        self.assertEqual(sorted(cluster["photoIds"][0] for cluster in singles), ["p2", "p3"])
-        self.assertTrue(all(cluster["singlePhoto"] for cluster in singles))
+        self.assertEqual(result["passes"][0]["released"], [])
+        self.assertIn("Potentials/Pair", [cluster["destination"] for cluster in clusters])
+        self.assertEqual(sorted(clusters[0]["photoIds"]), ["p1", "p2", "p3"])
+        for photo_id in ("p2", "p3"):
+            self.assertEqual(decisions[photo_id]["destination"], "Potentials/Pair")
+            self.assertEqual(result["didNotSettle"][0]["reason"], "core member retained regardless of score")
 
         result, decisions, clusters = self.reduced((.5, 0, .866))
-        self.assertEqual(decisions["p1"]["reviewDestination"], "Models/Rival/review")
-        self.assertIsNone(decisions["p1"]["destination"])
-        self.assertNotIn("Potentials/Pair", [cluster["destination"] for cluster in clusters])
-        reduction = result["passes"][0]["singlePhotoReductions"][0]
-        self.assertEqual(reduction["outcome"], "Models/Rival/review")
-        self.assertGreaterEqual(reduction["singlePhotoGate"]["bestRivalScore"], .30)
+        for photo_id in ("p2", "p3"):
+            self.assertEqual(decisions[photo_id]["destination"], "Potentials/Pair")
+        self.assertEqual(result["passes"][0]["released"], [])
+
+    def test_orange_core_members_remain_when_competing_rival_scores_higher(self):
+        entries = [
+            self.entry("p1", "Various", (1, 0, 0), sourceLocation=("Various", "gallery")),
+            self.entry("p2", "Various", (1, 0, 0), sourceLocation=("Various", "gallery")),
+            self.entry("p3", "Various", (.2, .98, 0), sourceLocation=("Various", "gallery")),
+            self.entry("p4", "Various", (.2, -.98, 0), sourceLocation=("Various", "gallery")),
+            self.entry("r1", "Models/Rival", (0, 0, 1)),
+            self.entry("r2", "Models/Rival", (0, .01, 1)),
+        ]
+        decisions = {pid: self.admitted(pid, "Potentials/Pair", "pair") for pid in ("p1", "p2", "p3", "p4")}
+        clusters = [{
+            "clusterId": "pair", "destination": "Potentials/Pair", "destinationType": "provisional",
+            "photoIds": ["p1", "p2", "p3", "p4"], "corePhotoIds": ["p1", "p2", "p3", "p4"],
+        }]
+        settled_decisions = copy.deepcopy(decisions)
+        result, remaining = self.settle(copy.deepcopy(entries), settled_decisions, copy.deepcopy(clusters))
+        self.assertIn("Potentials/Pair", [cluster["destination"] for cluster in remaining])
+        self.assertEqual(sorted(remaining[0]["photoIds"]), ["p1", "p2", "p3", "p4"])
+        for photo_id in ("p3", "p4"):
+            self.assertEqual(settled_decisions[photo_id]["destination"], "Potentials/Pair")
+        self.assertEqual(result["passes"][0]["released"], [])
+
+        protected_entries = copy.deepcopy(entries)
+        protected_entries[0]["exemptReason"] = "protected photo"
+        protected_decisions = {
+            pid: self.admitted(pid, "Potentials/Pair", "pair") for pid in ("p1", "p2", "p3", "p4")
+        }
+        protected_clusters = copy.deepcopy([{
+            "clusterId": "pair", "destination": "Potentials/Pair", "destinationType": "provisional",
+            "photoIds": ["p1", "p2", "p3", "p4"], "corePhotoIds": ["p1", "p2", "p3", "p4"],
+        }])
+        result, retained = self.settle(protected_entries, protected_decisions, protected_clusters)
+        self.assertIn("Potentials/Pair", [cluster["destination"] for cluster in retained])
+        self.assertEqual(protected_decisions["p1"]["destination"], "Potentials/Pair")
+        self.assertEqual(result["passes"][0]["releasedCount"], 0)
 
 
 class RelocatedPreparationTests(unittest.TestCase):

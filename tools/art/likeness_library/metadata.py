@@ -125,7 +125,27 @@ def validation_errors(data):
         if not membership:
             continue
         person_id, group_id = membership["personId"], membership["groupId"]
+        if membership.get("manualIntakeOnly") and (
+            person_id is not None or group_id is not None
+            or membership["status"] != "tentative" or membership["coreUse"]
+        ):
+            errors.append(f"photos/{photo_id}/membership: manual intake waiting must be unassigned and nonvoting")
         admission = membership.get("assignmentEvidence", {}).get("castAdmission", {})
+        trusted_vote = membership.get("assignmentEvidence", {}).get("trustedSourceVote")
+        trusted_conflict = membership.get("assignmentEvidence", {}).get("trustedCoreConflict")
+        if trusted_conflict is not None and (
+            trusted_vote is None or trusted_conflict["homeFolder"] not in trusted_conflict["scores"]
+        ):
+            errors.append(f"photos/{photo_id}/membership: protected conflict lacks trusted voter or home score")
+        if trusted_vote is not None and (
+            membership["status"] != "supported" or not membership["coreUse"]
+            or membership.get("assignmentDisposition") != "supported"
+            or trusted_vote["measurementSha256"] != photo["contentSha256"]
+            or trusted_vote["referenceVersion"] != membership["referenceVersion"]
+            or person_id not in people
+            or people[person_id]["folder"].split("/", 1)[0] not in ("Models", "Prospects", "Potentials")
+        ):
+            errors.append(f"photos/{photo_id}/membership: trusted source vote lacks current supported binding")
         if admission.get("mode") == "optimistic-gallery" and (
             membership["status"] != "tentative" or membership["coreUse"]
             or membership.get("assignmentDisposition") != "provisional"
@@ -197,6 +217,15 @@ def validate_catalog(data):
     errors = validation_errors(data)
     if errors:
         raise ValueError("invalid likeness library metadata:\n  " + "\n  ".join(errors))
+
+
+def manual_waiting_review(catalog, photo_id, source):
+    """Keep marked unassigned Review photos out of automatic intake."""
+    parts = pathlib.PurePosixPath(source).parts
+    return (
+        len(parts) == 3 and parts[:2] == ("Various", "review")
+        and catalog.get("photos", {}).get(photo_id, {}).get("membership", {}).get("manualIntakeOnly") is True
+    )
 
 
 def load_catalog(path=CATALOG_PATH):

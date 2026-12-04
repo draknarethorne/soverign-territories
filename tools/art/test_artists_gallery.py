@@ -182,7 +182,7 @@ class ArtistGalleryTests(unittest.TestCase):
         target.write_bytes(b"manual change")
         with contextlib.redirect_stdout(io.StringIO()) as messages:
             report_assets.record(self.out, {name: b"regenerated"})
-        self.assertIn("retained in backups", messages.getvalue())
+        self.assertIn("not certified for omission from future backups", messages.getvalue())
         manifest = json.loads((self.out / report_assets.MANIFEST).read_text())
         self.assertNotIn(name, manifest["files"])
         self.assertEqual(target.read_bytes(), b"manual change")

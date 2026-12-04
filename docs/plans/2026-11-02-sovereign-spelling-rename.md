@@ -2,6 +2,14 @@
 
 **Status:** holding
 
+**Dec 2 machine-state correction:** a new machine is already being set up;
+the Nov 5 machine order, local paths and proposed clone below are historical
+planning assumptions, not verified present-day steps. Re-inventory all three
+machines, their dirty work, environments, source roots and path-bound
+evidence before selecting any remaining SP task. Setup already performed
+does not close the cross-machine migration. Commit/push, GitHub rename,
+workspace changes and deletion require their applicable explicit authority.
+
 **Stream placement:** bounded machine-transition companion in the
 [execution spine](2026-11-05-priority-reset.md#execution-spine).
 Select/transfer the next safe migration task before execution; baseline/
@@ -92,11 +100,12 @@ previews; SP1's planning choices are now recorded.
   (c) select `C:\Sovereign-Territories\sovereign-territories` under the Nov 5
   16:35 delegated planning authority. Choices are settled; SP2-SP7 execution,
   collision/dependency previews and evidence exceptions remain open.
-- [ ] **P2 ai** SP2 On this machine, in one commit: fix current docs and useful
+- [ ] **P2 ai** SP2 On the selected machine, fix current docs and useful
   historical prose/links under the reviewed SP1b inventory, `CONTRIBUTING.md`,
   agent names and the workspace file; do not corrupt preserved raw/bound
   evidence. Keep the `comfy_workflows.py` fallback;
-  run `cmd /c bin\check.cmd`, the tests and markdownlint; push.
+  run `cmd /c bin\check.cmd`, the tests and markdownlint. Commit and push
+  only with separate publication authority.
 - [ ] **P2 you** SP3 Rename the GitHub repository (Settings > General >
   Repository name). Then `git remote set-url origin
   https://github.com/draknarethorne/sovereign-territories.git`.
@@ -106,17 +115,18 @@ previews; SP1's planning choices are now recorded.
   renamed workspace file, run `bin\setup-workspace.cmd "Workspace"` (preview, then
   `--apply`) for each ComfyUI workspace to resync workflows, and run
   `cmd /c bin\test.cmd`.
-- [ ] **P2 you** SP5 New machine: clone the renamed repository into the new path,
-  create `.venv`, copy `B:\Sovereign Territories*` across, set
-  `workflows/workspaces.json` paths (or the `SOVEREIGN_TERRITORIES_*`
-  environment variables) for that machine, run `cmd /c bin\check.cmd` and
-  `cmd /c bin\test.cmd`.
-- [ ] **P3 you** SP6 Older machine: commit or stash local work, `git remote set-url`
-  to the new URL (the redirect also works meanwhile), `git pull`, optionally move
-  its folder and recreate its `.venv`.
+- [ ] **P2 you** SP5 Reconcile the new machine's actual checkout, environment,
+  photo transfer and workspace paths against the approved rename before
+  selecting any remaining clone/setup work. Verify the applicable checks;
+  do not overwrite existing work or assume the transfer is complete.
+- [ ] **P3 you** SP6 Reconcile the older machine's local work and remote
+  before any remote update, pull or optional path/environment migration.
+  Do not commit, stash, overwrite or move its work without applicable authority.
 - [ ] **P3 ai** SP7 After every machine is confirmed, remove the
-  `Soverign` fallback in `production_root` with a test, and delete obsolete
-  reports or saved files that still embed the old path (allowed by the user).
+  `Soverign` fallback in `production_root` with a test, and individually
+  review reports or saved files that still embed the old path for safe
+  disposition. Preserve unique and path-bound evidence; deletion requires
+  its applicable authorization.
 
 ## User's words (Nov 2, `feedback/sovereign_territories_spelling.md`)
 

@@ -103,6 +103,43 @@ class RetainedPreparationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "stale or invalid"):
             retained.refresh_detail(self.root, photo, self.row["photoId"])
 
+    def test_retained_detail_distinguishes_source_and_published_photo_ids(self):
+        self.row["photoId"] = None
+        detail = b'<html><body><p>Photo ID: unregistered; no ID invented</p></body></html>'
+        self.put(self.prep, self.row["detail"], detail)
+        self.row["detailSha256"] = sha(detail)
+
+        self.stage()
+        photo = self.root / self.destination
+        data = retained.verify_link(self.root, photo, "photo:image_123")
+        rendered = (self.root / data["detail"]).read_text(encoding="utf-8")
+        self.assertIn("Source photo ID: unregistered; no ID invented", rendered)
+        self.assertIn("Current photo ID: photo:image_123", rendered)
+        self.assertIsNone(data["row"]["photoId"])
+        self.assertEqual(data["detailSourceSha256"], sha(detail))
+        retained.refresh_detail(self.root, photo, "photo:image_123")
+        refreshed = (self.root / data["detail"]).read_text(encoding="utf-8")
+        self.assertEqual(refreshed.count("Current photo ID: photo:image_123"), 1)
+        self.assertIsNotNone(retained.verify_link(self.root, photo, "photo:image_123"))
+        transfer = retained.plan_transfer(
+            self.root, self.destination, "Potentials/Example/gallery/example_image_123.jpg",
+        )
+        self.assertIn("Current photo ID: photo:image_123", transfer["detailAfter"])
+        self.assertIn("Source photo ID: unregistered; no ID invented", transfer["detailAfter"])
+
+    def test_retained_detail_keeps_a_distinct_source_photo_id(self):
+        self.row["photoId"] = "photo:image_456"
+        detail = b'<html><body><p>Photo ID: photo:image_456</p></body></html>'
+        self.put(self.prep, self.row["detail"], detail)
+        self.row["detailSha256"] = sha(detail)
+
+        self.stage()
+        data = retained.verify_link(self.root, self.destination, "photo:image_123")
+        rendered = (self.root / data["detail"]).read_text(encoding="utf-8")
+        self.assertIn("Source photo ID: photo:image_456", rendered)
+        self.assertIn("Current photo ID: photo:image_123", rendered)
+        self.assertEqual(data["row"]["photoId"], "photo:image_456")
+
     def test_normal_upward_publication_reuses_retained_native_all_profiles_and_recovers(self):
         from types import SimpleNamespace
         from tools.art.likeness_library import normal_products, normal_transaction

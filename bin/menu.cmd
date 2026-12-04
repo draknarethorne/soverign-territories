@@ -20,7 +20,6 @@ echo   L  Normal photo intake: bounded FULL/LEAN/FAST pipeline verified; current
 echo   LM Preview full-rebase manifest (source checks only; no reset, matching, or library writes)
 echo   SB Preview clean Sandbox baseline (Production to Source to Working; no changes)
 echo   VC Scan for exact Various arrivals or preview a reviewed cleanup plan (no changes)
-echo   UC Preview a new clean Universe (no intake or changes)
 echo   SR Preview SIMPLE whole-library rebase (can prepare/measure the full library)
 echo   RR Preview saved SIMPLE recap/audit (reports only; no matching or moves)
 echo   RE Preview recoverable retirement of folders emptied by an applied SIMPLE rebase (Sandbox; no moves)
@@ -82,7 +81,6 @@ if /i "%CH%"=="L" goto normalintake
 if /i "%CH%"=="LM" goto rebasemanifest
 if /i "%CH%"=="SB" goto sandboxbaseline
 if /i "%CH%"=="VC" goto variouscleanup
-if /i "%CH%"=="UC" goto universecreate
 if /i "%CH%"=="SR" goto simplerebase
 if /i "%CH%"=="EX" goto likenessexperiments
 if /i "%CH%"=="R" call "%~dp0people-gallery-review.cmd" & pause & goto menu
@@ -143,22 +141,6 @@ if "%STG%"=="" (
   call "%~dp0%SCRIPT%" "%HERO%" "" %FLAG%
 ) else (
   call "%~dp0%SCRIPT%" "%HERO%" "%STG%" %FLAG%
-)
-pause
-goto menu
-:universecreate
-set "UNIVERSE_PARENT="
-set "UNIVERSE_NAME="
-set "UNIVERSE_TYPE="
-set "UNIVERSE_SOURCE="
-set /p "UNIVERSE_PARENT=Existing Sovereign Territories Universes parent: "
-set /p "UNIVERSE_NAME=New Universe name: "
-set /p "UNIVERSE_TYPE=Library type (female, male, creature, artist): "
-set /p "UNIVERSE_SOURCE=Source folder (blank for empty): "
-if "%UNIVERSE_SOURCE%"=="" (
-  call "%~dp0universe-create.cmd" --parent "%UNIVERSE_PARENT%" --name "%UNIVERSE_NAME%" --library-type "%UNIVERSE_TYPE%" --dry-run
-) else (
-  call "%~dp0universe-create.cmd" --parent "%UNIVERSE_PARENT%" --name "%UNIVERSE_NAME%" --library-type "%UNIVERSE_TYPE%" --source "%UNIVERSE_SOURCE%" --dry-run
 )
 pause
 goto menu

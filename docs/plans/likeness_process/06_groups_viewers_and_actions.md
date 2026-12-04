@@ -2,6 +2,12 @@
 
 **Status:** holding (spine RA2j/RA2l select true boundary/viewer repair; live actions remain incomplete)
 
+**Dec 2 precedence:** the [current design](../../design/likeness-processing.md)
+and [delivery plan](../2026-12-02-likeness-delivery.md) govern the likeness
+flow. The historical group indexes and physical-layout proposals below are
+evidence, not a selection of the still-open trusted appearance-group
+representation or permission to migrate source photos.
+
 **Resume gate:** agreed group/path/action contract and selected consumer
 work through RA2c and the existing
 [layout](../2026-11-02-library-layout.md),
@@ -43,7 +49,7 @@ records final primary labels, parent names, preserved diagnostics and limits.
 
 ### Nov 12 decisions and protection contract
 
-The [Nov 12 Q&A answers 7-12](../2026-11-12-member-refinement-scope-test.md#answer-7-strong-evidence-automation-and-borderline-holds)
+The [Nov 12 Q&A answers 7-12](../_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#answer-7-strong-evidence-automation-and-borderline-holds)
 require clear named supported/tentative/independent states, proposed versus
 current parent/home, and actionable uncertainty. Strongly qualified moves
 should be automatic within an authorized run; accept-recommendation should

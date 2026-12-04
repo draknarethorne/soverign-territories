@@ -219,6 +219,15 @@
         "namedReviewMinimum": {
           "$ref": "#/definitions/score",
           "description": "Lower Review floor for an arrival whose best match is a user-named intake identity (with the photo-route margin); Review only, never a reference vote."
+        },
+        "lowerCategory": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["reviewMaximumLead"],
+          "properties": {
+            "reviewMaximumLead": {"type": "number", "minimum": 0, "maximum": 2}
+          },
+          "description": "Individual photo placement only for Models, Prospects and Potentials; does not change identity formation or merge thresholds."
         }
       }
     },
@@ -275,8 +284,8 @@
           "minimum": 2
         },
         "settlePassMaximum": {
-          "type": "integer", "minimum": 0, "default": 3,
-          "description": "SIMPLE rebase settle passes before publication: rebuild each identity from its final planned members, release red/orange members and rematch them. 0 disables; flags left after the last pass are reported as did-not-settle."
+          "type": "integer", "minimum": 0, "default": 1,
+          "description": "SIMPLE rebase audit passes before publication: flag red/orange members, but release only non-core, unprotected red members below 0.05 when a proven rival qualifies. Core membership is not reduced; 0 disables."
         },
         "intakeReleasePotentialMaxPhotos": {
           "type": "integer", "minimum": 0, "default": 1,

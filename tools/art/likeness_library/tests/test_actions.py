@@ -5,6 +5,7 @@ import contextlib
 import io
 import json
 import pathlib
+import runpy
 import tempfile
 import unittest
 from types import SimpleNamespace
@@ -51,15 +52,6 @@ class LikenessActionTests(unittest.TestCase):
             pool_folder,
         )
 
-    def test_quality_refuses_before_loading_configuration(self):
-        for flags in ([], ["--dry-run"], ["--apply"], ["--check"], ["--undo"], ["--undo", "--apply"]):
-            with self.subTest(flags=flags), mock.patch.object(
-                actions.likeness.cw, "load_cfg", side_effect=AssertionError("configuration read")
-            ), contextlib.redirect_stderr(io.StringIO()) as output:
-                self.assertEqual(actions.main(["quality", str(self.root / "missing-run"), *flags]), 1)
-                self.assertIn("Old likeness processing is disabled", output.getvalue())
-                self.assertIn("new likeness_pipeline tool is not yet available", output.getvalue())
-
     def test_valid_manifest_plans_review_move_without_changing_files(self):
         before = self.photo.read_bytes()
         errors, plans = self.inspect()
@@ -71,6 +63,12 @@ class LikenessActionTests(unittest.TestCase):
         )
         self.assertEqual(self.photo.read_bytes(), before)
         self.assertFalse((self.gallery.parent / "review").exists())
+
+    def test_action_validation_works_from_standalone_launcher_module(self):
+        standalone = runpy.run_path(str(pathlib.Path(actions.__file__)))
+        errors, plans = standalone["validate_manifest"](self.manifest, self.root, self.catalog)
+        self.assertEqual(errors, [])
+        self.assertEqual(plans[0]["source"], self.photo)
 
     def group_fixture(self):
         source_id, target_id = "person_" + "a" * 32, "person_" + "b" * 32
@@ -302,6 +300,46 @@ class LikenessActionTests(unittest.TestCase):
             chosen_ids={self.photo_id},
         )
         self.assertTrue(any("selected by an active workspace workflow" in error for error in errors))
+
+    def test_sandbox_local_selection_cannot_be_moved_by_review_action(self):
+        from tools.art.likeness_library import cast_workflow
+
+        root = self.root / "Sovereign Territories Sandbox" / "Working"
+        photo = root / "Sisters" / "Ava" / "gallery" / "ava_image_123457.jpg"
+        photo.parent.mkdir(parents=True)
+        photo.write_bytes(b"selected original")
+        cfg = {"photos": {"Ava": "ava_image_123456.jpg"},
+               "paths": {"sandboxWorkingRoot": str(root)}}
+        proposal = {
+            "identity": "Sisters/Ava", "photoId": "photo:image_123456",
+            "replacement": {"photoId": "photo:image_123457",
+                            "finalPath": photo.relative_to(root).as_posix()},
+        }
+        stage = root / "reports" / "stage"
+        stage.mkdir(parents=True)
+        relative = cast_workflow.stage_local_selection(
+            cfg, root, stage, cast_workflow.local_replacement_plan(cfg, [proposal]),
+        )
+        target = root / pathlib.PurePosixPath(relative)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes((stage / pathlib.PurePosixPath(relative)).read_bytes())
+        manifest = copy.deepcopy(self.manifest)
+        manifest["actions"][0].update(
+            photoId="photo:image_123457", contentSha256=metadata.content_sha256(photo),
+            personFolder="Sisters/Ava",
+        )
+        errors, _plans = actions.validate_manifest(manifest, root, self.catalog, cfg=cfg)
+        self.assertTrue(any("selected by an active workspace workflow" in error for error in errors))
+        old = root / "Prospects" / "Sophie" / "gallery" / "sophie_image_123456.jpg"
+        old.parent.mkdir(parents=True)
+        old.write_bytes(b"old workflow photo")
+        previous = copy.deepcopy(self.manifest)
+        previous["actions"][0]["contentSha256"] = metadata.content_sha256(old)
+        actions.apply_actions(
+            previous, root, self.catalog, cfg, "Various",
+            backup_fn=lambda *_args: "test-backup", save_fn=lambda _catalog: None,
+        )
+        self.assertTrue((old.parent.parent / "review" / old.name).is_file())
 
     def test_selected_photo_bindings_keep_base_and_flow_consumers_and_unknown_names(self):
         cfg = {

@@ -258,7 +258,7 @@ class LibraryBackupTests(unittest.TestCase):
                 manifest = json.loads((destination / "manifest.json").read_text(encoding="utf-8"))
                 self.assertEqual(manifest["generatedReports"], [])
 
-    def test_full_snapshot_mode_keeps_regenerable_derivatives(self):
+    def test_full_snapshot_mode_omits_regenerable_derivatives(self):
         omissions = {
             "Various/gallery/incoming.jpg": {
                 "backup": "work-root/Various/gallery/incoming.jpg",
@@ -289,13 +289,13 @@ class LibraryBackupTests(unittest.TestCase):
             ]),
             0,
         )
-        self.assertEqual(full_manifest["regenerable"], [])
+        self.assertEqual(full_manifest["regenerable"], list(omissions.values()))
         self.assertEqual(
             len([
                 row for row in full_manifest["entries"]
                 if row["backup"].replace("\\", "/") == "work-root/Various/gallery/incoming.jpg"
             ]),
-            1,
+            0,
         )
 
     def test_scoped_backup_rejects_unsafe_or_duplicate_labels(self):
@@ -306,6 +306,200 @@ class LibraryBackupTests(unittest.TestCase):
                         (label, self.repo) for label in labels
                     ])
         self.assertFalse((self.work / "_backup" / "library-unsafe").exists())
+
+    def test_full_backup_retains_preparation_dependent_derivative(self):
+        from PIL import Image, ImageDraw
+        import screens
+        from likeness_library import derivatives, retained_preparation
+
+        source = self.work / "Prospects" / "Owner" / "gallery" / "prepared.png"
+        source.parent.mkdir(parents=True)
+        image = Image.new("RGB", (100, 800), (80, 110, 150))
+        draw = ImageDraw.Draw(image)
+        draw.rectangle((0, 740, 99, 756), fill="black")
+        draw.rectangle((0, 772, 99, 799), fill="white")
+        self.assertTrue(screens.is_reel_ui(image))
+        image.save(source)
+        with mock.patch.object(retained_preparation, "source_is_prepared", return_value=True):
+            derivatives.maintain(source, None, 0, apply=True)
+            output = source.parent.parent / derivatives.relative_target(source, "padded")
+            expected = output.read_bytes()
+            self.assertNotEqual(
+                derivatives.render_pixels(source, "padded", None, prepared=False), expected,
+            )
+            backup = create_backup(self.work, stamp="preparation-dependent", apply=True)
+        manifest = json.loads((backup / "manifest.json").read_text(encoding="utf-8"))
+        relative = output.relative_to(self.work)
+        self.assertEqual(manifest["regenerable"], [])
+        self.assertEqual((backup / "work-root" / relative).read_bytes(), expected)
+        restored = restore_backup(backup, self.tmp / "restored-prepared", apply=True)
+        self.assertEqual((restored / "work-root" / relative).read_bytes(), expected)
+
+    def test_full_backup_regenerates_without_preparation_when_bytes_match(self):
+        from PIL import Image
+        from likeness_library import derivatives, retained_preparation
+
+        source = self.work / "Prospects" / "Owner" / "gallery" / "prepared.png"
+        source.parent.mkdir(parents=True)
+        Image.new("RGB", (37, 53), (80, 110, 150)).save(source)
+        with mock.patch.object(retained_preparation, "source_is_prepared", return_value=True):
+            derivatives.maintain(source, None, 0, apply=True)
+            output = source.parent.parent / derivatives.relative_target(source, "padded")
+            expected = output.read_bytes()
+            backup = create_backup(self.work, stamp="preparation-independent", apply=True)
+        manifest = json.loads((backup / "manifest.json").read_text(encoding="utf-8"))
+        proof, = manifest["regenerable"]
+        self.assertIs(proof["recoveryPrepared"], False)
+        self.assertFalse((backup / "work-root" / output.relative_to(self.work)).exists())
+        with mock.patch.object(retained_preparation, "source_is_prepared", return_value=False):
+            restored = restore_backup(backup, self.tmp / "restored-independent", apply=True)
+        self.assertEqual((restored / "work-root" / output.relative_to(self.work)).read_bytes(), expected)
+
+    def test_scoped_transaction_omits_proven_derivative_and_recovers_exactly(self):
+        from PIL import Image
+        from likeness_library import derivatives
+        from tools.art.likeness_library import normal_transaction
+
+        images = []
+        for name, color in (("first_image_123.png", (80, 110, 150)),
+                            ("second_image_456.png", (90, 120, 160)),
+                            ("third_image_789.png", (100, 130, 170))):
+            source = self.work / "Prospects" / "Owner" / "gallery" / name
+            source.parent.mkdir(parents=True, exist_ok=True)
+            Image.new("RGB", (37, 53), color).save(source)
+            derivatives.maintain(source, None, None, apply=True)
+            output = source.parent.parent / derivatives.relative_target(source, "padded")
+            images.append((source, output))
+        images[1][1].write_bytes(b"edited derivative must be retained")
+        files = [path for pair in images for path in pair]
+        original = {path: path.read_bytes() for path in files}
+        stage = self.work / "_reports" / "transaction" / "stage"
+        for path in files:
+            target = stage / path.relative_to(self.work)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(b"replacement")
+        journal = stage.parent / "journal.json"
+        normal_transaction.publish(
+            self.work, stage, [path.relative_to(self.work).as_posix() for path in files],
+            journal=journal, bindings={}, profile="full", run_id="scoped-derivatives",
+        )
+        data = normal_transaction.verify(self.work, journal)
+        backup = pathlib.Path(data["backup"])
+        manifest = json.loads((backup / "manifest.json").read_text(encoding="utf-8"))
+        outputs = [images[index][1].relative_to(self.work).as_posix() for index in (0, 2)]
+        self.assertEqual([row["backup"] for row in manifest["regenerable"]],
+                         ["work-root/" + output for output in outputs])
+        for output in outputs:
+            self.assertFalse((backup / "work-root" / pathlib.PurePosixPath(output)).exists())
+        edited = images[1][1].relative_to(self.work).as_posix()
+        self.assertEqual((backup / "work-root" / pathlib.PurePosixPath(edited)).read_bytes(), original[images[1][1]])
+        source_backup = backup / pathlib.PurePosixPath(manifest["regenerable"][0]["sourceBackup"])
+        saved = source_backup.read_bytes()
+        source_backup.write_bytes(b"tampered")
+        with self.assertRaises((ValueError, OSError)):
+            normal_transaction.recover(self.work, journal, apply=True)
+        self.assertTrue(all(path.read_bytes() == b"replacement" for path in files))
+        source_backup.write_bytes(saved)
+        normal_transaction.recover(self.work, journal, apply=True)
+        self.assertEqual({path: path.read_bytes() for path in files}, original)
+
+    def test_scoped_backup_saves_source_needed_to_regenerate_derivative(self):
+        from PIL import Image
+        from likeness_library import derivatives
+
+        source = self.work / "Prospects" / "Owner" / "gallery" / "owner_image_123.png"
+        source.parent.mkdir(parents=True)
+        Image.new("RGB", (37, 53), (80, 110, 150)).save(source)
+        derivatives.maintain(source, None, None, apply=True)
+        output = source.parent.parent / derivatives.relative_target(source, "padded")
+        backup = create_backup(self.work, stamp="scoped-no-source", scoped_sources=[("file-0", output)],
+                               omit_scoped_derivatives=True)
+        manifest = json.loads((backup / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(manifest["regenerable"]), 1)
+        self.assertEqual(len(manifest["entries"]), 1)
+        self.assertTrue(manifest["entries"][0]["regenerationSupport"])
+        self.assertEqual(manifest["entries"][0]["source"], str(source))
+        self.assertTrue(verify_backup(backup))
+
+    def test_recovery_does_not_restore_newer_regeneration_support_source(self):
+        from PIL import Image
+        from likeness_library import derivatives
+        from tools.art.likeness_library import normal_transaction
+
+        source = self.work / "Prospects" / "Owner" / "gallery" / "owner_image_123.png"
+        source.parent.mkdir(parents=True)
+        Image.new("RGB", (37, 53), (80, 110, 150)).save(source)
+        derivatives.maintain(source, None, None, apply=True)
+        output = source.parent.parent / derivatives.relative_target(source, "padded")
+        original = output.read_bytes()
+        stage = self.work / "_reports" / "transaction" / "stage"
+        staged = stage / output.relative_to(self.work)
+        staged.parent.mkdir(parents=True)
+        staged.write_bytes(b"replacement")
+        journal = stage.parent / "journal.json"
+        normal_transaction.publish(
+            self.work, stage, [output.relative_to(self.work).as_posix()],
+            journal=journal, bindings={}, profile="full", run_id="support-only",
+        )
+        source.write_bytes(b"newer unrelated source")
+        normal_transaction.recover(self.work, journal, apply=True)
+        self.assertEqual(source.read_bytes(), b"newer unrelated source")
+        self.assertEqual(output.read_bytes(), original)
+
+    def test_scoped_derivative_regenerates_after_finalizer_failure(self):
+        from PIL import Image
+        from likeness_library import derivatives
+        from tools.art.likeness_library import normal_transaction
+
+        source = self.work / "Prospects" / "Owner" / "gallery" / "owner_image_123.png"
+        source.parent.mkdir(parents=True)
+        Image.new("RGB", (37, 53), (80, 110, 150)).save(source)
+        derivatives.maintain(source, None, None, apply=True)
+        output = source.parent.parent / derivatives.relative_target(source, "padded")
+        before = {path: path.read_bytes() for path in (source, output)}
+        stage = self.work / "_reports" / "failed" / "stage"
+        for path in before:
+            target = stage / path.relative_to(self.work)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(b"replacement")
+        journal = stage.parent / "journal.json"
+
+        def fail():
+            raise ValueError("injected finalizer failure")
+
+        with self.assertRaisesRegex(OSError, "rolled-back"):
+            normal_transaction.publish(
+                self.work, stage, [path.relative_to(self.work).as_posix() for path in before],
+                journal=journal, bindings={}, profile="full", run_id="rollback-derivative", finalizer=fail,
+            )
+        self.assertEqual({path: path.read_bytes() for path in before}, before)
+        self.assertEqual(json.loads(journal.read_text(encoding="utf-8"))["status"], "rolled-back")
+
+    def test_scoped_derivative_change_during_backup_fails_closed(self):
+        from PIL import Image
+        from likeness_library import derivatives
+
+        source = self.work / "Prospects" / "Owner" / "gallery" / "owner_image_123.png"
+        source.parent.mkdir(parents=True)
+        Image.new("RGB", (37, 53), (80, 110, 150)).save(source)
+        derivatives.maintain(source, None, None, apply=True)
+        output = source.parent.parent / derivatives.relative_target(source, "padded")
+        proof = library_backup.scoped_derivative_omissions
+        calls = []
+
+        def changed(work, paths):
+            calls.append(None)
+            if len(calls) == 2:
+                output.write_bytes(b"edited during backup")
+            return proof(work, paths)
+
+        with mock.patch.object(library_backup, "scoped_derivative_omissions", side_effect=changed):
+            with self.assertRaisesRegex(OSError, "derivative proof changed"):
+                create_backup(self.work, stamp="scoped-drift", scoped_sources=[
+                    ("source", source), ("derivative", output),
+                ], omit_scoped_derivatives=True)
+        self.assertEqual(output.read_bytes(), b"edited during backup")
+        self.assertFalse((self.work / "_backup" / "library-scoped-drift" / "manifest.json").exists())
 
     def test_snapshot_excludes_work_archive_and_prior_backups_but_copies_inputs_and_config(self):
         destination = create_backup(self.work, self.inputs, self.repo, stamp="test", apply=True)

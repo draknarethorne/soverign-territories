@@ -1,24 +1,40 @@
 # 02: reform identities, appearances and residual groups
 
-**Status:** holding (selected runtime repair owned by spine RA2j; complete regrouping unaccepted)
+**Historical status (pre-Dec 2):** holding (selected runtime repair owned by
+spine RA2j; complete regrouping unaccepted). Current sequencing and owners are
+in the [Dec 2 delivery plan](../2026-12-02-likeness-delivery.md).
 
-**Nov 21 scoped precedence:** the selected
-[red-member cleanup](../2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning)
+**Dec 2 precedence:** this supporting phase sheet preserves earlier evidence,
+requests and owner records; it is not a competing design or current work
+sequence. The [delivery plan](../2026-12-02-likeness-delivery.md) owns current
+step order and owners, the [processing contract](../../art/likeness-processing-contract.md#latest-precedence-and-ownership)
+owns selected rules, and the [design](../../design/likeness-processing.md)
+describes the target. Dated status, precedence, resume, next-step and run
+instructions below are historical unless reaffirmed by those authorities.
+Normal intake and rebase end with a nonmoving audit; older automatic
+settlement, red-member release or movement instructions do not authorize
+normal processing. Historical results do not establish current implementation
+or acceptance.
+
+**Nov 21 scoped precedence (historical; superseded Dec 2):** the selected
+[red-member cleanup](../_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning)
 permits protected or workflow-selected red members to leave their old
 identity in that future run. Earlier generic physical-protection and
 weak-member descriptions below remain historical/default context outside
-that scope; the wider experimental lifecycle is not reactivated.
+that scope; the wider experimental lifecycle is not reactivated. This dated
+scope is retained as a record and does not override Dec 2 protection,
+purple-release scope or audit-only behavior.
 
-**Resume gate:** follow the [agreed goals and iteration checklist](../2026-11-09-likeness-process-reassessment.md#iteration-acceptance-checklist)
+**Resume gate (historical; not the current sequence):** follow the [agreed goals and iteration checklist](../2026-11-09-likeness-process-reassessment.md#iteration-acceptance-checklist)
 and spine RA2j's Nov 13 maintained-path repair, followed by full contract/
-outcome re-audit. The [Nov 13 audit](../2026-11-12-member-refinement-scope-test.md#nov-13-full-reassessment-audit)
+outcome re-audit. The [Nov 13 audit](../_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-13-full-reassessment-audit)
 supersedes earlier broad implementation claims: source owners, independent
 identity formation, consistent reference export and honest stages are missing
 or defective. RA2h FAST is historical and its installed organisation was
 replaced by the approved clean baseline. Broader RA2d acceptance and
 installation/Production approval remain separate.
 
-**Authority:** main Q&A 1,4-5,17-19,24,28-31,37-40;
+**Historical source/ownership map:** main Q&A 1,4-5,17-19,24,28-31,37-40;
 [target responsibility map](../2026-11-09-likeness-process-reassessment.md#discussion-checkpoint-current-stage-versus-target-responsibility)
 and [member/reference build contract](../2026-11-09-likeness-process-reassessment.md#build-integration-contract-from-these-results).
 This makes OST8/RA2b's missing reformation deliverable explicit; it does not
@@ -34,9 +50,9 @@ installed operational evidence from broader clustering-accuracy acceptance.
 The planning checkpoint below explains the selected state contract; it is
 not the current implementation status.
 
-## Nov 12 directed reformation contract
+## Nov 12 directed reformation contract (historical proposal)
 
-The [scope-test Q&A answers 1-13](../2026-11-12-member-refinement-scope-test.md#nov-12-directed-reformation-qa)
+The [scope-test Q&A answers 1-13](../_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-12-directed-reformation-qa)
 refine the desired behavior after the cast-placement incident. RA2b now
 selects saved-input shadow implementation and bounded recipe comparison.
 The installed FAST result is not accepted cast placement; no library
@@ -97,7 +113,7 @@ fictional-family gates/default roles remain in phase05. A non-installable
 report must not claim those live integrations. RA2d retains independent
 acceptance; phase07 retains any separately approved install/recovery.
 
-**Nov 12 shadow reference correction:** validate saved reference inventories
+**Nov 12 shadow reference correction (historical proposal):** validate saved reference inventories
 before new admission and reconciliation, retaining unavailable-view and
 per-reference withdrawal records without changing source placement or
 initial cast-core diagnostics. Pooled discovery hypotheses cannot masquerade
@@ -198,7 +214,7 @@ conflicting parents, chained recruits, rejections and changed references.
 Keep the current physical library untouched until consumer compatibility,
 rule acceptance and scoped publication approval pass.
 
-## Nov 10 implemented shadow construction
+## Historical shadow-construction evidence (Nov 10; not installed)
 
 ### Ordered entrance and core range experiments
 
@@ -1074,7 +1090,7 @@ general-person hypothesis is one discovered face
 view; unlike the explicitly anchored characters, automatic general people
 do not yet reconcile multiple qualified views into a common person.
 
-**Next implementation boundary:** retain this full before/after state as the
+**Next implementation boundary (historical pre-Dec 2):** retain this full before/after state as the
 fixture, implement general-person/view reconciliation and controlled
 reference sufficiency/lifecycle continuation, then regroup residuals after
 reference changes. Preserve all competitors, negative controls and exact
@@ -1087,7 +1103,7 @@ reconciliation and physical consumer/runtime integration remain downstream.
 RA2b stays open; a new questionnaire or installation approval is not needed
 to continue the selected bounded implementation.
 
-## Outcome
+## Historical target outcome
 
 Rebuild proposed person membership across old folder boundaries, allowing
 supported fragments to reunite and useful appearance groups to persist
@@ -1095,7 +1111,7 @@ within that person. Leave incompatible/uncertain residuals independently
 reconsiderable. Discover/revise non-character identities automatically;
 do not require the user to define every person or preserve 301 partitions.
 
-## What exists
+## Historical implementation snapshot
 
 The maintained planner can cluster unresolved candidates and attach
 provisional groups. RA1 replays that older behavior using saved core/input
@@ -1104,7 +1120,7 @@ groups **inside current folders**. RA4 scores coherent subgroups across
 folders. RA5/RA6 retain reviewed associations. RA7 is a one-pass membership
 probe. None supplies the new complete reformed state/lifecycle.
 
-## Construction sequence
+## Historical construction sequence (not the current delivery order)
 
 1. Reuse verified saved measurements and original eligibility/intent.
    Keep original and installed membership only as comparison/lineage.
@@ -1149,7 +1165,7 @@ probe. None supplies the new complete reformed state/lifecycle.
    identity state to [05](05_readiness_continuity_and_relationships.md);
    a family link must not decide identity membership.
 
-## Required fixtures and acceptance shape
+## Historical fixture and acceptance proposal
 
 | Scenario | Required behavior; not a hard-coded answer |
 | --- | --- |
@@ -1164,7 +1180,7 @@ Also test unchanged-input/order behavior, source-history independence except
 deliberate locks/intent, per-photo conservation and deterministic proposed
 group IDs/lineage. Names must not be matching inputs.
 
-## Exit and stop
+## Historical exit criteria
 
 The deliverable is an opt-in **reformed state candidate**, with tests and a
 readable before/after ledger, not another reference-ranking packet.

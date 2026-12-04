@@ -5,6 +5,17 @@
 **Resume gate:** select a remaining UX task through the reset spine; no
 wholesale gallery redesign accompanies current verification.
 
+**Dec 2 precedence:** The [processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
+owns selected rules, the [likeness design](../design/likeness-processing.md)
+describes the target, and the [delivery plan](2026-12-02-likeness-delivery.md)
+orders work under the spine. Daily intake and rebase share a decision engine;
+post-grouping audit flags issues without moving photos or changing protection
+or core membership. Protected identities can accept qualified arrivals.
+These targets are not yet implemented or accepted. Dated run instructions,
+old thresholds, task-status claims and raw feedback below are historical
+evidence where they conflict, not current normal-flow authority. Remaining
+UX and human-review owners are retained; transfer does not imply completion.
+
 ## Milestone transfer record
 
 Nov 5 16:45: L18 and L21-L23 execution transfers with the same IDs to the
@@ -13,17 +24,19 @@ The detailed technical contracts and source/evidence coverage below stay
 here, without competing open execution checkboxes. L22's missing interaction
 scope is retained, not declared delivered by transfer. All other open UX/
 picker/style tasks remain holding until deliberately selected.
+The spine now records L18 and L21 complete; L22 and L23 remain open there.
 
 **Nov 5 parallelism approval:** performance
 [T20-T28](2026-10-28-intake-performance.md#nov-5-approved-downstream-parallelism-and-bounded-speed-work)
-owns ranked implementation/benchmark slices after the active run settles.
-L18 retains cross-page history dependency/invalidation ownership; T25 owns
+owned ranked implementation/benchmark slices after the then-active run.
+At that checkpoint L18 retained cross-page history dependency/invalidation
+ownership; T25 owned
 independent thumbnail workers. Share evidence and preserve sequential whole
 page publication, rather than launching Review/Overview writers concurrently.
-This does not mark the remaining L18 work delivered or waive linked-page
-acceptance in L21-L23.
+That approval did not itself deliver L18 or waive linked-page acceptance;
+the spine records subsequent completion and remaining work.
 
-**Scope boundary:** Nov 3 selects the fresh-rebase recap improvements below
+**Historical scope boundary:** Nov 3 selected the fresh-rebase recap improvements below
 alongside human C7/LY11 review and existing report-verification I/O. It does not
 authorize a broad gallery redesign, full intake, pruning, rank-prefixed source
 filenames, or unreviewed grouping/threshold changes. Preserve the installed
@@ -91,7 +104,8 @@ against edits after the report is generated. The installed preview3 recap
 was regenerated and checked; it had no withheld links for these reasons
 and its HTML hash was unchanged. L23's remaining acceptance stays open.
 
-Execution owner: spine L25. Compact count/flow/audit tables use person
+Historical execution owner: spine L25, now completed there. Compact
+count/flow/audit tables use person
 links, not repeated image columns. Links open a new tab to filtered Photo
 review, or a stable recap detail anchor that expands and scrolls on load
 and hash changes. Old names resolve to saved continuity evidence rather
@@ -108,7 +122,8 @@ Selected implementation: shared chrome and safe new-tab links, identity
 flow/member counts, distinct change/score/reason labels, actual final audit
 fields and linked recorded top-ten cast cores are wired and focused-tested.
 Unavailable score/rename evidence stays explicitly unavailable; picks persist.
-L21-L23 remain open until the new source-based run's actual pages are checked.
+At this Nov 3 checkpoint L21-L23 remained open for actual-page checks;
+their current statuses are tracked in the spine.
 Surname-rule acceptance and the two labelled face-detection cases remain with
 their existing owners, not implicitly completed by the UI changes.
 
@@ -118,7 +133,7 @@ acceptance of final identity placements. User-reported name-flow examples are
 cases to trace against saved photo IDs; do not turn the examples into verified
 ground-truth identities.
 
-**Transferred contract: L21 -> [reset L21](2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger); completion tracked only in the spine.** Bring the recap onto existing shared HTML/CSS/navigation
+**Transferred contract: L21 -> [reset L21](2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger); completed in the spine.** Bring the recap onto existing shared HTML/CSS/navigation
   standards, with safe local links opening final person/gallery/Review pages
   in new tabs. Show old-identity -> final-identity photo counts, original
   members retained versus arrivals/departures, name continuity reasons and
@@ -163,9 +178,10 @@ ground-truth identities.
   bytes match its prepared SHA-256 and the intake detail exists. No B-drive
   report was generated or published; keep L23 open for linked-page acceptance.
   Distinguish No Change, identity move, Review transition, rename and format
-  conversion from frozen intake-path changes. Display engine E14's final
-  own-versus-rival audit and whether reassignment/convergence ran or remains
-  pending. Investigate false 2+ face holds with intake I60/engine E6 on the
+  conversion from frozen intake-path changes. Display final own-versus-rival
+  audit evidence and accurately label any reassignment/convergence recorded
+  in a historical run; the selected normal-flow audit only flags issues.
+  Investigate false 2+ face holds with intake I60/engine E6 on the
   exact two saved images; quality flags are observations, not confirmed
   people counts. Test missing evidence, same-person returns and all reason
   destinations without rerunning intake just to populate a table.
@@ -229,21 +245,28 @@ ground-truth identities.
 
 ### Request coverage
 
+The original owner references below retain evidence or independent work, not
+an assertion that each task remains open. C11, C12 and E7/E14/E15 describe
+historical trials or mechanisms, not instructions
+to repeat release or post-grouping reassignment. Current shared-flow delivery
+and rival/Review behavior belong to IU19/IU12, RA2j and IU14; IU16 retains
+identity/core/protection continuity and RA2d owns evaluation and human review.
+
 | Source section | Primary owner / acceptance |
 | --- | --- |
 | Page Layout | L21 shared HTML/CSS; browser checks |
 | Where Photos Went | L21 final destination links in new tabs |
 | Harlow Chase; Sophie Lloyd | N14 continuity trace/correction; L21 membership matrix |
 | Identities emptied | N14 original-core continuity; L21 emptied versus rename/merge/split |
-| Angels and Sisters | L22 top ten core references and per-person navigation; cast C11 release trial |
+| Angels and Sisters | L22 top ten core references and per-person navigation; historical cast C11 release trial evidence |
 | Other identities (surname) | L22 paired images, scores, current/proposed names and feedback; N5/N14 rules |
 | File Naming Thought | L24 options and approval; LY12 standard stable naming remains separate |
 | Model Resemblance (52) | L23 explicit reasons, photo counts and final locations; E6 calibration |
-| Cast Match (27) | L23 held location/nearest cast; C12 later auto-join band |
+| Cast Match (27) | L23 held location/nearest cast; historical C12 admission evidence; IU14 current rival/Review cases |
 | Two Faces | L23 exact case linkage; I60/E6 false-detection review |
-| Various Review | E14 assignment audit/E15 bounded recomparison; C11/C12 cast Review/auto-join |
-| Angelica | C11 all-slot core trial; E14 own-versus-rival audit |
-| Iterative Processing | E7/E14/E15 explicit passes, triggers and unresolved results |
+| Various Review | Historical E14/E15 and C11/C12 evidence; IU14 and RA2j current placement/hold and nonmoving audit |
+| Angelica | Historical C11 core trial and E14 evidence; IU16 protection/continuity, RA2d human review |
+| Iterative Processing | Historical E7/E14/E15 passes and triggers; RA2j shared flow and nonmoving audit, with unresolved results visible |
 | Every Photo: top three cast | L23 saved reference scores or explicit unavailable state |
 | Every Photo: small group; empty score | L23 group/photo decision and score-reference labels |
 | Every Photo: No Change versus moved | L23 identity/bucket/path/rename/conversion distinctions |
@@ -760,21 +783,20 @@ or conceal pending decisions behind disabled controls.
   treatment, and delete the preview folder (about 44 MB, not manifest-owned).
   Preview copies retain historical data/scripts, including old Artist entries;
   they demonstrate presentation, not the current general-domain filter.
-**Transferred contract: L18 -> [reset L18](2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger), not completed.** Finish preparation evidence-index I/O optimization:
-  operation-local retained/derivative reuse and full-scale
-  row/thumbnail/browser equivalence are delivered; next bound the remaining
-  repeated whole-history audits across page generation and read-only
-  maintenance preflight verification.
+**Transferred contract: L18 -> [reset L18](2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger), completed in the spine.** Its historical scope was preparation evidence-index I/O optimization:
+  operation-local retained/derivative reuse, full-scale row/thumbnail/browser
+  equivalence, and repeated whole-history audits across page generation and
+  read-only maintenance preflight verification.
   Keep explicit limits/errors, complete hash/path/scope checks and final
   content invalidation; no timestamp-only trust, silent latest-run selection
   or automatic acceptance.
 
 Nov 5 bounded pickup increment: Overview collection, history indexing and
-per-photo evidence now share one operation-local verification session,
+per-photo evidence shared one operation-local verification session,
 with a full content seal before report publication. Repeated source checks
-reuse their first digest; mutations still fail the seal. Cross-page staged
-history audits remain unchanged and open in L18, not silently cached across
-commands. The [pickup gates](../art/likeness.md#pickup-acceptance-gates)
+reuse their first digest; mutations still fail the seal. At that checkpoint
+cross-page staged history audits remained open in L18, not silently cached
+across commands. The [pickup gates](../art/likeness.md#pickup-acceptance-gates)
 separate preview evidence from post-install browser/human acceptance.
 
 Oct 31 full-scale evidence strengthens this existing task: the successful

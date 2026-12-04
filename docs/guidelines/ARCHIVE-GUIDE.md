@@ -16,10 +16,12 @@ post-reboot handoff in the [recap index](../recap/README.md).
 | Incorporated raw feedback | Local `feedback/_archive/`; [source-to-plan ledger](../plans/README.md#oct-27-feedback-disposition-and-intake-restart) | Original notes filed after complete preservation/coverage; not a claim their tasks are done |
 
 Feedback remains git-ignored; tracked plans preserve the full source wording.
-The local feedback archive physically groups all 30 filed notes into seven
-topic folders: `planning-and-recaps`, `intake-quality`, `identity-and-matching`,
+The local feedback archive groups filed notes by topic, including
+`planning-and-recaps`, `intake-quality`, `identity-and-matching`,
 `storage-and-configuration`, `gallery-and-actions`, `prompts-and-rendering`,
-and `code-maintainability`. Its README gives counts and owning work;
+and `code-maintainability`. Feedback is machine-local: counts and available
+folders can differ between machines. Its local README gives the available
+inventory and owning work;
 the [Nov 5 source ledger](../plans/README.md#nov-5-active-feedback-reconciliation)
 records the five latest individual filings and their still-open gates.
 Original filenames/bytes are retained; filing dates remain in tracked
@@ -35,7 +37,7 @@ The folders now match their indexes:
 | `docs/art/_archive` | `library-operations` |
 | `docs/plans/_archive` | `completed`, `superseded-prompts`, `superseded-library` |
 | `docs/recap/_archive` | `YYYY-MM` folders; currently `2026-10`, with the topic/reason/current-owner ledger in the recap index |
-| Local `feedback/_archive` | Seven topic folders listed above; no loose notes or competing date-batch folder |
+| Local `feedback/_archive` | Available topic folders listed above; consult the local index for this machine's contents |
 
 For every future filing: choose the appropriate physical group, preserve the
 record, update the index/transfer ledger and incoming links, and verify any

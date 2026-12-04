@@ -33,7 +33,7 @@ import preparation_junk  # noqa: E402
 import screens  # noqa: E402
 import temporary_storage  # noqa: E402
 from intake_library import legacy, models, pipeline, reconstruction  # noqa: E402
-from likeness_library import gallery_chrome, metadata, report_assets, sandbox  # noqa: E402
+from likeness_library import gallery_chrome, metadata, report_assets, sandbox, seeded_folders  # noqa: E402
 
 CATEGORIES = ("Angels", "Sisters", "Models", "Prospects", "Potentials", "Artists", "Various")
 SCHEMA = ROOT / "data/art/_schema/image-preparation-pilot.schema.json"
@@ -954,7 +954,10 @@ def verify(root, output, *, current_sources=True, recorded_root=None):
     for row in data["photos"]:
         sandbox._safe_source_path(row["source"])
         relative = pathlib.PurePosixPath(row["source"])
-        if relative.parts[0] not in CATEGORIES or relative.parent.name not in ("gallery", "review"):
+        if relative.parts[0] not in CATEGORIES or (
+            relative.parent.name not in ("gallery", "review")
+            and not seeded_folders.is_direct_named_source(row["source"])
+        ):
             raise ValueError(f"invalid pilot source: {relative}")
         artifacts = [(row["retained"], row["sourceSha256"]), (row["detail"], row["detailSha256"])]
         for variant in row["variants"].values():

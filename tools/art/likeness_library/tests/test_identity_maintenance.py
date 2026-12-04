@@ -231,7 +231,7 @@ class IdentityMaintenanceTests(unittest.TestCase):
         del old_policy["identityActions"]["independentEvidenceMaximumSimilarity"]
         self.assertEqual(identities.independent_count(rows, old_policy), 0)
 
-    def test_single_unmatched_red_outlier_can_form_a_potential_without_rebase(self):
+    def test_single_unmatched_red_outlier_waits_in_review_without_new_identity(self):
         photos, space, cores = self.fixture(4)
         for index, photo in enumerate(photos[:3]):
             y = -.3 if index % 2 else .3
@@ -248,7 +248,10 @@ class IdentityMaintenanceTests(unittest.TestCase):
             candidates, cores, policy=self.policy, minimum_cluster=1,
             name_factory=lambda *_: "New Person",
         )
-        self.assertEqual(report["assignments"][0]["destination"], "Potentials/New Person")
+        self.assertEqual(report["assignments"], [])
+        self.assertEqual(len(report["held"]), 1)
+        self.assertEqual(report["held"][0]["reviewDestination"], "Various/review")
+        self.assertIn("too few usable photos", report["held"][0]["reason"])
         moves = maintenance.proposed_moves(report, photos, self.root)
         self.policy["categoryPolicies"]["Potentials"]["automaticSplitEnabled"] = False
         with self.assertRaisesRegex(ValueError, "Gallery removal is disabled"):
@@ -262,8 +265,9 @@ class IdentityMaintenanceTests(unittest.TestCase):
         )
         updated = metadata.load_catalog(self.root / ".likeness-library.json")
         self.assertEqual(updated["people"][self.person_id], self.catalog["people"][self.person_id])
-        self.assertEqual(len(updated["people"]), 2)
+        self.assertEqual(len(updated["people"]), 1)
         self.assertFalse(photos[-1].path.exists())
+        self.assertEqual(moves[0]["destination"], f"Various/review/{photos[-1].name}")
         self.assertTrue((self.root / moves[0]["destination"]).is_file())
         maintenance.undo_moves(self.root, journal, {}, apply=True, backup_fn=lambda *_: "verified")
         self.assertTrue(all(photo.path.is_file() for photo in photos))
@@ -504,7 +508,7 @@ class IdentityMaintenanceTests(unittest.TestCase):
         self.assertEqual(args.cache, str(cache))
         self.assertEqual(args.out, str(report))
 
-    def test_complete_outlier_split_and_demotion_is_stable_without_a_rebase(self):
+    def test_complete_outlier_hold_and_demotion_preserves_singleton_review(self):
         self.folder = "Prospects/Test Person"
         self.catalog["people"][self.person_id]["folder"] = self.folder
         metadata.save_catalog(self.catalog, self.root / ".likeness-library.json")
@@ -513,14 +517,21 @@ class IdentityMaintenanceTests(unittest.TestCase):
             y = -.3 if index % 2 else .3
             photo.vec = np.array([(1. - y * y) ** .5, y])
         photos[-1].vec = np.array([-1., 0.])
-        first = self.run_two_measured_passes(photos)
-        self.assertEqual(first["assignedCount"], 1)
+        first, second = self.run_two_measured_passes(photos)
+        self.assertEqual(first["assignedCount"], 0)
+        self.assertEqual(len(first["held"]), 1)
+        self.assertEqual(first["held"][0]["reviewDestination"], "Various/review")
         self.assertEqual(first["identityActions"][0]["destinationFolder"], "Potentials/Test Person")
         catalog_path = self.root / ".likeness-library.json"
         updated = metadata.load_catalog(catalog_path)
         self.assertEqual(updated["people"][self.person_id]["folder"], "Potentials/Test Person")
-        self.assertEqual(len(updated["people"]), 2)
-        self.assertTrue((self.root / "Potentials/Detached Person/gallery" / photos[-1].name).is_file())
+        self.assertEqual(len(updated["people"]), 1)
+        self.assertTrue((self.root / "Various/review" / photos[-1].name).is_file())
+        self.assertEqual(second["candidateCount"], 1)
+        self.assertEqual(len(second["held"]), 1)
+        self.assertEqual(second["held"][0]["reviewDestination"], "Various/review")
+        self.assertEqual(second["moves"], [])
+        self.assertEqual(second["identityActions"], [])
         maintenance.undo_moves(
             self.root, first["journal"], {}, apply=True, backup_fn=lambda *_: "verified",
         )
@@ -530,9 +541,12 @@ class IdentityMaintenanceTests(unittest.TestCase):
     def test_complete_four_to_five_promotion_is_stable_without_a_rebase(self):
         photos, _, _ = self.fixture(4)
         incoming = self.photo(200000, "Various")
-        first = self.run_two_measured_passes(photos + [incoming])
+        first, second = self.run_two_measured_passes(photos + [incoming])
         self.assertEqual(first["assignedCount"], 1)
         self.assertEqual(first["identityActions"][0]["destinationFolder"], "Prospects/Test Person")
+        self.assertEqual(second["candidateCount"], 0)
+        self.assertEqual(second["moves"], [])
+        self.assertEqual(second["identityActions"], [])
 
     def test_complete_reciprocal_merge_is_stable_without_a_rebase(self):
         self.folder = "Prospects/Test Person"
@@ -550,20 +564,29 @@ class IdentityMaintenanceTests(unittest.TestCase):
         }
         catalog_path = self.root / ".likeness-library.json"
         metadata.save_catalog(self.catalog, catalog_path)
-        first = self.run_two_measured_passes(photos + others)
+        first, second = self.run_two_measured_passes(
+            photos + others, expected_post_apply_status="further-maintenance-candidates",
+        )
         self.assertEqual(first["assignedCount"], 0)
         self.assertEqual(len(first["identityActions"]), 1)
         self.assertEqual(first["identityActions"][0]["type"], "identity-merge")
         updated = metadata.load_catalog(catalog_path)
         self.assertEqual(updated["people"][self.person_id]["mergedInto"], target_id)
         self.assertEqual(len(list((self.root / target / "gallery").glob("*.jpg"))), 10)
+        self.assertEqual(second["candidateCount"], 0)
+        self.assertEqual(len(second["identityActions"]), 1)
+        self.assertEqual(second["identityActions"][0]["type"], "category-transition")
+        self.assertEqual(second["identityActions"][0]["destinationFolder"], "Models/Other")
+        self.assertEqual(len(second["moves"]), 10)
         maintenance.undo_moves(
             self.root, first["journal"], {}, apply=True, backup_fn=lambda *_: "verified",
         )
         self.assertTrue(all(photo.path.is_file() for photo in photos + others))
         self.assertEqual(metadata.load_catalog(catalog_path), self.catalog)
 
-    def run_two_measured_passes(self, photos):
+    def run_two_measured_passes(
+        self, photos, *, expected_post_apply_status="no-further-maintenance-candidates",
+    ):
         originals = {photo.name: photo for photo in photos}
         settings = {**self.policy["runtimeSettings"], "assign": .4, "margin": .1}
 
@@ -599,17 +622,14 @@ class IdentityMaintenanceTests(unittest.TestCase):
             likeness.cmd_reconcile(args)
             first = json.loads(pathlib.Path(args.out).read_text(encoding="utf-8"))
             self.assertTrue(first["moves"])
-            self.assertEqual(first["postApplyCheck"]["status"], "no-further-maintenance-candidates")
+            self.assertEqual(first["postApplyCheck"]["status"], expected_post_apply_status)
             catalog_path = self.root / ".likeness-library.json"
             after = catalog_path.read_bytes()
             args.apply = False
             likeness.cmd_reconcile(args)
             second = json.loads(pathlib.Path(args.out).read_text(encoding="utf-8"))
-            self.assertEqual(second["candidateCount"], 0)
-            self.assertEqual(second["moves"], [])
-            self.assertEqual(second["identityActions"], [])
             self.assertEqual(catalog_path.read_bytes(), after)
-        return first
+        return first, second
 
 
 if __name__ == "__main__":

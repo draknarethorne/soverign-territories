@@ -1,15 +1,16 @@
 # 2026-10-09: step back on the command line (comfy_workflows.py and bin\*.cmd)
 
-**Status:** proposed (remaining folds/forwarders only; no additional consolidation approved)
+**Status:** dropped (historical proposal; remaining decisions stay in finals
+6.3b/6.5, not a second plan or authorization to change launchers)
 
 **Stream placement:** M7 proposal, not accepted runtime scope. The
-[execution spine](2026-11-05-priority-reset.md#execution-spine) must select
+[execution spine](../../2026-11-05-priority-reset.md#execution-spine) must select
 and transfer a supported task before any command/default removal; this
 documentation consolidation is not approval for those changes.
 
 ## Oct 25: continued simplification interest
 
-The [gallery continuation](2026-10-22-gallery-review-layout.md#oct-25-0913-intake-integration-and-next-safe-work)
+The [gallery continuation](../../2026-10-22-gallery-review-layout.md#oct-25-0913-intake-integration-and-next-safe-work)
 holds the user's new request to simplify actions/parameters after image work.
 Inventory and accurate help can proceed without intake-quality feedback. Current
 launcher help now describes v16 crop/crop/LaMa/frame and apply-only model downloads.
@@ -31,7 +32,7 @@ In particular, retain existing `sync-inputs.cmd`; the historical `inputs sync`
 proposal is not an approved additional command. No new command, hidden option,
 changed default or forwarder removal is authorized by this review.
 
-An inventory of the command line and a proposal to simplify it. It is decision D7 and Phase 6 (6.3b, 6.5) of [2026-10-09-finals-and-mvp.md](2026-10-09-finals-and-mvp.md); the first steps (one preview rule, forwarders) were built there.
+An inventory of the command line and a proposal to simplify it. It is decision D7 and Phase 6 (6.3b, 6.5) of [2026-10-09-finals-and-mvp.md](../../2026-10-09-finals-and-mvp.md); the first steps (one preview rule, forwarders) were built there.
 What is left is the part that needs your decision: fold the overlapping commands as the tables below propose, or leave them. Tick nothing here; the boxes in the finals plan (6.3b, 6.5) carry it to `docs/todo.md`.
 
 ## The size of it today

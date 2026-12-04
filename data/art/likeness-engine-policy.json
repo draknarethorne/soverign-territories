@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "draft-2026-11-19-core-collision",
+  "version": "draft-2026-12-01-lower-photo-routing",
   "status": "draft",
   "groupCastReviewEnabled": false,
   "castAdmission": {
@@ -51,19 +51,17 @@
   "categoryAssignmentRules": [
     {
       "category": "Potentials",
-      "minimumUsablePhotos": 1,
+      "minimumUsablePhotos": 3,
       "maximumUsablePhotos": 4
     },
     {
       "category": "Models",
-      "minimumUsablePhotos": 5,
-      "minimumCastSimilarity": 0.4,
-      "maximumCastSimilarityExclusive": 0.55
+      "minimumUsablePhotos": 10
     },
     {
       "category": "Prospects",
       "minimumUsablePhotos": 5,
-      "maximumCastSimilarityExclusive": 0.4
+      "maximumUsablePhotos": 9
     }
   ],
   "highCastSimilarityMinimum": 0.55,
@@ -75,7 +73,8 @@
     "automaticRouteMinimum": 0.4,
     "minimumMargin": 0.1,
     "minimumOwnCoreLead": 0.1,
-    "namedReviewMinimum": 0.25
+    "namedReviewMinimum": 0.25,
+    "lowerCategory": {"reviewMaximumLead": 0.01}
   },
   "identityActions": {
     "independentEvidenceMaximumSimilarity": 0.95,
@@ -88,7 +87,7 @@
     "splitMinimumAlternativeSimilarity": 0.3,
     "splitMinimumMargin": 0.1,
     "splitMinimumIndependentPhotos": 2,
-    "settlePassMaximum": 3,
+    "settlePassMaximum": 1,
     "intakeReleasePotentialMaxPhotos": 1,
     "formationLinkage": "centroid"
   },

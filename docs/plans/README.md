@@ -31,11 +31,19 @@ Where to look: **what needs you, by priority, is [../todo.md](../todo.md)** (gen
 
 The spine is the **only active plan** in the reset stream. Domain plans use
 `holding` and explicit resume gates; a contract may be consulted without
-reactivating its backlog. There are 26 current plan files: one active,
-24 holding and one proposed. No complete source plan was archived because
-each still owns independent deferred work or preserved current contracts.
+reactivating its backlog. There are 23 current plan files: one active and
+22 holding/supporting. The historical CLI proposal, tidy/classification
+plan and two superseded likeness execution records were archived; their
+remaining decisions and obligations keep their explicit owners.
 Do not add another active plan simply because a task touches another system.
 An independent project priority needs an explicit scheduling decision.
+
+For the current likeness work, start with the
+[five-step delivery plan](2026-12-02-likeness-delivery.md). It orders existing
+spine owners and supersedes older delivery sequences. The
+[likeness design](../design/likeness-processing.md) explains the target
+system; the processing contract owns selected rules. Neither creates a
+second queue or retires untransferred work.
 
 The [likeness numbered phase sheets](likeness_process/README.md) are
 supporting delivery contracts under the existing reassessment, not seven
@@ -44,7 +52,7 @@ missing implementation, dependencies and exit gates. Task checkboxes remain
 in the existing spine/domain owners; the nested sheets are not silently
 ignored execution queues. The generated todo reader selects dated
 top-level plans; this structure deliberately adds no second queue or
-generator change. The 26-plan count above refers to those dated plans.
+generator change. The count above refers to those dated top-level plans.
 
 `bin\todo.cmd` remains the supported generator. Its existing active/focus
 mechanism now enforces this narrow queue without a runtime/tooling change:
@@ -572,6 +580,11 @@ When you get some time - I want to revise our docs/plans overall process to use 
 
 ## Current library work order (Oct 23)
 
+The dated work order and filing records below are historical. The
+[current spine](2026-11-05-priority-reset.md#execution-spine) and
+[likeness delivery plan](2026-12-02-likeness-delivery.md) govern current
+execution; filing does not complete their surviving work.
+
 ### Oct 27 feedback disposition and intake restart
 
 Archiving a raw note means its complete wording and actionable coverage have
@@ -656,32 +669,35 @@ records its actual task transfers, residual dispositions and checks.
 
 ### Nov 23 universe feedback filing
 
-Both sources were read in full and compared byte for byte with their
-preserved copies at the end of the
+Both sources were read in full and compared with their complete preserved
+text at the end of the
 [identity-universe plan](2026-11-22-identity-universe-sandbox.md), and every
 request was mapped. Each was then moved without overwriting into this
 machine's local `feedback/_archive/identity-and-matching/`, with matching
-SHA-256 values before and after and the source removed. This machine's local
+SHA-256 values before and after and the source removed. A Dec 2 recheck
+matched the saved text after newline normalization. This machine's local
 archive index starts with these two notes; the other machine holds the
 earlier 30.
 
 | Source basename / local archive topic | Primary preserved source and request coverage | Disposition / still open |
 | --- | --- | --- |
-| `angelica_sandbox_testing.md` / identity-and-matching | [Identity-universe plan](2026-11-22-identity-universe-sandbox.md), full source; universe builder, blank, hand-picked and empty modes, GUI/recap, comparisons and findings map to IU1?IU6 | Filed (SHA-256 `15aca756?0feabc`); IU1/IU2/IU6 delivered, IU3?IU5 open |
-| `universe_testing_feedback.md` / identity-and-matching | [Nov 23 coverage table](2026-11-22-identity-universe-sandbox.md#nov-23-universe-testing-feedback), full source; workflow auto-replacement decision, duplicate cleanup, named-core variation, grouping-rule review, tighter selection map to IU7?IU11 | Filed (SHA-256 `08b72c61?1210d0`); all tasks open, IU8 first |
+| `angelica_sandbox_testing.md` / identity-and-matching | [Identity-universe plan](2026-11-22-identity-universe-sandbox.md), full source; universe builder, blank, hand-picked and empty modes, GUI/recap, comparisons and findings map to IU1-IU6 | Filed (SHA-256 `15aca75652344e0c4bf3f2554cb654013156089e2ab2eb0f871992ed210feabc`); IU1/IU2/IU6 delivered, IU3-IU5 open |
+| `universe_testing_feedback.md` / identity-and-matching | [Nov 23 coverage table](2026-11-22-identity-universe-sandbox.md#nov-23-universe-testing-feedback), full source; workflow auto-replacement decision, duplicate cleanup, named-core variation, grouping-rule review, tighter selection map to IU7-IU11 | Filed (SHA-256 `08b72c61551fffaed99afee9e1e8bd840fadb37e5721a88620a2e854031210d0`); all tasks open, IU8 was first at that checkpoint |
+
+Dec 2: this machine also retains `protected_and_groupings.md` in its local
+archive. Its complete source and request-to-owner coverage are in the
+[delivery plan](2026-12-02-likeness-delivery.md#trusted-folder-and-grouping-source);
+filing does not complete the underlying design and implementation.
 
 ## Plans
 
 | Plan | Status | What it is |
 | --- | --- | --- |
 | [2026-11-05-priority-reset.md](2026-11-05-priority-reset.md) | active | Sole execution spine: M1 LEAN finish line, M2 trusted cast, M3 selections, M4 fidelity, M5 generic workspace, M6 art/video, M7 deliberate backlog selection; explicit source transfers and bounded companion setup |
-| [2026-11-09-likeness-process-reassessment.md](2026-11-09-likeness-process-reassessment.md) | holding | Requirements/raw Q&A and evidence owner; [numbered phase contracts](likeness_process/README.md) map the complete outcome. OST2 baseline is RA1; remaining OST8 reformation construction transfers to RA2b shadow stage; RA2d accepts rules, RA2c owns full replay/install; cues/layout retain gates |
-| [2026-11-12-member-refinement-scope-test.md](2026-11-12-member-refinement-scope-test.md) | holding | Earlier Q&A/raw sources and normal/directed evidence; concrete Nov 16 review concerns carry forward to the focused contract, not another queue or permission to revive experiments |
-| [2026-11-16-simple-review-and-tuning.md](2026-11-16-simple-review-and-tuning.md) | holding | Concise RA2j/RA2d/RA2o contract: failed-publication readiness, human placement/category tuning, then bounded plan housekeeping and conditional publication; exact thresholds unchanged |
-| [2026-11-22-identity-universe-sandbox.md](2026-11-22-identity-universe-sandbox.md) | holding | Identity-universe sandbox contract (Angelica first): universe builder, blank/gate/hand-picked experiments and findings; executed through spine IU1–IU5; Production and main Sandbox read-only |
+| [2026-12-02-likeness-delivery.md](2026-12-02-likeness-delivery.md) | supporting | Current five-step likeness design-to-Sandbox path; uses existing spine owners and canonical rules, with no second execution queue |
+| [2026-11-09-likeness-process-reassessment.md](2026-11-09-likeness-process-reassessment.md) | holding | Historical Q&A, evidence and secondary-cue obligations; [phase sheets](likeness_process/README.md) are not current delivery order. RA2d owns current rule evidence; independently gated experiments remain open |
+| [2026-11-22-identity-universe-sandbox.md](2026-11-22-identity-universe-sandbox.md) | holding | Historical universe evidence, exact feedback and open deferred experiments; IU3–IU5 are holding, while the five-step delivery uses current spine owners. Production remains separate |
 | [2026-10-09-finals-and-mvp.md](2026-10-09-finals-and-mvp.md) | holding | Resume selected-source/finals/video tests after prepared-library acceptance; no current-input reset |
-| [2026-10-09-cli-simplification.md](2026-10-09-cli-simplification.md) | proposed | Historical inventory supporting only the remaining command folds/forwarders (finals 6.3b/6.5); no new consolidation approved |
-| [2026-10-11-tidy-junk-organise.md](2026-10-11-tidy-junk-organise.md) | holding | Resume selected element/profile classification after prepared-library review; face-pass experiment conditional |
 | [2026-10-12-artists-reset-and-auto-crop.md](2026-10-12-artists-reset-and-auto-crop.md) | holding | Resume Artist-specific review with intake I74 or explicit request; no new reset |
 | [2026-10-12-roadmap-and-mvp-data.md](2026-10-12-roadmap-and-mvp-data.md) | holding | Explicitly select the independent Darkness/Light data or game-design track after this milestone |
 | [2026-10-12-tooling-debt.md](2026-10-12-tooling-debt.md) | holding | Resume selected tooling slice or demonstrated blocker; day-close automation/non-art audit remain separate |
@@ -698,7 +714,7 @@ earlier 30.
 | [2026-10-25-reference-rendering.md](2026-10-25-reference-rendering.md) | holding | Verified rebase/prepared inputs plus manual fidelity and R44 routing before bounded Prime batch; no queue during install block |
 | [2026-10-28-intake-performance.md](2026-10-28-intake-performance.md) | holding | T29/T30/T20-T22 execution transferred; full benchmark/continuous-run contracts retained; measured extras, statistics/profiles and new-PC tuning deferred |
 | [2026-11-02-library-layout.md](2026-11-02-library-layout.md) | holding | LY4/LY11 transferred to spine; source contracts, installed evidence, cap/maintenance/layout/retirement backlog and [multi-studio proposal](2026-11-02-library-layout.md#nov-21-multiple-studios-and-transition-proposal) retained |
-| [2026-11-02-sovereign-spelling-rename.md](2026-11-02-sovereign-spelling-rename.md) | holding | SP1 planning choices settled, including corrected local target and useful historical prose; migration/dependency previews and three-machine execution wait for settled processing/evidence |
+| [2026-11-02-sovereign-spelling-rename.md](2026-11-02-sovereign-spelling-rename.md) | holding | SP1 records earlier choices; re-inventory actual three-machine state, evidence and path/dependency previews before selecting migration; publication and external changes remain separately gated |
 | [2026-10-28-storage-operations-and-retention.md](2026-10-28-storage-operations-and-retention.md) | holding | S30 transferred; LY4 supplies shared applicable evidence. S27 FULL/materialized recovery and remaining retention/configuration/replay scope deferred, not a disposable LEAN blocker |
 
 The Oct 22 retained plans have review/questions blocks; affected owners now

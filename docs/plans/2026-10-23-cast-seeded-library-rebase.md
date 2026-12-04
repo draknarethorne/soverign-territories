@@ -2,11 +2,19 @@
 
 **Status:** holding (cast contracts and deferred rollout; current acceptance transferred)
 
-**Nov 21 scoped precedence:** the user's
-[red-member release direction](2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning)
-overrides the older mandatory-retention rules below for qualifying red
-members in that future run, including workflow-selected or anchored photos.
-The historical experiments and other cast/Production obligations remain.
+**Dec 2 precedence:** the
+[processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
+owns selected rules, the [design](../design/likeness-processing.md) explains
+the target, and the [delivery plan](2026-12-02-likeness-delivery.md) orders
+existing owners. Daily intake and rebase share decisions; rebase retains
+valid cores and protected photos while pooling eligible unprotected non-core
+members. Follow-up audit flags without moving or changing protection/votes.
+The target is not yet implemented or accepted. Older cast-only seeds,
+thresholds, reset exceptions, admission gates, and commands below are dated
+experiment evidence, not current normal-flow instructions. The scoped
+[red-member release](_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning)
+is also historical Sandbox evidence. Open tasks remain holding; neither this
+notice nor prior experiment approval authorizes a run or Production change.
 
 ## Milestone transfer record
 
@@ -17,9 +25,10 @@ remain below as references, not competing execution boxes. Other unfinished
 cast scenarios/Production work stay holding here; select only a bounded
 needed slice through the spine. Transfer is not delivered or human acceptance.
 
-**Scheduling:** now: human placement review of the verified installed baseline.
-Other open scenarios, C10 future duplicate selection and eventual Production/
-family gates stay in this plan but are outside today's execution focus.
+**Scheduling:** the [spine](2026-11-05-priority-reset.md#execution-spine)
+owns current focus. Human cast placement review, open scenarios, C10 future
+duplicate selection and eventual Production/family gates remain owned, not
+activated by this holding plan.
 
 **Nov 5 16:35 gate reconciliation:** C12/C13 code and focused tests are
 delivered; `postrun-lean-preview3` matching/recap checks passed and install/
@@ -39,6 +48,7 @@ No threshold, source, workflow or installed receipt was changed.
 
 ### C12 evidence: auto-join is disabled, not merely a high threshold
 
+This section describes the Nov 5 installed policy, not the current target.
 The rebase validates that every non-retained cast candidate enters Review,
 never Gallery. Refinement also sends cast gains to Review. The category
 `photoRouteMinimum` of 0.55 is not a currently enabled Gallery auto-join
@@ -191,29 +201,20 @@ selected photos do qualify as core members independently. Removing selection
 protection alone would not meet the request to exclude reset selections from
 initial core evidence.
 
-**Transferred contract: C13 -> [reset C13](2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger); completion tracked only in the spine.** Verify installed workflow-reset evidence and sandbox-local
-  selection proposals; implementation/tests are delivered. Preserve the
-  approved full-rebase workflow selection reset: all cast, selected slots, or selected photos below an
-  own-core cutoff. For the next full rebase, treat current selected cast
-  photos as reset candidates, not just the five low-scoring examples;
-  provide all/scoped/low-score controls for future use. At the implementation
-  checkpoint no reset had been applied; current installed acceptance remains
-  pending LY4 evidence. Remove selection-only
-  retention and exclude scoped old selections from the initial reference
-  core, then route them as ordinary candidates. Explicit manual photo
-  protection is the approved exception: keep that photo eligible in core
-  likeness subject to face-quality/stale-byte guards. Automatically acquired
-  core protection alone must not defeat the reset or become equivalent to
-  a manual decision. Preserve provenance and unrelated locks/anchors; test
-  legacy records and explicit anchors rather than erasing them silently.
-  If a selection
-  leaves its Gallery, choose the highest own-core-scoring eligible final
-  Gallery photo (not Review, no self-score, with usable output and stable
-  deterministic ties); report and hold if none qualifies. Preserve an
-  existing selection that remains unless reset semantics explicitly say
-  otherwise. Record old/new selections and reasons.
-  Gate: tested reset/protection provenance, stable highest-score selection
-  and explicit publication inventory. This approval is not permission to
+**Transferred contract: C13 -> [reset C13](2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger); completion tracked only in the spine.** The historical
+  all/scoped/low-score reset suppressed selection-only retention and scoped
+  acquired core protection while retaining manual protection, as described
+  in the checkpoint above. This is not a next-rebase instruction: the Dec 2
+  target retains workflow selections and protected photos, including
+  automatically protected nonvoters, and valid cores. Preserve the reset
+  receipt, selection provenance and publication inventory as evidence; any
+  different override needs separate authorization. At the implementation
+  checkpoint no reset had been applied; the spine records later verification.
+  Preserve provenance and unrelated locks/anchors; test legacy records and
+  explicit anchors rather than erasing them silently. The historical reset
+  proposed the highest eligible final Gallery photo with independent scoring
+  and stable ties as replacement, or a hold if none qualified; its receipt
+  records old/new selections and reasons. This was not permission to
   rewrite live shared Production references during a sandbox rehearsal.
   Cover base/flow-specific configuration, generated repository/workspace
   references and input copies; inventory curated/manual and alternate
@@ -292,28 +293,25 @@ to its original folder was not an approved rule and is superseded here.
 No new Demon category or matcher is authorized by this decision; future named
 character slots should inherit the same slot-versus-source-person distinction.
 
-- [ ] **P1 ai** C11 Core-only cast protection. Identity `protected` keeps the
-  slot, name, folder, anchors, workflow-selected and photo-protected images, but
-  no longer freezes every Gallery photo in core mode. Make the Angels/Sisters
-  core minimum a policy value with the approved 0.40 trial. Persist automatic
-  core protection through E13, separately from mandatory-retained references.
-  Release eligible non-core photos into normal evidence-based matching;
-  questionable cast matches go to the matched cast member's Review, while
-  non-cast destinations remain possible. Preview every retained/core/released
-  and routed outcome before apply. The 158 below-0.40 and 29 higher-rival
-  observations are diagnostic counts, not promised release or move totals:
-  references, quality/support and frozen-core rescoring can change them.
-  Test Drakness/Nyxene and Angelica alongside all other cast slots, and
-  consume the final-membership audit from engine E14. Runs as the
-  [layout LY10](2026-11-02-library-layout.md) comparison. Gate: threshold/core-only
-  decision approved Nov 3; tested E13 acquisition, exact release preview and
-  source/preparation reuse verification before a new sandbox install.
-**Transferred contract: C12 -> [reset C12](2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger); completion tracked only in the spine.** Verify installed Sisters admission scenarios and receipt/
-  viewer evidence; implementation/tests are delivered. Approved band:
+- [ ] **P1 ai** C11 Preserve cast slot/name, protected members and valid cores
+  while verifying eligible unprotected non-core rebase matching, protection
+  provenance and visible outcomes against the Dec 2 contract. Trusted
+  green/yellow/orange protection and voting are distinct; a higher rival
+  alone does not move a protected member. Preview and test cast and non-cast
+  destinations, including Drakness/Nyxene and Angelica; consume the nonmoving
+  final audit from E14 and retain source/preparation and recovery checks;
+  E13 retains protection acquisition and provenance ownership.
+  The Nov 3 0.40 trial, 158 below-band and 29 higher-rival observations above
+  remain historical evidence, not selected current gates or move counts.
+  [LY10](2026-11-02-library-layout.md) retains the historical comparison;
+  select any new scenario through the spine and current delivery gates.
+**Transferred contract: C12 -> [reset C12](2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger); completion tracked only in the spine.** Installed Sisters admission scenarios and receipt/
+  viewer evidence were verified for the historical band:
   own-cast score >=0.50 and rival margin >=0.10, with the frozen-reference,
   independent-evidence/quality/rejection gates and read-only scenario preview
-  described above. Angels remain Review-only until separately approved.
-  This supersedes the earlier disabled-all-cast scheduling below.
+  described above. Angels were Review-only in that installed scenario; the
+  Nov 5 correction and C14 cover both cast categories. Neither historical
+  band is a selected Dec 2 color gate.
   Historical objective: define the score and margin above
   which a cast match joins the Gallery directly (single cast candidate, no
   quality hold), Review below it. Calibrate from the user's LY11 look-alike
@@ -563,9 +561,10 @@ slots, stable person IDs and reference selections.
   protections and usability gates (intake I44-I46). Show every retained,
   demoted, Review and Junk outcome, actual policy threshold, source score/
   domain and workflow selection; no unusable generated face used as core
-  evidence. Run remaining inputs through fresh approved matching/grouping/
-  merge-in/out rules, then separately propose near-but-not-same families
-  under N7/N9; surname resemblance is not a merge criterion.
+  evidence. Assess eligible unprotected non-core members through the shared
+  rebase matcher, retaining protected photos and valid cores; later audit is
+  nonmoving. Separately assess near-but-not-same families under N7/N9;
+  surname resemblance is not a merge criterion.
 - [ ] **P1 ai** C9 After sample acceptance, validate the full sandbox rebase,
   grouping/family behavior, reversible original-name correction N12 and exact
   restore/check end to end. Only then preview equivalent production migration
@@ -798,9 +797,11 @@ manual override and family decisions through verified stable-ID migration;
 refusal guards alone do not count as delivering that migration. The checkpoint
 above records the implemented one-to-one path and remaining acceptance boundary.
 
-Own the new configurable cast seed/remaining-photo experiment and its sandbox
-acceptance. Do not duplicate the matching engine, enhancement algorithms or
-production adapter. Start only after [intake I8](2026-10-23-image-intake-preparation.md)
+Retain cast-specific evidence, outstanding acceptance and optional experiment
+work here; the current shared engine and delivery order take precedence over
+the older cast-only seed/remaining-photo experiment. Do not duplicate the
+matching engine, enhancement algorithms or production adapter. Preserve
+[intake I8](2026-10-23-image-intake-preparation.md)
 and [upkeep U1/U3/U6](2026-10-22-library-upkeep.md) handoffs.
 [Engine acceptance E4/E6/E7/E10](2026-10-22-likeness-engine-acceptance.md)
 owns general repeatability, metrics/convergence and approved thresholds; this
@@ -808,6 +809,8 @@ plan supplies the new cast-scope experiment. See [ordered phases](README.md#curr
 
 ## Changed direction, not yet implemented permission
 
+The Oct 23 proposal and seed-mode table below are historical experiment
+context; they do not replace Dec 2 protection or shared-engine rules.
 Oct 23 follow-up authorizes beginning a preparation-only sandbox pilot, including
 cast core images with no reassignment. All-photo preparation can be evaluated
 while membership is frozen; it does not depend on choosing a cast-release count.
@@ -861,29 +864,35 @@ implicitly selected here.
 
 ## Work
 
-- [ ] **P1 either** C1 Define approved cast seed modes and exact meaning of
-  mandatory-retained versus core-eligible versus releasable. Resolve top-N/
-  threshold/combined behavior one question at a time; freeze per-slot labelled
-  seed and release previews, selected photos, anchors and protection exceptions.
+- [ ] **P1 either** C1 Resolve cast reference sufficiency and the distinction
+  between retained protection, core voting and eligible rebase candidates.
+  Preserve per-slot labelled evidence, selected photos and anchors. Top-N,
+  threshold and combined seed modes remain historical proposals to
+  disposition if separately selected, not current defaults or permission to
+  release protected members.
 - [ ] **P1 ai** C2 Inventory all photos and decisions from the immutable source
-  plus an explicit current-curation overlay. Include accepted Amelia Morgan
+  plus any explicit current-curation overlay authorized for that source scope;
+  a new independent Universe must not inherit earlier attempt metadata. Include accepted Amelia Morgan
   history, pending swaps, exclusions, stable IDs, Artists and missing originals.
   Block reset when any decision cannot migrate; do not silently reapply sandbox
   manifests in production or lose work by restoring an old snapshot.
-- [ ] **P1 ai** C3 Add schema-validated optional cast-release mode and shared
-  policy/config resolution, permission guards and source/hash/recovery mapping.
-  Preview every retained/core/released outcome before mutation; no force flag
-  that bypasses protection in normal incremental processing.
-- [x] **P1 ai** C4 Prepare all retained seeds and candidates through Phase 1, record
+- [ ] **P1 ai** C3 Preserve schema-validated policy/config resolution, permission guards and
+  source/hash/recovery mapping for cast scenarios. Preview retained, core and
+  eligible candidate outcomes before mutation; neither normal intake nor
+  rebase bypasses protection. A different experimental override requires
+  separate selection and authority.
+- [x] **P1 ai** C4 Historical retained-cast implementation: prepare all retained seeds and candidates through Phase 1, record
   source/prepared/analysis/recipe hashes and per-photo outcomes, and rebuild
   run-local face features/centering consistently. Flatten eligible non-cast
   sources exactly once with no old non-cast reference seeds. Optional released
   cast sources remain gated by C1/C3, not silently enabled.
-- [ ] **P1 ai** C5 Run repeatable sandbox scenarios from the same immutable
-  source/curation snapshot and preparation recipe. Vary only declared seed
-  parameters; compare cast retention, released-photo destinations, false
-  matches/misses, fragmentation, holds, runtime and conservation. Follow-up
-  movement/convergence acceptance stays with engine E7, not hidden cascades.
+- [ ] **P1 ai** C5 Compare separately selected repeatable sandbox scenarios
+  from the same bound source/curation snapshot and preparation recipe.
+  Record declared parameters, cast retention, eligible candidate destinations,
+  false matches/misses, fragmentation, holds, runtime and conservation.
+  Normal follow-up is nonmoving audit; any movement-capable maintenance is
+  separate, not a hidden convergence cascade. E7 retains its independent
+  evidence and acceptance work.
 - [x] **P1 ai** C6 Install reversibly only after approved preview, then normalize
   final-folder filenames and regenerate maintained padded/head/chest outputs and
   derivative-backed viewers/index. Reconcile obsolete managed outputs safely;
@@ -899,8 +908,8 @@ implicitly selected here.
 | User request | Owner / verification |
 | --- | --- |
 | All categories prepared, including cast retained seeds | Phase 1 I6/I8 and C4; per-photo outcome conservation, no category silently skipped |
-| Keep core identity and selected photo; configurable seed size/band | C1/C3; mandatory retention separated from core eligibility |
-| Re-evaluate remaining cast and non-cast images | C2-C5; explicit release scope, shared engine, protection/exclusion migration |
+| Keep core identity and selected photo; assess reference evidence | C1/C3; retained protection separated from core voting; earlier seed-size trials remain evidence |
+| Re-evaluate eligible cast and non-cast images | C2-C5; shared engine, protected/core retention and protection/exclusion migration |
 | Repeat with different parameters | C5/C7; same source/curation/preparation baseline, run-separated cache/config/results |
 | Names reused where appropriate and filenames follow new placement | C2/C6 preserve verified continuity; new family naming stays with family N2/N3; names never affect scores |
 | Face versus body / secondary checks | Face-analysis M1-M4; no silent new body matcher or raw score averaging |

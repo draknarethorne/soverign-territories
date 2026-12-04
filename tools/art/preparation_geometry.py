@@ -11,7 +11,7 @@ import numpy as np
 
 import comfy_workflows as cw
 import screens
-from face_detection import human_rows
+from likeness_library.engine import human_rows
 
 
 def border_box(image):

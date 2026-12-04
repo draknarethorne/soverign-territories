@@ -18,9 +18,18 @@ from tools.workflows import comfy_workflows as cw
 
 
 def _implementation_hashes():
+    art = ROOT / "tools" / "art"
     return {
         path.name: sandbox._file_digest(path)
-        for path in (pathlib.Path(__file__), pathlib.Path(sandbox.__file__))
+        for path in (
+            pathlib.Path(__file__), pathlib.Path(sandbox.__file__),
+            art / "library_backup.py", art / "originals.py", art / "screens.py",
+            art / "likeness_library" / "derivatives.py",
+            art / "likeness_library" / "retained_preparation.py",
+            art / "likeness_library" / "thumbnails.py",
+            art / "likeness_library" / "verification_reads.py",
+            ROOT / "tools" / "workflows" / "comfy_workflows.py",
+        )
     }
 
 
@@ -53,8 +62,9 @@ def _verify_tree(root, expected, *, excluded=()):
 def preview(working, *, cfg=None):
     working, _ = _paths(working)
     result, plan = sandbox._full_reset_analysis(
-        working, cfg=cfg, discard_working_history=True,
+        working, cfg=cfg, discard_working_history=True, omit_reproducible_derivatives=True,
     )
+    manifest = json.loads((working.parent / "source-manifest.json").read_text(encoding="utf-8"))
     return {
         "schemaVersion": 1,
         "previewOnly": True,
@@ -63,9 +73,13 @@ def preview(working, *, cfg=None):
         "workingRoot": str(working),
         "productionRoot": str(plan["production"]),
         "sourceRoot": str(plan["layout"]["source_root"]),
-        "sourceNeedsRefresh": plan["layout"]["manifest_files"] != _expected(plan["production_files"]),
+        "sourceNeedsRefresh": (
+            plan["layout"]["manifest_files"] != _expected(plan["production_files"])
+            or manifest.get("omittedDerivatives", {}) != plan["omitted_derivatives"]
+        ),
         "sourceFileCount": len(plan["production_files"]),
         "sourceBytes": sum(row["bytes"] for row in plan["production_files"].values()),
+        "omittedDerivatives": plan["omitted_derivatives"],
         "excludedCategories": list(sandbox.SANDBOX_EXCLUDED_CATEGORIES),
         "excludedStorageRoots": result["currentProduction"]["excludedStorageRoots"],
         "discardWorkingHistory": True,
@@ -110,12 +124,16 @@ def _recover_source(working, state, journal):
 
 def _refresh_source(working, state, journal, cfg):
     _, plan = sandbox._full_reset_analysis(
-        working, cfg=cfg, discard_working_history=True,
+        working, cfg=cfg, discard_working_history=True, omit_reproducible_derivatives=True,
     )
     if not plan["production_files"]:
         raise ValueError("refusing an empty Production baseline")
     expected = _expected(plan["production_files"])
-    if plan["layout"]["manifest_files"] == expected:
+    if journal["preview"]["omittedDerivatives"] != plan["omitted_derivatives"]:
+        raise ValueError("Production derivative omissions changed since baseline preview")
+    current_manifest = json.loads((working.parent / "source-manifest.json").read_text(encoding="utf-8"))
+    if (plan["layout"]["manifest_files"] == expected
+            and current_manifest.get("omittedDerivatives", {}) == plan["omitted_derivatives"]):
         journal["phase"] = "source-ready"
         sandbox._write_reset_journal(state / "journal.json", journal)
         return
@@ -131,9 +149,10 @@ def _refresh_source(working, state, journal, cfg):
         )
     _verify_tree(staged, expected)
     latest, latest_plan = sandbox._full_reset_analysis(
-        working, cfg=cfg, discard_working_history=True,
+        working, cfg=cfg, discard_working_history=True, omit_reproducible_derivatives=True,
     )
-    if not latest["resetReady"] or _expected(latest_plan["production_files"]) != expected:
+    if (not latest["resetReady"] or _expected(latest_plan["production_files"]) != expected
+            or latest_plan["omitted_derivatives"] != plan["omitted_derivatives"]):
         raise ValueError("Production/reset readiness changed during Source staging")
     manifest = {
         "schemaVersion": 1,
@@ -142,6 +161,7 @@ def _refresh_source(working, state, journal, cfg):
         "workingRootAtCreation": "Working",
         "excludedDirectories": latest["currentProduction"]["excludedStorageRoots"],
         "excludedCategories": list(sandbox.SANDBOX_EXCLUDED_CATEGORIES),
+        "omittedDerivatives": plan["omitted_derivatives"],
         "fileCount": len(expected),
         "totalBytes": sum(row["bytes"] for row in plan["production_files"].values()),
         "files": [
@@ -175,7 +195,9 @@ def _check_baseline(working, cfg):
     )
     _verify_tree(working, layout["manifest_files"], excluded=(receipt_relative.as_posix(),))
     receipt = json.loads((working / receipt_relative).read_text(encoding="utf-8"))
-    if receipt.get("discardWorkingHistory") is not True or receipt["carryForwardCounts"]:
+    if (receipt.get("discardWorkingHistory") is not True
+            or receipt.get("omitReproducibleDerivatives") is not True
+            or receipt["carryForwardCounts"]):
         raise ValueError("Working reset receipt does not certify no-history mode")
     return layout
 
@@ -192,6 +214,9 @@ def check(working, run_id, *, cfg=None):
     manifest = working.parent / "source-manifest.json"
     if receipt["workingRoot"] != str(working) or receipt["sourceManifestSHA256"] != sandbox._file_digest(manifest):
         raise ValueError("baseline receipt/source binding changed")
+    if receipt.get("omittedDerivatives", {}) != json.loads(manifest.read_text(encoding="utf-8")).get(
+            "omittedDerivatives", {}):
+        raise ValueError("baseline derivative omissions differ from the source manifest")
     layout = _check_baseline(working, cfg)
     return {"checked": True, "runId": run_id, "sourceFileCount": layout["file_count"],
             "sourceBytes": layout["total_bytes"], "receipt": str(receipt_path)}
@@ -354,12 +379,17 @@ def apply(working, run_id, *, cfg=None):
             if (journal.get("kind") == "frozen-source-replay"
                     or journal["workingRoot"] != str(working) or journal["runId"] != run_id):
                 raise ValueError("unfinished baseline transaction belongs to another root/run")
+            if (journal.get("omitReproducibleDerivatives") is not True
+                    or journal.get("implementationSHA256") != _implementation_hashes()):
+                raise ValueError("baseline transaction mode or implementation binding is missing or changed; preserve its state for recovery")
             _recover_source(working, state, journal)
         else:
             if any(state.iterdir()):
                 raise ValueError(f"unclassified baseline transaction files: {state}")
             journal = {"schemaVersion": 1, "workingRoot": str(working),
                        "runId": run_id, "phase": "copying",
+                       "omitReproducibleDerivatives": True,
+                       "implementationSHA256": _implementation_hashes(),
                        "previousSourceManifestSHA256": sandbox._file_digest(
                            working.parent / "source-manifest.json"
                        )}
@@ -384,7 +414,9 @@ def apply(working, run_id, *, cfg=None):
             journal["phase"] = "working-reset"
             sandbox._write_reset_journal(journal_path, journal)
         if journal["phase"] == "working-reset":
-            sandbox.full_reset_apply(working, cfg=cfg, discard_working_history=True)
+            sandbox.full_reset_apply(
+                working, cfg=cfg, discard_working_history=True, omit_reproducible_derivatives=True,
+            )
             journal["phase"] = "working-installed"
             sandbox._write_reset_journal(journal_path, journal)
         if journal["phase"] != "working-installed":
@@ -398,6 +430,7 @@ def apply(working, run_id, *, cfg=None):
             "schemaVersion": 1, "runId": run_id, "workingRoot": str(working),
             "sourceManifestSHA256": sandbox._file_digest(working.parent / "source-manifest.json"),
             "sourceFileCount": layout["file_count"], "sourceBytes": layout["total_bytes"],
+            "omittedDerivatives": journal["preview"]["omittedDerivatives"],
             "discardWorkingHistory": True, "carryForwardCounts": {},
             "previousSourceManifestSHA256": journal["previousSourceManifestSHA256"],
             "workingBeforeReset": journal["preview"]["workingBeforeReset"],

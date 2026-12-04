@@ -31,8 +31,9 @@ class LikenessPolicyTests(unittest.TestCase):
     def test_individual_association_keeps_competing_groups_without_category_gaps(self):
         policy = load_policy()
         self.assertFalse(policy["groupCastReviewEnabled"])
-        for count, score, expected in ((1, .9, "Potentials"), (4, .46, "Potentials"),
-                                        (5, .55, "Models"), (19, .9, "Models"), (5, .39, "Prospects")):
+        for count, score, expected in ((1, .9, "Review"), (2, .2, "Review"), (3, .2, "Potentials"),
+                                        (4, .46, "Potentials"), (5, .55, "Prospects"),
+                                        (9, .39, "Prospects"), (10, .2, "Models"), (19, .9, "Models")):
             with self.subTest(count=count, score=score):
                 result = classify_category(
                     count, score, policy, best_cast_folder="Angels/Angelica", cast_margin=.2,
@@ -55,6 +56,41 @@ class LikenessPolicyTests(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertEqual(DEFAULT_POLICY_PATH, ROOT / "data" / "art" / "likeness-engine-policy.json")
 
+    def test_lower_photo_routing_is_scoped_and_validated(self):
+        for score, lead, expected in (
+            (.149, .2, "no-match"), (.15, .02, "auto-route"),
+            (.2, .009, "review"), (.2, .01, "review"), (.2, .011, "auto-route"),
+        ):
+            with self.subTest(score=score, lead=lead):
+                result = evaluate_photo_route(
+                    "Models", score=score, margin=lead, policy=self.policy, propose=True,
+                    lower_category_routing=True,
+                )
+                self.assertEqual(result["decision"], expected)
+        self.assertEqual(
+            evaluate_photo_route("Models", score=.2, margin=.2, policy=self.policy, propose=True)["decision"],
+            "no-match",
+        )
+        self.assertEqual(
+            evaluate_photo_route("Angels", score=.2, margin=.2, policy=self.policy, propose=True)["decision"],
+            "blocked",
+        )
+        for invalid in (
+            {}, {"reviewMaximumLead": True}, {"reviewMaximumLead": float("nan")},
+            {"reviewMaximumLead": .01, "extra": 1},
+        ):
+            policy = copy.deepcopy(self.policy)
+            policy["photoRouting"]["lowerCategory"] = invalid
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                validate_policy(policy)
+        legacy = copy.deepcopy(self.policy)
+        del legacy["photoRouting"]["lowerCategory"]
+        validate_policy(legacy)
+        self.assertEqual(
+            evaluate_photo_route("Models", score=.2, margin=.2, policy=legacy, propose=True)["decision"],
+            "no-match",
+        )
+
     def test_cast_pair_settings_reject_invalid_support_paths_and_duplicate_pairs(self):
         for change in (
             {"minimumIndependentReferences": 1},
@@ -75,12 +111,12 @@ class LikenessPolicyTests(unittest.TestCase):
     def test_settle_settings_default_and_reject_invalid_values(self):
         from tools.art.likeness_library.policy import settle_settings
 
-        self.assertEqual(settle_settings(self.policy), {"passes": 3, "potentialMaxPhotos": 1})
+        self.assertEqual(settle_settings(self.policy), {"passes": 1, "potentialMaxPhotos": 1})
         legacy = copy.deepcopy(self.policy)
         for key in ("settlePassMaximum", "intakeReleasePotentialMaxPhotos"):
             del legacy["identityActions"][key]
         validate_policy(legacy)
-        self.assertEqual(settle_settings(legacy), {"passes": 3, "potentialMaxPhotos": 1})
+        self.assertEqual(settle_settings(legacy), {"passes": 1, "potentialMaxPhotos": 1})
         custom = copy.deepcopy(self.policy)
         custom["identityActions"].update(settlePassMaximum=0, intakeReleasePotentialMaxPhotos=2)
         validate_policy(custom)
@@ -176,10 +212,11 @@ class LikenessPolicyTests(unittest.TestCase):
         no_cast_match = classify_category(4, None, self.policy)
         self.assertEqual(no_cast_match["category"], "Potentials")
 
-    def test_classification_preserves_model_and_prospect_boundaries_for_larger_groups(self):
+    def test_classification_uses_count_ladder_and_preserves_cast_review(self):
         self.assertEqual(classify_category(5, 0.39, self.policy)["category"], "Prospects")
-        self.assertEqual(classify_category(5, 0.40, self.policy)["category"], "Models")
-        self.assertEqual(classify_category(5, 0.5499, self.policy)["category"], "Models")
+        self.assertEqual(classify_category(5, 0.40, self.policy)["category"], "Prospects")
+        self.assertEqual(classify_category(9, 0.5499, self.policy)["category"], "Prospects")
+        self.assertEqual(classify_category(10, None, self.policy)["category"], "Models")
         high_cast = classify_category(
             5,
             0.55,
@@ -222,7 +259,7 @@ class LikenessPolicyTests(unittest.TestCase):
     def test_protected_configured_destination_keeps_complete_review_result_shape(self):
         policy = copy.deepcopy(self.policy)
         policy["categoryPolicies"]["Models"]["identityProtectedByDefault"] = True
-        result = classify_category(5, .45, policy)
+        result = classify_category(10, .45, policy)
         self.assertEqual(result["category"], "Review")
         self.assertIsNone(result["reviewDestination"])
         self.assertEqual(result["reviewAlternatives"], [])

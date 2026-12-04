@@ -76,7 +76,7 @@ import screens  # noqa: E402
 import people  # noqa: E402
 import library_backup  # noqa: E402
 from likeness_library import domains, metadata, rejections, seeded_folders  # noqa: E402
-from likeness_library.audit import audit_person, core_excluded_protection  # noqa: E402
+from likeness_library.audit import audit_person, core_excluded_protection, trusted_voter_ids  # noqa: E402
 from likeness_library.sandbox import (  # noqa: E402
     full_reset_apply,
     full_reset_preview,
@@ -484,6 +484,12 @@ def cmd_audit_core(args):
             np.array([photo.vec for photo in usable]),
             photo_ids,
             anchor_ids=anchor_ids if not folder_conflict else (),
+            retained_ids=trusted_voter_ids(
+                catalog, records[0][0] if person else None,
+                [metadata.photo_id_from_name(photo.name) for photo in usable
+                 if getattr(photo, "faces", -1) == 1 and getattr(photo, "f2", 0.) <= st.get("multiFace", 0.3)],
+                stale_ids=stale_ids, ambiguous_ids=ambiguous_ids,
+            ),
             protected_ids=core_excluded_protection(catalog, protected_ids),
             stale_ids=stale_ids,
             ambiguous_ids=ambiguous_ids,
@@ -711,6 +717,7 @@ def cmd_sandbox_reset(args):
     print(f"Working: {pathlib.Path(args.root).resolve()}")
     for category, count in result["categories"].items():
         print(f"  {category}: restore {count} source file(s)")
+    print(f"  exactly reproducible derivatives regenerated: {result['regeneratedDerivativeCount']}")
     print("  other Working paths, the Source snapshot, and production are unchanged")
 
 
@@ -894,9 +901,22 @@ def _named_matches(args, plans):
     found = {}
     for plan in plans:
         vectors = []
-        for path, bucket in plan["photos"]:
-            if bucket != "gallery":
+        sources, conflicted_ids = named_intake.source_evidence(
+            [(path, bucket) for path, bucket in plan["photos"] if bucket == "gallery"],
+            originals,
+        )
+        conflicted_hashes = {
+            digest for _path, photo_id, digest in sources if photo_id in conflicted_ids
+        }
+        if conflicted_ids:
+            print(f"  {plan['source']}: {len(conflicted_ids)} same-ID version conflict(s) excluded from match evidence")
+        seen_ids, seen_hashes = set(), set()
+        for path, photo_id, source_hash in sources:
+            if (photo_id in conflicted_ids or source_hash in conflicted_hashes
+                    or photo_id in seen_ids or source_hash in seen_hashes):
                 continue
+            seen_ids.add(photo_id)
+            seen_hashes.add(source_hash)
             digest = cache.sha(path)
             if digest not in cache.emb:
                 cache.emb[digest] = embed(path) or {"faces": -1}
@@ -1016,9 +1036,45 @@ def cmd_seed(args):
         print("no named folders waiting in Various (drop photos of one person into Various\\<Name>\\gallery)")
         return 0
     catalog = metadata.load_catalog(metadata.path_for_root(work))
-    rejected = lambda path: bool(catalog["photos"].get(metadata.photo_id_from_name(path.name), {}).get("rejectedPersonIds"))
+    from likeness_library import named_intake, normal_import
+
+    def rejected(path):
+        name = normal_import._arrival_name(path, originals, metadata)
+        photo_id = metadata.photo_id_from_name(name)
+        return bool(catalog["photos"].get(photo_id, {}).get("rejectedPersonIds"))
+
     existing = [f"{group}/{name}" for group, name, _ in cw.photo_folders(cfg, work) if group in seeded_folders.PERSON_ROOTS]
     plans, held = seeded_folders.plan_seeded(seeds, existing, rejected)
+
+    ids, hashes = collections.defaultdict(set), collections.defaultdict(set)
+    for name, _folder, buckets in seeds:
+        source = f"Various/{name}"
+        photos = [(path, bucket) for bucket, paths in buckets.items() for path in paths]
+        evidence, _conflicts = named_intake.source_evidence(photos, originals)
+        for _path, photo_id, digest in evidence:
+            ids[photo_id].add(source)
+            hashes[digest].add(source)
+    conflicting_sources = {
+        source
+        for owners in itertools.chain(ids.values(), hashes.values())
+        if len({owner.casefold() for owner in owners}) > 1
+        for source in owners
+    }
+    for plan in list(plans):
+        if plan["source"] in conflicting_sources:
+            plans.remove(plan)
+            held.append({
+                "name": plan["name"], "source": plan["source"], "photos": len(plan["photos"]),
+                "reason": "shared ID or content across named identities; preserve and resolve before named intake",
+            })
+            continue
+        _sources, conflicts = named_intake.source_evidence(plan["photos"], originals)
+        if conflicts:
+            plans.remove(plan)
+            held.append({
+                "name": plan["name"], "source": plan["source"], "photos": len(plan["photos"]),
+                "reason": f"{len(conflicts)} same-ID version conflict(s); preserve and resolve before named intake",
+            })
     if not getattr(args, "no_match", False):
         _named_corrections(args, work, cfg, catalog, plans, held)
     moves = []
@@ -1040,8 +1096,6 @@ def cmd_seed(args):
     print(f"{n} photo(s) moved; `likeness undo` reverses the batch")
     failed = _apply_named_corrections(work, cfg, plans) if n else set()
     if n:
-        from likeness_library import named_intake
-
         catalogue, marked = named_intake.mark(work, [plan for plan in plans if plan["source"] not in failed])
         print(f"named identities marked in {catalogue}: {', '.join(marked) or 'none'}")
     after_moves(args, n > 0)

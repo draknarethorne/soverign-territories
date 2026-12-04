@@ -14,6 +14,12 @@ block the current sandbox install. Recheck current inputs; old hero lists are
 historical, not instructions to reapply cast choices.
 Plans follow the current [planning and feedback process](README.md): file/chat feedback becomes an agreed plan, this index lists plans, and finished plans are archived.
 
+**Preview exception:** the historical Phase 6 claim that every changing
+command previews is not universal. `refresh`, `refresh-group`,
+`refresh-firered` and `animate` regenerate prompt files even with
+`--dry-run`; only their workflow/deploy steps preview. Consult
+[launcher help](../../bin/help.cmd) and the current runbook before use.
+
 ## Review and questions: 2026-10-22 16:26 -05:00
 
 Retained: source picks, candidate/final replay, optional storage/LFS,
@@ -41,6 +47,24 @@ obligatory old Prime/Bare comparison. Existing final inputs remain explicit.
   inputs. Ask whether to pull videos as curated or retire recoverably;
   resolve sample inputs. Separately decide whether `refresh` should include
   originals normalization; don't change defaults without approval.
+
+### Deferred art and render tests
+
+Transferred from [roadmap R11-R13](2026-10-12-roadmap-and-mvp-data.md#related-art-and-transferred-work);
+these are holding tasks, not render or workspace authorization.
+
+- [ ] **P2 you** FMR11 Compare Qwen and FireRed scene results and decide
+  their roles, including whether a FireRed render followed by Qwen polish is
+  useful. Review current recipes and obtain separate render authorization.
+- [ ] **P3 you** FMR12 Test Drakness underlayers (string, push-up,
+  balconette, bralette, sports, armor, lace, lace bodysuit and backless)
+  for the intended foundation look. Reconfirm current source and stage
+  suitability first; this is not the retired `1b_Experiments` cleanup.
+- [ ] **P3 either** FMR13 Evaluate title/key-art scenes using `ST0_*_Text`
+  in the card pipeline, an item stage for weapons and armor, and prompt
+  generation for the remaining polish/finals `ST` templates. Inventory
+  current support before implementation; manual-source migration has its
+  own owner and is not completed by this task.
 
 The raw brain-dump this came from is kept word for word at the end.
 
@@ -107,7 +131,7 @@ Scenes and key shots come after. Promoting a new final for a slot archives the o
 | D4 | MVP element set | Darkness and Light only; confirm which four elements follow in the release | Decided (Oct 9): Darkness and Light for the MVP; Fire, Grass, Water and Earth are the next cycle |
 | D5 | Grass | Decide its placement now (Fire, Grass, Water, Earth cycle) and defer building it | Decided (Oct 9): Grass is in the next cycle with Fire, Water and Earth; directions and multipliers stay open in the combat spec |
 | D6 | Shots with explicit wording: keep them in git or keep them out? | Your call; today `_shots` is tracked | Decided (Oct 9): the wording is fine in git; **no images are kept for `zz_Shots`**, only for `zz_Final` (including the Bare) |
-| D7 | Step back on the command line (`comfy_workflows.py` options and `bin\*.cmd`)? | Yes: inventory first, then simplify with old names forwarding | Decided (Oct 9): add it to today's plan (Phase 6); draft in [2026-10-09-cli-simplification.md](2026-10-09-cli-simplification.md) |
+| D7 | Step back on the command line (`comfy_workflows.py` options and `bin\*.cmd`)? | Yes: inventory first, then simplify with old names forwarding | Decided (Oct 9): add it to today's plan (Phase 6); historical draft in [2026-10-09-cli-simplification.md](_archive/superseded-prompts/2026-10-09-cli-simplification.md) |
 | D8 | Phase 3: where do a final's seed and denoise live? | In the art data, a small generated file per set that you can also edit | Decided (Oct 9): in the art data (`data/art/finals/<set>.json`), generated from the finals, hand-editable; `make` applies it |
 | D9 | Phase 3: does a final's image feed the workflows after it? | Yes, as a default you choose, never forced | Decided (Oct 9), **refined later the same day**: a final can be the default source of an input role, but only when you choose it; any workflow may take any image (or several) instead. See 3.4 |
 | D10 | Phase 4: which cards does the todo table list? | All 52 plus the alpha test heroes | Decided (Oct 9): 22 angels, 10 sisters, 10 bound men, 10 dragons and the two alpha heroes, each with the slots it really has |
@@ -205,11 +229,11 @@ ComfyUI refuses to promote it, so `make` sets the inner sampler's control to fix
 
 ### Phase 6: step back on the command line (D7)
 
-The zz_ ideas (candidates, shots, curated, finals, test) all still hold; the question is whether the options and launchers around them are still all needed. Draft with the numbers and proposals: [2026-10-09-cli-simplification.md](2026-10-09-cli-simplification.md).
+The zz_ ideas (candidates, shots, curated, finals, test) all still hold; the question is whether the options and launchers around them are still all needed. Historical numbers and proposals: [2026-10-09-cli-simplification.md](_archive/superseded-prompts/2026-10-09-cli-simplification.md).
 
 - [x] 6.1 Inventory: 12 sub-commands, 123 long options (the same six filters repeated on six commands), 43 launchers.
 - [x] 6.2 Answers (Oct 9): C1 yes, preview by default everywhere with `--apply` (the launchers add `--apply`, so your habits do not change); C2 left to me (I chose the launcher changes below); C3 one `audit` front door (my recommendation: it lists what exists and runs the cheap checks, and the old `*-audit` launchers keep working); C4 yes, `inputs` as actions; C5 yes, `status` shows candidates and finals.
-- [x] 6.3 Built Oct 9, and the old switches removed (you chose to break old habits): every changing command previews unless `--apply` (`--dry-run` always previews); `deploy --include curated,shots,tests,staged,finals` and `--mode patch|new|existing|overwrite` (replace 8 switches); `pull --only shots|templates|finals` (replaces 2); `inputs status|pull|reset|fix|set HERO` (replaces 5 flags); `status` lists candidates and finals;
+- [x] 6.3 Built Oct 9, and the old switches removed (you chose to break old habits): the underlying workflow tool previews changing commands unless `--apply`; the launcher exceptions above still regenerate prompts with `--dry-run`. Added `deploy --include curated,shots,tests,staged,finals` and `--mode patch|new|existing|overwrite` (replace 8 switches); `pull --only shots|templates|finals` (replaces 2); `inputs status|pull|reset|fix|set HERO` (replaces 5 flags); `status` lists candidates and finals;
   `setup` uses the new spellings; `bin\audit.cmd NAME|all`; the launchers add `--apply` and the shots, curated and templates ones use the new options. Tests: `test_cli_surface.py` (9) plus the 47 existing ones, updated to the new spellings (the old switches are rejected, tested).
 - [ ] **P3 you** 6.3b Not done on purpose (needs a separate decision): folding `tidy`, `finals sort` and `finals reclassify` into one `tidy` (`tidy --repo`), folding `list` into `status`, and removing the `--class` flag in favour of `--stage scene|studio`.
 - [x] 6.4 `bin\help.cmd` and `workflows/README.md` describe the new spellings (a note at the top explains preview-by-default and the replacements).

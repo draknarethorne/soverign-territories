@@ -4,7 +4,6 @@ import copy
 import io
 import json
 import pathlib
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -21,22 +20,6 @@ import image_preparation as preparation  # noqa: E402
 import preparation_junk  # noqa: E402
 
 RECOMMENDED_CANDIDATES = preparation.pipeline.recommended_candidates
-
-
-class PreparationImportTests(unittest.TestCase):
-    def test_geometry_does_not_import_legacy_likeness_engine(self):
-        code = (
-            "import sys; "
-            f"sys.path[:0] = [{str(ROOT / 'tools' / 'art')!r}, "
-            f"{str(ROOT / 'tools' / 'workflows')!r}]; "
-            "import preparation_geometry; "
-            "assert 'likeness_library.engine' not in sys.modules; "
-            "assert 'tools.art.likeness_library.engine' not in sys.modules"
-        )
-        result = subprocess.run(
-            [sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True,
-        )
-        self.assertEqual(result.returncode, 0, result.stderr)
 
 
 class Links(HTMLParser):
@@ -1250,20 +1233,6 @@ class PreparationTests(unittest.TestCase):
                 self.assertIsNone(faces)
                 self.assertIn("No download", reason)
                 detector.create.assert_not_called()
-
-    def test_face_detection_filters_uncertain_rows_when_a_confident_face_exists(self):
-        module = preparation.preparation_geometry
-        model = pathlib.Path(self.tmp.name) / "detector.onnx"
-        model.write_bytes(b"fixture")
-        detector = mock.Mock()
-        detector.detect.return_value = (None, np.array([
-            [10., 20., 30., 40., 0.95],
-            [70., 80., 25., 35., 0.70],
-        ]))
-        with mock.patch.object(module, "local_model", return_value=model), \
-                mock.patch.object(module.cv2.FaceDetectorYN, "create", return_value=detector):
-            faces, _ = self.real_detect_faces(Image.new("RGB", (160, 240)))
-        self.assertEqual(faces, [[10., 20., 30., 40.]])
 
     def test_trace_validation_rejects_wrong_lineage_order_and_final(self):
         self.assertEqual(self.call("--apply"), 0)

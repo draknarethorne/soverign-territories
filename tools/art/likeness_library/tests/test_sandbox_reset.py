@@ -116,6 +116,57 @@ class SandboxResetTests(unittest.TestCase):
         self.assertFalse(result["applied"])
         self.assertEqual(old.read_bytes(), b"old")
 
+    def test_category_reset_regenerates_proven_derivative_instead_of_copying(self):
+        from PIL import Image
+        from tools.art.likeness_library import derivatives
+
+        original = self.source / "Prospects" / "Owner" / "gallery" / "owner_image_123.png"
+        original.parent.mkdir(parents=True)
+        Image.new("RGB", (37, 53), (80, 110, 150)).save(original)
+        derivatives.maintain(original, None, None, apply=True)
+        derivative = original.parent.parent / derivatives.relative_target(original, "padded")
+        expected = derivative.read_bytes()
+        edited = derivative.parent / "edited_image_456.png"
+        edited.write_bytes(b"unproven derivative")
+        original_bytes = original.read_bytes()
+        files = [path for path in self.source.rglob("*") if path.is_file()]
+        self.manifest["files"] = [{
+            "path": path.relative_to(self.source).as_posix(), "bytes": path.stat().st_size,
+            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        } for path in files]
+        self.manifest["fileCount"] = len(files)
+        self.manifest["totalBytes"] = sum(path.stat().st_size for path in files)
+        (self.sandbox / "source-manifest.json").write_text(json.dumps(self.manifest), encoding="utf-8")
+        self.assertEqual(reset_generated_categories(self.working)["regeneratedDerivativeCount"], 1)
+        copytree = sandbox_module.shutil.copytree
+        old = self._working_file("Prospects/Old/gallery/old.jpg", b"old working")
+        changed = []
+
+        def copy_with_drift(source, destination, *args, **kwargs):
+            if not changed:
+                original.write_bytes(b"changed after proof")
+                changed.append(True)
+            return copytree(source, destination, *args, **kwargs)
+
+        with mock.patch.object(sandbox_module.shutil, "copytree", side_effect=copy_with_drift):
+            with self.assertRaisesRegex(ValueError, "source changed before derivative regeneration"):
+                reset_generated_categories(self.working, apply=True)
+        self.assertEqual(old.read_bytes(), b"old working")
+        original.write_bytes(original_bytes)
+        ignored = []
+
+        def verify_ignored(source, destination, *args, **kwargs):
+            predicate = kwargs.get("ignore") if "ignore" in kwargs else args[1]
+            ignored.extend(predicate(derivative.parent, [derivative.name]))
+            return copytree(source, destination, *args, **kwargs)
+
+        with mock.patch.object(sandbox_module.shutil, "copytree", side_effect=verify_ignored):
+            result = reset_generated_categories(self.working, apply=True)
+        self.assertIn(derivative.name, ignored)
+        self.assertEqual(result["regeneratedDerivativeCount"], 1)
+        self.assertEqual((self.working / derivative.relative_to(self.source)).read_bytes(), expected)
+        self.assertEqual((self.working / edited.relative_to(self.source)).read_bytes(), b"unproven derivative")
+
     def test_full_reset_preserves_changed_name_history_in_bundle_not_active_seeds(self):
         relative = "Potentials/Uma Rowe/gallery/z_uma_rowe.txt"
         production = self.production / relative
@@ -638,6 +689,36 @@ class SandboxResetTests(unittest.TestCase):
         self.assertTrue(result["recoveredCommittedReset"])
         self.assertEqual(result["carryForwardCounts"], receipt["carryForwardCounts"])
         self.assertEqual(retained.read_bytes(), b'{"history": []}')
+
+    def test_committed_recovery_rejects_wrong_mode_before_cleanup(self):
+        temporary_root = self.working / "_tmp"
+        stage = temporary_root / "full-reset-stage-committed"
+        previous = stage / "rollback" / "old"
+        previous.mkdir(parents=True)
+        (stage / "new").mkdir()
+        (previous / "old.jpg").write_bytes(b"old")
+        stage.with_name(stage.name + ".lock").write_bytes(b"\0")
+        journal_path = temporary_root / "full-reset-transaction.json"
+        journal_path.write_text(json.dumps({
+            "schemaVersion": 1, "target": str(self.working.resolve()),
+            "stageName": stage.name, "phase": "committed",
+            "oldEntries": ["Angels"], "newEntries": ["Angels"],
+        }), encoding="utf-8")
+        self._working_file("_reports/reset-review-bundle/full-reset-receipt.json", json.dumps({
+            "productionFileCount": 1, "productionBytes": 3, "carryForwardCounts": {},
+            "discardWorkingHistory": True, "omitReproducibleDerivatives": True,
+        }).encode("utf-8"))
+        for discard_history, expected in ((False, "recovery mode"), (True, "derivative-omission mode")):
+            with self.subTest(discard_history=discard_history):
+                with self.assertRaisesRegex(ValueError, expected):
+                    full_reset_apply(self.working, self.production, discard_working_history=discard_history)
+                self.assertTrue(journal_path.exists())
+                self.assertEqual((previous / "old.jpg").read_bytes(), b"old")
+        result = full_reset_apply(
+            self.working, self.production, discard_working_history=True, omit_reproducible_derivatives=True,
+        )
+        self.assertTrue(result["recoveredCommittedReset"])
+        self.assertFalse(stage.exists())
 
     @unittest.skipUnless(os.name == "nt", "Windows extended-length cleanup")
     def test_reset_cleanup_removes_nested_paths_beyond_max_path(self):

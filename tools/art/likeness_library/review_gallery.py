@@ -17,8 +17,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools/art"))
 import likeness  # noqa: E402
 import originals  # noqa: E402
-from likeness_library import domains, gallery_chrome, group_views, identity_names, metadata, person_rename, preparation_history, preparation_provenance, protection, rejections, report_assets  # noqa: E402
-from likeness_library.audit import audit_person, catalog_photo_flags, core_excluded_protection, identity_order_key, membership_excluded  # noqa: E402
+from likeness_library import domains, gallery_chrome, group_views, identity_names, metadata, normal_transaction, person_rename, preparation_history, preparation_provenance, protection, rejections, report_assets  # noqa: E402
+from likeness_library.audit import audit_person, catalog_photo_flags, core_excluded_protection, identity_order_key, membership_excluded, trusted_voter_ids  # noqa: E402
 from likeness_library.cross_reference import CATEGORY_ORDER, rank_identity_centroids, score_band  # noqa: E402
 from likeness_library.policy import (
     default_policy,
@@ -35,6 +35,7 @@ SINGLE_PHOTO_LABEL = "single photo – not yet scoreable"
 SECTIONS = CATEGORY_ORDER
 GROUP_ORDER = CATEGORY_ORDER
 ACTION_ROOTS = {"Angels", "Sisters", "Models", "Prospects", "Potentials"}
+NORMAL_RETIREMENT_CATEGORIES = frozenset(("Models", "Prospects", "Potentials"))
 
 CSS = """
 .note{color:var(--st-muted);max-width:1100px}.warnings{color:#8a3b16}
@@ -322,12 +323,17 @@ function card(r, readOnly=false) {
     if(r.appearance){
       const m=r.appearance.membership, g=r.appearance.group;
       const detail=document.createElement("div");detail.className="detail appearance";
-      detail.textContent="Appearance group (within identity): "+r.appearance.label+
-        " · "+(m.status||"unrecorded")+" · core use: "+(m.coreUse?"yes":"no")+
-        " · "+(m.reason||"")+" · reference version: "+(m.referenceVersion||"unrecorded")+
-        " · group reason: "+(g.reason||"")+" · source identities: "+(g.sourcePersonIds||[]).join(", ")+
-        " · lineage: "+(g.history||[]).map(h=>[h.timestamp,h.runId,h.reason].filter(Boolean).join(" / ")).join("; ");
-      article.append(detail);
+      if(r.folder!=="Various"||m.groupId){
+        const parts=[r.appearance.label,m.status||"unrecorded","core use: "+(m.coreUse?"yes":"no")];
+        if(m.reason)parts.push(m.reason);
+        if(m.referenceVersion)parts.push("reference version: "+m.referenceVersion);
+        if(g.reason)parts.push("group reason: "+g.reason);
+        if(g.sourcePersonIds?.length)parts.push("source identities: "+g.sourcePersonIds.join(", "));
+        const lineage=(g.history||[]).map(h=>[h.timestamp,h.runId,h.reason].filter(Boolean).join(" / ")).filter(Boolean);
+        if(lineage.length)parts.push("lineage: "+lineage.join("; "));
+        detail.textContent="Appearance group (within identity): "+parts.join(" · ");
+        article.append(detail);
+      }
       if(assignment) {
         const panel=document.createElement("div");
         panel.className="detail assignment-evidence"+
@@ -387,6 +393,24 @@ function card(r, readOnly=false) {
         if(sourceRefs.scoreBasis)refs.title="Score basis: "+sourceRefs.scoreBasis;
         article.append(refs);
       }
+      const conflict=m.assignmentEvidence&&m.assignmentEvidence.trustedCoreConflict;
+      if(conflict){
+        const panel=document.createElement("div");panel.className="detail trusted-core-conflict";
+        const label=document.createElement("strong");
+        label.textContent="Protected core conflict · saved intake evidence; not an identity decision";
+        panel.append(label);
+        const list=document.createElement("ul");
+        for(const [folder,score] of Object.entries(conflict.scores).sort((a,b)=>b[1]-a[1])){
+          const line=document.createElement("li");
+          line.append(personReviewLink(folder,folder));
+          line.append(document.createTextNode(" · "+Number(score).toFixed(3)+
+            (folder===conflict.homeFolder?" · supplied identity":" · rival")));
+          list.append(line);
+        }
+        panel.append(list);
+        const reason=document.createElement("div");reason.textContent=conflict.reason;panel.append(reason);
+        article.append(panel);
+      }
       if(/^group_[0-9a-f]{32}$/.test(m.groupId||"")){
         const link=document.createElement("a");
         link.href="photo-groups/"+m.groupId+"/index.html";
@@ -394,7 +418,7 @@ function card(r, readOnly=false) {
         article.append(link);
       }
     }
-    if(r.identityNames){
+    if(r.identityNames&&r.folder!=="Various"){
       const names=document.createElement("div");names.className="detail identity-names";
       names.textContent="Person: "+(r.identityNames.currentPersonName||"not recorded")+
         " · Original: "+(r.identityNames.originalPersonName||"not recorded");
@@ -404,7 +428,9 @@ function card(r, readOnly=false) {
   const badges=readOnly?[r.referenceLabel]:[
     r.bucket==="Gallery"?"Gallery photo":"Review photo",
     r.workflowSelected?"Workflow-selected · protected":"",
+    r.appearance?.membership?.assignmentEvidence?.trustedCoreConflict?"Protected core conflict":"",
     r.state,
+    r.holdEvidence?.tag||"",
     r.primaryReference?r.referenceLabel:""
   ];
   if(!readOnly)article.append(categoryBadge(r.group));
@@ -412,6 +438,10 @@ function card(r, readOnly=false) {
     const badge=document.createElement("span");
     badge.className="badge badge-"+String(text).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
     badge.textContent=text; article.append(badge);
+  }
+  if(!readOnly&&r.holdEvidence){
+    const hold=document.createElement("div");hold.className="detail hold-evidence";
+    hold.textContent=r.holdEvidence.text;article.append(hold);
   }
   if(readOnly) {
     const detail=document.createElement("div"); detail.className="detail";
@@ -424,17 +454,19 @@ function card(r, readOnly=false) {
   score.append(document.createTextNode("Core similarity: "));
   const scoreMark=scoreBadge(r.score,"Similarity to this person's core");
   if(scoreMark)score.append(scoreMark); else score.append(document.createTextNode(
-    r.scoreContext?.singlePhoto?"single photo – not yet scoreable":"not scored"));
+    r.folder==="Various"?"not applicable (no assigned identity)":
+      r.scoreContext?.singlePhoto?"single photo – not yet scoreable":"not scored"));
   article.append(score);
   if(r.scoreContext) {
     const context=document.createElement("div"); context.className="detail score-context";
-    const coreType=r.scoreContext.coreMode==="trusted"?"trusted anchors":
+    const coreType=r.folder==="Various"?"not applicable":
+      r.scoreContext.coreMode==="trusted"?"trusted anchors":
       r.scoreContext.coreMode==="provisional"?"provisional · no trusted anchors":"no usable core";
     context.append(document.createTextNode("Core size: "+r.scoreContext.coreSize+" photos "));
     const coreBadge=document.createElement("span");
-    coreBadge.className="score-badge score-"+
+    coreBadge.className="score-badge"+(r.folder==="Various"?"":" score-"+
       (r.scoreContext.coreMode==="trusted"?"green":
-        r.scoreContext.coreMode==="provisional"?"yellow":"red");
+        r.scoreContext.coreMode==="provisional"?"yellow":"red"));
     coreBadge.textContent=coreType;
     context.append(coreBadge);
     article.append(context);
@@ -464,7 +496,7 @@ function card(r, readOnly=false) {
   }
   if(r.closestMatches?.length) {
     const closest=document.createElement("div"); closest.className="detail closest-matches";
-    closest.append(document.createTextNode("Closest other identities (similarity evidence, not routing decisions):"));
+    closest.append(document.createTextNode("Current closest identities (recalculated similarity, not the saved routing decision):"));
     const list=document.createElement("ol");
     for(const match of r.closestMatches) {
       const line=document.createElement("li");
@@ -831,7 +863,11 @@ function matchesQuery(record, query) {
   const closest=record.closestMatches?.length
     ? record.closestMatches.map(match=>[match.folder,match.category,match.name].join(" ")).join(" ")
     : (record.best_other||"");
-  return [record.folder,record.name,record.reason,closest].join(" ").toLocaleLowerCase().includes(query);
+  const conflict=record.appearance?.membership?.assignmentEvidence?.trustedCoreConflict;
+  const conflictText=conflict
+    ? ["protected core conflict",conflict.reason,...Object.keys(conflict.scores)].join(" ") : "";
+  return [record.folder,record.name,record.reason,closest,conflictText,
+    record.holdEvidence?.tag,record.holdEvidence?.text].join(" ").toLocaleLowerCase().includes(query);
 }
 
 function render() {
@@ -997,9 +1033,10 @@ def score_context(photo, *, bucket, core_size, core_mode, core_member, sufficien
         details.insert(0, "Measurement unavailable: outside the selected intake scope; no face inference was run.")
     if bucket == "Gallery" and category_policy:
         details.append(
-            f"Identity core includes scores at or above "
+            f"Identity core normally includes scores at or above "
             f"{category_policy['identityCoreMinimumSimilarity']:.2f}; "
-            "a single usable photo remains the provisional core."
+            "qualified trusted-source voters can remain below that threshold. "
+            "A single usable photo remains the provisional core."
         )
         details.append(
             f"Review suggestion: below "
@@ -1012,7 +1049,8 @@ def score_context(photo, *, bucket, core_size, core_mode, core_member, sufficien
             f"Core eligibility uses this category's configured "
             f"{category_policy['identityCoreMinimumSimilarity']:.2f} similarity threshold "
             "with iterative core/leave-one-out checks, not the displayed Review score alone. "
-            "Usable, unambiguous Gallery photos are candidates; valid anchors seed the core. "
+            "Valid trusted-source voters are retained; usable, unambiguous Gallery photos are candidates. "
+            "Valid anchors seed the core. "
             "A remaining single eligible photo is provisional, not a confirmed identity."
         )
     details.extend([
@@ -1108,15 +1146,300 @@ def assign_primary_references(items):
             reference["referenceLabel"] = label
 
 
+def recoverable_retired_catalogue(cfg, work, catalog):
+    """Return only missing catalogue records bound to an intact applied retirement."""
+    root = pathlib.Path(work).resolve()
+    people_by_folder = collections.defaultdict(list)
+    for person_id, person in catalog.get("people", {}).items():
+        folder = person.get("folder")
+        if not isinstance(folder, str) or person.get("mergedInto"):
+            continue
+        parts = pathlib.PurePosixPath(folder).parts
+        if len(parts) != 2 or parts[0] not in NORMAL_RETIREMENT_CATEGORIES:
+            continue
+        try:
+            source = normal_transaction.safe(root, folder)
+        except ValueError:
+            continue
+        if source.exists() or source.is_symlink():
+            continue
+        people_by_folder[folder].append((person_id, person))
+    missing = {
+        folder: records[0]
+        for folder, records in people_by_folder.items()
+        if len(records) == 1
+    }
+    if not missing:
+        return []
+
+    catalog_path = root / ".likeness-library.json"
+    if metadata.path_for_root(root) != catalog_path or not catalog_path.is_file():
+        return []
+    catalog_relative = ".likeness-library.json"
+    try:
+        catalog_bytes = catalog_path.read_bytes()
+        if json.loads(catalog_bytes) != catalog:
+            return []
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return []
+    catalog_hash = hashlib.sha256(catalog_bytes).hexdigest()
+    retired_relative = (
+        likeness.cw.storage_root(cfg, "retired", root=root).relative_to(root).as_posix()
+    )
+    reports = likeness.cw.storage_root(cfg, "reports", root=root)
+    runs = reports / "runs"
+    if not runs.is_dir():
+        return []
+
+    evidence = collections.defaultdict(list)
+    for candidate in sorted(runs.glob("*/publication-journal.json")):
+        try:
+            relative = candidate.relative_to(root).as_posix()
+            journal = normal_transaction.safe(root, relative)
+            if journal.is_symlink() or not journal.is_file() or journal.stat().st_size > 128 * 1024 ** 2:
+                continue
+            journal_bytes = journal.read_bytes()
+            data = json.loads(journal_bytes)
+        except (OSError, ValueError, UnicodeDecodeError, json.JSONDecodeError):
+            continue
+        if not isinstance(data, dict):
+            continue
+        retired_rows = data.get("retiredFolders")
+        after = data.get("after")
+        if (
+            data.get("kind") != "normal-publication"
+            or data.get("status") != "applied"
+            or data.get("root") != str(root)
+            or not isinstance(retired_rows, list)
+            or any(not isinstance(row, dict) for row in retired_rows)
+            or not isinstance(after, dict)
+            or after.get(catalog_relative) != catalog_hash
+        ):
+            continue
+
+        external_after = data.get("externalAfter", {})
+        removed = data.get("removed")
+        if (
+            not isinstance(external_after, dict)
+            or any(not isinstance(state, dict) for state in external_after.values())
+            or not isinstance(removed, list)
+            or any(not isinstance(path, str) for path in removed)
+        ):
+            continue
+
+        matching = {}
+        for folder in missing:
+            destination = f"{retired_relative}/{folder}"
+            rows = [
+                row for row in retired_rows
+                if isinstance(row, dict)
+                and row.get("source") == folder
+                and row.get("destination") == destination
+                and row.get("state") == "retired"
+            ]
+            if len(rows) == 1:
+                matching[folder] = destination
+        if not matching:
+            continue
+
+        try:
+            verified = normal_transaction.recover(root, journal, apply=False)
+        except (OSError, ValueError, KeyError, TypeError):
+            # Invalid or unavailable recovery evidence keeps the missing-folder warning.
+            continue
+        try:
+            evidence_unchanged = (
+                journal.read_bytes() == journal_bytes
+                and catalog_path.read_bytes() == catalog_bytes
+            )
+        except OSError:
+            evidence_unchanged = False
+        if not evidence_unchanged or verified.get("status") != "applied":
+            continue
+        for folder, destination in matching.items():
+            try:
+                source = normal_transaction.safe(root, folder)
+                retired = normal_transaction.safe(root, destination)
+            except (OSError, ValueError):
+                continue
+            if source.exists() or source.is_symlink() or not retired.is_dir():
+                continue
+            person_id, person = missing[folder]
+            display_name = person.get("displayName")
+            if not isinstance(display_name, str) or not display_name:
+                display_name = pathlib.PurePosixPath(folder).name
+            evidence[folder].append({
+                "personId": person_id,
+                "displayName": display_name,
+                "folder": folder,
+                "retiredFolder": destination,
+                "journal": relative,
+            })
+
+    return sorted(
+        (records[0] for records in evidence.values() if len(records) == 1),
+        key=lambda record: (record["folder"].casefold(), record["personId"]),
+    )
+
+
+def saved_hold_explanations(cfg, work, catalog, *, publication_evidence=None):
+    """Bind applied rebase hold evidence to the current catalogue and native bytes."""
+    root = pathlib.Path(work).resolve()
+    catalog_path = root / ".likeness-library.json"
+    if not catalog_path.is_file():
+        return {}, []
+    try:
+        catalog_bytes = catalog_path.read_bytes()
+        if json.loads(catalog_bytes) != catalog:
+            return {}, ["Saved placement evidence unavailable: current catalogue differs from the loaded catalogue"]
+        catalog_hash = hashlib.sha256(catalog_bytes).hexdigest()
+        runs = likeness.cw.storage_root(cfg, "reports", root=root) / "runs"
+    except (OSError, ValueError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        return {}, [f"Saved placement evidence unavailable: {error}"]
+    matches = collections.defaultdict(list)
+    warnings = []
+    paths = [path for path in sorted(runs.glob("normal-rebase-*.json"))
+             if not path.name.endswith("-preview.json")]
+    sources = [(path, None) for path in paths]
+    if publication_evidence is not None:
+        sources.append((None, publication_evidence))
+    for path, pending in sources:
+        try:
+            receipt = pending if pending is not None else json.loads(path.read_text(encoding="utf-8"))
+            expected_status = "publishing" if pending is not None else "applied"
+            if receipt.get("kind") != "normal-rebase-receipt" or receipt.get("status") != expected_status:
+                if pending is not None:
+                    raise ValueError("invalid in-flight publication evidence")
+                continue
+            if receipt.get("root") != str(root):
+                raise ValueError("receipt root differs from current library")
+            journal_path = pathlib.Path(receipt["journal"])
+            journal = normal_transaction.safe(root, journal_path.relative_to(root).as_posix())
+            publication = json.loads(journal.read_text(encoding="utf-8"))
+            if (publication.get("kind") != "normal-publication" or publication.get("status") != expected_status
+                    or publication.get("root") != str(root) or publication.get("runId") != receipt.get("runId")
+                    or publication.get("bindings") != receipt.get("bindings")
+                    or publication.get("after", {}).get(".likeness-library.json") != catalog_hash):
+                if pending is not None:
+                    raise ValueError("in-flight publication evidence does not match the journal or catalogue")
+                continue
+            if pending is not None and not publication.get("pendingFinalizer"):
+                raise ValueError("in-flight publication is not finalizing viewers")
+            plan = receipt["plan"]
+            if receipt.get("moves") != plan["moves"] or receipt.get("sourceHashes") != plan["sourceHashes"]:
+                raise ValueError("receipt and plan disagree on moves or source hashes")
+            final = plan.get("trustedFinalSourceAssessment", [])
+            if plan.get("trustedSourceAssessmentPublicationBlocked") or not final:
+                final = plan.get("trustedSourceAssessment", [])
+            assessments = collections.defaultdict(list)
+            for entry in final:
+                assessments[entry["photoId"]].append(entry)
+            held = collections.defaultdict(list)
+            for entry in plan.get("held", []):
+                held[entry["photoId"]].append(entry)
+            natives = collections.defaultdict(list)
+            for entry in receipt.get("publishedNative", []):
+                natives[(entry.get("photoId"), entry.get("native"))].append(entry)
+            for move in plan["moves"]:
+                destination = move["destination"]
+                if pathlib.PurePosixPath(destination).parts[:2] != ("Various", "review"):
+                    continue
+                photo_id = move["photoId"]
+                native = natives[(photo_id, destination)]
+                photo = catalog.get("photos", {}).get(photo_id, {})
+                membership = photo.get("membership", {})
+                version = move.get("referenceVersion")
+                if (len(native) != 1 or not version or membership.get("referenceVersion") != version
+                        or photo.get("contentSha256") != native[0].get("sha256")
+                        or publication.get("after", {}).get(destination) != native[0].get("sha256")
+                        or plan["sourceHashes"].get(move["source"]) != move.get("sha256")):
+                    continue
+                if pending is not None and metadata.content_sha256(normal_transaction.safe(root, destination)) != native[0]["sha256"]:
+                    raise ValueError(f"{photo_id}: in-flight native bytes differ from the journal")
+                assessments_for_photo = assessments[photo_id]
+                held_for_photo = held[photo_id]
+                if len(assessments_for_photo) > 1 or len(held_for_photo) > 1:
+                    continue
+                assessment = assessments_for_photo[0] if assessments_for_photo else None
+                if assessment and (assessment.get("source") != move["source"] or assessment.get("status") != "hold"):
+                    continue
+                decision = assessment.get("decision", {}) if assessment else (
+                    held_for_photo[0] if held_for_photo else {}
+                )
+                if decision and decision.get("photoId") != photo_id:
+                    continue
+                if not assessment and decision.get("referenceVersion") != version:
+                    continue
+                matches[(photo_id, destination, native[0]["sha256"])].append(
+                    (receipt["runId"], assessment, decision)
+                )
+        except (OSError, ValueError, KeyError, TypeError, UnicodeDecodeError, json.JSONDecodeError) as error:
+            if pending is not None:
+                raise ValueError(f"In-flight placement evidence invalid: {error}") from error
+            warnings.append(f"Saved placement evidence ignored ({path.name}): {error}")
+    return {key: values[0] for key, values in matches.items() if len(values) == 1}, warnings
+
+
+def describe_saved_hold(evidence):
+    if not evidence:
+        return {"tag": "", "text": "Saved placement reason unavailable or no longer bound to this photo."}
+    run, assessment, decision = evidence
+    reason = assessment.get("reason", "") if assessment else decision.get("reason", "")
+    decision_reason = decision.get("reason", "")
+    tag = ""
+    gate = decision.get("singlePhotoGate") or {}
+    score, minimum = gate.get("bestRivalScore"), gate.get("reviewMinimum", gate.get("yellowMinimum"))
+    if reason == "trusted source lacks eligible single-face quality":
+        tag, text = "Face", "The supplied photo did not meet the trusted single-face quality requirement."
+    elif reason == "post-settle support requires a new joint source assessment":
+        tag = "Reassess"
+        text = "A later match was supported, but a new joint source assessment was required before placement."
+    elif reason == "candidate-independent reference is unavailable":
+        tag = "Reference"
+        text = "An independent identity reference was unavailable at placement."
+    elif (decision_reason in (
+            "match-only dominant-face photo has no existing match and cannot found a new identity",
+            "too few usable photos to form an identity; waiting individually in Various/review",
+        ) and isinstance(score, (int, float)) and isinstance(minimum, (int, float)) and score < minimum):
+        tag = "Low match"
+        text = f"Best eligible match at placement was {score:.3f}, below the {minimum:.3f} Review floor."
+        if decision_reason.startswith("too few"):
+            text += " Too few photos remained to form a new identity."
+        elif assessment:
+            text += " This trusted-source reassessment was non-voting; the label does not imply poor face quality."
+        else:
+            text += " The detected dominant face was match-only and could not found an identity."
+    elif decision_reason == "existing identity match needs review":
+        routing = decision.get("routingEvidence") or {}
+        margin = routing.get("margin")
+        tag = "Rival" if isinstance(margin, (int, float)) else ""
+        text = "No named Review destination was recorded for the saved match."
+        if isinstance(margin, (int, float)):
+            text += f" The saved lead over the next eligible match was {margin:.4f}."
+    else:
+        text = "Saved assessment: " + (reason or decision_reason or "specific reason unavailable") + "."
+    best = decision.get("bestMatch")
+    best_score = decision.get("bestScore")
+    if best and isinstance(best_score, (int, float)):
+        text += f" Saved best: {best} {best_score:.3f}."
+    return {"tag": tag, "text": f"At placement ({run}): {text}"}
+
+
 def collect_items(
     cfg, st, work, cache, space, catalog, *,
-    include_artists=False, embed=None, keep=0.25, policy=None,
+    include_artists=False, embed=None, keep=0.25, policy=None, retired_catalogue=None,
+    publication_evidence=None,
 ):
     """Build scored image records; Review candidates never enter an identity core."""
+    from likeness_library import cast_workflow
+
+    cfg = cast_workflow.effective_for_root(cfg, work)
     if include_artists:
         raise ValueError("Artists have a separate browser; use bin\\artists-gallery.cmd")
     domains.require_general_space(space)
     policy = policy or default_policy()
+    if retired_catalogue is None:
+        retired_catalogue = recoverable_retired_catalogue(cfg, work, catalog)
     catalog = metadata.with_configured_anchors(catalog, cfg, space.photos)
     category_order = (*(category for category in policy["categoryOrder"] if category != "Artists"), "Various")
     groups = set(category_order)
@@ -1204,6 +1527,9 @@ def collect_items(
         for photo in all_photos
     ]
     protected_ids, stale_ids, ambiguous_ids = catalog_photo_flags(photo_records, catalog)
+    saved_holds, hold_warnings = saved_hold_explanations(
+        cfg, work, catalog, publication_evidence=publication_evidence,
+    )
 
     people_by_folder = collections.defaultdict(list)
     for person_id, person in catalog["people"].items():
@@ -1223,6 +1549,12 @@ def collect_items(
             [photo.vec for photo in usable],
             photo_ids,
             anchor_ids=person["identityAnchors"] if person else (),
+            retained_ids=trusted_voter_ids(
+                catalog, records[0][0] if person else None,
+                [metadata.photo_id_from_name(photo.name) for photo in usable
+                 if getattr(photo, "faces", -1) == 1 and getattr(photo, "f2", 0.) <= st.get("multiFace", 0.3)],
+                stale_ids=stale_ids, ambiguous_ids=ambiguous_ids,
+            ),
             protected_ids=core_excluded_protection(catalog, protected_ids),
             excluded_ids=membership_excluded(catalog, photo_ids),
             stale_ids=stale_ids,
@@ -1241,10 +1573,11 @@ def collect_items(
         category_order=category_order,
     )
 
-    items, warnings = [], []
+    items, warnings = [], list(hold_warnings)
     active_keys = {key for key, _ in folders}
-    for person in catalog["people"].values():
-        if person["folder"] not in active_keys:
+    retired_people = {record["personId"] for record in retired_catalogue}
+    for person_id, person in catalog["people"].items():
+        if person["folder"] not in active_keys and person_id not in retired_people:
             warnings.append(f"Catalogue folder not found: {person['displayName']} → {person['folder']}")
     for key, folder in folders:
         gallery = gallery_by_key[key]
@@ -1270,6 +1603,12 @@ def collect_items(
             [photo.vec for photo in usable],
             photo_ids,
             anchor_ids=anchors if not conflict else (),
+            retained_ids=trusted_voter_ids(
+                catalog, person_id,
+                [metadata.photo_id_from_name(photo.name) for photo in usable
+                 if getattr(photo, "faces", -1) == 1 and getattr(photo, "f2", 0.) <= st.get("multiFace", 0.3)],
+                stale_ids=stale_ids, ambiguous_ids=ambiguous_ids,
+            ),
             protected_ids=core_excluded_protection(catalog, protected_ids),
             excluded_ids=membership_exclusions,
             stale_ids=stale_ids,
@@ -1456,7 +1795,7 @@ def collect_items(
             elif photo_id in protected_ids:
                 reason += "; protection remains recorded, but this photo is not in the active core"
             if score is None and not cleanup_held:
-                reason += "; no usable score"
+                reason += "; no identity core to score against" if key == "Various" else "; no usable score"
             context = score_context(
                 photo,
                 bucket=actual_bucket,
@@ -1524,6 +1863,11 @@ def collect_items(
                 "state": state,
                 "comparison": comparison,
                 "reason": reason,
+                "holdEvidence": (
+                    describe_saved_hold(saved_holds.get((
+                        photo_id, photo.path.relative_to(pathlib.Path(work)).as_posix(), manifest_hash(photo),
+                    ))) if key == "Various" and actual_bucket == "Review" else None
+                ),
                 "best_other": closest_other(photo, key, policy_centroids, st["minFace"]),
                 "closestMatches": closest_matches(photo, key, policy_centroids, st["minFace"]),
                 "_photo": photo,
@@ -1752,6 +2096,7 @@ def person_protection_action(folder, person_id, person):
 
 def render_html(
     items, stamp, warnings=(), policy=None, reports_prefix="../", section_links=None,
+    retired_catalogue=(),
 ):
     """Render a local page with client-side filters and bounded card rendering."""
     if section_links is None:
@@ -1800,6 +2145,26 @@ def render_html(
             f'{"warning" if len(warnings) == 1 else "warnings"} — expand to review</summary>'
             f'<ul>{entries}</ul></details>'
         )
+    retired_catalogue_html = ""
+    if retired_catalogue:
+        entries = "".join(
+            "<li>"
+            f"<strong>{html.escape(record['displayName'])}</strong> "
+            f"(person ID <code>{html.escape(record['personId'])}</code>) · "
+            f"former folder <code>{html.escape(record['folder'])}</code> · "
+            f"retired at <code>{html.escape(record['retiredFolder'])}</code> · "
+            f"verified journal <code>{html.escape(record['journal'])}</code>"
+            "</li>"
+            for record in retired_catalogue
+        )
+        retired_catalogue_html = (
+            '<details class="retired-catalogue"><summary>'
+            f"Recoverably retired catalogue records: {len(retired_catalogue)} — expand to review"
+            "</summary><p class=\"note\">Each person record remains separate; no identity merge is inferred. "
+            "The listed journal verifies an applied publication with an intact recovery snapshot; "
+            "recovering it restores the full transaction.</p>"
+            f"<ul>{entries}</ul></details>"
+        )
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>People gallery review</title><style>{gallery_chrome.CSS}{CSS}</style></head><body id="top">
@@ -1815,6 +2180,7 @@ def render_html(
 {gallery_chrome.navigation(gallery_chrome.PEOPLE_LINKS, "Photo review")}
 {render_policy_panel(policy)}
 <script type="application/json" id="likeness-policy-data">{policy_payload}</script>
+{retired_catalogue_html}
 {warning_html}
 <div class="controls">
 <div class="filter-controls">
@@ -1849,12 +2215,13 @@ def render_html(
 """
 
 
-def main(argv=None, *, context=None, provenance=None, embed=None):
+def main(argv=None, *, context=None, provenance=None, embed=None, publication_evidence=None):
     with domains.activate("general", read_only=True):
-        return _main(argv, context=context, provenance=provenance, embed=embed)
+        return _main(argv, context=context, provenance=provenance, embed=embed,
+                     publication_evidence=publication_evidence)
 
 
-def _main(argv=None, *, context=None, provenance=None, embed=None):
+def _main(argv=None, *, context=None, provenance=None, embed=None, publication_evidence=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--history-only", action="store_true", help="refresh only checked intake history; preview unless --apply")
     history_mode = parser.add_mutually_exclusive_group()
@@ -1899,9 +2266,12 @@ def _main(argv=None, *, context=None, provenance=None, embed=None):
         print(f"Intake history {'current' if current else 'needs refresh'}: {report}")
         return int(args.check and not current)
     catalog = metadata.load_catalog(metadata.path_for_root(work))
+    retired_catalogue = recoverable_retired_catalogue(cfg, work, catalog)
     items, warnings = collect_items(
         cfg, st, work, cache, space, catalog,
         include_artists=args.artists, keep=args.keep, policy=policy, embed=embed,
+        retired_catalogue=retired_catalogue,
+        publication_evidence=publication_evidence,
     )
     out.mkdir(parents=True, exist_ok=True)
     if provenance is None:
@@ -1929,6 +2299,7 @@ def _main(argv=None, *, context=None, provenance=None, embed=None):
             policy=policy,
             reports_prefix=gallery_chrome.reports_prefix(out, reports),
             section_links=gallery_chrome.configured_sections(work, cfg),
+            retired_catalogue=retired_catalogue,
         ),
         encoding="utf-8",
     )

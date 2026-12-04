@@ -320,9 +320,11 @@ def _configured_storage_paths(cfg, root):
 
 def _full_reset_analysis(
     working_root, production_root=None, cfg=None, layout=None, *,
-    include_artists=False, discard_working_history=False,
+    include_artists=False, discard_working_history=False, omit_reproducible_derivatives=False,
 ):
     """Build the verified copy plan used by preview and full reset apply."""
+    if omit_reproducible_derivatives and not discard_working_history:
+        raise ValueError("derivative omission is supported only for a strict disposable baseline")
     layout = validate_sandbox(working_root) if layout is None else layout
     working = layout["working_root"]
     cfg = cw.load_cfg() if cfg is None else cfg
@@ -363,6 +365,40 @@ def _full_reset_analysis(
         hash_files=True,
         excluded_roots=excluded_storage_roots | excluded_category_roots,
     )
+    omitted_derivatives = {}
+    if omit_reproducible_derivatives:
+        from tools.art import library_backup
+        from likeness_library import derivatives
+
+        for relative, proof in library_backup.derivative_omissions(production).items():
+            if relative not in production_files:
+                continue
+            source_parts = pathlib.PurePosixPath(proof["sourceBackup"]).parts
+            source = pathlib.PurePosixPath(*source_parts[1:]).as_posix()
+            if not source_parts or source_parts[0] != "work-root" or source not in production_files:
+                continue
+            if (production_files[relative]["sha256"] != proof["sha256"]
+                    or production_files[relative]["bytes"] != proof["size"]
+                    or production_files[source]["sha256"] != proof["sourceSha256"]):
+                raise ValueError(f"derivative changed during baseline inventory: {relative}")
+            try:
+                # Strict baselines exclude the preparation store that can change render behavior.
+                regenerated = derivatives.render_pixels(
+                    production.joinpath(*pathlib.PurePosixPath(source).parts),
+                    proof["framing"], proof["box"], prepared=False,
+                )
+            except (OSError, ValueError):
+                continue
+            if len(regenerated) != proof["size"] or hashlib.sha256(regenerated).hexdigest() != proof["sha256"]:
+                continue
+            omitted_derivatives[relative] = {
+                "sha256": proof["sha256"], "bytes": proof["size"],
+                "source": source, "sourceSha256": proof["sourceSha256"],
+                "recipe": proof["recipe"], "framing": proof["framing"], "box": proof["box"],
+                "reproductionPrepared": False,
+            }
+        for relative in omitted_derivatives:
+            del production_files[relative]
     excluded_category_totals = {}
     for category in excluded_categories:
         if (production / category).is_dir() and not _is_reparse_point(production / category):
@@ -568,6 +604,7 @@ def _full_reset_analysis(
         "working": working,
         "production": production,
         "production_files": production_files,
+        "omitted_derivatives": omitted_derivatives,
         "production_storage_paths": production_storage_paths,
         "excluded_storage_roots": excluded_storage_roots,
         "carry_forward": carry_forward,
@@ -696,7 +733,7 @@ def _rollback_full_reset(working, stage, journal):
             raise ValueError(f"missing previous Working entry: {destination}")
 
 
-def _recover_full_reset(temporary_root, working):
+def _recover_full_reset(temporary_root, working, *, validate_committed=None):
     temporary_root = pathlib.Path(temporary_root)
     journal_path = temporary_root / "full-reset-transaction.json"
     if not journal_path.exists():
@@ -728,6 +765,8 @@ def _recover_full_reset(temporary_root, working):
             raise RuntimeError(f"full reset is still active; recovery is blocked: {stage}")
         try:
             if journal["phase"] == "committed":
+                if validate_committed is not None:
+                    validate_committed()
                 previous = stage / "rollback"
                 if previous.exists():
                     _remove_tree(previous)
@@ -775,6 +814,7 @@ def full_reset_apply(
     *,
     include_artists=False,
     discard_working_history=False,
+    omit_reproducible_derivatives=False,
 ):
     """Replace only sandbox Working with the verified current Production baseline."""
     cfg = cw.load_cfg() if cfg is None else cfg
@@ -783,17 +823,24 @@ def full_reset_apply(
     temporary_root = cw.storage_root(cfg, "temporary", root=working)
     if temporary_root.parent != working:
         raise ValueError("full reset staging root must be a direct child of Working")
+
+    def committed_receipt():
+        receipt_path = (
+            cw.storage_root(cfg, "reports", root=working)
+            / "reset-review-bundle"
+            / "full-reset-receipt.json"
+        )
+        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+        if receipt.get("discardWorkingHistory", False) != discard_working_history:
+            raise ValueError("reset recovery mode differs from the committed receipt")
+        if receipt.get("omitReproducibleDerivatives", False) != omit_reproducible_derivatives:
+            raise ValueError("reset recovery derivative-omission mode differs from the committed receipt")
+        return receipt_path, receipt
+
     if temporary_root.exists():
-        recovered_phase = _recover_full_reset(temporary_root, working)
+        recovered_phase = _recover_full_reset(temporary_root, working, validate_committed=committed_receipt)
         if recovered_phase == "committed":
-            receipt_path = (
-                cw.storage_root(cfg, "reports", root=working)
-                / "reset-review-bundle"
-                / "full-reset-receipt.json"
-            )
-            receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
-            if receipt.get("discardWorkingHistory", False) != discard_working_history:
-                raise ValueError("reset recovery mode differs from the committed receipt")
+            receipt_path, receipt = committed_receipt()
             return {
                 "previewOnly": False,
                 "applied": True,
@@ -809,6 +856,7 @@ def full_reset_apply(
     result, plan = _full_reset_analysis(
         working_root, production_root, cfg=cfg, layout=layout,
         include_artists=include_artists, discard_working_history=discard_working_history,
+        omit_reproducible_derivatives=omit_reproducible_derivatives,
     )
     if not result["resetReady"]:
         blockers = ", ".join(result["resetBlockers"])
@@ -911,6 +959,7 @@ def full_reset_apply(
                 ),
                 "carryForwardCounts": result["carryForwardCounts"],
                 "discardWorkingHistory": discard_working_history,
+                "omitReproducibleDerivatives": omit_reproducible_derivatives,
                 "configurationReceipt": storage_receipt,
             }
             receipt_metadata = _write_json_file(receipt_path, receipt)
@@ -1035,6 +1084,9 @@ def _verify_staged_category(category, staged_root, expected):
 
 def reset_generated_categories(working_root, apply=False, state_root=None):
     """Restore only the generated category roots from the verified Source snapshot."""
+    from tools.art import library_backup
+    from . import derivatives
+
     layout = validate_sandbox(working_root)
     working = layout["working_root"]
     source = layout["source_root"]
@@ -1070,8 +1122,22 @@ def reset_generated_categories(working_root, apply=False, state_root=None):
         count = sum(1 for path in _source_files(source_category)) if source_category.is_dir() else 0
         summary["categories"][category] = count
 
+    derivative_paths = [
+        path for category in RESET_CATEGORIES if (source / category).is_dir()
+        for path in _source_files(source / category)
+        if "944x1104" in path.relative_to(source).parts
+    ]
+    omissions = library_backup.scoped_derivative_omissions(source, derivative_paths)
+    summary["regeneratedDerivativeCount"] = len(omissions)
     if not apply:
         return summary
+
+    def omit_generated(directory, names):
+        folder = pathlib.Path(directory)
+        return [
+            name for name in names
+            if (folder / name).relative_to(source).as_posix() in omissions
+        ]
 
     if _is_reparse_point(state) or (state.exists() and not state.is_dir()):
         raise ValueError(f"missing or unsafe sandbox state directory: {state}")
@@ -1086,7 +1152,21 @@ def reset_generated_categories(working_root, apply=False, state_root=None):
         for category in RESET_CATEGORIES:
             source_category = source / category
             if source_category.is_dir():
-                shutil.copytree(source_category, staged / category)
+                shutil.copytree(source_category, staged / category, ignore=omit_generated)
+                for relative, entry in omissions.items():
+                    if pathlib.PurePosixPath(relative).parts[0] != category:
+                        continue
+                    source_relative = pathlib.PurePosixPath(entry["sourceBackup"])
+                    native = source.joinpath(*source_relative.parts[1:])
+                    if derivatives.digest(native) != entry["sourceSha256"]:
+                        raise ValueError(f"source changed before derivative regeneration: {native}")
+                    payload = derivatives.render_pixels(native, entry["framing"], entry.get("box"), prepared=False)
+                    if len(payload) != entry["size"] or hashlib.sha256(payload).hexdigest() != entry["sha256"]:
+                        raise ValueError(f"derivative cannot be regenerated exactly: {relative}")
+                    target = staged.joinpath(*pathlib.PurePosixPath(relative).parts)
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(payload)
+                    os.utime(target, ns=(entry["atimeNs"], entry["mtimeNs"]))
                 _verify_staged_category(
                     category, staged / category, layout["manifest_files"]
                 )

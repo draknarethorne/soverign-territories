@@ -17,14 +17,43 @@ while verifying the frozen sandbox engine and rollback.
   named/unnamed Various intake, crop/masks/erase/composition, face comparison,
   grouping/core protection, placement, names/history and GUI evidence.
   Map module responsibilities, duplicated policy and state transitions;
-  propose only measured, bounded simplifications with regression coverage,
-  not a wholesale replacement while baseline installation is blocked.
+  support the [selected shared decision-layer replacement](2026-12-02-likeness-delivery.md)
+  with regression coverage, while retaining suitable preparation,
+  transaction and viewer infrastructure. This is not a wholesale pipeline
+  replacement or permission to remove safeguards.
   Consume the same accepted run's evidence from cast C6/C7 and intake I59;
   engine E4-E7/E13 owns scoring/protection/convergence tests, naming N12/N13
   owns rename/named intake, and face M1-M4 owns conditional second-model
   investigation. Trace loose unnamed versus asserted named arrivals and
   full-photo/core-only rebase with metadata-based name continuity without
   treating old names as identity seeds. Do not rerun or redefine those owners.
+
+  Nov 27 bounded trusted-intake trace: `named_intake.py` currently combines
+  independent source assessment, provisional group construction, fixed-point
+  diagnostics and placement preparation. Both SIMPLE rebase and selected
+  named intake call its assessment, but use different publication paths.
+  `normal_admission.py` separately restricts reference growth for trusted
+  cores and settle voters to trusted IDs; fresh-source release also has its
+  own trusted-source retention rules. This makes changes to Gallery retention,
+  voting, release and later intake easy to misalign. Candidate extraction:
+  separate the read-only joint diagnostic and its evidence contracts from
+  source assessment after mapping callers and saved receipts; prove existing
+  output and failure parity first. Do not remove trusted restrictions or
+  legacy entry points as dead code without tracing their actual callers,
+  persisted metadata and rebase/daily transaction safeguards. Recheck the
+  accepted installed run before claiming end-to-end simplification.
+
+  Additional bounded trace: the rebase and selected-intake paths separately
+  assemble trusted assessments, dispositions and publication evidence, while
+  sharing reconstruction and admission helpers. This duplication is a
+  concrete parity risk: a release or voter fix must be exercised through
+  both paths and their subsequent ordinary rebuilds. The separate persisted
+  trusted-vote requalification module narrows one responsibility, but does
+  not make the overall pipeline simple. The older `clean_rebase.py` is not
+  demonstrably removable: `quality_disposition.py` still imports its
+  publication helpers, and existing tests exercise its receipts and
+  recovery. Trace those consumers and receipt compatibility before proposing
+  deprecation; an accepted installed baseline remains the next gate.
 
 ## Review and questions: 2026-10-22 16:26 -05:00
 
