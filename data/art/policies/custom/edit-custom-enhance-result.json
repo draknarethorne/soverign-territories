@@ -1,0 +1,13 @@
+{
+  "id": "edit-custom-enhance-result",
+  "kind": "custom-policy",
+  "name": "Enhance Custom: result",
+  "target": "result",
+  "mode": "replace",
+  "compatibleStages": [
+    "edit"
+  ],
+  "extends": "data/art/edits/full/source-result.json",
+  "description": "{{BASE}}",
+  "negatives": []
+}

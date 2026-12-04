@@ -1,0 +1,13 @@
+{
+  "id": "edit-custom-full-wearing",
+  "kind": "custom-policy",
+  "name": "Full Custom: wearing",
+  "target": "wearing",
+  "mode": "replace",
+  "compatibleStages": [
+    "edit"
+  ],
+  "extends": "data/art/edits/variants/outfit-continuation.json",
+  "description": "{{BASE}}",
+  "negatives": []
+}

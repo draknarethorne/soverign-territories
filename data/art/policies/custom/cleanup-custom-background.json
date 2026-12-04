@@ -1,9 +1,0 @@
-{
-  "id": "edit-policy-cleanup-custom-background",
-  "kind": "custom-policy",
-  "name": "Cleanup Custom: background",
-  "target": "background",
-  "compatibleStages": ["edit"],
-  "description": "Remove passers-by, signage and stray litter from the preserved scenery while keeping its layout and perspective.",
-  "negatives": ["background people"]
-}

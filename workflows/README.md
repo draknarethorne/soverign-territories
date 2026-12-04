@@ -815,19 +815,19 @@ automating, move what it does into a motion, transition, template or card piece,
 
 ### Video (MiniMax)
 
-`data/animation/_sets/<group>/<hero>/*.json` cards turn a finished image into a short video prompt. A card names the hero,
+`data/animation/_sets/<group>/[<division>/]<slug>/7_Video/<family>/<slug>-video-<name>.json` cards turn a finished image into a short video prompt. A card names the hero,
 the source (`artCard` for art we generated, so the intro is summarised from what we asked for, or `describe` for any outside
 image), a look, and a list of `actions`. Each action becomes its own `Motion:` or `Scene:` block with a time range, joined to
 the one before by a transition (`flow`, `blend`, `settle`, `hold`, `cut`, or any sentence you type). An action is a reusable
 piece (`motion`, `scene`), literal text (a plain string or `beat`), and can carry `with` (things that happen together).
 
 ```bash
-python tools/generators/gen_animation.py                                   # cards -> prompts/<group>/<Hero>/video/
+python tools/generators/gen_animation.py                                   # cards -> prompts/<group>/<Hero>/7_Video/<family>/
 python tools/workflows/comfy_workflows.py make --engine minimax --create --apply  # prompts -> workflows/<set>/<Hero>/ (ST6 template, tracked in git)
 python tools/workflows/comfy_workflows.py deploy --hero Drakness --engine minimax --apply
 ```
 
-Files are named `<Hero>_Video_<scene or pose it animates>_<Name>`, for example `Drakness_Video_Scene_Staged_EnchantedEvening_Awakening`.
+A card sits beside the art it animates, exactly as art cards do: the same hero folder, then `7_Video/` and that art's `5_Scenes` family (`poses` for an Alpha pose). The folder and file name decide the prompt and workflow (`drakness/7_Video/glamour/drakness-video-staged-enchanted-evening.json` -> `Drakness_Video_StagedEnchantedEvening`); cards have no `output` field. The SaveVideo prefix gets the same per-file subsection folder as art (`.../7_Video/glamour/StagedEnchantedEvening/`).
 
 ### Working on one sister: Drakness beside Drakn Sisters
 

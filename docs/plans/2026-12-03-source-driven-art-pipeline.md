@@ -95,6 +95,15 @@ benchmark, unattended writer or workspace migration.
   if schema/validator behavior changes. Update directly related current
   documentation after the moves. **Gate:** review the exact move map before
   applying; no workspace publication or rendered-output cleanup follows.
+  - Progress, 2026-12-04: the user approved the layout and naming in Q&A,
+    and the change is applied locally but not committed. All 956 cards
+    were moved and renamed, the prompts regenerated and the repo MiniMax
+    workflows renamed; only their prefixes changed. Check and focused tests
+    pass. The rule is in the
+    [design](../design/art-workflow-generation.md#selected-layout-and-naming-implemented-locally-2026-12-04).
+    Open: user review and commit. Deployed workspaces still hold the
+    old-named video workflows, and their cleanup and redeploy need
+    approval.
 - [ ] **P1 either** WFP1 Review the proposed design with the user. Work out
   how to deliver the selected source-folder authority and flat generated
   storage, including prompt migration and stable names, source-reference
@@ -105,6 +114,11 @@ benchmark, unattended writer or workspace migration.
   review expected differences. **Gate:**
   explicit design/implementation selection; this documentation is not
   implementation approval.
+  - Progress, 2026-12-04: the video slice is decided and implemented
+    alongside WFP0. The card folder and file name now decide the video
+    prompt and workflow name, and the SaveVideo prefix uses the image
+    subsection rule. Art naming, flat storage, manifests and workspace
+    routing remain open.
 - [ ] **P1 ai** WFP2 Inventory the actual source/output and consumer graph,
   current nested prompt paths, flat repo graphs, case/name collisions,
   references, manual exceptions and active engine/home routes. Identify
@@ -208,6 +222,26 @@ benchmark, unattended writer or workspace migration.
   [original photos runbook](../art/original-photos.md); settle identity JSON
   before re-running Prime/Bare. Replaces finals I1, I2, 5b and the
   per-card photo steps. **Gate:** WFP7 and the library stream's selections.
+- [ ] **P3 either** WFC1 Tune the Edit series, standard and Custom, after
+  the source-driven work. Background and Cleanup should keep as much of the
+  original person as possible (including expression, which some outputs
+  currently lose), changing only the selected character attributes such as
+  hair, eyes, bust and body. Review the Edit-series template
+  inconsistencies. Add a shared face custom policy to the
+  `edit-custom-<family>-<target>` suite with a reusable base, similar to
+  the current face-preserve piece, that keeps the incoming face, expression
+  and hairstyle more reliably. Decide which base piece it extends
+  (`preserve-face-expression-makeup.json` is selected, the user edited
+  `preserve-face-makeup.json` as a trial patch) and whether hairstyle
+  belongs in `hair_policy`. Align the existing hero `*-custom` assemblies
+  through `scaffold_edit.py`, and decide how Background, Deluxe and Pose,
+  which select no face policy, render it. Review which other targets belong
+  in the shared suite. Source: Dec 4 Edit-series tuning chat. **Gate:** the
+  user's tuning session and base-piece decision; not Queue focus.
+- [ ] **P3 either** WFC2 Later backlog: a schema-aware editor for art and
+  animation JSON (`extends`, custom policies, assemblies) so other
+  contributors can edit data without hand-checking the schema. **Gate:** the
+  source-driven pipeline is settled; not Queue focus.
 
 **Dependencies:** WFP0 -> WFP1 -> WFP2 -> WFP3 -> WFP4 -> WFP5 -> WFP6 -> WFP7
 -> WFP8 and WFI1.
@@ -333,6 +367,22 @@ Q6 direction: We'll keep the on-demand rendering as part of phase 8.  There's al
 Q6 group_a: Yes, via a collab note - but we may need a new plan for that so the collab note isn't the plan.  Or if it's short enough in a collab note that's fine.
 Q6 group_c: true
 Q7 focus: WFP0-WFP1; guidance: true; timing: pull-then-apply
+```
+
+### Dec 4 Edit-series tuning - verbatim chat
+
+Coverage: WFC1 and WFC2 above.
+
+```text
+I do think the face-policy is one I definitely would want to put in place and I'd want a re-usable base one that is similar to preserve that is currently used - which I did edit because the hairstyle wasn't always coming through as well.  But that can be for another day - unless you feel like that's a quick addition before we get to the source-driven workflow portion?  You can help me decide on what makes the most sense.  Both are important to me equally.
+```
+
+```text
+Yeah - that face policy was one thing I was going to circle back on in the edits as some are not keeping the expression for edit-background and edit-cleanup, so I just updated the other one to include more information as a "patch" to see if it actually worked - knowing I probably messed up other places.  Thanks for catching that as I probably would have forgotten to figure out how to fix it up in those edits.  Basically with edit-background and cleanup - we're trying to keep as much of the original person in place, except where we apply specific character attributes, like hair, eyes, bust, body, etc... and I know there are some inconsistencies in the templates for the edit-series in terms of what they do -- and that's what I was going to spend time on after we get all this other work done.  Fine tuning edit series for the standard workflows in edit as well as the custom versions.  Does that make sense?
+```
+
+```text
+One thing this is showing me is that at some point the work to edit the .json files might require an editor that handles most of these things for someone to ensure the underlying schema is correct for any type of .json art editing.  That's down the road after we get this going as I always have your support - but if someone else joins - managing the .json data is quite an effort.
 ```
 
 ### Dec 2 deployed workflow structure - verbatim feedback and chat

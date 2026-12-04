@@ -5,6 +5,8 @@ Denoise ~0.9.
 ----------------------------------------------------------------
 prompt:
 
+Keep the original face, expression and makeup.
+
 Pose: Keep the same overall pose, body position and angle of the incoming image; adapt any visible hands as needed to remove held objects.
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
@@ -18,7 +20,7 @@ Camera: Pull the camera back to reveal the complete figure, retaining the same p
 Edit the incoming image: Remove logos, icons and overlays. Remove props and non-jewelry accessories such as purses, cups and glasses, including items held in the hands. Crop top and bottom borders that are not part of the background; extend the existing scenery as needed.
 
 Result:
-The subject is wearing nothing but bare skin with natural, realistic, detailed anatomy; nipples firm, perky and aroused; body rendered naturally as a real body would look; completely bare natural skin. Hands free of held items; the person is free of purses and non-jewelry accessories. Retain existing jewelry.
+Hands free of held items; the person is free of purses and non-jewelry accessories. Retain existing jewelry.
 
 Wearing: Continue the existing outfit into every newly revealed area with the same fabric, colors, pattern and cut, completing it as one coherent garment from neckline to hem and down to the shoes; do not add, remove or substitute garments.
 
@@ -27,8 +29,6 @@ Hair: medium bronze-brown hair, rich and warm, fine, sun-kissed warm caramel bab
 Eyes: rich malachite-hazel irises with radiating terracotta striations and a dark umber limbal ring.
 Skin: deep sun-weathered terracotta tan complexion, evenly tanned.
 Body: lithe yet taut athletic build; slender, long-limbed, functionally fit with subtle warrior muscle tone; flat, firm midriff with subtle abdominal tone; faint vertical linea alba and soft oblique contours; tight waist tapering cleanly into the hips; extremely full, pointy nipples, noticeably enlarged bust with a high, youthful, perky lift - firm and upright, small refined natural detail, lifted and pressed toward the centre line; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail; slender, lightly defined arms; faint deltoid contours and lean, toned forearms; shapely feminine hips, gently curved; pelvic area has proper shadowing and shading, detailed anatomy; very long, lean athletic legs; subtly toned thighs and slender calves with graceful definition
-
-Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
 negative prompt:

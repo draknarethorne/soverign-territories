@@ -5,6 +5,8 @@ Denoise ~1.0.
 ----------------------------------------------------------------
 prompt:
 
+Keep the original face, expression and makeup.
+
 Pose: Keep the existing pose, hand positions and camera angle unchanged.
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
@@ -27,8 +29,6 @@ Hair: pale ash-blond hair, fine and wind-swept.
 Chest: lean, defined chest.
 Eyes: pale storm-grey irises with faint silver striations and a slate limbal ring.
 Skin: fair cool-toned complexion with a faint wind-flushed cheek, evenly toned.
-
-Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
 negative prompt:

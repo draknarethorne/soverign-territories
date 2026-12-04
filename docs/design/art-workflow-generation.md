@@ -99,25 +99,38 @@ illustrative, not a classification of all existing cards. Derive and review
 the actual old-to-new map from the cards and their intended families; do not
 infer uncertain classifications from filenames and silently move them.
 
-The current Drakness animation cards sit directly under the hero folder.
-`gen_animation.py` already discovers cards recursively, but its output-family
-logic reads the referenced art output, and existing tests and scaffolds name
-flat paths. Phase 0 must inventory all groups, overrides, direct path
-references, scaffolds, tests, validation, generated names and output prefixes;
-review collisions and a reversible move manifest. Use tracked moves that
-preserve filenames, IDs and source bytes unless a separately reviewed change
-is necessary. Update directly affected path consumers, test recursive
-discovery and references, and run required data/art checks. Prove every source
-is accounted for once; compare generated prompt content, graph input and
-prefix results with baseline, reporting intentional differences. Do not edit
-hand-curated motion or character prose for organization.
+### Selected layout and naming (implemented locally, 2026-12-04)
 
-This is a planned prerequisite, not a statement that sources have already
-moved or that workspace deployment is authorized. Review the exact family
-classification and migration/rollback before applying; keep generated
-workflows, workspaces and rendered outputs outside the source-move scope
-unless separately authorized. Any interim compatibility needed before the
-unified pipeline must be explicit, tested and retired in the later phases.
+The user selected these rules in Q&A, and all 956 cards now follow them:
+
+- **Placement.** A card sits in the same hero folder as the art it animates:
+  `data/animation/_sets/<group>/[<division>/]<slug>/7_Video/<family>/`.
+  - The family is that art's `5_Scenes` subfolder path, such as `glamour` or
+    `themes`.
+  - It is `poses` for Alpha pose clips.
+  - Otherwise it is the art's stage folder, such as `brand`.
+- **File name.** The file is `<slug>-video-<tail>.json`. The tail is the art
+  file stem without the slug and its first stage word. When one art card has
+  several clips, the tail also adds `-<kebab(name)>`. The shared
+  `art_layout.video_card` helper derives this, and the scaffold uses it.
+- **Prompt and workflow.** The folder and file name decide the prompt path:
+  `prompts/<group>/[<division>/]<Hero>/<dirs below slug>/<Hero>_Video_<Pascal(tail)>.txt`.
+  The workflow is `<Hero>_MiniMax_Video_<Pascal(tail)>`.
+  - Hero is the art card's hero folder, because 10 drakn-bound slugs do not
+    Pascal-case to their hero folder name.
+  - Cards carry no `output` override; the validator rejects one.
+  - The validator also rejects a card outside `<slug>/7_Video/`, and a card
+    whose `source.artCard` belongs to another hero folder.
+- **SaveVideo prefix.** The prefix gets the same subsection rule as image
+  stages, so a clip is saved under its own subsection folder. For example,
+  `drakn-sisters/Drakness/7_Video/glamour/StagedEnchantedEvening/`. A clip
+  can have its own subsection, as 3QR/3QG do.
+
+The migration kept curated content byte-equivalent except for `animId` and the
+removed `output`. The regenerated prompt text is unchanged. Only the repo
+workflow `filename_prefix` values changed; graph inputs did not. Deployed
+workspaces were not changed, and replacing their old-named video workflows
+needs separate authorization.
 
 ## Proposed workspace selections and common layout
 

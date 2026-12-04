@@ -691,7 +691,8 @@ class Angel:
                        "motion-human.txt", denoise="~0.4-0.6", component=path))
 
     def video(self):
-        """7_Video: animation cards (data/animation/_sets/angel-primes/<division>/<slug>/) built from reusable motion pieces, like the sisters' three per hero.
+        """7_Video: animation cards (data/animation/_sets/angel-primes/<division>/<slug>/7_Video/<family>/, mirroring the scene they animate)
+        built from reusable motion pieces, like the sisters' three per hero.
         Every angel gets the signature video; the theme-motion video needs a theme scene card of her or his own."""
         anim = ROOT / "data/animation"
         base = anim / "_sets" / GROUP / self.division / self.slug
@@ -706,14 +707,19 @@ class Angel:
         def scene_card(name):
             return next(((p, json.loads(p.read_text(encoding="utf-8"))) for p in (ART / "_sets" / GROUP / self.division / self.slug).rglob(f"{self.slug}-scene-{name}.json")), (None, None))
 
-        def write(anim_id, name, scene, cfg):
+        def write(name, scene, cfg):
             path, art = scene_card(scene)
-            target = base / f"{anim_id}.json"
-            if art is None or target.exists():
+            if art is None:
+                return
+            art_rel = path.relative_to(ROOT).as_posix()
+            if any(json.loads(p.read_text(encoding="utf-8")).get("source", {}).get("artCard") == art_rel for p in base.rglob("*.json")):
+                return  # this scene already has a video, however it was since named or filed
+            target = ROOT / art_layout.video_card(art_rel)
+            if target.exists():
                 return
             stem = pathlib.PurePosixPath(art["output"]).stem  # <Hero>_Scene_<Name>
-            card = {"animId": anim_id, "kind": "animation", "name": name, "heroArt": self.ident,
-                    "source": {"artCard": path.relative_to(ROOT).as_posix(), "image": stem.replace("_Scene_", "_Qwen_Scene_") + "_00001_.png"}, **cfg,
+            card = {"animId": target.stem, "kind": "animation", "name": name, "heroArt": self.ident,
+                    "source": {"artCard": art_rel, "image": stem.replace("_Scene_", "_Qwen_Scene_") + "_00001_.png"}, **cfg,
                     "template": "data/animation/_templates/video-minimax.txt"}
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(json.dumps(card, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -721,7 +727,7 @@ class Angel:
 
         ambient = "data/animation/motions/ambient/"
         world = f"The realm is alive: {self.mat} stream and swirl through the air, feathers drift down and clouds sweep past."
-        write(f"{self.slug}-anim-scene-the-dawn-rising", "Rising", "the-dawn", {
+        write("Rising", "the-dawn", {
             "look": "data/animation/looks/cinematic-photoreal.json", "camera": "data/animation/cameras/orbit-reveal.json",
             "audio": "a soaring choral and string melody; no speech", "world": world,
             "actions": [
@@ -729,7 +735,7 @@ class Angel:
                 {"beat": "{{She}} rises upright through the centre of the great column, {{her}} wings opening wide and {{her}} arms lifted, turning gently in the light.", "seconds": 3, "transition": "blend"},
                 {"beat": "{{She}} turns a joyful, radiant look to the camera as the light settles and feathers drift down around {{him}}.", "seconds": 2.5, "transition": "settle"}],
             "notes": "THE DAWN, in motion: the angel rises through her element's realm."})
-        write(f"{self.slug}-anim-scene-signature-ascension", "Ascension", "signature", {
+        write("Ascension", "signature", {
             "look": "data/animation/looks/cinematic-photoreal.json", "camera": "data/animation/cameras/crane-rise.json",
             "audio": "a soaring choral and string melody and the call of {{her}} bonded companion; no speech", "world": world,
             "actions": [
@@ -746,7 +752,7 @@ class Angel:
                 pack, motions = cand, sorted((anim / "motions/themes" / folder).glob("*.json"))
                 break
         if pack and motions:
-            write(f"{self.slug}-anim-scene-{pack}-motion", f"{camel(pack)}Motion", pack, {
+            write(f"{camel(pack)}Motion", pack, {
                 "look": "data/animation/looks/card-art.json",
                 "actions": [
                     {"motion": motions[0].relative_to(ROOT).as_posix(), "seconds": 2.5, "transition": "flow", "with": [{"motion": ambient + "dust-motes-glow.json"}]},

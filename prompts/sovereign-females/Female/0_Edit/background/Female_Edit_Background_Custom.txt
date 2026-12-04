@@ -5,6 +5,8 @@ Denoise ~0.9.
 ----------------------------------------------------------------
 prompt:
 
+Preserve the facial identity and expression; makeup may be adjusted.
+
 Pose: Keep the person's overall stance while turning the upper body slightly toward the camera.
 Turn her head slightly toward the camera while keeping the pose relaxed.
 
@@ -36,7 +38,6 @@ Use a medium warm-olive skin tone with natural texture.
 
 Hair: Keep the incoming haircut and texture; change the hair color to warm chestnut brown with subtle caramel highlights.
 Add fine black eyeliner along the upper lids with a subtle wing.
-Preserve the facial identity and expression; makeup may be adjusted.
 
 ----------------------------------------------------------------
 negative prompt:

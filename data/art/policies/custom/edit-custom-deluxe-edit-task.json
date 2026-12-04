@@ -1,0 +1,13 @@
+{
+  "id": "edit-custom-deluxe-edit-task",
+  "kind": "custom-policy",
+  "name": "Deluxe Custom: edit task",
+  "target": "edit_task",
+  "mode": "replace",
+  "compatibleStages": [
+    "edit"
+  ],
+  "extends": "data/art/edits/deluxe/task-seated.json",
+  "description": "{{BASE}}",
+  "negatives": []
+}

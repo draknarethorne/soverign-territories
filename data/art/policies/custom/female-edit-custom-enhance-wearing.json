@@ -1,0 +1,9 @@
+{
+  "id": "female-edit-custom-enhance-wearing",
+  "kind": "custom-policy",
+  "name": "Enhance Custom: wearing",
+  "target": "wearing",
+  "mode": "append",
+  "compatibleStages": ["edit"],
+  "description": "Keep the garment's visible color and texture consistent across the figure."
+}

@@ -5,6 +5,8 @@ Denoise ~1.0.
 ----------------------------------------------------------------
 prompt:
 
+Keep the original face, expression and makeup.
+
 Pose: Keep the existing pose, hand positions and camera angle unchanged.
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure; preserve expression and eye color.
@@ -27,7 +29,6 @@ Chest: broad, defined, sculpted chest.
 Skin: Keep the incoming skin tone and tan.
 
 Hair: Keep the incoming hairstyle, hair length, texture and color.
-Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
 negative prompt:

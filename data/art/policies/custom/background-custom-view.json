@@ -1,9 +1,0 @@
-{
-  "id": "edit-policy-background-custom-view",
-  "kind": "custom-policy",
-  "name": "Background Custom: view",
-  "target": "view",
-  "compatibleStages": ["edit", "alpha", "pose", "head", "hair", "motion", "armor", "clothing", "showcase", "scene", "polish", "final"],
-  "description": "Turn her head slightly toward the camera while keeping the pose relaxed.",
-  "negatives": ["face hidden"]
-}

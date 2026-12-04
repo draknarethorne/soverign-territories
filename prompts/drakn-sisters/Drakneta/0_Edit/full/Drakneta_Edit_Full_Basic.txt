@@ -5,6 +5,8 @@ Denoise ~1.0.
 ----------------------------------------------------------------
 prompt:
 
+Keep the original face, expression and makeup.
+
 Pose: Keep the existing pose, hand positions and camera angle unchanged.
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
@@ -27,8 +29,6 @@ Hair: light golden-brown dark-blonde hair, wavy and sultry, a few bold, sharp el
 Bust: perfectly full, pointed and perky nipples,  generous well-rounded and enlarged bust, firm and high with a pronounced inner curve, generous natural detail, lifted and pressed toward the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
 Eyes: dark storm-charcoal, almost black irises with radiating white-hot gold striations and a thin bright electric-gold limbal ring.
 Skin: warm golden tan complexion, evenly tanned.
-
-Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
 negative prompt:

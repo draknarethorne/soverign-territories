@@ -1,9 +1,0 @@
-{
-  "id": "edit-policy-background-custom-camera",
-  "kind": "custom-policy",
-  "name": "Background Custom: camera",
-  "target": "camera",
-  "compatibleStages": ["edit", "alpha", "pose", "head", "hair", "motion", "armor", "clothing", "showcase", "scene", "polish", "final"],
-  "description": "Use an eye-level, full-body camera with a slight three-quarter angle.",
-  "negatives": ["cropped feet"]
-}

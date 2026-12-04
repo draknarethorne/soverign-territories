@@ -1,0 +1,13 @@
+{
+  "id": "edit-custom-enhance-wearing",
+  "kind": "custom-policy",
+  "name": "Enhance Custom: wearing",
+  "target": "wearing",
+  "mode": "replace",
+  "compatibleStages": [
+    "edit"
+  ],
+  "extends": "data/art/edits/variants/adapted-source-fabric.json",
+  "description": "{{BASE}}",
+  "negatives": []
+}

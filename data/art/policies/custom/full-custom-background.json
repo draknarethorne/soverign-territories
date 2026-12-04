@@ -1,9 +1,0 @@
-{
-  "id": "edit-policy-full-custom-background",
-  "kind": "custom-policy",
-  "name": "Full Custom: background",
-  "target": "background",
-  "compatibleStages": ["edit"],
-  "description": "Continue the scenery downward with a matching floor surface and consistent perspective.",
-  "negatives": ["floating figure"]
-}

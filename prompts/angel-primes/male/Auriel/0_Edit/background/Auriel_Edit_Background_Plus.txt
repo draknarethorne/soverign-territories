@@ -5,6 +5,8 @@ Denoise ~0.9.
 ----------------------------------------------------------------
 prompt:
 
+Keep the original face, expression and makeup.
+
 Pose: Keep the same overall pose, body position and angle of the incoming image; adapt any visible hands as needed to remove held objects.
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
@@ -25,8 +27,6 @@ Hair: warm golden-blonde hair with sunlit highlights.
 Eyes: clear sky-blue irises with faint dawn-gold striations and a soft gold limbal ring.
 Skin: fair warm complexion with a golden undertone, evenly toned.
 Body: tall, radiant, heroic build; broad-shouldered and noble; broad, defined, naturally muscular chest, open and strong; strong, well-defined arms; trim, athletic waist; long, strong, well-proportioned legs
-
-Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
 negative prompt:

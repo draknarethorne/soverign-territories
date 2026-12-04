@@ -602,10 +602,12 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                     baseline["components"].pop("custom_" + target)
                 path.write_text(json.dumps(baseline), encoding="utf-8")
                 original = gp.generate(path, tokens_only=True)
-                for target in ("edit_task", "result"):
+                # Fresh scaffolded policies keep the shared, editable repo examples out of the test.
+                for target in edit_scaffold.TARGETS:
                     policy_path = directory / f"{family}-{target}.json"
                     selected = edit_scaffold.policy(family, target)
-                    selected.update(mode="replace", description=f"held_item_{target}_marker")
+                    if target in ("edit_task", "result"):
+                        selected.update(mode="replace", description=f"held_item_{target}_marker")
                     policy_path.write_text(json.dumps(selected), encoding="utf-8")
                     card["components"]["custom_" + target] = policy_path.as_posix()
                 path.write_text(json.dumps(card), encoding="utf-8")
@@ -2234,7 +2236,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         self.assertIn("Denoise ~0.9.", positive)
         self.assertIn("light-grey seamless studio backdrop", positive)
         self.assertEqual(positive.lower().count("neutral frontal studio lighting"), 1)
-        self.assertIn("adapt the hands", positive.lower())
+        self.assertRegex(positive.lower(), r"adapt (the|any visible) hands")
         self.assertIn("remove jewelry", positive.lower())
         self.assertIn("extend the selected background", positive.lower())
         self.assertIn("face, expression and makeup", positive.lower())
@@ -2374,6 +2376,34 @@ class ArtPromptIntegrationTests(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "multiple replacement policies"):
                 gp.attach_custom_policy_lines(template, card, "fixture")
 
+    def test_custom_policy_reuses_an_existing_piece_through_extends(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        template = "prompt:\n\nWearing: {{WEARING}}.\n\n----------\nnegative prompt:\n\n{{WEARING_NEG}}, noise.\n"
+        with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
+            base = pathlib.Path(tmp) / "base.json"
+            base.write_text(json.dumps({"id": "test-base", "kind": "wearing", "name": "base",
+                                        "compatibleStages": ["showcase"], "description": "Shared outfit.",
+                                        "negatives": ["base negative"]}), encoding="utf-8")
+            path = pathlib.Path(tmp) / "policy.json"
+            policy = {"id": "test-policy", "name": "test", "kind": "custom-policy", "target": "wearing",
+                      "mode": "replace", "compatibleStages": ["edit"], "extends": str(base),
+                      "negatives": ["own negative"]}
+            path.write_text(json.dumps(policy), encoding="utf-8")
+            card = {"stage": "edit", "components": {"custom_wearing": str(path)}}
+            attached = gp.attach_custom_policy_lines(template, card, "fixture")
+            tokens = {"WEARING": "Original outfit", "WEARING_NEG": "original negative",
+                      **gp.resolve_components_tokens(card)}
+            gp.apply_custom_replacements(tokens, attached, card)
+            self.assertEqual(tokens["WEARING"], "Shared outfit.")
+            self.assertEqual(tokens["WEARING_NEG"], "base negative, own negative")
+
+            base.write_text(json.dumps({"id": "test-base", "kind": "motion", "name": "base",
+                                        "compatibleStages": ["motion"], "pose": "Arms raised."}), encoding="utf-8")
+            policy["mode"] = "append"
+            path.write_text(json.dumps(policy), encoding="utf-8")
+            with self.assertRaisesRegex(SystemExit, "can only use description and negatives, but it has pose"):
+                gp.attach_custom_policy_lines(template, card, "fixture")
+
     def test_replacement_retains_negative_duplicated_by_replaced_piece(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         source = root / "data/art/_sets/sovereign-females/female/0_Edit/background/female-edit-background-basic.json"
@@ -2426,7 +2456,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
 
     def test_video_custom_policies_reach_positive_prompt(self):
         root = pathlib.Path(__file__).resolve().parents[2]
-        card = "data/animation/_sets/sovereign-females/female/female-anim-custom-example.json"
+        card = "data/animation/_sets/sovereign-females/female/7_Video/poses/female-video-prime-custom.json"
         with mock.patch.object(ga, "ROOT", root), \
              mock.patch.object(gp, "ROOT", root), \
              mock.patch.object(pathlib.Path, "mkdir"), \
@@ -2442,7 +2472,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
 
     def test_video_rejects_custom_negatives_without_a_minimax_negative_widget(self):
         root = pathlib.Path(__file__).resolve().parents[2]
-        source = root / "data/animation/_sets/sovereign-females/female/female-anim-custom-example.json"
+        source = root / "data/animation/_sets/sovereign-females/female/7_Video/poses/female-video-prime-custom.json"
         card = json.loads(source.read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
             policy = json.loads((root / card["customPolicies"]["camera"]).read_text(encoding="utf-8"))
@@ -2453,12 +2483,23 @@ class ArtPromptIntegrationTests(unittest.TestCase):
             path = pathlib.Path(tmp) / "card.json"
             path.write_text(json.dumps(card), encoding="utf-8")
             with mock.patch.object(ga, "ROOT", root), mock.patch.object(gp, "ROOT", root), \
+                 mock.patch.object(ga, "output_path", return_value="tmp/video.txt"), \
                  self.assertRaisesRegex(SystemExit, "no negative prompt widget"):
                 ga.generate(path)
 
+    def test_video_prompt_path_follows_the_card_folder_and_file_name(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        card = "data/animation/_sets/sovereign-females/female/7_Video/poses/female-video-prime-custom.json"
+        with mock.patch.object(ga, "ROOT", root), mock.patch.object(gp, "ROOT", root):
+            self.assertEqual(ga.output_path(root / card, ga.load(card), {"HERO": "Alpha"}),
+                             "prompts/sovereign-females/Female/7_Video/poses/Female_Video_PrimeCustom.txt")
+            with self.assertRaisesRegex(SystemExit, "7_Video"):
+                ga.output_path(root / "data/animation/_sets/sovereign-females/female/female-video-prime-custom.json",
+                               ga.load(card), {"HERO": "Alpha"})
+
     def test_male_video_defaults_camera_motion_and_audio_use_male_pronouns(self):
         root = pathlib.Path(__file__).resolve().parents[2]
-        source = root / "data/animation/_sets/angel-primes/male/angelo/angelo-anim-scene-signature-ascension.json"
+        source = root / "data/animation/_sets/angel-primes/male/angelo/7_Video/signature/angelo-video-signature.json"
         card = json.loads(source.read_text(encoding="utf-8"))
         card.pop("world", None)
         card.pop("constraints", None)
@@ -2468,6 +2509,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
             path.write_text(json.dumps(card), encoding="utf-8")
             with mock.patch.object(ga, "ROOT", root), \
                  mock.patch.object(gp, "ROOT", root), \
+                 mock.patch.object(ga, "output_path", return_value="tmp/video.txt"), \
                  mock.patch.object(pathlib.Path, "mkdir"), \
                  mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
                  mock.patch("builtins.print"):
@@ -2481,7 +2523,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
 
     def test_unselected_animation_output_is_unchanged(self):
         root = pathlib.Path(__file__).resolve().parents[2]
-        card = "data/animation/_sets/drakn-sisters/drakness/drakness-anim-x-pose-laugh.json"
+        card = "data/animation/_sets/drakn-sisters/drakness/7_Video/poses/drakness-video-prime-laugh.json"
         outputs = []
         for bypass in (False, True):
             attach = (lambda template, card, path: template) if bypass else gp.attach_custom_policy_lines

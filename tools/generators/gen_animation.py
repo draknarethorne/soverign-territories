@@ -3,8 +3,9 @@
 
 A card animates one finished image. It names the hero, the source (an art card we generated, so the intro can be
 summarised from what we asked for, or a plain description for any outside image), a look, a timeline of reusable
-motion pieces and/or literal beats, camera and audio. Output is a prompt file under prompts/<group>/<Hero>/video/
-that tools/workflows/comfy_workflows.py turns into a MiniMax workflow.
+motion pieces and/or literal beats, camera and audio. Output is a prompt file under prompts/<group>/<Hero>/7_Video/
+that tools/workflows/comfy_workflows.py turns into a MiniMax workflow. Where the card sits decides the prompt's folder and name
+(see output_path); a card has no output field.
 
     python tools/generators/gen_animation.py                  # every card
     python tools/generators/gen_animation.py <card.json> ...  # specific cards
@@ -155,22 +156,22 @@ def timeline(card, toks):
     return "\n".join(lines), t, audio
 
 
-def output_path(card, toks):
-    """prompts/<group>/<Hero>/7_Video/<family>/<Hero>_Video_<source stem>_<Name>.txt, so the video is named after the scene it animates."""
-    if card.get("output"):
-        return card["output"]
-    hero = toks["HERO"].split()[0]
-    group = pathlib.PurePosixPath(card["heroArt"]).parts[3]
-    ident = pathlib.PurePosixPath(card["heroArt"]).parts
-    division = ident[4] if len(ident) > 5 and ident[4] in art_layout.divisions(group) else None
+def output_path(card_path, card, toks):
+    """prompts/<group>/[<division>/]<Hero>/<folders below the slug>/<Hero>_Video_<Name>.txt, straight from where the card sits:
+    data/animation/_sets/<group>/[<division>/]<slug>/7_Video/<family>/<slug>-video-<name>.json. The hero folder is the one
+    of the picture it animates (else the hero's first name)."""
+    rel = pathlib.PurePosixPath(pathlib.Path(card_path).resolve().relative_to(ROOT).as_posix())
+    parts = rel.parts
+    if parts[:3] != ("data", "animation", "_sets"):
+        sys.exit(f"ERROR {card_path}: animation cards live under data/animation/_sets")
+    group, division, slug, dirs, file = art_layout.split_under(parts[3:])
+    stem = pathlib.PurePosixPath(file).stem
+    if dirs[:1] != ["7_Video"] or not stem.startswith(slug + "-video-"):
+        sys.exit(f"ERROR {card_path}: expected <slug>/7_Video/<family>/{slug}-video-<name>.json")
     art = card.get("source", {}).get("artCard")
-    source, fam = "", []
-    if art:
-        src_out = load(art)["output"]
-        stem = pathlib.PurePosixPath(src_out).stem
-        source = stem[len(hero) + 1:] + "_" if stem.startswith(hero + "_") else stem + "_"
-        fam = art_layout.video_family(src_out)
-    return "/".join(["prompts", group, *([division] if division else []), hero, *art_layout.dirs_for("video", fam), f"{hero}_Video_{source}{card['name']}.txt"])
+    hero = art_layout.split_output(load(art)["output"])[2] if art else toks["HERO"].split()[0]
+    name = art_layout.pascal(stem[len(slug) + len("-video-"):])
+    return "/".join(["prompts", group, *([division] if division else []), hero, *dirs, f"{hero}_Video_{name}.txt"])
 
 
 def camera_text(card, toks):
@@ -189,7 +190,7 @@ def world_text(card, toks, art_toks):
 def generate(card_path):
     card = load(card_path)
     toks, art_toks = hero_tokens(card)
-    card["output"] = output_path(card, toks)
+    card["output"] = output_path(ROOT / card_path, card, toks)
     look = load(card["look"])
     tl, total, motion_audio = timeline(card, toks)
     values = {

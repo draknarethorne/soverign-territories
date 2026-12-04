@@ -1,0 +1,25 @@
+{
+  "animId": "female-video-glamour-candid-laugh",
+  "kind": "animation",
+  "name": "CandidLaugh",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "source": {
+    "artCard": "data/art/_sets/sovereign-females/female/5_Scenes/glamour/female-scene-glamour.json",
+    "image": "Female_Qwen_Scene_Glamour_00001_.png"
+  },
+  "look": "data/animation/looks/cinematic-photoreal.json",
+  "camera": "data/animation/cameras/follow-pan.json",
+  "world": "The terrace stays calm and moonlit while a light breeze moves the gown, hair and wing feathers.",
+  "actions": [
+    {
+      "motion": "data/animation/motions/candid/break-pose-laugh.json",
+      "transition": "flow"
+    },
+    {
+      "motion": "data/animation/motions/candid/hair-toss.json",
+      "transition": "settle"
+    }
+  ],
+  "template": "data/animation/_templates/video-minimax.txt",
+  "notes": "Glamour candid: breaks the portrait pose into a natural laugh and hair toss, a quick likeness check in motion. Test card: replace source.image with the chosen scene render before queuing."
+}

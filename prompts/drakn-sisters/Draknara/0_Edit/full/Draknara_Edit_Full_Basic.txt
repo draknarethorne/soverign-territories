@@ -5,6 +5,8 @@ Denoise ~1.0.
 ----------------------------------------------------------------
 prompt:
 
+Keep the original face, expression and makeup.
+
 Pose: Keep the existing pose, hand positions and camera angle unchanged.
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
@@ -27,8 +29,6 @@ Hair: medium bronze-brown hair, rich and warm, fine, sun-kissed warm caramel bab
 Bust: extremely full, pointy nipples, noticeably enlarged bust with a high, youthful, perky lift - firm and upright, small refined natural detail, lifted and pressed toward the centre line; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
 Eyes: rich malachite-hazel irises with radiating terracotta striations and a dark umber limbal ring.
 Skin: deep sun-weathered terracotta tan complexion, evenly tanned.
-
-Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
 negative prompt:

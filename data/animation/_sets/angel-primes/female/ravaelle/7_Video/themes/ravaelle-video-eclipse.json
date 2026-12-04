@@ -1,0 +1,38 @@
+{
+  "animId": "ravaelle-video-eclipse",
+  "kind": "animation",
+  "name": "EclipseMotion",
+  "heroArt": "data/art/heroes/angel-primes/female/ravaelle.json",
+  "source": {
+    "artCard": "data/art/_sets/angel-primes/female/ravaelle/5_Scenes/themes/ravaelle-scene-eclipse.json",
+    "image": "Ravaelle_Qwen_Scene_Eclipse_00001_.png"
+  },
+  "look": "data/animation/looks/card-art.json",
+  "actions": [
+    {
+      "motion": "data/animation/motions/ambient/stars-wheel.json",
+      "seconds": 2.5,
+      "transition": "flow",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/aurora-ripples.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/elements/water-swirls.json",
+      "transition": "blend",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/sparkles-shimmer.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/ambient/clouds-race.json",
+      "transition": "settle"
+    }
+  ],
+  "template": "data/animation/_templates/video-minimax.txt",
+  "notes": "Scene in motion, built only from reusable pieces: a scene motion, the hero's element and ambient world effects."
+}

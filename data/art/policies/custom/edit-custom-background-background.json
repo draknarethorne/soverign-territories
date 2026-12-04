@@ -1,0 +1,13 @@
+{
+  "id": "edit-custom-background-background",
+  "kind": "custom-policy",
+  "name": "Background Custom: background",
+  "target": "background",
+  "mode": "replace",
+  "compatibleStages": [
+    "edit"
+  ],
+  "extends": "data/art/backgrounds/studio/light-grey-seamless.json",
+  "description": "{{BASE}}, with a soft, darker grey vignette toward the edges",
+  "negatives": []
+}

@@ -305,7 +305,7 @@ echo    prompts.cmd [filters]           regenerate prompts from data\art (all, o
 echo    videoprompts.cmd [card.json]    regenerate video prompts from data\animation cards
 echo    scaffold-angels.cmd [SLUG]  write the standard card set for the named angels; --coverage reports library use
 echo    scaffold-generic.cmd [female^|male^|all] [--check^|--apply]  preview missing generic cards; --check verifies coverage, --apply adds only missing cards
-echo    scaffold-edit.cmd [--group GROUP] [--summary] [--check ^| --apply]  preview, check or add missing Edit recipes and placeholders without overwriting existing files
+echo    scaffold-edit.cmd [--group GROUP] [--summary] [--check ^| --apply]  preview, check or add missing Edit recipes and custom policies without overwriting existing files
 echo    scaffold-edit.cmd --align [--group GROUP] [--summary] [--check ^| --apply]  preview, check or align standard existing recipes; preserves curated custom examples and legacy alternatives
 echo    scaffold-sister.cmd SLUG        write a sister's studio kit cards
 echo    scaffold-characters.cmd         write the character scenes (angels: Lineup, duty, quiet, domain, celebration; sisters: domain, craft, celebration) from scene-recipes.json

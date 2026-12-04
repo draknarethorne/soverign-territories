@@ -5,6 +5,8 @@ Denoise ~0.9.
 ----------------------------------------------------------------
 prompt:
 
+Keep the original face, expression and makeup.
+
 Pose: Keep the same overall pose, body position and angle of the incoming image; adapt any visible hands as needed to remove held objects.
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
@@ -25,8 +27,6 @@ Hair: honey-blonde hair with rich chestnut-brown lowlights, hand-painted soft mo
 Bust: visually full and enlarged, firm bust with a gently rounded, softly proportioned shape and fine, delicate natural detail, lifted high and pressed toward the centre line; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; pointed and aroused nipples; perky nipples; realistic skin texture and natural, anatomically accurate detail.
 Eyes: deep forest-emerald irises with radiating sage striations and a dark pine limbal ring.
 Skin: warm sun-kissed golden-olive tan complexion, evenly tanned.
-
-Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
 negative prompt:

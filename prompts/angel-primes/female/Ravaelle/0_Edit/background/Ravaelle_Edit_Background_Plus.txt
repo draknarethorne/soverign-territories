@@ -5,6 +5,8 @@ Denoise ~0.9.
 ----------------------------------------------------------------
 prompt:
 
+Keep the original face, expression and makeup.
+
 Pose: Keep the same overall pose, body position and angle of the incoming image; adapt any visible hands as needed to remove held objects.
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
@@ -25,8 +27,6 @@ Hair: pale silver-blonde hair with a soft pearl sheen, fine and flowing.
 Eyes: soft aqua-teal irises with radiating pearl-white striations and a pale seafoam limbal ring.
 Skin: fair cool-neutral complexion with a faint pearl undertone, evenly toned and smooth.
 Body: soft, curvy, gently rounded build of medium height; warm and approachable; soft waist with a gentle taper; very large and full, soft and generous bust, firmly supported and lifted, with broad natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; pointy and perky nipples;realistic skin texture and natural, anatomically accurate detail; soft, rounded, graceful arms; full, shapely feminine hips, gently curved; pelvic area has proper shadowing and shading, detailed anatomy; smooth, shapely legs with softly rounded thighs
-
-Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
 negative prompt:

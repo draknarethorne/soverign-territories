@@ -5,6 +5,8 @@ Denoise ~0.9.
 ----------------------------------------------------------------
 prompt:
 
+Keep the original face, expression and makeup.
+
 Pose: Keep the same overall pose, body position and angle of the incoming image; adapt any visible hands as needed to remove held objects.
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
@@ -25,8 +27,6 @@ Hair: dark green-black hair with a faint venom-green sheen.
 Chest: lean, sinewy, sharply cut chest.
 Eyes: acid yellow-green irises with faint violet striations and a blackened limbal ring.
 Skin: pale olive complexion with a cool undertone, evenly toned.
-
-Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
 negative prompt:

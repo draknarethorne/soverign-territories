@@ -10,24 +10,24 @@
   "keyDetails": ["eyes", "skin"],
   "components": {
     "edit_task": "data/art/edits/deluxe/task-custom.json",
-    "custom_edit_task": "data/art/policies/custom/deluxe-custom-edit-task.json",
+    "custom_edit_task": "data/art/policies/custom/female-edit-custom-deluxe-edit-task.json",
     "likeness": "data/art/reference/appearance/preserve-face-shape.json",
     "hair_policy": "data/art/edits/policies/hair-preserve.json",
-    "custom_hair_policy": "data/art/policies/custom/deluxe-custom-hair-policy.json",
+    "custom_hair_policy": "data/art/policies/custom/female-edit-custom-deluxe-hair-policy.json",
     "body": "{{FIGURE}}",
-    "custom_body": "data/art/policies/custom/background-custom-body.json",
+    "custom_body": "data/art/policies/custom/female-edit-custom-background-body.json",
     "legs_feet": "data/art/wardrobe/footwear/heels/simple-high-heels.json",
-    "custom_wearing": "data/art/policies/custom/deluxe-custom-wearing.json",
+    "custom_wearing": "data/art/policies/custom/female-edit-custom-deluxe-wearing.json",
     "view": "data/art/studio/views/body/deluxe-seated-upright.json",
-    "custom_view": "data/art/policies/custom/deluxe-custom-view.json",
+    "custom_view": "data/art/policies/custom/female-edit-custom-deluxe-view.json",
     "camera": "data/art/edits/policies/framing-full-length.json",
     "background": "data/art/backgrounds/modern/bedroom-source-informed.json",
-    "custom_background": "data/art/policies/custom/deluxe-custom-background.json",
+    "custom_background": "data/art/policies/custom/female-edit-custom-deluxe-background.json",
     "lighting": "data/art/studio/lighting/source-informed-bedroom.json",
-    "custom_lighting": "data/art/policies/custom/deluxe-custom-lighting.json",
+    "custom_lighting": "data/art/policies/custom/female-edit-custom-deluxe-lighting.json",
     "photo_style": "data/art/studio/photography/beauty-85mm.json",
     "result": "data/art/edits/deluxe/result-seated.json",
-    "custom_result": "data/art/policies/custom/deluxe-custom-result.json"
+    "custom_result": "data/art/policies/custom/female-edit-custom-deluxe-result.json"
   },
   "notes": "Illustrative Deluxe Seated transformation: replaces the bedroom with a hotel suite and the hair styling, adds lamp light, crossed ankles with knees toward the camera, and a satin wrap dress, and reuses the shared body example. Input is a selected original or chosen render; output is synthetic and never identity-core evidence."
 }

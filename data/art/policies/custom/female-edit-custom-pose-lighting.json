@@ -1,0 +1,10 @@
+{
+  "id": "female-edit-custom-pose-lighting",
+  "kind": "custom-policy",
+  "name": "Pose Custom: lighting",
+  "target": "lighting",
+  "mode": "replace",
+  "compatibleStages": ["edit", "alpha", "pose", "head", "hair", "motion", "armor", "clothing", "showcase", "scene", "polish", "final"],
+  "description": "Soft dusk ambient light with a warm key light from the front-right that matches the terrace setting.",
+  "negatives": ["studio flash look"]
+}

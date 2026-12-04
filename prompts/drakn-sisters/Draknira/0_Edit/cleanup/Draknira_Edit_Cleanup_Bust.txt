@@ -5,6 +5,8 @@ Denoise ~0.9.
 ----------------------------------------------------------------
 prompt:
 
+Keep the original face, expression and makeup.
+
 Pose: Keep the same overall pose, body position and angle of the incoming image; adapt any visible hands as needed to remove held objects.
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure; preserve expression and eye color.
@@ -16,7 +18,7 @@ Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of fie
 Edit the incoming image: Remove logos, icons and overlays. Remove props and non-jewelry accessories such as purses, cups and glasses, including items held in the hands. Crop top and bottom borders that are not part of the background; extend the existing scenery as needed.
 
 Result:
-The subject is wearing nothing but bare skin with natural, realistic, detailed anatomy; nipples firm, perky and aroused; body rendered naturally as a real body would look; completely bare natural skin. Hands free of held items; the person is free of purses and non-jewelry accessories. Retain existing jewelry.
+Hands free of held items; the person is free of purses and non-jewelry accessories. Retain existing jewelry.
 
 Wearing: Keep the existing outfit, preserving its fabric, colors and coverage.
 
@@ -25,7 +27,6 @@ Bust: kinetically full, aroused nipples, noticeably enlarged bust with a high, s
 Skin: Keep the incoming skin tone and tan.
 
 Hair: Keep the incoming hairstyle, hair length, texture and color.
-Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
 negative prompt:

@@ -1,9 +1,0 @@
-{
-  "id": "edit-policy-full-custom-edit-task",
-  "kind": "custom-policy",
-  "name": "Full Custom: edit task",
-  "target": "edit_task",
-  "mode": "append",
-  "compatibleStages": ["edit"],
-  "description": "Continue visible floor and nearby scenery naturally into the extended frame."
-}

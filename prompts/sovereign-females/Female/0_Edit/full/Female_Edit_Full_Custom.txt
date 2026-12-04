@@ -5,6 +5,8 @@ Denoise ~1.0.
 ----------------------------------------------------------------
 prompt:
 
+Keep the original face and expression; makeup may be refined.
+
 Pose: Keep the same overall body posture and camera angle, with hands positioned naturally for the selected result.
 Rest her weight on one leg with the other knee softly bent.
 
@@ -38,7 +40,6 @@ Body: Preserve visible body proportions and muscle definition, keeping the sourc
 Eyes: Both eyes matched and symmetrical, wide open with crisp catchlights and natural lashes.
 Add fine black eyeliner along the upper lids with a subtle wing.
 Gaze: eyes to camera.
-Keep the original face and expression; makeup may be refined.
 
 ----------------------------------------------------------------
 negative prompt:

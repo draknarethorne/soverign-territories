@@ -5,6 +5,8 @@ Denoise ~1.0.
 ----------------------------------------------------------------
 prompt:
 
+Keep the original face, expression and makeup.
+
 Pose: Keep the existing pose, hand positions and camera angle unchanged.
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
@@ -27,8 +29,6 @@ Hair: light ash-brown hair with soft champagne lights.
 Chest: defined, naturally muscular chest and core, toned and healthy.
 Eyes: clear steel-grey irises with faint soft-gold striations and a pale champagne limbal ring.
 Skin: fair warm-neutral complexion, evenly toned.
-
-Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
 negative prompt:

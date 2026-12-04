@@ -5,6 +5,8 @@ Denoise ~0.9.
 ----------------------------------------------------------------
 prompt:
 
+Keep the original face, expression and makeup.
+
 Pose: Keep the same overall pose, body position and angle of the incoming image; adapt any visible hands as needed to remove held objects.
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
@@ -25,8 +27,6 @@ Hair: dark auburn-black hair with ember-red lights.
 Eyes: molten orange-amber irises with faint ember striations and a dark charcoal limbal ring.
 Skin: deep bronzed warm complexion, evenly toned.
 Body: heavily muscled, broad warrior build; massive, heavily muscled chest; thick, heavily muscled arms; solid, tapering waist; thick, powerful legs
-
-Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
 negative prompt:

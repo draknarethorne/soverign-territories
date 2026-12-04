@@ -5,6 +5,8 @@ Denoise ~1.0.
 ----------------------------------------------------------------
 prompt:
 
+Keep the original face, expression and makeup.
+
 Pose: Keep the existing pose, hand positions and camera angle unchanged.
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
@@ -27,8 +29,6 @@ Hair: deep dark burgundy-black hair with a rich red tint and cool espresso depth
 Eyes: acid lime-emerald irises with radiating toxic magenta striations and a blackened moss limbal ring.
 Skin: pale olive complexion with a faint cool-grey cast, evenly toned, smooth and blemish-free.
 Body: compact, wiry dark-elven build; predatory poise with clinical, measured precision; flat, tightly controlled midriff; narrow waistline tapering cleanly into the hips; enlarged and very full, generous bust with a heavy, rounded shape and a pronounced inner swell, generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high;  large and pointy nipples; realistic skin texture and natural, anatomically accurate detail; slender, wiry arms with defined tendon lines at the wrists; steady, precise hands; shapely feminine hips, gently curved, narrow and agile; pelvic area has proper shadowing and shading, detailed anatomy; very long, wiry legs with slender calves
-
-Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
 negative prompt:

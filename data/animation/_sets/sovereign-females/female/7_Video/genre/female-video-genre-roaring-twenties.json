@@ -1,0 +1,31 @@
+{
+  "animId": "female-video-genre-roaring-twenties",
+  "kind": "animation",
+  "name": "HeroShot",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "source": {
+    "artCard": "data/art/_sets/sovereign-females/female/5_Scenes/genre/female-scene-genre-roaring-twenties.json",
+    "image": "Female_Qwen_Scene_Genre_RoaringTwenties_00001_.png"
+  },
+  "look": "data/animation/looks/cinematic-photoreal.json",
+  "camera": "data/animation/cameras/orbit-reveal.json",
+  "audio": "a lively 1920s jazz band; no speech",
+  "world": "The set is alive around {{him}}: the atmosphere drifts through the light and a wind machine stirs {{her}} hair and costume.",
+  "actions": [
+    {
+      "motion": "data/animation/motions/body/slow-turn.json",
+      "transition": "flow",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/sparkles-shimmer.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/candid/break-pose-laugh.json",
+      "transition": "settle"
+    }
+  ],
+  "template": "data/animation/_templates/video-minimax.txt",
+  "notes": "Model Portfolio scene in motion, built only from reusable pieces; not canon."
+}

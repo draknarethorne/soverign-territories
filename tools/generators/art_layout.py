@@ -380,7 +380,21 @@ def card_dirs(card, group, root=None):
     return dirs_for(stage_folder(card["stage"]), fam)
 
 
-def video_family(source_output):
-    """Video prompts mirror the family of the picture they animate (the golden pose becomes 'poses')."""
-    stage, fam = parse_dirs(split_output(source_output)[3])
-    return fam or [stage]
+def pascal(kebab):
+    """'key-art-poster' -> 'KeyArtPoster': a source file name part as it appears in prompt and workflow names."""
+    return "".join(token[:1].upper() + token[1:] for token in kebab.split("-") if token)
+
+
+def video_card(art_card, suffix=None):
+    """Where the video of an art card lives (repo-relative data/animation/_sets path), mirroring the card's own source folder:
+    the same <group>/[<division>/]<slug>/, then 7_Video/<its 5_Scenes family> ('poses' for an Alpha pose, the folder for anything else),
+    named <slug>-video-<what it animates>[-<suffix>].json. A suffix tells apart several videos of one picture."""
+    parts = pathlib.PurePosixPath(art_card).parts
+    group, division, slug, dirs, file = split_under(parts[parts.index("_sets") + 1:])
+    stage, rest = (dirs[0], dirs[1:]) if dirs else ("", [])
+    fam = rest if stage == "5_Scenes" else ["poses"] if stage == "1_Alpha" else [stage] if stage else []
+    stem = pathlib.PurePosixPath(file).stem
+    tail = stem[len(slug) + 1:] if stem.startswith(slug + "-") else stem
+    tail = tail.split("-", 1)[1] if "-" in tail else tail  # drop the art stage word (scene, alpha, brand ...)
+    name = f"{slug}-video-{tail}" + (f"-{suffix}" if suffix else "")
+    return "/".join(["data/animation/_sets", group, *([division] if division else []), slug, "7_Video", *fam, name + ".json"])

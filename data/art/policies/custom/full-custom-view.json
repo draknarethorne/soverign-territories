@@ -1,9 +1,0 @@
-{
-  "id": "edit-policy-full-custom-view",
-  "kind": "custom-policy",
-  "name": "Full Custom: view",
-  "target": "view",
-  "compatibleStages": ["edit"],
-  "description": "Rest her weight on one leg with the other knee softly bent.",
-  "negatives": ["locked knees"]
-}

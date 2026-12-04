@@ -5,6 +5,8 @@ Denoise ~0.95.
 ----------------------------------------------------------------
 prompt:
 
+Keep the original face, expression and makeup.
+
 Pose: Keep the same overall pose, body position and angle of the incoming image; adapt any visible hands as needed to remove held objects.
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
@@ -27,8 +29,6 @@ Hair: jet-black hair with a cold gloss.
 Eyes: dark crimson irises with faint ember striations and a black limbal ring.
 Skin: pale cool alabaster complexion, evenly toned.
 Body: tall, commanding, perfectly proportioned build; striking beauty and menace; broad, defined, sculpted chest; long, strong, sculpted arms; trim, tapering waist; long, strong, elegant legs
-
-Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
 negative prompt:

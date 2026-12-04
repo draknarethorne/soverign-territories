@@ -5,6 +5,8 @@ Denoise {{DENOISE}}.
 ----------------------------------------------------------------
 prompt:
 
+?{{FACE_POLICY}}
+
 Pose: {{VIEW}}
 ?{{CUSTOM_VIEW}}
 ?Gesture: {{GESTURE}}
@@ -44,7 +46,6 @@ Result:
 ?{{CUSTOM_EYE_DETAIL}}
 ?Gaze: {{GAZE}}
 ?Expression: {{EXPRESSION}}
-?{{FACE_POLICY}}
 
 ----------------------------------------------------------------
 negative prompt:

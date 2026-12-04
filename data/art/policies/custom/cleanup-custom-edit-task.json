@@ -1,9 +1,0 @@
-{
-  "id": "edit-policy-cleanup-custom-edit-task",
-  "kind": "custom-policy",
-  "name": "Cleanup Custom: edit task",
-  "target": "edit_task",
-  "mode": "append",
-  "compatibleStages": ["edit"],
-  "description": "Keep the preserved scenery coherent where distractions are cleaned away."
-}

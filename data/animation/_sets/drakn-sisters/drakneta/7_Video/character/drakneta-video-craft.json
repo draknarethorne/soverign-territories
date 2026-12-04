@@ -1,0 +1,38 @@
+{
+  "animId": "drakneta-video-craft",
+  "kind": "animation",
+  "name": "CraftMotion",
+  "heroArt": "data/art/heroes/drakn-sisters/drakneta-thorne.json",
+  "source": {
+    "artCard": "data/art/_sets/drakn-sisters/drakneta/5_Scenes/character/drakneta-scene-craft.json",
+    "image": "Drakneta_Qwen_Scene_Craft_00001_.png"
+  },
+  "look": "data/animation/looks/card-art.json",
+  "actions": [
+    {
+      "motion": "data/animation/motions/magic/ambient-awaken.json",
+      "seconds": 2.5,
+      "transition": "flow",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/embers-rise.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/elements/lightning-crackles.json",
+      "transition": "blend",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/sparkles-shimmer.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/magic/eyes-glow.json",
+      "transition": "settle"
+    }
+  ],
+  "template": "data/animation/_templates/video-minimax.txt",
+  "notes": "Scene in motion, built only from reusable pieces: a scene motion, the hero's element and ambient world effects."
+}

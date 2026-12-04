@@ -1,9 +1,0 @@
-{
-  "id": "edit-policy-enhance-custom-background",
-  "kind": "custom-policy",
-  "name": "Enhance Custom: background",
-  "target": "background",
-  "mode": "append",
-  "compatibleStages": ["edit"],
-  "description": "Maintain the source scenery's perspective and gently balance its contrast."
-}

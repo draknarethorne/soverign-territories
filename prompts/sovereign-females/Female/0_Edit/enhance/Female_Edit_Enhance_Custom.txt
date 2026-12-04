@@ -5,6 +5,8 @@ Denoise ~1.0.
 ----------------------------------------------------------------
 prompt:
 
+Keep the original face and expression; makeup may be refined.
+
 Pose: Keep the same overall body posture and camera angle, with hands positioned naturally for the selected result.
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
@@ -34,7 +36,6 @@ Body: Use a softly athletic silhouette with gently defined shoulders and a balan
 
 Eyes: Both eyes matched and symmetrical, wide open with crisp catchlights and natural lashes.
 Add fine black eyeliner along the upper lids with a subtle wing.
-Keep the original face and expression; makeup may be refined.
 
 ----------------------------------------------------------------
 negative prompt:

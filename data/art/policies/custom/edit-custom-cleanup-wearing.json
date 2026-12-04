@@ -1,0 +1,13 @@
+{
+  "id": "edit-custom-cleanup-wearing",
+  "kind": "custom-policy",
+  "name": "Cleanup Custom: wearing",
+  "target": "wearing",
+  "mode": "replace",
+  "compatibleStages": [
+    "edit"
+  ],
+  "extends": "data/art/wardrobe/swimwear/base/edit/bare-skin-study.json",
+  "description": "{{BASE}}",
+  "negatives": []
+}

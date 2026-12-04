@@ -1,0 +1,13 @@
+{
+  "id": "edit-custom-pose-result",
+  "kind": "custom-policy",
+  "name": "Pose Custom: result",
+  "target": "result",
+  "mode": "replace",
+  "compatibleStages": [
+    "edit"
+  ],
+  "extends": "data/art/edits/policies/result-reference-audition.json",
+  "description": "{{BASE}}",
+  "negatives": []
+}

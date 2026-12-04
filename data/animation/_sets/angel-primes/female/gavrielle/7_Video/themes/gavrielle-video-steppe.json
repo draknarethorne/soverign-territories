@@ -1,0 +1,38 @@
+{
+  "animId": "gavrielle-video-steppe",
+  "kind": "animation",
+  "name": "SteppeMotion",
+  "heroArt": "data/art/heroes/angel-primes/female/gavrielle.json",
+  "source": {
+    "artCard": "data/art/_sets/angel-primes/female/gavrielle/5_Scenes/themes/gavrielle-scene-steppe.json",
+    "image": "Gavrielle_Qwen_Scene_Steppe_00001_.png"
+  },
+  "look": "data/animation/looks/card-art.json",
+  "actions": [
+    {
+      "motion": "data/animation/motions/ambient/clouds-race.json",
+      "seconds": 2.5,
+      "transition": "flow",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/banners-ripple.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/elements/winds-stream.json",
+      "transition": "blend",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/sparkles-shimmer.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/ambient/clouds-race.json",
+      "transition": "settle"
+    }
+  ],
+  "template": "data/animation/_templates/video-minimax.txt",
+  "notes": "Scene in motion, built only from reusable pieces: a scene motion, the hero's element and ambient world effects."
+}

@@ -1,9 +1,0 @@
-{
-  "id": "edit-policy-background-custom-result",
-  "kind": "custom-policy",
-  "name": "Background Custom: result",
-  "target": "result",
-  "compatibleStages": ["edit", "alpha", "pose", "head", "hair", "motion", "armor", "clothing", "showcase", "scene", "polish", "final"],
-  "description": "Let the notebook rest naturally at waist height with both hands visible.",
-  "negatives": ["visible food", "hats"]
-}

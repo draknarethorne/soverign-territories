@@ -22,10 +22,10 @@
     "likeness": "data/art/reference/appearance/preserve-features.json",
     "wearing": "data/art/reference/wardrobe/existing-outfit.json",
     "face_policy": "data/art/reference/appearance/preserve-face-expression-makeup.json",
-    "custom_background": "data/art/policies/custom/edit-cleanup-background-placeholder.json",
-    "custom_edit_task": "data/art/policies/custom/edit-cleanup-edit-task-placeholder.json",
-    "custom_result": "data/art/policies/custom/edit-cleanup-result-placeholder.json",
-    "custom_wearing": "data/art/policies/custom/edit-cleanup-wearing-placeholder.json"
+    "custom_background": "data/art/policies/custom/edit-custom-cleanup-background.json",
+    "custom_edit_task": "data/art/policies/custom/edit-custom-cleanup-edit-task.json",
+    "custom_result": "data/art/policies/custom/edit-custom-cleanup-result.json",
+    "custom_wearing": "data/art/policies/custom/edit-custom-cleanup-wearing.json"
   },
   "notes": "Scaffolded Edit recipe; visual acceptance remains open."
 }

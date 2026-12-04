@@ -1,0 +1,13 @@
+{
+  "id": "edit-custom-enhance-edit-task",
+  "kind": "custom-policy",
+  "name": "Enhance Custom: edit task",
+  "target": "edit_task",
+  "mode": "replace",
+  "compatibleStages": [
+    "edit"
+  ],
+  "extends": "data/art/edits/enhance/source-outfit.json",
+  "description": "{{BASE}}",
+  "negatives": []
+}

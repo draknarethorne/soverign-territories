@@ -1,0 +1,30 @@
+{
+  "animId": "vexiel-video-modern-street",
+  "kind": "animation",
+  "name": "CandidMoment",
+  "heroArt": "data/art/heroes/angel-primes/male/vexiel.json",
+  "source": {
+    "artCard": "data/art/_sets/angel-primes/male/vexiel/5_Scenes/modern/vexiel-scene-modern-street.json",
+    "image": "Vexiel_Qwen_Scene_Modern_Street_00001_.png"
+  },
+  "look": "data/animation/looks/cinematic-photoreal.json",
+  "camera": "data/animation/cameras/follow-pan.json",
+  "world": "The setting is alive around {{him}}: light shifts through the air and {{her}} hair and clothing move with every gesture.",
+  "actions": [
+    {
+      "motion": "data/animation/motions/candid/hair-toss.json",
+      "transition": "flow",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/birds-cross.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/candid/break-pose-laugh.json",
+      "transition": "settle"
+    }
+  ],
+  "template": "data/animation/_templates/video-minimax.txt",
+  "notes": "Scene in motion, built only from reusable pieces: a scene motion, the hero's element and ambient world effects."
+}

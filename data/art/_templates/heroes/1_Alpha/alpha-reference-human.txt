@@ -5,6 +5,8 @@ Denoise {{DENOISE}}.
 ----------------------------------------------------------------
 prompt:
 
+?{{FACE_POLICY}}
+
 Pose: {{VIEW}}
 ?Gesture: {{GESTURE}}
 
@@ -29,7 +31,6 @@ Likeness: {{LIKENESS}}
 ?Eyes: {{EYE_DETAIL}}
 ?Gaze: {{GAZE}}
 ?Expression: {{EXPRESSION}}
-?{{FACE_POLICY}}
 
 Background: {{BACKGROUND}}
 Lighting: {{LIGHTING}}

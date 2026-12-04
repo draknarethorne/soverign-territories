@@ -5,6 +5,8 @@ Denoise ~1.0.
 ----------------------------------------------------------------
 prompt:
 
+Keep the original face, expression and makeup.
+
 Pose: Keep the existing pose, hand positions and camera angle unchanged.
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
@@ -27,8 +29,6 @@ Hair: chestnut-brown hair with a faint green-bronze sheen.
 Eyes: warm hazel-green irises with faint golden striations and a dark moss limbal ring.
 Skin: warm tan complexion, evenly toned.
 Body: big, broad, powerfully built; bear-strong and solid; broad, thick, powerful chest; thick, heavily muscled arms; solid, thick waist; thick, strong legs
-
-Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
 negative prompt:

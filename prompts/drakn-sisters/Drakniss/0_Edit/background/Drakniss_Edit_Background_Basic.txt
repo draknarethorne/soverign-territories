@@ -5,6 +5,8 @@ Denoise ~0.9.
 ----------------------------------------------------------------
 prompt:
 
+Keep the original face, expression and makeup.
+
 Pose: Keep the same overall pose, body position and angle of the incoming image; adapt any visible hands as needed to remove held objects.
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
@@ -25,8 +27,6 @@ Hair: pale luminous champagne-gold blonde hair, soft and sultry with a gentle ra
 Bust: very full, large and ample bust with a generous, softly rounded shape and a heavy natural swell, generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; pointed and perky nipples aroused; realistic skin texture and natural, anatomically accurate detail.
 Eyes: radiant topaz-gold irises with radiating solar champagne striations and a warm bronze limbal ring.
 Skin: warm radiant fair-golden tan complexion, evenly tanned.
-
-Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
 negative prompt:

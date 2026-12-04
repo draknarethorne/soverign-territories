@@ -1,0 +1,31 @@
+{
+  "animId": "female-video-nightlife-candlelit-dinner",
+  "kind": "animation",
+  "name": "CandidMoment",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "source": {
+    "artCard": "data/art/_sets/sovereign-females/female/5_Scenes/nightlife/female-scene-nightlife-candlelit-dinner.json",
+    "image": "Female_Qwen_Scene_Nightlife_CandlelitDinner_00001_.png"
+  },
+  "look": "data/animation/looks/cinematic-photoreal.json",
+  "camera": "data/animation/cameras/push-in-follow.json",
+  "audio": "a soft jazz trio and quiet restaurant murmur; no speech",
+  "world": "The night is alive around {{him}}: warm light flickers, the room glows and {{her}} hair and dress move softly.",
+  "actions": [
+    {
+      "motion": "data/animation/motions/candid/break-pose-laugh.json",
+      "transition": "flow",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/candle-flicker.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/candid/raise-a-toast.json",
+      "transition": "settle"
+    }
+  ],
+  "template": "data/animation/_templates/video-minimax.txt",
+  "notes": "Model Portfolio scene in motion, built only from reusable pieces; not canon."
+}

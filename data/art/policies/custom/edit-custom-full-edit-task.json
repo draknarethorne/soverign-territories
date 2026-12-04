@@ -1,0 +1,13 @@
+{
+  "id": "edit-custom-full-edit-task",
+  "kind": "custom-policy",
+  "name": "Full Custom: edit task",
+  "target": "edit_task",
+  "mode": "replace",
+  "compatibleStages": [
+    "edit"
+  ],
+  "extends": "data/art/edits/full/source-extension.json",
+  "description": "{{BASE}}",
+  "negatives": []
+}

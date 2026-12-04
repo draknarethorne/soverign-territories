@@ -524,6 +524,19 @@ def tokens_for_dragon(dragon):
 
 
 _COMPONENT_META_KEYS = {"id", "kind", "name", "compatibleStages", "sourceVariant", "status", "notes", "mood", "element", "tags", "backgroundRealm", "target", "mode"}
+_CUSTOM_POLICY_CONTENT = {"description", "negatives"}
+
+
+def custom_policy_problems(policy):
+    """Problems with a resolved custom policy. Through `extends` it may reuse another
+    piece's description and negatives, but no other content field it could not emit."""
+    problems = []
+    extra = sorted(set(policy) - _COMPONENT_META_KEYS - _CUSTOM_POLICY_CONTENT)
+    if extra:
+        problems.append(f"custom policy can only use description and negatives, but it has {', '.join(extra)}")
+    if policy.get("mode") == "replace" and not str(policy.get("description", "")).strip():
+        problems.append("replacement policy needs a nonempty description (its own or inherited)")
+    return problems
 
 
 # A motion's own default gaze/expression are stored under these names so the
@@ -738,6 +751,8 @@ def attach_custom_policy_lines(template, card, card_path):
                 sys.exit(f"ERROR: {card_path}: {ref} has an invalid custom policy mode")
             if policy.get("mode") == "replace" and not policy.get("description", "").strip():
                 sys.exit(f"ERROR: {card_path}: replacement policy {ref} needs a nonempty description")
+            for problem in custom_policy_problems(policy):
+                sys.exit(f"ERROR: {card_path}: {ref}: {problem}")
             if policy.get("mode") == "replace":
                 anchor = anchors.get(target, target)
                 if anchor in replacements:

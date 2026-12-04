@@ -1,0 +1,38 @@
+{
+  "animId": "nyxene-video-christmas",
+  "kind": "animation",
+  "name": "ChristmasMotion",
+  "heroArt": "data/art/heroes/angel-primes/female/nyxene.json",
+  "source": {
+    "artCard": "data/art/_sets/angel-primes/female/nyxene/5_Scenes/themes/nyxene-scene-christmas.json",
+    "image": "Nyxene_Qwen_Scene_Christmas_00001_.png"
+  },
+  "look": "data/animation/looks/card-art.json",
+  "actions": [
+    {
+      "motion": "data/animation/motions/themes/christmas/tree-lights-twinkle.json",
+      "seconds": 2.5,
+      "transition": "flow",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/snow-falls.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/elements/shadow-rolls.json",
+      "transition": "blend",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/sparkles-shimmer.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/ambient/clouds-race.json",
+      "transition": "settle"
+    }
+  ],
+  "template": "data/animation/_templates/video-minimax.txt",
+  "notes": "Scene in motion, built only from reusable pieces: a scene motion, the hero's element and ambient world effects."
+}

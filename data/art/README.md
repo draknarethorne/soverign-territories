@@ -117,8 +117,11 @@ reuses the *same* body, skin, hair and eyeliner policies without changing the
 shared Female identity. Both are examples for visual review, not accepted looks.
 Cleanup, Deluxe, Enhance, Full and Pose each have a matching `*-custom.json`
 assembly beside their base Edit assembly. Their workflow-specific examples
-are the `<workflow>-custom-*.json` pieces, and they reuse the shared body,
-hair-color and eyeliner pieces where compatible with the base text.
+are the `female-edit-custom-<workflow>-*.json` pieces (video examples are
+`female-video-custom-*.json`), and they reuse the shared body,
+hair-color and eyeliner pieces where compatible with the base text. The
+shared `edit-custom-<workflow>-<target>.json` policies are selected by every
+hero's `*-custom` Edit assembly instead.
 
 To share an instruction across characters or workflows, select the same path
 in each desired assembly. It only affects assemblies that select it; editing a
@@ -128,7 +131,7 @@ separate piece for character-specific wording. For example:
 ```json
 {
   "components": {
-    "custom_body": "data/art/policies/custom/background-custom-body.json"
+    "custom_body": "data/art/policies/custom/female-edit-custom-background-body.json"
   }
 }
 ```
@@ -145,6 +148,28 @@ negatives can still contradict it. Select or revise the relevant base pieces,
 palette overrides and negative choices deliberately; no automatic semantic
 conflict resolution or identity mutation is implied.
 
+A custom policy may `extends` an existing piece to reuse its text instead of
+rewriting it. It keeps its own `kind`, `target`, `mode` and `compatibleStages`
+(`target` and `compatibleStages` must be set in the policy itself); it inherits the base `description`
+unless it supplies one, in which `{{BASE}}` or a leading `+` adds to the base
+text, and its `negatives` are appended to the base's. `includes` is not
+allowed, and the resolved piece may contribute only `description` and
+`negatives`, so a base with other prompt fields (for example `pose`) is
+rejected. For example, to replace an Edit task with an extended existing one:
+
+```json
+{
+  "id": "edit-custom-cleanup-edit-task",
+  "kind": "custom-policy",
+  "target": "edit_task",
+  "mode": "replace",
+  "compatibleStages": ["edit"],
+  "extends": "data/art/edits/policies/clear-props-and-extras.json",
+  "description": "{{BASE}}; also remove the watermark",
+  "negatives": ["watermark"]
+}
+```
+
 The ordered Edit shell already has explicit positions for the original eight
 custom slots. Otherwise the generator inserts the policy immediately after
 the single matching token in the positive prompt; its negatives go at the
@@ -155,7 +180,7 @@ intent, the assembly can explicitly map it:
 {
   "customAnchors": {"body": "figure"},
   "components": {
-    "custom_body": "data/art/policies/custom/background-custom-body.json"
+    "custom_body": "data/art/policies/custom/female-edit-custom-background-body.json"
   }
 }
 ```
@@ -198,7 +223,7 @@ the selected template and generated prompt rather than assuming a slot exists
 or has the same meaning in every phase. Additive and replacement instructions
 are not proof that a model will follow them.
 
-The [video example](../animation/_sets/sovereign-females/female/female-anim-custom-example.json)
+The [video example](../animation/_sets/sovereign-females/female/7_Video/poses/female-video-prime-custom.json)
 selects `customPolicies` by target, with an optional `customAnchors` mapping,
 using the same shared piece format and `compatibleStages: ["video"]`. Current
 MiniMax graphs expose only a positive prompt: video custom policies with
@@ -211,8 +236,8 @@ every additive still-policy instruction into video text.
 
 ```json
 "customPolicies": {
-  "camera": "data/art/policies/custom/video-custom-camera.json",
-  "world": "data/art/policies/custom/video-custom-world.json"
+  "camera": "data/art/policies/custom/female-video-custom-camera.json",
+  "world": "data/art/policies/custom/female-video-custom-world.json"
 }
 ```
 
@@ -1180,13 +1205,13 @@ The hand-authored generic Custom examples retain their explicit overrides;
 source-preserving or identity-based defaults follow each family's purpose.
 
 `bin\scaffold-edit.cmd` previews missing recipes and family/target custom
-placeholders; `--apply` creates missing files without overwriting existing
+policies (`policies/custom/edit-custom-<family>-<target>.json`); `--apply` creates missing files without overwriting existing
 ones and `--check` reports omissions. `--align` instead previews changes to
 existing standard recipes, `--align --apply` applies them, and
 `--align --check` reports pending alignment. Review the full preview before
 applying. Existing custom examples, identity JSON and output paths are not
 replaced. The male Frame alternative's contradictory clothing selection is
-corrected without changing its frame. Named Custom placeholders are shared per
+corrected without changing its frame. These Edit custom policies are shared per
 family and target, start empty in append mode, and may be edited independently.
 When an intended Custom change conflicts with defaults in multiple slots,
 replace each affected policy explicitly: for example, a held item may require

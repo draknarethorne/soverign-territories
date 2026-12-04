@@ -134,7 +134,7 @@ def run_validation(mutate):
 CARD = "data/cards/sovereign-dawn/heroes/hero-drakness-thorne.json"
 IDENT = "data/art/heroes/drakn-sisters/drakness-thorne.json"
 SCENE = "data/art/_sets/drakn-sisters/drakness/5_Scenes/signature/drakness-scene-signature.json"
-ANIM = "data/animation/_sets/drakn-sisters/drakness/drakness-anim-x-pose-kiss-toss-laugh.json"
+ANIM = "data/animation/_sets/drakn-sisters/drakness/7_Video/poses/drakness-video-prime-kiss-toss-laugh.json"
 SIB_SCENE = "data/art/_sets/drakn-sisters/draknora/5_Scenes/signature/draknora-scene-signature.json"
 CELESTIAL = "data/art/heroes/drakn-sisters/draknava/armor/celestial-plate-armor.json"
 HOLO_SCENE = "data/art/_sets/drakn-sisters/drakness/5_Scenes/signature/drakness-scene-signature-holo.json"
@@ -145,6 +145,12 @@ CASES = [
      lambda r: edit(r / ANIM, lambda d: d["actions"].append({"motion": "data/animation/motions/magic/nope.json"})), "does not exist"),
     ("animation action with an unknown transition",
      lambda r: edit(r / ANIM, lambda d: d["actions"].append({"beat": "x", "seconds": 1, "transition": "teleport"})), "transition"),
+    ("animation card pinning its prompt path instead of following its folder",
+     lambda r: edit(r / ANIM, lambda d: d.update({"output": "prompts/drakn-sisters/Drakness/7_Video/poses/Drakness_Video_X.txt"})), "have no 'output'"),
+    ("animation card left flat in the hero folder",
+     lambda r: move(r / ANIM, r / "data/animation/_sets/drakn-sisters/drakness" / pathlib.Path(ANIM).name), "must sit at"),
+    ("animation card animating another hero's picture",
+     lambda r: edit(r / ANIM, lambda d: d["source"].update({"artCard": SIB_SCENE})), "another hero folder"),
     ("art direction creeping back onto a gameplay card",
      lambda r: edit(r / CARD, lambda d: d["art"].update({"palette": {"primaryColor": "Red"}})), "palette"),
     ("card art.artIdentity pointing at the wrong file",

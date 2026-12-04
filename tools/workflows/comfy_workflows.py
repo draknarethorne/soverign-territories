@@ -3663,7 +3663,7 @@ def main(argv=None):
     s.add_argument("--orphans", action="store_true", help="instead: move workflows no prompt defines any more (renamed or removed cards) to backup; needs --match, honours -w and --hero")
     s = sub.add_parser("fork")
     common(s)
-    s.add_argument("name", help="generated workflow to copy, e.g. Drakness_MiniMax_Video_X_Pose_Laugh")
+    s.add_argument("name", help="generated workflow to copy, e.g. Drakness_MiniMax_Video_PrimeLaugh")
     s.add_argument("--as", dest="tag", required=True, help="short tag added to the new name, e.g. Hand")
     s.add_argument("--no-deploy", action="store_true", help="only create the curated copy; do not put it in the hero's home workspace")
     s.add_argument("--apply", action="store_true", help="really do it (default: preview only)")

@@ -5,6 +5,8 @@ Denoise ~1.0.
 ----------------------------------------------------------------
 prompt:
 
+Keep the face, keep exact hairstyle, keep facial expression, makeup as in the incoming image.
+
 Pose: Re-pose the person: turn the body about three-quarters away from the camera and turn the head back to look over the near shoulder toward the lens, chin slightly lowered, back straight and shoulders relaxed.
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
@@ -30,7 +32,6 @@ Body: lithe, supple dancer physique with flowing, serpentine human grace; soft, 
 
 Eyes: Both eyes matched and symmetrical, open with crisp catchlights and natural lashes.
 Expression: A subtle knowing smirk, with a slight uptick at one corner of the mouth.
-Keep the original face and makeup.
 
 ----------------------------------------------------------------
 negative prompt:

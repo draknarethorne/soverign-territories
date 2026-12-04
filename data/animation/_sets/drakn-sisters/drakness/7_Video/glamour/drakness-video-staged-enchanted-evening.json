@@ -1,0 +1,52 @@
+{
+  "animId": "drakness-video-staged-enchanted-evening",
+  "kind": "animation",
+  "name": "Awakening",
+  "heroArt": "data/art/heroes/drakn-sisters/drakness-thorne.json",
+  "source": {
+    "artCard": "data/art/_sets/drakn-sisters/drakness/5_Scenes/glamour/drakness-scene-staged-enchanted-evening.json",
+    "image": "Drakness_FireRed_Scene_Staged_EnchantedEvening_00001_.png"
+  },
+  "look": "data/animation/looks/cinematic-photoreal.json",
+  "audio": "a low, rising shimmer, a whispering chorus and a deep resonant swell, distant wingbeats, then a soft hush as the smoke settles; no speech",
+  "template": "data/animation/_templates/video-minimax.txt",
+  "notes": "Takes the plain Enchanted Evening render and adds the magic the still left out: a seductive necromancer's spell with the whole scene moving (candles, dragon, smoke) and a camera that follows.",
+  "actions": [
+    {
+      "motion": "data/animation/motions/magic/eyes-glow.json",
+      "with": [
+        {
+          "motion": "data/animation/motions/body/shift-cross-legs.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/magic/raise-hand-cast.json",
+      "seconds": 2.5,
+      "transition": "flow",
+      "with": [
+        {
+          "motion": "data/animation/motions/magic/ambient-awaken.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/magic/necromancer-sigil.json",
+      "seconds": 2.5,
+      "transition": "blend",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/companion-stirs.json"
+        },
+        {
+          "motion": "data/animation/motions/body/arch-and-sway.json"
+        }
+      ]
+    },
+    {
+      "beat": "{{She}} closes {{her}} fingers around the sigil; the light sinks into {{her}} skin and the smoke settles around {{him}} like a cloak as the candles steady and the dragon glides away into the dark.",
+      "seconds": 1,
+      "transition": "settle"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "id": "female-video-custom-world",
+  "kind": "custom-policy",
+  "name": "Custom example: video lighting",
+  "target": "world",
+  "compatibleStages": ["video"],
+  "description": "Keep the studio light steady without flicker.",
+  "negatives": []
+}

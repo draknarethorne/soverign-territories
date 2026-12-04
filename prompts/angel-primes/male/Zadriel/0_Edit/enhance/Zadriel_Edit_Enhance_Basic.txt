@@ -5,6 +5,8 @@ Denoise ~1.0.
 ----------------------------------------------------------------
 prompt:
 
+Keep the original face, expression and makeup.
+
 Pose: Keep the existing pose, hand positions and camera angle unchanged.
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
@@ -27,8 +29,6 @@ Hair: sandy dark-blond hair with cool sea-salt highlights.
 Chest: smooth, lean, lightly defined chest.
 Eyes: deep sea-teal irises with faint pale-aqua striations and a dark navy limbal ring.
 Skin: light olive-tan complexion, evenly toned.
-
-Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
 negative prompt:

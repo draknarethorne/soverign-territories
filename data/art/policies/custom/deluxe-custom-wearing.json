@@ -1,9 +1,0 @@
-{
-  "id": "edit-policy-deluxe-custom-wearing",
-  "kind": "custom-policy",
-  "name": "Deluxe Custom: wearing",
-  "target": "wearing",
-  "compatibleStages": ["edit"],
-  "description": "Dress her in a knee-length deep-emerald satin wrap dress.",
-  "negatives": ["casual t-shirt"]
-}

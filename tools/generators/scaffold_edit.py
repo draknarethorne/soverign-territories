@@ -38,12 +38,12 @@ def load(path):
 
 
 def policy_path(family, target):
-    return pathlib.Path("data/art/policies/custom") / f"edit-{family}-{target.replace('_', '-')}-placeholder.json"
+    return pathlib.Path("data/art/policies/custom") / f"edit-custom-{family}-{target.replace('_', '-')}.json"
 
 
 def policy(family, target):
     return {
-        "id": f"edit-{family}-{target.replace('_', '-')}-placeholder",
+        "id": f"edit-custom-{family}-{target.replace('_', '-')}",
         "kind": "custom-policy",
         "name": f"{family.capitalize()} Custom: {target.replace('_', ' ')}",
         "target": target,

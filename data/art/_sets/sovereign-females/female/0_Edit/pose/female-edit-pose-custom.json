@@ -10,23 +10,23 @@
   "keyDetails": ["eyes", "skin"],
   "components": {
     "edit_task": "data/art/edits/pose/source-pose.json",
-    "custom_edit_task": "data/art/policies/custom/pose-custom-edit-task.json",
+    "custom_edit_task": "data/art/policies/custom/female-edit-custom-pose-edit-task.json",
     "likeness": "data/art/reference/appearance/preserve-face-shape.json",
-    "custom_hair_policy": "data/art/policies/custom/background-custom-hair-policy.json",
+    "custom_hair_policy": "data/art/policies/custom/female-edit-custom-background-hair-policy.json",
     "body": "{{FIGURE}}",
     "view": "data/art/studio/views/body/grounded-three-quarter.json",
-    "custom_view": "data/art/policies/custom/pose-custom-view.json",
+    "custom_view": "data/art/policies/custom/female-edit-custom-pose-view.json",
     "camera": "data/art/edits/policies/framing-full-length.json",
-    "custom_camera": "data/art/policies/custom/pose-custom-camera.json",
+    "custom_camera": "data/art/policies/custom/female-edit-custom-pose-camera.json",
     "background": "data/art/reference/background/preserve-scenery.json",
-    "custom_background": "data/art/policies/custom/pose-custom-background.json",
+    "custom_background": "data/art/policies/custom/female-edit-custom-pose-background.json",
     "lighting": "data/art/studio/lighting/neutral-frontal.json",
-    "custom_lighting": "data/art/policies/custom/pose-custom-lighting.json",
+    "custom_lighting": "data/art/policies/custom/female-edit-custom-pose-lighting.json",
     "photo_style": "data/art/studio/photography/beauty-85mm.json",
     "result": "data/art/edits/policies/result-reference-audition.json",
-    "custom_result": "data/art/policies/custom/pose-custom-result.json",
+    "custom_result": "data/art/policies/custom/female-edit-custom-pose-result.json",
     "wearing": "data/art/edits/variants/adapted-source-fabric.json",
-    "custom_wearing": "data/art/policies/custom/pose-custom-wearing.json"
+    "custom_wearing": "data/art/policies/custom/female-edit-custom-pose-wearing.json"
   },
   "notes": "Illustrative Grounded Three-Quarter transformation: adds a relaxed hand-on-hip, replaces the camera with a low hip-height angle and the backdrop and lighting with a dusk terrace, and reuses the shared chestnut hair-color example. Output is synthetic and never identity-core evidence."
 }

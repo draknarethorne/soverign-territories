@@ -1,0 +1,13 @@
+{
+  "id": "edit-custom-enhance-background",
+  "kind": "custom-policy",
+  "name": "Enhance Custom: background",
+  "target": "background",
+  "mode": "replace",
+  "compatibleStages": [
+    "edit"
+  ],
+  "extends": "data/art/reference/background/preserve-scenery.json",
+  "description": "{{BASE}} Add a few green potted plants that suit the setting.",
+  "negatives": []
+}

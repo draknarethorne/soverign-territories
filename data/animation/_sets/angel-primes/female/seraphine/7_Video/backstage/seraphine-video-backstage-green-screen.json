@@ -1,0 +1,26 @@
+{
+  "animId": "seraphine-video-backstage-green-screen",
+  "kind": "animation",
+  "name": "CandidMoment",
+  "heroArt": "data/art/heroes/angel-primes/female/seraphine.json",
+  "source": {
+    "artCard": "data/art/_sets/angel-primes/female/seraphine/5_Scenes/backstage/seraphine-scene-backstage-green-screen.json",
+    "image": "Seraphine_Qwen_Scene_Backstage_GreenScreen_00001_.png"
+  },
+  "look": "data/animation/looks/cinematic-photoreal.json",
+  "camera": "data/animation/cameras/follow-pan.json",
+  "audio": "a light acoustic score with the soft hum of studio lights; no speech",
+  "world": "The production set is alive around {{him}}: the film lights hum and flicker softly, a set fan stirs {{her}} hair and costume and dust motes drift through the light beams; no magic, no other people.",
+  "actions": [
+    {
+      "motion": "data/animation/motions/candid/hold-then-cut.json",
+      "transition": "flow"
+    },
+    {
+      "motion": "data/animation/motions/candid/break-pose-laugh.json",
+      "transition": "settle"
+    }
+  ],
+  "template": "data/animation/_templates/video-minimax.txt",
+  "notes": "Behind-the-scenes moment in motion, built only from reusable pieces; not canon."
+}

@@ -5,6 +5,8 @@ Denoise ~0.95.
 ----------------------------------------------------------------
 prompt:
 
+Keep the original face, expression and makeup.
+
 Pose: Keep the same overall pose, body position and angle of the incoming image; adapt any visible hands as needed to remove held objects.
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
@@ -27,8 +29,6 @@ Hair: soft rose-gold blonde hair, silky and luminous with a gentle dawn sheen.
 Eyes: pale sky-blue irises with radiating dawn-gold striations and a soft rose-gold limbal ring.
 Skin: fair porcelain complexion with a warm rosy undertone, evenly toned and luminous.
 Body: tall, graceful, elegant build; long-limbed with a regal bearing; slim, softly defined waist; gently full, firm, perfect pointed nipples, high and softly rounded bust with an elegant, symmetrical shape and small refined natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail; long, slender, graceful arms; shapely feminine hips, gently curved; pelvic area has proper shadowing and shading, detailed anatomy; very long, slender legs with a graceful line
-
-Keep the original face, expression and makeup.
 
 ----------------------------------------------------------------
 negative prompt:

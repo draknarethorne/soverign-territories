@@ -1,9 +1,0 @@
-{
-  "id": "edit-policy-pose-custom-wearing",
-  "kind": "custom-policy",
-  "name": "Pose Custom: wearing",
-  "target": "wearing",
-  "mode": "append",
-  "compatibleStages": ["edit"],
-  "description": "Let the existing garment fit naturally around the selected pose."
-}

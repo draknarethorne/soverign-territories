@@ -5,6 +5,8 @@ Denoise ~1.0.
 ----------------------------------------------------------------
 prompt:
 
+Keep the face, keep exact hairstyle, keep facial expression, makeup as in the incoming image.
+
 Pose: Re-pose the person: turn the body about three-quarters away from the camera and turn the head back to look over the near shoulder toward the lens, chin slightly lowered, back straight and shoulders relaxed.
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
@@ -18,7 +20,7 @@ Camera: Pull the camera back to reveal the complete figure and show the feet. Ex
 Edit the incoming image: Remove logos, icons and overlays. Remove props and non-jewelry accessories such as purses, cups and glasses, including items held in the hands. Crop top and bottom borders that are not part of the background; extend the existing scenery as needed.
 
 Result:
-The subject is wearing nothing but bare skin with natural, realistic, detailed anatomy; nipples firm, perky and aroused; body rendered naturally as a real body would look; completely bare natural skin. Hands free of held items; the person is free of purses and non-jewelry accessories. Retain existing jewelry.
+Hands free of held items; the person is free of purses and non-jewelry accessories. Retain existing jewelry.
 
 Wearing: Continue the existing outfit into every newly revealed area with the same fabric, colors, pattern and cut, completing it as one coherent garment from neckline to hem and down to the shoes; do not add, remove or substitute garments.
 
@@ -30,7 +32,6 @@ Body: lithe, slender, well-proportioned build; slim waist; enlarged voluptuous b
 
 Eyes: Both eyes matched and symmetrical, open with crisp catchlights and natural lashes.
 Expression: A subtle knowing smirk, with a slight uptick at one corner of the mouth.
-Keep the original face and makeup.
 
 ----------------------------------------------------------------
 negative prompt:
