@@ -106,8 +106,8 @@ echo                                    --history-only [--dry-run ^| --check ^| 
 echo    artists-gallery.cmd [--root DIR] [--cache FILE] [--dry-run ^| --check ^| --apply]  separate Artist overview/photo review; shared small thumbnails in _reports\artists, NO matching or source changes
 echo    prepare-images.cmd --root "SANDBOX\Working" --out "Working\_reports\preparation\RUN" [--limit 28] [--dry-run ^| --apply ^| --check]  sidecar original/control/geometry/denoise/tone, larger pages and padded examples; NO source or identity changes
 echo                                    new v23 runs default to LEAN: exact-byte role reuse and recommended padding only; --storage-mode full keeps richer diagnostics; saved/interrupted modes persist. NOT FAST
-echo    originals.cmd --root DIR --only Various [--apply ^| --check]  independent framing maintenance; does not assign identities
-echo    originals.cmd --root DIR --photo-id ID --no-repoint [--dry-run ^| --apply ^| --check]  selected framing only; no native rename/cleanup, unrelated pruning or reassignment
+echo    originals.cmd --root DIR --only Various --no-headshots [--apply ^| --check]  independent framing maintenance; does not assign identities
+echo    originals.cmd --root DIR --photo-id ID --no-repoint --no-headshots [--dry-run ^| --apply ^| --check]  selected framing only; no native rename/cleanup, unrelated pruning or reassignment
 echo    preparation-history.cmd --root "SANDBOX\Working" --report "REPORT" --out "Working\_reports\preparation-history\NEW" --mode compact [--dry-run ^| --apply ^| --check]
 echo                                    compact downsizes diagnostics; collage makes labelled sheets; both retain exact originals/selected native/padded bytes once per photo. Independent new bundle, NO source PRUNE
 echo    storage-experiment.cmd --root "SOURCE\Working" --out "REPO\tmp\NEW" [--limit 24] [--dry-run ^| --apply ^| --check]  mixed 20-30 photo copied FULL/LEAN rebase, matching, publication, backup and restore; source stays read-only
@@ -239,7 +239,7 @@ echo    likeness-artists.cmd --root "SANDBOX\Working" --dry-run group --singles 
 echo                                    artist scan, junk, crop, group, folder inspection, diagnostics and index reuse the same code; artist state lives in Working\_likeness\artists
 echo                                    general state lives in Working\_likeness\general; default post-move originals stays scoped and does not retarget selected workflows
 echo    duplicates.cmd [--apply]        the same picture kept twice anywhere in the library ^(any folder, any name^)
-echo    originals.cmd --check           are the scaled copies and headshots in step with every gallery?
+echo    originals.cmd --check --no-headshots  are the non-headshot scaled copies in step?
 echo.
 echo  WORKSPACES
 echo    render-reference.cmd preview BATCH.json --root DIR --dry-run   validate exact source-bound reference/character requests offline
@@ -284,7 +284,7 @@ echo    finals.cmd ACTION "WS"          candidates and finals: status, sort ^(fi
 echo    deploy-templates.cmd / pull-templates.cmd     the ST stage templates, to and from Sovereign Territories
 echo    inputs.cmd [status ^| pull -w WS ^| reset --hero H ^| photos ^| set HERO --photo F ...]  which images each hero's workflows read; pull keeps the default images you chose in ComfyUI in workspaces.json (do it before reset); photos re-points a chosen photo that was renamed
 echo    compare-primes.cmd [HERO ...]   Prime renders side by side, Qwen and FireRed, normal and configured alternate flows, with a face score against the photo each started from  ^(docs\art\prime-flows.md^)
-echo    originals.cmd [--dry-run] [--only NAME] [--no-headshots] [--archive-old]   the photo library: name originals after their folder, scale to 944x1104 into PERSON\944x1104\full,head,chest ^(former gallery_/headshot_944x1104 folders are moved in^) ^(reel screenshots cut to the picture^), make face headshots, move old copies to _archive, re-point chosen photos  ^(docs\art\original-photos.md^)
+echo    originals.cmd --no-headshots [--dry-run] [--only NAME]   legacy Gallery-only names and framing without the disabled likeness face model ^(docs\art\original-photos.md^)
 echo    likeness.cmd diagnostics --out DIR [--policy FILE]  active standalone report utility: one-pass calibration + active-person folder checks; CSV/Markdown; no identity or photo changes
 echo                                    --root, --cache, and --out are required; sandbox paths stay under Working; report output is new and cache reads/writes are separate
 echo    likeness.cmd family-preview [--policy FILE] [--out DIR]  active standalone report utility: direct reference scores, surname reuse and naming collisions ^(JSON + HTML; suggestions only^)

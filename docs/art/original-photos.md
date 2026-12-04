@@ -3,6 +3,9 @@
 Current runbook for source photos, retained preparation, maintained derivatives,
 backups and selected workflow inputs. Use the guarded commands, not manual
 deletion or folder moves, when a photo has catalogue decisions or retained sets.
+The old likeness face-model headshot provider is disabled. Independent
+originals framing requires `--no-headshots`; an explicitly supplied face
+provider is separate. This does not authorize changes to source libraries.
 
 ## Create a clean Universe
 
@@ -1598,7 +1601,7 @@ Not every photo has a headshot, by design: a headshot needs a face big enough to
 | Rename | Each original prefix follows its current folder; stable IDs are retained. Use supported moves rather than manually shuffling retained/catalogued photos. A collision is held with a warning. |
 | Move | Scaled copies still in the former `gallery_944x1104`, `headshot_944x1104`, `chest_944x1104` (and `review_*`) folders are renamed into `944x1104\full`, `head`, `chest` (`review\...` for review copies) with the derivative manifest; conflicts stay put and are reported. |
 | Scale | Each original is fitted inside 944x1104 (the shape is kept, EXIF rotation applied), centred on light grey (`originals.STUDIO_GREY`, 190,190,190; cream until Oct 26), saved as `944x1104\full\<name>_944x1104.png`. A phone screenshot of Facebook (tall, with the app's light navigation bar along the bottom) is first cut down to the picture itself, without the bars, caption and icons (`tools/art/screens.py`), unless her head reaches into them. A copy already newer than its original is skipped (`--force` redoes all). |
-| Headshots | Each original with a clear face also gets `944x1104\head\<name>_head_944x1104.png` (see Headshots). `--no-headshots` skips this step. |
+| Headshots | The old likeness face-model provider is disabled; `--no-headshots` skips this step. |
 | Prune | A scaled copy that no original in that folder makes any more is **moved to `_archive\<the folder's path>\gallery_944x1104_org`**, never deleted (a headshot goes to the matching `headshot_944x1104_org`), so the person folders stay free of old copies. `originals --archive-old --apply` moves the `_org` folders that were left in the library (with a manifest; `--undo-archive` reverses it). Other files in the scaled folder are left alone. |
 | Re-point | With the work done, a chosen photo (`photos` in `workspaces.json`) that was renamed is found again by its id: `workspaces.json`, the generated workflows that load it (repo and workspaces; a changed workspace file is backed up first) and the workspace input folders are updated. The same step is available alone as `bin\inputs.cmd photos` (preview with `--dry-run`). |
 
@@ -1617,7 +1620,10 @@ remain open. They are not the retired frames; see [prime-flows.md](prime-flows.m
 
 ### Headshots
 
-A headshot is the face of an original, found with the likeness tool's face detector (the same cache, so a photo is only looked at once), cropped to about 2.5 face heights around it in the standard 944x1104 shape and scaled up; it is never letterboxed. A photo with no face, a face under 60 px, or a crop too small to scale up without turning to mush gets none (the run reports how many were skipped). The whole library is about 0.9 GB.
+A supplied independent face provider can support the behavior described
+below; the old likeness face-model provider is disabled.
+
+Previously, a headshot used the likeness tool's face detector and cache, cropped the face to about 2.5 face heights around it in the standard 944x1104 shape and scaled it up; it was never letterboxed. A photo with no face, a face under 60 px, or a crop too small to scale up without turning to mush got none. The whole library was about 0.9 GB.
 
 To try one as a Prime input: `bin\inputs.cmd set Seraphine --photo seraphine_image_<id>_head_944x1104.png`, then `bin\inputs.cmd reset --hero Seraphine`. `inputs photos` leaves a chosen headshot alone; it never swaps it back for the full photo.
 

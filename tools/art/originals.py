@@ -277,6 +277,10 @@ class Faces:
     """Where the main face is in each photo: the likeness tool's cache (by file content), asking its detector only for photos it has not seen."""
 
     def __init__(self, root=None, *, read_only=False):
+        raise RuntimeError(
+            "Old likeness processing is disabled; the new likeness_pipeline tool "
+            "is not yet available. See docs/design/likeness-processing.md."
+        )
         import likeness
         self.likeness = likeness
         self.root = pathlib.Path(root).resolve() if root is not None else None
@@ -289,6 +293,10 @@ class Faces:
 
     def of(self, path):
         """(box, face size in pixels), or (None, 0) when there is no face."""
+        raise RuntimeError(
+            "Old likeness processing is disabled; the new likeness_pipeline tool "
+            "is not yet available. See docs/design/likeness-processing.md."
+        )
         if self.root is not None:
             import hashlib
 
@@ -559,6 +567,11 @@ def main(argv=None, faces=None, *, configuration=None):
         ap.error("scoped originals requires --no-repoint; refresh selected inputs explicitly")
     if args.dry_run or args.check:
         args.apply = False
+    if not (args.no_headshots or args.archive_old or args.undo_archive or faces):
+        print("Old likeness processing is disabled; the new likeness_pipeline tool is not yet available. "
+              "Use --no-headshots for independent framing. See docs/design/likeness-processing.md.",
+              file=sys.stderr)
+        return 1
     args.faces = None
     if not (args.no_headshots or args.archive_old or args.undo_archive):
         args.faces = faces or (
