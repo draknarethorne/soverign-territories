@@ -20,6 +20,9 @@ echo    animate.cmd HERO                video prompts, MiniMax workflows, deploy
 echo    pull.cmd HERO [STAGE]           keep what you made or edited in ComfyUI (new = curated; edits to curated, zz_Shots, candidates and finals are captured; a final's image goes to assets\art)
 echo.
 echo  PHOTO LIBRARY: THE ROUTINE (drop new photos in Various\gallery, then)
+echo    universe-create.cmd --parent DIR --name NAME --library-type female^|male^|creature^|artist [--source DIR] [--dry-run]
+echo                                    preview a fresh Universe; omit source for empty. --apply requires the preview --sha256.
+echo    universe-create.cmd --parent DIR --name NAME --check  verify creation snapshot; later manual additions are reported
 echo    library.cmd [--photo-id ID ...] [--profile lean^|full^|fast] [--apply]  selected normal pipeline includes frozen audit/family metadata and Gallery/Overview/Review publication; preview is default
 echo                                    bounded three-profile proof passed; full-current-library, fresh-baseline and human identity/crop acceptance remain gated
 echo                                    FULL/LEAN use the same offline native recipe and matcher; FULL retains richer products; FAST defers editing/944 and never certifies raw pixels clean

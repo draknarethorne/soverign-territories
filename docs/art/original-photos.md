@@ -4,6 +4,33 @@ Current runbook for source photos, retained preparation, maintained derivatives,
 backups and selected workflow inputs. Use the guarded commands, not manual
 deletion or folder moves, when a photo has catalogue decisions or retained sets.
 
+## Create a clean Universe
+
+The parent must be an existing directory named `Sovereign Territories
+Universes`; each name must be new. Select one library type: `female`, `male`,
+`creature` or `artist`. For a populated Universe the source must contain
+folders, not loose top-level files. Source folders and their contents are
+copied unchanged into the new `Working\Intake`. The creator does not interpret
+names or `z_` files, deduplicate, process images, assign identities or touch
+the source. It refuses linked inputs and overlapping Production or main
+Sandbox roots.
+
+Preview first and supply its `planSha256` to apply:
+
+```bat
+bin\universe-create.cmd --parent "B:\Sovereign Territories Universes" --name NAME --library-type female --source "B:\Most Wanted" --dry-run
+bin\universe-create.cmd --parent "B:\Sovereign Territories Universes" --name NAME --library-type female --source "B:\Most Wanted" --apply --sha256 PREVIEW_SHA256
+bin\universe-create.cmd --parent "B:\Sovereign Territories Universes" --name NAME --check
+```
+
+Omit `--source` in both preview and apply to create an empty Universe. The
+check verifies the creation receipt and copied bytes; later manual additions
+are reported separately and are permitted. A partial failure leaves the
+incomplete new directory in place for inspection and fails explicitly; the
+tool never overwrites it or automatically deletes it. A changed source
+requires a new preview. Creation does not start intake or authorize a
+Production change.
+
 ## Choose the right flow
 
 | Need | Entry point | Current boundary |
