@@ -9,6 +9,17 @@ from unittest import mock
 from tools.art.likeness_library import metadata, quality_disposition as quality
 
 
+class QualityGuardTests(unittest.TestCase):
+    def test_quality_execution_refuses_before_reading_run(self):
+        for kwargs in ({}, {"apply": True}, {"check": True}, {"undo": True}, {"undo": True, "apply": True}):
+            with self.subTest(kwargs=kwargs), mock.patch.object(
+                quality.pathlib, "Path", side_effect=AssertionError("run accessed")
+            ):
+                with self.assertRaisesRegex(RuntimeError, "Old likeness processing is disabled"):
+                    quality.execute("missing-run", {}, **kwargs)
+
+
+@unittest.skip("Legacy quality disposition is disabled pending replacement")
 class QualityDispositionTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

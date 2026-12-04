@@ -127,6 +127,10 @@ def _verify(root, run, plan, receipt, cfg, *, catalog_override=None):
 
 
 def execute(run, cfg, *, apply=False, check=False, undo=False, backup_fn=None):
+    raise RuntimeError(
+        "Old likeness processing is disabled; the new likeness_pipeline tool "
+        "is not yet available. See docs/design/likeness-processing.md."
+    )
     if check and (undo or apply):
         raise ValueError("check cannot be combined with apply or undo")
     run = pathlib.Path(run).resolve()

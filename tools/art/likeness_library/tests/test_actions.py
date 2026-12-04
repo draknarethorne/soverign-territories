@@ -51,6 +51,15 @@ class LikenessActionTests(unittest.TestCase):
             pool_folder,
         )
 
+    def test_quality_refuses_before_loading_configuration(self):
+        for flags in ([], ["--dry-run"], ["--apply"], ["--check"], ["--undo"], ["--undo", "--apply"]):
+            with self.subTest(flags=flags), mock.patch.object(
+                actions.likeness.cw, "load_cfg", side_effect=AssertionError("configuration read")
+            ), contextlib.redirect_stderr(io.StringIO()) as output:
+                self.assertEqual(actions.main(["quality", str(self.root / "missing-run"), *flags]), 1)
+                self.assertIn("Old likeness processing is disabled", output.getvalue())
+                self.assertIn("new likeness_pipeline tool is not yet available", output.getvalue())
+
     def test_valid_manifest_plans_review_move_without_changing_files(self):
         before = self.photo.read_bytes()
         errors, plans = self.inspect()

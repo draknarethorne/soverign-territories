@@ -1453,6 +1453,11 @@ def main(argv=None):
     undo_parser.add_argument("--apply", action="store_true", help="create a verified backup and undo the batch")
     args = parser.parse_args(argv)
 
+    if args.command == "quality":
+        print("Old likeness processing is disabled; the new likeness_pipeline tool is not yet available. "
+              "See docs/design/likeness-processing.md.", file=sys.stderr)
+        return 1
+
     try:
         cfg = likeness.cw.load_cfg()
         if args.command == "quality":
