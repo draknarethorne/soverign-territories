@@ -9,7 +9,7 @@ Pose: Show a relaxed three-quarter standing pose with both feet flat on the floo
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
-Background: Keep the original scenery detailed and clear.
+Background: Keep the original scenery detailed and clear. Add a few soft, glowing string lights in the background.
 Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
 Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
 

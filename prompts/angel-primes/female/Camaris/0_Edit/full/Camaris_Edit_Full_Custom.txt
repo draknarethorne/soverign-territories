@@ -11,7 +11,7 @@ Pose: Keep the same overall body posture and camera angle, with hands positioned
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure; preserve expression and eye color.
 
-Background: Keep the original scenery detailed and clear.
+Background: Keep the original scenery detailed and clear. Scatter a few fallen autumn leaves across the ground.
 Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
 Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
 

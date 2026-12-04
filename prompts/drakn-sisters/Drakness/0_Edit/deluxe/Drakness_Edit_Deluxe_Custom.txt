@@ -9,7 +9,7 @@ Pose: Show the person seated upright near the edge of the bed, torso comfortably
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
-Background: A comfortable bedroom informed by the incoming scene's visible colors, light, time of day and any view, where those cues are available. Choose a coherent setting for details not visible in the source.
+Background: A comfortable bedroom informed by the incoming scene's visible colors, light, time of day and any view, where those cues are available. Choose a coherent setting for details not visible in the source. Add a lit bedside lamp with a warm glow and a small potted plant on the nightstand.
 Lighting: Use soft bedroom lighting informed by the incoming scene's visible light and time of day, with a natural choice when those cues are unavailable.
 Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
 
@@ -31,9 +31,9 @@ Body: slender, long-limbed build with an aristocratic dark-elven bearing and sin
 ----------------------------------------------------------------
 negative prompt:
 
-standing pose, reclining pose, cropped feet, suggestive pose,
+standing pose, reclining pose, suggestive pose,
 cropped head, cropped hands, foreshortened legs,
-new or substituted props, cropped body, blurred, cropped subject, dramatic or suggestive posing, sexualized direction or anatomy,
+new or substituted props, cropped body, cropped feet, blurred, cropped subject, dramatic or suggestive posing, sexualized direction or anatomy,
 changed identity, altered facial features,
 extra people, extra limbs, extra digits, deformed hands, text, watermark,
 logo.
