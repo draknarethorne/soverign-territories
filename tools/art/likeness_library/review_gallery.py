@@ -24,6 +24,7 @@ from likeness_library.policy import (
     default_policy,
     evaluate_photo_consistency,
     load_policy,
+    purple_maximum,
     render_policy_panel,
     render_score_legend,
 )  # noqa: E402
@@ -205,7 +206,7 @@ function scoreBand(score) {
   if(score>=bands.green.minimum)return "green";
   if(score>=bands.yellow.minimum)return "yellow";
   if(score>=bands.orange.minimum)return "orange";
-  return "red";
+  return score<likenessPolicy.purpleMaximumExclusive?"purple":"red";
 }
 function scoreBadge(score, label="Likeness score") {
   if(score===null||score===undefined)return null;
@@ -2136,7 +2137,9 @@ def render_html(
         else ""
     )
     generation_payload = json.dumps(generation_href, ensure_ascii=True).replace("&", "\\u0026").replace("<", "\\u003c").replace(">", "\\u003e")
-    policy_payload = json.dumps(policy, ensure_ascii=True).replace("&", "\\u0026").replace("<", "\\u003c").replace(">", "\\u003e")
+    policy_payload = json.dumps(
+        {**policy, "purpleMaximumExclusive": purple_maximum(policy)}, ensure_ascii=True,
+    ).replace("&", "\\u0026").replace("<", "\\u003c").replace(">", "\\u003e")
     warning_html = ""
     if warnings:
         entries = "".join(f"<li>{html.escape(message)}</li>" for message in warnings)

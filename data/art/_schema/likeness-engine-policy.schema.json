@@ -171,6 +171,19 @@
               "$ref": "#/definitions/score"
             }
           }
+        },
+        "purple": {
+          "description": "Optional very-low subset of red (score strictly below this bound). Purple is display and conservative release evidence, not identity proof or permission to override protection.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "maximumExclusive"
+          ],
+          "properties": {
+            "maximumExclusive": {
+              "$ref": "#/definitions/score"
+            }
+          }
         }
       }
     },

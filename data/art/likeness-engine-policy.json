@@ -46,6 +46,9 @@
     },
     "red": {
       "maximumExclusive": 0.15
+    },
+    "purple": {
+      "maximumExclusive": 0.05
     }
   },
   "categoryAssignmentRules": [

@@ -70,10 +70,18 @@ def cast_seed_settings(policy):
     return {"enabled": enabled, "topCount": top, "releaseBelow": below}
 
 
+PURPLE_MAXIMUM_DEFAULT = 0.05
+
+
 def validate_score_bands(bands):
-    """Validate the display bands without requiring a current full policy."""
-    if not isinstance(bands, dict) or set(bands) != {"green", "yellow", "orange", "red"}:
-        raise ValueError("scoreBands must define green, yellow, orange, and red")
+    """Validate the display bands without requiring a current full policy.
+
+    ``purple`` is an optional very-low subset of red; older bound snapshots
+    without it use ``PURPLE_MAXIMUM_DEFAULT``.
+    """
+    required = {"green", "yellow", "orange", "red"}
+    if not isinstance(bands, dict) or not required <= set(bands) <= required | {"purple"}:
+        raise ValueError("scoreBands must define green, yellow, orange, and red (purple optional)")
     if not all(isinstance(value, dict) for value in bands.values()):
         raise ValueError("scoreBands entries must be objects")
     green = _number(bands["green"].get("minimum"), "green minimum")
@@ -83,6 +91,11 @@ def validate_score_bands(bands):
         raise ValueError("score band minima must descend from green to orange")
     if _number(bands["red"].get("maximumExclusive"), "red maximum") != orange:
         raise ValueError("red maximum must equal the orange minimum")
+    if "purple" in bands:
+        if not isinstance(bands["purple"], dict) or set(bands["purple"]) != {"maximumExclusive"}:
+            raise ValueError("scoreBands/purple must define only maximumExclusive")
+        if not _number(bands["purple"]["maximumExclusive"], "purple maximum") < orange:
+            raise ValueError("purple maximum must be below the orange minimum")
 
 
 def validate_policy(policy):
@@ -545,14 +558,32 @@ def score_band(score, policy=None):
     return "red"
 
 
+def purple_maximum(policy=None):
+    """Return the exclusive upper bound of purple, the very-low subset of red."""
+    bands = (policy or default_policy())["scoreBands"]
+    return float(bands.get("purple", {}).get("maximumExclusive", PURPLE_MAXIMUM_DEFAULT))
+
+
+def is_purple(score, policy=None):
+    """Return True only for an available score strictly below the purple bound."""
+    return score is not None and score_band(score, policy) == "red" and score < purple_maximum(policy)
+
+
+def display_band(score, policy=None):
+    """Return the display color; decisions keyed on ``red`` keep using score_band."""
+    return "purple" if is_purple(score, policy) else score_band(score, policy)
+
+
 def render_score_legend(policy=None):
     config = policy or default_policy()
     bands = config["scoreBands"]
+    purple = purple_maximum(config)
     labels = (
         ("green", f"≥{bands['green']['minimum']:.2f}"),
         ("yellow", f"≥{bands['yellow']['minimum']:.2f}"),
         ("orange", f"≥{bands['orange']['minimum']:.2f}"),
         ("red", f"<{bands['red']['maximumExclusive']:.2f}"),
+        ("purple", f"<{purple:.2f}"),
     )
     return "".join(
         f'<span class="score-badge score-{color}">{label}</span>'

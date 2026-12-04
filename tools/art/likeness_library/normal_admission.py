@@ -8,7 +8,7 @@ import numpy as np
 
 from . import metadata, protection, rejections, seeded_folders
 from .face_quality import reference_quality
-from .policy import cast_seed_settings, evaluate_photo_route, score_band, validate_score_bands
+from .policy import cast_seed_settings, evaluate_photo_route, is_purple, purple_maximum, score_band, validate_score_bands
 from .scoring import nz
 
 CAST = frozenset(("Sisters", "Angels"))
@@ -3759,7 +3759,8 @@ def settle_passes(api, entries, decisions, clusters, identity_meta, settings, po
     Each pass rescores every planned Gallery member leave-one-out against its
     identity's other voters (one vote per content; match-only, non-voters,
     optimistic and Review placements never vote). Red/orange members are
-    flagged, but only non-core, unprotected red members scoring below 0.05
+    flagged, but only non-core, unprotected purple members (red below the
+    policy's purple bound, default 0.05)
     move, and only when a non-cast rival has at least two members, a
     yellow-or-better score and the configured minimum lead. Rematches must
     land at that rival; otherwise the source placement is retained. Core and
@@ -3848,7 +3849,7 @@ def settle_passes(api, entries, decisions, clusters, identity_meta, settings, po
                 "core member retained regardless of score", "protected identity retained", "protected photo retained")
                 or entry.get("exemptReason") or entry.get("seedOf")
                 or (entry.get("stayExemptReason") and not entry.get("rivalRelease"))
-                or row["band"] != "red" or row["score"] is None or row["score"] >= .05
+                or not is_purple(row["score"], policy)
                 or not below_category_bar(pid) or entry["vector"] is None):
             return None
         sizes = {folder: len(rows) for folder, rows in members.items()}
@@ -4008,8 +4009,8 @@ def settle_passes(api, entries, decisions, clusters, identity_meta, settings, po
         if reason is None:
             if row["score"] is None:
                 reason = "score unavailable; retained for audit"
-            elif row["band"] != "red" or row["score"] >= .05:
-                reason = "score is not below the conservative red release threshold (<0.05)"
+            elif not is_purple(row["score"], policy):
+                reason = f"score is not purple, the conservative red release threshold (<{purple_maximum(policy):.2f})"
             elif rival_target(pid, final_cores) is None:
                 reason = "no proven higher-scoring rival; retained for audit"
             elif pid in released_ever:

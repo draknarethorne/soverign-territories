@@ -13,11 +13,14 @@ from tools.art.likeness_library.policy import (  # noqa: E402
     DEFAULT_POLICY_PATH,
     cast_seed_settings,
     classify_category,
+    display_band,
     evaluate_identity_action,
     evaluate_photo_consistency,
     evaluate_photo_route,
+    is_purple,
     load_policy,
     render_policy_panel,
+    render_score_legend,
     score_band,
     validate_policy,
 )
@@ -171,6 +174,30 @@ class LikenessPolicyTests(unittest.TestCase):
         self.assertEqual(score_band(0.2999, self.policy), "orange")
         self.assertEqual(score_band(0.15, self.policy), "orange")
         self.assertEqual(score_band(0.1499, self.policy), "red")
+
+    def test_purple_is_strict_policy_subset_of_red(self):
+        self.assertEqual(score_band(0.0499, self.policy), "red")
+        self.assertEqual(display_band(0.0499, self.policy), "purple")
+        self.assertEqual(display_band(0.05, self.policy), "red")
+        self.assertEqual(display_band(0.15, self.policy), "orange")
+        self.assertFalse(is_purple(None, self.policy))
+        self.assertIn("score-purple", render_score_legend(self.policy))
+
+        shifted = copy.deepcopy(self.policy)
+        shifted["scoreBands"]["purple"]["maximumExclusive"] = 0.08
+        self.assertEqual(display_band(0.07, shifted), "purple")
+
+        legacy = copy.deepcopy(self.policy)
+        del legacy["scoreBands"]["purple"]
+        validate_policy(legacy)
+        self.assertTrue(is_purple(0.0499, legacy))
+        self.assertFalse(is_purple(0.05, legacy))
+
+        for bound in (0.15, 0.2):
+            invalid = copy.deepcopy(self.policy)
+            invalid["scoreBands"]["purple"]["maximumExclusive"] = bound
+            with self.subTest(bound=bound), self.assertRaisesRegex(ValueError, "purple maximum"):
+                validate_policy(invalid)
 
     def test_small_cast_like_groups_are_held_before_potential_classification(self):
         held = classify_category(

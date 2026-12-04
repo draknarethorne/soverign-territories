@@ -45,6 +45,7 @@ from likeness_library.metadata import (  # noqa: E402
 )
 from likeness_library.policy import (  # noqa: E402
     default_policy,
+    display_band,
     load_policy,
     render_policy_panel,
     render_score_legend,
@@ -530,14 +531,14 @@ CSS = """h2{margin:32px 0 10px;border-bottom:2px solid var(--st-line);padding-bo
 .photos a.assignment-optimistic,.photos a.assignment-ambiguous{display:block;position:relative;box-sizing:border-box;border-radius:3px}.photos a.assignment-optimistic{border:5px solid #65416f}.photos a.assignment-ambiguous{border:4px dashed #9a6a22}
 .assignment-badge{position:absolute;top:5px;left:5px;z-index:1;max-width:calc(100% - 20px);padding:3px 6px;border-radius:3px;background:#49314f;color:#fff;font-size:.72em;font-weight:700;line-height:1.2;overflow-wrap:anywhere}.assignment-ambiguous .assignment-badge{background:#5b431e}
 .assignment-evidence{margin:7px 0;padding:6px 8px;border-left:4px solid #65416f;background:var(--st-accent-soft);font-size:.84em;overflow-wrap:anywhere}.assignment-evidence.assignment-ambiguous{border-left-style:dashed;border-left-color:#9a6a22}.assignment-evidence p{margin:4px 0}.assignment-evidence ul{margin:4px 0;padding-left:22px}
-.photos a.workflow-photo{outline:5px solid #8b6d32;outline-offset:-5px;border-radius:3px;background:transparent;color:inherit}.photos a.workflow-photo.workflow-extra{outline-style:dashed}.photos a.workflow-photo.score-green{outline-color:#2e7d32}.photos a.workflow-photo.score-yellow{outline-color:#b38b00}.photos a.workflow-photo.score-orange{outline-color:#c46b16}.photos a.workflow-photo.score-red{outline-color:#a52d2d}
+.photos a.workflow-photo{outline:5px solid #8b6d32;outline-offset:-5px;border-radius:3px;background:transparent;color:inherit}.photos a.workflow-photo.workflow-extra{outline-style:dashed}.photos a.workflow-photo.score-green{outline-color:#2e7d32}.photos a.workflow-photo.score-yellow{outline-color:#b38b00}.photos a.workflow-photo.score-orange{outline-color:#c46b16}.photos a.workflow-photo.score-red{outline-color:#a52d2d}.photos a.workflow-photo.score-purple{outline-color:#6a2c9e}
 .card b{font-size:1.05em}.meta{color:#666;font-size:.85em;margin-top:4px}.chosen{background:#2e7d32;color:#fff;border-radius:3px;padding:0 5px;font-size:.8em}.status{color:#888;font-size:.8em}.identity{font-size:.82em;color:#34495e;margin-top:4px}
 .summary{color:#555;font-size:.9em;margin-top:3px}.readiness{color:#555;font-size:.82em;margin-top:5px}.matches,.pairing{font-size:.82em;margin-top:5px}.relationship-row{margin:3px 0}.gallery-jump{margin-left:5px;text-decoration:none;font-weight:700}.pairing-subsection{margin-top:9px;padding-top:7px;border-top:1px solid #e7e0d4}.fit-detail{margin-left:4px}.noimg{display:flex;align-items:center;justify-content:center;aspect-ratio:4/5;background:#eee;color:#999;font-size:.8em}.gallery-controls{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap;margin:12px 0}.person-title{display:flex;align-items:center;gap:5px}.identity-tags{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:5px}.source-photo{margin-left:5px}.full-details{font-size:.82em;margin-top:5px}.full-details ol{margin:4px 0;padding-left:24px}.preparation-evidence{font-size:.8em;margin-top:6px;overflow-wrap:anywhere}.preparation-evidence summary{cursor:pointer;color:#34495e}.preparation-evidence ul{padding-left:20px}.preparation-evidence li{margin:5px 0}.preparation-evidence code{overflow-wrap:anywhere}.policy-panel{margin:10px 0;padding:8px 10px;background:var(--st-card);border:1px solid var(--st-line);border-radius:6px;font-size:.84em}.policy-panel summary{cursor:pointer;font-weight:600;color:#34495e}.policy-panel pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:520px;overflow:auto;background:#f5f3ee;padding:10px;border-radius:4px;font-size:.9em}body[data-detail-level="summary"] .full-details{display:none}"""
 
 
 def score_badge(score, title="Likeness score"):
     return (
-        f'<span class="score-badge score-{score_band(score)}" '
+        f'<span class="score-badge score-{display_band(score)}" '
         f'title="{html.escape(title, quote=True)}">{score:.2f}</span>'
     )
 
@@ -563,7 +564,7 @@ def relationship_link(category, name, review_href, score=None):
     if score is None:
         icon, icon_class, icon_title = "↗", "", "Jump to this person in the overview"
     else:
-        band = score_band(score)
+        band = display_band(score)
         icon = "▲" if band == "green" else "▶" if band == "yellow" else "▼"
         icon_class = f" score-{band}"
         icon_title = f"Jump to this person · likeness {score:.2f}"
@@ -738,7 +739,7 @@ def render_html(rows, stamp, counts, pairing_report_href="../comparisons/pairing
             )
             is_workflow_photo = r["chosen"] and photo["name"] == r["source"]
             workflow_score_class = (
-                f' score-{score_band(photo.get("identity_score"))}'
+                f' score-{display_band(photo.get("identity_score"))}'
                 if is_workflow_photo and photo.get("identity_score") is not None else ""
             )
             workflow_class = (
