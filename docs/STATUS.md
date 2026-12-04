@@ -1,10 +1,22 @@
 # Project Status
 
-**Updated:** 2026-12-03 · This is the one working document: where the project is, what has
+**Updated:** 2026-12-04 · This is the one working document: where the project is, what has
 been decided, what is open, and what is next. Rules live in the canonical docs listed in
 [README.md](README.md); this file only tracks state and decisions.
 
 ## Current checkpoint
+
+**Dec4 workflow source refresh and video cleanup:** the WFP0 source/policy
+changes and regenerated prompt/workflow outputs are committed and pushed.
+Updated workflows were patch-deployed to the four active workspaces with
+verified backups. After explicit approval, 985 superseded MiniMax video
+workflows were moved to workspace-local backups; each receipt was verified,
+and filtered video status reports zero stale or missing workflows in every
+workspace. The Sovereign Females custom video example was preserved, along
+with top-level, `zz_` and Angelica `Alpha_2_Bare` work. No renders or human
+visual acceptance were performed. Detailed run receipts and remaining
+install-only items are in the
+[source-driven art pipeline plan](plans/2026-12-03-source-driven-art-pipeline.md).
 
 **Dec3 workflow refresh:** the user's Edit, Alpha template and identity edits
 were regenerated and patch-deployed in two passes: 1,462 workspace updates,

@@ -95,15 +95,19 @@ benchmark, unattended writer or workspace migration.
   if schema/validator behavior changes. Update directly related current
   documentation after the moves. **Gate:** review the exact move map before
   applying; no workspace publication or rendered-output cleanup follows.
-  - Progress, 2026-12-04: the user approved the layout and naming in Q&A,
-    and the change is applied locally but not committed. All 956 cards
-    were moved and renamed, the prompts regenerated and the repo MiniMax
-    workflows renamed; only their prefixes changed. Check and focused tests
-    pass. The rule is in the
+  - Progress, 2026-12-04: the user approved the layout and naming in Q&A.
+    All 956 cards were moved and renamed, prompts regenerated and repo
+    MiniMax workflows renamed; only their prefixes changed. The source and
+    policy change was committed and pushed in `908850a07`; the orphan-backup
+    support and regenerated custom Edit prompts/workflows followed in
+    `64fada494` and `7a77ef668`. Art and video prompts and workflow types
+    were regenerated, then patch-deployed to the four active workspaces.
+    Deployment backup runs: Drakn Sisters `20261204-162910-316401`
+    (260 verified), Drakness `20261204-163038-475514` (26 verified), Angel
+    Primes `20261204-163051-417837` (574 verified), Sovereign Females
+    `20261204-163337-647375` (27 verified). The rule is in the
     [design](../design/art-workflow-generation.md#selected-layout-and-naming-implemented-locally-2026-12-04).
-    Open: user review and commit. Deployed workspaces still hold the
-    old-named video workflows, and their cleanup and redeploy need
-    approval.
+    Open: user review and visual acceptance; no renders were run.
 - [ ] **P1 either** WFP1 Review the proposed design with the user. Work out
   how to deliver the selected source-folder authority and flat generated
   storage, including prompt migration and stable names, source-reference
@@ -175,10 +179,26 @@ benchmark, unattended writer or workspace migration.
   Angelica exceptions. Absorbs manual P19's per-workspace conflicts,
   WFR1's Sovereign Females publication residual, WFA1's legacy generated
   Prime prompt compatibility transition, and finals I3: the two old
-  installed-only Drakness `X_Pose` MiniMax videos (pull as curated or retire
-  recoverably, user's choice) and Sovereign Dawn sample workflows with
+  installed-only Drakness `X_Pose` MiniMax videos (retired recoverably with
+  user approval; see progress below) and Sovereign Dawn sample workflows with
   missing inputs. **Gate:** explicit scope and apply approval; no
   unreviewed orphan deletion or workspace writes.
+  - Progress, 2026-12-04: the approved old MiniMax video cleanup retired 985
+    workflows from the four active workspaces with workspace-local backups.
+    Verified runs: Drakn Sisters `20261204-165008-706849` (325), Drakness
+    `20261204-165114-134491` (37), Angel Primes `20261204-165122-691189`
+    (550), Sovereign Females `20261204-165317-739376` (73). A post-cleanup
+    preview found no remaining managed video orphans in the selected scope.
+    The install-only `Female_MiniMax_Video_Prime_Custom_Example.json` was
+    deliberately preserved; top-level, `zz_` and Angelica `Alpha_2_Bare`
+    files were not selected. Video status is zero stale/zero missing in all
+    four workspaces. Other install-only workflows remain outside this cleanup:
+    40 in Drakn Sisters, 92 in Angel Primes, and five in Sovereign Females
+    (four `NeutralBase` Qwen workflows plus the preserved custom video
+    example); Drakness retains four legacy `NeutralBase` Qwen workflows.
+    These are reported by status as keep/pull-as-curated or old hand-made
+    legacy items. This does not complete the other WFP6 migration items or
+    user visual acceptance; no renders were run.
 - [ ] **P1 either** WFP7 After separately authorized migration/publication,
   verify actual physical paths, graph inputs, image prefixes, backups and
   idempotent rerun in each selected workspace. The user then inspects and
