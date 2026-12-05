@@ -1,0 +1,30 @@
+{
+  "artId": "female-scene-world-maldives-lagoon",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio World: MaldivesLagoon",
+  "components": {
+    "wearing": "data/art/wardrobe/swimwear/bikini/push-up-bikini.json",
+    "pose": "data/art/motion/walking/slow-sensual-walk.json",
+    "effects": "In the Maldives: wading thigh-deep through the clear turquoise lagoon below the villa, sunlight sparkling on the water.",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "background": "data/art/backgrounds/modern/coast/maldives-overwater-villa.json",
+    "realm": "data/art/realms/modern.json",
+    "jewelry": "data/art/wardrobe/jewelry/anklets/gold-anklet.json",
+    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot-anklets.json",
+    "makeup": "data/art/cosmetics/makeup/natural/glass-skin-glow.json",
+    "footwear": "data/art/wardrobe/footwear/barefoot/barefoot-anklets.json",
+    "sheen": "data/art/wardrobe/finishes/satin.json"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "output": "prompts/sovereign-females/Female/5_Scenes/world/Female_Scene_World_MaldivesLagoon.txt",
+  "denoise": "~0.6-0.8",
+  "notes": "NOT canon. MODEL PORTFOLIO (world): a non-character story moment testing the identity in this look.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Turquoise",
+      "metal": "gold"
+    }
+  }
+}

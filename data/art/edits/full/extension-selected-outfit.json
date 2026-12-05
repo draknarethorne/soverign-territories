@@ -1,0 +1,11 @@
+{
+  "id": "edit-full-extension-selected-outfit",
+  "kind": "edit",
+  "name": "Full-length extension in the selected outfit",
+  "extends": "data/art/edits/policies/clear-props-and-jewelry.json",
+  "compatibleStages": ["edit"],
+  "tags": ["full", "extension", "outfit"],
+  "status": "pilot",
+  "description": "{{BASE}} Extend the photograph to a full head-to-toe view, continuing the existing pose naturally and dressing the person in the selected outfit. Newly visible regions are synthesized, not a reconstruction of hidden original details.",
+  "negatives": ["changed pose", "disconnected limbs"]
+}

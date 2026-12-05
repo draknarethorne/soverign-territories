@@ -1,0 +1,40 @@
+=== Drakness Thorne - 0_Edit - Background Bust ===
+Incoming image: the user-selected source photo or selected generated image.
+Denoise ~0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Keep the original face, expression and makeup.
+
+Pose: Keep the same overall pose, body position and angle of the incoming image; adapt any visible hands as needed to remove held objects.
+
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure; preserve expression and eye color.
+
+Background: a plain neutral light-grey seamless studio backdrop
+Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+
+Edit the incoming image: Remove logos, icons and overlays. Remove props and accessories, including purses, cups, glasses and items held in the hands. Remove jewelry. Crop top and bottom borders that are not part of the background; extend the selected background as needed.
+
+Result:
+Hands free of held items; the person is free of purses, accessories and jewelry.
+
+Wearing: Keep the existing outfit, preserving its fabric, colors and coverage.
+
+Critical details - these must be clearly visible:
+Bust: extremely full, well rounded, naturally heavy bust with a soft inner swell and a smooth, weighted curve, generous natural detail, lifted and pressed toward the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; large and pointy nipples; realistic skin texture and natural, anatomically accurate detail.
+Skin: Keep the incoming skin tone and tan.
+
+Hair: Keep the incoming hairstyle, hair length, texture and color.
+
+----------------------------------------------------------------
+negative prompt:
+
+colored studio backdrop, busy background,
+new or substituted props, cropped body, cropped feet, blurred,
+changed identity, changed eye color,
+changed clothing,
+changed hair,
+extra people, extra limbs, extra digits, deformed hands, text, watermark,
+logo.

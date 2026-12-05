@@ -12,25 +12,20 @@ Maintain strict fidelity to the incoming image: the subject's face, eye colour, 
 
 Critical details - these must be clearly visible:
 Hair: soft golden-wheat blonde hair with pale sun-bleached ends, light and airy.
-Bust: full, high, slightly teardrop bust, firm and lifted with a graceful curve and delicate natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Bust: very full, high, slightly teardrop bust, firm and lifted with a graceful curve and delicate natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; moderate and perky nipples; realistic skin texture and natural, anatomically accurate detail.
 Eyes: pale lavender-blue irises with radiating silver striations and a soft slate limbal ring.
 Skin: light warm-beige complexion with a faint wind-flushed cheek, evenly toned.
 
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the breastplate or bodice is moulded over the bust, lifting and supporting it into a full, firm, rounded form with a crisp, clearly defined cleavage line at the centre; the waist is cinched and defined and the hips follow their natural curve.
 
 Wearing light blossom armor - overlapping Sky Silver leaf-shaped plates over a soft green bodice, polished nickel filigree bracers and greaves, a skirt of hanging petals and a belt of woven flowers.
-
 Arms: bare arms.
-
 Jewelry: a simple polished nickel necklace and small matching earrings.
-
 Back: the back of the armor fully visible.
-
 Legs & feet: bare feet.
 
 Holding empty hands relaxed at the sides.
-
-Overall, a clean studio presentation of bloomguard leaf armor.
+Overall: a clean studio presentation of bloomguard leaf armor.
 
 Eyes: natural studio eyes.
 

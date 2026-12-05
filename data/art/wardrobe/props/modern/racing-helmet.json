@@ -1,0 +1,16 @@
+{
+  "id": "wardrobe/props/modern/racing-helmet",
+  "kind": "holding",
+  "name": "Racing Helmet",
+  "description": "a glossy racing helmet in matching colours held under one arm",
+  "compatibleStages": [
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "prop",
+    "portfolio",
+    "modern"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

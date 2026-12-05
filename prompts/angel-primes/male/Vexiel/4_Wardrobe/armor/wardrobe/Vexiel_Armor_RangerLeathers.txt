@@ -18,18 +18,13 @@ Skin: pale olive complexion with a cool undertone, evenly toned.
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the cuirass is moulded over his chest and shoulders so the strong, defined shape of his torso reads through it, the waist is defined and the fit follows his athletic build.
 
 Wearing supple Venom Green leather armor: a hooded jerkin with leaf-pattern purple stitching, bracers, a quiver strap across the chest and a layered tabard.
-
 Arms: bare arms.
-
 Jewelry: a simple tarnished silver chain with a small pendant.
-
 Back: the back of the armor fully visible.
-
 Legs & feet: bare feet.
 
 Holding empty hands relaxed at the sides.
-
-Overall, a clean studio presentation of ranger leathers.
+Overall: a clean studio presentation of ranger leathers.
 
 Eyes: natural studio eyes.
 

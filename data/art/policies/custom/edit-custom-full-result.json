@@ -1,0 +1,13 @@
+{
+  "id": "edit-custom-full-result",
+  "kind": "custom-policy",
+  "name": "Full Custom: result",
+  "target": "result",
+  "mode": "replace",
+  "compatibleStages": [
+    "edit"
+  ],
+  "extends": "data/art/edits/full/source-result.json",
+  "description": "{{BASE}}",
+  "negatives": []
+}

@@ -1,0 +1,13 @@
+{
+  "id": "edit-custom-deluxe-result",
+  "kind": "custom-policy",
+  "name": "Deluxe Custom: result",
+  "target": "result",
+  "mode": "replace",
+  "compatibleStages": [
+    "edit"
+  ],
+  "extends": "data/art/edits/deluxe/result-seated.json",
+  "description": "{{BASE}}",
+  "negatives": []
+}

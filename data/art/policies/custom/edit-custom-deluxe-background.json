@@ -1,0 +1,13 @@
+{
+  "id": "edit-custom-deluxe-background",
+  "kind": "custom-policy",
+  "name": "Deluxe Custom: background",
+  "target": "background",
+  "mode": "replace",
+  "compatibleStages": [
+    "edit"
+  ],
+  "extends": "data/art/backgrounds/modern/bedroom-source-informed.json",
+  "description": "{{BASE}} Add a lit bedside lamp with a warm glow and a small potted plant on the nightstand.",
+  "negatives": []
+}

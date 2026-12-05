@@ -8,9 +8,13 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: an old dirt road winding along a dry wash between red sandstone walls, wagon ruts in the dust, scrub oak and a hawk high above, clear afternoon light.
+
+Setting: a grounded, cinematic red-rock canyonland photographed on location like a feature-film still - layered sandstone, dust and dry scrub, adobe and timber settlements, hard clear sun and long low shadows, warm orange-red earth tones; any magic is a faint glow deep in the stone.
+
 Critical details - these must be clearly visible:
 Hair: medium bronze-brown hair, rich and warm, fine, sun-kissed warm caramel babylights woven softly through the mid-lengths and ends for a natural lived-in shimmer.
-Bust: full, noticeably enlarged bust with a high, youthful, perky lift - firm and upright, small refined natural detail, lifted and pressed toward the centre line; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Bust: extremely full, pointy nipples, noticeably enlarged bust with a high, youthful, perky lift - firm and upright, small refined natural detail, lifted and pressed toward the centre line; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
 Eyes: rich malachite-hazel irises with radiating terracotta striations and a dark umber limbal ring.
 Skin: deep sun-weathered terracotta tan complexion, evenly tanned.
 
@@ -30,10 +34,6 @@ Holding a long carved bone blowgun held to the lips, a quiver of warm turquoise-
 A little stone shards, dust and glowing crystals stirs at her heels and warm turquoise light glints faintly along her gear.
 
 Eyes: natural rich malachite-hazel irises, exactly as in the incoming image, calm and clear with crisp catchlights.
-
-Environment: an old dirt road winding along a dry wash between red sandstone walls, wagon ruts in the dust, scrub oak and a hawk high above, clear afternoon light.
-
-Setting: a grounded, cinematic red-rock canyonland photographed on location like a feature-film still - layered sandstone, dust and dry scrub, adobe and timber settlements, hard clear sun and long low shadows, warm orange-red earth tones; any magic is a faint glow deep in the stone.
 
 ----------------------------------------------------------------
 negative prompt:

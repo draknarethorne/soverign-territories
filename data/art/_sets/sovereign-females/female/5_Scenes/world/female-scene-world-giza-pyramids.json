@@ -1,0 +1,28 @@
+{
+  "artId": "female-scene-world-giza-pyramids",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio World: GizaPyramids",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/gowns/egyptian-collar-gown.json",
+    "pose": "data/art/motion/standing/side-profile-elegant.json",
+    "effects": "At Giza: a queen's silhouette against the sunset pyramids, the pleated gown rippling in the desert wind.",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "background": "data/art/backgrounds/modern/landmarks/giza-pyramids-desert.json",
+    "realm": "data/art/realms/modern.json",
+    "jewelry": "data/art/wardrobe/jewelry/earrings/chandelier-earrings.json",
+    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot.json",
+    "makeup": "data/art/cosmetics/makeup/dramatic/graphic-liner.json"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "output": "prompts/sovereign-females/Female/5_Scenes/world/Female_Scene_World_GizaPyramids.txt",
+  "denoise": "~0.6-0.8",
+  "notes": "NOT canon. MODEL PORTFOLIO (world): a non-character story moment testing the identity in this look.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Lapis Blue",
+      "metal": "gold"
+    }
+  }
+}

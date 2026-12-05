@@ -1,0 +1,9 @@
+{
+  "id": "female-edit-custom-pose-result",
+  "kind": "custom-policy",
+  "name": "Pose Custom: result",
+  "target": "result",
+  "compatibleStages": ["edit"],
+  "description": "Keep the hand on her hip relaxed, fingers together and the thumb resting behind the waist.",
+  "negatives": ["clawed fingers"]
+}

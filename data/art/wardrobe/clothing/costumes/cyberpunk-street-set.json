@@ -1,0 +1,16 @@
+{
+  "id": "wardrobe/clothing/costumes/cyberpunk-street-set",
+  "kind": "wearing",
+  "name": "Cyberpunk Street Set",
+  "description": "a cropped iridescent {{PRIMARY}} techwear jacket with glowing piping over a fitted black bodysuit, cargo straps with {{METAL}} buckles",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "costumes",
+    "portfolio",
+    "female"
+  ]
+}

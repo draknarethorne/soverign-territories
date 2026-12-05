@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/interior/yoga-studio-sunlit",
+  "kind": "background",
+  "name": "Modern: yoga studio sunlit",
+  "description": "a calm, sunlit yoga studio with pale wood floors, tall windows, potted plants and rolled mats",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "interior"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

@@ -1,0 +1,9 @@
+{
+  "id": "female-edit-custom-cleanup-wearing",
+  "kind": "custom-policy",
+  "name": "Cleanup Custom: wearing",
+  "target": "wearing",
+  "compatibleStages": ["edit"],
+  "description": "Smooth creases and remove lint, stains and loose threads from the existing outfit without changing its color or cut.",
+  "negatives": ["stained fabric"]
+}

@@ -19,7 +19,7 @@ tool puts that prompt (and the length) into one of the two `ST6_MiniMax_*` templ
 
 | File | Where | What it is |
 | --- | --- | --- |
-| Card | `data/animation/_sets/<group>/<slug>/*.json` | One animation: source, look, actions |
+| Card | `data/animation/_sets/<group>/<slug>/7_Video/<family>/<slug>-video-<name>.json` | One animation: source, look, actions |
 | Motion | `data/animation/motions/<family>/*.json` | A reusable action (blow a kiss, eyes glow) |
 | Sequence | `data/animation/sequences/*.json` | A proven chain of actions you can drop into any card (kiss, toss, laugh) |
 | Transition | `data/animation/transitions/*.json` | How one action hands off to the next |
@@ -79,7 +79,9 @@ A motion is one reusable action. Real example, `data/animation/motions/magic/eye
 
 - **`beat`** is the action as one or two sentences: what starts, what changes, where it ends.
 - **Tokens:** hero colours (`{{MAGIC}}`, `{{PRIMARY}}`, `{{METAL}}`) and pronouns (`{{she}}`, `{{She}}`, `{{her}}`, `{{Her}}`,
-  `{{him}}`, `{{herself}}`) so the same motion works for any hero, female or male.
+  `{{him}}`, `{{herself}}`) so the same motion works for any hero, female or male. `{{her}}` is possessive (his) and
+  `{{him}}` is the object (him), so write "around {{him}}" and "{{her}} cheeks". Camera descriptions, card `world`,
+  `audio` and `constraints` take the same tokens.
 - **`seconds`** is its natural length; a card can override it per use.
 - **`audio`** is optional and is joined into the card's audio line.
 - Folders are families: `magic/`, `romantic/`, `candid/`. Add your own.
@@ -89,12 +91,12 @@ the camera).
 
 ## Recipe 2: add a card for art we made
 
-Real example, `drakness-anim-staged-enchanted-evening-awakening.json` (shortened). It takes the plain Enchanted Evening render
+Real example, `drakness/7_Video/glamour/drakness-video-staged-enchanted-evening.json` (shortened). It takes the plain Enchanted Evening render
 and adds the magic the still left out:
 
 ```json
 {
-  "animId": "drakness-anim-staged-enchanted-evening-awakening",
+  "animId": "drakness-video-staged-enchanted-evening",
   "kind": "animation",
   "name": "Awakening",
   "heroArt": "data/art/heroes/drakn-sisters/drakness-thorne.json",
@@ -118,8 +120,12 @@ and adds the magic the still left out:
 - **`source.artCard`** points at the art card the image came from. The generator reads it and writes the short "Scene:"
   summary (outfit, setting, companion) from what we asked for, so you never retype it. **`source.image`** is only the file the
   workflow opens first.
-- **`name`** is CamelCase and ends up in file names. The output is named after the scene it animates, automatically:
-  `Drakness_Video_Scene_Staged_EnchantedEvening_Awakening`. (You can still set `output` by hand to override.)
+- **Where the card sits names everything.** File it beside the art it animates: the same hero folder, then `7_Video/` and the
+  art's `5_Scenes` family (`poses` for an Alpha pose), named `<slug>-video-<the art card's name>`. The prompt follows that folder and name:
+  `prompts/drakn-sisters/Drakness/7_Video/glamour/Drakness_Video_StagedEnchantedEvening.txt`, and the workflow saves its video in a
+  subsection folder named the same way as the art (`7_Video/glamour/StagedEnchantedEvening/`). Add `-<motion>` to the file name only
+  when one picture has several videos (`drakness-video-glamour-kiss-toss-laugh`). Cards have no `output` field; the validator rejects one.
+- **`name`** is CamelCase; it fills the prompt's `{{NAME}}` token.
 - **`animId`** equals the file name; the validator checks it.
 - **`camera`** is optional: a camera piece (`"data/animation/cameras/orbit-reveal.json"`) or your own sentence. The default is a slow
   follow pan so the whole scene stays active; use `cameras/static.json` only when you want it locked off.

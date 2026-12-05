@@ -1,0 +1,9 @@
+{
+  "id": "deluxe-task-custom",
+  "kind": "edit",
+  "name": "Deluxe selected pose and outfit",
+  "extends": "data/art/edits/deluxe/bedroom-pose.json",
+  "compatibleStages": ["edit"],
+  "tags": ["deluxe"],
+  "description": "{{BASE}} Arrange the selected outfit naturally for the selected pose."
+}

@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
 
+Environment: a scorched ancient stone courtyard at dusk, a large real fire burning beyond the wall, warm firelight and drifting smoke across the weathered stone.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
 Critical details - these must be clearly visible:
 Hair: dark auburn-black hair with ember-red lights.
 Eyes: molten orange-amber irises with faint ember striations and a dark charcoal limbal ring.
@@ -26,10 +30,6 @@ Fast, graceful ascent: he rises upright through the centre of a great column of 
 A great spiral of dancing flame, embers and sparks rises in a swirling column around him, streaks of molten orange light tracing the air, clouds swept back.
 
 Eyes: the natural molten orange-amber irises kept intact, with a faint molten orange glow just kindling around the inner rim of each iris, pupils clear and dark, subtle and understated.
-
-Environment: a scorched ancient stone courtyard at dusk, a large real fire burning beyond the wall, warm firelight and drifting smoke across the weathered stone.
-
-Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
 
 ----------------------------------------------------------------
 negative prompt:

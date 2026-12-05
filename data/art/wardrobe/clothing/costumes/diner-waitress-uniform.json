@@ -1,0 +1,17 @@
+{
+  "id": "wardrobe/clothing/costumes/diner-waitress-uniform",
+  "kind": "wearing",
+  "name": "Diner Waitress Uniform",
+  "description": "a retro 1950s {{PRIMARY}} diner waitress dress, fitted with a button front, short puff sleeves and a white collar, cinched at the waist with a short frilled white apron, a blank name badge",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "portfolio",
+    "female",
+    "costumes"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

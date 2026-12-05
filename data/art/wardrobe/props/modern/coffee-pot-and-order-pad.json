@@ -1,0 +1,16 @@
+{
+  "id": "wardrobe/props/modern/coffee-pot-and-order-pad",
+  "kind": "holding",
+  "name": "Coffee Pot and Order Pad",
+  "description": "a glass diner coffee pot in one hand and a small blank order pad in the other",
+  "compatibleStages": [
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "prop",
+    "portfolio",
+    "modern"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

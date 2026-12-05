@@ -1,0 +1,16 @@
+{
+  "id": "wardrobe/clothing/dresses/flapper-dress",
+  "kind": "wearing",
+  "name": "Flapper Dress",
+  "description": "a {{PRIMARY}} 1920s flapper dress with a dropped waist, rows of swinging {{METAL}} beaded fringe and a sequinned bodice",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "dresses",
+    "portfolio",
+    "female"
+  ]
+}

@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
 
+Environment: a vaulted underground sanctum of carved columns and a central glowing crystal altar, runes pulsing on the walls and a cool blue light.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
 Critical details - these must be clearly visible:
 Hair: dark auburn-black hair with ember-red lights.
 Eyes: molten orange-amber irises with faint ember striations and a dark charcoal limbal ring.
@@ -26,10 +30,6 @@ He is caught mid-turn in a spinning cast, one leg lifted behind him, both arms s
 A shimmering column of dancing flame, embers and sparks, visible as streaming ribbons and molten orange light, spirals around him.
 
 Eyes: irises softly aglow with molten orange light, brightest near the pupil and fading to the natural molten orange-amber irises at the rim, iris detail still visible, a gentle molten orange catchlight.
-
-Environment: a vaulted underground sanctum of carved columns and a central glowing crystal altar, runes pulsing on the walls and a cool blue light.
-
-Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
 
 ----------------------------------------------------------------
 negative prompt:

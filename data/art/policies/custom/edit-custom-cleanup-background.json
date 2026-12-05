@@ -1,0 +1,15 @@
+{
+  "id": "edit-custom-cleanup-background",
+  "kind": "custom-policy",
+  "name": "Cleanup Custom: background",
+  "target": "background",
+  "mode": "replace",
+  "compatibleStages": [
+    "edit"
+  ],
+  "extends": "data/art/reference/background/preserve-scenery.json",
+  "description": "{{BASE}} Remove any other people and animals from the scenery, filling those areas naturally.",
+  "negatives": [
+    "animals"
+  ]
+}

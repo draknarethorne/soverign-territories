@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
 
+Environment: a mountaintop eyrie above a sea of clouds, broken wind-carved stone arches, banners and streamers whipping in a bright open sky.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
 Critical details - these must be clearly visible:
 Hair: pale ash-blond hair, fine and wind-swept.
 Eyes: pale storm-grey irises with faint silver striations and a slate limbal ring.
@@ -28,10 +32,6 @@ A thread of pale storm-white light runs from his hand to his companion where the
 Eyes: the natural pale storm-grey irises kept intact, with a faint pale storm-white glow just kindling around the inner rim of each iris, pupils clear and dark, subtle and understated.
 
 Companion: a storm-grey and white gyrfalcon with a barred chest, sharp dark eyes and long pointed wings, perched on his leather-gloved forearm, wings half open.
-
-Environment: a mountaintop eyrie above a sea of clouds, broken wind-carved stone arches, banners and streamers whipping in a bright open sky.
-
-Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
 
 ----------------------------------------------------------------
 negative prompt:

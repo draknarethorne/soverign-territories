@@ -1,0 +1,16 @@
+{
+  "id": "wardrobe/clothing/costumes/cowgirl-outfit",
+  "kind": "wearing",
+  "name": "Cowgirl Outfit",
+  "description": "a fitted {{PRIMARY}} western shirt with pearl snaps tucked into high-waisted jeans, a tooled leather belt with a {{METAL}} buckle and a suede fringe jacket",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "costumes",
+    "portfolio",
+    "female"
+  ]
+}

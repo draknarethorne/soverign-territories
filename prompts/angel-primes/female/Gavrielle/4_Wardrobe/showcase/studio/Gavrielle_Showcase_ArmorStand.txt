@@ -8,16 +8,17 @@ Photo-realistic studio portrait, full-body shot, head to toe, 85mm portrait phot
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Studio backdrop: a plain neutral light-grey seamless studio backdrop with even, soft, neutral frontal studio lighting - a flat, clean key light.
+
 Critical details - these must be clearly visible:
 Hair: soft golden-wheat blonde hair with pale sun-bleached ends, light and airy.
-Bust: full, high, slightly teardrop bust, firm and lifted with a graceful curve and delicate natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Bust: very full, high, slightly teardrop bust, firm and lifted with a graceful curve and delicate natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; moderate and perky nipples; realistic skin texture and natural, anatomically accurate detail.
 Eyes: pale lavender-blue irises with radiating silver striations and a soft slate limbal ring.
 Skin: light warm-beige complexion with a faint wind-flushed cheek, evenly toned.
 
 Fit the outfit closely to the body in the incoming image, following her contour at the bust, waist, hips and legs unless this prompt says otherwise: the garment supports and lifts the bust like a well-made structured bodice or a push-up, shaping it into a full, firm, rounded form with a crisp, clearly defined cleavage at the centre; the waist is defined and the hips follow their natural curve, as a real fitted garment on her body would.
 
 Wearing a Sky Silver studded leather jerkin over a linen shirt with polished nickel studs in rows, a leather skirt split for movement and layered pauldrons, every plate and trim engraved with a spiral of swept feathers in white; clean, with a quiet shine.
-
 Jewelry: a simple polished nickel necklace and small matching earrings, the pendant and the earrings echoing a spiral of swept feathers, each set with a small moonstone gem.
 Back: a pair of long, narrow silver-white wings swept back, the feathers lifting and fanning in the wind.
 Legs & feet: bare feet with a delicate polished nickel anklet set with moonstone stones and a thin toe ring.
@@ -27,8 +28,6 @@ A candid high-fashion editorial shot, confident power stance. Light breeze. stan
 A curtain of racing wind, feathers and leaves hangs in the air behind her in a protective arc, pale sky-silver light running through it.
 
 Eyes: irises softly aglow with pale sky-silver light, brightest near the pupil and fading to the natural pale lavender-blue irises at the rim, iris detail still visible, a gentle pale sky-silver catchlight.
-
-Studio backdrop: a plain neutral light-grey seamless studio backdrop with even, soft, neutral frontal studio lighting - a flat, clean key light.
 
 ----------------------------------------------------------------
 negative prompt:

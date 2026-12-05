@@ -1,0 +1,9 @@
+{
+  "id": "female-edit-custom-cleanup-result",
+  "kind": "custom-policy",
+  "name": "Cleanup Custom: result",
+  "target": "result",
+  "compatibleStages": ["edit"],
+  "description": "Also remove sunglasses, handbags, phones and drinks; keep earrings and a single necklace.",
+  "negatives": ["sunglasses", "drinks"]
+}

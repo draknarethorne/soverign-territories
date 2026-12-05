@@ -1,0 +1,39 @@
+=== Elarion Skyharrow · Scene (Outfit + Effects): Backstage: GreenScreen (group: Scene, complete from the A-pose) — Edit (img2img) ===
+Incoming image: an A-pose of Elarion Skyharrow (chosen hair). Apply the outfit, casting effect, and full scene together; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
+
+Environment: a large green-screen stage with a seamless green cyclorama and tracking markers, a lighting grid overhead, soft even key lights and a few apple boxes on the floor.
+
+Setting: behind the scenes of a fantasy production, photographed as a candid on-set still - the character in full costume among real, contemporary production surroundings: lights, stands, cables, mirrors and racks; the costume is real wardrobe, any wings or props are visibly practical rigs.
+
+Critical details - these must be clearly visible:
+Hair: pale ash-blond hair, fine and wind-swept.
+Eyes: pale storm-grey irises with faint silver striations and a slate limbal ring.
+Skin: fair cool-toned complexion with a faint wind-flushed cheek, evenly toned.
+
+Fit the outfit closely to the body in the incoming image, following his contour at the shoulders, chest, waist and legs unless this prompt says otherwise: the garment shows his broad shoulders, defined chest and trim waist through the cut of the fabric, as a well-tailored fitted garment on his body would.
+
+Wearing a Storm Sky Blue skin-tight stretch combat suit with a high collar, long sleeves and full-length legs, grey panels down the sides and steel zips at the cuffs, the neckline, cuffs and hem embroidered with a spiral of swept feathers in grey; clean, with a quiet shine.
+
+Headwear: a wreath of steel laurel leaves resting on the brow, tied with grey ribbon, a spiral of swept feathers rising at the centre of the brow, set with a blue topaz gem; clean, with a quiet shine.
+
+Jewelry: a simple steel chain with a small pendant, the pendant formed as a spiral of swept feathers and set with a small blue topaz gem.
+Back: a pair of long, slender storm-grey wings swept back, built for speed.
+Legs & feet: bare feet.
+
+An action shot of a ready defensive stance. Light breeze. knees bent, weight low and centred, one foot forward. level, watching the camera. steady, watchful eyes to camera. wary and composed. the weapon held across the body in a guard, the free hand forward and open.
+
+Green-screen take: holding a strong action pose against the green cyclorama, evenly lit for compositing; every effect will be added in post, so none is shown. No magic effects; the costume is real wardrobe. The wings are a practical costume rig, the harness straps faintly visible at the shoulders.
+
+Eyes: natural pale storm-grey irises, exactly as in the incoming image, calm and clear with crisp catchlights.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, blue eyes, green eyes, brown eyes, hazel eyes, amber eyes, red eyes, violet eyes, bald, shaved head, thinning hair, tanned skin, bronze skin, sun-weathered skin, ruddy skin, magic effects, glowing effects, fantasy creatures, dragons, other people, text, wording, watermark, logo.

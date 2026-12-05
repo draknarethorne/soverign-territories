@@ -1,0 +1,29 @@
+{
+  "artId": "azaline-edit-enhance-basic",
+  "kind": "base-set",
+  "stage": "edit",
+  "heroArt": "data/art/heroes/angel-primes/female/azaline.json",
+  "template": "data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt",
+  "output": "prompts/angel-primes/female/Azaline/0_Edit/enhance/Azaline_Edit_Enhance_Basic.txt",
+  "denoise": "~1.0",
+  "edit_name": "Character Enhance Basic",
+  "components": {
+    "view": "data/art/edits/policies/pose-preserve.json",
+    "background": "data/art/reference/background/preserve-scenery.json",
+    "lighting": "data/art/studio/lighting/neutral-frontal.json",
+    "photo_style": "data/art/studio/photography/beauty-85mm.json",
+    "camera": "data/art/studio/framing/pullback-full-film-still.json",
+    "edit_task": "data/art/edits/enhance/source-outfit.json",
+    "result": "data/art/edits/full/source-result.json",
+    "likeness": "data/art/reference/appearance/preserve-face-shape.json",
+    "wearing": "data/art/edits/variants/adapted-source-fabric.json",
+    "face_policy": "data/art/reference/appearance/preserve-face-expression-makeup.json"
+  },
+  "notes": "Character-specific enhancement audition: the figure frame comes from Azaline's art identity and a reusable neutral figure detail is selected separately. Preserve source hair, eye color, skin tone and facial likeness in accordance with the adaptive identity note. Preserve pose and scenery, allowing hand changes for prop removal. Continue incoming clothing if present; no replacement outfit is selected. Synthetic output is not identity evidence. Edit alignment supersedes earlier notes about appearance, outfit and setting; visual acceptance remains open.",
+  "keyDetails": [
+    "hair",
+    "ownBust",
+    "eyes",
+    "skin"
+  ]
+}

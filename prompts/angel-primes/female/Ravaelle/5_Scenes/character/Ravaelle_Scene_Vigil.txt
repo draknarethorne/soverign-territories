@@ -8,9 +8,13 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: windswept high-fantasy highland cliffs above a sea of clouds, tall standing stones and a lone ruined watchtower, long grass and banners streaming in the wind, bright open sky.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
 Critical details - these must be clearly visible:
 Hair: pale silver-blonde hair with a soft pearl sheen, fine and flowing.
-Bust: full, soft and generous bust, firmly supported and lifted, with broad natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Bust: very large and full, soft and generous bust, firmly supported and lifted, with broad natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; pointy and perky nipples;realistic skin texture and natural, anatomically accurate detail.
 Eyes: soft aqua-teal irises with radiating pearl-white striations and a pale seafoam limbal ring.
 Skin: fair cool-neutral complexion with a faint pearl undertone, evenly toned and smooth.
 
@@ -31,10 +35,6 @@ Holding a slim platinum-tipped javelin on a Pearl Aqua-banded shaft, held back o
 The first light of dawn lies along her wings and flowing water and drifting spray drift in the cold air around her, soft aqua light on the edge of her weapon.
 
 Eyes: irises softly aglow with soft aqua light, brightest near the pupil and fading to the natural soft aqua-teal irises at the rim, iris detail still visible, a gentle soft aqua catchlight.
-
-Environment: windswept high-fantasy highland cliffs above a sea of clouds, tall standing stones and a lone ruined watchtower, long grass and banners streaming in the wind, bright open sky.
-
-Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
 
 ----------------------------------------------------------------
 negative prompt:

@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/rural/lakeside-dock-morning",
+  "kind": "background",
+  "name": "Modern: lakeside dock morning",
+  "description": "a weathered wooden dock reaching into a calm mountain lake in the morning, mist lifting off the glassy water, pines and peaks reflected on the surface",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "rural"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
 
+Environment: an elemental grass realm: a floating meadow of giant flowers and arching vines, glowing pollen in the air and waterfalls of leaves over mossy stone.
+
+Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
+
 Critical details - these must be clearly visible:
 Hair: chestnut-brown hair with a faint green-bronze sheen.
 Eyes: warm hazel-green irises with faint golden striations and a dark moss limbal ring.
@@ -30,10 +34,6 @@ Green leaves and blossom petals swirl on the breeze around the figure, soft leaf
 Eyes: irises softly aglow with leaf green light, brightest near the pupil and fading to the natural warm hazel-green irises at the rim, iris detail still visible, a gentle leaf green catchlight.
 
 Companion: a huge brown bear with moss growing on its shoulders and flowering vines twined along its back, small kind dark eyes, standing at his side, shoulders as high as his own, flowers in its fur.
-
-Environment: an elemental grass realm: a floating meadow of giant flowers and arching vines, glowing pollen in the air and waterfalls of leaves over mossy stone.
-
-Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
 
 ----------------------------------------------------------------
 negative prompt:

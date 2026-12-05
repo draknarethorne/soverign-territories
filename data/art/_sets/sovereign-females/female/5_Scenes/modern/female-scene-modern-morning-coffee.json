@@ -1,0 +1,22 @@
+{
+  "artId": "female-scene-modern-morning-coffee",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio Modern: MorningCoffee",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/sets/roll-neck-and-slacks.json",
+    "pose": "data/art/motion/photo/cafe-seated.json",
+    "effects": "A slow morning: steam curling from the cup, soft window light across the table.",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "background": "data/art/backgrounds/modern/urban/coffee-shop-window-morning.json",
+    "realm": "data/art/realms/modern.json",
+    "holding": "a ceramic latte cup with heart-shaped foam art",
+    "jewelry": "data/art/wardrobe/jewelry/sets/casual-everyday-set.json",
+    "legs_feet": "data/art/wardrobe/footwear/flats/penny-loafers.json"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "output": "prompts/sovereign-females/Female/5_Scenes/modern/Female_Scene_Modern_MorningCoffee.txt",
+  "denoise": "~0.6-0.8",
+  "notes": "NOT canon. MODEL PORTFOLIO (modern): a non-character shoot testing the identity in this look."
+}

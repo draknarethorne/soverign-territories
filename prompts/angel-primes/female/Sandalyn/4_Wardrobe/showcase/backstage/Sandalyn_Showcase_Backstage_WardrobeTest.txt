@@ -1,0 +1,34 @@
+=== Sandalyn Stonehaven · Showcase: Backstage: WardrobeTest (group: Showcase, real-world photo shot, complete from the A-pose) — Edit (img2img) ===
+Incoming image: an A-pose of Sandalyn Stonehaven (chosen hair). Place her in the real-world location below, in the outfit and pose described; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+A candid, photorealistic lifestyle photograph shot on location with natural light, lifelike skin texture, razor-sharp focus on her, natural depth of field.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
+
+Location: a professional photo shoot set: a seamless paper backdrop rolled down from a stand, large softboxes and a beauty dish on light stands visible at the frame edges, a tethered laptop on a cart, cables taped to the floor.
+
+Setting: behind the scenes of a fantasy production, photographed as a candid on-set still - the character in full costume among real, contemporary production surroundings: lights, stands, cables, mirrors and racks; the costume is real wardrobe, any wings or props are visibly practical rigs.
+
+Critical details - these must be clearly visible:
+Hair: deep chestnut-brown hair with soft copper lights, thick and glossy.
+Bust: contoured fully and naturally, very firm, pointy nipples, firm and extremely full and softly rounded bust with a supportive shape and generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Eyes: warm amber-brown irises with radiating golden-sand striations and a dark bronze limbal ring.
+Skin: warm medium-brown complexion with a golden undertone, evenly toned and glowing.
+
+Fit the outfit closely to the body in the incoming image, following her contour at the bust, waist, hips and legs unless this prompt says otherwise: the garment supports and lifts the bust like a well-made structured bodice or a push-up, shaping it into a full, firm, rounded form with a crisp, clearly defined cleavage at the centre; the waist is defined and the hips follow their natural curve, as a real fitted garment on her body would.
+
+Shot: full-length, head to toe, the whole body and the surroundings in frame.
+
+Wearing a Warm Terracotta A-line dress with a fitted bodice, wide boat neckline, short cap sleeves and a skirt that flares gently to the knee, bronze piping at the waist.
+
+A candid high-fashion editorial shot, dynamic natural movement, confident contrapposto posing. Light breeze. angled about 45 degrees to the camera (3/4 turn), weight on the back leg, hips and shoulders counter-rotated into a soft S-curve. turned back toward the camera, chin slightly down. eyes to camera. alluring, confident; lips slightly parted; expressive, sultry brows. one foot forward and lightly crossed; a hand resting at the hip, the other relaxed; poised mid-motion.
+
+Eyes: natural warm amber-brown irises, exactly as in the incoming image, calm and clear with crisp catchlights.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, blue eyes, green eyes, grey eyes, hazel eyes, red eyes, violet eyes, bald, shaved head, thinning hair, pale skin, fair skin, washed-out skin, flat chest, small bust, narrow bust, flattened breasts, drooping breasts, sagging bust, low-hanging breasts, wide-set breasts, wide cleavage gap, reduced bust size, breasts spread apart, separated breasts, gap between breasts, widely spaced bikini cups, studio backdrop, cream backdrop, grey backdrop, magic effects, glowing effects, fantasy creatures, dragons, other people, text, wording, watermark, logo.

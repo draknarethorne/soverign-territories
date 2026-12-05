@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
 
+Environment: an elemental lightning realm: floating black rock platforms among crackling storm clouds, forks of lightning striking spires and a sky of violet and gold.
+
+Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
+
 Critical details - these must be clearly visible:
 Hair: blue-black hair with a subtle electric-indigo sheen.
 Eyes: electric silver-blue irises with faint white-gold striations and a deep indigo limbal ring.
@@ -30,10 +34,6 @@ Thin arcs of electric white lightning crackle between the fingers and along the 
 Eyes: irises softly aglow with electric white light, brightest near the pupil and fading to the natural electric silver-blue irises at the rim, iris detail still visible, a gentle electric white catchlight.
 
 Companion: a big grey wolf with white lightning-like streaks through its coat, pale gold eyes and a heavy ruff, standing at his heel, hackles raised, pale gold eyes on the viewer.
-
-Environment: an elemental lightning realm: floating black rock platforms among crackling storm clouds, forks of lightning striking spires and a sky of violet and gold.
-
-Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
 
 ----------------------------------------------------------------
 negative prompt:

@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/rural/sahara-dune-camp",
+  "kind": "background",
+  "name": "Modern: sahara dune camp",
+  "description": "the rolling dunes of the Sahara at dusk, a luxury desert camp of lantern-lit canvas tents and rugs around a fire pit",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "rural"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

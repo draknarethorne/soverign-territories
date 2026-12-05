@@ -8,6 +8,45 @@
 - **Delivery:** tracked continuation only; there is no private payload.
   Verify the actual branch state before acting.
 
+## Dec 4 reconciliation result (same machine)
+
+The original procedure below is historical after this local merge. **No push
+is authorized yet.** Ask the user before publishing; recheck the remote tip
+first if publication is later approved.
+
+- Verified clean worktree on `work/sandbox-rebase-acceptance`, local parent
+  `ce79b3916445f8489204d1fcd1be1eaa7864f398`. Fetch and remote inspection
+  found `4273b851ddfb8090818d011662fae6d4da899757`, with 13 local and
+  17 remote commits, not the original 16 remote commits.
+- Dry-run merge reported the same ten documentation conflicts. Reconciled
+  both machines' work using a merge, not a rebase. Code, data, prompts and
+  workflows match the automatic merge tree exactly; none was manually edited.
+- The user approved retaining the local library Queue focus. Combined plans
+  already record WF1 complete, so that closed ID was removed from focus after
+  the generator explicitly rejected it. IU3/IU4/IU5/IU11 remain open and
+  holding. The workflow plan keeps its own WFP0/WFP1 focus.
+- `cmd /c bin\todo.cmd` then exited 0 and regenerated the combined queue:
+  five either-owner tasks and eight assistant tasks across both streams.
+  P22's relabel survives in the archived manual plan and successor ledger;
+  the remote closure decision remains intact. Three links to the moved
+  finals plan were repaired.
+- Required gates, using `.venv-processing\Scripts` on `PATH`:
+  `cmd /c bin\check.cmd` exited 0 (all nine routine hooks passed);
+  the three named likeness suites exited 0, **220 tests in 317.572 seconds**.
+  Test scratch was scoped through `bin\_test-env.cmd` to ignored repository
+  `tmp`; no installed library or human acceptance was inferred.
+- No conflict markers or unmerged paths remain. A bounded link/heading scan
+  of reconciled documents found the four known STATUS anchor misses, two
+  occurrences of an existing spine anchor miss, and the existing historical
+  `dual-input-thoughts.md` missing target. These predate reconciliation.
+  `git diff --cached --check` reports three remote raw-feedback lines with
+  trailing spaces; their bytes remain preserved, consistent with the routine
+  hook's Markdown exclusion. This is not a clean whitespace-audit claim.
+- Process inspection found no likeness/Gallery/ComfyUI writer. Existing
+  read-only HTTP server processes 9948/32152 on port 18791 and their parents
+  were left untouched. Production, Universes, sources and runtime evidence
+  were not changed. No reset, intake or replay is needed.
+
 ## Work
 
 Merge Beacon's 16 remote commits with Harbor's local commits. Resolve the

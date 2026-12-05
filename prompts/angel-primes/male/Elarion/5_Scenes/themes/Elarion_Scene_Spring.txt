@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
 
+Environment: a rolling high-fantasy meadow of wildflowers under a bright spring shower, a rainbow arcing over distant hills, a mossy ruin half-hidden in blossoms.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
 Critical details - these must be clearly visible:
 Hair: pale ash-blond hair, fine and wind-swept.
 Eyes: pale storm-grey irises with faint silver striations and a slate limbal ring.
@@ -28,10 +32,6 @@ Holding a slender branch staff just bursting into blossom, Storm Sky Blue flower
 A drift of racing wind, feathers and leaves circles him, pale storm-white light glinting within it.
 
 Eyes: irises softly aglow with pale storm-white light, brightest near the pupil and fading to the natural pale storm-grey irises at the rim, iris detail still visible, a gentle pale storm-white catchlight.
-
-Environment: a rolling high-fantasy meadow of wildflowers under a bright spring shower, a rainbow arcing over distant hills, a mossy ruin half-hidden in blossoms.
-
-Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
 
 ----------------------------------------------------------------
 negative prompt:

@@ -1,0 +1,16 @@
+{
+  "id": "wardrobe/props/modern/sketchbook-and-pencil",
+  "kind": "holding",
+  "name": "Sketchbook and Pencil",
+  "description": "an open sketchbook of fashion drawings and a pencil, a tape measure around her neck",
+  "compatibleStages": [
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "prop",
+    "portfolio",
+    "modern"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

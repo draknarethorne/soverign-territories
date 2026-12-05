@@ -1,0 +1,30 @@
+{
+  "artId": "female-scene-genre-pirate-captain",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio Genre: PirateCaptain",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/costumes/pirate-captain-outfit.json",
+    "pose": "data/art/motion/standing/hand-on-hip-power.json",
+    "effects": "Pirate film still: the captain at the rail at sunset, coat flaring and sails billowing overhead.",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "background": "data/art/backgrounds/genre/pirate/ship-deck-sunset.json",
+    "realm": "data/art/realms/genre.json",
+    "holding": "data/art/wardrobe/props/modern/rope-and-spyglass.json",
+    "headwear": "data/art/wardrobe/headwear/hats/captains-tricorn.json",
+    "jewelry": "data/art/wardrobe/jewelry/earrings/hoop-earrings.json",
+    "legs_feet": "data/art/wardrobe/footwear/boots/over-the-knee-boots.json",
+    "makeup": "data/art/cosmetics/makeup/dramatic/smoky-eye.json"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "output": "prompts/sovereign-females/Female/5_Scenes/genre/Female_Scene_Genre_PirateCaptain.txt",
+  "denoise": "~0.6-0.8",
+  "notes": "NOT canon. MODEL PORTFOLIO (genre): a non-character story moment testing the identity in this look.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Oxblood Red",
+      "metal": "gold"
+    }
+  }
+}

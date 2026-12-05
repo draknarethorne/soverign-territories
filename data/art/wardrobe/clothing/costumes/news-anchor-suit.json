@@ -1,0 +1,17 @@
+{
+  "id": "wardrobe/clothing/costumes/news-anchor-suit",
+  "kind": "wearing",
+  "name": "News Anchor Suit",
+  "description": "a polished {{PRIMARY}} sheath dress with a modest V-neckline under a sharp tailored blazer with strong shoulders, a slim {{METAL}} belt at the waist",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "portfolio",
+    "female",
+    "costumes"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

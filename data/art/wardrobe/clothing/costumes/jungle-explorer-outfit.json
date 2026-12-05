@@ -1,0 +1,17 @@
+{
+  "id": "wardrobe/clothing/costumes/jungle-explorer-outfit",
+  "kind": "wearing",
+  "name": "Jungle Explorer Outfit",
+  "description": "a fitted khaki explorer outfit: a tied-front {{PRIMARY}} shirt with rolled sleeves, high-waisted cargo shorts, a leather belt with a {{METAL}} buckle and a satchel strap",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "portfolio",
+    "female",
+    "costumes"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

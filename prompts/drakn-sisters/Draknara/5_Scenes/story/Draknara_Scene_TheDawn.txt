@@ -8,9 +8,13 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: a vast red-rock canyon at desert dawn: towering sandstone walls and mesas lit gold, the canyon floor split open with boulders and slabs of stone lifting and falling, a great plume of dust, condors and hawks soaring in the thermals, bighorn sheep on the ledges, lizards and a coyote scrambling clear.
+
+Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
+
 Critical details - these must be clearly visible:
 Hair: medium bronze-brown hair, rich and warm, fine, sun-kissed warm caramel babylights woven softly through the mid-lengths and ends for a natural lived-in shimmer.
-Bust: full, noticeably enlarged bust with a high, youthful, perky lift - firm and upright, small refined natural detail, lifted and pressed toward the centre line; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Bust: extremely full, pointy nipples, noticeably enlarged bust with a high, youthful, perky lift - firm and upright, small refined natural detail, lifted and pressed toward the centre line; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
 Eyes: rich malachite-hazel irises with radiating terracotta striations and a dark umber limbal ring.
 Skin: deep sun-weathered terracotta tan complexion, evenly tanned.
 
@@ -28,10 +32,6 @@ Medium, surging ascent: she rises upright on a heaving pillar of stone and earth
 Boulders, slabs and clouds of red dust fall back down around her in slow arcs, sparks of warm turquoise light running through the cracks in the ground, gold sunlight cutting through the dust.
 
 Eyes: the natural rich malachite-hazel irises kept intact, with a faint warm turquoise glow just kindling around the inner rim of each iris, pupils clear and dark, subtle and understated.
-
-Environment: a vast red-rock canyon at desert dawn: towering sandstone walls and mesas lit gold, the canyon floor split open with boulders and slabs of stone lifting and falling, a great plume of dust, condors and hawks soaring in the thermals, bighorn sheep on the ledges, lizards and a coyote scrambling clear.
-
-Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
 
 ----------------------------------------------------------------
 negative prompt:

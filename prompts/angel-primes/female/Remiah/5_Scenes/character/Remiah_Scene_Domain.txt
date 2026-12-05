@@ -8,9 +8,13 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: a bare black basalt headland under a heavy storm front, wet rock, a slate and violet sky with a distant lightning strike and a thin gold line at the horizon.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
 Critical details - these must be clearly visible:
-Hair: sleek dark-brown hair with a subtle storm-violet sheen.
-Bust: full, firm, high and compactly rounded bust with a tight pronounced inner curve and refined natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Hair: deep dark-brown hair with a subtle storm-violet highlight sheen.
+Bust: very large and full, firm augmented, high and compactly rounded bust with a tight pronounced inner curve and refined natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; large and hard nipples; realistic skin texture and natural, anatomically accurate detail.
 Eyes: bright electric-blue irises with radiating white-gold striations and a deep indigo limbal ring.
 Skin: warm olive complexion, evenly toned and clear.
 
@@ -29,10 +33,6 @@ She stands with one arm raised toward a storm sky and the other hand open at her
 Crackling arcs of lightning and sparks crack in forks between her hands and the clouds, electric blue-white light flashing across her armor and the wet ground.
 
 Eyes: fully glowing electric blue-white, irises blazing as one solid field of luminous electric blue-white light, a faint electric blue-white glow reaching the lashes and upper cheeks (override the incoming eye colour).
-
-Environment: a bare black basalt headland under a heavy storm front, wet rock, a slate and violet sky with a distant lightning strike and a thin gold line at the horizon.
-
-Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
 
 ----------------------------------------------------------------
 negative prompt:

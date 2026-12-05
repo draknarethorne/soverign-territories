@@ -5,7 +5,7 @@ for every hero or stage. The active manual prompt migration is still in progress
 cue against the current card, generated prompt, and intended keep/reset behavior before changing
 data. Check values against the hero's identity rather than assuming the Drakness-specific examples
 below apply universally. Companion context: [`prompt-pattern.md`](prompt-pattern.md) and the
-[active migration plan](../plans/2026-10-22-manual-prompts-to-art-library.md).
+[source-driven art pipeline plan](../plans/2026-12-03-source-driven-art-pipeline.md).
 
 ## Identity & consistency
 

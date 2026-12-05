@@ -1,0 +1,37 @@
+=== Draknara Thorne · Motion (group: Motion) — Edit (img2img) ===
+Incoming image: an A-pose of Draknara Thorne (chosen hair). Change ONLY the pose/motion; keep face, body, hair, and outfit from the incoming image. Denoise ~0.85-0.95.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Background: a plain neutral light-grey seamless studio backdrop with even, soft, neutral frontal studio lighting - a flat, clean key light.
+
+Candid high-fashion editorial shot, dynamic fluid movement, unposed seductive glamour photography, mid-motion, asymmetrical stance, shifted weight, non-rigid posture, full body in motion, high energy.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
+
+Critical details - these must be clearly visible:
+Hair: medium bronze-brown hair, rich and warm, fine, sun-kissed warm caramel babylights woven softly through the mid-lengths and ends for a natural lived-in shimmer.
+Bust: extremely full, pointy nipples, noticeably enlarged bust with a high, youthful, perky lift - firm and upright, small refined natural detail, lifted and pressed toward the centre line; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Eyes: rich malachite-hazel irises with radiating terracotta striations and a dark umber limbal ring.
+Skin: deep sun-weathered terracotta tan complexion, evenly tanned.
+
+Maintain the existing outfit and hairstyle expressly.
+
+Strong breeze flowing any direction.
+
+Body: angled 3/4 to the camera, mid-stride, having a great time.
+Head: turned to a 3/4 angle, chin up; neck and shoulders follow the turn.
+Gaze: bright and engaged with the camera.
+Expression: a bright, confident smile with a hint of teeth; lips full and expressive.
+Eyes: natural studio eyes.
+
+Pose: arms swinging with the energy of the stride.
+
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, mismatched footwear, crowns, head gear, pauldrons, shoulder armor, recolored eyes, glowing eyes, blue eyes, brown eyes, grey eyes, red eyes, violet eyes, flat chest, small bust, narrow bust, flattened breasts, drooping breasts, sagging bust, low-hanging breasts, wide-set breasts, wide cleavage gap, reduced bust size, breasts spread apart, separated breasts, gap between breasts, widely spaced bikini cups, text, wording, watermark, logo.

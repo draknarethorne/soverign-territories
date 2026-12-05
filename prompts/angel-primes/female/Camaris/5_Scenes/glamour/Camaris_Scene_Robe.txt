@@ -8,9 +8,13 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: a rustic inn bedchamber with a carved four-poster bed, patchwork quilts, a small fireplace and candles on the sill, rain tapping at a leaded window.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
 Critical details - these must be clearly visible:
 Hair: dark mahogany-brown hair with burnished copper lights, thick and glossy.
-Bust: very full, firm, lifted bust, a bold, softly rounded shape with generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Bust: very full, firm, lifted bust, a bold, softly rounded shape with generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; perky nipples; realistic skin texture and natural, anatomically accurate detail.
 Eyes: fierce amber-orange irises with radiating ember striations and a dark brown limbal ring.
 Skin: warm golden-brown complexion, evenly toned.
 
@@ -31,10 +35,6 @@ Holding a heavy staff of dark wood bound with burnished copper bands and capped 
 The hem of the robe and her scarves lift gently in a passing breeze, faint ember orange light and drifting dancing flame, embers and sparks around her.
 
 Eyes: irises softly aglow with ember orange light, brightest near the pupil and fading to the natural fierce amber-orange irises at the rim, iris detail still visible, a gentle ember orange catchlight.
-
-Environment: a rustic inn bedchamber with a carved four-poster bed, patchwork quilts, a small fireplace and candles on the sill, rain tapping at a leaded window.
-
-Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
 
 ----------------------------------------------------------------
 negative prompt:

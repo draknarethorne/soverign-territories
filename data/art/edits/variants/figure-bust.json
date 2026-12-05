@@ -1,0 +1,8 @@
+{
+  "id": "edit-variant-figure-bust",
+  "kind": "edit",
+  "name": "Variant push: bust",
+  "compatibleStages": ["edit"],
+  "tags": ["variant", "bust", "figure"],
+  "description": "Adjust the bust so it is full and naturally rounded, in balanced proportion to the shoulders, waist and hips, with the clothing fitting the new shape naturally."
+}

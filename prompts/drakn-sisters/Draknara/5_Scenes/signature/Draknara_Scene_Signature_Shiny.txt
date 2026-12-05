@@ -8,9 +8,13 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: a sacred high-fantasy spirit grove of standing stones and tall carved totem poles hung with feathers, beads and bone-and-stone wind chimes, low ancestral fires glowing between the stones, earthy mist and warm dust-gold light through the trees.
+
+Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
+
 Critical details - these must be clearly visible:
 Hair: medium bronze-brown hair, rich and warm, fine, sun-kissed warm caramel babylights woven softly through the mid-lengths and ends for a natural lived-in shimmer.
-Bust: full, noticeably enlarged bust with a high, youthful, perky lift - firm and upright, small refined natural detail, lifted and pressed toward the centre line; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Bust: extremely full, pointy nipples, noticeably enlarged bust with a high, youthful, perky lift - firm and upright, small refined natural detail, lifted and pressed toward the centre line; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
 Eyes: rich malachite-hazel irises with radiating terracotta striations and a dark umber limbal ring.
 Skin: deep sun-weathered terracotta tan complexion, evenly tanned.
 
@@ -30,10 +34,6 @@ Fine motes of glittering turquoise-gold dust and drifting leaf litter swirl gent
 Eyes: irises softly aglow with glittering turquoise-gold light, brightest near the pupil and fading to the natural rich malachite-hazel irises at the rim, iris detail still visible, a gentle glittering turquoise-gold catchlight.
 
 Companion: her aligned Elder Dragon, Terrador, visible in the distance among the trees, an Elder Dragon of deep burnt-sienna and antique-bronze scales veined with vivid turquoise, trailing drifting dust and stone fragments, wings like slabs of weathered stone edged in antique bronze.
-
-Environment: a sacred high-fantasy spirit grove of standing stones and tall carved totem poles hung with feathers, beads and bone-and-stone wind chimes, low ancestral fires glowing between the stones, earthy mist and warm dust-gold light through the trees.
-
-Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
 
 ----------------------------------------------------------------
 negative prompt:

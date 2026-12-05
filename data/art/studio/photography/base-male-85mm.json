@@ -1,0 +1,8 @@
+{
+  "id": "studio/photography/base-male-85mm",
+  "kind": "photography",
+  "name": "Full-body studio baseline photography",
+  "compatibleStages": ["alpha", "pose"],
+  "tags": ["photography", "85mm", "full-body"],
+  "description": "Professional head-to-toe, full-body studio beauty photography, 85mm lens, high anatomical definition, clean baseline model plate, razor-sharp optical focus, soft depth of field falloff, raw photographic capture, photorealistic with lifelike skin texture and natural pores."
+}

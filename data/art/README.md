@@ -50,14 +50,20 @@ mismatches, and ignores duplicate source IDs for identity decisions.
    entirely (its own top-level category) since poses are action, not appearance.
 2. **Assembly** (`_sets/<group>/`) — the testing/working folder where a group's hero definition +
    components + a stage template get pulled together into an actual generated prompt. Each
-   `_sets/` folder is named **identically to the definitions-layer group it mirrors**
+   `_sets/` folder normally matches the definitions-layer group it mirrors
    (`_sets/drakn-sisters/` ↔ `heroes/drakn-sisters/`) — no separate "-set" word needed once it's
    already under `_sets/`. This is deliberately **not** a 1:1 mirror of a game card series — a real
    series (like Sovereign Dawn) can pull from several groups (drakn-sisters today; drakn-bound and
    elder-dragons later), and that series↔group mapping lives on the `data/cards/` side via asset-ID
    references, not via art-side directory nesting. `angel-primes` doesn't correspond to any real
-   card series at all — it's a calibration/testing sandbox for proving prompt changes against
-   arbitrary reference photos before touching real heroes.
+   card series at all. The generic test assemblies are instead in
+   `_sets/sovereign-females/female/` and `_sets/sovereign-males/male/`,
+   with their identities under `heroes/sovereign-females/` and
+   `heroes/sovereign-males/`. Active prompts use `prompts/sovereign-females/Female/`
+   and `prompts/sovereign-males/Male/`. The retained Female reference prompts
+   also use the dedicated Female group; twelve reference-only prompts are not
+   indexed as generic workflow sources. `1_Alpha` remains a pipeline phase,
+   not an extra group division.
 
 Only the **assembly** layer's `tools/generators/gen_prompt.py` output is ever regenerated/committed
 as a finished prompt. Everything in the **definitions** layer is only ever *referenced*.
@@ -84,6 +90,201 @@ piece under the hero's signature folder. Don't decompose further than the reuse 
 
 Every piece has two coordinates: a **kind** (what it is) and a **scope** (how widely it applies). Every scope uses
 the same internal layout, `<kind>/<family>/<piece>.json`, so a piece can move between scopes without changing shape.
+
+Source-relative instructions live in `reference/` by subject (background,
+pose, appearance or wardrobe), not in a particular workflow stage.
+Reusable studio framing, lighting, photographic style and figure pieces live
+in `studio/`; a scene background remains in its realm under `backgrounds/`.
+For example, `reference/background/preserve-scenery.json` keeps the incoming
+scenery independently of `studio/lighting/neutral-frontal.json`. Source-relative
+pieces require a suitable incoming image, and a set must select each piece in
+a slot that its template actually renders. `compatibleStages` describes
+intended applicability, not visual acceptance or automatic template use.
+Existing `edits/policies/` pieces and their consumers remain in place.
+
+### Custom policies across phases
+
+The [shared examples](policies/custom/) are editable pieces, not automatic
+defaults. Their `description` supplies instructions; `negatives` supplies
+concise exclusions for an engine that actually has a negative prompt.
+The [Background Custom assembly](_sets/sovereign-females/female/0_Edit/background/female-edit-background-custom.json)
+selects examples for view, background, lighting, camera, result, body, skin,
+wearing, hair and eyeliner. It deliberately changes clothing and hair, adds a
+notebook, and selects compatible base instructions: it is **not** a
+source-preserving Background Basic copy. The separate
+[Prime Custom assembly](_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime-custom.json)
+reuses the *same* body, skin, hair and eyeliner policies without changing the
+shared Female identity. Both are examples for visual review, not accepted looks.
+Cleanup, Deluxe, Enhance, Full and Pose each have a matching `*-custom.json`
+assembly beside their base Edit assembly. Their workflow-specific examples
+are the `female-edit-custom-<workflow>-*.json` pieces (video examples are
+`female-video-custom-*.json`), and they reuse the shared body,
+hair-color and eyeliner pieces where compatible with the base text. The
+shared `edit-custom-<workflow>-<target>.json` policies are selected by every
+hero's `*-custom` Edit assembly instead.
+
+To share an instruction across characters or workflows, select the same path
+in each desired assembly. It only affects assemblies that select it; editing a
+shared piece affects **all** its consumers on their next generation. Make a
+separate piece for character-specific wording. For example:
+
+```json
+{
+  "components": {
+    "custom_body": "data/art/policies/custom/female-edit-custom-background-body.json"
+  }
+}
+```
+
+Keep the assembly's existing components when adding this selection. The
+`custom_<target>` key must match the policy's lowercase `target`, and
+`compatibleStages` must include the assembly's actual schema stage (for
+example Layers often uses `pose`). `mode` defaults to `append`, emitting
+`description` beside the selected positive token; empty append policies emit
+nothing. `mode: "replace"` requires nonempty text and replaces that token and
+its matching token-based negatives. A replacement removes only that token's
+value: fixed template text, other pieces, identity-derived blocks and static
+negatives can still contradict it. Select or revise the relevant base pieces,
+palette overrides and negative choices deliberately; no automatic semantic
+conflict resolution or identity mutation is implied.
+
+A custom policy may `extends` an existing piece to reuse its text instead of
+rewriting it. It keeps its own `kind`, `target`, `mode` and `compatibleStages`
+(`target` and `compatibleStages` must be set in the policy itself); it inherits the base `description`
+unless it supplies one, in which `{{BASE}}` or a leading `+` adds to the base
+text, and its `negatives` are appended to the base's. `includes` is not
+allowed, and the resolved piece may contribute only `description` and
+`negatives`, so a base with other prompt fields (for example `pose`) is
+rejected. For example, to replace an Edit task with an extended existing one:
+
+```json
+{
+  "id": "edit-custom-cleanup-edit-task",
+  "kind": "custom-policy",
+  "target": "edit_task",
+  "mode": "replace",
+  "compatibleStages": ["edit"],
+  "extends": "data/art/edits/policies/clear-props-and-extras.json",
+  "description": "{{BASE}}; also remove the watermark",
+  "negatives": ["watermark"]
+}
+```
+
+The ordered Edit shell already has explicit positions for the original eight
+custom slots. Otherwise the generator inserts the policy immediately after
+the single matching token in the positive prompt; its negatives go at the
+start of the negative block. If a stage uses a different token for the same
+intent, the assembly can explicitly map it:
+
+```json
+{
+  "customAnchors": {"body": "figure"},
+  "components": {
+    "custom_body": "data/art/policies/custom/female-edit-custom-background-body.json"
+  }
+}
+```
+
+Here `body` remains the reusable policy target; `figure` names the template's
+`{{FIGURE}}` token. Use an alias only when the token actually means the same
+thing: motion `BODY`, for example, describes a pose, not necessarily figure
+shape. A replacement must never target an unrelated token just to find a
+position. An alias cannot override an existing explicit custom slot. Missing,
+ambiguous or unsupported anchors, wrong target/stage, multiple replacements
+at one anchor, missing pieces and empty replacements stop generation.
+Multiple selected append policies at one anchor retain assembly order.
+
+For a later-phase example, the existing
+[long-evening-gown assembly](_sets/sovereign-females/female/4_Wardrobe/clothing/gowns/female-clothing-long-evening-gown.json)
+has a `WEARING` token. Add the following entry to its existing `components`
+to append a one-off refinement without changing the shared gown piece:
+
+```json
+"custom_wearing": "Add a delicate embroidered hem."
+```
+
+For reuse instead, replace the literal with the path to a `custom-policy`
+targeting `wearing` and supporting `clothing`, and select it in the other
+compatible assemblies. This example does not change the existing assembly.
+
+| Phase | Existing anchor examples | What to check |
+| --- | --- | --- |
+| Edit / Prime | `BODY`, `SKIN_EDIT`, `HAIR_POLICY`, `EYE_DETAIL`, `WEARING` | Review identity-derived details and preservation or negative choices. |
+| Studies | `VIEW`, `FRAMING`, `HAIR_CHANGE`, `BODY`, `POSE` vary by shell | Motion `BODY` is a movement cue. Many studies preserve the incoming look. |
+| Layers | `UNDERLAYER` | The preservation shell fixes face, body, hair and skin in literal text; do not assume an additive change overrides it. |
+| Wardrobe / Scenes | `WEARING`, `BACKGROUND`, `KEEP_LINE`, sometimes `MAKEUP_LINE` | Select a compatible anchor and review fixed preservation text and source-image assumptions. |
+| Finish | `KEEP_LINE` | Finish shells explicitly preserve the image; use compatible refinements or change the source/contract deliberately. |
+| Video | `LOOK`, `SUBJECT`, `TIMELINE`, `WORLD`, `CAMERA`, `CONSTRAINTS` | Separate animation selection below; the still image remains the visual source. |
+
+These are template tokens, not arbitrary JSON attributes. Piece `tags`,
+`kind`, IDs and unrendered schema attributes are metadata, not instructions;
+a nested attribute or absent token cannot be automatically targeted. Inspect
+the selected template and generated prompt rather than assuming a slot exists
+or has the same meaning in every phase. Additive and replacement instructions
+are not proof that a model will follow them.
+
+The [video example](../animation/_sets/sovereign-females/female/7_Video/poses/female-video-prime-custom.json)
+selects `customPolicies` by target, with an optional `customAnchors` mapping,
+using the same shared piece format and `compatibleStages: ["video"]`. Current
+MiniMax graphs expose only a positive prompt: video custom policies with
+nonempty `negatives` are rejected, so express essential exclusions in their
+positive descriptions. FireRed can likewise expose only a positive widget;
+do not assume negative prompt text reaches it. The video example uses the
+explicit placeholder `CHOOSE_PRIME_CUSTOM_IMAGE.png`; select a real finished
+image before running. Animation's source summary does not automatically copy
+every additive still-policy instruction into video text.
+
+```json
+"customPolicies": {
+  "camera": "data/art/policies/custom/female-video-custom-camera.json",
+  "world": "data/art/policies/custom/female-video-custom-world.json"
+}
+```
+
+Examples, generated prompts and repository graphs live in version-controlled,
+non-ignored paths and may be committed: authored wording is **not private**.
+No private overlay, automatic inheritance across
+characters, per-render policy picker, deployment or visual acceptance is
+implemented. Regenerate a selected assembly with `bin\prompts.cmd PATH`, or
+an animation with `bin\videoprompts.cmd PATH`; preview its matching repository
+graph with `bin\update.cmd --create ... --dry-run` before applying. Workspace
+deployment and actual image/video selection are separate gates.
+
+`studio/gesture/` holds independently selectable hand gestures. The ordered
+Edit and Alpha reference templates expose an optional `gesture` slot
+immediately after the selected pose, plus its negative slot. A card must select a
+gesture that agrees with its view, expression and prop-removal policy; these
+pieces do not select a whole pose or a manicure.
+
+`studio/figure/` also holds independently selectable generic figure pieces:
+the overall frame and neutral bust detail are separate choices. The ordered
+Edit and Alpha reference templates can select them through `body` and `bust`;
+neither is added to a card implicitly. These pieces do not replace
+hero-specific `art.physique` or `figureProfile`. Other templates must support
+the selected slot before a card can reuse it; matching `compatibleStages`
+alone does not supply a token.
+An identity-derived `keyDetails: ["bust"]` is a different source from a
+selected `components.bust`: the former promotes the shared identity phrase
+into `KEY_BLOCK`, while the latter is an independent piece. Review both
+before combining them; conflicting or unintended repeated instructions are
+not interchangeable. Use `ownBust` for the selected character's existing
+bust field, or `chest` for the existing chest field; these select those fields
+without requiring the broader figure. Generation fails if the selected
+identity lacks that field. Similarly, a body piece that includes identity-derived
+`FIGURE` may already contain the identity's bust. `FIGURE_FRAME` derives the
+same individual physique and marks without its bust field, so an assembly
+can select a separate figure detail without duplicating identity wording.
+Both tokens honor `figureProfile` and `keyDetails`; neither is selected
+automatically by the ordered templates.
+The ordered Edit and Alpha reference shells split identity key details around
+an explicitly selected `bust`: hair and any preceding details appear before
+it, and eye/skin and following details after it. `KEY_BLOCK` itself remains
+available unchanged for existing consumers. A literal `components.key_block`
+is not split automatically; select `key_after_bust` explicitly when needed.
+Decompose combined manual descriptions into existing figure, pose, camera,
+lighting, appearance and wardrobe roles rather than coupling them in one
+piece. The [anatomy-note inventory](../../docs/art/prompt-migration-omissions.md#anatomy-note-decomposition-inventory)
+tracks the remaining comparison.
 
 | Scope | Folder | Put a piece here when |
 | --- | --- | --- |
@@ -173,6 +374,8 @@ switched on for a period and then removed), and a tool can list "everything in t
 | `cosmetics/makeup` | `makeup` | replaces the default studio face-styling line; optional line in scenes |
 | `races/*/cosmetics/hair`, `themes/*/*/cosmetics/hair` | `component` on a hair card | |
 | `backgrounds/<realm>/` | `background` | realm folder is mandatory (fantasy, modern, studio); dragon lairs live in `backgrounds/fantasy/lairs/` |
+| `reference/<subject>/` | source-relative slots | preservation or adaptation of an incoming image, independently selectable across stages |
+| `studio/framing`, `lighting`, `photography`, `figure` | camera, lighting, photo style, body | independent reusable instructions; a template must expose the selected slot |
 | `heroes/<group>/<slug>/backgrounds/fantasy/<family>/` | `background` | a hero's own signature, throne (glamour), casting and evening settings; one scene = one unique background |
 | `hoards/` | `hoard` | what a dragon has collected (`{{HOARD}}` in the lair template) |
 
@@ -238,7 +441,7 @@ Video effect pieces live in `data/animation/motions/`: `ambient/` (snow, rain, m
 
 ## Card and output folders: families
 
-A card is filed under the **pipeline phase** its work belongs to and a **family** below it, and its prompt and rendered images use the
+A card is filed under the **pipeline phase** its work belongs to and a **family** below it. Its prompt and rendered images use the
 same folders, so the card source, the prompts and ComfyUI read the same way and a folder holds only closely related work. The phase and
 family come from the card itself (`tools/generators/art_layout.py`, enforced by the validator), never from a hand-typed folder:
 
@@ -248,16 +451,16 @@ prompts/<group>/<Hero>/<phase>/<family>/<Hero>_<Stage>_<Name>.txt
 ComfyUI output: <group>/<Hero>/<phase>/<family>/<Hero>_<Engine>_<Stage>_<Name>_00001_.png   (workflows in a workspace sit in the same folders)
 ```
 
-The phases (`art_layout.phase_path`, inverse `parse_dirs`), hero first: optional `0_Edit` (`cleanup`, `background`, `enhance`, `full`, `deluxe`), `1_Alpha` (`1_Prime`, `2_Bare`, `2b_Experiments`, `3_Footwear`), `2_Studies` (`head`,
-`hair`, `body`), `3_Layers` (the underlayer types), `4_Wardrobe` (`clothing`, `armor`, `showcase`), `5_Scenes`, `6_Finish` (`polish`, `final`), `7_Video`, and
-`Bench/motion` (a test run on any phase's image, not a phase). Brand and mass card art (`brand/<family>`, `<Category>/card`) have no phases and keep their
+The phases (`art_layout.phase_path`, inverse `parse_dirs`), hero first: optional `0_Edit` (`cleanup`, `background`, `enhance`, `full`, `deluxe`), `1_Alpha` (`1_Prime`, `2_Bare`, `3_Footwear`, `4_Outfits`), `2_Studies` (`head`,
+`hair`, `body`, `motions`), `3_Layers` (the underlayer types), `4_Wardrobe` (`clothing`, `armor`, `showcase`), `5_Scenes`, `6_Finish` (`polish`, `final`) and
+`7_Video`. Motion studies can use a selected image from any phase. Brand and mass card art (`brand/<family>`, `<Category>/card`) have no phases and keep their
 stage folder. A card's `stage` field still names its kind of work (`edit`, `pose`, `scene`, `alpha`); the table below is by stage, with the families each one uses.
 
 | Stage | Families | Notes |
 | --- | --- | --- |
-| edit | `cleanup`, `background`, `enhance`, `full` (family derived from the `edit_task` piece's tags) | Optional task-based source editing; only the generic Female `0c_Cleanup_Basic` pilot is currently migrated. |
+| edit | `cleanup`, `background`, `enhance`, `full` (family derived from the `edit_task` piece's tags) | Optional task-based source editing. Generic Female Cleanup, Background, Enhance and Full include ordered, component-selected adaptations; Deluxe remains a separately gated pilot. Workflow regeneration, rendering and visual acceptance are separate gates. |
 | scene (sisters) | `signature` (signature, shiny, holo, lineup), `glamour` (glamour, test, elegant casting, evening, robe), `story` (dawn, battle, bond), `themes` | A shiny or holo card sits beside its signature card. Other groups keep scenes flat. |
-| alpha (sisters) | the card family is `[]` (`1_Alpha/1_Prime`: `Alpha_1_Prime`, from the original photo, with its variants and tests), `bare` (`2_Bare`: `Alpha_2_Bare_Figure`) with the celestial experiment nested as `bare/celestial` (`2b_Experiments`, `Alpha_2b_Celestial<Name>`), and `footwear` (`3_Footwear`: `Alpha_3_Barefoot`, `Alpha_3_Heels`) | The creation chain of a hero, the only stage that makes her likeness. Bare, Barefoot and Heels are the golden images. |
+| alpha | `[]` (`1_Prime`), `prime/ordered`, `bare`, `base` and `neutral` (`2_Bare`), `footwear/<type>` (`3_Footwear`), `outfits` (`4_Outfits`, with wardrobe families) | First-shot and ordered Prime variants use the original photo. Bare Base and Bare Neutral use `2_Bare/base` and `2_Bare/neutral`, with matching `bare-base` and `bare-neutral` source IDs and `BareBase` and `BareNeutral` prompt basenames; Bare preservation lives in `2_Bare/preserve`. Footwear uses `3_Footwear/barefoot` or `heels`. Celestial outfits group under `celestial/core`, `plate`, `platefitted`, `suit` or `covered`. `Alpha_4_Outfits_Celestial<Name>` edits retain Prime input; generic outfit adaptations use photo input. Legacy Prime outfit prompts and reference bindings remain at their existing paths pending a coordinated transition. |
 | poses | views; underlayer tests by piece type: `base` (neutral skin-tone layer), `backless`, `lingerie`, `athletic`, `one-piece`, `bikini`, `swimwear` | Fed the Bare image, never the photo. The type is read from the underlayer piece's tags. Dragons, bound heroes and the Angel Primes keep their X Pose at the root until they get an Alpha chain. |
 | head | golden head at the root; `views`; `closeups` (framing and expressions) | |
 | clothing | `dresses`, `gowns`, `sets` for library pieces; a sister's own pieces stay in the stage folder | |
@@ -270,8 +473,7 @@ The output folder also starts with the set, so `Draknara/` and `Drakness/` sit u
 dragons) never mixes with them.
 
 A folder only exists to group related cards; one-card groups stay flat. Workflow file names stay flat; the SaveImage prefix (the output folder) is the prompt's
-folder, so the cards, the prompts and the render folders can never drift apart. `tools/workflows/organize_outputs.py` sorts images rendered earlier into the same
-folders (preview first, then `--apply`).
+folder, so the cards, prompts and render folders stay aligned. `tools/workflows/organize_outputs.py` sorts images rendered earlier into the same folders (preview first, then `--apply`).
 
 ## Angel Primes: the clean test bed
 
@@ -328,18 +530,51 @@ library family instead of repeating one set:
 | 3_Layers | a rotating mix of underlayers (males: only the male swimwear) | the 5 skin-base variants and bikini, lingerie, one-piece, backless and athletic tests |
 | 4_Wardrobe | the kit's clothing and armor | about 17 more outfits and 12 more armors from the library, a studio card per theme, and the showcases (celestial 4, editorial 7, elemental 4, studio 2, photo 13) |
 | 5_Scenes | the signature scene | glamour, enchanted evening (staged too), elegant casting, robe, battle, bond (in her element's lair), the dawn, and six theme packs each as a complete and a staged scene |
-| 6_Finish, Bench, 7_Video | the polish and final skeletons, 10-12 bench motions, signature video | the dawn and a theme video |
+| 2_Studies/motions, 6_Finish, 7_Video | 10-12 motion studies, the polish and final skeletons, signature video | the dawn and a theme video |
 
 That is about 177 cards for a female angel and about 50 for a male (Phase A: every phase that needs no male wardrobe). Only pieces not tagged male reach a female angel, and only pieces tagged male or unisex reach a male one, so
 the male wardrobe, showcases, theme outfits and scenes wait for a male wardrobe pack (the library has only 24 male-tagged pieces and no male theme outfits). A kit may override any rotated pick (`layers`, `clothing_more`,
 `armor_more`, `themes`, `hair`, `motions_more`). `scaffold_angel_set.py --coverage` reports how much of the library the angels exercise (today every swimwear piece, dress, gown, set, hairstyle, studio and modern background and
 all 26 theme packs; weapons 19 of 33, fantasy backgrounds 57 of 104). Scenes use the sisters' folders (`5_Scenes/signature`, `glamour`, `story`, `themes`) and the angels have no card, so no shiny or holo editions. Then
-`gen_prompt.py --group angel-primes`, `comfy_workflows.py make --create --group angel-primes` and `deploy --group angel-primes`. The `alpha` division (`alpha/female`, `alpha/male`; hero names `Female` and `Male`) holds two generic test heroes for trying other photos before assigning one to an angel: the same identity wording as Angelica and Angelo (the photo's own face, hair and eyes),
-no kit and no signature items, only library pieces and a shared `wardrobe/capes/wings/white-angel-wings`, and a short version of the phases (`scaffold_angel_set.py --alpha`, or `bin\scaffold-angels.cmd --alpha`).
+`gen_prompt.py --group angel-primes`, `comfy_workflows.py make --create --group angel-primes` and `deploy --group angel-primes`. The generic test heroes live separately in `_sets/sovereign-females/female` and `_sets/sovereign-males/male`, with matching identities and prompt groups. `bin\scaffold-generic.cmd` previews their baseline cards, `--check` checks for missing cards, and `--apply` adds missing cards without overwriting existing ones. Angel scaffolding is for named angels only; it has no `--alpha` option.
 Angelica and Angelo (`angelica`, `angelo`) are the older pair: their wardrobe, layers and scenes stay hand-picked (no kit), but
-`scaffold_angel_set.py --all` (or `--slug angelica`) gives them the same Phase 1 and Phase 2 as every other angel: the Alpha chain (1_Prime, 2_Bare, and for Angelica 2b_Experiments and 3_Footwear with Barefoot and Heels), the head, view and body studies and the hair
+`scaffold_angel_set.py --all` (or `--slug angelica`) gives them the same Phase 1 and Phase 2 as every other angel: the Alpha chain (1_Prime, 2_Bare, and for Angelica 4_Outfits/celestial and 3_Footwear with Barefoot and Heels), the head, view and body studies and the hair
 studies. Their pastel look is `art.defaultUnderlayer` in the identity, so the Prime A-pose wears it, and the pastel bikini ends in the shared `{{FOOTWEAR}}` slot like every other swimwear piece (barefoot in the A-pose, heels only in the Heels step;
 it used to carry its heels inside the text). The old single `X_Pose` card was retired; the pastel look stays as a layer test (`3_Layers/bikini/angelica-x-pose-angelic-pastel-bikini`).
+
+**Cross-set parity (November 2026 audit).** The sets were audited per phase and the gaps filled add-only from existing cards and library pieces, recoloured by each
+hero's identity (no curated wardrobe was copied wholesale). Every female hero has the core 12 hairstyles. The Sisters have Drakness's motion studies and her athletic,
+bikini, lingerie and one-piece layer tests. The male angels share Angelo's swimwear and athletic core and have 7 showcases each (5 photo, 2 editorial) built from
+library pieces; male photo showcases use `4_Wardrobe/showcase-photo-male-human.txt`, because the shared photo template says "her". The generic Female and Male sets
+received Angelica's and Angelo's portable motions, layers, armor, clothing, showcases, final and polish cards. The four `modern` scenes reach every set, the
+Sisters included. Every non-staged theme, character, story, glamour, realm and modern scene has a video card. Drakn Bound and Elder Dragons are not on the current
+path and were not expanded.
+
+**Two tracks: in-world and behind the scenes.** Every set supports both stories: the hero in their element (themes, realms, signature scenes) and a modern
+behind-the-scenes (BTS) track showing the production behind the art, for public posts. BTS reuses the hero's signature costume (from the `*-scene-lineup` card, or
+the first `4_Wardrobe` armor) with `realms/backstage.json` and the `backgrounds/modern/backstage/` sets: makeup vanity, fitting room, film set, green screen and photo
+shoot. Per hero it adds five `5_Scenes/backstage` scenes, two `4_Wardrobe/showcase/backstage` showcases (a wardrobe test in one of the hero's outfits, an off-duty
+look in street clothes) and a `7_Video/backstage` candid video per scene (motions `candid/check-the-fit`, `candid/hold-then-cut`, `candid/break-pose-laugh`, etc.).
+Wings and props are described as practical rigs and magic is excluded. `art_layout` files them under the `backstage` family. Alpha, Studies, Layers and Finish stay
+context-neutral: they build the identity references both tracks start from.
+
+**Sovereign Females: the Model Portfolio.** The generic Female is not a character; her set is a testing ground for identities before they are assigned to a
+card. Its theme is a model's portfolio: the same identity shot in many looks, places and life moments, mostly in fitted, flattering outfits that show the whole
+figure. Portfolio cards are built only from reusable library pieces and recoloured per card with `overrides.palette`. They are grouped by family:
+
+| Family | Folder | Examples |
+| --- | --- | --- |
+| Photo showcases (posed outfit checks) | `4_Wardrobe/showcase/photo/<mood>` | moods `fashion`, `fitness`, `travel`, `work` (news anchor, maid, waitress, flight attendant), `evening` (date night, ballroom, casino) |
+| `modern`, `life` scenes | `5_Scenes/modern`, `5_Scenes/life` | runway, morning coffee, park, lakeside, beach; wedding, graduation, birthday, New Year's Eve, moving day |
+| `world` scenes | `5_Scenes/world` | the New Seven Wonders, Giza, Paris, Santorini, a Maldives lagoon, Rio carnival, an alpine summit |
+| `nightlife` scenes | `5_Scenes/nightlife` | candlelit dinner, rooftop cocktails, salsa, nightclub, masquerade ball, casino, jazz singer, hotel suite |
+| `work` scenes | `5_Scenes/work` | news anchor, corner office, diner, parlour maid, cabin crew, fashion designer, cover shoot, race day |
+| `genre` scenes | `5_Scenes/genre` | superhero, space, underwater, cyberpunk, 1920s, western, noir, action, jungle, pirate, fairy tale |
+
+Every scene has a `7_Video/<family>` video. Genre scenes use `realms/genre.json` and `backgrounds/genre/` (a fourth background realm next to fantasy, modern and
+studio, never canon). Real-world scenes use `realms/modern.json`. The reusable pieces include occupational and costume outfits (`wardrobe/clothing/costumes/`),
+everyday props (`wardrobe/props/modern/`: latte cup, wine glass, champagne flute, serving tray, microphone), the gala and coin jewelry sets, `headwear/hats/`
+and makeup from `cosmetics/makeup/`. Any set can reuse them. `art_layout` derives the folder from the scene id prefix (`<hero>-scene-<family>-<name>`).
 
 **Bust and contour.** Every female hero (sister or angel) is built with a full, firm, lifted bust and a crisp cleavage in the Alpha images, so clothing and armor have something to follow:
 the shared `bustKey` in `_settings/phrases.json` for the Prime, the hero's own `bust` line for the Bare step (`ownBust` in `keyDetails`). Outfit, armor, showcase and scene prompts also carry
@@ -362,7 +597,7 @@ decide (STATUS C1): how the gameplay card's `portraitAsset` / `fullArtAsset` fie
 ```text
 data/art/
 ├── _templates/                     Stage templates — static scaffolding, {{TOKEN}} placeholders. Layout and rules: _templates/README.md
-│   └── heroes/                     Archetype: humanoid, in stage folders 1_Alpha, 2_Studies, 4_Wardrobe, 5_Scenes, 6_Finish, Bench
+│   └── heroes/                     Archetype: humanoid, in stage folders 1_Alpha, 2_Studies, 4_Wardrobe, 5_Scenes, 6_Finish
 │                                   (pose-female-human.txt, pose-male-human.txt,
 │                                   pose-view-human.txt (turnaround from the A-pose),
 │                                   head-human.txt (any angle/framing/expression), hair-human.txt,
@@ -694,8 +929,8 @@ python tools/generators/gen_prompt.py --group drakn-sisters --slug drakness --st
 python tools/generators/gen_prompt.py --group drakn-sisters --slug drakness --stage hair --family down
 ```
 
-**Cleanup is a safe two-phase plan/apply, like `terraform plan`/`apply`** — `--cleanup` alone only
-*previews* `.txt` files that no longer match any current card's output (e.g. leftovers from a
+**Cleanup previews deletion, not regeneration** — `--cleanup` first regenerates the selected
+prompts, then *previews* `.txt` files that no longer match any current card's output (e.g. leftovers from a
 renamed `artId`/`output`, exactly what happened when Drakness/Draknora/Drakneta's bespoke scenes
 were renamed to the canonical `Signature` naming); nothing is deleted until you also pass `--yes`.
 Scoped to the **exact directories** that received an output this run — not the whole group — so a
@@ -704,9 +939,12 @@ because they weren't part of that run (an earlier draft of this scoped by group 
 quick test caught doing exactly that — fixed before it shipped). Never touches `prompts/_archive/`.
 
 ```bash
-python tools/generators/gen_prompt.py --cleanup                            # preview only, safe
-python tools/generators/gen_prompt.py --cleanup --yes                      # actually delete
+python tools/generators/gen_prompt.py --cleanup                            # regenerate, then preview deletion
+python tools/generators/gen_prompt.py --cleanup --yes                      # regenerate, then delete orphans
 ```
+
+A generation error exits nonzero and skips cleanup; earlier successful prompt
+writes are not rolled back.
 
 ---
 
@@ -745,7 +983,7 @@ sex where it differs), so existing cards need no change.
 
 | Slot / token | What it is | Pieces | Default |
 | --- | --- | --- | --- |
-| `background` | Where the subject stands; for studio stages this carries the studio lighting too | `backgrounds/studio/*`, `fantasy/*`, `modern/*` | studio `grey-even` (light neutral grey) for every studio stage; **required** on scenes |
+| `background` | Where the subject stands; studio `grey-even` also includes lighting, while `light-grey-seamless` is backdrop-only | `backgrounds/studio/*`, `fantasy/*`, `modern/*` | studio `grey-even` (light neutral grey) for every studio stage; **required** on scenes |
 | `realm` | World rule + bans (`{{REALM}}`, `{{REALM_NEG}}`) | `realms/*.json` | `fantasy` on scenes |
 | `view` | Camera/subject orientation | `studio/views/body/*`, `studio/views/head/*` | front |
 | `framing` | How tight a head shot is | `studio/framing/*` | `bust-up` |
@@ -769,6 +1007,78 @@ whose background folder doesn't match its realm, so a modern location can only a
 paths for no behaviour change. Split when buildings/units/armor-only renders add a second axis of templates.
 
 ## The studio reference library (built from the A-pose)
+
+### Alpha studio pose options
+
+The humanoid Alpha assemblies can select reusable `view`, `background`,
+`lighting`, `photo_style`, `camera`, `likeness` and `hair_policy` components
+where their templates expose those slots. Legacy pose and first-shot base
+shells use compatible defaults when a selection is absent; Alpha defaults
+include a light-grey background, neutral light, full-length framing and
+face likeness. The shared pose shells also serve later phases, which retain
+their legacy view and photography defaults.
+
+Existing A-pose cards remain in place. The additive
+`bin\scaffold-alpha-poses.cmd` previews missing counterparts; `--apply`
+creates them without overwriting existing cards and `--check` reports whether
+the planned cards exist. It covers Angel Primes, Drakn Sisters (including
+Drakness), Sovereign Females and Sovereign Males. Bound and dragon phase-root
+poses are outside this humanoid Alpha batch. A gesture-bearing Female silk
+outfit is reported for separate review rather than combined with an
+incompatible standard A-pose; a successful `--check` does not resolve that
+exception.
+
+For new variants, retain the identity and phase prefix and add a final pose
+suffix without `pose`: `-a`, `-3qr` (relaxed three-quarter), `-3qg` (grounded
+three-quarter) or `-crouch`. Prompt and workflow stems use `_A`, `_3QR`,
+`_3QG` and `_Crouch`. The grounded studio selection allows the footwear's
+natural heel position rather than requiring both soles flat. `notes` explains
+the recipe and `poseSource` records its source assembly; both are metadata,
+not prompt text. The scaffolder reports a missing source as an error. An
+existing equivalent recipe is retained rather than
+overwritten. Established `audition` names still require a separate
+consumer-aware naming review; the organized Alpha families above now have
+their matching assembly, prompt and generated-graph paths.
+
+The generic Female outfit studies include reusable silk robe, yoga and
+western pieces in `robes`, `sets` and `costumes`. Each has an A-pose baseline
+and relaxed three-quarter, grounded three-quarter and crouch variants.
+They select the reusable outfit-replacement edit policy, studio components
+and source-face likeness; they are test recipes, not visually accepted looks.
+
+The separate Female Prime `_AR` pilot selects
+[`standing-a-pose-relaxed.json`](studio/views/body/standing-a-pose-relaxed.json):
+an A-pose with a slight weight shift and forward foot. It does not replace
+the standard A-pose or imply visual acceptance. To add another pose, select
+a compatible reusable `view` on a new assembly with a unique ID and output;
+the scaffolder currently covers the four selections above, not every
+available view. It reuses `crouched-forward-camera.json` and a pose-flexible
+barefoot piece rather than requiring flat feet in a raised-heel crouch.
+
+Pose variants select a reusable `view` and request that pose from the
+incoming image. Alpha Bare, footwear and celestial edit templates preserve the
+incoming pose when no view is selected; when a view is selected, they request
+it instead and do not prohibit changing pose. These variants also select
+reusable studio background, lighting, camera and photography pieces. Their
+input may be a source photo or an earlier image: the configured input role
+supplies a default, not proof of the pose or a guarantee of the result.
+Choose the intended source in the workflow's Load Image node. The image
+model's ability to change pose while retaining identity remains a visual
+test, and denoise may need adjustment.
+For hairstyle, an explicit `hair_policy` wins; otherwise the Alpha pose and
+ordered-reference shells use the identity hairstyle when specified and
+preserve the incoming hairstyle when it is not. The reference
+`hair-down-swept-reference.json` preserves the incoming length and brings
+longer hair forward; `{{HAIRSTYLE}}` selects an identity style instead.
+Review color, style and preservation choices together before changing them.
+Generated results and real-image likeness require visual testing.
+
+The reusable `reference/appearance/preserve-face-shape` piece is selectable
+in Edit, Alpha and pose-stage shells exposing `likeness`. The shared pose
+shell emits its positive instruction but does not currently emit that
+piece's negatives. Selecting it in later poses is opt-in; existing pose
+cards are not changed. FireRed Prime also prepends a separate engine-specific
+identity lock; see [Prime inputs](../../docs/art/prime-flows.md).
 
 Every hero's A-pose (Alpha 1 Prime, then the Bare and Barefoot images) is the baseline; a library of studio references is derived from it so a specific close-up or
 angle can later be fed in as an image reference instead of re-describing the face with JSON. Generate a hero's whole
@@ -811,13 +1121,11 @@ element's hue (Dorian is a darker "Storm Gold" so he is not a twin of Drakneta).
   `wardrobe/swimwear/triangle-bikini.json`; outfits and scenes can also override colour directly in their own pieces.
 - Eyes avoid repeating the primary where it would blur the identity (Draknava silver-grey, Drakneta espresso-brown).
 
-## Write positives, not negations
+## Prompt wording and negation review
 
-An image model reads a negation as the thing it names: "do not recolour" recolours, "no squint" squints, "not glowing" glows, "rather than drooping" droops. So the positive prompt says only what should be there.
-Say "natural studio eyes", not "eyes, not glowing"; "evenly tanned", not "evenly tanned, no pale areas"; "keep the face, expression and pose", not "change nothing else"; "still air", not "no breeze".
-If the positive half is already in the sentence, drop the negative half. What must be kept out belongs in the piece's `negatives` list (the negative prompt, which the Qwen workflows have; FireRed has none, so a FireRed prompt has to be a positive).
-`python tools/art/negation_audit.py` (`bin\negation-audit.cmd`, run by `validate.cmd`) scans every generated positive prompt: **command** phrases (do not, never, avoid) and a list of known **flip-risk** qualifiers fail the check, any other no/not/nothing/without is listed under `--review` for a look,
-and each phrase is traced to the data file it comes from, so the fix goes to the source. `data/art/_settings/negation-audit.json` holds the rules and the allowlist (video prompts, which have no negative prompt; gameplay-card lore; brand text).
+Prefer clear, direct wording for the intended result, and use the `negatives` field for exclusions when that fits the task and engine. Image cleanup and preservation work can also require explicit negative instructions in the positive prompt, especially for engines without a negative-prompt input; decide from the intended edit and observed output rather than a blanket wording rule.
+
+`python tools/art/negation_audit.py` (`bin\negation-audit.cmd`, included in validation) reports heuristic command-like, potential flip-risk and other phrase matches in generated positive prompts. These are advisory review candidates only: they do not pass or fail prompts, generation or deployment. The report can trace wording to source files, but context and intended effects determine whether it should change. `data/art/_settings/negation-audit.json` contains the report patterns and paths excluded from its counts.
 `python tools/art/identity_audit.py` (`bin\identity-audit.cmd`, run by `validate.cmd`) checks that every angel, sister and bound hero defines hair, eye and skin colour (with negatives) and that the Prime prompt carries them, so no prompt needs a hand edit; for angels it also checks that the Bare prompt applies the individual build and that no female build uses a body-builder word (toned abs, arms and legs are fine).
 `python tools/art/codex_drift.py` (`bin\codex-drift.cmd`, run by `validate.cmd`) compares the roster pages in `docs/codex/heroes` (the SD roster tables, the sister, bound, dragon and angel pages) with the cards and identity JSON. The JSON wins, so a difference means the page needs updating; change the data first, then the page.
 
@@ -825,34 +1133,247 @@ and each phrase is traced to the data file it comes from, so the fix goes to the
 
 ### Reference-preserving edit controls
 
-The generic Female `0_Edit` assemblies use explicit incoming-image policies,
-not the hero's fixed body/hair colors. The shared `edit-reference-human.txt`
-template has independent `face_policy`, `hair_policy`, `body_policy`,
-`clothing_policy`, `view`, `framing`, `background` and `edit_task` components.
+The generic Female `0_Edit` assemblies use selected incoming-image policies;
+Enhance can instead select identity hair, eye and skin values. The ordered
+`edit-cleanup-human.txt` shell accepts selected `likeness`, `hair_policy`,
+`body`, optional `wearing` and `legs_feet`, plus `view`, `camera`, `background`,
+`lighting`, `photo_style`, `result` and `edit_task` components. An optional
+`face_policy` can repeat an identity anchor at the end. The older
+`edit-reference-human.txt` remains available for compatibility.
 Each component supplies positive text and its own negative tokens. Component
 tags support classification/search; tags themselves are never prompt text.
 `{{DENOISE}}` exposes the assembly's existing `denoise` metadata to a template.
+The Studies body, hair, head and motion templates and selected Wardrobe and
+Scene templates use `{{DENOISE_HINT}}` instead to preserve their historical
+header ranges by default. A separate assembly
+can opt in to its own range with `"denoise_hint": "{{DENOISE}}"`; the workflow
+generator reads the rendered header. The range must be ordered within 0–1;
+unsupported templates, values or malformed ranges fail generation. This is
+a hint, not a visually validated setting or a change to existing workflows.
+The `wearing` slot selects the same preservation, adaptation or target-outfit
+pieces used elsewhere; Cleanup can deliberately repeat a selected outfit in
+its separate result slot. For a template requiring `WEARING`, a card without
+`wearing` can still supply either legacy `clothing_policy` or `clothing`,
+including its negatives; supplying both legacy slots is an error. Existing
+Alpha underlayer and experimental base slots retain their current routing and
+default semantics pending a reviewed compatibility transition.
 
 The two approved three-quarter views live in `studio/views/body/`:
 `relaxed-three-quarter` (hand on hip) and `grounded-three-quarter` (both feet
 flat, forward foot and bent knee). They support edit, alpha and pose assemblies
 without changing the existing A-pose turnaround pieces. A lifted heel is an
 accepted variation, not a visual rejection gate.
-New clothed three-quarter outfit auditions belong to `1_Alpha/1_Prime` and
-use `prime-outfit-reference-human.txt` with these same independent policies.
-Earlier `0d` studio pilots retain their names only for compatibility; actual
-Deluxe is a bedroom-scene family.
-The four new clothed Deluxe assemblies use `edits/deluxe/bedroom-clothed`,
-`backgrounds/modern/bedroom-soft-neutral` and independent seated, relaxed,
-side-resting or supine-resting views. They preserve the source outfit and
-physique rather than importing explicit directions from manual Bare drafts.
-Shared preservation pieces now declare `alpha` compatibility in the piece
-schema, allowing Prime reuse without duplicating their instructions.
+The generic Female Prime and the newer outfit auditions share the ordered
+`alpha-reference-human.txt` template. Prime selects its A-pose, studio
+outfit, barefoot and appearance components explicitly; Edit and outfit
+assemblies can select different pieces or omit optional appearance sections.
+Its old generated output remains unchanged until regeneration.
+Source-outfit A-pose and three-quarter auditions and source-color gown,
+halter and silk adaptations belong to `1_Alpha/4_Outfits` and use
+`alpha-reference-human.txt` with reusable pose, appearance and photography pieces.
+Gown and halter also have source-fabric-and-color alternatives; a separate
+two-piece alternative retains source fabric rather than forcing silk.
+These are selections for outfit transformations, not default instructions
+for edits that leave the outfit alone.
+The two older three-quarter outfit assemblies also live in `4_Outfits`,
+using the ordered Alpha template and new output filenames. Their
+face, physique, hair, outfit and framing policies remain independently
+selected; backdrop and lighting are now separate selections. Their
+older reference-bound prompts remain byte-identical under
+`prompts/sovereign-females/Female`; the reference bindings use those paths
+and prompt cleanup protects them even when no assembly selects them.
+Background, Cleanup, Enhance and Full offer a shared trial ladder for Generic
+Female, Angel Primes and Drakn Sisters. Named appearances come from their
+existing identity JSON; Generic Female's palette remains source-relative.
 
-These initial controls preserve the source physique and clothing. They do
-not implement per-job GUI physique/hair overrides or imply a visual-quality
-approval. See [shared execution recipes](../../workflows/README.md#shared-clothed-edit-recipes)
+| Variant | Intended selection |
+| --- | --- |
+| Plain | Preserve source appearance; each family performs its own edit. |
+| Bust | Select the identity's bust or male chest without the broader figure. |
+| Basic | Select identity hair, eyes, skin and bust/chest without the broader figure. |
+| Enhance | Select the full identity figure and palette. |
+| Plus | Add the full identity figure and adapt visible source fabric into the selected two-piece or male equivalent, with a fallback when no fabric is visible. |
+| Custom | Independently selected background, edit task, result and wearing controls. |
+
+Standard Pose selections use the chosen pose, source scenery, character
+enhancements and a source-fabric outfit adaptation. Deluxe uses the existing
+bedroom views, full character appearance, source-informed setting and lighting,
+and task, result and wardrobe directions selected for each view. Legacy
+`-pose` alternatives retain their selected pose, camera and expression while
+using character identity details; male `-frame` alternatives remain distinct.
+The hand-authored generic Custom examples retain their explicit overrides;
+source-preserving or identity-based defaults follow each family's purpose.
+
+`bin\scaffold-edit.cmd` previews missing recipes and family/target custom
+policies (`policies/custom/edit-custom-<family>-<target>.json`); `--apply` creates missing files without overwriting existing
+ones and `--check` reports omissions. `--align` instead previews changes to
+existing standard recipes, `--align --apply` applies them, and
+`--align --check` reports pending alignment. Review the full preview before
+applying. Existing custom examples, identity JSON and output paths are not
+replaced. The male Frame alternative's contradictory clothing selection is
+corrected without changing its frame. These Edit custom policies are shared per
+family and target, start empty in append mode, and may be edited independently.
+When an intended Custom change conflicts with defaults in multiple slots,
+replace each affected policy explicitly: for example, a held item may require
+both `edit_task` and `result`, and a new background may also require replacing
+source-scenery instructions in those slots. Replacement does not silently
+alter other controls.
+These controls do not implement per-job GUI physique/hair overrides or imply
+a visual-quality approval. See [shared execution recipes](../../workflows/README.md#shared-clothed-edit-recipes)
 for the generation commands and runtime graph/settings boundary.
+
+These selections were regenerated and deployed on Dec 3; visual acceptance
+remains open. The agreed series rules follow.
+
+#### Edit series decisions (Dec 1)
+
+User decisions from the Dec 1 Edit series review, moved here from the archived
+manual prompts plan. Selection is not proof of rendered results; visual
+acceptance is tracked in the [source-driven art pipeline plan](../../docs/plans/2026-12-03-source-driven-art-pipeline.md).
+
+- **Basic:** focus on the character's hair color, eyes, skin and bust without
+  applying the broader body/figure aspects intended for `1_Prime`. Edit
+  should not totally transform the person in the incoming image. Preserve
+  facial likeness as requested for all Edit variants. Apply this definition
+  across families while respecting appropriate character and input context;
+  handling of identities with adaptive appearance remains a decision.
+- **Background Basic follow-up:** the user reports that bust is not being
+  applied as intended. The sampled generic, Angelica and Drakness cards select
+  `figure-bust`, but that piece describes a general figure rather than the
+  character's specific bust. Check the full identity-to-prompt path and
+  conflicts, then compare renders; do not treat selection as proof of the
+  desired output. Existing Basic recipes also need their Prime-frame/body
+  selection reviewed against the agreed scope.
+- **Enhance:** add more of the character's figure and characteristics that
+  would otherwise be introduced in `1_Alpha`. Background, Cleanup and
+  Enhance variants should preserve the incoming pose; if framing is expanded,
+  continue that same pose rather than substituting a generic or new pose.
+  Their respective backdrop and cleanup operations still follow each series'
+  stated purpose. For `-enhance` and `-plus`, use the character's full
+  figure details for both female and male characters, rather than only a
+  generic bust and character frame.
+- **Character-specific figure:** the generic female set may use a generic
+  figure; named characters should use their own body art files. Trace how
+  those data resolve into the prompts rather than assuming a selected generic
+  component supplies character-specific features. Respect Basic's narrower
+  attribute scope even when sourcing those features from character data.
+- **Generic versus named consistency:** generic Female intentionally derives
+  hair, eyes and skin from the incoming image, while named identities provide
+  their own values. Keep that distinction, but align the variant purposes:
+  the sampled generic Background Basic currently adds a generic body and bust,
+  and all 32 sampled named Background Basic cards select an identity frame.
+  Basic should instead select the appropriate identity bust or chest without
+  the broader frame. The hand-curated identities remain unchanged.
+- **Male Bust equivalent:** provide a chest-only counterpart sourced from
+  the male character's own art data. Existing `-frame` workflows are
+  frame-focused alternatives, not chest-only equivalents; preserve them
+  unless their disposition is separately approved. The user also wants male
+  figure enhancement at the same level as female figure enhancement, in
+  parallel rather than with a reduced scope.
+- **Full versus Full Enhance:** plain `edit-full` extends the incoming image
+  into a head-to-toe view, including from a headshot, without applying
+  character characteristics. Expand the background and infer a pose
+  consistent with the visible source rather than imposing an unrelated
+  pose. Full Enhance is a distinct variant that adds character enhancements.
+  The user reports that the current Full result does not yet meet this
+  intent; assess selected components and rendered behavior separately.
+- **Unsuffixed versus suffixed:** standard unsuffixed Background, Cleanup and
+  Full preserve the incoming person's characteristics. Suffixed variants
+  apply selected character characteristics incrementally, according to
+  their level, rather than unconditionally preserving source appearance.
+  Custom remains user-directed. Character-specific selections should be
+  sourced from that character's art data, not a generic stand-in.
+- **Enhance clothing purpose:** Enhance also develops a more contoured outfit
+  and can change or remove outerwear to show more of the figure, while keeping
+  the incoming pose and extending the existing scenery. Standard Enhance
+  preserves the incoming person's characteristics while adapting the outfit;
+  its suffixed variants add their respective character characteristics. The
+  outfit policies still need design and review.
+- **Pose outfit:** the Pose series changes to its selected pose, retains the
+  existing background, applies character enhancements and uses the same
+  contoured-outfit/outerwear adaptation as Enhance.
+- **Custom controls:** each Edit series needs a predefined `-custom` with
+  suitable editable placeholder JSON pieces. A custom policy may append or
+  replace as appropriate; make its selected mode and purpose clear. Use
+  replacement when the intent is to override a default, not append a
+  conflicting instruction. When no override is supplied, retain the default.
+  Interesting examples such as holding a coffee cup or wine glass must not
+  conflict with default clear-hands or prop-removal instructions. Test each
+  control and replacement of its corresponding negative independently,
+  without altering unrelated workflows.
+- **Custom cross-slot conflicts:** the user selected explicit replacement of
+  each relevant Custom control rather than automatic changes to other controls.
+  For a held item, replace both task and result where both clear props; for a
+  different setting, also replace any task or result that requires source
+  scenery. Unchanged controls retain their selected defaults.
+- **Plus outfit:** use Plus across the families to give a clearer view of
+  the enhanced character while retaining the source context and pose, with
+  each family handling its own background/environment. Use a standard
+  two-piece string bikini for female characters and an appropriate equivalent
+  for male characters, reusing the existing outfit's fabric rather than
+  inventing new fabric. This differs from the contoured-outfit and outerwear
+  changes used by the other Enhance variants. If only a shoulder or small
+  amount of fabric is visible, use its color as a cue. If no fabric is
+  visible, allow the model to choose rather than forcing an invented source.
+- **Azaline appearance:** use her existing listed character palette in
+  suffixed variants: black hair with a blue-steel sheen, pale steel-blue
+  eyes and a fair neutral-cool complexion; unsuffixed variants continue to
+  preserve source appearance. The later data-ownership clarification means
+  her hand-curated identity and conflicting note must not be edited here.
+- **Other adaptive Angel Primes:** apply the same rule to the 19 other
+  Angel Prime art files with that adaptive note: use each character's listed
+  colors in suffixed variants, while preserving source appearance in
+  unsuffixed variants. Leave the hand-curated notes and identity data intact;
+  surface the note conflict and any missing or ambiguous values.
+- **Hand-curated data ownership:** character art identities and other
+  pre-existing hand-curated JSON are user-maintained. Do not edit them or
+  copy their descriptions into new JSON; build and maintain the assembly
+  framework and allow the existing data to flow through it. The user rejected
+  duplicating figure descriptions into Edit-specific data.
+- **Character fields clarification:** use the existing character fields
+  through the framework, even when a field combines details. The user owns
+  curating those fields; new framework data must not copy their descriptions
+  or add those details. Do not silently filter existing character data or
+  substitute a generic description.
+- **Non-explicit outfit adaptation:** the user approved updating the previous
+  exclusion of clothing removal from real-person photo workflows for
+  non-explicit outfit adaptations. The requested changes include fitting
+  clothing, removing an outer jacket, and adapting existing fabric into the
+  Plus outfit. New framework data should not add explicit anatomical
+  descriptions; existing user-curated identity fields flow through as clarified
+  above. This does not claim existing prompts or installed workflows have changed.
+- **Positive outfit wording:** describe the desired final garment and how it
+  derives from the incoming outfit's visible fabric and color, rather than
+  emphasizing removal. For example, specify the intended two-piece style and
+  source fabric so the model need not choose an unrelated color. The existing
+  same-fabric two-piece piece is the starting point; extend this approach to
+  other selected clothing options, including the approved Deluxe directions.
+  Apply the previously agreed fallback when no fabric is visible.
+
+#### Deluxe starting direction (approved)
+
+Keep the existing bedroom pose choices and custom controls; apply full
+character enhancements and preserve facial identity, while deliberately
+changing the pose. Use visible source fabric as an outfit cue and source
+scenery, time-of-day and lighting as setting cues where available. Do not
+pretend that an unseen detail is known. Each pose has a distinct wardrobe
+direction, with an appropriate equivalent for different characters:
+
+| Existing pose group | Proposed outfit/setting direction |
+| --- | --- |
+| Seated upright | Casual indoor clothing; source-informed bedroom. |
+| Seated edge | Morning-style robe; bedroom light informed by the source. |
+| Resting | Sleepwear; calm bedroom setting. |
+| Side resting | A coordinated sleepwear set; softer bedroom setting. |
+| Side propped | Relaxed indoor clothing; source-informed window/view. |
+| Reclining | An evening robe or gown; source-informed room and light. |
+| Resting propped | Comfortable lounge clothing; source-informed room. |
+| Relaxed edge | A summer-weight or swimwear option when the scene fits. |
+
+These are approved starting directions, not fixed time-of-day claims or a
+decision to add new workflow variants. Check actual active pose inventory and
+reusable pieces before implementation; allow the custom controls to override
+defaults.
 
 Every studio-backdrop stage uses the **same** studio eyes and makeup, so a full-body shot and the close-up agree.
 Glow is only ever added in `scene` stages.
@@ -864,6 +1385,7 @@ Glow is only ever added in `scene` stages.
 | Signature cosmetic colours | `{{LIP}}`, `{{EYESHADOW}}`, `{{BLUSH}}`, `{{NAIL}}` | pose, `FACE_STYLE`, scenes, makeup pieces | `palette.lipColor` / `eyeshadowColor` / `blushColor` / `nailColor`: **required for every female card hero** (schema-enforced), optional for males and test beds. Scenes print a makeup line only when a card picks a `components.makeup` piece. Core makeup pieces use the tokens; culture/event makeup keeps its own look. |
 | Expression | `{{EXPRESSION}}`, `{{EXPRESSION_NEG}}` | pose, head, views | Defaults in `SLOT_DEFAULTS`: pose and head = `studio-soft-smile`, male pose = `studio-confident-soft-smile` (see below). The piece's `negatives` fill `{{EXPRESSION_NEG}}`. Override on a card with `components.expression` (a piece or literal). The pose also resets the source photo's head tilt and body angle. |
 | Figure | `{{FIGURE}}` | pose, Bare | The physique fields in order, nothing added by the generator (see below). `raceAlignment` is a design note and is never rendered. |
+| Figure frame | `{{FIGURE_FRAME}}` | selected character Edit components | The same identity-derived figure, excluding the bust field; a separately selected bust detail can supply that part. |
 | Hairstyle | `{{HAIRSTYLE}}`, `{{HAIRSTYLE_NEG}}` | pose | From the hero's `hairStyleComponent`. `hair/down/center-part-natural.json` takes the hair down, centre-parted, keeping the source's natural texture; its `a_pose_negatives` (ponytail, bun, updo, ...) go into the negative prompt. |
 | Hair, whole block | `{{HAIR_ESTABLISH}}` | pose (female and male) | The hair's style and `breeze` line, plus colour and highlights unless `hair` is a key detail (then they live in the Critical details block). |
 | Critical details | `{{KEY_BLOCK}}` | pose (female default: hair, bust, eyes, skin, legs); any stage via `keyDetails` on the card | A short up-front block built from the identity (`keyDetails`: `hair`, `bust`, `eyes`, `skin`, `legs`). Whatever it carries is left out of the later Figure, Skin, Hair and Eyes lines, so nothing is said twice. Downstream cards list only what a given outfit tends to lose. |

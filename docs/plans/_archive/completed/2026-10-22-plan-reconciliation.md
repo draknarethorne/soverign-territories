@@ -26,7 +26,7 @@ feedback coverage, verified transfer ledger and every plan's disposition.
 The earlier proposed-only preservation checkpoint was superseded by explicit
 user authorization to complete the full audit and archive this iteration.
 The complete latest request is preserved in the
-[manual migration plan](../../2026-10-22-manual-prompts-to-art-library.md#raw-user-direction-oct-22-1621--0500).
+[manual migration plan](2026-10-22-manual-prompts-to-art-library.md#raw-user-direction-oct-22-1621--0500).
 Implementation remains paused; current execution owners are in the live index.
 
 ## Review gates

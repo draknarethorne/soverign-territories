@@ -1,0 +1,25 @@
+{
+  "artId": "female-showcase-photo-yoga-flow",
+  "kind": "base-set",
+  "stage": "showcase",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio: YogaFlow",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/sets/yoga-set.json",
+    "pose": "data/art/motion/dynamic/fluid-floor-reach.json",
+    "background": "data/art/backgrounds/modern/interior/yoga-studio-sunlit.json",
+    "framing": "data/art/studio/shots/full-length.json",
+    "realm": "data/art/realms/modern.json",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot.json"
+  },
+  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-photo-human.txt",
+  "denoise": "~0.6-0.8",
+  "output": "prompts/sovereign-females/Female/4_Wardrobe/showcase/photo/fitness/Female_Showcase_Photo_YogaFlow.txt",
+  "notes": "MODEL PORTFOLIO (fitness): a real-world photo to test how the identity holds up in this look; not a character.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Dusty Lilac"
+    }
+  }
+}

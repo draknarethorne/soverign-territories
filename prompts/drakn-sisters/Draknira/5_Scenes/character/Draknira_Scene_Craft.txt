@@ -8,9 +8,13 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: a stone observatory balcony with brass instruments and a telescope under a star-filled sky, a half-open book on the parapet.
+
+Setting: a grounded, cinematic glacial highland photographed on location like a feature-film still - blue ice, snowfields, bare rock and dark pine, timber and stone mountain villages, thin cold light with long blue shadows and drifting breath-mist; any magic is a faint cold glow in the ice.
+
 Critical details - these must be clearly visible:
-Hair: icy platinum-ash blonde hair, sleek and sultry with a subtle silver-frost sheen, a noticeable frosted cool smoky ash-grey shading through the roots and the last third of the lengths, like frost spreading across the hair, clearly distinct from the lighter base colour and catching the light.
-Bust: full, noticeably enlarged bust with a high, slightly conical, pointed shape - delicate natural detail, lifted high and pressed toward the centre line; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Hair: icy platinum-ash blonde hair, flowing and sultry with a subtle silver-frost sheen, a noticeable frosted cool smoky ash-grey shading through the roots and the last third of the lengths, like frost spreading across the hair, clearly distinct from the lighter base colour and catching the light.
+Bust: kinetically full, aroused nipples, noticeably enlarged bust with a high, slightly conical, pointed shape - delicate natural detail, lifted high and pressed toward the centre line; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
 Eyes: glacial cyan irises with radiating frost-silver striations and a deep navy limbal ring.
 Skin: cool fair porcelain complexion, evenly toned, smooth and blemish-free.
 
@@ -30,10 +34,6 @@ Holding a heavy leather-bound spellbook open in one hand, its pages glowing fain
 The rune hangs glowing in the air where her finger passed and swirling frost, snowflakes and ice crystals thread along the page, icy white-cyan light on her fingertips.
 
 Eyes: the natural glacial cyan irises kept intact, with a faint icy white-cyan glow just kindling around the inner rim of each iris, pupils clear and dark, subtle and understated.
-
-Environment: a stone observatory balcony with brass instruments and a telescope under a star-filled sky, a half-open book on the parapet.
-
-Setting: a grounded, cinematic glacial highland photographed on location like a feature-film still - blue ice, snowfields, bare rock and dark pine, timber and stone mountain villages, thin cold light with long blue shadows and drifting breath-mist; any magic is a faint cold glow in the ice.
 
 ----------------------------------------------------------------
 negative prompt:

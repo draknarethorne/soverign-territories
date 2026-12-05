@@ -8,16 +8,17 @@ Photo-realistic studio portrait, full-body shot, head to toe, 85mm portrait phot
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Studio backdrop: a seamless pastel blush-pink backdrop with soft even light, a clean floor and a faint gradient at the top.
+
 Critical details - these must be clearly visible:
 Hair: deep chestnut-brown hair with soft copper lights, thick and glossy.
-Bust: full, firm, softly rounded bust with a supportive shape and generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Bust: contoured fully and naturally, very firm, pointy nipples, firm and extremely full and softly rounded bust with a supportive shape and generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
 Eyes: warm amber-brown irises with radiating golden-sand striations and a dark bronze limbal ring.
 Skin: warm medium-brown complexion with a golden undertone, evenly toned and glowing.
 
 Fit the outfit closely to the body in the incoming image, following her contour at the bust, waist, hips and legs unless this prompt says otherwise: the garment supports and lifts the bust like a well-made structured bodice or a push-up, shaping it into a full, firm, rounded form with a crisp, clearly defined cleavage at the centre; the waist is defined and the hips follow their natural curve, as a real fitted garment on her body would.
 
 Wearing a Warm Terracotta corset-bodice dress with antique bronze lacing up the front, a sweetheart neckline and a short flared skirt in layered bronze ruffles.
-
 Jewelry: a short black cord necklace with a small antique bronze charm; tiny antique bronze huggie hoops hugging the ear lobes; a slim polished antique bronze band on the ring finger.
 Legs & feet: Warm Terracotta leather gladiator sandals with straps that wrap the foot and lace up the calf to below the knee, antique bronze buckles.
 
@@ -28,8 +29,6 @@ Clean, flattering fashion lighting with soft shadows and gentle highlights on sk
 Eyes: natural warm amber-brown irises, exactly as in the incoming image, calm and clear with crisp catchlights.
 
 Makeup: a fresh, dewy finish - luminous skin, a soft cream blush on the cheeks, groomed natural brows, a touch of mascara and a sheer berry lip balm.
-
-Studio backdrop: a seamless pastel blush-pink backdrop with soft even light, a clean floor and a faint gradient at the top.
 
 ----------------------------------------------------------------
 negative prompt:

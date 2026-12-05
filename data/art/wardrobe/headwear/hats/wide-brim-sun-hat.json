@@ -1,0 +1,17 @@
+{
+  "id": "wardrobe/headwear/hats/wide-brim-sun-hat",
+  "kind": "headwear",
+  "name": "Wide-Brim Sun Hat",
+  "description": "a wide-brimmed natural straw sun hat with a {{PRIMARY}} ribbon band",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "headwear",
+    "portfolio",
+    "hats"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

@@ -1,0 +1,41 @@
+=== Alpha Female · Scene (Outfit + Effects): Portfolio Nightlife: HotelSuite (group: Scene, complete from the A-pose) — Edit (img2img) ===
+Incoming image: an A-pose of Alpha Female (chosen hair). Apply the outfit, casting effect, and full scene together; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
+
+Environment: a luxury hotel suite in the evening, a crisp white bed, velvet armchair, champagne on ice and floor-to-ceiling windows on the city lights.
+
+Setting: a real, contemporary location photographed on site - natural, believable lighting and modern surroundings, as a candid lifestyle photograph.
+
+Critical details - these must be clearly visible:
+Hair: the exact hair colour of the reference image, unchanged, with natural shine.
+Bust: enlarged voluptuous breasts, heavy natural volume, hard nipples, aroused, deep cleavage, soft curve, prominent silhouette, full and heavy profile, detailed anatomy.
+Eyes: the reference image's own eye colour, unchanged, in clear irises with crisp definition.
+Skin: natural skin tone exactly as in the reference image, evenly toned.
+
+Fit the outfit closely to the body in the incoming image, following her contour at the bust, waist, hips and legs unless this prompt says otherwise: the garment supports and lifts the bust like a well-made structured bodice or a push-up, shaping it into a full, firm, rounded form with a crisp, clearly defined cleavage at the centre; the waist is defined and the hips follow their natural curve, as a real fitted garment on her body would.
+
+Wearing only a Champagne silk slip set: a short camisole with lace trim at the neckline and matching tap shorts with gold piping; arms and legs bare; matching Champagne flat sandals.
+
+Jewelry: a fine gold chain with a single teardrop gold pendant resting at the collarbones.
+Legs & feet: bare feet.
+
+A candid lifestyle photograph, relaxed and intimate, natural morning light. Light breeze. sitting on the edge of the bed, one leg tucked under, back gently curved, leaning slightly forward. head tilted a little, hair falling naturally. to camera, soft and unhurried. a relaxed, genuine smile. one hand resting on the duvet beside her, the other tucking hair behind her ear.
+
+Holding a tall crystal flute of sparkling champagne raised in one hand.
+
+Hotel suite: relaxing on the edge of the bed after the gala, champagne in hand and the city glittering behind her.
+
+Eyes: natural the reference image's own eye colour, unchanged, in clear irises, exactly as in the incoming image, calm and clear with crisp catchlights.
+
+Makeup: a soft glam finish - a blended neutral-toned eyeshadow with a touch of shimmer, defined lashes, a light blush and a berry-tinted satin lip.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, changed eye colour, recoloured eyes, bald, shaved head, thinning hair, fantasy architecture, castle, medieval setting, magic effects, glowing effects, dragons, fantasy creatures, flat chest, small bust, narrow bust, flattened breasts, drooping breasts, sagging bust, low-hanging breasts, wide-set breasts, wide cleavage gap, reduced bust size, breasts spread apart, separated breasts, gap between breasts, widely spaced bikini cups, text, wording, watermark, logo.

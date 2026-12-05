@@ -1,0 +1,38 @@
+{
+  "animId": "draknisa-video-aztec",
+  "kind": "animation",
+  "name": "AztecMotion",
+  "heroArt": "data/art/heroes/drakn-sisters/draknisa-thorne.json",
+  "source": {
+    "artCard": "data/art/_sets/drakn-sisters/draknisa/5_Scenes/themes/draknisa-scene-aztec.json",
+    "image": "Draknisa_Qwen_Scene_Aztec_00001_.png"
+  },
+  "look": "data/animation/looks/card-art.json",
+  "actions": [
+    {
+      "motion": "data/animation/motions/themes/summer-solstice/sun-flare.json",
+      "seconds": 2.5,
+      "transition": "flow",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/dust-motes-glow.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/elements/water-swirls.json",
+      "transition": "blend",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/sparkles-shimmer.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/ambient/clouds-race.json",
+      "transition": "settle"
+    }
+  ],
+  "template": "data/animation/_templates/video-minimax.txt",
+  "notes": "Scene in motion, built only from reusable pieces: a scene motion, the hero's element and ambient world effects."
+}

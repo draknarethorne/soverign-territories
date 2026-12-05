@@ -1,0 +1,16 @@
+{
+  "id": "wardrobe/props/modern/cue-cards",
+  "kind": "holding",
+  "name": "Cue Cards",
+  "description": "a neat stack of blank presenter cue cards held at the desk",
+  "compatibleStages": [
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "prop",
+    "portfolio",
+    "modern"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

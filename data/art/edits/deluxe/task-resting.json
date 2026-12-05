@@ -1,0 +1,9 @@
+{
+  "id": "deluxe-task-resting",
+  "kind": "edit",
+  "name": "Deluxe resting",
+  "extends": "data/art/edits/deluxe/bedroom-pose.json",
+  "compatibleStages": ["edit"],
+  "tags": ["deluxe"],
+  "description": "{{BASE}} Arrange the selected sleepwear naturally for the resting pose."
+}

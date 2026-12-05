@@ -1,0 +1,28 @@
+{
+  "artId": "female-scene-world-christ-the-redeemer",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio World: ChristTheRedeemer",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/dresses/cutout-dress.json",
+    "pose": "data/art/motion/romantic/windswept-dreamy.json",
+    "effects": "Above Rio: arms open to the view on the summit, the bay and Sugarloaf glittering far below.",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "background": "data/art/backgrounds/modern/landmarks/christ-the-redeemer-overlook.json",
+    "realm": "data/art/realms/modern.json",
+    "jewelry": "data/art/wardrobe/jewelry/necklaces/layered-chains.json",
+    "legs_feet": "data/art/wardrobe/footwear/sandals/platform-sandals.json",
+    "makeup": "data/art/cosmetics/makeup/natural/sun-kissed-bronze.json"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "output": "prompts/sovereign-females/Female/5_Scenes/world/Female_Scene_World_ChristTheRedeemer.txt",
+  "denoise": "~0.6-0.8",
+  "notes": "NOT canon. MODEL PORTFOLIO (world): a non-character story moment testing the identity in this look.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Emerald Green",
+      "metal": "gold"
+    }
+  }
+}

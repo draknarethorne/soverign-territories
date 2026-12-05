@@ -1,0 +1,9 @@
+{
+  "id": "deluxe-task-seated",
+  "kind": "edit",
+  "name": "Deluxe seated",
+  "extends": "data/art/edits/deluxe/bedroom-pose.json",
+  "compatibleStages": ["edit"],
+  "tags": ["deluxe"],
+  "description": "{{BASE}} Arrange the selected casual outfit naturally for the seated pose."
+}

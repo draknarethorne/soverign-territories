@@ -1,0 +1,9 @@
+{
+  "id": "edit-policy-pose-selected-hands",
+  "kind": "edit",
+  "name": "Preserve pose with selected hand placement",
+  "compatibleStages": ["edit"],
+  "tags": ["reference", "pose", "preserve-source"],
+  "description": "Keep the same overall body posture and camera angle, with hands positioned naturally for the selected result.",
+  "negatives": ["changed pose", "changed camera angle"]
+}

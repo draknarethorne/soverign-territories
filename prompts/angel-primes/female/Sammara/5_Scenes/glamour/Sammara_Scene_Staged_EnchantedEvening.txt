@@ -7,6 +7,10 @@ prompt:
 
 Preserve the subject from the reference image exactly - facial likeness and bone structure, body shape and proportions, hairstyle and hair colour, makeup, outfit, and any held item. Keep all of these exactly as in the reference image.
 
+Environment: a quiet sandy cove with tide pools and driftwood, a ruined stone watchtower on the headland and a huge orange sun sinking into a glittering sea.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
 Critical details - these must be clearly visible:
 Eyes: deep orchid-violet irises with radiating acid-green striations and a blackened plum limbal ring.
 Skin: fair cool-ivory complexion with a faint violet undertone, evenly toned and smooth.
@@ -19,9 +23,6 @@ Eyes: irises softly aglow with toxic violet-green light, brightest near the pupi
 
 Companion: a sinuous emerald viper banded in violet, its scales jewel-bright and its eyes amethyst, a thin trace of green venom at its fangs, coiled around her forearm with its head raised near her shoulder.
 
-Environment: a quiet sandy cove with tide pools and driftwood, a ruined stone watchtower on the headland and a huge orange sun sinking into a glittering sea.
-
-Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
 A light breeze moves the clothing and a few strands of hair.
 
 Palette: Toxic Orchid Magenta dominant, with violet accents; all glow is toxic violet-green.

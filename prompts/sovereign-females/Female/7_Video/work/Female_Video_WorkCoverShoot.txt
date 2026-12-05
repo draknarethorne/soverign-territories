@@ -1,0 +1,28 @@
+=== Alpha Female · Video: CandidMoment (group: Video) — MiniMax H3 image-to-video ===
+Source image: Female_Qwen_Scene_Work_CoverShoot_00001_.png
+Format: reel
+Length: 5
+
+----------------------------------------------------------------
+prompt:
+
+Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
+
+Scene: The first frame shows Alpha Female, wearing only a Electric Blue strapless plunging one-piece bodysuit in a lustrous satin finish with a sculpted, in a professional photo shoot set: a seamless paper backdrop rolled down from a stand.
+
+Timeline:
+[0s-2s] Motion: She arches her back slightly and sways her hips in a slow, sultry rhythm, chin tilting down, shoulders rolling, hair and cloth following the movement; at the same time, camera flashes pop and sparkle along both sides of the frame.
+[2s-5s] Motion: As the previous motion settles, she holds the action stance, steady and intense, then relaxes as the take ends, shaking out her arms and rolling her shoulders with an easy grin.
+
+World: The day is alive around her: the room hums gently, light shifts over the scene and her hair moves as she turns.
+
+The camera glides in a slow arc from left to right, following her movement and keeping her full figure from head to toe in frame, so the whole setting passes through view; smooth and continuous, no cuts.
+
+Audio: the rapid click of a camera and a fashion beat; no speech
+
+Keep her face, hair, outfit, body proportions and the setting exactly as in the first frame; no new people, no cuts, smooth natural motion, no text, no subtitles, no logos.
+
+----------------------------------------------------------------
+negative prompt:
+
+cartoon, anime, painting, 3d render, plastic skin, morphing face, flicker

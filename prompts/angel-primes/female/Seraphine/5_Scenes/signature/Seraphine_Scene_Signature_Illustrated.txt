@@ -8,9 +8,13 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: an elemental light realm: a terrace of white and gold marble ringed by shafts of sunlight, glowing floating motes and a halo of warm light overhead.
+
+Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
+
 Critical details - these must be clearly visible:
 Hair: soft rose-gold blonde hair, silky and luminous with a gentle dawn sheen.
-Bust: full, firm, high and softly rounded bust with an elegant, symmetrical shape and small refined natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Bust: gently full, firm, perfect pointed nipples, high and softly rounded bust with an elegant, symmetrical shape and small refined natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
 Eyes: pale sky-blue irises with radiating dawn-gold striations and a soft rose-gold limbal ring.
 Skin: fair porcelain complexion with a warm rosy undertone, evenly toned and luminous.
 
@@ -31,10 +35,6 @@ Soft warm golden-white light radiates from the wings and a faint halo above the 
 Eyes: irises softly aglow with warm golden-white light, brightest near the pupil and fading to the natural pale sky-blue irises at the rim, iris detail still visible, a gentle warm golden-white catchlight.
 
 Companion: a tiny dawn-light fairy the size of a hand, translucent gold-and-pink dragonfly wings, a soft pearl glow in its small body and a trail of fine sparkles, hovering beside her raised hand, a trail of golden sparkles behind it.
-
-Environment: an elemental light realm: a terrace of white and gold marble ringed by shafts of sunlight, glowing floating motes and a halo of warm light overhead.
-
-Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
 
 ----------------------------------------------------------------
 negative prompt:

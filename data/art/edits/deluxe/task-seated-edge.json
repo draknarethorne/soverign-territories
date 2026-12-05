@@ -1,0 +1,9 @@
+{
+  "id": "deluxe-task-seated-edge",
+  "kind": "edit",
+  "name": "Deluxe seated edge",
+  "extends": "data/art/edits/deluxe/bedroom-pose.json",
+  "compatibleStages": ["edit"],
+  "tags": ["deluxe"],
+  "description": "{{BASE}} Arrange the selected robe naturally for the seated-edge pose."
+}

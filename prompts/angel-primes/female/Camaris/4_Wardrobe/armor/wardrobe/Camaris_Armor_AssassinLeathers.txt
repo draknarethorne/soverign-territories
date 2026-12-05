@@ -12,25 +12,20 @@ Maintain strict fidelity to the incoming image: the subject's face, eye colour, 
 
 Critical details - these must be clearly visible:
 Hair: dark mahogany-brown hair with burnished copper lights, thick and glossy.
-Bust: very full, firm, lifted bust, a bold, softly rounded shape with generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Bust: very full, firm, lifted bust, a bold, softly rounded shape with generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; perky nipples; realistic skin texture and natural, anatomically accurate detail.
 Eyes: fierce amber-orange irises with radiating ember striations and a dark brown limbal ring.
 Skin: warm golden-brown complexion, evenly toned.
 
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the breastplate or bodice is moulded over the bust, lifting and supporting it into a full, firm, rounded form with a crisp, clearly defined cleavage line at the centre; the waist is cinched and defined and the hips follow their natural curve.
 
 Wearing fitted dark Flame Red leather armor with a high collar and a layered half-cape, many burnished copper buckles, a bandolier of throwing knives and a face-covering scarf tied low at the neck.
-
 Arms: bare arms.
-
 Jewelry: a simple burnished copper necklace and small matching earrings.
-
 Back: the back of the armor fully visible.
-
 Legs & feet: bare feet.
 
 Holding empty hands relaxed at the sides.
-
-Overall, a clean studio presentation of assassin leathers.
+Overall: a clean studio presentation of assassin leathers.
 
 Eyes: natural studio eyes.
 

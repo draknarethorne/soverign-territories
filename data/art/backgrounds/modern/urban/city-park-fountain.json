@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/urban/city-park-fountain",
+  "kind": "background",
+  "name": "Modern: city park fountain",
+  "description": "a leafy city park on a sunny afternoon, a stone fountain, winding paths, green lawns and tall shade trees, the skyline peeking over the treetops",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "urban"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

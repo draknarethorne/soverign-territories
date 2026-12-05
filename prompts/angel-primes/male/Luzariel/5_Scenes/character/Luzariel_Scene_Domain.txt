@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
 
+Environment: an abandoned stone terrace at night under a clear moon, long cool shadows, still black water and low mist, moonlight the only light.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
 Critical details - these must be clearly visible:
 Hair: jet-black hair with a cold gloss.
 Eyes: dark crimson irises with faint ember striations and a black limbal ring.
@@ -28,10 +32,6 @@ He stands at the edge of a deep shadow that pools around his feet and climbs his
 Drifting shadow, smoke and pale starlight pool and roll along the ground and up his arm, a cold ember red light at the edges.
 
 Eyes: irises softly aglow with ember red light, brightest near the pupil and fading to the natural dark crimson irises at the rim, iris detail still visible, a gentle ember red catchlight.
-
-Environment: an abandoned stone terrace at night under a clear moon, long cool shadows, still black water and low mist, moonlight the only light.
-
-Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
 
 ----------------------------------------------------------------
 negative prompt:

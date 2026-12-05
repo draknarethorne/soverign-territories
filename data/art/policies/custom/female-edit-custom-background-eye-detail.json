@@ -1,0 +1,9 @@
+{
+  "id": "female-edit-custom-background-eye-detail",
+  "kind": "custom-policy",
+  "name": "Background Custom: eyes",
+  "target": "eye_detail",
+  "compatibleStages": ["edit", "alpha", "pose", "head", "hair", "motion", "armor", "clothing", "showcase", "scene", "polish", "final"],
+  "description": "Add fine black eyeliner along the upper lids with a subtle wing.",
+  "negatives": ["heavy eyeliner"]
+}

@@ -1,0 +1,29 @@
+=== Baracel Stonehaven · Video: AutumnMotion (group: Video) — MiniMax H3 image-to-video ===
+Source image: Baracel_Qwen_Scene_Autumn_00001_.png
+Format: reel
+Length: 7.5
+
+----------------------------------------------------------------
+prompt:
+
+Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
+
+Scene: The first frame shows Baracel Stonehaven, wearing a russet wool tunic with grey leaf-embroidered hem, a cloak woven with autumn leaves and acorns, in a rustic timber lodge at dusk with a crackling bonfire, hanging corn and gourds, long tables of harvest food.
+
+Timeline:
+[0s-2.5s] Motion: Warm harvest light turns the fields gold as wheat sways in long waves and a drift of leaves tumbles through the air; at the same time, dry leaves skitter across the ground and rise in a slow spiral of orange, gold and red around the scene before drifting off on the wind.
+[2.5s-5s] Motion: Blending seamlessly out of the previous action, stones and loose earth lift from the ground and orbit slowly around him as dust drifts off them; at the same time, tiny points of light sparkle and drift across the frame, glittering on skin, metal and cloth as a shimmer sweeps through.
+[5s-7.5s] Motion: As the previous motion settles, clouds race across the sky in time-lapse, shadows sweeping over the land below as the light shifts.
+
+World: The setting is alive around him: light shifts through the air and his hair and clothing move with every gesture.
+
+The camera glides in a slow arc from left to right, following his movement and keeping his full figure from head to toe in frame, so the whole setting passes through view; smooth and continuous, no cuts.
+
+Audio: rustling grain and a warm wind; rustling leaves and a low wind; a deep rumble and grinding stone; faint rising chimes; a rushing wind
+
+Keep his face, hair, outfit, body proportions and the setting exactly as in the first frame; no new people, no cuts, smooth natural motion, no text, no subtitles, no logos.
+
+----------------------------------------------------------------
+negative prompt:
+
+photograph, flat colours, morphing face, flicker, blur

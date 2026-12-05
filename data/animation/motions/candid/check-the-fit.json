@@ -1,0 +1,13 @@
+{
+  "id": "motions/candid/check-the-fit",
+  "kind": "motion",
+  "name": "Check the fit",
+  "seconds": 2,
+  "beat": "{{She}} turns a little to each side, checking the fit of the costume, smooths a seam with one hand and tugs a strap into place with a small satisfied nod.",
+  "audio": "the soft rustle of fabric",
+  "tags": [
+    "candid",
+    "backstage",
+    "costume"
+  ]
+}

@@ -12,9 +12,11 @@
     "template": {"type": "string", "pattern": "^data/art/_templates/.+\\.txt$"},
     "output": {"type": "string", "pattern": "^prompts/[^/]+/.+\\.txt$"},
     "denoise": {"type": "string"},
+    "denoise_hint": {"const": "{{DENOISE}}", "description": "Opt in to the card's denoise range in supported template headers."},
     "figureProfile": {"enum": ["standard", "individual"], "description": "standard = the hero's X Pose figure from _settings/phrases.json (cards fed the original photo); individual (default) = her own physique"},
     "notes": {"type": "string"},
-    "keyDetails": {"type": "array", "items": {"enum": ["hair", "bust", "eyes", "skin", "legs"]}, "uniqueItems": true, "description": "Details called out up front in a Critical details block (and left out of the later lines); overrides the template default"},
+    "poseSource": {"type": "string", "pattern": "^data/art/_sets/.+\\.json$", "description": "Source assembly used to scaffold this pose variant."},
+    "keyDetails": {"type": "array", "items": {"enum": ["hair", "bust", "ownBust", "chest", "eyes", "skin", "legs"]}, "uniqueItems": true, "description": "Details called out up front in a Critical details block (and left out of the later lines); overrides the template default"},
     "finish": {"type": "string", "pattern": "^[a-z]+$", "description": "Marks this card as an art edition of its hero's card (key in finishes.json); the card must list it under art.variants"},
     "component": {"type": "string", "pattern": "^data/art/.+\\.json$", "description": "One whole reusable piece (hair, motion)"},
     "components": {
@@ -22,6 +24,12 @@
       "description": "Named slots -> piece path, literal text, or '+literal' to extend a default",
       "minProperties": 1,
       "additionalProperties": {"type": "string", "minLength": 1}
+    },
+    "customAnchors": {
+      "type": "object",
+      "description": "Map a selected custom policy target to a positive template token when its name differs by stage.",
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"},
+      "additionalProperties": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}
     },
     "overrides": {
       "type": "object",

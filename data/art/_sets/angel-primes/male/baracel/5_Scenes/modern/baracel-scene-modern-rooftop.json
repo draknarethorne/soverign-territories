@@ -1,0 +1,18 @@
+{
+  "artId": "baracel-scene-modern-rooftop",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/angel-primes/male/baracel.json",
+  "name": "Modern Rooftop (fun test)",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/sets/three-piece-suit.json",
+    "pose": "data/art/motion/standing/over-the-shoulder-glance.json",
+    "effects": "Warm sunset light only.",
+    "background": "data/art/backgrounds/modern/urban/rooftop-sunset.json",
+    "realm": "data/art/realms/modern.json"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-minimal-human.txt",
+  "output": "prompts/angel-primes/male/Baracel/5_Scenes/modern/Baracel_Scene_Modern_Rooftop.txt",
+  "denoise": "~0.5-0.7",
+  "notes": "NOT canon. Realism experiment: tailored menswear in a modern setting."
+}

@@ -7,6 +7,10 @@ prompt:
 
 Preserve the subject from the reference image exactly - facial likeness and bone structure, body shape and proportions, hairstyle and hair colour, makeup, outfit, and any held item. Keep all of these exactly as in the reference image.
 
+Environment: a hidden jungle sanctuary around a turquoise cenote, moss-covered carved stone faces, hanging vines, shafts of light through the canopy and drifting mist over the water.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
 Critical details - these must be clearly visible:
 Eyes: clear sky-blue irises with faint dawn-gold striations and a soft gold limbal ring.
 Skin: fair warm complexion with a golden undertone, evenly toned.
@@ -17,9 +21,6 @@ A drift of golden light and drifting motes circles him, bright sunrise gold ligh
 
 Eyes: irises softly aglow with bright sunrise gold light, brightest near the pupil and fading to the natural clear sky-blue irises at the rim, iris detail still visible, a gentle bright sunrise gold catchlight.
 
-Environment: a hidden jungle sanctuary around a turquoise cenote, moss-covered carved stone faces, hanging vines, shafts of light through the canopy and drifting mist over the water.
-
-Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
 A light breeze moves the clothing and a few strands of hair.
 
 Palette: Radiant Pearl White dominant, with gold accents; all glow is bright sunrise gold.

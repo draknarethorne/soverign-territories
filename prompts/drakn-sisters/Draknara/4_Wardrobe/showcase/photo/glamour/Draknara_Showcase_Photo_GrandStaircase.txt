@@ -8,9 +8,13 @@ A candid, photorealistic lifestyle photograph shot on location with natural ligh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Location: the grand sweeping marble staircase of a luxury hotel lobby, a polished brass and dark-wood banister, a crystal chandelier overhead and warm ambient light, the lobby softly blurred behind.
+
+Setting: a real, contemporary location photographed on site - natural, believable lighting and modern surroundings, as a candid lifestyle photograph.
+
 Critical details - these must be clearly visible:
 Hair: medium bronze-brown hair, rich and warm, fine, sun-kissed warm caramel babylights woven softly through the mid-lengths and ends for a natural lived-in shimmer.
-Bust: full, noticeably enlarged bust with a high, youthful, perky lift - firm and upright, small refined natural detail, lifted and pressed toward the centre line; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Bust: extremely full, pointy nipples, noticeably enlarged bust with a high, youthful, perky lift - firm and upright, small refined natural detail, lifted and pressed toward the centre line; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
 Eyes: rich malachite-hazel irises with radiating terracotta striations and a dark umber limbal ring.
 Skin: deep sun-weathered terracotta tan complexion, evenly tanned.
 
@@ -19,16 +23,12 @@ Fit the outfit closely to the body in the incoming image, following her contour 
 Shot: full-length, head to toe, the whole body and the surroundings in frame.
 
 Wearing a floor-length Deep Burnt Sienna evening gown in flowing satin, a deep V neckline, a high thigh slit and turquoise beaded trim at the waist, a short train sweeping behind.
-
 Jewelry: a simple antique bronze necklace and small matching earrings.
-
 Legs & feet: classic Deep Burnt Sienna stiletto pumps with a pointed toe and a slim antique bronze heel, bare legs.
 
 A candid high-fashion editorial photograph, relaxed elegance. Light breeze. standing on a middle step of the staircase, weight on the back leg, torso turned a little toward the camera, spine long. chin slightly lowered, looking down into the lens. to camera, poised. composed, confident half-smile. one hand resting lightly on the banister, the other holding the skirt or hanging easily, one foot on a higher step.
 
 Eyes: natural rich malachite-hazel irises, exactly as in the incoming image, calm and clear with crisp catchlights.
-
-Setting: a real, contemporary location photographed on site - natural, believable lighting and modern surroundings, as a candid lifestyle photograph. Location: the grand sweeping marble staircase of a luxury hotel lobby, a polished brass and dark-wood banister, a crystal chandelier overhead and warm ambient light, the lobby softly blurred behind.
 
 ----------------------------------------------------------------
 negative prompt:

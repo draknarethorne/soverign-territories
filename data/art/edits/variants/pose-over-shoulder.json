@@ -1,0 +1,9 @@
+{
+  "id": "edit-variant-pose-over-shoulder",
+  "kind": "edit",
+  "name": "Variant push: over-shoulder pose",
+  "compatibleStages": ["edit"],
+  "tags": ["variant", "pose", "glance"],
+  "description": "Re-pose the person: turn the body about three-quarters away from the camera and turn the head back to look over the near shoulder toward the lens, chin slightly lowered, back straight and shoulders relaxed.",
+  "negatives": ["unchanged pose"]
+}

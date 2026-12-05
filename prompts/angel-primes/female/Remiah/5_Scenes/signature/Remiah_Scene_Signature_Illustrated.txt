@@ -8,9 +8,13 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: an elemental lightning realm: floating black rock platforms among crackling storm clouds, forks of lightning striking spires and a sky of violet and gold.
+
+Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
+
 Critical details - these must be clearly visible:
-Hair: sleek dark-brown hair with a subtle storm-violet sheen.
-Bust: full, firm, high and compactly rounded bust with a tight pronounced inner curve and refined natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Hair: deep dark-brown hair with a subtle storm-violet highlight sheen.
+Bust: very large and full, firm augmented, high and compactly rounded bust with a tight pronounced inner curve and refined natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; large and hard nipples; realistic skin texture and natural, anatomically accurate detail.
 Eyes: bright electric-blue irises with radiating white-gold striations and a deep indigo limbal ring.
 Skin: warm olive complexion, evenly toned and clear.
 
@@ -31,10 +35,6 @@ Thin arcs of electric blue-white lightning crackle between the fingers and along
 Eyes: irises softly aglow with electric blue-white light, brightest near the pupil and fading to the natural bright electric-blue irises at the rim, iris detail still visible, a gentle electric blue-white catchlight.
 
 Companion: a lean silver fox with electric-blue markings and a pair of tails whose tips crackle with static, bright pale eyes, crouched at her feet with its tails raised, static arcing between them.
-
-Environment: an elemental lightning realm: floating black rock platforms among crackling storm clouds, forks of lightning striking spires and a sky of violet and gold.
-
-Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
 
 ----------------------------------------------------------------
 negative prompt:

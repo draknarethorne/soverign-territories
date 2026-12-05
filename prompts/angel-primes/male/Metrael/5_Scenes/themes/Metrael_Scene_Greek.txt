@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
 
+Environment: a white marble Greek-style temple of fluted columns on a high-fantasy sea cliff at golden hour, the deep blue sea glittering below, olive trees and a stone stair, warm light on the marble.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
 Critical details - these must be clearly visible:
 Hair: ash-grey silver hair, fine and neat.
 Eyes: pale frost-blue irises with faint ice-white striations and a deep slate limbal ring.
@@ -28,10 +32,6 @@ Holding a tall gilded trident in one hand, its three prongs wrapped with a sculp
 A drift of swirling frost, snowflakes and ice crystals circles him, frost blue light glinting within it.
 
 Eyes: irises softly aglow with frost blue light, brightest near the pupil and fading to the natural pale frost-blue irises at the rim, iris detail still visible, a gentle frost blue catchlight.
-
-Environment: a white marble Greek-style temple of fluted columns on a high-fantasy sea cliff at golden hour, the deep blue sea glittering below, olive trees and a stone stair, warm light on the marble.
-
-Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
 
 ----------------------------------------------------------------
 negative prompt:

@@ -8,9 +8,13 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: the courtyard behind a breached castle gate, splintered timber and scattered shields, torchlight and smoke, defenders as dark shapes in the haze.
+
+Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
+
 Critical details - these must be clearly visible:
 Hair: vivid copper-red hair, warm and glossy, a smooth ombré gradient, the base colour at the roots melting gradually into warm burnished gold through the lower lengths and ends.
-Bust: very full, generous bust, firm and lifted with a deep rounded curve, generous natural detail, pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Bust: enlarged and very full, generous bust, firm and lifted with a deep rounded curve, generous natural detail, pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; pointy nipples; realistic skin texture and natural, anatomically accurate detail.
 Eyes: molten amber irises with radiating crimson striations and a dark charcoal limbal ring.
 Skin: warm sun-bronzed olive tan complexion, evenly tanned.
 
@@ -30,10 +34,6 @@ Flickers of fiery orange-gold flame and glowing embers drift around her.
 Eyes: irises softly aglow with fiery orange-gold light, brightest near the pupil and fading to the natural molten amber irises at the rim, iris detail still visible, a gentle fiery orange-gold catchlight.
 
 Makeup: a battle-worn finish - smudged soot along the cheekbones and brow, a bare lid, chapped natural lips and a streak of warm peach flush.
-
-Environment: the courtyard behind a breached castle gate, splintered timber and scattered shields, torchlight and smoke, defenders as dark shapes in the haze.
-
-Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
 
 ----------------------------------------------------------------
 negative prompt:

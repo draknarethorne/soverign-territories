@@ -12,25 +12,20 @@ Maintain strict fidelity to the incoming image: the subject's face, eye colour, 
 
 Critical details - these must be clearly visible:
 Hair: blue-black hair with a cold midnight sheen, long and sleek.
-Bust: very full, firm, high, statuesque bust, boldly rounded with generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Bust: very full, firm, high, statuesque bust, boldly rounded with generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; large nipples realistic skin texture and natural, anatomically accurate detail.
 Eyes: deep garnet-red irises with radiating dark-violet striations and a black limbal ring.
 Skin: pale cool alabaster complexion, evenly toned and flawless.
 
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the breastplate or bodice is moulded over the bust, lifting and supporting it into a full, firm, rounded form with a crisp, clearly defined cleavage line at the centre; the waist is cinched and defined and the hips follow their natural curve.
 
 Wearing a Midnight Violet velvet bodice with blackened silver brocade and pauldrons of silver embossed leather, a split velvet skirt with armored hip guards, a high collar.
-
 Arms: bare arms.
-
 Jewelry: a simple blackened silver necklace and small matching earrings.
-
 Back: the back of the armor fully visible.
-
 Legs & feet: bare feet.
 
 Holding empty hands relaxed at the sides.
-
-Overall, a clean studio presentation of the velvet battle gown.
+Overall: a clean studio presentation of the velvet battle gown.
 
 Eyes: natural studio eyes.
 

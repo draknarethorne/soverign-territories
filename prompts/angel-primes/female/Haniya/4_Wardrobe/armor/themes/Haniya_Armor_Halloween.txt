@@ -12,25 +12,20 @@ Maintain strict fidelity to the incoming image: the subject's face, eye colour, 
 
 Critical details - these must be clearly visible:
 Hair: warm strawberry-blonde hair with soft golden lights, bouncy and full of life.
-Bust: full, perky, youthful bust, high-set and firm with a fresh rounded shape and delicate natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Bust: very full, perky, youthful bust, high-set and firm with a fresh rounded shape and delicate natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; pointy nipples; realistic skin texture and natural, anatomically accurate detail.
 Eyes: bright spring-green irises with radiating golden striations and a soft moss limbal ring.
 Skin: light peachy complexion with a warm blush undertone and a few faint freckles, evenly toned.
 
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the breastplate or bodice is moulded over the bust, lifting and supporting it into a full, firm, rounded form with a crisp, clearly defined cleavage line at the centre; the waist is cinched and defined and the hips follow their natural curve.
 
 Wearing dark witch armor - a sculpted Spring Emerald leather bustier with antique gold skull studs, ragged cloth tassets, bat-wing shoulder guards and a belt of potion vials and charms.
-
 Arms: bare arms.
-
 Jewelry: a simple antique gold necklace and small matching earrings.
-
 Back: the back of the armor fully visible.
-
 Legs & feet: bare feet.
 
 Holding empty hands relaxed at the sides.
-
-Overall, a clean studio presentation of graveyard witch armor.
+Overall: a clean studio presentation of graveyard witch armor.
 
 Eyes: natural studio eyes.
 

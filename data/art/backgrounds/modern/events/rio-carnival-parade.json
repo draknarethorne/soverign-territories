@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/events/rio-carnival-parade",
+  "kind": "background",
+  "name": "Modern: rio carnival parade",
+  "description": "a Rio carnival parade at night, a glittering float, streamers and confetti in the air and a sea of lights along the avenue",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "events"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

@@ -1,0 +1,18 @@
+{
+  "artId": "drakness-alpha-bare-neutral-3qr",
+  "notes": "Relaxed three-quarter variant of data/art/_sets/drakn-sisters/drakness/1_Alpha/2_Bare/neutral/drakness-alpha-bare-neutral.json.",
+  "poseSource": "data/art/_sets/drakn-sisters/drakness/1_Alpha/2_Bare/neutral/drakness-alpha-bare-neutral.json",
+  "kind": "base-set",
+  "stage": "alpha",
+  "heroArt": "data/art/heroes/drakn-sisters/drakness-thorne.json",
+  "template": "data/art/_templates/heroes/1_Alpha/experiments/bare-neutral-human.txt",
+  "output": "prompts/drakn-sisters/Drakness/1_Alpha/2_Bare/neutral/Drakness_Alpha_2_BareNeutral_3QR.txt",
+  "denoise": "~1.0",
+  "figureProfile": "standard",
+  "components": {
+    "view": "data/art/studio/views/body/relaxed-three-quarter.json",
+    "background": "data/art/backgrounds/studio/light-grey-seamless.json",
+    "lighting": "data/art/studio/lighting/neutral-frontal.json",
+    "camera": "data/art/edits/policies/framing-full-length.json"
+  }
+}

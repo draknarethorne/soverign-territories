@@ -8,9 +8,13 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: a vast bioluminescent mire at dawn: black glowing water and mangrove roots, bubbling bogs of acid-green and magenta, thick luminous fumes drifting between twisted trees, giant fungus lamps, poison-dart frogs, snakes in the branches, luminous moths and bats in the mist, a sickly gold dawn through the haze.
+
+Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
+
 Critical details - these must be clearly visible:
 Hair: deep dark burgundy-black hair with a rich red tint and cool espresso depth, a bold peekaboo underlayer of acid-lime strands in the layer beneath the top hair, clearly visible along the nape and where the hair falls and parts, vivid against the dark top layer and catching the light.
-Bust: very full, generous bust with a heavy, rounded shape and a pronounced inner swell, generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Bust: enlarged and very full, generous bust with a heavy, rounded shape and a pronounced inner swell, generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high;  large and pointy nipples; realistic skin texture and natural, anatomically accurate detail.
 Eyes: acid lime-emerald irises with radiating toxic magenta striations and a blackened moss limbal ring.
 Skin: pale olive complexion with a faint cool-grey cast, evenly toned, smooth and blemish-free.
 
@@ -28,10 +32,6 @@ Slow, languid emergence: she rises upright from the bubbling bog with unhurried,
 Glowing acid-green and toxic lime ooze and thick fumes stream off her gown and hair and fall back into the bog in long slow drops, bubbles bursting around her, luminous spores drifting up through the mist.
 
 Eyes: the natural acid lime-emerald irises kept intact, with a faint toxic lime glow just kindling around the inner rim of each iris, pupils clear and dark, subtle and understated.
-
-Environment: a vast bioluminescent mire at dawn: black glowing water and mangrove roots, bubbling bogs of acid-green and magenta, thick luminous fumes drifting between twisted trees, giant fungus lamps, poison-dart frogs, snakes in the branches, luminous moths and bats in the mist, a sickly gold dawn through the haze.
-
-Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
 
 ----------------------------------------------------------------
 negative prompt:

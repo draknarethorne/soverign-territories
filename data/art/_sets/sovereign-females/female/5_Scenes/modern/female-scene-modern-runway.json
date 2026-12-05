@@ -1,0 +1,27 @@
+{
+  "artId": "female-scene-modern-runway",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio Modern: Runway",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/gowns/plunge-gown.json",
+    "pose": "data/art/motion/walking/strut-runway.json",
+    "effects": "Runway show: mid-stride at the end of the catwalk under the spotlights, camera flashes popping along both sides.",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "background": "data/art/backgrounds/modern/urban/fashion-show-runway.json",
+    "realm": "data/art/realms/modern.json",
+    "legs_feet": "data/art/wardrobe/footwear/heels/simple-stiletto-heels.json",
+    "jewelry": "data/art/wardrobe/jewelry/earrings/chandelier-earrings.json"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "output": "prompts/sovereign-females/Female/5_Scenes/modern/Female_Scene_Modern_Runway.txt",
+  "denoise": "~0.6-0.8",
+  "notes": "NOT canon. MODEL PORTFOLIO (modern): a non-character shoot testing the identity in this look.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Midnight Black",
+      "metal": "silver"
+    }
+  }
+}

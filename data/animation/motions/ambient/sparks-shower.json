@@ -1,0 +1,12 @@
+{
+  "id": "motions/ambient/sparks-shower",
+  "kind": "motion",
+  "name": "Sparks shower",
+  "seconds": 2,
+  "beat": "Sparks cascade down from above and bounce across the floor.",
+  "audio": "a hiss of sparks",
+  "tags": [
+    "ambient",
+    "portfolio"
+  ]
+}

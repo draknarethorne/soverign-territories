@@ -7,8 +7,9 @@ This document preserves earlier art-pipeline design notes; its historical model 
 stage descriptions, paths, commands, and open questions are not authoritative instructions.
 For the current art data model and card workflow, use [`data/art/README.md`](../../data/art/README.md)
 and [`tutorial-art.md`](tutorial-art.md). For current workflow generation, deployment, inputs,
-and stage templates, use [`workflows/README.md`](../../workflows/README.md). Prompt migration
-work is governed by the [active manual migration plan](../plans/2026-10-22-manual-prompts-to-art-library.md).
+and stage templates, use [`workflows/README.md`](../../workflows/README.md). Workflow generation
+and deployment work is governed by the [source-driven art pipeline plan](../plans/2026-12-03-source-driven-art-pipeline.md);
+the [manual migration plan](../plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md) is archived history.
 The `edit` stage and one data-driven generic Female cleanup pilot are implemented; the remaining
 manual edit variants and revised Prime/Bare approaches are not. Do not use this historical document
 to select models, migrate inputs, or change templates.
@@ -35,7 +36,7 @@ to select models, migrate inputs, or change templates.
 | Location | Purpose |
 | --- | --- |
 | `workflows/<Hero>/` | **The real work.** ComfyUI workflow exports, one per experiment. Named `<Hero>_Qwen_<Category>_<Variant>.json` (e.g. `Drakness_Qwen_Armor_Elegant.json`). |
-| `data/art/_templates/<archetype>/**/*.txt` | **Canonical prompt templates** (Pose, Head, Hair, Motion, Armor, Clothing, Scene) — `{{TOKEN}}` placeholders filled by `tools/generators/gen_prompt.py`. `heroes/` is the humanoid archetype (one folder per stage: `1_Alpha`, `2_Studies`, `4_Wardrobe`, `5_Scenes`, `6_Finish`, `Bench`); `dragons/` is the Elder Dragon archetype (text-to-image). See [`prompt-pattern.md`](prompt-pattern.md) for block order/wording conventions. |
+| `data/art/_templates/<archetype>/**/*.txt` | **Canonical prompt templates** (Pose, Head, Hair, Motion, Armor, Clothing, Scene) — `{{TOKEN}}` placeholders filled by `tools/generators/gen_prompt.py`. `heroes/` is the humanoid archetype (one folder per stage: `1_Alpha`, `2_Studies`, `4_Wardrobe`, `5_Scenes`, `6_Finish`); `dragons/` is the Elder Dragon archetype (text-to-image). See [`prompt-pattern.md`](prompt-pattern.md) for block order/wording conventions. |
 | `data/art/heroes/`, `data/art/races/`, `data/art/wardrobe/`, `data/art/motion/`, `data/art/dragons/`, `data/art/backgrounds/` | **Generator source of truth** — hero/dragon identities, reusable hair/motion/wardrobe pieces, backgrounds. |
 | `data/art/_sets/<group>/<slug>/<phase>/<family>/*.json` | **Assembly cards** — glue a hero/dragon + component(s) + template together. One folder per roster group (`drakn-sisters`, `drakn-bound`, `elder-dragons`, `angel-primes`). |
 | `prompts/<group>/<Hero>/<phase>/<family>/*.txt` | **Generated, production-ready prompts** — copy straight into the matching ComfyUI workflow. Regenerate via `gen_prompt.py`; never hand-edit. |
@@ -355,7 +356,7 @@ description of the Alpha pipeline.
 
 The checklist below is retained for its rationale only. Current decisions and unfinished
 work are tracked in [`docs/STATUS.md`](../STATUS.md) and the
-[manual prompt migration plan](../plans/2026-10-22-manual-prompts-to-art-library.md).
+[source-driven art pipeline plan](../plans/2026-12-03-source-driven-art-pipeline.md).
 
 - ✅ Drakness has extensive experiments across pose, hair, armor, clothing, and motion.
 - The historical model benchmark harness described above is not a current status claim.

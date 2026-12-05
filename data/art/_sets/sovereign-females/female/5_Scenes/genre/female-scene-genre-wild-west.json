@@ -1,0 +1,27 @@
+{
+  "artId": "female-scene-genre-wild-west",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio Genre: WildWest",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/costumes/cowgirl-outfit.json",
+    "pose": "data/art/motion/walking/slow-sensual-walk.json",
+    "effects": "Western film still: walking down the main street at golden hour, a tan felt cowboy hat tipped low.",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "background": "data/art/backgrounds/genre/western/frontier-main-street.json",
+    "realm": "data/art/realms/genre.json",
+    "legs_feet": "data/art/wardrobe/footwear/boots/riding-boots.json",
+    "jewelry": "data/art/wardrobe/jewelry/earrings/feather-earrings.json"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "output": "prompts/sovereign-females/Female/5_Scenes/genre/Female_Scene_Genre_WildWest.txt",
+  "denoise": "~0.6-0.8",
+  "notes": "NOT canon. MODEL PORTFOLIO (genre): a non-character shoot testing the identity in this look.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Dusty Rose",
+      "metal": "silver"
+    }
+  }
+}

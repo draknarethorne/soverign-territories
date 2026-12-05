@@ -18,18 +18,13 @@ Skin: pale, cool-toned complexion, evenly toned.
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the cuirass is moulded over his chest and shoulders so the strong, defined shape of his torso reads through it, the waist is defined and the fit follows his athletic build.
 
 Wearing heavy Obsidian Black-toned plate armor over the chest and shoulders, Tarnished Silver trim and rivets, thick pauldrons, a reinforced waist-guard; forearms and shins in matching plated vambraces and greaves; a cracked skull sigil emblazoned over the chest plate, etched with faint shadow-runes.
-
 Arms: bare forearms.
-
 Jewelry: none, unadorned.
-
 Back: the bare back of the armor in full view.
-
 Legs & feet: sturdy Obsidian Black-toned combat boots with silver buckles, laced to the shin.
 
 Holding an ornate Obsidian Black longsword wreathed in creeping shadow, violet shadow runes glowing faintly along the fuller, in his right hand; a round Obsidian Black-toned shield with silver trim strapped to his left forearm.
-
-Overall, grim shadow-knight aesthetic.
+Overall: grim shadow-knight aesthetic.
 
 Eyes: natural studio eyes.
 

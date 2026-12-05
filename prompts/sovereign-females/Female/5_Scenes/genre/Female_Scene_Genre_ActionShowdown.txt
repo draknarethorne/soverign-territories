@@ -1,0 +1,39 @@
+=== Alpha Female · Scene (Outfit + Effects): Portfolio Genre: ActionShowdown (group: Scene, complete from the A-pose) — Edit (img2img) ===
+Incoming image: an A-pose of Alpha Female (chosen hair). Apply the outfit, casting effect, and full scene together; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
+
+Environment: a dark industrial warehouse in an action-film showdown, sparks cascading from a broken catwalk, haze, shafts of light and shipping crates.
+
+Setting: a high-end cinematic genre photoshoot styled like a feature-film still - a real, practical costume and a built set or real location, believable production design and motivated lighting; any effect is practical or subtle.
+
+Critical details - these must be clearly visible:
+Hair: the exact hair colour of the reference image, unchanged, with natural shine.
+Bust: enlarged voluptuous breasts, heavy natural volume, hard nipples, aroused, deep cleavage, soft curve, prominent silhouette, full and heavy profile, detailed anatomy.
+Eyes: the reference image's own eye colour, unchanged, in clear irises with crisp definition.
+Skin: natural skin tone exactly as in the reference image, evenly toned.
+
+Fit the outfit closely to the body in the incoming image, following her contour at the bust, waist, hips and legs unless this prompt says otherwise: the garment supports and lifts the bust like a well-made structured bodice or a push-up, shaping it into a full, firm, rounded form with a crisp, clearly defined cleavage at the centre; the waist is defined and the hips follow their natural curve, as a real fitted garment on her body would.
+
+Wearing a fitted Matte Black tactical bodysuit with matte armoured panels, a utility harness with gunmetal buckles, an empty thigh holster and fingerless gloves.
+
+Jewelry: a ring of twisted gunmetal wire wrapped twice around the finger.
+Legs & feet: sturdy Matte Black-toned combat boots with gold buckles, laced to the shin.
+
+A low action shot, slight upward camera angle. Light breeze. a low crouch on the balls of the feet, one hand near the ground. head up, eyes forward. sharp, predatory eyes to camera. a sly, predatory half-smile. one hand braced on the ground, the other holding the weapon back, coiled to spring.
+
+Action film still: crouched ready in the warehouse showdown, sparks raining down behind her.
+
+Eyes: natural the reference image's own eye colour, unchanged, in clear irises, exactly as in the incoming image, calm and clear with crisp catchlights.
+
+Makeup: a smoky eye - charcoal-to-neutral blended eyeshadow, defined lower lashes and winged liner, softly sculpted cheeks and a muted neutral lip.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, changed eye colour, recoloured eyes, bald, shaved head, thinning hair, cartoon, illustration, 3D render, game art, other people, flat chest, small bust, narrow bust, flattened breasts, drooping breasts, sagging bust, low-hanging breasts, wide-set breasts, wide cleavage gap, reduced bust size, breasts spread apart, separated breasts, gap between breasts, widely spaced bikini cups, text, wording, watermark, logo.

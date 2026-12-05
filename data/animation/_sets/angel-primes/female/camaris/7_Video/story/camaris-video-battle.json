@@ -1,0 +1,37 @@
+{
+  "animId": "camaris-video-battle",
+  "kind": "animation",
+  "name": "BattleSurge",
+  "heroArt": "data/art/heroes/angel-primes/female/camaris.json",
+  "source": {
+    "artCard": "data/art/_sets/angel-primes/female/camaris/5_Scenes/story/camaris-scene-battle.json",
+    "image": "Camaris_Qwen_Scene_Battle_00001_.png"
+  },
+  "look": "data/animation/looks/card-art.json",
+  "actions": [
+    {
+      "motion": "data/animation/motions/magic/raise-hand-cast.json",
+      "transition": "flow",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/embers-rise.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/magic/spell-release.json",
+      "transition": "blend",
+      "with": [
+        {
+          "motion": "data/animation/motions/elements/fire-surges.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/ambient/smoke-curls.json",
+      "transition": "settle"
+    }
+  ],
+  "template": "data/animation/_templates/video-minimax.txt",
+  "notes": "Scene in motion, built only from reusable pieces: a scene motion, the hero's element and ambient world effects."
+}

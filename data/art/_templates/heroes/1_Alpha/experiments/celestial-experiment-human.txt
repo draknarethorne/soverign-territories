@@ -1,21 +1,34 @@
-=== {{HERO}} · Alpha 2b Celestial Experiment: {{NAME}} (group: Alpha, edit from the Prime A-pose) — Edit (img2img) ===
-Incoming image: the Prime A-pose of {{HERO}}. Replace its source outfit with the celestial design specified in Result below while preserving the subject's likeness, skin tone, body and pose.
+=== {{HERO}} · Alpha 2b Celestial Experiment: {{NAME}} (group: Alpha, edit from the selected Prime) — Edit (img2img) ===
+Incoming image: the selected source image of {{HERO}}. Replace its source outfit with the celestial design specified in Result below while preserving the subject's likeness, skin tone, body{{ALPHA_KEEP_POSE}}.
 Denoise ~0.5-0.7.
 
 ----------------------------------------------------------------
 prompt:
 
-Replace the source outfit completely with the celestial design described in Result below. Apply the design directly to the body, matching its specified placement and coverage; keep every area described as bare skin visibly natural skin.
+?Likeness: {{LIKENESS}}
+
+Replace the source outfit completely with the bare-skin celestial design described in Result below. Apply the design directly to the body, matching its specified placement and coverage; keep every area described as bare skin visibly natural skin.
 
 Result: {{WEARING}}
 
 ?{{KEY_BLOCK}}
 
-Body: shape the figure to this individual build, keeping her height, head and pose: {{FIGURE}}.
+Body: shape the figure to this individual build, keeping her {{ALPHA_BODY_KEEP}}: {{FIGURE}}.
 
-Keep the face, expression, makeup, the pose, the full-length framing from head to feet, the light-grey studio background and the lighting as in the incoming image; where the Critical details above differ from the incoming image, the Critical details win.
+?Pose: {{VIEW}}
+?Background: {{BACKGROUND}}
+?Lighting: {{LIGHTING}}
+?{{PHOTO_STYLE}}
+?Camera: {{CAMERA}}
+
+Keep the face, hairstyle, expression, makeup{{ALPHA_KEEP_POSE_LIST}}{{ALPHA_KEEP_CONTEXT}}; where the Critical details above differ from the incoming image, the Critical details win.
 
 ----------------------------------------------------------------
 negative prompt:
 
-{{WEARING_NEG}}, extra people, extra limbs, extra digits, deformed hands, changed face, {{HAIR_NEG}}, {{EYE_NEG}}, changed pose, {{FIGURE_NEG}}, {{SKIN_NEG}}, text, watermark, logo.
+?{{VIEW_NEG}},
+?{{BACKGROUND_NEG}},
+?{{LIGHTING_NEG}},
+?{{PHOTO_STYLE_NEG}},
+?{{CAMERA_NEG}},
+{{WEARING_NEG}}, extra people, extra limbs, extra digits, deformed hands, changed face, {{HAIR_NEG}}, {{EYE_NEG}}, {{ALPHA_POSE_NEG}}{{FIGURE_NEG}}, {{SKIN_NEG}}, text, watermark, logo.

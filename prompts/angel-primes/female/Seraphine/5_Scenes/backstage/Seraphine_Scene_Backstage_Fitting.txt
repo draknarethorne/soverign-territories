@@ -1,0 +1,40 @@
+=== Seraphine Solspire · Scene (Outfit + Effects): Backstage: Fitting (group: Scene, complete from the A-pose) — Edit (img2img) ===
+Incoming image: an A-pose of Seraphine Solspire (chosen hair). Apply the outfit, casting effect, and full scene together; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
+
+Environment: a costume workshop fitting room with a tall three-way mirror, dress forms and armor stands holding costume pieces, a cutting table with fabric swatches, pins and leather offcuts, bright even work lights.
+
+Setting: behind the scenes of a fantasy production, photographed as a candid on-set still - the character in full costume among real, contemporary production surroundings: lights, stands, cables, mirrors and racks; the costume is real wardrobe, any wings or props are visibly practical rigs.
+
+Critical details - these must be clearly visible:
+Hair: soft rose-gold blonde hair, silky and luminous with a gentle dawn sheen.
+Bust: gently full, firm, perfect pointed nipples, high and softly rounded bust with an elegant, symmetrical shape and small refined natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Eyes: pale sky-blue irises with radiating dawn-gold striations and a soft rose-gold limbal ring.
+Skin: fair porcelain complexion with a warm rosy undertone, evenly toned and luminous.
+
+Fit the outfit closely to the body in the incoming image, following her contour at the bust, waist, hips and legs unless this prompt says otherwise: the garment supports and lifts the bust like a well-made structured bodice or a push-up, shaping it into a full, firm, rounded form with a crisp, clearly defined cleavage at the centre; the waist is defined and the hips follow their natural curve, as a real fitted garment on her body would.
+
+Wearing a Radiant Pearl White ball gown with a fitted strapless bodice and an enormous full skirt of layered tulle and satin sweeping to the floor, rose gold beadwork across the bodice and gold edging on the hem, the neckline, cuffs and hem embroidered with a radiant sunburst in gold; pristine, luminous and unmarked.
+
+Headwear: a fine rose gold chain headpiece that drapes across the forehead with pink opal drops at the temples, a radiant sunburst rising at the centre of the brow, set with a pink opal gem; pristine, luminous and unmarked.
+
+Jewelry: a simple rose gold necklace and small matching earrings, the pendant and the earrings echoing a radiant sunburst, each set with a small pink opal gem.
+Back: three pairs of long, luminous white feathered wings with rose-gold tips, glowing softly at the edges.
+Legs & feet: bare feet, fine rose gold anklets.
+
+A candid high-fashion editorial shot, elegant glamour posing. Light breeze. full side profile to the camera, long neck, shoulders back, chest lifted. in profile, chin lifted. off-camera into the distance, head slightly tilted to camera angle for a more dynamic profile. composed, serene; lips softly together; expressive, sultry brows. one foot forward for an elegant line; arms relaxed with a graceful hand.
+
+Costume fitting: checking the fit of the costume in the three-way mirror, a tailor's measuring tape draped over one shoulder and pins along one seam. No magic effects; the costume is real wardrobe. The wings are a practical costume rig, the harness straps faintly visible at the shoulders.
+
+Eyes: natural pale sky-blue irises, exactly as in the incoming image, calm and clear with crisp catchlights.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, green eyes, brown eyes, grey eyes, hazel eyes, amber eyes, red eyes, violet eyes, bald, shaved head, thinning hair, tanned skin, bronze skin, sun-weathered skin, ruddy skin, magic effects, glowing effects, fantasy creatures, dragons, other people, flat chest, small bust, narrow bust, flattened breasts, drooping breasts, sagging bust, low-hanging breasts, wide-set breasts, wide cleavage gap, reduced bust size, breasts spread apart, separated breasts, gap between breasts, widely spaced bikini cups, text, wording, watermark, logo.

@@ -7,6 +7,10 @@ prompt:
 
 Preserve the subject from the reference image exactly - facial likeness and bone structure, body shape and proportions, hairstyle and hair colour, makeup, outfit, and any held item. Keep all of these exactly as in the reference image.
 
+Environment: a high-fantasy sea-cliff harbor at moonrise, a stone lighthouse tower, wooden sailing ships with lantern-lit masts, waves breaking against black rocks, silver moonlight on the water.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
 Critical details - these must be clearly visible:
 Eyes: deep sea-teal irises with faint pale-aqua striations and a dark navy limbal ring.
 Skin: light olive-tan complexion, evenly toned.
@@ -19,9 +23,6 @@ Eyes: irises softly aglow with cool teal light, brightest near the pupil and fad
 
 Companion: a sleek silver-blue sea otter with bright black eyes, whiskers beaded with water and a small pearl held in its paws, sitting upright on a rock at his feet, holding a small glowing pearl.
 
-Environment: a high-fantasy sea-cliff harbor at moonrise, a stone lighthouse tower, wooden sailing ships with lantern-lit masts, waves breaking against black rocks, silver moonlight on the water.
-
-Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
 A light breeze moves the clothing and a few strands of hair.
 
 Palette: Tidal Blue dominant, with silver accents; all glow is cool teal.

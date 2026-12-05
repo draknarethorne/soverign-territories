@@ -1,0 +1,27 @@
+{
+  "artId": "female-scene-genre-starship-bridge",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio Genre: StarshipBridge",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/costumes/starship-officer-uniform.json",
+    "pose": "data/art/motion/standing/hand-on-hip-power.json",
+    "effects": "Science-fiction film still: in command on the bridge, console light glowing across her face.",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "background": "data/art/backgrounds/genre/space/starship-bridge.json",
+    "realm": "data/art/realms/genre.json",
+    "legs_feet": "data/art/wardrobe/footwear/boots/knee-high-boots.json",
+    "jewelry": "data/art/wardrobe/jewelry/earrings/ear-cuffs.json"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "output": "prompts/sovereign-females/Female/5_Scenes/genre/Female_Scene_Genre_StarshipBridge.txt",
+  "denoise": "~0.6-0.8",
+  "notes": "NOT canon. MODEL PORTFOLIO (genre): a non-character shoot testing the identity in this look.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Midnight Navy",
+      "metal": "silver"
+    }
+  }
+}

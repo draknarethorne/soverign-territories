@@ -1,0 +1,13 @@
+{
+  "id": "edit-custom-background-result",
+  "kind": "custom-policy",
+  "name": "Background Custom: result",
+  "target": "result",
+  "mode": "replace",
+  "compatibleStages": [
+    "edit"
+  ],
+  "extends": "data/art/edits/policies/result-clear-props-and-extras.json",
+  "description": "{{BASE}}",
+  "negatives": []
+}

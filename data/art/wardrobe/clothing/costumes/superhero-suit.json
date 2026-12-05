@@ -1,0 +1,16 @@
+{
+  "id": "wardrobe/clothing/costumes/superhero-suit",
+  "kind": "wearing",
+  "name": "Superhero Suit",
+  "description": "a sleek {{PRIMARY}} superhero suit of textured stretch fabric with sculpted panels, a stylised emblem at the chest, a {{METAL}} belt and a long flowing cape",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "costumes",
+    "portfolio",
+    "female"
+  ]
+}

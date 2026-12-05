@@ -1,0 +1,28 @@
+=== Baracel Stonehaven · Video: CandidLaugh (group: Video) — MiniMax H3 image-to-video ===
+Source image: Baracel_Qwen_Scene_Glamour_00001_.png
+Format: reel
+Length: 5
+
+----------------------------------------------------------------
+prompt:
+
+Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
+
+Scene: The first frame shows Baracel Stonehaven, wearing long Deep Sienna robes open at the chest over a fitted tunic, in a sandstone canyon at golden hour, tall ochre rock walls with layered strata.
+
+Timeline:
+[0s-3s] Motion: He holds the pose for a heartbeat, then breaks into a real, delighted laugh, shoulders loosening, hair swaying, relaxing out of the pose as if the photo has just been taken, and glances back at the camera.
+[3s-5s] Motion: As the previous motion settles, he rolls his shoulders, flexes his wings once so the feathers flare, and gives the camera a confident grin.
+
+World: The setting is alive around him: a soft breeze moves his hair and clothing, his wings ruffle and light flickers over the scene.
+
+The camera glides in a slow arc from left to right, following his movement and keeping his full figure from head to toe in frame, so the whole setting passes through view; smooth and continuous, no cuts.
+
+Audio: light, warm laughter
+
+Keep his face, hair, outfit, body proportions and the setting exactly as in the first frame; no new people, no cuts, smooth natural motion, no text, no subtitles, no logos.
+
+----------------------------------------------------------------
+negative prompt:
+
+cartoon, anime, painting, 3d render, plastic skin, morphing face, flicker

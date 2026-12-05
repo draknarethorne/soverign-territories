@@ -1,0 +1,31 @@
+{
+  "artId": "drakneta-edit-cleanup-custom",
+  "kind": "base-set",
+  "stage": "edit",
+  "heroArt": "data/art/heroes/drakn-sisters/drakneta-thorne.json",
+  "template": "data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt",
+  "output": "prompts/drakn-sisters/Drakneta/0_Edit/cleanup/Drakneta_Edit_Cleanup_Custom.txt",
+  "denoise": "~0.9",
+  "edit_name": "Cleanup Custom",
+  "components": {
+    "view": "data/art/edits/policies/pose-selected-hands.json",
+    "background": "data/art/reference/background/preserve-scenery.json",
+    "lighting": "data/art/studio/lighting/neutral-frontal.json",
+    "photo_style": "data/art/studio/photography/beauty-85mm.json",
+    "edit_task": "data/art/edits/cleanup/basic.json",
+    "result": "data/art/edits/policies/result-clear-props-keep-jewelry.json",
+    "key_block": "Critical details:\nHair: {{HAIR}}\nEyes: {{EYE}}\nSkin: {{SKIN}}",
+    "hair": "data/art/edits/policies/hair-preserve.json",
+    "eye": "data/art/reference/appearance/preserve-eye-color.json",
+    "skin": "data/art/reference/appearance/preserve-skin-tone.json",
+    "body": "data/art/edits/policies/body-preserve.json",
+    "likeness": "data/art/reference/appearance/preserve-features.json",
+    "wearing": "data/art/reference/wardrobe/existing-outfit.json",
+    "face_policy": "data/art/reference/appearance/preserve-face-expression-makeup.json",
+    "custom_background": "data/art/policies/custom/edit-custom-cleanup-background.json",
+    "custom_edit_task": "data/art/policies/custom/edit-custom-cleanup-edit-task.json",
+    "custom_result": "data/art/policies/custom/edit-custom-cleanup-result.json",
+    "custom_wearing": "data/art/policies/custom/edit-custom-cleanup-wearing.json"
+  },
+  "notes": "Scaffolded Edit recipe; visual acceptance remains open."
+}

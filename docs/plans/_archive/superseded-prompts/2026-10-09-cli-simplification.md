@@ -1,7 +1,25 @@
 # 2026-10-09: step back on the command line (comfy_workflows.py and bin\*.cmd)
 
-**Status:** dropped (historical proposal; remaining decisions stay in finals
-6.3b/6.5, not a second plan or authorization to change launchers)
+> **Superseded:** 2026-12-03 14:20:00 -06:00 (local offset recorded).
+> **Reason:** the proposal's remaining folds and forwarders became one
+> source-driven command-consolidation task when the user consolidated
+> workflow planning.
+> **Successors:** [source-driven art pipeline plan](../../2026-12-03-source-driven-art-pipeline.md); its [transfer ledger](../../2026-12-03-source-driven-art-pipeline.md#transfer-ledger-2026-12-03) maps every task.
+> **Unfinished work:** no open boxes remained; finals 6.3b/6.5 (command folds,
+> forwarder removal) moved to WFP5.
+> **Context:** supported commands in [bin help](../../../../bin/help.cmd) and the [workflow runbook](../../../../workflows/README.md); dispositions in the [consolidation audit](../../../audits/2026-12-03-workflow-plan-consolidation.md).
+> **Completion:** archival is not approval of any command removal.
+
+**Status:** dropped (superseded; not completed)
+
+## Result
+
+Earlier simplifications described below were delivered; no further folds were
+approved. Remaining command consolidation is part of WFP5 and needs user
+approval. The text below is history.
+
+The earlier archive kept remaining decisions in finals 6.3b/6.5; their
+Dec 3 transfer to WFP5 does not complete them or authorize launcher changes.
 
 **Stream placement:** M7 proposal, not accepted runtime scope. The
 [execution spine](../../2026-11-05-priority-reset.md#execution-spine) must select
@@ -32,7 +50,7 @@ In particular, retain existing `sync-inputs.cmd`; the historical `inputs sync`
 proposal is not an approved additional command. No new command, hidden option,
 changed default or forwarder removal is authorized by this review.
 
-An inventory of the command line and a proposal to simplify it. It is decision D7 and Phase 6 (6.3b, 6.5) of [2026-10-09-finals-and-mvp.md](../../2026-10-09-finals-and-mvp.md); the first steps (one preview rule, forwarders) were built there.
+An inventory of the command line and a proposal to simplify it. It is decision D7 and Phase 6 (6.3b, 6.5) of [2026-10-09-finals-and-mvp.md](2026-10-09-finals-and-mvp.md); the first steps (one preview rule, forwarders) were built there.
 What is left is the part that needs your decision: fold the overlapping commands as the tables below propose, or leave them. Tick nothing here; the boxes in the finals plan (6.3b, 6.5) carry it to `docs/todo.md`.
 
 ## The size of it today

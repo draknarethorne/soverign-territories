@@ -1,0 +1,17 @@
+{
+  "id": "wardrobe/headwear/hats/cat-eye-sunglasses",
+  "kind": "headwear",
+  "name": "Cat-Eye Sunglasses",
+  "description": "oversized cat-eye sunglasses pushed up into the hair",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "headwear",
+    "portfolio",
+    "hats"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

@@ -1,0 +1,35 @@
+=== Draknara Thorne · Alpha 2 Bare: Bare edit: celestial plate armor, form-fitting (group: Alpha, edit step on the selected Prime) — Edit (img2img) ===
+Incoming image: a selected source photo or generated image of Draknara Thorne. This pass removes clothing, applies her individual build and sets her likeness (hair, eyes, skin, bust) for every later stage. Feed the result to Barefoot, Heels and the armor and showcase stages. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
+Edit the incoming image: remove all clothing, swimwear, straps, strings, jewelry and shoes from the subject.
+
+Result: she is wearing celestial armor of antique bronze: two small ornate filigree plates, each in the form of a round carved totem-face disc with a spiral border, each curved to follow the natural contour of the breast and sitting close against the skin, hugging the form, covering the centre of each breast fully, and one matching small ornate plate in the form of a small mountain-peak chevron curved to follow the contour of the pelvic area, tapering and sitting flush against the skin, covering the whole front of the pelvic area completely; every plate is engraved with carved spirals and tiny turquoise inlays and set with a turquoise; each plate hangs against the skin held by magic alone, weightless and unconnected to any other; the rest of the torso, the sides of the hips, the back, shoulders and arms are bare skin
+
+Critical details - these must be clearly visible:
+Hair: medium bronze-brown hair, rich and warm, fine, sun-kissed warm caramel babylights woven softly through the mid-lengths and ends for a natural lived-in shimmer.
+Bust: extremely full, pointy nipples, noticeably enlarged bust with a high, youthful, perky lift - firm and upright, small refined natural detail, lifted and pressed toward the centre line; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Eyes: rich malachite-hazel irises with radiating terracotta striations and a dark umber limbal ring.
+Skin: deep sun-weathered terracotta tan complexion, evenly tanned.
+
+Body: shape the figure to this individual build, keeping her height and facial identity: lithe yet taut athletic build; slender, long-limbed, functionally fit with subtle warrior muscle tone; flat, firm midriff with subtle abdominal tone; faint vertical linea alba and soft oblique contours; tight waist tapering cleanly into the hips; slender, lightly defined arms; faint deltoid contours and lean, toned forearms; shapely feminine hips, gently curved; pelvic area has proper shadowing and shading, detailed anatomy; very long, lean athletic legs; subtly toned thighs and slender calves with graceful definition.
+
+Pose: Show a relaxed crouch with the torso facing the camera, turned slightly to one side and leaning forward, with one shoulder lowered. Keep the knees comfortably apart and one heel raised; rest one hand on the knee and the other on the hip. Keep the face visible toward the camera.
+Background: a plain neutral light-grey seamless studio backdrop
+Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+Camera: Show the complete person from head to both feet with comfortable space around the silhouette. Keep the camera level and proportions natural.
+
+Keep the face, hairstyle, expression, makeup as in the incoming image. Show the complete figure from head to feet; where the Critical details above differ from the incoming image, the Critical details win.
+
+----------------------------------------------------------------
+negative prompt:
+
+hidden face, unbalanced stance,
+colored studio backdrop, busy background,
+cropped head, cropped hands, cropped feet, foreshortened legs,
+bikini bottom, bikini top, flat discs, plates standing out, plates sticking out, straps, strings, chains, large plates, full coverage, extra people, extra limbs, extra digits, deformed hands, changed face, all-over blonde hair, fully dyed hair, blue eyes, brown eyes, grey eyes, red eyes, violet eyes, flat chest, small bust, narrow bust, flattened breasts, drooping breasts, sagging bust, low-hanging breasts, wide-set breasts, wide cleavage gap, reduced bust size, breasts spread apart, separated breasts, gap between breasts, widely spaced bikini cups, pale skin, fair skin, washed-out skin, text, watermark, logo.

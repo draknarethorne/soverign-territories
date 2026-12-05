@@ -1,0 +1,9 @@
+{
+  "id": "studio/views/body/three-quarter-studio",
+  "kind": "view",
+  "name": "Grounded three-quarter studio stance",
+  "compatibleStages": ["edit", "alpha", "pose"],
+  "tags": ["three-quarter", "full-body", "standing", "studio", "grounded"],
+  "description": "Show a full-body grounded three-quarter standing pose with the body turned slightly toward the camera, weight shifted naturally, one foot slightly forward and the forward knee softly bent. Keep the face visible, arms relaxed and feet balanced for the selected footwear.",
+  "negatives": ["hidden face", "unbalanced stance"]
+}

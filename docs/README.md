@@ -58,17 +58,19 @@ it is not another working agreement or permission to change models.
 | Tutorial | `mvp/tutorial-flow.md` | Owns required onboarding sequence. |
 | Runtime data contracts | `../data/schemas/*.json` | Schemas, validators, and runtime tooling are authoritative. |
 | Art-direction pipeline | `../data/art/README.md` | Authoritative for how card art is produced (identity files, components, templates, `gen_prompt.py`). |
+| Source-driven workflow generation | [Design proposal](design/art-workflow-generation.md) | Proposed source-folder placement and flat generated storage; not the current runtime contract or implementation approval. |
 | How to create art and video | `art/tutorial-art.md`, `art/tutorial-video.md` | Step-by-step for writing and tuning the art and animation JSON, by hand or with an AI assistant. |
 | Original photos | `art/original-photos.md` | Flow chooser, runtime requirements, retained originals/variants, maintained full/head/chest outputs and recovery. Prepared sandbox integration exists; direct legacy originals/incremental production cutover remains gated. |
 | Likeness processing design | [Future state](design/likeness-processing-future-state.md), [current state](design/likeness-processing.md) | Future state is the target that guides incremental simplification; current state describes today's flow, gates, timing and issues. The [processing contract](art/likeness-processing-contract.md#latest-precedence-and-ownership) owns selected rules. |
 | Library/art execution order | [Reset spine](plans/2026-11-05-priority-reset.md#execution-spine) and [planning agreement](plans/README.md#the-pattern) | One active milestone queue; domain contracts/deferred tasks stay holding. Proposals and historical schedules do not authorize mutation or Production. |
 | Assistant decision boundaries | [Decision policy](guidelines/ASSISTANT-DECISION-POLICY.md) and [structured matrix](guidelines/config/assistant-decision-policy.yaml) | Repository-scoped tiered authority for autonomous work; subordinate to the active plan, project instructions, user approvals and canonical domain contracts. |
-| Prime flows | `art/prime-flows.md` | Existing normal-photo Prime tests, Qwen/FireRed differences, input storage and face lock. Frame variants are retired. New manual migration is not yet implemented. |
+| Prime flows | `art/prime-flows.md` | Existing normal-photo Prime tests, Qwen/FireRed differences, input storage and face lock. Frame variants are retired. The manual migration is complete; remaining workflow work is in the [source-driven art pipeline plan](plans/2026-12-03-source-driven-art-pipeline.md). |
 | Likeness target contract | [art/likeness-processing-contract.md](art/likeness-processing-contract.md) | One engine; distinct grouping/matching/classification/authorization; protection; source/reset boundaries; approved decisions and unresolved calibration/naming questions. |
 | Earlier likeness reassessment | [Main Q&A/evidence](plans/2026-11-09-likeness-process-reassessment.md) and [numbered phase map](plans/likeness_process/README.md) | Preserve raw sources, open secondary work and historical evidence, not a competing delivery sequence or current rule source. Frozen diagnostics are not a completed regrouping rebase. |
 | Curation/recovery foundations | [art/likeness-curation-contract.md](art/likeness-curation-contract.md) | Stable metadata, core versus retention, Review/Reject/retirement and transaction safety, with explicit precedence over old delivery sketches. |
 | Installed sandbox evidence | [art/likeness-sandbox-trial.md](art/likeness-sandbox-trial.md) | Saved run/config/cache provenance, physical outcomes, diagnostics, residual moves and acceptance limits; not a second policy source. |
-| Prompt migration rationale | [art/prompt-migration-context.md](art/prompt-migration-context.md) | Pipeline boundaries, scoped render observations, label/token distinctions and unaccepted historical proposals. The active migration plan owns new work. |
+| Prompt migration rationale | [art/prompt-migration-context.md](art/prompt-migration-context.md) | Pipeline boundaries, scoped render observations, label/token distinctions and unaccepted historical proposals. The [source-driven art pipeline plan](plans/2026-12-03-source-driven-art-pipeline.md) owns new work. |
+| Prompt structure | [art/prompt-structure.md](art/prompt-structure.md) | Source-ordered, phase-aware prompt composition, vocabulary reuse, deliberate anchors and migration verification. |
 | Face likeness and galleries | [art/likeness.md](art/likeness.md) | Current general/Artist entry points, identity inspection, matching evidence, gallery navigation, staged actions and supported recovery. Dated reorganisation reports are historical evidence, not command or policy sources. |
 | ComfyUI workflows and launchers | `../workflows/README.md` | Workspaces (one home per set, temporary copies on request, `zz_` guards), the Qwen, FireRed and MiniMax engines, hand-curated workflows, the common commands and `../bin/*.cmd`. |
 | Gallery-driven reference rendering | [Workflow runbook](../workflows/README.md#offline-reference-rendering-foundation) | Exact-source batch export, isolated Sovereign Females pilot execution, durable scoped receipts and explicit synthetic retention; not permanent stage/template migration. |
@@ -90,6 +92,7 @@ Use current runbooks for commands, not a dated experiment or a proposal:
 | Source photos, preparation, backups, selected inputs | [Original-photo runbook](art/original-photos.md#choose-the-right-flow) |
 | Inspection, prepared clean-start, galleries and staged actions | [Likeness guide](art/likeness.md) |
 | Create art/video JSON and run generation | [Art tutorial](art/tutorial-art.md), [video tutorial](art/tutorial-video.md), [workflow source of truth](../workflows/README.md) |
+| Organize and review prompt sections | [Prompt structure](art/prompt-structure.md) |
 | Select images, export rendering batches and review results | [Reference-rendering runbook](../workflows/README.md#offline-reference-rendering-foundation) |
 | Rules and acceptance limits | [Processing contract](art/likeness-processing-contract.md), [curation foundations](art/likeness-curation-contract.md), [ordered active work](plans/README.md#current-library-work-order-oct-23) |
 | Dated observations/rationale, not current commands | [Sandbox trial](art/likeness-sandbox-trial.md), [library context](art/library-reconciliation-context.md), [prompt migration context](art/prompt-migration-context.md), [pipeline design history](art/comfyui-art-pipeline.md), [template analysis](art/template-analysis-findings.md) |
@@ -113,7 +116,7 @@ requires an archive to recover a current rule.
 > sisters, their 10 bound heroes, their 10 Elder Dragons, introduced across generations Pokémon-style). The art
 > phase proved we can *produce* art for all of it; the MVP ships a **subset of elements**, not the whole roster.
 > The two are a staged timeline, not a contradiction. The MVP element set is decided (Darkness and Light, Oct 9, 2026;
-> see [plans/2026-10-09-finals-and-mvp.md](plans/2026-10-09-finals-and-mvp.md) D4 and the decisions in [STATUS.md](STATUS.md)).
+> see [plans/2026-10-09-finals-and-mvp.md](plans/_archive/superseded-prompts/2026-10-09-finals-and-mvp.md) D4 and the decisions in [STATUS.md](STATUS.md)).
 
 ## Data and tooling
 

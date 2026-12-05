@@ -1,0 +1,10 @@
+{
+  "artId": "female-hair-braided-crown",
+  "kind": "base-set",
+  "stage": "hair",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "component": "data/art/races/human/cosmetics/hair/braided/braided-crown.json",
+  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt",
+  "output": "prompts/sovereign-females/Female/2_Studies/hair/braided/Female_Hair_Braided_BraidedCrown.txt",
+  "denoise": "~0.4-0.6"
+}

@@ -1,0 +1,46 @@
+=== Drakness Thorne · Studio Base (group: X_Pose) — Build (img2img) ===
+Incoming image: a real/AI source photo of the subject. Build a clean full-body base in the selected pose. The Critical details are set here; downstream stages assume them and do not repeat them.
+Denoise ~1.0.
+
+----------------------------------------------------------------
+prompt:
+
+Modify the subject from the reference image into a clean, head-to-toe, full-length, photorealistic portrait photograph.
+
+Critical details - these must be clearly visible:
+Hair: rich black hair with warm espresso depth, noticeable, vibrant deep plum-amethyst bold face-framing streaks that catch the light, tone-on-tone dimension.
+Bust: full, firm, voluptuous, noticeably enlarged, lifted high and pressed together at the centre in a deep, crisp, clearly defined cleavage held high, even where the reference bust is smaller or spread apart.
+Eyes: deep violet irises with radiating amethyst striations and an obsidian limbal ring.
+Skin: warm deep sun-kissed golden-bronze tan complexion, evenly tanned.
+Legs: very long, slender legs with slim, tapering thighs.
+
+Professional head-to-toe, full-body studio beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+
+Background: a plain neutral light-grey seamless studio backdrop.
+Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
+Camera: Show the complete person from head to both feet with comfortable space around the silhouette. Keep the camera level and proportions natural.
+
+Maintain strict fidelity to the reference image's facial features, facial bone structure, height and overall proportions; the Critical details above override the reference.
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
+Show a relaxed crouch with the torso facing the camera, turned slightly to one side and leaning forward, with one shoulder lowered. Keep the knees comfortably apart and one heel raised; rest one hand on the knee and the other on the hip. Keep the face visible toward the camera.
+
+Figure: lithe, slender, long-limbed build; slim waist; shapely feminine hips, gently curved; pelvic area has proper shadowing and shading, detailed anatomy.
+
+Wearing: only a Midnight Violet string bikini, top and bottom both in a high-gloss, mirror-polished liquid-metal finish with crisp bright specular highlights, glossy reflections and deep saturated colour with a subtle polished silver sheen and a hairline polished silver edge trim: a top of two small triangles, just large enough to cover, joined at the centre front by a thin string that draws them close together, with thin flat string straps behind the neck and across the back; and a matching bottom of a small triangle at the front and a narrow triangle at the back, joined at the hips by thin, smooth, continuous strings that lie flat against the skin, their fastening hidden behind her at the back - thin strings only; midriff, abdomen, and hips bare; bare feet with natural relaxed toes.
+
+Hair: hair fully let down and loose, parted in the exact centre, the front sections swept slightly back and away from the face so the eyes, brows and temples are fully clear, the rest falling forward over the front of both shoulders to rest on the shoulders and upper arms beside the breasts, full length and ends visible, keeping the subject's own natural texture; chest and décolletage open; a very slight lift from a light breeze below (fully replace the source photo's hairstyle).
+
+Makeup: soft and natural - amethyst-toned eyeshadow, a light natural rosy-plum blush, groomed dark espresso-black brows, softly defined eyes. Reset any heavy makeup from the source photo. Fingernails and toenails natural or Light Violet.
+
+Eyes: both eyes matched, level and symmetrical, wide open and looking straight at the camera, crisp catchlights; black lush lashes.
+
+Lips: natural, subtle plum-violet-tinted satin - keep lips natural.
+
+Expression: a relaxed, warm, softly alluring smile - lips gently parted with at most a hint of the upper teeth, the corners of the mouth lifted just enough to show soft smile creases and faint dimples, cheeks only slightly raised and the eyes kept wide open, chin very slightly lowered, brows relaxed, eyes warm and engaged with the camera (replace the source photo's expression entirely).
+
+----------------------------------------------------------------
+negative prompt:
+
+cropped head, cropped hands, cropped feet, foreshortened legs,
+extra people, studio equipment, props, extra limbs, extra fingers, extra digits, deformed hands, extra feet, asymmetrical eyes, uneven eyes, crossed eyes, text, watermark, logo.

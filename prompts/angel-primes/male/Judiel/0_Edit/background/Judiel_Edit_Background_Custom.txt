@@ -1,0 +1,35 @@
+=== Judiel Stormcrown - 0_Edit - Background Custom ===
+Incoming image: the user-selected source photo or selected generated image.
+Denoise ~0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Pose: Keep the same overall body posture and camera angle, with hands positioned naturally for the selected result.
+
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure; preserve expression and eye color.
+
+Background: a plain neutral light-grey seamless studio backdrop, with a soft, darker grey vignette toward the edges
+Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+
+Edit the incoming image: Remove all clothing, swimwear and jackets from the subject. Remove logos, icons and overlays. Remove props and non-jewelry accessories, including purses, cups, glasses and items held in the hands. Retain existing jewelry. Crop top and bottom borders that are not part of the background; extend the selected background as needed.
+
+Result:
+The subject is wearing nothing but bare skin with natural, realistic, detailed anatomy; nipples firm, perky and aroused; body rendered naturally as a real body would look; completely bare natural skin. Hands free of held items; the person is free of purses and non-jewelry accessories. Retain existing jewelry.
+
+Wearing: nothing but bare skin from head to toe, with natural, realistic, detailed anatomy; nipples firm, perky and aroused; body rendered naturally as a real body would look; completely bare natural skin;, keeping his natural skin tone, including the shoulders, arms, back, stomach, hips, thighs, legs and bare feet; the natural shape, fullness and cleavage of the bust stay clearly visible; natural shape of his pelvis with low placed lips visible (Mons Pubis, Labia Majora lips slit), proper shadowing and shading
+
+Hair: Keep the incoming hairstyle, hair length, texture and color.
+
+----------------------------------------------------------------
+negative prompt:
+
+changed pose, changed camera angle,
+colored studio backdrop, busy background,
+new or substituted props, cropped body, cropped feet, blurred,
+changed identity, changed eye color,
+bikini, black bikini, swimsuit, bra, panties, thong, straps, strings, ties, waistband, lingerie, lace, fabric, chains, jewelry, shoes, pasties, stickers, body paint, painted body, white spots, polka dots, dark clothing, headshot, close-up, censored, mosaic,
+changed hair,
+extra people, extra limbs, extra digits, deformed hands, text, watermark,
+logo.

@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
 
+Environment: the ruined nave of a vast cathedral open to the sky, soaring white stone arches, tall stained-glass windows casting colored light, golden shafts of sun and drifting incense.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
 Critical details - these must be clearly visible:
 Hair: warm golden-blonde hair with sunlit highlights.
 Eyes: clear sky-blue irises with faint dawn-gold striations and a soft gold limbal ring.
@@ -28,10 +32,6 @@ A thread of bright sunrise gold light runs from his hand to his companion where 
 Eyes: the natural clear sky-blue irises kept intact, with a faint bright sunrise gold glow just kindling around the inner rim of each iris, pupils clear and dark, subtle and understated.
 
 Companion: a large adult lion with a golden coat and a full white-gold mane, calm amber eyes and a faint glow of light in the mane, standing at his side with its head at his hip height, mane catching the light.
-
-Environment: the ruined nave of a vast cathedral open to the sky, soaring white stone arches, tall stained-glass windows casting colored light, golden shafts of sun and drifting incense.
-
-Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
 
 ----------------------------------------------------------------
 negative prompt:

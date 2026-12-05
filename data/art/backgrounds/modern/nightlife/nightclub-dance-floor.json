@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/nightlife/nightclub-dance-floor",
+  "kind": "background",
+  "name": "Modern: nightclub dance floor",
+  "description": "a packed nightclub dance floor seen as blurred silhouettes, sweeping coloured spotlights, haze and a glowing DJ booth",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "nightlife"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

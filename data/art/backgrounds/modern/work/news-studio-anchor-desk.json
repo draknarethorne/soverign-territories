@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/work/news-studio-anchor-desk",
+  "kind": "background",
+  "name": "Modern: news studio anchor desk",
+  "description": "a modern television news studio, a glossy anchor desk, broadcast cameras and a wall of screens showing a city skyline, no readable text",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "work"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

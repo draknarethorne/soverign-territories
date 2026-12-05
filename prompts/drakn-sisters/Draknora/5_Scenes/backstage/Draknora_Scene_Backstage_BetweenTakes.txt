@@ -1,0 +1,41 @@
+=== Draknora Thorne · Scene (Outfit + Effects): Backstage: BetweenTakes (group: Scene, complete from the A-pose) — Edit (img2img) ===
+Incoming image: an A-pose of Draknora Thorne (chosen hair). Apply the outfit, casting effect, and full scene together; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
+
+Environment: a fantasy film set between takes: a half-built painted stone wall with raw plywood and scaffolding visible behind it, large film lights on stands, sandbags, cables across the floor and an unmanned cinema camera on a dolly.
+
+Setting: behind the scenes of a fantasy production, photographed as a candid on-set still - the character in full costume among real, contemporary production surroundings: lights, stands, cables, mirrors and racks; the costume is real wardrobe, any wings or props are visibly practical rigs.
+
+Critical details - these must be clearly visible:
+Hair: vivid copper-red hair, warm and glossy, a smooth ombré gradient, the base colour at the roots melting gradually into warm burnished gold through the lower lengths and ends.
+Bust: enlarged and very full, generous bust, firm and lifted with a deep rounded curve, generous natural detail, pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; pointy nipples; realistic skin texture and natural, anatomically accurate detail.
+Eyes: molten amber irises with radiating crimson striations and a dark charcoal limbal ring.
+Skin: warm sun-bronzed olive tan complexion, evenly tanned.
+
+Fit the outfit closely to the body in the incoming image, following her contour at the bust, waist, hips and legs unless this prompt says otherwise: the garment supports and lifts the bust like a well-made structured bodice or a push-up, shaping it into a full, firm, rounded form with a crisp, clearly defined cleavage at the centre; the waist is defined and the hips follow their natural curve, as a real fitted garment on her body would.
+
+Wearing an ornate floor-length dawn gown of Flame Red silk and gold-orange gauze, a fitted bodice embroidered with gold flames and phoenix feathers, a high swept collar of burnished copper flame-shaped plates, long layered sleeves ending in flame-cut points, and a skirt split into long burning ribbons that whip upward behind her; sweetheart neckline.
+
+Headwear: a crown of burnished copper flame-shaped spires set with ruby stones.
+
+Jewelry: burnished copper flame-leaf collar necklace with a ruby stone, long ember drop earrings, wide burnished copper armlets.
+Legs & feet: bare feet with fine burnished copper anklets.
+
+A candid high-fashion editorial shot, dynamic natural movement, confident glamour posing. Light breeze. 3/4 back to the camera, weight shifted onto one leg, spine gently curved, showing the line of the back. turned over the shoulder toward the camera, chin slightly down. eyes to camera. alluring, confident; lips slightly parted; expressive, sultry brows. one hand at the hip, the other relaxed; glancing back over the shoulder, mid-motion.
+
+Holding a few loose script pages.
+
+Between takes: a candid, relaxed moment on set, laughing over the shoulder toward the camera, the costume real and slightly lived-in. No magic effects; the costume is real wardrobe.
+
+Eyes: natural molten amber irises, exactly as in the incoming image, calm and clear with crisp catchlights.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, blue eyes, green eyes, brown eyes, grey eyes, hazel eyes, violet eyes, bald, shaved head, thinning hair, pale skin, fair skin, washed-out skin, magic effects, glowing effects, fantasy creatures, dragons, other people, flat chest, small bust, narrow bust, flattened breasts, drooping breasts, sagging bust, low-hanging breasts, wide-set breasts, wide cleavage gap, reduced bust size, breasts spread apart, separated breasts, gap between breasts, widely spaced bikini cups, text, wording, watermark, logo.

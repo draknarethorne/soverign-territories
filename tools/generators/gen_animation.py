@@ -3,8 +3,9 @@
 
 A card animates one finished image. It names the hero, the source (an art card we generated, so the intro can be
 summarised from what we asked for, or a plain description for any outside image), a look, a timeline of reusable
-motion pieces and/or literal beats, camera and audio. Output is a prompt file under prompts/<group>/<Hero>/video/
-that tools/workflows/comfy_workflows.py turns into a MiniMax workflow.
+motion pieces and/or literal beats, camera and audio. Output is a prompt file under prompts/<group>/<Hero>/7_Video/
+that tools/workflows/comfy_workflows.py turns into a MiniMax workflow. Where the card sits decides the prompt's folder and name
+(see output_path); a card has no output field.
 
     python tools/generators/gen_animation.py                  # every card
     python tools/generators/gen_animation.py <card.json> ...  # specific cards
@@ -22,9 +23,9 @@ import gen_prompt  # noqa: E402
 CARDS = ROOT / "data" / "animation" / "_sets"
 DEFAULT_CAMERA = "data/animation/cameras/follow-pan.json"
 DEFAULT_FORMAT = "reel"  # reel = 9:16 for Facebook; match = keep the source image's own shape (see workflows/_templates/ST6_MiniMax_*.json)
-DEFAULT_WORLD = ("Everything in the scene is alive, not only her: whatever is in the setting moves naturally - flames, candles, smoke, mist, "
+DEFAULT_WORLD = ("Everything in the scene is alive, not only {{him}}: whatever is in the setting moves naturally - flames, candles, smoke, mist, "
                  "water, foliage, banners, birds and creatures - while cloth and hair respond to the air.")
-DEFAULT_CONSTRAINTS = ("Keep her face, hair, outfit, body proportions and the setting exactly as in the first frame; "
+DEFAULT_CONSTRAINTS = ("Keep {{her}} face, hair, outfit, body proportions and the setting exactly as in the first frame; "
                        "no new people, no cuts, smooth natural motion, no text, no subtitles, no logos.")
 PRONOUNS = {
     "female": {"she": "she", "She": "She", "her": "her", "Her": "Her", "him": "her", "herself": "herself"},
@@ -155,22 +156,22 @@ def timeline(card, toks):
     return "\n".join(lines), t, audio
 
 
-def output_path(card, toks):
-    """prompts/<group>/<Hero>/7_Video/<family>/<Hero>_Video_<source stem>_<Name>.txt, so the video is named after the scene it animates."""
-    if card.get("output"):
-        return card["output"]
-    hero = toks["HERO"].split()[0]
-    group = pathlib.PurePosixPath(card["heroArt"]).parts[3]
-    ident = pathlib.PurePosixPath(card["heroArt"]).parts
-    division = ident[4] if len(ident) > 5 and ident[4] in art_layout.divisions(group) else None
+def output_path(card_path, card, toks):
+    """prompts/<group>/[<division>/]<Hero>/<folders below the slug>/<Hero>_Video_<Name>.txt, straight from where the card sits:
+    data/animation/_sets/<group>/[<division>/]<slug>/7_Video/<family>/<slug>-video-<name>.json. The hero folder is the one
+    of the picture it animates (else the hero's first name)."""
+    rel = pathlib.PurePosixPath(pathlib.Path(card_path).resolve().relative_to(ROOT).as_posix())
+    parts = rel.parts
+    if parts[:3] != ("data", "animation", "_sets"):
+        sys.exit(f"ERROR {card_path}: animation cards live under data/animation/_sets")
+    group, division, slug, dirs, file = art_layout.split_under(parts[3:])
+    stem = pathlib.PurePosixPath(file).stem
+    if dirs[:1] != ["7_Video"] or not stem.startswith(slug + "-video-"):
+        sys.exit(f"ERROR {card_path}: expected <slug>/7_Video/<family>/{slug}-video-<name>.json")
     art = card.get("source", {}).get("artCard")
-    source, fam = "", []
-    if art:
-        src_out = load(art)["output"]
-        stem = pathlib.PurePosixPath(src_out).stem
-        source = stem[len(hero) + 1:] + "_" if stem.startswith(hero + "_") else stem + "_"
-        fam = art_layout.video_family(src_out)
-    return "/".join(["prompts", group, *([division] if division else []), hero, *art_layout.dirs_for("video", fam), f"{hero}_Video_{source}{card['name']}.txt"])
+    hero = art_layout.split_output(load(art)["output"])[2] if art else toks["HERO"].split()[0]
+    name = art_layout.pascal(stem[len(slug) + len("-video-"):])
+    return "/".join(["prompts", group, *([division] if division else []), hero, *dirs, f"{hero}_Video_{name}.txt"])
 
 
 def camera_text(card, toks):
@@ -182,14 +183,14 @@ def camera_text(card, toks):
 def world_text(card, toks, art_toks):
     if "world" in card:
         return fill(card["world"], toks)
-    extra = " Her companion in the background moves too: it banks, beats its wings and turns its head." if art_toks.get("COMPANION") else ""
-    return DEFAULT_WORLD + extra
+    extra = " {{Her}} companion in the background moves too: it banks, beats its wings and turns its head." if art_toks.get("COMPANION") else ""
+    return fill(DEFAULT_WORLD + extra, toks)
 
 
 def generate(card_path):
     card = load(card_path)
     toks, art_toks = hero_tokens(card)
-    card["output"] = output_path(card, toks)
+    card["output"] = output_path(ROOT / card_path, card, toks)
     look = load(card["look"])
     tl, total, motion_audio = timeline(card, toks)
     values = {
@@ -198,11 +199,26 @@ def generate(card_path):
         "FORMAT": card.get("format", DEFAULT_FORMAT), "SECONDS": f"{total:g}",
         "LOOK": fill(look["description"], toks), "SUBJECT": subject(card, toks, art_toks), "TIMELINE": tl,
         "CAMERA": camera_text(card, toks), "WORLD": world_text(card, toks, art_toks),
-        "AUDIO": card.get("audio") or "; ".join(motion_audio) or "soft ambient score, no speech",
+        "AUDIO": fill(card.get("audio") or "; ".join(motion_audio) or "soft ambient score, no speech", toks),
         "CONSTRAINTS": fill(card.get("constraints", DEFAULT_CONSTRAINTS), toks),
         "NEGATIVE": ", ".join(look.get("negatives", [])),
     }
     out = (ROOT / card["template"]).read_text(encoding="utf-8")
+    policies = card.get("customPolicies", {})
+    if not isinstance(policies, dict) or any(
+            not isinstance(key, str) or not re.fullmatch(r"[a-z][a-z0-9_]*", key)
+            or not isinstance(value, str) or not value for key, value in policies.items()):
+        sys.exit(f"ERROR {card_path}: customPolicies must map lowercase targets to nonempty policy paths or literals")
+    policy_card = {"stage": "video", "components": {"custom_" + key: value for key, value in policies.items()},
+                   "customAnchors": card.get("customAnchors", {})}
+    out = gen_prompt.attach_custom_policy_lines(out, policy_card, card_path)
+    policy_values = gen_prompt.resolve_components_tokens(policy_card)
+    if any(value for key, value in policy_values.items() if key.endswith("_NEG")):
+        sys.exit(f"ERROR {card_path}: MiniMax video has no negative prompt widget; put custom exclusions in positive text")
+    values.update(policy_values)
+    gen_prompt.apply_custom_replacements(values, out, policy_card)
+    if policies:
+        out = gen_prompt.apply_optional_lines(out, values)
     for key, val in values.items():
         out = out.replace("{{" + key + "}}", val)
     left = re.findall(r"{{\w+}}", out)

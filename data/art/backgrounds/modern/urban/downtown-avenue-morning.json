@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/urban/downtown-avenue-morning",
+  "kind": "background",
+  "name": "Modern: downtown avenue morning",
+  "description": "a downtown avenue in the morning, glass office towers and storefronts, a striped crosswalk and taxis softly out of focus, warm low sun between the buildings",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "urban"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

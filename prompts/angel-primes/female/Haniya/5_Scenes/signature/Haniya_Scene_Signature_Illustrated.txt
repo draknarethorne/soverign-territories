@@ -8,9 +8,13 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: an elemental grass realm: a floating meadow of giant flowers and arching vines, glowing pollen in the air and waterfalls of leaves over mossy stone.
+
+Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
+
 Critical details - these must be clearly visible:
 Hair: warm strawberry-blonde hair with soft golden lights, bouncy and full of life.
-Bust: full, perky, youthful bust, high-set and firm with a fresh rounded shape and delicate natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Bust: very full, perky, youthful bust, high-set and firm with a fresh rounded shape and delicate natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; pointy nipples; realistic skin texture and natural, anatomically accurate detail.
 Eyes: bright spring-green irises with radiating golden striations and a soft moss limbal ring.
 Skin: light peachy complexion with a warm blush undertone and a few faint freckles, evenly toned.
 
@@ -31,10 +35,6 @@ Green leaves and blossom petals swirl on the breeze around the figure, soft soft
 Eyes: irises softly aglow with soft spring green light, brightest near the pupil and fading to the natural bright spring-green irises at the rim, iris detail still visible, a gentle soft spring green catchlight.
 
 Companion: a slender white-spotted fawn with huge dark eyes and tiny antler buds from which small flower blossoms grow, standing close at her side among the flowers, head raised toward her.
-
-Environment: an elemental grass realm: a floating meadow of giant flowers and arching vines, glowing pollen in the air and waterfalls of leaves over mossy stone.
-
-Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
 
 ----------------------------------------------------------------
 negative prompt:

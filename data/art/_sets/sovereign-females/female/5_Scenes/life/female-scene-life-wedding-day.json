@@ -1,0 +1,27 @@
+{
+  "artId": "female-scene-life-wedding-day",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio Life: WeddingDay",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/gowns/bridal-gown.json",
+    "pose": "data/art/motion/romantic/hand-to-collarbone.json",
+    "effects": "Wedding day: a long sheer veil drifting behind her under the floral arch, glowing with happiness.",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "background": "data/art/backgrounds/modern/events/wedding-garden-arch.json",
+    "realm": "data/art/realms/modern.json",
+    "holding": "a bouquet of white roses and peonies",
+    "jewelry": "data/art/wardrobe/jewelry/sets/pearl-set.json",
+    "legs_feet": "data/art/wardrobe/footwear/heels/simple-high-heels.json"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "output": "prompts/sovereign-females/Female/5_Scenes/life/Female_Scene_Life_WeddingDay.txt",
+  "denoise": "~0.6-0.8",
+  "notes": "NOT canon. MODEL PORTFOLIO (life): a non-character shoot testing the identity in this look.",
+  "overrides": {
+    "palette": {
+      "metal": "gold"
+    }
+  }
+}

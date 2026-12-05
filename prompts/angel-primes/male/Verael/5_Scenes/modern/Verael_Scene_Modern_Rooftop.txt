@@ -1,0 +1,31 @@
+=== Verael Verdane · Scene: Modern Rooftop (fun test) (group: Scene, complete from the A-pose) — Edit (img2img) ===
+Incoming image: an A-pose of Verael Verdane (chosen hair). Apply the outfit and full scene together; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
+
+Environment: a modern city rooftop terrace at sunset, a glass balustrade and a skyline of towers glowing orange behind, soft warm backlit haze.
+
+Setting: a real, contemporary location photographed on site - natural, believable lighting and modern surroundings, as a candid lifestyle photograph.
+
+Critical details - these must be clearly visible:
+Hair: chestnut-brown hair with a faint green-bronze sheen.
+Eyes: warm hazel-green irises with faint golden striations and a dark moss limbal ring.
+Skin: warm tan complexion, evenly toned.
+
+Fit the outfit closely to the body in the incoming image, following his contour at the shoulders, chest, waist and legs unless this prompt says otherwise: the garment shows his broad shoulders, defined chest and trim waist through the cut of the fabric, as a well-tailored fitted garment on his body would.
+
+Wearing a Forest Green wool three-piece suit with a matched jacket, waistcoat, and trousers, a crisp white dress shirt with the collar open, and a antique bronze pocket watch chain on the waistcoat.
+
+A candid high-fashion editorial shot, dynamic natural movement, confident glamour posing. Light breeze. 3/4 back to the camera, weight shifted onto one leg, spine gently curved, showing the line of the back. turned over the shoulder toward the camera, chin slightly down. eyes to camera. alluring, confident; lips slightly parted; expressive, sultry brows. one hand at the hip, the other relaxed; glancing back over the shoulder, mid-motion.
+
+Warm sunset light only.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, blue eyes, brown eyes, grey eyes, amber eyes, red eyes, violet eyes, bald, shaved head, thinning hair, pale skin, washed-out skin, ruddy skin, fantasy architecture, castle, medieval setting, magic effects, glowing effects, dragons, fantasy creatures, text, wording, watermark, logo.

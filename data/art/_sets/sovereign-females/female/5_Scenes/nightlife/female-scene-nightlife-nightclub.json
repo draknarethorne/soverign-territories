@@ -1,0 +1,28 @@
+{
+  "artId": "female-scene-nightlife-nightclub",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio Nightlife: Nightclub",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/dresses/club-sequin-mini.json",
+    "pose": "data/art/motion/dynamic/hair-flip-toss.json",
+    "effects": "Club night: dancing under the sweeping spotlights, sequins blazing in the coloured light.",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "background": "data/art/backgrounds/modern/nightlife/nightclub-dance-floor.json",
+    "realm": "data/art/realms/modern.json",
+    "jewelry": "data/art/wardrobe/jewelry/rings/statement-cocktail-ring.json",
+    "legs_feet": "data/art/wardrobe/footwear/heels/platform-heels.json",
+    "makeup": "data/art/cosmetics/makeup/glam/glitter-lid-party.json"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "output": "prompts/sovereign-females/Female/5_Scenes/nightlife/Female_Scene_Nightlife_Nightclub.txt",
+  "denoise": "~0.6-0.8",
+  "notes": "NOT canon. MODEL PORTFOLIO (nightlife): a non-character story moment testing the identity in this look.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Liquid Silver",
+      "metal": "silver"
+    }
+  }
+}

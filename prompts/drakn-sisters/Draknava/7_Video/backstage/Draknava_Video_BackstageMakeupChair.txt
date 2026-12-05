@@ -1,0 +1,28 @@
+=== Draknava Thorne · Video: CandidMoment (group: Video) — MiniMax H3 image-to-video ===
+Source image: Draknava_Qwen_Scene_Backstage_MakeupChair_00001_.png
+Format: reel
+Length: 5
+
+----------------------------------------------------------------
+prompt:
+
+Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
+
+Scene: The first frame shows Draknava Thorne, wearing an ornate floor-length dawn gown of Windswept Jade and gossamer-silver silk with a fitted bodice embroidered, in a backstage dressing room with a long makeup vanity framed by round bulb lights, brushes.
+
+Timeline:
+[0s-2s] Motion: She tosses her hair back with a quick turn of the head, the strands floating and settling, and meets the camera with a confident smile; at the same time, fine dust motes float through slanting shafts of light, glowing and tumbling slowly in the still air.
+[2s-5s] Motion: As the previous motion settles, she holds the pose for a heartbeat, then breaks into a real, delighted laugh, shoulders loosening, hair swaying, relaxing out of the pose as if the photo has just been taken, and glances back at the camera.
+
+World: The production set is alive around her: the film lights hum and flicker softly, a set fan stirs her hair and costume and dust motes drift through the light beams; no magic, no other people.
+
+The camera glides in a slow arc from left to right, following her movement and keeping her full figure from head to toe in frame, so the whole setting passes through view; smooth and continuous, no cuts.
+
+Audio: a light acoustic score with the soft hum of studio lights; no speech
+
+Keep her face, hair, outfit, body proportions and the setting exactly as in the first frame; no new people, no cuts, smooth natural motion, no text, no subtitles, no logos.
+
+----------------------------------------------------------------
+negative prompt:
+
+cartoon, anime, painting, 3d render, plastic skin, morphing face, flicker

@@ -1,0 +1,29 @@
+=== Zadriel Tidehollow · Video: BondMoment (group: Video) — MiniMax H3 image-to-video ===
+Source image: Zadriel_Qwen_Scene_Bond_00001_.png
+Format: reel
+Length: 7
+
+----------------------------------------------------------------
+prompt:
+
+Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
+
+Scene: The first frame shows Zadriel Tidehollow, wearing a black lambskin leather jacket with polished silver zippers and hardware, in a vast sea-cave grotto opening onto a moonlit ocean, glittering tide pools, luminous blue-green bioluminescence on the cave walls; a sleek silver-blue sea otter with bright black eyes.
+
+Timeline:
+[0s-2.5s] Motion: He softens, turns toward the heart of the scene with a warm smile and lays a hand over his heart; at the same time, great shafts of light slide slowly across the scene through breaks in the clouds, catching mist and dust as they sweep.
+[2.5s-5s] Motion: Blending seamlessly out of the previous action, ribbons of water rise and swirl around him in slow spirals, droplets hanging in the air and catching the light; at the same time, soft petals blow across the frame on a warm breeze, turning and catching the light as they pass.
+[5s-7s] Motion: As the previous motion settles, his eyes ignite with a steady cool teal glow, the light brightening from the irises outward while he holds the camera's gaze, a faint cool teal reflection spreading across his cheeks.
+
+World: The setting is alive around him: light shifts through the air and his hair and clothing move with every gesture.
+
+The camera glides in a slow arc from left to right, following his movement and keeping his full figure from head to toe in frame, so the whole setting passes through view; smooth and continuous, no cuts.
+
+Audio: a quiet rising tone; flowing water and soft chimes; a gentle breeze and distant birdsong; a low, rising shimmer
+
+Keep his face, hair, outfit, body proportions and the setting exactly as in the first frame; no new people, no cuts, smooth natural motion, no text, no subtitles, no logos.
+
+----------------------------------------------------------------
+negative prompt:
+
+photograph, flat colours, morphing face, flicker, blur

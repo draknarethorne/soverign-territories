@@ -8,9 +8,13 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: a rolling high-fantasy meadow of wildflowers under a bright spring shower, a rainbow arcing over distant hills, a mossy ruin half-hidden in blossoms.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
 Critical details - these must be clearly visible:
 Hair: soft golden-wheat blonde hair with pale sun-bleached ends, light and airy.
-Bust: full, high, slightly teardrop bust, firm and lifted with a graceful curve and delicate natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Bust: very full, high, slightly teardrop bust, firm and lifted with a graceful curve and delicate natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; moderate and perky nipples; realistic skin texture and natural, anatomically accurate detail.
 Eyes: pale lavender-blue irises with radiating silver striations and a soft slate limbal ring.
 Skin: light warm-beige complexion with a faint wind-flushed cheek, evenly toned.
 
@@ -33,10 +37,6 @@ A drift of racing wind, feathers and leaves circles her, pale sky-silver light g
 Eyes: irises softly aglow with pale sky-silver light, brightest near the pupil and fading to the natural pale lavender-blue irises at the rim, iris detail still visible, a gentle pale sky-silver catchlight.
 
 Makeup: spring makeup - a dewy glow, a soft petal-pink wash across the cheekbones, a pale white lid shimmer with a thin line of tiny freckles and a natural glossy rose lip.
-
-Environment: a rolling high-fantasy meadow of wildflowers under a bright spring shower, a rainbow arcing over distant hills, a mossy ruin half-hidden in blossoms.
-
-Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
 
 ----------------------------------------------------------------
 negative prompt:

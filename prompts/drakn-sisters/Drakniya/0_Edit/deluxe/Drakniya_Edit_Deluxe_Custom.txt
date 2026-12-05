@@ -1,0 +1,39 @@
+=== Drakniya Thorne - 0_Edit - Deluxe Custom ===
+Incoming image: the user-selected source photo or selected generated image.
+Denoise ~1.0.
+
+----------------------------------------------------------------
+prompt:
+
+Pose: Show the person seated upright near the edge of the bed, torso comfortably straight, shoulders relaxed, feet resting naturally on the floor and hands resting neutrally on the lap. Keep the whole figure visible in a wide, level full-length view.
+
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
+Background: A comfortable bedroom informed by the incoming scene's visible colors, light, time of day and any view, where those cues are available. Choose a coherent setting for details not visible in the source. Add a lit bedside lamp with a warm glow and a small potted plant on the nightstand.
+Lighting: Use soft bedroom lighting informed by the incoming scene's visible light and time of day, with a natural choice when those cues are unavailable.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+
+Camera: Show the complete person from head to both feet with comfortable space around the silhouette. Keep the camera level and proportions natural.
+
+Edit the incoming image: Remove logos, icons and overlays. Remove props and non-jewelry accessories, including purses, cups, glasses and items held in the hands. Retain existing jewelry. Crop top and bottom borders that are not part of the background; extend the selected background as needed. Create a neutral, full-length pose audition of the same person in the selected setting. Use ordinary relaxed body language and a neutral, non-suggestive pose. Arrange the selected casual outfit naturally for the seated pose.
+
+Result:
+Keep one person only, with realistic photographic detail and natural skin texture. Remove visible text, logos, watermarks and interface icons. Preserve visible hands, fingers and feet without duplicating limbs. Any newly visible details are synthesized, not recovered from the original. A coherent seated portrait in the selected setting and outfit.
+
+Wearing: Tailor casual indoor separates for the selected seated pose. Preserve the incoming outfit's fabric or material as well. Use its visible colors, pattern, texture and trim as if tailoring from the original garment. If only a little fabric is visible, use its color as a cue; if none is visible, choose a suitable fabric and color.
+
+Critical details - these must be clearly visible:
+Hair: honey-blonde hair with rich chestnut-brown lowlights, hand-painted soft moss-gold balayage sweeps framing the lengths, softly blended from the mid-lengths down, with deeper lowlights beneath for natural dimension.
+Eyes: deep forest-emerald irises with radiating sage striations and a dark pine limbal ring.
+Skin: warm sun-kissed golden-olive tan complexion, evenly tanned.
+Body: lithe, wiry athletic build; low-fat runner physique with wood-elven agility; tight, lithe midriff with faint oblique fluting and subtle vertical definition; slender waist tapering cleanly into the hips; visually full and enlarged, firm bust with a gently rounded, softly proportioned shape and fine, delicate natural detail, lifted high and pressed toward the centre line; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; pointed and aroused nipples; perky nipples; realistic skin texture and natural, anatomically accurate detail; slender, lightly defined arms; subtle deltoid contours and lithe forearms; shapely feminine hips, gently curved, with an athletic pelvis; pelvic area has proper shadowing and shading, detailed anatomy; very long, lean athletic legs; subtly toned quadriceps and elongated calves
+
+----------------------------------------------------------------
+negative prompt:
+
+standing pose, reclining pose, suggestive pose,
+cropped head, cropped hands, foreshortened legs,
+new or substituted props, cropped body, cropped feet, blurred, cropped subject, dramatic or suggestive posing, sexualized direction or anatomy,
+changed identity, altered facial features,
+extra people, extra limbs, extra digits, deformed hands, text, watermark,
+logo.

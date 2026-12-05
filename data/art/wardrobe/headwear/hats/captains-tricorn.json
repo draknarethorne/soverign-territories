@@ -1,0 +1,17 @@
+{
+  "id": "wardrobe/headwear/hats/captains-tricorn",
+  "kind": "headwear",
+  "name": "Captain's Tricorn",
+  "description": "a black leather tricorn hat trimmed with {{METAL}} braid",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "headwear",
+    "portfolio",
+    "hats"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

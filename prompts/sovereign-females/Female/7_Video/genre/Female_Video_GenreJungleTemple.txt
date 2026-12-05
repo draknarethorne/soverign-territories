@@ -1,0 +1,28 @@
+=== Alpha Female · Video: HeroShot (group: Video) — MiniMax H3 image-to-video ===
+Source image: Female_Qwen_Scene_Genre_JungleTemple_00001_.png
+Format: reel
+Length: 5
+
+----------------------------------------------------------------
+prompt:
+
+Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
+
+Scene: The first frame shows Alpha Female, wearing a fitted khaki explorer outfit: a tied-front Olive Khaki shirt with rolled sleeves, in overgrown jungle temple ruins, carved stone steps swallowed by roots and vines, shafts of light through the canopy.
+
+Timeline:
+[0s-3s] Motion: She walks toward the camera with a confident runway stride, hips swaying and shoulders loose, then stops and holds a pose with a slight turn of the head; at the same time, great shafts of light slide slowly across the scene through breaks in the clouds, catching mist and dust as they sweep.
+[3s-5s] Motion: As the previous motion settles, she whips around toward the camera into a ready stance, hair flying and eyes locked forward.
+
+World: The set is alive around her: the atmosphere drifts through the light and a wind machine stirs her hair and costume.
+
+The camera slowly orbits a quarter turn around her, starting slightly to one side and finishing on the other, revealing the setting behind her; smooth and continuous, her full figure stays in frame.
+
+Audio: an adventurous orchestral theme with jungle birds; no speech
+
+Keep her face, hair, outfit, body proportions and the setting exactly as in the first frame; no new people, no cuts, smooth natural motion, no text, no subtitles, no logos.
+
+----------------------------------------------------------------
+negative prompt:
+
+cartoon, anime, painting, 3d render, plastic skin, morphing face, flicker

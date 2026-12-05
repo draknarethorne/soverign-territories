@@ -1,0 +1,28 @@
+{
+  "artId": "female-scene-modern-beach",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio Modern: Beach",
+  "components": {
+    "wearing": "data/art/wardrobe/swimwear/bikini/triangle-bikini.json",
+    "pose": "data/art/motion/walking/slow-sensual-walk.json",
+    "effects": "Beach day: walking the waterline in bright midday sun, the surf washing around her ankles.",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "background": "data/art/backgrounds/modern/coast/beach-midday-shoreline.json",
+    "realm": "data/art/realms/modern.json",
+    "jewelry": "data/art/wardrobe/jewelry/necklaces/cord-charm-necklace.json",
+    "footwear": "data/art/wardrobe/footwear/barefoot/barefoot.json",
+    "sheen": "data/art/wardrobe/finishes/satin.json",
+    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot-anklets.json"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "output": "prompts/sovereign-females/Female/5_Scenes/modern/Female_Scene_Modern_Beach.txt",
+  "denoise": "~0.6-0.8",
+  "notes": "NOT canon. MODEL PORTFOLIO (modern): a non-character shoot testing the identity in this look.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Turquoise"
+    }
+  }
+}

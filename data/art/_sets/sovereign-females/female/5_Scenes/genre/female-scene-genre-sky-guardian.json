@@ -1,0 +1,27 @@
+{
+  "artId": "female-scene-genre-sky-guardian",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio Genre: SkyGuardian",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/costumes/superhero-suit.json",
+    "pose": "data/art/motion/action/crouch-ready.json",
+    "effects": "Superhero key art: crouched at the edge of the tower above the storm, lightning flickering in the clouds below.",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "background": "data/art/backgrounds/genre/superhero/storm-clouds-tower-top.json",
+    "realm": "data/art/realms/genre.json",
+    "legs_feet": "data/art/wardrobe/footwear/boots/thigh-high-boots.json",
+    "jewelry": "data/art/wardrobe/jewelry/bracelets/armlets.json"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "output": "prompts/sovereign-females/Female/5_Scenes/genre/Female_Scene_Genre_SkyGuardian.txt",
+  "denoise": "~0.6-0.8",
+  "notes": "NOT canon. MODEL PORTFOLIO (genre): a non-character shoot testing the identity in this look.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Electric Blue",
+      "metal": "silver"
+    }
+  }
+}

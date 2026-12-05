@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/genre/space/starship-bridge",
+  "kind": "background",
+  "name": "Genre: starship bridge",
+  "description": "the bridge of a sleek starship, curved consoles glowing with soft holographic displays and a wide viewport onto a blue planet and a field of stars",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "genre",
+    "space",
+    "not-canon"
+  ],
+  "notes": "Not canon. Genre photoshoot location; pair with components.realm = realms/genre.json."
+}

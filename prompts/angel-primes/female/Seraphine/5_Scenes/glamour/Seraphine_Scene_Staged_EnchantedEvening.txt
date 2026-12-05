@@ -7,6 +7,10 @@ prompt:
 
 Preserve the subject from the reference image exactly - facial likeness and bone structure, body shape and proportions, hairstyle and hair colour, makeup, outfit, and any held item. Keep all of these exactly as in the reference image.
 
+Environment: an elegant moonlit castle terrace in a high-fantasy realm, soft silver moonlight washing over carved stone balustrades and ivy, lantern light glowing from distant tower windows, a gentle evening haze drifting low.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
 Critical details - these must be clearly visible:
 Eyes: pale sky-blue irises with radiating dawn-gold striations and a soft rose-gold limbal ring.
 Skin: fair porcelain complexion with a warm rosy undertone, evenly toned and luminous.
@@ -19,9 +23,6 @@ Eyes: irises softly aglow with warm golden-white light, brightest near the pupil
 
 Companion: a tiny dawn-light fairy the size of a hand, translucent gold-and-pink dragonfly wings, a soft pearl glow in its small body and a trail of fine sparkles, hovering beside her raised hand, a trail of golden sparkles behind it.
 
-Environment: an elegant moonlit castle terrace in a high-fantasy realm, soft silver moonlight washing over carved stone balustrades and ivy, lantern light glowing from distant tower windows, a gentle evening haze drifting low.
-
-Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
 A light breeze moves the clothing and a few strands of hair.
 
 Palette: Radiant Pearl White dominant, with gold accents; all glow is warm golden-white.

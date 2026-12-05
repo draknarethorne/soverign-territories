@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/urban/coffee-shop-window-morning",
+  "kind": "background",
+  "name": "Modern: coffee shop window morning",
+  "description": "a cosy neighbourhood coffee shop in the morning, a window seat by the big front window, exposed brick, pendant lights and plants, soft daylight",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "urban"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

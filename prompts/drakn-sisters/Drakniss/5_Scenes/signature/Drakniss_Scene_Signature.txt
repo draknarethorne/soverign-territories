@@ -8,9 +8,13 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: the sanctum of a high-fantasy sun temple, a great sunburst rose window blazing behind a white-and-gold altar, tall stained-glass windows, gleaming marble statues and gold-inlaid floors, soft rays of light and drifting incense.
+
+Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
+
 Critical details - these must be clearly visible:
 Hair: pale luminous champagne-gold blonde hair, soft and sultry with a gentle radiant sheen, classic evenly woven bright sun-gold foil highlights running through the lengths, bright and luminous, with a polished glossy finish.
-Bust: very full, ample bust with a generous, softly rounded shape and a heavy natural swell, generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Bust: very full, large and ample bust with a generous, softly rounded shape and a heavy natural swell, generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; pointed and perky nipples aroused; realistic skin texture and natural, anatomically accurate detail.
 Eyes: radiant topaz-gold irises with radiating solar champagne striations and a warm bronze limbal ring.
 Skin: warm radiant fair-golden tan complexion, evenly tanned.
 
@@ -30,10 +34,6 @@ Soft rays of warm golden-white radiant light filter down around her, faint motes
 Eyes: irises softly aglow with warm golden-white light, brightest near the pupil and fading to the natural radiant topaz-gold irises at the rim, iris detail still visible, a gentle warm golden-white catchlight.
 
 Companion: her aligned Elder Dragon, Lumira, visible beyond the hall's high windows, an Elder Dragon of radiant rose-gold and radiant-gold scales, wreathed in soft solar glow, wings like panes of stained light edged in polished white gold.
-
-Environment: the sanctum of a high-fantasy sun temple, a great sunburst rose window blazing behind a white-and-gold altar, tall stained-glass windows, gleaming marble statues and gold-inlaid floors, soft rays of light and drifting incense.
-
-Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
 
 ----------------------------------------------------------------
 negative prompt:

@@ -1,0 +1,22 @@
+{
+  "artId": "female-scene-modern-downtown-stroll",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio Modern: DowntownStroll",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/sets/trench-coat-outfit.json",
+    "pose": "data/art/motion/walking/relaxed-stroll.json",
+    "effects": "Strolling downtown: the coat moving with each step, morning sun flaring between the towers.",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "background": "data/art/backgrounds/modern/urban/downtown-avenue-morning.json",
+    "realm": "data/art/realms/modern.json",
+    "holding": "a takeaway coffee",
+    "legs_feet": "data/art/wardrobe/footwear/boots/ankle-boots.json",
+    "jewelry": "data/art/wardrobe/jewelry/earrings/hoop-earrings.json"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "output": "prompts/sovereign-females/Female/5_Scenes/modern/Female_Scene_Modern_DowntownStroll.txt",
+  "denoise": "~0.6-0.8",
+  "notes": "NOT canon. MODEL PORTFOLIO (modern): a non-character shoot testing the identity in this look."
+}

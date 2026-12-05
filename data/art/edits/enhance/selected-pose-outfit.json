@@ -1,0 +1,8 @@
+{
+  "id": "edit-enhance-selected-pose-outfit",
+  "kind": "edit",
+  "name": "Enhance with a selected pose and source outfit",
+  "compatibleStages": ["edit"],
+  "tags": ["enhance", "pose"],
+  "description": "Extend the incoming scenery as needed while arranging the person in the selected pose. Adapt the outfit using the selected wardrobe direction."
+}

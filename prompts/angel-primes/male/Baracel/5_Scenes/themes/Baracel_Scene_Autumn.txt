@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
 
+Environment: a rustic timber lodge at dusk with a crackling bonfire, hanging corn and gourds, long tables of harvest food, drifting leaves and sparks over a hillside orchard.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
 Critical details - these must be clearly visible:
 Hair: dark brown hair with faint copper lights.
 Eyes: deep brown irises with faint amber striations and a dark iron limbal ring.
@@ -28,10 +32,6 @@ Holding a sturdy hand axe with a copper head etched with oak leaves and a Deep S
 A drift of stone shards, dust and glowing crystals circles him, amber gold light glinting within it.
 
 Eyes: irises softly aglow with amber gold light, brightest near the pupil and fading to the natural deep brown irises at the rim, iris detail still visible, a gentle amber gold catchlight.
-
-Environment: a rustic timber lodge at dusk with a crackling bonfire, hanging corn and gourds, long tables of harvest food, drifting leaves and sparks over a hillside orchard.
-
-Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
 
 ----------------------------------------------------------------
 negative prompt:

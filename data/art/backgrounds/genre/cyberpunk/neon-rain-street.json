@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/genre/cyberpunk/neon-rain-street",
+  "kind": "background",
+  "name": "Genre: neon rain street",
+  "description": "a rain-slick city street at night under stacked neon signs and holographic advertisements in pink and teal, steam rising from grates and reflections on the wet pavement",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "genre",
+    "cyberpunk",
+    "not-canon"
+  ],
+  "notes": "Not canon. Genre photoshoot location; pair with components.realm = realms/genre.json."
+}

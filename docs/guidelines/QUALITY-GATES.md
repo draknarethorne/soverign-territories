@@ -139,6 +139,20 @@ explicit developer choices. No tests were removed and no unrun suite is
 reported as passed. Real inference/visual acceptance and full performance
 campaigns remain local operational acceptance, not routine CI.
 
+### Prompt-generation tests
+
+Across phases, test component selection, substitution, required tags,
+optional sections, negatives and preservation behavior. Assert prompt ordering
+only with controlled fixtures when order itself is the behavior under test.
+Integration tests over live assemblies and templates should verify selected
+tags and semantic content without fixing section order or freezing hand-edited
+JSON descriptions. Prefer checking required template slots, stable section
+tags, and selected-token presence independently; do not require mutable
+component text to stay adjacent to a label. Do not assume different assemblies
+remain text-identical. Use exact strings for controlled fixture values and
+deliberate same-input compatibility checks, not as snapshots of editable art
+direction.
+
 ### Test scratch
 
 The test launchers (`validate`, `test`, `check`) scope `TEMP`, `TMP`, and

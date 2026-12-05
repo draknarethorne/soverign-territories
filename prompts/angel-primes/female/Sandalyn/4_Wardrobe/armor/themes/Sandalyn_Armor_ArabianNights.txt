@@ -12,25 +12,20 @@ Maintain strict fidelity to the incoming image: the subject's face, eye colour, 
 
 Critical details - these must be clearly visible:
 Hair: deep chestnut-brown hair with soft copper lights, thick and glossy.
-Bust: full, firm, softly rounded bust with a supportive shape and generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Bust: contoured fully and naturally, very firm, pointy nipples, firm and extremely full and softly rounded bust with a supportive shape and generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
 Eyes: warm amber-brown irises with radiating golden-sand striations and a dark bronze limbal ring.
 Skin: warm medium-brown complexion with a golden undertone, evenly toned and glowing.
 
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the breastplate or bodice is moulded over the bust, lifting and supporting it into a full, firm, rounded form with a crisp, clearly defined cleavage line at the centre; the waist is cinched and defined and the hips follow their natural curve.
 
 Wearing palace-guard armor - overlapping gilded antique bronze scales over a Warm Terracotta silk bodice, a pointed antique bronze gorget, curved pauldrons, a sheer split skirt and wrapped bracers.
-
 Arms: bare arms.
-
 Jewelry: a simple antique bronze necklace and small matching earrings.
-
 Back: the back of the armor fully visible.
-
 Legs & feet: bare feet.
 
 Holding empty hands relaxed at the sides.
-
-Overall, a clean studio presentation of sultan's guard armor.
+Overall: a clean studio presentation of sultan's guard armor.
 
 Eyes: natural studio eyes.
 

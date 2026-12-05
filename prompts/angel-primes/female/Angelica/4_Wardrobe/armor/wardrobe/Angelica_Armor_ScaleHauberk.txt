@@ -12,25 +12,20 @@ Maintain strict fidelity to the incoming image: the subject's face, eye colour, 
 
 Critical details - these must be clearly visible:
 Hair: soft champagne-blonde hair with warm honey lights, silky and luminous.
-Bust: full, naturally rounded bust, softly enhanced - breasts lifted and centred with a gentle push-up-bra style contour, forming a narrow décolletage; soft, naturally rounded shape throughout.
+Bust: very large, full and naturally rounded bust, softly enhanced - breasts lifted and centred with a gentle push-up-bra style contour, forming a narrow décolletage; soft, naturally rounded shape throughout; hard nipples, realistic skin texture and natural, anatomically accurate detail.
 Eyes: clear light-grey irises with radiating soft-gold striations and a pale champagne limbal ring.
-Skin: fair warm-neutral complexion with a soft golden undertone, evenly toned and luminous.
+Skin: fair warm-neutral complexion with a soft undertone, evenly toned and luminous.
 
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the breastplate or bodice is moulded over the bust, lifting and supporting it into a full, firm, rounded form with a crisp, clearly defined cleavage line at the centre; the waist is cinched and defined and the hips follow their natural curve.
 
 Wearing overlapping Soft Pearl White scales on a leather base from neck to thigh with short sleeves, each scale edged in gold, a gold sash at the waist.
-
 Arms: bare arms.
-
 Jewelry: a simple gold necklace and small matching earrings.
-
 Back: the back of the armor fully visible.
-
 Legs & feet: bare feet.
 
 Holding empty hands relaxed at the sides.
-
-Overall, a clean studio presentation of scale hauberk.
+Overall: a clean studio presentation of scale hauberk.
 
 Eyes: natural studio eyes.
 

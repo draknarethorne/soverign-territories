@@ -1,0 +1,8 @@
+{
+  "id": "studio/photography/base-female-85mm",
+  "kind": "photography",
+  "name": "Full-body studio beauty photography",
+  "compatibleStages": ["alpha", "pose"],
+  "tags": ["photography", "85mm", "full-body"],
+  "description": "Professional head-to-toe, full-body studio beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores."
+}

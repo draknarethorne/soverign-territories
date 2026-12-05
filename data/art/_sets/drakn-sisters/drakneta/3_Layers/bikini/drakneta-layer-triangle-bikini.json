@@ -1,0 +1,13 @@
+{
+  "artId": "drakneta-layer-triangle-bikini",
+  "kind": "base-set",
+  "stage": "pose",
+  "heroArt": "data/art/heroes/drakn-sisters/drakneta-thorne.json",
+  "template": "data/art/_templates/heroes/1_Alpha/pose-female-human.txt",
+  "denoise": "~1.0",
+  "components": {
+    "underlayer": "data/art/wardrobe/swimwear/bikini/triangle-bikini.json"
+  },
+  "output": "prompts/drakn-sisters/Drakneta/3_Layers/bikini/Drakneta_Layer_TriangleBikini.txt",
+  "notes": "WARDROBE TEST. Same hero, only the pose piece differs (data/art/wardrobe/swimwear/bikini/triangle-bikini.json)."
+}

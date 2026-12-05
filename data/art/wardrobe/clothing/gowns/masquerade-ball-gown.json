@@ -1,0 +1,17 @@
+{
+  "id": "wardrobe/clothing/gowns/masquerade-ball-gown",
+  "kind": "wearing",
+  "name": "Masquerade Ball Gown",
+  "description": "a {{PRIMARY}} masquerade ball gown with a boned off-shoulder corset bodice, {{METAL}} lace overlay and a full layered skirt",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "portfolio",
+    "female",
+    "gowns"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

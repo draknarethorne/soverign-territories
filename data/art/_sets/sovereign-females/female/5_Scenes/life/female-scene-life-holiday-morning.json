@@ -1,0 +1,27 @@
+{
+  "artId": "female-scene-life-holiday-morning",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio Life: HolidayMorning",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/sets/cozy-knit-loungewear.json",
+    "pose": "data/art/motion/standing/seated-elegant.json",
+    "effects": "Holiday morning: curled up by the glowing tree, warm firelight on her face.",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "background": "data/art/backgrounds/modern/events/holiday-morning-living-room.json",
+    "realm": "data/art/realms/modern.json",
+    "holding": "a steaming mug of cocoa",
+    "jewelry": "data/art/wardrobe/jewelry/earrings/huggie-earrings.json",
+    "legs_feet": "data/art/wardrobe/footwear/flats/slippers.json"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "output": "prompts/sovereign-females/Female/5_Scenes/life/Female_Scene_Life_HolidayMorning.txt",
+  "denoise": "~0.6-0.8",
+  "notes": "NOT canon. MODEL PORTFOLIO (life): a non-character shoot testing the identity in this look.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Cranberry Red"
+    }
+  }
+}

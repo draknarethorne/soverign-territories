@@ -1,0 +1,27 @@
+{
+  "artId": "female-showcase-photo-wine-bar",
+  "kind": "base-set",
+  "stage": "showcase",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio: WineBar",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/dresses/slip-dress.json",
+    "pose": "data/art/motion/standing/seated-elegant.json",
+    "background": "data/art/backgrounds/modern/dining/cozy-wine-bar.json",
+    "framing": "data/art/studio/shots/seated-three-quarter.json",
+    "realm": "data/art/realms/modern.json",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "holding": "data/art/wardrobe/props/modern/red-wine-glass.json",
+    "jewelry": "data/art/wardrobe/jewelry/earrings/hoop-earrings.json",
+    "makeup": "data/art/cosmetics/makeup/lips/cherry-cola-lip.json"
+  },
+  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-photo-human.txt",
+  "denoise": "~0.6-0.8",
+  "output": "prompts/sovereign-females/Female/4_Wardrobe/showcase/photo/evening/Female_Showcase_Photo_WineBar.txt",
+  "notes": "MODEL PORTFOLIO (evening): a posed outfit check in a real location to test the identity; not a character.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Mocha Brown"
+    }
+  }
+}

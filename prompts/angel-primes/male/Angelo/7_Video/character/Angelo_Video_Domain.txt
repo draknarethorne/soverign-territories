@@ -1,0 +1,29 @@
+=== Angelo Prime · Video: DomainMotion (group: Video) — MiniMax H3 image-to-video ===
+Source image: Angelo_Qwen_Scene_Domain_00001_.png
+Format: reel
+Length: 7
+
+----------------------------------------------------------------
+prompt:
+
+Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
+
+Scene: The first frame shows Angelo Prime, wearing a long Soft Pearl White coat with a high collar, a double row of gold buttons and wide cuffs, in a high limestone plateau at first light, short pale grass and a few weathered standing stones, thin cloud on the horizon.
+
+Timeline:
+[0s-2.5s] Motion: Every light in the scene flickers and flares in answer, drifting gold particles rising through the air and the setting stirring as if it feels his power; at the same time, low mist rolls slowly across the ground and drifts between the shapes in the setting, softening the light as it passes.
+[2.5s-5s] Motion: Blending seamlessly out of the previous action, soft pearl-white light spreads outward from him, loose white feathers drifting through the air and a faint halo gathering behind him; at the same time, tiny points of light sparkle and drift across the frame, glittering on skin, metal and cloth as a shimmer sweeps through.
+[5s-7s] Motion: As the previous motion settles, his eyes ignite with a steady gold glow, the light brightening from the irises outward while he holds the camera's gaze, a faint gold reflection spreading across his cheeks.
+
+World: The setting is alive around him: light shifts through the air and his hair and clothing move with every gesture.
+
+The camera glides in a slow arc from left to right, following his movement and keeping his full figure from head to toe in frame, so the whole setting passes through view; smooth and continuous, no cuts.
+
+Audio: a low hum, candle flames fluttering; a quiet wind; a soft, held choir; faint rising chimes; a low, rising shimmer
+
+Keep his face, hair, outfit, body proportions and the setting exactly as in the first frame; no new people, no cuts, smooth natural motion, no text, no subtitles, no logos.
+
+----------------------------------------------------------------
+negative prompt:
+
+photograph, flat colours, morphing face, flicker, blur

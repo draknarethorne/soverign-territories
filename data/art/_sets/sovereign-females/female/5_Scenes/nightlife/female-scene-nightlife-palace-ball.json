@@ -1,0 +1,30 @@
+{
+  "artId": "female-scene-nightlife-palace-ball",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio Nightlife: PalaceBall",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/gowns/masquerade-ball-gown.json",
+    "pose": "data/art/motion/dynamic/twirl-spin-preserve-outfit.json",
+    "effects": "Masquerade ball: a waltz turn across the parquet under the chandeliers, the full skirt sweeping wide.",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "background": "data/art/backgrounds/modern/nightlife/palace-ballroom-chandeliers.json",
+    "realm": "data/art/realms/modern.json",
+    "holding": "data/art/wardrobe/props/modern/masquerade-mask.json",
+    "arms": "data/art/wardrobe/accessories/gloves/long-satin-gloves.json",
+    "jewelry": "data/art/wardrobe/jewelry/sets/diamond-gala-set.json",
+    "makeup": "data/art/cosmetics/makeup/glam/cut-crease-evening.json",
+    "legs_feet": "data/art/wardrobe/footwear/heels/glass-slippers.json"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "output": "prompts/sovereign-females/Female/5_Scenes/nightlife/Female_Scene_Nightlife_PalaceBall.txt",
+  "denoise": "~0.6-0.8",
+  "notes": "NOT canon. MODEL PORTFOLIO (nightlife): a non-character story moment testing the identity in this look.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Midnight Blue",
+      "metal": "gold"
+    }
+  }
+}

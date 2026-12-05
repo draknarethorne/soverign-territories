@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/work/glass-corner-office",
+  "kind": "background",
+  "name": "Modern: glass corner office",
+  "description": "a high-rise glass corner office, a sleek desk, a leather chair and sweeping views over the city in daylight",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "work"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

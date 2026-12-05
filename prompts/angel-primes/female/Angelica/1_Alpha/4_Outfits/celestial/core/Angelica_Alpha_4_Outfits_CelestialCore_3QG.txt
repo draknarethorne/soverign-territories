@@ -1,0 +1,36 @@
+=== Angelica Prime · Alpha 2b Celestial Experiment: Bare edit: celestial skin armor (group: Alpha, edit from the selected Prime) — Edit (img2img) ===
+Incoming image: the selected source image of Angelica Prime. Replace its source outfit with the celestial design specified in Result below while preserving the subject's likeness, skin tone, body.
+Denoise ~0.5-0.7.
+
+----------------------------------------------------------------
+prompt:
+
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
+Replace the source outfit completely with the bare-skin celestial design described in Result below. Apply the design directly to the body, matching its specified placement and coverage; keep every area described as bare skin visibly natural skin.
+
+Result: only celestial skin armor, thin polished gold metallic designs in her Soft Pearl White colour scheme with fine gold edge lines, formed directly onto the skin as if the metal had been bound to the body by a magical spell, slightly raised and form-fitting so the contour of the body shows through; every design is open filigree with bare skin visible between its lines, every one a light, airy tracery; Breasts: on each breast one delicate design in the form of a curved feather sweeping outward at the tip, made of fine curving lines and swirls with fine barbs of filigree and tiny drifting stars, about 3 cm (one and a quarter inches) across, centred on the breast, with one tiny gold gem accent at its centre; Pelvic area: one small, form-fitting design in the form of a small halo ring with two short feathers, following the contour of the pelvic area, with its fine lines curving beneath the body and continuing as a narrow design over the lower back, so the rear is mostly bare skin and modestly covered; Everywhere else: the skin outside these three designs is natural skin, matte, keeping her natural skin tone (fair warm-neutral complexion with a soft undertone, evenly toned and luminous), including the face, neck, shoulders, arms, back, stomach, hips, thighs, legs, hands and bare feet; only the two breast designs and the one pelvic design carry any metal; the natural shape, fullness and cleavage of the bust stay clearly visible, with natural anatomy and realistic skin texture
+
+Critical details - these must be clearly visible:
+Hair: soft champagne-blonde hair with warm honey lights, silky and luminous.
+Bust: very large, full and naturally rounded bust, softly enhanced - breasts lifted and centred with a gentle push-up-bra style contour, forming a narrow décolletage; soft, naturally rounded shape throughout; hard nipples, realistic skin texture and natural, anatomically accurate detail.
+Eyes: clear light-grey irises with radiating soft-gold striations and a pale champagne limbal ring.
+Skin: fair warm-neutral complexion with a soft undertone, evenly toned and luminous.
+
+Body: shape the figure to this individual build, keeping her height and facial identity: medium height, balanced, well-proportioned build; a natural, approachable presence; natural, softly defined waist with a flat, faintly toned midriff; graceful arms with soft, gentle tone; softly rounded, balanced hips; pelvic area has proper shadowing and shading, detailed anatomy; legs of medium length in easy proportion, softly toned thighs.
+
+Pose: Show a full-body grounded three-quarter standing pose with the body turned slightly toward the camera, weight shifted naturally, one foot slightly forward and the forward knee softly bent. Keep the face visible, arms relaxed and feet balanced for the selected footwear.
+Background: a plain neutral light-grey seamless studio backdrop
+Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+Camera: Show the complete person from head to both feet with comfortable space around the silhouette. Keep the camera level and proportions natural.
+
+Keep the face, hairstyle, expression, makeup as in the incoming image. Show the complete figure from head to feet; where the Critical details above differ from the incoming image, the Critical details win.
+
+----------------------------------------------------------------
+negative prompt:
+
+hidden face, unbalanced stance,
+colored studio backdrop, busy background,
+cropped head, cropped hands, cropped feet, foreshortened legs,
+anklets, armor plates, bikini, body covered in metal, body paint over the whole body, bra, bracelets, bump on the pelvic area, chains, coloured skin, cups, full coverage, full-body suit, metallic skin, painted arms, painted legs, painted skin, painted stomach, plates, raised bump, shoes, straps, strings, tinted skin, extra people, extra limbs, extra digits, deformed hands, changed face, black hair, brown hair, red hair, grey hair, uniform flat one-tone hair, blue eyes, green eyes, brown eyes, hazel eyes, amber eyes, red eyes, violet eyes, flat chest, small bust, narrow bust, flattened breasts, drooping breasts, sagging bust, low-hanging breasts, wide-set breasts, wide cleavage gap, reduced bust size, breasts spread apart, separated breasts, gap between breasts, widely spaced bikini cups, tanned skin, bronze skin, sun-weathered skin, ruddy skin, text, watermark, logo.

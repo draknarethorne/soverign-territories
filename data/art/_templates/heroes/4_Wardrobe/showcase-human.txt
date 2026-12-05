@@ -8,6 +8,8 @@ Photo-realistic studio portrait, full-body shot, head to toe, 85mm portrait phot
 
 {{KEEP_LINE}}
 
+Studio backdrop: {{BACKGROUND}}.
+
 ?{{KEY_BLOCK}}
 
 ?{{STRIP}}
@@ -15,9 +17,7 @@ Photo-realistic studio portrait, full-body shot, head to toe, 85mm portrait phot
 ?{{BODY_CONTOUR}}
 
 Wearing {{WEARING}}.
-
 ?Headwear: {{HEADWEAR}}.
-
 ?Jewelry: {{JEWELRY}}.
 ?Arms: {{ARMS}}.
 ?Back: {{BACK}}.
@@ -32,8 +32,6 @@ Legs & feet: {{LEGS_FEET}}.
 {{EYE_EFFECT}}
 
 ?{{MAKEUP_LINE}}
-
-Studio backdrop: {{BACKGROUND}}.
 
 ----------------------------------------------------------------
 negative prompt:

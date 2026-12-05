@@ -1,0 +1,25 @@
+{
+  "artId": "female-showcase-photo-airport-lounge",
+  "kind": "base-set",
+  "stage": "showcase",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio: AirportLounge",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/sets/pantsuit.json",
+    "pose": "data/art/motion/walking/walking-away-glance-back.json",
+    "background": "data/art/backgrounds/modern/urban/airport-lounge-sunrise.json",
+    "framing": "data/art/studio/shots/full-length.json",
+    "realm": "data/art/realms/modern.json",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "holding": "the handle of a rolling carry-on suitcase"
+  },
+  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-photo-human.txt",
+  "denoise": "~0.6-0.8",
+  "output": "prompts/sovereign-females/Female/4_Wardrobe/showcase/photo/travel/Female_Showcase_Photo_AirportLounge.txt",
+  "notes": "MODEL PORTFOLIO (travel): a real-world photo to test how the identity holds up in this look; not a character.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Camel Beige"
+    }
+  }
+}

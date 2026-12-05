@@ -12,25 +12,20 @@ Maintain strict fidelity to the incoming image: the subject's face, eye colour, 
 
 Critical details - these must be clearly visible:
 Hair: pale silver-blonde hair with a soft pearl sheen, fine and flowing.
-Bust: full, soft and generous bust, firmly supported and lifted, with broad natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Bust: very large and full, soft and generous bust, firmly supported and lifted, with broad natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; pointy and perky nipples;realistic skin texture and natural, anatomically accurate detail.
 Eyes: soft aqua-teal irises with radiating pearl-white striations and a pale seafoam limbal ring.
 Skin: fair cool-neutral complexion with a faint pearl undertone, evenly toned and smooth.
 
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the breastplate or bodice is moulded over the bust, lifting and supporting it into a full, firm, rounded form with a crisp, clearly defined cleavage line at the centre; the waist is cinched and defined and the hips follow their natural curve.
 
 Wearing fitted Pearl Aqua-toned banded leather armor across the chest and shoulders, silver stitching and buckles, arms left bare for freedom of movement, a reinforced belt and leg wraps.
-
 Arms: bare arms.
-
 Jewelry: a simple platinum necklace and small matching earrings.
-
 Back: the back of the armor fully visible.
-
 Legs & feet: bare feet.
 
 Holding empty hands relaxed at the sides.
-
-Overall, a clean studio presentation of banded leather armor (striker default).
+Overall: a clean studio presentation of banded leather armor (striker default).
 
 Eyes: natural studio eyes.
 

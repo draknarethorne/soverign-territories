@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
 
+Environment: an elemental neutral realm: a high white-stone plateau where every weather meets, a soft white light, drifting feathers and pale cloud rolling past standing stones.
+
+Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
+
 Critical details - these must be clearly visible:
 Hair: light ash-brown hair with soft champagne lights.
 Eyes: clear steel-grey irises with faint soft-gold striations and a pale champagne limbal ring.
@@ -30,10 +34,6 @@ Soft pearl-white light and loose white feathers drift in the air around the figu
 Eyes: irises softly aglow with gold light, brightest near the pupil and fading to the natural clear steel-grey irises at the rim, iris detail still visible, a gentle gold catchlight.
 
 Companion: a lean pale hound with a short pearl-white coat, dove-grey ears and mask and amber eyes, standing at his side facing the viewer with its ears up and its tail low.
-
-Environment: an elemental neutral realm: a high white-stone plateau where every weather meets, a soft white light, drifting feathers and pale cloud rolling past standing stones.
-
-Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
 
 ----------------------------------------------------------------
 negative prompt:

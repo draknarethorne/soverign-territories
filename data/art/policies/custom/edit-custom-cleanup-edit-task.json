@@ -1,0 +1,13 @@
+{
+  "id": "edit-custom-cleanup-edit-task",
+  "kind": "custom-policy",
+  "name": "Edit cleanup: edit task",
+  "target": "edit_task",
+  "mode": "replace",
+  "compatibleStages": [
+    "edit"
+  ],
+  "extends": "data/art/edits/policies/clear-props-and-extras.json",
+  "description": "{{BASE}}",
+  "negatives": []
+}

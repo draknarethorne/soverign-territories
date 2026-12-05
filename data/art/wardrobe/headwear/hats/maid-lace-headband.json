@@ -1,0 +1,17 @@
+{
+  "id": "wardrobe/headwear/hats/maid-lace-headband",
+  "kind": "headwear",
+  "name": "Maid Lace Headband",
+  "description": "a frilled white lace maid headband",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "headwear",
+    "portfolio",
+    "hats"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

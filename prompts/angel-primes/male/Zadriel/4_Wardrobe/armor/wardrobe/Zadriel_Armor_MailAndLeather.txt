@@ -18,18 +18,13 @@ Skin: light olive-tan complexion, evenly toned.
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the cuirass is moulded over his chest and shoulders so the strong, defined shape of his torso reads through it, the waist is defined and the fit follows his athletic build.
 
 Wearing a short chain-mail shirt with silver leather shoulder guards, a studded leather belt and a split leather skirt, the arms bare.
-
 Arms: bare arms.
-
 Jewelry: a simple polished silver chain with a small pendant.
-
 Back: the back of the armor fully visible.
-
 Legs & feet: bare feet.
 
 Holding empty hands relaxed at the sides.
-
-Overall, a clean studio presentation of the mail and leather.
+Overall: a clean studio presentation of the mail and leather.
 
 Eyes: natural studio eyes.
 

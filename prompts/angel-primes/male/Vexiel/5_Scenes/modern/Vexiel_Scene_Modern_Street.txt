@@ -1,0 +1,31 @@
+=== Vexiel Nightshade · Scene: Modern Street (fun test) (group: Scene, complete from the A-pose) — Edit (img2img) ===
+Incoming image: an A-pose of Vexiel Nightshade (chosen hair). Apply the outfit and full scene together; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
+
+Environment: a busy modern city street in daylight, glass-fronted shops and parked cars along the pavement, pedestrians softly out of focus, natural overcast light.
+
+Setting: a real, contemporary location photographed on site - natural, believable lighting and modern surroundings, as a candid lifestyle photograph.
+
+Critical details - these must be clearly visible:
+Hair: dark green-black hair with a faint venom-green sheen.
+Eyes: acid yellow-green irises with faint violet striations and a blackened limbal ring.
+Skin: pale olive complexion with a cool undertone, evenly toned.
+
+Fit the outfit closely to the body in the incoming image, following his contour at the shoulders, chest, waist and legs unless this prompt says otherwise: the garment shows his broad shoulders, defined chest and trim waist through the cut of the fabric, as a well-tailored fitted garment on his body would.
+
+Wearing a long tan waxed-canvas trench coat with a wide collar, buckled shoulder tabs, and a tied waist belt, worn over a Venom Green dress shirt and dark trousers.
+
+A candid high-fashion editorial shot, relaxed casual stroll, soft natural movement. Light breeze. strolling casually, body relaxed and unposed, weight shifting naturally with each step. level, relaxed, facing forward. soft, easy gaze to camera. relaxed, natural smile. arms swinging loosely and naturally with the stroll.
+
+Soft overcast daylight only.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, blue eyes, brown eyes, grey eyes, hazel eyes, amber eyes, red eyes, bald, shaved head, thinning hair, pale skin, washed-out skin, ruddy skin, fantasy architecture, castle, medieval setting, magic effects, glowing effects, dragons, fantasy creatures, text, wording, watermark, logo.

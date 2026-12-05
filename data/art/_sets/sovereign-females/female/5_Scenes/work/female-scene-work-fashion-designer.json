@@ -1,0 +1,29 @@
+{
+  "artId": "female-scene-work-fashion-designer",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio Work: FashionDesigner",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/sets/jumpsuit.json",
+    "pose": "data/art/motion/standing/three-quarter-glamour.json",
+    "effects": "Design studio: the designer at work among dress forms and pinned sketches before the show.",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "background": "data/art/backgrounds/modern/work/fashion-design-atelier.json",
+    "realm": "data/art/realms/modern.json",
+    "holding": "data/art/wardrobe/props/modern/sketchbook-and-pencil.json",
+    "jewelry": "data/art/wardrobe/jewelry/rings/stacked-rings.json",
+    "legs_feet": "data/art/wardrobe/footwear/heels/accent-pointed-toe-heels.json",
+    "makeup": "data/art/cosmetics/makeup/editorial/coloured-liner-pop.json"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "output": "prompts/sovereign-females/Female/5_Scenes/work/Female_Scene_Work_FashionDesigner.txt",
+  "denoise": "~0.6-0.8",
+  "notes": "NOT canon. MODEL PORTFOLIO (work): a non-character story moment testing the identity in this look.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Jet Black",
+      "metal": "gold"
+    }
+  }
+}

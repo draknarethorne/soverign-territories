@@ -1,0 +1,9 @@
+{
+  "id": "female-edit-custom-full-camera",
+  "kind": "custom-policy",
+  "name": "Full Custom: camera",
+  "target": "camera",
+  "compatibleStages": ["edit", "alpha", "pose", "head", "hair", "motion", "armor", "clothing", "showcase", "scene", "polish", "final"],
+  "description": "Leave generous headroom and floor space so the full figure sits centered in a tall frame.",
+  "negatives": ["cropped feet"]
+}

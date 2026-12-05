@@ -1,0 +1,39 @@
+=== Drakniss Thorne - 0_Edit - Character Background Basic ===
+Incoming image: the user-selected source photo or selected generated image.
+Denoise ~0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Keep the original face, expression and makeup.
+
+Pose: Keep the same overall pose, body position and angle of the incoming image; adapt any visible hands as needed to remove held objects.
+
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
+Background: a plain neutral light-grey seamless studio backdrop
+Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+
+Edit the incoming image: Remove logos, icons and overlays. Remove props and accessories, including purses, cups, glasses and items held in the hands. Remove jewelry. Crop top and bottom borders that are not part of the background; extend the selected background as needed.
+
+Result:
+Hands free of held items; the person is free of purses, accessories and jewelry.
+
+Wearing: Keep the existing outfit, preserving its fabric, colors and coverage.
+
+Critical details - these must be clearly visible:
+Hair: pale luminous champagne-gold blonde hair, soft and sultry with a gentle radiant sheen, classic evenly woven bright sun-gold foil highlights running through the lengths, bright and luminous, with a polished glossy finish.
+Bust: very full, large and ample bust with a generous, softly rounded shape and a heavy natural swell, generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; pointed and perky nipples aroused; realistic skin texture and natural, anatomically accurate detail.
+Eyes: radiant topaz-gold irises with radiating solar champagne striations and a warm bronze limbal ring.
+Skin: warm radiant fair-golden tan complexion, evenly tanned.
+
+----------------------------------------------------------------
+negative prompt:
+
+colored studio backdrop, busy background,
+new or substituted props, cropped body, cropped feet, blurred,
+changed identity, altered facial features,
+changed clothing,
+extra people, extra limbs, extra digits, deformed hands, text, watermark,
+logo.

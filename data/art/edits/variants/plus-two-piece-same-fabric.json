@@ -1,0 +1,9 @@
+{
+  "id": "edit-variant-plus-two-piece-same-fabric",
+  "kind": "edit",
+  "name": "Variant push: two-piece swimsuit from the original fabric",
+  "compatibleStages": ["edit"],
+  "tags": ["variant", "outfit", "two-piece", "swimwear", "fabric"],
+  "description": "Turn the original outfit into a two-piece swimsuit version of itself: a fitted top and a matching bottom made from the same fabric, with the original outfit's colors, pattern, texture and trim, as if tailored from the original garment. Show only the two-piece swimsuit, with no sleeves, skirt, trousers or other remnants of the original outfit.",
+  "negatives": ["source outfit remnants", "different fabric"]
+}

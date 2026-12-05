@@ -1,15 +1,11 @@
-"""Find negations in positive prompts. An image model reads "do not recolour" as "recolour", "no squint" as squint, "not glowing" as glowing: say the positive instead.
+"""Report heuristic phrase matches in positive prompts for contextual review.
 
     python tools/art/negation_audit.py                 summary and the worst phrases, each with where its text comes from
-    python tools/art/negation_audit.py --check         exit 1 if any command or flip-risk phrase is left (for a pre-commit or CI step)
     python tools/art/negation_audit.py --review        also list the generic no/not/nothing/without phrases (information only)
     python tools/art/negation_audit.py --path "prompts/drakn-sisters/*"      only prompts under that pattern (* matches folders too)
     python tools/art/negation_audit.py --no-sources    skip the source lookup (faster)
 
-The rules are in data/art/_settings/negation-audit.json: `command` (do not, never ...), `flip` (qualifiers known to name the unwanted thing), `review` (everything else, counted only) and `allow`
-(paths where a negative is the only tool, with the reason). Only the positive part of a prompt is scanned: the text after `prompt:` and before `negative prompt:`; a negative belongs in the
-negative prompt (the Qwen workflows have one; FireRed does not) or, better, becomes a positive: "natural studio eyes" instead of "eyes, not glowing".
-Where a phrase comes from is found by looking its text up in data/ and tools/generators/, so the fix goes to the source and not to the generated prompt.
+The rules in data/art/_settings/negation-audit.json group possible command, flip-risk and other negation wording for review. They are heuristic observations, not pass/fail criteria: context and the requested image edit determine whether wording is useful. Only the positive part of each prompt is scanned, and source matches are suggestions for investigation.
 """
 import argparse
 import collections
@@ -102,7 +98,6 @@ def where_from(phrase, sources):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--check", action="store_true", help="exit 1 if a command or flip-risk phrase is left")
     ap.add_argument("--review", action="store_true", help="also list the generic no/not/nothing/without phrases")
     ap.add_argument("--path", default="prompts/*", help="only prompts matching this pattern (default all)")
     ap.add_argument("--no-sources", action="store_true", help="do not look up where each phrase comes from")
@@ -112,22 +107,17 @@ def main():
     found, allowed, scanned = scan(rules, args.path)
     sources = None if args.no_sources else source_files()
     print(f"{scanned} prompts scanned (positive part only)")
-    bad = 0
-    for kind, label in (("command", "COMMAND (do not / never ...): an instruction not to, read as an instruction to"), ("flip", "FLIP-RISK (qualifiers that name the unwanted thing)"), ("review", "REVIEW (any other negation; information only)")):
+    for kind, label in (("command", "COMMAND-LIKE PATTERNS (heuristic; context matters)"), ("flip", "POTENTIAL FLIP-RISK PATTERNS (heuristic; context matters)"), ("review", "REVIEW (generic patterns; information only)")):
         data = found[kind]
         total = sum(v[0] for v in data.values())
         files = len(set().union(*[v[1] for v in data.values()])) if data else 0
         print(f"\n{label}: {total} hits in {files} prompts" + (f"   [{allowed[kind]} more in allowlisted prompts]" if allowed[kind] else ""))
-        if kind != "review":
-            bad += total
         if kind == "review" and not args.review:
             continue
         for phrase, (n, fs) in sorted(data.items(), key=lambda kv: -kv[1][0])[:args.top if kind != "review" else 40]:
             src = "" if sources is None else "   <- " + "; ".join(where_from(phrase, sources))
             print(f"  {n:6}  {phrase}{src}")
-    if args.check:
-        print("\n" + ("FAILED: say it as a positive (see data/art/_settings/negation-audit.json)" if bad else "OK: no command or flip-risk negations"))
-        return 1 if bad else 0
+    print("\nAdvisory only: phrase-pattern matches do not pass or fail prompt generation.")
     return 0
 
 

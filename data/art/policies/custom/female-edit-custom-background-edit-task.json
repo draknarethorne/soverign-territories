@@ -1,0 +1,9 @@
+{
+  "id": "female-edit-custom-background-edit-task",
+  "kind": "custom-policy",
+  "name": "Background Custom: edit task",
+  "target": "edit_task",
+  "mode": "append",
+  "compatibleStages": ["edit"],
+  "description": "Keep the edges around the person clean against the selected backdrop."
+}

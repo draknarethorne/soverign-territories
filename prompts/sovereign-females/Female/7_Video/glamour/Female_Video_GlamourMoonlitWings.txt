@@ -1,0 +1,29 @@
+=== Alpha Female · Video: MoonlitWings (group: Video) — MiniMax H3 image-to-video ===
+Source image: Female_Qwen_Scene_Glamour_00001_.png
+Format: reel
+Length: 8
+
+----------------------------------------------------------------
+prompt:
+
+Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
+
+Scene: The first frame shows Alpha Female, wearing a floor-length Soft Pearl White evening gown in flowing satin, a deep V neckline, in an elegant moonlit castle terrace in a high-fantasy realm, soft silver moonlight washing over carved stone balustrades and ivy.
+
+Timeline:
+[0s-2.5s] Motion: Hundreds of fireflies lift out of the grass and drift in slow looping paths, pulsing warm gold against the dusk; at the same time, soft petals blow across the frame on a warm breeze, turning and catching the light as they pass.
+[2.5s-5.5s] Motion: Blending seamlessly out of the previous action, she draws a slow breath and unfurls her white wings to their full span, feathers catching the moonlight, as the gown and hair lift and settle around her.
+[5.5s-8s] Motion: As the previous motion settles, she folds the wings gently behind her shoulders and turns a soft, knowing look to the camera.
+
+World: The terrace glows under the moon: fireflies rise from the garden below, silver clouds slide across the moon and the evening gown ripples in the breeze.
+
+The camera slowly orbits a quarter turn around her, starting slightly to one side and finishing on the other, revealing the setting behind her; smooth and continuous, her full figure stays in frame.
+
+Audio: a slow, shimmering string melody and a soft night breeze; no speech
+
+Keep her face, hair, outfit, body proportions and the setting exactly as in the first frame; no new people, no cuts, smooth natural motion, no text, no subtitles, no logos.
+
+----------------------------------------------------------------
+negative prompt:
+
+cartoon, anime, painting, 3d render, plastic skin, morphing face, flicker

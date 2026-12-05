@@ -24,6 +24,7 @@ from jsonschema import Draft7Validator, validators
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "tools" / "generators"))
 import art_layout  # noqa: E402
+import gen_prompt  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/art"))
@@ -434,6 +435,14 @@ def check_animation_cards(report):
                 report.error(where, f"animation card is missing '{key}'")
         if d.get("animId") != f.stem:
             report.error(where, f"animId must equal the file name ({f.stem})")
+        if "output" in d:
+            report.error(where, "animation cards have no 'output': the folder and file name decide the prompt")
+        group, division, slug, dirs, _file = art_layout.split_under(f.relative_to(ROOT / "data/animation/_sets").parts)
+        if dirs[:1] != ["7_Video"] or not f.stem.startswith(slug + "-video-"):
+            report.error(where, f"animation card must sit at <slug>/7_Video/<family>/{slug}-video-<name>.json")
+        art_card = d.get("source", {}).get("artCard", "")
+        if art_card.startswith("data/art/_sets/") and art_layout.split_under(pathlib.PurePosixPath(art_card).parts[3:])[:3] != (group, division, slug):
+            report.error(where, f"source.artCard {art_card} belongs to another hero folder than {group}/{slug}")
         for key in ("heroArt", "look", "template"):
             if key in d:
                 exists(where, key, d[key])
@@ -441,6 +450,31 @@ def check_animation_cards(report):
             exists(where, "source.artCard", d["source"]["artCard"])
         if str(d.get("camera", "")).endswith(".json"):
             exists(where, "camera", d["camera"])
+        policies = d.get("customPolicies", {})
+        if not isinstance(policies, dict) or any(
+                not isinstance(k, str) or not re.fullmatch(r"[a-z][a-z0-9_]*", k)
+                or not isinstance(v, str) or not v for k, v in policies.items()):
+            report.error(where, "customPolicies must map lowercase targets to nonempty policy paths or literals")
+        else:
+            for target, ref in policies.items():
+                if ref.lower().endswith(".json"):
+                    exists(where, f"custom policy {target}", ref)
+                    if (ROOT / ref).is_file():
+                        piece = load(ROOT / ref)
+                        if piece.get("kind") != "custom-policy" or piece.get("target") != target or "video" not in piece.get("compatibleStages", []):
+                            report.error(where, f"custom policy {ref} must target {target} and support video")
+                        if piece.get("negatives"):
+                            report.error(where, f"custom policy {ref} has negatives, but MiniMax video has no negative prompt widget")
+        anchors = d.get("customAnchors", {})
+        if not isinstance(anchors, dict) or any(
+                not isinstance(k, str) or not re.fullmatch(r"[a-z][a-z0-9_]*", k)
+                or not isinstance(v, str) or not re.fullmatch(r"[a-z][a-z0-9_]*", v)
+                for k, v in anchors.items()):
+            report.error(where, "customAnchors must map lowercase targets to lowercase template tokens")
+        elif isinstance(policies, dict):
+            for target in anchors:
+                if target not in policies:
+                    report.error(where, f"customAnchors.{target} has no selected policy")
         if not d.get("actions"):
             report.error(where, "animation card needs at least one action")
         for item in d.get("actions", []):
@@ -453,8 +487,8 @@ def check_piece_refs(report):
     for f in rglob("data/art/**/backgrounds/**/*.json"):
         parts = f.relative_to(ROOT / "data/art").parts
         realm_dir = parts[parts.index("backgrounds") + 1]
-        if realm_dir not in ("fantasy", "modern", "studio") or len(parts) <= parts.index("backgrounds") + 2:
-            report.error(rel(f), "backgrounds must live under fantasy/, modern/ or studio/ (that folder is the realm)")
+        if realm_dir not in ("fantasy", "modern", "studio", "genre") or len(parts) <= parts.index("backgrounds") + 2:
+            report.error(rel(f), "backgrounds must live under fantasy/, modern/, studio/ or genre/ (that folder is the realm)")
     # Core wardrobe and theme pieces: the id is the path, so a move can never leave a stale id behind.
     for f in rglob("data/art/wardrobe/**/*.json") + rglob("data/art/themes/**/*.json") + rglob("data/art/cosmetics/**/*.json"):
         if f.name == "theme.json":
@@ -492,19 +526,30 @@ def check_piece_refs(report):
                     report.error(rel(f), f"includes {ref}, which includes it back")
         base = d.get("extends")
         if base:
-            chain, cur = [rel(f)], base
+            chain, cur, broken = [rel(f)], base, False
+            custom = d.get("kind") == "custom-policy"
             while cur:
                 if not (ROOT / cur).exists():
                     report.error(rel(f), f"extends {cur}, which does not exist")
+                    broken = True
                     break
                 if cur in chain:
                     report.error(rel(f), f"extends forms a cycle: {' -> '.join(chain + [cur])}")
+                    broken = True
                     break
                 chain.append(cur)
                 parent = load(ROOT / cur)
-                if parent.get("kind") != d.get("kind"):
+                # A custom policy may reuse any piece's description; custom_policy_problems rejects other content.
+                if parent.get("kind") != d.get("kind") and not custom:
                     report.error(rel(f), f"extends {cur} of kind {parent.get('kind')!r}, but this piece is kind {d.get('kind')!r}")
                 cur = parent.get("extends")
+            if custom and not broken:
+                try:
+                    problems = gen_prompt.custom_policy_problems(gen_prompt.load_piece(f))
+                except SystemExit as error:
+                    problems = [str(error)]
+                for problem in problems:
+                    report.error(rel(f), problem)
             texts, supplied, own = [], {}, {}
             for step in reversed(chain):
                 piece = d if step == chain[0] else load(ROOT / step)

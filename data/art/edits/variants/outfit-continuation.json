@@ -1,0 +1,9 @@
+{
+  "id": "edit-variant-outfit-continuation",
+  "kind": "edit",
+  "name": "Variant push: continue the outfit",
+  "compatibleStages": ["edit"],
+  "tags": ["variant", "wearing", "continuation"],
+  "description": "Continue the existing outfit into every newly revealed area with the same fabric, colors, pattern and cut, completing it as one coherent garment from neckline to hem and down to the shoes; do not add, remove or substitute garments.",
+  "negatives": ["changed clothing"]
+}

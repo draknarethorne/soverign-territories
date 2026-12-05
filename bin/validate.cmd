@@ -152,7 +152,7 @@ if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1
 )
-%PY% tools\art\negation_audit.py --no-sources --check
+%PY% tools\art\negation_audit.py --no-sources
 if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1

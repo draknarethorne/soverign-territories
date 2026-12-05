@@ -18,14 +18,11 @@ Skin: warm medium olive complexion, evenly toned.
 Fit the outfit closely to the body in the incoming image, following his contour at the shoulders, chest, waist and legs unless this prompt says otherwise: the garment shows his broad shoulders, defined chest and trim waist through the cut of the fabric, as a well-tailored fitted garment on his body would.
 
 Wearing a Storm Indigo linen tunic with silver knotwork embroidery at the neck and sleeves, a wool cloak with a silver triskele brooch, and wool breeches with leather belt.
-
 Arms: bare arms.
-
 Jewelry: a simple steel chain with a small pendant.
-
 Legs & feet: soft ankle-high Storm Indigo leather moor boots laced up the front with silver cord.
 
-Overall, a clean studio presentation of the celtic outfit.
+Overall: a clean studio presentation of the celtic outfit.
 
 Eyes: natural studio eyes.
 

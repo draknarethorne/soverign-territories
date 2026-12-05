@@ -1,0 +1,32 @@
+{
+  "artId": "elarion-edit-deluxe-custom",
+  "kind": "base-set",
+  "stage": "edit",
+  "heroArt": "data/art/heroes/angel-primes/male/elarion.json",
+  "template": "data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt",
+  "output": "prompts/angel-primes/male/Elarion/0_Edit/deluxe/Elarion_Edit_Deluxe_Custom.txt",
+  "denoise": "~1.0",
+  "edit_name": "Deluxe Custom",
+  "components": {
+    "edit_task": "data/art/edits/deluxe/task-seated.json",
+    "likeness": "data/art/reference/appearance/preserve-face-shape.json",
+    "view": "data/art/studio/views/body/deluxe-seated-upright.json",
+    "camera": "data/art/edits/policies/framing-full-length.json",
+    "background": "data/art/backgrounds/modern/bedroom-source-informed.json",
+    "lighting": "data/art/studio/lighting/source-informed-bedroom.json",
+    "photo_style": "data/art/studio/photography/beauty-85mm.json",
+    "result": "data/art/edits/deluxe/result-seated.json",
+    "wearing": "data/art/edits/deluxe/outfit-seated.json",
+    "custom_background": "data/art/policies/custom/edit-custom-deluxe-background.json",
+    "custom_edit_task": "data/art/policies/custom/edit-custom-deluxe-edit-task.json",
+    "custom_result": "data/art/policies/custom/edit-custom-deluxe-result.json",
+    "custom_wearing": "data/art/policies/custom/edit-custom-deluxe-wearing.json",
+    "body": "{{FIGURE}}"
+  },
+  "notes": "Scaffolded Edit recipe; visual acceptance remains open.",
+  "keyDetails": [
+    "hair",
+    "eyes",
+    "skin"
+  ]
+}

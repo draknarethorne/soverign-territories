@@ -1,0 +1,18 @@
+{
+  "artId": "female-alpha-heels-3qr",
+  "notes": "Relaxed three-quarter variant of data/art/_sets/sovereign-females/female/1_Alpha/3_Footwear/heels/female-alpha-heels.json.",
+  "poseSource": "data/art/_sets/sovereign-females/female/1_Alpha/3_Footwear/heels/female-alpha-heels.json",
+  "kind": "base-set",
+  "stage": "alpha",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "template": "data/art/_templates/heroes/1_Alpha/pose-female-human.txt",
+  "output": "prompts/sovereign-females/Female/1_Alpha/3_Footwear/heels/Female_Alpha_3_Heels_3QR.txt",
+  "denoise": "~0.5-0.7",
+  "components": {
+    "footwear": "data/art/wardrobe/footwear/heels/matching-open-toed-heels.json",
+    "view": "data/art/studio/views/body/relaxed-three-quarter.json",
+    "background": "data/art/backgrounds/studio/light-grey-seamless.json",
+    "lighting": "data/art/studio/lighting/neutral-frontal.json",
+    "camera": "data/art/edits/policies/framing-full-length.json"
+  }
+}

@@ -8,9 +8,13 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
 
+Environment: an old theatre stage with a worn velvet curtain half drawn, footlights glowing and rows of empty red seats fading into the dark.
+
+Setting: a grounded, cinematic volcanic badland photographed on location like a feature-film still - black basalt and cinder, steam vents, drifting ash and smoke, dark stone forge villages, a low red sun through haze and the orange glow of lava at dusk; any magic is a flicker of ember light.
+
 Critical details - these must be clearly visible:
 Hair: vivid copper-red hair, warm and glossy, a smooth ombré gradient, the base colour at the roots melting gradually into warm burnished gold through the lower lengths and ends.
-Bust: very full, generous bust, firm and lifted with a deep rounded curve, generous natural detail, pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Bust: enlarged and very full, generous bust, firm and lifted with a deep rounded curve, generous natural detail, pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; pointy nipples; realistic skin texture and natural, anatomically accurate detail.
 Eyes: molten amber irises with radiating crimson striations and a dark charcoal limbal ring.
 Skin: warm sun-bronzed olive tan complexion, evenly tanned.
 
@@ -28,10 +32,6 @@ She stands at ease in her usual place, one hand resting on something familiar, a
 Dancing flame, embers and sparks gather faintly around her and fiery orange-gold light stays low and warm.
 
 Eyes: natural molten amber irises, exactly as in the incoming image, calm and clear with crisp catchlights.
-
-Environment: an old theatre stage with a worn velvet curtain half drawn, footlights glowing and rows of empty red seats fading into the dark.
-
-Setting: a grounded, cinematic volcanic badland photographed on location like a feature-film still - black basalt and cinder, steam vents, drifting ash and smoke, dark stone forge villages, a low red sun through haze and the orange glow of lava at dusk; any magic is a flicker of ember light.
 
 ----------------------------------------------------------------
 negative prompt:

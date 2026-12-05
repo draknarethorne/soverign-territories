@@ -1,0 +1,28 @@
+{
+  "artId": "female-scene-life-graduation",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio Life: Graduation",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/robes/graduation-gown.json",
+    "pose": "data/art/motion/standing/hand-on-hip-power.json",
+    "effects": "Graduation day: proud and beaming on the campus lawn, caps flying in the air behind her.",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "background": "data/art/backgrounds/modern/events/graduation-campus-lawn.json",
+    "realm": "data/art/realms/modern.json",
+    "holding": "a rolled diploma tied with a ribbon",
+    "jewelry": "data/art/wardrobe/jewelry/necklaces/pendant-necklace.json",
+    "legs_feet": "data/art/wardrobe/footwear/flats/ballet-flats.json"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "output": "prompts/sovereign-females/Female/5_Scenes/life/Female_Scene_Life_Graduation.txt",
+  "denoise": "~0.6-0.8",
+  "notes": "NOT canon. MODEL PORTFOLIO (life): a non-character shoot testing the identity in this look.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Navy Blue",
+      "metal": "gold"
+    }
+  }
+}

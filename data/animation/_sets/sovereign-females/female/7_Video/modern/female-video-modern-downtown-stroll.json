@@ -1,0 +1,31 @@
+{
+  "animId": "female-video-modern-downtown-stroll",
+  "kind": "animation",
+  "name": "CandidMoment",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "source": {
+    "artCard": "data/art/_sets/sovereign-females/female/5_Scenes/modern/female-scene-modern-downtown-stroll.json",
+    "image": "Female_Qwen_Scene_Modern_DowntownStroll_00001_.png"
+  },
+  "look": "data/animation/looks/cinematic-photoreal.json",
+  "camera": "data/animation/cameras/follow-pan.json",
+  "audio": "an easy city-pop beat with distant traffic; no speech",
+  "world": "The setting is alive around {{him}}: a soft breeze moves {{her}} hair and clothing and natural light shifts over the scene.",
+  "actions": [
+    {
+      "motion": "data/animation/motions/body/runway-walk.json",
+      "transition": "flow",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/birds-cross.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/candid/hair-toss.json",
+      "transition": "settle"
+    }
+  ],
+  "template": "data/animation/_templates/video-minimax.txt",
+  "notes": "Model Portfolio scene in motion, built only from reusable pieces; not canon."
+}

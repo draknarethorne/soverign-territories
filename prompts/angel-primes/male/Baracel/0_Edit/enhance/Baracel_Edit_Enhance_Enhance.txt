@@ -1,0 +1,40 @@
+=== Baracel Stonehaven - 0_Edit - Enhance Enhance ===
+Incoming image: the user-selected source photo or selected generated image.
+Denoise ~1.0.
+
+----------------------------------------------------------------
+prompt:
+
+Keep the original face, expression and makeup.
+
+Pose: Keep the existing pose, hand positions and camera angle unchanged.
+
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
+Background: Keep the original scenery detailed and clear.
+Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+
+Camera: Expand the canvas outward to reveal the complete figure and feet. Preserve the incoming camera angle and the subject's overall posture; newly visible areas are synthesized to continue the existing composition.
+
+Edit the incoming image: Extend the incoming image and scenery as needed while continuing the visible pose and camera angle. Adapt the outfit using the selected wardrobe direction.
+
+Result:
+A complete photographic view of the same person, with visible details and surroundings continued naturally into the extended image.
+
+Wearing: Adapt the incoming outfit to a contoured, fitted silhouette. Preserve the incoming outfit's fabric or material as well. Use its visible colors, pattern, texture and trim as if tailoring from the original garment. If only a little fabric is visible, use its color as a cue; if none is visible, choose a suitable fabric and color.
+
+Critical details - these must be clearly visible:
+Hair: dark brown hair with faint copper lights.
+Eyes: deep brown irises with faint amber striations and a dark iron limbal ring.
+Skin: deep warm brown complexion with a golden undertone, evenly toned.
+Body: stocky, thick-set, immovably strong build; deep, thick, powerful chest; thick, strong arms; solid, thick waist; short, thick, powerful legs
+
+----------------------------------------------------------------
+negative prompt:
+
+changed pose, changed camera angle,
+changed background,
+changed identity, altered facial features,
+extra people, extra limbs, extra digits, deformed hands, text, watermark,
+logo.

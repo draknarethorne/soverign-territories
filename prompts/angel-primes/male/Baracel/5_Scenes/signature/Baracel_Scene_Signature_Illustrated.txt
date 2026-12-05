@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
 
+Environment: an elemental earth realm: huge floating boulders and crystal clusters over a canyon of ochre rock, glowing seams of ore and drifting dust in amber light.
+
+Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
+
 Critical details - these must be clearly visible:
 Hair: dark brown hair with faint copper lights.
 Eyes: deep brown irises with faint amber striations and a dark iron limbal ring.
@@ -30,10 +34,6 @@ Loose stones and golden dust drift upward around the feet, warm amber gold light
 Eyes: irises softly aglow with amber gold light, brightest near the pupil and fading to the natural deep brown irises at the rim, iris detail still visible, a gentle amber gold catchlight.
 
 Companion: an ancient tortoise with a huge moss-covered shell studded with small glowing crystals and slow, wise eyes, plodding at his side, its shell as high as his knee.
-
-Environment: an elemental earth realm: huge floating boulders and crystal clusters over a canyon of ochre rock, glowing seams of ore and drifting dust in amber light.
-
-Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
 
 ----------------------------------------------------------------
 negative prompt:

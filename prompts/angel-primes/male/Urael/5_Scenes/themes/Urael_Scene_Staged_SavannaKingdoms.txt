@@ -7,6 +7,10 @@ prompt:
 
 Preserve the subject from the reference image exactly - facial likeness and bone structure, body shape and proportions, hairstyle and hair colour, makeup, outfit, and any held item. Keep all of these exactly as in the reference image.
 
+Environment: a vast golden-grass savanna at sunset with giant baobab trees, a distant herd and drifting dust, a huge orange sun low on the horizon and a rocky kopje.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
 Critical details - these must be clearly visible:
 Eyes: molten orange-amber irises with faint ember striations and a dark charcoal limbal ring.
 Skin: deep bronzed warm complexion, evenly toned.
@@ -17,9 +21,6 @@ A drift of dancing flame, embers and sparks circles him, molten orange light gli
 
 Eyes: irises softly aglow with molten orange light, brightest near the pupil and fading to the natural molten orange-amber irises at the rim, iris detail still visible, a gentle molten orange catchlight.
 
-Environment: a vast golden-grass savanna at sunset with giant baobab trees, a distant herd and drifting dust, a huge orange sun low on the horizon and a rocky kopje.
-
-Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
 A light breeze moves the clothing and a few strands of hair.
 
 Palette: Crimson dominant, with iron accents; all glow is molten orange.

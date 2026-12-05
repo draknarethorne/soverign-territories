@@ -1,0 +1,41 @@
+=== Seraphine Solspire - 0_Edit - Cleanup Enhance ===
+Incoming image: the user-selected source photo or selected generated image.
+Denoise ~0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Keep the original face, expression and makeup.
+
+Pose: Keep the same overall pose, body position and angle of the incoming image; adapt any visible hands as needed to remove held objects.
+
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
+Background: Keep the original scenery detailed and clear.
+Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+
+Camera: Pull the camera back to reveal the complete figure, retaining the same pose and extending the legs to show the feet. Frame the surrounding scene as a wide environmental film still.
+
+Edit the incoming image: Remove logos, icons and overlays. Remove props and non-jewelry accessories such as purses, cups and glasses, including items held in the hands. Crop top and bottom borders that are not part of the background; extend the existing scenery as needed.
+
+Result:
+Hands free of held items; the person is free of purses and non-jewelry accessories. Retain existing jewelry.
+
+Wearing: Continue the existing outfit into every newly revealed area with the same fabric, colors, pattern and cut, completing it as one coherent garment from neckline to hem and down to the shoes; do not add, remove or substitute garments.
+
+Critical details - these must be clearly visible:
+Hair: soft rose-gold blonde hair, silky and luminous with a gentle dawn sheen.
+Eyes: pale sky-blue irises with radiating dawn-gold striations and a soft rose-gold limbal ring.
+Skin: fair porcelain complexion with a warm rosy undertone, evenly toned and luminous.
+Body: tall, graceful, elegant build; long-limbed with a regal bearing; slim, softly defined waist; gently full, firm, perfect pointed nipples, high and softly rounded bust with an elegant, symmetrical shape and small refined natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail; long, slender, graceful arms; shapely feminine hips, gently curved; pelvic area has proper shadowing and shading, detailed anatomy; very long, slender legs with a graceful line
+
+----------------------------------------------------------------
+negative prompt:
+
+changed background,
+new or substituted props, cropped body, cropped feet, blurred,
+changed identity, altered facial features,
+changed clothing,
+extra people, extra limbs, extra digits, deformed hands, text, watermark,
+logo.

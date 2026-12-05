@@ -1,0 +1,28 @@
+=== Alpha Female · Video: CandidMoment (group: Video) — MiniMax H3 image-to-video ===
+Source image: Female_Qwen_Scene_Nightlife_CandlelitDinner_00001_.png
+Format: reel
+Length: 5
+
+----------------------------------------------------------------
+prompt:
+
+Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
+
+Scene: The first frame shows Alpha Female, wearing a fitted Wine Red little cocktail dress with a low square neckline, thin straps and a hem above the knee, in an intimate fine-dining restaurant at night, a white-clothed table for two with candles, crystal glasses and plated desserts.
+
+Timeline:
+[0s-3s] Motion: She holds the pose for a heartbeat, then breaks into a real, delighted laugh, shoulders loosening, hair swaying, relaxing out of the pose as if the photo has just been taken, and glances back at the camera; at the same time, every candle and lantern in the setting flickers and swells, throwing warm shifting light and soft shadows across the scene.
+[3s-5s] Motion: As the previous motion settles, she raises her glass toward the camera in a toast and smiles.
+
+World: The night is alive around her: warm light flickers, the room glows and her hair and dress move softly.
+
+The camera starts wide on her full figure and pushes slowly in while drifting gently with her motion; smooth and continuous, no cuts.
+
+Audio: a soft jazz trio and quiet restaurant murmur; no speech
+
+Keep her face, hair, outfit, body proportions and the setting exactly as in the first frame; no new people, no cuts, smooth natural motion, no text, no subtitles, no logos.
+
+----------------------------------------------------------------
+negative prompt:
+
+cartoon, anime, painting, 3d render, plastic skin, morphing face, flicker

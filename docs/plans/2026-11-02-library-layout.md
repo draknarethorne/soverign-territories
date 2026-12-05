@@ -344,11 +344,10 @@ independent engines merely to draw this chart.
   read-only likeness comparison remains possible; generated images may be
   selected from other tiers, including after Gallery pullback. Photo studios
   and ComfyUI workspaces are distinct; generated-image ownership and other
-  pullback semantics remain open. Existing
-  [workspace P19/P20](2026-10-22-manual-prompts-to-art-library.md#nov-5-1635-bounded-workspace-decisions-before-implementation)
-  and [reference-rendering R44](2026-10-25-reference-rendering.md) own
-  workspace mapping, source binding and deployment; their remaining gates
-  still apply. The generic Females reference pilot is bounded, not a
+  pullback semantics remain open. The
+  [source-driven art pipeline plan](2026-12-03-source-driven-art-pipeline.md) owns
+  workspace mapping, source binding and deployment (WFP2-WFP6, formerly
+  P19/P20) and on-demand rendering (WFP8, formerly R44); its gates apply. The generic Females reference pilot is bounded, not a
   complete arbitrary-image runner.
 
 ### Named-intake clarification: original-name recovery
@@ -659,7 +658,7 @@ identity evidence or automatic Gallery-original acceptance; define review, dupli
 rejection, retention and recovery behavior first. Coordinate this later work
 with P12 and R44 for generated-output and workflow routing, I21/I23 for
 version lineage, and L12/L19 for Gallery and Intake navigation. In
-particular, the current [R44 output decision](2026-10-25-reference-rendering.md#oct-27-category-aligned-workflows-and-source-faithful-recipes)
+particular, the current [R44 output decision](_archive/superseded-prompts/2026-10-25-reference-rendering.md#oct-27-category-aligned-workflows-and-source-faithful-recipes)
 keeps pulled renders in a separate synthetic-results area, outside identity
 folders and likeness intake. The user's integrated-Gallery direction needs
 to reconcile with that boundary: per-person physical Generated storage

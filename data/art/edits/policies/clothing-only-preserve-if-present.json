@@ -1,0 +1,9 @@
+{
+  "id": "edit-policy-clothing-only-preserve-if-present",
+  "kind": "edit",
+  "name": "Preserve incoming clothing if present, excluding accessories",
+  "compatibleStages": ["edit", "alpha"],
+  "tags": ["reference", "preserve-source"],
+  "description": "Remove all existing clothing from subject.  Wearing nothing but bare skin properly detailed with natural, realistic anatomy.",
+  "negatives": ["changed clothing", "added clothing"]
+}

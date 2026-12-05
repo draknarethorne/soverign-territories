@@ -1,0 +1,29 @@
+{
+  "artId": "female-showcase-photo-overwater-villa",
+  "kind": "base-set",
+  "stage": "showcase",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio: OverwaterVilla",
+  "components": {
+    "wearing": "data/art/wardrobe/swimwear/one-piece/cutout-monokini.json",
+    "pose": "data/art/motion/photo/poolside-lounge.json",
+    "background": "data/art/backgrounds/modern/coast/maldives-overwater-villa.json",
+    "framing": "data/art/studio/shots/full-length.json",
+    "realm": "data/art/realms/modern.json",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "jewelry": "data/art/wardrobe/jewelry/necklaces/lariat-y-necklace.json",
+    "makeup": "data/art/cosmetics/makeup/natural/glass-skin-glow.json",
+    "footwear": "data/art/wardrobe/footwear/barefoot/barefoot.json",
+    "sheen": "data/art/wardrobe/finishes/satin.json"
+  },
+  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-photo-human.txt",
+  "denoise": "~0.6-0.8",
+  "output": "prompts/sovereign-females/Female/4_Wardrobe/showcase/photo/travel/Female_Showcase_Photo_OverwaterVilla.txt",
+  "notes": "MODEL PORTFOLIO (travel): a posed outfit check in a real location to test the identity; not a character.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Coral Red",
+      "metal": "gold"
+    }
+  }
+}

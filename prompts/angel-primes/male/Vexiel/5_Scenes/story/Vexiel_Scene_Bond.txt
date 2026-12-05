@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
 
+Environment: a fetid fen grotto of twisted roots and still black water, glowing toxic mushrooms and drifting marsh lights, low creeping mist.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
 Critical details - these must be clearly visible:
 Hair: dark green-black hair with a faint venom-green sheen.
 Eyes: acid yellow-green irises with faint violet striations and a blackened limbal ring.
@@ -28,10 +32,6 @@ A thread of acid green light runs from his hand to his companion where they touc
 Eyes: the natural acid yellow-green irises kept intact, with a faint acid green glow just kindling around the inner rim of each iris, pupils clear and dark, subtle and understated.
 
 Companion: a cat-sized scorpion with glossy violet-black armoured plates, a raised tail and a green venom-glow at the stinger, on a rock at his feet, tail raised and venom-tip glowing.
-
-Environment: a fetid fen grotto of twisted roots and still black water, glowing toxic mushrooms and drifting marsh lights, low creeping mist.
-
-Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
 
 ----------------------------------------------------------------
 negative prompt:

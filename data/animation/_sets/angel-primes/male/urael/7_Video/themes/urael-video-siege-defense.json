@@ -1,0 +1,39 @@
+{
+  "animId": "urael-video-siege-defense",
+  "kind": "animation",
+  "name": "SiegeDefenseMotion",
+  "heroArt": "data/art/heroes/angel-primes/male/urael.json",
+  "source": {
+    "artCard": "data/art/_sets/angel-primes/male/urael/5_Scenes/themes/urael-scene-siege-defense.json",
+    "image": "Urael_Qwen_Scene_SiegeDefense_00001_.png"
+  },
+  "look": "data/animation/looks/card-art.json",
+  "world": "The setting is alive around {{him}}: light shifts through the air and {{her}} hair and clothing move with every gesture.",
+  "actions": [
+    {
+      "motion": "data/animation/motions/ambient/embers-rise.json",
+      "seconds": 2.5,
+      "transition": "flow",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/banners-ripple.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/elements/fire-surges.json",
+      "transition": "blend",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/sparkles-shimmer.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/ambient/clouds-race.json",
+      "transition": "settle"
+    }
+  ],
+  "template": "data/animation/_templates/video-minimax.txt",
+  "notes": "Scene in motion, built only from reusable pieces: a scene motion, the hero's element and ambient world effects."
+}

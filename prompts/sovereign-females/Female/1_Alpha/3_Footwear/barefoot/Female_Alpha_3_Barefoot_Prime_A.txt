@@ -1,0 +1,34 @@
+=== Alpha Female - 1_Alpha / 3_Footwear - Barefoot Prime-input - A-pose ===
+Incoming image: a selected source photo or generated image. Denoise ~0.5-0.7.
+
+----------------------------------------------------------------
+prompt:
+
+Pose: Standing A-pose, upright with feet apart and arms relaxed slightly away from the sides, open hands, level head facing the camera squarely and relaxed square shoulders; replace the incoming pose.
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
+Show the complete figure from head to feet, adjusting the feet as needed for the selected footwear.
+
+Background and lighting: Use the selected background and lighting.
+
+Edit the incoming image: Replace the footwear with the selected result and adopt the selected pose.
+Footwear: bare feet planted flat on the floor, slightly apart with the toes pointing forward, natural relaxed toes
+
+Result: Preserve the person's recognizable face, body proportions, hair, eye
+and skin colors, expression, makeup, clothing and accessories. Keep the
+same setting, while adopting the selected pose.
+
+Background: a plain neutral light-grey seamless studio backdrop
+Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+Camera: Show the complete person from head to both feet with comfortable space around the silhouette. Keep the camera level and proportions natural.
+
+----------------------------------------------------------------
+negative prompt:
+
+shoes, heels, high heels, sandals, boots, footwear, socks, stockings,
+seated pose, cropped feet,
+colored studio backdrop, busy background,
+cropped head, cropped hands, foreshortened legs,
+changed identity, changed outfit, changed hairstyle, extra people, extra
+limbs, extra feet, duplicate footwear, deformed hands, text, watermark, logo.

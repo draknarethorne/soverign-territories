@@ -1,0 +1,35 @@
+=== Draknara Thorne · Alpha 2 Bare: Bare edit: celestial skin armor (group: Alpha, edit step on the selected Prime) — Edit (img2img) ===
+Incoming image: a selected source photo or generated image of Draknara Thorne. This pass removes clothing, applies her individual build and sets her likeness (hair, eyes, skin, bust) for every later stage. Feed the result to Barefoot, Heels and the armor and showcase stages. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
+Edit the incoming image: remove all clothing, swimwear, straps, strings, jewelry and shoes from the subject.
+
+Result: she is wearing only celestial skin armor, thin antique bronze metallic designs in her Deep Burnt Sienna colour scheme with fine antique bronze edge lines, formed directly onto the skin as if the metal had been bound to the body by a magical spell, slightly raised and form-fitting so the contour of the body shows through; every design is open filigree with bare skin visible between its lines, every one a light, airy tracery; Breasts: on each breast one delicate design in the form of a round carved totem-face disc with a spiral border, made of fine curving lines and swirls with carved spirals and tiny turquoise inlays, about 3 cm (one and a quarter inches) across, centred on the breast, with one tiny turquoise accent at its centre; Pelvic area: one small, form-fitting design in the form of a small mountain-peak chevron, following the contour of the pelvic area, with its fine lines curving beneath the body and continuing as a narrow design over the lower back, so the rear is mostly bare skin and modestly covered; Everywhere else: the skin outside these three designs is natural skin, matte, keeping her natural skin tone (deep sun-weathered terracotta tan complexion, evenly tanned), including the face, neck, shoulders, arms, back, stomach, hips, thighs, legs, hands and bare feet; only the two breast designs and the one pelvic design carry any metal; the natural shape, fullness and cleavage of the bust stay clearly visible, with natural anatomy and realistic skin texture
+
+Critical details - these must be clearly visible:
+Hair: medium bronze-brown hair, rich and warm, fine, sun-kissed warm caramel babylights woven softly through the mid-lengths and ends for a natural lived-in shimmer.
+Bust: extremely full, pointy nipples, noticeably enlarged bust with a high, youthful, perky lift - firm and upright, small refined natural detail, lifted and pressed toward the centre line; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Eyes: rich malachite-hazel irises with radiating terracotta striations and a dark umber limbal ring.
+Skin: deep sun-weathered terracotta tan complexion, evenly tanned.
+
+Body: shape the figure to this individual build, keeping her height and facial identity: lithe yet taut athletic build; slender, long-limbed, functionally fit with subtle warrior muscle tone; flat, firm midriff with subtle abdominal tone; faint vertical linea alba and soft oblique contours; tight waist tapering cleanly into the hips; slender, lightly defined arms; faint deltoid contours and lean, toned forearms; shapely feminine hips, gently curved; pelvic area has proper shadowing and shading, detailed anatomy; very long, lean athletic legs; subtly toned thighs and slender calves with graceful definition.
+
+Pose: Standing A-pose, upright with feet apart and arms relaxed slightly away from the sides, open hands, level head facing the camera squarely and relaxed square shoulders; replace the incoming pose.
+Background: a plain neutral light-grey seamless studio backdrop
+Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+Camera: Show the complete person from head to both feet with comfortable space around the silhouette. Keep the camera level and proportions natural.
+
+Keep the face, hairstyle, expression, makeup as in the incoming image. Show the complete figure from head to feet; where the Critical details above differ from the incoming image, the Critical details win.
+
+----------------------------------------------------------------
+negative prompt:
+
+seated pose, cropped feet,
+colored studio backdrop, busy background,
+cropped head, cropped hands, foreshortened legs,
+anklets, armor plates, bikini, body covered in metal, body paint over the whole body, bra, bracelets, bump on the pelvic area, chains, coloured skin, cups, full coverage, full-body suit, gold skin, hanging plates, large plates, metal on the shoulders, metallic skin, painted arms, painted legs, painted skin, painted stomach, plates, playing card, raised bump, shoes, silver skin, square patch, straps, strings, tinted skin, extra people, extra limbs, extra digits, deformed hands, changed face, all-over blonde hair, fully dyed hair, blue eyes, brown eyes, grey eyes, red eyes, violet eyes, flat chest, small bust, narrow bust, flattened breasts, drooping breasts, sagging bust, low-hanging breasts, wide-set breasts, wide cleavage gap, reduced bust size, breasts spread apart, separated breasts, gap between breasts, widely spaced bikini cups, pale skin, fair skin, washed-out skin, text, watermark, logo.

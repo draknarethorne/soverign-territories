@@ -1,0 +1,28 @@
+{
+  "artId": "female-scene-world-taj-mahal",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio World: TajMahal",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/gowns/sheer-overlay-gown.json",
+    "pose": "data/art/motion/romantic/hand-to-collarbone.json",
+    "effects": "At the Taj Mahal: a quiet sunrise moment beside the reflecting pool, the marble glowing soft pink.",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "background": "data/art/backgrounds/modern/landmarks/taj-mahal-reflecting-pool.json",
+    "realm": "data/art/realms/modern.json",
+    "jewelry": "data/art/wardrobe/jewelry/sets/statement-gem-set.json",
+    "legs_feet": "data/art/wardrobe/footwear/sandals/jeweled-sandals.json",
+    "makeup": "data/art/cosmetics/makeup/dramatic/gem-accent-eye.json"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "output": "prompts/sovereign-females/Female/5_Scenes/world/Female_Scene_World_TajMahal.txt",
+  "denoise": "~0.6-0.8",
+  "notes": "NOT canon. MODEL PORTFOLIO (world): a non-character story moment testing the identity in this look.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Saffron Gold",
+      "metal": "gold"
+    }
+  }
+}

@@ -3,7 +3,7 @@
   "kind": "motion",
   "name": "Water swirls",
   "seconds": 2.5,
-  "beat": "Ribbons of water rise and swirl around {{her}} in slow spirals, droplets hanging in the air and catching the light.",
+  "beat": "Ribbons of water rise and swirl around {{him}} in slow spirals, droplets hanging in the air and catching the light.",
   "audio": "flowing water and soft chimes",
   "tags": [
     "element",

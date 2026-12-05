@@ -1,0 +1,26 @@
+{
+  "artId": "female-scene-genre-alien-world",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio Genre: AlienWorld",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/sets/spandex-bodysuit.json",
+    "pose": "data/art/motion/standing/side-profile-elegant.json",
+    "effects": "Science-fiction film still: an explorer on an alien world, twin suns rim-lighting her silhouette.",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "background": "data/art/backgrounds/genre/space/alien-planet-twin-suns.json",
+    "realm": "data/art/realms/genre.json",
+    "legs_feet": "data/art/wardrobe/footwear/boots/thigh-high-boots.json",
+    "jewelry": "data/art/wardrobe/jewelry/necklaces/body-chain.json"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "output": "prompts/sovereign-females/Female/5_Scenes/genre/Female_Scene_Genre_AlienWorld.txt",
+  "denoise": "~0.6-0.8",
+  "notes": "NOT canon. MODEL PORTFOLIO (genre): a non-character shoot testing the identity in this look.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Liquid Silver"
+    }
+  }
+}

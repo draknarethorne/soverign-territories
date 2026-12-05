@@ -1,0 +1,12 @@
+{
+  "id": "motions/ambient/camera-flashes",
+  "kind": "motion",
+  "name": "Camera flashes",
+  "seconds": 2,
+  "beat": "Camera flashes pop and sparkle along both sides of the frame.",
+  "audio": "the rapid click of camera shutters",
+  "tags": [
+    "ambient",
+    "portfolio"
+  ]
+}

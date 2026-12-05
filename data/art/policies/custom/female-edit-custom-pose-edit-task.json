@@ -1,0 +1,9 @@
+{
+  "id": "female-edit-custom-pose-edit-task",
+  "kind": "custom-policy",
+  "name": "Pose Custom: edit task",
+  "target": "edit_task",
+  "mode": "append",
+  "compatibleStages": ["edit"],
+  "description": "Keep the selected pose comfortable and naturally balanced."
+}

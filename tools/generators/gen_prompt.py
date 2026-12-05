@@ -13,13 +13,13 @@ Usage:
     python tools/generators/gen_prompt.py --group drakn-sisters --slug drakness
     python tools/generators/gen_prompt.py --group drakn-sisters --slug drakness --stage hair
     python tools/generators/gen_prompt.py --group drakn-sisters --slug drakness --stage hair --family down
-    python tools/generators/gen_prompt.py --cleanup                         # PREVIEW orphaned .txt output (safe)
-    python tools/generators/gen_prompt.py --cleanup --yes                   # actually delete them
+    python tools/generators/gen_prompt.py --cleanup                         # regenerate prompts, then preview orphan deletion
+    python tools/generators/gen_prompt.py --cleanup --yes                   # regenerate prompts, then delete orphans
 Filters compose (all default to "any"); omitting all of them generates every card under
-data/art/_sets/. --cleanup is a two-phase plan/apply, like `terraform plan`/`apply`: alone it
-only lists prompts/<group>/ .txt files that no longer match a current card's output (e.g.
-leftovers from a renamed artId) -- add --yes to actually delete them. Scoped to groups touched
-this run; never touches prompts/_archive/.
+data/art/_sets/. After regenerating the selected prompts, --cleanup lists .txt files
+that no longer match a current card's output; add --yes to actually delete them.
+Cleanup is scoped to directories touched by the run, skips prompts/_archive/, and
+does not run if generation fails. Successful writes before an error remain in place.
 """
 import argparse
 import json
@@ -29,6 +29,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import art_layout  # noqa: E402
+import reference_prompt_bindings  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
@@ -218,7 +219,7 @@ def resolve_hairstyle(pal):
     if "hairStyleComponent" in pal:
         component = load_json(ROOT / pal["hairStyleComponent"])
         return component["a_pose_style"]
-    return pal["hairStyle"]
+    return pal.get("hairStyle") or "keep the incoming hairstyle, length and texture"
 
 
 def resolve_breeze(pal):
@@ -281,7 +282,7 @@ SLOT_DEFAULTS = {
     "sheen": {
         "pose": {"female": "data/art/wardrobe/finishes/satin.json"},
     },
-    # The first-shot experiments (1_Alpha/1b_Experiments): what the first image wears. base_layer is the neutral skin-tone layer, bare_base the bare look (the bare-skin study).
+    # First-shot base variants in 2_Bare still start from the original photo.
     # A hero can carry her own (art.defaultBaseLayer, art.defaultBareBase); a card's components.<slot> wins over both.
     "base_layer": {
         "alpha": {"female": "data/art/wardrobe/swimwear/base/skin-tone-base-layer.json"},
@@ -296,6 +297,7 @@ SLOT_DEFAULTS = {
 
 
 BAREFOOT_A_POSE = "data/art/wardrobe/footwear/barefoot/barefoot-a-pose.json"
+BAREFOOT_FLEXIBLE = "data/art/wardrobe/footwear/barefoot/barefoot-flexible.json"
 
 # The alpha stage (the hero's creation chain) uses the same slot defaults as the pose stage.
 for _entry in SLOT_DEFAULTS.values():
@@ -335,21 +337,32 @@ def face_style(female, eyeshadow, blush, brow=None):
 # Details a stage can call out up front in one Critical details block; the later lines then do not repeat them.
 # A card picks its own with "keyDetails"; a template without a card choice uses its default here (none = no block).
 # "bust" is the shared enlarging line (phrases.json bustKey); "ownBust" is the hero's own physique bust line.
-KEY_LABELS = {"hair": "Hair", "bust": "Bust", "ownBust": "Bust", "eyes": "Eyes", "skin": "Skin", "legs": "Legs"}
+KEY_LABELS = {"hair": "Hair", "bust": "Bust", "ownBust": "Bust", "chest": "Chest", "eyes": "Eyes", "skin": "Skin", "legs": "Legs"}
+DENOISE_HINT_DEFAULTS = {
+    "data/art/_templates/heroes/2_Studies/pose-view-human.txt": "~0.8-0.9",
+    "data/art/_templates/heroes/2_Studies/hair-human.txt": "~0.7-0.8",
+    "data/art/_templates/heroes/2_Studies/head-human.txt": "~0.7-0.8",
+    "data/art/_templates/heroes/4_Wardrobe/armor-human.txt": "~0.8-0.9",
+    "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt": "~0.8-0.9",
+    "data/art/_templates/heroes/5_Scenes/scene-glamour-human.txt": "~0.8-0.9",
+    "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt": "~0.8-0.9",
+    "data/art/_templates/heroes/2_Studies/motion-human.txt": "~0.85-0.95",
+}
 TEMPLATE_KEY_DEFAULTS = {
     "pose-female-human.txt": ["hair", "bust", "eyes", "skin", "legs"],
     "bare-human.txt": ["hair", "ownBust", "eyes", "skin"],  # the Bare step re-asserts the likeness; the rest of the build is the Body line
     "celestial-experiment-human.txt": ["hair", "ownBust", "eyes", "skin"],
     "bare-male-human.txt": ["hair", "eyes", "skin"],
-    # the first-shot experiments (1_Alpha/1b_Experiments): the bare base states her own bust at once, the neutral base is the slender standard figure like the Prime
-    "base-bare-human.txt": ["hair", "ownBust", "eyes", "skin"],
-    "base-neutral-human.txt": ["hair", "bust", "eyes", "skin", "legs"],
+    # The first-shot base variants retain their distinct figure profiles.
+    "bare-base-human.txt": ["hair", "ownBust", "eyes", "skin"],
+    "bare-neutral-human.txt": ["hair", "bust", "eyes", "skin", "legs"],
 }
 # The edit stages run at a high denoise (_templates/heroes/*.txt, 0.7 to 0.95), where the incoming image no longer pins the likeness, so they state it too: the same
 # hair, eyes, skin and own-bust lines as the Prime and Bare steps. Hair edits do not restate the hair; a staged scene only restates the face.
 for _t in ("armor-human.txt", "clothing-human.txt", "scene-combat-human.txt", "scene-glamour-human.txt", "scene-minimal-human.txt", "scene-with-companion-human.txt",
            "scene-with-outfit-human.txt", "showcase-human.txt", "showcase-photo-human.txt", "pose-view-human.txt", "motion-human.txt"):
     TEMPLATE_KEY_DEFAULTS[_t] = ["hair", "ownBust", "eyes", "skin"]
+TEMPLATE_KEY_DEFAULTS["showcase-photo-male-human.txt"] = ["hair", "eyes", "skin"]
 TEMPLATE_KEY_DEFAULTS["head-human.txt"] = ["hair", "eyes", "skin"]
 TEMPLATE_KEY_DEFAULTS["hair-human.txt"] = ["eyes", "skin"]
 TEMPLATE_KEY_DEFAULTS["scene-staged-human.txt"] = ["eyes", "skin"]
@@ -373,7 +386,7 @@ def apply_figure_profile(hero, profile):
     hero["art"]["physique"] = {**{k: v for k, v in phy.items() if k not in own or k == "bust"}, **std}
 
 
-def tokens_for(hero, keys=()):
+def tokens_for(hero, keys=(), split_key_details=False):
     pal = hero["art"]["palette"]
     phy = hero["art"]["physique"]
     primary = pal["primaryColor"]
@@ -384,6 +397,7 @@ def tokens_for(hero, keys=()):
     order = FIGURE_FIELDS_FEMALE if "bust" in phy else FIGURE_FIELDS_MALE
     shown = set(keys) | ({"bust"} if "ownBust" in keys else set())
     figure = "; ".join([decap(phy[k]) for k in order if phy.get(k) and k not in shown] + list(phy.get("distinguishingMarks", [])))
+    figure_frame = "; ".join([decap(phy[k]) for k in order if phy.get(k) and k not in shown and k != "bust"] + list(phy.get("distinguishingMarks", [])))
     skin = decap(pal["skinTone"])
     eye_neg = ", ".join(pal.get("eyeColorNegatives", []))
     skin_neg = ", ".join(pal.get("skinColorNegatives", []))
@@ -394,14 +408,20 @@ def tokens_for(hero, keys=()):
         "hair": resolve_hair(pal),
         "bust": phrases()["bustKey"] if "bust" in phy else None,
         "ownBust": phy.get("bust"),
+        "chest": phy.get("chest"),
         "eyes": pal["eyeColorGlamour"],
         "skin": pal["skinTone"],
         "legs": phy["legs"],
     }
-    key_lines = [f"{KEY_LABELS[k]}: {decap(key_text[k])}." for k in keys if key_text.get(k)]
+    key_lines = [(k, f"{KEY_LABELS[k]}: {decap(key_text[k])}.") for k in keys if key_text.get(k)]
+    split_at = next((i for i, (k, _) in enumerate(key_lines) if k in ("eyes", "skin")), len(key_lines))
+    before = key_lines[:split_at] if split_key_details else key_lines
+    after = key_lines[split_at:] if split_key_details else []
     hair_style = "{{HAIRSTYLE}}; " + decap(resolve_breeze(pal)).rstrip(".")
     return {
-        "KEY_BLOCK": ("Critical details - these must be clearly visible:\n" + "\n".join(key_lines)) if key_lines else "",
+        "KEY_BLOCK": ("Critical details - these must be clearly visible:\n" + "\n".join(line for _, line in key_lines)) if key_lines else "",
+        "KEY_BEFORE_BUST": ("Critical details - these must be clearly visible:\n" + "\n".join(line for _, line in before)).rstrip() if key_lines else "",
+        "KEY_AFTER_BUST": "\n".join(line for _, line in after),
         "EYE_COLOR_PART": "" if "eyes" in keys else "{{EYE}}, ",
         "SKIN_LINE": "" if "skin" in keys else skin,
         "HERO": hero["name"],
@@ -417,6 +437,7 @@ def tokens_for(hero, keys=()):
         "MAGIC": pal.get("magicColor", accent.split()[-1].lower()),
         "GEM": pal.get("gemColor", accent.split()[-1].lower()),
         "FIGURE": figure,
+        "FIGURE_FRAME": figure_frame,
         "SKIN": skin,
         "EYE": decap(pal["eyeColorGlamour"]),
         "EYE_SOFT": soft_eye(pal["eyeColorGlamour"]),
@@ -502,7 +523,20 @@ def tokens_for_dragon(dragon):
     }
 
 
-_COMPONENT_META_KEYS = {"id", "kind", "name", "compatibleStages", "sourceVariant", "status", "notes", "mood", "element", "tags", "backgroundRealm"}
+_COMPONENT_META_KEYS = {"id", "kind", "name", "compatibleStages", "sourceVariant", "status", "notes", "mood", "element", "tags", "backgroundRealm", "target", "mode"}
+_CUSTOM_POLICY_CONTENT = {"description", "negatives"}
+
+
+def custom_policy_problems(policy):
+    """Problems with a resolved custom policy. Through `extends` it may reuse another
+    piece's description and negatives, but no other content field it could not emit."""
+    problems = []
+    extra = sorted(set(policy) - _COMPONENT_META_KEYS - _CUSTOM_POLICY_CONTENT)
+    if extra:
+        problems.append(f"custom policy can only use description and negatives, but it has {', '.join(extra)}")
+    if policy.get("mode") == "replace" and not str(policy.get("description", "")).strip():
+        problems.append("replacement policy needs a nonempty description (its own or inherited)")
+    return problems
 
 
 # A motion's own default gaze/expression are stored under these names so the
@@ -562,7 +596,7 @@ def _is_literal_ref(ref):
 _EXTEND_PREFIX = "+"
 
 
-def resolve_components_tokens(card):
+def resolve_components_tokens(card, negative_slot_order=()):
     """A base-set card may compose a prompt from SEVERAL named-slot pieces instead
     of one complete component -- 'components': {'wearing': '<path>', 'jewelry':
     '<path>', 'back': '<path>', ...}. This is how a full outfit (armor/clothing) is
@@ -617,6 +651,8 @@ def resolve_components_tokens(card):
             piece_content[slot] = {slot: ref}
             continue
         piece = load_piece(ROOT / ref)
+        if piece.get("kind") == "custom-policy" and slot != "custom_" + piece.get("target", ""):
+            sys.exit(f"ERROR: {ref} does not target components.{slot}")
         content = {k: v for k, v in piece.items() if k not in _COMPONENT_META_KEYS}
         for field in content:
             canonical = _FIELD_ALIASES.get(field, field)
@@ -644,6 +680,19 @@ def resolve_components_tokens(card):
             if canonical == slot and _FIELD_VOCAB.get(canonical, {}).get("overridable"):
                 overrides[canonical] = val
 
+    seen_negatives = set()
+    for slot in negative_slot_order:
+        content = piece_content.get(slot.lower())
+        if not content or "negatives" not in content:
+            continue
+        unique = []
+        for term in content["negatives"]:
+            key = " ".join(term.split()).casefold()
+            if key not in seen_negatives:
+                unique.append(term)
+                seen_negatives.add(key)
+        content["negatives"] = unique
+
     toks = {}
     for slot, content in piece_content.items():
         # A piece's 'negatives' list feeds a separate {{<SLOT>_NEG}} token, not the slot's own text.
@@ -660,6 +709,108 @@ def resolve_components_tokens(card):
     return toks
 
 
+def attach_custom_policy_lines(template, card, card_path):
+    """Insert selected custom policies beside explicit positive template anchors."""
+    components = card.get("components", {})
+    custom = [(slot, ref) for slot, ref in components.items() if slot.startswith("custom_")]
+    anchors = card.get("customAnchors", {})
+    if not isinstance(anchors, dict) or any(
+            not isinstance(key, str) or not re.fullmatch(r"[a-z][a-z0-9_]*", key)
+            or not isinstance(value, str) or not re.fullmatch(r"[a-z][a-z0-9_]*", value)
+            for key, value in anchors.items()):
+        sys.exit(f"ERROR: {card_path}: customAnchors must map lowercase targets to lowercase template tokens")
+    for target in anchors:
+        if "custom_" + target not in components:
+            sys.exit(f"ERROR: {card_path}: customAnchors.{target} has no selected policy")
+    if not custom:
+        return template
+
+    lines = template.splitlines(keepends=True)
+    prompt_lines = [i for i, line in enumerate(lines) if line.strip() == "prompt:"]
+    negative_lines = [i for i, line in enumerate(lines) if line.strip() == "negative prompt:"]
+    if len(prompt_lines) != 1 or len(negative_lines) != 1 or prompt_lines[0] >= negative_lines[0]:
+        sys.exit(f"ERROR: {card_path}: custom policies require one positive and one negative prompt block")
+
+    replacements = set()
+    for slot, ref in reversed(custom):
+        target = slot[len("custom_"):]
+        token = slot.upper()
+        if ref.startswith("+"):
+            sys.exit(f"ERROR: {card_path}: {slot} cannot use +literal; select a custom policy or literal")
+        policy = None
+        if ref.lower().endswith(".json"):
+            path = ROOT / ref
+            if not path.is_file():
+                sys.exit(f"ERROR: {card_path}: {slot} policy {ref} does not exist")
+            policy = load_piece(path)
+            if policy.get("kind") != "custom-policy" or policy.get("target") != target:
+                sys.exit(f"ERROR: {card_path}: {ref} does not target {slot}")
+            if card["stage"] not in policy.get("compatibleStages", []):
+                sys.exit(f"ERROR: {card_path}: {ref} does not support stage {card['stage']}")
+            if policy.get("mode", "append") not in ("append", "replace"):
+                sys.exit(f"ERROR: {card_path}: {ref} has an invalid custom policy mode")
+            if policy.get("mode") == "replace" and not policy.get("description", "").strip():
+                sys.exit(f"ERROR: {card_path}: replacement policy {ref} needs a nonempty description")
+            for problem in custom_policy_problems(policy):
+                sys.exit(f"ERROR: {card_path}: {ref}: {problem}")
+            if policy.get("mode") == "replace":
+                anchor = anchors.get(target, target)
+                if anchor in replacements:
+                    sys.exit(f"ERROR: {card_path}: multiple replacement policies target {anchor}")
+                replacements.add(anchor)
+
+        positive_start = next(i for i, line in enumerate(lines) if line.strip() == "prompt:")
+        negative_start = next(i for i, line in enumerate(lines) if line.strip() == "negative prompt:")
+        native = [i for i in range(positive_start + 1, negative_start) if "{{" + token + "}}" in lines[i]]
+        if native:
+            if target in anchors:
+                sys.exit(f"ERROR: {card_path}: {slot} already has a template position; remove its custom anchor")
+            if sum(lines[i].count("{{" + token + "}}") for i in native) != 1:
+                sys.exit(f"ERROR: {card_path}: {slot} has multiple template positions")
+            if policy and policy.get("mode") == "replace":
+                anchor_token = "{{" + target.upper() + "}}"
+                if sum(line.count(anchor_token) for line in lines[positive_start + 1:negative_start]) != 1:
+                    sys.exit(f"ERROR: {card_path}: replacement {slot} requires one {target.upper()} anchor")
+            if policy and policy.get("negatives") and not any(
+                    "{{" + token + "_NEG}}" in line for line in lines[negative_start + 1:]):
+                sys.exit(f"ERROR: {card_path}: template has no negative position for {slot}")
+            continue
+
+        anchor = anchors.get(target, target).upper()
+        matching = [i for i in range(positive_start + 1, negative_start)
+                    if "{{" + anchor + "}}" in lines[i]]
+        occurrences = sum(lines[i].count("{{" + anchor + "}}") for i in matching)
+        if occurrences != 1:
+            sys.exit(f"ERROR: {card_path}: template does not support {slot}: "
+                     f"anchor {anchor} occurs {occurrences} times in its positive prompt")
+        lines.insert(matching[0] + 1, "?{{" + token + "}}\n")
+        negative_start = next(i for i, line in enumerate(lines) if line.strip() == "negative prompt:")
+        insert_at = negative_start + 1
+        while insert_at < len(lines) and not lines[insert_at].strip():
+            insert_at += 1
+        lines.insert(insert_at, "?{{" + token + "_NEG}},\n")
+    return "".join(lines)
+
+
+def apply_custom_replacements(toks, template, card):
+    """Replace only the chosen anchor and its matching negative, not other prompt text."""
+    for slot, ref in card.get("components", {}).items():
+        if not slot.startswith("custom_") or not ref.lower().endswith(".json"):
+            continue
+        policy = load_piece(ROOT / ref)
+        if policy.get("mode") != "replace":
+            continue
+        target = slot[len("custom_"):]
+        anchor = card.get("customAnchors", {}).get(target, target).upper()
+        custom = slot.upper()
+        toks[anchor] = toks[custom]
+        toks[custom] = ""
+        negative = template.split("negative prompt:", 1)[1]
+        if "{{" + anchor + "_NEG}}" in negative:
+            toks[anchor + "_NEG"] = toks.get(custom + "_NEG", "")
+            toks[custom + "_NEG"] = ""
+
+
 def generate(card_path, tokens_only=False):
     card = load_json(ROOT / card_path)
     hero = load_identity(card["heroArt"])
@@ -671,6 +822,7 @@ def generate(card_path, tokens_only=False):
         if section in overrides:
             hero["art"][section].update(overrides[section])
     template = (ROOT / card["template"]).read_text(encoding="utf-8")
+    template = attach_custom_policy_lines(template, card, card_path)
     contour = card.get("components", {}).get("body_contour")
     default_contour = studio_defaults().get("bodyContour", "off")
     if isinstance(default_contour, dict):  # per-stage defaults with a "default" fallback
@@ -685,12 +837,28 @@ def generate(card_path, tokens_only=False):
     sex = None
     if "art" in hero:
         sex = "female" if "bust" in hero["art"]["physique"] else "male"
+        if card["stage"] == "alpha" and "{{LIKENESS}}" in template:
+            card.setdefault("components", {}).setdefault(
+                "likeness", "data/art/reference/appearance/preserve-face-shape.json")
+        if pathlib.PurePosixPath(card["template"]).name in (
+                "pose-female-human.txt", "pose-male-human.txt",
+                "bare-base-human.txt", "bare-neutral-human.txt"):
+            components = card.setdefault("components", {})
+            components.setdefault("view", f"data/art/studio/views/body/standing-a-pose-legacy-{sex}.json")
+            components.setdefault("photo_style", f"data/art/studio/photography/base-{sex}-85mm.json")
+            if card["stage"] == "alpha":
+                components.setdefault("background", "data/art/backgrounds/studio/light-grey-seamless.json")
+                components.setdefault("lighting", "data/art/studio/lighting/neutral-frontal.json")
+                components.setdefault("camera", "data/art/edits/policies/framing-full-length.json")
         hero_defaults = {"underlayer": "defaultUnderlayer", "footwear": "defaultFootwear", "sheen": "defaultSheen", "realm": "defaultRealm",
                          "base_layer": "defaultBaseLayer", "bare_base": "defaultBareBase"}
         for slot in SLOT_DEFAULTS:
             # Footwear and sheen tokens live inside the underlayer pieces (and the neutral base layer), so any template with one needs them.
             uses_slot = "{{" + slot.upper() + "}}" in template or (slot in ("footwear", "sheen") and ("{{UNDERLAYER}}" in template or "{{BASE_LAYER}}" in template))
             if uses_slot:
+                if (slot in ("view", "background", "lighting", "camera", "photo_style")
+                        and "{{ALPHA_POSE_NEG}}" in template and slot not in card.get("components", {})):
+                    continue
                 default = default_slot(slot, card["stage"], sex)
                 # The realm (how realistic the world looks) can be set for a whole group in _settings/studio.json realmByGroup, and a hero's art.defaultRealm wins over it.
                 if slot == "realm":
@@ -700,7 +868,8 @@ def generate(card_path, tokens_only=False):
                     default = hero["art"][hero_defaults[slot]]
                 # One switch for every A-pose: _settings/studio.json aPoseFootwear = "barefoot" replaces each sister's heels.
                 if slot == "footwear" and card["stage"] in ("pose", "alpha") and sex == "female" and studio_defaults().get("aPoseFootwear") == "barefoot":
-                    default = BAREFOOT_A_POSE
+                    view = card.get("components", {}).get("view", "")
+                    default = BAREFOOT_FLEXIBLE if view.endswith("/crouched-forward-camera.json") else BAREFOOT_A_POSE
                 if default:
                     card.setdefault("components", {}).setdefault(slot, default)
     # A dragon or brand identity has no 'art' section (not humanoid) -- its own, simpler token set.
@@ -709,7 +878,19 @@ def generate(card_path, tokens_only=False):
     if unknown:
         sys.exit(f"ERROR: {card_path}: unknown keyDetails {unknown}; use {sorted(KEY_LABELS)}")
     if "art" in hero:
-        toks = tokens_for(hero, keys)
+        for key, field in (("ownBust", "bust"), ("chest", "chest")):
+            if key in card.get("keyDetails", []) and not hero["art"]["physique"].get(field):
+                sys.exit(f"ERROR: {card_path}: keyDetails {key} requires identity physique.{field}")
+    split_key_details = False
+    if "art" in hero:
+        components = card.get("components", {})
+        split_key_details = (
+            "{{KEY_AFTER_BUST}}" in template
+            and "{{BUST}}" in template
+            and bool(components.get("bust"))
+            and "key_block" not in components
+        )
+        toks = tokens_for(hero, keys, split_key_details=split_key_details)
     elif hero.get("kind") == "brand":
         toks = tokens_for_brand(hero, card)
     elif hero.get("kind") == "cardart":
@@ -717,8 +898,55 @@ def generate(card_path, tokens_only=False):
     else:
         toks = tokens_for_dragon(hero)
     toks.update(resolve_component_tokens(card))
-    toks.update(resolve_components_tokens(card))
+    negative_slot_order = ()
+    if card["template"] in {
+        "data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt",
+        "data/art/_templates/heroes/1_Alpha/alpha-reference-human.txt",
+    } or ("{{ALPHA_POSE_NEG}}" in template and card.get("components", {}).get("view")):
+        negative_section = template.split("negative prompt:", 1)[1]
+        replaced = set()
+        for slot, ref in card.get("components", {}).items():
+            if slot.startswith("custom_") and ref.lower().endswith(".json"):
+                policy = load_piece(ROOT / ref)
+                if policy.get("mode") == "replace":
+                    target = slot[len("custom_"):]
+                    replaced.add(card.get("customAnchors", {}).get(target, target).upper())
+        negative_slot_order = [slot for slot in re.findall(r"{{(\w+)_NEG}}", negative_section)
+                               if slot not in replaced]
+    component_tokens = resolve_components_tokens(card, negative_slot_order)
+    if "{{WEARING}}" in template and "wearing" not in card.get("components", {}):
+        legacy = [slot for slot in ("clothing_policy", "clothing")
+                  if slot in card.get("components", {})]
+        if len(legacy) > 1:
+            sys.exit(f"ERROR: {card_path}: multiple legacy outfit slots; select components.wearing")
+        if legacy:
+            token = legacy[0].upper()
+            component_tokens["WEARING"] = component_tokens[token]
+            if token + "_NEG" in component_tokens:
+                component_tokens["WEARING_NEG"] = component_tokens[token + "_NEG"]
+    toks.update(component_tokens)
+    if "{{ALPHA_HAIR}}" in template:
+        toks["ALPHA_HAIR"] = toks.get("HAIR_POLICY") or "{{HAIR_ESTABLISH}}"
+        if toks.get("HAIR_POLICY") and "{{HAIRSTYLE}}" not in toks["HAIR_POLICY"]:
+            toks["HAIRSTYLE_NEG"] = ""
+        elif not toks.get("HAIR_POLICY"):
+            palette = hero["art"]["palette"]
+            if palette.get("hairStyleComponent") or palette.get("hairStyle"):
+                toks["ALPHA_HAIR"] += (" (fully replace the source photo's hairstyle)"
+                                       if sex == "female" else " (override the source hairstyle)")
+    if card["stage"] == "alpha" and "{{HAIR_POLICY}}" in template and not toks.get("HAIR_POLICY"):
+        toks["HAIR_POLICY"] = "{{HAIRSTYLE}}"
+        toks["HAIR_POLICY_NEG"] = "{{HAIRSTYLE_NEG}}"
+    if "{{ORDERED_KEY_BLOCK}}" in template:
+        toks["ORDERED_KEY_BLOCK"] = toks.get("KEY_BEFORE_BUST", "") if split_key_details else toks.get("KEY_BLOCK", "")
     toks["DENOISE"] = card["denoise"]
+    if "denoise_hint" in card:
+        hint = re.fullmatch(r"~?(\d(?:\.\d+)?)(?:-(\d(?:\.\d+)?))?", card["denoise"])
+        if (card["template"] not in DENOISE_HINT_DEFAULTS or card["denoise_hint"] != "{{DENOISE}}"
+                or not hint or not 0 <= float(hint.group(1)) <= float(hint.group(2) or hint.group(1)) <= 1):
+            sys.exit(f"ERROR: {card_path}: denoise_hint requires a supported template and a valid denoise range from 0 to 1")
+    if card["template"] in DENOISE_HINT_DEFAULTS:
+        toks["DENOISE_HINT"] = DENOISE_HINT_DEFAULTS[card["template"]]
     for neg_token in ("FOOTWEAR_NEG", "UNDERLAYER_NEG", "WEARING_NEG", "EXPRESSION_NEG", "BASE_LAYER_NEG", "BARE_BASE_NEG"):
         if "{{" + neg_token + "}}" in template:
             toks.setdefault(neg_token, "")  # only a piece that carries negatives (barefoot, bareskin) fills it
@@ -729,7 +957,7 @@ def generate(card_path, tokens_only=False):
         toks["FACE_STYLE"] = toks["MAKEUP_LINE"]
     # Literal, per-card one-off strings that aren't reusable pieces on their own
     # (e.g. this specific composed outfit's display "name" or "aesthetic" line).
-    _CARD_META_KEYS = {"artId", "kind", "stage", "heroArt", "component", "components",
+    _CARD_META_KEYS = {"artId", "kind", "stage", "heroArt", "component", "components", "customAnchors", "poseSource",
                         "template", "output", "denoise", "overrides", "notes", "hairFrom", "keyDetails", "figureProfile"}
     # hairFrom: "incoming" makes a complete scene take hair from the incoming image instead of the hero's description.
     if card.get("hairFrom") == "incoming" and "HAIR" in toks:
@@ -737,6 +965,51 @@ def generate(card_path, tokens_only=False):
     for key, val in card.items():
         if key not in _CARD_META_KEYS and isinstance(val, str):
             toks[key.upper()] = val
+
+    apply_custom_replacements(toks, template, card)
+
+    if "{{ALPHA_POSE_NEG}}" in template:
+        driven = bool(toks.get("VIEW"))
+        footwear = "{{ALPHA_FOOTWEAR_EDIT}}" in template
+        background, lighting = bool(toks.get("BACKGROUND")), bool(toks.get("LIGHTING"))
+        toks["ALPHA_KEEP_POSE"] = "" if driven else " and pose"
+        toks["ALPHA_BODY_KEEP"] = "height and facial identity" if driven else "height, head and pose"
+        toks["ALPHA_KEEP_POSE_LIST"] = "" if driven else ", the pose"
+        toks["ALPHA_KEEP_POSE_PLAIN"] = "" if driven else ", pose"
+        toks["ALPHA_POSE_NEG"] = "" if driven or footwear else "changed pose, "
+        if not driven and not background and not lighting:
+            toks["ALPHA_KEEP_CONTEXT"] = ", the full-length framing from head to feet, the studio background and the lighting as in the incoming image"
+            toks["ALPHA_PRIME_CONTEXT"] = ", full-length framing from head to feet, studio background and lighting exactly as in the incoming Prime"
+            toks["ALPHA_REFERENCE"] = "Prime"
+        else:
+            preserve = []
+            if not background:
+                preserve.append("studio background")
+            if not lighting:
+                preserve.append("lighting")
+            extras = ", " + " and ".join(preserve) if preserve else ""
+            toks["ALPHA_KEEP_CONTEXT"] = extras + " as in the incoming image. Show the complete figure from head to feet"
+            toks["ALPHA_PRIME_CONTEXT"] = extras + " exactly as in the incoming image. Show the complete figure from head to feet"
+            toks["ALPHA_REFERENCE"] = "image"
+        toks["ALPHA_FOOTWEAR_POSE"] = (
+            "Show the complete figure from head to feet, adjusting the feet as needed for the selected footwear."
+            if driven else "Pose: Preserve the incoming full-figure pose and framing, adjusting the feet\n"
+                           "only as needed for the selected footwear."
+        )
+        toks["ALPHA_FOOTWEAR_BACKGROUND"] = (
+            "Use the selected background and lighting." if background and lighting
+            else "Use the selected background and preserve the incoming lighting." if background
+            else "Preserve the incoming setting and use the selected lighting." if lighting
+            else "Preserve the incoming setting and lighting."
+        )
+        toks["ALPHA_FOOTWEAR_EDIT"] = (
+            "Replace the footwear with the selected result and adopt the selected pose."
+            if driven else "Replace only the footwear with the selected result."
+        )
+        toks["ALPHA_FOOTWEAR_END"] = (
+            ", while adopting the selected pose" if driven
+            else " and pose except for the required foot adjustment"
+        )
 
     # Pieces can embed hero-level tokens (e.g. {{PRIMARY}}, {{ACCENT_SOFT}}) in their
     # own text -- this is what makes a wardrobe/ piece genuinely reusable across every
@@ -814,11 +1087,17 @@ def cleanup_orphans(expected_outputs, apply=False):
     weren't part of this run. Only DELETES when apply=True; otherwise a safe,
     side-effect-free preview. Never touches prompts/_archive/ (not generator-tracked)."""
     dirs_touched = {(ROOT / out).parent for out in expected_outputs}
+    protected = {
+        (pathlib.PurePosixPath(reference_prompt_bindings.PROMPT_ROOT) / path).as_posix()
+        for path in (*reference_prompt_bindings.SHARED_PROMPTS.values(), *reference_prompt_bindings.RETAINED_PROMPTS)
+    }
     found = []
     for d in dirs_touched:
         for txt in d.glob("*.txt"):
             rel = str(txt.relative_to(ROOT)).replace("\\", "/")
-            if rel not in expected_outputs:
+            if rel in protected and rel not in expected_outputs:
+                print(f"  KEEP retained prompt: {rel}")
+            elif rel not in expected_outputs:
                 found.append((rel, txt))
     if apply:
         for _, txt in found:
@@ -857,11 +1136,9 @@ def main():
     parser.add_argument("--stage", default="*", help="e.g. pose, head, hair, motion")
     parser.add_argument("--family", default=None, help="e.g. down, walking, romantic")
     parser.add_argument("--cleanup", action="store_true",
-                        help="Check for .txt files under prompts/<group>/ (for any group touched "
-                             "this run) that no longer match a current card's output -- e.g. "
-                             "leftovers from a renamed artId/output. By DEFAULT this only PREVIEWS "
-                             "what it would remove (safe, no deletions) -- pass --yes too to "
-                             "actually delete. Never touches prompts/_archive/.")
+                        help="Regenerate selected prompts, then preview orphan .txt deletion in "
+                             "their output directories. Pass --yes to delete; never touches "
+                             "prompts/_archive/. Cleanup is skipped if generation fails.")
     parser.add_argument("--yes", action="store_true",
                         help="Combined with --cleanup, actually deletes the orphaned files found. "
                              "Without this, --cleanup only lists them (dry-run).")
@@ -887,6 +1164,9 @@ def main():
             print(f"FAILED {rel}: {e}")
             fail += 1
     print(f"ok={ok} fail={fail}")
+
+    if fail:
+        sys.exit(f"ERROR: {fail} prompt generation(s) failed; cleanup was not run.")
 
     if args.cleanup:
         found = cleanup_orphans(expected_outputs, apply=args.yes)

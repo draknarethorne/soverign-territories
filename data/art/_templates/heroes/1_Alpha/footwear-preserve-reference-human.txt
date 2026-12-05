@@ -1,0 +1,36 @@
+=== {{HERO}} - 1_Alpha / 3_Footwear - {{EDIT_NAME}} ===
+Incoming image: a selected source photo or generated image. Denoise {{DENOISE}}.
+
+----------------------------------------------------------------
+prompt:
+
+?Pose: {{VIEW}}
+?Likeness: {{LIKENESS}}
+
+{{ALPHA_FOOTWEAR_POSE}}
+
+Background and lighting: {{ALPHA_FOOTWEAR_BACKGROUND}}
+
+Edit the incoming image: {{ALPHA_FOOTWEAR_EDIT}}
+Footwear: {{LEGS_FEET}}
+
+Result: Preserve the person's recognizable face, body proportions, hair, eye
+and skin colors, expression, makeup, clothing and accessories. Keep the
+same setting{{ALPHA_FOOTWEAR_END}}.
+
+?Background: {{BACKGROUND}}
+?Lighting: {{LIGHTING}}
+?{{PHOTO_STYLE}}
+?Camera: {{CAMERA}}
+
+----------------------------------------------------------------
+negative prompt:
+
+?{{LEGS_FEET_NEG}},
+?{{VIEW_NEG}},
+?{{BACKGROUND_NEG}},
+?{{LIGHTING_NEG}},
+?{{PHOTO_STYLE_NEG}},
+?{{CAMERA_NEG}},
+{{ALPHA_POSE_NEG}}changed identity, changed outfit, changed hairstyle, extra people, extra
+limbs, extra feet, duplicate footwear, deformed hands, text, watermark, logo.

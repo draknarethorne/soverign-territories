@@ -1,0 +1,41 @@
+=== Alpha Female · Scene (Outfit + Effects): Portfolio Genre: SpeedboatChase (group: Scene, complete from the A-pose) — Edit (img2img) ===
+Incoming image: an A-pose of Alpha Female (chosen hair). Apply the outfit, casting effect, and full scene together; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
+
+Environment: a speedboat slicing through a harbour at golden hour, a white wake and spray, yachts and a coastal city behind.
+
+Setting: a high-end cinematic genre photoshoot styled like a feature-film still - a real, practical costume and a built set or real location, believable production design and motivated lighting; any effect is practical or subtle.
+
+Critical details - these must be clearly visible:
+Hair: the exact hair colour of the reference image, unchanged, with natural shine.
+Bust: enlarged voluptuous breasts, heavy natural volume, hard nipples, aroused, deep cleavage, soft curve, prominent silhouette, full and heavy profile, detailed anatomy.
+Eyes: the reference image's own eye colour, unchanged, in clear irises with crisp definition.
+Skin: natural skin tone exactly as in the reference image, evenly toned.
+
+Fit the outfit closely to the body in the incoming image, following her contour at the bust, waist, hips and legs unless this prompt says otherwise: the garment supports and lifts the bust like a well-made structured bodice or a push-up, shaping it into a full, firm, rounded form with a crisp, clearly defined cleavage at the centre; the waist is defined and the hips follow their natural curve, as a real fitted garment on her body would.
+
+Wearing a skin-tight Jet Black leather catsuit with a high collar and a silver zip at the front, long sleeves and full-length legs, glossy and seamless.
+
+Headwear: oversized cat-eye sunglasses pushed up into the hair.
+
+Jewelry: a close-fitting Jet Black velvet choker with a silver centre ornament set with a gold stone.
+Legs & feet: fitted Jet Black leather thigh-high boots with a stiletto heel and a silver zip up the back, bare thighs above the top edge.
+
+A candid high-fashion editorial shot, confident power stance. Light breeze. standing tall, weight on one leg, shoulders squared to the camera. level, facing the camera directly. direct, confident eyes to camera. bold, confident, a hint of a smirk. one hand firmly on the hip, elbow out; the other arm relaxed at her side.
+
+Action film still: standing at the helm of the speedboat, spray flying and her hair whipping in the wind.
+
+Eyes: natural the reference image's own eye colour, unchanged, in clear irises, exactly as in the incoming image, calm and clear with crisp catchlights.
+
+Makeup: a soft cat eye - smudged natural liner flicked slightly at the outer corner, neutral shadow, defined lashes, a rosy natural blush and a satin berry lip.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, changed eye colour, recoloured eyes, bald, shaved head, thinning hair, cartoon, illustration, 3D render, game art, other people, flat chest, small bust, narrow bust, flattened breasts, drooping breasts, sagging bust, low-hanging breasts, wide-set breasts, wide cleavage gap, reduced bust size, breasts spread apart, separated breasts, gap between breasts, widely spaced bikini cups, text, wording, watermark, logo.

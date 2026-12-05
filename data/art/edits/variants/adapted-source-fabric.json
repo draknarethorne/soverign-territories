@@ -1,0 +1,9 @@
+{
+  "id": "edit-variant-adapted-source-fabric",
+  "kind": "reference",
+  "name": "Contoured outfit from source fabric",
+  "extends": "data/art/edits/variants/source-fabric.json",
+  "compatibleStages": ["edit"],
+  "tags": ["outfit", "fabric", "adaptation"],
+  "description": "Adapt the incoming outfit to a contoured, fitted silhouette. {{BASE}}"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "motions/ambient/steam-rises",
+  "kind": "motion",
+  "name": "Steam rises",
+  "seconds": 2,
+  "beat": "Soft steam curls up from the food and drink, catching the warm light.",
+  "audio": "a gentle room murmur",
+  "tags": [
+    "ambient",
+    "portfolio"
+  ]
+}

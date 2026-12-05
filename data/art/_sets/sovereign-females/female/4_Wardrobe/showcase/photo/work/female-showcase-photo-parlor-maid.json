@@ -1,0 +1,29 @@
+{
+  "artId": "female-showcase-photo-parlor-maid",
+  "kind": "base-set",
+  "stage": "showcase",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio: ParlorMaid",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/costumes/french-maid-uniform.json",
+    "pose": "data/art/motion/photo/staircase-pose.json",
+    "background": "data/art/backgrounds/modern/interior/grand-staircase-marble.json",
+    "framing": "data/art/studio/shots/full-length.json",
+    "realm": "data/art/realms/modern.json",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "holding": "data/art/wardrobe/props/modern/feather-duster.json",
+    "headwear": "data/art/wardrobe/headwear/hats/maid-lace-headband.json",
+    "jewelry": "data/art/wardrobe/jewelry/necklaces/choker.json",
+    "legs_feet": "data/art/wardrobe/footwear/hosiery/thigh-high-stockings.json",
+    "makeup": "data/art/cosmetics/makeup/glam/soft-cat-eye.json"
+  },
+  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-photo-human.txt",
+  "denoise": "~0.6-0.8",
+  "output": "prompts/sovereign-females/Female/4_Wardrobe/showcase/photo/work/Female_Showcase_Photo_ParlorMaid.txt",
+  "notes": "MODEL PORTFOLIO (work): a posed outfit check in a real location to test the identity; not a character.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Jet Black"
+    }
+  }
+}

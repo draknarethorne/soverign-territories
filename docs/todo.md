@@ -7,18 +7,20 @@
 
 ## Open work, by priority
 
-### Either of us (3)
+### Either of us (5)
 
 **P1 (blocks other work, or cheap and valuable)**
 
 - [ ] RA2d Establish leakage-safe evaluation groups and agree numeric recovery/false-merge/reference-contamination/churn bounds before choosing or enabling a new member rule. Owns this evaluation/acceptance portion transferred from ... ([priority reset](plans/2026-11-05-priority-reset.md))
 - [ ] IU10 Reviewing grouping rules from universe evidence, using delegated recommendations within the selected design and retaining user-only decisions and acceptance gates. ([priority reset](plans/2026-11-05-priority-reset.md))
+- [ ] WFP0 Organize animation source assemblies before the unified pipeline implementation. Inventory every source, its intended phase/family, current outputs, explicit references, scaffold/test consumers and case-insensitive ... ([source driven art pipeline](plans/2026-12-03-source-driven-art-pipeline.md))
+- [ ] WFP1 Review the proposed design with the user. Work out how to deliver the selected source-folder authority and flat generated storage, including prompt migration and stable names, source-reference and rename handling, ... ([source driven art pipeline](plans/2026-12-03-source-driven-art-pipeline.md))
 
 **P2 (normal)**
 
-- [ ] IU15 Designing a Sandbox-local workflow selection store (coordinated with Beacon/WF1) per the [named-core fix contract](2026-11-22-identity-universe-sandbox.md#nov-23-named-core-fix-contract). ([priority reset](plans/2026-11-05-priority-reset.md))
+- [ ] IU15 Designing a Sandbox-local workflow selection store (coordinated with Beacon; workflow selection follows the [source-driven plan's WFP4/WFP5](2026-12-03-source-driven-art-pipeline.md#ordered-work)) per the [named-core fix ... ([priority reset](plans/2026-11-05-priority-reset.md))
 
-### For the assistant, when you say go (9)
+### For the assistant, when you say go (8)
 
 **P1 (blocks other work, or cheap and valuable)**
 
@@ -30,7 +32,6 @@
 - [ ] T29 Freeze same-machine representative generation/no-op, warm/cache phase baselines before runtime/path changes, with input/config/ code/resource IDs, timings, read/byte counts and output contracts. **Nov21:** maintain ... ([priority reset](plans/2026-11-05-priority-reset.md))
 - [ ] T30 Remove established repeated work across phase and standalone/continuous boundaries; publish per-hotspot ownership, cost, cache dependencies/invalidation, tests and fixed/deferred/no-gain status. Coordinator decisions, ... ([priority reset](plans/2026-11-05-priority-reset.md))
 - [ ] RA2o Reconciling plans, feedback and navigation with the five-step delivery and current design, preserving unfinished independent work, historical evidence and explicit task owners. **Historical Nov21 scope:** reconcile the ... ([priority reset](plans/2026-11-05-priority-reset.md))
-- [ ] WF1 Prepare a read-only ComfyUI workflow integration plan for Beacon: map existing static stage templates and supported source-bound on-demand jobs, identify gaps and user decisions for custom prompts and eventual `zz_shots` ... ([priority reset](plans/2026-11-05-priority-reset.md))
 
 <details>
 <summary>Deferred work by owning plan</summary>
@@ -41,9 +42,8 @@ Open tasks remain in their owning plans; holding is not completion. Use [Now / n
 
 | Plan | Scheduling | Open tasks outside focus |
 | --- | --- | ---: |
-| [2026-10-09-finals-and-mvp.md](plans/2026-10-09-finals-and-mvp.md) | holding | 21 |
 | [2026-10-12-artists-reset-and-auto-crop.md](plans/2026-10-12-artists-reset-and-auto-crop.md) | holding | 2 |
-| [2026-10-12-roadmap-and-mvp-data.md](plans/2026-10-12-roadmap-and-mvp-data.md) | holding | 9 |
+| [2026-10-12-roadmap-and-mvp-data.md](plans/2026-10-12-roadmap-and-mvp-data.md) | holding | 11 |
 | [2026-10-12-tooling-debt.md](plans/2026-10-12-tooling-debt.md) | holding | 11 |
 | [2026-10-20-art-tools-structure.md](plans/2026-10-20-art-tools-structure.md) | holding | 10 |
 | [2026-10-22-face-analysis-evaluation.md](plans/2026-10-22-face-analysis-evaluation.md) | holding | 4 |
@@ -51,11 +51,9 @@ Open tasks remain in their owning plans; holding is not completion. Use [Now / n
 | [2026-10-22-identity-family-naming.md](plans/2026-10-22-identity-family-naming.md) | holding | 7 |
 | [2026-10-22-library-upkeep.md](plans/2026-10-22-library-upkeep.md) | holding | 7 |
 | [2026-10-22-likeness-engine-acceptance.md](plans/2026-10-22-likeness-engine-acceptance.md) | holding | 23 |
-| [2026-10-22-manual-prompts-to-art-library.md](plans/2026-10-22-manual-prompts-to-art-library.md) | holding | 21 |
 | [2026-10-22-review-actions.md](plans/2026-10-22-review-actions.md) | holding | 10 |
 | [2026-10-23-cast-seeded-library-rebase.md](plans/2026-10-23-cast-seeded-library-rebase.md) | holding | 8 |
 | [2026-10-23-image-intake-preparation.md](plans/2026-10-23-image-intake-preparation.md) | holding | 56 |
-| [2026-10-25-reference-rendering.md](plans/2026-10-25-reference-rendering.md) | holding | 27 |
 | [2026-10-28-intake-performance.md](plans/2026-10-28-intake-performance.md) | holding | 14 |
 | [2026-10-28-storage-operations-and-retention.md](plans/2026-10-28-storage-operations-and-retention.md) | holding | 14 |
 | [2026-11-02-library-layout.md](plans/2026-11-02-library-layout.md) | holding | 13 |
@@ -63,17 +61,19 @@ Open tasks remain in their owning plans; holding is not completion. Use [Now / n
 | [2026-11-05-priority-reset.md](plans/2026-11-05-priority-reset.md) | active | 23 |
 | [2026-11-09-likeness-process-reassessment.md](plans/2026-11-09-likeness-process-reassessment.md) | holding | 6 |
 | [2026-11-22-identity-universe-sandbox.md](plans/2026-11-22-identity-universe-sandbox.md) | holding | 4 |
+| [2026-12-03-source-driven-art-pipeline.md](plans/2026-12-03-source-driven-art-pipeline.md) | active | 10 |
 
 </details>
 
 <details>
-<summary>Archived plans (14 historical records, not all completed)</summary>
+<summary>Archived plans (18 historical records, not all completed)</summary>
 
 ### Archived plans
 
 Use the [archive guide](guidelines/ARCHIVE-GUIDE.md) for topic navigation. `dropped` means superseded, not implemented.
 
 - **done**: [Plan: names that follow the photos, the new Various batch, headshots, look-alike guard](plans/_archive/completed/2026-10-10-names-ingest-headshots.md)
+- **done**: [2026-10-22: manual prompt migration into reusable art data](plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md)
 - **done**: [2026-10-22: preservation-first plan reconciliation](plans/_archive/completed/2026-10-22-plan-reconciliation.md)
 - **dropped**: [Plan: tidy the library, junk and screenshots, organise people for the lower tiers](plans/_archive/superseded-library/2026-10-11-tidy-junk-organise.md)
 - **dropped**: [2026-10-19: library management rebaseline](plans/_archive/superseded-library/2026-10-19-library-management-rebaseline.md)
@@ -83,10 +83,13 @@ Use the [archive guide](guidelines/ARCHIVE-GUIDE.md) for topic navigation. `drop
 - **dropped**: [2026-11-12: test the scope of existing-member refinement](plans/_archive/superseded-library/2026-11-12-member-refinement-scope-test.md)
 - **dropped**: [Nov 16: SIMPLE review, category tuning and plan housekeeping](plans/_archive/superseded-library/2026-11-16-simple-review-and-tuning.md)
 - **dropped**: [2026-10-09: step back on the command line (comfy_workflows.py and bin\*.cmd)](plans/_archive/superseded-prompts/2026-10-09-cli-simplification.md)
+- **dropped**: [2026-10-09 plan: finals, candidates, source photos and the MVP scope](plans/_archive/superseded-prompts/2026-10-09-finals-and-mvp.md)
 - **dropped**: [Plan: a simpler first shot (bare or neutral base), the Prime flows, and the clean-up](plans/_archive/superseded-prompts/2026-10-11-first-shot-flows.md)
 - **dropped**: [Plan: Prime prompts (pose first), frames, library sync, seeds and inputs](plans/_archive/superseded-prompts/2026-10-12-prime-prompts-frames-and-inputs.md)
 - **dropped**: [2026-10-12: prompt template standards](plans/_archive/superseded-prompts/2026-10-12-prompt-template-standards.md)
 - **dropped**: [2026-10-15: likeness reports and manual edit prompts](plans/_archive/superseded-prompts/2026-10-15-likeness-and-edit-prompts.md)
+- **dropped**: [2026-10-25: gallery-driven reference rendering](plans/_archive/superseded-prompts/2026-10-25-reference-rendering.md)
+- **dropped**: [Source-driven generation and workspace placement plan](plans/_archive/superseded-prompts/2026-12-02-workflow-placement.md)
 
 </details>
 
@@ -126,13 +129,6 @@ Use the [archive guide](guidelines/ARCHIVE-GUIDE.md) for topic navigation. `drop
 | Verael | verael_photo | - | - | - | - |
 | Vexiel | vexiel_photo | - | - | - | - |
 | Zadriel | zadriel_photo | - | - | - | - |
-
-### Alpha test heroes (not angels) (2)
-
-| Hero | Photo | Prime | Bare | Golden pose | Heels | Other finals | Candidates |
-| --- | --- | --- | --- | --- | --- | ---: | ---: |
-| Female | 75007327845399~ | Q c33 | - | - | - | - | 33 |
-| Male | alpha_male_pho~ | - | - | n/a | n/a | - | - |
 
 ### Drakn sisters (10)
 

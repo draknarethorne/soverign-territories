@@ -1,0 +1,28 @@
+=== Alpha Female · Video: CandidMoment (group: Video) — MiniMax H3 image-to-video ===
+Source image: Female_Qwen_Scene_World_MaldivesLagoon_00001_.png
+Format: reel
+Length: 5
+
+----------------------------------------------------------------
+prompt:
+
+Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
+
+Scene: The first frame shows Alpha Female, wearing only a Turquoise push-up bikini in a lustrous satin-metallic finish with a subtle gold sheen and a hairline, in a Maldives overwater villa on stilts, a private deck with steps down into a clear turquoise lagoon and white sand shallows.
+
+Timeline:
+[0s-3s] Motion: She wades slowly through the shallows, the water rippling and glittering around her legs; at the same time, waves roll in and break in lacy foam, water surging and sliding back over the stones and sand.
+[3s-5s] Motion: As the previous motion settles, she tosses her hair back with a quick turn of the head, the strands floating and settling, and meets the camera with a confident smile.
+
+World: The water is alive around her: light ripples across the surface and her skin, and the water glitters as she moves.
+
+The camera rises slowly from below her eye line while panning gently from left to right, following the action upward; smooth, no cuts, her full figure stays in frame.
+
+Audio: a breezy tropical house beat and lapping water; no speech
+
+Keep her face, hair, outfit, body proportions and the setting exactly as in the first frame; no new people, no cuts, smooth natural motion, no text, no subtitles, no logos.
+
+----------------------------------------------------------------
+negative prompt:
+
+cartoon, anime, painting, 3d render, plastic skin, morphing face, flicker

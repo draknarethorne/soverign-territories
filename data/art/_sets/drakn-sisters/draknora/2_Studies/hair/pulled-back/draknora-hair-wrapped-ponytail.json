@@ -1,0 +1,10 @@
+{
+  "artId": "draknora-hair-wrapped-ponytail",
+  "kind": "base-set",
+  "stage": "hair",
+  "heroArt": "data/art/heroes/drakn-sisters/draknora-thorne.json",
+  "component": "data/art/races/human/cosmetics/hair/pulled-back/wrapped-ponytail.json",
+  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt",
+  "output": "prompts/drakn-sisters/Draknora/2_Studies/hair/pulled-back/Draknora_Hair_PulledBack_WrappedPonytail.txt",
+  "denoise": "~0.4-0.6"
+}

@@ -151,7 +151,7 @@ def commands_for(plan):
             commands.append([sys.executable, "-m", "unittest", ".".join(relative.with_suffix("").parts)])
     if "data" in scopes:
         for script, arguments in (
-            ("tools/art/negation_audit.py", ["--no-sources", "--check"]),
+            ("tools/art/negation_audit.py", ["--no-sources"]),
             ("tools/art/identity_audit.py", ["--check"]),
             ("tools/art/audits/codex_drift.py", ["--check"]),
         ):

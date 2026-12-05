@@ -1,0 +1,41 @@
+=== Remiah Stormcrown - 0_Edit - Enhance Custom ===
+Incoming image: the user-selected source photo or selected generated image.
+Denoise ~1.0.
+
+----------------------------------------------------------------
+prompt:
+
+Keep the original face, expression and makeup.
+
+Pose: Keep the same overall body posture and camera angle, with hands positioned naturally for the selected result.
+
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure; preserve expression and eye color.
+
+Background: Keep the original scenery detailed and clear. Add a few green potted plants that suit the setting.
+Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+
+Camera: Expand the canvas outward to reveal the complete figure and feet. Preserve the incoming camera angle and the subject's overall posture; newly visible areas are synthesized to continue the existing composition.
+
+Edit the incoming image: Extend the incoming image and scenery as needed while continuing the visible pose and camera angle. Adapt the outfit using the selected wardrobe direction.
+
+Result:
+A complete photographic view of the same person, with visible details and surroundings continued naturally into the extended image.
+
+Wearing: Adapt the incoming outfit to a contoured, fitted silhouette. Preserve the incoming outfit's fabric or material as well. Use its visible colors, pattern, texture and trim as if tailoring from the original garment. If only a little fabric is visible, use its color as a cue; if none is visible, choose a suitable fabric and color.
+
+Critical details:
+Hair: Keep the incoming hairstyle, hair length, texture and color.
+Eyes: Keep the incoming eye color.
+Skin: Keep the incoming skin tone and tan.
+Body: Preserve visible body proportions and muscle definition, keeping the source physique unchanged.
+
+----------------------------------------------------------------
+negative prompt:
+
+changed pose, changed camera angle,
+changed background,
+reshaped body, changed body proportions, exaggerated anatomy,
+changed identity, changed eye color,
+extra people, extra limbs, extra digits, deformed hands, text, watermark,
+logo.

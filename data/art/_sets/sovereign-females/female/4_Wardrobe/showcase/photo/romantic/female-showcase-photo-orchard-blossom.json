@@ -1,0 +1,24 @@
+{
+  "artId": "female-showcase-photo-orchard-blossom",
+  "kind": "base-set",
+  "stage": "showcase",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio: OrchardBlossom",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/dresses/tea-length-dress.json",
+    "pose": "data/art/motion/romantic/hand-to-collarbone.json",
+    "background": "data/art/backgrounds/modern/rural/orchard-blossom-spring.json",
+    "framing": "data/art/studio/shots/three-quarter.json",
+    "realm": "data/art/realms/modern.json",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json"
+  },
+  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-photo-human.txt",
+  "denoise": "~0.6-0.8",
+  "output": "prompts/sovereign-females/Female/4_Wardrobe/showcase/photo/romantic/Female_Showcase_Photo_OrchardBlossom.txt",
+  "notes": "MODEL PORTFOLIO (romantic): a real-world photo to test how the identity holds up in this look; not a character.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Blush Pink"
+    }
+  }
+}

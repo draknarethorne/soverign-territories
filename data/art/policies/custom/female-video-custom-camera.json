@@ -1,0 +1,9 @@
+{
+  "id": "female-video-custom-camera",
+  "kind": "custom-policy",
+  "name": "Custom example: video camera movement",
+  "target": "camera",
+  "compatibleStages": ["video"],
+  "description": "Slowly dolly forward while keeping the subject centered, with a steady camera.",
+  "negatives": []
+}

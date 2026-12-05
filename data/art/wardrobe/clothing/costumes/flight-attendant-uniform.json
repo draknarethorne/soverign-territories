@@ -1,0 +1,17 @@
+{
+  "id": "wardrobe/clothing/costumes/flight-attendant-uniform",
+  "kind": "wearing",
+  "name": "Flight Attendant Uniform",
+  "description": "a tailored {{PRIMARY}} flight-attendant uniform: a fitted cropped jacket with {{METAL}} buttons over a pencil skirt, a silk neck scarf and a {{METAL}} wing pin",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "portfolio",
+    "female",
+    "costumes"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

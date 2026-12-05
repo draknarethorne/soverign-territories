@@ -1,0 +1,16 @@
+{
+  "id": "wardrobe/clothing/dresses/sequin-party-dress",
+  "kind": "wearing",
+  "name": "Sequin Party Dress",
+  "description": "a {{PRIMARY}} sequinned party mini dress that catches the light, with thin straps and a softly draped neckline",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "dresses",
+    "portfolio",
+    "female"
+  ]
+}

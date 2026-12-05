@@ -1,0 +1,41 @@
+=== Alpha Female · Scene (Outfit + Effects): Portfolio Work: DinerWaitress (group: Scene, complete from the A-pose) — Edit (img2img) ===
+Incoming image: an A-pose of Alpha Female (chosen hair). Apply the outfit, casting effect, and full scene together; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
+
+Environment: a 1950s retro diner with a chrome-edged counter, red vinyl stools, a checkerboard floor, a jukebox and pie under glass domes.
+
+Setting: a real, contemporary location photographed on site - natural, believable lighting and modern surroundings, as a candid lifestyle photograph.
+
+Critical details - these must be clearly visible:
+Hair: the exact hair colour of the reference image, unchanged, with natural shine.
+Bust: enlarged voluptuous breasts, heavy natural volume, hard nipples, aroused, deep cleavage, soft curve, prominent silhouette, full and heavy profile, detailed anatomy.
+Eyes: the reference image's own eye colour, unchanged, in clear irises with crisp definition.
+Skin: natural skin tone exactly as in the reference image, evenly toned.
+
+Fit the outfit closely to the body in the incoming image, following her contour at the bust, waist, hips and legs unless this prompt says otherwise: the garment supports and lifts the bust like a well-made structured bodice or a push-up, shaping it into a full, firm, rounded form with a crisp, clearly defined cleavage at the centre; the waist is defined and the hips follow their natural curve, as a real fitted garment on her body would.
+
+Wearing a retro 1950s Mint Green diner waitress dress, fitted with a button front, short puff sleeves and a white collar, cinched at the waist with a short frilled white apron, a blank name badge.
+
+Jewelry: tiny chrome huggie hoops hugging the ear lobes.
+Legs & feet: clean Mint Green canvas sneakers with white rubber toe caps and soles and flat white laces.
+
+Candid high-fashion editorial shot, dynamic fluid movement, unposed seductive glamour photography, mid-motion, asymmetrical stance, shifted weight, non-rigid posture, full body in motion, high energy. Strong breeze flowing any direction. angled 3/4 to the camera, mid-stride, having a great time. turned to a 3/4 angle, chin up; neck and shoulders follow the turn. bright and engaged with the camera. a bright, confident smile with a hint of teeth; lips full and expressive. arms swinging with the energy of the stride.
+
+Holding a glass diner coffee pot in one hand and a small blank order pad in the other.
+
+Diner shift: sweeping along the counter with a fresh pot of coffee and a bright smile.
+
+Eyes: natural the reference image's own eye colour, unchanged, in clear irises, exactly as in the incoming image, calm and clear with crisp catchlights.
+
+Makeup: a 1950s look - winged natural liner, full lashes, arched brows, a rosy cheek and a red lip.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, changed eye colour, recoloured eyes, bald, shaved head, thinning hair, fantasy architecture, castle, medieval setting, magic effects, glowing effects, dragons, fantasy creatures, flat chest, small bust, narrow bust, flattened breasts, drooping breasts, sagging bust, low-hanging breasts, wide-set breasts, wide cleavage gap, reduced bust size, breasts spread apart, separated breasts, gap between breasts, widely spaced bikini cups, text, wording, watermark, logo.

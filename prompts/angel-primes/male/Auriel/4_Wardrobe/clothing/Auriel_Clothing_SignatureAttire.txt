@@ -18,14 +18,11 @@ Skin: fair warm complexion with a golden undertone, evenly toned.
 Fit the outfit closely to the body in the incoming image, following his contour at the shoulders, chest, waist and legs unless this prompt says otherwise: the garment shows his broad shoulders, defined chest and trim waist through the cut of the fabric, as a well-tailored fitted garment on his body would.
 
 Wearing a quilted Radiant Pearl White gambeson with rolled sleeves over a linen shirt, sturdy trousers and a leather belt with a pouch, the neckline, cuffs and hem embroidered with a radiant sunburst in gold; pristine, luminous and unmarked.
-
 Arms: bare arms.
-
 Jewelry: a simple polished gold chain with a small pendant.
-
 Legs & feet: bare feet.
 
-Overall, a clean studio presentation of Auriel's signature attire.
+Overall: a clean studio presentation of Auriel's signature attire.
 
 Eyes: natural studio eyes.
 

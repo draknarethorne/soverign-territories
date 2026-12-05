@@ -1,0 +1,28 @@
+=== Gavrielle Skyharrow · Video: CandidMoment (group: Video) — MiniMax H3 image-to-video ===
+Source image: Gavrielle_Qwen_Scene_Modern_Cornfield_00001_.png
+Format: reel
+Length: 5
+
+----------------------------------------------------------------
+prompt:
+
+Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
+
+Scene: The first frame shows Gavrielle Skyharrow, wearing a light, flowing mid-length Sky Silver sundress with a fitted bodice, in the edge of a tall green cornfield on a country farm road at golden hour, low warm sunlight.
+
+Timeline:
+[0s-2s] Motion: She tosses her hair back with a quick turn of the head, the strands floating and settling, and meets the camera with a confident smile; at the same time, dry leaves skitter across the ground and rise in a slow spiral of orange, gold and red around the scene before drifting off on the wind.
+[2s-5s] Motion: As the previous motion settles, she holds the pose for a heartbeat, then breaks into a real, delighted laugh, shoulders loosening, hair swaying, relaxing out of the pose as if the photo has just been taken, and glances back at the camera.
+
+World: The setting is alive around her: a soft breeze moves her hair and clothing and light flickers over the scene.
+
+The camera glides in a slow arc from left to right, following her movement and keeping her full figure from head to toe in frame, so the whole setting passes through view; smooth and continuous, no cuts.
+
+Audio: a soft whoosh of air; rustling leaves and a low wind; light, warm laughter
+
+Keep her face, hair, outfit, body proportions and the setting exactly as in the first frame; no new people, no cuts, smooth natural motion, no text, no subtitles, no logos.
+
+----------------------------------------------------------------
+negative prompt:
+
+cartoon, anime, painting, 3d render, plastic skin, morphing face, flicker

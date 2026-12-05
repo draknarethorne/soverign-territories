@@ -1,0 +1,26 @@
+{
+  "artId": "female-scene-genre-sunken-ship",
+  "kind": "base-set",
+  "stage": "scene",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "name": "Portfolio Genre: SunkenShip",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/gowns/liquid-silk-gown.json",
+    "pose": "data/art/motion/dynamic/twirl-spin-preserve-outfit.json",
+    "effects": "Underwater shoot: floating beside the wreck, the silk gown billowing around her like smoke in the water.",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "background": "data/art/backgrounds/genre/underwater/sunken-ship-blue.json",
+    "realm": "data/art/realms/genre.json",
+    "jewelry": "data/art/wardrobe/jewelry/sets/pearl-set.json",
+    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot.json"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "output": "prompts/sovereign-females/Female/5_Scenes/genre/Female_Scene_Genre_SunkenShip.txt",
+  "denoise": "~0.6-0.8",
+  "notes": "NOT canon. MODEL PORTFOLIO (genre): a non-character shoot testing the identity in this look.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Sapphire Blue"
+    }
+  }
+}

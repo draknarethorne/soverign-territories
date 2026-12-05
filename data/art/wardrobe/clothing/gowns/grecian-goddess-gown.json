@@ -1,0 +1,17 @@
+{
+  "id": "wardrobe/clothing/gowns/grecian-goddess-gown",
+  "kind": "wearing",
+  "name": "Grecian Goddess Gown",
+  "description": "a draped white chiffon one-shoulder Grecian gown with a high leg slit, a braided {{METAL}} belt and a {{METAL}} upper-arm cuff",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "portfolio",
+    "female",
+    "gowns"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

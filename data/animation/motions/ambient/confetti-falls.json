@@ -1,0 +1,12 @@
+{
+  "id": "motions/ambient/confetti-falls",
+  "kind": "motion",
+  "name": "Confetti falls",
+  "seconds": 2,
+  "beat": "Bright confetti flutters down through the air and catches the light.",
+  "audio": "a soft rustle of confetti",
+  "tags": [
+    "ambient",
+    "portfolio"
+  ]
+}

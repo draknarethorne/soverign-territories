@@ -1,29 +1,83 @@
-=== {{HERO}} · 0_Edit · Cleanup Basic ===
-Incoming image: the exact user-selected source image; keep its source bytes unchanged.
-Denoise ~0.5-0.7.
+=== {{HERO}} - 0_Edit - {{EDIT_NAME}} ===
+Incoming image: the user-selected source photo or selected generated image.
+Denoise {{DENOISE}}.
 
 ----------------------------------------------------------------
 prompt:
 
-Make a conservative edit of the incoming image, preserving the person and the
-photographic character of the source.
+?{{FACE_POLICY}}
 
-{{EDIT_TASK}}
+Pose: {{VIEW}}
+?{{CUSTOM_VIEW}}
+?Gesture: {{GESTURE}}
 
-Preserve the person's identity, face, expression, hairstyle, hair colour, eye
-colour, skin tone, body shape, clothing, pose, hand position, camera angle and
-existing background. Keep the original framing except where a non-image border
-must be trimmed; extend the existing background only when needed to fill that
-trim.
-Keep the person fully clothed in the same outfit, preserving visible body proportions.
+Likeness: {{LIKENESS}}
 
-Use realistic photographic detail and natural skin texture. Keep lighting
-consistent with the source image.
+Background: {{BACKGROUND}}
+?{{CUSTOM_BACKGROUND}}
+Lighting: {{LIGHTING}}
+?{{CUSTOM_LIGHTING}}
+{{PHOTO_STYLE}}
+
+?Camera: {{CAMERA}}
+?{{CUSTOM_CAMERA}}
+
+Edit the incoming image: {{EDIT_TASK}}
+
+Result:
+?{{RESULT_OUTFIT}}
+{{RESULT}}
+?{{CUSTOM_RESULT}}
+
+?Wearing: {{WEARING}}
+?{{CUSTOM_WEARING}}
+
+?{{ORDERED_KEY_BLOCK}}
+?Bust: {{BUST}}
+?{{KEY_AFTER_BUST}}
+?Body: {{BODY}}
+?{{CUSTOM_BODY}}
+?Neck and shoulders: {{NECK_SHOULDERS}}
+?Skin: {{SKIN_EDIT}}
+
+?Footwear: {{LEGS_FEET}}
+?Hair: {{HAIR_POLICY}}
+?Eyes: {{EYE_DETAIL}}
+?{{CUSTOM_EYE_DETAIL}}
+?Gaze: {{GAZE}}
+?Expression: {{EXPRESSION}}
 
 ----------------------------------------------------------------
 negative prompt:
 
-{{EDIT_TASK_NEG}}, changed identity, altered face, changed hairstyle, recoloured
-hair, recoloured eyes, changed skin tone, reshaped body, changed pose, changed
-clothing, removed clothing, added accessories, extra person, extra limbs, extra fingers, text,
-watermark, logo, illustration, painting, drawing, CGI, cartoon.
+?{{VIEW_NEG}},
+?{{CUSTOM_VIEW_NEG}},
+?{{GESTURE_NEG}},
+?{{BACKGROUND_NEG}},
+?{{CUSTOM_BACKGROUND_NEG}},
+?{{LIGHTING_NEG}},
+?{{CUSTOM_LIGHTING_NEG}},
+?{{PHOTO_STYLE_NEG}},
+?{{CAMERA_NEG}},
+?{{CUSTOM_CAMERA_NEG}},
+?{{EDIT_TASK_NEG}},
+?{{RESULT_OUTFIT_NEG}},
+?{{RESULT_NEG}},
+?{{CUSTOM_RESULT_NEG}},
+?{{BUST_NEG}},
+?{{BODY_NEG}},
+?{{CUSTOM_BODY_NEG}},
+?{{NECK_SHOULDERS_NEG}},
+?{{SKIN_EDIT_NEG}},
+?{{LIKENESS_NEG}},
+?{{WEARING_NEG}},
+?{{CUSTOM_WEARING_NEG}},
+?{{LEGS_FEET_NEG}},
+?{{HAIR_POLICY_NEG}},
+?{{EYE_DETAIL_NEG}},
+?{{CUSTOM_EYE_DETAIL_NEG}},
+?{{GAZE_NEG}},
+?{{EXPRESSION_NEG}},
+?{{FACE_POLICY_NEG}},
+extra people, extra limbs, extra digits, deformed hands, text, watermark,
+logo.

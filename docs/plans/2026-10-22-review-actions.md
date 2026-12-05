@@ -190,7 +190,7 @@ from the similarly named photo action.
   execution server. No local service or unguarded browser writes are approved
   by capturing this request; simpler guidance remains available meanwhile.
 - [x] **P3 either** A8 Transferred, not implemented: gallery-driven generation
-  now has the [active reference-rendering owner](2026-10-25-reference-rendering.md).
+  now has the [active reference-rendering owner](_archive/superseded-prompts/2026-10-25-reference-rendering.md).
   R1-R10 own workspace/input/recipe/batch execution and GUI-result delivery;
   the preserved exploration below supplies rationale, not a competing task list.
   Broader art-authoring remains future scope, not silently approved here.
@@ -235,7 +235,7 @@ service, workspace/data migration or replacement execution plan. The user asks
 for end-to-end analysis and recommendations, not immediate queue submissions.
 No new runtime, workspace, workflow, input choice or generation was changed.
 
-**20:44 disposition:** the [focused reference-rendering proposal](2026-10-25-reference-rendering.md)
+**20:44 disposition:** the [focused reference-rendering proposal](_archive/superseded-prompts/2026-10-25-reference-rendering.md)
 now owns the concrete next steps. Its dedicated Reference Female workspace
 recommendation replaces the single Reference Lab suggestion below following
 the user's latest preference. Preserve this section as design history; its
@@ -244,7 +244,7 @@ plan and does not approve the new proposal's pending decisions.
 
 **Later Oct 25 update:** the user chose **Sovereign Females**, cloned and started
 it, then curated its workflows while keeping Alpha/manual `zz_shots`. The
-[rendering owner](2026-10-25-reference-rendering.md) is now active for offline
+[rendering owner](_archive/superseded-prompts/2026-10-25-reference-rendering.md) is now active for offline
 input evidence and read-only server diagnostics. Earlier names above remain
 dated proposals, not current configuration. No recipe compilation, upload,
 workflow publication or render has run; root mapping and recipe approval remain
