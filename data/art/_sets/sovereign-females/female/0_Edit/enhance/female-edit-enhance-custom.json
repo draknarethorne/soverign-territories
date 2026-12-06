@@ -7,7 +7,7 @@
   "output": "prompts/sovereign-females/Female/0_Edit/enhance/Female_Edit_Enhance_Custom.txt",
   "denoise": "~1.0",
   "edit_name": "Enhance Custom",
-  "keyDetails": ["hair", "eyes", "skin"],
+  "keyDetails": ["hair", "eyes", "skin", "ownBust"],
   "components": {
     "view": "data/art/edits/policies/pose-selected-hands.json",
     "background": "data/art/reference/background/preserve-scenery.json",

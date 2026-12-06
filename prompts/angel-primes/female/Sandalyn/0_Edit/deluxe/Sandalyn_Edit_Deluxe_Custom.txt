@@ -26,7 +26,8 @@ Critical details - these must be clearly visible:
 Hair: deep chestnut-brown hair with soft copper lights, thick and glossy.
 Eyes: warm amber-brown irises with radiating golden-sand striations and a dark bronze limbal ring.
 Skin: warm medium-brown complexion with a golden undertone, evenly toned and glowing.
-Body: medium-tall, soft hourglass build with a grounded, steady bearing; defined, softly curved waist with a soft, lightly toned midriff; contoured fully and naturally, very firm, pointy nipples, firm and extremely full and softly rounded bust with a supportive shape and generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail; soft, graceful arms; wide, softly rounded feminine hips; pelvic area has proper shadowing and shading, detailed anatomy; shapely legs with softly rounded thighs and a steady stance
+Bust: contoured fully and naturally, very firm, pointy nipples, firm and extremely full and softly rounded bust with a supportive shape and generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Body: medium-tall, soft hourglass build with a grounded, steady bearing; defined, softly curved waist with a soft, lightly toned midriff; soft, graceful arms; wide, softly rounded feminine hips; pelvic area has proper shadowing and shading, detailed anatomy; shapely legs with softly rounded thighs and a steady stance
 
 ----------------------------------------------------------------
 negative prompt:

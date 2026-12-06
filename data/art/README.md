@@ -270,7 +270,11 @@ before combining them; conflicting or unintended repeated instructions are
 not interchangeable. Use `ownBust` for the selected character's existing
 bust field, or `chest` for the existing chest field; these select those fields
 without requiring the broader figure. Generation fails if the selected
-identity lacks that field. Similarly, a body piece that includes identity-derived
+identity lacks that field. Female custom `0_Edit` assemblies select `ownBust`;
+male custom assemblies leave it unselected. Their explicit source-preserving
+`components.key_block` values include `{{KEY_BEFORE_BUST}}` to retain the
+generated identity detail alongside the existing hair, eye and skin instructions.
+Similarly, a body piece that includes identity-derived
 `FIGURE` may already contain the identity's bust. `FIGURE_FRAME` derives the
 same individual physique and marks without its bust field, so an assembly
 can select a separate figure detail without duplicating identity wording.

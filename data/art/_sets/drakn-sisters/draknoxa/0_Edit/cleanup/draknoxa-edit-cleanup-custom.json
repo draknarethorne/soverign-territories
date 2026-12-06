@@ -14,7 +14,7 @@
     "photo_style": "data/art/studio/photography/beauty-85mm.json",
     "edit_task": "data/art/edits/cleanup/basic.json",
     "result": "data/art/edits/policies/result-clear-props-keep-jewelry.json",
-    "key_block": "Critical details:\nHair: {{HAIR}}\nEyes: {{EYE}}\nSkin: {{SKIN}}",
+    "key_block": "{{KEY_BEFORE_BUST}}\nHair: {{HAIR}}\nEyes: {{EYE}}\nSkin: {{SKIN}}",
     "hair": "data/art/edits/policies/hair-preserve.json",
     "eye": "data/art/reference/appearance/preserve-eye-color.json",
     "skin": "data/art/reference/appearance/preserve-skin-tone.json",
@@ -27,5 +27,8 @@
     "custom_result": "data/art/policies/custom/edit-custom-cleanup-result.json",
     "custom_wearing": "data/art/policies/custom/edit-custom-cleanup-wearing.json"
   },
-  "notes": "Scaffolded Edit recipe; visual acceptance remains open."
+  "notes": "Scaffolded Edit recipe; visual acceptance remains open.",
+  "keyDetails": [
+    "ownBust"
+  ]
 }

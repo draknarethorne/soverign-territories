@@ -22,5 +22,8 @@
     "custom_result": "data/art/policies/custom/edit-custom-background-result.json",
     "custom_wearing": "data/art/policies/custom/edit-custom-background-wearing.json"
   },
-  "notes": "Scaffolded Edit recipe; visual acceptance remains open."
+  "notes": "Scaffolded Edit recipe; visual acceptance remains open.",
+  "keyDetails": [
+    "ownBust"
+  ]
 }

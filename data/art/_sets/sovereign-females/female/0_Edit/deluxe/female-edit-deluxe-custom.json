@@ -7,7 +7,7 @@
   "output": "prompts/sovereign-females/Female/0_Edit/deluxe/Female_Edit_Deluxe_Custom.txt",
   "denoise": "~1.0",
   "edit_name": "Deluxe Custom: seated upright",
-  "keyDetails": ["eyes", "skin"],
+  "keyDetails": ["eyes", "skin", "ownBust"],
   "components": {
     "edit_task": "data/art/edits/deluxe/task-custom.json",
     "custom_edit_task": "data/art/policies/custom/female-edit-custom-deluxe-edit-task.json",

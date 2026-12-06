@@ -21,7 +21,7 @@
     "custom_edit_task": "data/art/policies/custom/female-edit-custom-full-edit-task.json",
     "result": "data/art/edits/policies/result-clear-props-and-jewelry.json",
     "custom_result": "data/art/policies/custom/female-edit-custom-full-result.json",
-    "key_block": "Critical details:\nHair: {{HAIR}}",
+    "key_block": "{{KEY_BEFORE_BUST}}\nHair: {{HAIR}}",
     "key_after_bust": "Eyes: {{EYE}}\nSkin: {{SKIN}}",
     "hair": "data/art/edits/policies/hair-preserve.json",
     "eye": "data/art/reference/appearance/preserve-eye-color.json",
@@ -35,5 +35,8 @@
     "gaze": "data/art/motion/gaze/eyes-to-camera.json",
     "face_policy": "Keep the original face and expression; makeup may be refined."
   },
-  "notes": "Illustrative Full extension with append-only policies that direct the newly visible area: stance, floor continuation, matched shadows, framing and lower outfit, plus the shared eyeliner example. Hair, eyes and skin stay preserved. Newly visible areas are synthetic, never identity evidence."
+  "notes": "Illustrative Full extension with append-only policies that direct the newly visible area: stance, floor continuation, matched shadows, framing and lower outfit, plus the shared eyeliner example. Hair, eyes and skin stay preserved. Newly visible areas are synthetic, never identity evidence.",
+  "keyDetails": [
+    "ownBust"
+  ]
 }

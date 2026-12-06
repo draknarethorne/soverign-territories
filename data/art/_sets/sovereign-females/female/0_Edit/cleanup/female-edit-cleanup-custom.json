@@ -26,5 +26,8 @@
     "hair_policy": "data/art/edits/policies/hair-preserve.json",
     "custom_eye_detail": "data/art/policies/custom/female-edit-custom-background-eye-detail.json"
   },
-  "notes": "Illustrative Cleanup with append-only custom policies: extra props, background people and outfit blemishes are cleared, skin is softened, and the shared eyeliner example is reused. The source scenery, outfit and identity remain preserved. Input is a selected photo or generated image; output is synthetic."
+  "notes": "Illustrative Cleanup with append-only custom policies: extra props, background people and outfit blemishes are cleared, skin is softened, and the shared eyeliner example is reused. The source scenery, outfit and identity remain preserved. Input is a selected photo or generated image; output is synthetic.",
+  "keyDetails": [
+    "ownBust"
+  ]
 }

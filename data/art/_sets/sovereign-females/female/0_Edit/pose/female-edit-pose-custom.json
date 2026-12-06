@@ -7,7 +7,7 @@
   "output": "prompts/sovereign-females/Female/0_Edit/pose/Female_Edit_Pose_Custom.txt",
   "denoise": "~0.9-1.0",
   "edit_name": "Pose Custom: grounded three-quarter",
-  "keyDetails": ["eyes", "skin"],
+  "keyDetails": ["eyes", "skin", "ownBust"],
   "components": {
     "edit_task": "data/art/edits/pose/source-pose.json",
     "custom_edit_task": "data/art/policies/custom/female-edit-custom-pose-edit-task.json",
