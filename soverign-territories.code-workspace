@@ -16,6 +16,7 @@
     },
     "editor.wordWrapColumn": 500,
     "editor.wordWrapIndicator": true,
-    "powershell.cwd": "sovereign-territories"
+    "powershell.cwd": "sovereign-territories",
+    "files.autoSave": "afterDelay"
   }
 }
