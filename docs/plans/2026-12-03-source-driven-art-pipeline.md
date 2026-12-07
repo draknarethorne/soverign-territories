@@ -562,11 +562,17 @@ migration event with legacy compatibility.
    `identity_audit` now finds bound heroes' Primes (42/42 pass). Hand-made
    `_curated`/`_shots`/`_test` X_Pose workflows and the likeness
    render-prefix reader are unchanged.
-   - [ ] WFP3.D1 Deploy preview, then (if it looks right) a user-approved
+   - [x] WFP3.D1 Deploy preview, then (if it looks right) a user-approved
      deployment for manual ComfyUI spot checks of the updates so far.
      First preview (December 7): 0 aligned in every installed workspace;
      Drakness into Drakn Sisters would patch 229 in place and add 265.
      It showed deploy placing new `.json` files by the render subsection.
+     Deployed December 7 after WFP3.P1/S1 (user-selected scope: Drakness
+     into Drakn Sisters and Drakness): each 229 updated, 265 new, 2 staged
+     held back; backups in `workflows/.sync/backup`. Re-preview: Drakn
+     Sisters 494 aligned; Drakness (legacy full-replace layout) 494
+     byte-identical to the repository. Old-named workflows remain installed
+     until a separate cleanup; manual ComfyUI spot checks are the user's.
    - [x] WFP3.P1 Two separate paths (selected December 7): placement
      (workspace `.json`, repo shot/candidate/final copies, final images)
      uses source folders through `comfy_workflows.source_of`; only the render
