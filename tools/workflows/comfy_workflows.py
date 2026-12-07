@@ -2082,11 +2082,11 @@ def cmd_pull(args):
                 done += 1
             print(f"{ws} templates: pulled {done}, left {skipped} existing" + (" (dry run)" if args.dry_run else ""))
             continue
-        if info.get("pull") is False and not (args.force or args.include_legacy):
+        if info.get("pull") is False and not args.force:
             if not args.only_finals:
                 pull_shots(cfg, ws, args, stamp, seen)
             scanned |= {h for h, g in groups.items() if holds(cfg, ws, g, h, None)}
-            print(f"{ws}: pulling is turned off for this workspace (old hand-made workflows); only its zz_Shots were captured; use --include-legacy for the rest")
+            print(f"{ws}: pulling is turned off for this workspace (old hand-made workflows); only its zz_Shots were captured")
             if not args.shots:
                 finals_pull(cfg, ws, args)
             continue
@@ -3527,7 +3527,6 @@ def main(argv=None):
     s.add_argument("--only", choices=["shots", "templates", "finals"], help="pull only this kind: shots (zz_Shots), templates (the ST stage templates) or finals (candidates and finals); the default is everything")
     s.add_argument("--apply", action="store_true", help="really do it (default: preview only)")
     s.set_defaults(shots=False, templates=False)
-    s.add_argument("--include-legacy", action="store_true", help="also pull from a workspace whose pulling is turned off (its old hand-made workflows); generated copies are never replaced")
     s = sub.add_parser("make")
     common(s, False, True)
     s.add_argument("--create", action="store_true", help="also build workflows that do not exist yet")

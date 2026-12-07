@@ -259,24 +259,19 @@ echo    render-gallery.cmd --root DIR [--dry-run ^| --check ^| --apply]  stage-g
 echo    setup-workspace.cmd "WS" [--apply]   the whole job for one workspace: deploy its sets, tidy, cleanup, status (preview unless --apply)
 echo    status.cmd [filters]            repo against every workspace
 echo    workspaces.cmd                  workspaces, homes, what each accepts and what the repo holds
-echo    publish.cmd HERO "WS" [STAGE] [--workspace-backups] [--dry-run]  deploy with optional per-workspace backups; preview first
 echo    workspace-backup-check.cmd "WS" RUN  verify one workspace-local deploy backup receipt and hashes, read-only
 echo    cleanup.cmd "WS" [filters] [--workspace-backups] [--prefix-map "OLD=NEW"] [--apply]  preview/move matching non-home workflows to backup
 echo    cleanup.cmd --orphans --match REGEX -w "WS" [--stage STAGE] [--engine ENGINE] [--workspace-backups] [--apply]  retire renamed/removed generated workflows safely
 echo    tidy.cmd "WS"^|all [--stage STAGE] [--group GROUP] [--apply]  sort workflows; filtered runs leave empty folders alone
 echo.
 echo  DEPLOY AND PULL, FINER CONTROL
-echo    deploy.cmd HERO [STAGE]         repo to the hero's home workspace(s)
-echo    deploy-group.cmd GROUP [--stage STAGE] [--mode patch] [--workspace-backups] [--dry-run]  deploy a selected set; applies unless previewed
-echo    deploy-group.cmd GROUP          repo to a whole set's home workspace
-echo    make.cmd HERO [STAGE]           create or refresh that hero's workflows from the prompts (repo only)
-echo    update.cmd [filters]            refresh prompt text in every existing repo workflow
+echo    deploy.cmd HERO [STAGE] [options]   repo to the hero's home workspace(s); applies unless --dry-run
+echo    deploy.cmd [options]            options pass through: --group G ^(a whole set^), -w "WS" ^(a temporary copy in a workspace that accepts the set^), --include curated^|shots, --templates, --mode new^|patch, --match TEXT, --workspace-backups, --dry-run
+echo    make.cmd HERO [STAGE] [options] / make.cmd [options]   create or refresh repo workflows from the prompts (repo only); --group G, --match TEXT, --dry-run
 echo    fork.cmd WORKFLOW TAG           copy a generated workflow to hand-edit it (curated), and put it in the home workspace
-echo    deploy-curated.cmd HERO         copy hand-curated workflows to a workspace that lacks them  ^(= deploy --include curated^)
-echo    pull-shots.cmd HERO / deploy-shots.cmd HERO   keep / copy what you saved under zz_Shots  ^(= pull --only shots / deploy --include shots^)
+echo    pull.cmd HERO [STAGE] [options] / pull.cmd [options]   keep workspace edits and zz_Shots in the repo; --only shots^|templates, -w "WS", --prune, --dry-run
 echo    finals.cmd ACTION "WS"          candidates and finals: status, sort ^(files them where their name says; never deletes^), promote, pull, deploy, reclassify ^(repo cleanup^)
 echo    cleanup.cmd "WS" --group G --hero H --workspace-backups --retire-planned-home [--apply]  retire generated copies to verified workspace-local backup only when all their homes are planned
-echo    deploy-templates.cmd / pull-templates.cmd     the ST stage templates, to and from Sovereign Territories
 echo    inputs.cmd [status ^| pull -w WS ^| reset --hero H ^| photos ^| set HERO --photo F ...]  which images each hero's workflows read; pull keeps the default images you chose in ComfyUI in workspaces.json (do it before reset); photos re-points a chosen photo that was renamed
 echo    originals.cmd [--dry-run] [--only NAME] [--no-headshots] [--archive-old]   the photo library: name originals after their folder, scale to 944x1104 into PERSON\944x1104\full,head,chest ^(former gallery_/headshot_944x1104 folders are moved in^) ^(reel screenshots cut to the picture^), make face headshots, move old copies to _archive, re-point chosen photos  ^(docs\art\original-photos.md^)
 echo    likeness.cmd diagnostics --out DIR [--policy FILE]  active standalone report utility: one-pass calibration + active-person folder checks; CSV/Markdown; no identity or photo changes

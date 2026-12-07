@@ -247,7 +247,7 @@ No private overlay, automatic inheritance across
 characters, per-render policy picker, deployment or visual acceptance is
 implemented. Regenerate a selected assembly with `bin\prompts.cmd PATH`, or
 an animation with `bin\videoprompts.cmd PATH`; preview its matching repository
-graph with `bin\update.cmd --create ... --dry-run` before applying. Workspace
+graph with `bin\make.cmd HERO [STAGE] --dry-run` before applying. Workspace
 deployment and actual image/video selection are separate gates.
 
 `studio/gesture/` holds independently selectable hand gestures. The ordered

@@ -201,6 +201,11 @@ benchmark, unattended writer or workspace migration.
     changed on Nov 30. Copied art-identity text is now informational (reported,
     never fails `--check`); roster/card facts still fail. Syncing the codex
     pages with identity data is deferred to a separate future plan, not WFP.
+    R1c (December 7) retired `update` (use `make [--group G] [--dry-run]`),
+    `publish`, `deploy-group`, `deploy-curated`, `deploy-shots`,
+    `deploy-templates`, `pull-shots`, `pull-templates` and pull
+    `--include-legacy`; `deploy`, `pull` and `make` keep the
+    `HERO [STAGE]` shorthand and pass other options through.
 - [ ] **P1 ai** WFP3 After design approval, specify the source/path and
   identity contract and update schema/validation before code. Establish
   canonical source/generated names, reference checks and semantic stage/input

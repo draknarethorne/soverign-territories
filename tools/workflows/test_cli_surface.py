@@ -24,18 +24,18 @@ def deploy_args(**kw):
 
 
 class PreviewByDefaultTests(unittest.TestCase):
-    def test_publish_launcher_previews_workspace_backup_option(self):
+    def test_deploy_launcher_to_another_workspace_previews_workspace_backup_option(self):
         with World() as w:
             target = w.tmp / "installs" / "Sovereign Females" / "ComfyUI" / "user" / "default" / "workflows"
             target.mkdir(parents=True)
             env = os.environ.copy()
             env["SOVEREIGN_TERRITORIES_INSTALLS_ROOT"] = str(w.tmp / "installs")
-            for options in (["--workspace-backups", "--dry-run"],
-                            ["alpha", "--workspace-backups", "--dry-run"],
-                            ["motion", "--mode", "patch", "--workspace-backups", "--dry-run"]):
-                with self.subTest(options=options):
+            for stage, options in (([], ["--workspace-backups", "--dry-run"]),
+                                   (["alpha"], ["--workspace-backups", "--dry-run"]),
+                                   (["motion"], ["--mode", "patch", "--workspace-backups", "--dry-run"])):
+                with self.subTest(stage=stage, options=options):
                     result = subprocess.run(
-                        ["cmd", "/c", "bin\\publish.cmd", "Female", "Sovereign Females", *options],
+                        ["cmd", "/c", "bin\\deploy.cmd", "Female", *stage, "-w", "Sovereign Females", *options],
                         cwd=cw.ROOT, env=env, capture_output=True, text=True,
                     )
                     self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -60,14 +60,14 @@ class PreviewByDefaultTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn("verified 1 workspace backup", result.stdout)
 
-    def test_group_launcher_previews_scoped_backed_up_patch(self):
+    def test_deploy_launcher_group_previews_scoped_backed_up_patch(self):
         with World() as w:
             target = w.tmp / "installs" / "Sovereign Females" / "ComfyUI" / "user" / "default" / "workflows"
             target.mkdir(parents=True)
             env = os.environ.copy()
             env["SOVEREIGN_TERRITORIES_INSTALLS_ROOT"] = str(w.tmp / "installs")
             result = subprocess.run(
-                ["cmd", "/c", "bin\\deploy-group.cmd", "sovereign-females",
+                ["cmd", "/c", "bin\\deploy.cmd", "--group", "sovereign-females",
                  "--stage", "motion", "--mode", "patch", "--match", "Motion",
                  "--workspace-backups", "--dry-run"],
                 cwd=cw.ROOT, env=env, capture_output=True, text=True,

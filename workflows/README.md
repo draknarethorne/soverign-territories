@@ -38,13 +38,13 @@ studio stage.
 | See what is where | `bin\status.cmd --hero Drakness`, `bin\workspaces.cmd` |
 | Deploy a set to its home workspace | `python tools\workflows\comfy_workflows.py deploy --group sovereign-dawn` (goes to Sovereign Dawn Series; nothing else needed) |
 | Deploy a sister to Drakn Sisters and to Drakness | `python tools\workflows\comfy_workflows.py deploy --hero Drakness` (every home workspace gets everything; add `--mode new` to protect work in progress) |
-| Put a temporary copy of a set in another workspace (reels, feeds, a scene next to the art) | `bin\publish.cmd Drakness "Sovereign Territories"`, or `python tools\workflows\comfy_workflows.py deploy --group drakn-sisters -w "Sovereign Territories" --dry-run` |
+| Put a temporary copy of a set in another workspace (reels, feeds, a scene next to the art) | `bin\deploy.cmd Drakness -w "Sovereign Territories" --dry-run`, or `bin\deploy.cmd --group drakn-sisters -w "Sovereign Territories" --dry-run` |
 | Remove what a workspace is not home for (clone leftovers, finished temporary copies), then its empty folders | `bin\cleanup.cmd "Angel Primes"` (preview), add `--apply` (moves to backup; keeps hand-made `zz_` items, edited and undelivered files) |
 | Copy a workflow so I can hand-edit it | `bin\fork.cmd WORKFLOW Tag` |
 | Keep what I made or changed in ComfyUI | `bin\pull.cmd Drakness` |
 | Sort loose workflows in the workspaces into folders | `python tools\workflows\comfy_workflows.py tidy` (preview), add `--apply` |
 | Add the staged scenes (held back by default) | `python tools\workflows\comfy_workflows.py deploy --group drakn-sisters --class scene --include staged` |
-| Put the ST templates in the templates workspace | `bin\deploy-templates.cmd` |
+| Put the ST templates in the templates workspace | `bin\deploy.cmd --templates` |
 | Set a whole workspace up in one go: deploy its sets, tidy, clean leftovers, status (a preview until `--apply`) | `bin\setup-workspace.cmd "Angel Primes"` |
 | Write or extend an angel's card set (and her signature items) | `bin\scaffold-angels.cmd [slug]`, `--coverage` for library use |
 | Preview or add missing generic Female and Male baseline cards | `bin\scaffold-generic.cmd` (preview), `--check`, or `--apply` |
@@ -537,7 +537,7 @@ heroes from a rule, and `{hero}` stands for the hero's name. A rule may also car
 stages of that class (the class of each stage folder is defined in `data/art/_schema/stages.json`; anything that is not a scene is studio). `list` shows the home of every hero and what each workspace accepts.
 
 - **Homes and temporary copies.** Every set has a home (the default of every command). Any workspace whose `accepts` list names the set (or `"*"` for any set) may also be given a
-  copy on request: `deploy --group G -w "Workspace"` (or `bin\publish.cmd`). A workspace that is neither home for nor accepts a set is refused, so a set can never land in the wrong place.
+  copy on request: `deploy --group G -w "Workspace"` (or `bin\deploy.cmd HERO -w "Workspace"`). A workspace that is neither home for nor accepts a set is refused, so a set can never land in the wrong place.
   The copy is temporary: when you are done, `cleanup -w "Workspace"` removes it. Nothing is ever published automatically.
 - **Duplicates in Drakness and Drakn Sisters are intentional.** While we work on one sister, a deploy puts her in both workspaces (the `Drakness` rule has a `heroes` filter), so we can
   work through issues with `zz_Shots`, `zz_Curated` or test items in her own workspace without polluting Drakn Sisters. Any other sister can get a temporary workspace the same way
@@ -632,7 +632,7 @@ For each affected group (`sovereign-females`, `angel-primes`, `drakn-sisters`),
 preview first, then repeat without `--dry-run` only when the changes are wanted:
 
 ```text
-cmd /c bin\deploy-group.cmd sovereign-females --stage motion --mode patch --workspace-backups --dry-run
+cmd /c bin\deploy.cmd --group sovereign-females --stage motion --mode patch --workspace-backups --dry-run
 ```
 
 For each group, separately preview for example
@@ -747,8 +747,8 @@ The table and the tuning rules are in [docs/art/comfyui-art-pipeline.md](../docs
 ### Shots (zz_Shots)
 
 A shot is a workflow you tuned for one render: a chosen seed, Turbo on or off, a changed input. Save it in the workspace under `zz_Shots/`, in any subfolders you like (`zz_Shots/armor/`, `zz_Shots/poses/` ...).
-`pull --only shots` (`bin\pull-shots.cmd HERO`) keeps it in the repo under `workflows/_shots/<set>/<Hero>/` with the same subfolders and captures later edits; its file name and output prefix stay as you set them.
-`deploy --include shots` (`bin\deploy-shots.cmd HERO`) copies kept shots to a workspace that lacks them and never overwrites a differing copy.
+`pull --only shots` (`bin\pull.cmd HERO --only shots`) keeps it in the repo under `workflows/_shots/<set>/<Hero>/` with the same subfolders and captures later edits; its file name and output prefix stay as you set them.
+`deploy --include shots` (`bin\deploy.cmd HERO --include shots`) copies kept shots to a workspace that lacks them and never overwrites a differing copy.
 `status` shows `shots`, `shots-new` (pull it), `shots-changed` and `shots-missing`.
 **Numbered saves are candidates, not shots.** A workflow ComfyUI saves from a render keeps a counter in its name (`Azaline_Qwen_Alpha_1_Prime_00004_.json`) and the seed of that render. Left loose in the workflow list it is a *candidate* (see below), not a shot, not an install-only and not a curated workflow.
 If two workspaces hold a different shot under one file name (another seed), `pull --only shots` keeps the first one pulled and prints `CONFLICT` for the other; rename one of them to keep both.
@@ -807,7 +807,7 @@ Generated workflows are rebuilt from prompts, so a hand edit to one would be ove
 | --- | --- | --- |
 | Start from a generated workflow and tune it | `fork NAME --as Tag` (`bin\fork.cmd`) | Copies it to `_curated` as `zz_Curated_NAME_Tag` (its output folder uses `NAME_Tag`, and it records what it came from), and puts it in the hero's home workspace(s) |
 | Keep what you did in ComfyUI | `pull --hero H` (`bin\pull.cmd`) | A workflow that exists only in the workspace is kept as curated (and renamed `zz_Curated_...` in both places); edits to a curated one are captured |
-| Put curated workflows in another workspace | `deploy --include curated --hero H` (`bin\deploy-curated.cmd`) | Copies the ones the workspace lacks; a copy there that differs is skipped, never overwritten, unless you add `--overwrite` |
+| Put curated workflows in another workspace | `deploy --include curated --hero H` (`bin\deploy.cmd HERO --include curated`) | Copies the ones the workspace lacks; a copy there that differs is skipped, never overwritten, unless you add `--overwrite` |
 | See what is where | `status --hero H` | Shows `curated`, `curated-changed` (pull it) and `curated-missing` (deploy it) next to the generated counts, and `install-only` for anything not yet kept |
 
 Name a curated workflow with the hero first (`Drakness_...`) so the tool can route it (the `zz_Curated_` prefix is added for you); the generated names are
@@ -861,10 +861,10 @@ bin\refresh.cmd Draknara scene           prompts + workflows + deploy to the hom
 bin\refresh-firered.cmd Draknora scene       the same for FireRed (local test workflows)
 bin\animate.cmd Drakness                     video prompts + MiniMax workflows + deploy to the home workspace
 bin\deploy.cmd HERO [STAGE]              deploy to the hero's home workspace(s)
-bin\publish.cmd HERO "Workspace" [STAGE]     a temporary copy in a workspace that accepts the set
+bin\deploy.cmd HERO [STAGE] -w "Workspace"  a temporary copy in a workspace that accepts the set
 bin\cleanup.cmd "Workspace" [--apply]        remove what that workspace is not home for (preview unless --apply)
 bin\setup-workspace.cmd "Workspace" [--apply]   deploy its sets, tidy, cleanup and status in one go
-bin\fork.cmd | pull.cmd | deploy-curated.cmd      hand-curated workflows
+bin\fork.cmd | pull.cmd | deploy.cmd --include curated   hand-curated workflows
 bin\status.cmd | workspaces.cmd | inputs.cmd
 bin\prompts.cmd | videoprompts.cmd | validate.cmd | check.cmd | audit.cmd | extract-literals.cmd
 ```
@@ -887,7 +887,7 @@ Add `--dry-run` as the last argument to preview. The tool behind them is `tools/
   Unchanged overwrite targets are not copied again. No older backups are
   pruned automatically.
 - Preview the selected workspace backup destination and workflow changes
-  with `bin\publish.cmd HERO "Workspace" --workspace-backups --dry-run`.
+  with `bin\deploy.cmd HERO -w "Workspace" --workspace-backups --dry-run`.
   After an authorized apply that updates files, verify its printed run ID with
   `bin\workspace-backup-check.cmd "Workspace" RUN`. The check is read-only;
   it verifies receipt paths and backup hashes, not a restore or visual result.
@@ -897,7 +897,7 @@ Add `--dry-run` as the last argument to preview. The tool behind them is `tools/
   itself authorize writes to the Production photo library.
 - **Input images:** new workflows read the A-pose the hero's other workflows already use (`inputs`). Pin one in
   `workspaces.json` under `inputs` once you choose a golden pose.
-- **Stage templates:** `deploy-templates` puts the `ST?_` templates in the workspace flagged `"templates": true` (Sovereign Territories). They are the only templates: `make --create` clones
+- **Stage templates:** `deploy --templates` puts the `ST?_` templates in the workspace flagged `"templates": true` (Sovereign Territories). They are the only templates: `make --create` clones
   them (`templates` and `engines` in `workspaces.json`), so tune one there, `pull --only templates` it back, and every new workflow follows.
 - **`X_*` files are never mirrored** (`exclude` in `workspaces.json`, plus `.gitignore`).
 - `pull -w <Workspace>` brings workflows that only exist in a workspace into the repo; it is off for `legacy` workspaces.

@@ -388,7 +388,7 @@ set /p "WS=Workspace that accepts the set (for example Sovereign Territories): "
 set /p "DRY=Dry run first? (y/n): "
 set "FLAG="
 if /i "%DRY%"=="y" set "FLAG=--dry-run"
-call "%~dp0publish.cmd" "%HERO%" "%WS%" "" %FLAG%
+call "%~dp0deploy.cmd" "%HERO%" -w "%WS%" %FLAG%
 pause
 goto menu
 :cleanup
