@@ -3,7 +3,7 @@
 **Status:** active (sole plan for workflow, template, prompt generation,
 deployment and on-demand rendering work)
 
-**Queue focus:** WFP0, WFP1
+**Queue focus:** WFP0, WFP2
 
 **Stream:** the workflow stream. Library, likeness, Gallery and intake work
 belong to the library stream's own active plan. This plan replaced the
@@ -26,8 +26,10 @@ Dropping a valid art or animation JSON file into a `_sets` folder produces
 its prompt and workflow and deploys it to every workspace whose selected
 source subtree contains it, at the same source-relative folder, with no
 per-file or per-workflow configuration. Moves and renames follow the source.
-Generated repository prompts and workflows stay flat and stable where
-practical. Art and animation follow identical discovery, placement and
+Generated prompts have a separately reviewed one-time flat-storage migration;
+existing flat repository workflow directories stay unchanged. Source-family
+moves then leave intermediate directories and filenames fixed; source
+filename renames change canonical generated names. Art and animation follow identical discovery, placement and
 output-prefix rules; there is no video exception.
 
 Priorities, in the user's order:
@@ -108,7 +110,7 @@ benchmark, unattended writer or workspace migration.
     `20261204-163337-647375` (27 verified). The rule is in the
     [design](../design/art-workflow-generation.md#selected-layout-and-naming-implemented-locally-2026-12-04).
     Open: user review and visual acceptance; no renders were run.
-- [ ] **P1 either** WFP1 Review the proposed design with the user. Work out
+- [x] **P1 either** WFP1 Review the proposed design with the user. Work out
   how to deliver the selected source-folder authority and flat generated
   storage, including prompt migration and stable names, source-reference
   and rename handling, manifest ownership/adoption, manual edits, unattended
@@ -123,6 +125,13 @@ benchmark, unattended writer or workspace migration.
     prompt and workflow name, and the SaveVideo prefix uses the image
     subsection rule. Art naming, flat storage, manifests and workspace
     routing remain open.
+  - Closed, 2026-12-06: the user approved the consolidated design review and
+    requested a sample representation document. The
+    [selected design](../design/art-workflow-generation.md#selected-decisions-december-6-2026)
+    and [examples](../design/art-workflow-generation-examples.md) record
+    the selections, concrete current/target paths, preview shape and
+    simplicity check. This is design acceptance only, not WFP3 implementation,
+    migration, workspace adoption/publication or WFP0 visual acceptance.
 - [ ] **P1 ai** WFP2 Inventory the actual source/output and consumer graph,
   current nested prompt paths, flat repo graphs, case/name collisions,
   references, manual exceptions and active engine/home routes. Identify
@@ -137,14 +146,23 @@ benchmark, unattended writer or workspace migration.
   candidates and incomplete reference coverage. Produce a read-only
   migration/compatibility proposal; preserve character and assembly wording.
   Absorbs manual P19's workspace inventory and old-to-new collision map.
+  - Progress, 2026-12-06: bounded read-only inventory completed at
+    `df24ac3d08`; see the
+    [closeout and inventory](#december-6-wfp1-closeout-and-wfp2-inventory).
+    Full transitive reference closure, filesystem/path-limit checks,
+    receipt-history ownership, unavailable/other-machine inventories and
+    current flow/semantic coverage remain open. Historical name continuity
+    is not a gate for the new standard. No workspace writes occurred.
 - [ ] **P1 ai** WFP3 After design approval, specify the source/path and
-  identity contract and update schema/validation before code. Preserve
-  existing names, reference checks and semantic stage/input rules; remove
+  identity contract and update schema/validation before code. Establish
+  canonical source/generated names, reference checks and semantic stage/input
+  rules; preserving historical names is not required. Remove
   duplicated path inference only after dependent behavior is accounted for.
-  Define stable-ID and legacy path-reference handling, namespace collisions,
-  animation identity, shared output-prefix rules, subtree selection and
-  source-folder move semantics before asserting automatic reference
-  resolution. Test new families and aliases without per-file mapping changes.
+  Apply the December 6 naming and identity standard (filename stem is
+  identity; one-time source renames; phase-numbered names; stem references;
+  folder-driven first-shot/face-lock/input semantics; phase-driven engine
+  availability; retained subsection prefixes). Confirm its listed defaults,
+  then test normalized and new families without per-file mapping changes.
 - [ ] **P1 ai** WFP4 Implement and fixture-test source-derived placement and
   flat generation, including add, move, proven and ambiguous rename, shared
   component changes, collision/refusal, stable generated paths and preservation
@@ -268,6 +286,202 @@ benchmark, unattended writer or workspace migration.
 WFP2's evidence may refine WFP1 before implementation. Apply and human
 acceptance remain separate gates even if development is selected later.
 
+## December 6 WFP1 closeout and WFP2 inventory
+
+Git was clean at `df24ac3d08` on `work/sandbox-rebase-acceptance`;
+`git fetch` followed by divergence check showed `0 0`. WFP1's eight
+decisions were discussed in structured topic forms and a final consolidated
+sign-off. The user approved the design with the additional requirement for
+the [sample representation](../design/art-workflow-generation-examples.md).
+It includes actual paired art/video paths, desired paths, rename/cleanup
+examples and the two individually verified protected Angelica files.
+
+The [design selections](../design/art-workflow-generation.md#selected-decisions-december-6-2026)
+are canonical. The later flat-prompt choice supersedes the intermediate
+request to keep nested prompt directories: the user selected a one-time
+reviewed migration to avoid remembering old family directories. No legacy
+filename mapping, historical reference aliases or expensive rename inference
+is selected. Generated artifacts are disposable within a proven complete
+generation scope; deployed unknown/manual files are not.
+
+### Review evidence disposition
+
+| Required item | Reviewed evidence / remaining implementation gate |
+| --- | --- |
+| 1. Scope/common layout | Group versus character examples show identical source-relative paths; selectors only limit scope. Flat intermediates stay independent of source families. |
+| 2. Prompt migration | Current nested art/video prompts and real naming counterexample reviewed; one-time flat migration selected, exact map/reference/rollback approval deferred to WFP6. |
+| 3. Moves/renames | Superseded December 6: filename stem is identity; folder moves keep it; a rename is a new identity that rewrites references; unknown deployed candidates retained. |
+| 4. Automation | Manual coordinator first, opt-in watcher later, startup catch-up and full dependency scans; no activation today. |
+| 5. Removal | Concrete placement-only branches and configuration candidate identified below; semantic consumers retained and command removals separately reviewed. |
+| 6. Ownership/recovery | Local manifests/aggregate, exact future adoption, edit/conflict rules and failure-case matrix reviewed; fault-injection tests remain WFP4/WFP5 implementation evidence. |
+| 7. Workspace testing | Fixtures then Angel Primes preview, separate approval/recovery/acceptance per home; no deployment or renders authorized. |
+| 8. Phases/observability | Correlated progress, phase timing and per-home errors selected; bounded comparable baseline proposed, not run. |
+| 9. Animation | Historical 956-card WFP0 organization/deployment reused; current inventory confirms source/prompt/graph and art-reference coverage. Paired source/prefix fixtures remain later gates; human WFP0 acceptance remains open. |
+
+### Current bounded inventory
+
+| Scope | Observed count |
+| --- | ---: |
+| Art / animation assemblies | 8,916 / 956 |
+| Source-bound prompts | 9,872 |
+| Additional retained/reference prompts / manual `_edit` drafts | 13 / 44 |
+| Generated Qwen / MiniMax / local FireRed graphs | 8,803 / 956 / 3,141 |
+| Existing `poseSource` / animation `source.artCard` paths resolving | 1,104 / 956 |
+
+No current case-insensitive collisions were found in separate source-ID
+namespaces, combined source-bound prompt names/flat namespaces, physical
+prompt basenames, generated graph basenames or current source-associated
+desired home destinations. This is a bounded snapshot, not a future
+uniqueness guarantee or completed filesystem validation.
+
+Four generated/special repository basename collision keys involve eight
+files; Angel Primes has three ordinary/protected `zz_shots` duplicate-name
+keys. Role-aware indexing must retain these copies, not select the first
+basename match. The retained legacy Female Prime is additional to the
+9,872 source-bound prompts; it is not produced by the current Female Prime
+assembly.
+
+| Home | Physical JSONs | Source-bound name matches | Byte-exact candidates | Managed-field-equal candidates | Other holds | Non-case-only placement differences |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sovereign Territories | 50 | 32 | 8 | 0 | 24 | 32 |
+| Drakness | 564 | 506 | 506 | 0 | 0 | 506 |
+| Angel Primes | 7,431 | 7,197 | 4,831 | 2,366 | 0 | 908 |
+| Sovereign Females | 707 | 684 | 594 | 90 | 0 | 96 |
+| Drakn Sisters | 4,568 | 4,438 | 4,433 | 5 | 0 | 673 |
+
+Neither byte equality nor managed-field equality proves ownership. These
+are adoption/preview candidates only, not approval. Case-only path changes
+need a reviewed Windows casing procedure. The active Sovereign Dawn Series
+workflow root is absent; planned homes are not activated. The four main
+homes' inspected `.sovereign` areas showed backups, not deployment manifests.
+
+Current `NeutralBase` copies: Angel Primes 80, Drakn Sisters 80, Drakness 8,
+Sovereign Females 8. Repo FireRed retains 84 stale `NeutralBase` graphs.
+The two ordinary Angelica exceptions and separate protected shot copy remain;
+Sovereign Territories has two old-named videos requiring separate review.
+These findings do not extend December 4's four-home video retirement.
+The configured Female reference workspace lacks all six manual graph
+bindings required by eighteen historical recipes; it is not adoption-ready.
+
+### Remove / retain / integrate ledger
+
+| Disposition | Evidence and boundary |
+| --- | --- |
+| Replace normal placement | `workspace_subdir` single-Hero/stage-first branches and normal deploy/tidy calls: [workflow tool](../../tools/workflows/comfy_workflows.py), lines 728-742, 1851, 2486. |
+| Verify removal candidate | `stageFolders`: [workspace config](../../workflows/workspaces.json), line 227; no scoped executable consumer found, broader confirmation still required. |
+| Replace scope representation | Nine home rules become selected subtrees; preserve multiple homes, availability and explicit on-request behavior: workflow tool lines 617-648, 1415-1430. |
+| Integrate flat readers | Prompt index, text detection, sibling grouping, input/flow indexes, lint/output sorting and reference bindings; workflow tool lines 1202-1268, 2330-2334; [reference bindings](../../tools/generators/reference_prompt_bindings.py), lines 3-18. |
+| Replace generated cleanup ownership | [prompt generator](../../tools/generators/gen_prompt.py), lines 1080-1105: touched-directory TXT cleanup cannot own omitted siblings in a filtered flat-directory run. |
+| Retain real semantics | Stage/template/engine eligibility, inputs, overrides, denoise, video format and staged holds; workflow tool lines 947-1089, 1293-1346, 2337-2417. |
+| Integrate special consumers/writers | Candidate/final/shot lifecycles and deploy, cleanup, tidy, pull, setup, input, denoise and final writers; workflow tool lines 1773-3584. Template/backdrop/input/reference writers also need shared safety participation or refusal of managed targets. |
+
+Direct workflow writes and existing backup receipts are not a complete
+transaction/ownership system. Cooperative locks do not control external
+ComfyUI/manual writers. No coordinated watcher, phase timing or source-to-home
+freshness contract was found. Current 131 Qwen graphs differ from source
+prompt text, consistent with the handoff's ownBust generation without graph
+rebuild; repo/workspace equality is not source freshness.
+
+Proposed minimum fixtures: paired art/video add/move/rename and overlaps;
+broken/reused references and duplicate IDs; engine/name/case/role collisions;
+partial generated cleanup; exact prefix/sibling/input parity; manual drift;
+backup/journal/install/manifest failures and recovery; external writer races;
+offline-home partial failure; read-only preview and zero-change rerun.
+
+Baseline plan only: freeze revision, config and representative fixture
+inputs; include Drakness dual homes, Angelica division paths, Female
+reference/input exceptions and video. Compare equivalent old/new scopes on
+the same machine with documented cache/concurrency; measure discovery,
+validation, dependencies, prompt/engine generation, comparison, backup/apply
+and post-check separately. No benchmark or new runtime tests were run.
+
+**WFP2 remains open:** complete transitive reference closure, filesystem and
+reserved/path-length checks, receipt-history ownership adjudication,
+unavailable/other-machine inventories and current flow/semantic coverage.
+Historical naming/flow archaeology is not required solely to preserve history.
+Inventory commands did not intentionally write files; one oversized tool
+response was automatically offloaded to host temporary storage.
+
+### Clean-slate standard clarification (December 6)
+
+The user accepts additional repository source JSON renames, replacement and
+cleanup of owned generated artifacts, and loss of item rename continuity to
+establish a streamlined new standard. Existing names/output metadata are
+not constraints requiring permanent aliases or compatibility. The
+[design clarification](../design/art-workflow-generation.md#clean-slate-baseline-clarification-december-6)
+is canonical; the [sample](../design/art-workflow-generation-examples.md)
+now includes candidate source normalizations and distinguishes source
+removal from a workspace selection change.
+
+WFP2 verifies current consumers and genuine exceptions, not historical
+continuity for its own sake. WFP3 must settle the complete source/name/variant,
+semantic and reference contract; WFP6 owns the exact cutover/reset/removal
+preview. This is authority in principle for the direction, not an executed
+reset, move, schema edit or workspace publication.
+
+The preceding read-only design review exposed concrete gaps. The
+[naming and identity standard](../design/art-workflow-generation.md#naming-and-identity-standard-december-6)
+now resolves each, with
+[exact fixtures](../design/art-workflow-generation-examples.md#exact-standard-fixtures):
+
+| Gap | Standard resolution |
+| --- | --- |
+| 210 stems not starting with their folder slug | Rename once: 50 Drakn Bound (`zephyr-` -> `zephyr-galeheart-`), 160 Sovereign Dawn cards (`worker-carpenter-card` -> `workers-card-carpenter`); plus `female-alpha-prime` -> `-audition` (reference prompt collision). |
+| Names dropping phase numbers break predicates | Keep the numbered sub-phase in names (`Angelica_Alpha_1_Prime`); 3,570 art names unchanged, zero collisions across 8,916 art and 956 animation sources. |
+| Name-predicate semantics | First shot, FireRed face lock and input role come from source folders; 42 `inputRoleOverrides` become a source `input` field. |
+| Engine availability | Configured per phase (FireRed: `1_Alpha`, `5_Scenes`, `6_Finish` final, `brand`, `card`); no file-existence eligibility, no per-name map. |
+| `output` fields and path references | Remove `output`; `poseSource`/`source.artCard` name a stem and are rewritten with any rename. |
+| Prefix/subsection examples | Literal source path plus retained subsection algorithm; video subsections use the same format. |
+
+User selections, December 6 (follow-up):
+
+- Accepted: 35 sources become first shots by folder (32 `ordered\*-audition`,
+  3 Drakness `PonytailTest`).
+- Accepted: every workflow gets a convention-following output directory,
+  whether or not the subsection algorithm drove it; a base workflow may
+  render in the family folder while its siblings use subdirectories.
+- Accepted: drop the 132 partial FireRed test workflows (`2_Studies`,
+  `3_Layers`, `4_Wardrobe`); those phases may be configured later.
+- Approved: remove the `output` field from sources and `art-card.schema.json`
+  in WFP3 (schema before validator/code).
+- Selected: input pre-fill stays folder-only; delete the 21-source
+  `inputRoleOverrides` and celestial exception; no source `input` field.
+- Selected: rename the 10 `-prime-input-` footwear sources to `-prime-`.
+
+No runtime probe or inventory was repeated for this documentation update.
+Meaningful engine/input behavior, authored content and protected workspace
+files remain separate from expendable naming history. Existing safeguards
+are not removed by this clarification.
+
+### WFP3 contract slice (approved December 6)
+
+The user approved this slice and merged the cutover into iterative work:
+nothing is in production, so "cutover" means changing sources, generators
+and generated outputs together until the new standard works, not a separate
+migration event with legacy compatibility.
+
+1. **Schema:** remove `output` from `art-card.schema.json` and every source.
+   Identity is the filename stem, case-insensitively unique per kind.
+2. **Links without image guesses:** `poseSource` (copies another source's
+   pose text) and `source.artCard` (borrows an art card's description for a
+   video's first frame) are text links between sources; they name the target
+   stem and the validator rejects dangling links. Remove animation
+   `source.image` (956 guessed `..._00001_.png` filenames shown only as a
+   prompt note); the prompt keeps "(choose the image to animate)". No source
+   field pre-selects a specific image.
+3. **Concise `workspaces.json`:** per-phase engine availability; delete
+   `inputRoleOverrides` and other legacy entries the new rules make unused.
+   Keep `inputRoles` (folder default only), `stageEngines`, `homes` and
+   genuinely used configuration.
+4. **One naming function:** a single module turns a source path into prompt
+   name, workflow name(s), installed path and render prefix; all consumers
+   listed in the design use it. Tests use the exact fixtures.
+5. **Order:** naming function and tests -> generators/consumers -> validator
+   and schema -> source renames/link rewrites/`output` removal -> regenerate
+   and remove obsolete generated outputs. Run `bin\check.cmd` and targeted
+   tests at each step. Workspace deployment, renders and commit/push remain
+   separate approvals.
+
 ## Required review evidence
 
 Before WFP1 closes, the user should be able to inspect:
@@ -344,6 +558,42 @@ blind reset of manual or curated files. Dated rollout receipts and raw
 sources remain in the archived plans as history.
 
 ## Raw user direction
+
+### December 6 WFP1 review - selected answers and clarifications
+
+Coverage: WFP1 selected design; WFP2 residual inventory; WFP3 proposed
+contract; WFP4/WFP5 generated cleanup/operations; WFP6 migration preview;
+WFP7 separate workspace approval. Intermediate storage answers below were
+superseded explicitly by the final flat-prompt selection.
+
+```text
+folder_move: Yes, the source .json moves in git are fine.  The generated prompts/workflows in git stay.  Destination workflow would follow the source rename and the new rules in place.
+file_rename: Yes, the generated files would rename - that is a side effect, so we need to figure out the best approach for that which is not complex.  So detecting a rename vs. brand new file is important but not critical if it's overly complex.  We want to simplify the process and try to minimize churn, but renaming will ripple a little.
+prompt_storage (intermediate): Keep the prompts the same as well - it's all about trying to keep things simple, unless there is a major reason to make an adjustment to intermediate files that are generated.
+renamed_character_folder: Rename an entire folder would do a rename and should follow the same rules - unless I am not understanding.
+
+inventory: Workspace-local manifest plus read-only aggregate; metadata portable with workspace
+adoption_edits: Exact adoption preview later; preserve unrelated edits/inputs, block conflicts, verified backups for changes
+rename_identity: Stable IDs independent of filenames; same-ID rename automatic; changed-ID association explicit, otherwise new plus retained old
+references (intermediate): We might need to discuss this, but I like the concept of a stable-id that can attempt to track where things are at and assist as we rename or move - but if that's overly complex we can revisit.
+conditions: I do want to make sure that I don't conflate any backwards compatibility and complicate the system.  If I rename and we can't track that easily - we just need to be able to audit for files that don't match up that are deployed and I can manually deal with exceptions.  Just keep things simple as much as possible.
+
+reference_contract: Small stable-ID lookup option; keep paths; report broken legacy references; no aliases/history/fuzzy matching
+enablement_and_retirement: Separate per-workspace enablement; proven managed moves reconcile; removal/unknown candidates audit-only
+rollout_and_removal: Fixtures first; Angel Primes preview first; separate approval per workspace; traced placement-only removal, command removals reviewed separately
+conditions: If as part of this work we shoudl make sure generated filenames align to the workflow names and not try to keep legacy name mappings either and after each generation the directories do not have old orphans and would be removed and we retain history in git.  Just want to make sure that aspect of generated names aligns to the filenames of the workflow so we don't have a complete naming abstraction.  It's just the hierarchy of the directory that we don't replicate in generated workflows.  So, yes a rename would result in automatically cleaning up older files if we can't do a rename as well.  Think of the generated directories as disposable and we're only storing in git as we work on the framework.  Eventually, I will remove them from git and gitignore them.  That's the long term goal.
+
+canonical_naming: I want a consistent name generator that does include the engine used for the workflows, but I don't know the prompts have that.  It's only if we have a specific engine prompt change we'd worry about the prompt filenames, but the engine for Qwen vs FireRed logic should stay.  I think we can make it consistent and I just need to see the final preview of all the decisions, so I can agree on a consistent approach now.
+generated_cleanup: Complete valid scope: exact generated-set cleanup; partial/invalid scans cannot remove siblings; manual/reference outputs retained until explicitly migrated
+
+naming_preview: Accept illustrated source-word formatter; shared engine-neutral prompts, engine-qualified workflows
+trigger: Manual coordinator first; opt-in watcher is final target after separate enablement
+changes: I don't know what you mean about the preview?  Basically the preview should show me the source file, intermediate filenames as well as the final files - call out orphans and some of the ones like the 2 for Angelica that we do protect and keep.  We do want intelligent renames to happen, but not at extensive costs and if the orphans can be removed, we can discuss the preview results.  If that makes sense - trying to keep the rules simple and yet handle just a few scenarios where I manually create files for certain scenarios that I must do that.
+
+storage: Flat prompts once under reviewed migration; thereafter family moves never move intermediates
+
+wfp1_signoff: I approve, but we need to ensure we get a sample representation document written up that shows the examples as well.  I believe we're good, but also want to make sure that we analyze all the decisions to make sure we are keeping the simple approach for source-driven as the key rule and not requiring manual mapping by default and it's only handling specific exceptions.  Hope that makes sense.
+```
 
 ### Dec 3 plan consolidation request - verbatim chat
 
@@ -485,4 +735,53 @@ That's exactly what I want to get into the design - simplification of all the pi
 Yes, that's exactly what I want - whatever the structure of the source .json files is - that's how things are deployed and we never need this workspace and workflow specific logic and it can be removed entirely and clean-up the files that are storing it as part of the work.  I'm also thinking the plan and design need to break into phases for implementation and we'd also want to ensure that proper logging, console output and even some performance metrics and timings are in place around any key areas that may take time.
 
 I see the data/animation needs the same approach and that means we need to re-organize the data/animation _sets appropriately as part of the work.  Don't make an exception to the rule - force me to organize the source animation .json files the same way we do with the data/art it should be 100% consistent in how they are processed and deployed.  Same with the saveimage prefix and everything - same rules for data/art and data/animation.  So we'll need a phase 0 to stop and organize the video's into the proper structure of the .json files in data/animation ... that's what I want 100% consistency between the two.
+```
+
+### December 6 naming standard answers - summarized, not verbatim
+
+The user answered four structured questions. The form text was not retained
+in session history, so this is a faithful summary rather than the original
+wording. Coverage: WFP3 standard rules 1-8 in the design.
+
+- Identity: keep it simple; rename source JSON to fit the standard rather
+  than an abstraction that masks naming problems.
+- Phase: keep the phase in generated names; like the engine, it is absent
+  from the JSON filename but matters in rendered filenames reused as inputs.
+- Subsections: output locations keep subsections; every workflow needs a
+  convention-following subdirectory; retain and enhance subsection logic.
+- FireRed: Qwen and FireRed should both be available in certain phases,
+  such as `1_Alpha`, for comparison; by convention, with no mapping file.
+
+### December 6 naming defaults follow-up - verbatim chat
+
+Coverage: WFP3 standard rules 6 and 8; `output`/input discussion pending.
+
+```text
+1.  I think that's fine.  2.  The every folder needs a subdirectory applies when the subsection logic drove it or not.  So it's possible the base workflow would have images in the main folder and the others have sub directories.  I hope I answered that properly, if it's not clear  - ask again.  3.  We can drop the FireRed ones in studies, layers and wardrobe for now - we may configure that later, but fine to drop.  4.  I don't know what that is referring to.  We need more explanation and discussion.  5.  I'm unclear on that as well and where the input comes.  Maybe there is something in the original names of files we need to fix up with the _Input ... it's likely that those fixtures to try to force some connection in how the images would flow need to be re-assessed as it's not an automatic pick because we don't konw what specific input image we will use in a workflow.  If I understand what this is asking.  This may be an area I did not know was trying to exist and isn't working anyway.
+```
+
+### December 6 output/input answers - verbatim form
+
+Coverage: WFP3 rules 7 and 8; schema removal of `output` approved for WFP3.
+
+```text
+output_field=You can adjust the schema - that was one of the manual things that we put in place that I am trying to avoid - so that's a good place for simplification to make sure things are flowing through without any manual intervention.  It was necessary long ago, but this new system is more dynamic and source-drien., input_prefill=folder_only, prime_input_files=rename, notes=
+```
+
+### December 6 WFP3 slice approval - verbatim chat
+
+Coverage: WFP3 contract slice items 1-5 above.
+
+```text
+1.  Yes, remove.  2.  I don't understand, but however we need to make the automation flow and link things up is important, without assuming which image might be referenced.  3.  Yes, clean-up legay items in the workspaces.json to get it more concise.  4.  Yes, I agree with a single place for naming.  5.  Get rid of output and we'll work to get it done.  Nothing is production so a cutover is just us working to get it right until it's working.
+```
+
+### December 6 clean-slate standard - verbatim chat
+
+Coverage: WFP3 new standard and semantic/reference contract; WFP6 reviewed
+source/generated cutover and removal scope. Historical continuity is optional,
+not an authority to reset Git history or delete protected workspace content.
+
+```text
+If we have to do a reset as we do the naming, I am ok if we lose some history of items.  I want to define a new path forward and new standard and if that means losing things in order to keep things streamlined and simple that's fine - interms of what is in git and we can clean-up and remove.  What I want is to ensure that we align on the path that however we rename the .json files it drives things forward.  So, if we need to rename more .json files to align to what we want and lose history, again - that's fine.  The point is that once we establish a new standard, then we'll worry about future state.  So, if the standard is missing something major we deal with it.  Nothing has actually been published or is production workflows - it's all still in ideation phase, so again.  I don't want to overcomplicate things and try to keep all the history - that's how it became the tangled web it is today.
 ```

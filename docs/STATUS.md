@@ -1,10 +1,27 @@
 # Project Status
 
-**Updated:** 2026-12-04 · This is the one working document: where the project is, what has
+**Updated:** 2026-12-06 · This is the one working document: where the project is, what has
 been decided, what is open, and what is next. Rules live in the canonical docs listed in
 [README.md](README.md); this file only tracks state and decisions.
 
 ## Current checkpoint
+
+**Dec 6 workflow design review:** WFP1 is closed by the user's design approval.
+The [selected design](design/art-workflow-generation.md#selected-decisions-december-6-2026)
+and [sample representation](design/art-workflow-generation-examples.md)
+record source-derived placement, canonical engine-qualified workflow names,
+engine-neutral prompts, a separately reviewed flat-prompt migration,
+simple stable-ID references and exact generated-scope cleanup. No manual
+placement/legacy-name mapping is selected. WFP0 human acceptance and WFP2
+residual read-only inventory remain open; WFP3 is proposed, not authorized
+to implement. The user's latest clarification accepts a clean-slate repository
+naming/storage cutover and extra source renames in principle; preserving
+historical naming continuity must not complicate the new standard.
+Exact cutover/removal scope remains reviewed, with authored content and
+protected workspace files separate from expendable naming history.
+No generation, schema changes, migration, workspace writes,
+renders or commit/push occurred. Evidence and gates live in the
+[workflow plan](plans/2026-12-03-source-driven-art-pipeline.md#december-6-wfp1-closeout-and-wfp2-inventory).
 
 **Dec 4 likeness direction:** The
 [likeness future state](design/likeness-processing-future-state.md) is the

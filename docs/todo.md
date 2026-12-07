@@ -7,20 +7,19 @@
 
 ## Open work, by priority
 
-### Either of us (5)
+### Either of us (4)
 
 **P1 (blocks other work, or cheap and valuable)**
 
 - [ ] RA2d Establish leakage-safe evaluation groups and agree numeric recovery/false-merge/reference-contamination/churn bounds before choosing or enabling a new member rule. Owns this evaluation/acceptance portion transferred from ... ([priority reset](plans/2026-11-05-priority-reset.md))
 - [ ] IU10 Reviewing grouping rules from universe evidence, using delegated recommendations within the selected design and retaining user-only decisions and acceptance gates. ([priority reset](plans/2026-11-05-priority-reset.md))
 - [ ] WFP0 Organize animation source assemblies before the unified pipeline implementation. Inventory every source, its intended phase/family, current outputs, explicit references, scaffold/test consumers and case-insensitive ... ([source driven art pipeline](plans/2026-12-03-source-driven-art-pipeline.md))
-- [ ] WFP1 Review the proposed design with the user. Work out how to deliver the selected source-folder authority and flat generated storage, including prompt migration and stable names, source-reference and rename handling, ... ([source driven art pipeline](plans/2026-12-03-source-driven-art-pipeline.md))
 
 **P2 (normal)**
 
 - [ ] IU15 Designing a Sandbox-local workflow selection store (coordinated with Beacon; workflow selection follows the [source-driven plan's WFP4/WFP5](2026-12-03-source-driven-art-pipeline.md#ordered-work)) per the [named-core fix ... ([priority reset](plans/2026-11-05-priority-reset.md))
 
-### For the assistant, when you say go (8)
+### For the assistant, when you say go (9)
 
 **P1 (blocks other work, or cheap and valuable)**
 
@@ -32,6 +31,7 @@
 - [ ] T29 Freeze same-machine representative generation/no-op, warm/cache phase baselines before runtime/path changes, with input/config/ code/resource IDs, timings, read/byte counts and output contracts. **Nov21:** maintain ... ([priority reset](plans/2026-11-05-priority-reset.md))
 - [ ] T30 Remove established repeated work across phase and standalone/continuous boundaries; publish per-hotspot ownership, cost, cache dependencies/invalidation, tests and fixed/deferred/no-gain status. Coordinator decisions, ... ([priority reset](plans/2026-11-05-priority-reset.md))
 - [ ] RA2o Reconciling plans, feedback and navigation with the five-step delivery and current design, preserving unfinished independent work, historical evidence and explicit task owners. **Historical Nov21 scope:** reconcile the ... ([priority reset](plans/2026-11-05-priority-reset.md))
+- [ ] WFP2 Inventory the actual source/output and consumer graph, current nested prompt paths, flat repo graphs, case/name collisions, references, manual exceptions and active engine/home routes. Identify placement-only branches ... ([source driven art pipeline](plans/2026-12-03-source-driven-art-pipeline.md))
 
 <details>
 <summary>Deferred work by owning plan</summary>
@@ -61,7 +61,7 @@ Open tasks remain in their owning plans; holding is not completion. Use [Now / n
 | [2026-11-05-priority-reset.md](plans/2026-11-05-priority-reset.md) | active | 23 |
 | [2026-11-09-likeness-process-reassessment.md](plans/2026-11-09-likeness-process-reassessment.md) | holding | 6 |
 | [2026-11-22-identity-universe-sandbox.md](plans/2026-11-22-identity-universe-sandbox.md) | holding | 4 |
-| [2026-12-03-source-driven-art-pipeline.md](plans/2026-12-03-source-driven-art-pipeline.md) | active | 10 |
+| [2026-12-03-source-driven-art-pipeline.md](plans/2026-12-03-source-driven-art-pipeline.md) | active | 9 |
 
 </details>
 

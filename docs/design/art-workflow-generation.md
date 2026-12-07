@@ -1,14 +1,186 @@
-# Source-driven art workflow generation: proposed design
+# Source-driven art workflow generation: selected future design
 
-**Status:** Proposal for user review, updated December 3, 2026. This is not
-the current runtime contract or authorization to implement, migrate, deploy
-or remove files.
+**Status:** WFP1 design selected by the user on December 6, 2026; implementation
+and migration remain gated. This is not the current runtime contract or
+authorization to implement, migrate, deploy or remove files.
 The [art-data reference](../../data/art/README.md) and
 [workflow runbook](../../workflows/README.md) describe current behavior.
 The [source-driven art pipeline plan](../plans/2026-12-03-source-driven-art-pipeline.md)
 owns the direction, ordered work and gates; the
 [Angel Primes audit](../audits/2026-12-02-deployed-workflow-structure.md)
 owns the observed snapshot.
+
+## Selected decisions (December 6, 2026)
+
+These selections supersede the earlier alternatives below. The
+[sample representation](art-workflow-generation-examples.md) shows current
+and proposed source, intermediate and installed paths, rename/move cases,
+preview rows and protected exceptions. The plan records the review evidence
+and remaining WFP2 inventory gaps.
+
+**Primary invariant:** ordinary placement is derived automatically from the
+actual source folder relative to its group root. Scope selectors limit the
+sources included; they never change the relative destination or enumerate
+individual workflows. No hand-maintained placement or legacy-name mapping
+is introduced. Specific manual/protected files are ownership exceptions,
+not alternate placement rules for normal generated workflows.
+
+### Clean-slate baseline clarification (December 6)
+
+The user accepts a naming/storage reset for repository source and generated
+artifacts to establish one new standard. Additional source JSON renames,
+generated-file replacement/removal and loss of per-file Git rename continuity
+are acceptable in principle; historical names and paths must not dictate
+the target contract. Do not build legacy aliases, rename-history machinery
+or permanent compatibility solely to preserve them.
+
+Normalize the sources to the agreed standard at the reviewed cutover, then
+regenerate the owned intermediate set and establish the future baseline.
+Old-to-new lists are one-time inspection evidence, not runtime mappings.
+The exact source/name/reference normalization and removal scope still need
+an inspectable preview before applying. This is not authorization to rewrite
+Git history, reset the worktree, delete authored content, remove protected
+manual workflows or mutate workspace files.
+
+Preserve meaningful stage/input/template/engine behavior, not its current
+filename predicates. The [naming and identity standard](#naming-and-identity-standard-december-6)
+defines those semantics from the source folder.
+
+### Naming and identity standard (December 6)
+
+User direction: fix nonconforming names by renaming source JSON, not by
+adding an identity/mapping layer. Phase and engine are the only generated
+name parts absent from the filename. Keep and improve output subsections.
+Engine availability is an automatic phase convention, not a per-file list.
+Read-only checks at `df24ac3d0` applied rules 1-5 to all 8,916 art and
+956 animation sources. They found zero collisions in each flat Hero namespace
+and zero duplicate source stems across both trees.
+
+1. **Source filename = identity.** `<hero-folder-slug>-<stage-word>-<words>.json`
+   in lowercase kebab case. `artId`/`animId` must equal the stem, as today.
+   No separate stable ID, alias or registry. A stem not starting with its
+   hero-folder slug is invalid; short-prefix and category exceptions are not
+   allowed. One-time renames cover 210 files:
+   - 50 Drakn Bound: `zephyr-x-pose` -> `zephyr-galeheart-x-pose`.
+   - 160 Sovereign Dawn cards: `worker-carpenter-card` -> `workers-card-carpenter`.
+   - `sovereign-females\female\1_Alpha\1_Prime\female-alpha-prime.json`
+     -> `female-alpha-prime-audition.json`. This avoids colliding with the
+     retained reference prompt `Female_Alpha_1_Prime.txt` and keeps its
+     current generated name.
+   Videos use `<slug>-video-<words>`.
+2. **Hero.** Capitalize each hyphen word of the hero-folder slug and join:
+   `drakness` -> `Drakness`; `sovereign-territories` -> `SovereignTerritories`;
+   `zephyr-galeheart` -> `ZephyrGaleheart`. The Drakn Bound Hero changes from
+   `Zephyr`, matching its identity file `data/art/heroes/drakn-bound/zephyr-galeheart.json`.
+3. **Words.** Remove `<slug>-` and split on hyphens. Uppercase a word that
+   contains a digit or has one letter (`3qg` -> `3QG`, `a` -> `A`,
+   `x` -> `X`). Otherwise capitalize its first letter. Join with `_`.
+   CamelCase joins disappear (`SignatureGown` -> `Signature_Gown`).
+   The only lowercase two-letter code, `-ar`, becomes `Ar`.
+4. **Phase.** For a source in a numbered sub-phase folder inside its phase
+   folder (`1_Alpha\1_Prime`, `2_Bare`, `3_Footwear`, `4_Outfits`,
+   `1b_`/`2b_Experiments`), insert the number as written after the first
+   (stage) word: `angelica-alpha-prime` -> `Angelica_Alpha_1_Prime`.
+   All 1,422 such sources start with `alpha`; none are nested deeper.
+   Top-level phases (`5_Scenes`, `7_Video`, ...) are represented by the stage
+   word and get no number. Rules 1-4 leave 3,570 art names unchanged.
+5. **Engine and flow.** The prompt is engine-neutral: `<Hero>_<Words>`.
+   A workflow uses `<Hero>_<Engine>_<Words>`; a flow variant appends
+   `_<FlowPascal>`, shares the prompt and applies only to first-shot sources.
+   No flows are currently configured.
+6. **Render prefix.** Use
+   `<group>/<literal source directories below the group, including division and hero folder>/<subsection>/<workflow name>`.
+   Art and video follow the same rule. `outputNamespaces` is empty, so the
+   namespace is the group. Keep the existing subsection algorithm and apply it
+   to canonical names. Improvement is allowed; removal is not. Currently,
+   a base workflow, such as `Drakness_Qwen_Scene_Glamour`, stays in the family
+   folder while its variants get subsections. Selected December 6: every
+   workflow gets a convention-following output directory whether or not the
+   subsection algorithm drove it. A base workflow's directory may be the
+   family folder itself, while sibling workflows use subdirectories.
+7. **References and metadata.** Assembly references (`poseSource`: 1,104;
+   animation `source.artCard`: 956) name the target source stem. Existing
+   source scans resolve it, so folder moves do not require edits. Renaming a
+   file changes its identity, so the same change rewrites references to it;
+   the validator rejects dangling references. The `output` field is removed
+   from sources and the schema (approved December 6): a filename plus folder
+   decide name and location with no manual declaration. Animation `source.image`
+   (a guessed render filename) is also removed; no source field pre-selects a
+   specific image (approved December 6). `art.artIdentity` in gameplay cards points to identity files
+   outside `_sets` and is unaffected. Old/new lists remain one-time preview evidence.
+8. **Semantics from the source folder, not names.**
+   - FireRed face lock applies only to FireRed sources under `1_Alpha\1_Prime\`.
+     This matches the current name predicate for every FireRed item.
+   - A first shot is under `1_Alpha\1_Prime\` or `1_Alpha\2_Bare\base|neutral\`.
+     It uses the pose template, takes the photo and can use flows. It differs
+     from today's predicate for 35 sources: 32 `1_Prime\ordered\*-audition`
+     and 3 Drakness `PonytailTest`. They become first shots (accepted December 6);
+     the preview lists them.
+   - Input image: folder-keyed `inputRoles` only pre-fills the LoadImage
+     default; the user picks the actual image in ComfyUI. Selected December 6:
+     delete the 42 exact-name `inputRoleOverrides` entries (21 sources) and
+     the celestial name test; no source `input` field. The 10 footwear
+     `-prime-input-` sources are renamed to `-prime-` so their names stay
+     unchanged (`Female_Alpha_3_Barefoot_Prime_A`).
+   - Engine availability is configured by phase. Qwen is used everywhere
+     except `stageEngines`. MiniMax is used for `7_Video`. FireRed is used for
+     `1_Alpha`, `5_Scenes`, `6_Finish` final, `brand` and `card`. Each of those
+     phases already has full FireRed coverage: Alpha 1,423/1,423, scenes
+     1,278/1,278, brand 16/16 and cards 174/174.
+     File existence no longer grants eligibility. Selected December 6: the
+     other 132 FireRed test workflows (`2_Studies` 94, `3_Layers` 34,
+     `4_Wardrobe` 4) are cutover removals; a phase can be added later by
+     configuration.
+
+Name-predicate consumers that WFP4 must move to these rules:
+- `engine_prompt`, `takes_photo`/`PHOTO_STEMS`/`FIRST_SHOT_PHOTO_STEMS`, the
+  celestial input test, `inputRoleOverrides` and FireRed existence
+  eligibility in `tools/workflows/comfy_workflows.py`.
+- Name-keyed finals records and `finals.parse_name`/`slot_of`.
+- `likeness_library/rendering.py`, `prime_compare`, `identity_audit` and
+  `todo_report` render-name matching.
+- `reference_prompt_bindings` nested prompt paths.
+- `scaffold_hero_core` output.
+- Validator scene checks for the short slug and `_Staged_` in `output`.
+Retaining phase numbers keeps `_Alpha_1_Prime` names stable, but
+`_Alpha_2_BareBase` becomes `_Alpha_2_Bare_Base`. Finals seed records keyed
+by old names may be reset. Existing images named in `inputs`/`photos`
+stay valid selections; renders after the cutover use the new names.
+
+| Concern | Selected rule |
+| --- | --- |
+| Source-folder move | Move the tracked source; keep generated repository directories and names fixed; recompute every matching home's deployed directory and save prefix. Existing rendered outputs stay untouched. |
+| Source filename rename | The filename is the identity, so a rename is a new identity. Rewrite references in the same change. Regenerate names and prefixes, clean old generated outputs, and treat the old deployed copy as an audit candidate. |
+| Generated storage | Flatten prompts once to `prompts/<group>/[<division>/]<Hero>/<name>.txt`, after a reviewed migration. Keep current flat engine/group/Hero repository graph storage. No remembered old family directory is needed for ordinary family moves. |
+| Names | Use [standard rules 2-5](#naming-and-identity-standard-december-6): Hero from the folder slug, filename words, a sub-phase number after the stage word and an engine after Hero for workflows. Prompts are engine-neutral. No per-file aliases. |
+| Identity/references | The source filename stem is the identity, with no separate ID. Assembly references name the target stem and are rewritten when it is renamed. Remove derived `output` metadata. No fuzzy matching, path aliases or Git-history inference. |
+| Generated cleanup | After complete valid generation, reconcile the exact generated set in the owned scope and remove obsolete generated outputs. Partial/invalid scans cannot delete siblings. Manual, curated and retained reference files remain protected until explicitly migrated. Generated artifacts remain tracked for now; later untracking/ignoring is not authorized. |
+| Workspace ownership | Authoritative workspace-local manifest under `.sovereign`, plus a read-only aggregate; metadata travels with workspace copies/backups. Exact bootstrap adoption is separately previewed and approved. |
+| Edits/recovery | Preserve selected inputs and unrelated edits; block conflicting managed edits. Verified backups and recoverable transactions cover applied replacements/moves. Unknown files and removed/deselected-route candidates are audit-only. |
+| Scope moves | A whole-folder move keeps every filename and therefore every identity; no per-file remapping is needed. WFP3 must specify portable selector continuity; an ambiguous association is a visible hold, not guessed redirection. |
+| Automation | Manual coordinator preview/apply/check first; final target is a separately enabled debounced watcher using the same coordinator and startup catch-up. Full scope/dependency scans first, with visible failures and independent home outcomes. |
+| Rollout/removal | Fixtures first, Angel Primes preview first, separate approval/recovery verification per workspace. Remove traced placement-only logic, retain genuine stage/input/engine/flow semantics, and review command removals separately. |
+
+The formatter intentionally normalizes existing generated names, including
+the December 4 video convention. Nonconforming source filenames are renamed
+instead of adding translation rules. The cutover preview shows exact old/new
+names and reference rewrites. Preserving legacy spellings is not a goal.
+
+Rendered prefixes follow [standard rule 6](#naming-and-identity-standard-december-6).
+They are not inferred from physical prompt storage or frozen legacy logical
+directories. The [examples](art-workflow-generation-examples.md#exact-standard-fixtures)
+show computed art/video values.
+
+The actual operation preview must include source kind/ID/path, current and
+proposed prompt and engine workflow filenames/paths, each home's current and
+desired installed paths, prefix/input differences, ownership/classification,
+generated orphans, deployed audit candidates, protected exceptions and
+proposed action/block reason. Every physical copy remains visible.
+
+WFP1 approval selects this design only. WFP3 schema/validator implementation,
+tracked moves, generated cleanup, workspace adoption/deployment, watcher
+enablement, rendering and commit/push each retain their applicable approval
+gates. WFP0 visual acceptance and WFP2 residual inventory are not closed.
 
 ## Desired outcome
 
@@ -26,8 +198,8 @@ workflow folder**. Workspaces select source subtrees, while one shared
 source-relative layout determines the folder in every selected workspace.
 Generated repository files should stay flat within a stable group/hero
 namespace, so a source-family move does not cause
-unnecessary tracked-file moves. Preserve established filenames unless the
-source naming itself calls for a rename; Git may detect renames but does not
+unnecessary tracked-file moves. Use the selected canonical filename formatter;
+a reviewed one-time normalization may change established names. Git may detect renames but does not
 guarantee history continuity. The user accepts potential history loss where
 automatic rename detection is not possible.
 
@@ -43,7 +215,7 @@ sources. Existing rendered images and videos are not moved or deleted.
 | Concern | Current | Proposed direction |
 | --- | --- | --- |
 | Source discovery | Art and animation generators recursively discover their respective `_sets` assembly JSONs. | Apply the same source-driven discovery contract to both; validate schema, references and uniqueness before generation. |
-| Prompt location | Art requires a nested `output` path checked against inferred family and source folder; animation derives an output or accepts an explicit override. | Stable flat group/hero prompt storage, independent of source family. Existing nested prompts require a planned one-time migration; do not describe them as already flat. |
+| Prompt location | Art requires a nested `output` path checked against inferred family and source folder; animation derives its nested prompt from the source path and rejects an output override. | Selected flat group/optional division/Hero prompt storage, independent of source family. Existing nested prompts require a separately reviewed one-time migration. |
 | Repo workflows | Engine/group/hero files are flat and indexed by name. | Retain flat storage and stable names for art and animation, with collision-safe indexing. |
 | Output prefixes | Art and animation derive logical output paths through different code; animation may infer a video family from its referenced art output. | Apply one shared prefix/subsection rule to both; preview differences and preserve existing rendered outputs. |
 | Workspace routing | `homes` already selects groups and optional heroes, exclusions or stage classes; `accepts` supports copies on request. It is not a per-workflow list. | Select source subtrees per workspace; discover all eligible workflows under them without per-workflow workspace configuration. Review on-request copies and existing exceptions before retiring routes. |
@@ -51,13 +223,14 @@ sources. Existing rendered images and videos are not moved or deleted.
 | Automation | Separate prompt, Qwen, FireRed and video launchers; prompt generation in some previews writes. | One coordinated, genuinely read-only preview and repeat-safe apply; an enabled watcher or equivalent trigger supplies no-command operation and catches up after downtime. |
 | Reconciliation | Status compares by filename and selected graph values; name absence is not proof of ownership. Backup receipts are not an inventory of deployments. | Record successfully deployed ownership, compare every physical copy and show placements, collisions, edits and unresolved stale candidates. Reconcile proven managed predecessors; do not infer ownership of unknown files. |
 
-Flat prompt storage is the preferred target, **not an approved immediate
-bulk move**. Inventory references, exact destinations and collisions first;
-whether migration is one batch or staged compatibility is a review decision.
-Existing `output` basenames and explicit names can preserve filenames while
-directory semantics are redesigned. Schema/validator changes must precede
-any new interpretation; never rewrite hand-curated character data merely to
-satisfy a storage migration.
+Flat prompt storage is the selected target, **not an approved immediate
+bulk move**. Inventory references, exact destinations and collisions first.
+The exact batch and reference migration remain review decisions.
+Current `output` basenames cannot override canonical source-derived names
+in the target contract. Schema/validator changes must precede
+any new interpretation. Reviewed filename and derived-metadata/reference
+normalization may establish the new standard; authored creative wording
+and selected inputs are not disposable merely because naming history is.
 
 ## Discovery evidence and remaining limits
 
@@ -171,8 +344,8 @@ an enabled trigger supplies no-command operation after authorization.
 Overlapping selections in the same workspace must produce one intended copy
 per variant, while selections across workspaces produce independently tracked
 copies. If a selected subtree itself moves or is renamed, the selection must
-either follow a proven stable association or visibly report that it needs
-updating; ordinary file moves within a selected subtree need no route edit.
+follow a proven stable association or visibly hold the unresolved scope;
+ordinary file moves within a selected subtree need no route edit.
 Do not silently redirect a selector to an unrelated reused path.
 
 Global engine/stage support and staged holds remain distinct from workspace
@@ -192,7 +365,8 @@ compatibility decision before any existing behavior is removed.
 
 Resolve a record from each source before generation. It carries source kind,
 stable identity, actual source-relative group/division/hero/folder, declared
-stage and output basename, logical prompt/output directories, dependencies,
+stage, canonical generated basename, flat prompt namespace, source-derived
+render directory, dependencies,
 and zero or more eligible engine/flow/workspace variants. This record is
 derived afresh; it is not a manually maintained placement table. A video
 record also carries its animation source and any declared art-card association.
@@ -210,54 +384,49 @@ folders, excludes some shared reference prompts and builds the image prefix;
 `is_text_item` also inspects physical prompt path components. The subsection
 algorithm groups by logical output directory and uses family directories for
 fallback labels. Flattening first would lose those semantics or regroup
-unrelated siblings. `gen_animation.output_path` uses the art card's declared
-output to infer video family; animation `source.artCard` and `poseSource`
+unrelated siblings. `gen_animation.output_path` currently derives the nested
+video prompt from its animation source path; `source.artCard` remains a real
+art-content dependency. Animation `source.artCard` and art `poseSource`
 are physical references. Reference recipes also bind named nested prompts,
 including a retained legacy prompt. Generator cleanup currently considers
 all text files in touched directories, so a partially filtered run in a flat
 hero directory could incorrectly flag unrelated prompts.
 
-Recommended transition: keep existing declared `output` basenames and treat
-their old directory components as **logical compatibility metadata**, not
-the physical prompt storage location. Carry those components through the
-processing record for existing stage, family, text-template and prefix
-compatibility, including the original sibling grouping. Use it to compare
-existing results while replacing divergent video-prefix inference with the
-common prefix/subsection rule; it must not become a permanent alternative
-placement authority. Place workspace JSON using the actual assembly folder.
-New cards still provide valid
-source data and naming, but need no per-file placement mapping. Design and
-validate the exact handling of a new or explicitly changed `output`, including
-source moves and image-prefix changes, before implementation. This separates
-the two paths rather than silently changing the meaning of existing data.
-Reference consumers and cleanup must migrate to the resolved records or
-explicitly retained bindings; a partial run must never treat an entire flat
-directory as its owned output set.
+Selected transition: inventory current declared outputs and physical-path
+consumers, then migrate them to the resolved processing record before the
+separately approved flat-prompt cutover. Preserve real stage, input, template
+and engine behavior, not legacy output-directory or filename authority.
+Compare existing prompt/input behavior and explicitly report canonical-name
+and source-derived prefix changes. The source folder controls placement and
+render-path directories; flat prompt storage controls neither.
 
-For folder-only moves the declared logical output can remain unchanged even
-when it names an old source folder: the validator must deliberately permit
-that in the new contract. This is a proposed change, not current validation.
-If source paths referenced by other cards are changed, resolve or report those
-references separately; moving a file alone does not currently fix them.
+Current `output` declarations remain current-runtime inputs until the approved
+schema/validator transition defines their replacement or removal. They are
+not a permanent compatibility authority. A reviewed mechanical metadata and
+reference cutover may be preferable to carrying obsolete fields; it must
+preserve authored wording and validate every affected dependency. Reference
+consumers must use resolved records or explicitly retained bindings.
+Complete generated-set cleanup is scope-aware; a partial run must never
+claim an entire flat directory. References name a source stem; a rename rewrites them in the same change,
+and the validator reports any dangling reference.
 
 ## Deployment inventory and identity
 
-**Recommended model, subject to review:** a versioned authoritative inventory
+**Selected model, implementation gated:** a versioned authoritative inventory
 per actual workspace, stored under its `.sovereign` metadata area outside the
 workflow tree, plus an aggregate read-only master view across selected
 workspaces. This keeps ownership with the files and avoids making a shared
 repository or a single machine's local cache the authority for other
-workspaces. An alternative is one central persistent manifest, but it needs
-shared storage, per-workspace isolation and coordinated multi-machine writes;
-the choice remains open. The aggregate view is not a second editable mapping.
+workspaces. A central persistent manifest was not selected.
+The aggregate view is not a second editable mapping.
 Location, backup/restore and migration of the metadata must be finalized
 before an apply.
 
 Each current entry should identify:
 
 - workspace identity and verified workflow root, manifest schema and revision;
-- source kind and stable source ID, current source path and any reviewed
-  predecessor association; engine, flow and generated name;
+- source kind and filename stem (identity), current source path; engine,
+  flow and generated name;
 - actual relative installed path, last successfully installed byte hash,
   graph/managed-field fingerprints or baseline sufficient to detect edits,
   and generated graph/version or source fingerprint;
@@ -265,18 +434,14 @@ Each current entry should identify:
   backup/recovery receipt where applicable.
 
 The inventory describes **last successful state**, not current desired
-placement: always recompute that from the source and routing. A source kind
-plus case-insensitively unique stable ID, engine and flow identifies a
-generated variant; workspace identity distinguishes each deployment. Current
-art `artId` is a promising stable ID for file/folder moves, but a new
-validator must enforce its uniqueness and scope before it can be relied on.
-Animation `animId` is the analogous candidate; validate its uniqueness and
-contract separately rather than assuming it shares the art-ID namespace. A
-path-only filename rename with the
-same ID can be recognized; if both the ID and name change, neither a matching
-filename nor a content similarity alone proves continuity. Git rename hints
-or content comparisons can suggest candidates for review, not authorize
-automatic retirement. An explicit reviewed association can supply evidence.
+placement: always recompute that from the source and routing. Source kind,
+filename stem, engine and flow identify a generated variant; workspace
+identity distinguishes each deployment. The validator already requires
+`artId`/`animId` to equal the stem; the cutover adds case-insensitive
+uniqueness per kind (zero duplicates today). A folder move keeps the stem and
+is recognized. A rename is a new identity: the old deployed copy is an audit
+candidate, never inferred by Git history or content similarity, while the
+nonconflicting new item proceeds.
 
 Bootstrap is a separate, previewed adoption, not a scan that silently claims
 everything with a generated-looking name. Compare all physical copies against
@@ -372,27 +537,28 @@ silently missed.
 
 Existing path references are the main limit on a fully automatic source move:
 `poseSource` and `source.artCard` can still point to the old path even when
-the moved assembly keeps its ID. Recommended investigation is a stable-ID
-reference form resolved from the current source index, with a reviewed
-compatibility/migration for existing path references. As a transitional
-alternative, a durable, automatically derived prior-path-to-ID history could
-resolve a known move, but it needs a shared, portable source history separate
-from any one workspace's deployment inventory. It must reject path reuse,
-multiple claimants and unproven associations, and must not silently resolve a
-reference to a different file. Either approach changes the reference contract;
-neither is implemented or approved. Until that is solved, a moved referenced
+the moved assembly keeps its filename. The selected standard makes assembly
+references name the target source stem, resolved from the current source scan
+([rule 7](#naming-and-identity-standard-december-6)). The cutover rewrites
+existing assembly path references once; no permanent legacy format remains. Shared component/template paths have a different semantic
+purpose and are not all converted merely because assembly references change.
+Historical path aliases and fuzzy/Git-history
+association are not selected. This changes the reference contract and is not
+implemented; schema/validator work remains separately gated. Until resolved
+by an ID reference or explicit path repair, a moved referenced
 assembly is held with a specific error, not represented as fully automatic.
-The existing `art_refs.py` can inform a reviewed path migration, but rewriting
-curated source files is not implied by this proposal.
+The existing `art_refs.py` can inform a reviewed reference migration; exact
+metadata/reference edits still require approval and preserve creative content.
 
 One supported coordinator should expose preview, apply and check; a watcher
 or scheduled equivalent may call the same reconciliation after a scope is
 explicitly enabled. Debounce saves and require parse/validation and a stable
 input snapshot; recheck source hashes before commit. Report failures and
 offline workspaces persistently, retry only after state is re-evaluated, and
-perform startup catch-up. Do not run competing writers. The trigger choice,
-scope and approval for unattended shared-workspace writes remain user
-decisions; neither this proposal nor a preview starts a watcher.
+perform startup catch-up. Do not run competing writers. Manual coordination
+first and a later opt-in watcher are selected; actual enabled scopes and
+unattended workspace writes still require approval. Neither this design
+nor a preview starts a watcher.
 
 ## What simplification can actually remove
 
@@ -414,7 +580,7 @@ controls have different jobs and are not per-workflow placement mappings.
 | Replace workspace home/layout special cases with source-subtree selection and one common path | Removes the need to configure individual workflow choices or maintain a separate single-hero placement convention. Existing homes already select groups/heroes; trace stage rules, exclusions and on-request copies before claiming their routing code or configuration can be removed. Per-workspace ownership, recovery and availability records remain necessary. |
 | Remove discovery and routing bottlenecks for new assemblies | Trace prompt output declarations, hero discovery, validation, engine/flow selection and dependency resolution end to end. Replace per-file or duplicate placement configuration where proven redundant; retain required schema data and genuine stage/input semantics. Identify concrete deletions only after consumer inventory. |
 | Retire placement-only path checks and mappings | The current validator's source/prompt folder equality and placement use of `workspace_subdir` become candidates after a compatibility transition. `art_layout` also serves stage/family, input selection and video; it is not wholesale dead code. |
-| Flatten prompt storage | Reduces future Git path churn but requires a one-time migration, collision checks and consumer/cleanup updates. It is not intrinsically needed for source-driven workspace placement and can be staged separately. |
+| Flatten prompt storage | Selected to avoid remembering old family directories after source moves. Requires a separately reviewed one-time migration, collision/reference checks and consumer/cleanup updates. |
 
 ## Source-to-destination flow
 
@@ -424,9 +590,9 @@ controls have different jobs and are not per-workflow placement mappings.
    unique identities/outputs and valid workspace routing. A file being copied
    must be complete before processing; report malformed or conflicting data
    without silently substituting another card.
-2. **Resolve one processing record.** Resolve the identity and stable
-   prompt/workflow names using the existing output name and explicit source
-   data, not a manually maintained family-to-folder table. Carry the actual
+2. **Resolve one processing record.**    Resolve the identity and canonical
+   prompt/workflow names using the selected source-filename formatter and explicit
+   source data, not an existing output-name override or a family-to-folder table. Carry the actual
    source-relative folder and stage forward through this run. An in-memory
    lookup may associate a graph with its assembly; it is derived from current
    source, not a second authority for where the file belongs. Detect
@@ -452,8 +618,8 @@ controls have different jobs and are not per-workflow placement mappings.
 
 Example: moving an otherwise unchanged assembly from `2_Bare/bare-base` to
 `2_Bare/base` should change its intended workspace folder, not the stable
-generated prompt or repo-graph path. The output prefix follows the shared
-image/video rule; compare any difference without moving existing outputs. A
+generated prompt or repo-graph path. The output prefix follows the new source folder and shared
+image/video rule; compare the difference without moving existing outputs. A
 new `3QR`, `3QG` or other alias must not require adding its spelling to a
 placement table.
 
@@ -462,18 +628,17 @@ placement table.
 | Change | Desired processing | Safety condition |
 | --- | --- | --- |
 | New valid assembly | Automatically create the eligible prompt and workflows and place them in configured, enabled homes. | No name/path collision, missing dependency or unsupported policy; report each hold. |
-| Same-identity source move | Recompute workspace placement from the new physical folder; keep generated paths stable. | Verify identity and destination, preserve workspace edits, back up before moving; no implied image move. |
-| Rename with a proven association | Generate the new name and reconcile the known predecessor with a previewable receipt. | Stable identity or other independently proven evidence must establish the association; preserve references and edits. |
-| Rename with ambiguous identity | Generate/place the new valid item if safe and report the old item separately. | Never guess that an old file is disposable; the user accepts possible Git history discontinuity, not silent removal of manual work. |
+| Folder move (same filename) | Recompute workspace placement from the new physical folder; keep generated paths stable. | Verify identity and destination, preserve workspace edits, back up before moving; no implied image move. |
+| Source rename (new identity) | Generate/place the new item; rewrite references in the same change; report the old deployed copy as an audit candidate. | Never guess that an old installed file is disposable; the user accepts Git history loss, not silent removal of manual work. |
 | Changed shared piece, identity or template | Regenerate affected assemblies and eligible graphs. | Discover dependents, preserve ordering and hand-curated sources, report missing/ambiguous references. |
-| Removed source | Report potentially stale generated and workspace files. | Absence alone does not establish ownership or approve retirement; a proven managed predecessor of a recognized move is different from an unexplained removal. |
+| Removed source | Reconcile obsolete owned generated outputs after a complete valid source-scope scan; report installed retirement candidates. | Generated-set cleanup is distinct from deployed ownership; a missing source does not approve deleting manual or unexplained installed files. |
 
 Some source references use physical paths, including `poseSource` and video
 `source.artCard`. A move/rename must not pretend those references automatically
 resolve: a reviewed safe reference-update mechanism or explicit unresolved
-error is needed. Stable IDs, prior receipts or Git rename information may help
-associate changes, but their sufficiency and persistence are design decisions;
-there is no reliable universal inference from two unrelated names alone.
+error is needed. The standard makes them stem references rewritten with any
+rename; do not build Git-history or fuzzy rename machinery.
+There is no reliable universal inference from two unrelated names alone.
 Failure to match a predecessor must not prevent a nonconflicting valid new
 workflow from being generated, but it must not delete an old candidate.
 
@@ -614,7 +779,7 @@ sequence describes the design evidence those phases must produce.
   homes are recomputed without guessing ownership or automatically deleting
   removal-only copies. Test selected-root moves/renames and ambiguous or
   reused paths: follow only proven associations or report the selection.
-- A folder-only move with the same stable ID preserves flat prompt and repo
+- A folder-only move with the same filename preserves flat prompt and repo
   graph paths, prompt content and graph input while moving each owned
   workspace copy to the source folder. Compare output prefixes under the
   shared rule and surface any intended changes. A rerun makes zero changes;
@@ -660,6 +825,11 @@ sequence describes the design evidence those phases must produce.
 
 ## Decisions for review
 
+WFP1 review closed on December 6. This checklist retains the eight reviewed
+topics; the [selected decisions](#selected-decisions-december-6-2026) resolve
+the design alternatives. Actual adoption sets, migration batches, locking
+guarantees and implementation proof remain later approval/acceptance gates.
+
 1. **Inventory:** workspace-local authoritative manifests plus an aggregate
    master view, or one shared central manifest? Confirm metadata portability,
    backup and multi-machine locking for the actual workspace storage.
@@ -667,19 +837,18 @@ sequence describes the design evidence those phases must produce.
    what happens when an owned prompt/prefix field or graph structure was
    manually changed. Recommended default: preserve unrelated edits, block
    conflicting edits, and back up every applied replacement or move.
-3. **Identity and rename:** enforce a stable case-insensitive ID per source
-   kind; confirm which reviewed evidence may associate an ID-changing rename.
-   Ambiguous candidates stay reported and untouched.
+3. **Identity and rename:** selected December 6: the filename stem is the
+   identity (case-insensitively unique per kind); a rename is a new identity.
+   Old deployed copies stay reported and untouched.
 4. **Prompt migration:** confirm flat namespace, exception treatment,
-   references, logical-output compatibility, one-time changes and rollback.
+   references, source-derived prefix behavior, one-time changes and rollback.
    Source-driven placement can be delivered before flat prompt migration.
 5. **Automation and retirement:** select trigger, enabled homes, unattended
    policy and error visibility. Approve separately any automatic retirement
    for removed sources; known moves are distinct from unknown orphans.
 6. **References and animation migration:** review exact phase-zero family
-   classifications, path consumers, prefix changes and rollback. Confirm the
-   long-term handling of stable-ID versus existing path references before
-   promising automatic moves of referenced sources.
+   classifications, path consumers, prefix changes and rollback. Selected: stem
+   references replace path references in the cutover.
 7. **Rollout:** review the precise Angel Primes bootstrap and cleanup, then
    inventory each other workspace. Approval of implementation is not approval
    to migrate or publish. Review image/video prefix changes and retain
