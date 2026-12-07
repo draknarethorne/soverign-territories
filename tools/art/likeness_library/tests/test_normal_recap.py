@@ -201,165 +201,27 @@ class NormalRecapTests(unittest.TestCase):
         self.assertIn("Superseded", links)
         self.assertNotIn("<a ", links)
 
-    def test_preview_explains_deferred_joint_diagnostic(self):
+    def test_older_preview_joint_evidence_is_noted_as_retired_not_rendered(self):
         self.receipt.update(kind="normal-rebase-preview", status="preview", publishedNative=[])
         self.receipt["plan"]["trustedSourceAssessmentPublicationBlocked"] = True
-        self.receipt["plan"]["trustedJointGroupingDiagnostic"] = {"status": "deferred"}
         self.save()
         page = normal_recap.render(normal_recap.collect(self.report), self.library / "preview.html")
-        self.assertIn("Joint regrouping deferred", page)
-        self.assertIn("publication blocker remains in effect", page)
-
-    def test_preview_renders_saved_joint_evidence_without_confusing_duplicate_ids(self):
-        self.receipt.update(kind="normal-rebase-preview", status="preview", publishedNative=[])
-        decisions = [
-            {"photoId": "photo:image_1", "status": "hold", "reason": "not <qualified>",
-             "decision": {"reason": "match-only", "bestMatch": "Models/Bea", "bestScore": .18}},
-            {"photoId": "photo:image_2", "status": "grouped", "destination": "Models/Bea"},
-        ]
-        self.receipt["plan"]["trustedJointGroupingEvidence"] = {
-            "stabilizedRegrouping": {
-                "dispositions": {"decisions": decisions},
-                "unambiguousNamedSeeds": {
-                    "noSeedFolders": ["Models/Empty"],
-                    "competingSeedFolders": ["Angels/Ava"],
-                    "failedNamedSeeds": {"Angels/Ava": {
-                        "reason": "not <qualified>", "failedPhotoId": "photo:image_1",
-                        "members": {"photo:image_1": {
-                            "decision": {"bestMatch": "Models/Bea", "bestScore": .466,
-                                         "routingEvidence": {"margin": .105}},
-                            "unavailableRivalScoreBounds": {"Prospects/Other": .12},
-                        }},
-                    }},
-                },
-                "final": {"grouping": {
-                    "sourceSeedCandidates": {"Angels/Ava": [
-                        {"clusterId": "<seed>", "photoIds": ["photo:image_1", "photo:image_2"],
-                         "corePhotoIds": ["photo:image_1"],
-                         "formation": {"memberScores": {"photo:image_1": .31}}},
-                    ]},
-                    "sourceSeedQualifications": {"Angels/Ava": {"held": [
-                        {"clusterId": "<seed>", "reason": "rival <bound>",
-                         "failure": {"photoId": "photo:image_1", "ownScore": .31,
-                                     "requiredMargin": .1, "rivalBounds": {"Models/Bea": .6}}},
-                    ]}},
-                }},
-            },
-        }
-        self.save()
-        data = normal_recap.collect(self.report)
-        page = normal_recap.render(data, self.library / "preview.html")
-        self.assertIn("Joint diagnostic (not a placement)", page)
-        self.assertIn("not &lt;qualified&gt;", page)
-        self.assertIn("match-only", page)
-        self.assertIn("Diagnostic hold at source: Angels/Ava/gallery", page)
-        self.assertIn("Diagnostic unavailable: source ID is ambiguous.", page)
-        self.assertIn("Diagnostic unavailable for this source.", page)
-        self.assertIn("Named seed assessment (diagnostic only)", page)
-        self.assertIn("Best conditional comparison: Models/Bea (0.466)", page)
-        self.assertIn("Saved comparison lead: 0.105", page)
-        self.assertIn("Unavailable-rival upper bounds: Prospects/Other 0.120", page)
-        self.assertIn("No local multi-photo seed", page)
-        self.assertIn("Seed &lt;seed&gt;: 2 photo(s); held", page)
-        self.assertIn("rival &lt;bound&gt;", page)
-        self.assertIn("Rival upper bounds: Models/Bea", page)
-        self.assertIn("Source unavailable or ambiguous: photo:image_2", page)
-        self.assertIn("Formation score:", page)
-        self.assertIn("not &lt;qualified&gt;", page)
-        self.assertIn("Angels/Ava/gallery/ava_image_1.jpg", page)
-        decisions.append(decisions[0])
-        self.save()
-        with self.assertRaisesRegex(ValueError, "duplicate joint diagnostic decision"):
-            normal_recap.collect(self.report)
-
-    def test_preview_prefers_and_labels_seed_inclusive_dispositions(self):
-        self.receipt.update(kind="normal-rebase-preview", status="preview", publishedNative=[])
-        self.receipt["plan"]["trustedJointGroupingEvidence"] = {
-            "stabilizedRegrouping": {
-                "dispositions": {"decisions": [{"photoId": "photo:image_1", "status": "hold"}]},
-                "seedInclusiveDispositions": {"decisions": [
-                    {"photoId": "photo:image_1", "status": "grouped", "destination": "Models/Bea"},
-                ]},
-            },
-        }
-        self.save()
-        data = normal_recap.collect(self.report)
-        page = normal_recap.render(data, self.library / "preview.html")
-        self.assertIn("Diagnostic Gallery alternative: Models/Bea", page)
-        self.assertIn("diagnostic alternatives, not planned moves", page)
-        self.assertIn("must not be added to its counts", page)
-        self.assertIn("conditionally qualified unambiguous named seeds", page)
-        self.assertNotIn("Diagnostic hold at source: Angels/Ava/gallery", page)
-
-    def test_preview_separates_initial_named_review_evidence_from_final_diagnostic(self):
-        self.receipt.update(kind="normal-rebase-preview", status="preview", publishedNative=[])
-        self.receipt["plan"]["trustedSourceAssessmentPublicationBlocked"] = True
-        self.receipt["plan"]["trustedSourceAssessment"] = [{
-            "photoId": "photo:image_1", "sourceFolder": "Potentials/Nadia", "status": "hold",
-            "namedReviewEligible": True, "scores": {"Potentials/Nadia": .2, "Models/Other": .19},
-            "unavailableRivalScoreBounds": {"Prospects/Other": .1},
-        }]
+        self.assertNotIn("diagnostic retired", page)
+        self.receipt["plan"]["trustedJointGroupingDiagnostic"] = {"status": "deferred"}
         self.receipt["plan"]["trustedJointGroupingEvidence"] = {
             "stabilizedRegrouping": {"dispositions": {"decisions": [
+                {"photoId": "photo:image_1", "status": "hold", "reason": "old <evidence>"},
                 {"photoId": "photo:image_1", "status": "hold"},
             ]}},
         }
         self.save()
         data = normal_recap.collect(self.report)
         page = normal_recap.render(data, self.library / "preview.html")
-        self.assertIn("1 pre-regrouping assessment(s) eligible for named Review", page)
-        self.assertIn("not a final placement", page)
-        rendered = rebase_recap._joint_diagnostic_cell(
-            {"photoId": "photo:image_1"}, data, {"photo:image_1": 1},
-        )
-        self.assertIn("Pre-regrouping named Review eligibility", rendered)
-        self.assertIn("Potentials/Nadia", rendered)
-        self.assertIn("0.200", rendered)
-        self.assertIn("Models/Other", rendered)
-        self.assertIn("Prospects/Other", rendered)
-        self.assertIn("not a final placement", rendered)
-        self.assertNotIn("Pre-regrouping named Review eligibility", rebase_recap._joint_diagnostic_cell(
-            {"photoId": "photo:image_1"}, data, {"photo:image_1": 2},
-        ))
-
-    def test_preview_explains_withdrawn_trusted_assessment_without_claiming_placement(self):
-        data = {
-            "jointDiagnostic": {"photo:image_1": {"status": "hold"}},
-            "preRegroupingTrustedAssessments": {"photo:image_1": {
-                "status": "hold", "sourceFolder": "Prospects/Olivia", "reason": "core unavailable",
-                "unavailableRivals": ["Prospects/Olivia"],
-                "priorAssessment": {
-                    "status": "rival", "sourceFolder": "Prospects/Olivia", "destination": "Models/Rival",
-                    "scores": {"Prospects/Olivia": .12, "Models/Rival": .41},
-                    "reason": "earlier decision",
-                },
-            }},
-        }
-        rendered = rebase_recap._joint_diagnostic_cell({"photoId": "photo:image_1"}, data,
-                                                       {"photo:image_1": 1})
-        self.assertIn("Trusted assessment history", rendered)
-        self.assertIn("earlier assessments are superseded", rendered)
-        self.assertIn("core unavailable", rendered)
-        self.assertIn("Earlier assessment", rendered)
-        self.assertIn("Prospects/Olivia 0.120", rendered)
-        self.assertIn("Models/Rival 0.410", rendered)
-        self.assertIn("earlier decision", rendered)
-
-    def test_preview_explains_fresh_red_retained_without_claiming_release(self):
-        data = {
-            "jointDiagnostic": {"photo:image_1": {"status": "hold"}},
-            "freshSourceById": {"photo:image_1": {
-                "owner": "Prospects/Olivia", "score": .087, "band": "red",
-                "trustedSourceRetained": True, "selected": False,
-            }},
-        }
-        rendered = rebase_recap._joint_diagnostic_cell({"photoId": "photo:image_1"}, data,
-                                                       {"photo:image_1": 1})
-        self.assertIn("Fresh-source release assessment", rendered)
-        self.assertIn("red", rendered)
-        self.assertIn("0.087", rendered)
-        self.assertIn("not selected for release", rendered)
-        self.assertIn("Trusted source retained in this selection", rendered)
+        self.assertIn("Deep joint regrouping diagnostic retired", page)
+        self.assertIn("Provisional destination (publication blocked)", page)
+        self.assertNotIn("Joint diagnostic", page)
+        self.assertNotIn("old &lt;evidence&gt;", page)
+        self.assertFalse(hasattr(rebase_recap, "_joint_diagnostic_cell"))
 
     def test_preview_explains_current_red_candidate_without_claiming_release(self):
         data = {"trustedRedCandidates": {"photo:image_1": {
@@ -406,23 +268,6 @@ class NormalRecapTests(unittest.TestCase):
         self.save()
         with self.assertRaisesRegex(ValueError, "duplicate trusted red candidate"):
             normal_recap.collect(self.report)
-
-    def test_preview_explains_trusted_orange_exception_separately_from_arrival_routing(self):
-        entry = {
-            "status": "supported", "destination": "Potentials/Nadia",
-            "assessment": {
-                "reason": "asserted source independently qualifies",
-                "trustedOrangeAdmission": {"ownScore": .18, "minimum": .15, "requiredMargin": .1},
-                "decision": {"reason": "near miss needs Review"},
-            },
-        }
-        rendered = rebase_recap._joint_diagnostic_cell(
-            {"photoId": "photo:image_1"}, {"jointDiagnostic": {"photo:image_1": entry}},
-            {"photo:image_1": 1},
-        )
-        self.assertIn("asserted source independently qualifies", rendered)
-        self.assertIn("Trusted orange Gallery/core exception", rendered)
-        self.assertIn("Ordinary unasserted-arrival comparison: near miss needs Review", rendered)
 
     def test_preview_shows_receipt_bound_selected_preparation_and_original(self):
         source = self.root / pathlib.PurePosixPath(self.b)

@@ -283,10 +283,6 @@ def collect(receipt_path, *, read_bytes=None):
         data["preRegroupingTrustedAssessments"] = assessments
         data["initialTrustedCoreContinuity"] = plan.get("initialTrustedCoreContinuity")
         data["approvedTrustedReviewChoices"] = plan.get("approvedTrustedReviewChoices", [])
-        data["preRegroupingNamedReview"] = {
-            photo_id: row for photo_id, row in assessments.items()
-            if row.get("namedReviewEligible") is True
-        }
         red_candidates = {}
         for row in plan.get("trustedRedCandidates", []):
             photo_id = row["photoId"]
@@ -310,36 +306,10 @@ def collect(receipt_path, *, read_bytes=None):
             if photo_id in red_decisions or photo_id in data["trustedRedRoutingExcluded"]:
                 raise ValueError(f"duplicate trusted red routing decision: {photo_id}")
             data["trustedRedRoutingExcluded"][photo_id] = row
-        fresh_by_id = {}
-        for row in (plan.get("freshSourceAssessment") or {}).get("assessment", []):
-            photo_id = row["photoId"]
-            if photo_id in fresh_by_id:
-                raise ValueError(f"duplicate fresh-source assessment: {photo_id}")
-            fresh_by_id[photo_id] = row
-        data["freshSourceById"] = fresh_by_id
-        stabilized = plan.get("trustedJointGroupingEvidence", {}).get("stabilizedRegrouping", {})
-        data["jointDiagnosticDeferred"] = (
-            plan.get("trustedJointGroupingDiagnostic", {}).get("status") == "deferred"
+        # Older previews may still carry retired deep joint regrouping evidence.
+        data["jointDiagnosticRetired"] = (
+            "trustedJointGroupingEvidence" in plan or "trustedJointGroupingDiagnostic" in plan
         )
-        seed_inclusive = stabilized.get("seedInclusiveDispositions")
-        evidence = seed_inclusive if seed_inclusive is not None else stabilized.get("dispositions")
-        if evidence is not None:
-            decisions = evidence.get("decisions")
-            if not isinstance(decisions, list):
-                raise ValueError("joint diagnostic decisions must be an array")
-            by_id = {}
-            for decision in decisions:
-                photo_id = decision["photoId"]
-                if photo_id in by_id:
-                    raise ValueError(f"duplicate joint diagnostic decision: {photo_id}")
-                by_id[photo_id] = decision
-            data["jointDiagnostic"] = by_id
-            data["jointDiagnosticIncludesSeeds"] = seed_inclusive is not None
-        if stabilized.get("unambiguousNamedSeeds") is not None:
-            data["jointSeeds"] = stabilized["unambiguousNamedSeeds"]
-            grouping = stabilized.get("final", {}).get("grouping", {})
-            data["jointSeedCandidates"] = grouping.get("sourceSeedCandidates", {})
-            data["jointSeedQualifications"] = grouping.get("sourceSeedQualifications", {})
     return data
 
 
@@ -801,199 +771,10 @@ def _photo_link(row, data, out_dir):
     return f'<a href="{html.escape(href, quote=True)}" target="_blank" rel="noopener noreferrer">Review identity</a>'
 
 
-def _joint_seed_section(data, out_dir):
-    evidence = data.get("jointSeeds")
-    if evidence is None:
+def _joint_diagnostic_retired_note(data):
+    if not data.get("jointDiagnosticRetired"):
         return ""
-    rows_by_id = collections.defaultdict(list)
-    for row in data["rows"]:
-        rows_by_id[row["photoId"]].append(row)
-    parts = [
-        "<h2 id=joint-seeds>Named seed assessment (diagnostic only)</h2>",
-        "<p>Unique candidate seeds were tested against conditional rivals. These results do not "
-        "establish a name or authorize publication.</p>",
-        "<table><tr><th>Supplied name</th><th>Result</th><th>Recorded evidence</th></tr>",
-    ]
-    results = [(folder, "No local multi-photo seed", None) for folder in evidence.get("noSeedFolders", [])]
-    results += [(folder, "Competing seeds; not ranked", None)
-                for folder in evidence.get("competingSeedFolders", [])]
-    results += [(folder, "Unique seed failed", failure)
-                for folder, failure in evidence.get("failedNamedSeeds", {}).items()]
-    results += [(folder, "Unique seed conditionally qualified", None)
-                for folder in evidence.get("qualifiedNamedSeeds", {})]
-    def failed_photo(photo_id):
-        matches = rows_by_id.get(photo_id, [])
-        if len(matches) != 1:
-            return "<br>Failed photo unavailable or source ID ambiguous."
-        return "<br>" + rebase_recap._thumb(matches[0], data, out_dir) + "<br>" + html.escape(matches[0]["source"])
-
-    def competing_seeds(folder):
-        candidates = data.get("jointSeedCandidates", {}).get(folder, [])
-        if not candidates:
-            return "<br>Saved competing seed details unavailable."
-        qualifications = data.get("jointSeedQualifications", {}).get(folder, {})
-        held = {item["clusterId"]: item for item in qualifications.get("held", [])}
-        qualified = {item["clusterId"] for item in qualifications.get("qualified", [])}
-        pieces = [
-            "<p>Local seed candidates, not ranked or selected. Formation scores describe the saved "
-            "grouping, not final identity matches. Rival bounds are upper bounds, not actual rival scores.</p>"
-        ]
-        for candidate in candidates:
-            cluster_id = candidate["clusterId"]
-            ids = candidate["photoIds"]
-            core_ids = set(candidate["corePhotoIds"])
-            scores = (candidate.get("formation") or {}).get("memberScores") or {}
-            qualification = held.get(cluster_id)
-            outcome = ("held" if qualification else "conditionally qualified" if cluster_id in qualified
-                       else "qualification unavailable")
-            pieces.append(f'<details><summary>Seed {html.escape(cluster_id)}: {len(ids)} photo(s); '
-                          f'{html.escape(outcome)}</summary>')
-            if qualification:
-                failure = qualification.get("failure") or {}
-                pieces.append("<p>" + html.escape(str(qualification.get("reason", "Reason not recorded."))))
-                if failure.get("photoId"):
-                    pieces.append("<br>Failed photo: " + html.escape(str(failure["photoId"])))
-                if failure.get("ownScore") is not None:
-                    pieces.append("<br>Own score: " + rebase_recap._score_text(failure["ownScore"]))
-                if failure.get("requiredMargin") is not None:
-                    pieces.append("<br>Required margin: " + rebase_recap._score_text(failure["requiredMargin"]))
-                bounds = failure.get("rivalBounds") or {}
-                if bounds:
-                    pieces.append("<br>Rival upper bounds: " + "; ".join(
-                        html.escape(str(name)) + " " + rebase_recap._score_text(score)
-                        for name, score in sorted(bounds.items())
-                    ))
-                pieces.append("</p>")
-            pieces.append("<div class=grid>")
-            for photo_id in ids:
-                matches = rows_by_id.get(photo_id, [])
-                if len(matches) != 1:
-                    pieces.append("<figure>Source unavailable or ambiguous: "
-                                  + html.escape(str(photo_id)) + "</figure>")
-                    continue
-                row = matches[0]
-                pieces.append("<figure>" + rebase_recap._thumb(row, data, out_dir)
-                              + "<br>" + html.escape(row["source"])
-                              + "<br>Formation score: " + rebase_recap._score_text(scores.get(photo_id))
-                              + ("; proposed core candidate" if photo_id in core_ids else "")
-                              + "</figure>")
-            pieces.append("</div></details>")
-        return "".join(pieces)
-
-    for folder, result, failure in sorted(results, key=lambda item: item[0]):
-        explanation = ""
-        if result == "Competing seeds; not ranked":
-            explanation += competing_seeds(folder)
-        if failure:
-            explanation = html.escape(str(failure.get("reason", "Reason not recorded.")))
-            photo_id = failure.get("failedPhotoId")
-            if photo_id:
-                explanation += failed_photo(photo_id)
-                member = failure.get("members", {}).get(photo_id, {})
-                decision = member.get("decision") or {}
-                if decision.get("bestMatch") is not None:
-                    explanation += ("<br>Best conditional comparison: "
-                                    + html.escape(str(decision["bestMatch"])) + " ("
-                                    + rebase_recap._score_text(decision.get("bestScore")) + ")")
-                margin = (decision.get("routingEvidence") or {}).get("margin")
-                if margin is not None:
-                    explanation += "<br>Saved comparison lead: " + rebase_recap._score_text(margin)
-                bounds = member.get("unavailableRivalScoreBounds") or {}
-                if bounds:
-                    explanation += "<br>Unavailable-rival upper bounds: " + "; ".join(
-                        html.escape(str(name)) + " " + rebase_recap._score_text(score)
-                        for name, score in sorted(bounds.items())
-                    )
-        withdrawn = evidence.get("withdrawnSeedEvidence", {}).get(folder, [])
-        if withdrawn:
-            explanation += f"<br>{len(withdrawn)} earlier seed member(s) withdrawn during rechecking."
-            for item in withdrawn:
-                details = item.get("failure") or {}
-                explanation += "<br>" + html.escape(str(details.get("reason", "Reason not recorded.")))
-                if details.get("failedPhotoId"):
-                    explanation += failed_photo(details["failedPhotoId"])
-        parts.append(f"<tr><td>{html.escape(str(folder))}</td><td>{html.escape(result)}</td>"
-                     f"<td class=t>{explanation or 'No further evidence recorded.'}</td></tr>")
-    return "".join(parts) + "</table>"
-
-
-def _joint_preview_guide(data, out_dir):
-    decisions = data.get("jointDiagnostic")
-    if decisions is None:
-        if data.get("jointDiagnosticDeferred"):
-            return ("<h2 id=diagnostic-guide>Joint regrouping deferred</h2>"
-                    "<p>Deep joint regrouping was explicitly skipped. The trusted-source "
-                    "publication blocker remains in effect.</p>")
-        return ""
-    rows_by_id = collections.defaultdict(list)
-    for row in data["rows"]:
-        rows_by_id[row["photoId"]].append(row)
-    groups = collections.defaultdict(list)
-    for photo_id, entry in decisions.items():
-        status = entry.get("status")
-        if status in ("supported", "grouped", "matched"):
-            location = "Diagnostic Gallery alternative"
-            target = entry.get("destination") or "target unavailable"
-        elif status == "review":
-            location = "Diagnostic Review alternative"
-            target = entry.get("reviewDestination") or "target unavailable"
-        elif status == "hold":
-            source_rows = rows_by_id.get(photo_id, [])
-            location = "Diagnostic hold at source"
-            target = (pathlib.PurePosixPath(source_rows[0]["source"]).parent.as_posix()
-                      if len(source_rows) == 1 else "source unavailable or ambiguous")
-        else:
-            location, target = "Unknown diagnostic", "target unavailable"
-        groups[(location, target)].append((photo_id, entry))
-    parts = [
-        "<h2 id=diagnostic-guide>How to read this preview</h2>",
-        "<p><strong>No photos have been moved by this preview.</strong> The groupings and counts below are "
-        "diagnostic alternatives, not planned moves or the finished Gallery or Review. They may differ "
-        "from the destinations in the source table and must not be added to its counts. Names and destinations can change "
-        "after final checks; a similarity score alone does not prove a separate person.</p>",
-        "<ul><li><b>Supported:</b> the supplied name passed this diagnostic's independent core comparison; "
-        "it is a Gallery candidate for that name, not a confirmed final placement.</li>"
-        "<li><b>Grouped:</b> a conditional proposed group passed the diagnostic's checks. Its displayed "
-        "name and Gallery grouping are provisional, not proof of a separate identity.</li>"
-        "<li><b>Matched:</b> a photo passed the diagnostic match to a proposed identity; if its target "
-        "differs from the supplied name, this is a conditional rival proposal, not a completed release.</li>"
-        "<li><b>Review:</b> the comparison is uncertain; the conditional target is a Review bucket, "
-        "not a confirmed Gallery membership.</li>"
-        "<li><b>Hold:</b> evidence or a safeguard prevented a safe placement; the photo remains staged "
-        "in its source location in this diagnostic, not silently placed in a Gallery.</li></ul>",
-        "<p>Original and selected prepared images are shown separately when the receipt-bound preparation "
-        "is available. Prepared thumbnails are checked against the saved manifest when the report "
-        "is generated; selected originals are not rehashed. Neither is an installed result. "
-        "Reconstructed pixels are estimates. "
-        "Rival scores and upper bounds are comparisons, not proof of identity.</p>",
-        "<h3>Diagnostic alternatives (not planned destinations)</h3>",
-    ]
-    if data.get("jointDiagnosticIncludesSeeds"):
-        parts.insert(-1, "<p>These destinations include conditionally qualified unambiguous "
-                     "named seeds, rechecked together with the other proposed groups and supported "
-                     "sources. They do not establish final names or permit publication.</p>")
-    review_count = len(data.get("preRegroupingNamedReview", {}))
-    if review_count:
-        parts.insert(-1, f"<p>{review_count} pre-regrouping assessment(s) eligible for named Review. "
-                     "This is earlier evidence, not a final placement; later regrouping and publication "
-                     "checks may change the result. See each photo's diagnostic for the saved scores.</p>")
-    for (location, target), entries in sorted(groups.items()):
-        parts.append(f'<details><summary>{html.escape(location)}: {html.escape(str(target))} '
-                     f'({len(entries)} photo(s))</summary><div class=grid>')
-        for photo_id, entry in sorted(entries):
-            matches = rows_by_id.get(photo_id, [])
-            if len(matches) != 1:
-                parts.append("<figure>Source unavailable or ambiguous.</figure>")
-                continue
-            row = matches[0]
-            anchor = rebase_recap._anchor("diagnostic-photo", row["source"])
-            parts.append(
-                f'<figure>{rebase_recap._thumb(row, data, out_dir)}<br>'
-                f'{html.escape(str(entry.get("status", "unavailable")))} · '
-                f'<a href="#{anchor}">Reason and scores</a><br>{html.escape(row["source"])}</figure>'
-            )
-        parts.append("</div></details>")
-    return "".join(parts)
+    return "<p class=muted>Deep joint regrouping diagnostic retired; saved evidence is not shown.</p>"
 
 
 _PHASE_DETAILS = {
@@ -1247,9 +1028,8 @@ def render(data, out, *, audit=False, others=()):
         body += [
             _approved_trusted_review_section(data, out.parent),
             _trusted_core_continuity_section(data, out.parent),
-            _joint_preview_guide(data, out.parent),
+            _joint_diagnostic_retired_note(data),
             _phase_sections(data),
-            _joint_seed_section(data, out.parent),
             rebase_recap._flow_section(data, out.parent),
             rebase_recap._continuity_section(data, out.parent),
             _collision_section(data, out.parent),

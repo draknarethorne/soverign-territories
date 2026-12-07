@@ -518,31 +518,6 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
         or named_intake.trusted_core_conflict_blockers(initial_continuity, trusted_assessment)
         or initial_continuity["disconnectedCoreGroups"]
     )
-    joint_evidence = None
-    if assessment_blocked:
-        redetect = face_quality.redetector(embedder)
-        diagnostic_candidates = [
-            {
-                **candidate,
-                **face_quality.candidate_fields(face_quality.assess(
-                    raw[trusted_by_id[candidate["photoId"]]], settings,
-                    path=native_paths.get(
-                        trusted_by_id[candidate["photoId"]],
-                        root / pathlib.PurePosixPath(trusted_by_id[candidate["photoId"]]),
-                    ),
-                    redetect=redetect, framing=face_quality.derivative_framing,
-                )),
-            }
-            for candidate in assessment_candidates
-        ]
-        joint_evidence = named_intake.preview_joint_regrouping(
-            api, diagnostic_candidates,
-            [row for row in trusted_assessment if row["photoId"] not in approved_ids],
-            review_cores, review_rows,
-            {folder: {pid: digest for pid, digest in entries.items() if pid not in approved_ids}
-             for folder, entries in trusted.items()},
-            settings, policy, {name for _group, name, _folder in folders},
-        )
     if not assessment_blocked and any(row["status"] != "supported" for row in trusted_assessment):
         cores, locked, diagnostics = reconciliation.frozen_identity_cores(
             reference_space, decision_catalog, photo_id_fn=metadata.photo_id_from_name,
@@ -745,7 +720,6 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
         "trustedRedAssessmentStatus": "blocked" if assessment_blocked else "evaluated",
         "trustedRedCandidates": trusted_red_candidates,
         **({"trustedRedRoutingPreview": red_routing_preview} if red_routing_preview is not None else {}),
-        **({"trustedJointGroupingEvidence": joint_evidence} if joint_evidence is not None else {}),
         "selectedSources": [
             {"source": row["source"], "photoId": row["photoId"], "sha256": row["sourceHash"],
              "destinationFolder": row["owner"], "bucket": row["bucket"],

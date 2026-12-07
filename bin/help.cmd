@@ -109,7 +109,6 @@ echo                                    verified released photos enter matching 
 echo                                    --reconsider-holds re-evaluates prior Review holds in Sandbox; repeat on preview/apply, accepted matches, history and safeguards remain
 echo                                    --fresh-source-release selects red/orange/unscored initial Gallery members before core formation and reconsiders holds; repeat on preview/apply; Sandbox only, not with release replay
 echo                                    --trusted-named-intake with --fresh-source-release: experimental Sandbox-only named-source plan; exact preview binding required for apply
-echo                                    --skip-joint-diagnostic: trusted preview only; defer deep blocked-case analysis without bypassing the publication blocker
 echo                                    --cast-slot "NAME=Sisters/CHARACTER" or "NAME=Angels/CHARACTER": explicit choice; repeat on preview/apply, omit for check/recovery
 echo                                    --cast-slot "NAME=NEW": explicit new-person decision; normal photo holds and conflicting exact cast copies still apply
 echo                                    --trusted-review "PHOTO_ID=TARGET_NAME=SOURCE_SHA256": explicit nonvoting Review; repeat on preview/apply

@@ -1374,123 +1374,6 @@ def _flow_section(data, out_dir):
     return "".join(parts)
 
 
-def _joint_diagnostic_cell(row, data, id_counts):
-    if id_counts[row["photoId"]] != 1:
-        return "Diagnostic unavailable: source ID is ambiguous."
-    entry = data["jointDiagnostic"].get(row["photoId"])
-    if entry is None:
-        return "Diagnostic unavailable for this source."
-    evidence = entry.get("assessment") or entry.get("qualification") or entry
-    comparison = evidence.get("decision") or {}
-    target = entry.get("destination") or entry.get("reviewDestination") or "held / no target"
-    parts = [f'<b>{html.escape(str(entry.get("status", "unavailable")))}</b>',
-             "<br>Conditional target: " + html.escape(str(target))]
-    reasons = [entry.get("reason"), evidence.get("reason")]
-    for reason in dict.fromkeys(reasons):
-        if reason:
-            parts.append("<br>" + html.escape(str(reason)))
-    orange = evidence.get("trustedOrangeAdmission")
-    if orange:
-        parts.append("<br>Trusted orange Gallery/core exception: own score "
-                     + _score_text(orange.get("ownScore"))
-                     + "; minimum " + _score_text(orange.get("minimum"))
-                     + ("; initial voter protected, rival lead not required"
-                        if orange.get("initialVoterProtected") else
-                        "; required rival margin " + _score_text(orange.get("requiredMargin"))))
-    if comparison.get("reason"):
-        label = "Ordinary unasserted-arrival comparison: " if orange else ""
-        if comparison["reason"] not in reasons:
-            parts.append("<br>" + label + html.escape(str(comparison["reason"])))
-    if comparison.get("bestMatch") is not None:
-        parts.append("<br>Best saved comparison: " + html.escape(str(comparison["bestMatch"]))
-                     + " (" + _score_text(comparison.get("bestScore")) + ")")
-    routing = comparison.get("routingEvidence") or {}
-    if routing.get("margin") is not None:
-        parts.append("<br>Saved lead over next comparison: " + _score_text(routing["margin"]))
-    scores = evidence.get("scores")
-    if isinstance(scores, dict) and scores:
-        ranked = sorted(scores.items(), key=lambda item: (-item[1], item[0]))[:5]
-        parts.append("<br>Saved comparison scores: " + ", ".join(
-            html.escape(str(folder)) + " " + _score_text(score) for folder, score in ranked
-        ))
-    bounds = evidence.get("unavailableRivalScoreBounds") or entry.get("unavailableRivalScoreBounds")
-    if bounds:
-        parts.append("<details data-filter-exclude><summary>Unavailable-rival upper bounds</summary><pre>"
-                     + html.escape(json.dumps(bounds, indent=2, sort_keys=True)) + "</pre></details>")
-    initial = data.get("preRegroupingNamedReview", {}).get(row["photoId"])
-    if initial:
-        source = initial["sourceFolder"]
-        initial_scores = initial.get("scores", {})
-        rivals = sorted(
-            ((folder, score) for folder, score in initial_scores.items() if folder != source),
-            key=lambda item: (-item[1], item[0]),
-        )[:5]
-        parts.append("<br>Pre-regrouping named Review eligibility: " + html.escape(str(source))
-                     + "; independent home score " + _score_text(initial_scores.get(source))
-                     + ". Earlier evidence, not a final placement.")
-        if rivals:
-            parts.append("<br>Earlier rival scores: " + ", ".join(
-                html.escape(str(folder)) + " " + _score_text(score) for folder, score in rivals
-            ))
-        if initial.get("unavailableRivalScoreBounds"):
-            parts.append("<details data-filter-exclude><summary>Earlier unavailable-rival upper bounds</summary><pre>"
-                         + html.escape(json.dumps(initial["unavailableRivalScoreBounds"], indent=2, sort_keys=True))
-                         + "</pre></details>")
-    assessment = data.get("preRegroupingTrustedAssessments", {}).get(row["photoId"])
-    if assessment:
-        parts.append("<details data-filter-exclude><summary>Trusted assessment history</summary>"
-                     "<p>Pre-regrouping evidence; earlier assessments are superseded, not final placements.</p>")
-        depth = 0
-        while assessment:
-            parts.append("<p>" + ("Pre-regrouping result: " if depth == 0 else "Earlier assessment: ")
-                         + html.escape(str(assessment.get("status", "unavailable"))))
-            if assessment.get("reason"):
-                parts.append("; " + html.escape(str(assessment["reason"])))
-            if assessment.get("destination"):
-                parts.append("; proposed rival " + html.escape(str(assessment["destination"])))
-            scores = assessment.get("scores") or {}
-            source = assessment.get("sourceFolder")
-            displayed = sorted(
-                ((folder, score) for folder, score in scores.items() if folder != source),
-                key=lambda item: (-item[1], item[0]),
-            )[:5]
-            if source in scores:
-                displayed.insert(0, (source, scores[source]))
-            if displayed:
-                parts.append("<br>Saved independent scores: " + ", ".join(
-                    html.escape(str(folder)) + " " + _score_text(score) for folder, score in displayed
-                ))
-            unavailable = assessment.get("unavailableRivals") or []
-            if unavailable:
-                parts.append("<br>Unavailable references: "
-                             + ", ".join(html.escape(str(folder)) for folder in unavailable))
-            bounds = assessment.get("unavailableRivalScoreBounds") or {}
-            if bounds:
-                parts.append("<br>Unavailable-rival upper bounds: " + ", ".join(
-                    html.escape(str(folder)) + " " + _score_text(score)
-                    for folder, score in sorted(bounds.items())
-                ))
-            parts.append("</p>")
-            assessment = assessment.get("priorAssessment")
-            depth += 1
-        parts.append("</details>")
-    fresh = data.get("freshSourceById", {}).get(row["photoId"])
-    if fresh:
-        selected = fresh.get("selected")
-        selection = ("selected for release" if selected is True else
-                     "not selected for release" if selected is False else "selection unavailable")
-        parts.append("<details data-filter-exclude><summary>Fresh-source release assessment</summary>"
-                     "<p>Saved own score " + _score_text(fresh.get("score"))
-                     + "; band " + html.escape(str(fresh.get("band") or "unavailable"))
-                     + "; " + selection + ".")
-        if fresh.get("trustedSourceRetained") is True:
-            parts.append(" Trusted source retained in this selection.")
-        if fresh.get("unavailableReason"):
-            parts.append(" " + html.escape(str(fresh["unavailableReason"])) + ".")
-        parts.append(" This earlier selection is not an installed placement.</p></details>")
-    return "".join(parts)
-
-
 def _trusted_red_candidate_cell(row, data, id_counts):
     red = data.get("trustedRedCandidates", {}).get(row["photoId"])
     if not red or id_counts[row["photoId"]] != 1:
@@ -1525,7 +1408,6 @@ def _all_rows(data, out_dir):
         "Provisional destination (publication blocked)" if blocked
         else "Planned destination" if planned else "Final destination"
     )
-    diagnostic = "jointDiagnostic" in data
     id_counts = collections.Counter(row["photoId"] for row in data["rows"])
     parts = ["<h2 id=all>Every photo</h2>"
              "<p class=muted>Saved <code>bestScore</code> is the planned group-to-frozen-core match score; "
@@ -1537,9 +1419,7 @@ def _all_rows(data, out_dir):
              "<label><input type=checkbox id=changed checked> changed only</label></p>",
              f"<table id=photos><tr><th>Photo</th><th>{change_header}</th><th>Before</th>"
              f"<th>{destination_header}</th>"
-             + ("<th>Joint diagnostic (not a placement)</th>" if diagnostic else "")
-             +
-             "<th>Group size</th><th>Group-to-core score</th><th>Top three per-photo cast references</th>"
+             + "<th>Group size</th><th>Group-to-core score</th><th>Top three per-photo cast references</th>"
              "<th>Saved reason</th></tr>"]
     red_status = data.get("trustedRedAssessmentStatus")
     if red_status == "blocked":
@@ -1549,9 +1429,6 @@ def _all_rows(data, out_dir):
         parts.insert(1, f"<p><strong>Independent red candidates:</strong> "
                         f'{len(data.get("trustedRedCandidates", {}))} met the diagnostic safeguards. '
                         "This is not a complete count of all red photos and does not release or route them.</p>")
-    if diagnostic:
-        parts.insert(1, "<p>Joint diagnostic decisions and group names are conditional evidence, not final "
-                        "placements or permission to apply. Source images may differ from matching pixels.</p>")
     if any("2+ faces" in row["reason"] for row in data["rows"]):
         parts.insert(1, MULTIFACE_NOTE)
     for row in sorted(data["rows"], key=lambda r: (r["kind"] == "stayed", r["oldPerson"], r["source"])):
@@ -1576,9 +1453,7 @@ def _all_rows(data, out_dir):
             f'<td>{_person_link(row["oldPerson"], data, out_dir)}<br>{html.escape(row["source"])}</td>'
             f'<td>{_person_link(row["newPerson"], data, out_dir, bucket=row["newBucket"])}'
             f'<br>{html.escape(row["destination"])}<br>{_destination_links(row, data, out_dir)}</td>'
-            + (f'<td>{_joint_diagnostic_cell(row, data, id_counts)}</td>' if diagnostic else "")
-            +
-            f'<td>{html.escape(group_size)}</td><td>{_score_text(row["bestScore"])}</td>'
+            + f'<td>{html.escape(group_size)}</td><td>{_score_text(row["bestScore"])}</td>'
             f'<td>{refs}</td><td>{html.escape(row["reason"])}'
             f'{_trusted_red_candidate_cell(row, data, id_counts)}</td></tr>')
     parts.append("</table>")

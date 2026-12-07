@@ -473,16 +473,11 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             self.assertTrue(report["trustedSourceAssessmentPublicationBlocked"])
             self.assertFalse(report["publicationPermissionsVerified"])
             self.assertTrue(any(row.get("trustedNamedIntake") for row in report["moves"]))
-            diagnostic = report["trustedJointGroupingEvidence"]
-            self.assertTrue(diagnostic["readOnly"])
-            self.assertTrue(diagnostic["fixedGroupQualifications"]["readOnly"])
-            self.assertTrue(diagnostic["supportedReferenceRegrouping"]["publicationBlocked"])
-            self.assertEqual(diagnostic["candidateCount"], len(report["trustedSourceAssessment"]))
-            self.assertEqual(diagnostic["assignedCount"] + diagnostic["heldCount"], diagnostic["candidateCount"])
+            self.assertNotIn("trustedJointGroupingEvidence", report)
             with self.assertRaisesRegex(ValueError, "publication is blocked|cast name correction is held"):
                 self.plan(trusted_named_intake=True, for_apply=True, reuse_plan=report)
 
-    def test_blocked_preview_can_defer_joint_diagnostic_without_authorizing_apply(self):
+    def test_blocked_preview_stops_without_joint_diagnostic_or_apply(self):
         from tools.art.likeness_library import named_intake
 
         self._automatic_cast_fixture()
@@ -492,18 +487,17 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             return [{**row, "status": "hold", "reason": "fixture ambiguity"}
                     for row in assess(*args, **kwargs)]
 
+        self.assertFalse(hasattr(named_intake, "preview_joint_regrouping"))
         output = io.StringIO()
         with mock.patch.object(named_intake, "assess_trusted_sources", side_effect=held), \
-                mock.patch.object(named_intake, "preview_joint_regrouping") as diagnostic, \
                 contextlib.redirect_stdout(output):
-            report = self.plan(trusted_named_intake=True, skip_joint_diagnostic=True)
-        diagnostic.assert_not_called()
+            report = self.plan(trusted_named_intake=True)
         self.assertTrue(report["trustedSourceAssessmentPublicationBlocked"])
         self.assertFalse(report["publicationPermissionsVerified"])
-        self.assertEqual(report["trustedJointGroupingDiagnostic"]["status"], "deferred")
         self.assertNotIn("trustedJointGroupingEvidence", report)
+        self.assertNotIn("trustedJointGroupingDiagnostic", report)
+        self.assertNotIn("deep joint diagnostic", json.dumps(report))
         self.assertIn("Trusted source assessment: starting comparison 1", output.getvalue())
-        self.assertIn("publication remains blocked", output.getvalue())
 
         receipt = self.fixture.root / "blocked-preview.json"
         receipt.write_text(json.dumps({
@@ -517,15 +511,17 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
                 self.fixture.root, receipt, "fresh-fixture", "fast", {"fixture": "bound"},
             )
 
-    def test_deferring_joint_diagnostic_requires_trusted_preview(self):
+    def test_skip_joint_diagnostic_option_is_retired(self):
         for args in (
             ["--skip-joint-diagnostic"],
-            ["--trusted-named-intake", "--skip-joint-diagnostic", "--apply"],
+            ["--trusted-named-intake", "--fresh-source-release", "--skip-joint-diagnostic", "--dry-run"],
         ):
-            with self.subTest(args=args), contextlib.redirect_stderr(io.StringIO()):
+            stderr = io.StringIO()
+            with self.subTest(args=args), contextlib.redirect_stderr(stderr):
                 with self.assertRaises(SystemExit) as error:
                     normal_rebase.main(args)
                 self.assertEqual(error.exception.code, 2)
+                self.assertIn("unrecognized arguments: --skip-joint-diagnostic", stderr.getvalue())
 
     def test_automatic_cast_native_profiles_bind_and_recover(self):
         from tools.art import library_backup
@@ -2754,7 +2750,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
                     key = "conflictedPhotoIds" if conflict else "lostPhotoIds"
                     self.assertIn("photo:image_301", report["initialTrustedCoreContinuity"][key])
 
-    def test_blocked_trusted_rebase_reports_stabilized_dispositions_without_publication(self):
+    def test_blocked_trusted_rebase_and_selected_preview_stop_without_joint_evidence(self):
         from tools.art.likeness_library import normal_named_import, sandbox
 
         self._selected_disposable_fixture(third=True)
@@ -2776,37 +2772,14 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         cache.emb[cache.sha(single)] = measurement
         report = self.plan(trusted_named_intake=True)
         self.assertTrue(report["trustedSourceAssessmentPublicationBlocked"])
-        stable = report["trustedJointGroupingEvidence"]["stabilizedRegrouping"]
-        self.assertTrue(stable["stable"])
-        dispositions = stable["dispositions"]
-        self.assertTrue(dispositions["readOnly"])
-        self.assertTrue(dispositions["publicationBlocked"])
-        self.assertEqual(
-            {row["photoId"] for row in dispositions["decisions"]},
-            {row["photoId"] for row in report["trustedSourceAssessment"]},
-        )
+        self.assertNotIn("trustedJointGroupingEvidence", report)
         with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True):
             _path, selected = normal_named_import.bind_preview(
                 self.fixture.root, ["Trusted", "Other"], "blocked-regrouping", api=self.api,
             )
         self.assertTrue(selected["trustedSourceAssessmentPublicationBlocked"])
-        selected_stable = selected["trustedJointGroupingEvidence"]["stabilizedRegrouping"]
-        self.assertTrue(selected_stable["stable"])
-        self.assertEqual(
-            {row["photoId"] for row in selected_stable["dispositions"]["decisions"]},
-            {row["photoId"] for row in dispositions["decisions"]},
-        )
-        self.assertEqual(
-            {row["photoId"]: (row["status"], row.get("destination"), row["referenceEligible"])
-             for row in selected_stable["dispositions"]["decisions"]},
-            {row["photoId"]: (row["status"], row.get("destination"), row["referenceEligible"])
-             for row in dispositions["decisions"]},
-        )
-        self.assertEqual(
-            selected_stable["unambiguousNamedSeeds"]["qualifiedNamedSeeds"],
-            stable["unambiguousNamedSeeds"]["qualifiedNamedSeeds"],
-        )
-        self.assertTrue(selected_stable["dispositions"]["publicationBlocked"])
+        self.assertEqual(selected["trustedRedAssessmentStatus"], "blocked")
+        self.assertNotIn("trustedJointGroupingEvidence", selected)
         self.assertEqual(single.read_bytes(), b"unresolved single")
 
     def test_trusted_named_inputs_are_bound_and_retained_in_integrated_plan(self):

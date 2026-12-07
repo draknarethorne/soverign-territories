@@ -1690,15 +1690,8 @@ not planned destinations; applied photos link to current destinations, using
 cached thumbnails when available. These links are not rehashed, and missing
 or superseded files are identified rather than shown as current photos.
 Source images may differ from the prepared matching pixels.
-When a preview has saved joint-regrouping diagnostics, its photo table also
-shows each uniquely bound photo's conditional disposition, target, recorded
-reason and comparison. These diagnostics are not final placements or authority
-to apply; ambiguous source IDs and unavailable evidence are explicitly marked.
-When saved seed-assessment evidence is available, the recap also identifies
-missing, competing and failed named seeds and links unambiguous failed or
-withdrawn source photos. Competing local seeds show their saved source and
-prepared photos, formation scores and qualification failures when available;
-rival upper bounds are not measured rival scores or final identity decisions.
+Older previews with saved deep joint-regrouping evidence show only a short
+note that the diagnostic is retired; that evidence is not rendered.
 When the preview receipt binds a preparation manifest, the recap also shows
 the saved selected prepared photo alongside the original. It checks the
 manifest binding and selected preview bytes, then publishes small report-only
@@ -2666,44 +2659,12 @@ converged. All bounds are conservative
 uncertainty evidence, not a rival score or a reference vote. Missing
 independent evidence, cast or nontrusted rival cores still hold assessment;
 an asserted identity without supported sources still blocks publication.
-When the initial trusted assessment is blocked, the rebase receipt also
-contains `trustedJointGroupingEvidence`: a read-only ordinary pooled grouping
-of the named inputs, with asserted source-folder counts and per-folder
-coherent seed candidates containing at least two reference-quality photos.
-For a trusted named rebase preview, `--skip-joint-diagnostic` explicitly
-defers this deep grouping and records that fact in the receipt and recap;
-the initial assessment and publication blocker still apply. The option is
-preview-only. A blocked preview is refused before apply replanning.
-The diagnostic also conditionally checks each seed's independent members
-against the supplied external cores and conservative possible-subset bounds
-for other eligible named-input photos. A unique conditional candidate is not
-an automatic selection or authorization to vote; multiple qualifying groups
-remain unresolved. This check is not complete all-rival qualification:
-Named-source cores
-are excluded for this diagnostic, so its generated names and groups are not
-identity decisions and do not authorize publication. Cast sources, rejected
-identities, shared content and overlap with retained references remain held;
-existing rivals inside an excluded named folder are not represented.
-The fixed-group qualification and `supportedReferenceRegrouping` are also
-read-only: the latter retains supported named cores, withdraws unsupported
-votes, and tests supported sources against conditionally qualified organic
-groups. Group qualification is conditional on the supplied remaining
-references; withdrawn named cores and later reference changes are not a
-final disposition. Arrivals cannot grow existing references during this
-fixed-reference diagnostic. An additional diagnostic repeatedly withdraws
-newly unsupported votes until the named references stabilize, bounds
-withdrawn named rivals without making them voters, and reassesses individual
-nonvoting matches against the final qualified groups. The same evidence is
-available for blocked selected named intake. It does not choose asserted
-names or authorize publication; held and protected sources remain unresolved.
-Within this diagnostic, an orange-or-better trusted source contested only by
-an independent, same-source, one-voter joint proposal is held for nonvoting
-Review rather than automatically matched to that proposal. Named Review still
-requires all other rivals and bounds below yellow. In the later disposition
-simulation, incomplete or stronger rival evidence leads to generic Review;
-initial assessment retains its ordinary rival path if that safeguard fails.
-This does not suppress the provisional group itself, change real placement,
-or establish that the photos depict the same person.
+When the initial trusted assessment is blocked, the run stops with its
+blockers in the receipt; publication stays blocked and a blocked preview is
+refused before apply replanning. The former deep joint regrouping diagnostic
+is retired (see git history). Older previews may still carry
+`trustedJointGroupingEvidence` or `trustedJointGroupingDiagnostic`; recaps
+note the retirement and do not render that evidence.
 If every Gallery/Review original of an emptied old identity reaches one
 trusted Gallery, including byte-identical copies archived against their
 trusted keeper, the preview proposes retaining the old catalogue identity as

@@ -2708,7 +2708,7 @@ def _plan_once(
     release_named_categories=(),
     released_bindings=None, reconsider_holds=False, fresh_source_release=False,
     trusted_named_intake=False, disposable_no_backup=False, cast_choices=(), review_choices=(),
-    skip_joint_diagnostic=False, _formation_overrides=None,
+    _formation_overrides=None,
 ):
     from tools.workflows import comfy_workflows as cw
 
@@ -2718,8 +2718,6 @@ def _plan_once(
         raise ValueError("cast slot choices require trusted named intake")
     if review_choices and not trusted_named_intake:
         raise ValueError("trusted Review choices require trusted named intake")
-    if skip_joint_diagnostic and (not trusted_named_intake or for_apply):
-        raise ValueError("skipping joint diagnostics requires a trusted named preview")
     if disposable_no_backup and (not is_sandbox_working_path(root) or profile not in ("lean", "fast")):
         raise ValueError("disposable no-backup rebase requires Sandbox Working and LEAN or FAST")
     if reuse_plan is not None and bool(reuse_plan.get("disposableNoBackup")) != disposable_no_backup:
@@ -3626,32 +3624,6 @@ def _plan_once(
                 report["trustedSourceAssessmentPublicationBlocked"] = (
                     assessment_blocked or any(row["status"] != "supported" for row in trusted_assessment)
                 )
-                if assessment_blocked and skip_joint_diagnostic:
-                    report["trustedJointGroupingDiagnostic"] = {
-                        "status": "deferred",
-                        "reason": "Deep joint regrouping was explicitly skipped for this preview.",
-                    }
-                    print("Deep joint regrouping deferred; trusted-source publication remains blocked.", flush=True)
-                elif assessment_blocked:
-                    admission_clock.start("deep joint diagnostic")
-                    diagnostic_candidates = [
-                        {
-                            **candidate,
-                            **face_quality.candidate_fields(candidate_quality(
-                                raw_photos[trusted_by_id[candidate["photoId"]]],
-                                trusted_by_id[candidate["photoId"]],
-                            )),
-                        }
-                        for candidate in assessment_candidates
-                    ]
-                    report["trustedJointGroupingEvidence"] = named_intake.preview_joint_regrouping(
-                        api, diagnostic_candidates,
-                        [row for row in trusted_assessment if row["photoId"] not in approved_ids],
-                        review_cores, review_rows,
-                        {folder: {pid: digest for pid, digest in entries.items() if pid not in approved_ids}
-                         for folder, entries in trusted_sources.items()},
-                        settings, policy, all_names, locked=lock_cast_admission,
-                    )
             if trusted_recovery is not None:
                 report["trustedRecovery"] = trusted_recovery
         else:
@@ -4970,7 +4942,6 @@ def _plan(
     release_named_categories=(),
     released_bindings=None, reconsider_holds=False, fresh_source_release=False,
     trusted_named_intake=False, disposable_no_backup=False, cast_choices=(), review_choices=(),
-    skip_joint_diagnostic=False,
 ):
     options = dict(
         api=api, cache_path=cache_path, policy_path=policy_path, for_apply=for_apply,
@@ -4980,7 +4951,6 @@ def _plan(
         released_bindings=released_bindings, reconsider_holds=reconsider_holds,
         fresh_source_release=fresh_source_release, trusted_named_intake=trusted_named_intake,
         disposable_no_backup=disposable_no_backup, cast_choices=cast_choices, review_choices=review_choices,
-        skip_joint_diagnostic=skip_joint_diagnostic,
     )
     if not trusted_named_intake:
         return _plan_once(root, profile, run_id, **options)
@@ -5117,10 +5087,6 @@ def _parser():
     parser.add_argument(
         "--trusted-named-intake", action="store_true",
         help="Sandbox-only bound trusted named folders; requires --fresh-source-release and repeats on apply",
-    )
-    parser.add_argument(
-        "--skip-joint-diagnostic", action="store_true",
-        help="trusted named preview only: defer deep blocked-case regrouping; never bypass publication blockers",
     )
     parser.add_argument(
         "--cast-slot", action="append", default=[], metavar="NAME=Angels/SLOT|NAME=NEW",
@@ -5304,11 +5270,6 @@ def main(argv=None):
         parser.error("--cast-slot requires --trusted-named-intake on preview/apply")
     if args.trusted_review and not args.trusted_named_intake:
         parser.error("--trusted-review requires --trusted-named-intake on preview/apply")
-    if args.skip_joint_diagnostic and (
-        not args.trusted_named_intake or args.apply or args.check or args.repeat
-        or args.recover or args.recover_apply
-    ):
-        parser.error("--skip-joint-diagnostic requires a trusted named preview")
     if args.reuse_preparation_sha256 and not args.reuse_preparation:
         parser.error("--reuse-preparation-sha256 requires --reuse-preparation")
     if args.reuse_preparation:
@@ -5493,7 +5454,6 @@ def main(argv=None):
             disposable_no_backup=args.disposable_no_backup,
             cast_choices=args.cast_slot,
             review_choices=_trusted_review_choices(args.trusted_review),
-            skip_joint_diagnostic=args.skip_joint_diagnostic,
         )
         if args.fresh_source_release:
             release_bindings = report.get("releasedPhotoBindings")
