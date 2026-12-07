@@ -38,9 +38,18 @@ class CodexDriftTests(unittest.TestCase):
         with altered("angel_primes_physique.md", "Petite, short, compact build", "Giant build"):
             self.assertTrue(any("Haniya" in p for p in cd.check_angels()))
 
+    def test_art_identity_drift_is_informational_but_roster_drift_fails_check(self):
+        argv = ["codex_drift.py", "--check"]
+        with altered("drakn_sisters_physique.md", "Very long, lean athletic legs", "Short legs"), \
+                mock.patch.object(sys, "argv", argv), mock.patch("builtins.print"):
+            self.assertEqual(0, cd.main())
+        with altered("sovereign_dawn_codex.md", "| Necromancer ", "| Wizard      "), \
+                mock.patch.object(sys, "argv", argv), mock.patch("builtins.print"):
+            self.assertEqual(1, cd.main())
+
 
 def check_all():
-    return (cd.check_roster() + cd.check_dragons() + cd.check_angels())
+    return [p for p in cd.check_roster() + cd.check_dragons() + cd.check_angels() if not p.startswith(cd.INFO)]
 
 
 if __name__ == "__main__":

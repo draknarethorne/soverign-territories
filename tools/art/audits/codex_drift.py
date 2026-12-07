@@ -1,7 +1,10 @@
 """Do the roster documents in docs/codex/heroes still match the data? The JSON wins, so a difference means the document needs updating.
 
     python tools/art/audits/codex_drift.py            the report
-    python tools/art/audits/codex_drift.py --check    exit 1 on any drift (validate.cmd runs this)
+    python tools/art/audits/codex_drift.py --check    exit 1 on roster/card drift (validate.cmd runs this)
+
+Copied art-identity text (palette, physique, dragon descriptions, angel builds) is informational only: that JSON is
+hand-tuned for rendering and the pages are not generated from it yet, so its drift is reported but never fails --check.
 
 Checked:
   sovereign_dawn_codex.md        every SD-001..SD-030 row against its card (name, rarity, element, archetype, class, creature type, race, sex, companion)
@@ -20,6 +23,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 DOCS = ROOT / "docs/codex/heroes"
 ART = ROOT / "data/art"
+INFO = "(info) "
 
 
 def read(name):
@@ -78,14 +82,14 @@ def check_blocks(doc, pattern, keys_pal, keys_phy):
                 mm = re.search(r"(?:^\s*\* |, )" + k + r": (\"(?:[^\"\\]|\\.)*\"|\[[^\]]*\])", m.group(1), re.M)
                 if not mm:
                     if k in src:
-                        problems.append(f"{doc}: {name} is missing {k}")
+                        problems.append(f"{INFO}{doc}: {name} is missing {k}")
                     continue
                 try:
                     got = json.loads(mm.group(1).split(" (the card")[0])
                 except ValueError:
                     got = mm.group(1)
                 if got != src.get(k, [] if k.endswith(("Negatives", "Marks")) else None):
-                    problems.append(f"{doc}: {name} {k} differs from the identity JSON")
+                    problems.append(f"{INFO}{doc}: {name} {k} differs from the identity JSON")
     return problems
 
 
@@ -101,7 +105,7 @@ def check_dragons():
             continue
         for k in ("description", "silhouette", "scaleTexture", "wingMembrane", "hornsAndCrest", "elementalVenting", "notes"):
             if json.dumps(d[k], ensure_ascii=False) not in m.group(0):
-                problems.append(f"elder_dragons_details.md: {name} {k} differs from the identity JSON")
+                problems.append(f"{INFO}elder_dragons_details.md: {name} {k} differs from the identity JSON")
     return problems
 
 
@@ -114,7 +118,7 @@ def check_angels():
         d = json.loads(p.read_text(encoding="utf-8"))
         name = p.stem.capitalize()
         if d["art"]["physique"]["build"] not in phys:
-            problems.append(f"angel_primes_physique.md: {name}'s build differs from the identity JSON")
+            problems.append(f"{INFO}angel_primes_physique.md: {name}'s build differs from the identity JSON")
         prof = d["profile"]
         row = re.search(r"^\| AP-\d+ \| " + name + r" \| (.*)$", codex, re.M)
         if not row or prof["element"] not in row.group(1) or f"({prof['alignmentRank']})" not in row.group(1):
@@ -130,10 +134,15 @@ def main():
                 + check_blocks("drakn_sisters_physique.md", "drakn-sisters/*-thorne.json", ("primaryColor", "accentColors", "metal", "eyeColor", "hairColor", "skinTone", "eyeColorNegatives", "skinColorNegatives", "hairColorNegatives"), ("build", "torso", "bust", "arms", "hips", "legs", "distinguishingMarks", "raceAlignment"))
                 + check_blocks("drakn_bound_physique.md", "drakn-bound/*.json", ("primaryColor", "accentColors", "eyeColor", "hairColor", "skinTone", "eyeColorNegatives", "skinColorNegatives", "hairColorNegatives"), ("build", "chest", "arms", "waist", "legs", "distinguishingMarks", "raceAlignment"))
                 + check_dragons() + check_angels())
-    for p in problems:
+    hard = [p for p in problems if not p.startswith(INFO)]
+    for p in hard + [p for p in problems if p.startswith(INFO)]:
         print(p)
-    print(f"\n{len(problems)} drift problem(s) between docs/codex/heroes and the data" if problems else "docs/codex/heroes matches the data")
-    return 1 if (problems and args.check) else 0
+    if not problems:
+        print("docs/codex/heroes matches the data")
+    else:
+        print(f"\n{len(hard)} drift problem(s) and {len(problems) - len(hard)} informational art-identity difference(s) "
+              "between docs/codex/heroes and the data")
+    return 1 if (hard and args.check) else 0
 
 
 if __name__ == "__main__":

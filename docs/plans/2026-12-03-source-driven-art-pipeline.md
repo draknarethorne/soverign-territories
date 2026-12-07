@@ -196,6 +196,11 @@ benchmark, unattended writer or workspace migration.
     `audit NAME` (menu S now calls `audit style`). R1b (December 7) retired
     `backdrop` (launcher, tool, tests, pre-commit hook, menu K) and the
     `migrate_hairstyle_component.py`/`patch_hero_negatives.py` migrations.
+    Side fix (December 7, user-selected): `audit codex --check` reported 22
+    sister bust/hips/hair differences because the hand-tuned identity JSON
+    changed on Nov 30. Copied art-identity text is now informational (reported,
+    never fails `--check`); roster/card facts still fail. Syncing the codex
+    pages with identity data is deferred to a separate future plan, not WFP.
 - [ ] **P1 ai** WFP3 After design approval, specify the source/path and
   identity contract and update schema/validation before code. Establish
   canonical source/generated names, reference checks and semantic stage/input
