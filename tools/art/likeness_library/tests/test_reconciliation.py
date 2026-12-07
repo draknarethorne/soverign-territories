@@ -1285,7 +1285,7 @@ class NormalAdmissionTests(unittest.TestCase):
         self.assertNotEqual(assess(.25, rejectionMetadataStale=True)[1]["status"], "supported")
         self.assertNotEqual(assess(.25, rejectedPersonIds=["Potentials/Nadia"])[1]["status"], "supported")
 
-    def test_trusted_assessment_trace_preserves_scores_across_voter_withdrawal(self):
+    def test_trusted_assessment_scores_each_photo_once_without_later_rounds(self):
         from tools.art.likeness_library import named_intake
         from tools.art.likeness_library.scoring import nz
 
@@ -1311,10 +1311,12 @@ class NormalAdmissionTests(unittest.TestCase):
             self.api, rows, self.cores, self.references, self.settings, self.policy, set(),
             assessment_trace=trace,
         )
-        observed = [item for item in trace if item["photoId"] == rows[0]["photoId"]]
-        self.assertGreaterEqual(len(observed), 2)
-        self.assertLess(observed[0]["scores"][owner], observed[1]["scores"][owner])
+        self.assertEqual(sorted(item["photoId"] for item in trace), [row["photoId"] for row in rows])
+        self.assertEqual({item["iteration"] for item in trace}, {1})
+        self.assertEqual([row["status"] for row in decisions], [item["status"] for item in trace])
+        self.assertNotEqual(decisions[2]["status"], "supported")
         self.assertEqual(decisions[0]["status"], "supported")
+        self.assertEqual(decisions[0]["scores"], trace[0]["scores"])
 
     def test_explicit_trusted_review_removes_vote_and_preserves_manual_guards(self):
         from tools.art.likeness_library import named_intake
@@ -1450,7 +1452,7 @@ class NormalAdmissionTests(unittest.TestCase):
             with self.subTest(flag=flag):
                 self.assertEqual(continuity(assessment, {**source, flag: True})["lostPhotoIds"], [photo_id])
 
-    def test_trusted_initial_protection_keeps_core_voter_through_later_reassessment(self):
+    def test_first_pass_supported_voter_is_final_without_later_reassessment(self):
         from tools.art.likeness_library import named_intake
         from tools.art.likeness_library.scoring import nz
 
@@ -1483,7 +1485,7 @@ class NormalAdmissionTests(unittest.TestCase):
         )
         before = {row["photoId"]: row for row in trace if row["iteration"] == 1}
         self.assertEqual(before["photo:image_3"]["status"], "supported")
-        self.assertEqual(baseline[3]["status"], "rival")
+        self.assertEqual(baseline[3]["status"], "supported")
         protected_trace = []
         protected = named_intake.assess_trusted_sources(
             self.api, rows, self.cores, self.references, self.settings, self.policy, set(),
@@ -1492,7 +1494,7 @@ class NormalAdmissionTests(unittest.TestCase):
         guarded = {row["photoId"]: row for row in protected}
         self.assertEqual(guarded["photo:image_3"]["status"], "supported")
         self.assertIn(guarded["photo:image_3"]["trustedInitialProtection"]["band"], ("green", "yellow", "orange"))
-        self.assertEqual(guarded["photo:image_3"]["intakeCoreProtectionReassessment"]["status"], "hold")
+        self.assertNotIn("intakeCoreProtectionReassessment", guarded["photo:image_3"])
         continuity = named_intake.initial_trusted_core_continuity(
             protected_trace, protected, self.cores, candidates=rows, policy=self.policy,
         )
@@ -1500,47 +1502,6 @@ class NormalAdmissionTests(unittest.TestCase):
         self.assertEqual(continuity["releasedToRivalPhotoIds"], [])
         self.assertEqual(named_intake.trusted_core_conflict_blockers(continuity, protected), [])
         self.assertEqual(continuity["lostPhotoIds"], [])
-
-    def test_trusted_core_later_rival_is_flagged_not_released(self):
-        from tools.art.likeness_library import named_intake
-        from tools.art.likeness_library.scoring import nz
-
-        self.cores.clear()
-        self.references.clear()
-        owner = "Potentials/Nadia"
-        self.identity(owner, self.axes[0], self.axes[3])
-        self.identity("Prospects/Rival", self.axes[1], self.axes[4])
-        vectors = np.random.default_rng(42).normal(size=(6, 7))
-        vectors[:, :3] += np.array([.6, .15, 0.])
-        rows = []
-        for index, vector in enumerate(vectors):
-            digest = hashlib.sha256(str(index).encode()).hexdigest()
-            rows.append(candidate(
-                f"photo:image_{index}", nz(vector), folder=owner, bucket="Gallery",
-                sha256=digest, measurementSha256=digest, qualityEligible=True,
-            ))
-        self.references[owner] = rows
-        self.cores[owner].update(
-            vector=nz(sum(row["vector"] for row in rows)),
-            corePhotoIds=[row["photoId"] for row in rows],
-        )
-        trace = []
-        decisions = named_intake.assess_trusted_sources(
-            self.api, rows, self.cores, self.references, self.settings, self.policy, set(),
-            protect_initial_core=True, assessment_trace=trace,
-        )
-        guarded = {row["photoId"]: row for row in decisions}
-        rescored = [row for row in guarded.values()
-                    if row.get("intakeCoreProtectionReassessment", {}).get("status") == "hold"]
-        self.assertTrue(rescored)
-        self.assertTrue(all(row["status"] == "supported" for row in rescored))
-        continuity = named_intake.initial_trusted_core_continuity(
-            trace, decisions, self.cores, candidates=rows, policy=self.policy,
-        )
-        self.assertFalse(continuity["lostPhotoIds"])
-        self.assertEqual(continuity["releasedToRivalPhotoIds"], [])
-        self.assertEqual(continuity["conflictedPhotoIds"], ["photo:image_4"])
-        self.assertEqual(guarded["photo:image_4"]["status"], "supported")
 
     def test_initial_photo_protection_uses_only_the_own_score_band(self):
         from tools.art.likeness_library import named_intake
@@ -1688,12 +1649,19 @@ class NormalAdmissionTests(unittest.TestCase):
             self.cores[folder]["trustedSourceHashes"] = {
                 row["photoId"]: row["sha256"] for row in references
             }
-        result = named_intake.assess_trusted_sources(
-            self.api, rows, self.cores, self.references, self.settings, self.policy, set(),
-        )
+        def assess():
+            return named_intake.assess_trusted_sources(
+                self.api, rows[:3], {owner: self.cores[owner]}, {owner: self.references[owner]},
+                self.settings, self.policy, set(),
+                unavailable_cores={folder: core for folder, core in self.cores.items() if folder != owner},
+                unavailable_references={
+                    folder: refs for folder, refs in self.references.items() if folder != owner
+                },
+            )
+
+        result = assess()
         self.assertEqual([row["status"] for row in result[:3]], ["supported"] * 3)
         self.assertTrue(all(weak in row["unavailableRivalScoreBounds"] for row in result[:3]))
-        self.assertTrue(all(row["status"] == "hold" for row in result[3:]))
         trusted = {folder: {row["photoId"]: row["sha256"] for row in refs}
                    for folder, refs in self.references.items()}
         _, blocked = named_intake.assessed_trusted_sources(trusted, result, rows)
@@ -1702,18 +1670,14 @@ class NormalAdmissionTests(unittest.TestCase):
         self.references[weak][1]["vector"] = self.axes[5]
         self.cores[weak]["vector"] = nz(self.axes[1] + self.axes[5])
         rows[4]["vector"] = self.axes[5]
-        ambiguous = named_intake.assess_trusted_sources(
-            self.api, rows, self.cores, self.references, self.settings, self.policy, set(),
-        )
+        ambiguous = assess()
         self.assertTrue(all(row["status"] != "supported" for row in ambiguous[:3]))
 
         self.references[weak][1]["vector"] = self.axes[2]
         self.cores[weak]["vector"] = nz(self.axes[1] + self.axes[2])
         rows[4]["vector"] = self.axes[2]
         self.cores[weak].pop("trustedSourceHashes")
-        untrusted = named_intake.assess_trusted_sources(
-            self.api, rows, self.cores, self.references, self.settings, self.policy, set(),
-        )
+        untrusted = assess()
         self.assertTrue(all(row["status"] == "hold" for row in untrusted))
         cast = "Sisters/Weak"
         self.cores[cast] = self.cores.pop(weak)
@@ -1724,9 +1688,7 @@ class NormalAdmissionTests(unittest.TestCase):
         )
         for row in rows[3:]:
             row["sourceFolder"] = cast
-        cast_result = named_intake.assess_trusted_sources(
-            self.api, rows, self.cores, self.references, self.settings, self.policy, set(),
-        )
+        cast_result = assess()
         self.assertTrue(all(row["status"] == "hold" for row in cast_result))
 
     def test_unavailable_identical_rival_vectors_do_not_create_a_phantom_direction(self):
@@ -1758,19 +1720,24 @@ class NormalAdmissionTests(unittest.TestCase):
                 corePhotoIds=[row["photoId"] for row in refs],
                 trustedSourceHashes={row["photoId"]: row["sha256"] for row in refs},
             )
-        result = named_intake.assess_trusted_sources(
-            self.api, candidates, self.cores, self.references, self.settings, self.policy, set(),
-        )
+        def assess():
+            return named_intake.assess_trusted_sources(
+                self.api, candidates[:3], {owner: self.cores[owner]}, {owner: self.references[owner]},
+                self.settings, self.policy, set(),
+                unavailable_cores={folder: core for folder, core in self.cores.items() if folder != owner},
+                unavailable_references={
+                    folder: refs for folder, refs in self.references.items() if folder != owner
+                },
+            )
+
+        result = assess()
         self.assertEqual([row["status"] for row in result[:3]], ["supported"] * 3)
-        self.assertTrue(all(row["status"] == "hold" for row in result[3:]))
         for index, sign in enumerate((1, -1)):
             vector = nz(.2 * self.axes[0] + self.axes[1] + sign * .1 * self.axes[2])
             self.references[weak][index]["vector"] = vector
             candidates[index + 3]["vector"] = vector
         self.cores[weak]["vector"] = nz(sum(row["vector"] for row in self.references[weak]))
-        bounded = named_intake.assess_trusted_sources(
-            self.api, candidates, self.cores, self.references, self.settings, self.policy, set(),
-        )
+        bounded = assess()
         self.assertEqual([row["status"] for row in bounded[:3]], ["supported"] * 3)
         rival_vectors = [row["vector"] for row in self.references[weak]]
         possible_cores = [*rival_vectors, nz(sum(rival_vectors))]
@@ -1781,9 +1748,7 @@ class NormalAdmissionTests(unittest.TestCase):
             self.references[weak][index]["vector"] = .6 * self.axes[0] + sign * .8 * self.axes[1]
             candidates[index + 3]["vector"] = self.references[weak][index]["vector"]
         self.cores[weak]["vector"] = self.axes[0]
-        ambiguous = named_intake.assess_trusted_sources(
-            self.api, candidates, self.cores, self.references, self.settings, self.policy, set(),
-        )
+        ambiguous = assess()
         self.assertTrue(all(row["status"] != "supported" for row in ambiguous[:3]))
 
     def test_rival_bound_covers_all_subsets_without_inventing_negative_weights(self):
@@ -2564,128 +2529,6 @@ class NormalAdmissionTests(unittest.TestCase):
         )[0]
         self.assertFalse(move["referenceEligible"])
         self.assertIn("provisionally", move["reason"])
-
-    def test_trusted_source_does_not_keep_stale_rival_after_reassessment(self):
-        from tools.art.likeness_library import named_intake
-        from tools.art.likeness_library.scoring import nz
-
-        self.cores.clear()
-        self.references.clear()
-        self.identity("Potentials/Nadia", self.axes[0], self.axes[2])
-        self.identity("Models/Rival", self.axes[1], self.axes[2])
-        self.policy["photoRouting"]["minimumOwnCoreLead"] = .05
-        for folder in self.cores:
-            self.policy["categoryPolicies"][folder.split("/")[0]]["photoRouteMargin"] = .05
-        disputed = .8 * self.axes[0] + .6 * self.axes[1]
-        supplied = []
-        for number, folder in enumerate(("Potentials/Nadia", "Models/Rival"), 1):
-            reference = {
-                "photoId": f"photo:image_{number}", "sha256": hashlib.sha256(str(number).encode()).hexdigest(),
-                "vector": disputed, "qualityEligible": True,
-            }
-            if folder == "Models/Rival":
-                self.references[folder] = self.references[folder][:1]
-            self.references[folder].append(reference)
-            self.cores[folder]["corePhotoIds"] = [row["photoId"] for row in self.references[folder]]
-            self.cores[folder]["vector"] = nz(np.mean([row["vector"] for row in self.references[folder]], axis=0))
-            supplied.append(candidate(
-                reference["photoId"], disputed, folder=folder, bucket="Gallery",
-                sha256=reference["sha256"], measurementSha256=reference["sha256"], qualityEligible=True,
-            ))
-        result = named_intake.assess_trusted_sources(
-            self.api, supplied, self.cores, self.references, self.settings, self.policy, set(),
-        )
-        self.assertEqual(result[0]["status"], "hold")
-        self.assertIn("reassessment", result[0]["reason"])
-        self.assertEqual(result[0]["priorAssessment"]["status"], "rival")
-        self.assertEqual(result[0]["decision"]["destination"], "Potentials/Nadia")
-        self.assertNotIn("destination", result[0])
-
-    def test_trusted_source_rejoins_only_after_joint_voter_reassessment(self):
-        from tools.art.likeness_library import named_intake
-        from tools.art.likeness_library.scoring import nz
-
-        self.cores.clear()
-        self.references.clear()
-        owner, rival = "Potentials/Nadia", "Models/Rival"
-        self.identity(owner, self.axes[0], self.axes[2])
-        self.identity(rival, self.axes[1], self.axes[2])
-        self.policy["photoRouting"]["minimumOwnCoreLead"] = .05
-        for folder in self.cores:
-            self.policy["categoryPolicies"][folder.split("/")[0]]["photoRouteMargin"] = .05
-        disputed = .8 * self.axes[0] + .6 * self.axes[1]
-        supplied = []
-        for number, (folder, vector) in enumerate((
-            (owner, disputed), (rival, disputed), (owner, self.axes[0]), (rival, self.axes[1]),
-        ), 1):
-            reference = {
-                "photoId": f"photo:image_{number}", "sha256": hashlib.sha256(str(number).encode()).hexdigest(),
-                "vector": vector, "qualityEligible": True,
-            }
-            if number == 2:
-                self.references[folder] = self.references[folder][:1]
-            self.references[folder].append(reference)
-            supplied.append(candidate(
-                reference["photoId"], vector, folder=folder, bucket="Gallery",
-                sha256=reference["sha256"], measurementSha256=reference["sha256"], qualityEligible=True,
-            ))
-        for folder, rows in self.references.items():
-            self.cores[folder]["corePhotoIds"] = [row["photoId"] for row in rows]
-            self.cores[folder]["vector"] = nz(np.mean([row["vector"] for row in rows], axis=0))
-        result = named_intake.assess_trusted_sources(
-            self.api, supplied, self.cores, self.references, self.settings, self.policy, set(),
-        )
-        self.assertEqual([row["status"] for row in result], ["supported", "rival", "supported", "supported"])
-        self.assertEqual(result[0]["priorAssessment"]["status"], "hold")
-        self.assertEqual(result[0]["jointAssessmentPhotoIds"], ["photo:image_1", "photo:image_3", "photo:image_4"])
-        self.assertEqual(result[1]["destination"], owner)
-        self.assertEqual(result, named_intake.assess_trusted_sources(
-            self.api, list(reversed(supplied)), self.cores, self.references, self.settings, self.policy, set(),
-        ))
-
-    def test_joint_reassessment_holds_if_restoration_disqualifies_another_voter(self):
-        from tools.art.likeness_library import named_intake
-
-        self.cores.clear()
-        self.references.clear()
-        owner, rival = "Potentials/Nadia", "Models/Rival"
-        self.identity(owner, self.axes[0], self.axes[2])
-        self.identity(rival, self.axes[1], self.axes[2])
-        rows = []
-        for number in (1, 2, 3):
-            reference = {
-                "photoId": f"photo:image_{number}", "sha256": hashlib.sha256(str(number).encode()).hexdigest(),
-                "vector": self.axes[0], "qualityEligible": True,
-            }
-            rows.append(reference)
-        seed = {"photoId": "photo:image_99", "sha256": hashlib.sha256(b"seed").hexdigest(),
-                "vector": self.axes[0], "qualityEligible": True}
-        self.references[owner] = [seed, *rows]
-        self.cores[owner]["corePhotoIds"] = [row["photoId"] for row in self.references[owner]]
-        supplied = [
-            candidate(row["photoId"], row["vector"], folder=owner, bucket="Gallery",
-                      sha256=row["sha256"], measurementSha256=row["sha256"],
-                      qualityEligible=row["photoId"] != "photo:image_3")
-            for row in rows
-        ]
-
-        def route(_api, candidates, _cores, references, *_args, **_kwargs):
-            photo_id = candidates[0]["photoId"]
-            ids = {row["photoId"] for row in references.get(owner, [])}
-            held = (photo_id == "photo:image_1" and "photo:image_3" in ids
-                    or photo_id == "photo:image_2" and "photo:image_1" in ids
-                    and "photo:image_3" not in ids)
-            decision = {"photoId": photo_id, "referenceVersion": "fixture"}
-            if not held:
-                decision["destination"] = owner
-            return {"assignments": [] if held else [decision], "held": [decision] if held else []}
-
-        with mock.patch.object(self.admission, "two_round_plan", side_effect=route):
-            result = named_intake.assess_trusted_sources(
-                self.api, supplied, self.cores, self.references, self.settings, self.policy, set(),
-            )
-        self.assertEqual([row["status"] for row in result], ["hold", "supported", "hold"])
-        self.assertIn("restoring its vote", result[0]["reason"])
 
     def test_trusted_rival_move_uses_candidate_independent_reference_version(self):
         from tools.art.likeness_library import named_intake

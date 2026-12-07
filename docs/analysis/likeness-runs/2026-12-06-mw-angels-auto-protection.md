@@ -27,7 +27,7 @@ reassessment loop itself is unchanged.
 | `fresh-source-measurement`, which includes the first trusted assessment (s) | 1,309 | 264 | `phaseLog` |
 | First-assessment calls (last printed counter) | 11,000 | 1,800 | Console |
 | `bounded-two-round-admission` (s) | 8,646 | 18,485 | `phaseLog` |
-| What ran inside that admission timer | Admission and the deep joint diagnostic; the post-settle reassessment did not run because the plan was blocked | Admission and the post-settle reassessment of all 907 photos; no diagnostic, because the plan was not blocked | Receipt fields |
+| What ran inside that admission timer | Admission and the deep joint diagnostic; the post-settle reassessment did not run because the plan was blocked | Admission of all 910 photos (two rounds), the post-settle reassessment of 907 photos and the final rival and recovery checks; no diagnostic, because the plan was not blocked | Receipt fields |
 | Settle: moved / released / flagged | 0 / 0 / 108 | 0 / 0 / 87 | `phaseLog` |
 | Initially supported core voters (`initialTrustedCoreContinuity`) | 779 | 850, all protected | Receipt |
 | Lost cores | 3 | 0 | Receipt |
@@ -49,14 +49,23 @@ Receipt: `_reports\runs\normal-rebase-mw-angels-20261206-01-preview.json`.
   withdrawn and so fewer rounds follow. Later rounds still re-score
   protected photos: 159 failed a later round and were kept
   ([C1](../../design/likeness-processing.md#areas-of-concern)).
-- **The admission timer doubled for a different reason.** Because the plan
-  was no longer blocked, the post-settle trusted reassessment ran and
+- **What the later rounds changed:** one decision of 907. All 57
+  unsupported photos were re-scored at the end, and 56 kept their result
+  (39 of them failed face quality). Joint restoration restored none. The
+  one change was a Nadia Lora photo: a rival to Angelica Vale (0.263
+  against 0.250 for the next rival) became a hold. A single pass (C1)
+  would leave it as the rival.
+- **The admission timer doubled; the cause is not measured.** Because the
+  plan was no longer blocked, the post-settle trusted reassessment ran and
   re-scored all 907 photos against settled cores
   ([C2](../../design/likeness-processing.md#areas-of-concern)). Settle had
   moved nothing, so the pass had nothing new to check. It also changed a
-  final status: 11 rivals in the first assessment, 12 after it. Admission
-  has no sub-timers, so the share of the 18,485 s spent in this pass is
-  not measured ([C11](../../design/likeness-processing.md#areas-of-concern)).
+  final status: 11 rivals in the first assessment, 12 after it. But the
+  first assessment cost about 0.15 s per call (1,800 calls in 264 s), so
+  re-scoring 907 photos should take minutes, not the extra ~10,000 s.
+  Something else in the unblocked path dominates. The console prints
+  nothing between the first assessment and the report, and admission has
+  no sub-timers ([C11](../../design/likeness-processing.md#areas-of-concern)).
 - **Conflicts rose from 30 to 112** in continuity, and the post-settle pass
   records 174. These are protected photos with a close or higher rival,
   kept as evidence. The rise is expected because close-rival photos are

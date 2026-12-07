@@ -2204,7 +2204,7 @@ def assess_trusted_sources(api, candidates, cores, references, settings, policy,
                            policy["photoRouting"]["minimumOwnCoreLead"])
         lower = lower_photo_route(policy, source_category)
         protection = initial_photo_protection(source, scores, policy) if (
-            protect_initial_core and iteration == 1
+            protect_initial_core
             and source_category not in CAST
             and normal_admission.reference_quality(candidate)
             and not bounds and not lost
@@ -2318,184 +2318,29 @@ def assess_trusted_sources(api, candidates, cores, references, settings, policy,
             held["namedReviewEligible"] = True
         return held
 
-    rejected_candidates = {}
-    protected_initial, protection_reassessments, protection_conflicts = {}, {}, {}
-    iteration = 0
-    while remaining:
-        iteration += 1
-        rejected = []
-        for photo_id, candidate in sorted(remaining.items()):
-            decision = assess(candidate)
-            if assessment_trace is not None:
-                assessment_trace.append({
-                    "iteration": iteration, "photoId": photo_id, "sourceFolder": candidate["sourceFolder"],
-                    "status": decision["status"], "reason": decision.get("reason"),
-                    "scores": decision.get("scores", {}),
-                    "unavailableRivals": decision.get("unavailableRivals", []),
-                    "unavailableRivalScoreBounds": decision.get("unavailableRivalScoreBounds", {}),
-                    "sameSourceProvisionalScores": decision.get("sameSourceProvisionalScores", {}),
-                })
-            if iteration == 1 and decision.get("trustedInitialProtection"):
-                protected_initial[photo_id] = decision
-            elif photo_id in protected_initial and decision["status"] != "supported":
-                # Later rounds audit a protected photo; they never release or withdraw it.
-                protection_reassessments[photo_id] = decision
-                home = candidate["sourceFolder"]
-                scores = decision.get("scores", {})
-                home_score = scores.get(home)
-                conflicting_rival = any(
-                    folder != home and score >= policy["scoreBands"]["yellow"]["minimum"]
-                    and (home_score is None or score >= home_score)
-                    for folder, score in scores.items()
-                )
-                if decision["status"] == "rival" or decision.get("unavailableRivals") or conflicting_rival:
-                    protection_conflicts[photo_id] = decision
-                decision = {
-                    **protected_initial[photo_id],
-                    "reason": "initially supported core voter protected during intake reassessment",
-                }
-            elif photo_id in protected_initial:
-                decision = {
-                    **decision,
-                    "trustedInitialProtection": protected_initial[photo_id]["trustedInitialProtection"],
-                }
-            elif _clear_lower_category_rival(candidate, decision, policy):
-                decision = {
-                    **decision,
-                    "initialTrustedCoreClearRival": {
-                        "homeFolder": candidate["sourceFolder"],
-                        "destination": decision["destination"],
-                        "reason": "clear orange-or-better rival exceeds the home score by the lower-category lead",
-                    },
-                }
-            if photo_id in protection_reassessments:
-                decision = {**decision, "intakeCoreProtectionReassessment": protection_reassessments[photo_id]}
-            if photo_id in protection_conflicts:
-                decision = {**decision, "intakeCoreProtectionConflict": protection_conflicts[photo_id]}
-            decisions[photo_id] = decision
-            if decision["status"] != "supported":
-                rejected.append(photo_id)
-        if not rejected:
-            break
-        retired_hashes = [remaining[photo_id]["sha256"] for photo_id in rejected]
-        current, current_rows = normal_admission.refresh_references(
-            current, current_rows, retire_ids=rejected, retire_sha256=retired_hashes,
-            retire_measurement_sha256=[remaining[photo_id]["measurementSha256"] for photo_id in rejected],
-        )
-        for photo_id in rejected:
-            rejected_candidates[photo_id] = remaining.pop(photo_id)
-    while rejected_candidates and remaining:
-        restored = False
-        anchored_sources = {candidate["sourceFolder"] for candidate in remaining.values()}
-        for photo_id, candidate in sorted(rejected_candidates.items()):
-            if candidate["sourceFolder"] not in anchored_sources or assess(candidate)["status"] != "supported":
-                continue
-            withheld = [row for other, row in rejected_candidates.items() if other != photo_id]
-            trial, trial_rows = normal_admission.refresh_references(
-                cores, references, retire_ids=[row["photoId"] for row in withheld],
-                retire_sha256=[row["sha256"] for row in withheld],
-                retire_measurement_sha256=[row["measurementSha256"] for row in withheld],
-            )
-            previous, previous_rows = current, current_rows
-            current, current_rows = trial, trial_rows
-            voters = {**remaining, photo_id: candidate}
-            joint = {key: assess(row) for key, row in sorted(voters.items())}
-            if all(row["status"] == "supported" for row in joint.values()):
-                prior = decisions[photo_id]
-                remaining[photo_id] = rejected_candidates.pop(photo_id)
-                for key, decision in joint.items():
-                    existing = decisions[key]
-                    restored_prior = prior if key == photo_id else existing.get("priorAssessment")
-                    decisions[key] = {
-                        **decision,
-                        **({"trustedInitialProtection": protected_initial[key]["trustedInitialProtection"]}
-                           if key in protected_initial else {}),
-                        **({"priorAssessment": restored_prior, "jointAssessmentPhotoIds": sorted(voters)}
-                           if restored_prior is not None else {}),
-                        **({"intakeCoreProtectionReassessment": protection_reassessments[key]}
-                           if key in protection_reassessments else {}),
-                        **({"intakeCoreProtectionConflict": protection_conflicts[key]}
-                           if key in protection_conflicts else {}),
-                    }
-                restored = True
-                break
-            current, current_rows = previous, previous_rows
-        if not restored:
-            break
-    for photo_id, candidate in sorted(rejected_candidates.items()):
-        if photo_id in protected_initial:
-            # A protected first-pass disposition is final; it is not re-scored for placement.
-            continue
+    # One pass: each photo is assessed once with itself left out, and that decision
+    # is final. No photo is re-scored after another photo fails.
+    for photo_id, candidate in sorted(remaining.items()):
         decision = assess(candidate)
-        prior = decisions[photo_id]
-        source = candidate["sourceFolder"]
-        if (prior["status"] == "rival"
-                and set(decision.get("unavailableRivals", ())) == {source}):
-            frozen, rows = normal_admission.refresh_references(
-                current, current_rows, retire_ids=[photo_id], retire_sha256=[candidate["sha256"]],
-                retire_measurement_sha256=[candidate["measurementSha256"]],
-            )
-            target = prior["destination"]
-            if target in frozen and ((set(cores) - set(frozen)) | set(unavailable_cores)) == {source}:
-                assessed = {
-                    **candidate, "sourceFolder": "Various", "sourceBucket": "Pool",
-                    "rebaseCandidate": False, "referenceQualityEligible": False,
-                }
-                report = normal_admission.two_round_plan(
-                    api, [assessed], frozen, rows, settings, policy, names_taken, locked=locked,
-                )
-                outcomes = report["assignments"] + report["held"]
-                if len(outcomes) != 1 or outcomes[0]["photoId"] != photo_id:
-                    raise ValueError(f"{photo_id}: trusted rival reassessment did not produce exactly one decision")
-                result = outcomes[0]
-                vector = np.asarray(candidate["vector"], dtype=float)
-                scores = {
-                    folder: float(np.clip(vector @ core["vector"], -1., 1.))
-                    for folder, core in frozen.items()
-                }
-                own_score = prior["scores"][source]
-                target_lower = lower_photo_route(policy, target.split("/", 1)[0])
-                margin = policy["categoryPolicies"][target.split("/", 1)[0]]["photoRouteMargin"]
-                decisive = (
-                    scores[target] >= target_lower["minimum"]
-                    and all(lower_decisive_lead(scores[target] - other, target_lower["reviewMaximumLead"])
-                            for folder, other in scores.items() if folder != target)
-                    and lower_decisive_lead(scores[target] - own_score, target_lower["reviewMaximumLead"])
-                ) if target_lower else (
-                    scores[target] >= own_score + max(
-                        margin, policy["photoRouting"]["minimumOwnCoreLead"])
-                    and all(scores[target] >= other + margin for folder, other in scores.items()
-                            if folder != target)
-                )
-                if result.get("destination") == target and not result.get("reviewDestination") and decisive:
-                    decision = {
-                        "photoId": photo_id, "sourceFolder": source, "status": "rival",
-                        "destination": target, "decision": result, "scores": scores,
-                        "ownScoreAtPriorAssessment": own_score,
-                        "reason": "clear rival revalidated against remaining independent references",
-                        **({
-                            "initialTrustedCoreClearRival": {
-                                "homeFolder": source, "destination": target,
-                                "reason": "clear orange-or-better rival exceeds the prior home score by the lower-category lead",
-                            },
-                        } if target_lower else {}),
-                    }
-        if decision["status"] == "supported":
-            decisions[photo_id] = {
-                **decision, "status": "hold",
-                "reason": "reassessment supports the source, but restoring its vote requires a new joint assessment",
-                "priorAssessment": prior,
+        if assessment_trace is not None:
+            assessment_trace.append({
+                "iteration": 1, "photoId": photo_id, "sourceFolder": candidate["sourceFolder"],
+                "status": decision["status"], "reason": decision.get("reason"),
+                "scores": decision.get("scores", {}),
+                "unavailableRivals": decision.get("unavailableRivals", []),
+                "unavailableRivalScoreBounds": decision.get("unavailableRivalScoreBounds", {}),
+                "sameSourceProvisionalScores": decision.get("sameSourceProvisionalScores", {}),
+            })
+        if not decision.get("trustedInitialProtection") and _clear_lower_category_rival(candidate, decision, policy):
+            decision = {
+                **decision,
+                "initialTrustedCoreClearRival": {
+                    "homeFolder": candidate["sourceFolder"],
+                    "destination": decision["destination"],
+                    "reason": "clear orange-or-better rival exceeds the home score by the lower-category lead",
+                },
             }
-            applicable_rivals = {
-                folder: core for folder, core in rival_cores.items()
-                if folder not in decision.get("sameSourceProvisionalScores", {})
-            }
-            if _named_gallery_nonvoting_eligible(candidate, decision, applicable_rivals, policy):
-                decisions[photo_id]["namedGalleryNonvotingEligible"] = True
-            elif _named_review_eligible(candidate, decision, applicable_rivals, policy):
-                decisions[photo_id]["namedReviewEligible"] = True
-        else:
-            decisions[photo_id] = {**decision, "priorAssessment": prior}
+        decisions[photo_id] = decision
     return [decisions[photo_id] for photo_id in sorted(decisions)]
 
 

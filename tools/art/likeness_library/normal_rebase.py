@@ -3218,14 +3218,14 @@ def _plan_once(
                 row for row in trusted_candidates if row["photoId"] not in approved_ids
             ]
             assessment_trace = []
-            print(f"Assessing {len(assessment_candidates)} trusted source(s); rechecks are counted separately.",
-                  flush=True)
+            print(f"Assessing {len(assessment_candidates)} trusted source(s) once each.", flush=True)
             trusted_assessment = named_intake.assess_trusted_sources(
                 api, assessment_candidates, review_cores, review_rows, settings, policy,
                 {name for _group, name, _folder in folders}, locked=lock_cast_admission,
                 assessment_trace=assessment_trace, protect_initial_core=True,
                 progress=lambda count: print(
-                    f"Trusted source assessment: starting comparison {count} (including rechecks).", flush=True,
+                    f"Trusted source assessment: starting comparison {count} of {len(assessment_candidates)}.",
+                    flush=True,
                 ),
             ) + approved_review
             print("Initial trusted source assessment complete.", flush=True)

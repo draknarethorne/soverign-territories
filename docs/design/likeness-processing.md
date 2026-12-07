@@ -37,7 +37,7 @@ flowchart TD
   A[Source inventory and SHA-256] --> B[Classify sources: IDs, versions, aliases, holds]
   B --> C[Prepare natives: detect, crop, quality]
   C --> D[Measure embeddings]
-  D --> E[Trusted assessment: first-pass protection, withdraw and reassess loop, joint restoration]
+  D --> E[Trusted assessment: one leave-one-out pass with protection]
   E --> F[Fresh release selection and frozen cores]
   F --> G[Bounded two-round admission]
   G --> H[Settle: audit flags, may move strict red/purple]
@@ -73,15 +73,22 @@ and `planner`, not `two_round_plan`; its named recovery path uses
 
 ## Long-running reconciliation
 
-The long-running part is the trusted-source assessment (step 5) and, when
-triggered, the deep joint regrouping diagnostic.
+The trusted-source assessment (step 5) is now one pass (C1, not yet
+installed-verified). The remaining repeated work is below.
 
 | Mechanism | What it does | Benefit | Concern |
 | --- | --- | --- | --- |
-| Withdraw and reassess | Reassesses remaining trusted photos, retains some initially supported core voters, and withdraws the other non-supported IDs and duplicate content from all references before repeating | Removes clear outliers before they shape a core | References can cascade into fragmentation; no configured round cap, although each rejecting round removes at least one remaining candidate |
-| Joint restoration | Retries each rejected photo against all voters jointly; restarts after every success | Recovers photos wrongly withdrawn by the cascade | Roughly quadratic; no fixed total. 245 sources took about 2,300 comparisons |
-| Deep joint diagnostic | Joint regrouping triggered by an assessment blocker | Explains blockers | Ran without finishing or an ETA in the Dec 2 expanded preview, which was stopped |
-| Post-settle reassessment | Repeats step 5 after settle | Keeps decisions consistent after settle moves | Silent; duplicates work |
+| Two-round admission | Routes every candidate, protected trusted photos included, through `plan_reconciliation` twice; each trusted assessment also routes its one photo through it | Second round sees first-round placements | Protected photos are routed and then overridden; the Dec 6 admission timer doubled without sub-timers to explain it (C11) |
+| Settle | Re-scores every member; audit-only by default | Flags outliers | Re-scores protected photos |
+| Post-settle reassessment | Repeats step 5 against settled cores, then rechecks recovery and red photos | Keeps decisions consistent after settle moves | Silent; settle moved nothing on Dec 6 (C2) |
+| Deep joint diagnostic | Joint regrouping triggered by an assessment blocker | Explains blockers | Ran without finishing or an ETA in the Dec 2 expanded preview, which was stopped (C3) |
+| Category re-plan | Re-runs the whole plan, up to 8 times, when a category threshold is crossed | Relabels categories | Re-scores everything; did not trigger on Dec 6 (C4) |
+| Apply | Recomputes measurement and admission | Detects drift since preview | Roughly doubles end-to-end time (C10) |
+
+Removed in C1 (recoverable from commit `55da9b2ce`): the
+withdraw-and-reassess loop, joint restoration and the final rejected
+recheck. On Dec 5 they made about 11,000 assessment calls and lost 3
+cores; on Dec 6 they changed one decision of 907.
 
 ## Protection and color bands
 
@@ -134,15 +141,12 @@ current working tree. The worked examples are in the
 | First assessment | [`normal_rebase.py:3223`](../../tools/art/likeness_library/normal_rebase.py#L3223), [`named_intake.py:2083`](../../tools/art/likeness_library/named_intake.py#L2083) | Calls with `protect_initial_core=True`; requires unique stable IDs and bound original/measurement hashes. |
 | Independent comparison | [`named_intake.py:2151`](../../tools/art/likeness_library/named_intake.py#L2151), [`normal_admission.py:544`](../../tools/art/likeness_library/normal_admission.py#L544) | Each call already excludes the candidate ID, original bytes and prepared measurement bytes from **every** reference, then rebuilds each normalized mean. No self-vote or duplicate vote. |
 | Missing/quality evidence | [`named_intake.py:2156`](../../tools/art/likeness_library/named_intake.py#L2156) | Missing home reference or unsafe missing rivals yields hold. Missing trusted non-cast rivals can use independent span upper bounds; these are not identity scores or votes. Single-face quality is required. |
-| Score and classify | [`named_intake.py:2194`](../../tools/art/likeness_library/named_intake.py#L2194) | Routes one synthetic pool candidate through `two_round_plan`, separately computes cosine scores, then selects supported/rival/hold. The inner two-round cap does not cap the outer assessment loops. |
-| First-pass protection (slice 1) | [`named_intake.py:2206`](../../tools/art/likeness_library/named_intake.py#L2206), [`named_intake.py:2502`](../../tools/art/likeness_library/named_intake.py#L2502) | In iteration 1, a non-cast trusted photo with reference quality, no bounded or lost references and no existing lock, workflow, explicit Review or stale-rejection flag is `supported` and protected when its own score is green, yellow or orange. A close or higher rival adds conflict evidence only. |
+| Score and classify | [`named_intake.py:2194`](../../tools/art/likeness_library/named_intake.py#L2194) | Routes one synthetic pool candidate through `two_round_plan`, separately computes cosine scores, then selects supported/rival/hold. |
+| Protection (slice 1) | [`named_intake.py:2206`](../../tools/art/likeness_library/named_intake.py#L2206), [`named_intake.py:2347`](../../tools/art/likeness_library/named_intake.py#L2347) | A non-cast trusted photo with reference quality, no bounded or lost references and no existing lock, workflow, explicit Review or stale-rejection flag is `supported` and protected when its own score is green, yellow or orange. A close or higher rival adds conflict evidence only. |
 | Orange exception | [`named_intake.py:2242`](../../tools/art/likeness_library/named_intake.py#L2242), [`scoring.py:10`](../../tools/art/likeness_library/scoring.py#L10) | An independent orange home can remain supported even when another orange rival scores higher: each rival must be below yellow, or trail home by the required margin. This can produce a conflict flag. |
 | Other supported/rival results | [`named_intake.py:2273`](../../tools/art/likeness_library/named_intake.py#L2273) | Home support otherwise needs the route/vote floor and margins. A routed rival must pass independent decisiveness; a higher number alone is not the complete condition. |
-| Withdraw and repeat | [`named_intake.py:2321`](../../tools/art/likeness_library/named_intake.py#L2321) | Assess IDs in sorted order against the same current references within a round. Collect non-supported IDs, withdraw their IDs and both kinds of content globally, then repeat with smaller references. Protected photos are never withdrawn but are still re-scored in every round. The trace records the raw decision **before** the protection override. |
-| In-run continuity | [`named_intake.py:2338`](../../tools/art/likeness_library/named_intake.py#L2338), [`named_intake.py:2549`](../../tools/art/likeness_library/named_intake.py#L2549) | A protected photo keeps its first-pass decision when a later round fails; the later result is kept as `intakeCoreProtectionReassessment`. The clear lower-category rival release applies only to unprotected photos. Protection lasts for this run only; it is not written to the catalogue. |
-| Joint restoration | [`named_intake.py:2387`](../../tools/art/likeness_library/named_intake.py#L2387) | A withdrawn candidate first needs a surviving home and independent support. Rebuild trial references from the original inventory, withholding other rejected candidates. Reassess every remaining voter, protected ones included, plus the candidate. Accept only if all support their homes; restart after each success. |
-| Final rejected disposition | [`named_intake.py:2425`](../../tools/art/likeness_library/named_intake.py#L2425), [`named_intake.py:2485`](../../tools/art/likeness_library/named_intake.py#L2485) | Recheck rejected candidates against the surviving references. Revalidate some former rivals with lost home references. If now supported but not jointly restored, return **hold**, preserve the prior decision, and explain that restoring its vote requires a new joint assessment. |
-| Continuity and publication | [`named_intake.py:2973`](../../tools/art/likeness_library/named_intake.py#L2973), [`normal_rebase.py:3245`](../../tools/art/likeness_library/normal_rebase.py#L3245) | Initial supported core IDs minus validated rival/Review releases must still be supported. Lost IDs block. Unsafe conflict evidence also blocks; a scored, bound conflict need not block. |
+| One pass (C1) | [`named_intake.py:2321`](../../tools/art/likeness_library/named_intake.py#L2321), [`named_intake.py:2394`](../../tools/art/likeness_library/named_intake.py#L2394) | Assess each ID once, in sorted order, against the same references, with itself left out. That decision is final; no photo is re-scored after another fails. A clear lower-category rival is marked `initialTrustedCoreClearRival` on unprotected photos only. Protection lasts for this run only; it is not written to the catalogue. |
+| Continuity and publication | [`named_intake.py:2818`](../../tools/art/likeness_library/named_intake.py#L2818), [`normal_rebase.py:3245`](../../tools/art/likeness_library/normal_rebase.py#L3245) | Initial supported core IDs must still be supported. With one pass the final decision is the first one, so continuity can no longer report lost or released IDs from step 5; unsafe conflict evidence still blocks. |
 | Post-settle reassessment | [`normal_rebase.py:3956`](../../tools/art/likeness_library/normal_rebase.py#L3956), [`normal_rebase.py:3992`](../../tools/art/likeness_library/normal_rebase.py#L3992) | Runs `assess_trusted_sources` again against settled cores when the plan is not blocked. A protected photo that now fails keeps its first-pass row with the new result attached; unusable rival evidence still blocks. |
 | Apply gate | [`normal_rebase.py:5208`](../../tools/art/likeness_library/normal_rebase.py#L5208) | Reject a blocked preview before preparation, matching or publication. This guard stays. |
 
@@ -155,8 +159,8 @@ validated outlier-resistant representative.
 
 | Dependency | What must remain or deliberately change |
 | --- | --- |
-| [`test_reconciliation.py:1288`](../../tools/art/likeness_library/tests/test_reconciliation.py#L1288), [`test_reconciliation.py:1453`](../../tools/art/likeness_library/tests/test_reconciliation.py#L1453) | Trace across shrinking references, and protection holding through later rounds (slice 1 changed the second test from release to retention). A single assessment would change the first. |
-| [`test_reconciliation.py:2568`](../../tools/art/likeness_library/tests/test_reconciliation.py#L2568), [`test_reconciliation.py:2604`](../../tools/art/likeness_library/tests/test_reconciliation.py#L2604), [`test_reconciliation.py:2646`](../../tools/art/likeness_library/tests/test_reconciliation.py#L2646) | `priorAssessment`, joint voter IDs and the "restoring its vote" hold characterize today's restoration mechanism. Preserve historical receipt interpretation; don't make the new normal path manufacture these histories. |
+| `test_reconciliation.py` single-pass tests | C1 rewrote the trace test to one pass and the first-pass voter test to "final without reassessment", and deleted the four tests of withdrawal, joint restoration and later-round release. The unavailable-rival bound tests now pass the weak folder as unavailable directly. |
+| Historical receipts | `priorAssessment`, joint voter IDs and the "restoring its vote" hold remain readable in old receipts and the recap; the new normal path no longer produces them. |
 | [`test_reconciliation.py:236`](../../tools/art/likeness_library/tests/test_reconciliation.py#L236), [`test_reconciliation.py:1988`](../../tools/art/likeness_library/tests/test_reconciliation.py#L1988) | Separate deep-diagnostic restoration/regrouping tests. Moving diagnostics out of routine processing is not permission to delete their evidence/maintenance capability. |
 | [`test_reconciliation.py:2775`](../../tools/art/likeness_library/tests/test_reconciliation.py#L2775), [`test_reconciliation.py:1191`](../../tools/art/likeness_library/tests/test_reconciliation.py#L1191) | Prepared-content exclusion and missing independent home hold are invariants, not loop behavior to remove. |
 | [`test_fresh_rebase_integration.py:2539`](../../tools/art/likeness_library/tests/test_fresh_rebase_integration.py#L2539), [`test_fresh_rebase_integration.py:2616`](../../tools/art/likeness_library/tests/test_fresh_rebase_integration.py#L2616), [`test_fresh_rebase_integration.py:2648`](../../tools/art/likeness_library/tests/test_fresh_rebase_integration.py#L2648) | Both selected intake/rebase publish scored conflict evidence; final-conflict fixtures assume a second assessment call. Invalid/missing/bounded rival evidence must still block. |
@@ -177,7 +181,6 @@ several different scores at once.
 | Producer | References used | Where the number goes |
 | --- | --- | --- |
 | Trusted first pass, [`assess_trusted_sources`](../../tools/art/likeness_library/named_intake.py#L2083) | Strict trusted anchors only ([`frozen_identity_cores`](../../tools/art/likeness_library/reconciliation.py#L172), `anchors_only=True`), excluding the photo's own ID, bytes and measurement ([`refresh_references`](../../tools/art/likeness_library/normal_admission.py#L544)) | `trustedSourceAssessment`; protection/continuity decisions |
-| Withdrawal and joint-restoration rounds (same function) | The first-pass set minus withdrawn photos, which changes every round | Saved `trustedCoreConflict` scores for some photos |
 | Post-settle final reassessment ([`normal_rebase.py`](../../tools/art/likeness_library/normal_rebase.py#L3956)) | Settled cores after admission and settlement | `trustedFinalSourceAssessment`; **placement** when not blocked ([`normal_rebase.py`](../../tools/art/likeness_library/normal_rebase.py#L4551)) |
 | Ordinary and cast admission ([`home_score`](../../tools/art/likeness_library/normal_admission.py#L409), [`cast_route`](../../tools/art/likeness_library/normal_admission.py#L435), `two_round_plan`) | Admission references; home excludes own ID and bytes | Admission decisions |
 | Overview and Review pages ([`people_gallery.py`](../../tools/art/people_gallery.py#L294), [`review_gallery.py`](../../tools/art/likeness_library/review_gallery.py#L1603)) | Recomputed from the published Gallery folder with [`audit_person`](../../tools/art/likeness_library/audit.py#L109): stored anchors and valid trusted voters seed it, then members at or above the category core threshold join; leave-one-out removes only the photo's own vector | The displayed score and closest matches |
@@ -195,8 +198,7 @@ drove placement differed on 548 of 714. Details are in the
 
 ## Trusted auto-protection (slice 1)
 
-Status: implemented and not committed. 568 related tests pass, with the 2
-expected failures in [C4](#areas-of-concern). The first Universe run is the
+Status: committed in `55da9b2ce` (not pushed). The first Universe run is the
 [MW Angels Dec 6 run](../analysis/likeness-runs/2026-12-06-mw-angels-auto-protection.md).
 
 Rule as implemented in `named_intake.assess_trusted_sources`:
@@ -210,11 +212,11 @@ Rule as implemented in `named_intake.assess_trusted_sources`:
   protected, workflow-selected or with explicit Review placement; stale
   rejection metadata; rejected identities; no reference quality;
   unavailable rival evidence.
-- Later withdrawal rounds, joint restoration, the final rejected loop and
-  the post-settle reassessment in `normal_rebase` never release, withdraw
-  or move a protected photo. Their scores are kept as
-  `intakeCoreProtectionReassessment`. Unverifiable rival evidence still
-  blocks publication; it is never hidden by protection.
+- The post-settle reassessment in `normal_rebase` never releases or moves
+  a protected photo; its score is kept as
+  `intakeCoreProtectionReassessment`. (The later in-function rounds were
+  removed by C1.) Unverifiable rival evidence still blocks publication;
+  it is never hidden by protection.
 - The clear-rival release (`_clear_lower_category_rival`) now applies only
   to unprotected photos.
 
@@ -230,17 +232,17 @@ proposal until the user selects it.
 
 | # | Concern | Evidence | Next | Status |
 | --- | --- | --- | --- | --- |
-| C1 | **Repeated reassessment of trusted folders.** The withdraw-and-reassess loop, joint restoration and the final rejected recheck re-score every voter round after round, protected photos included. | Dec 5: about 11,000 assessment calls and 3 lost cores. Dec 6: about 1,800 calls; 159 protected photos re-scored and kept. [Blocked](../analysis/likeness-runs/2026-12-05-mw-angels-blocked.md), [Dec 6](../analysis/likeness-runs/2026-12-06-mw-angels-auto-protection.md) | Skip protected photos in later rounds; give each unprotected photo one leave-one-out assessment; move the loop to `_archive` | Selected Dec 7; in progress |
+| C1 | **Repeated reassessment of trusted folders.** The withdraw-and-reassess loop, joint restoration and the final rejected recheck re-score every voter round after round, protected photos included. | Dec 5: about 11,000 assessment calls and 3 lost cores. Dec 6: about 1,800 calls; 159 protected photos re-scored and kept. [Blocked](../analysis/likeness-runs/2026-12-05-mw-angels-blocked.md), [Dec 6](../analysis/likeness-runs/2026-12-06-mw-angels-auto-protection.md) | One leave-one-out pass; loop removed (recoverable from `55da9b2ce`; there is no code `_archive`) | Implemented and fixture-tested Dec 7; not installed-verified |
 | C2 | **Second, post-settle trusted reassessment.** Repeats C1 against settled cores and drives placement. | Dec 6: re-scored all 907 photos after settle moved nothing; changed one final status. Angels: differed from the first pass on 548 of 714 photos. [Dec 6](../analysis/likeness-runs/2026-12-06-mw-angels-auto-protection.md), [series](../analysis/likeness-runs/2026-12-05-universe-series.md#scores-on-the-applied-angels-universe) | Discuss re-scoring as a whole first: reassessment may still be needed for untrusted photos (`Various/gallery`, photos the user unprotects) | Needs discussion; not removed |
 | C3 | **Deep joint regrouping diagnostic inside the routine path.** Runs when the trusted assessment blocks. | Part of Dec 5's 8,646 s admission; never finished on Dec 2. [Blocked](../analysis/likeness-runs/2026-12-05-mw-angels-blocked.md#counts-diagnostic-loops-and-the-8646-seconds) | Move to a separate diagnostic command | Proposed |
 | C4 | **Category re-plan loop.** Crossing a category threshold re-runs the whole plan up to 8 times, re-scoring everything. | Two fixtures fail since protection raises counts (expected failures) | One relabel at the end of the plan; loop to `_archive` | Call-out, after protection is observed |
-| C5 | **Dead close-rival Review path** (`_initial_core_close_rival_review`, `initialTrustedCoreReviewRelease`, `releasedToRivalReviewPhotoIds`). | Unreachable for new runs; still read by continuity, post-settle, `trusted_source_moves` and recap | Archive after a reader inventory | Proposed |
+| C5 | **Dead close-rival Review path** (`_initial_core_close_rival_review`, `initialTrustedCoreReviewRelease`, `releasedToRivalReviewPhotoIds`). | Unreachable for new runs, more so after C1; still read by continuity, post-settle (`normal_rebase.py:3983`), `trusted_source_moves` and recap | Archive after a reader inventory | Proposed |
 | C6 | **Protection is not durable.** | The applied Angels catalogue has 0 protected people and photos | Slice 1b: persist protection and provenance without blocking trusted growth | Needs a user decision |
 | C7 | **Several scores per photo.** One formula, several reference sets; saved conflict scores can come from intermediate rounds. | [Where scores are produced](#where-scores-are-produced); Dec 6: 112 continuity conflicts, 174 after the post-settle pass | Resolved mostly by C1 and C2: one first-pass score of record | Follows C1, C2 |
 | C8 | **Automatic group merging and family/surname inference.** | Not traced; the future state has not selected its removal | Trace what merges and when, then decide | Needs a trace |
 | C9 | **Stacked thresholds.** Display bands, legacy category gates, the lower-category override and the orange exception are separate rules. | [Protection and color bands](#protection-and-color-bands) | Future-state open decisions 1 and 3 | Open |
 | C10 | **Duplicated work.** Apply recomputes measurement and admission; viewer inputs are sealed in apply and again by the Gallery check. | Dec 6 apply ran admission again for hours. [Timing baseline](../analysis/likeness-runs/2026-12-04-timing-most-wanted.md) | Reuse the reviewed preview plan (A7) | Open |
-| C11 | **Observability.** Phases run silent for hours; admission has no sub-timers; console lines have no timestamps. | Dec 6 admission 18,485 s cannot be split between admission and the post-settle pass | Timestamps, phase totals and progress, paired with C1 | Proposed with C1 |
+| C11 | **Observability.** Phases run silent for hours; admission has no sub-timers; console lines have no timestamps. | Dec 6 admission 18,485 s cannot be split; at about 0.15 s per assessment, the post-settle pass alone explains only minutes of the doubling | Timestamps, phase totals and progress, paired with C1 | Proposed with C1 |
 | C12 | **Flow variants and command surface.** SIMPLE, LEAN, FULL and clean-rebase core mode carry different rules; 103 launchers; `normal-rebase` has 32 options and a standard run needs 11. | [Entry points](#entry-points) | Inventory toward one flow; keep one-time utilities outside it (A9) | Open |
 | C13 | **Daily intake not traced.** | `normal_import` routes through `reconciliation` and `planner`, not this loop | Trace (A4) | Open |
 | C14 | **Universes do not test cast behavior.** | Every destination in the series is Models or `Various/review` | Decide whether Universes seed cast categories (A8) | Open |
