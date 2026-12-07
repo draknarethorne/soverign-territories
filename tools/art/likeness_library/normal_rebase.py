@@ -4999,10 +4999,11 @@ def _plan(
         if history:
             report["formationReplan"] = history
         return result
-    overrides, history, seen = {}, [], set()
+    overrides, history, seen, pass_logs = {}, [], set(), []
     for _ in range(8):
         result = _plan_once(root, profile, run_id, _formation_overrides=overrides, **options)
         report = result[0]
+        pass_logs.append([dict(row) for row in report.get("phaseLog", [])])
         if not named_intake.advance_formation_replan(report, overrides, history, seen):
             break
         if report.get("preparationRoot"):
@@ -5012,6 +5013,9 @@ def _plan(
         report["formationReplanError"] = "count-based category reassessment exceeded its pass limit"
     if history:
         report["formationReplan"] = history
+    if len(pass_logs) > 1:
+        # The final pass owns phaseLog; keep superseded passes' timings so the receipt covers the whole run.
+        report["formationReplanPhaseLogs"] = pass_logs[:-1]
     return result
 
 

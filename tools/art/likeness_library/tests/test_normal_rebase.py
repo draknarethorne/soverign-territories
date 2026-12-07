@@ -2342,6 +2342,10 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                         self.assertEqual(plan["finalNamedFormation"]["Trusted"]["folder"], "Prospects/Trusted")
                         self.assertEqual(plan["finalNamedFormation"]["Trusted"]["usablePhotos"], 9)
                         self.assertTrue(plan["formationReplan"])
+                        if entry == "rebase":
+                            earlier = plan["formationReplanPhaseLogs"]
+                            self.assertEqual(len(earlier), len(plan["formationReplan"]))
+                            self.assertIn("bounded-two-round-admission", [row["phase"] for row in earlier[0]])
                         self.assertFalse(plan["trustedSourceAssessmentPublicationBlocked"])
                         cache_before_apply = cache.read_bytes()
                         self.assertEqual(action(planned + apply), 0, errors.getvalue())

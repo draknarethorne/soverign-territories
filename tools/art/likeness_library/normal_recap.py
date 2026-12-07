@@ -245,6 +245,7 @@ def collect(receipt_path, *, read_bytes=None):
         "coreDiagnostics": plan.get("coreDiagnostics", []),
         "recordedAudit": plan.get("frozenConsistencyCheck", {}),
         "phaseLog": plan.get("phaseLog", []),
+        "earlierPassPhaseLogs": plan.get("formationReplanPhaseLogs", []),
         "phaseCounts": {key: plan[key] for key in (
             "sourceRowCount", "canonicalInputCount", "exactAliasCount", "heldSourceCount",
             "preparationInputCount", "preparedReferenceCount", "preparedCandidateCount",
@@ -1103,8 +1104,16 @@ def _phase_sections(data):
             f'Status: {html.escape(status)}; {timing}.{html.escape(extra)} '
             f'{html.escape("; ".join(values) if values else "No step counts recorded.")}</li>'
         )
+    earlier = []
+    for number, log in enumerate(data.get("earlierPassPhaseLogs") or [], 1):
+        seconds = [row.get("durationSeconds") for row in log if isinstance(row, dict)] if isinstance(log, list) else []
+        seconds = [value for value in seconds if isinstance(value, (int, float)) and not isinstance(value, bool)
+                   and math.isfinite(value) and value >= 0]
+        earlier.append(f"<li>Category pass {number}: {sum(seconds):.1f} seconds measured, not counted above.</li>")
+    earlier_section = ("<h2>Earlier category passes</h2><p>The plan was redone after a named-folder category "
+                       "change; these passes were superseded.</p><ol>" + "".join(earlier) + "</ol>") if earlier else ""
     return ('<h2 id="steps">Ordered processing summary</h2><ol>' + "".join(summary)
-            + '</ol><h2>Processing step details</h2><ol>' + "".join(details) + "</ol>")
+            + '</ol><h2>Processing step details</h2><ol>' + "".join(details) + "</ol>" + earlier_section)
 
 
 def _approved_trusted_review_section(data, out_dir):

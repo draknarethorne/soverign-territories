@@ -499,7 +499,12 @@ class NormalRecapTests(unittest.TestCase):
             {"step": "malformed", "durationSeconds": float("nan")},
         ]
         plan.update(sourceRowCount=4, preparationInputCount=3, candidateCount=2,
-                    assignedCount=1, heldCount=1, preparationReusedFromPreview=True)
+                    assignedCount=1, heldCount=1, preparationReusedFromPreview=True,
+                    formationReplanPhaseLogs=[[
+                        {"phase": "accepted-profile-preparation", "status": "complete", "durationSeconds": 500.0},
+                        {"phase": "bounded-two-round-admission", "status": "complete", "durationSeconds": 6.5},
+                        {"phase": "final-rival-family-viewer-publication", "status": "apply-only"},
+                    ]])
         self.save()
         data = normal_recap.collect(self.report)
         page = normal_recap.render(data, self.library / "recap.html")
@@ -514,6 +519,7 @@ class NormalRecapTests(unittest.TestCase):
         self.assertIn("excludes receipt and recap", page)
         self.assertIn("Sub-steps (settle included): two-round admission 12.3s.", page)
         self.assertNotIn("malformed", page)
+        self.assertIn("Category pass 1: 506.5 seconds measured, not counted above.", page)
 
     def test_legacy_and_incomplete_steps_never_invent_duration_or_publication(self):
         self.receipt["plan"]["phaseLog"] = [
