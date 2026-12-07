@@ -3,7 +3,7 @@
 **Status:** active (sole plan for workflow, template, prompt generation,
 deployment and on-demand rendering work)
 
-**Queue focus:** WFP0, WFP2
+**Queue focus:** WFP2
 
 **Stream:** the workflow stream. Library, likeness, Gallery and intake work
 belong to the library stream's own active plan. This plan replaced the
@@ -85,7 +85,7 @@ benchmark, unattended writer or workspace migration.
 
 ## Ordered work
 
-- [ ] **P1 either** WFP0 Organize animation source assemblies before the
+- [x] **P1 either** WFP0 Organize animation source assemblies before the
   unified pipeline implementation. Inventory every source, its intended
   phase/family, current outputs, explicit references, scaffold/test consumers
   and case-insensitive collisions. Review a one-to-one move manifest,
@@ -109,7 +109,9 @@ benchmark, unattended writer or workspace migration.
     Primes `20261204-163051-417837` (574 verified), Sovereign Females
     `20261204-163337-647375` (27 verified). The rule is in the
     [design](../design/art-workflow-generation.md#selected-layout-and-naming-implemented-locally-2026-12-04).
-    Open: user review and visual acceptance; no renders were run.
+    Human acceptance, December 7: the user reviewed and accepted the
+    source-move, workspace-placement and render-prefix behavior in ComfyUI.
+    No renders were run; this closes WFP0's workflow-behavior review only.
 - [x] **P1 either** WFP1 Review the proposed design with the user. Work out
   how to deliver the selected source-folder authority and flat generated
   storage, including prompt migration and stable names, source-reference
@@ -149,10 +151,46 @@ benchmark, unattended writer or workspace migration.
   - Progress, 2026-12-06: bounded read-only inventory completed at
     `df24ac3d08`; see the
     [closeout and inventory](#december-6-wfp1-closeout-and-wfp2-inventory).
-    Full transitive reference closure, filesystem/path-limit checks,
-    receipt-history ownership, unavailable/other-machine inventories and
-    current flow/semantic coverage remain open. Historical name continuity
+    Filesystem/path-limit checks, receipt-history ownership,
+    unavailable/other-machine inventories, retained/shared/manual bindings
+    and current flow/semantic coverage remain open. Historical name continuity
     is not a gate for the new standard. No workspace writes occurred.
+    December 7 scope decision: trace every file dependency affecting generated
+    content, including nested art-piece and animation action chains, but not
+    the user-selected ComfyUI input image. The read-only data validator ran on
+    the moved-source test tree and reported eight folder-path errors, all from
+    `card_dirs` requiring exact phase/family equality; it reported no dangling
+    references. The user selected the semantic phase/family path as a required
+    prefix with extra literal source directories allowed below it. Carry this
+    into WFP3's contract and WFP4's validator/scaffolder fixtures; do not add
+    folder-name mappings. December 7 (user-approved early slice): the data
+    validator now enforces the prefix and rejects phase-style (`<n>_Name`)
+    extra folders; isolated mutation validation passed 56/56. Scaffolders
+    remain WFP4.
+    A separate no-write loader pass then resolved all 2,631 reusable art
+    pieces, 8,916 art-card token sets and 956 animation dependency graphs
+    (including source art-card tokens and nested actions) with zero resolution
+    failures. This checks current references in memory; it did not write
+    prompts, render, or close the remaining WFP2 inventories above.
+  - [x] WFP2.L1 Launcher and consumer simplification review (added
+    December 7; all eight groups decided December 7): record every workflow launcher, `comfy_workflows`
+    subcommand, finals action, workflow/generator module and
+    `workspaces.json` key with its role, category, evidence and a preliminary
+    keep/fold/retire/move recommendation; decide in small user groups. The
+    read-only table is in
+    [the launcher and consumer review](#wfp2l1-launcher-and-consumer-simplification-review-december-7);
+    it also carries WFP3.C1 and the WFP5 command folds. Approved removals are
+    implemented by WFP3/WFP4/WFP5, not by this inventory.
+  - [ ] WFP2.L2 Implement the approved WFP2.L1 retirements in small,
+    separately tested commits (each needs implementation approval):
+    R1 pure removals with no behavior change for kept commands: `finals`,
+    the reference pilot, `inputs`/`denoise`/`sync_inputs`, `backdrop`, the two
+    generator migrations, launcher forwarders (refresh family excepted),
+    audit forwarders, `stageFolders` and the dead `layouts` branch, updating
+    menu, help, `test_cli_surface.py`, runbooks and skills together;
+    R2 fold tidy/cleanup/setup into `deploy` reconciliation and `list` into
+    `status` (role-aware duplicates); R3 is WFP5's single incremental
+    `refresh`. Measure `comfy_workflows.py` size before and after.
 - [ ] **P1 ai** WFP3 After design approval, specify the source/path and
   identity contract and update schema/validation before code. Establish
   canonical source/generated names, reference checks and semantic stage/input
@@ -161,8 +199,10 @@ benchmark, unattended writer or workspace migration.
   Apply the December 6 naming and identity standard (filename stem is
   identity; one-time source renames; phase-numbered names; stem references;
   folder-driven first-shot/face-lock/input semantics; phase-driven engine
-  availability; retained subsection prefixes). Confirm its listed defaults,
-  then test normalized and new families without per-file mapping changes.
+  availability; retained subsection prefixes). Require card-derived
+  phase/family directories as a path prefix while allowing extra literal
+  source directories below them. Confirm its listed defaults, then test
+  normalized and new families without per-file mapping changes.
 - [ ] **P1 ai** WFP4 Implement and fixture-test source-derived placement and
   flat generation, including add, move, proven and ambiguous rename, shared
   component changes, collision/refusal, stable generated paths and preservation
@@ -171,8 +211,11 @@ benchmark, unattended writer or workspace migration.
   managed update/move transactions; hold ambiguous files and external edits.
   Cover Qwen, FireRed, MiniMax/video, alternate flows, overlapping selections,
   new heroes and the same relative path across multiple homes. Keep manual and
-  protected files intact. Add the design's phase timings, console progress,
-  correlated diagnostics and per-home outcomes as each slice is implemented.
+  protected files intact. Enforce the semantic path prefix while accepting
+  extra source-owned suffix directories (validator done December 7); update
+  source-based scaffolders such as `scaffold_alpha_poses` to preserve them. Add the design's
+  phase timings, console progress, correlated diagnostics and per-home outcomes
+  as each slice is implemented.
   Run focused regressions and, for schema/validator changes, the required
   isolated validation.
 - [ ] **P1 ai** WFP5 Implement the approved coordinated preview/apply/check
@@ -189,6 +232,10 @@ benchmark, unattended writer or workspace migration.
   `tidy`, `finals sort` and `finals reclassify` into one `tidy`, `list`
   into `status`, `--class` into `--stage scene|studio`, and removing
   forwarders that are no longer typed. Command removals need user approval.
+  WFP2.L1 G1 (selected December 7) fixes the launcher end state: a single
+  `refresh` whose no-argument run covers all active workspaces incrementally
+  and stops on conflicts; see the
+  [review](#wfp2l1-launcher-and-consumer-simplification-review-december-7).
 - [ ] **P1 either** WFP6 Review the one-time prompt-storage migration and
   exact workspace reconciliation, bootstrap adoption evidence, collisions,
   source references, backup receipts and rollback. Inventory Angel Primes
@@ -402,6 +449,189 @@ Historical naming/flow archaeology is not required solely to preserve history.
 Inventory commands did not intentionally write files; one oversized tool
 response was automatically offloaded to host temporary storage.
 
+**December 7 workspace reconciliation evidence:** after the approved deploy
+and orphan-cleanup previews, all active workspaces report zero stale, missing
+or install-only generated workflows: Sovereign Territories 34 aligned,
+Drakness 494, Angel Primes 7,105, Sovereign Females 670 and Drakn Sisters
+4,318 (92 and 20 staged workflows remain intentionally held back in Angel
+Primes and Drakn Sisters). The cleanup moved 34, 285, 3,398, 505 and 2,392
+old-named workflows respectively to backups. A follow-up check exposed a
+duplicate-path blind spot: `install_files` keeps only the first same-named
+workspace file, so `status` reported the old Drakness
+`1_Alpha/1_Prime/Drakness_Qwen_Alpha_1_Prime_Ordered_Audition.json` as aligned
+while ignoring the canonical `ordered/` copy. `tidy` did detect the misplaced
+copy and refused to overwrite the canonical one. The misplaced copy differed
+only in seed/control and UI canvas state; it was backed up with a verified
+workspace-local receipt and removed after user approval. The canonical copy
+remains byte-identical to the repository. A read-only scan of all active
+workspaces found no other misplaced generated duplicates. Angel Primes has
+two same-name pairs, each consisting of a generated workflow and a protected
+`zz_shots` copy; retain both as separate roles. The WFP2 removal/retain ledger
+must make duplicate-path reporting role-aware, not treat protected shots as
+generated collisions or cleanup candidates.
+
+### WFP2.L1 launcher and consumer simplification review (December 7)
+
+Read-only review; nothing was removed. Recommendations are preliminary
+until the user selects them group by group. Categories: **generate**
+(source -> prompts -> repo workflows), **deploy** (repo -> workspace
+placement and reconciliation), **capture** (workspace -> repo),
+**execute** (inputs, run settings, queueing, outputs, selected renders),
+**diagnostic** and **one-time migration**. Execute items move to a separate
+future execution-automation plan (below), not to WFP.
+
+Evidence: launcher bodies in `bin\`; `comfy_workflows.py` CLI 3469-3596;
+reference counts across `bin\menu.cmd`, `bin\help.cmd`,
+`tools\workflows\test_cli_surface.py`, current docs and skills. Any
+retirement updates launcher, menu, help, `test_cli_surface.py`, runbooks and
+skills together.
+
+**Target generation surface (proposal):** `prompts` and `videoprompts`
+(generator only); `make` (workflows); `deploy` (place and reconcile, which
+absorbs tidy/cleanup/setup); `refresh HERO|GROUP [--engine E] [--video]
+[--dry-run]` as the one end-to-end command, whose dry-run writes nothing;
+`pull` (capture); `status` (diagnostic, absorbs list/finals status). The
+remaining launchers below are forwarders, migrations or execution work.
+
+**G1 Generate and deploy launchers** — selected December 7: fold the
+refresh family into one `refresh`; retire `update`; retire all five deploy
+forwarders; fold setup/tidy/cleanup into `deploy` reconciliation and retire
+its migration modes; fold `list`/`workspaces` into `status`; keep `fork`.
+User requirement for the end-to-end command (owner WFP5): running `refresh`
+with **no arguments** uses standard defaults covering every active
+workspace and does only what changed since the last successful run (for
+example one edited source JSON updates only its affected prompts, workflows
+and homes); it stops visibly on conflicts or problems. Subsets (hero, group,
+engine, workspace, `--video`, `--dry-run`) are optional flags. Thin preset
+launchers may sit on top of `refresh` only where they keep manual use
+simpler; no preset may carry its own logic.
+
+| Item | Calls / role | Category | Preliminary |
+| --- | --- | --- | --- |
+| `refresh HERO [STAGE]` | gen_prompt `--slug` -> make `--apply --create` -> deploy `--apply` -> `sync_inputs` | generate+deploy | **Keep as the one end-to-end command**; add `--engine`, `--video`, group targets; make `--dry-run` write nothing; drop the `sync_inputs` step (execute). |
+| `refresh-firered` | Same as refresh with `--engine firered` | generate+deploy | **Retire** into `refresh --engine firered`. |
+| `refresh-group GROUP` | gen_prompt `--group`, gen_animation (all cards), make Qwen+MiniMax, deploy | generate+deploy | **Retire** into `refresh GROUP`; regenerating every video prompt for one group is a defect. |
+| `animate HERO` | gen_animation (all cards; ignores HERO) -> make/deploy MiniMax | generate+deploy | **Retire** into `refresh HERO --video`; same defect. |
+| `prompts`, `videoprompts` | gen_prompt / gen_animation | generate | **Keep** (low level). gen_prompt's positional single-card back-compat and folder-or-stage `--stage` are legacy forms to drop in WFP4. |
+| `make` / `update` | make `--apply --create` / make `--apply` | generate | **Keep `make`; retire `update`** (near duplicate). |
+| `deploy`, `deploy-group`, `deploy-curated`, `deploy-shots`, `deploy-templates`, `publish` | `deploy` with `--hero`/`--group`/`--include curated`/`--include shots`/`--templates`/`-w` | deploy | **Keep `deploy`; retire the five forwarders** (`publish` and `deploy-group` are pinned by `test_cli_surface.py`). |
+| `setup-workspace` / `setup` | deploy + tidy + cleanup + status | deploy | **Retire** once `deploy --apply` places by source, backs up stale generated files and reports status. |
+| `tidy` | Move loose workspace files into generated/curated/test folders | deploy | **Fold into deploy reconciliation**; WFP5 previously proposed folding finals sort/reclassify into it (see G3). |
+| `cleanup` | Back up redundant/non-home/orphan copies | deploy | **Fold `--orphans` and stale-copy backup into deploy; retire** `--prefix-map`, `--retire-planned-home`, `--loose` and deploy `--mode patch` (migration modes). |
+| `fork` | Copy a generated workflow to `workflows/_curated` (42 files) for hand edits | capture | **Keep** as the manual escape hatch, unless the user retires curated workflows. |
+| `status`, `workspaces` (=`list`), `workspace-backup-check` | Repo/workspace comparison; inventory; backup receipt check | diagnostic | **Keep `status`; fold `list` and the `workspaces` launcher into it; keep backup-check** while workspace backups exist. Fix the `install_files` same-name blind spot (role-aware) in WFP4. |
+
+**G2 Capture and protected stores** — selected December 7: keep `_shots`,
+`_curated` and `_test` (and their `zz_` workspace folders) as protected
+roles; retire `pull-shots`, `pull-templates` and `--include-legacy`. The
+user still edits `zz_` items, so plain `pull` must stay the simple way to
+capture them back into the repo; anything else unused is retired and can
+return later if needed.
+
+| Item | Role | Preliminary |
+| --- | --- | --- |
+| `pull`, `pull-shots`, `pull-templates` | Capture workspace edits; `--only` shots, templates or finals; `--include-legacy` | **Keep `pull`; retire both forwarders** (`pull-templates` has no doc references); drop `--include-legacy` and `--only finals` with G3. |
+| `workflows/_shots` (52), `_curated` (42), `_test` (7); `zz_Shots`/`zz_Curated`/`zz_Test` | Protected hand-made workflows | **Keep** as explicit protected roles; never cleanup candidates; role-aware duplicate reporting. |
+| Staged holds | Held-back staged scenes | **Keep** (real semantics). |
+
+**G3 Finals lifecycle (carries WFP3.C1)** — repo `workflows/_candidates` and
+`workflows/_final` do not currently exist; the 72 candidates were retired.
+**Selected December 7: retire the whole `finals` command** (all eight
+actions), `finals.py`, `test_finals.py`, the candidate/final constants and
+the `finals` choices in `deploy --include` and `pull --only`. The future
+execution plan designs render selection from a clean start. This resolves
+WFP3.C1. The user's broader direction: `comfy_workflows.py` (about 3,600
+lines) signals accumulated complexity; retiring unused code is the first
+step to a daily-use baseline. The table below is the pre-decision record.
+
+| Action | Role | Preliminary |
+| --- | --- | --- |
+| `finals status` | Report candidates/finals/strays | **Fold into `status`** or retire with the rest. |
+| `finals sort`, `finals reclassify` | Re-file saves by parsed filename (workspace / repo) | **Retire**; filename classification is the legacy model source placement replaced. |
+| `finals promote`, `pull`, `deploy`, `images`, `record` | Choose a render, capture it, place it, copy final art, record seed/denoise/input | **Move to the execution plan and freeze**; selected renders are execution results, not generated sources. |
+| `tools/workflows/finals.py` | Name parsing for the above | Follows its callers; drop `X_Pose` aliases in `test_finals.py`. |
+
+**G4 Inputs, run settings and migrations** — selected December 7: **retire**
+the `inputs` and `denoise` commands/launchers and `sync-inputs`/
+`sync_inputs.py` now (the execution plan starts clean), and retire
+`backdrop`, `migrate_hairstyle_component.py` and `patch_hero_negatives.py`.
+Implementation guards: generation and deploy must keep preserving existing
+in-workflow input picks; `tools/art/library_sync.py:70` calls
+`sync_inputs` and needs a library-plan disposition before that module goes;
+G8 must confirm which `inputs`/`inputRoles`/`denoise`/`photos` config keys
+only these commands read before removing any key. User direction: re-check
+each step against the simplification goals, balance preset launchers
+against remembering arguments, scale back first and add back only when
+needed.
+
+| Item | Role | Preliminary |
+| --- | --- | --- |
+| `inputs` (status/pull/reset/fix/set/photos) | Choose/repair workflow input images | **Move to execution plan.** Generation must still preserve existing input picks on regeneration (WFP4). |
+| `denoise` | Plan/reset denoise values in deployed workflows | **Move to execution plan**; template defaults stay in templates. |
+| `sync-inputs` (`sync_inputs.py`) | Copy referenced input images into workspace input folders; also called by `refresh`, `refresh-firered` and `tools/art/library_sync.py` | **Move to execution plan**; remove from `refresh`. |
+| `backdrop` (`backdrop.py`) | One-time cream -> light-grey wording migration | **Retire**; remaining "cream" text is intentional (optional cream backgrounds and negatives). |
+| `align_templates.py`, `video_templates.py` | Template resize alignment; MiniMax template builder | **Keep** (generation templates). |
+
+**G5 Scaffolders and one-time generator migrations** — selected December 7:
+keep the six scaffolders (prefix-aware in WFP4), remove the gen_prompt
+legacy pose fallbacks after verification, retire the two migration scripts.
+
+| Item | Preliminary |
+| --- | --- |
+| `scaffold-alpha-poses`, `scaffold-angels`, `scaffold-characters`, `scaffold-edit`, `scaffold-generic`, `scaffold-sister` and shared helpers (`scaffold_hero_core`, `scaffold_angel_library`, `scaffold_studio_library`, `template_paths`) | **Keep** (launcher-backed authoring); make card placement prefix-aware in WFP4 (`scaffold_alpha_poses.py:88`, `scaffold_edit.py:170`, `scaffold_sister_studio.py:65`). |
+| `migrate_hairstyle_component.py`, `patch_hero_negatives.py` | **Retire**: no launcher, import or test; no inline `hairStyle` remains in art data (only the schema property). |
+| gen_prompt `pose-female-human` / `standing-a-pose-legacy-*` fallbacks (`gen_prompt.py:354,846-849`) | **Verify then remove** in WFP4. |
+
+**G6 Art audit launchers** (art-data tooling, not WFP generation) — selected
+December 7: retire the four forwarders; keep `audit NAME`.
+
+`audit NAME` already dispatches identity, negation, library, style and codex.
+**Preliminary: keep `audit`; retire the `identity-audit`, `negation-audit`,
+`style-audit` and `codex-drift` forwarders** (`style-audit` is in the menu).
+`art-refs`, `extract-literals` and `duplicates` are outside this review.
+
+**G7 Execution modules -> future execution-automation plan** — selected
+December 7: **retire** the reference pilot (modules, `render-reference`,
+`render-gallery`, their tests and menu/help/skill references); the future
+execution plan starts clean. In the same removal, decide whether the
+`RETAINED`/`SHARED` prompt files under `reference_prompt_bindings.PROMPT_ROOT`
+are still used by anything else; if only the pilot needed them, drop the
+bindings module and its generation imports rather than keeping a mapping.
+The paragraph below is the pre-decision record.
+
+`render-reference`/`reference_rendering.py`, `reference_execution.py`,
+`render-gallery`/`reference_gallery.py`, `reference_outputs.py`,
+`reference_comparison.py`, plus G3 execution actions and G4 inputs/denoise/
+sync-inputs. **Preliminary: freeze unchanged (WFP3.R1) and transfer
+ownership to the new plan.** Coupling to resolve there:
+`reference_prompt_bindings.py` (hard-coded `RETAINED_SOURCES`,
+`RETAINED_PROMPTS`, `SHARED_PROMPTS`) is also imported by generation
+(`gen_prompt.py:33,1094`, `source_naming.py:112`, `comfy_workflows.py:1107`,
+`scaffold_edit.py:269`, `scaffold_sister_studio.py:61`) as reserved names.
+Keep the reserved-name check until the execution plan replaces the mapping.
+
+**G8 `workspaces.json` keys** — selected December 7: remove `stageFolders`
+and the dead `layouts`/stage-first branch; verify the one- and two-reader
+keys in WFP3 and retire those already covered; output roots go with the
+execution plan.
+
+| Key | Readers | Preliminary |
+| --- | --- | --- |
+| `stageFolders` | 0 | **Remove.** |
+| `layouts` (read by `workspace_subdir` for "stage-first") | key absent | **Remove the dead stage-first branch.** |
+| `homes` | 9 | Replace with selected subtrees (existing ledger). |
+| `exclude`, `stageEngines`, `textGroups`, `skipGroups`, `stageTemplates` | 1-2 each | Verify each reader in WFP3; retire if covered by phase-driven engine/template rules. |
+| `sharedOutput`, per-workspace `output` | 16 / workspace | **Move to execution plan** (output roots). |
+| `photos`, `likeness`, `storageRoots` | many | Library plan; out of WFP scope. |
+| `engines`, `templates`, `standardSize`, `denoise`, `inputs`, `inputRoles`, `paths`, `installsRoot`, `workflowsSubpath`, `referenceWorkspace`, `workspaces`, `sharedInput` | many | **Keep** (real semantics or roots). |
+
+**Deferred: ComfyUI workflow execution automation plan.** The user asked for
+a separate future plan covering automatic execution of ComfyUI workflows,
+distinct from generation and deployment. Owner: WFP2.L1 until the user
+requests the plan file. Because G3, G4 and G7 retire the existing finals,
+input/denoise and reference-pilot code, that plan starts clean rather than
+inheriting it. No plan file has been created.
+
 ### Clean-slate standard clarification (December 6)
 
 The user accepts additional repository source JSON renames, replacement and
@@ -548,9 +778,11 @@ migration event with legacy compatibility.
    `rename_inputs`, five one-time scaffolders, the 72 pre-cutover candidates
    and the finals rename aliases. Kept scaffolders and `art_layout` derive
    names and collisions from the source path.
-   - [ ] WFP3.R1 Revisit the frozen manual-Qwen `reference_execution` pilot
+   - [x] WFP3.R1 Revisit the frozen manual-Qwen `reference_execution` pilot
      with the naming and process review (owner: this plan; user decision
-     December 7: "a TODO for another day"; not active work).
+     December 7: "a TODO for another day"; not active work). Decided
+     December 7 (WFP2.L1 G7): retire the pilot; removal is implementation
+     work and the future execution plan starts clean.
    *X_Pose retirement done December 7 (user selections below):* the 20
    drakn-bound and elder-dragon `<hero>-x-pose` cards moved to
    `1_Alpha/1_Prime/<hero>-alpha-prime` with stage `alpha`; their prompts are
@@ -571,8 +803,16 @@ migration event with legacy compatibility.
      into Drakn Sisters and Drakness): each 229 updated, 265 new, 2 staged
      held back; backups in `workflows/.sync/backup`. Re-preview: Drakn
      Sisters 494 aligned; Drakness (legacy full-replace layout) 494
-     byte-identical to the repository. Old-named workflows remain installed
-     until a separate cleanup; manual ComfyUI spot checks are the user's.
+     byte-identical to the repository. Old-named workflows remained installed
+     until the December 7 cleanup recorded below.
+     Follow-up December 7: the user approved deployment and cleanup previews
+     for all five active workspaces. Deploys completed; tidy moved 30 files in
+     Sovereign Females and 407 in Drakn Sisters, with zero remaining moves.
+     Orphan cleanup moved 6,614 old-named workflows to backup across all five
+     workspaces. Status reports current generated workflows aligned. The
+     user manually accepted WFP0 source-move/placement/prefix behavior after a
+     duplicate Drakness path was backed up and removed; its receipt and tidy
+     preview were verified. No renders were run.
    - [x] WFP3.P1 Two separate paths (selected December 7): placement
      (workspace `.json`, repo shot/candidate/final copies, final images)
      uses source folders through `comfy_workflows.source_of`; only the render
@@ -585,10 +825,13 @@ migration event with legacy compatibility.
      keeps the family folder; every other workflow uses all its words after
      the shared start. A repository-wide check finds 0 shared render folders;
      1,187 workflow prefixes changed (prompts and placement unchanged).
-   - [ ] WFP3.C1 Reassess `_candidates`/`_final` (finals) and the remaining
+   - [x] WFP3.C1 Reassess `_candidates`/`_final` (finals) and the remaining
      process consumers with the user: keep, simplify, or retire for now and
      revisit. They were adapted to source placement without redesign; do not
-     add patch-work to keep a legacy piece alive.
+     add patch-work to keep a legacy piece alive. Reviewed as groups G1-G4 of
+     [WFP2.L1](#wfp2l1-launcher-and-consumer-simplification-review-december-7).
+     Decided December 7: retire finals entirely; keep protected
+     shots/curated/test; removal itself is implementation work.
 5. **Order:** naming function and tests -> generators/consumers -> validator
    and schema -> source renames/link rewrites/`output` removal -> regenerate
    and remove obsolete generated outputs. Run `bin\check.cmd` and targeted
@@ -936,3 +1179,61 @@ not an authority to reset Git history or delete protected workspace content.
 ```text
 If we have to do a reset as we do the naming, I am ok if we lose some history of items.  I want to define a new path forward and new standard and if that means losing things in order to keep things streamlined and simple that's fine - interms of what is in git and we can clean-up and remove.  What I want is to ensure that we align on the path that however we rename the .json files it drives things forward.  So, if we need to rename more .json files to align to what we want and lose history, again - that's fine.  The point is that once we establish a new standard, then we'll worry about future state.  So, if the standard is missing something major we deal with it.  Nothing has actually been published or is production workflows - it's all still in ideation phase, so again.  I don't want to overcomplicate things and try to keep all the history - that's how it became the tangled web it is today.
 ```
+
+### December 7 nested source folder decision - verbatim
+
+Coverage: WFP2 content-reference audit scope and WFP3/WFP4 nested-folder
+contract and validation gate.
+
+````text
+reference_scope=full-content-closure, notes=As we do this, ensure that any actions take are working towards simplification aspects we are driving at and don't try to band-aid or patch something that might need discussion as you find anything that sticks out. Please proceed.
+
+folder_rule=required-prefix-extra-subdirs, notes=As long as this is truly in alignment with all the source-driven workflow and the direction, then yes, that's the right call on how to handle it so that we don't reject things that are actually working as designed now and we don't have other manual mappings being put in place that end-up stale if we move a .json file around and it results in changes to the paths.
+````
+
+### December 7 launcher and consumer review request - verbatim chat
+
+Coverage: WFP2.L1 review table and decision groups G1-G8; deferred
+execution-automation plan recorded under WFP2.L1.
+
+````text
+It seems like we also had some plans to retire various consumers and address issues - I guess that's the question on whether or not that was part of the audit or if we skipped over that as we might not have written down all of what we had found in the prior scans of the code base as a whole and looking for things to retire to simplify the code and all sorts of .cmd files that are no longer necessary.  Is that still part of the plan?
+
+Let's get that review part of WFP2 and do the deep analysis, write it all down so we can decide what to do - you can make prelim recommendations and we can work through things one at a time or in small groups, just so we focus on the simplification, retirement of legacy items and cleaning up the process end-to-end.  Eventually, I want to write up a brand new plan for working on the automatic execution of workflows (but I want to treat that as separate from generation) because some files are focused on executing the comfyui workflows - not just generating and deploying.
+````
+
+### December 7 WFP2.L1 G1 launcher answers - verbatim form
+
+Coverage: WFP2.L1 G1 selections; WFP5 no-argument incremental `refresh`
+requirement.
+
+<!-- markdownlint-disable MD013 -->
+````text
+refresh_fold=Fold into one and I want to keep things simple also - so if we just run a launcher without parameters that it defaults to what we want.  If there are some simple launchers that can sit on top of the primary launcher with a default set of presets for simple things that's fine as well - the entire point is to keep things simple so a human like myself isn't confused on what to run.  Make sense?, make_update=retire-update, deploy_forwarders=retire, reconcile_fold=fold, status_fold=fold, fork=keep, notes=Ultimately the goal is to simplify working with generated workflows and in an ideal world - it's intelligent enough that if I just make an update to a single .json file and run a simple command across - it would only do what is necessary across all workspaces.  Meaning, I just have one simple launcher that does everything and would stop if there are conflicts or issues - but a simple and standard set of defaults that covers all active workspaces.  If I want to run sub-sets and such, those would be optional things I provide and you and I can leverage together, but if I run it manually in a terminal window - I need it simple.
+````
+
+<!-- markdownlint-enable MD013 -->
+
+### December 7 WFP2.L1 G2/G3 capture and finals answers - verbatim form
+
+Coverage: WFP2.L1 G2 and G3 selections; WFP3.C1 decision.
+
+````text
+pull_forwarders=I may still work on zz_ items as we work through things and want them pulled back, so as long as there is a simple way to do that - I am fine with retiring things we are not using any more and if we need something for that piece we can bring back later.  , protected_stores=keep, finals_sort=retire, finals_execution=retire-all, notes=Again - our goal is simplification in all the complexity that was added over time.  The fact hwe have a very large comfyui source file is an indicator that we might not have things as simple as we would like - so, if there ends up being code within that we can retire that's a first solid step.    We're basically cleaning-house at this point to get to a solid baseline for what we actually need, run and use on a daily basis.
+````
+
+### December 7 WFP2.L1 G4/G5 inputs, migrations and scaffolder answers - verbatim form
+
+Coverage: WFP2.L1 G4 and G5 selections.
+
+````text
+inputs_denoise_sync=retire, migrations=retire, notes=Love the simplification and retirement!  As always, when we're doing the work - take a step back and ensure what we're doing will re-align to the goals and we can continue the simplification efforts, but not make things more difficult for a human to use in the long run.  It's a balance of when to have present launchers vs. a single launcher that then requires a human to remember all the arguments.  So it's a fine balance we might need.  But scaling back and adding things incrementally when we need them - is probably best to get things cleaned up., scaffolders=keep
+````
+
+### December 7 WFP2.L1 G6-G8 answers - verbatim form
+
+Coverage: WFP2.L1 G6, G7 (WFP3.R1) and G8 selections.
+
+````text
+audit_forwarders=retire, config_keys=remove-dead-verify-rest, notes=, reference_modules=retire
+````

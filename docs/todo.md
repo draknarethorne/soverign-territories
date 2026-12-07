@@ -7,13 +7,12 @@
 
 ## Open work, by priority
 
-### Either of us (4)
+### Either of us (3)
 
 **P1 (blocks other work, or cheap and valuable)**
 
 - [ ] RA2d Establish leakage-safe evaluation groups and agree numeric recovery/false-merge/reference-contamination/churn bounds before choosing or enabling a new member rule. Owns this evaluation/acceptance portion transferred from ... ([priority reset](plans/2026-11-05-priority-reset.md))
 - [ ] IU10 Reviewing grouping rules from universe evidence, using delegated recommendations within the selected design and retaining user-only decisions and acceptance gates. ([priority reset](plans/2026-11-05-priority-reset.md))
-- [ ] WFP0 Organize animation source assemblies before the unified pipeline implementation. Inventory every source, its intended phase/family, current outputs, explicit references, scaffold/test consumers and case-insensitive ... ([source driven art pipeline](plans/2026-12-03-source-driven-art-pipeline.md))
 
 **P2 (normal)**
 
@@ -61,7 +60,7 @@ Open tasks remain in their owning plans; holding is not completion. Use [Now / n
 | [2026-11-05-priority-reset.md](plans/2026-11-05-priority-reset.md) | active | 23 |
 | [2026-11-09-likeness-process-reassessment.md](plans/2026-11-09-likeness-process-reassessment.md) | holding | 6 |
 | [2026-11-22-identity-universe-sandbox.md](plans/2026-11-22-identity-universe-sandbox.md) | holding | 4 |
-| [2026-12-03-source-driven-art-pipeline.md](plans/2026-12-03-source-driven-art-pipeline.md) | active | 11 |
+| [2026-12-03-source-driven-art-pipeline.md](plans/2026-12-03-source-driven-art-pipeline.md) | active | 10 |
 
 </details>
 

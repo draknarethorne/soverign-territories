@@ -1,27 +1,33 @@
 # Project Status
 
-**Updated:** 2026-12-06 · This is the one working document: where the project is, what has
+**Updated:** 2026-12-07 · This is the one working document: where the project is, what has
 been decided, what is open, and what is next. Rules live in the canonical docs listed in
 [README.md](README.md); this file only tracks state and decisions.
 
 ## Current checkpoint
 
-**Dec 6 workflow design review:** WFP1 is closed by the user's design approval.
-The [selected design](design/art-workflow-generation.md#selected-decisions-december-6-2026)
-and [sample representation](design/art-workflow-generation-examples.md)
-record source-derived placement, canonical engine-qualified workflow names,
-engine-neutral prompts, a separately reviewed flat-prompt migration,
-simple stable-ID references and exact generated-scope cleanup. No manual
-placement/legacy-name mapping is selected. WFP0 human acceptance and WFP2
-residual read-only inventory remain open; WFP3 is proposed, not authorized
-to implement. The user's latest clarification accepts a clean-slate repository
-naming/storage cutover and extra source renames in principle; preserving
-historical naming continuity must not complicate the new standard.
-Exact cutover/removal scope remains reviewed, with authored content and
-protected workspace files separate from expendable naming history.
-No generation, schema changes, migration, workspace writes,
-renders or commit/push occurred. Evidence and gates live in the
-[workflow plan](plans/2026-12-03-source-driven-art-pipeline.md#december-6-wfp1-closeout-and-wfp2-inventory).
+**Dec 7 workflow acceptance and workspace reconciliation:** WFP1 remains closed
+by the user's design approval, and WFP0 source-move/placement/prefix behavior
+has now been manually reviewed and accepted. All five active workspaces have
+their current generated workflows aligned, and old-named generated copies were
+moved to backups after previews. The review found and resolved one duplicate
+Drakness workflow path; its differing copy is preserved in a verified
+workspace-local backup. WFP2 remains open because status can hide duplicate same-named paths, in
+addition to its documented residual read-only inventory. A no-write loader
+pass resolved all 2,631 reusable art pieces, 8,916 art-card token sets and
+956 animation dependency graphs with no resolution failures. The data
+validator still reports eight exact-folder mismatches for the user-moved
+Drakness sources; the selected required-prefix/extra-subdirectory rule is
+recorded for WFP3/WFP4, not implemented.
+A launcher and consumer simplification review (WFP2.L1) is now decided: one
+no-argument incremental `refresh`, deploy-owned reconciliation, and
+retirement of finals, the reference render pilot, inputs/denoise/sync-inputs,
+completed migrations and forwarder launchers. Nothing has been removed yet;
+removals (WFP2.L2) need implementation approval. ComfyUI execution
+automation is deferred to a future separate plan that starts clean.
+No renders or WFP3 implementation were authorized. The user's clean-slate
+naming/storage direction remains unchanged. Evidence and remaining gates live
+in the [workflow plan](plans/2026-12-03-source-driven-art-pipeline.md#december-6-wfp1-closeout-and-wfp2-inventory).
 
 **Dec 4 likeness direction:** The
 [likeness future state](design/likeness-processing-future-state.md) is the
