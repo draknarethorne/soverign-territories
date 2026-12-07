@@ -806,7 +806,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
 
     def test_selected_reference_components_replace_independently(self):
         root = pathlib.Path(__file__).resolve().parents[2]
-        source = root / "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime.json"
+        source = root / "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime-audition.json"
         card = json.loads(source.read_text(encoding="utf-8"))
         sections = (("camera", "Camera"), ("hair_policy", "Hair"),
                     ("makeup", "Makeup"), ("gaze", "Gaze"), ("eye_detail", "Eyes"),
@@ -1025,7 +1025,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
 
     def test_alpha_can_repeat_a_selected_face_anchor(self):
         root = pathlib.Path(__file__).resolve().parents[2]
-        source = root / "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime.json"
+        source = root / "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime-audition.json"
         card = json.loads(source.read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
             path = pathlib.Path(tmp) / "variant.json"
@@ -1048,7 +1048,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
     def test_alpha_pose_choices_and_crouch_do_not_force_standing_or_flat_feet(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         sources = (
-            "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime.json",
+            "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime-audition.json",
             "data/art/_sets/sovereign-females/female/1_Alpha/3_Footwear/barefoot/female-alpha-barefoot.json",
             "data/art/_sets/sovereign-females/female/1_Alpha/2_Bare/neutral/female-alpha-bare-neutral.json",
         )
@@ -1089,7 +1089,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
             ("sovereign-females", "data/art/_sets/sovereign-females/female/1_Alpha/2_Bare/female-alpha-bare-figure.json"),
             ("sovereign-males", "data/art/_sets/sovereign-males/male/1_Alpha/2_Bare/male-alpha-bare-figure.json"),
             ("angel-primes", "data/art/_sets/angel-primes/female/angelica/1_Alpha/2_Bare/preserve/angelica-alpha-bare-preserve.json"),
-            ("sovereign-females", "data/art/_sets/sovereign-females/female/1_Alpha/3_Footwear/barefoot/female-alpha-barefoot-prime-input-audition.json"),
+            ("sovereign-females", "data/art/_sets/sovereign-females/female/1_Alpha/3_Footwear/barefoot/female-alpha-barefoot-prime-audition.json"),
             ("angel-primes", "data/art/_sets/angel-primes/female/angelica/1_Alpha/4_Outfits/celestial/suit/angelica-alpha-outfit-celestial-suit.json"),
         )
         for group, source_name in sources:
@@ -2057,7 +2057,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         folder = root / "data/art/_sets/sovereign-females/female/1_Alpha"
         cards = [path for path in folder.rglob("*.json")
                  if json.loads(path.read_text(encoding="utf-8"))["template"].endswith("/alpha-reference-human.txt")]
-        self.assertIn(folder / "1_Prime/female-alpha-prime.json", cards)
+        self.assertIn(folder / "1_Prime/female-alpha-prime-audition.json", cards)
         self.assertIn(folder / "2_Bare/female-alpha-bare-covered-figure-audition.json", cards)
         for card in cards:
             with self.subTest(card=card.name), \
@@ -2159,7 +2159,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
 
     def test_female_prime_renders_required_sections_and_configured_identity(self):
         root = pathlib.Path(__file__).resolve().parents[2]
-        path = pathlib.Path("data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime.json")
+        path = pathlib.Path("data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime-audition.json")
         card = json.loads((root / path).read_text(encoding="utf-8"))
         identity = gp.load_identity(card["heroArt"])
         identity["art"]["palette"]["hairColor"] = "IDENTITY_HAIR"
@@ -2777,7 +2777,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
 
     def test_alpha_can_select_bust_detail_without_replacing_body_or_outfit(self):
         root = pathlib.Path(__file__).resolve().parents[2]
-        source = root / "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime.json"
+        source = root / "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime-audition.json"
         card = json.loads(source.read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
             path = pathlib.Path(tmp) / "card.json"
@@ -2803,7 +2803,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
 
     def test_selected_bust_detail_negatives_follow_the_component(self):
         root = pathlib.Path(__file__).resolve().parents[2]
-        source = root / "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime.json"
+        source = root / "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime-audition.json"
         card = json.loads(source.read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
             path = pathlib.Path(tmp) / "card.json"
@@ -2890,7 +2890,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         root = pathlib.Path(__file__).resolve().parents[2]
         sources = (
             root / "data/art/_sets/sovereign-females/female/0_Edit/full/female-edit-full.json",
-            root / "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime.json",
+            root / "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime-audition.json",
         )
         with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
             path = pathlib.Path(tmp) / "card.json"
@@ -2959,7 +2959,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
 
     def test_alpha_can_select_expression_independently_of_gaze(self):
         root = pathlib.Path(__file__).resolve().parents[2]
-        source = root / "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime.json"
+        source = root / "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime-audition.json"
         card = json.loads(source.read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
             path = pathlib.Path(tmp) / "card.json"
@@ -3245,7 +3245,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         root = pathlib.Path(__file__).resolve().parents[2]
         sources = (
             "data/art/_sets/sovereign-females/female/0_Edit/background/female-edit-background-basic.json",
-            "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime.json",
+            "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime-audition.json",
         )
         gestures = (
             ("jaw-framing", "framing it without obscuring the face"),
@@ -3278,7 +3278,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         root = pathlib.Path(__file__).resolve().parents[2]
         folder = pathlib.Path("data/art/_sets/sovereign-females/female/1_Alpha/3_Footwear")
         for variant in ("barefoot", "heels"):
-            path = folder / variant / f"female-alpha-{variant}-prime-input-audition.json"
+            path = folder / variant / f"female-alpha-{variant}-prime-audition.json"
             with self.subTest(variant=variant), \
                  mock.patch.object(gp, "ROOT", root), \
                  mock.patch.object(pathlib.Path, "mkdir"), \
@@ -3301,7 +3301,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         root = pathlib.Path(__file__).resolve().parents[2]
         sources = (
             "data/art/_sets/sovereign-females/female/0_Edit/background/female-edit-background-basic.json",
-            "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime.json",
+            "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime-audition.json",
         )
         details = ("neck-long-elegant", "collarbones-defined",
                    "shoulders-gently-sloped", "collarbones-angular")
@@ -3327,7 +3327,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
 
     def test_selected_neck_detail_can_supply_negative_terms(self):
         root = pathlib.Path(__file__).resolve().parents[2]
-        source = root / "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime.json"
+        source = root / "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime-audition.json"
         card = json.loads(source.read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
             path = pathlib.Path(tmp) / "card.json"
@@ -3420,7 +3420,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
 
     def test_selected_gesture_can_supply_negative_terms(self):
         root = pathlib.Path(__file__).resolve().parents[2]
-        source = root / "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime.json"
+        source = root / "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime-audition.json"
         card = json.loads(source.read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
             path = pathlib.Path(tmp) / "card.json"
@@ -4031,7 +4031,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
     def test_source_inspired_alpha_auditions_render_hair_camera_and_eyes(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         base = pathlib.Path("data/art/_sets/sovereign-females/female/1_Alpha")
-        paths = [base / "1_Prime/female-alpha-prime.json"]
+        paths = [base / "1_Prime/female-alpha-prime-audition.json"]
         paths.extend(female_outfit_card(name) for name in (
             "source-apose", "source-three-quarter", "gown", "gown-source-fabric-and-colors",
             "halter", "halter-source-fabric-and-colors", "silk", "two-piece-source-fabric-and-colors",

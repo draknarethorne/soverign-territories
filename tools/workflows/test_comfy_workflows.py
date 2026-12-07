@@ -934,7 +934,7 @@ class FirstShotTests(unittest.TestCase):
             name = f"Female_Qwen_Alpha_3_{variant}_Prime_Audition"
             item = indexed[name]
             with self.subTest(workflow=name):
-                card_path = cw.ROOT / "data/art/_sets/sovereign-females/female/1_Alpha/3_Footwear" / variant.lower() / f"female-alpha-{variant.lower()}-prime-input-audition.json"
+                card_path = cw.ROOT / "data/art/_sets/sovereign-females/female/1_Alpha/3_Footwear" / variant.lower() / f"female-alpha-{variant.lower()}-prime-audition.json"
                 card = json.loads(card_path.read_text(encoding="utf-8"))
                 self.assertEqual(cw.art_layout.family(card, "sovereign-females"), ["footwear", variant.lower()])
                 self.assertEqual(item["family"], ["footwear", variant.lower()])

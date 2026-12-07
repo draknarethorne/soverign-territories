@@ -781,8 +781,8 @@ render, or just the metallic bikini A-pose), and the pass adds only the scene, a
 her dragon companion (the companion line is optional in the template). To use a pre-styled image with a complete scene
 instead, set `"hairFrom": "incoming"` on the card so hair comes from the image, not the hero description.
 
-**Scene naming, uniform for every scene card** (validator-enforced): file name = artId = `<hero>-scene-<name>.json`
-(`<hero>` is the first word of the hero's folder, e.g. `corin-scene-signature` for `corin-tidewalker`), and the output is
+**Scene naming, uniform for every scene card** (validator-enforced): file name = artId = `<hero-folder>-scene-<name>.json`
+(the full hero folder, e.g. `corin-tidewalker-scene-signature`), and the output is
 `prompts/<group>/<Hero>/5_Scenes/<family>/<Hero>_Scene_<Name>.txt`. Staged scenes insert `staged` after `scene`
 (`drakness-scene-staged-enchanted-evening` -> `Drakness_Scene_Staged_EnchantedEvening.txt`).
 

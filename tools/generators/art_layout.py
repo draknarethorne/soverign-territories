@@ -206,8 +206,8 @@ def family(card, group, root=None):
                 break
         # First-shot base variants retain their photo input even under 2_Bare.
         if art_id.endswith(("-alpha-barefoot", "-alpha-heels",
-                            "-alpha-barefoot-prime-input-audition", "-alpha-heels-prime-input-audition",
-                            "-alpha-barefoot-prime-input", "-alpha-heels-prime-input")):
+                            "-alpha-barefoot-prime-audition", "-alpha-heels-prime-audition",
+                            "-alpha-barefoot-prime", "-alpha-heels-prime")):
             return ["footwear", "barefoot" if "-alpha-barefoot" in art_id else "heels"]
         if "-alpha-prime-ordered" in art_id:
             return ["prime", "ordered"]

@@ -60,13 +60,18 @@ and zero duplicate source stems across both trees.
    in lowercase kebab case. `artId`/`animId` must equal the stem, as today.
    No separate stable ID, alias or registry. A stem not starting with its
    hero-folder slug is invalid; short-prefix and category exceptions are not
-   allowed. One-time renames cover 210 files:
+   allowed. One-time renames (done December 6) covered 235 files:
    - 50 Drakn Bound: `zephyr-x-pose` -> `zephyr-galeheart-x-pose`.
-   - 160 Sovereign Dawn cards: `worker-carpenter-card` -> `workers-card-carpenter`.
+   - 174 Sovereign Dawn cards, including 14 equipment cards that already
+     parsed with the old word order: `worker-carpenter-card` ->
+     `workers-card-carpenter`. Multi-word card names follow rule 3, so
+     `units-card-coral-longbowman` -> `Units_Card_Coral_Longbowman`
+     (formerly `Units_Card_CoralLongbowman`).
    - `sovereign-females\female\1_Alpha\1_Prime\female-alpha-prime.json`
      -> `female-alpha-prime-audition.json`. This avoids colliding with the
      retained reference prompt `Female_Alpha_1_Prime.txt` and keeps its
      current generated name.
+   - 10 footwear sources: `-prime-input-` -> `-prime-`.
    Videos use `<slug>-video-<words>`.
 2. **Hero.** Capitalize each hyphen word of the hero-folder slug and join:
    `drakness` -> `Drakness`; `sovereign-territories` -> `SovereignTerritories`;

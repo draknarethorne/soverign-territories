@@ -290,8 +290,8 @@ def check_art_cards(report):
             hero = pathlib.PurePosixPath(d.get("output", "")).name
             if f.stem != d["artId"]:
                 report.error(where, f"scene file name must equal its artId ({d['artId']}.json)")
-            if not (d["artId"].startswith(slug.split("-")[0] + "-") and "-scene-" in d["artId"]):
-                report.error(where, f"scene artId must look like '<hero>-scene-<name>' (got {d['artId']})")
+            if not (d["artId"].startswith(slug + "-") and "-scene-" in d["artId"]):
+                report.error(where, f"scene artId must look like '<hero-folder>-scene-<name>' (got {d['artId']})")
             if not re.fullmatch(r"[A-Z][A-Za-z]*_Scene_(Staged_)?[A-Za-z0-9_]+\.txt", hero):
                 report.error(where, f"scene output name must look like '<Hero>_Scene_<Name>.txt' (got {hero})")
             is_staged_tpl = pathlib.PurePosixPath(d["template"]).name.startswith("scene-staged-")

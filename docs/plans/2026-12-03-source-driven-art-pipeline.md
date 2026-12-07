@@ -426,7 +426,7 @@ now resolves each, with
 
 | Gap | Standard resolution |
 | --- | --- |
-| 210 stems not starting with their folder slug | Rename once: 50 Drakn Bound (`zephyr-` -> `zephyr-galeheart-`), 160 Sovereign Dawn cards (`worker-carpenter-card` -> `workers-card-carpenter`); plus `female-alpha-prime` -> `-audition` (reference prompt collision). |
+| 210 stems not starting with their folder slug | Rename once: 50 Drakn Bound (`zephyr-` -> `zephyr-galeheart-`), 160 Sovereign Dawn cards (`worker-carpenter-card` -> `workers-card-carpenter`); plus `female-alpha-prime` -> `-audition` (reference prompt collision). Done December 6 as 235 renames; see step 2a. |
 | Names dropping phase numbers break predicates | Keep the numbered sub-phase in names (`Angelica_Alpha_1_Prime`); 3,570 art names unchanged, zero collisions across 8,916 art and 956 animation sources. |
 | Name-predicate semantics | First shot, FireRed face lock and input role come from source folders; 42 `inputRoleOverrides` become a source `input` field. |
 | Engine availability | Configured per phase (FireRed: `1_Alpha`, `5_Scenes`, `6_Finish` final, `brand`, `card`); no file-existence eligibility, no per-name map. |
@@ -483,6 +483,16 @@ migration event with legacy compatibility.
    `test_comfy_workflows` (124) pass. A read-only scan parsed every source
    except the 210 scheduled renames, with zero prompt-name collisions.
    Consumers are not yet switched (step 2).
+   *Step 2a (source renames) done December 6:* 235 `git mv` renames (50
+   Drakn Bound, 174 Sovereign Dawn cards including 14 equipment cards, the
+   female prime audition and 10 footwear `-prime-input-` stems) with
+   `artId`, `poseSource`, `source.artCard` and note paths rewritten. Every
+   art and animation source now parses. `output` fields are unchanged until
+   generators switch; `art_layout`'s footwear suffix list and the
+   validator's scene-prefix check now use the full hero-folder slug.
+   `bin\check.cmd` and the affected generator, validator, workflow and
+   likeness suites pass. Open: the first-shot scaffolder still emits
+   `<slug>-alpha-prime.json`, which would recreate the female collision.
 5. **Order:** naming function and tests -> generators/consumers -> validator
    and schema -> source renames/link rewrites/`output` removal -> regenerate
    and remove obsolete generated outputs. Run `bin\check.cmd` and targeted
