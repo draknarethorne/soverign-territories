@@ -57,6 +57,7 @@ import shutil
 import stat
 import struct
 import sys
+import time
 import uuid
 
 from jsonschema import Draft7Validator
@@ -1427,6 +1428,9 @@ def cmd_status(args):
             if name in tst:
                 rows["test" if same_workflow(tst[name][2], inst[name]) else "test-changed"].append(name)
                 continue
+            if is_hand_made(cfg, ws, inst[name], args.root):
+                rows["hand-made"].append(name)
+                continue
             rows["legacy" if info.get("legacy") else "install-only"].append(name)
         for name in selected(cfg, ws, args, cur, home_only=True):
             if name not in inst:
@@ -1440,10 +1444,10 @@ def cmd_status(args):
         for key, (g, p) in store.items():
             if key not in have and is_home(cfg, ws, g, key[0], None) and not (args.hero and key[0].lower() != args.hero.lower()):
                 rows["shots-missing"].append(key[1])
-        counts = ", ".join(f"{len(rows[k])} {k}" for k in ("aligned", "stale", "missing", "install-only", "published", "unrouted", "curated", "curated-changed", "curated-missing", "test", "test-changed", "shots", "shots-new", "shots-changed", "shots-missing", "staged", "legacy", "unreadable") if rows[k] or k in ("aligned", "stale", "missing", "install-only"))
+        counts = ", ".join(f"{len(rows[k])} {k}" for k in ("aligned", "stale", "missing", "install-only", "published", "unrouted", "curated", "curated-changed", "curated-missing", "test", "test-changed", "shots", "shots-new", "shots-changed", "shots-missing", "staged", "legacy", "hand-made", "unreadable") if rows[k] or k in ("aligned", "stale", "missing", "install-only"))
         print(f"{ws} [{info['status']}]: {counts}")
         finals_status(cfg, ws, args, brief=True)
-        hints = {"stale": "deploy", "missing": "deploy", "install-only": "pull: keeps it as a curated workflow", "curated-changed": "pull: captures your edits",
+        hints = {"stale": "deploy", "missing": "deploy", "install-only": "no repo workflow has this name any more; cleanup --orphans --match ... moves it to backup (pull only to keep it as curated)", "curated-changed": "pull: captures your edits",
                  "published": "a temporary copy of a set whose home is elsewhere; cleanup -w removes it when you are done",
                  "unrouted": "this workspace is neither home for it nor accepts it; cleanup -w moves plain copies to backup once their home workspace holds them, hand-made zz_ ones stay",
                  "curated-missing": "deploy --include curated", "test-changed": "pull: captures your edits", "legacy": "old hand-made, no generated prompt",
@@ -1504,7 +1508,19 @@ def record_backup_receipt(cfg, stamp, src, destination, backup_root=None, sha256
         staged_receipt.write_text(
             json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8"
         )
-        os.replace(staged_receipt, receipt_path)
+        replace_with_retry(staged_receipt, receipt_path)
+
+
+def replace_with_retry(src, dst, attempts=8, delay=0.05):
+    # Windows denies replacing a file another process (scanner/indexer) briefly holds open.
+    for attempt in range(attempts):
+        try:
+            os.replace(src, dst)
+            return
+        except PermissionError:
+            if attempt == attempts - 1:
+                raise
+            time.sleep(delay * 2 ** attempt)
 
 
 def backup(cfg, stamp, ws, name, src):

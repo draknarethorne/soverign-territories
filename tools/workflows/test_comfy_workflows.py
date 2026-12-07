@@ -1148,6 +1148,28 @@ class HandMadeGuardTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "hash mismatch"):
                 w.run("backup-check", "A-Home", run)
 
+    def test_receipt_replace_retries_a_briefly_locked_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src, dst = pathlib.Path(tmp) / "a", pathlib.Path(tmp) / "b"
+            src.write_text("new", encoding="utf-8")
+            real = os.replace
+            calls = []
+
+            def flaky(a, b):
+                calls.append(a)
+                if len(calls) == 1:
+                    raise PermissionError("locked")
+                real(a, b)
+
+            with mock.patch.object(cw.os, "replace", side_effect=flaky), mock.patch.object(cw.time, "sleep"):
+                cw.replace_with_retry(src, dst)
+            self.assertEqual(dst.read_text(encoding="utf-8"), "new")
+            self.assertEqual(len(calls), 2)
+            with mock.patch.object(cw.os, "replace", side_effect=PermissionError("locked")), \
+                    mock.patch.object(cw.time, "sleep"):
+                with self.assertRaises(PermissionError):
+                    cw.replace_with_retry(dst, src, attempts=3)
+
     def test_workspace_backup_receipt_failure_leaves_workflow_untouched(self):
         with World() as w:
             name = "Alice_Qwen_Scene_One.json"
@@ -1332,6 +1354,16 @@ class SavedShotTests(unittest.TestCase):
             self.assertEqual([(e["kind"], e["loose"]) for e in entries], [("candidate", True)])
             out, _ = w.run("status", "-w", "A-Home")
             self.assertIn("0 install-only", out)
+
+    def test_status_counts_zz_folder_saves_as_hand_made_not_install_only(self):
+        with World() as w:
+            w.master("Alice_Qwen_Scene_One.json")
+            w.put("A-Home", "scene/Alice_Qwen_Scene_One.json")
+            w.put("A-Home", "zz_Snaps/Alice_Qwen_Old_Shot_00038_.json")
+            w.put("A-Home", "scene/Alice_Qwen_Old_Name.json")
+            out, _ = w.run("status", "-w", "A-Home")
+            self.assertIn("1 install-only", out)
+            self.assertIn("1 hand-made", out)
 
     def test_pull_keeps_the_save_in_the_repo_as_a_candidate_and_leaves_the_workspace_copy(self):
         with World() as w, mock.patch.object(cw, "CANDIDATES", w.repo / "_candidates"), mock.patch.object(cw, "FINALS", w.repo / "_final"), mock.patch.object(cw, "ROOT", w.tmp):
