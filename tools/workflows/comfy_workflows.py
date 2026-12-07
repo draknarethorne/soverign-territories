@@ -72,6 +72,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import finals  # noqa: E402  (candidates and finals: tolerant name parsing and slots)
 WF = ROOT / "workflows"
 PROMPTS = ROOT / "prompts"
+SOURCES = ROOT  # the root holding data/art/_sets and data/animation/_sets; prompt_index names every workflow from it
 CFG_PATH = WF / "workspaces.json"
 CFG_SCHEMA_PATH = WF / "workspaces.schema.json"
 CURATED = WF / "_curated"
@@ -1041,7 +1042,7 @@ def engine_prompt(cfg, item, pos):
     head in the photo is turned; it can pull the Environment up beside the fidelity paragraph and tell the model to replace the studio backdrop (envFirst), and adds a magic-effects instruction (fx)
     on the scenes listed in fxScenes."""
     fr = cfg.get("engines", {}).get("firered", {})
-    if item.get("engine") == "firered" and fr.get("primeFace") and item.get("stage") == "alpha" and "_Alpha_1_Prime" in item.get("stem", ""):
+    if item.get("engine") == "firered" and fr.get("primeFace") and is_prime(item):
         path = ROOT / fr["primeFace"]
         if path not in _FACE_LOCK:
             _FACE_LOCK[path] = path.read_text(encoding="utf-8").strip()
@@ -1063,19 +1064,15 @@ def engine_prompt(cfg, item, pos):
     return pos
 
 
-FIRST_SHOT_PHOTO_STEMS = ("_Alpha_2_BareBase", "_Alpha_2_BareNeutral")
-PHOTO_STEMS = ("_Alpha_1_Prime", "_Alpha_1_Prime_Audition") + FIRST_SHOT_PHOTO_STEMS
+def is_prime(item):
+    """A source in 1_Alpha/1_Prime: the Prime and its pose variants."""
+    return item["stage"] == "alpha" and list(item["dirs"][:2]) == ["1_Alpha", "1_Prime"]
 
 
 def takes_photo(item):
-    """True for a first shot, including the original-photo base variants in 2_Bare."""
-    if item["stage"] != "alpha":
-        return False
-    stem = item["stem"]
-    original = re.sub(r"_(?:Studio_(?:APose|ThreeQuarter)|Pose(?:A|3Q|Relaxed)|A|AR|3QR|3QG|Crouch)$", "", stem)
-    if original != stem and re.search(r"_Alpha_1_Prime(?:_|$)", original):
-        return True
-    return original.endswith(PHOTO_STEMS)
+    """A first shot, decided by its folder: 1_Alpha/1_Prime, or the original-photo base and neutral variants in 1_Alpha/2_Bare."""
+    dirs = list(item["dirs"])
+    return is_prime(item) or (item["stage"] == "alpha" and dirs[:2] == ["1_Alpha", "2_Bare"] and dirs[2:3] in (["base"], ["neutral"]))
 
 
 flow_suffix = source_naming.flow_suffix
@@ -1089,28 +1086,28 @@ def flow_photo(cfg, flow, hero):
 _add_output_subsections = source_naming.add_output_subsections
 
 
-def prompt_index(cfg, engine="qwen"):
-    out = []
+def source_prompts():
+    """{SourceName: prompt file} for every source under SOURCES, plus each retained reference prompt under its virtual source."""
+    out = {name: PROMPTS.joinpath(*pathlib.PurePosixPath(name.prompt_path).parts[1:]) for name in source_naming.scan(SOURCES).values()}
     reference_root = PROMPTS.joinpath(*pathlib.PurePosixPath(reference_prompt_bindings.PROMPT_ROOT).parts[1:])
-    reference_only = {reference_root.joinpath(*pathlib.PurePosixPath(path).parts)
-                      for path in reference_prompt_bindings.SHARED_PROMPTS.values()}
-    for p in sorted(PROMPTS.glob("**/*.txt")):
-        rel = p.relative_to(PROMPTS)
-        if p in reference_only or "_archive" in rel.parts or len(rel.parts) < 4 or rel.parts[0] in cfg.get("skipGroups", []):
+    for source, prompt in reference_prompt_bindings.RETAINED_SOURCES.items():
+        out[source_naming.parse(source)] = reference_root.joinpath(*pathlib.PurePosixPath(prompt).parts)
+    return out
+
+
+def prompt_index(cfg, engine="qwen"):
+    """One item per workflow an engine builds: every source whose generated prompt exists, named and placed by source_naming."""
+    out = []
+    for name, path in sorted(source_prompts().items(), key=lambda kv: kv[1].as_posix()):
+        if name.group in cfg.get("skipGroups", []) or not path.is_file():
             continue
-        group, division, hero, dirs, _file = art_layout.split_under(rel.parts)
-        stagedir, family = art_layout.parse_dirs(dirs)  # prompts sit in the pipeline phase folders, which are also the output folders
+        dirs = list(name.dirs)
+        stagedir, family = art_layout.parse_dirs(dirs)
         if (stagedir == "video") != (engine == "minimax"):  # video prompts feed only the MiniMax engine
             continue
-        stem = p.stem
-        if not stem.startswith(hero + "_"):
-            continue
-        name = f"{hero}_{ENGINES[engine]}_{stem[len(hero) + 1:]}"
-        namespace = output_namespace(cfg, group, hero)
-        if division and division not in art_layout.divisions(namespace):
-            raise ValueError(f"output namespace {namespace!r} does not declare division {division!r} for {p}")
-        out.append({"path": p, "group": group, "hero": hero, "stage": stagedir, "family": family, "dirs": dirs, "stem": stem, "name": name,
-                    "prefix": "/".join([namespace] + ([division] if division else []) + [hero] + dirs + [name])})
+        workflow = name.workflow(engine)
+        out.append({"path": path, "group": name.group, "hero": name.hero, "stage": stagedir, "family": family, "dirs": dirs,
+                    "stem": name.prompt, "name": workflow, "prefix": f"{name.output_dir}/{workflow}"})
     # a flow is a second way to run the Prime: the same prompt, another incoming image (workspaces.json flows). Its workflow sits beside the normal one and carries the flow's name
     for flow in cfg.get("flows", {}):
         suffix = flow_suffix(flow)
@@ -1149,32 +1146,21 @@ def input_for(cfg, hero, stage):
     return conf or infer_input(hero) or f"{hero}_Qwen_X_Pose_00001_.png"
 
 
-def input_role(cfg, hero, stage, family, workflow=None):
+def input_role(cfg, hero, stage, family):
     """The role of a workflow's default incoming image (photo, apose or bare, from cfg inputRoles); None when the hero has no role inputs."""
     conf, roles = cfg.get("inputs", {}).get(hero), cfg.get("inputRoles", {})
-    overrides = cfg.get("inputRoleOverrides", {})
-    if workflow in overrides:
-        role = overrides[workflow]
-        selected = cfg.get("photos", {}).get(hero) if role == "photo" else conf.get(role) if isinstance(conf, dict) else None
-        if not isinstance(selected, str) or not selected.strip():
-            raise ValueError(f"inputRoleOverrides.{workflow}: no {role} input is configured for {hero}")
-        return role
     if not isinstance(conf, dict) or not roles:
         return None
-    # Legacy celestial edits use a Prime image, unlike photo-based outfits.
-    if (stage == "alpha" and family and family[:2] == ["outfits", "celestial"] and workflow
-            and any(stem in workflow for stem in ("_Alpha_2b_Celestial", "_Alpha_4_Outfits_Celestial"))):
-        return roles["alpha/bare"]
     if family and f"{stage}/{family[0]}" in roles:
         return roles[f"{stage}/{family[0]}"]  # e.g. alpha/bare
     key = stage + "/"
     return roles.get(key) if not family and key in roles else roles.get(stage, roles.get("default"))
 
 
-def default_input(cfg, hero, stage, family, workflow=None):
+def default_input(cfg, hero, stage, family):
     """The image a workflow loads by default, by role (cfg inputRoles): the original photo for the root of poses/, the barefoot A-pose for
     bare/head/motion, and the bare-skin A-pose for everything else. None when the hero has no role inputs configured (legacy behaviour)."""
-    role = input_role(cfg, hero, stage, family, workflow)
+    role = input_role(cfg, hero, stage, family)
     if role is None:
         return None
     if role == "photo":
@@ -2181,9 +2167,8 @@ def cmd_fork(args):
 
 def is_text_item(cfg, item):
     """A prompt whose family is listed under textGroups for its group is text-to-image (no incoming picture): the brand set."""
-    parts = item["path"].relative_to(PROMPTS).parts
     wanted = cfg.get("textGroups", {}).get(item["group"], [])
-    return item.get("engine") == "qwen" and (parts[2] in wanted or (len(parts) > 4 and parts[3] in wanted))
+    return item.get("engine") == "qwen" and any(folder in wanted for folder in item["dirs"][:2])
 
 
 def cmd_make(args):
@@ -2194,10 +2179,8 @@ def cmd_make(args):
         its = prompt_index(cfg, engine)
         for i in its:
             i["engine"] = engine
-        if engine == "firered" and not (args.stage or args.cls):
-            # the class list limits what --create builds; a FireRed workflow that already exists (an Alpha test card, a Final) is always refreshed
-            its = [i for i in its if class_of(i["stage"]) in cfg["engines"]["firered"].get("classes", ["scene"])
-                   or i.get("flow") or i["stem"].endswith(FIRST_SHOT_PHOTO_STEMS) or (engine_roots(cfg)["firered"] / i["group"] / i["hero"] / f"{i['name']}.json").exists()]
+        if engine == "firered":  # FireRed runs only in the phases it is configured for (engines.firered.phases: top source folders)
+            its = [i for i in its if i["dirs"][:1] and i["dirs"][0] in cfg["engines"]["firered"]["phases"]]
         its = [i for i in its if engine in cfg.get("stageEngines", {}).get(i["stage"], [engine])]  # e.g. final is FireRed only
         items += its
     if args.group:
@@ -2247,7 +2230,7 @@ def cmd_make(args):
         if it["engine"] == "firered":
             set_turbo(wf, cfg["engines"]["firered"].get("turbo", True))
         if not is_text:
-            dn = denoise_for(cfg, it["path"].read_text(encoding="utf-8"), input_role(cfg, it["hero"], it["stage"], it["family"], it["name"]))
+            dn = denoise_for(cfg, it["path"].read_text(encoding="utf-8"), input_role(cfg, it["hero"], it["stage"], it["family"]))
             if dn is not None:
                 set_denoise(wf, dn)
         if not is_text:
@@ -2259,7 +2242,7 @@ def cmd_make(args):
         video = set_video(wf, it["path"].read_text(encoding="utf-8"), cfg["engines"]["minimax"]) if it["engine"] == "minimax" else None
         wf["id"] = str(uuid.uuid4())
         ln = node_of(wf, "LoadImage")
-        want = args.input or video or (flow_photo(cfg, it["flow"], it["hero"]) if it.get("flow") else None) or default_input(cfg, it["hero"], it["stage"], it["family"], it["name"]) \
+        want = args.input or video or (flow_photo(cfg, it["flow"], it["hero"]) if it.get("flow") else None) or default_input(cfg, it["hero"], it["stage"], it["family"]) \
             or (cfg.get("photos", {}).get(it["hero"]) if is_apose else input_for(cfg, it["hero"], it["stage"]))
         if ln and want:
             ln["widgets_values"][0] = want
@@ -2384,8 +2367,7 @@ def reset_inputs(cfg, args, workspaces=None, include_repo=True):
                 or (getattr(args, "match", None) and not name_matches(args.match, name)):
             return
         flow = flows.get(name[:-5] if name.endswith(".json") else name)
-        workflow = name[:-5] if name.endswith(".json") else name
-        want = flow_photo(cfg, flow, hero) if flow else default_input(cfg, hero, stage, family, workflow)
+        want = flow_photo(cfg, flow, hero) if flow else default_input(cfg, hero, stage, family)
         wf = read_wf(p)
         ln = node_of(wf, "LoadImage") if isinstance(wf, dict) else None
         if not want or not ln:
@@ -2534,7 +2516,7 @@ def input_choices(cfg, workspaces=None, root=None, hero=None):
                 h, role = legacy.group(1), "photo"
             elif base in idx and name in repo:
                 h, stage, family = idx[base]
-                role = input_role(cfg, h, stage, family, base)
+                role = input_role(cfg, h, stage, family)
             else:
                 continue
             if not role or (hero and h.lower() != hero.lower()) or is_hand_made(cfg, ws, p, root):
@@ -2823,7 +2805,7 @@ def denoise_plan(cfg):
             it["engine"] = engine
             if is_text_item(cfg, it):
                 continue
-            role = input_role(cfg, it["hero"], it["stage"], it["family"], it["name"])
+            role = input_role(cfg, it["hero"], it["stage"], it["family"])
             dn = denoise_for(cfg, it["path"].read_text(encoding="utf-8"), role)
             if dn is not None:
                 plan[it["name"]] = (it["hero"], it["stage"], it["family"], role, dn)

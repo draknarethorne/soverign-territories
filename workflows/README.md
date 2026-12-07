@@ -573,8 +573,9 @@ All workspaces that share an output project folder (see Where files live) write 
 
 ### FireRed test engine (not in git)
 
-Scenes can also be built for FireRed to compare with Qwen, and **every 1_Alpha step (Prime, Bare, Footwear, the 2b experiments) is built for FireRed too**, for every hero in every set, so the first images can be
-compared engine against engine. The Angel Primes test sets `alpha/female` and `alpha/male` carry the **whole suite in both engines** (23 and 20 workflows each). They are generated into `workflows/.test/firered/` (ignored by
+FireRed is built for the source phases listed in `engines.firered.phases` (`1_Alpha`, `5_Scenes`, `6_Finish`,
+`brand` and `card`; `stageEngines` keeps Polish on Qwen and Final on FireRed), for every hero in every set, so images can be
+compared engine against engine. Other phases get no FireRed workflow, whether or not one exists. They are generated into `workflows/.test/firered/` (ignored by
 git), named `<Hero>_FireRed_<Stage>_<Name>.json`, from the template in `workspaces.json` under `engines`. They carry the
 positive prompt only and read the same input images as their Qwen twins (so a FireRed Bare reads the Qwen Prime, until you pick another image in ComfyUI), and they deploy next to the Qwen ones by the same
 routing. `--engine qwen|firered` limits any command to one engine. FireRed workflows default to **turbo** (`engines.firered.turbo`;
@@ -586,8 +587,6 @@ python tools/workflows/comfy_workflows.py make --group drakn-sisters --engine fi
 python tools/workflows/comfy_workflows.py deploy --hero Drakness --engine firered --dry-run
 # FireRed for every 1_Alpha step of every hero (what `setup` then deploys):
 python tools/workflows/comfy_workflows.py make --engine firered --stage alpha --create --apply
-# the whole suite of an alpha test set in FireRed (studio stages; its scenes are built by default):
-python tools/workflows/comfy_workflows.py make --engine firered --group angel-primes --hero Female --class studio --create --apply
 # FireRed versions of just the bare study and celestial steps (a regex needs a trailing $):
 python tools/workflows/comfy_workflows.py make --engine firered --group drakn-sisters --stage alpha --match "Alpha_2_Bare_(Figure|Chest)$|Alpha_2b_Celestial[A-Za-z]*$" --create --apply
 ```
@@ -657,17 +656,8 @@ Every generated workflow opens with a default incoming image, chosen by its stag
 barefoot golden A-pose (`apose`); everything else (`alpha/footwear/`, `poses/<family>/`, armor, clothing, hair, scenes, showcase) loads her bare-skin image (`bare`). A hero without role inputs keeps the older
 behaviour (the A-pose most of her workflows already read). Images are plain names, so each workspace needs the file in its own input folder.
 
-An optional `inputRoleOverrides` entry maps an exact generated workflow name
-(without `.json`) to a configured role. It applies to creation, input-choice
-tracking and reset, and denoise planning; an overridden role with no configured
-image fails instead of falling back. Supported override roles are `photo`,
-`prime`, `bare`, `apose`, `scene` and `polish`; `heels` is not yet supported
-for overrides. The Female Layers and hairstyle preservation auditions use
-`prime`, as do three Female motion-study auditions; other Layers, hairstyle
-and motion workflows retain their existing defaults.
-Two Female Wardrobe and two Scene replacement auditions instead select the
-configured original photo; existing Wardrobe and Scene workflows keep their
-legacy role.
+There are no per-workflow overrides: the source's folder decides the role,
+and you choose the actual image in the Load Image node.
 This selects a filename, not proof that the image is in a workspace's input folder.
 
 Alpha pose variants request their selected view rather than requiring the

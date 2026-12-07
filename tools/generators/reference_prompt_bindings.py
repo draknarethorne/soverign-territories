@@ -1,7 +1,11 @@
 """Generated prompts consumed by the reference-rendering recipes."""
 
 PROMPT_ROOT = "prompts/sovereign-females/Female"
-RETAINED_PROMPTS = ("1_Alpha/1_Prime/Female_Alpha_1_Prime.txt",)
+# A retained prompt has no source file; its virtual source path gives it a name and output folder like any other source.
+RETAINED_SOURCES = {
+    "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime.json": "1_Alpha/1_Prime/Female_Alpha_1_Prime.txt",
+}
+RETAINED_PROMPTS = tuple(RETAINED_SOURCES.values())
 SHARED_PROMPTS = {
     "shared-0b-background-basic": "0_Edit/background/Female_Edit_Background_Basic.txt",
     "shared-0d-relaxed-three-quarter": "0_Edit/pose/Female_Edit_Pose_Relaxed_Three_Quarter.txt",

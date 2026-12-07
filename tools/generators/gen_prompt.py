@@ -3,8 +3,9 @@
 
 Reads a card (data/art/_sets/<group>/<slug>/<phase folders>/<name>.json), pulls traits
 from the referenced hero def, fills the {{TOKEN}} slots in the template, and writes the
-output .txt under prompts/<group>/<Hero>/... Model-agnostic — the output feeds any ComfyUI
-workflow.
+prompt .txt named by the card's path (source_naming):
+prompts/<group>/[<division>/]<Hero>/<Hero>_<Words>.txt. Model-agnostic — the output feeds
+any ComfyUI workflow.
 
 Usage:
     python tools/generators/gen_prompt.py                                   # everything
@@ -17,7 +18,7 @@ Usage:
     python tools/generators/gen_prompt.py --cleanup --yes                   # regenerate prompts, then delete orphans
 Filters compose (all default to "any"); omitting all of them generates every card under
 data/art/_sets/. After regenerating the selected prompts, --cleanup lists .txt files
-that no longer match a current card's output; add --yes to actually delete them.
+that no longer match a current card's prompt; add --yes to actually delete them.
 Cleanup is scoped to directories touched by the run, skips prompts/_archive/, and
 does not run if generation fails. Successful writes before an error remain in place.
 """
@@ -30,6 +31,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import art_layout  # noqa: E402
 import reference_prompt_bindings  # noqa: E402
+import source_naming  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
@@ -1055,11 +1057,12 @@ def generate(card_path, tokens_only=False):
     if leftover:
         sys.exit(f"ERROR: unresolved tokens remain: {leftover}")
 
-    dst = ROOT / card["output"]
+    prompt = source_naming.parse(card_path).prompt_path
+    dst = ROOT / prompt
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_text(out, encoding="utf-8")
-    print(f"wrote {card['output']}")
-    return card["output"]
+    print(f"wrote {prompt}")
+    return prompt
 
 
 _NOT_POSSESSIVE = r"(?:and|or|to|with|as|in|on|at|from|so|while|by|toward|towards|into|onto|of|for|than|but|then|when|until|if)"
@@ -1081,7 +1084,7 @@ def cleanup_orphans(expected_outputs, apply=False):
     """Two-phase plan/apply, like `terraform plan`/`apply`: always finds candidate
     orphans -- any .txt sitting in a directory that received at least one output THIS
     run, but which isn't itself one of the outputs just (re)generated (e.g. a stale
-    file left behind after a card's artId/output was renamed). Deliberately scoped to
+    file left behind after a card was renamed). Deliberately scoped to
     the EXACT directories touched (not the whole group) -- a narrow --slug/--stage run
     must never flag a sibling hero's untouched files as orphans just because they
     weren't part of this run. Only DELETES when apply=True; otherwise a safe,
@@ -1107,7 +1110,7 @@ def cleanup_orphans(expected_outputs, apply=False):
 
 def iter_card_paths(group="*", slug="*", stage="*", family=None):
     """Every card under data/art/_sets/<group>/<slug>/ (the folders below the slug are the pipeline phase and family), narrowed by the
-    card's own stage (as written in the card or as its prompt folder, e.g. pose or poses) and by a family folder of its output."""
+    card's own stage (as written in the card or as its prompt folder, e.g. pose or poses) and by a family folder of its source path."""
     base = ROOT / "data/art/_sets"
     paths = sorted(base.glob(f"{group}/**/*.json"))
     if slug != "*":  # the slug folder follows the group, or the group's division folder; a division named like the slug (female, male) is not a hero
@@ -1122,7 +1125,7 @@ def iter_card_paths(group="*", slug="*", stage="*", family=None):
         card = json.loads(p.read_text(encoding="utf-8"))
         if stage != "*" and stage not in (card.get("stage"), art_layout.stage_folder(card.get("stage", ""))):
             continue
-        if family and family not in art_layout.parse_dirs(pathlib.PurePosixPath(card.get("output", "")).parts[3:-1])[1]:
+        if family and family not in art_layout.parse_dirs(list(source_naming.parse(p).dirs))[1]:
             continue
         keep.append(p)
     return keep

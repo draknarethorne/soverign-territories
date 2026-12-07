@@ -149,16 +149,16 @@ Use the [archive guide](guidelines/ARCHIVE-GUIDE.md) for topic navigation. `drop
 
 | Hero | Photo | Prime (X Pose) | Other finals | Candidates |
 | --- | --- | --- | ---: | ---: |
-| Corin | - | no workflow yet | - | - |
-| Dorian | - | no workflow yet | - | - |
-| Draknare | - | no workflow yet | - | - |
-| Hauk | - | no workflow yet | - | - |
-| Ignis | - | no workflow yet | - | - |
-| Lyran | - | no workflow yet | - | - |
-| Malakor | - | no workflow yet | - | - |
-| Nizaras | - | no workflow yet | - | - |
-| Torvald | - | no workflow yet | - | - |
-| Zephyr | - | no workflow yet | - | - |
+| CorinTidewalker | - | no workflow yet | - | - |
+| DorianStormstrike | - | no workflow yet | - | - |
+| DraknareThorne | - | no workflow yet | - | - |
+| HaukHammerfell | - | no workflow yet | - | - |
+| IgnisEmberstride | - | no workflow yet | - | - |
+| LyranFrostfall | - | no workflow yet | - | - |
+| MalakorVenomcaller | - | no workflow yet | - | - |
+| NizarasFeatherstone | - | no workflow yet | - | - |
+| TorvaldStonebreaker | - | no workflow yet | - | - |
+| ZephyrGaleheart | - | no workflow yet | - | - |
 
 ### Elder Dragons (10)
 

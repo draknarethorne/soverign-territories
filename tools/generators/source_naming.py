@@ -191,23 +191,22 @@ def _directory_component_names(component):
     return names
 
 
+def _token_keys(name):
+    return [token.casefold() for token, _ in _workflow_name_tokens(name)]
+
+
 def _strip_directory_prefix(value, component):
-    if value[:len(component)].casefold() != component.casefold():
+    tokens, want = _workflow_name_tokens(value), _token_keys(component)
+    if not want or [token.casefold() for token, _ in tokens[:len(want)]] != want:
         return value
-    remainder = value[len(component):]
-    if not remainder or remainder[0] == "_" or remainder[0].isupper():
-        return remainder.lstrip("_")
-    return value
+    return value[tokens[len(want)][1]:] if len(tokens) > len(want) else ""
 
 
 def _strip_directory_suffix(value, component):
-    if not value.casefold().endswith(component.casefold()):
+    tokens, want = _workflow_name_tokens(value), _token_keys(component)
+    if not want or len(tokens) < len(want) or [token.casefold() for token, _ in tokens[-len(want):]] != want:
         return value
-    start = len(value) - len(component)
-    if (start == 0 or value[start - 1] == "_"
-            or (value[start].isupper() and value[start - 1].islower())):
-        return value[:start].rstrip("_")
-    return value
+    return value[:tokens[-len(want)][1]].rstrip("_")
 
 
 def _subsection_label(tail, title_case=False):

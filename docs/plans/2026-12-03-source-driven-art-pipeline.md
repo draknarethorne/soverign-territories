@@ -503,6 +503,28 @@ migration event with legacy compatibility.
    `-audition` file as filling its slot, so it does not recreate them
    (`--check` reports nothing missing; the 42 pending `--align` updates
    predate this change).
+   *Step 2c (generators and index) done December 6:* `gen_prompt` and
+   `gen_animation` write flat source-named prompts
+   (`prompts/<group>/[<division>/]<Hero>/<Hero>_<Words>.txt`) and ignore
+   `output`; `comfy_workflows.prompt_index` iterates sources through
+   `source_naming.scan`. First shots are folder-decided (`1_Alpha/1_Prime`,
+   `1_Alpha/2_Bare/base|neutral`), the FireRed face lock is `1_Prime` only,
+   FireRed workflows are built only for `engines.firered.phases`
+   (`1_Alpha`, `5_Scenes`, `6_Finish`, `brand`, `card`), and input roles come
+   only from folder-keyed `inputRoles`. `inputRoleOverrides`,
+   `minimax.classes`, `firered.classes` and the celestial special case are
+   removed. Subsection directory stripping now compares word tokens (fixes
+   `custom-silhouette` + `..._Custom_Silhouette_One`). Render prefixes and
+   therefore workspace/final destinations use the lowercase source folder
+   (`female/0_Edit/...`). Regenerated 8,916 art and 956 video prompts
+   (9,872 nested prompts removed) and repo workflows: Qwen 8,803, MiniMax
+   956, ignored FireRed test root 2,925; 5,139 stale tracked and 1,436
+   ignored FireRed workflows removed; `make` is idempotent afterwards.
+   `workflows/_curated` is untouched. Hand-tuned state keyed by old names is
+   lost by agreement. Comfy (114), prompt (187), naming (9), reference
+   execution (51) and validation isolation (6) suites and `bin\check.cmd`
+   pass. Open: `outputNamespaces`, scaffolders still writing `output`,
+   remaining consumers, schema/validator (`output`, `source.image`).
 5. **Order:** naming function and tests -> generators/consumers -> validator
    and schema -> source renames/link rewrites/`output` removal -> regenerate
    and remove obsolete generated outputs. Run `bin\check.cmd` and targeted
