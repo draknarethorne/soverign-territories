@@ -3717,6 +3717,15 @@ for receipts, checks, the reset-only Universe check limitation and
 measurement scope. This closes the selected C11 publication-timer slice;
 it does not change the Queue focus or authorize a rule change.
 
+**Dec 7 increment c and C5 closeout:** the post-settle trusted
+reassessment now re-scores only trusted photos without own-band
+protection; protected photos keep their first-pass row as the score of
+record (`trustedFinalProtectedRetainedCount` in the receipt). The dead
+close-rival Review path (C5) and its marker, receipt key, recap line and
+two marker-only tests were removed. Fixture-tested only; the expected
+drop in the 110.7 s post-settle time is not yet measured on a Universe.
+Next in the selected order: C8.
+
 <!-- markdownlint-disable MD013 -->
 ````text
 One more time - lets step back and look at the complexity and make sure our plans hold together as we push forward.  I believe C3 is next as well, but also want to validate our assumptions based on what we know now that we did not know earlier today.

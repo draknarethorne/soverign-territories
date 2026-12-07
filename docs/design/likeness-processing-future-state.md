@@ -91,6 +91,8 @@ separate chat, once the trusted-folder flow works for rebase and daily intake.
 Reassessment may still be needed for these, so the
 [post-settle reassessment](likeness-processing.md#areas-of-concern) (C2)
 is not removed until the whole re-scoring approach has been discussed.
+Since Dec 7 (increment c) it no longer re-scores protected trusted photos;
+their first-pass row is the score of record.
 The behavior targets below describe loose arrivals in outline only; how
 untrusted photos are matched, re-scored and reassigned will be decided
 when that work starts.

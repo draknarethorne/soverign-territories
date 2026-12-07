@@ -1190,15 +1190,6 @@ def assess_trusted_sources(api, candidates, cores, references, settings, policy,
                 "unavailableRivalScoreBounds": decision.get("unavailableRivalScoreBounds", {}),
                 "sameSourceProvisionalScores": decision.get("sameSourceProvisionalScores", {}),
             })
-        if not decision.get("trustedInitialProtection") and _clear_lower_category_rival(candidate, decision, policy):
-            decision = {
-                **decision,
-                "initialTrustedCoreClearRival": {
-                    "homeFolder": candidate["sourceFolder"],
-                    "destination": decision["destination"],
-                    "reason": "clear orange-or-better rival exceeds the home score by the lower-category lead",
-                },
-            }
         decisions[photo_id] = decision
     return [decisions[photo_id] for photo_id in sorted(decisions)]
 
@@ -1265,62 +1256,6 @@ def _clear_lower_category_rival(candidate, assessment, policy):
         destination in scores and home_score is not None and rival_score is not None
         and rival_score >= lower["minimum"]
         and lower_decisive_lead(rival_score - home_score, lower["reviewMaximumLead"])
-    )
-
-
-def _initial_core_close_rival_review(candidate, assessment, policy):
-    """Validate a previously clear release that became a close nonvoting Review."""
-    from .policy import lower_decisive_lead, lower_photo_route
-
-    source = candidate["sourceFolder"]
-    lower = lower_photo_route(policy, source.split("/", 1)[0])
-    prior = assessment.get("priorAssessment") or {}
-    marker = prior.get("initialTrustedCoreClearRival") or {}
-    decision = assessment.get("decision") or {}
-    scores = assessment.get("scores") or {}
-    if (
-        lower is None or assessment.get("status") != "hold"
-        or not candidate.get("qualityEligible")
-        or any(candidate.get(key) for key in (
-            "protected", "workflowSelected", "manualIdentityProtected", "identityProtected",
-            "explicitReviewPlacement", "rejectionMetadataStale", "rejectedPersonIds",
-        ))
-        or assessment.get("unavailableRivals") or assessment.get("unavailableRivalScoreBounds")
-        or marker.get("homeFolder") != source or marker.get("destination") != prior.get("destination")
-        or not _clear_lower_category_rival(candidate, prior, policy)
-        or decision.get("normalAdmission") is not True or decision.get("preserveStaged") is not False
-        or not isinstance(decision.get("referenceVersion"), str)
-        or not re.fullmatch(r"[0-9a-f]{64}", decision["referenceVersion"])
-        or source not in scores or len(scores) < 3
-        or any(not isinstance(folder, str) or not folder
-               or isinstance(score, bool) or not isinstance(score, (int, float))
-               or not np.isfinite(score) or not -1 <= score <= 1
-               for folder, score in scores.items())
-        or scores[source] >= lower["minimum"]
-    ):
-        return False
-    routing = decision.get("routingEvidence") or {}
-    winner = routing.get("winner")
-    review_path = decision.get("reviewDestination")
-    if (not isinstance(winner, str) or winner == source or winner not in scores
-            or lower_photo_route(policy, winner.split("/", 1)[0]) is None
-            or review_path != winner + "/review"
-            or winner in assessment.get("sameSourceProvisionalScores", {})
-            or isinstance(routing.get("score"), bool)
-            or not isinstance(routing.get("score"), (int, float))
-            or not np.isfinite(routing["score"])
-            or not np.isclose(routing["score"], scores[winner], rtol=0., atol=1e-12)):
-        return False
-    other_rivals = [
-        score for folder, score in scores.items()
-        if folder != source and folder != winner
-        and lower_photo_route(policy, folder.split("/", 1)[0]) is not None
-    ]
-    return (
-        scores[winner] >= lower["minimum"]
-        and scores[winner] >= max(scores.values())
-        and bool(other_rivals) and max(other_rivals) >= lower["minimum"]
-        and not lower_decisive_lead(scores[winner] - max(other_rivals), lower["reviewMaximumLead"])
     )
 
 
@@ -1691,13 +1626,9 @@ def initial_trusted_core_continuity(trace, assessments, cores, *, candidates, po
         photo_id for photo_id in initial
         if _clear_lower_category_rival(by_id[photo_id], final[photo_id], policy)
     }
-    review_released = {
-        photo_id for photo_id in initial
-        if _initial_core_close_rival_review(by_id[photo_id], final[photo_id], policy)
-    }
     grouped = defaultdict(list)
     for photo_id, row in initial.items():
-        if photo_id in released or photo_id in review_released:
+        if photo_id in released:
             continue
         vector = np.asarray(by_id[photo_id]["vector"], dtype=float)
         if vector.ndim != 1 or not np.isfinite(vector).all() or not np.linalg.norm(vector):
@@ -1732,9 +1663,8 @@ def initial_trusted_core_continuity(trace, assessments, cores, *, candidates, po
     return {
         "protectedPhotoIds": sorted(initial),
         "releasedToRivalPhotoIds": sorted(released),
-        "releasedToRivalReviewPhotoIds": sorted(review_released),
         "lostPhotoIds": sorted(
-            photo_id for photo_id in set(initial) - released - review_released
+            photo_id for photo_id in set(initial) - released
             if final[photo_id]["status"] != "supported"
         ),
         "conflictedPhotoIds": sorted(
@@ -1818,8 +1748,6 @@ def trusted_source_moves(rows, assessments, cores, reference_version, prefixes, 
                         "minimum": policy["scoreBands"]["yellow"]["minimum"]
                     })["minimum"] <= score <= 1):
                 review_target = target
-        if not blocked and assessment.get("initialTrustedCoreReviewRelease") and not review_target:
-            raise ValueError(f'{row["photoId"]}: initial core Review target is no longer available')
         if status == "supported" or gallery_nonvoting:
             destination = (pathlib.PurePosixPath(row["owner"]) / row["bucket"] / row["standardName"]).as_posix()
         else:

@@ -1489,6 +1489,40 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
                     self.fixture.root, "failure", api=self.api, recover=True, recover_apply=True,
                 )
 
+    def test_post_settle_reassessment_keeps_protected_first_pass_rows(self):
+        from tools.art.likeness_library import named_intake
+
+        self._selected_disposable_fixture(third=True)
+        misplaced = self.fixture.photo("Various/Trusted/facebook_1_303.jpg", b"misplaced")
+        self.vectors["misplaced"] = [-.5, np.sqrt(.75), 0.]
+        cache = self.api.Cache(None)
+        _digest, measurement = self.infer(None, None, None, misplaced)
+        cache.emb[cache.sha(misplaced)] = measurement
+        original = named_intake.assess_trusted_sources
+        calls = []
+
+        def spy(api, candidates, *args, **kwargs):
+            calls.append({row["photoId"] for row in candidates})
+            return original(api, candidates, *args, **kwargs)
+
+        with mock.patch.object(normal_rebase.normal_finish, "check_batch", side_effect=real_check_batch), \
+                mock.patch.object(named_intake, "assess_trusted_sources", side_effect=spy):
+            rebase = self.plan(trusted_named_intake=True)
+        initial = {row["photoId"]: row for row in rebase["trustedSourceAssessment"]}
+        final = {row["photoId"]: row for row in rebase["trustedFinalSourceAssessment"]}
+        protected = {photo_id for photo_id, row in initial.items() if row.get("trustedInitialProtection")}
+        self.assertTrue(protected)
+        self.assertEqual(len(calls), 2)
+        self.assertTrue(protected <= calls[0])
+        self.assertTrue(protected.isdisjoint(calls[1]))
+        self.assertIn("photo:image_303", calls[1])
+        self.assertEqual(rebase["trustedFinalProtectedRetainedCount"], len(protected))
+        for photo_id in protected:
+            kept = {key: value for key, value in final[photo_id].items() if key != "source"}
+            self.assertEqual(kept, {key: value for key, value in initial[photo_id].items() if key != "source"})
+        self.assertEqual(final["photo:image_303"]["status"], "rival")
+        self.assertFalse(rebase["trustedSourceAssessmentPublicationBlocked"])
+
     def test_misplaced_named_source_routes_in_selected_and_rebase(self):
         from tools.art.likeness_library import (
             maintenance, normal_finish, normal_named_import, normal_products, normal_transaction, sandbox,
@@ -2522,9 +2556,13 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         def lose_support(*args, **kwargs):
             result = assess(*args, **kwargs)
             calls.append(None)
+            row = next((item for item in result if item["photoId"] == "photo:image_301"), None)
+            if len(calls) == 1:
+                # Supported without own-band protection (as for cast voters), so post-settle re-scores it.
+                row.pop("trustedInitialProtection", None)
             if len(calls) == 2:
-                result[0]["status"] = "hold"
-                result[0].pop("scores", None)
+                row["status"] = "hold"
+                row.pop("scores", None)
             return result
 
         with mock.patch.object(named_intake, "assess_trusted_sources", side_effect=lose_support):
@@ -2621,8 +2659,11 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         def final_conflict(*args, **kwargs):
             result = assess(*args, **kwargs)
             calls.append(None)
+            row = next((item for item in result if item["photoId"] == "photo:image_301"), None)
+            if len(calls) == 1:
+                # Supported without own-band protection (as for cast voters), so post-settle re-scores it.
+                row.pop("trustedInitialProtection", None)
             if len(calls) == 2:
-                row = result[0]
                 row.update(status="hold", reason="rival needs review",
                            scores={row["sourceFolder"]: scores["home"], "Models/Rival": scores["rival"]},
                            decision={"referenceVersion": "b" * 64})
@@ -2663,56 +2704,6 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             candidate["intakeCoreProtectionConflict"].update(update)
             self.assertEqual(named_intake.trusted_core_conflict_blockers(continuity, [candidate]),
                              ["photo:image_301"])
-
-    def test_initial_core_close_review_is_revalidated_after_settlement(self):
-        from tools.art.likeness_library import named_intake
-
-        self._selected_disposable_fixture(third=True)
-        fourth = self.fixture.photo("Various/Trusted/gallery/facebook_1_398.jpg", b"fourth voter")
-        self.vectors["fourth voter"] = [.15, 0., np.sqrt(1 - .15 ** 2)]
-        cache = self.api.Cache(None)
-        _digest, measurement = self.infer(None, None, None, fourth)
-        cache.emb[cache.sha(fourth)] = measurement
-        assess = named_intake.assess_trusted_sources
-        changed = [False]
-        calls = []
-
-        def transition(*args, **kwargs):
-            result = assess(*args, **kwargs)
-            calls.append(None)
-            row = next(item for item in result if item["photoId"] == "photo:image_301")
-            home = row["sourceFolder"]
-            winner, rival = "Prospects/Owner", "Models/Rival"
-            row.update(
-                status="hold", scores={home: .0826, winner: .2181, rival: .20 if changed[0] and len(calls) > 1
-                                       else .2179},
-                decision={
-                    "reviewDestination": winner + "/review", "preserveStaged": False,
-                    "normalAdmission": True, "referenceVersion": "c" * 64,
-                    "routingEvidence": {"winner": winner, "score": .2181, "margin": .0002},
-                },
-                priorAssessment={
-                    "status": "rival", "sourceFolder": home, "destination": rival,
-                    "scores": {home: .0826, winner: .19, rival: .2179},
-                    "initialTrustedCoreClearRival": {"homeFolder": home, "destination": rival},
-                },
-                initialTrustedCoreReviewRelease=True,
-            )
-            return result
-
-        with mock.patch.object(named_intake, "assess_trusted_sources", side_effect=transition):
-            report = self.plan(trusted_named_intake=True)
-            self.assertFalse(report["trustedSourceAssessmentPublicationBlocked"])
-            self.assertEqual(report["initialTrustedCoreContinuity"]["releasedToRivalReviewPhotoIds"],
-                             ["photo:image_301"])
-            move = next(row for row in report["moves"] if row["photoId"] == "photo:image_301")
-            self.assertTrue(move["destination"].startswith("Prospects/Owner/review/"))
-            self.assertFalse(move["referenceEligible"])
-            changed[0] = True
-            calls.clear()
-            blocked = self.plan(trusted_named_intake=True)
-            self.assertTrue(blocked["trustedSourceAssessmentPublicationBlocked"])
-            self.assertIn("photo:image_301", blocked["trustedFinalSourceAssessmentBlockers"])
 
     def test_initially_supported_core_voter_cannot_be_released_after_rescoring(self):
         from tools.art.likeness_library import named_intake, normal_named_import

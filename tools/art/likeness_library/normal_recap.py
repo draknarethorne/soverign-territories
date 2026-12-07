@@ -942,19 +942,15 @@ def _trusted_core_continuity_section(data, out_dir):
     protected = continuity.get("protectedPhotoIds", [])
     lost = continuity.get("lostPhotoIds", [])
     conflicts = continuity.get("conflictedPhotoIds", [])
-    review_released = continuity.get("releasedToRivalReviewPhotoIds", [])
     parts = [
         '<h2 id="trusted-core-continuity">Trusted core protection evidence</h2>',
         f"<p>{len(protected)} initially supported voters protected during assessment; "
-        f"{len(lost)} lost, {len(review_released)} released to close-rival nonvoting Review, "
-        f"and {len(conflicts)} with later rival or availability conflicts. "
+        f"{len(lost)} lost and {len(conflicts)} with later rival or availability conflicts. "
         "Scores are comparisons at different assessment steps, not proof of identity. "
         "These are preview diagnostics, not installed decisions.</p>",
     ]
     if lost:
         parts.append("<p>Lost voter IDs: " + html.escape(", ".join(lost)) + "</p>")
-    if review_released:
-        parts.append("<p>Close-rival Review release IDs: " + html.escape(", ".join(review_released)) + "</p>")
     for photo_id in conflicts:
         assessment = assessments.get(photo_id, {})
         conflict = assessment.get("intakeCoreProtectionConflict") or {}

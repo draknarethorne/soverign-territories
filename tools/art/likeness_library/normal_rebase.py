@@ -3933,10 +3933,19 @@ def _plan_once(
                 ]
                 report["trustedSourceAssessmentPublicationBlocked"] = True
             else:
+                initial_by_id = {row["photoId"]: row for row in trusted_assessment}
+                # Protected photos keep their first-pass score of record; only unprotected ones are re-scored.
+                kept_ids = {
+                    row["photoId"] for row in assessment_candidates
+                    if initial_by_id[row["photoId"]].get("trustedInitialProtection")
+                }
                 final_assessment = named_intake.assess_trusted_sources(
-                    api, assessment_candidates, settled_cores, settled_references, settings, policy,
+                    api, [row for row in assessment_candidates if row["photoId"] not in kept_ids],
+                    settled_cores, settled_references, settings, policy,
                     all_names, locked=lock_cast_admission,
                 )
+                final_assessment.extend(dict(initial_by_id[photo_id]) for photo_id in kept_ids)
+                report["trustedFinalProtectedRetainedCount"] = len(kept_ids)
                 for decision in approved_review:
                     if any(
                         ref["photoId"] == decision["photoId"]
@@ -3950,26 +3959,15 @@ def _plan_once(
                 initial_supported = {
                     row["photoId"] for row in trusted_assessment if row["status"] == "supported"
                 }
-                initial_by_id = {row["photoId"]: row for row in trusted_assessment}
                 protected_ids = set(initial_continuity["protectedPhotoIds"])
-                review_release_ids = set(initial_continuity["releasedToRivalReviewPhotoIds"])
                 trusted_candidates_by_id = {row["photoId"]: row for row in trusted_candidates}
-                review_release_blockers = []
                 for index, assessment in enumerate(final_assessment):
                     assessment["source"] = trusted_by_id[assessment["photoId"]]
                     photo_id = assessment["photoId"]
                     initial = initial_by_id[photo_id]
-                    if photo_id in review_release_ids:
-                        checked = {**assessment, "priorAssessment": initial["priorAssessment"]}
-                        if named_intake._initial_core_close_rival_review(
-                            trusted_candidates_by_id[photo_id], checked, policy,
-                        ):
-                            final_assessment[index] = {
-                                **checked, "initialTrustedCoreReviewRelease": True,
-                            }
-                        else:
-                            review_release_blockers.append(photo_id)
-                    elif initial.get("trustedInitialProtection") and assessment["status"] != "supported":
+                    if photo_id in kept_ids:
+                        continue
+                    if initial.get("trustedInitialProtection") and assessment["status"] != "supported":
                         retained = {
                             **initial, "intakeCoreProtectionReassessment": assessment,
                             "intakeCoreProtectionConflict": assessment,
@@ -4005,7 +4003,7 @@ def _plan_once(
                 report["trustedFinalSourceAssessmentBlockers"] = [
                     row["photoId"] for row in final_assessment
                     if row["photoId"] in initial_supported and row["status"] != "supported"
-                ] + review_release_blockers
+                ]
                 report["trustedSourceAssessmentPublicationBlocked"] = bool(
                     report["trustedFinalSourceAssessmentBlockers"]
                 )
