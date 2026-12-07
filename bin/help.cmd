@@ -274,7 +274,6 @@ echo    update.cmd [filters]            refresh prompt text in every existing re
 echo    fork.cmd WORKFLOW TAG           copy a generated workflow to hand-edit it (curated), and put it in the home workspace
 echo    deploy-curated.cmd HERO         copy hand-curated workflows to a workspace that lacks them  ^(= deploy --include curated^)
 echo    pull-shots.cmd HERO / deploy-shots.cmd HERO   keep / copy what you saved under zz_Shots  ^(= pull --only shots / deploy --include shots^)
-echo    backdrop.cmd --repo ^| -w "WS" ^| --workspaces [--dry-run ^| --check]   swap the old cream studio-backdrop wording for light grey in hand-made workflows ^(zz_Shots, curated, captured^); backs up first
 echo    finals.cmd ACTION "WS"          candidates and finals: status, sort ^(files them where their name says; never deletes^), promote, pull, deploy, reclassify ^(repo cleanup^)
 echo    cleanup.cmd "WS" --group G --hero H --workspace-backups --retire-planned-home [--apply]  retire generated copies to verified workspace-local backup only when all their homes are planned
 echo    deploy-templates.cmd / pull-templates.cmd     the ST stage templates, to and from Sovereign Territories

@@ -48,7 +48,6 @@ echo   D  Refresh rendering selection/results gallery (reports only)
 echo   O  Refresh the ComfyUI outputs browser (reports only; pull is separate)
 echo   E  Compare frozen reference sources and renders (reports only)
 echo   S  Style audit (which art wording leans illustrated)
-echo   K  Backdrop wording check (read only: old cream studio wording left in the repo or a workspace?)
 echo   H  Help (all scripts)
 echo   Q  Quit
 set "CH="
@@ -66,7 +65,6 @@ if /i "%CH%"=="MH" (
 if /i "%CH%"=="RD" goto reddiagnostic
 if /i "%CH%"=="H" call "%~dp0help.cmd" & pause & goto menu
 if /i "%CH%"=="S" call "%~dp0audit.cmd" style & pause & goto menu
-if /i "%CH%"=="K" call "%~dp0backdrop.cmd" --repo --workspaces --check & pause & goto menu
 if /i "%CH%"=="L" goto normalintake
 if /i "%CH%"=="LM" goto rebasemanifest
 if /i "%CH%"=="SB" goto sandboxbaseline

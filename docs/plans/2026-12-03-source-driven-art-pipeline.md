@@ -193,7 +193,9 @@ benchmark, unattended writer or workspace migration.
     `refresh`. Measure `comfy_workflows.py` size before and after.
     Progress: R1a (December 7) retired the `identity-audit`,
     `negation-audit`, `style-audit` and `codex-drift` forwarders; use
-    `audit NAME` (menu S now calls `audit style`).
+    `audit NAME` (menu S now calls `audit style`). R1b (December 7) retired
+    `backdrop` (launcher, tool, tests, pre-commit hook, menu K) and the
+    `migrate_hairstyle_component.py`/`patch_hero_negatives.py` migrations.
 - [ ] **P1 ai** WFP3 After design approval, specify the source/path and
   identity contract and update schema/validation before code. Establish
   canonical source/generated names, reference checks and semantic stage/input

@@ -903,10 +903,8 @@ Add `--dry-run` as the last argument to preview. The tool behind them is `tools/
 - `pull -w <Workspace>` brings workflows that only exist in a workspace into the repo; it is off for `legacy` workspaces.
 - **A new install is a clone, so clean it:** cloning a workspace copies everything it holds. Add its `homes` rule, set it `active`, deploy its set, then `cleanup -w "<Workspace>"` (preview, then `--apply`).
 - **Studio backdrop is light grey (Oct 26, 2026).** Generated prompts take it from `backgrounds/studio/grey-even`. Hand-made items
-  (`zz_Shots`, curated, captured shots, `_candidates`, `prompts/_edit`) are never regenerated, so `bin\backdrop.cmd` swaps the six
-  old cream phrases for the grey wording in place, as text: seed, inputs and toggles stay. Use `--repo`, `-w "WS"` or `--workspaces`,
-  with `--dry-run` to preview or `--check` (read only, exit 1 while any remain). Backups go to `.sync/backup/<stamp>/backdrop/`.
-  Reload ComfyUI tabs that were open during the swap; saving an old tab writes cream back.
+  (`zz_Shots`, curated, captured shots, `prompts/_edit`) are never regenerated; the one-time cream-to-grey swap in them is done
+  (its `backdrop` tool was retired December 7, 2026), so edit any remaining hand-made wording by hand.
 
 ## Where files live
 
