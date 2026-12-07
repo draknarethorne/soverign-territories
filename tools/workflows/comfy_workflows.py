@@ -65,6 +65,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "generators"))
 import art_layout  # noqa: E402  (phase_path: the pipeline folders of a workflow and its output)
 import reference_prompt_bindings  # noqa: E402
+import source_naming  # noqa: E402  (the one naming rule: names, prefixes, subsections)
 sys.path.insert(0, str(ROOT / "tools" / "art"))
 import temporary_storage  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -1029,7 +1030,7 @@ def split_prompt(text):
     return m.group(1).strip(), m.group(2).strip()
 
 
-ENGINES = {"qwen": "Qwen", "firered": "FireRed", "minimax": "MiniMax"}
+ENGINES = source_naming.ENGINES
 
 
 _FACE_LOCK = {}
@@ -1077,9 +1078,7 @@ def takes_photo(item):
     return original.endswith(PHOTO_STEMS)
 
 
-def flow_suffix(flow):
-    """Convert a configured flow key to the suffix used in its workflow names."""
-    return "".join(w.capitalize() for w in re.split(r"[-_ ]+", flow) if w)
+flow_suffix = source_naming.flow_suffix
 
 
 def flow_photo(cfg, flow, hero):
@@ -1087,154 +1086,7 @@ def flow_photo(cfg, flow, hero):
     return cfg.get("flows", {}).get(flow, {}).get("photos", {}).get(hero)
 
 
-SUBSECTION_WORD_BOUNDARY = re.compile(r"(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|_")
-SUBSECTION_QUARTER_ALIAS = re.compile(r"^(\d+)Q(?=[A-Z])")
-
-
-def _workflow_name_tokens(name):
-    tokens = []
-    start = 0
-    for boundary in SUBSECTION_WORD_BOUNDARY.finditer(name):
-        token = name[start:boundary.start()]
-        if token:
-            tokens.append((token, start))
-        start = boundary.end()
-    token = name[start:]
-    if token:
-        tokens.append((token, start))
-    return tokens
-
-
-def _common_workflow_name_prefix(names):
-    token_lists = [_workflow_name_tokens(name) for name in sorted(names)]
-    common = []
-    for position in range(min(map(len, token_lists))):
-        column = [tokens[position][0] for tokens in token_lists]
-        if len(set(column)) != 1:
-            break
-        common.append(column[0])
-    return common
-
-
-def _contains_token_sequence(tokens, candidate):
-    return any(
-        tokens[position:position + len(candidate)] == candidate
-        for position in range(len(tokens) - len(candidate) + 1)
-    )
-
-
-def _directory_component_names(component):
-    name = "".join(
-        token[:1].upper() + token[1:]
-        for token in re.split(r"[-_ ]+", component)
-        if token
-    )
-    names = [name]
-    if name.endswith("ies") and len(name) > 3:
-        names.append(name[:-3] + "y")
-    elif name.endswith("es") and len(name) > 2:
-        names.append(name[:-2])
-    elif name.endswith("s") and len(name) > 1:
-        names.append(name[:-1])
-    return names
-
-
-def _strip_directory_prefix(value, component):
-    if value[:len(component)].casefold() != component.casefold():
-        return value
-    remainder = value[len(component):]
-    if not remainder or remainder[0] == "_" or remainder[0].isupper():
-        return remainder.lstrip("_")
-    return value
-
-
-def _strip_directory_suffix(value, component):
-    if not value.casefold().endswith(component.casefold()):
-        return value
-    start = len(value) - len(component)
-    if (start == 0 or value[start - 1] == "_"
-            or (value[start].isupper() and value[start - 1].islower())):
-        return value[:start].rstrip("_")
-    return value
-
-
-def _subsection_label(tail, title_case=False):
-    tokens = []
-    for token in tail.split("_"):
-        if not token:
-            continue
-        token = SUBSECTION_QUARTER_ALIAS.sub(r"\1", token)
-        if title_case:
-            token = token[:1].upper() + token[1:]
-        tokens.append(token)
-    return "-".join(tokens)
-
-
-def _fallback_subsection(name, common_prefix, dirs):
-    name_tokens = _workflow_name_tokens(name)
-    if len(common_prefix) >= len(name_tokens):
-        return None
-
-    tail = name[name_tokens[len(common_prefix)][1]:]
-    for directory in dirs[1:]:
-        for directory_name in _directory_component_names(directory):
-            directory_tokens = [token for token, _ in _workflow_name_tokens(directory_name)]
-            if _contains_token_sequence(common_prefix, directory_tokens):
-                continue
-            if re.sub(r"[^a-z0-9]", "", tail.casefold()) == re.sub(
-                    r"[^a-z0-9]", "", directory_name.casefold()):
-                tail = ""
-                break
-            tail = _strip_directory_prefix(tail, directory_name)
-            tail = _strip_directory_suffix(tail, directory_name)
-        if not tail:
-            break
-    return _subsection_label(tail, title_case=True) if tail else None
-
-
-def _prompt_logical_name(item):
-    hero_prefix = item["hero"] + "_"
-    if not item["stem"].startswith(hero_prefix):
-        raise ValueError(f"Prompt stem {item['stem']!r} does not start with hero {item['hero']!r}")
-    return item["stem"][len(hero_prefix):]
-
-
-def _add_output_subsections(items):
-    by_directory = collections.defaultdict(list)
-    for item in items:
-        directory = item["prefix"].rsplit("/", 1)[0]
-        by_directory[directory].append(item)
-
-    subsections = {}
-    for directory, entries in by_directory.items():
-        names = {_prompt_logical_name(item) for item in entries}
-        base_names = {
-            name for name in names
-            if any(other.startswith(name + "_") for other in names)
-        }
-        common_prefix = _common_workflow_name_prefix(names)
-        for item in entries:
-            name = _prompt_logical_name(item)
-            subsection = None
-            if len(names) > 1 and name not in base_names:
-                matching_bases = [base for base in base_names if name.startswith(base + "_")]
-                if matching_bases:
-                    base = max(matching_bases, key=len)
-                    subsection = _subsection_label(name[len(base) + 1:])
-                else:
-                    subsection = _fallback_subsection(name, common_prefix, item["dirs"])
-            if subsection:
-                subsections[(directory, name)] = subsection
-
-    result = []
-    for item in items:
-        directory = item["prefix"].rsplit("/", 1)[0]
-        subsection = subsections.get((directory, _prompt_logical_name(item)))
-        if subsection:
-            parent, filename = item["prefix"].rsplit("/", 1)
-            item = {**item, "prefix": f"{parent}/{subsection}/{filename}"}
-        result.append(item)
-    return result
+_add_output_subsections = source_naming.add_output_subsections
 
 
 def prompt_index(cfg, engine="qwen"):

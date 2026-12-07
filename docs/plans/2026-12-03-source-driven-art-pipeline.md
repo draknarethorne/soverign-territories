@@ -476,6 +476,13 @@ migration event with legacy compatibility.
 4. **One naming function:** a single module turns a source path into prompt
    name, workflow name(s), installed path and render prefix; all consumers
    listed in the design use it. Tests use the exact fixtures.
+   *Step 1 implemented December 6:* `tools/generators/source_naming.py`
+   (parse, names, paths, `render_prefixes`) now owns the subsection
+   algorithm, `ENGINES` and `flow_suffix`; `comfy_workflows` imports them
+   unchanged. `test_source_naming` (6 fixture tests) and
+   `test_comfy_workflows` (124) pass. A read-only scan parsed every source
+   except the 210 scheduled renames, with zero prompt-name collisions.
+   Consumers are not yet switched (step 2).
 5. **Order:** naming function and tests -> generators/consumers -> validator
    and schema -> source renames/link rewrites/`output` removal -> regenerate
    and remove obsolete generated outputs. Run `bin\check.cmd` and targeted
