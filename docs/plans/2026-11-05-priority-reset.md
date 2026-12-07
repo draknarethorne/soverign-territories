@@ -1332,6 +1332,8 @@ unresolved human identity acceptance remains open.
   the later audit-only target supersedes automatic settlement movement.
   Complete the shared-engine and Sandbox acceptance path in the
   [delivery plan](2026-12-02-likeness-delivery.md), not an old-policy run.
+  Acceptance includes the Dec 7 daily-intake equivalence test in the
+  [future state](../design/likeness-processing-future-state.md#order-of-work-trusted-named-folders-first).
 - [ ] **P1 ai** IU12 Taking `Various/<Name>` photos as native named rebase
   inputs without a separate seed step, using the shared decision engine and
   preserving trusted names, protection and source history.
@@ -3702,11 +3704,42 @@ the dead close-rival path (increment c with C5); C8; then C6, C13, C4,
 C10, C18 to C20 and C16. Working rule: do not edit receipt-bound code
 while a Universe chain has steps left to run.
 
+**Dec 7 C11 measurement closeout:** the current SIMPLE `normal-rebase`
+ran with the `lean` processing profile; this was not the separate daily
+`library.cmd` intake path or a future-state shared-assessment run. Apply
+took 1,708 s, with 1,379 s in the publication phase. Product/workflow
+staging took 974 s and viewer finalization/report binding 315 s. The same
+run still spent 110.7 s on post-settle trusted reassessment after settlement
+moved nothing. Slice-1 protection held again (850 protected, 0 lost
+cores); it still lasts only for the run until C6 persists it. See the
+[run report](../analysis/likeness-runs/2026-12-07-mw-angels-publication-timers.md)
+for receipts, checks, the reset-only Universe check limitation and
+measurement scope. This closes the selected C11 publication-timer slice;
+it does not change the Queue focus or authorize a rule change.
+
 <!-- markdownlint-disable MD013 -->
 ````text
 One more time - lets step back and look at the complexity and make sure our plans hold together as we push forward.  I believe C3 is next as well, but also want to validate our assumptions based on what we know now that we did not know earlier today.
 
 [Answer to "Deep joint diagnostic"]: Retire to git history
 [Answer to "Accept the revised order (C3, publication timers, increment c + C5, C8, then the rest)"]: yes
+````
+<!-- markdownlint-enable MD013 -->
+
+## Dec 7 Harbor commit and daily-intake equivalence (verbatim)
+
+Coverage: commit the current work, then continue with increment c and C5.
+Daily intake must handle trusted named folders the same way as rebase. The
+equivalence acceptance test (Clean Universe plus `Angels 2026-12-05` through
+daily intake, matching a single rebase of `Most Wanted 2026-12-05 Angels`) is
+recorded in the
+[future state](../design/likeness-processing-future-state.md#order-of-work-trusted-named-folders-first);
+its details are deferred until after C13. Non-protected photos from
+`Various/gallery` are deferred to a likely separate plan and handoff.
+**Transferred to IU19:** the equivalence test is an IU19 acceptance case.
+
+<!-- markdownlint-disable MD013 -->
+````text
+Let's commit where we are and then move onto next step so we can keep on track.  The one thing I do want to make is that the plan does include testing the daily intake where I would supply additional images into a processed library and verify how that works.  We can discuss those specifics later - but making sure we align on the consistent approach in how we handle both flows is important to how things will work as we organically add more images and don't want to re-process the entire batch.  The simple thing I can share is that if we did a clean universe with Most Wanted 2026-12-01 Clean and then wanted to run daily intake supplying B:\Most Wanted Backups\Angels 2026-12-05 into the Various directory of the completed run.  That should result in the same as running B:\Most Wanted Backups\Most Wanted 2026-12-05 Angels in a single rebase.  (assuming that I have those 3 backups organized properly).  But I also don't want to get distracted from this work - but do want to ensure we don't forget about the daily intake and how that will work.  After this is all working - we need items to handle the non-protected photos from Various/gallery - but that might end up being an entirely new plan to keep thing more simple and clean and we'd do another hand-off to another chat to handle that entirely.
 ````
 <!-- markdownlint-enable MD013 -->

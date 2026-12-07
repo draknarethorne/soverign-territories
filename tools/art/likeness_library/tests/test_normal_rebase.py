@@ -5826,6 +5826,19 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                 self.assertEqual(saved_phase["status"], "complete")
                 self.assertGreaterEqual(saved_phase["durationSeconds"], 0)
                 self.assertIn("excludes receipt and recap", saved_phase["timingScope"])
+                steps = saved_phase["steps"]
+                self.assertTrue(steps)
+                self.assertTrue(all(
+                    isinstance(step["step"], str) and step["step"]
+                    and step["durationSeconds"] >= 0
+                    for step in steps
+                ))
+                self.assertEqual(len({step["step"] for step in steps}), len(steps))
+                step_total = sum(step["durationSeconds"] for step in steps)
+                self.assertLessEqual(
+                    abs(step_total - saved_phase["durationSeconds"]),
+                    max(0.25, saved_phase["durationSeconds"] * 0.05),
+                )
                 if report_fails:
                     self.assertIn("applied receipt saved", errors.getvalue())
                     self.assertIn("do not repeat publication", errors.getvalue())

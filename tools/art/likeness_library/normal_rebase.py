@@ -5461,6 +5461,8 @@ def main(argv=None):
             report["releaseLineage"] = release_evidence
         if args.apply:
             publication_started = time.perf_counter()
+            publication_steps = []
+            validation_started = publication_started
             moves = report["moves"]
             move_sources = {row["source"] for row in moves}
             ordinary = [row for row in moves if row.get("photoId") not in report["incomingUpdates"]]
@@ -5493,6 +5495,10 @@ def main(argv=None):
             for source, modified_ns in report.get("collisionModifiedNs", {}).items():
                 if normal_transaction.safe(root, source).stat().st_mtime_ns != modified_ns:
                     raise ValueError(f"collision modification time changed before publication: {source}")
+            publication_steps.append({
+                "step": "pre-publication validation and hash checks",
+                "durationSeconds": time.perf_counter() - validation_started,
+            })
             stage_root = run / "publication"
             journal_path = run / "publication-journal.json"
             stage_catalog = (
@@ -5502,6 +5508,7 @@ def main(argv=None):
                 })["catalog"]
                 if release_bindings is not None else catalog
             )
+            products_started = time.perf_counter()
             published, updated, removed = normal_products.stage(
                 root, stage_root, moves, prepared, profile=args.profile,
                 photos=photos, cfg=cfg, catalog=stage_catalog, policy=policy,
@@ -5518,10 +5525,20 @@ def main(argv=None):
                 cast_workflow.stage_local_selection(
                     cfg, root, stage_root, report.get("localWorkflowReplacementBindings", []),
                 )
+            publication_steps.append({
+                "step": "product and workflow staging",
+                "durationSeconds": time.perf_counter() - products_started,
+            })
+            final_data_started = time.perf_counter()
             projected = normal_finish.projected(api, root, stage_root, space, cache, moves)
             report["finalComparisonAndFamily"] = normal_finish.family_and_final(
                 api, root, stage_root, projected, updated, policy, moves,
             )
+            publication_steps.append({
+                "step": "final comparison and family preparation",
+                "durationSeconds": time.perf_counter() - final_data_started,
+            })
+            cache_started = time.perf_counter()
             cache_relative, cache_before = cache_binding
             if cache_relative in report["sourceHashes"] or cache_relative in removed:
                 raise ValueError("rebase cache overlaps a publication source")
@@ -5529,6 +5546,10 @@ def main(argv=None):
                 root, stage_root, cache, cache_relative, cache_before, published,
             )
             reports_relative = api.cw.storage_root(cfg, "reports", root=root).relative_to(root).as_posix()
+            publication_steps.append({
+                "step": "rebase cache staging and report setup",
+                "durationSeconds": time.perf_counter() - cache_started,
+            })
 
             def publish_viewers():
                 publication_evidence = {
@@ -5546,8 +5567,14 @@ def main(argv=None):
                 return report["viewerPaths"]
 
             archives = report.get("duplicateArchives", {})
+            retained_started = time.perf_counter()
             with verification_reads.session(root):
                 retained_sources = _retained_duplicate_sources(root, archives)
+            publication_steps.append({
+                "step": "transaction input source verification",
+                "durationSeconds": time.perf_counter() - retained_started,
+            })
+            transaction_steps = []
             journal = normal_transaction.publish(
                 root, stage_root,
                 sorted(move_sources | set(removed) | set(report.get("duplicateArchives", {}))
@@ -5570,11 +5597,18 @@ def main(argv=None):
                 ] + ([cache_relative] if cache_before is None else []),
                 retire_folders=report["emptiedIdentityRetirement"]["folders"],
                 disposable_no_backup=args.disposable_no_backup,
+                timing_steps=transaction_steps,
             )
+            publication_steps.extend(transaction_steps)
             if report.get("phaseLog"):
                 report["phaseLog"][-1].update(
                     status="complete", durationSeconds=time.perf_counter() - publication_started,
-                    timingScope="current validation, staging, transaction, viewers and cache staging; excludes receipt and recap",
+                    steps=publication_steps,
+                    timingScope=(
+                        "current validation, product/family/cache staging, transaction input and publication, "
+                        "viewer finalization and verification; excludes receipt and recap, and additive step "
+                        "durations are approximate"
+                    ),
                 )
             receipt = {
                 "kind": "normal-rebase-receipt",

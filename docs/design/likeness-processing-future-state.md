@@ -68,11 +68,25 @@ first: protect their photos and identities with one assessment and no
 re-scoring of protected photos. This should be a much shorter flow than the
 current one.
 
+**Daily intake follows the same approach (selected Dec 7).** Libraries grow
+by adding photos, not by reprocessing everything, so trusted named folders
+must be handled consistently by both flows. Acceptance test, with details to
+be agreed later: build a clean Universe from
+`B:\Most Wanted Backups\Most Wanted 2026-12-01 Clean`, then run daily intake
+with `B:\Most Wanted Backups\Angels 2026-12-05` supplied into its `Various`
+folder. The result should match a single rebase of
+`B:\Most Wanted Backups\Most Wanted 2026-12-05 Angels`, provided those
+backups are organized consistently. This follows the trusted-folder rebase
+work and the daily-intake trace (C13).
+
 **Deferred: untrusted photos.** These still need a defined flow, using the
 same single shared scoring:
 
 - loose arrivals from `Various/gallery`;
 - photos the user unprotects and wants the system to reassign.
+
+This untrusted-photo work will likely become its own plan, handed off to a
+separate chat, once the trusted-folder flow works for rebase and daily intake.
 
 Reassessment may still be needed for these, so the
 [post-settle reassessment](likeness-processing.md#areas-of-concern) (C2)

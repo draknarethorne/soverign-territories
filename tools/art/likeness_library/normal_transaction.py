@@ -4,6 +4,7 @@ import json
 import os
 import pathlib
 import shutil
+import time
 import uuid
 
 from . import metadata
@@ -493,7 +494,7 @@ def publish(root, stage, source_relatives, *, journal, bindings, profile, run_id
             expected_modified_ns=None,
             preserved_sources=None, finalizer=None, report_directories=(), report_exclusions=(),
             external_updates=(), allowed_external_roots=(), exclusive_targets=(), exclusive_directories=(),
-            retire_folders=(), disposable_no_backup=False):
+            retire_folders=(), disposable_no_backup=False, timing_steps=None):
     """Publish one staged batch; optionally retire emptied identity folders in the same journal.
 
     ``retire_folders`` rows (``source``/``destination`` Working-relative
@@ -505,6 +506,7 @@ def publish(root, stage, source_relatives, *, journal, bindings, profile, run_id
     """
     from tools.art import library_backup
 
+    transaction_started = time.perf_counter()
     root, stage = pathlib.Path(root).resolve(), pathlib.Path(stage).resolve()
     if not isinstance(disposable_no_backup, bool):
         raise ValueError("disposable no-backup mode must be explicit")
@@ -691,6 +693,7 @@ def publish(root, stage, source_relatives, *, journal, bindings, profile, run_id
         **({"reportExclusions": list(report_exclusions)} if report_exclusions else {}),
     }
     write(journal, data, exclusive=True)
+    filesystem_started = time.perf_counter()
 
     def create_directory(parent):
         folder_relative = parent.relative_to(root).as_posix()
@@ -769,6 +772,14 @@ def publish(root, stage, source_relatives, *, journal, bindings, profile, run_id
             del data["pendingFolderRetirement"]
             write(journal, data)
         _check_created_directories(root, data)
+        filesystem_finished = time.perf_counter()
+        measured_steps = [
+            {"step": "transaction preflight and source snapshot",
+             "durationSeconds": filesystem_started - transaction_started},
+            {"step": "filesystem publication and folder retirement",
+             "durationSeconds": filesystem_finished - filesystem_started},
+        ]
+        finalizer_started = filesystem_finished
         if finalizer is not None:
             data["pendingFinalizer"] = list(report_directories)
             write(journal, data)
@@ -785,9 +796,19 @@ def publish(root, stage, source_relatives, *, journal, bindings, profile, run_id
                 data["removed"] = sorted(set(data["removed"]) | (report_before - set(report_after)))
                 del data["pendingFinalizer"]
                 write(journal, data)
+        finalizer_finished = time.perf_counter()
+        measured_steps.append({
+            "step": "viewer finalization and report binding",
+            "durationSeconds": finalizer_finished - finalizer_started,
+        })
+        verification_started = finalizer_finished
         data["status"] = "applied"
         write(journal, data)
         verify(root, journal, allowed_external_roots=allowed_external_roots)
+        measured_steps.append({
+            "step": "final verification and journal completion",
+            "durationSeconds": time.perf_counter() - verification_started,
+        })
     except Exception as exc:
         if disposable_no_backup:
             data["status"] = "reset-required"
@@ -801,4 +822,6 @@ def publish(root, stage, source_relatives, *, journal, bindings, profile, run_id
         data["error"] = str(exc)
         write(journal, data)
         raise OSError(f"normal publication failed ({data['status']}): {exc}; journal={journal}") from exc
+    if timing_steps is not None:
+        timing_steps.extend(measured_steps)
     return pathlib.Path(journal)

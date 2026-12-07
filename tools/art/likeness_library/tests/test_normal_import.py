@@ -430,6 +430,7 @@ class NormalImportTests(unittest.TestCase):
                 partial_viewer.write_bytes(b"partial")
                 raise ValueError("injected viewer failure")
 
+            failed_timing_steps = []
             with mock.patch("tools.art.library_backup.create_backup", side_effect=backup):
                 with self.assertRaisesRegex(OSError, "rolled-back"):
                     normal_transaction.publish(
@@ -437,7 +438,9 @@ class NormalImportTests(unittest.TestCase):
                         journal=stage.parent / "viewer-failure.json", bindings={}, profile="lean",
                         run_id="viewer-failure", finalizer=fail_viewer,
                         report_directories=("_reports/library",),
+                        timing_steps=failed_timing_steps,
                     )
+            self.assertEqual(failed_timing_steps, [])
             self.assertEqual(owner.read_bytes(), b"old original")
             self.assertEqual(arrival.read_bytes(), b"new raw")
             self.assertEqual(report.read_bytes(), b"prior viewer")
