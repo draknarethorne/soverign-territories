@@ -61,7 +61,7 @@ Open tasks remain in their owning plans; holding is not completion. Use [Now / n
 | [2026-11-05-priority-reset.md](plans/2026-11-05-priority-reset.md) | active | 23 |
 | [2026-11-09-likeness-process-reassessment.md](plans/2026-11-09-likeness-process-reassessment.md) | holding | 6 |
 | [2026-11-22-identity-universe-sandbox.md](plans/2026-11-22-identity-universe-sandbox.md) | holding | 4 |
-| [2026-12-03-source-driven-art-pipeline.md](plans/2026-12-03-source-driven-art-pipeline.md) | active | 10 |
+| [2026-12-03-source-driven-art-pipeline.md](plans/2026-12-03-source-driven-art-pipeline.md) | active | 11 |
 
 </details>
 
@@ -147,7 +147,7 @@ Use the [archive guide](guidelines/ARCHIVE-GUIDE.md) for topic navigation. `drop
 
 ### Drakn Bound men (10)
 
-| Hero | Photo | Prime (X Pose) | Other finals | Candidates |
+| Hero | Photo | Prime | Other finals | Candidates |
 | --- | --- | --- | ---: | ---: |
 | CorinTidewalker | - | no workflow yet | - | - |
 | DorianStormstrike | - | no workflow yet | - | - |
@@ -162,7 +162,7 @@ Use the [archive guide](guidelines/ARCHIVE-GUIDE.md) for topic navigation. `drop
 
 ### Elder Dragons (10)
 
-| Hero | Photo | Pose | Head | Lair | Other finals | Candidates |
+| Hero | Photo | Prime | Head | Lair | Other finals | Candidates |
 | --- | --- | --- | --- | --- | ---: | ---: |
 | Aquaria | - | no workflow yet | no workflow yet | no workflow yet | - | - |
 | Fulgora | - | no workflow yet | no workflow yet | no workflow yet | - | - |

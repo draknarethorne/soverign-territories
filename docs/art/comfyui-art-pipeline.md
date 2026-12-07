@@ -44,7 +44,7 @@ to select models, migrate inputs, or change templates.
 | `data/art/heroes/<group>/<slug>.json`, `data/art/dragons/**` | **Art identity** — palette/physique (heroes) or description (dragons). Links back to its card by `cardId` and pulls name/element/sex from it. Owns the look; the card owns the mechanics. |
 | `assets/examples/` | Reference/example images. |
 
-Workflow **categories** (from the file names): `X_Pose` / `A_*` (base pose), `Hair`,
+Workflow **categories** (from the file names): `Alpha_*` (base pose), `Hair`,
 `Armor`, `Clothing`, `Motion`, plus `_Head` closeups and `_Stance` / `_Pose` variants.
 
 ---
@@ -314,7 +314,7 @@ Plan every heroine against this so cards work full-screen, in the landscape spli
 - **Safe zone:** compose **face + upper body in the top ~60%**; treat the **bottom third as sacrificial**
   (legs/feet, fine to sit behind a stats/skills overlay). Small margins at all edges so crops never clip
   the face.
-- **Avatars = dedicated headshots**, not crops of the body plate (use the `X_Head` stage) — full
+- **Avatars = dedicated headshots**, not crops of the body plate (use the `Head` study) — full
   resolution and proper framing.
 - **Keep art UI-free;** overlay stats/skills/spells at runtime.
 - **Downscale-only is lossless-perceptually:** the landscape split view (card scaled down) is the easy

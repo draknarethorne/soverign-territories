@@ -1,0 +1,9 @@
+{
+  "artId": "zephyros-alpha-prime",
+  "kind": "base-set",
+  "stage": "alpha",
+  "heroArt": "data/art/dragons/elder-dragons/zephyros.json",
+  "template": "data/art/_templates/dragons/pose-dragon.txt",
+  "denoise": "n/a — full text-to-image, no incoming reference",
+  "notes": "Text-to-image A-pose, constructed entirely from the dragon's own description."
+}

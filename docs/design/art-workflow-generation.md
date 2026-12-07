@@ -149,9 +149,10 @@ Name-predicate consumers that WFP4 must move to these rules:
 Consumer review (selected December 7): finals/candidates stay, but the 72
 pre-cutover candidates and the finals rename aliases are removed, so a save
 must match a current name (or its single close spelling). `todo_report`,
-`identity_audit` and likeness render evidence stay; `X_Pose` remains a live
-name for the drakn-bound and elder-dragon heroes, so it is not a dead
-fallback. `prime_compare`, `organize_outputs` (with `isolatedOutputGroups`)
+`identity_audit` and likeness render evidence stay. The 20 drakn-bound and
+elder-dragon `X_Pose` cards then moved to `1_Alpha/1_Prime/<hero>-alpha-prime`
+(stage `alpha`), so `X_Pose` is no longer a generated name; the legacy X_Pose
+input inference, placeholder and workflow branch are removed. `prime_compare`, `organize_outputs` (with `isolatedOutputGroups`)
 and `rename_inputs` are retired. The manual-Qwen `reference_execution`
 pilot is frozen until its naming and process are revisited. Scaffolders
 with launchers stay and derive names and collisions from the source path;

@@ -1,9 +1,0 @@
-{
-  "artId": "ignis-emberstride-x-pose",
-  "kind": "base-set",
-  "stage": "pose",
-  "heroArt": "data/art/heroes/drakn-bound/ignis-emberstride.json",
-  "template": "data/art/_templates/heroes/1_Alpha/pose-male-human.txt",
-  "denoise": "~1.0",
-  "notes": "Ignis Emberstride A-pose base — first-pass minimal scaffold, part of the initial 30-hero-roster pass."
-}

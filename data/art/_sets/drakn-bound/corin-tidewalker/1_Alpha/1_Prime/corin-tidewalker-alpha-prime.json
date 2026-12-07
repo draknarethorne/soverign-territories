@@ -1,0 +1,9 @@
+{
+  "artId": "corin-tidewalker-alpha-prime",
+  "kind": "base-set",
+  "stage": "alpha",
+  "heroArt": "data/art/heroes/drakn-bound/corin-tidewalker.json",
+  "template": "data/art/_templates/heroes/1_Alpha/pose-male-human.txt",
+  "denoise": "~1.0",
+  "notes": "Corin Tidewalker A-pose base — first-pass minimal scaffold, part of the initial 30-hero-roster pass."
+}

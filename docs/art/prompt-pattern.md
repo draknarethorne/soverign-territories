@@ -107,8 +107,8 @@ hand-crafted reference text as a live template.
 
 | Group | Reference | Preserve | Change | Background | Status | Template |
 | --- | --- | --- | --- | --- | --- | --- |
-| **X_Pose** (A-pose base) | source photo | likeness | build full base + figure + bikini underlayer | studio | ✅ componentized | [`pose-female-human.txt`](../../data/art/_templates/heroes/1_Alpha/pose-female-human.txt) / [`pose-male-human.txt`](../../data/art/_templates/heroes/1_Alpha/pose-male-human.txt) |
-| **X_Head** (close-up) | A-pose | face + hair | framing (chest-up) | studio | ✅ componentized | [`head-human.txt`](../../data/art/_templates/heroes/2_Studies/head-human.txt) |
+| **Alpha 1 Prime** (A-pose base) | source photo | likeness | build full base + figure + bikini underlayer | studio | ✅ componentized | [`pose-female-human.txt`](../../data/art/_templates/heroes/1_Alpha/pose-female-human.txt) / [`pose-male-human.txt`](../../data/art/_templates/heroes/1_Alpha/pose-male-human.txt) |
+| **Head** (close-up) | A-pose | face + hair | framing (chest-up) | studio | ✅ componentized | [`head-human.txt`](../../data/art/_templates/heroes/2_Studies/head-human.txt) |
 | **Hair** | A-pose | outfit + face + body | hairstyle only | studio | ✅ componentized (44 styles) | [`hair-human.txt`](../../data/art/_templates/heroes/2_Studies/hair-human.txt) |
 | **Motion** | A-pose (chosen hair) | outfit + hair + face | pose/motion only | studio | ✅ componentized (26 poses, 'faceless' — gaze/expression are their own overridable concern) | [`motion-human.txt`](../../data/art/_templates/heroes/2_Studies/motion-human.txt) |
 | **Clothing** | A-pose (bikini base) | face + body + hair | apply gown/dress | studio | ✅ componentized | [`clothing-human.txt`](../../data/art/_templates/heroes/4_Wardrobe/clothing-human.txt) |
@@ -168,7 +168,7 @@ Improvements from reviewing the Drakness prompts — apply these for more consis
 - **Fantasy comes at the end.** Eyeshadow, blush, glowing eyes, necrotic glow, and any painterly
   treatment go in the optional **Fantasy** pass and/or the **Final** scene - never the baseline.
 
-- **Set the figure once, at A-pose.** Define bust/waist/hips/legs/skin in `X_Pose` only. Downstream
+- **Set the figure once, at A-pose.** Define bust/waist/hips/legs/skin in the Alpha 1 Prime only. Downstream
   edits should **preserve** proportions (via the fidelity + "maintain outfit" lines), not re-issue
   "enhance breasts" — re-sculpting downstream fights the fidelity line and drifts the body.
 - **Fidelity preserve-list (what every downstream stage must hold from the A-pose).** The
@@ -356,4 +356,4 @@ Variety comes from the **seed**, not from vague words:
 2. Generate: `bin\prompts.cmd <card.json>`, or loop over
    `data/art/_sets/drakn-sisters/drakness/<stage>/**/*.json` to regenerate everything for that stage.
 4. Validate before committing: no `{{UNRESOLVED}}` tokens, no stray `", ,"`, all JSON still valid,
-   and X_Pose/X_Head (hand-authored, not script-managed) still generate cleanly.
+   and `bin\check.cmd` passes.

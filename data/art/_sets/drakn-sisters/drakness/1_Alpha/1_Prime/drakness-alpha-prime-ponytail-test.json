@@ -11,5 +11,5 @@
       "hairStyleComponent": "data/art/races/human/cosmetics/hair/updo/pony-tail.json"
     }
   },
-  "notes": "ARCHITECTURE TEST — proves a hero can carry a unique/signature A-pose hairstyle via a one-line component swap, with zero changes to the hero def, template, or generator. Everything else (eyes, skin, figure, hair COLOUR) stays identical to the base drakness-x-pose; only the hairSTYLE component changes (center-part-wavy -> pony-tail)."
+  "notes": "ARCHITECTURE TEST — proves a hero can carry a unique/signature A-pose hairstyle via a one-line component swap, with zero changes to the hero def, template, or generator. Everything else (eyes, skin, figure, hair COLOUR) stays identical to the base drakness-alpha-prime; only the hairSTYLE component changes (center-part-wavy -> pony-tail)."
 }

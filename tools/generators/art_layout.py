@@ -225,7 +225,7 @@ def family(card, group, root=None):
     if stage == "pose":
         if "view" in comps:
             return ["views"]
-        return underlayer_family(card, root or ROOT) if "underlayer" in comps and not art_id.endswith("-x-pose") else []
+        return underlayer_family(card, root or ROOT) if "underlayer" in comps else []
     if stage == "showcase":
         return showcase_family(art_id)
     if stage == "head":

@@ -114,7 +114,7 @@ design over the whole body; the plate versions are the original small plates, an
 
 | Switch | Effect |
 | --- | --- |
-| `aPoseFootwear` | `barefoot` (default): no shoes in any A-pose; each outfit adds its own. `signature`: her heels again. `x-pose-heels` cards keep the heeled pose |
+| `aPoseFootwear` | `barefoot` (default): no shoes in any A-pose; each outfit adds its own. `signature`: her heels again. A card's own `components.footwear` always wins |
 | `bodyContour` | on by default (`fitted-contour`, `armor-contour` for armor): outfits follow the body in the incoming image, so her form shows through the fit. A card sets `components.body_contour` to `sheer-contour` (real body through thin fabric) or `"off"` |
 | `components.strip` on a card | an optional line that removes what the incoming image wears first (`remove-original`, `replace-original`) |
 
@@ -247,11 +247,12 @@ the full head-to-toe figure in frame. The scene's background folder must match i
 
 ## Recipe 3: add an A-pose test (swap the underlayer)
 
-An A-pose card is one line of difference from the base card. This is the whole of `drakness-x-pose-lace.json`:
+An underlayer test is one line of difference from the Prime card. This is the whole of `drakness-layer-lace.json`
+(in `3_Layers/lingerie/`):
 
 ```json
 {
-  "artId": "drakness-x-pose-lace",
+  "artId": "drakness-layer-lace",
   "kind": "base-set",
   "stage": "pose",
   "heroArt": "data/art/heroes/drakn-sisters/drakness-thorne.json",

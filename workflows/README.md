@@ -779,7 +779,7 @@ python tools/workflows/comfy_workflows.py finals record --apply                 
 (`bin\finals.cmd` wraps these.) `pull` keeps candidates and finals in the repo as part of its normal run, and `setup` sorts and deploys them, so the loop is: save anywhere, `pull`, `setup` (or `finals sort`).
 
 - **A misspelled hero, engine or stage** (`Remaih_Qwn_Alpha_1_Prim_00004_`), the wrong case, a wrong folder or a drop straight into the `zz_Final` root is matched to the closest known workflow and filed (the file name is corrected to the real one). An ambiguous match is refused, never guessed.
-- **A renamed stage** still resolves: `X_Pose` saves are filed as the Prime (`finals.aliases` in `workspaces.json`) and keep their own file name.
+- **There are no stage aliases.** A save must carry a current workflow name (or its single close spelling); an old name such as `X_Pose` is left as `not placeable`.
 - **Nothing is deleted.** An identical duplicate goes to the configured backup storage root; a different file at the same place is reported as a `CONFLICT` and left alone.
 - **What cannot be placed is left exactly where it is** (never moved to another folder) and is listed as `not placeable`. The same applies in the repo, and to `zz_Curated`, which is not rearranged. A shot you saved into a subfolder of your own stays there; one saved straight into `zz_Shots` is filed by phase, keeping its name.
 - **`finals reclassify`** does the same for what is already in git: numbered saves at the top of a hero's `_shots` folder were candidates and move to `_candidates`, and everything is moved to its proper path. Run it, then `pull` and `setup` a few times, and the repo and the workspaces converge on one structure.
@@ -792,7 +792,7 @@ python tools/workflows/comfy_workflows.py finals record --apply                 
   A record you edited by hand is kept while the render it came from is still the final (`--force` replaces it).
   `deploy` otherwise keeps a workspace workflow's seed value (it only sets the control to randomize on a generated workflow that has no record), so a final's seed survives; a workflow a workspace lacks (or `deploy --mode overwrite`) comes from the repo copy with the record applied.
   If ComfyUI still changes the seed after a run, set the seed widget's control to `fixed` once in the UI and tell me.
-- `finals.slots` in `workspaces.json` (optional) sets which stages `finals status` lists as slots to fill (any stage can still be a final, and counts as `+N other`); the default is Prime (`Alpha_1_Prime`, `X_Pose`), Bare (`Alpha_2_Bare_Figure`, `Alpha_2_Bare_Skin`) and golden pose (`Alpha_3_Barefoot`).
+- `finals.slots` in `workspaces.json` (optional) sets which stages `finals status` lists as slots to fill (any stage can still be a final, and counts as `+N other`); the default is Prime (`Alpha_1_Prime`), Bare (`Alpha_2_Bare_Figure`) and golden pose (`Alpha_3_Barefoot`).
 
 ### Hand-curated workflows
 

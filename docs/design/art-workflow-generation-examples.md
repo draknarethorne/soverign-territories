@@ -133,7 +133,7 @@ the group, retained subsection and workflow name.
 | `Drakness_Qwen_Scene_Staged_Enchanted_Evening` | `drakness\5_Scenes\glamour\` | `drakn-sisters/drakness/5_Scenes/glamour/Staged-Enchanted-Evening/Drakness_Qwen_Scene_Staged_Enchanted_Evening` |
 | `Drakness_Qwen_Scene_Glamour` | `drakness\5_Scenes\glamour\` | `drakn-sisters/drakness/5_Scenes/glamour/Drakness_Qwen_Scene_Glamour` (base workflow; see rule 6) |
 | `Drakness_MiniMax_Video_Staged_Enchanted_Evening` | `drakness\7_Video\glamour\` | `drakn-sisters/drakness/7_Video/glamour/Staged-Enchanted-Evening/Drakness_MiniMax_Video_Staged_Enchanted_Evening` |
-| `ZephyrGaleheart_Qwen_X_Pose` | `zephyr-galeheart\1_Alpha\` | `drakn-bound/zephyr-galeheart/1_Alpha/ZephyrGaleheart_Qwen_X_Pose` |
+| `ZephyrGaleheart_Qwen_Alpha_1_Prime` | `zephyr-galeheart\1_Alpha\1_Prime\` | `drakn-bound/zephyr-galeheart/1_Alpha/1_Prime/ZephyrGaleheart_Qwen_Alpha_1_Prime` |
 
 Art and video now share one subsection format: the video subsection changes
 from `StagedEnchantedEvening` to `Staged-Enchanted-Evening`. A Drakness home

@@ -21,10 +21,10 @@ NOTES_START, NOTES_END = "<!-- notes:start -->", "<!-- notes:end -->"
 ENGINES = {"Qwen": "Q", "FireRed": "F"}
 
 # (title, columns: label -> stage names after Hero_Engine_) per kind of card
-WOMAN = {"Prime": ["Alpha_1_Prime"], "Bare": ["Alpha_2_Bare_Figure", "Alpha_2_Bare_Skin"], "Golden pose": ["Alpha_3_Barefoot"], "Heels": ["Alpha_3_Heels"]}
+WOMAN = {"Prime": ["Alpha_1_Prime"], "Bare": ["Alpha_2_Bare_Figure"], "Golden pose": ["Alpha_3_Barefoot"], "Heels": ["Alpha_3_Heels"]}
 MAN = {"Prime": ["Alpha_1_Prime"], "Bare": ["Alpha_2_Bare_Figure"]}
-BOUND = {"Prime (X Pose)": ["X_Pose"]}
-DRAGON = {"Pose": ["X_Pose"], "Head": ["X_Head"], "Lair": ["Scene_Lair"]}
+BOUND = {"Prime": ["Alpha_1_Prime"]}
+DRAGON = {"Prime": ["Alpha_1_Prime"], "Head": ["Head"], "Lair": ["Scene_Lair"]}
 TABLES = [
     ("Angel women", "angel-primes", "female", WOMAN),
     ("Angel men", "angel-primes", "male", MAN),

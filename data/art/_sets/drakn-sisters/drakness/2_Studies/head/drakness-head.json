@@ -5,5 +5,5 @@
   "heroArt": "data/art/heroes/drakn-sisters/drakness-thorne.json",
   "template": "data/art/_templates/heroes/2_Studies/head-human.txt",
   "denoise": "~0.4-0.6",
-  "notes": "Head / close-up. Incoming = a chosen X_Pose (or hair variant) image; this zoom-in forces the canonical eyes/lashes/iris from the hero definition that the full-body A-pose is too small to resolve. Also the avatar source. Hand-crafted source for comparison: prompts/Drakness/head/Drakness_Qwen_X_Head.txt."
+  "notes": "Head / close-up. Incoming = a chosen Alpha Prime (or hair variant) image; this zoom-in forces the canonical eyes/lashes/iris from the hero definition that the full-body A-pose is too small to resolve. Also the avatar source. Hand-crafted source for comparison: prompts/Drakness/head/Drakness_Qwen_X_Head.txt."
 }

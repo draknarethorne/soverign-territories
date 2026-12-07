@@ -795,7 +795,7 @@ STAGE_WORDS = {"Edit": "edit", "Scene": "scene", "Hair": "hair", "Motion": "moti
 
 
 def stage_of(name):
-    """Prompt folder a workflow file belongs to: Hero_Qwen_X_Pose -> poses, Hero_Qwen_Scene_Glamour -> scene."""
+    """Prompt folder a workflow file belongs to: Hero_Qwen_Alpha_1_Prime -> alpha, Hero_Qwen_Scene_Glamour -> scene."""
     m = re.match(r"^[^_]+_(?:Qwen|FireRed|MiniMax)_(.+?)(?:\.json)?$", plain_name(name))
     if not m:
         return "other"
@@ -1113,27 +1113,16 @@ def flow_index(cfg):
 
 # ---------- input images ----------
 
-def infer_input(hero):
-    """The A-pose image most of a hero's non-pose workflows already read."""
-    pat = re.compile(rf"^{re.escape(hero)}_Qwen_X_Pose_\d+_\.png$")
-    seen = collections.Counter()
-    for p in hero_files(hero):
-        if stage_of(p.name) in ("poses", "alpha"):
-            continue
-        try:
-            img = input_image(read_wf(p))
-        except ValueError:
-            continue
-        if img and pat.match(img) and not img.endswith("_00001_.png"):
-            seen[img] += 1
-    return seen.most_common(1)[0][0] if seen else None
+def placeholder_input(hero):
+    """The image a workflow opens until you choose one in ComfyUI (or in workspaces.json inputs)."""
+    return f"{hero}_Qwen_Alpha_1_Prime_00001_.png"
 
 
 def input_for(cfg, hero, stage):
     conf = cfg.get("inputs", {}).get(hero)
     if isinstance(conf, dict):
         conf = conf.get(stage) or conf.get("default")
-    return conf or infer_input(hero) or f"{hero}_Qwen_X_Pose_00001_.png"
+    return conf or placeholder_input(hero)
 
 
 def input_role(cfg, hero, stage, family):
@@ -1233,7 +1222,7 @@ def pick_targets(cfg, args, default):
 
 
 def name_matches(pattern, text):
-    """--match is a case-insensitive substring; with a ^ or $ in it, it is a regex (Hero_FireRed_X_Pose$ picks only the base A-pose)."""
+    """--match is a case-insensitive substring; with a ^ or $ in it, it is a regex (Hero_FireRed_Alpha_1_Prime$ picks only the Prime)."""
     text = text[:-5] if text.endswith(".json") else text
     if "^" in pattern or "$" in pattern:
         return re.search(pattern, text, re.I) is not None
@@ -1805,7 +1794,7 @@ def cleanup_orphans(cfg, args):
     """Move workflows named like generated ones that no prompt in the repo defines any more (a renamed or removed card) to backup.
     Needs --match (end it with $ for a regex) so only what you name is touched; workspace-root, zz_, curated and test files are never moved."""
     if not args.match:
-        sys.exit("--orphans needs --match, e.g. --match \"_X_Pose(_Barefoot|_Heels)?$\"")
+        sys.exit("--orphans needs --match, e.g. --match \"_Alpha_3_(Barefoot|Heels)$\"")
     repo, cur, tst = repo_files(cfg), curated_files(), test_files()
     groups = hero_groups()
     stamp = datetime.datetime.now().strftime(
@@ -2482,7 +2471,6 @@ def write_cfg(cfg):
 
 
 PLACEHOLDER_IMAGE = re.compile(r"_00001_\.png$")
-LEGACY_APOSE = re.compile(r"^([A-Za-z]+)_Qwen_X_Pose\.json$")  # the old single A-pose workflow, which read the photo (now Alpha 1 Prime)
 
 
 def input_choices(cfg, workspaces=None, root=None, hero=None):
@@ -2490,7 +2478,7 @@ def input_choices(cfg, workspaces=None, root=None, hero=None):
 
     Per (hero, role) - photo, prime, bare, apose, scene, polish - it looks at every generated Qwen workflow whose role that is. The tool's own placeholders (..._00001_.png) and
     images named for another hero are not a choice. One image that differs from the configured one is "changed" (pull it); several different ones are "mixed" (reported,
-    never pulled); otherwise "same". The old <Hero>_Qwen_X_Pose.json counts as the photo workflow."""
+    never pulled); otherwise "same"."""
     idx, repo, groups = input_index(cfg), repo_files(cfg), hero_groups()
     flows = flow_index(cfg)
     seen = collections.defaultdict(collections.Counter)
@@ -2501,10 +2489,7 @@ def input_choices(cfg, workspaces=None, root=None, hero=None):
             if "_Qwen_" not in name:
                 continue
             base = name[:-5] if name.endswith(".json") else name
-            legacy = LEGACY_APOSE.match(name)
-            if legacy and base not in idx:
-                h, role = legacy.group(1), "photo"
-            elif base in idx and name in repo:
+            if base in idx and name in repo:
                 h, stage, family = idx[base]
                 role = input_role(cfg, h, stage, family)
             else:
@@ -2856,7 +2841,6 @@ def cmd_denoise(args):
 
 def cmd_inputs(args):
     cfg = load_cfg()
-    placeholder = re.compile(r"^(.+)_Qwen_X_Pose_00001_\.png$")
     if args.status:
         inputs_status(cfg)
         return
@@ -2876,8 +2860,7 @@ def cmd_inputs(args):
         if not hero_files(h):
             continue
         conf = cfg.get("inputs", {}).get(h)
-        inferred = infer_input(h)
-        print(f"  {h:12} configured={conf or '-':34} inferred={inferred or '-'}")
+        print(f"  {h:12} configured={conf or '-'}")
         if not args.fix:
             continue
         want = input_for(cfg, h, "scene")
@@ -2886,7 +2869,7 @@ def cmd_inputs(args):
                 continue
             wf = read_wf(p)
             ln = node_of(wf, "LoadImage")
-            if ln and placeholder.match(ln["widgets_values"][0]) and want != ln["widgets_values"][0]:
+            if ln and ln["widgets_values"][0] == placeholder_input(h) and want != ln["widgets_values"][0]:
                 print(f"      fix {p.name}: {ln['widgets_values'][0]} -> {want}")
                 if not args.dry_run:
                     ln["widgets_values"][0] = want
@@ -2903,7 +2886,7 @@ FINAL_DIR = "zz_Final"
 PREVIOUS_DIR = "_previous"
 CANDIDATES = WF / "_candidates"
 FINALS = WF / "_final"
-DEFAULT_SLOTS = {"prime": ["Alpha_1_Prime", "X_Pose"], "bare": ["Alpha_2_Bare_Figure", "Alpha_2_Bare_Skin"], "golden": ["Alpha_3_Barefoot"]}
+DEFAULT_SLOTS = {"prime": ["Alpha_1_Prime"], "bare": ["Alpha_2_Bare_Figure"], "golden": ["Alpha_3_Barefoot"]}
 
 
 def finals_slots(cfg):

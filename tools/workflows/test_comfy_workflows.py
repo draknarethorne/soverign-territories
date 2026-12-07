@@ -1665,20 +1665,11 @@ class InputPullTests(unittest.TestCase):
     def test_placeholders_and_other_heroes_images_are_not_a_choice(self):
         w = self.world()
         try:
-            w.put("A-Home", "alpha/" + self.PRIME, image_wf("Alice_Qwen_X_Pose_00001_.png"))
+            w.put("A-Home", "alpha/" + self.PRIME, image_wf("Alice_Qwen_Alpha_1_Prime_00001_.png"))
             w.put("A-Home", "alpha/" + self.BARE, image_wf("bob_image_123.png"))
             out, _ = w.run("inputs", "pull", "-w", "A-Home")
             self.assertIn("0 default image", out)
             self.assertEqual(w.cfg["photos"]["Alice"], "alice_photo.png")
-        finally:
-            w.__exit__()
-
-    def test_the_old_x_pose_workflow_counts_as_the_photo_workflow(self):
-        w = self.world()
-        try:
-            w.put("A-Home", "alpha/Alice_Qwen_X_Pose.json", image_wf("legacy_choice.png"))
-            w.run("inputs", "pull", "-w", "A-Home")
-            self.assertEqual(w.cfg["photos"]["Alice"], "legacy_choice.png")
         finally:
             w.__exit__()
 

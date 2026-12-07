@@ -551,6 +551,19 @@ migration event with legacy compatibility.
    - [ ] WFP3.R1 Revisit the frozen manual-Qwen `reference_execution` pilot
      with the naming and process review (owner: this plan; user decision
      December 7: "a TODO for another day"; not active work).
+   *X_Pose retirement done December 7 (user selections below):* the 20
+   drakn-bound and elder-dragon `<hero>-x-pose` cards moved to
+   `1_Alpha/1_Prime/<hero>-alpha-prime` with stage `alpha`; their prompts are
+   now `<Hero>_Alpha_1_Prime` (dragons byte-identical; bound men gain the
+   angel-men Prime lines for lighting, camera, likeness and crop negatives).
+   Removed the X_Pose input inference, the `X_Pose_00001_` placeholder (now
+   `Alpha_1_Prime_00001_`, no generated workflow changed), the legacy
+   workflow branch and the `X_Pose`/`Alpha_2_Bare_Skin` default slots;
+   `identity_audit` now finds bound heroes' Primes (42/42 pass). Hand-made
+   `_curated`/`_shots`/`_test` X_Pose workflows and the likeness
+   render-prefix reader are unchanged.
+   - [ ] WFP3.D1 Deploy preview, then (if it looks right) a user-approved
+     deployment for manual ComfyUI spot checks of the updates so far.
 5. **Order:** naming function and tests -> generators/consumers -> validator
    and schema -> source renames/link rewrites/`output` removal -> regenerate
    and remove obsolete generated outputs. Run `bin\check.cmd` and targeted
@@ -862,6 +875,13 @@ Let's move onto step 2 and step 3 remove the output settings and let's discuss w
 
 ```text
 finals=keep-reset, audits=true, prime_compare=retire, retire_migrations=true, reference_execution=Freeze it for now - we need to revisit the entire naming and how the process works, so that's a TODO for another day, scaffolders=launchers-only, source_image=true, notes=As you know - the goal is simplification and it seems like we're doing a great job so far, so keep up the good work and then let's discuss what's next in the process and steps to continue on the path to done - without getting distracted or over-engineering solutions along the way.  Keep re-checking if we're staying on track, keeping with simplification goals and retiring things we no longer need.
+```
+
+December 7 follow-up form (legacy X_Pose input code, bound/dragon X_Pose
+cards, `Alpha_2_Bare_Skin` slot, next step):
+
+```text
+legacy_apose=remove, xpose_heroes=migrate, bare_skin=true, next_step=deploy-preview, notes=If the deploy preview looks good - I would like to deploy and run a few manual spot checks in ComfyUI for the updates so far.
 ```
 
 ### December 6 clean-slate standard - verbatim chat
