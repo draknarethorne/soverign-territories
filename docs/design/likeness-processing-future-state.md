@@ -1,6 +1,7 @@
 # Likeness processing: future state
 
-**Status:** draft for discussion, Dec 4 2026. This is the target that guides
+**Status:** draft for discussion, updated Dec 6 2026 with the selected
+trusted-protection trigger. This is the target that guides
 the work; it is **not implemented**. The
 [current state](likeness-processing.md) describes what runs today and is
 updated as each increment lands. The
@@ -37,21 +38,55 @@ to **measure and incrementally simplify the existing working path**
 Each increment:
 
 1. Starts from a measured Sandbox Universe baseline (see
-   [current-state timing](likeness-processing.md#timing-baseline)).
+   [run evidence](../analysis/likeness-runs/README.md)).
 2. Changes one thing, with focused tests that would fail without it.
 3. Proves parity or the intended difference on the same inputs.
-4. Updates the current-state document and the contract where rules change.
+4. Updates the current-state document, its
+   [areas of concern](likeness-processing.md#areas-of-concern) and the
+   contract where rules change; records the run in
+   [likeness runs](../analysis/likeness-runs/README.md).
 
 Safeguards that every increment preserves: source and byte conservation,
 stable IDs, rejections, cast assignments and `z_` records, cores, photo
 protection, workflow selections and other human decisions.
+
+The Dec 6 discussion emphasizes removing complexity as the existing
+path changes: inventory routines for safe archival, focused rewrite or
+removal rather than append more reassessment exceptions. Appearance groups
+and family naming are explicit retirement candidates, not already retired
+features. Preserve required consumers, human decisions and historical
+receipts; a rewrite of a cohesive slice is not a new parallel engine.
+Prioritize trusted-name continuity and the selected protected-photo rule.
+Purple release remains scoped to reliable, unprotected non-core inputs;
+other initial red placement follows the unified category color/gates,
+not a new unconditional Review rule.
+
+### Order of work: trusted named folders first
+
+Selected Dec 7. Finish the end-to-end flow for **trusted named folders**
+first: protect their photos and identities with one assessment and no
+re-scoring of protected photos. This should be a much shorter flow than the
+current one.
+
+**Deferred: untrusted photos.** These still need a defined flow, using the
+same single shared scoring:
+
+- loose arrivals from `Various/gallery`;
+- photos the user unprotects and wants the system to reassign.
+
+Reassessment may still be needed for these, so the
+[post-settle reassessment](likeness-processing.md#areas-of-concern) (C2)
+is not removed until the whole re-scoring approach has been discussed.
+The behavior targets below describe loose arrivals in outline only; how
+untrusted photos are matched, re-scored and reassigned will be decided
+when that work starts.
 
 ## Operator experience
 
 Running the process must be simple enough for a person to do without
 looking up a recipe. Today a standard rebase needs 11 options, some of which
 are rejected by the matching check (see the
-[current-state issues](likeness-processing.md#issues-and-hot-spots)).
+[current-state concerns](likeness-processing.md#areas-of-concern)).
 
 | Task | Target form (proposed) |
 | --- | --- |
@@ -143,12 +178,34 @@ Score each trusted photo against evidence that excludes the photo itself
 and duplicate content. A same-folder pose, expression or appearance variant
 is not automatically a separate identity rival that repeatedly shrinks the
 parent core. A genuinely independent conflict remains evidence to assess.
-Exact reference sufficiency, representative selection and convincing-conflict
-criteria remain open; see [open design decisions](#open-design-decisions).
+The Dec 6 selection requires two usable independent reference photos after
+excluding the candidate and duplicates for a normal initial score. In a
+two-photo trusted named folder without an existing valid core, assess the
+two independent photos against each other and mark the one-reference
+small-folder exception. Preserve its protected name even below the
+ordinary new-group formation count. A singleton or duplicate-only set
+cannot independently score itself. Representative selection, independence
+criteria and convincing conflicts remain open; see
+[open design decisions](#open-design-decisions).
+
+The user selected one reference contribution for a near-duplicate set,
+not one contribution per file with different bytes. When scoring a member,
+exclude its set's contribution so near-duplicates cannot validate each other.
+Keep individual source histories, scores and protection; do not deduplicate
+or move the originals. Quality ranking and identifying such sets still
+need a simple, bounded, tested rule. Physical Extras placement
+for larger repeated sets remains deferred, not part of this selection.
+
+The contribution is now selected as one actual best-quality usable photo,
+not the set's averaged vector. Define the quality ranking and deterministic
+ties using existing evidence before implementation; the near-duplicate
+criterion and representative-selection cost still need proof.
 
 If there is no reliable reference, keep the trusted association and a
 specific unresolved reason. New unresolved arrivals belong in the named
-identity's Review; existing protected/core photos remain in place. Do not
+identity's Review when usable matching evidence exists. Under the Dec 6
+Held selection, new matching-unusable arrivals instead receive a named
+Held disposition. Existing protected/core photos remain in place. Do not
 give the affected photos an invented color, vote or score-based protection.
 Reassess that local hold when relevant new independent trusted evidence
 becomes available or the user requests it, at most once per intake; leave it
@@ -163,9 +220,9 @@ The following are distinct facts, not synonyms:
 | --- | --- |
 | Trusted source | The photo came from an asserted named folder and is assessed against its trusted home. |
 | Photo protection | The photo must not be automatically removed merely because later scores or rivals change. Record the initial protection decision and its provenance durably. |
-| Identity protection | Preserve the protected identity and its protected members; do not prohibit an otherwise qualifying new arrival solely because the destination is protected. |
+| Identity protection | Lock a trusted named identity immediately on folder binding, including when its reference is unresolved; prevent automatic group merges. Preserve protected members and permit otherwise qualifying arrivals without unlocking it. |
 | Core vote | The photo is eligible reference evidence; placement or protection alone does not grant a vote. |
-| Placement | Gallery or Review location, with a reason; Review is not a voting core. |
+| Placement | Gallery, Review or selected matching-unusable Held disposition, with a reason; Review/Held are not voting cores. Extras layout is still deferred. |
 
 Initially trusted green, yellow and orange photos receive photo protection,
 including nonvoters. An orange photo may vote when its evidence is usable
@@ -175,12 +232,24 @@ reference or rival core indirectly. Existing manual protection, workflow
 selection and rejection decisions remain in force. Audit never silently
 changes locks or votes.
 
+Under the Dec 6 refinement, durable initial protection remains until the
+user explicitly removes it. Skip protected photos as reassignment/removal
+candidates in later reassessment and subsequent processing, rather than
+repeatedly testing whether later scores should unlock them. Rival scoring
+and nonmoving audit can still continue. Initial red/purple photos do not
+receive automatic protection under this rule; existing explicit locks and
+core safeguards still apply. Binding an identity does not invent an
+unresolved photo's color or vote. Group merging may be revisited separately;
+its removal is not selected. Keep this rule simple and refine it against
+authorized test evidence before implementation.
+
 For an initial trusted assessment, a reliably scored **unprotected,
 non-core** photo below 0.05 is purple and enters the common matching pool
 without requiring a known rival. Exactly 0.05 is not purple. Protected
 photos and existing cores stay; an unavailable or unreliable score is not
-purple. The handling of other unprotected initial red cases still requires
-a fully specified rule; do not infer automatic release.
+purple. For other initial red cases, apply the selected unified
+category color/gates to named Gallery/Review placement. Red alone does not
+require Review, invent a reference vote, or authorize reassignment.
 
 ### 3. Match, place or hold
 
@@ -189,6 +258,14 @@ decisions. A category's color boundaries are its score gates: do not stack a
 second, conflicting numeric color threshold on top. Categories can initially
 have different boundaries. Quality, independent evidence, ambiguity and
 explicit human decisions are separate safeguards, not proof of identity.
+
+The Dec 6 clarification rejects a hard-coded red-to-Review fallback.
+Where the applicable category gates permit named Gallery, retain that
+placement; use Review for an actual conflict or unresolved question.
+Do not fill Review with photos merely because a global/legacy color
+label disagrees with their category's admissible range. Implement and
+display one category-aware gate/color result; calibrate it using authorized
+evidence rather than invent successive special-case thresholds.
 
 Compare eligible identities using the same evidence and rules in intake and
 rebase. An otherwise qualifying new arrival may enter a protected destination
@@ -208,6 +285,10 @@ For new non-cast identities, the selected usable-photo ladder is Potential
 person. Assess eligible existing matches first; retain unplaced singles and
 sub-minimum candidates individually in `Various/review`, rather than
 creating a singleton identity. Preserve existing named/protected identities.
+The Dec 6 small-folder selection preserves a bound trusted named identity
+even below that formation count; do not treat it as an unasserted new group.
+Its category and singleton/unscored placement need explicit refinement,
+not an invented count-based identity or reference vote.
 
 A released trusted-purple photo without a suitable placement waits in
 `Various/review` with source history, reason and tags. Retry it with the
@@ -239,10 +320,12 @@ Overview and Review must show the installed results, not just a preview.
 | A loose photo qualifies for a protected identity. | It may join without unlocking existing photos; it does not receive trusted-source protection simply by joining. |
 | A trusted photo scores below 0.05 with independent reliable evidence, is non-core and unprotected, and has no match. | Match it; if still unmatched, hold in `Various/review` with reasons and retry on the next intake. |
 | The score is exactly 0.05 or cannot be measured reliably. | Exactly 0.05 is not purple; no score is unresolved, not a color. |
-| A named folder has no reliable reference. | Hold new unresolved arrivals locally, keep the association, and continue unrelated folders; do not fabricate protection or votes. |
+| A named folder has no reliable reference. | Keep the association and continue unrelated folders: named Review for usable matching evidence, selected Held disposition when matching evidence is unusable; do not fabricate protection or votes. |
+| A trusted named folder has two usable independent photos and no existing core. | Keep the identity protected and score each against the other under the marked small-folder exception; initial color determines photo protection, not voting by default. |
 | A movable photo has a clearly stronger rival that cannot accept Gallery. | Use the rival's independently eligible Review; otherwise use `Various/review`, not a weaker Gallery merely because it can accept the photo. |
 | A later audit finds a stronger rival for a protected photo. | Flag it for inspection; do not move or unlock it. |
 | Rebase sees an unprotected, non-core orange photo. | Include it in the rebase pool; ordinary daily intake does not sweep it. |
+| A trusted photo is initially red but not purple. | Named Gallery/Review follows the applicable category color/gates; red alone does not require Review. No automatic photo protection is granted by this rule. |
 
 ## Open design decisions
 
@@ -254,9 +337,16 @@ These are not permission to invent default values or add ad hoc exceptions:
    from the current named-photo scope.
 2. Specify how to form a reliable independent reference, resist repeated
    similar photos and identify a convincing conflict without using a photo
-   or duplicate to validate itself.
-3. Specify cross-category rival clarity, Review eligibility, and initial
-   unprotected red handling consistently with the selected examples.
+   or duplicate to validate itself. The normal two-reference minimum and
+   two-photo small-folder exception are selected; their evidence/quality
+   checks and singleton/category handling still need refinement and proof.
+   One contribution per near-duplicate set is also selected; its criterion,
+   representative and measured cost remain open.
+3. Specify cross-category rival clarity and Review eligibility using the
+   same category-aware gate/color model. Initial red placement follows it,
+   not a separate red-to-Review rule; Review represents conflict or a real
+   unresolved question. Validate remaining calibration against authorized
+   runs rather than decide every hypothetical adjustment upfront.
 4. Validate that the selected local unresolved recovery is necessary and
    implementable without an unbounded retry or unintended movement.
 5. Define measurable recovery, false-merge, reference-contamination and churn
@@ -269,6 +359,27 @@ These are not permission to invent default values or add ad hoc exceptions:
    physical folders, duplicate originals or new naming thresholds. IU10/RA2d
    own the likeness decision; existing naming and viewer owners retain their
    independent work.
+7. Later, discuss and test the user's **Extras** concept for large trusted
+   folders (Drakness/Drakniss examples): many similar photos may dominate
+   the reference and depress other angle/pose scores. Consider an Extras
+   bucket at Gallery/Review level with 944x1104 derivative support and
+   without making every Extra a core voter. Reference weighting, selection,
+   count limits and the entire directory layout remain proposals, not
+   rules or permission to move/prune sources. IU10/RA2d own reference
+   evaluation; IU16/RA2j retain structure/integration questions. Discuss
+   incrementally in a later phase, not during this protection decision.
+   The user subsequently connected this concept to the selected one-vote
+   near-duplicate sets and considered moving large repeated sets to Extras.
+   What counts as large, physical movement and acceptable processing cost
+   are still undecided; smaller sets do not need a separate complex rule.
+8. Implement the selected **Held semantic boundary** only after design and
+   an approved increment: Held is matching-unusable, while Review has usable
+   matching evidence with uncertainty. Reference ineligibility alone does
+   not mean Held. Gallery, Review, Extras and Held are identity-level
+   layout concepts to integrate incrementally, not an approved migration.
+   Specify exact quality, scores/protection, recovery and 944x1104 derivative
+   availability without inventing face evidence or moving existing locks.
+   IU10/RA2d and IU16/RA2j retain rule/proof and integration ownership.
 
 Change a rule in the processing contract first, update this design and its
 examples, implement it as one increment, then test both entry points and

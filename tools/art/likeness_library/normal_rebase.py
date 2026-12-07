@@ -3989,6 +3989,15 @@ def _plan_once(
                             }
                         else:
                             review_release_blockers.append(photo_id)
+                    elif initial.get("trustedInitialProtection") and assessment["status"] != "supported":
+                        retained = {
+                            **initial, "intakeCoreProtectionReassessment": assessment,
+                            "intakeCoreProtectionConflict": assessment,
+                            "reason": "initial trusted protection retained over the post-settle reassessment",
+                        }
+                        # Unusable rival evidence still blocks; protection never hides it.
+                        if named_intake.trusted_core_conflict_evidence(retained) is not None:
+                            final_assessment[index] = retained
                     elif photo_id in protected_ids and assessment["status"] != "supported":
                         home = initial["sourceFolder"]
                         candidate = trusted_candidates_by_id[photo_id]

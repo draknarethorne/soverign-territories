@@ -92,6 +92,7 @@ read a pushed revision.
 | Handoff | State |
 | --- | --- |
 | [Source-driven pipeline: start WFP1](2026-12-06-source-driven-pipeline-start/README.md) | Beacon same-machine continuation for WFP1 decisions and WFP2 inventory; not yet acknowledged. |
+| [Likeness current-state analysis](2026-12-05-likeness-current-state-analysis/README.md) | Resumed on Harbor Dec 6. Slice 1 trusted auto-protection was implemented and applied in Universe `mw-angels-20261206-01` with 0 lost cores; C1 (single assessment) is next. Run evidence is in [likeness runs](../analysis/likeness-runs/README.md). |
 | [Pull, reconcile and push](2026-12-04-pull-reconcile-push/README.md) | Local Harbor continuation; merge of Beacon's 16 commits pending, push needs user confirmation. |
 | [Beacon art and workflow continuation](2026-11-23-beacon-workflow-continuation/README.md) | Same-machine successor acknowledged; source-first workflow work is waiting for the user's curated files. |
 | [Library, studio and Gallery planning](2026-11-23-library-studio-planning/README.md) | Harbor acknowledged the handoff; shared interface and other decisions remain open. |

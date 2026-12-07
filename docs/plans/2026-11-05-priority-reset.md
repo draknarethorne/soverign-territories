@@ -3369,3 +3369,272 @@ permission to prepare the work for review.
 Don't forget what you are doing - but I am leaving for the weekend and wanted to give some final direction before I go.  You can continue to do the work for everything in the plan we need to do and iterate on it and validate the results and fix any issues or errors.  If you also see suggestions on things we did not discuss you can implement them, especially if they are quality of life improvements in how the GUI works or the Process runs.  I give you permission to fully execute the plan we wrote up and update it as you go and progress to the point when I return that I can do the final human in the loop review with many quality and features in the GUI to make it easy for me to complete the review.
 ````
 <!-- markdownlint-enable MD013 -->
+
+## Dec 6 Harbor trusted-protection refinement (verbatim)
+
+Coverage: the
+[contract's Dec 6 selection](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
+owns the rule; the
+[MW Angels A1/A2 trace](../analysis/likeness-runs/2026-12-05-mw-angels-blocked.md)
+owns code/receipt evidence. IU16 owns immediate trusted-identity locks and
+merge prevention; IU19/IU12 own durable initial green/yellow/orange photo
+protection; RA2j owns exclusion from later reassignment while retaining
+nonmoving score/rival evidence. IU10/RA2d own one-question-at-a-time
+reference/voting refinement, simplicity and authorized test proof.
+Revisiting/removing group merges remains deferred under IU10/RA2j, not
+approved deletion. Existing core, rejection, cast and explicit photo locks
+remain. Queue focus is unchanged; no implementation, rerun, Production
+change, commit or push is authorized by capturing this decision.
+
+<!-- markdownlint-disable MD013 -->
+````text
+I feel like trusted protection should happen immediately after the folder is bound and protect green, yellow and oranges.  I believe that the reds and purples will not be protected.  We'll need to refine this as we test - but the concept is that anything green/yellow/organge should be the person.  Reds and purples would not be automatically protected.  We also protect the identity against any sort of group merges - which we need to revisit group merges and maybe we remove that later.  The reasons is I'm trying to avoid a re-processing unprotected images in later phases and we should really skip them during re-assessment as they will then be protected and should remain unless I remove it.  We can still determine rivals and scores - but they would no longer be subject to re-assignment in later phases.  If that makes sense.  I am trying to keep it simple - but if these rules make it over complex we need to re-assess.
+````
+<!-- markdownlint-enable MD013 -->
+
+## Dec 6 Harbor small-reference selection and deferred Extras (verbatim)
+
+Coverage: the
+[contract's Dec 6 reference selection](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
+records two independent references as normal, the two-photo mutual-scoring
+exception and protected named identity continuity. IU19/IU12 own future
+shared assessment; IU16 owns identity preservation; IU10/RA2d own
+independence, singleton/category decisions and authorized proof.
+The requested large-folder Extras, pose/angle representation, full directory
+layout and 944x1104 derivative discussion is explicitly deferred under
+IU10/RA2d (reference/evaluation) and IU16/RA2j (structure/integration).
+No Extras rule, source move/pruning, new folder or run is authorized.
+Implementation and acceptance remain open; Queue focus is unchanged.
+
+<!-- markdownlint-disable MD013 -->
+````text
+I feel like 2, but if there is a folder that only has a few images (which might happen in some later categories) - we will want that to be considered.
+````
+
+````text
+Treat a small folder as a protected identity if it's named and score the minimal set of images against each other.  This also bring to mind a rule I do want to consider about folders with hundreds of images in that - which we can discuss later about looking to set "extras" aside if there are just so many images.  I also want to incrementally discuss that - it's not a rule right now, but I am seeing with Drakness and Drakniss that it causes some other angles, poses to score very low because the core is made up of so many that are "so similar" to each other.  I also want to discuss the entire directory structure along the way as well so we can adapt and have that "Extra" folders like a "Review" or "Gallery" level, but also support the 944x1104 images of them - but we'd actually not have all the "Extras" in the core ... it's a concept we need to test with as we go - just wanted to bring that up now so we talk about it in a later phase of the work.
+````
+<!-- markdownlint-enable MD013 -->
+
+## Dec 6 Harbor near-duplicate contribution and Extras follow-up (verbatim)
+
+Coverage: the
+[contract's Dec 6 selection](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
+records one independent near-duplicate-set contribution; IU10/RA2d own
+criterion, representative selection and bounded cost/results evidence.
+IU19/IU12 own future shared assessment without near-duplicate self-support.
+Individual photos and their protection/history remain preserved.
+Moving larger repeated sets to Extras remains a later proposal under
+IU16/RA2j; size threshold, physical layout, derivatives and measured cost
+are undecided. Smaller sets do not authorize weakening independence.
+Keep results understandable and the process simple; no move, pruning,
+new folder, implementation or rerun is authorized. Queue focus is unchanged.
+
+<!-- markdownlint-disable MD013 -->
+````text
+Yes, counting those as one contribution will handle the Extras I am referring to and I was even then considering moving those to the Extras as part of this to then make it simple in how they count - as long as this doesn't turn into an overly complex and long running process.  That would only happen in cases where there are larger numbers of that happening.  In a small number of photos, I think it's less problematic - but again, keeping the rules simple and understanding the results is key.
+````
+<!-- markdownlint-enable MD013 -->
+
+## Dec 6 Harbor representative, simplification and Held concepts (verbatim)
+
+Coverage: the
+[contract's Dec 6 selection](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
+records the actual best-quality photo per near-duplicate contribution;
+IU19/IU12 and IU10/RA2d own quality ranking, determinism and evidence proof.
+IU10/RA2j own subtractive consumer/behavior analysis of existing routines,
+including appearance groups and family naming as archival/removal candidates;
+RA2d owns acceptance and RA2o owns documentation/retirement records.
+Nothing is archived or removed by capturing this direction.
+Trusted-name continuity and scoped purple release stay selected; initial
+red-but-not-purple handling is an open IU10/RA2d rule, not a guessed move.
+The proposed incremental Gallery/Review/Extras/Held identity structure and
+unusable-face Held disposition remain discussion under IU10/RA2d and
+IU16/RA2j. No new folder, physical move, derivative change, code or rerun
+is authorized. Queue focus and existing safeguards remain unchanged.
+
+<!-- markdownlint-disable MD013 -->
+````text
+I agree with the one best-quality photo.  I want to make sure as we're doing this we're untangling and attempting to remove complexity in any existing routines and not adding onto the complexity if we can simplify.  The goal of this is to try and figure out if there are existing pieces we can _archive and re-write or just remove in the process.  So that the re-assessment isn't causing the huge delays and re-scoring that results in some odd things.  So as we do this - that is critical.  For instance, the appearance groups we attempted to put in place or even family naming - I feel like we can _archive those things as well.  Basically this is an attempt to streamline and focus on the trusted named folders and not breaking up the identity unless there is an obviously mis-placed image (which would score purple).  I also want to discuss images where the face is not usable as well and we put them into "Held" and not into "Review"  Basically, the concepts of more categories of folders under the identity "Gallery", "Review", "Extras" and "Held" are concepts to implement incrementally - not a big bang.
+````
+<!-- markdownlint-enable MD013 -->
+
+## Dec 6 Harbor Held boundary selection (verbatim)
+
+Coverage: the
+[contract's Held selection](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
+defines Held as matching-unusable, not all reference-ineligible photos.
+IU10/RA2d own exact quality and proof; IU19/IU12 own shared behavior;
+IU16/RA2j own later layout/derivative/recovery integration. Review retains
+usable matching evidence with uncertainty. Preserve identity, source and
+existing protection/core safeguards; no directory migration or move is
+authorized and no implementation is claimed. Queue focus is unchanged.
+
+Response to the Held boundary form:
+
+````text
+matching_unusable
+````
+
+## Dec 6 Harbor unified category gates and Review purpose (verbatim)
+
+Coverage: the
+[contract's latest Dec 6 clarification](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
+rejects an unconditional initial red-to-Review rule. IU10/RA2d and
+IU19/IU12 own one category-aware placement/display model and evidence;
+Gallery/Review follows its gates/scores, and Review represents genuine
+conflict or uncertainty. Initial photo protection and reference voting
+remain distinct; no new numeric gate is selected.
+Keep category implications (Angels/Sisters/Models/Prospects/etc.) without
+layering new exceptions. Further calibration should use authorized run
+evidence rather than exhaustive point-in-time hypothetical questions.
+No new run or code is authorized by this discussion; implementation,
+acceptance and existing safety gates remain open. Queue focus is unchanged.
+
+<!-- markdownlint-disable MD013 -->
+````text
+It can be kept in the named Gallery or Review based on the gates we define.  Meaning that lower level categories might allow certain photos into galleries - so the rule needs to be tied to the gates and scores - not hard-coded.  I want to make sure that we're working towards the defined gates for where photos land - not filling Review with Reds where they belong in the gallery.  The point of Review is really for something that needs review.  So we need to ensure that all the rules we're putting together are bringing simplification to the rules and gates - not separate rules or gates.  While the categorization matters for Angels, Sister, Models, Prospect, etc... and that implies a few things.  Simplification to the rules is what I want to pursue.  I feel like each time we discuss exception or adjustments we re-invent "new rules" or "new gates" and aren't going back to focus on colors, etc...  If it's in Review, it should be a conflict or truly a question.  It'll help when we see actual runs to validate we make the right decisions - so asking them point in time to figure it all out ahead of time might overcomplicate things.
+````
+<!-- markdownlint-enable MD013 -->
+
+## Dec 6 Harbor incremental sequencing direction (verbatim)
+
+Coverage: reinforces the
+[contract's Dec 6 selections](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
+and the Dec 4 withdrawal of the new-tool approach. Sequence is incremental:
+(1) automatic trusted-folder protection in the existing SIMPLE path
+(IU16, IU19/IU12); (2) inventory of existing routines that can be archived
+or removed (IU10/RA2j, RA2o records); (3) build the remaining pieces one
+bounded slice at a time with evaluation (IU10/RA2d). Do not design all
+future concepts up front. No code, run, archival or Queue-focus change is
+authorized by this note.
+
+<!-- markdownlint-disable MD013 -->
+````text
+Basically - we've gotten outselves into trouble when trying to implement a "new solution" end-to-end and not incrementally building the key pieces and continuing to iterate and then the concepts we defined at the beginning were working against us later.  So, that's where I want to ensure we keep focus on things like - just get the auto-protection in place, figure out what things we can _archive/remove and then start building the remainder - not a big-bang figure it all out ahead of time.  I hope that makes sense.
+````
+<!-- markdownlint-enable MD013 -->
+
+## Dec 6 Harbor protection-first and score-source direction (verbatim)
+
+Coverage: confirms the incremental sequence above. Slice 1 is automatic
+trusted protection in the existing SIMPLE path (IU16, IU19/IU12), followed
+by a re-review of whether it does what we intend before the next slice.
+The "two engines with two different scores" question is answered in the
+[current-state score-producer map](../design/likeness-processing.md#where-scores-are-produced):
+one cosine formula, several reference sets; on applied Angels the displayed
+score equals the first pass while placement used the final reassessment,
+and the applied catalogue holds no durable protection. Consolidating to one
+score of record belongs with IU19/IU12 and IU10/RA2d. No code, run or
+Queue-focus change is authorized by this note.
+
+<!-- markdownlint-disable MD013 -->
+````text
+Let's focus on the auto-protect and then focus on the next pieces and incrementally make progress forward each time re-reviewing where we are at - what things might be causing issues and whether or not the auto-protect is doing what we think it should.  Ideally - we also figure out the places where "re-scoring" happens as it appears we have two engines with two different scores if analysis was correct in previous work.
+````
+<!-- markdownlint-enable MD013 -->
+
+## Dec 6 Harbor slice-1 authorization (verbatim)
+
+Coverage: authorizes slice 1 under IU16 and IU19/IU12. Automatically
+protect trusted identities and their qualifying photos at the first
+trusted step and honor that protection in subsequent steps. A later step
+that does not yet honor it is a finding for the next slice, not a reason
+to fix the entire flow at once. Superseded code is preserved under
+`_archive` as it is retired (RA2j inventory, RA2o records). The
+reassessment loop's purpose is retained; its implementation is to be
+re-assessed incrementally. Runs, commits and pushes still need separate
+approval.
+
+<!-- markdownlint-disable MD013 -->
+````text
+The whole point is that we need to start to remove older and existing pieces in favor of what we are doing.  So if some of the existing SIMPLE, FAST, FULL or whatever paths have older code - that's part of the _archive to preseve what we did do as we move ahead.  So making sure that we auto-protect both identities and images in the first step and then honor that in subsequent steps is our first major move towards that.  If we do the first step and something doesn't honor that - it's fine in terms of understanding that and then addressing that.  Not trying to fix the entire flow in one shot.  Hope that makes sense.  Again, trying to work on simplifying it and that will mean we will abandon some aspects of the existing flow that are re-scoring and causing churn.  They might have served a purpose, but we need to re-assess all of that as we go forward.  AND the reassessment loop has a purpose, but how it's implemented is what I am questioning moving forward.
+````
+<!-- markdownlint-enable MD013 -->
+
+## Dec 6 Harbor protection is never removed automatically (verbatim)
+
+Coverage: IU16 slice 1. Once a trusted named-folder photo is
+auto-protected, no later rule (including the clear-rival release) removes
+that protection; rival scoring is recorded as audit evidence and rival
+rules apply only to unprotected photos. Later phases that still alter a
+protected photo are recorded as findings for discussion.
+
+<!-- markdownlint-disable MD013 -->
+````text
+When a photo is auto-protected - the older and existing rules about a clea-rival need to be removed.  Basically, nothing should remove a protection and the rival rules should only apply to an unprotected photo.  We never really worked out protection of photos and hence some rules that are things we need to pull back on and adjust.  So that's all part of what we're doing with the auto-protection in the very first step of a trusted named folder.  Basically - I am asserting what is in a trusted named folder is that person - we can do the rival scores, but nothing should ever remove a protection by a rule or automatically - at least in the path we are paving forward.  Does that make sense.  Many older rules were patch-work to solve issues with contaminated folders and everything coming in through generically.  The trusted and named folders matter and that's why we're working from the start to implement auto-protection.  So, again, if later phases do alter the path - we identify them and discuss how to address them.
+````
+<!-- markdownlint-enable MD013 -->
+
+## Dec 6 Harbor own-band protection and single flow (verbatim)
+
+Coverage: IU16 slice 1 (implemented, fixture-tested). Protection is
+decided by the own score band alone and the photo votes; rival scores are
+evidence. Open: protected-import rival audit (IU16 follow-up); voter versus
+non-voter for rival-conflicted photos stays a future rule; single-flow
+inventory under RA2j/RA2o.
+
+<!-- markdownlint-disable MD013 -->
+````text
+If I send in a photo in a trusted named folder and it scores green/yellow/orange with that identity, it's protected and the rival is evidence only.  As we rebuild the library and run things through - we may decide on different rules, but for now we keep it simple.  What that may mean is I manually clean-up incoming folders and we then re-run or I manually unprotect it.  We need to reduce all the excess complexity and re-scoring that were failures and dealing with contaminiated folders.  So one more time - I want you to remember that we are rebuilding the system in palce and always question existing code and rules that might go against the simple process we're working on.
+
+Not sure what else there is to say - we just need to keep circling back on identifying all the places where we are seeing additional logic and rules that may have been useful in the past and we can remove or archive them and only bring them back IF/WHEN we see a need to revisit those aspects.  Like, we will want an audit that helps look at a large import and identifies incoming images that we auto-protected that might have a higher rival score and then I can decide how to handle those.  Does this all make sense.  I know I keep re-iterating things, but the existing system is essentially compromised and that's what we're fixing as we are working on these changes.  Incrementally, we will add new logic, assess the impact, find where existing code violates the new path and then decide how to move forward.  If we can remove excessive and expsensive steps, those are also key - they may have served a purpose.  But my vision is we don't need SIMPLE, LEAN, FULL, etc... we just have a single flow and if we need one-time utilities to perform something, we keep from from being part of the main flow.  Please commit to memory to keep that in mind.  Which reminds me we may also need to check for memory storage for items that do not align to this path and might cause us to get off track.
+
+I feel like the simple path is to protect it and let it be a core voter - we can assess this rule later on, so leaving the option to have it be core or non-core can be a future rule.  Not a decision that is hard and fast now.  In larger groups this is not likely to happen, but I don't want to make a decision until I can see how things actually start to work with the new path.  Again, keep things simple and always tell me how we can keep it simple without trying to overengineer for every scenario.  That is how it got so complicated in the first place.
+````
+<!-- markdownlint-enable MD013 -->
+
+## Dec 6 Harbor category re-plan call-out (verbatim)
+
+Coverage: call-out only, deferred until protection is observed. Direction:
+replace the whole-plan category re-plan loop with a single end-of-plan
+relabel without re-scoring and move the loop to `_archive` (RA2j/RA2o).
+Two fixtures are marked expected failures until then.
+
+<!-- markdownlint-disable MD013 -->
+````text
+Yes, auto-promotion is something we do want to happen - because I am asserting this identity with the trusted named folder and that should matter.  But I don't know what re-plan means in terms of logic or implications.  So let's discuss that as it's likelay a place where existing logic may not be what we want.
+
+What does the re-plan logic actually entail directly.  If it's simple and straight forward promotion if additional images join, that might be fine.  If it's an overly complex re-scoring and adjustment loop - then we need to dig deeper.  I just need to be clear the implications as I really am trying to keep things simple to start and I understand that over time additional images can come into an identity and it could move categories, but I can't figure out all the scenarios ahead of time and that is where I am trying to scale back on what actually happens now.  Lastly - if these types of things also mean we should revisit the need for all the differen SIMPLE, LEAN, etc... up front and potentially _archive many of them, that's also something we can discuss as we go.  Just because I know sometimes the rules change based on which flow was running - and each of them were an attempt to address one or many problems.
+
+This is a good example of a process that did serve a purpose, but as we're looking to get a more consistent scoring mechanism the different gates will define automatic entry, but not the color banded scoring ranges ... I believe some of that is discussed in other documents and that's where trying to solve ALL the problems in one series of questions and answers will not get us to the right spot.  We need to iterate on the #1 priority for auto-protection and then call out these areas like auto-promotion for discussion after we see how auto-protection works, where things fail, what's causing issues and then start to decide how to react.  The existing system is FAR too complex and so many re-scoring loops were causing major issues ... and hence why we are here.  So again, please stop trying to solve the end-to-end flow series until we can figure things out as we iterate.  Make sense?
+````
+<!-- markdownlint-enable MD013 -->
+
+## Dec 7 Harbor documentation split and next archive steps (verbatim)
+
+Coverage: the [current state](../design/likeness-processing.md) now holds
+only the flow and an [areas of concern](../design/likeness-processing.md#areas-of-concern)
+table; run evidence moved unchanged to
+[likeness runs](../analysis/likeness-runs/README.md). The handoff's step 5
+(protection plus one independent assessment) is only half done: C1
+(single assessment, protected photos not re-scored) is the proposed next
+increment, with C2 (post-settle reassessment), C3 (deep diagnostic), C4
+(category re-plan) and C5 (dead close-rival path) as archive candidates.
+C8 (automatic group merging) needs a trace before any proposal. The user
+selects each increment.
+
+<!-- markdownlint-disable MD013 -->
+````text
+Ok - so I think we are conflating the purpose of the likeness-processing.md ... I want that to simply represent the "current-state" of the flow, what it does and how it works and not include the "runs" directly into that document.  We should write up a different document for those runes (or separate documents and comparing against each other) - we can flag sections in the likeness processing that need more analysis or work to re-align.  We can incllude evidence from runs where important in the main likeness-processing.md.  Basically, the docs/plan should include information that we learn during the runs, changes on the move towards the future state and we need a simple place that highlights the areas of concern and what we need to do about each in the likeness-processing.md supported with separate documents about the runs and what we see.  It's all about simplification and also keeping the documentation that drives our work simple.  If you re-read this readme.md for the hand-off ... are we following what that says or did we get off track.  The protection implementation is one key step I wanted - but working towards the single and shared assessment and matching for intake and rebase as per the future-state is important.  So let's take a minute while we wait for the other run to finish and given the evidence of what we have then decide on some next steps that _archive some excess that happens - like auto-merging groups, rescoring protected images unnecessarily, etc...
+
+[Answer to "Run evidence location"]: docs/analysis/likeness-runs - new area for this in depth analysis activity
+````
+<!-- markdownlint-enable MD013 -->
+
+## Dec 7 Harbor slice 1 commit and C1 selection (verbatim)
+
+Coverage: slice 1 passed preview, apply and checks in Universe
+`mw-angels-20261206-01` with all 850 protected photos in their home
+Gallery ([run](../analysis/likeness-runs/2026-12-06-mw-angels-auto-protection.md));
+it is committed. C1 (single assessment, protected photos not re-scored)
+is the active increment. C2 is kept and needs a discussion of re-scoring
+as a whole. The trusted-folders-first order and the deferred untrusted
+flow are recorded in the
+[future state](../design/likeness-processing-future-state.md#order-of-work-trusted-named-folders-first).
+
+<!-- markdownlint-disable MD013 -->
+````text
+Commit the current slice 1.  Then work on C1 for now - we need to discuss C2 as the re-assessment may still be needed when the process takes in non-trusted images from Various/Gallery or I unprotect images and would like the system to re-assign them - but we need to discuss the entire re-scoring aspect and how it works.  Right now we are focused on the trusted name folders and protecting those images, which should be much more streamlined flow but we will need to keep in mind the non-trusted images and how they flow into a gallery.  We'll first just focus no the end-to-end for trusted named folders and we will deal with the non-trusted later, but that also needs to be indicated in the future-state document if omitted as details on how things will work.  Via a single shared scoring system as well.
+````
+<!-- markdownlint-enable MD013 -->

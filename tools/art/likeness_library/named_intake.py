@@ -2203,34 +2203,33 @@ def assess_trusted_sources(api, candidates, cores, references, settings, policy,
         bound_margin = max(margin, policy["photoRouting"]["minimumMargin"],
                            policy["photoRouting"]["minimumOwnCoreLead"])
         lower = lower_photo_route(policy, source_category)
-        if (
-            lower and protect_initial_core and iteration == 1
-            and photo_id in cores[source].get("corePhotoIds", ())
-            and scores[source] >= lower["minimum"] and normal_admission.reference_quality(candidate)
-            and not any(
-                folder != source and score >= lower["minimum"]
-                and lower_decisive_lead(score - scores[source], lower["reviewMaximumLead"])
-                for folder, score in scores.items()
-            )
+        protection = initial_photo_protection(source, scores, policy) if (
+            protect_initial_core and iteration == 1
+            and source_category not in CAST
+            and normal_admission.reference_quality(candidate)
             and not bounds and not lost
             and not any(candidate.get(key) for key in (
                 "protected", "workflowSelected", "identityProtected", "explicitReviewPlacement",
                 "rejectionMetadataStale",
             ))
             and source not in rejections.excluded_folders([candidate], frozen)
-        ):
+        ) else None
+        if protection is not None:
+            # A trusted named folder asserts the identity: its own band decides; rivals are evidence only.
             supported = {
                 **base, **rival_evidence, "status": "supported", "decision": result, "scores": scores,
-                "reason": "initial trusted voter independently meets the orange floor",
+                "trustedInitialProtection": protection,
+                "reason": "trusted named-folder photo protected by its first-pass own score",
             }
             if any(
-                folder != source and score >= lower["minimum"]
-                and not lower_decisive_lead(scores[source] - score, lower["reviewMaximumLead"])
+                folder != source and score >= orange_floor
+                and not (lower and lower_decisive_lead(scores[source] - score, lower["reviewMaximumLead"]))
+                and (lower or score >= scores[source])
                 for folder, score in scores.items()
             ):
                 supported["intakeCoreProtectionConflict"] = {
                     **base, **rival_evidence, "status": "hold", "decision": result, "scores": scores,
-                    "reason": "protected trusted voter has a close or higher independent rival",
+                    "reason": "protected trusted photo has a close or higher independent rival",
                 }
             if scores[source] < yellow_floor:
                 supported["trustedOrangeAdmission"] = {
@@ -2336,11 +2335,10 @@ def assess_trusted_sources(api, candidates, cores, references, settings, policy,
                     "unavailableRivalScoreBounds": decision.get("unavailableRivalScoreBounds", {}),
                     "sameSourceProvisionalScores": decision.get("sameSourceProvisionalScores", {}),
                 })
-            if (protect_initial_core and iteration == 1 and decision["status"] == "supported"
-                    and photo_id in cores[candidate["sourceFolder"]].get("corePhotoIds", ())):
+            if iteration == 1 and decision.get("trustedInitialProtection"):
                 protected_initial[photo_id] = decision
-            elif (photo_id in protected_initial and decision["status"] != "supported"
-                  and not _clear_lower_category_rival(candidate, decision, policy)):
+            elif photo_id in protected_initial and decision["status"] != "supported":
+                # Later rounds audit a protected photo; they never release or withdraw it.
                 protection_reassessments[photo_id] = decision
                 home = candidate["sourceFolder"]
                 scores = decision.get("scores", {})
@@ -2355,6 +2353,11 @@ def assess_trusted_sources(api, candidates, cores, references, settings, policy,
                 decision = {
                     **protected_initial[photo_id],
                     "reason": "initially supported core voter protected during intake reassessment",
+                }
+            elif photo_id in protected_initial:
+                decision = {
+                    **decision,
+                    "trustedInitialProtection": protected_initial[photo_id]["trustedInitialProtection"],
                 }
             elif _clear_lower_category_rival(candidate, decision, policy):
                 decision = {
@@ -2405,6 +2408,8 @@ def assess_trusted_sources(api, candidates, cores, references, settings, policy,
                     restored_prior = prior if key == photo_id else existing.get("priorAssessment")
                     decisions[key] = {
                         **decision,
+                        **({"trustedInitialProtection": protected_initial[key]["trustedInitialProtection"]}
+                           if key in protected_initial else {}),
                         **({"priorAssessment": restored_prior, "jointAssessmentPhotoIds": sorted(voters)}
                            if restored_prior is not None else {}),
                         **({"intakeCoreProtectionReassessment": protection_reassessments[key]}
@@ -2418,6 +2423,9 @@ def assess_trusted_sources(api, candidates, cores, references, settings, policy,
         if not restored:
             break
     for photo_id, candidate in sorted(rejected_candidates.items()):
+        if photo_id in protected_initial:
+            # A protected first-pass disposition is final; it is not re-scored for placement.
+            continue
         decision = assess(candidate)
         prior = decisions[photo_id]
         source = candidate["sourceFolder"]
@@ -2488,10 +2496,19 @@ def assess_trusted_sources(api, candidates, cores, references, settings, policy,
                 decisions[photo_id]["namedReviewEligible"] = True
         else:
             decisions[photo_id] = {**decision, "priorAssessment": prior}
-        if (photo_id in protected_initial
-                and _initial_core_close_rival_review(candidate, decisions[photo_id], policy)):
-            decisions[photo_id]["initialTrustedCoreReviewRelease"] = True
     return [decisions[photo_id] for photo_id in sorted(decisions)]
+
+
+def initial_photo_protection(source, scores, policy):
+    """Return run-local protection when a trusted photo's own score is orange or better."""
+    score = scores.get(source)
+    if isinstance(score, bool) or not isinstance(score, (int, float)) or not np.isfinite(score):
+        return None
+    bands = policy["scoreBands"]
+    band = next((name for name in ("green", "yellow", "orange") if score >= bands[name]["minimum"]), None)
+    if band is None:
+        return None
+    return {"homeFolder": source, "ownScore": float(score), "band": band}
 
 
 def _named_review_eligible(candidate, assessment, cores, policy):

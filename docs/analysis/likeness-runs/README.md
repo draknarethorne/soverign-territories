@@ -1,0 +1,25 @@
+# Likeness runs
+
+Evidence from likeness runs: what each run did, what it measured, and how
+it compares with earlier runs on the same inputs.
+
+- The [current state](../../design/likeness-processing.md) describes the
+  flow and lists the areas of concern. It links here for evidence instead of
+  holding run detail.
+- The [future state](../../design/likeness-processing-future-state.md) and
+  the [processing contract](../../art/likeness-processing-contract.md) own
+  the target and the rules. A run never changes a rule by itself.
+- What a run teaches and the work it leads to go in the
+  [priority-reset plan](../../plans/2026-11-05-priority-reset.md).
+
+Write one document per run, or per comparison, named
+`YYYY-MM-DD-<short-name>.md`. Record the Universe or root, input, code
+revision, command, receipts and phase times. Keep measurements separate
+from interpretation, and say what was not measured.
+
+| Run | Input | Code | Outcome |
+| --- | --- | --- | --- |
+| [Timing baseline, Dec 4](2026-12-04-timing-most-wanted.md) | `B:\Most Wanted`, 248 photos | `779820d98` | Passed; 758 s preview, 510 s apply |
+| [Universe series, Dec 4-6](2026-12-05-universe-series.md) | Angels, Sisters, MW Angels, MW Sisters | `51e69dd21` | Three passed; MW Angels blocked; MW Sisters stopped |
+| [MW Angels, Dec 5: blocked baseline](2026-12-05-mw-angels-blocked.md) | MW Angels, 910 photos | `51e69dd21` | Publication blocked by 3 lost cores |
+| [MW Angels, Dec 6: trusted auto-protection](2026-12-06-mw-angels-auto-protection.md) | Same as Dec 5 | Slice 1 (uncommitted) | Passed through apply and checks; 0 lost cores; all 850 protected photos in their home Gallery |

@@ -1450,7 +1450,7 @@ class NormalAdmissionTests(unittest.TestCase):
             with self.subTest(flag=flag):
                 self.assertEqual(continuity(assessment, {**source, flag: True})["lostPhotoIds"], [photo_id])
 
-    def test_trusted_initial_core_routes_clear_orange_rival_and_tracks_retained_core(self):
+    def test_trusted_initial_protection_keeps_core_voter_through_later_reassessment(self):
         from tools.art.likeness_library import named_intake
         from tools.art.likeness_library.scoring import nz
 
@@ -1490,19 +1490,18 @@ class NormalAdmissionTests(unittest.TestCase):
             protect_initial_core=True, assessment_trace=protected_trace,
         )
         guarded = {row["photoId"]: row for row in protected}
-        self.assertEqual(guarded["photo:image_3"]["status"], "rival")
-        self.assertEqual(guarded["photo:image_3"]["destination"], "Prospects/Rival")
-        self.assertNotEqual(guarded["photo:image_1"]["status"], "supported")
+        self.assertEqual(guarded["photo:image_3"]["status"], "supported")
+        self.assertIn(guarded["photo:image_3"]["trustedInitialProtection"]["band"], ("green", "yellow", "orange"))
+        self.assertEqual(guarded["photo:image_3"]["intakeCoreProtectionReassessment"]["status"], "hold")
         continuity = named_intake.initial_trusted_core_continuity(
             protected_trace, protected, self.cores, candidates=rows, policy=self.policy,
         )
         self.assertIn("photo:image_3", continuity["protectedPhotoIds"])
-        self.assertIn("photo:image_3", continuity["releasedToRivalPhotoIds"])
-        self.assertNotIn("photo:image_3", continuity["conflictedPhotoIds"])
-        self.assertNotIn("photo:image_1", continuity["protectedPhotoIds"])
+        self.assertEqual(continuity["releasedToRivalPhotoIds"], [])
+        self.assertEqual(named_intake.trusted_core_conflict_blockers(continuity, protected), [])
         self.assertEqual(continuity["lostPhotoIds"], [])
 
-    def test_trusted_core_rival_release_flags_when_only_one_supported_voter_remains(self):
+    def test_trusted_core_later_rival_is_flagged_not_released(self):
         from tools.art.likeness_library import named_intake
         from tools.art.likeness_library.scoring import nz
 
@@ -1539,10 +1538,56 @@ class NormalAdmissionTests(unittest.TestCase):
             trace, decisions, self.cores, candidates=rows, policy=self.policy,
         )
         self.assertFalse(continuity["lostPhotoIds"])
-        self.assertEqual(continuity["releasedToRivalPhotoIds"], ["photo:image_4"])
-        self.assertEqual(continuity["conflictedPhotoIds"], ["photo:image_5"])
+        self.assertEqual(continuity["releasedToRivalPhotoIds"], [])
+        self.assertEqual(continuity["conflictedPhotoIds"], ["photo:image_4"])
+        self.assertEqual(guarded["photo:image_4"]["status"], "supported")
 
-    def test_trusted_core_close_independent_rival_blocks_publication(self):
+    def test_initial_photo_protection_uses_only_the_own_score_band(self):
+        from tools.art.likeness_library import named_intake
+
+        owner = "Potentials/Nadia"
+        bands = self.policy["scoreBands"]
+        orange, green = bands["orange"]["minimum"], bands["green"]["minimum"]
+        cases = (
+            ({owner: green, "Models/X": .9}, "green"),
+            ({owner: orange}, "orange"),
+            ({owner: orange - 1e-6}, None),
+            ({owner: float("nan")}, None),
+            ({}, None),
+        )
+        for scores, band in cases:
+            with self.subTest(scores=scores):
+                protection = named_intake.initial_photo_protection(owner, scores, self.policy)
+                self.assertEqual(protection and protection["band"], band)
+
+    def test_trusted_orange_arrival_with_clear_rival_is_protected_with_rival_evidence(self):
+        from tools.art.likeness_library import named_intake
+
+        self.cores.clear()
+        self.references.clear()
+        owner, rival = "Potentials/Home", "Models/Rival"
+        self.identity(owner, self.axes[5], self.axes[6])
+        self.identity(rival, self.axes[3], self.axes[6])
+        row = candidate(
+            "photo:image_301", .20 * self.axes[5] + .60 * self.axes[3] + np.sqrt(1 - .20 ** 2 - .60 ** 2) * self.axes[4],
+            folder=owner, bucket="Gallery", qualityEligible=True, referenceQualityEligible=True,
+            sha256="c" * 64, measurementSha256="d" * 64,
+        )
+        args = (self.api, [row], self.cores, self.references, self.settings, self.policy, set())
+        self.assertEqual(named_intake.assess_trusted_sources(*args)[0]["status"], "rival")
+        result = named_intake.assess_trusted_sources(*args, protect_initial_core=True)[0]
+        self.assertEqual(result["status"], "supported")
+        self.assertEqual(result["trustedInitialProtection"]["band"], "orange")
+        evidence = named_intake.trusted_core_conflict_evidence(result)
+        self.assertGreater(evidence["scores"][rival], evidence["scores"][owner])
+        for flag in ("explicitReviewPlacement", "identityProtected", "rejectionMetadataStale"):
+            with self.subTest(flag=flag):
+                kept = named_intake.assess_trusted_sources(
+                    self.api, [{**row, flag: True}], *args[2:], protect_initial_core=True,
+                )[0]
+                self.assertNotIn("trustedInitialProtection", kept)
+
+    def test_trusted_protection_keeps_close_rival_core_stable_without_lower_policy(self):
         from tools.art.likeness_library import named_intake
         from tools.art.likeness_library.scoring import nz
 
@@ -1574,14 +1619,13 @@ class NormalAdmissionTests(unittest.TestCase):
             protect_initial_core=True, assessment_trace=trace,
         )
         guarded = {row["photoId"]: row for row in decisions}
-        conflict = guarded["photo:image_3"]["intakeCoreProtectionConflict"]
-        self.assertEqual(conflict["status"], "hold")
-        self.assertGreaterEqual(conflict["scores"]["Prospects/Rival"], conflict["scores"][owner])
+        self.assertEqual(guarded["photo:image_3"]["status"], "supported")
+        self.assertIn("trustedInitialProtection", guarded["photo:image_3"])
+        self.assertNotIn("intakeCoreProtectionConflict", guarded["photo:image_3"])
         continuity = named_intake.initial_trusted_core_continuity(
             trace, decisions, self.cores, candidates=rows, policy=self.policy,
         )
-        self.assertIn("photo:image_3", continuity["conflictedPhotoIds"])
-        self.assertEqual(guarded["photo:image_3"]["status"], "supported")
+        self.assertEqual(continuity["lostPhotoIds"], [])
 
     def test_initial_orange_voter_is_retained_and_flags_close_rival(self):
         from tools.art.likeness_library import named_intake

@@ -15,6 +15,119 @@ implementation or acceptance claim.
 
 ## Latest precedence and ownership
 
+- Dec 6 clarifies **one category-aware color/gate model for placement**,
+  not new per-case routing rules. Do not automatically send an initial
+  red-but-not-purple trusted photo to Review because it is red. Its named
+  Gallery or Review placement follows the applicable category gates and
+  scores; lower categories may permit Gallery placement. Review is for a
+  genuine conflict or unresolved question, not a default bucket for a
+  color that its category may admit. This does not invent a new red
+  admission threshold, reference vote or automatic photo protection:
+  initial green/yellow/orange protection, strict purple release and
+  existing independent-evidence/human safeguards remain separate selected
+  facts. Reconcile display colors and the category gates together rather
+  than stack exceptions on the legacy thresholds. The user emphasizes
+  simplicity and inspecting authorized runs before settling every
+  hypothetical adjustment; exact category calibration remains to be proved,
+  not selected by this discussion. IU10/RA2d and IU19/IU12 retain that
+  design/shared-rule/evidence ownership. This target is **not implemented
+  or accepted** and does not authorize a rerun or new gate.
+- Dec 6 selects **Held for matching-unusable face evidence**, not every
+  reference-ineligible photo. A new trusted arrival that cannot supply
+  usable face matching evidence belongs in its identity's Held disposition,
+  with the reason visible, unscored and nonvoting. Review remains for
+  usable matching evidence with uncertain identity or independent reference
+  support. A match-only photo is not automatically Held merely because it
+  cannot vote. Preserve bound names, existing protections/cores and source
+  history; an unusable score is not red/purple or new score-based protection.
+  This selects the semantic boundary, **not an implemented directory
+  change or permission to move existing protected/core photos**. Exact
+  quality criteria, derivative availability, recovery and layout integration
+  remain under IU10/RA2d and IU16/RA2j; shared intake/rebase behavior under
+  IU19/IU12 remains unimplemented.
+- Dec 6 selects **one independent reference contribution per near-duplicate
+  set**, even when its original/prepared bytes differ. Do not let almost
+  identical shots validate each other: omit that contribution when scoring
+  a member of the set. Preserve each individual photo's identity, source
+  history, initial assessment and separately determined protection; one
+  contribution does not mean one retained file. The user selects **one
+  best-quality usable actual photo** as the contribution, not an averaged
+  vector for the set. Quality ranking, deterministic tie handling and the
+  near-duplicate criterion remain to be specified and tested.
+  The user considers physically placing large repeated sets into Extras
+  to make their non-core role simple, but emphasizes understandable results
+  and avoiding an overly complex or long-running process. Movement,
+  large-set thresholds, directory/derivative layout and performance bounds
+  remain **deferred proposals**, not authorization. No small-folder
+  self/duplicate-validation exception is selected by noting that smaller
+  sets are less problematic. IU10/RA2d own evidence/representation and cost
+  proof; IU19/IU12 own shared assessment; IU16/RA2j retain later Extras
+  integration. This rule is **not implemented or accepted**.
+- Dec 6 reinforces **subtractive, incremental simplification** of the
+  existing trusted named-folder path, not adding layers to the reassessment
+  loops. Inventory existing routines for safe archival, cohesive rewrite
+  or removal, with appearance grouping and family naming explicitly raised
+  as retirement candidates. Preserve names, human decisions, historical
+  receipts/readers and safeguards; this discussion does not itself retire
+  code, change routing or authorize archival/source pruning. IU10/RA2j
+  own the behavior/consumer inventory, RA2d proof and RA2o documentation.
+  The user wants trusted identities kept intact and points to obviously
+  misplaced purple photos as the exception; the later category-gate
+  clarification above governs red-but-not-purple placement rather than
+  an unconditional Review or reassignment rule.
+  **Gallery, Review, Extras and Held** under an identity are concepts to
+  implement incrementally, not a big-bang layout change. The user asks to
+  discuss unusable-face photos in Held rather than Review. The later
+  matching-unusable selection above defines Held's semantic boundary;
+  exact quality, protection and derivative/layout details still require
+  refinement. Do not silently relocate current holds or invent a usable
+  score. IU10/RA2d and IU16/RA2j retain the design/proof and
+  structure/integration owners. No runtime change or run is authorized.
+- Dec 6 selects **two usable independent reference photos remaining after
+  candidate/duplicate exclusion** as the normal minimum for an initial
+  trusted home score. For a small trusted named folder with only two usable
+  independent photos and no existing valid core, allow each photo to be
+  assessed against the other, explicitly identifying the one-reference
+  small-folder exception. Keep the named identity protected; a small count
+  is not permission to discard its trusted identity association. Initial
+  photo protection still follows its independently assessed color, not the
+  identity lock or count alone. Identical/duplicate content cannot be the
+  other reference, and a singleton cannot score itself; unavailable
+  independent evidence stays unscored under the existing unresolved rule.
+  Existing valid cores and explicit decisions remain preserved. Independent
+  evidence criteria, representative selection, qualified votes and
+  convincing conflicts still need refinement and tests; this is **not
+  implemented or accepted**. IU10/RA2d and IU19/IU12 retain those owners.
+  The user also raises **Extras** for later incremental discussion: many
+  similar images in large folders may dominate a core and depress scores
+  for other angles/poses (Drakness/Drakniss examples). Investigate reference
+  representation, a possible Gallery/Review-level Extras location and its
+  944x1104 derivatives, without assuming all Extras vote. This is a
+  **deferred concept, not a selected rule**: no extras selection, count cap,
+  new directory, source move/prune or derivative change is authorized.
+  IU10/RA2d own reference/evaluation discussion; IU16/RA2j retain layout
+  and integration questions under the existing owners.
+- Dec 6, refining the Dec 2 trusted-arrival rule, selects **identity
+  protection immediately when a trusted named folder is bound**. Protect
+  that identity against automatic group merges; an eligible arrival may
+  still join without unlocking it. An unresolved independent reference
+  does not cancel the identity lock or justify inventing photo scores.
+  Preserve the selected named Review disposition and existing guards.
+  Initial independently scored green, yellow and orange trusted photos
+  receive durable photo protection regardless of voting; initial red and
+  purple photos do not receive automatic protection under this rule.
+  Once protected, skip those photos as reassignment/removal candidates in
+  later reassessment phases and subsequent processing; protection remains
+  until the user explicitly removes it, not until a later score changes.
+  Rival scores and nonmoving audit may still be calculated and displayed.
+  This does not authorize new reference votes, removal of existing core
+  protection, ignoring rejections, or movement of existing manually
+  protected red/purple photos. Voting and reference reliability remain
+  separate decisions. The user wants simple rules refined through testing;
+  revisiting or removing group merging is deferred, not approved removal.
+  IU16 and IU19/IU12 own protection, IU10/RA2d own rule refinement and proof,
+  and RA2j owns later-phase integration. This target is **not implemented
+  or accepted**; no new run or Production publication is authorized.
 - Dec 2, using the user's delegated recommended decisions, selects
   **protected-identity growth**: an otherwise eligible new arrival can join
   a protected identity without unlocking or moving its existing protected
