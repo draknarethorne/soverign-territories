@@ -3726,6 +3726,21 @@ two marker-only tests were removed. Fixture-tested only; the expected
 drop in the 110.7 s post-settle time is not yet measured on a Universe.
 Next in the selected order: C8.
 
+**Dec 7 C2 closeout (first pass final):** selected in chat after the
+increment c commit. The publication-timer receipt showed own-score drift of
+up to 0.043 between passes with nothing moved, and the post-settle pass
+changed one decision (rival to hold). The post-settle trusted reassessment
+is removed for every trusted photo, together with the settled-core
+recovery re-plan, the cast recovery recheck and the red check on settled
+cores; they now use the first-pass assessment. Settlement already exempts
+trusted photos, so folders left without a qualifying core after settlement
+are now `settleLostCoreWarnings` (console, receipt and recap) and no longer
+block publication, at the user's request. One former expected-failure
+fixture now passes. Fixture-tested only; Gallery surfacing of the warning
+and a Universe measurement are not done. See C2 and C7 in the
+[current state](../design/likeness-processing.md#areas-of-concern).
+Next in the selected order: C8.
+
 <!-- markdownlint-disable MD013 -->
 ````text
 One more time - lets step back and look at the complexity and make sure our plans hold together as we push forward.  I believe C3 is next as well, but also want to validate our assumptions based on what we know now that we did not know earlier today.

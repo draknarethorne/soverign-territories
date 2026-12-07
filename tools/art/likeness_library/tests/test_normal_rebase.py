@@ -2115,7 +2115,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                         plan = json.loads(preview_path.read_text(encoding="utf-8"))["plan"]
                         self.assertFalse(plan["trustedSourceAssessmentPublicationBlocked"],
                                          (plan["trustedSourceAssessment"],
-                                          plan.get("trustedFinalSourceAssessmentBlockers")))
+                                          plan.get("settleLostCoreWarnings")))
                         self.assertEqual(plan["castSlotChoices"], {} if automatic else {"Trusted": "Sisters/Slot"})
                         if automatic:
                             self.assertEqual(plan["automaticCastEvidence"]["choices"], {"Trusted": "Sisters/Slot"})
@@ -2750,7 +2750,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                         plan = json.loads(preview.read_text(encoding="utf-8"))["plan"]
                         self.assertFalse(plan["trustedSourceAssessmentPublicationBlocked"],
                                          str(plan["trustedSourceAssessment"]))
-                        final = {row["photoId"]: row for row in plan["trustedFinalSourceAssessment"]}
+                        final = {row["photoId"]: row for row in plan["trustedSourceAssessment"]}
                         self.assertEqual((final["photo:image_203"]["status"], final["photo:image_203"]["destination"]),
                                          ("rival", "Prospects/Old"))
                         self.assertEqual(final["photo:image_205"]["status"], "hold", str(final["photo:image_205"]))

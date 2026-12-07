@@ -1281,68 +1281,6 @@ def _named_gallery_nonvoting_eligible(candidate, assessment, cores, policy):
     )
 
 
-def hold_new_settle_support(candidate, assessment, cores, policy):
-    """Keep new post-settle support nonvoting until a joint assessment confirms it."""
-    from . import rejections
-    from .policy import lower_decisive_lead, lower_photo_route
-
-    if assessment.get("status") != "supported":
-        raise ValueError("post-settle hold requires a supported assessment")
-    held = {
-        **assessment, "status": "hold",
-        "reason": "post-settle support requires a new joint source assessment",
-    }
-    rivals = {
-        folder: core for folder, core in cores.items()
-        if folder not in held.get("sameSourceProvisionalScores", {})
-    }
-    source = candidate["sourceFolder"]
-    lower = lower_photo_route(policy, source.split("/", 1)[0])
-    scores = held.get("scores", {})
-    decision = held.get("decision") or {}
-    routing = decision.get("routingEvidence") or {}
-    if (
-        lower and candidate.get("qualityEligible")
-        and not any(candidate.get(key) for key in (
-            "protected", "workflowSelected", "identityProtected", "explicitReviewPlacement",
-            "rejectionMetadataStale",
-        ))
-        and not held.get("unavailableRivals") and not held.get("unavailableRivalScoreBounds")
-        and not held.get("sameSourceProvisionalScores")
-        and set(scores) == set(cores) and scores
-        and all(isinstance(score, (int, float)) and not isinstance(score, bool)
-                and np.isfinite(score) and -1 <= score <= 1 for score in scores.values())
-        and decision.get("normalAdmission") is True and not decision.get("preserveStaged")
-        and isinstance(decision.get("referenceVersion"), str)
-        and re.fullmatch(r"[0-9a-f]{64}", decision["referenceVersion"])
-    ):
-        ordered = sorted(scores, key=lambda folder: (-scores[folder], folder))
-        winner = ordered[0]
-        lead = scores[winner] - scores[ordered[1]] if len(ordered) > 1 else float("inf")
-        close = not lower_decisive_lead(lead, lower["reviewMaximumLead"])
-        target = source if close and source in scores and scores[source] >= lower["minimum"] and (
-            not lower_decisive_lead(scores[winner] - scores[source], lower["reviewMaximumLead"])
-        ) else winner
-        if (
-            lower_photo_route(policy, winner.split("/", 1)[0])
-            and scores[winner] >= lower["minimum"]
-            and routing.get("winner") == winner
-            and isinstance(routing.get("score"), (int, float))
-            and not isinstance(routing.get("score"), bool)
-            and np.isclose(routing["score"], scores[winner], rtol=0., atol=1e-12)
-            and target not in rejections.excluded_folders([candidate], cores)
-        ):
-            held["postSettleNonvotingPlacement"] = {
-                "destination": target, "bucket": "review" if close else "gallery",
-            }
-            return held
-    if _named_gallery_nonvoting_eligible(candidate, held, rivals, policy):
-        held["namedGalleryNonvotingEligible"] = True
-    elif _named_review_eligible(candidate, held, rivals, policy):
-        held["namedReviewEligible"] = True
-    return held
-
-
 def _same_source_singleton_rival(candidate, rival, cores, references):
     core = cores.get(rival, {})
     rows = references.get(rival, [])
@@ -1728,7 +1666,6 @@ def trusted_source_moves(rows, assessments, cores, reference_version, prefixes, 
             status == "hold" and row["bucket"] == "gallery"
             and assessment.get("namedGalleryNonvotingEligible") is True
         )
-        post_settle = assessment.get("postSettleNonvotingPlacement") if status == "hold" else None
         decision = assessment.get("decision", {})
         review_path = decision.get("reviewDestination")
         review_target = None
@@ -1754,7 +1691,6 @@ def trusted_source_moves(rows, assessments, cores, reference_version, prefixes, 
             target = (
                 assessment["destination"] if status == "rival" else
                 assessment["approvedReviewDestination"] if assessment.get("approvedReviewDestination") else
-                post_settle["destination"] if post_settle else
                 row["owner"] if assessment.get("namedReviewEligible") is True else
                 review_target if review_target else "Various"
             )
@@ -1762,9 +1698,7 @@ def trusted_source_moves(rows, assessments, cores, reference_version, prefixes, 
                 status != "hold" or target not in cores or assessment.get("sourceSha256") != row["sourceHash"]
             ):
                 raise ValueError(f'{row["photoId"]}: approved Review placement is no longer bound')
-            bucket = post_settle["bucket"] if post_settle else (
-                "gallery" if status == "rival" and not rival_review else "review"
-            )
+            bucket = "gallery" if status == "rival" and not rival_review else "review"
             name = originals.standard_name(
                 row["standardName"], originals.prefix_of(target.split("/")[-1]), known=prefixes,
                 digest=naming_digest(row["photoId"]),
@@ -1775,7 +1709,7 @@ def trusted_source_moves(rows, assessments, cores, reference_version, prefixes, 
             status == "supported" and not blocked
             and row["owner"].split("/", 1)[0] in CAST and row["bucket"] == "gallery"
         )
-        if status == "rival" or cast_supported or review_target or post_settle:
+        if status == "rival" or cast_supported or review_target:
             move_reference_version = assessment["decision"].get("referenceVersion")
             if not move_reference_version:
                 raise ValueError(f'{row["photoId"]}: trusted decision lacks its independent reference version')
@@ -1792,8 +1726,6 @@ def trusted_source_moves(rows, assessments, cores, reference_version, prefixes, 
                 "independently supported supplied photo retained in its named identity" if status == "supported" else
                 "lower-scoring rival match held for nonvoting Review" if rival_review else
                 "supplied photo independently matched a clear rival" if status == "rival" else
-                "post-settle independent score placement; excluded from trusted references"
-                if post_settle else
                 "explicitly approved Review placement; excluded from trusted references"
                 if assessment.get("approvedReviewDestination") else
                 "uncertain supplied photo retained in its named Review; excluded from trusted references"

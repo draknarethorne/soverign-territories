@@ -527,6 +527,12 @@ class NormalRecapTests(unittest.TestCase):
                      "0.380", "0.340", "none found", "photo:image_4"):
             self.assertIn(text, section)
         self.assertLess(section.index("Settle passes"), section.index("Did not settle"))
+        self.assertNotIn("settle-lost-cores", section)
+        plan["settleLostCoreWarnings"] = ["Potentials/Pair"]
+        self.save()
+        page = normal_recap.render(normal_recap.collect(self.report), self.library / "recap.html")
+        self.assertIn('id="settle-lost-cores"', page)
+        self.assertIn("<li>Potentials/Pair</li>", page)
         plan["settle"]["didNotSettle"] = []
         self.save()
         page = normal_recap.render(normal_recap.collect(self.report), self.library / "recap.html")

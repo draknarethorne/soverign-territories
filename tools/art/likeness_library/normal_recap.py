@@ -259,6 +259,7 @@ def collect(receipt_path, *, read_bytes=None):
         "freshCastSeed": plan.get("freshCastSeed"),
         "retiredIdentityFolders": _retired_identity_folders(receipt, plan),
         "settle": plan.get("settle"),
+        "settleLostCoreWarnings": plan.get("settleLostCoreWarnings", []),
         "phaseMoves": len(moves), "phaseArchives": len(archives), "phaseJunk": len(junk),
         "phaseViewers": len(viewers) if receipt["status"] == "applied" else None,
         "preparationReusedFromPreview": plan.get("preparationReusedFromPreview"),
@@ -1335,6 +1336,13 @@ def _settle_section(data, out_dir):
             f'<td>{item["remainingFlaggedCount"]}</td><td>{len(item.get("newIdentities", []))}</td></tr>'
         )
     parts.append("</table>")
+    lost_cores = data.get("settleLostCoreWarnings") or []
+    if lost_cores:
+        parts.append(
+            f'<h3 id="settle-lost-cores">Warning: folders without a qualifying core after settlement '
+            f'({len(lost_cores)})</h3><p>Published anyway; review these folders.</p><ul>'
+            + "".join(f"<li>{html.escape(folder)}</li>" for folder in lost_cores) + "</ul>"
+        )
     for item in passes:
         if (not item.get("released") and not item.get("singlePhotoReductions")
                 and not item.get("retainedUnderMinimum")):

@@ -88,11 +88,11 @@ same single shared scoring:
 This untrusted-photo work will likely become its own plan, handed off to a
 separate chat, once the trusted-folder flow works for rebase and daily intake.
 
-Reassessment may still be needed for these, so the
-[post-settle reassessment](likeness-processing.md#areas-of-concern) (C2)
-is not removed until the whole re-scoring approach has been discussed.
-Since Dec 7 (increment c) it no longer re-scores protected trusted photos;
-their first-pass row is the score of record.
+Reassessment may still be needed for these. Since Dec 7 (C2) the
+[post-settle reassessment](likeness-processing.md#areas-of-concern) is
+removed: every trusted photo keeps its first-pass row as the score of
+record, and a folder that settlement leaves without a core is a warning,
+not a publication block. Settlement itself can still move untrusted photos.
 The behavior targets below describe loose arrivals in outline only; how
 untrusted photos are matched, re-scored and reassigned will be decided
 when that work starts.
@@ -135,7 +135,7 @@ removing anything, inventory its callers, receipt readers and tests.
 | Iterative withdraw-and-reassess of trusted folders and the joint restoration loop | **Removed Dec 7 (C1).** Replaced with one leave-one-out assessment per trusted photo. On the Duvals input, admission fell from 976 s to 17 s ([run](../analysis/likeness-runs/2026-12-07-mw-duvals-timers.md)). |
 | Deep joint regrouping diagnostic | Was the long-running stage that stopped the Dec 2 expanded preview. **Selected Dec 7 for retirement to git history (C3):** it ran only when the trusted assessment blocked, which protection and C1 now prevent on the measured inputs. A blocked run stops and lists its blockers. |
 | Movement-capable settlement | The selected target is a nonmoving audit; today settlement can still move strict non-core red/purple photos. |
-| Second, post-settle trusted reassessment | Silent and only needed while settlement can move photos. Removing it for trusted photos goes with a nonmoving settlement, as one increment: the first-pass score is then the one score of record. It stays for untrusted photos until that flow is discussed. |
+| Second, post-settle trusted reassessment | **Removed Dec 7 (C2)**, with the settled-core recovery re-plan, cast recovery recheck and red check. Settlement already exempts trusted photos, so the first-pass score is the one score of record for trusted photos. Lost cores after settlement are now a warning. |
 | Category re-plan loop | Redoes measurement, trusted assessment and admission (up to 8 passes) only to relabel a category that depends on photo count. Relabel once instead. |
 | Family surname naming and appearance groups | **Selected for retirement Dec 7**, including their GUI viewers, as experimental features. Names must not decide identity. Preserve recorded names and history. Rival scores and protected-photo conflicts must stay visible: move that evidence off the appearance membership record onto the photo record first. |
 | Rarely used and recovery options on routine commands | For example `--repeat`, `--release-*`, `--named-intake-preview` and twelve `--named-recovery-*` variants (`--skip-joint-diagnostic` goes with C3). Consolidate or move to separate commands. |

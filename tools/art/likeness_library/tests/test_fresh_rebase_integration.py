@@ -1489,7 +1489,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
                     self.fixture.root, "failure", api=self.api, recover=True, recover_apply=True,
                 )
 
-    def test_post_settle_reassessment_keeps_protected_first_pass_rows(self):
+    def test_trusted_decisions_are_final_from_the_first_pass(self):
         from tools.art.likeness_library import named_intake
 
         self._selected_disposable_fixture(third=True)
@@ -1501,26 +1501,23 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         original = named_intake.assess_trusted_sources
         calls = []
 
-        def spy(api, candidates, *args, **kwargs):
-            calls.append({row["photoId"] for row in candidates})
-            return original(api, candidates, *args, **kwargs)
+        def spy(*args, **kwargs):
+            calls.append(None)
+            return original(*args, **kwargs)
 
         with mock.patch.object(normal_rebase.normal_finish, "check_batch", side_effect=real_check_batch), \
-                mock.patch.object(named_intake, "assess_trusted_sources", side_effect=spy):
+                mock.patch.object(named_intake, "assess_trusted_sources", side_effect=spy), \
+                mock.patch.object(named_intake, "plan_selected_recovery",
+                                  wraps=named_intake.plan_selected_recovery) as recovery:
             rebase = self.plan(trusted_named_intake=True)
+        self.assertTrue(rebase["settle"]["passes"])
+        self.assertEqual(len(calls), 1)
+        self.assertLessEqual(recovery.call_count, 1)
+        self.assertNotIn("trustedFinalSourceAssessment", rebase)
+        self.assertEqual(rebase["settleLostCoreWarnings"], [])
         initial = {row["photoId"]: row for row in rebase["trustedSourceAssessment"]}
-        final = {row["photoId"]: row for row in rebase["trustedFinalSourceAssessment"]}
-        protected = {photo_id for photo_id, row in initial.items() if row.get("trustedInitialProtection")}
-        self.assertTrue(protected)
-        self.assertEqual(len(calls), 2)
-        self.assertTrue(protected <= calls[0])
-        self.assertTrue(protected.isdisjoint(calls[1]))
-        self.assertIn("photo:image_303", calls[1])
-        self.assertEqual(rebase["trustedFinalProtectedRetainedCount"], len(protected))
-        for photo_id in protected:
-            kept = {key: value for key, value in final[photo_id].items() if key != "source"}
-            self.assertEqual(kept, {key: value for key, value in initial[photo_id].items() if key != "source"})
-        self.assertEqual(final["photo:image_303"]["status"], "rival")
+        self.assertEqual(initial["photo:image_303"]["status"], "rival")
+        self.assertTrue(any(row.get("trustedInitialProtection") for row in initial.values()))
         self.assertFalse(rebase["trustedSourceAssessmentPublicationBlocked"])
 
     def test_misplaced_named_source_routes_in_selected_and_rebase(self):
@@ -1558,9 +1555,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         assessment = {row["photoId"]: row for row in rebase["trustedSourceAssessment"]}
         self.assertEqual(assessment["photo:image_303"]["status"], "rival")
         self.assertEqual(assessment["photo:image_303"]["destination"], "Models/Rival")
-        final_assessment = {row["photoId"]: row for row in rebase["trustedFinalSourceAssessment"]}
-        self.assertEqual(final_assessment["photo:image_303"]["status"], "rival")
-        self.assertEqual(final_assessment["photo:image_303"]["destination"], "Models/Rival")
+        self.assertNotIn("trustedFinalSourceAssessment", rebase)
         self.assertFalse(rebase["trustedSourceAssessmentPublicationBlocked"])
         self.assertNotIn(
             "photo:image_303", {row["photoId"] for row in rebase["freshSourceAssessment"]["assessment"]},
@@ -1572,7 +1567,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         ))
         rebase_move = next(row for row in rebase["moves"] if row["photoId"] == "photo:image_303")
         self.assertEqual(rebase_move["destination"], move["destination"])
-        self.assertEqual(rebase_move["referenceVersion"], final_assessment["photo:image_303"]["decision"]["referenceVersion"])
+        self.assertEqual(rebase_move["referenceVersion"], assessment["photo:image_303"]["decision"]["referenceVersion"])
         self.assertIn(
             "photo:image_303",
             {row["photoId"] for row in rebase["frozenConsistencyCheck"]["lowMemberChecks"] if "photoId" in row},
@@ -1581,8 +1576,8 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             replay = self.plan(for_apply=True, reuse_plan=rebase, trusted_named_intake=True)
         self.assertEqual(replay["moves"], rebase["moves"])
         changed = copy.deepcopy(rebase)
-        changed["trustedFinalSourceAssessment"][0]["status"] = "hold"
-        with self.assertRaisesRegex(ValueError, "post-settle trusted source assessment differs"):
+        changed["trustedSourceAssessment"][0]["status"] = "hold"
+        with self.assertRaisesRegex(ValueError, "trusted source assessment differs"):
             self.plan(for_apply=True, reuse_plan=changed, trusted_named_intake=True)
 
         settle = normal_rebase._settle_plan
@@ -1591,12 +1586,15 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             result = settle(*args, **kwargs)
             return (*result[:-1], result[-1] + ["Potentials/Unqualified"])
 
+        # A folder left without a qualifying core after settlement is a warning, not a publication block.
         with mock.patch.object(normal_rebase, "_settle_plan", side_effect=unqualified_rival):
-            blocked = self.plan(trusted_named_intake=True)
-            self.assertTrue(blocked["trustedSourceAssessmentPublicationBlocked"])
-            self.assertIn("Potentials/Unqualified", blocked["trustedFinalSourceAssessmentBlockers"][0])
-            with self.assertRaisesRegex(ValueError, "holds or rival proposals"):
-                self.plan(for_apply=True, reuse_plan=blocked, trusted_named_intake=True)
+            warned = self.plan(trusted_named_intake=True)
+            self.assertFalse(warned["trustedSourceAssessmentPublicationBlocked"])
+            self.assertIn("Potentials/Unqualified", warned["settleLostCoreWarnings"])
+            replayed = self.plan(for_apply=True, reuse_plan=warned, trusted_named_intake=True)
+            self.assertEqual(replayed["settleLostCoreWarnings"], warned["settleLostCoreWarnings"])
+        with self.assertRaisesRegex(ValueError, "post-settle core warnings differ"):
+            self.plan(for_apply=True, reuse_plan=warned, trusted_named_intake=True)
         self.assertEqual(misplaced.read_bytes(), before)
         with mock.patch.object(normal_rebase.normal_finish, "check_batch", side_effect=real_check_batch):
             report, photos, _space, catalog, cfg, policy, _cache, prepared, run, _rows = normal_rebase._plan(
@@ -2324,7 +2322,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
 
         preview = self.plan(trusted_named_intake=True)
         self.assertFalse(preview["trustedSourceAssessmentPublicationBlocked"])
-        assessment = next(row for row in preview["trustedFinalSourceAssessment"] if row["photoId"] == "photo:image_303")
+        assessment = next(row for row in preview["trustedSourceAssessment"] if row["photoId"] == "photo:image_303")
         self.assertEqual(assessment["status"], "supported")
         self.assertIn("trustedOrangeAdmission", assessment)
         report, photos, _space, catalog, cfg, policy, _cache, prepared, run, _rows = normal_rebase._plan(
@@ -2417,7 +2415,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             self.assertEqual(held.read_bytes(), b"uncertain")
         with mock.patch.object(normal_rebase.normal_finish, "check_batch", side_effect=real_check_batch):
             rebase = self.plan(trusted_named_intake=True)
-            assessment = next(row for row in rebase["trustedFinalSourceAssessment"] if row["photoId"] == "photo:image_303")
+            assessment = next(row for row in rebase["trustedSourceAssessment"] if row["photoId"] == "photo:image_303")
             move = next(row for row in rebase["moves"] if row["photoId"] == "photo:image_303")
             self.assertEqual(assessment["status"], "supported")
             self.assertFalse(rebase["trustedSourceAssessmentPublicationBlocked"])
@@ -2546,30 +2544,6 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             self.plan(trusted_named_intake=True)
         self.assertEqual(misplaced.read_bytes(), b"misplaced")
 
-    def test_previously_supported_source_with_missing_evidence_blocks_rebase(self):
-        from tools.art.likeness_library import named_intake
-
-        self._selected_disposable_fixture(third=True)
-        assess = named_intake.assess_trusted_sources
-        calls = []
-
-        def lose_support(*args, **kwargs):
-            result = assess(*args, **kwargs)
-            calls.append(None)
-            row = next((item for item in result if item["photoId"] == "photo:image_301"), None)
-            if len(calls) == 1:
-                # Supported without own-band protection (as for cast voters), so post-settle re-scores it.
-                row.pop("trustedInitialProtection", None)
-            if len(calls) == 2:
-                row["status"] = "hold"
-                row.pop("scores", None)
-            return result
-
-        with mock.patch.object(named_intake, "assess_trusted_sources", side_effect=lose_support):
-            report = self.plan(trusted_named_intake=True)
-        self.assertTrue(report["trustedSourceAssessmentPublicationBlocked"])
-        self.assertIn("photo:image_301", report["trustedFinalSourceAssessmentBlockers"])
-
     def test_scored_protected_conflict_is_published_as_bound_gallery_evidence(self):
         from tools.art.likeness_library import maintenance, named_intake, normal_named_import, normal_products, normal_transaction
 
@@ -2646,41 +2620,6 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         self.assertEqual(installed["photos"]["photo:image_301"]["membership"]["assignmentEvidence"]
                          ["trustedCoreConflict"]["scores"]["Models/Rival"], .34)
         normal_transaction.recover(self.fixture.root, journal, apply=True)
-
-    def test_scored_final_conflict_retains_protected_voter(self):
-        from tools.art.likeness_library import named_intake
-
-        self._selected_disposable_fixture(third=True)
-        assess = named_intake.assess_trusted_sources
-        calls = []
-
-        scores = {}
-
-        def final_conflict(*args, **kwargs):
-            result = assess(*args, **kwargs)
-            calls.append(None)
-            row = next((item for item in result if item["photoId"] == "photo:image_301"), None)
-            if len(calls) == 1:
-                # Supported without own-band protection (as for cast voters), so post-settle re-scores it.
-                row.pop("trustedInitialProtection", None)
-            if len(calls) == 2:
-                row.update(status="hold", reason="rival needs review",
-                           scores={row["sourceFolder"]: scores["home"], "Models/Rival": scores["rival"]},
-                           decision={"referenceVersion": "b" * 64})
-            return result
-
-        for home, rival in ((.23, .34), (.39, .29), (.10, .17)):
-            scores.update(home=home, rival=rival)
-            calls.clear()
-            with self.subTest(home=home, rival=rival), mock.patch.object(
-                named_intake, "assess_trusted_sources", side_effect=final_conflict,
-            ):
-                report = self.plan(trusted_named_intake=True)
-                self.assertFalse(report["trustedSourceAssessmentPublicationBlocked"])
-                move = next(row for row in report["moves"] if row["photoId"] == "photo:image_301")
-                self.assertTrue(move["referenceEligible"])
-                self.assertEqual(move["trustedCoreConflict"]["referenceVersion"], "b" * 64)
-                self.assertEqual(move["trustedCoreConflict"]["scores"]["Models/Rival"], rival)
 
     def test_conflict_without_usable_rival_evidence_remains_a_blocker(self):
         from tools.art.likeness_library import named_intake
@@ -3796,21 +3735,6 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         changed["trustedRecovery"]["proposals"][0]["destination"] = "Potentials/Other"
         with self.assertRaisesRegex(ValueError, "trusted recovery decisions differ"):
             self.plan(trusted_named_intake=True, for_apply=True, reuse_plan=changed)
-        recovery = named_intake.plan_selected_recovery
-        calls = []
-
-        def changed_final_recovery(*args, **kwargs):
-            result = recovery(*args, **kwargs)
-            calls.append(None)
-            if len(calls) == 2:
-                result["retained"].extend(result["proposals"])
-                result["proposals"] = []
-            return result
-
-        with mock.patch.object(named_intake, "plan_selected_recovery", side_effect=changed_final_recovery):
-            blocked = self.plan(trusted_named_intake=True)
-        self.assertTrue(blocked["trustedSourceAssessmentPublicationBlocked"])
-        self.assertIn("photo:image_101", blocked["trustedFinalSourceAssessmentBlockers"])
 
         catalog = self.fixture.empty_catalog()
         person_id = "person_" + "c" * 32
@@ -3907,7 +3831,6 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "without a supported complete reclaim"):
             self.plan(trusted_named_intake=True)
 
-    @unittest.expectedFailure  # Known: auto-protection raises the count and triggers the category re-plan loop (IU16 finding).
     def test_selected_and_rebase_cast_guard_and_fresh_release_difference(self):
         from tools.art.likeness_library import normal_named_import
 
@@ -4210,7 +4133,10 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         self.assertEqual(report["trustedCompleteReclaims"]["held"], [])
         reclaimed = report["trustedCompleteReclaims"]["complete"]
         self.assertEqual([(row["sourceFolder"], row["destinationFolder"]) for row in reclaimed],
-                         [("Prospects/Former", "Potentials/Trusted")])
+                         [("Prospects/Former", "Prospects/Trusted")])
+        # The first-pass decision is final, so the plan stays publishable and the count re-plan applies.
+        self.assertFalse(report["trustedSourceAssessmentPublicationBlocked"])
+        self.assertEqual(report["formationReplan"][0]["Trusted"]["requiredCategory"], "Prospects")
         altered = copy.deepcopy(report)
         altered["trustedCompleteReclaims"]["complete"] = []
         with self.assertRaisesRegex(ValueError, "reclaim decisions differ from preview"):
@@ -4232,7 +4158,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             trusted_named_bindings=report["trustedNamedBindings"], trusted_complete_reclaims=reclaimed,
             **({"released_source_catalog": catalog} if bindings is not None else {}),
         )
-        target = next(person for person in updated["people"].values() if person["folder"] == "Potentials/Trusted")
+        target = next(person for person in updated["people"].values() if person["folder"] == "Prospects/Trusted")
         self.assertEqual(updated["people"][old_id]["mergedInto"], target["id"])
         for photo_id in reclaimed[0]["photoIds"]:
             self.assertIn(old_id, updated["photos"][photo_id]["membership"]["sourcePersonIds"])
@@ -4690,7 +4616,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         self.assertEqual(
             [step["step"] for step in admission["steps"]],
             ["selected recovery", "two-round admission", "non-voting duplicates and held reconsideration",
-             "settle", "post-settle trusted reassessment", "trusted red and recovery checks",
+             "settle", "post-settle core check", "trusted red and recovery checks",
              "unformed sources and release bindings"],
         )
         self.assertTrue(all(step["durationSeconds"] >= 0 for step in admission["steps"]))

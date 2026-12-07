@@ -3923,130 +3923,34 @@ def _plan_once(
             settle_seconds = time.perf_counter() - settle_started
         elif reuse_plan is not None and reuse_plan.get("settleFingerprint") is not None:
             raise ValueError("settle pass decisions differ from preview")
-        admission_clock.start("post-settle trusted reassessment")
+        admission_clock.start("post-settle core check")
         if trusted_named_intake and not assessment_blocked and settle_limit:
-            missing_cores = (set(cores) - set(settled_cores)) | set(unqualified_settled_folders)
-            if missing_cores:
-                report["trustedFinalSourceAssessment"] = []
-                report["trustedFinalSourceAssessmentBlockers"] = [
-                    "post-settle rival cores unavailable: " + ", ".join(sorted(missing_cores))
-                ]
-                report["trustedSourceAssessmentPublicationBlocked"] = True
-            else:
-                initial_by_id = {row["photoId"]: row for row in trusted_assessment}
-                # Protected photos keep their first-pass score of record; only unprotected ones are re-scored.
-                kept_ids = {
-                    row["photoId"] for row in assessment_candidates
-                    if initial_by_id[row["photoId"]].get("trustedInitialProtection")
-                }
-                final_assessment = named_intake.assess_trusted_sources(
-                    api, [row for row in assessment_candidates if row["photoId"] not in kept_ids],
-                    settled_cores, settled_references, settings, policy,
-                    all_names, locked=lock_cast_admission,
-                )
-                final_assessment.extend(dict(initial_by_id[photo_id]) for photo_id in kept_ids)
-                report["trustedFinalProtectedRetainedCount"] = len(kept_ids)
-                for decision in approved_review:
-                    if any(
-                        ref["photoId"] == decision["photoId"]
-                        or ref["sha256"] == decision["sourceSha256"]
-                        or ref.get("measurementSha256") == decision["measurementSha256"]
-                        for refs in settled_references.values() for ref in refs
-                    ):
-                        raise ValueError(f'{decision["photoId"]}: approved Review photo became a settle reference')
-                final_assessment.extend(dict(row) for row in approved_review)
-                final_assessment.sort(key=lambda row: row["photoId"])
-                initial_supported = {
-                    row["photoId"] for row in trusted_assessment if row["status"] == "supported"
-                }
-                protected_ids = set(initial_continuity["protectedPhotoIds"])
-                trusted_candidates_by_id = {row["photoId"]: row for row in trusted_candidates}
-                for index, assessment in enumerate(final_assessment):
-                    assessment["source"] = trusted_by_id[assessment["photoId"]]
-                    photo_id = assessment["photoId"]
-                    initial = initial_by_id[photo_id]
-                    if photo_id in kept_ids:
-                        continue
-                    if initial.get("trustedInitialProtection") and assessment["status"] != "supported":
-                        retained = {
-                            **initial, "intakeCoreProtectionReassessment": assessment,
-                            "intakeCoreProtectionConflict": assessment,
-                            "reason": "initial trusted protection retained over the post-settle reassessment",
-                        }
-                        # Unusable rival evidence still blocks; protection never hides it.
-                        if named_intake.trusted_core_conflict_evidence(retained) is not None:
-                            final_assessment[index] = retained
-                    elif photo_id in protected_ids and assessment["status"] != "supported":
-                        home = initial["sourceFolder"]
-                        candidate = trusted_candidates_by_id[photo_id]
-                        core = settled_cores.get(home, {})
-                        protected = {
-                            **initial, "intakeCoreProtectionConflict": assessment,
-                            "reason": "initially supported core voter retained with a final rival conflict",
-                        }
-                        if (photo_id in core.get("corePhotoIds", ())
-                                and core.get("trustedSourceHashes", {}).get(photo_id) == candidate["sha256"]
-                                and core.get("trustedMeasurementHashes", {}).get(photo_id)
-                                == candidate["measurementSha256"]
-                                and named_intake.trusted_core_conflict_evidence(protected) is not None):
-                            final_assessment[index] = protected
-                    elif photo_id in protected_ids and initial.get("intakeCoreProtectionConflict"):
-                        final_assessment[index] = {
-                            **assessment,
-                            "intakeCoreProtectionConflict": initial["intakeCoreProtectionConflict"],
-                        }
-                    elif assessment["status"] == "supported" and photo_id not in initial_supported:
-                        final_assessment[index] = named_intake.hold_new_settle_support(
-                            trusted_candidates_by_id[photo_id], assessment, settled_cores, policy,
-                        )
-                report["trustedFinalSourceAssessment"] = final_assessment
-                report["trustedFinalSourceAssessmentBlockers"] = [
-                    row["photoId"] for row in final_assessment
-                    if row["photoId"] in initial_supported and row["status"] != "supported"
-                ]
-                report["trustedSourceAssessmentPublicationBlocked"] = bool(
-                    report["trustedFinalSourceAssessmentBlockers"]
-                )
-                report["trustedFinalReferenceVersion"] = normal_admission.context(
-                    settled_cores, settled_references, policy, locked=lock_cast_admission,
-                )["referenceVersion"]
-                if recovery_ids:
-                    final_recovery = named_intake.plan_selected_recovery(
-                        api, [row for row in recovery_candidates if row["photoId"] in recovery_ids],
-                        settled_cores, settled_references, settings, policy,
-                        set(target_bindings.values()), all_names, locked=lock_cast_admission,
-                    )
-                    initial_targets = {
-                        row["photoId"]: (row.get("destination"), row.get("reviewDestination"))
-                        for row in trusted_recovery["proposals"]
-                    }
-                    final_targets = {
-                        row["photoId"]: (row.get("destination"), row.get("reviewDestination"))
-                        for row in final_recovery["proposals"]
-                    }
-                    report["trustedFinalRecovery"] = final_recovery
-                    changed = sorted(
-                        photo_id for photo_id in recovery_ids
-                        if initial_targets[photo_id] != final_targets.get(photo_id)
-                    )
-                    report["trustedFinalSourceAssessmentBlockers"].extend(changed)
-                    report["trustedSourceAssessmentPublicationBlocked"] = bool(
-                        report["trustedFinalSourceAssessmentBlockers"]
-                    )
+            # Trusted decisions are final from the first pass; settlement only affects untrusted photos.
+            # Holds and rival moves are publishable placements here, as the post-settle pass allowed.
+            report["trustedSourceAssessmentPublicationBlocked"] = False
+            for decision in approved_review:
+                if any(
+                    ref["photoId"] == decision["photoId"]
+                    or ref["sha256"] == decision["sourceSha256"]
+                    or ref.get("measurementSha256") == decision["measurementSha256"]
+                    for refs in settled_references.values() for ref in refs
+                ):
+                    raise ValueError(f'{decision["photoId"]}: approved Review photo became a settle reference')
+            # A core lost during settlement is reported for review; it does not block publication.
+            report["settleLostCoreWarnings"] = sorted(
+                (set(cores) - set(settled_cores)) | set(unqualified_settled_folders)
+            )
+            if report["settleLostCoreWarnings"]:
+                print("Warning: settlement left these folders without a qualifying core: "
+                      + ", ".join(report["settleLostCoreWarnings"]), flush=True)
             if reuse_plan is not None and (
-                reuse_plan.get("trustedFinalSourceAssessment") != report["trustedFinalSourceAssessment"]
-                or reuse_plan.get("trustedFinalSourceAssessmentBlockers")
-                != report["trustedFinalSourceAssessmentBlockers"]
-                or reuse_plan.get("trustedFinalReferenceVersion") != report.get("trustedFinalReferenceVersion")
-                or reuse_plan.get("trustedFinalRecovery") != report.get("trustedFinalRecovery")
+                reuse_plan.get("settleLostCoreWarnings") != report["settleLostCoreWarnings"]
             ):
-                raise ValueError("post-settle trusted source assessment differs from preview")
+                raise ValueError("post-settle core warnings differ from preview")
         admission_clock.start("trusted red and recovery checks")
         if trusted_named_intake and admission_enabled:
-            red_assessment = report.get("trustedFinalSourceAssessment", trusted_assessment)
-            red_assessment = [row for row in red_assessment if row["photoId"] not in approved_ids]
-            red_cores = settled_cores if settle_limit and not report["trustedSourceAssessmentPublicationBlocked"] else cores
-            red_references = settled_references if settle_limit and not report["trustedSourceAssessmentPublicationBlocked"] else reference_rows
+            red_assessment = [row for row in trusted_assessment if row["photoId"] not in approved_ids]
+            red_cores, red_references = cores, reference_rows
             report["trustedRedCandidates"] = (
                 [] if report["trustedSourceAssessmentPublicationBlocked"] else
                 named_intake.trusted_red_candidates(assessment_candidates, red_assessment, red_cores, red_references, policy)
@@ -4071,12 +3975,7 @@ def _plan_once(
             ):
                 raise ValueError("trusted red candidate evidence differs from preview")
         if trusted_recovery is not None:
-            recovery_proposals = (
-                report["trustedFinalRecovery"]["proposals"]
-                if not report["trustedSourceAssessmentPublicationBlocked"] and report.get("trustedFinalRecovery")
-                else trusted_recovery["proposals"]
-            )
-            for decision in recovery_proposals:
+            for decision in trusted_recovery["proposals"]:
                 (report["assignments"] if decision.get("destination") else report["held"]).append(decision)
         admission_clock.start("unformed sources and release bindings")
         if trusted_named_intake:
@@ -4531,21 +4430,14 @@ def _plan_once(
             )
             audit_photos.append(audit_photo)
         if trusted_named_intake:
-            use_final = not report["trustedSourceAssessmentPublicationBlocked"] and bool(
-                report.get("trustedFinalSourceAssessment")
-            )
-            reference_version = (
-                report["trustedFinalReferenceVersion"] if use_final
-                else report.get("referenceSnapshots", {}).get("1", {}).get("referenceVersion")
-            )
+            reference_version = report.get("referenceSnapshots", {}).get("1", {}).get("referenceVersion")
             if not reference_version:
                 raise ValueError("trusted named intake lacks a frozen reference version")
             trusted_rows = [row for row in active + trusted_nonvoting if row.get("trustedSource")]
             if {row["photoId"] for row in trusted_rows} != set(trusted_claims):
                 raise ValueError("trusted named sources do not have a complete retained disposition")
             moves.extend(named_intake.trusted_source_moves(
-                trusted_rows, report["trustedFinalSourceAssessment"] if use_final else trusted_assessment,
-                settled_cores if use_final else cores, reference_version, prefixes, _naming_digest,
+                trusted_rows, trusted_assessment, cores, reference_version, prefixes, _naming_digest,
                 policy=policy, blocked=assessment_blocked,
             ))
             for row in trusted_rows:
@@ -4748,25 +4640,13 @@ def _plan_once(
             if for_apply:
                 named_intake.require_publishable_same_name_remainders(report)
             cast_retained = recovery_result["retained"]
-            if (not report["trustedSourceAssessmentPublicationBlocked"] and settle_limit
-                    and report.get("trustedFinalSourceAssessment")):
-                cast_folders = {folder for folder in target_bindings.values()
-                                if folder.split("/", 1)[0] in named_intake.CAST}
-                if cast_folders:
-                    final_cast = named_intake.plan_selected_recovery(
-                        api, [row for row in recovery_candidates if row["sourceFolder"] in cast_folders],
-                        settled_cores, settled_references, settings, policy,
-                        set(target_bindings.values()), all_names, locked=lock_cast_admission,
-                    )
-                    cast_retained = final_cast["retained"]
             retained_evidence = [
                 {**row, "source": recovery_sources[row["photoId"]]["source"]}
                 for row in cast_retained
             ]
             cast_corrections = named_intake.prepare_cast_corrections(
                 root, catalog, selection_cfg, target_bindings, rows, retained_evidence,
-                report["moves"], archives,
-                report.get("trustedFinalSourceAssessment") or report["trustedSourceAssessment"],
+                report["moves"], archives, report["trustedSourceAssessment"],
             )
             report["castNameCorrections"] = cast_corrections
             if reuse_plan is not None and reuse_plan.get("castNameCorrections") != cast_corrections:
@@ -4882,8 +4762,7 @@ def _plan_once(
         report["sourceConservation"]["coalescedExactAliasTargets"] = len(report["exactAliasTargets"])
         trusted_blocked = trusted_named_intake and report["trustedSourceAssessmentPublicationBlocked"]
         if trusted_blocked and for_apply:
-            blockers = report.get("trustedFinalSourceAssessmentBlockers", [])
-            detail = "; ".join(blockers) if blockers else (
+            detail = (
                 "final named formation: " + ", ".join(report["finalNamedFormationBlockers"])
                 if report.get("finalNamedFormationBlockers") else "initial source or protection assessment"
             )
