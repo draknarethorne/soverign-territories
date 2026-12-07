@@ -65,7 +65,7 @@ if /i "%CH%"=="MH" (
 )
 if /i "%CH%"=="RD" goto reddiagnostic
 if /i "%CH%"=="H" call "%~dp0help.cmd" & pause & goto menu
-if /i "%CH%"=="S" call "%~dp0style-audit.cmd" & pause & goto menu
+if /i "%CH%"=="S" call "%~dp0audit.cmd" style & pause & goto menu
 if /i "%CH%"=="K" call "%~dp0backdrop.cmd" --repo --workspaces --check & pause & goto menu
 if /i "%CH%"=="L" goto normalintake
 if /i "%CH%"=="LM" goto rebasemanifest

@@ -191,6 +191,9 @@ benchmark, unattended writer or workspace migration.
     R2 fold tidy/cleanup/setup into `deploy` reconciliation and `list` into
     `status` (role-aware duplicates); R3 is WFP5's single incremental
     `refresh`. Measure `comfy_workflows.py` size before and after.
+    Progress: R1a (December 7) retired the `identity-audit`,
+    `negation-audit`, `style-audit` and `codex-drift` forwarders; use
+    `audit NAME` (menu S now calls `audit style`).
 - [ ] **P1 ai** WFP3 After design approval, specify the source/path and
   identity contract and update schema/validation before code. Establish
   canonical source/generated names, reference checks and semantic stage/input

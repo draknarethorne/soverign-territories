@@ -49,7 +49,7 @@ studio stage.
 | Write or extend an angel's card set (and her signature items) | `bin\scaffold-angels.cmd [slug]`, `--coverage` for library use |
 | Preview or add missing generic Female and Male baseline cards | `bin\scaffold-generic.cmd` (preview), `--check`, or `--apply` |
 | Find or safely move an art piece and every reference to it (including `extends`) | `bin\art-refs.cmd where-used PATH` |
-| Find art wording that leans illustrated (realism audit) | `bin\style-audit.cmd` (`--prompts` counts it in the generated prompts) |
+| Find art wording that leans illustrated (realism audit) | `bin\audit.cmd style` (`--prompts` counts it in the generated prompts) |
 | Turn text pasted into several cards into reusable pieces | `bin\extract-literals.cmd` (preview), add `--apply` |
 | Run every commit hook | `bin\check.cmd` |
 
@@ -866,7 +866,7 @@ bin\cleanup.cmd "Workspace" [--apply]        remove what that workspace is not h
 bin\setup-workspace.cmd "Workspace" [--apply]   deploy its sets, tidy, cleanup and status in one go
 bin\fork.cmd | pull.cmd | deploy-curated.cmd      hand-curated workflows
 bin\status.cmd | workspaces.cmd | inputs.cmd
-bin\prompts.cmd | videoprompts.cmd | validate.cmd | check.cmd | style-audit.cmd | extract-literals.cmd
+bin\prompts.cmd | videoprompts.cmd | validate.cmd | check.cmd | audit.cmd | extract-literals.cmd
 ```
 
 Add `--dry-run` as the last argument to preview. The tool behind them is `tools/workflows/comfy_workflows.py`; its tests (`python tools/workflows/test_comfy_workflows.py`) run in pre-commit and pin the homes, the `accepts` rule and the `zz_` guards.
