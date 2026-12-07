@@ -493,6 +493,16 @@ migration event with legacy compatibility.
    `bin\check.cmd` and the affected generator, validator, workflow and
    likeness suites pass. Open: the first-shot scaffolder still emits
    `<slug>-alpha-prime.json`, which would recreate the female collision.
+   *Step 2b (library scan) done December 6:* `source_naming.scan()` maps
+   every source to its name and fails on a case-insensitive prompt-name
+   collision within a kind or with a retained/shared reference prompt. It
+   found five female `0_Edit` sources (`background-basic`, `cleanup-basic`,
+   `enhance-basic` and both `pose-*-three-quarter`) colliding with shared
+   reference prompts; they were renamed with an `-audition` suffix, matching
+   their existing `..._Audition` outputs. `scaffold_edit` treats an
+   `-audition` file as filling its slot, so it does not recreate them
+   (`--check` reports nothing missing; the 42 pending `--align` updates
+   predate this change).
 5. **Order:** naming function and tests -> generators/consumers -> validator
    and schema -> source renames/link rewrites/`output` removal -> regenerate
    and remove obsolete generated outputs. Run `bin\check.cmd` and targeted

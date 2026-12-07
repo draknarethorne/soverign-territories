@@ -912,7 +912,7 @@ class FirstShotTests(unittest.TestCase):
         lay = cw.art_layout
         card = {
             "stage": "edit",
-            "artId": "female-edit-cleanup-basic",
+            "artId": "female-edit-cleanup-basic-audition",
             "components": {"edit_task": "data/art/edits/cleanup/basic.json"},
         }
         family = lay.family(card, "angel-primes", cw.ROOT)

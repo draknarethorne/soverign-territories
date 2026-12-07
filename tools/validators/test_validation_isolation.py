@@ -27,7 +27,7 @@ class IsolationTests(unittest.TestCase):
             return report.errors
 
         for group, slug, phase in (
-            ("sovereign-females", "female", "0_Edit/background/female-edit-background-basic.json"),
+            ("sovereign-females", "female", "0_Edit/background/female-edit-background-basic-audition.json"),
             ("sovereign-males", "male", "1_Alpha/1_Prime/male-alpha-prime.json"),
         ):
             card_path = root / "data/art/_sets" / group / slug / phase

@@ -19,6 +19,7 @@ import pathlib
 import re
 
 import art_layout
+import reference_prompt_bindings
 
 SETS = {"art": ("data", "art", "_sets"), "animation": ("data", "animation", "_sets")}
 ENGINES = {"qwen": "Qwen", "firered": "FireRed", "minimax": "MiniMax"}
@@ -103,6 +104,25 @@ def parse(path):
             raise ValueError(f"source {stem!r} must be named <{folder}>-<words>.json: {path}")
         return SourceName(kind, group, division, folder, tuple(dirs), stem)
     raise ValueError(f"not under data/art/_sets or data/animation/_sets: {path}")
+
+
+def scan(root, kinds=("art", "animation")):
+    """{repository-relative source path: SourceName} for every source of the given kinds under root. Prompt names must be unique
+    per kind, case-insensitively, and must not take the name of a hand-made reference prompt; a collision raises."""
+    reserved = {pathlib.PurePosixPath(path).stem.casefold(): f"{reference_prompt_bindings.PROMPT_ROOT}/{path}"
+                for path in (*reference_prompt_bindings.SHARED_PROMPTS.values(), *reference_prompt_bindings.RETAINED_PROMPTS)}
+    found, seen = {}, {}
+    for kind in kinds:
+        base = pathlib.Path(root, *SETS[kind])
+        for path in sorted(base.rglob("*.json")):
+            rel = path.relative_to(root).as_posix()
+            name = parse(rel)
+            key = (kind, name.prompt.casefold())
+            if key in seen or name.prompt.casefold() in reserved:
+                raise ValueError(f"{rel} and {seen.get(key) or reserved[name.prompt.casefold()]} both name {name.prompt}")
+            seen[key] = rel
+            found[rel] = name
+    return found
 
 
 def render_prefixes(variants, engine):

@@ -37,6 +37,12 @@ def load(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def assembly_path(path):
+    """Return a slot's audition-suffixed source when only that exists."""
+    audition = path.with_name(f"{path.stem}-audition.json")
+    return audition if not path.exists() and audition.exists() else path
+
+
 def policy_path(family, target):
     return pathlib.Path("data/art/policies/custom") / f"edit-custom-{family}-{target.replace('_', '-')}.json"
 
@@ -100,7 +106,7 @@ def source_card(root, family, anchor, slug):
         return card
     if family == "deluxe":
         return load(pathlib.Path(anchor["_path"]).parent.parent / "deluxe" / f"{slug}-edit-deluxe-seated.json")
-    return load(root / GENERIC / "pose/female-edit-pose-grounded-three-quarter.json")
+    return load(assembly_path(root / GENERIC / "pose/female-edit-pose-grounded-three-quarter.json"))
 
 
 def character_appearance(card, sex, level):
@@ -141,7 +147,7 @@ def make_card(root, group, anchor_path, anchor, sex, family, variant):
     components = card["components"]
     if family in ("pose", "deluxe"):
         if family == "pose" and variant != "custom":
-            original = load(root / GENERIC / "pose" / f"female-edit-pose-{variant}.json")
+            original = load(assembly_path(root / GENERIC / "pose" / f"female-edit-pose-{variant}.json"))
             components["view"] = original["components"]["view"]
         if family == "pose":
             components["background"] = "data/art/reference/background/preserve-scenery.json"
@@ -245,7 +251,7 @@ def alignment_plan(root, groups):
                 prefix = f"{slug}-edit-{family}"
                 if path.stem != prefix and not path.stem.startswith(prefix + "-"):
                     continue
-                variant = path.stem[len(prefix):].lstrip("-")
+                variant = path.stem[len(prefix):].lstrip("-").removesuffix("-audition")
                 if family in FAMILIES[:4] and variant not in (*LADDER, "pose") and not (
                         family == "background" and variant == "frame" and sex == "male"):
                     continue
@@ -277,7 +283,7 @@ def plan(root, groups):
         variants += [("deluxe", "custom"), ("pose", "custom")]
         variants += [("pose", pose) for pose in POSES]
         for family, variant in variants:
-            target = base / family / f"{slug}-edit-{family}{'-' + variant if variant else ''}.json"
+            target = assembly_path(base / family / f"{slug}-edit-{family}{'-' + variant if variant else ''}.json")
             if target.exists():
                 existing = load(target)
                 if existing.get("artId") != target.stem or existing.get("heroArt") != anchor["heroArt"]:

@@ -51,6 +51,33 @@ class NameTests(unittest.TestCase):
                 sn.parse(bad)
 
 
+class ScanTests(unittest.TestCase):
+    def test_the_library_parses_with_unique_prompt_names(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        found = sn.scan(root)
+        self.assertIn("data/art/_sets/sovereign-dawn/workers/card/workers-card-carpenter.json", found)
+        self.assertTrue(any(name.kind == "animation" for name in found.values()))
+
+    def test_a_case_insensitive_prompt_collision_raises(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            for rel in ("data/art/_sets/g/hero/a/hero-x-pose.json", "data/art/_sets/g/hero/b/hero-X-pose.json"):
+                path = pathlib.Path(tmp, rel)
+                path.parent.mkdir(parents=True)
+                path.write_text("{}", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Hero_X_Pose"):
+                sn.scan(tmp, kinds=("art",))
+
+    def test_a_source_cannot_take_a_reference_prompt_name(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp, "data/art/_sets/sovereign-females/female/0_Edit/cleanup/female-edit-cleanup-basic.json")
+            path.parent.mkdir(parents=True)
+            path.write_text("{}", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Female_Edit_Cleanup_Basic.txt"):
+                sn.scan(tmp, kinds=("art",))
+
+
 class PrefixTests(unittest.TestCase):
     def test_siblings_get_subsections_and_a_base_keeps_the_folder(self):
         scenes = ART + "drakn-sisters/drakness/5_Scenes/glamour/"
