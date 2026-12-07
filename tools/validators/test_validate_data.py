@@ -120,6 +120,7 @@ def run_validation(mutate):
         vd.check_instances(report, counts)
         cards, identity_of = vd.check_card_art_links(report)
         vd.check_art_cards(report)
+        vd.check_source_names(report)
         vd.check_variants(report, cards)
         vd.check_kits(report)
         vd.check_pets(report)
@@ -164,8 +165,9 @@ CASES = [
                                           d["art"]["physique"].update({"chest": "x", "waist": "y"}))), "Female"),
     ("typo'd piece path would silently render as prompt text",
      lambda r: edit(r / SCENE, lambda d: d["components"].update({"effects": "data/art/wardrobe/effects/no-such-piece.json"})), "literal text"),
-    ("two cards writing the same output file",
-     lambda r: edit(r / SCENE, lambda d: d.update({"output": json.loads((r / SIB_SCENE).read_text(encoding="utf-8"))["output"]})), "overwrite"),
+    ("two sources naming the same prompt",
+     lambda r: (make_dir(r / "data/art/_sets/drakn-sisters/drakness/5_Scenes/story", exist_ok=True),
+                copy_file(r / SCENE, r / "data/art/_sets/drakn-sisters/drakness/5_Scenes/story" / pathlib.Path(SCENE).name)), "both name"),
     ("duplicate collectionNumber",
      lambda r: edit(r / "data/cards/sovereign-dawn/heroes/hero-draknora-thorne.json", lambda d: d.update({"collectionNumber": "SD-001"})), "collectionNumber"),
     ("unknown field on a reusable piece",
@@ -213,9 +215,6 @@ CASES = [
     ("female hero missing a signature magic colour",
      lambda r: edit(r / "data/art/heroes/drakn-sisters/draknoxa-thorne.json",
                     lambda d: d["art"]["palette"].pop("magicColor")), "magicColor"),
-    ("output folder not matching the card's stage",
-     lambda r: edit(r / "data/art/_sets/drakn-sisters/draknora/1_Alpha/1_Prime/draknora-alpha-prime.json",
-                    lambda d: d.update({"output": d["output"].replace("/1_Alpha/1_Prime/", "/3_Layers/")})), "must sit in the 'alpha' folder"),
     ("sister companion piece that no longer extends her Elder Dragon's frame",
      lambda r: edit(r / "data/art/heroes/drakn-sisters/draknora/companion/draknora-bond-dragon.json",
                     lambda d: d.pop("extends")), "must extend her Elder Dragon"),
@@ -244,8 +243,6 @@ CASES = [
      lambda r: edit(r / CARD, lambda d: d["art"]["variants"][0].update({"finish": "mythic"})), "finishes.json"),
     ("studio kit naming a piece that does not exist",
      lambda r: edit(r / "data/art/_kits/draknara.json", lambda d: d["clothing"].append("wardrobe/clothing/dresses/no-such-dress")), "kit names"),
-    ("scene output not in its family folder",
-     lambda r: edit(r / SCENE, lambda d: d.update({"output": d["output"].replace("/5_Scenes/signature/", "/5_Scenes/")})), "below its hero folder"),
     ("card file filed in the wrong family folder",
      lambda r: (make_dir(r / "data/art/_sets/drakn-sisters/drakness/5_Scenes/story", exist_ok=True),
                 move(r / HOLO_SCENE, r / "data/art/_sets/drakn-sisters/drakness/5_Scenes/story/drakness-scene-signature-holo.json")), "card file must sit in"),
@@ -257,9 +254,6 @@ CASES = [
                     lambda d: d.update({"bondedTo": "data/art/heroes/angel-primes/male/auriel.json"})), "does not point back"),
     ("angel card filed outside its division folder",
      lambda r: move(r / "data/art/_sets/angel-primes/female/seraphine", r / "data/art/_sets/angel-primes/seraphine"), "division folder"),
-    ("angel output with a different division than its card file",
-     lambda r: edit(r / "data/art/_sets/angel-primes/female/seraphine/1_Alpha/1_Prime/seraphine-alpha-prime.json",
-                    lambda d: d.update({"output": d["output"].replace("/female/", "/male/")})), "same division folder"),
     ("piece extending a frame without filling its slots",
      lambda r: edit(r / CELESTIAL, lambda d: d.pop("varsFrom")), "not filled"),
     ("vars that fill no slot of the frame",
@@ -274,7 +268,7 @@ CASES = [
 # One case per kind of check, for --quick.
 QUICK = {"baseline is clean", "animation action pointing at a motion piece that does not exist", "art direction creeping back onto a gameplay card",
          "typo'd piece path would silently render as prompt text", "unknown field on a reusable piece", "piece extending a base that does not exist",
-         "pieces extending each other in a cycle", "piece extending a frame without filling its slots", "output folder not matching the card's stage", "studio kit naming a piece that does not exist",
+         "pieces extending each other in a cycle", "piece extending a frame without filling its slots", "two sources naming the same prompt", "studio kit naming a piece that does not exist",
          "pet bonded to a different angel than the one that lists it", "angel card filed outside its division folder",
          "sister companion piece that no longer extends her Elder Dragon's frame", "sister scene that types the dragon instead of naming the piece",
          "set that includes a piece that does not exist", "set that includes a piece of another kind",

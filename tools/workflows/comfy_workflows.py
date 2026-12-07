@@ -202,11 +202,6 @@ def validate_config(cfg):
             for error in errors[:8]
         )
         raise ValueError(f"invalid {CFG_PATH.name}: {detail}")
-    output_folders = cfg.get("paths", {}).get("outputFolders", {})
-    for group, heroes in cfg.get("outputNamespaces", {}).items():
-        for hero, namespace in heroes.items():
-            if namespace not in output_folders:
-                raise ValueError(f"outputNamespaces.{group}.{hero}: {namespace} has no outputFolders mapping")
     installs_root(cfg)
     comfy_input_root(cfg)
     comfy_output_root(cfg)
@@ -343,11 +338,6 @@ def output_home(cfg, group):
     """Where a set's images belong: <outputRoot>/<project folder>/<set>/ (the project comes from paths.outputFolders)."""
     project = cfg.get("paths", {}).get("outputFolders", {}).get(group)
     return output_root(cfg) / project / group if project else output_root(cfg) / group
-
-
-def output_namespace(cfg, group, hero):
-    """Output namespace for a source-group hero, without changing its source or home."""
-    return cfg.get("outputNamespaces", {}).get(group, {}).get(hero, group)
 
 
 def output_roots(cfg):
@@ -3040,9 +3030,6 @@ def final_image_dest(cfg, parsed, master_wf):
     if not s:
         return None
     parts = pathlib.PurePosixPath(s["widgets_values"][0]).parent.parts
-    group = hero_groups().get(parsed["hero"])
-    if group and parts and parts[0] == output_namespace(cfg, group, parsed["hero"]):
-        parts = (group, *parts[1:])
     return ASSETS.joinpath(*parts, parsed["stem"] + ".png")
 
 

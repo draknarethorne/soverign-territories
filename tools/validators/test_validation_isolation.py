@@ -1,5 +1,4 @@
 """Isolation ownership, cleanup and reusable Alpha component contracts."""
-import copy
 import json
 import pathlib
 import tempfile
@@ -12,32 +11,6 @@ from tools.validators import test_validate_data as mutation
 
 
 class IsolationTests(unittest.TestCase):
-    def test_generic_cards_require_their_own_prompt_group(self):
-        validator = mutation.vd
-        root = pathlib.Path(__file__).resolve().parents[2]
-        original_load = validator.load
-
-        def validate(card_path, card, output):
-            changed = copy.deepcopy(card)
-            changed["output"] = output
-            report = validator.Report()
-            with mock.patch.object(validator, "rglob", return_value=[card_path]), \
-                    mock.patch.object(validator, "load", side_effect=lambda path: changed if path == card_path else original_load(path)):
-                validator.check_art_cards(report)
-            return report.errors
-
-        for group, slug, phase in (
-            ("sovereign-females", "female", "0_Edit/background/female-edit-background-basic-audition.json"),
-            ("sovereign-males", "male", "1_Alpha/1_Prime/male-alpha-prime.json"),
-        ):
-            card_path = root / "data/art/_sets" / group / slug / phase
-            card = json.loads(card_path.read_text(encoding="utf-8"))
-            output = card["output"]
-            with self.subTest(group=group):
-                self.assertEqual(validate(card_path, card, output), [])
-                self.assertTrue(validate(card_path, card, output.replace(f"prompts/{group}/", "prompts/angel-primes/alpha/")))
-                self.assertTrue(validate(card_path, card, output.replace(f"prompts/{group}/", "prompts/drakn-sisters/")))
-
     def test_isolated_copy_has_private_journal_and_never_mutates_source(self):
         with tempfile.TemporaryDirectory() as directory:
             source = pathlib.Path(directory)

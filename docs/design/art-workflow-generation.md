@@ -95,8 +95,8 @@ and zero duplicate source stems across both trees.
    No flows are currently configured.
 6. **Render prefix.** Use
    `<group>/<literal source directories below the group, including division and hero folder>/<subsection>/<workflow name>`.
-   Art and video follow the same rule. `outputNamespaces` is empty, so the
-   namespace is the group. Keep the existing subsection algorithm and apply it
+   Art and video follow the same rule; the first prefix folder is always the
+   source group (`outputNamespaces` was removed December 7). Keep the existing subsection algorithm and apply it
    to canonical names. Improvement is allowed; removal is not. Currently,
    a base workflow, such as `Drakness_Qwen_Scene_Glamour`, stays in the family
    folder while its variants get subsections. Selected December 6: every

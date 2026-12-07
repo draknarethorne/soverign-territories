@@ -1,16 +1,15 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Art Assembly Card",
-  "description": "A recipe under data/art/_sets/<group>/<slug>/<stage>/ that combines an identity (heroArt), a stage template, and pieces into one generated prompt (output). Any extra string field is a literal one-off token for the template (the generator treats them that way), so extras are allowed but must be strings. Cross-file integrity (paths exist, outputs unique, link back to a card) is enforced by tools/validators/validate_data.py.",
+  "description": "A recipe under data/art/_sets/<group>/[<division>/]<hero>/<phase folders>/<hero>-<words>.json that combines an identity (heroArt), a stage template, and pieces into one generated prompt. The file's path alone names its prompt, workflows and render prefix (tools/generators/source_naming.py). Any extra string field is a literal one-off token for the template (the generator treats them that way), so extras are allowed but must be strings. Cross-file integrity (paths exist, names unique, link back to a card) is enforced by tools/validators/validate_data.py.",
   "type": "object",
-  "required": ["artId", "kind", "stage", "heroArt", "template", "output", "denoise"],
+  "required": ["artId", "kind", "stage", "heroArt", "template", "denoise"],
   "properties": {
     "artId": {"type": "string", "pattern": "^[a-z0-9-]+$"},
     "kind": {"const": "base-set"},
     "stage": {"type": "string", "enum": ["edit", "alpha", "pose", "head", "hair", "motion", "armor", "clothing", "showcase", "scene", "polish", "final", "brand", "card"]},
     "heroArt": {"type": "string", "pattern": "^data/art/(heroes|dragons|brand|cards)/.+\\.json$", "description": "Art identity file (which in turn links to the gameplay card)"},
     "template": {"type": "string", "pattern": "^data/art/_templates/.+\\.txt$"},
-    "output": {"type": "string", "pattern": "^prompts/[^/]+/.+\\.txt$"},
     "denoise": {"type": "string"},
     "denoise_hint": {"const": "{{DENOISE}}", "description": "Opt in to the card's denoise range in supported template headers."},
     "figureProfile": {"enum": ["standard", "individual"], "description": "standard = the hero's X Pose figure from _settings/phrases.json (cards fed the original photo); individual (default) = her own physique"},

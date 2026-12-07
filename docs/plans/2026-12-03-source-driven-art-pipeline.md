@@ -525,6 +525,19 @@ migration event with legacy compatibility.
    execution (51) and validation isolation (6) suites and `bin\check.cmd`
    pass. Open: `outputNamespaces`, scaffolders still writing `output`,
    remaining consumers, schema/validator (`output`, `source.image`).
+   *Steps 2-3 (output settings, schema and validator) done December 7:*
+   `outputNamespaces` is removed from `workspaces.json`, its schema and
+   `comfy_workflows`; the first render-prefix folder is always the source
+   group. The art-card schema no longer requires or defines `output`, and
+   `validate_data` no longer reads it: scene, staged and card-placement
+   checks use the source path, and the new `check_source_names` runs
+   `source_naming.scan` so prompt-name collisions fail validation. The
+   output-only mutation cases are replaced by "two sources naming the same
+   prompt" (isolated quick run 19/19; the full run's only failure before the
+   fix was this case). Data still carries `output` (8,916 art) and
+   `source.image` (956 animation) until step 4, after the consumer and
+   scaffolder review; `isolatedOutputGroups` remains only for
+   `organize_outputs`, pending that review.
 5. **Order:** naming function and tests -> generators/consumers -> validator
    and schema -> source renames/link rewrites/`output` removal -> regenerate
    and remove obsolete generated outputs. Run `bin\check.cmd` and targeted

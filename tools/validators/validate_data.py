@@ -5,8 +5,8 @@ Three layers:
   1. SCHEMA   - each file class is validated against its own schema (registry below).
   2. LINKS    - cross-file rules JSON Schema cannot express: the card <-> art identity
                 link is bidirectional, art cards point at files that exist, a typo'd
-                piece path is not silently treated as literal prompt text, generated
-                outputs are unique, physique shape matches the card's sex, ids are unique.
+                piece path is not silently treated as literal prompt text, source paths
+                name unique prompts, physique shape matches the card's sex, ids are unique.
   3. COVERAGE - prints which areas are enforced and which are known, tracked debt.
 
 Gameplay cards (data/cards) and art direction (data/art) are separate pipelines with
@@ -25,6 +25,7 @@ from jsonschema import Draft7Validator, validators
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "tools" / "generators"))
 import art_layout  # noqa: E402
 import gen_prompt  # noqa: E402
+import source_naming  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/art"))
@@ -243,7 +244,6 @@ def looks_like_path(value):
 
 
 def check_art_cards(report):
-    outputs = {}
     stages = load(ART_SCHEMAS / "stages.json")
     known_folders = {f for fs in stages["classes"].values() for f in fs}
     for f in rglob("data/art/_sets/**/*.json"):
@@ -287,41 +287,30 @@ def check_art_cards(report):
         # so in its name (and use the staged template); every other scene must be complete from the A-pose.
         if d["stage"] == "scene":
             slug = set_parts[lead - 1]
-            hero = pathlib.PurePosixPath(d.get("output", "")).name
             if f.stem != d["artId"]:
                 report.error(where, f"scene file name must equal its artId ({d['artId']}.json)")
             if not (d["artId"].startswith(slug + "-") and "-scene-" in d["artId"]):
                 report.error(where, f"scene artId must look like '<hero-folder>-scene-<name>' (got {d['artId']})")
-            if not re.fullmatch(r"[A-Z][A-Za-z]*_Scene_(Staged_)?[A-Za-z0-9_]+\.txt", hero):
-                report.error(where, f"scene output name must look like '<Hero>_Scene_<Name>.txt' (got {hero})")
             is_staged_tpl = pathlib.PurePosixPath(d["template"]).name.startswith("scene-staged-")
-            if ("-staged-" in d["artId"]) != is_staged_tpl or ("_Staged_" in d.get("output", "")) != is_staged_tpl:
-                report.error(where, "staged scenes must use a scene-staged-* template AND have '-staged-' in the artId "
-                                    "and '_Staged_' in the output name; complete scenes must have none of these")
-        out = d.get("output")
-        # The card file, its prompt and the ComfyUI output share one set of folders: the pipeline phase and the family, both decided by the card
-        # (tools/generators/art_layout.py). Hair and motion cards name their own family in their output.
-        if out:
-            want = art_layout.card_dirs(d, group, ROOT)
-            card_dirs = list(set_parts[lead:-1])
-            where_to = "/".join(want) or "(slug root)"
-            if card_dirs != want:
-                report.error(where, f"card file must sit in {where_to}/ (the phase and family come from the card, see tools/generators/art_layout.py)")
-            if art_layout.split_output(out)[3] != want:
-                report.error(where, f"output {out} must sit in the folder '{where_to}' below its hero folder")
-            if art_layout.split_output(out)[1] != division:
-                report.error(where, f"output {out} must use the same division folder as the card file ({division or 'none'})")
-        if out:
-            if out.split("/")[1] != group:
-                report.error(where, f"output {out} is not under prompts/{group}/")
-            folder = stages["cardStageToFolder"].get(d["stage"], d["stage"])
-            if folder not in known_folders:
-                report.error(where, f"stage folder '{folder}' is in no class (studio or scene) in _schema/stages.json")
-            elif len(out.split("/")) < 5 or art_layout.parse_dirs(art_layout.split_output(out)[3])[0] != folder:
-                report.error(where, f"output {out} must sit in the '{folder}' folder for stage '{d['stage']}'")
-            if out in outputs:
-                report.error(where, f"output {out} is also produced by {outputs[out]} (one would overwrite the other)")
-            outputs[out] = where
+            if ("-staged-" in d["artId"]) != is_staged_tpl:
+                report.error(where, "staged scenes must use a scene-staged-* template AND have '-staged-' in the artId; "
+                                    "complete scenes must have neither")
+        # The card file's folders are its phase and family, both decided by the card (tools/generators/art_layout.py);
+        # the path then names its prompt, workflows and render prefix (tools/generators/source_naming.py).
+        want = art_layout.card_dirs(d, group, ROOT)
+        if list(set_parts[lead:-1]) != want:
+            report.error(where, f"card file must sit in {'/'.join(want) or '(slug root)'}/ (the phase and family come from the card, see tools/generators/art_layout.py)")
+        folder = stages["cardStageToFolder"].get(d["stage"], d["stage"])
+        if folder not in known_folders:
+            report.error(where, f"stage folder '{folder}' is in no class (studio or scene) in _schema/stages.json")
+
+
+def check_source_names(report):
+    """Every art and animation source parses to a name, and no two share a prompt name (or take a reference prompt's)."""
+    try:
+        source_naming.scan(ROOT)
+    except ValueError as error:
+        report.error("data/art/_sets", str(error))
 
 
 def check_variants(report, cards):
@@ -700,6 +689,7 @@ def main():
     check_likeness_library_references(report)
     cards, identity_of = check_card_art_links(report)
     check_art_cards(report)
+    check_source_names(report)
     check_variants(report, cards)
     check_kits(report)
     check_pets(report)

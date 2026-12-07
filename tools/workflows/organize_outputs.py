@@ -54,7 +54,7 @@ def main():
     for hero, group in sorted(groups.items()):
         if args.hero and hero.lower() != args.hero.lower():
             continue
-        namespace = cw.output_namespace(cfg, group, hero)
+        namespace = group
         project = cfg.get("paths", {}).get("outputFolders", {}).get(namespace, "")
         hero_dir = cw.hero_dir(hero)  # 'female/Seraphine' in a division group
         for root in search:

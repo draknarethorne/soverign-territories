@@ -157,7 +157,6 @@ class World:
             "workflowsSubpath": SUBPATH,
             "exclude": ["X_*.json"],
             "stageTemplates": "ST?_*.json",
-            "outputNamespaces": {},
             "workspaces": {
                 "A-Home": {"status": "active", "role": "x"},
                 "Alice-Own": {"status": "active", "role": "x"},
@@ -322,13 +321,6 @@ class StorageRootTests(unittest.TestCase):
         invalid = copy.deepcopy(config)
         invalid["sharedOutput"] = invalid["paths"]["productionRoot"]
         with self.assertRaisesRegex(ValueError, "sharedOutput must not overlap productionRoot"):
-            cw.validate_config(invalid)
-        invalid = copy.deepcopy(config)
-        invalid["outputNamespaces"]["angel-primes"] = {"Female": "../outside"}
-        with self.assertRaisesRegex(ValueError, "outputNamespaces"):
-            cw.validate_config(invalid)
-        invalid["outputNamespaces"]["angel-primes"]["Female"] = "missing"
-        with self.assertRaisesRegex(ValueError, "no outputFolders mapping"):
             cw.validate_config(invalid)
 
     def test_environment_root_overrides_and_model_cache_expansion(self):
