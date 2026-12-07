@@ -1089,6 +1089,15 @@ def _phase_sections(data):
         if (name == "final-rival-family-viewer-publication"
                 and status == "apply-only" and data["status"] == "applied"):
             extra += " The applied receipt records publication; this phase did not record its completion timing."
+        steps = [
+            f'{step["step"]} {step["durationSeconds"]:.1f}s'
+            for step in phase.get("steps") or []
+            if isinstance(step, dict) and isinstance(step.get("step"), str)
+            and isinstance(step.get("durationSeconds"), (int, float)) and not isinstance(step["durationSeconds"], bool)
+            and math.isfinite(step["durationSeconds"])
+        ]
+        if steps:
+            extra += " Sub-steps (settle included): " + "; ".join(steps) + "."
         details.append(
             f'<li id="step-{number}"><b>{title}</b> — {html.escape(purpose)} '
             f'Status: {html.escape(status)}; {timing}.{html.escape(extra)} '

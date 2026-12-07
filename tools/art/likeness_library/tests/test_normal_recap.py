@@ -493,6 +493,11 @@ class NormalRecapTests(unittest.TestCase):
         ]
         plan["phaseLog"][2]["timingScope"] = "current reuse verification"
         plan["phaseLog"][-1]["timingScope"] = "current transaction; excludes receipt and recap"
+        admission = next(row for row in plan["phaseLog"] if row["phase"] == "bounded-two-round-admission")
+        admission["steps"] = [
+            {"step": "two-round admission", "durationSeconds": 12.34},
+            {"step": "malformed", "durationSeconds": float("nan")},
+        ]
         plan.update(sourceRowCount=4, preparationInputCount=3, candidateCount=2,
                     assignedCount=1, heldCount=1, preparationReusedFromPreview=True)
         self.save()
@@ -507,6 +512,8 @@ class NormalRecapTests(unittest.TestCase):
         self.assertIn("preparationInputCount: 3", page)
         self.assertIn("published moves: 1", page)
         self.assertIn("excludes receipt and recap", page)
+        self.assertIn("Sub-steps (settle included): two-round admission 12.3s.", page)
+        self.assertNotIn("malformed", page)
 
     def test_legacy_and_incomplete_steps_never_invent_duration_or_publication(self):
         self.receipt["plan"]["phaseLog"] = [

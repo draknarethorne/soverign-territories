@@ -4722,6 +4722,14 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         self.assertEqual(record["releasedCount"], settle["passes"][0]["releasedCount"])
         self.assertEqual(record["movedCount"], settle["passes"][0]["movedCount"])
         self.assertLessEqual(report["settlePassCount"], 3)
+        admission = next(row for row in report["phaseLog"] if row["phase"] == "bounded-two-round-admission")
+        self.assertEqual(
+            [step["step"] for step in admission["steps"]],
+            ["selected recovery", "two-round admission", "non-voting duplicates and held reconsideration",
+             "settle", "post-settle trusted reassessment", "trusted red and recovery checks",
+             "unformed sources and release bindings"],
+        )
+        self.assertTrue(all(step["durationSeconds"] >= 0 for step in admission["steps"]))
         # Every source row stays bound, and no photo has more than one planned move.
         self.assertEqual(len(report["sourceHashes"]), len(report["sourceRows"]))
         moved = [row["photoId"] for row in report["moves"]]

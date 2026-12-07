@@ -27,7 +27,7 @@ reassessment loop itself is unchanged.
 | `fresh-source-measurement`, which includes the first trusted assessment (s) | 1,309 | 264 | `phaseLog` |
 | First-assessment calls (last printed counter) | 11,000 | 1,800 | Console |
 | `bounded-two-round-admission` (s) | 8,646 | 18,485 | `phaseLog` |
-| What ran inside that admission timer | Admission and the deep joint diagnostic; the post-settle reassessment did not run because the plan was blocked | Admission of all 910 photos (two rounds), the post-settle reassessment of 907 photos and the final rival and recovery checks; no diagnostic, because the plan was not blocked | Receipt fields |
+| What ran inside that admission timer | Admission and the deep joint diagnostic; the post-settle reassessment did not run because the plan was blocked | Admission of 3 candidates (the 907 trusted photos are not admission candidates), the post-settle reassessment of 907 photos and the final rival and recovery checks; no diagnostic, because the plan was not blocked | Receipt fields |
 | Settle: moved / released / flagged | 0 / 0 / 108 | 0 / 0 / 87 | `phaseLog` |
 | Initially supported core voters (`initialTrustedCoreContinuity`) | 779 | 850, all protected | Receipt |
 | Lost cores | 3 | 0 | Receipt |
@@ -63,6 +63,7 @@ Receipt: `_reports\runs\normal-rebase-mw-angels-20261206-01-preview.json`.
   final status: 11 rivals in the first assessment, 12 after it. But the
   first assessment cost about 0.15 s per call (1,800 calls in 264 s), so
   re-scoring 907 photos should take minutes, not the extra ~10,000 s.
+  Admission itself routed only 3 candidates, and settle recorded 0.0 s.
   Something else in the unblocked path dominates. The console prints
   nothing between the first assessment and the report, and admission has
   no sub-timers ([C11](../../design/likeness-processing.md#areas-of-concern)).

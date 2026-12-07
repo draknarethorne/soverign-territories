@@ -6697,5 +6697,23 @@ class RelocatedPreparationTests(unittest.TestCase):
             normal_products.reuse_prepared(self.copy, output, [unrelated], "lean", manifest_hash, allow_subset=True)
 
 
+class StepClockTests(unittest.TestCase):
+    def test_each_step_is_announced_at_start_and_timed_until_the_next(self):
+        from tools.art.likeness_library.step_clock import StepClock
+
+        ticks, lines = iter([0., 4., 4., 10.]), []
+        clock = StepClock("Admission", clock=lambda: next(ticks), emit=lines.append, now=lambda: "12:00:00")
+        clock.start("two-round admission")
+        self.assertEqual(lines, ["[12:00:00] Admission: two-round admission started."])
+        clock.start("settle")
+        clock.stop()
+        clock.stop()
+        self.assertEqual(clock.steps, [
+            {"step": "two-round admission", "durationSeconds": 4.},
+            {"step": "settle", "durationSeconds": 6.},
+        ])
+        self.assertEqual(lines[-1], "[12:00:00] Admission: settle finished in 6.0s.")
+
+
 if __name__ == "__main__":
     unittest.main()

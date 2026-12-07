@@ -23,6 +23,7 @@ from tools.art.likeness_library import (
 from tools.art.likeness_library.policy import effective_settings, load_policy, settle_settings
 from tools.art.likeness_library.scoring import nz
 from tools.art.likeness_library import sandbox
+from tools.art.likeness_library.step_clock import StepClock
 from tools.art.likeness_library.sandbox import is_normal_flow_proof_path, is_sandbox_working_path
 
 RUN_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$")
@@ -3476,6 +3477,8 @@ def _plan_once(
             measurement_seconds - fresh_measurement_seconds if fresh_source_release else None
         )
         phase_started = time.perf_counter()
+        admission_clock = StepClock("Admission")
+        admission_clock.start("selected recovery")
         trusted_recovery = None
         recovery_ids = set()
         same_name_remainders = []
@@ -3603,6 +3606,7 @@ def _plan_once(
                 if candidate["photoId"] in release_ids else candidate
                 for candidate in candidates if candidate["photoId"] not in recovery_ids
             ]
+            admission_clock.start("two-round admission")
             report = normal_admission.two_round_plan(
                 api, scoring_candidates, cores,
                 reference_rows,
@@ -3629,6 +3633,7 @@ def _plan_once(
                     }
                     print("Deep joint regrouping deferred; trusted-source publication remains blocked.", flush=True)
                 elif assessment_blocked:
+                    admission_clock.start("deep joint diagnostic")
                     diagnostic_candidates = [
                         {
                             **candidate,
@@ -3653,6 +3658,7 @@ def _plan_once(
             report = normal_import._route_plan(
                 api, candidates, cores, settings, policy, all_names,
             )
+        admission_clock.start("non-voting duplicates and held reconsideration")
         if released_nonvoting:
             snapshot = report.get("referenceSnapshots", {}).get("2")
             if not snapshot or not isinstance(snapshot.get("photoIds"), dict):
@@ -3867,6 +3873,7 @@ def _plan_once(
                     move_photos.append(raw_photos[row["source"]])
             nonvoting_candidates.extend(ordinary_candidates)
             report["reconsideredNonVotingEvidence"] = reconsidered
+        admission_clock.start("settle")
         settle_limit = settle_settings(policy)["passes"] if admission_enabled else 0
         settle_seconds, settle_timings, settle_bindings, settle_candidates = 0., [], [], {}
         if settle_limit:
@@ -3944,6 +3951,7 @@ def _plan_once(
             settle_seconds = time.perf_counter() - settle_started
         elif reuse_plan is not None and reuse_plan.get("settleFingerprint") is not None:
             raise ValueError("settle pass decisions differ from preview")
+        admission_clock.start("post-settle trusted reassessment")
         if trusted_named_intake and not assessment_blocked and settle_limit:
             missing_cores = (set(cores) - set(settled_cores)) | set(unqualified_settled_folders)
             if missing_cores:
@@ -4063,6 +4071,7 @@ def _plan_once(
                 or reuse_plan.get("trustedFinalRecovery") != report.get("trustedFinalRecovery")
             ):
                 raise ValueError("post-settle trusted source assessment differs from preview")
+        admission_clock.start("trusted red and recovery checks")
         if trusted_named_intake and admission_enabled:
             red_assessment = report.get("trustedFinalSourceAssessment", trusted_assessment)
             red_assessment = [row for row in red_assessment if row["photoId"] not in approved_ids]
@@ -4099,6 +4108,7 @@ def _plan_once(
             )
             for decision in recovery_proposals:
                 (report["assignments"] if decision.get("destination") else report["held"]).append(decision)
+        admission_clock.start("unformed sources and release bindings")
         if trusted_named_intake:
             unformed_ids = {row["photoId"] for row in active if row.get("unformedNamedSource")}
             unformed_candidates = [row for row in candidates if row["photoId"] in unformed_ids]
@@ -4207,6 +4217,7 @@ def _plan_once(
                 "retiredAnchors": retirement["retiredAnchors"],
                 "retiredGroups": retirement["retiredGroups"],
             }
+        admission_clock.stop()
         admission_seconds = time.perf_counter() - phase_started - settle_seconds
         phase_started = time.perf_counter()
         report["lockCastAdmission"] = lock_cast_admission
@@ -4364,7 +4375,8 @@ def _plan_once(
                      "timingScope": "current reuse verification" if (reuse_plan is not None or reuse_preparation is not None)
                      else "current preparation and verification"} if prepared else {})},
                 {"phase": "source-bound-measurement-and-frozen-cores", "status": "complete", "durationSeconds": measurement_seconds},
-                {"phase": "bounded-two-round-admission" if admission_enabled else "single-candidate-plan", "status": "complete", "durationSeconds": admission_seconds},
+                {"phase": "bounded-two-round-admission" if admission_enabled else "single-candidate-plan", "status": "complete", "durationSeconds": admission_seconds,
+                 "steps": admission_clock.steps},
                 {"phase": "bound-admission-and-retained-member-check" if admission_enabled else "single-frozen-low-member-audit", "status": "complete"},
                 {"phase": "final-rival-family-viewer-publication", "status": "apply-only"},
             ],
