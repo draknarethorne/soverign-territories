@@ -80,7 +80,7 @@ class PreviewByDefaultTests(unittest.TestCase):
     def test_tidy_launcher_applies_scoped_motion_move(self):
         with World() as w:
             ws = w.tmp / "installs" / "Sovereign Females" / SUBPATH
-            name = "Female_Qwen_Motion_Standing_HandOnHipPower.json"
+            name = "Female_Qwen_Motion_Hand_On_Hip_Power.json"
             source = ws / "Female" / "Bench" / "motion" / "standing" / name
             source.parent.mkdir(parents=True)
             source.write_bytes((cw.ROOT / "workflows" / "sovereign-females" / "Female" / name).read_bytes())
