@@ -4,8 +4,7 @@
   "name": "SettlementMotion",
   "heroArt": "data/art/heroes/drakn-sisters/draknisa-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/draknisa/5_Scenes/realm/draknisa-scene-settlement.json",
-    "image": "Draknisa_Qwen_Scene_Settlement_00001_.png"
+    "artCard": "data/art/_sets/drakn-sisters/draknisa/5_Scenes/realm/draknisa-scene-settlement.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

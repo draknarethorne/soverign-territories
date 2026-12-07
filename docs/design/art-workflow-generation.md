@@ -142,11 +142,25 @@ Name-predicate consumers that WFP4 must move to these rules:
   celestial input test, `inputRoleOverrides` and FireRed existence
   eligibility in `tools/workflows/comfy_workflows.py`.
 - Name-keyed finals records and `finals.parse_name`/`slot_of`.
-- `likeness_library/rendering.py`, `prime_compare`, `identity_audit` and
-  `todo_report` render-name matching.
+- `likeness_library/rendering.py`, `identity_audit` and `todo_report`
+  render-name matching.
 - `reference_prompt_bindings` nested prompt paths.
-- `scaffold_hero_core` output.
-- Validator scene checks for the short slug and `_Staged_` in `output`.
+
+Consumer review (selected December 7): finals/candidates stay, but the 72
+pre-cutover candidates and the finals rename aliases are removed, so a save
+must match a current name (or its single close spelling). `todo_report`,
+`identity_audit` and likeness render evidence stay; `X_Pose` remains a live
+name for the drakn-bound and elder-dragon heroes, so it is not a dead
+fallback. `prime_compare`, `organize_outputs` (with `isolatedOutputGroups`)
+and `rename_inputs` are retired. The manual-Qwen `reference_execution`
+pilot is frozen until its naming and process are revisited. Scaffolders
+with launchers stay and derive names and collisions from the source path;
+`scaffold_angel_library`, `scaffold_studio_library` and `scaffold_hero_core`
+stay as their shared libraries; the deprecated or one-time `heroines`,
+`first_shots`, `card_art`, `hair_motion` and `wardrobe_tests` are retired.
+Sources carry no `output` and animation sources no `source.image`; the
+validator rejects both, and a video prompt always asks for the image to be
+chosen.
 Retaining phase numbers keeps `_Alpha_1_Prime` names stable, but
 `_Alpha_2_BareBase` becomes `_Alpha_2_Bare_Base`. Finals seed records keyed
 by old names may be reset. Existing images named in `inputs`/`photos`
@@ -405,12 +419,9 @@ Compare existing prompt/input behavior and explicitly report canonical-name
 and source-derived prefix changes. The source folder controls placement and
 render-path directories; flat prompt storage controls neither.
 
-Current `output` declarations remain current-runtime inputs until the approved
-schema/validator transition defines their replacement or removal. They are
-not a permanent compatibility authority. A reviewed mechanical metadata and
-reference cutover may be preferable to carrying obsolete fields; it must
-preserve authored wording and validate every affected dependency. Reference
-consumers must use resolved records or explicitly retained bindings.
+`output` declarations and animation `source.image` were removed on December 7;
+the validator now rejects both, and the source path alone names the prompt.
+Reference consumers must use resolved records or explicitly retained bindings.
 Complete generated-set cleanup is scope-aware; a partial run must never
 claim an entire flat directory. References name a source stem; a rename rewrites them in the same change,
 and the validator reports any dangling reference.

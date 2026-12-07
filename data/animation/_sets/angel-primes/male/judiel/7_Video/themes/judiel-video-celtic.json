@@ -4,8 +4,7 @@
   "name": "CelticMotion",
   "heroArt": "data/art/heroes/angel-primes/male/judiel.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/judiel/5_Scenes/themes/judiel-scene-celtic.json",
-    "image": "Judiel_Qwen_Scene_Celtic_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/male/judiel/5_Scenes/themes/judiel-scene-celtic.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

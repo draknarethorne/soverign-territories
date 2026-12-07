@@ -4,7 +4,6 @@
   "stage": "edit",
   "heroArt": "data/art/heroes/angel-primes/male/verael.json",
   "template": "data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt",
-  "output": "prompts/angel-primes/male/Verael/0_Edit/deluxe/Verael_Edit_Deluxe_Custom.txt",
   "denoise": "~1.0",
   "edit_name": "Deluxe Custom",
   "components": {

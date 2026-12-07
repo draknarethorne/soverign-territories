@@ -4,8 +4,7 @@
   "name": "CandidMoment",
   "heroArt": "data/art/heroes/angel-primes/female/remiah.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/remiah/5_Scenes/backstage/remiah-scene-backstage-photo-shoot.json",
-    "image": "Remiah_Qwen_Scene_Backstage_PhotoShoot_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/female/remiah/5_Scenes/backstage/remiah-scene-backstage-photo-shoot.json"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

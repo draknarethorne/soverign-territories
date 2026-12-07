@@ -6,7 +6,6 @@
   "stage": "alpha",
   "heroArt": "data/art/heroes/sovereign-females/female.json",
   "template": "data/art/_templates/heroes/1_Alpha/alpha-reference-human.txt",
-  "output": "prompts/sovereign-females/Female/1_Alpha/2_Bare/Female_Alpha_2_Bare_Covered_Figure_3QG.txt",
   "denoise": "~0.8-0.9",
   "edit_name": "Studio grounded three-quarter",
   "keyDetails": [

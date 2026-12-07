@@ -1,5 +1,5 @@
 === Draknora Thorne · Video: CandidLaugh (group: Video) — MiniMax H3 image-to-video ===
-Source image: Draknora_Qwen_Scene_Glamour_00001_.png
+Source image: (choose the image to animate)
 Format: reel
 Length: 5
 

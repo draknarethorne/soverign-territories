@@ -4,8 +4,7 @@
   "name": "KissTossLaugh",
   "heroArt": "data/art/heroes/drakn-sisters/drakness-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/drakness/5_Scenes/glamour/drakness-scene-glamour.json",
-    "image": "Drakness_FireRed_Scene_Glamour_00003_.png"
+    "artCard": "data/art/_sets/drakn-sisters/drakness/5_Scenes/glamour/drakness-scene-glamour.json"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "actions": [

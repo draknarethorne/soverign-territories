@@ -4,8 +4,7 @@
   "name": "VictoryFeastMotion",
   "heroArt": "data/art/heroes/drakn-sisters/drakneta-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/drakneta/5_Scenes/themes/drakneta-scene-victory-feast.json",
-    "image": "Drakneta_Qwen_Scene_VictoryFeast_00001_.png"
+    "artCard": "data/art/_sets/drakn-sisters/drakneta/5_Scenes/themes/drakneta-scene-victory-feast.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

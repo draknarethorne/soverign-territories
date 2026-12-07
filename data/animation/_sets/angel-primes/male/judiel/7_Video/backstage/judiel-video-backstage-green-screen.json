@@ -4,8 +4,7 @@
   "name": "CandidMoment",
   "heroArt": "data/art/heroes/angel-primes/male/judiel.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/judiel/5_Scenes/backstage/judiel-scene-backstage-green-screen.json",
-    "image": "Judiel_Qwen_Scene_Backstage_GreenScreen_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/male/judiel/5_Scenes/backstage/judiel-scene-backstage-green-screen.json"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

@@ -211,7 +211,6 @@ A card chooses a template and fills its slots. Real example, `draknisa-scene-rob
     "holding": "data/art/heroes/drakn-sisters/draknisa/weapons/tidepearl-staff.json"
   },
   "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
-  "output": "prompts/drakn-sisters/Draknisa/5_Scenes/glamour/Draknisa_Scene_Robe.txt",
   "denoise": "~0.5-0.7"
 }
 ```
@@ -227,8 +226,9 @@ extend the default instead of replacing it (`"expression": "+a faint, knowing sm
 **Naming is enforced** (it keeps filenames and render folders predictable):
 
 - file name = `artId` = `<hero>-scene-<name>.json`, where `<hero>` is the first word of the folder (`draknisa`);
-- `output` = `prompts/<group>/<Hero>/5_Scenes/<family>/<Hero>_Scene_<Name>.txt`, and `<Name>` is CamelCase (`TheDawn`, `Robe`);
-- a **staged** scene (it edits an already finished render) adds `staged` after `scene` in the id and `_Staged_` in the output,
+- the path names the prompt (`prompts/<group>/<Hero>/<Hero>_Scene_<Name>.txt`, `<Name>` CamelCase from the file name) and its
+  workflows; cards have no `output` field, and the validator rejects one;
+- a **staged** scene (it edits an already finished render) adds `staged` after `scene` in the id,
   and must use `scene-staged-human.txt`; every other scene is **complete** and starts from the A-pose.
 
 Pick the template by the job:
@@ -256,7 +256,6 @@ An A-pose card is one line of difference from the base card. This is the whole o
   "stage": "pose",
   "heroArt": "data/art/heroes/drakn-sisters/drakness-thorne.json",
   "template": "data/art/_templates/heroes/1_Alpha/pose-female-human.txt",
-  "output": "prompts/drakn-sisters/Drakness/poses/Drakness_X_Pose_Lace.txt",
   "denoise": "~1.0",
   "components": { "underlayer": "data/art/wardrobe/swimwear/lingerie/lace-bralette-set.json" }
 }
@@ -264,15 +263,6 @@ An A-pose card is one line of difference from the base card. This is the whole o
 
 The same trick works for hair (`overrides.palette.hairStyleComponent`), makeup (`components.makeup`) and eye glow
 (`components.eye_effect`). One-off changes to a hero for a single render go in `overrides.palette` or `overrides.physique`.
-
-**Test a whole family at once.** `scaffold_wardrobe_tests.py` writes one card per wearing piece in a folder (A-pose underlayers,
-clothing or armor, chosen from each piece's `compatibleStages`) and skips pieces tagged for the other sex or already carded:
-
-```bash
-python tools/generators/scaffold_wardrobe_tests.py --group drakn-sisters --slug drakness --hero Drakness wardrobe/clothing/gowns
-bin\prompts.cmd --group drakn-sisters --slug drakness
-bin\make.cmd Drakness clothing
-```
 
 The golden A-pose is the incoming image for scenes. The underlayer pieces are for generating alternatives to it: pick the base that
 blends best (for example the second-skin bodysuit for full-coverage looks, a backless base for bare-back gowns).
@@ -308,7 +298,7 @@ Each fact has one home: if the card owns it (name, element, sex, class), do not 
 | --- | --- |
 | `... looks like a path but ... does not exist` | A typo in a piece path. Left alone it would print the path into the prompt. |
 | `scene artId must look like '<hero>-scene-<name>'` | Rename the file and `artId` together. |
-| `output ... must sit in the 'scene' folder` | Fix the folder in `output`. |
+| `card file must sit in .../` | Move the card into the phase and family folder the message names. |
 | `scene realm is 'fantasy' but background ... is under backgrounds/modern/` | Use a fantasy background, or set `components.realm` on purpose. |
 | `... is also produced by ...` | Two cards write the same prompt file; rename one. |
 | `art.artIdentity ... does not link back` | Make the card and identity point at each other. |

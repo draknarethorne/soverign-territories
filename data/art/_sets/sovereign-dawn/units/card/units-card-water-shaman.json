@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "units",
   "cardId": "UNIT_WATER_SHAMAN",
-  "output": "prompts/sovereign-dawn/Units/card/Units_Card_WaterShaman.txt",
   "notes": "Mechanical card art for UNIT_WATER_SHAMAN (SD-193); prompt built from the card's name, element and lore."
 }

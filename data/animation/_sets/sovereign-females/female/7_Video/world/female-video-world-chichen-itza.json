@@ -4,8 +4,7 @@
   "name": "CandidMoment",
   "heroArt": "data/art/heroes/sovereign-females/female.json",
   "source": {
-    "artCard": "data/art/_sets/sovereign-females/female/5_Scenes/world/female-scene-world-chichen-itza.json",
-    "image": "Female_Qwen_Scene_World_ChichenItza_00001_.png"
+    "artCard": "data/art/_sets/sovereign-females/female/5_Scenes/world/female-scene-world-chichen-itza.json"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/crane-rise.json",

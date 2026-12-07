@@ -4,7 +4,6 @@
   "stage": "final",
   "heroArt": "data/art/heroes/sovereign-males/male.json",
   "template": "data/art/_templates/heroes/6_Finish/final-human.txt",
-  "output": "prompts/sovereign-males/Male/6_Finish/final/Male_Final_Look.txt",
   "denoise": "~0.6-0.8",
   "name": "Final look",
   "notes": "SKELETON: the terminal look on her polished image (input role polish, FireRed); tune the wording once there are polished images."

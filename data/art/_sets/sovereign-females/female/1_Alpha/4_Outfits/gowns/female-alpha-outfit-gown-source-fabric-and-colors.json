@@ -4,7 +4,6 @@
   "stage": "alpha",
   "heroArt": "data/art/heroes/sovereign-females/female.json",
   "template": "data/art/_templates/heroes/1_Alpha/alpha-reference-human.txt",
-  "output": "prompts/sovereign-females/Female/1_Alpha/4_Outfits/gowns/Female_Alpha_4_Outfits_Gown_Source_Fabric_And_Colors.txt",
   "denoise": "~1.0",
   "edit_name": "Source-fabric and color gown",
   "keyDetails": ["hair", "eyes", "skin"],

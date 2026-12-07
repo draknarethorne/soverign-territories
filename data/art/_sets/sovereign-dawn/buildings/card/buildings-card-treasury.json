@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "buildings",
   "cardId": "BUILDING_TREASURY",
-  "output": "prompts/sovereign-dawn/Buildings/card/Buildings_Card_Treasury.txt",
   "notes": "Mechanical card art for BUILDING_TREASURY (SD-101); prompt built from the card's name, element and lore."
 }

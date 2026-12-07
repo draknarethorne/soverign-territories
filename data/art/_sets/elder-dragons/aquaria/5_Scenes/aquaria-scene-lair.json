@@ -11,7 +11,6 @@
     "effects": "A few droplets of water hang in the air, faint bioluminescent light rippling across the hoard - understated."
   },
   "template": "data/art/_templates/dragons/scene-lair-dragon.txt",
-  "output": "prompts/elder-dragons/Aquaria/5_Scenes/Aquaria_Scene_Lair.txt",
   "denoise": "n/a — full text-to-image, no incoming reference",
   "notes": "Daily-post lair shot: the dragon at rest on the kind of hoard its element would collect."
 }

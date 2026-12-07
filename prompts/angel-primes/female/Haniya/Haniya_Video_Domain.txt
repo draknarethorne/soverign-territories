@@ -1,5 +1,5 @@
 === Haniya Verdane · Video: DomainMotion (group: Video) — MiniMax H3 image-to-video ===
-Source image: Haniya_Qwen_Scene_Domain_00001_.png
+Source image: (choose the image to animate)
 Format: reel
 Length: 7
 

@@ -4,7 +4,6 @@
   "stage": "edit",
   "heroArt": "data/art/heroes/angel-primes/male/metrael.json",
   "template": "data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt",
-  "output": "prompts/angel-primes/male/Metrael/0_Edit/deluxe/Metrael_Edit_Deluxe_Side_Propped_Audition.txt",
   "denoise": "~1.0",
   "edit_name": "Deluxe bedroom: side propped audition",
   "components": {

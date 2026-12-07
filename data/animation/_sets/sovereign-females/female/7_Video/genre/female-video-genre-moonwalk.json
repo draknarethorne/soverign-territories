@@ -4,8 +4,7 @@
   "name": "HeroShot",
   "heroArt": "data/art/heroes/sovereign-females/female.json",
   "source": {
-    "artCard": "data/art/_sets/sovereign-females/female/5_Scenes/genre/female-scene-genre-moonwalk.json",
-    "image": "Female_Qwen_Scene_Genre_Moonwalk_00001_.png"
+    "artCard": "data/art/_sets/sovereign-females/female/5_Scenes/genre/female-scene-genre-moonwalk.json"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/orbit-reveal.json",

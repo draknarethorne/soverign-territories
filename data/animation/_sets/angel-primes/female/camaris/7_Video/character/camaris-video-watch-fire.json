@@ -4,8 +4,7 @@
   "name": "WatchFireMotion",
   "heroArt": "data/art/heroes/angel-primes/female/camaris.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/camaris/5_Scenes/character/camaris-scene-watch-fire.json",
-    "image": "Camaris_Qwen_Scene_WatchFire_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/female/camaris/5_Scenes/character/camaris-scene-watch-fire.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

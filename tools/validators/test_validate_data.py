@@ -148,6 +148,10 @@ CASES = [
      lambda r: edit(r / ANIM, lambda d: d["actions"].append({"beat": "x", "seconds": 1, "transition": "teleport"})), "transition"),
     ("animation card pinning its prompt path instead of following its folder",
      lambda r: edit(r / ANIM, lambda d: d.update({"output": "prompts/drakn-sisters/Drakness/7_Video/poses/Drakness_Video_X.txt"})), "have no 'output'"),
+    ("animation card presetting which image to animate",
+     lambda r: edit(r / ANIM, lambda d: d.setdefault("source", {}).update({"image": "Drakness_Qwen_Scene_X_00001_.png"})), "have no 'source.image'"),
+    ("art card pinning its prompt path instead of following its folder",
+     lambda r: edit(r / SCENE, lambda d: d.update({"output": "prompts/drakn-sisters/Drakness/Drakness_Scene_X.txt"})), "art cards have no 'output'"),
     ("animation card left flat in the hero folder",
      lambda r: move(r / ANIM, r / "data/animation/_sets/drakn-sisters/drakness" / pathlib.Path(ANIM).name), "must sit at"),
     ("animation card animating another hero's picture",
@@ -267,6 +271,7 @@ CASES = [
 
 # One case per kind of check, for --quick.
 QUICK = {"baseline is clean", "animation action pointing at a motion piece that does not exist", "art direction creeping back onto a gameplay card",
+         "animation card presetting which image to animate", "art card pinning its prompt path instead of following its folder",
          "typo'd piece path would silently render as prompt text", "unknown field on a reusable piece", "piece extending a base that does not exist",
          "pieces extending each other in a cycle", "piece extending a frame without filling its slots", "two sources naming the same prompt", "studio kit naming a piece that does not exist",
          "pet bonded to a different angel than the one that lists it", "angel card filed outside its division folder",

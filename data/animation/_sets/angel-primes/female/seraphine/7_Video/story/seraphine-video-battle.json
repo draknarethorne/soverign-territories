@@ -4,8 +4,7 @@
   "name": "BattleSurge",
   "heroArt": "data/art/heroes/angel-primes/female/seraphine.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/seraphine/5_Scenes/story/seraphine-scene-battle.json",
-    "image": "Seraphine_Qwen_Scene_Battle_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/female/seraphine/5_Scenes/story/seraphine-scene-battle.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

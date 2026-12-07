@@ -6,7 +6,6 @@
   "stage": "alpha",
   "heroArt": "data/art/heroes/angel-primes/male/urael.json",
   "template": "data/art/_templates/heroes/1_Alpha/alpha-reference-human.txt",
-  "output": "prompts/angel-primes/male/Urael/1_Alpha/1_Prime/ordered/Urael_Alpha_1_Prime_Ordered_3QR.txt",
   "denoise": "~1.0",
   "edit_name": "Studio relaxed three-quarter",
   "eye_neg": "changed eye color",

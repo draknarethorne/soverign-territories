@@ -2903,7 +2903,6 @@ FINAL_DIR = "zz_Final"
 PREVIOUS_DIR = "_previous"
 CANDIDATES = WF / "_candidates"
 FINALS = WF / "_final"
-DEFAULT_ALIASES = {"X_Pose": "Alpha_1_Prime"}  # the Prime was once called X_Pose; saves from then are still the Prime
 DEFAULT_SLOTS = {"prime": ["Alpha_1_Prime", "X_Pose"], "bare": ["Alpha_2_Bare_Figure", "Alpha_2_Bare_Skin"], "golden": ["Alpha_3_Barefoot"]}
 
 
@@ -2927,7 +2926,7 @@ def output_sub(wf):
 
 
 def parse_saved(cfg, name, heroes, stems):
-    return finals.parse_name(name, heroes, stems, cfg.get("finals", {}).get("aliases", DEFAULT_ALIASES))
+    return finals.parse_name(name, heroes, stems)
 
 
 def canon_name(parsed):

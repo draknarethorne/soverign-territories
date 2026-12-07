@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "units",
   "cardId": "UNIT_AQUA_WARRIOR",
-  "output": "prompts/sovereign-dawn/Units/card/Units_Card_AquaWarrior.txt",
   "notes": "Mechanical card art for UNIT_AQUA_WARRIOR (SD-175); prompt built from the card's name, element and lore."
 }

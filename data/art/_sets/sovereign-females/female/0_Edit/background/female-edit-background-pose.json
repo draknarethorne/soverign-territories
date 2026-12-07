@@ -4,7 +4,6 @@
   "stage": "edit",
   "heroArt": "data/art/heroes/sovereign-females/female.json",
   "template": "data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt",
-  "output": "prompts/sovereign-females/Female/0_Edit/background/Female_Edit_Background_Pose.txt",
   "denoise": "~1.0",
   "edit_name": "Background Pose",
   "components": {

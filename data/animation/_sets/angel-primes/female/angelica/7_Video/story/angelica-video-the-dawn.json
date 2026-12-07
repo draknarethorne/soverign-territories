@@ -4,8 +4,7 @@
   "name": "Rising",
   "heroArt": "data/art/heroes/angel-primes/female/angelica.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/angelica/5_Scenes/story/angelica-scene-the-dawn.json",
-    "image": "Angelica_Qwen_Scene_TheDawn_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/female/angelica/5_Scenes/story/angelica-scene-the-dawn.json"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/orbit-reveal.json",

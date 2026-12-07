@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "units",
   "cardId": "UNIT_INFERNO_GUARD",
-  "output": "prompts/sovereign-dawn/Units/card/Units_Card_InfernoGuard.txt",
   "notes": "Mechanical card art for UNIT_INFERNO_GUARD (SD-070); prompt built from the card's name, element and lore."
 }

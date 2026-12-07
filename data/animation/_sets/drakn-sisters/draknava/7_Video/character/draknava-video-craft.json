@@ -4,8 +4,7 @@
   "name": "CraftMotion",
   "heroArt": "data/art/heroes/drakn-sisters/draknava-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/draknava/5_Scenes/character/draknava-scene-craft.json",
-    "image": "Draknava_Qwen_Scene_Craft_00001_.png"
+    "artCard": "data/art/_sets/drakn-sisters/draknava/5_Scenes/character/draknava-scene-craft.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

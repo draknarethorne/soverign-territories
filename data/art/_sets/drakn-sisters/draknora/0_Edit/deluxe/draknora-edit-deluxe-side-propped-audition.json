@@ -4,7 +4,6 @@
   "stage": "edit",
   "heroArt": "data/art/heroes/drakn-sisters/draknora-thorne.json",
   "template": "data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt",
-  "output": "prompts/drakn-sisters/Draknora/0_Edit/deluxe/Draknora_Edit_Deluxe_Side_Propped_Audition.txt",
   "denoise": "~1.0",
   "edit_name": "Deluxe bedroom: side propped audition",
   "components": {

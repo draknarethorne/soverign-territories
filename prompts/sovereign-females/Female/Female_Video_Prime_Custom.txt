@@ -1,5 +1,5 @@
 === Alpha Female · Video: CustomExample (group: Video) — MiniMax H3 image-to-video ===
-Source image: CHOOSE_PRIME_CUSTOM_IMAGE.png
+Source image: (choose the image to animate)
 Format: reel
 Length: 2
 

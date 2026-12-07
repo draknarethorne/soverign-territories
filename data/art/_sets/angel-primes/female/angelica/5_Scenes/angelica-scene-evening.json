@@ -11,7 +11,6 @@
     "background": "data/art/backgrounds/fantasy/evening/moonlit-terrace.json"
   },
   "template": "data/art/_templates/heroes/5_Scenes/scene-minimal-human.txt",
-  "output": "prompts/angel-primes/female/Angelica/5_Scenes/Angelica_Scene_Evening.txt",
   "denoise": "~0.5-0.7",
   "notes": "Deliberately minimal: one bundled wearing piece (footwear included, not decomposed), reused motion/effects/background -- same corner-cutting as Angelo's scene, same shared pieces reused again."
 }

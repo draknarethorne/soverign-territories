@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "units",
   "cardId": "UNIT_OCEAN_SORCERER",
-  "output": "prompts/sovereign-dawn/Units/card/Units_Card_OceanSorcerer.txt",
   "notes": "Mechanical card art for UNIT_OCEAN_SORCERER (SD-184); prompt built from the card's name, element and lore."
 }

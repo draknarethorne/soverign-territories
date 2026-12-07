@@ -4,7 +4,6 @@
   "stage": "pose",
   "heroArt": "data/art/heroes/angel-primes/female/nyxene.json",
   "template": "data/art/_templates/heroes/1_Alpha/pose-female-human.txt",
-  "output": "prompts/angel-primes/female/Nyxene/3_Layers/athletic/Nyxene_Layer_SportsSet.txt",
   "denoise": "~1.0",
   "components": {
     "underlayer": "data/art/wardrobe/swimwear/athletic/sports-set.json"

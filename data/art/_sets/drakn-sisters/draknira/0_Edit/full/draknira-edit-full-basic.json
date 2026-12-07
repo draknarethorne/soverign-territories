@@ -4,7 +4,6 @@
   "stage": "edit",
   "heroArt": "data/art/heroes/drakn-sisters/draknira-thorne.json",
   "template": "data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt",
-  "output": "prompts/drakn-sisters/Draknira/0_Edit/full/Draknira_Edit_Full_Basic.txt",
   "denoise": "~1.0",
   "edit_name": "Full Basic",
   "components": {

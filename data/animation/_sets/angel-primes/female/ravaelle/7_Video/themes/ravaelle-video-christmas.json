@@ -4,8 +4,7 @@
   "name": "ChristmasMotion",
   "heroArt": "data/art/heroes/angel-primes/female/ravaelle.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/ravaelle/5_Scenes/themes/ravaelle-scene-christmas.json",
-    "image": "Ravaelle_Qwen_Scene_Christmas_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/female/ravaelle/5_Scenes/themes/ravaelle-scene-christmas.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

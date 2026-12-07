@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "units",
   "cardId": "UNIT_FLAME_SORCERER",
-  "output": "prompts/sovereign-dawn/Units/card/Units_Card_FlameSorcerer.txt",
   "notes": "Mechanical card art for UNIT_FLAME_SORCERER (SD-160); prompt built from the card's name, element and lore."
 }

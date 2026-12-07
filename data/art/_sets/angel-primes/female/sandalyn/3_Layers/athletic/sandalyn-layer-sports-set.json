@@ -4,7 +4,6 @@
   "stage": "pose",
   "heroArt": "data/art/heroes/angel-primes/female/sandalyn.json",
   "template": "data/art/_templates/heroes/1_Alpha/pose-female-human.txt",
-  "output": "prompts/angel-primes/female/Sandalyn/3_Layers/athletic/Sandalyn_Layer_SportsSet.txt",
   "denoise": "~1.0",
   "components": {
     "underlayer": "data/art/wardrobe/swimwear/athletic/sports-set.json"

@@ -19,7 +19,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import scaffold_angel_library as library  # noqa: E402
-from scaffold_sister_studio import Writer, camel, norm  # noqa: E402
+from scaffold_sister_studio import Writer, norm  # noqa: E402
 from template_paths import template_path  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -41,11 +41,9 @@ def sister_info(slug):
 def build(slug, index):
     recipes = json.loads((ART / "_settings/scene-recipes.json").read_text(encoding="utf-8"))
     ident, element, klass = sister_info(slug)
-    hero = slug.capitalize()
     mat = library.ELEMENT_MAT[element]
     base = f"data/art/heroes/{GROUP}/{slug}"
     wr = Writer(ART / "_sets" / GROUP / slug, GROUP)
-    out = lambda folder, name: f"prompts/{GROUP}/{hero}/{folder}/{name}.txt"
 
     wearing = {"armor": exists(f"{base}/clothing/battle-gear.json"), "gown": exists(f"{base}/clothing/elegant-casting-gown.json"),
                "robe": exists(f"{base}/clothing/signature-robe.json"), "regalia": exists(f"{base}/clothing/dawn-regalia.json")}
@@ -58,7 +56,7 @@ def build(slug, index):
     def card(art, title, comps, note, template="scene-with-outfit-human.txt"):
         comps = {k: v for k, v in comps.items() if v}
         body = {"artId": f"{slug}-scene-{art}", "kind": "base-set", "stage": "scene", "heroArt": ident, "name": title, "components": comps, "template": template_path(template),
-                "output": out("scene", f"{hero}_Scene_{camel(art)}"), "denoise": "~0.5-0.7", "notes": note}
+                "denoise": "~0.5-0.7", "notes": note}
         wr.write("scene", f"{slug}-scene-{art}", body)
 
     def piece(kind, name):

@@ -4,8 +4,7 @@
   "name": "ChristmasMotion",
   "heroArt": "data/art/heroes/angel-primes/male/zadriel.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/zadriel/5_Scenes/themes/zadriel-scene-christmas.json",
-    "image": "Zadriel_Qwen_Scene_Christmas_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/male/zadriel/5_Scenes/themes/zadriel-scene-christmas.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

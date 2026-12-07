@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "buildings",
   "cardId": "BUILDING_WATCH_TOWER",
-  "output": "prompts/sovereign-dawn/Buildings/card/Buildings_Card_WatchTower.txt",
   "notes": "Mechanical card art for BUILDING_WATCH_TOWER (SD-109); prompt built from the card's name, element and lore."
 }

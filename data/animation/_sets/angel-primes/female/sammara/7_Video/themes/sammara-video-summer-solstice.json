@@ -4,8 +4,7 @@
   "name": "SummerSolsticeMotion",
   "heroArt": "data/art/heroes/angel-primes/female/sammara.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/sammara/5_Scenes/themes/sammara-scene-summer-solstice.json",
-    "image": "Sammara_Qwen_Scene_SummerSolstice_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/female/sammara/5_Scenes/themes/sammara-scene-summer-solstice.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

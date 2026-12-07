@@ -4,8 +4,7 @@
   "name": "CandidMoment",
   "heroArt": "data/art/heroes/angel-primes/male/luzariel.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/luzariel/5_Scenes/modern/luzariel-scene-modern-rooftop.json",
-    "image": "Luzariel_Qwen_Scene_Modern_Rooftop_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/male/luzariel/5_Scenes/modern/luzariel-scene-modern-rooftop.json"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

@@ -47,24 +47,12 @@ Edit the file to tune it, then `bin\refresh-firered.cmd HERO alpha` (or
 
 ## Comparing Prime renders
 
-1. Run the same hero through Qwen and FireRed. Use the same seed if comparing
-   engine behavior; ComfyUI keeps the seed in each workflow.
-2. Run `bin\compare-primes.cmd` (or
-   `bin\compare-primes.cmd Haniya Draknoxa`). It finds the newest render of
-   each configured Prime workflow and writes
-   `<work root>\_reports\comparisons\primes\prime_compare.png`.
-3. The score is the likeness tool's face score between each render and the
-   photo that workflow started from. At the end it prints the average per
-   variant over all heroes.
-4. The score only measures the face. Look at the picture for full-body
-   framing, hair, clothing and pose.
-
-Use `--all-renders` to show every render of each variant. To include the
-first-shot experiments, use `bin\compare-primes.cmd --shots all`; P2 is the
-neutral base layer and P3 is the bare figure. See
+Run the same hero through Qwen and FireRed (use the same seed when comparing
+engine behavior; ComfyUI keeps the seed in each workflow) and compare the
+renders by eye: full-body framing, hair, clothing and pose. The former
+`compare-primes` face-score tool was retired on December 7, 2026 with the
+source-driven naming cutover. See
 [prompt context](prompt-migration-context.md) for the original rationale.
-These installed comparison commands remain available, but another old
-P2/P3 winner selection is not a prerequisite to reviewing the manual batch.
 
 ## Retired frame flow
 

@@ -4,8 +4,7 @@
   "name": "MasqueradeBallMotion",
   "heroArt": "data/art/heroes/drakn-sisters/draknisa-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/draknisa/5_Scenes/themes/draknisa-scene-masquerade-ball.json",
-    "image": "Draknisa_Qwen_Scene_MasqueradeBall_00001_.png"
+    "artCard": "data/art/_sets/drakn-sisters/draknisa/5_Scenes/themes/draknisa-scene-masquerade-ball.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

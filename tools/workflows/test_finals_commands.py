@@ -77,11 +77,6 @@ class FinalsTests(unittest.TestCase):
         self.w.run("finals", "sort", "-w", "A-Home", "--apply")
         self.assertEqual(self.names(), ["zz_Shots/Alice/1_Alpha/2_Bare/Alice_Qwen_Alpha_2_Bare_Figure.json", "zz_Shots/armor/Alice_Qwen_Alpha_1_Prime.json"])
 
-    def test_an_old_x_pose_save_is_filed_as_the_prime_and_keeps_its_name(self):
-        self.w.put("A-Home", "Alice_Qwen_X_Pose_00004_.json")
-        self.w.run("finals", "sort", "-w", "A-Home", "--apply")
-        self.assertEqual(self.names(), ["zz_Candidates/Alice/1_Alpha/1_Prime/Alice_Qwen_X_Pose_00004_.json"])
-
     def test_preview_changes_nothing(self):
         self.w.put("A-Home", "Alice_Qwen_Alpha_1_Prime_00004_.json")
         out, _ = self.w.run("finals", "sort", "-w", "A-Home")

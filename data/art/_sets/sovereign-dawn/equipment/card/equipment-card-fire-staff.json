@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "equipment",
   "cardId": "EQUIPMENT_FIRE_STAFF",
-  "output": "prompts/sovereign-dawn/Equipment/card/Equipment_Card_FireStaff.txt",
   "notes": "Mechanical card art for EQUIPMENT_FIRE_STAFF (SD-125); prompt built from the card's name, element and lore."
 }

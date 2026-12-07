@@ -4,7 +4,6 @@
   "stage": "motion",
   "heroArt": "data/art/heroes/angel-primes/female/seraphine.json",
   "template": "data/art/_templates/heroes/2_Studies/motion-human.txt",
-  "output": "prompts/angel-primes/female/Seraphine/2_Studies/motions/walking/Seraphine_Motion_Walking_CatwalkConfident.txt",
   "denoise": "~0.4-0.6",
   "component": "data/art/motion/walking/catwalk-confident.json"
 }

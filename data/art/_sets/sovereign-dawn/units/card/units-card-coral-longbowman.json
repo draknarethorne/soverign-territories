@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "units",
   "cardId": "UNIT_CORAL_LONGBOWMAN",
-  "output": "prompts/sovereign-dawn/Units/card/Units_Card_CoralLongbowman.txt",
   "notes": "Mechanical card art for UNIT_CORAL_LONGBOWMAN (SD-180); prompt built from the card's name, element and lore."
 }

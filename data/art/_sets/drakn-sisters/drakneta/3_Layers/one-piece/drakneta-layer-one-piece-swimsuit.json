@@ -8,6 +8,5 @@
   "components": {
     "underlayer": "data/art/wardrobe/swimwear/one-piece/one-piece-swimsuit.json"
   },
-  "output": "prompts/drakn-sisters/Drakneta/3_Layers/one-piece/Drakneta_Layer_OnePieceSwimsuit.txt",
   "notes": "WARDROBE TEST. Same hero, only the pose piece differs (data/art/wardrobe/swimwear/one-piece/one-piece-swimsuit.json)."
 }

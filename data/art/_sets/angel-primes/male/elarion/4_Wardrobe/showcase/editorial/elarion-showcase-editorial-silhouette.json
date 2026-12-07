@@ -14,6 +14,5 @@
   },
   "template": "data/art/_templates/heroes/4_Wardrobe/showcase-human.txt",
   "denoise": "~0.5-0.7",
-  "output": "prompts/angel-primes/male/Elarion/4_Wardrobe/showcase/editorial/Elarion_Showcase_Editorial_Silhouette.txt",
   "notes": "EDITORIAL SHOWCASE (male): a studio fashion shot from library pieces."
 }

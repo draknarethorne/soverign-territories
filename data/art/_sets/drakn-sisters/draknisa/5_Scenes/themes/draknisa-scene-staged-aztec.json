@@ -12,7 +12,6 @@
     "expression": "data/art/themes/ancient/aztec/motion/expressions/sun-court-pride.json"
   },
   "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "output": "prompts/drakn-sisters/Draknisa/5_Scenes/themes/Draknisa_Scene_Staged_Aztec.txt",
   "denoise": "~0.5-0.7",
   "notes": "STAGED path: feed the draknisa-clothing-aztec studio render; only the scene, effects and pose are added."
 }

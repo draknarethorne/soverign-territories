@@ -4,8 +4,7 @@
   "name": "FrontierMotion",
   "heroArt": "data/art/heroes/angel-primes/male/metrael.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/metrael/5_Scenes/themes/metrael-scene-frontier.json",
-    "image": "Metrael_Qwen_Scene_Frontier_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/male/metrael/5_Scenes/themes/metrael-scene-frontier.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

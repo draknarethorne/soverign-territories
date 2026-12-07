@@ -25,6 +25,8 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import art_layout  # noqa: E402
+import reference_prompt_bindings  # noqa: E402
+import source_naming  # noqa: E402
 from template_paths import template_path  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -52,30 +54,27 @@ class Writer:
     def __init__(self, base, group, dry_run=False):
         self.base, self.group, self.made, self.skipped = base, group, 0, 0
         self.dry_run = dry_run
-        self.planned = set()
-        # Hand-made cards use their own file names, so also skip anything whose output file already has a card.
-        self.outputs = {json.loads(p.read_text(encoding="utf-8")).get("output") for p in base.rglob("*.json")} if base.exists() else set()
+        # A source's path names its prompt (source_naming.py). Hand-made cards use their own file names, so also skip a card
+        # whose prompt name an existing (or already planned) source or a hand-made reference prompt takes.
+        self.prompts = {source_naming.parse(p).prompt.casefold() for p in base.rglob("*.json")} if base.exists() else set()
+        self.prompts |= {pathlib.PurePosixPath(p).stem.casefold() for p in
+                         (*reference_prompt_bindings.SHARED_PROMPTS.values(), *reference_prompt_bindings.RETAINED_PROMPTS)}
 
-    def write(self, sub, art_id, card):
-        fam = art_layout.family(card, self.group, ROOT)  # the card decides its folder; hair and motion keep theirs
-        if fam is not None:
-            _, division, hero, _, _ = art_layout.split_output(card["output"])
-            stem = pathlib.PurePosixPath(card["output"]).stem
-            card["output"] = art_layout.output_for(card, self.group, hero, stem, ROOT, division)
-        sub = "/".join(art_layout.card_dirs(card, self.group, ROOT))
-        target = self.base / sub / f"{art_id}.json"
-        if target.exists() or target in self.planned or card.get("output") in self.outputs:
+    def write(self, folder, art_id, card):
+        """File the card below the hero where its phase and family put it; a hair or motion card has no family rule and goes to `folder`."""
+        dirs = art_layout.card_dirs(card, self.group, ROOT)
+        target = self.base / ("/".join(dirs) if dirs is not None else folder) / f"{art_id}.json"
+        prompt = source_naming.parse(target).prompt.casefold()
+        if target.exists() or prompt in self.prompts:
             self.skipped += 1
             return
+        self.prompts.add(prompt)
+        self.made += 1
         if self.dry_run:
             print(f"would create {target.relative_to(ROOT).as_posix()}")
-            self.planned.add(target)
-            self.outputs.add(card.get("output"))
-            self.made += 1
             return
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps(card, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        self.made += 1
 
 
 def main():
@@ -87,10 +86,8 @@ def main():
     slug, group = args.slug, args.group
     kit_path = ART / "_kits" / f"{slug}.json"
     kit = json.loads(kit_path.read_text(encoding="utf-8")) if kit_path.exists() and not args.celestial_only else {}
-    hero = kit.get("hero") or slug.capitalize()
     ident = f"data/art/heroes/{group}/{slug}-thorne.json"
     wr = Writer(ART / "_sets" / group / slug, group)
-    out = lambda folder, name: f"prompts/{group}/{hero}/{folder}/{name}.txt"
 
     def clothing_card(stage, path, note):
         piece = json.loads((ROOT / path).read_text(encoding="utf-8"))
@@ -99,8 +96,7 @@ def main():
         art_id = f"{slug}-{stage}-{short}"
         wr.write(stage, art_id, {"artId": art_id, "kind": "base-set", "stage": stage, "heroArt": ident, "name": piece["name"],
                 "aesthetic": f"a clean studio presentation of the {piece['name'].lower()}", "components": comps,
-                "template": template_path(f"{stage}-human.txt"), "denoise": "~0.5-0.7",
-                "output": out(stage, f"{hero}_{stage.capitalize()}_{camel(short)}"), "notes": note})
+                "template": template_path(f"{stage}-human.txt"), "denoise": "~0.5-0.7", "notes": note})
 
     celestial = f"data/art/heroes/{group}/{slug}/armor/celestial-armor.json"
     if args.celestial_only:
@@ -111,7 +107,7 @@ def main():
         sex = "male" if "male" in json.loads((ROOT / path).read_text(encoding="utf-8")).get("tags", []) else "female"
         art_id = f"{slug}-layer-{short}"
         wr.write("pose", art_id, {"artId": art_id, "kind": "base-set", "stage": "pose", "heroArt": ident,
-                 "template": template_path(f"pose-{sex}-human.txt"), "output": out("poses", f"{hero}_Layer_{camel(short)}"),
+                 "template": template_path(f"pose-{sex}-human.txt"),
                  "denoise": "~1.0", "components": {"underlayer": path},
                  "notes": "UNDERLAYER TEST. Same original photo as the base A-pose; only the underlayer piece differs."})
     for path in kit.get("clothing", []):
@@ -127,9 +123,8 @@ def main():
         path = norm(path)
         fam, short = pathlib.Path(path).parent.name, pathlib.Path(path).stem
         art_id = f"{slug}-motion-{short}"
-        wr.write(f"motion/{fam}", art_id, {"artId": art_id, "kind": "base-set", "stage": "motion", "heroArt": ident,
-                 "component": path, "template": template_path("motion-human.txt"), "denoise": "~0.4-0.6",
-                 "output": out("/".join(art_layout.dirs_for("motion", [fam])), f"{hero}_Motion_{camel(fam)}_{camel(short)}")})
+        wr.write("/".join(art_layout.dirs_for("motion", [fam])), art_id, {"artId": art_id, "kind": "base-set", "stage": "motion", "heroArt": ident,
+                 "component": path, "template": template_path("motion-human.txt"), "denoise": "~0.4-0.6"})
 
     for s in kit.get("showcase", []):
         comps = {**DEFAULT_SHOWCASE, **{k: (norm(v) if str(v).startswith(("wardrobe/", "heroes/", "backgrounds/", "motion/", "data/art/")) else v)
@@ -138,12 +133,11 @@ def main():
         art_id = f"{slug}-showcase-{short}"
         wr.write("showcase", art_id, {"artId": art_id, "kind": "base-set", "stage": "showcase", "heroArt": ident, "name": s["name"],
                  "components": comps, "template": template_path("showcase-human.txt"), "denoise": "~0.5-0.7",
-                 "output": out("showcase", f"{hero}_Showcase_{camel(short)}"),
                  "notes": s.get("notes", "SHOWCASE: a studio shot on a coloured backdrop with magic and flair, before it becomes a scene.")})
 
     if kit.get("library"):
         subprocess.run([sys.executable, str(ROOT / "tools/generators/scaffold_studio_library.py"), "--group", group, "--slug", slug,
-                        "--hero", hero, "--identity", ident, "--underlayer", "data/art/wardrobe/swimwear/bikini/metallic-triangle-bikini.json"], check=True)
+                        "--identity", ident, "--underlayer", "data/art/wardrobe/swimwear/bikini/metallic-triangle-bikini.json"], check=True)
     print(f"{slug}: made {wr.made} cards, {wr.skipped} already existed")
 
 

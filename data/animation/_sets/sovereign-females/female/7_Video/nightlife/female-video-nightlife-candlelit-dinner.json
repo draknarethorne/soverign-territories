@@ -4,8 +4,7 @@
   "name": "CandidMoment",
   "heroArt": "data/art/heroes/sovereign-females/female.json",
   "source": {
-    "artCard": "data/art/_sets/sovereign-females/female/5_Scenes/nightlife/female-scene-nightlife-candlelit-dinner.json",
-    "image": "Female_Qwen_Scene_Nightlife_CandlelitDinner_00001_.png"
+    "artCard": "data/art/_sets/sovereign-females/female/5_Scenes/nightlife/female-scene-nightlife-candlelit-dinner.json"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/push-in-follow.json",

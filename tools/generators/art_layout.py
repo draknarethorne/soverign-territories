@@ -1,17 +1,16 @@
-"""Where an art card lives and where its image ends up: one rule, shared by the generators and the validator.
+"""Where an art card lives: one rule, shared by the generators and the validator.
 
-Every card is filed under the pipeline PHASE its prompt belongs to (phase_path), then a FAMILY; the card file, the prompt and the
-ComfyUI output folder all use the same folders:
+Every card is filed under the pipeline PHASE it belongs to (phase_path), then a FAMILY:
 
   data/art/_sets/<group>/[<division>/]<slug>/<phase folders...>/<artId>.json
-  prompts/<group>/[<division>/]<Hero>/<phase folders...>/<Hero>_<Stage>_<Name>.txt
-  ComfyUI output: <group>/[<division>/]<Hero>/<phase folders...>/<Hero>_<Engine>_<Stage>_<Name>_00001_.png
 
 (1_Alpha, 2_Studies, 3_Layers, 4_Wardrobe, 5_Scenes, 6_Finish, 7_Video; brand and card art keep <stage>/<family>.)
 A group listed in data/art/_settings/groups.json (angel-primes) has a division folder (female, male, pets, units ...) between the group and the hero.
+The card file's path then names everything else (tools/generators/source_naming.py): its prompt is flat below the hero,
+prompts/<group>/[<division>/]<Hero>/<Hero>_<Words>.txt, and its workflows and render prefix follow the same folders.
 
 The family comes from the card, never from a hand-typed folder, so a new card cannot end up in the wrong place.
-Hair and motion cards already carry their own family folders and are left as they are.
+Hair and motion cards have no family rule: the folder they are filed in is their own.
 """
 import functools
 import json
@@ -240,8 +239,8 @@ def stage_folder(stage):
     return STAGE_FOLDER.get(stage, stage)
 
 
-# The pipeline, in order: a card file, its prompt, a workflow and its ComfyUI output all sit under <Hero>/<phase>/..., so the folders read like the
-# process. Motion studies remain point-in-time tests on any selected phase's image.
+# The pipeline, in order: a card file, its installed workflows and its ComfyUI output all sit under <hero>/<phase>/..., so the folders read like the
+# process (its prompt is flat below the hero, see source_naming.py). Motion studies remain point-in-time tests on any selected phase's image.
 LAYER_TYPES = {"base", "backless", "lingerie", "athletic", "one-piece", "bikini", "swimwear"}
 
 
@@ -363,20 +362,11 @@ def split_under(parts):
     return group, division, rest[0], rest[1:-1], rest[-1]
 
 
-def split_output(path):
-    """split_under for a card's output path (prompts/<group>/...)."""
-    return split_under(pathlib.PurePosixPath(path).parts[1:])
-
-
-def output_for(card, group, hero, stem, root=None, division=None):
-    return "/".join(["prompts", group, *([division] if division else []), hero, *dirs_for(stage_folder(card["stage"]), family(card, group, root) or []), stem + ".txt"])
-
-
 def card_dirs(card, group, root=None):
-    """Folders below <slug>/ for a card file: the same as its prompt's folders below <Hero>/. Hair and motion cards keep the family their output names."""
+    """Folders below <slug>/ for a card file, from its phase and family; None for hair and motion cards, whose own location is authoritative."""
     fam = family(card, group, root)
     if fam is None:
-        return split_output(card["output"])[3]
+        return None
     return dirs_for(stage_folder(card["stage"]), fam)
 
 

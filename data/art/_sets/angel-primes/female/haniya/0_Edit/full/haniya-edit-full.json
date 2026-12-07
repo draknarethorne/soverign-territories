@@ -4,7 +4,6 @@
   "stage": "edit",
   "heroArt": "data/art/heroes/angel-primes/female/haniya.json",
   "template": "data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt",
-  "output": "prompts/angel-primes/female/Haniya/0_Edit/full/Haniya_Edit_Full_Extension.txt",
   "denoise": "~1.0",
   "edit_name": "Full-length extension",
   "components": {

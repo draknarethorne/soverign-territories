@@ -4,8 +4,7 @@
   "name": "WeatherMotion",
   "heroArt": "data/art/heroes/drakn-sisters/draknisa-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/draknisa/5_Scenes/realm/draknisa-scene-weather.json",
-    "image": "Draknisa_Qwen_Scene_Weather_00001_.png"
+    "artCard": "data/art/_sets/drakn-sisters/draknisa/5_Scenes/realm/draknisa-scene-weather.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

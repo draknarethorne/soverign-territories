@@ -4,8 +4,7 @@
   "name": "CandidMoment",
   "heroArt": "data/art/heroes/angel-primes/female/gavrielle.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/gavrielle/5_Scenes/backstage/gavrielle-scene-backstage-between-takes.json",
-    "image": "Gavrielle_Qwen_Scene_Backstage_BetweenTakes_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/female/gavrielle/5_Scenes/backstage/gavrielle-scene-backstage-between-takes.json"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

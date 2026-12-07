@@ -15,6 +15,5 @@
     "photo_style": "data/art/studio/photography/beauty-85mm.json"
   },
   "template": "data/art/_templates/heroes/1_Alpha/bare-human.txt",
-  "denoise": "~0.5-0.7",
-  "output": "prompts/angel-primes/female/Ravaelle/1_Alpha/4_Outfits/celestial/suit/Ravaelle_Alpha_4_Outfits_CelestialSuit_Crouch.txt"
+  "denoise": "~0.5-0.7"
 }

@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "tactics",
   "cardId": "TACTIC_HEAL",
-  "output": "prompts/sovereign-dawn/Tactics/card/Tactics_Card_Heal.txt",
   "notes": "Mechanical card art for TACTIC_HEAL (SD-121); prompt built from the card's name, element and lore."
 }

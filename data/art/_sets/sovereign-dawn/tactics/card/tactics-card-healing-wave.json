@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "tactics",
   "cardId": "TACTIC_HEALING_WAVE",
-  "output": "prompts/sovereign-dawn/Tactics/card/Tactics_Card_HealingWave.txt",
   "notes": "Mechanical card art for TACTIC_HEALING_WAVE (SD-116); prompt built from the card's name, element and lore."
 }

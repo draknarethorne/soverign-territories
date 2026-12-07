@@ -6,7 +6,6 @@
   "stage": "alpha",
   "heroArt": "data/art/heroes/drakn-sisters/drakniya-thorne.json",
   "template": "data/art/_templates/heroes/1_Alpha/experiments/bare-neutral-human.txt",
-  "output": "prompts/drakn-sisters/Drakniya/1_Alpha/2_Bare/neutral/Drakniya_Alpha_2_BareNeutral_3QG.txt",
   "denoise": "~1.0",
   "figureProfile": "standard",
   "components": {

@@ -4,8 +4,7 @@
   "name": "Ascension",
   "heroArt": "data/art/heroes/angel-primes/female/camaris.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/camaris/5_Scenes/signature/camaris-scene-signature.json",
-    "image": "Camaris_Qwen_Scene_Signature_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/female/camaris/5_Scenes/signature/camaris-scene-signature.json"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/crane-rise.json",

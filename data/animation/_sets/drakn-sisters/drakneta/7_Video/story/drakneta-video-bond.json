@@ -4,8 +4,7 @@
   "name": "BondMoment",
   "heroArt": "data/art/heroes/drakn-sisters/drakneta-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/drakneta/5_Scenes/story/drakneta-scene-bond.json",
-    "image": "Drakneta_Qwen_Scene_Bond_00001_.png"
+    "artCard": "data/art/_sets/drakn-sisters/drakneta/5_Scenes/story/drakneta-scene-bond.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

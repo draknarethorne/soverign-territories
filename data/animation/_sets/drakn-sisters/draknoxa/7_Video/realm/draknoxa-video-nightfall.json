@@ -4,8 +4,7 @@
   "name": "NightfallMotion",
   "heroArt": "data/art/heroes/drakn-sisters/draknoxa-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/draknoxa/5_Scenes/realm/draknoxa-scene-nightfall.json",
-    "image": "Draknoxa_Qwen_Scene_Nightfall_00001_.png"
+    "artCard": "data/art/_sets/drakn-sisters/draknoxa/5_Scenes/realm/draknoxa-scene-nightfall.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

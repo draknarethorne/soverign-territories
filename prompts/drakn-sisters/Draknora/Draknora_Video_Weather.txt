@@ -1,5 +1,5 @@
 === Draknora Thorne · Video: WeatherMotion (group: Video) — MiniMax H3 image-to-video ===
-Source image: Draknora_Qwen_Scene_Weather_00001_.png
+Source image: (choose the image to animate)
 Format: reel
 Length: 6.5
 

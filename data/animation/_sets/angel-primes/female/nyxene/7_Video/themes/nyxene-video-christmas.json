@@ -4,8 +4,7 @@
   "name": "ChristmasMotion",
   "heroArt": "data/art/heroes/angel-primes/female/nyxene.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/nyxene/5_Scenes/themes/nyxene-scene-christmas.json",
-    "image": "Nyxene_Qwen_Scene_Christmas_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/female/nyxene/5_Scenes/themes/nyxene-scene-christmas.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

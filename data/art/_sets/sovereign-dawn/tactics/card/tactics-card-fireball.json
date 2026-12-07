@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "tactics",
   "cardId": "TACTIC_FIREBALL",
-  "output": "prompts/sovereign-dawn/Tactics/card/Tactics_Card_Fireball.txt",
   "notes": "Mechanical card art for TACTIC_FIREBALL (SD-077); prompt built from the card's name, element and lore."
 }

@@ -4,7 +4,6 @@
   "stage": "edit",
   "heroArt": "data/art/heroes/drakn-sisters/drakniya-thorne.json",
   "template": "data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt",
-  "output": "prompts/drakn-sisters/Drakniya/0_Edit/full/Drakniya_Edit_Full_Enhance.txt",
   "denoise": "~1.0",
   "edit_name": "Full Enhance",
   "components": {

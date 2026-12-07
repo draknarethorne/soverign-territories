@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "units",
   "cardId": "UNIT_WATER_ELEMENTAL",
-  "output": "prompts/sovereign-dawn/Units/card/Units_Card_WaterElemental.txt",
   "notes": "Mechanical card art for UNIT_WATER_ELEMENTAL (SD-063); prompt built from the card's name, element and lore."
 }

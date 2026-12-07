@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "units",
   "cardId": "UNIT_TERRA_SNIPER",
-  "output": "prompts/sovereign-dawn/Units/card/Units_Card_TerraSniper.txt",
   "notes": "Mechanical card art for UNIT_TERRA_SNIPER (SD-202); prompt built from the card's name, element and lore."
 }

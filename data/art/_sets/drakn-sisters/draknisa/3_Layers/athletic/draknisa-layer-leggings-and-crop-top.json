@@ -8,6 +8,5 @@
   "components": {
     "underlayer": "data/art/wardrobe/swimwear/athletic/leggings-and-crop-top.json"
   },
-  "output": "prompts/drakn-sisters/Draknisa/3_Layers/athletic/Draknisa_Layer_LeggingsAndCropTop.txt",
   "notes": "WARDROBE TEST. Same hero, only the pose piece differs (data/art/wardrobe/swimwear/athletic/leggings-and-crop-top.json)."
 }

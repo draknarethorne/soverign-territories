@@ -6,7 +6,6 @@
   "stage": "alpha",
   "heroArt": "data/art/heroes/angel-primes/female/sandalyn.json",
   "template": "data/art/_templates/heroes/1_Alpha/alpha-reference-human.txt",
-  "output": "prompts/angel-primes/female/Sandalyn/1_Alpha/1_Prime/ordered/Sandalyn_Alpha_1_Prime_Ordered_Crouch.txt",
   "denoise": "~1.0",
   "edit_name": "Studio crouch",
   "eye_neg": "changed eye color",

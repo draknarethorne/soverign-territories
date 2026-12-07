@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "units",
   "cardId": "UNIT_BOULDER_BERSERKER",
-  "output": "prompts/sovereign-dawn/Units/card/Units_Card_BoulderBerserker.txt",
   "notes": "Mechanical card art for UNIT_BOULDER_BERSERKER (SD-198); prompt built from the card's name, element and lore."
 }

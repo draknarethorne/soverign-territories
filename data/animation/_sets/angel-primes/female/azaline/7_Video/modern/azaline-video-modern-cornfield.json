@@ -4,8 +4,7 @@
   "name": "CandidMoment",
   "heroArt": "data/art/heroes/angel-primes/female/azaline.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/azaline/5_Scenes/modern/azaline-scene-modern-cornfield.json",
-    "image": "Azaline_Qwen_Scene_Modern_Cornfield_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/female/azaline/5_Scenes/modern/azaline-scene-modern-cornfield.json"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

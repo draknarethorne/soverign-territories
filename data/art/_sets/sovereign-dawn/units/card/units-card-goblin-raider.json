@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "units",
   "cardId": "UNIT_GOBLIN_RAIDER",
-  "output": "prompts/sovereign-dawn/Units/card/Units_Card_GoblinRaider.txt",
   "notes": "Mechanical card art for UNIT_GOBLIN_RAIDER (SD-064); prompt built from the card's name, element and lore."
 }

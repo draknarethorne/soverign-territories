@@ -4,8 +4,7 @@
   "name": "CandidMoment",
   "heroArt": "data/art/heroes/drakn-sisters/draknora-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/draknora/5_Scenes/modern/draknora-scene-modern-cornfield.json",
-    "image": "Draknora_Qwen_Scene_Modern_Cornfield_00001_.png"
+    "artCard": "data/art/_sets/drakn-sisters/draknora/5_Scenes/modern/draknora-scene-modern-cornfield.json"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

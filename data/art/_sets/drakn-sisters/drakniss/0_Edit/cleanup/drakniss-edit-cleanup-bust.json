@@ -4,7 +4,6 @@
   "stage": "edit",
   "heroArt": "data/art/heroes/drakn-sisters/drakniss-thorne.json",
   "template": "data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt",
-  "output": "prompts/drakn-sisters/Drakniss/0_Edit/cleanup/Drakniss_Edit_Cleanup_Bust.txt",
   "denoise": "~0.9",
   "edit_name": "Cleanup Bust",
   "components": {

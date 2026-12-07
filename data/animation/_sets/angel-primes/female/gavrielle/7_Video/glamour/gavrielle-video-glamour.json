@@ -4,8 +4,7 @@
   "name": "KissTossLaugh",
   "heroArt": "data/art/heroes/angel-primes/female/gavrielle.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/gavrielle/5_Scenes/glamour/gavrielle-scene-glamour.json",
-    "image": "Gavrielle_Qwen_Scene_Glamour_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/female/gavrielle/5_Scenes/glamour/gavrielle-scene-glamour.json"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "actions": [

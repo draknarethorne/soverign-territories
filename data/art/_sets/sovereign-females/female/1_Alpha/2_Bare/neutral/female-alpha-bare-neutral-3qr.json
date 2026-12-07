@@ -6,7 +6,6 @@
   "stage": "alpha",
   "heroArt": "data/art/heroes/sovereign-females/female.json",
   "template": "data/art/_templates/heroes/1_Alpha/experiments/bare-neutral-human.txt",
-  "output": "prompts/sovereign-females/Female/1_Alpha/2_Bare/neutral/Female_Alpha_2_BareNeutral_3QR.txt",
   "denoise": "~1.0",
   "figureProfile": "standard",
   "components": {

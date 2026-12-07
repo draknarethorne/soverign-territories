@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "units",
   "cardId": "UNIT_EMBER_CRUSADER",
-  "output": "prompts/sovereign-dawn/Units/card/Units_Card_EmberCrusader.txt",
   "notes": "Mechanical card art for UNIT_EMBER_CRUSADER (SD-147); prompt built from the card's name, element and lore."
 }

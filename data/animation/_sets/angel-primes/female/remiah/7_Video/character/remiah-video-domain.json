@@ -4,8 +4,7 @@
   "name": "DomainMotion",
   "heroArt": "data/art/heroes/angel-primes/female/remiah.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/remiah/5_Scenes/character/remiah-scene-domain.json",
-    "image": "Remiah_Qwen_Scene_Domain_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/female/remiah/5_Scenes/character/remiah-scene-domain.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

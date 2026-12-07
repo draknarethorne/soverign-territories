@@ -4,7 +4,6 @@
   "stage": "edit",
   "heroArt": "data/art/heroes/angel-primes/female/seraphine.json",
   "template": "data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt",
-  "output": "prompts/angel-primes/female/Seraphine/0_Edit/enhance/Seraphine_Edit_Enhance_Basic.txt",
   "denoise": "~1.0",
   "edit_name": "Character Enhance Basic",
   "components": {

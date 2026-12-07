@@ -6,7 +6,6 @@
   "stage": "alpha",
   "heroArt": "data/art/heroes/drakn-sisters/draknira-thorne.json",
   "template": "data/art/_templates/heroes/1_Alpha/experiments/bare-base-human.txt",
-  "output": "prompts/drakn-sisters/Draknira/1_Alpha/2_Bare/base/Draknira_Alpha_2_BareBase_3QR.txt",
   "denoise": "~1.0",
   "components": {
     "view": "data/art/studio/views/body/relaxed-three-quarter.json",

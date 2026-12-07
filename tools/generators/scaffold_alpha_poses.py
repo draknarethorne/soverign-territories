@@ -7,6 +7,7 @@ import pathlib
 import re
 
 import art_layout
+import source_naming
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 GROUPS = ("angel-primes", "drakn-sisters", "sovereign-females", "sovereign-males")
@@ -58,13 +59,9 @@ def variants_for(card):
 
 def variant(root, group, path, source, pose):
     card = copy.deepcopy(source)
-    label, suffix, view = POSES[pose]
+    label, _, view = POSES[pose]
     base_id = re.sub(r"-audition(?=-|$)", "", card["artId"])
     card["artId"] = base_id + "-" + pose
-    output = pathlib.PurePosixPath(card["output"])
-    stem = output.stem.replace("_Audition", "")
-    stem += "_" + suffix
-    card["output"] = str(output.with_name(stem + ".txt"))
     components = card.setdefault("components", {})
     template = pathlib.PurePosixPath(card["template"]).name
     if "custom_view" in components or card.get("customAnchors", {}).get("view"):
@@ -98,38 +95,35 @@ def variant(root, group, path, source, pose):
 def plan(root, groups):
     proposed = []
     paths = {}
-    outputs = {}
+    prompts = {}
     for group, source_path, source in source_cards(root, groups):
         for pose in variants_for(source):
             target, card = variant(root, group, source_path, source, pose)
-            for value, seen in ((target, paths), (card["output"], outputs)):
+            for value, seen in ((target, paths), (source_naming.parse(target).prompt.casefold(), prompts)):
                 if value in seen:
                     raise ValueError(f"Variant collision: {source_path} and {seen[value]} -> {value}")
                 seen[value] = source_path
             proposed.append((source_path, target, card))
-    for path in (root / "data/art/_sets").rglob("*.json"):
-        if "_archive" in path.parts:
-            continue
-        card = json.loads(path.read_text(encoding="utf-8"))
-        output = card.get("output")
-        if output in outputs and path != next(item[1] for item in proposed if item[2]["output"] == output):
-            raise ValueError(f"Output already belongs to {path}: {output}")
+    owners = {name.prompt.casefold(): root / rel for rel, name in source_naming.scan(root, ("art",)).items()}
+    for _, target, _ in proposed:
+        prompt = source_naming.parse(target).prompt
+        owner = owners.get(prompt.casefold())
+        if owner is not None and owner != target:
+            raise ValueError(f"Prompt name already belongs to {owner}: {prompt}")
     for _, target, card in proposed:
         if target.exists():
             existing = json.loads(target.read_text(encoding="utf-8"))
             if not existing.get("poseSource"):
-                metadata = {"artId", "notes", "output", "edit_name", "poseSource"}
+                metadata = {"artId", "notes", "edit_name", "poseSource"}
                 if ({k: v for k, v in existing.items() if k not in metadata} ==
                         {k: v for k, v in card.items() if k not in metadata}):
                     continue
                 raise ValueError(f"Existing assembly conflicts with variant: {target}")
-            for key in ("artId", "stage", "heroArt", "template", "output", "poseSource"):
+            for key in ("artId", "stage", "heroArt", "template", "poseSource"):
                 if existing.get(key) != card.get(key):
                     raise ValueError(f"Existing variant has different {key}: {target}")
             if existing.get("components", {}).get("view") != card["components"]["view"]:
                 raise ValueError(f"Existing variant has a different view: {target}")
-        elif (root / card["output"]).exists():
-            raise ValueError(f"Output already exists without the variant: {card['output']}")
     return proposed
 
 
@@ -161,7 +155,7 @@ def main(argv=None):
             input_hint = "photo role"
         pose = next(label for key, (label, _, _) in POSES.items() if card["artId"].endswith("-" + key))
         print(f"{mode_name}: {source.relative_to(ROOT)} -> {target.relative_to(ROOT)}"
-              f" -> {card['output']} (pose: {pose}; input: {input_hint}, where configured)")
+              f" -> {source_naming.parse(target).prompt} (pose: {pose}; input: {input_hint}, where configured)")
         if args.apply and not exists:
             target.parent.mkdir(parents=True, exist_ok=True)
             with target.open("x", encoding="utf-8", newline="\n") as out:

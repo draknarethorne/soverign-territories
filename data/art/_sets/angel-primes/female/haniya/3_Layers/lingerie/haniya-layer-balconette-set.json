@@ -4,7 +4,6 @@
   "stage": "pose",
   "heroArt": "data/art/heroes/angel-primes/female/haniya.json",
   "template": "data/art/_templates/heroes/1_Alpha/pose-female-human.txt",
-  "output": "prompts/angel-primes/female/Haniya/3_Layers/lingerie/Haniya_Layer_BalconetteSet.txt",
   "denoise": "~1.0",
   "components": {
     "underlayer": "data/art/wardrobe/swimwear/lingerie/balconette-set.json"

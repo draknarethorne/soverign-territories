@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "pets",
   "cardId": "UNIT_ANGEL",
-  "output": "prompts/sovereign-dawn/Pets/card/Pets_Card_Angel.txt",
   "notes": "Mechanical card art for UNIT_ANGEL (SD-036); prompt built from the card's name, element and lore."
 }

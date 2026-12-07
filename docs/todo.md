@@ -61,7 +61,7 @@ Open tasks remain in their owning plans; holding is not completion. Use [Now / n
 | [2026-11-05-priority-reset.md](plans/2026-11-05-priority-reset.md) | active | 23 |
 | [2026-11-09-likeness-process-reassessment.md](plans/2026-11-09-likeness-process-reassessment.md) | holding | 6 |
 | [2026-11-22-identity-universe-sandbox.md](plans/2026-11-22-identity-universe-sandbox.md) | holding | 4 |
-| [2026-12-03-source-driven-art-pipeline.md](plans/2026-12-03-source-driven-art-pipeline.md) | active | 9 |
+| [2026-12-03-source-driven-art-pipeline.md](plans/2026-12-03-source-driven-art-pipeline.md) | active | 10 |
 
 </details>
 
@@ -102,17 +102,17 @@ Use the [archive guide](guidelines/ARCHIVE-GUIDE.md) for topic navigation. `drop
 
 | Hero | Photo | Prime | Bare | Golden pose | Heels | Other finals | Candidates |
 | --- | --- | --- | --- | --- | --- | ---: | ---: |
-| Angelica | angelica_shot_~ | Q c8 | Q c1 | - | - | - | 9 |
-| Azaline | azaline_image_~ | Q c3 | - | - | - | - | 3 |
-| Camaris | camaris_image_~ | Q c5 | - | - | - | - | 5 |
-| Gavrielle | gavrielle_imag~ | Q c2 | Q c1 | - | - | - | 3 |
-| Haniya | haniya_image_7~ | Q c1 | - | - | - | - | 1 |
-| Nyxene | nyxene_shot_20~ | Q c4 | - | - | - | - | 4 |
-| Ravaelle | ravaelle_image~ | Q c3 | - | - | - | - | 3 |
-| Remiah | remiah_image_7~ | Q c4 | - | - | - | - | 4 |
-| Sammara | sammara_image_~ | Q c1 | - | - | - | - | 1 |
-| Sandalyn | sandalyn_image~ | Q c3 | Q c1 | - | - | - | 4 |
-| Seraphine | seraphine_imag~ | Q c1 | - | - | - | - | 1 |
+| Angelica | angelica_shot_~ | - | - | - | - | - | - |
+| Azaline | azaline_image_~ | - | - | - | - | - | - |
+| Camaris | camaris_image_~ | - | - | - | - | - | - |
+| Gavrielle | gavrielle_imag~ | - | - | - | - | - | - |
+| Haniya | haniya_image_7~ | - | - | - | - | - | - |
+| Nyxene | nyxene_shot_20~ | - | - | - | - | - | - |
+| Ravaelle | ravaelle_image~ | - | - | - | - | - | - |
+| Remiah | remiah_image_7~ | - | - | - | - | - | - |
+| Sammara | sammara_image_~ | - | - | - | - | - | - |
+| Sandalyn | sandalyn_image~ | - | - | - | - | - | - |
+| Seraphine | seraphine_imag~ | - | - | - | - | - | - |
 
 ### Angel men (11)
 

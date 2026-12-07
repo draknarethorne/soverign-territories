@@ -186,7 +186,7 @@ def generate(card_path):
     tl, total, motion_audio = timeline(card, toks)
     values = {
         "HERO": toks["HERO"], "NAME": card["name"],
-        "SOURCE_IMAGE": card.get("source", {}).get("image", "(choose the image to animate)"),
+        "SOURCE_IMAGE": "(choose the image to animate)",
         "FORMAT": card.get("format", DEFAULT_FORMAT), "SECONDS": f"{total:g}",
         "LOOK": fill(look["description"], toks), "SUBJECT": subject(card, toks, art_toks), "TIMELINE": tl,
         "CAMERA": camera_text(card, toks), "WORLD": world_text(card, toks, art_toks),

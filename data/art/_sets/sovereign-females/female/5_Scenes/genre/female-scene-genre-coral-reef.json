@@ -15,7 +15,6 @@
     "legs_feet": "no feet visible: from the hips down she is entirely the mermaid tail, ending in a sheer flowing fin"
   },
   "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
-  "output": "prompts/sovereign-females/Female/5_Scenes/genre/Female_Scene_Genre_CoralReef.txt",
   "denoise": "~0.6-0.8",
   "notes": "NOT canon. MODEL PORTFOLIO (genre): a non-character shoot testing the identity in this look.",
   "overrides": {

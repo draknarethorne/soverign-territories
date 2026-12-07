@@ -8,6 +8,5 @@
   "components": {
     "underlayer": "data/art/wardrobe/swimwear/athletic/sports-set.json"
   },
-  "output": "prompts/drakn-sisters/Drakniya/3_Layers/athletic/Drakniya_Layer_SportsSet.txt",
   "notes": "WARDROBE TEST. Same hero, only the pose piece differs (data/art/wardrobe/swimwear/athletic/sports-set.json)."
 }

@@ -1,5 +1,5 @@
 === Vexiel Nightshade · Video: WatchFireMotion (group: Video) — MiniMax H3 image-to-video ===
-Source image: Vexiel_Qwen_Scene_WatchFire_00001_.png
+Source image: (choose the image to animate)
 Format: reel
 Length: 7
 

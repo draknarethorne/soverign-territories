@@ -1,5 +1,5 @@
 === Judiel Stormcrown · Video: JudgmentMotion (group: Video) — MiniMax H3 image-to-video ===
-Source image: Judiel_Qwen_Scene_Judgment_00001_.png
+Source image: (choose the image to animate)
 Format: reel
 Length: 6.5
 

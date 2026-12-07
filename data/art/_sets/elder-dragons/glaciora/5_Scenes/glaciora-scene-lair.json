@@ -11,7 +11,6 @@
     "effects": "A few fine ice crystals glitter in the air above the hoard - understated."
   },
   "template": "data/art/_templates/dragons/scene-lair-dragon.txt",
-  "output": "prompts/elder-dragons/Glaciora/5_Scenes/Glaciora_Scene_Lair.txt",
   "denoise": "n/a — full text-to-image, no incoming reference",
   "notes": "Daily-post lair shot: the dragon at rest on the kind of hoard its element would collect."
 }

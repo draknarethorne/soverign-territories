@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "buildings",
   "cardId": "BUILDING_MAGE_TOWER",
-  "output": "prompts/sovereign-dawn/Buildings/card/Buildings_Card_MageTower.txt",
   "notes": "Mechanical card art for BUILDING_MAGE_TOWER (SD-105); prompt built from the card's name, element and lore."
 }

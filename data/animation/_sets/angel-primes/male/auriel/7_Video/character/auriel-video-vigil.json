@@ -4,8 +4,7 @@
   "name": "VigilMotion",
   "heroArt": "data/art/heroes/angel-primes/male/auriel.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/auriel/5_Scenes/character/auriel-scene-vigil.json",
-    "image": "Auriel_Qwen_Scene_Vigil_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/male/auriel/5_Scenes/character/auriel-scene-vigil.json"
   },
   "look": "data/animation/looks/card-art.json",
   "world": "The setting is alive around {{him}}: light shifts through the air and {{her}} hair and clothing move with every gesture.",

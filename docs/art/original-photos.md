@@ -1836,6 +1836,6 @@ A chosen photo whose original is in another hero's folder, or is gone, is report
 
 - Use the [runtime requirements](#python-runtime-and-dependencies); Pillow
   supports WebP too. Pillow alone is not the complete processing dependency set.
-- `rename_originals.py` and `rename_inputs.py` (a rename map for the old facebook/Screenshot names, sisters only) are superseded by this; nothing calls them.
+- `rename_originals.py` is superseded by this; nothing calls it. The old `rename_inputs.py` map was removed on December 7, 2026.
 - A scaled image becomes a workflow input only when you choose it (`inputs set`) or run `inputs photos`; `sync-inputs.cmd` and `inputs reset` also find images in the library.
 - The old `scale_rename_prune_images.ps1` in the work folder now only forwards to `bin\originals.cmd`.

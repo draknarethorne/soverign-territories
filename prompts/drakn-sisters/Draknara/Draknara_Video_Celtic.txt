@@ -1,5 +1,5 @@
 === Draknara Thorne · Video: CelticMotion (group: Video) — MiniMax H3 image-to-video ===
-Source image: Draknara_Qwen_Scene_Celtic_00001_.png
+Source image: (choose the image to animate)
 Format: reel
 Length: 7.5
 

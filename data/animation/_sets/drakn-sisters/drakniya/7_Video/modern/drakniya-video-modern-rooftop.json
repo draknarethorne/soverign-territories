@@ -4,8 +4,7 @@
   "name": "CandidMoment",
   "heroArt": "data/art/heroes/drakn-sisters/drakniya-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/drakniya/5_Scenes/modern/drakniya-scene-modern-rooftop.json",
-    "image": "Drakniya_Qwen_Scene_Modern_Rooftop_00001_.png"
+    "artCard": "data/art/_sets/drakn-sisters/drakniya/5_Scenes/modern/drakniya-scene-modern-rooftop.json"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

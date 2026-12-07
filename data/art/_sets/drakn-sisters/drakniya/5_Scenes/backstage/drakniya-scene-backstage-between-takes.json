@@ -17,7 +17,6 @@
     "holding": "a few loose script pages"
   },
   "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
-  "output": "prompts/drakn-sisters/Drakniya/5_Scenes/backstage/Drakniya_Scene_Backstage_BetweenTakes.txt",
   "denoise": "~0.6-0.8",
   "notes": "NOT canon. Behind the scenes: the hero's signature costume in a production setting, for public posts and story beats."
 }

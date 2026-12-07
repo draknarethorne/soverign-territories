@@ -6,7 +6,6 @@
   "stage": "alpha",
   "heroArt": "data/art/heroes/drakn-sisters/drakness-thorne.json",
   "template": "data/art/_templates/heroes/1_Alpha/bare-preserve-prime-human.txt",
-  "output": "prompts/drakn-sisters/Drakness/1_Alpha/2_Bare/preserve/Drakness_Alpha_2_Bare_Preserve_3QR.txt",
   "denoise": "~1.0",
   "components": {
     "wearing": "data/art/wardrobe/swimwear/base/edit/bare-skin-study-prime-match.json",

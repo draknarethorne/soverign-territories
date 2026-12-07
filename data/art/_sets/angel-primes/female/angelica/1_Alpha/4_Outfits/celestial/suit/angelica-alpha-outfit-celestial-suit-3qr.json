@@ -15,6 +15,5 @@
     "photo_style": "data/art/studio/photography/beauty-85mm.json"
   },
   "template": "data/art/_templates/heroes/1_Alpha/experiments/celestial-experiment-human.txt",
-  "denoise": "~0.5-0.7",
-  "output": "prompts/angel-primes/female/Angelica/1_Alpha/4_Outfits/celestial/suit/Angelica_Alpha_4_Outfits_CelestialSuit_3QR.txt"
+  "denoise": "~0.5-0.7"
 }

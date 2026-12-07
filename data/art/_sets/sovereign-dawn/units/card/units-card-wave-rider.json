@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "units",
   "cardId": "UNIT_WAVE_RIDER",
-  "output": "prompts/sovereign-dawn/Units/card/Units_Card_WaveRider.txt",
   "notes": "Mechanical card art for UNIT_WAVE_RIDER (SD-073); prompt built from the card's name, element and lore."
 }

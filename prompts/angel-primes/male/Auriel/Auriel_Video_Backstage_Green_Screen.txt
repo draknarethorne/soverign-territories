@@ -1,5 +1,5 @@
 === Auriel Solspire · Video: CandidMoment (group: Video) — MiniMax H3 image-to-video ===
-Source image: Auriel_Qwen_Scene_Backstage_GreenScreen_00001_.png
+Source image: (choose the image to animate)
 Format: reel
 Length: 6
 

@@ -4,8 +4,7 @@
   "name": "CandidMoment",
   "heroArt": "data/art/heroes/angel-primes/female/nyxene.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/nyxene/5_Scenes/modern/nyxene-scene-modern-street.json",
-    "image": "Nyxene_Qwen_Scene_Modern_Street_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/female/nyxene/5_Scenes/modern/nyxene-scene-modern-street.json"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

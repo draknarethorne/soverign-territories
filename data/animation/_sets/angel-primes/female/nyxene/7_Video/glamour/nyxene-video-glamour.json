@@ -4,8 +4,7 @@
   "name": "KissTossLaugh",
   "heroArt": "data/art/heroes/angel-primes/female/nyxene.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/nyxene/5_Scenes/glamour/nyxene-scene-glamour.json",
-    "image": "Nyxene_Qwen_Scene_Glamour_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/female/nyxene/5_Scenes/glamour/nyxene-scene-glamour.json"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "actions": [

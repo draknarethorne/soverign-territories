@@ -4,8 +4,7 @@
   "name": "CoronationMotion",
   "heroArt": "data/art/heroes/angel-primes/female/sandalyn.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/sandalyn/5_Scenes/themes/sandalyn-scene-coronation.json",
-    "image": "Sandalyn_Qwen_Scene_Coronation_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/female/sandalyn/5_Scenes/themes/sandalyn-scene-coronation.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

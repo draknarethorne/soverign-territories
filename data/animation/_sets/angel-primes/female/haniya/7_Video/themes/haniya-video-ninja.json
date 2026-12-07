@@ -4,8 +4,7 @@
   "name": "NinjaMotion",
   "heroArt": "data/art/heroes/angel-primes/female/haniya.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/haniya/5_Scenes/themes/haniya-scene-ninja.json",
-    "image": "Haniya_Qwen_Scene_Ninja_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/female/haniya/5_Scenes/themes/haniya-scene-ninja.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "units",
   "cardId": "UNIT_TERRA_SORCERER",
-  "output": "prompts/sovereign-dawn/Units/card/Units_Card_TerraSorcerer.txt",
   "notes": "Mechanical card art for UNIT_TERRA_SORCERER (SD-208); prompt built from the card's name, element and lore."
 }

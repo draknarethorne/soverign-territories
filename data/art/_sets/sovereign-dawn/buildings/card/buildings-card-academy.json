@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "buildings",
   "cardId": "BUILDING_ACADEMY",
-  "output": "prompts/sovereign-dawn/Buildings/card/Buildings_Card_Academy.txt",
   "notes": "Mechanical card art for BUILDING_ACADEMY (SD-114); prompt built from the card's name, element and lore."
 }

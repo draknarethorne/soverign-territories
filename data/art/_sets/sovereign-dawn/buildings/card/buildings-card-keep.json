@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "buildings",
   "cardId": "BUILDING_KEEP",
-  "output": "prompts/sovereign-dawn/Buildings/card/Buildings_Card_Keep.txt",
   "notes": "Mechanical card art for BUILDING_KEEP (SD-112); prompt built from the card's name, element and lore."
 }

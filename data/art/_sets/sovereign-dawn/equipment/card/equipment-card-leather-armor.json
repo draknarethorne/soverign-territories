@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "equipment",
   "cardId": "EQUIPMENT_LEATHER_ARMOR",
-  "output": "prompts/sovereign-dawn/Equipment/card/Equipment_Card_LeatherArmor.txt",
   "notes": "Mechanical card art for EQUIPMENT_LEATHER_ARMOR (SD-126); prompt built from the card's name, element and lore."
 }

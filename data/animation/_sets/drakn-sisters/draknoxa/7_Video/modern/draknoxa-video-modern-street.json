@@ -4,8 +4,7 @@
   "name": "CandidMoment",
   "heroArt": "data/art/heroes/drakn-sisters/draknoxa-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/draknoxa/5_Scenes/modern/draknoxa-scene-modern-street.json",
-    "image": "Draknoxa_Qwen_Scene_Modern_Street_00001_.png"
+    "artCard": "data/art/_sets/drakn-sisters/draknoxa/5_Scenes/modern/draknoxa-scene-modern-street.json"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

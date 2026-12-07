@@ -4,8 +4,7 @@
   "name": "AutumnMotion",
   "heroArt": "data/art/heroes/drakn-sisters/drakniya-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/drakniya/5_Scenes/themes/drakniya-scene-autumn.json",
-    "image": "Drakniya_Qwen_Scene_Autumn_00001_.png"
+    "artCard": "data/art/_sets/drakn-sisters/drakniya/5_Scenes/themes/drakniya-scene-autumn.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "buildings",
   "cardId": "BUILDING_MARKET",
-  "output": "prompts/sovereign-dawn/Buildings/card/Buildings_Card_Market.txt",
   "notes": "Mechanical card art for BUILDING_MARKET (SD-099); prompt built from the card's name, element and lore."
 }

@@ -26,8 +26,8 @@ import gen_animation as ga  # noqa: E402
 import scaffold_angel_set as angel_scaffold  # noqa: E402
 import scaffold_generic_set as generic_scaffold  # noqa: E402
 import scaffold_alpha_poses as alpha_poses  # noqa: E402
-import scaffold_first_shots as first_shots  # noqa: E402
 import scaffold_edit as edit_scaffold  # noqa: E402
+import source_naming  # noqa: E402
 
 # Female edits renamed so their prompt names cannot collide with shared reference prompts.
 AUDITION_EDITS = frozenset({
@@ -45,39 +45,6 @@ def source_file(base, word="card"):
     path = pathlib.Path(base, "data/art/_sets/test-set/tester", f"tester-{word}.json")
     path.parent.mkdir(parents=True, exist_ok=True)
     return path
-
-
-class FirstShotScaffoldTests(unittest.TestCase):
-    def test_scaffold_adds_preserve_base_with_existing_semantics(self):
-        project_root = pathlib.Path(__file__).resolve().parents[2]
-        with tempfile.TemporaryDirectory(dir=project_root / "tmp") as tmp:
-            root = pathlib.Path(tmp)
-            slug_dir = root / "data/art/_sets/sovereign-females/female"
-            prime = {
-                "artId": "female-alpha-prime",
-                "heroArt": "data/art/heroes/sovereign-females/female.json",
-                "output": "prompts/sovereign-females/Female/1_Alpha/1_Prime/Female_Alpha_1_Prime.txt",
-            }
-            with mock.patch.object(first_shots, "ROOT", root), \
-                 mock.patch.object(first_shots, "cards", return_value=[(slug_dir, prime)]), \
-                 mock.patch.object(first_shots, "template_path",
-                                   side_effect=lambda name: f"data/art/_templates/heroes/1_Alpha/{name}"), \
-                 contextlib.redirect_stdout(io.StringIO()):
-                first_shots.main([])
-            base = slug_dir / "1_Alpha" / "2_Bare" / "base" / "female-alpha-bare-base.json"
-            neutral = slug_dir / "1_Alpha" / "2_Bare" / "neutral" / "female-alpha-bare-neutral.json"
-            self.assertEqual(json.loads(base.read_text(encoding="utf-8"))["template"],
-                             "data/art/_templates/heroes/1_Alpha/bare-base-human.txt")
-            neutral_card = json.loads(neutral.read_text(encoding="utf-8"))
-            self.assertEqual(neutral_card["template"], "data/art/_templates/heroes/1_Alpha/bare-neutral-human.txt")
-            self.assertEqual(neutral_card["artId"], "female-alpha-bare-neutral")
-            self.assertIn("Alpha_2_BareNeutral", neutral_card["output"])
-            path = slug_dir / "1_Alpha" / "2_Bare" / "preserve" / "female-alpha-bare-preserve.json"
-            card = json.loads(path.read_text(encoding="utf-8"))
-            self.assertEqual(card["template"], "data/art/_templates/heroes/1_Alpha/bare-preserve-prime-human.txt")
-            self.assertEqual(card["output"], "prompts/sovereign-females/Female/1_Alpha/2_Bare/preserve/Female_Alpha_2_Bare_Preserve.txt")
-            self.assertEqual(card["components"]["wearing"], "data/art/wardrobe/swimwear/base/edit/bare-skin-study-prime-match.json")
-            self.assertEqual(card["name"], "Bare edit: preserve Prime face and skin")
 
 
 def female_outfit_card(name):
@@ -285,7 +252,7 @@ class SlugFilterTests(unittest.TestCase):
     def test_generic_scaffolding_previews_and_preserves_existing_cards(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
-            art = pathlib.Path(tmp) / "art"
+            art = pathlib.Path(tmp) / "data/art"
             with mock.patch.object(generic_scaffold, "ART", art), \
                     mock.patch.object(generic_scaffold.library.subprocess, "run",
                                       side_effect=AssertionError("unexpected Angel scaffold")):
@@ -301,7 +268,7 @@ class SlugFilterTests(unittest.TestCase):
                     self.assertTrue(cards)
                     for path in cards:
                         card = json.loads(path.read_text(encoding="utf-8"))
-                        self.assertTrue(card["output"].startswith(f"prompts/{group}/{slug.capitalize()}/"))
+                        self.assertTrue(source_naming.parse(path).prompt_path.startswith(f"prompts/{group}/{slug.capitalize()}/"))
                         self.assertEqual(card["heroArt"], f"data/art/heroes/{group}/{slug}.json")
                     protected = next(p for p in cards if p.name == f"{slug}-view-back.json")
                     edited = json.loads(protected.read_text(encoding="utf-8"))
@@ -359,6 +326,9 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                 "background/female-edit-background.json", "cleanup/female-edit-cleanup.json",
                 "full/female-edit-full.json", "deluxe/female-edit-deluxe-seated.json",
                 "pose/female-edit-pose-grounded-three-quarter-audition.json",
+                # the -audition sources fill the slots whose plain names belong to hand-made reference prompts
+                "background/female-edit-background-basic-audition.json", "cleanup/female-edit-cleanup-basic-audition.json",
+                "enhance/female-edit-enhance-basic-audition.json",
                 *(f"pose/female-edit-pose-{pose}.json" for pose in edit_scaffold.POSES),
             ):
                 target = fixture / edit_scaffold.GENERIC / name
@@ -388,13 +358,19 @@ class ArtPromptIntegrationTests(unittest.TestCase):
             self.assertTrue(cards)
             self.assertEqual(anchor.read_bytes(), original_anchor)
             self.assertEqual(identity.read_bytes(), original_identity)
-            output = fixture / cards[0][1]["output"]
-            output.parent.mkdir(parents=True, exist_ok=True)
-            output.write_text("protected output", encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "Output already exists"):
+            target = cards[0][0]
+            self.assertFalse(target.exists())
+            # another source under the same hero whose path derives the same prompt name
+            clash = fixture / edit_scaffold.GENERIC / "clash" / target.name
+            clash.parent.mkdir(parents=True, exist_ok=True)
+            clash.write_text("{}", encoding="utf-8")
+            self.assertEqual(source_naming.parse(clash).prompt, source_naming.parse(target).prompt)
+            with self.assertRaisesRegex(ValueError, "Prompt name already exists"):
                 edit_scaffold.plan(fixture, ["sovereign-females"])
-            self.assertEqual(output.read_text(encoding="utf-8"), "protected output")
-            output.unlink()
+            self.assertEqual(clash.read_text(encoding="utf-8"), "{}")
+            self.assertFalse(target.exists())
+            clash.unlink()
+            clash.parent.rmdir()
             with mock.patch.object(edit_scaffold, "ROOT", fixture), mock.patch("builtins.print"):
                 with self.assertRaisesRegex(SystemExit, "incomplete"):
                     edit_scaffold.main(["--group", "sovereign-females", "--check", "--summary"])
@@ -421,7 +397,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                 edit_scaffold.main(["--group", "sovereign-females", "--align", "--apply", "--summary"])
                 edit_scaffold.main(["--group", "sovereign-females", "--align", "--check", "--summary"])
             aligned_pose = json.loads(pose.read_text(encoding="utf-8"))
-            self.assertEqual(aligned_pose["output"], original_pose["output"])
+            self.assertNotIn("output", aligned_pose)
             self.assertEqual(aligned_pose["heroArt"], original_pose["heroArt"])
             self.assertEqual(identity.read_bytes(), original_identity)
             self.assertEqual(json.loads(custom.read_text(encoding="utf-8"))["description"], edited["description"])
@@ -473,7 +449,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
             original = json.loads(path.read_text(encoding="utf-8"))
             aligned = edit_scaffold.aligned_card(original, "female", family, variant)
             self.assertEqual(aligned["heroArt"], original["heroArt"])
-            self.assertEqual(aligned["output"], original["output"])
+            self.assertNotIn("output", aligned)
             self.assertEqual(edit_scaffold.aligned_card(aligned, "female", family, variant), aligned)
             self.assertEqual(aligned["components"]["likeness"], edit_scaffold.FACE)
             if family in ("pose", "deluxe"):
@@ -546,7 +522,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         self.assertEqual(updated["components"]["body"], card["components"]["body"])
         self.assertEqual(updated["components"]["wearing"], edit_scaffold.OUTFIT)
         self.assertEqual(updated["heroArt"], card["heroArt"])
-        self.assertEqual(updated["output"], card["output"])
+        self.assertNotIn("output", updated)
 
     def test_alignment_keeps_legacy_pose_selections_and_uses_identity(self):
         root = pathlib.Path(__file__).resolve().parents[2]
@@ -560,7 +536,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
             self.assertEqual(updated["components"]["body"], "{{FIGURE}}")
             self.assertEqual(updated["components"]["wearing"], edit_scaffold.ADAPTED)
             self.assertEqual(updated["heroArt"], original["heroArt"])
-            self.assertEqual(updated["output"], original["output"])
+            self.assertNotIn("output", updated)
             self.assertEqual(edit_scaffold.aligned_card(updated, sex, "enhance", "pose"), updated)
 
     def test_scaffolded_custom_controls_replace_independently(self):
@@ -975,7 +951,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         self.assertIn("Likeness:", positive)
         self.assertIn(gp.load_piece(root / card["components"]["likeness"])["description"], positive)
 
-    def test_alpha_pose_scaffold_is_additive_and_rejects_output_collisions(self):
+    def test_alpha_pose_scaffold_is_additive_and_rejects_prompt_name_collisions(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         original = root / "data/art/_sets/sovereign-females/female/1_Alpha/3_Footwear/barefoot/female-alpha-barefoot.json"
         with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
@@ -1007,10 +983,15 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                 target.write_text(json.dumps(edited), encoding="utf-8")
                 with self.assertRaisesRegex(ValueError, "different view"):
                     alpha_poses.plan(fixture, ("sovereign-females",))
-                target.write_bytes(saved)
-                conflict = source.with_name("conflicting-owner.json")
+                # another source whose path derives the planned variant's prompt name
+                target.unlink()
+                conflict = source.parent.parent / target.name
                 conflict.write_bytes(saved)
-                with self.assertRaisesRegex(ValueError, "Output already belongs"):
+                self.assertEqual(source_naming.parse(conflict).prompt, source_naming.parse(target).prompt)
+                with self.assertRaisesRegex(ValueError, "Prompt name already belongs"):
+                    alpha_poses.plan(fixture, ("sovereign-females",))
+                target.write_bytes(saved)
+                with self.assertRaisesRegex(ValueError, "both name"):
                     alpha_poses.plan(fixture, ("sovereign-females",))
 
     def test_alpha_bare_variant_drives_view_and_keeps_family(self):
@@ -1020,7 +1001,8 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         target, variant = alpha_poses.variant(root, "sovereign-females", source, card, "3qg")
         self.assertNotIn("audition", target.name)
         self.assertTrue(target.name.endswith("-3qg.json"))
-        self.assertTrue(variant["output"].endswith("_3QG.txt"))
+        self.assertNotIn("output", variant)
+        self.assertTrue(source_naming.parse(target).prompt.endswith("_3QG"))
         self.assertEqual(list(variant)[:2], ["artId", "notes"])
         self.assertEqual(gp.art_layout.family(variant, "sovereign-females", root), ["bare"])
         with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
@@ -1164,8 +1146,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         writer = mock.Mock()
         angel = generic_scaffold.library.Angel.older(
             "angelica", "Angelica", "data/art/heroes/angel-primes/female/angelica.json",
-            "female", "female", writer,
-            lambda folder, stem: f"prompts/angel-primes/female/Angelica/{folder}/{stem}.txt", None)
+            "female", "female", writer, None)
         writer.made = 0
         with mock.patch.object(angel, "weapon", return_value=""):
             angel.alpha_experiments()
@@ -1178,10 +1159,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         fitted = next(card for card in cards if card["artId"].endswith("plate-fitted"))
         self.assertEqual(gp.art_layout.card_dirs(fitted, "angel-primes"),
                          ["1_Alpha", "4_Outfits", "celestial", "platefitted"])
-        self.assertIn("/celestial/platefitted/",
-                      gp.art_layout.output_for(fitted, "angel-primes", "Angelica",
-                                               "Angelica_Alpha_4_Outfits_CelestialPlateFitted",
-                                               division="female"))
+        self.assertTrue(all("output" not in card for card in cards))
 
     def test_alpha_scaffold_reuses_an_equivalent_existing_crouch(self):
         root = pathlib.Path(__file__).resolve().parents[2]
@@ -1958,14 +1936,11 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         paths = []
         for phase in ("3_Layers", "4_Wardrobe", "5_Scenes", "2_Studies/motions"):
             paths.extend((root / base / phase).rglob("*.json"))
-        cards = {json.loads(p.read_text(encoding="utf-8"))["output"]: p.relative_to(root)
-                 for p in paths}
-        auditions = [p for output, p in cards.items() if output.endswith("_Routing_Audition.txt")]
+        cards = {p.stem: p.relative_to(root) for p in paths}
+        auditions = [p for stem, p in cards.items() if "-routing-audition" in stem]
         self.assertEqual(len(auditions), 9)
         for path in auditions:
-            card = json.loads((root / path).read_text(encoding="utf-8"))
-            original_output = card["output"].replace("_Routing_Audition.txt", ".txt")
-            source = cards[original_output]
+            source = cards[path.stem.replace("-routing-audition", "")]
             with self.subTest(path=path), \
                  mock.patch.object(gp, "ROOT", root), \
                  mock.patch.object(pathlib.Path, "mkdir"), \
@@ -3947,7 +3922,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
             card = json.loads(path.read_text(encoding="utf-8"))
             tokens = gp.generate(path.relative_to(root).as_posix(), tokens_only=True)
             self.assertEqual(card["stage"], "alpha")
-            self.assertIn("/1_Alpha/4_Outfits/", card["output"])
+            self.assertEqual(gp.art_layout.card_dirs(card, "sovereign-females", root)[:2], ["1_Alpha", "4_Outfits"])
             self.assertIn("same outfit", tokens["WEARING"])
             self.assertIn("recognizable face", tokens["LIKENESS"])
             with mock.patch.object(gp, "ROOT", root), \

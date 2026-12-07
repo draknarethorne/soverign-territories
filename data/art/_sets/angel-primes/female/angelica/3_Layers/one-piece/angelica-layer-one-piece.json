@@ -8,7 +8,6 @@
     "underlayer": "data/art/wardrobe/swimwear/one-piece/one-piece-swimsuit.json"
   },
   "template": "data/art/_templates/heroes/1_Alpha/pose-female-human.txt",
-  "output": "prompts/angel-primes/female/Angelica/3_Layers/one-piece/Angelica_Layer_One_Piece.txt",
   "denoise": "~1.0",
   "notes": "Swimwear library test: one-piece swimsuit."
 }

@@ -4,8 +4,7 @@
   "name": "CandidLaugh",
   "heroArt": "data/art/heroes/drakn-sisters/drakneta-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/drakneta/5_Scenes/glamour/drakneta-scene-glamour.json",
-    "image": "Drakneta_Qwen_Scene_Glamour_00001_.png"
+    "artCard": "data/art/_sets/drakn-sisters/drakneta/5_Scenes/glamour/drakneta-scene-glamour.json"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

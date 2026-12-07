@@ -4,8 +4,7 @@
   "name": "CelticMotion",
   "heroArt": "data/art/heroes/angel-primes/female/seraphine.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/seraphine/5_Scenes/themes/seraphine-scene-celtic.json",
-    "image": "Seraphine_Qwen_Scene_Celtic_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/female/seraphine/5_Scenes/themes/seraphine-scene-celtic.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

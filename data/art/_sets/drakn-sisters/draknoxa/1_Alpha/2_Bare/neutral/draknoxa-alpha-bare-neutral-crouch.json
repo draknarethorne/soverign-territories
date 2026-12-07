@@ -6,7 +6,6 @@
   "stage": "alpha",
   "heroArt": "data/art/heroes/drakn-sisters/draknoxa-thorne.json",
   "template": "data/art/_templates/heroes/1_Alpha/experiments/bare-neutral-human.txt",
-  "output": "prompts/drakn-sisters/Draknoxa/1_Alpha/2_Bare/neutral/Draknoxa_Alpha_2_BareNeutral_Crouch.txt",
   "denoise": "~1.0",
   "figureProfile": "standard",
   "components": {

@@ -4,8 +4,7 @@
   "name": "NinjaMotion",
   "heroArt": "data/art/heroes/drakn-sisters/draknoxa-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/draknoxa/5_Scenes/themes/draknoxa-scene-ninja.json",
-    "image": "Draknoxa_Qwen_Scene_Ninja_00001_.png"
+    "artCard": "data/art/_sets/drakn-sisters/draknoxa/5_Scenes/themes/draknoxa-scene-ninja.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

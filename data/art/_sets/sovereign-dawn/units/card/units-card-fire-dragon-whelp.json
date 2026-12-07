@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "units",
   "cardId": "UNIT_FIRE_DRAGON_WHELP",
-  "output": "prompts/sovereign-dawn/Units/card/Units_Card_FireDragonWhelp.txt",
   "notes": "Mechanical card art for UNIT_FIRE_DRAGON_WHELP (SD-074); prompt built from the card's name, element and lore."
 }

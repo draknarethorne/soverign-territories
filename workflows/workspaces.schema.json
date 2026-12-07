@@ -120,12 +120,6 @@
       "minLength": 1,
       "description": "Legacy shared output directory; overridable by SOVEREIGN_TERRITORIES_SHARED_OUTPUT_ROOT."
     },
-    "isolatedOutputGroups": {
-      "type": "array",
-      "description": "Groups whose output organizer must not scan legacy unscoped hero folders.",
-      "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
-      "uniqueItems": true
-    },
     "workspaces": {
       "type": "object",
       "minProperties": 1,

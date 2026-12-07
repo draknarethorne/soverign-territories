@@ -8,6 +8,5 @@
   "components": {
     "underlayer": "data/art/wardrobe/swimwear/bikini/bandeau-bikini.json"
   },
-  "output": "prompts/drakn-sisters/Drakniss/3_Layers/bikini/Drakniss_Layer_BandeauBikini.txt",
   "notes": "WARDROBE TEST. Same hero, only the pose piece differs (data/art/wardrobe/swimwear/bikini/bandeau-bikini.json)."
 }

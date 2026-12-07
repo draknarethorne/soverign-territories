@@ -4,8 +4,7 @@
   "name": "MasqueradeBallMotion",
   "heroArt": "data/art/heroes/angel-primes/female/sammara.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/sammara/5_Scenes/themes/sammara-scene-masquerade-ball.json",
-    "image": "Sammara_Qwen_Scene_MasqueradeBall_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/female/sammara/5_Scenes/themes/sammara-scene-masquerade-ball.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

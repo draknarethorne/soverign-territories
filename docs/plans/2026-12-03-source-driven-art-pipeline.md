@@ -538,6 +538,19 @@ migration event with legacy compatibility.
    `source.image` (956 animation) until step 4, after the consumer and
    scaffolder review; `isolatedOutputGroups` remains only for
    `organize_outputs`, pending that review.
+   *Consumer review and step 4 done December 7 (selections in the
+   [design](../design/art-workflow-generation.md)):* `output` was stripped
+   from 8,916 art sources and `source.image` from 956 animation sources by
+   line removal with a parsed-equality check; the validator rejects both
+   (two new mutation cases). Video prompts now always ask for the image to
+   be chosen (956 one-line changes; MiniMax workflows unchanged). Retired
+   `prime_compare`, `organize_outputs` with `isolatedOutputGroups`,
+   `rename_inputs`, five one-time scaffolders, the 72 pre-cutover candidates
+   and the finals rename aliases. Kept scaffolders and `art_layout` derive
+   names and collisions from the source path.
+   - [ ] WFP3.R1 Revisit the frozen manual-Qwen `reference_execution` pilot
+     with the naming and process review (owner: this plan; user decision
+     December 7: "a TODO for another day"; not active work).
 5. **Order:** naming function and tests -> generators/consumers -> validator
    and schema -> source renames/link rewrites/`output` removal -> regenerate
    and remove obsolete generated outputs. Run `bin\check.cmd` and targeted
@@ -836,6 +849,19 @@ Coverage: WFP3 contract slice items 1-5 above.
 
 ```text
 1.  Yes, remove.  2.  I don't understand, but however we need to make the automation flow and link things up is important, without assuming which image might be referenced.  3.  Yes, clean-up legay items in the workspaces.json to get it more concise.  4.  Yes, I agree with a single place for naming.  5.  Get rid of output and we'll work to get it done.  Nothing is production so a cutover is just us working to get it right until it's working.
+```
+
+### December 7 consumer review - verbatim chat and form answers
+
+Coverage: WFP3 slice steps 2-4 and the consumer review recorded in the
+[design](../design/art-workflow-generation.md).
+
+```text
+Let's move onto step 2 and step 3 remove the output settings and let's discuss what the purpose is of the consumers as we might not need all of that, but we need to re-review each one, what it's purpose is in the entire flow and then define next steps.
+```
+
+```text
+finals=keep-reset, audits=true, prime_compare=retire, retire_migrations=true, reference_execution=Freeze it for now - we need to revisit the entire naming and how the process works, so that's a TODO for another day, scaffolders=launchers-only, source_image=true, notes=As you know - the goal is simplification and it seems like we're doing a great job so far, so keep up the good work and then let's discuss what's next in the process and steps to continue on the path to done - without getting distracted or over-engineering solutions along the way.  Keep re-checking if we're staying on track, keeping with simplification goals and retiring things we no longer need.
 ```
 
 ### December 6 clean-slate standard - verbatim chat

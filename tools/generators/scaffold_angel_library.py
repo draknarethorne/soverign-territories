@@ -199,8 +199,8 @@ def themes(sex="female"):
 
 
 class Angel:
-    def __init__(self, slug, kit, ident, sex, division, wr, out):
-        self.slug, self.kit, self.ident, self.sex, self.division, self.wr, self.out = slug, kit, ident, sex, division, wr, out
+    def __init__(self, slug, kit, ident, sex, division, wr):
+        self.slug, self.kit, self.ident, self.sex, self.division, self.wr = slug, kit, ident, sex, division, wr
         self.hero, self.element, self.female = kit["hero"], kit["element"], sex == "female"
         self.i = kit.get("rotation", kit["alignmentRank"] - 1)  # which slice of each library pool this angel takes; a pair shares a rank, an extra pair sets its own rotation
         self.mat = ELEMENT_MAT[self.element]
@@ -266,9 +266,9 @@ class Angel:
 
     # ----- plumbing
 
-    def card(self, art_id, stage, folder, stem, template, comps=None, denoise="~0.5-0.7", note=None, **extra):
+    def card(self, art_id, stage, template, comps=None, denoise="~0.5-0.7", note=None, **extra):
         body = {"artId": art_id, "kind": "base-set", "stage": stage, "heroArt": self.ident, "template": template_path(template),
-                "output": self.out(folder, stem), "denoise": denoise, **extra}
+                "denoise": denoise, **extra}
         if comps:
             body["components"] = comps
         if note:
@@ -300,8 +300,6 @@ class Angel:
 
         card = sub(src)
         card["heroArt"] = self.ident
-        stem = pathlib.PurePosixPath(src["output"]).stem.replace("Draknava", self.hero)
-        card["output"] = self.out("x", stem)
         if re.search(r"drakn-sisters|[Dd]raknava|Elder Dragon", json.dumps(card)):
             raise SystemExit(f"{self.slug}: the clone of {rel} still names a sister: {json.dumps(card)[:200]}")
         return card
@@ -355,16 +353,15 @@ class Angel:
         under = getattr(self, "underlayer", None) or own or (BIKINI if self.female else BRIEF)
         small = getattr(self, "small", False)
         if include_studio:
-            subprocess.run([sys.executable, str(ROOT / "tools/generators/scaffold_studio_library.py"), "--group", GROUP, "--slug", self.slug, "--hero", self.hero,
+            subprocess.run([sys.executable, str(ROOT / "tools/generators/scaffold_studio_library.py"), "--group", GROUP, "--slug", self.slug,
                             "--identity", self.ident, "--division", self.division, "--underlayer", under, *(["--small"] if small else [])], check=True, stdout=subprocess.DEVNULL)
         hair = self.kit.get("hair") or rot(interleave(lib(HAIR_LIB.removeprefix("data/art/"), self.sex, neutral=True)), self.i, 2 if small else 8)
         for path in hair:
             path = norm(path)
             fam, stem = pathlib.Path(path).parent.name, pathlib.Path(path).stem
-            folder = "/".join(art_layout.dirs_for("hair", [fam]))
-            self.write("hair", f"{self.slug}-hair-{stem}", {
+            self.write("/".join(art_layout.dirs_for("hair", [fam])), f"{self.slug}-hair-{stem}", {
                 "artId": f"{self.slug}-hair-{stem}", "kind": "base-set", "stage": "hair", "heroArt": self.ident, "component": path,
-                "template": template_path("hair-human.txt"), "output": self.out(folder, f"{self.hero}_Hair_{camel(fam)}_{camel(stem)}"), "denoise": "~0.4-0.6"})
+                "template": template_path("hair-human.txt"), "denoise": "~0.4-0.6"})
 
     def layers(self):
         sex = self.sex
@@ -380,22 +377,22 @@ class Angel:
             path = norm(path)
             short = pathlib.Path(path).stem
             art_id = f"{self.slug}-layer-{short}"
-            self.write("pose", art_id, self.card(art_id, "pose", "poses", f"{self.hero}_Layer_{camel(short)}", tpl, {"underlayer": path}, denoise="~1.0",
+            self.write("pose", art_id, self.card(art_id, "pose", tpl, {"underlayer": path}, denoise="~1.0",
                        note="UNDERLAYER TEST: fed the Bare image; only the underlayer piece differs."))
 
-    def wardrobe_card(self, stage, path, art_id, stem, name, subject=None):
+    def wardrobe_card(self, stage, path, art_id, name, subject=None):
         studio = dict(STUDIO)
         if not self.female:
             studio["jewelry"] = CHAIN
         comps = {"wearing": path, **{k: v for k, v in studio.items() if stage == "armor" or k not in ("back", "holding")}}
-        self.write(stage, art_id, self.card(art_id, stage, stage, stem, f"{stage}-human.txt", comps, name=name,
+        self.write(stage, art_id, self.card(art_id, stage, f"{stage}-human.txt", comps, name=name,
                    aesthetic=f"a clean studio presentation of {subject or name.lower()}", note="WARDROBE TEST: same hero, only the piece differs."))
 
     def signature_cards(self):
         """The angel's own armor and gown (or attire) on the studio backdrop, for both sexes: the first wardrobe the male angels have beyond their kit."""
         for stage, key, label in (("armor", "armor", "armor"), ("clothing", "gown", "gown" if self.female else "attire")):
             name = json.loads((ROOT / self.sig[key]).read_text(encoding="utf-8"))["name"]
-            self.wardrobe_card(stage, self.sig[key], f"{self.slug}-{stage}-signature-{label}", f"{self.hero}_{stage.capitalize()}_Signature{label.capitalize()}", name, subject=name)
+            self.wardrobe_card(stage, self.sig[key], f"{self.slug}-{stage}-signature-{label}", name, subject=name)
 
     def wardrobe(self):
         self.signature_cards()
@@ -409,7 +406,7 @@ class Angel:
             for path in paths:
                 piece = json.loads((ROOT / path).read_text(encoding="utf-8"))
                 short = pathlib.Path(path).stem
-                self.wardrobe_card(stage, path, f"{self.slug}-{stage}-{short}", f"{self.hero}_{stage.capitalize()}_{camel(short)}", piece["name"])
+                self.wardrobe_card(stage, path, f"{self.slug}-{stage}-{short}", piece["name"])
 
     def chosen_themes(self):
         packs = sorted(themes(self.sex))
@@ -431,16 +428,15 @@ class Angel:
             for slot, default in (("jewelry", NECKLACE if self.female else CHAIN), ("legs_feet", BAREFOOT)):
                 studio_comps.setdefault(slot, default)
             self.write("clothing", f"{self.slug}-clothing-{pack}", self.card(
-                f"{self.slug}-clothing-{pack}", "clothing", "clothing", f"{self.hero}_Clothing_{camel(pack)}", "clothing-human.txt", studio_comps, name=title,
+                f"{self.slug}-clothing-{pack}", "clothing", "clothing-human.txt", studio_comps, name=title,
                 aesthetic=f"a clean studio presentation of the {title.lower()} outfit", note=f"Pre-staged {title} outfit: render it from the A-pose, then feed the image to the staged scene. Every item is a library piece."))
             if t["armor"]:
                 piece = json.loads((ROOT / one("armor")).read_text(encoding="utf-8"))
-                self.wardrobe_card("armor", one("armor"), f"{self.slug}-armor-{pack}", f"{self.hero}_Armor_{camel(pack)}", piece["name"])
+                self.wardrobe_card("armor", one("armor"), f"{self.slug}-armor-{pack}", piece["name"])
             if t["hair"]:
-                folder = "/".join(art_layout.dirs_for("hair", ["themes"]))
-                self.write("hair", f"{self.slug}-hair-{pack}", {
+                self.write("/".join(art_layout.dirs_for("hair", ["themes"])), f"{self.slug}-hair-{pack}", {
                     "artId": f"{self.slug}-hair-{pack}", "kind": "base-set", "stage": "hair", "heroArt": self.ident, "component": one("hair"),
-                    "template": template_path("hair-human.txt"), "output": self.out(folder, f"{self.hero}_Hair_{camel(pack)}"), "denoise": "~0.4-0.6", "notes": f"{title} theme hairstyle."})
+                    "template": template_path("hair-human.txt"), "denoise": "~0.4-0.6", "notes": f"{title} theme hairstyle."})
 
     def male_showcases(self):
         """Four studio showcases for a male angel from his own signature pieces (the sisters' showcase cards are written for women and cannot be cloned)."""
@@ -464,7 +460,7 @@ class Angel:
             if hold:
                 comps["holding"] = hold
             art_id = f"{self.slug}-showcase-{name}"
-            self.write("showcase", art_id, self.card(art_id, "showcase", "showcase", f"{self.hero}_Showcase_{camel(name)}", "showcase-human.txt", comps, name=title,
+            self.write("showcase", art_id, self.card(art_id, "showcase", "showcase-human.txt", comps, name=title,
                        note="SHOWCASE: a studio shot on a coloured backdrop with magic and flair, before it becomes a scene."))
 
     def showcases(self):
@@ -507,11 +503,11 @@ class Angel:
             if hold:
                 comps["holding"] = hold
             art_id = f"{self.slug}-showcase-{name}"
-            self.write("showcase", art_id, self.card(art_id, "showcase", "showcase", f"{self.hero}_Showcase_{camel(name)}", "showcase-human.txt", comps, name=title,
+            self.write("showcase", art_id, self.card(art_id, "showcase", "showcase-human.txt", comps, name=title,
                        note="SHOWCASE: a studio shot on a coloured backdrop with magic and flair, before it becomes a scene."))
 
     def scenes(self):
-        i, sc, hero, slug = self.i, self.scene, self.hero, self.slug
+        i, sc, slug = self.i, self.scene, self.slug
         if self.female:
             gowns, dresses = self.pool("wardrobe/clothing/gowns"), self.pool("wardrobe/clothing/dresses")
             robes = self.pool("wardrobe/clothing/robes") or gowns
@@ -528,10 +524,9 @@ class Angel:
         wings, pet, realm = sc["back"], sc["companion"], sc["background"]
         common = {"back": wings}
 
-        def scene(name, art, template, comps, title, note, stem=None, **extra):
-            stem = stem or f"{hero}_Scene_{camel(art)}"
+        def scene(name, art, template, comps, title, note, **extra):
             comps = {k: v for k, v in comps.items() if v}
-            self.write("scene", f"{slug}-scene-{art}", self.card(f"{slug}-scene-{art}", "scene", "scene", stem, template, comps, name=title, note=note, **extra))
+            self.write("scene", f"{slug}-scene-{art}", self.card(f"{slug}-scene-{art}", "scene", template, comps, name=title, note=note, **extra))
 
         # glamour
         scene("glamour", "glamour", "scene-glamour-human.txt", {
@@ -546,7 +541,6 @@ class Angel:
         scene("staged-enchanted-evening", "staged-enchanted-evening", "scene-staged-human.txt", {
             "pose": "data/art/motion/standing/three-quarter-glamour.json", "effects": "data/art/wardrobe/effects/ambient/soft-ambient-glow.json", "companion": pet,
             "background": evening_bg}, "Enchanted Evening", "STAGED scene: the incoming image already carries hair, makeup and outfit; this pass adds only the evening scene, glow and her pet.",
-            stem=f"{hero}_Scene_Staged_EnchantedEvening",
             base_description="{{HERO}} already staged with her chosen hair, makeup and outfit (an outfit render, or just the metallic bikini A-pose to start)")
         scene("elegant-casting", "elegant-casting", "scene-with-outfit-human.txt", {
             "pose": self.effect("She is caught mid-turn in a spinning cast, one leg lifted behind her, both arms sweeping upward in a spiral gesture that draws a column of {mat} around her, her head turned back to the camera with a bright, serene gaze. Casting with her bare hands only."),
@@ -573,7 +567,7 @@ class Angel:
             "pose": self.effect("Fast, graceful ascent: she rises upright through the centre of a great column of {mat} with her wings half open and her body turning gently, arms out and lifted, head lifted and gaze to the camera, joyful and free; full figure from head to toe visible."),
             "wearing": pick(dresses, i * 3 + 1), "jewelry": self.jewel(6), "legs_feet": ANKLETS if self.female else BAREFOOT, **common,
             "effects": self.effect("A great spiral of {mat} rises in a swirling column around her, streaks of {{MAGIC}} light tracing the air, clouds swept back."),
-            "eye_effect": EYES + "iris-kindling.json", "background": realm}, "TheDawn", "THE DAWN: the angel rising through her element's realm.", stem=f"{hero}_Scene_TheDawn")
+            "eye_effect": EYES + "iris-kindling.json", "background": realm}, "TheDawn", "THE DAWN: the angel rising through her element's realm.")
         # themes: complete and staged
         for n, pack in enumerate(self.chosen_themes()):
             t, one = self.theme_pieces(pack)
@@ -595,7 +589,7 @@ class Angel:
             if "realm" in comps:
                 staged["realm"] = comps["realm"]
             scene(f"staged-{pack}", f"staged-{pack}", "scene-staged-human.txt", staged, title, f"STAGED path: feed the {slug}-clothing-{pack} studio render; only the scene, effects and pose are added.",
-                  stem=f"{hero}_Scene_Staged_{camel(pack)}", base_description=f"{{{{HERO}}}} already staged in the {title.lower()} outfit render")
+                  base_description=f"{{{{HERO}}}} already staged in the {title.lower()} outfit render")
 
     # ----- character scenes: what she is doing follows who she is (recipes in data/art/_settings/scene-recipes.json)
 
@@ -603,7 +597,7 @@ class Angel:
         """The Lineup (a shared-backdrop cut-out, like the sisters'), a duty and a quiet scene from her alignment, a domain scene from her element and, when the element has a theme pack,
         one celebration scene. Existing cards are kept, so this is safe to re-run."""
         recipes = json.loads((ART / "_settings/scene-recipes.json").read_text(encoding="utf-8"))
-        i, hero, slug, rank = self.i, self.hero, self.slug, self.kit["alignmentRank"]
+        i, slug, rank = self.i, self.slug, self.kit["alignmentRank"]
         wings = self.scene["back"]
         if self.female:
             robes = self.pool("wardrobe/clothing/robes") or self.pool("wardrobe/clothing/gowns")
@@ -614,7 +608,7 @@ class Angel:
 
         def write(art, title, comps, note, template="scene-with-outfit-human.txt"):
             comps = {k: v for k, v in comps.items() if v}
-            self.write("scene", f"{slug}-scene-{art}", self.card(f"{slug}-scene-{art}", "scene", "scene", f"{hero}_Scene_{camel(art)}", template, comps, name=title, note=note))
+            self.write("scene", f"{slug}-scene-{art}", self.card(f"{slug}-scene-{art}", "scene", template, comps, name=title, note=note))
 
         write("lineup", "Lineup", {
             "pose": "data/art/motion/scene/lineup-square-stance.json", "wearing": self.sig["gown"], "headwear": self.sig["headwear"], "jewelry": self.sig["jewelry"], "legs_feet": bare, "back": wings,
@@ -670,7 +664,7 @@ class Angel:
                      "legs_feet": pick(boots, self.i) if kind == "armor" and boots else bare, "back": self.scene["back"], "holding": hold, "effects": cap(self.effect(r["effects"])),
                      "eye_effect": EYES + r["eyes"] + ".json" if r.get("eyes") else "", "background": pool[0], "realm": realm}
             art = r["id"]
-            self.write("scene", f"{self.slug}-scene-{art}", self.card(f"{self.slug}-scene-{art}", "scene", "scene", f"{self.hero}_Scene_{camel(art)}", "scene-with-outfit-human.txt",
+            self.write("scene", f"{self.slug}-scene-{art}", self.card(f"{self.slug}-scene-{art}", "scene", "scene-with-outfit-human.txt",
                        {k: v for k, v in comps.items() if v}, name=r["name"], note=f"REALM SERIES: {r['name']} in her {self.element.lower()} homeland ({r['role']}); realistic."))
 
     def finish(self):
@@ -678,7 +672,7 @@ class Angel:
                 ("polish", "Detail", "polish-human.txt", "~0.2-0.4", "SKELETON: a detail-only pass on her chosen finished image (input role scene); tune the wording once there are scenes to polish."),
                 ("final", "Look", "final-human.txt", "~0.6-0.8", "SKELETON: the terminal look on her polished image (input role polish, FireRed); tune the wording once there are polished images.")):
             art_id = f"{self.slug}-{stage}-{name.lower()}"
-            self.write(stage, art_id, self.card(art_id, stage, stage, f"{self.hero}_{stage.capitalize()}_{name}", tpl, denoise=denoise, name={"polish": "Detail pass", "final": "Final look"}[stage], note=note))
+            self.write(stage, art_id, self.card(art_id, stage, tpl, denoise=denoise, name={"polish": "Detail pass", "final": "Final look"}[stage], note=note))
 
     def motions(self):
         fams = ("standing", "dynamic", "walking", "romantic", "action") if self.female else ("standing", "walking", "action")
@@ -687,7 +681,7 @@ class Angel:
             path = norm(path)
             fam, short = pathlib.Path(path).parent.name, pathlib.Path(path).stem
             art_id = f"{self.slug}-motion-{short}"
-            self.write(f"motion/{fam}", art_id, self.card(art_id, "motion", "/".join(art_layout.dirs_for("motion", [fam])), f"{self.hero}_Motion_{camel(fam)}_{camel(short)}",
+            self.write("/".join(art_layout.dirs_for("motion", [fam])), art_id, self.card(art_id, "motion",
                        "motion-human.txt", denoise="~0.4-0.6", component=path))
 
     def video(self):
@@ -717,9 +711,8 @@ class Angel:
             target = ROOT / art_layout.video_card(art_rel)
             if target.exists():
                 return
-            stem = pathlib.PurePosixPath(art["output"]).stem  # <Hero>_Scene_<Name>
             card = {"animId": target.stem, "kind": "animation", "name": name, "heroArt": self.ident,
-                    "source": {"artCard": art_rel, "image": stem.replace("_Scene_", "_Qwen_Scene_") + "_00001_.png"}, **cfg,
+                    "source": {"artCard": art_rel}, **cfg,
                     "template": "data/animation/_templates/video-minimax.txt"}
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(json.dumps(card, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -761,17 +754,17 @@ class Angel:
                 "notes": "The theme scene in motion, built only from reusable pieces: a theme effect, her element and ambient world effects."})
 
     @classmethod
-    def older(cls, slug, hero, ident, sex, division, wr, out, underlayer):
+    def older(cls, slug, hero, ident, sex, division, wr, underlayer):
         """The older pair (Angelica, Angelo) has no kit: only the parts every angel shares, the Alpha experiments and the studies (heads, views, body views, hair), are built for them."""
         self = object.__new__(cls)
-        self.slug, self.kit, self.ident, self.sex, self.division, self.wr, self.out = slug, {}, ident, sex, division, wr, out
+        self.slug, self.kit, self.ident, self.sex, self.division, self.wr = slug, {}, ident, sex, division, wr
         self.hero, self.female, self.i, self.made, self.underlayer = hero, sex == "female", 10, 0, underlayer
         return self
 
     @classmethod
-    def alpha(cls, slug, hero, ident, sex, wr, out):
+    def alpha(cls, slug, hero, ident, sex, wr):
         """An alpha test hero: the same studies as the others but the short version (see scaffold_studio_library --small), with two hairstyles."""
-        self = cls.older(slug, hero, ident, sex, "alpha", wr, out, None)
+        self = cls.older(slug, hero, ident, sex, "alpha", wr, None)
         self.underlayer, self.small = ("data/art/wardrobe/swimwear/bikini/triangle-bikini.json" if sex == "female" else BRIEF), True
         hair = {"female": ["down/beach-waves", "updo/high-bun"], "male": ["short/textured-crop", "pulled-back/low-ponytail-sleek"]}[sex]
         self.kit = {"hair": [f"{HAIR_LIB}/{h}.json" for h in hair]}

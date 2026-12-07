@@ -4,8 +4,7 @@
   "name": "CandidMoment",
   "heroArt": "data/art/heroes/angel-primes/female/ravaelle.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/ravaelle/5_Scenes/backstage/ravaelle-scene-backstage-fitting.json",
-    "image": "Ravaelle_Qwen_Scene_Backstage_Fitting_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/female/ravaelle/5_Scenes/backstage/ravaelle-scene-backstage-fitting.json"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

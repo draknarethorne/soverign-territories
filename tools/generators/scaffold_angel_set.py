@@ -22,7 +22,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import art_layout  # noqa: E402
 import scaffold_angel_library as library  # noqa: E402
-from scaffold_sister_studio import STUDIO, Writer, camel, norm  # noqa: E402
+from scaffold_sister_studio import STUDIO, Writer, norm  # noqa: E402
 from scaffold_hero_core import BAREFOOT, DEFAULT_HEELS as OLDER_HEELS, alpha_chain, card_factory  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -34,36 +34,9 @@ def load(path):
     return json.loads((ROOT / path).read_text(encoding="utf-8"))
 
 
-def migrate_signature(slug, hero, division):
-    """The signature scene used to sit flat in 5_Scenes; scenes now have the sisters' folders (5_Scenes/signature/). Move the card and point its output at the new folder."""
-    base = ART / "_sets" / GROUP / division / slug / "5_Scenes"
-    old = base / f"{slug}-scene-signature.json"
-    if not old.exists():
-        return
-    card = json.loads(old.read_text(encoding="utf-8"))
-    stem = pathlib.PurePosixPath(card["output"]).stem
-    card["output"] = art_layout.output_for(card, GROUP, hero, stem, ROOT, division)
-    new = base / "signature" / old.name
-    new.parent.mkdir(parents=True, exist_ok=True)
-    new.write_text(json.dumps(card, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    old.unlink()
-    print(f"{slug}: moved the signature scene card to 5_Scenes/signature/")
-
-
 # The older pair, as long as it has no kit (its wardrobe, scenes and layers are hand-picked), still gets the same creation chain and studies as every other angel.
 # Once data/art/_kits/angel-primes/<slug>.json exists the normal kit builder takes over and only adds what is missing.
 OLDER = {"angelica": "data/art/heroes/angel-primes/female/angelica.json", "angelo": "data/art/heroes/angel-primes/male/angelo.json"}
-
-
-def retire_x_pose(slug, hero, division):
-    """The old single A-pose card (X_Pose) is replaced by the 1_Alpha chain; remove its card and prompt (workflows are cleaned up by the workspace tool)."""
-    card_path = ART / "_sets" / GROUP / division / slug / "1_Alpha" / f"{slug}-x-pose.json"
-    if card_path.exists():
-        prompt = ROOT / json.loads(card_path.read_text(encoding="utf-8"))["output"]
-        card_path.unlink()
-        if prompt.exists():
-            prompt.unlink()
-        print(f"{slug}: retired the legacy X_Pose card and prompt")
 
 
 def build_older(slug):
@@ -73,17 +46,15 @@ def build_older(slug):
     sex = "female" if female else "male"
     division = pathlib.PurePosixPath(ident).parts[4]
     wr = Writer(ART / "_sets" / GROUP / division / slug, GROUP)
-    out = lambda folder, name: f"prompts/{GROUP}/{division}/{hero}/{folder}/{name}.txt"
-    retire_x_pose(slug, hero, division)
     underlayer = load(ident)["art"]["defaultUnderlayer"]  # her own pastel A-pose look, as the sisters' signature bikinis are theirs
     # The pastel look stays a layer test, as it was the whole of her old X_Pose card.
-    card = card_factory(ident, out)
+    card = card_factory(ident)
     short = pathlib.Path(underlayer).stem
     art_id = f"{slug}-layer-{short}"
-    wr.write("pose", art_id, card(art_id, "pose", "poses", f"{hero}_Layer_{camel(short)}", f"pose-{sex}-human.txt", {"underlayer": underlayer}, denoise="~1.0",
+    wr.write("pose", art_id, card(art_id, "pose", f"pose-{sex}-human.txt", {"underlayer": underlayer}, denoise="~1.0",
              note="UNDERLAYER TEST: fed the Bare image; only the underlayer piece differs. This is the look of her Prime A-pose."))
     alpha_chain(wr, card, slug, hero, female, OLDER_HEELS)
-    ang = library.Angel.older(slug, hero, ident, sex, division, wr, out, underlayer)
+    ang = library.Angel.older(slug, hero, ident, sex, division, wr, underlayer)
     ang.extend_older()
     print(f"{slug}: made {wr.made} cards, {wr.skipped} already existed")
 
@@ -95,18 +66,16 @@ def build(slug):
     female = "bust" in load(ident)["art"]["physique"]
     sex = "female" if female else "male"
     division = pathlib.PurePosixPath(ident).parts[4]  # data/art/heroes/angel-primes/<division>/<slug>.json
-    migrate_signature(slug, hero, division)
     wr = Writer(ART / "_sets" / GROUP / division / slug, GROUP)
-    out = lambda folder, name: f"prompts/{GROUP}/{division}/{hero}/{folder}/{name}.txt"
     studio = dict(STUDIO)
     studio["jewelry"] = library.NECKLACE if female else library.CHAIN
-    ang = library.Angel(slug, kit, ident, sex, division, wr, out)
-    card = card_factory(ident, out)
+    ang = library.Angel(slug, kit, ident, sex, division, wr)
+    card = card_factory(ident)
 
     alpha_chain(wr, card, slug, hero, female, kit["heels"])
 
     # Studies
-    wr.write("head", f"{slug}-head", card(f"{slug}-head", "head", "head", f"{hero}_Head", "head-human.txt", denoise="~0.4-0.6",
+    wr.write("head", f"{slug}-head", card(f"{slug}-head", "head", "head-human.txt", denoise="~0.4-0.6",
              note=f"{hero} head, the golden head."))
     # (the face close-up, views and expressions come from the studio library in scaffold_angel_library.py)
 
@@ -115,7 +84,7 @@ def build(slug):
         path = norm(path)
         short = pathlib.Path(path).stem
         art_id = f"{slug}-layer-{short}"
-        wr.write("pose", art_id, card(art_id, "pose", "poses", f"{hero}_Layer_{camel(short)}", f"pose-{sex}-human.txt", {"underlayer": path}, denoise="~1.0",
+        wr.write("pose", art_id, card(art_id, "pose", f"pose-{sex}-human.txt", {"underlayer": path}, denoise="~1.0",
                  note="UNDERLAYER TEST: fed the Bare image; only the underlayer piece differs."))
 
     # Wardrobe
@@ -126,7 +95,7 @@ def build(slug):
             short = pathlib.Path(path).stem
             art_id = f"{slug}-{stage}-{short}"
             comps = {"wearing": path, **{k: v for k, v in studio.items() if stage == "armor" or k not in ("back", "holding")}}
-            wr.write(stage, art_id, card(art_id, stage, stage, f"{hero}_{stage.capitalize()}_{camel(short)}", f"{stage}-human.txt", comps, name=piece["name"],
+            wr.write(stage, art_id, card(art_id, stage, f"{stage}-human.txt", comps, name=piece["name"],
                      aesthetic=f"a clean studio presentation of the {piece['name'].lower()}", note="WARDROBE TEST: same hero, only the piece differs."))
 
     # Motion
@@ -134,7 +103,7 @@ def build(slug):
         path = norm(path)
         fam, short = pathlib.Path(path).parent.name, pathlib.Path(path).stem
         art_id = f"{slug}-motion-{short}"
-        wr.write(f"motion/{fam}", art_id, card(art_id, "motion", "/".join(art_layout.dirs_for("motion", [fam])), f"{hero}_Motion_{camel(fam)}_{camel(short)}",
+        wr.write("/".join(art_layout.dirs_for("motion", [fam])), art_id, card(art_id, "motion",
                  "motion-human.txt", denoise="~0.4-0.6", component=path))
 
     # Signature scene: wings, element effect and the bonded pet
@@ -143,11 +112,11 @@ def build(slug):
     comps = {"pose": norm(sc["pose"]), "expression": norm(sc["expression"]), "wearing": norm(sc["wearing"]), "headwear": ang.sig["headwear"], "jewelry": ang.sig["jewelry"],
              "legs_feet": "data/art/wardrobe/footwear/boots/knight-boots.json" if (armor and not female) else BAREFOOT, "back": norm(sc["back"]),
              "effects": sc["effects"], "companion": norm(sc["companion"]), "background": ang.scene["background"]}
-    wr.write("scene", f"{slug}-scene-signature", card(f"{slug}-scene-signature", "scene", "scene", f"{hero}_Scene_Signature", "scene-with-companion-human.txt",
+    wr.write("scene", f"{slug}-scene-signature", card(f"{slug}-scene-signature", "scene", "scene-with-companion-human.txt",
              comps, name="Signature", note="Complete scene from the A-pose: outfit, wings, element effect, bonded pet and an element realm."))
     ang.extend()
     illustrated = dict(comps, realm="data/art/realms/fantasy.json", background=ang.illustrated_background)
-    wr.write("scene", f"{slug}-scene-signature-illustrated", card(f"{slug}-scene-signature-illustrated", "scene", "scene", f"{hero}_Scene_Signature_Illustrated", "scene-with-companion-human.txt",
+    wr.write("scene", f"{slug}-scene-signature-illustrated", card(f"{slug}-scene-signature-illustrated", "scene", "scene-with-companion-human.txt",
              illustrated, name="Signature (illustrated)", note="The Signature scene again in the illustrated high-fantasy realm (realms/fantasy), to compare with the cinematic realm Angel Primes uses by default (_settings/studio.json realmByGroup)."))
     print(f"{slug}: made {wr.made} cards, {wr.skipped} already existed")
 
@@ -159,8 +128,7 @@ def build_character(slug):
     sex = "female" if "bust" in load(ident)["art"]["physique"] else "male"
     division = pathlib.PurePosixPath(ident).parts[4]
     wr = Writer(ART / "_sets" / GROUP / division / slug, GROUP)
-    out = lambda folder, name: f"prompts/{GROUP}/{division}/{kit['hero']}/{folder}/{name}.txt"
-    library.Angel(slug, kit, ident, sex, division, wr, out).character()
+    library.Angel(slug, kit, ident, sex, division, wr).character()
     print(f"{slug}: made {wr.made} character cards, {wr.skipped} already existed")
 
 
@@ -183,8 +151,7 @@ def main():
             sex = "female" if "bust" in load(ident)["art"]["physique"] else "male"
             division = pathlib.PurePosixPath(ident).parts[4]
             wr = Writer(ART / "_sets" / GROUP / division / slug, GROUP)
-            out = lambda folder, name, d=division, h=kit["hero"]: f"prompts/{GROUP}/{d}/{h}/{folder}/{name}.txt"
-            library.Angel(slug, kit, ident, sex, division, wr, out).realm_series()
+            library.Angel(slug, kit, ident, sex, division, wr).realm_series()
             print(f"{slug}: made {wr.made} realm cards, {wr.skipped} already existed")
         return
     if args.character:

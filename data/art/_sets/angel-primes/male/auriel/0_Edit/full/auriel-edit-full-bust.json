@@ -4,7 +4,6 @@
   "stage": "edit",
   "heroArt": "data/art/heroes/angel-primes/male/auriel.json",
   "template": "data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt",
-  "output": "prompts/angel-primes/male/Auriel/0_Edit/full/Auriel_Edit_Full_Bust.txt",
   "denoise": "~1.0",
   "edit_name": "Full Bust",
   "components": {

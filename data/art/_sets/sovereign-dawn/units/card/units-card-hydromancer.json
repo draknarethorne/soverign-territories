@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "units",
   "cardId": "UNIT_HYDROMANCER",
-  "output": "prompts/sovereign-dawn/Units/card/Units_Card_Hydromancer.txt",
   "notes": "Mechanical card art for UNIT_HYDROMANCER (SD-183); prompt built from the card's name, element and lore."
 }

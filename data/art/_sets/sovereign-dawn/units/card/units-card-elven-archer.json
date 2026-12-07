@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "units",
   "cardId": "UNIT_ELVEN_ARCHER",
-  "output": "prompts/sovereign-dawn/Units/card/Units_Card_ElvenArcher.txt",
   "notes": "Mechanical card art for UNIT_ELVEN_ARCHER (SD-059); prompt built from the card's name, element and lore."
 }

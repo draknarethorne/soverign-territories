@@ -6,7 +6,6 @@
   "stage": "alpha",
   "heroArt": "data/art/heroes/sovereign-females/female.json",
   "template": "data/art/_templates/heroes/1_Alpha/alpha-reference-human.txt",
-  "output": "prompts/sovereign-females/Female/1_Alpha/4_Outfits/dresses/Female_Alpha_4_Outfits_Halter_Source_Fabric_And_Colors_Crouch.txt",
   "denoise": "~1.0",
   "edit_name": "Studio crouch",
   "keyDetails": [

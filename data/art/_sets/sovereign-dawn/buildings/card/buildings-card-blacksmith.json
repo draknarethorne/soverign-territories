@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "buildings",
   "cardId": "BUILDING_BLACKSMITH",
-  "output": "prompts/sovereign-dawn/Buildings/card/Buildings_Card_Blacksmith.txt",
   "notes": "Mechanical card art for BUILDING_BLACKSMITH (SD-107); prompt built from the card's name, element and lore."
 }

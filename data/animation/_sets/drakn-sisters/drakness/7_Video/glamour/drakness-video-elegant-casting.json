@@ -4,8 +4,7 @@
   "name": "CastingFlourish",
   "heroArt": "data/art/heroes/drakn-sisters/drakness-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/drakness/5_Scenes/glamour/drakness-scene-elegant-casting.json",
-    "image": "Drakness_Qwen_Scene_ElegantCasting_00001_.png"
+    "artCard": "data/art/_sets/drakn-sisters/drakness/5_Scenes/glamour/drakness-scene-elegant-casting.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

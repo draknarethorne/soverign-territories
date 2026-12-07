@@ -4,8 +4,7 @@
   "name": "ThanksgivingMotion",
   "heroArt": "data/art/heroes/angel-primes/male/vexiel.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/vexiel/5_Scenes/themes/vexiel-scene-thanksgiving.json",
-    "image": "Vexiel_Qwen_Scene_Thanksgiving_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/male/vexiel/5_Scenes/themes/vexiel-scene-thanksgiving.json"
   },
   "look": "data/animation/looks/card-art.json",
   "world": "The setting is alive around {{him}}: light shifts through the air and {{her}} hair and clothing move with every gesture.",

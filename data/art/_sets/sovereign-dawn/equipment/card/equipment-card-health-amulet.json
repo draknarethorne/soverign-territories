@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "equipment",
   "cardId": "EQUIPMENT_HEALTH_AMULET",
-  "output": "prompts/sovereign-dawn/Equipment/card/Equipment_Card_HealthAmulet.txt",
   "notes": "Mechanical card art for EQUIPMENT_HEALTH_AMULET (SD-134); prompt built from the card's name, element and lore."
 }

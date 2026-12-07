@@ -4,8 +4,7 @@
   "name": "CastingFlourish",
   "heroArt": "data/art/heroes/angel-primes/female/angelica.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/angelica/5_Scenes/glamour/angelica-scene-elegant-casting.json",
-    "image": "Angelica_Qwen_Scene_ElegantCasting_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/female/angelica/5_Scenes/glamour/angelica-scene-elegant-casting.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

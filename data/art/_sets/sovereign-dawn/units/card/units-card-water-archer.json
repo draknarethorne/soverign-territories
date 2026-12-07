@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "units",
   "cardId": "UNIT_WATER_ARCHER",
-  "output": "prompts/sovereign-dawn/Units/card/Units_Card_WaterArcher.txt",
   "notes": "Mechanical card art for UNIT_WATER_ARCHER (SD-176); prompt built from the card's name, element and lore."
 }

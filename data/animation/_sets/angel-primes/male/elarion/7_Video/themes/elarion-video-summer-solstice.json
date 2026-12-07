@@ -4,8 +4,7 @@
   "name": "SummerSolsticeMotion",
   "heroArt": "data/art/heroes/angel-primes/male/elarion.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/elarion/5_Scenes/themes/elarion-scene-summer-solstice.json",
-    "image": "Elarion_Qwen_Scene_SummerSolstice_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/male/elarion/5_Scenes/themes/elarion-scene-summer-solstice.json"
   },
   "look": "data/animation/looks/card-art.json",
   "world": "The setting is alive around {{him}}: light shifts through the air and {{her}} hair and clothing move with every gesture.",

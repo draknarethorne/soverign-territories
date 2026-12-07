@@ -4,8 +4,7 @@
   "name": "KissTossLaugh",
   "heroArt": "data/art/heroes/angel-primes/female/angelica.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/angelica/5_Scenes/glamour/angelica-scene-glamour.json",
-    "image": "Angelica_Qwen_Scene_Glamour_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/female/angelica/5_Scenes/glamour/angelica-scene-glamour.json"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "actions": [

@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "tactics",
   "cardId": "TACTIC_FLAME_SHIELD",
-  "output": "prompts/sovereign-dawn/Tactics/card/Tactics_Card_FlameShield.txt",
   "notes": "Mechanical card art for TACTIC_FLAME_SHIELD (SD-079); prompt built from the card's name, element and lore."
 }

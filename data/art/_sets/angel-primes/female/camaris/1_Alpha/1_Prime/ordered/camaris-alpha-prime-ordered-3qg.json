@@ -6,7 +6,6 @@
   "stage": "alpha",
   "heroArt": "data/art/heroes/angel-primes/female/camaris.json",
   "template": "data/art/_templates/heroes/1_Alpha/alpha-reference-human.txt",
-  "output": "prompts/angel-primes/female/Camaris/1_Alpha/1_Prime/ordered/Camaris_Alpha_1_Prime_Ordered_3QG.txt",
   "denoise": "~1.0",
   "edit_name": "Studio grounded three-quarter",
   "eye_neg": "changed eye color",

@@ -1,5 +1,5 @@
 === Alpha Female · Video: HeroShot (group: Video) — MiniMax H3 image-to-video ===
-Source image: Female_Qwen_Scene_Genre_WildWest_00001_.png
+Source image: (choose the image to animate)
 Format: reel
 Length: 5
 

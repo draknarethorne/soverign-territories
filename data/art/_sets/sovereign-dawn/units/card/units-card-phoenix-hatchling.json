@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "units",
   "cardId": "UNIT_PHOENIX_HATCHLING",
-  "output": "prompts/sovereign-dawn/Units/card/Units_Card_PhoenixHatchling.txt",
   "notes": "Mechanical card art for UNIT_PHOENIX_HATCHLING (SD-066); prompt built from the card's name, element and lore."
 }

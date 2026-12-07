@@ -432,7 +432,7 @@ The core library is the D&D mass every theme and hero draws on; themes sit on to
 | `wardrobe/props/` | 28 pieces (instruments, holy symbols, orbs, reagent kits, lanterns, banners, books ...) | grow with scenes |
 | `races/` | 8 race pieces (`races/<race>/race.json`: human, high, wood and dark elf, orc, dwarf, celestial, barbarian) plus human hair (46) | not yet wired into the templates; planned `{{RACE}}` slot in the Figure line for bound heroes and non-human units; per-race hair when needed |
 | creatures | 10 elder dragons, hoards and lairs | pets are covered by card art (below); summoned beasts and elementals as `creatures/<kind>/` when a card needs hand-directed art |
-| card art (units, pets, buildings, tactics, equipment, workers) | all 174 gameplay cards, mechanical: `cards/sovereign-dawn.json` (style, element palette and effect, category framing) plus `scaffold_card_art.py`; prompts in `prompts/sovereign-dawn/<Category>/card/` | prompts use only each card's name, element and lore, so they are first drafts; give a card hand-directed art by adding a richer identity and template for that category |
+| card art (units, pets, buildings, tactics, equipment, workers) | all 174 gameplay cards, mechanical: `cards/sovereign-dawn.json` (style, element palette and effect, category framing); the 174 source cards were scaffolded once (the one-time scaffolder was retired December 7, 2026); prompts in `prompts/sovereign-dawn/<Category>/` | prompts use only each card's name, element and lore, so they are first drafts; give a card hand-directed art by adding a richer identity and template for that category |
 | brand and title | `brand/sovereign-territories.json`, 16 art cards (key art, plates, title, logo, icons) and 2 videos | render and review |
 | theme gear for bounds and dragons | theme pieces read as female sister outfits | a theme pack also needs male pieces for the bound heroes (tagged `male`) and a `dragons/` folder (barding, horn caps, banners, theme lairs) so one theme can serve 10 sisters, 10 bounds and 10 dragons; not started |
 
@@ -477,7 +477,7 @@ The output folder also starts with the set, so `Draknara/` and `Drakness/` sit u
 dragons) never mixes with them.
 
 A folder only exists to group related cards; one-card groups stay flat. Workflow file names stay flat; the SaveImage prefix (the output folder) is the prompt's
-folder, so the cards, prompts and render folders stay aligned. `tools/workflows/organize_outputs.py` sorts images rendered earlier into the same folders (preview first, then `--apply`).
+folder, so the cards, prompts and render folders stay aligned.
 
 ## Angel Primes: the clean test bed
 
@@ -587,10 +587,9 @@ waist and hips unless a card opts out with `components.body_contour: "off"` or n
 
 ## Where rendered images live (convention)
 
-The prompt file path is the identity of an image. A rendered PNG sits at the same path under `assets/art/` with the
-extension changed: `prompts/drakn-sisters/Drakniya/5_Scenes/themes/Drakniya_Scene_Thanksgiving.txt` becomes
-`assets/art/drakn-sisters/Drakniya/5_Scenes/themes/Drakniya_Scene_Thanksgiving.png`. Because the card's `output` field already
-defines the prompt path, the image path is derived, not stored twice; a tool (or the validator, later) can check that
+The source card's path is the identity of an image. Its folder and file name decide the prompt, the workflow and the
+render prefix (`tools/generators/source_naming.py`), and a final PNG is filed under `assets/art/` along that render prefix,
+so the image path is derived, not stored; a tool (or the validator, later) can check that
 it exists, and Unity import can mirror the folder. Large binaries should use Git LFS or external storage. Still to
 decide (STATUS C1): how the gameplay card's `portraitAsset` / `fullArtAsset` fields point at these.
 **Finals (Oct 9, 2026):** the render of every workflow you save as a final (`zz_Final`, see [workflows/README.md](../../workflows/README.md#candidates-and-finals-zz_candidates-zz_final)) is copied here automatically, from any stage, as
@@ -892,7 +891,7 @@ dict of named slots, each pointing at its own small piece file — armor, clothi
 single content field (by convention `description`) becomes the token named after its *slot*
 (`components.jewelry` → `{{JEWELRY}}`), not the piece's own field name — that's what lets the same
 piece fill the same slot in many different outfits. `tools/generators/gen_prompt.py` resolves
-everything, fills `{{TOKENS}}`, and writes the result to `output` under `prompts/`. The generator
+everything, fills `{{TOKENS}}`, and writes the result to the prompt the card's own path names under `prompts/`. The generator
 itself has **zero hardcoded paths** — every path is a string field on the card JSON, so
 moving/renaming folders only ever means updating path strings, never generator logic.
 
@@ -1573,6 +1572,6 @@ Schemas, per file class: gameplay cards → `codex-schema.json`; and in `data/ar
 `dragon-identity`, `art-piece` (required fields vary by `kind`), `art-card` (the `_sets/` recipes). Plus the rules JSON
 Schema can't express: the card↔art link is bidirectional; every path a card references exists (the generator treats a
 non-existent `.json` path as *literal prompt text*, so a typo would otherwise silently leak a file path into a prompt);
-generated `output` paths are unique; `cardId`/`collectionNumber` are unique. `test_validate_data.py` mutation-tests all
+no two sources name the same prompt (and cards carry no `output`); `cardId`/`collectionNumber` are unique. `test_validate_data.py` mutation-tests all
 of this so the gate cannot silently go dead. Areas with no fitting schema yet are listed as PENDING in its coverage
 report. Current status and backlog: [`docs/STATUS.md`](../../docs/STATUS.md).

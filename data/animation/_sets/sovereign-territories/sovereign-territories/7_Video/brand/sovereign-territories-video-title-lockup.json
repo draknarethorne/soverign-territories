@@ -4,8 +4,7 @@
   "name": "TitleIgnites",
   "heroArt": "data/art/brand/sovereign-territories.json",
   "source": {
-    "artCard": "data/art/_sets/sovereign-territories/sovereign-territories/brand/title/sovereign-territories-brand-title-lockup.json",
-    "image": "SovereignTerritories_Qwen_Brand_TitleLockup_00001_.png"
+    "artCard": "data/art/_sets/sovereign-territories/sovereign-territories/brand/title/sovereign-territories-brand-title-lockup.json"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "Static camera; the framing stays fixed on the title lettering.",

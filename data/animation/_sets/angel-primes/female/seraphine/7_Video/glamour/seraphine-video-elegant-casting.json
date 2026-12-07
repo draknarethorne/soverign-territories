@@ -4,8 +4,7 @@
   "name": "CastingFlourish",
   "heroArt": "data/art/heroes/angel-primes/female/seraphine.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/seraphine/5_Scenes/glamour/seraphine-scene-elegant-casting.json",
-    "image": "Seraphine_Qwen_Scene_ElegantCasting_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/female/seraphine/5_Scenes/glamour/seraphine-scene-elegant-casting.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

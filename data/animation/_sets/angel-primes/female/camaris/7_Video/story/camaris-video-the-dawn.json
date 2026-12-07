@@ -4,8 +4,7 @@
   "name": "Rising",
   "heroArt": "data/art/heroes/angel-primes/female/camaris.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/camaris/5_Scenes/story/camaris-scene-the-dawn.json",
-    "image": "Camaris_Qwen_Scene_TheDawn_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/female/camaris/5_Scenes/story/camaris-scene-the-dawn.json"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/orbit-reveal.json",

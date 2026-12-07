@@ -4,7 +4,6 @@
   "stage": "edit",
   "heroArt": "data/art/heroes/angel-primes/female/nyxene.json",
   "template": "data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt",
-  "output": "prompts/angel-primes/female/Nyxene/0_Edit/full/Nyxene_Edit_Full_Custom.txt",
   "denoise": "~1.0",
   "edit_name": "Full Custom",
   "components": {

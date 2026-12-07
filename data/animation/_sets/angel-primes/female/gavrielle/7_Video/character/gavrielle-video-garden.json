@@ -4,8 +4,7 @@
   "name": "GardenMotion",
   "heroArt": "data/art/heroes/angel-primes/female/gavrielle.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/gavrielle/5_Scenes/character/gavrielle-scene-garden.json",
-    "image": "Gavrielle_Qwen_Scene_Garden_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/female/gavrielle/5_Scenes/character/gavrielle-scene-garden.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

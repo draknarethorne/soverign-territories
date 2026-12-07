@@ -350,15 +350,10 @@ Variety comes from the **seed**, not from vague words:
 
 ## Adding a new hairstyle / motion pose
 
-1. Add an entry to `tools/generators/scaffold_hair_motion.py` (preferred for anything following an
-   existing family's pattern, though its output paths predate the `_sets`/`races` reorg and may
-   need a quick check before trusting it), or hand-author the component + assembly card JSON
-   directly for a one-off.
-2. Run the script — it writes the component (`data/art/races/human/cosmetics/hair|motion/<family>/
-   <slug>.json`) and the Drakness assembly card (`data/art/_sets/drakn-sisters/drakness/<stage>/
-   <family>/<slug>.json`). It's idempotent: re-running overwrites existing entries with identical
-   content and only adds new ones.
-3. Generate: `bin\prompts.cmd <card.json>`, or loop over
+1. Hand-author the component (`data/art/races/human/cosmetics/hair|motion/<family>/<slug>.json`)
+   and the assembly card under `data/art/_sets/<group>/<hero>/<stage>/<family>/`, named
+   `<hero>-<words>.json`; the card's path names its prompt and workflows.
+2. Generate: `bin\prompts.cmd <card.json>`, or loop over
    `data/art/_sets/drakn-sisters/drakness/<stage>/**/*.json` to regenerate everything for that stage.
 4. Validate before committing: no `{{UNRESOLVED}}` tokens, no stray `", ,"`, all JSON still valid,
    and X_Pose/X_Head (hand-authored, not script-managed) still generate cleanly.

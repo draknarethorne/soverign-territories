@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "units",
   "cardId": "UNIT_EARTH_LANCER",
-  "output": "prompts/sovereign-dawn/Units/card/Units_Card_EarthLancer.txt",
   "notes": "Mechanical card art for UNIT_EARTH_LANCER (SD-213); prompt built from the card's name, element and lore."
 }

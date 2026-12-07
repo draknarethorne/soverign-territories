@@ -6,6 +6,8 @@ import json
 import pathlib
 
 import art_layout
+import reference_prompt_bindings
+import source_naming
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 GROUPS = ("sovereign-females", "angel-primes", "drakn-sisters")
@@ -136,12 +138,6 @@ def make_card(root, group, anchor_path, anchor, sex, family, variant):
     card["heroArt"] = anchor["heroArt"]
     suffix = "-" + variant if variant else ""
     card["artId"] = f"{slug}-edit-{family}{suffix}"
-    hero = pathlib.PurePosixPath(anchor["output"]).stem.split("_Edit_", 1)[0]
-    stem = f"{hero}_Edit_{family.capitalize()}"
-    if variant:
-        stem += "_" + "_".join(part.capitalize() for part in variant.split("-"))
-    output_dir = pathlib.PurePosixPath(anchor["output"]).parent.parent / family
-    card["output"] = str(output_dir / (stem + ".txt"))
     card["edit_name"] = family.capitalize() + (" " + variant.replace("-", " ").title() if variant else "")
     card["notes"] = SCAFFOLD_NOTE
     components = card["components"]
@@ -267,15 +263,10 @@ def alignment_plan(root, groups):
 
 def plan(root, groups):
     proposed = []
-    outputs = {}
-    for path in (root / "data/art/_sets").rglob("*.json"):
-        if "_archive" not in path.parts:
-            card = load(path)
-            output = card.get("output")
-            if output:
-                if output in outputs:
-                    raise ValueError(f"Duplicate existing output: {output}")
-                outputs[output] = path
+    # a new source must not take the prompt name of an existing source or of a hand-made reference prompt
+    prompts = {name.prompt.casefold() for name in source_naming.scan(root, ("art",)).values()}
+    prompts |= {pathlib.PurePosixPath(path).stem.casefold() for path in
+                (*reference_prompt_bindings.SHARED_PROMPTS.values(), *reference_prompt_bindings.RETAINED_PROMPTS)}
     for group, anchor_path, anchor, sex in character_sources(root, groups):
         slug = anchor["artId"][:-len("-edit-background")]
         base = anchor_path.parent.parent
@@ -289,10 +280,11 @@ def plan(root, groups):
                 if existing.get("artId") != target.stem or existing.get("heroArt") != anchor["heroArt"]:
                     raise ValueError(f"Existing assembly conflicts with character: {target}")
                 continue
+            prompt = source_naming.parse(target).prompt
+            if prompt.casefold() in prompts:
+                raise ValueError(f"Prompt name already exists: {prompt}")
+            prompts.add(prompt.casefold())
             card = make_card(root, group, anchor_path, anchor, sex, family, variant)
-            if card["output"] in outputs or (root / card["output"]).exists():
-                raise ValueError(f"Output already exists: {card['output']}")
-            outputs[card["output"]] = target
             proposed.append((target, card))
     policies = []
     for family in FAMILIES:

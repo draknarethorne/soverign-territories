@@ -4,8 +4,7 @@
   "name": "Rising",
   "heroArt": "data/art/heroes/angel-primes/male/urael.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/urael/5_Scenes/story/urael-scene-the-dawn.json",
-    "image": "Urael_Qwen_Scene_TheDawn_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/male/urael/5_Scenes/story/urael-scene-the-dawn.json"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/orbit-reveal.json",

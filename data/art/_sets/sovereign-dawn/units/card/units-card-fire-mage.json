@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "units",
   "cardId": "UNIT_FIRE_MAGE",
-  "output": "prompts/sovereign-dawn/Units/card/Units_Card_FireMage.txt",
   "notes": "Mechanical card art for UNIT_FIRE_MAGE (SD-158); prompt built from the card's name, element and lore."
 }

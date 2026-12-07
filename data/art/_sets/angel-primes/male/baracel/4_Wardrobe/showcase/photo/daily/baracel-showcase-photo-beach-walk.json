@@ -16,6 +16,5 @@
   },
   "template": "data/art/_templates/heroes/4_Wardrobe/showcase-photo-male-human.txt",
   "denoise": "~0.6-0.8",
-  "output": "prompts/angel-primes/male/Baracel/4_Wardrobe/showcase/photo/daily/Baracel_Showcase_Photo_BeachWalk.txt",
   "notes": "REAL-WORLD SHOWCASE (male): a lifestyle photo from the A-pose in a library outfit."
 }

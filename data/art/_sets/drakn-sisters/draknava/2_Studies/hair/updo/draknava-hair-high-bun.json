@@ -5,6 +5,5 @@
   "heroArt": "data/art/heroes/drakn-sisters/draknava-thorne.json",
   "component": "data/art/races/human/cosmetics/hair/updo/high-bun.json",
   "template": "data/art/_templates/heroes/2_Studies/hair-human.txt",
-  "output": "prompts/drakn-sisters/Draknava/2_Studies/hair/updo/Draknava_Hair_Updo_HighBun.txt",
   "denoise": "~0.4-0.6"
 }

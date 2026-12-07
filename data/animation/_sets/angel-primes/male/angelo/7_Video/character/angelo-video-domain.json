@@ -4,8 +4,7 @@
   "name": "DomainMotion",
   "heroArt": "data/art/heroes/angel-primes/male/angelo.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/angelo/5_Scenes/character/angelo-scene-domain.json",
-    "image": "Angelo_Qwen_Scene_Domain_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/male/angelo/5_Scenes/character/angelo-scene-domain.json"
   },
   "look": "data/animation/looks/card-art.json",
   "world": "The setting is alive around {{him}}: light shifts through the air and {{her}} hair and clothing move with every gesture.",

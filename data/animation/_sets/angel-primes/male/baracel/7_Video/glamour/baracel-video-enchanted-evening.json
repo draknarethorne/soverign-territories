@@ -4,8 +4,7 @@
   "name": "EveningSway",
   "heroArt": "data/art/heroes/angel-primes/male/baracel.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/baracel/5_Scenes/glamour/baracel-scene-enchanted-evening.json",
-    "image": "Baracel_Qwen_Scene_EnchantedEvening_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/male/baracel/5_Scenes/glamour/baracel-scene-enchanted-evening.json"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

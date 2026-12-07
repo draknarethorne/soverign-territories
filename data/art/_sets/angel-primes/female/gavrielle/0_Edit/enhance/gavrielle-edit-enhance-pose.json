@@ -4,7 +4,6 @@
   "stage": "edit",
   "heroArt": "data/art/heroes/angel-primes/female/gavrielle.json",
   "template": "data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt",
-  "output": "prompts/angel-primes/female/Gavrielle/0_Edit/enhance/Gavrielle_Edit_Enhance_Pose.txt",
   "denoise": "~1.0",
   "edit_name": "Enhance Pose",
   "components": {

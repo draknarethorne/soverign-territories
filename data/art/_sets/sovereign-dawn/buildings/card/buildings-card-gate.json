@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "buildings",
   "cardId": "BUILDING_GATE",
-  "output": "prompts/sovereign-dawn/Buildings/card/Buildings_Card_Gate.txt",
   "notes": "Mechanical card art for BUILDING_GATE (SD-111); prompt built from the card's name, element and lore."
 }

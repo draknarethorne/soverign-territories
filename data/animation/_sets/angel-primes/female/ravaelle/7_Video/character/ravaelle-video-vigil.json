@@ -4,8 +4,7 @@
   "name": "VigilMotion",
   "heroArt": "data/art/heroes/angel-primes/female/ravaelle.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/ravaelle/5_Scenes/character/ravaelle-scene-vigil.json",
-    "image": "Ravaelle_Qwen_Scene_Vigil_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/female/ravaelle/5_Scenes/character/ravaelle-scene-vigil.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

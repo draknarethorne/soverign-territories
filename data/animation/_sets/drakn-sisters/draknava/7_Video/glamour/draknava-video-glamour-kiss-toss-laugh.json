@@ -4,8 +4,7 @@
   "name": "KissTossLaugh",
   "heroArt": "data/art/heroes/drakn-sisters/draknava-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/draknava/5_Scenes/glamour/draknava-scene-glamour.json",
-    "image": "Draknava_Qwen_Scene_Glamour_00001_.png"
+    "artCard": "data/art/_sets/drakn-sisters/draknava/5_Scenes/glamour/draknava-scene-glamour.json"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "actions": [

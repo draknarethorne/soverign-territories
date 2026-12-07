@@ -8,6 +8,5 @@
   "components": {
     "underlayer": "data/art/wardrobe/swimwear/bikini/sarong-and-bikini.json"
   },
-  "output": "prompts/drakn-sisters/Drakneta/3_Layers/bikini/Drakneta_Layer_SarongAndBikini.txt",
   "notes": "WARDROBE TEST. Same hero, only the pose piece differs (data/art/wardrobe/swimwear/bikini/sarong-and-bikini.json)."
 }

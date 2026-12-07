@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "units",
   "cardId": "UNIT_EMBER_WIZARD",
-  "output": "prompts/sovereign-dawn/Units/card/Units_Card_EmberWizard.txt",
   "notes": "Mechanical card art for UNIT_EMBER_WIZARD (SD-161); prompt built from the card's name, element and lore."
 }

@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "pets",
   "cardId": "UNIT_GRYPHON",
-  "output": "prompts/sovereign-dawn/Pets/card/Pets_Card_Gryphon.txt",
   "notes": "Mechanical card art for UNIT_GRYPHON (SD-038); prompt built from the card's name, element and lore."
 }

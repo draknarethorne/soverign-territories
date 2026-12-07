@@ -4,8 +4,7 @@
   "name": "HomelandMotion",
   "heroArt": "data/art/heroes/drakn-sisters/drakneta-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/drakneta/5_Scenes/realm/drakneta-scene-homeland.json",
-    "image": "Drakneta_Qwen_Scene_Homeland_00001_.png"
+    "artCard": "data/art/_sets/drakn-sisters/drakneta/5_Scenes/realm/drakneta-scene-homeland.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

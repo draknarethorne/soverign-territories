@@ -101,8 +101,7 @@ and adds the magic the still left out:
   "name": "Awakening",
   "heroArt": "data/art/heroes/drakn-sisters/drakness-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/drakness/5_Scenes/glamour/drakness-scene-staged-enchanted-evening.json",
-    "image": "Drakness_FireRed_Scene_Staged_EnchantedEvening_00001_.png"
+    "artCard": "data/art/_sets/drakn-sisters/drakness/5_Scenes/glamour/drakness-scene-staged-enchanted-evening.json"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "audio": "a low, rising shimmer, a soft swell of energy, then a gentle chime; no speech",
@@ -118,8 +117,8 @@ and adds the magic the still left out:
 ```
 
 - **`source.artCard`** points at the art card the image came from. The generator reads it and writes the short "Scene:"
-  summary (outfit, setting, companion) from what we asked for, so you never retype it. **`source.image`** is only the file the
-  workflow opens first.
+  summary (outfit, setting, companion) from what we asked for, so you never retype it. The card never names the image to
+  animate: you choose it in the workflow, and the prompt says so. The validator rejects `source.image`.
 - **Where the card sits names everything.** File it beside the art it animates: the same hero folder, then `7_Video/` and the
   art's `5_Scenes` family (`poses` for an Alpha pose), named `<slug>-video-<the art card's name>`. The prompt follows that folder and name:
   `prompts/drakn-sisters/Drakness/7_Video/glamour/Drakness_Video_StagedEnchantedEvening.txt`, and the workflow saves its video in a
@@ -175,7 +174,7 @@ When there is no art card (a photo, an image from elsewhere), describe the first
   "kind": "animation",
   "name": "RooftopWave",
   "heroArt": "data/art/heroes/drakn-sisters/drakness-thorne.json",
-  "source": { "describe": "{{HERO}} on a rooftop at sunset in a long black coat, hair blowing in the wind", "image": "rooftop_photo.png" },
+  "source": { "describe": "{{HERO}} on a rooftop at sunset in a long black coat, hair blowing in the wind" },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "template": "data/animation/_templates/video-minimax.txt",
   "actions": [ "{{She}} turns toward the camera and lifts a hand in a slow wave.", { "motion": "data/animation/motions/candid/hair-toss.json" } ]
@@ -241,5 +240,5 @@ Check the generated timeline reads in the order you want, that each action ends 
 
 - [ ] `bin\validate.cmd` passes (it checks every file the card names and every transition).
 - [ ] `bin\videoprompts.cmd` ran and you read the generated prompt.
-- [ ] `source.image` exists in the ComfyUI `input` folder.
+- [ ] The image you will animate is in the ComfyUI `input` folder.
 - [ ] Workflows refreshed with `bin\animate.cmd` and committed; generated workflows are tracked in git.

@@ -4,8 +4,7 @@
   "name": "CandidMoment",
   "heroArt": "data/art/heroes/drakn-sisters/drakneta-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/drakneta/5_Scenes/backstage/drakneta-scene-backstage-makeup-chair.json",
-    "image": "Drakneta_Qwen_Scene_Backstage_MakeupChair_00001_.png"
+    "artCard": "data/art/_sets/drakn-sisters/drakneta/5_Scenes/backstage/drakneta-scene-backstage-makeup-chair.json"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

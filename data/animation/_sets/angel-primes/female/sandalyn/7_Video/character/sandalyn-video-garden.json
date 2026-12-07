@@ -4,8 +4,7 @@
   "name": "GardenMotion",
   "heroArt": "data/art/heroes/angel-primes/female/sandalyn.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/sandalyn/5_Scenes/character/sandalyn-scene-garden.json",
-    "image": "Sandalyn_Qwen_Scene_Garden_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/female/sandalyn/5_Scenes/character/sandalyn-scene-garden.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

@@ -4,7 +4,6 @@
   "stage": "clothing",
   "heroArt": "data/art/heroes/angel-primes/female/nyxene.json",
   "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
-  "output": "prompts/angel-primes/female/Nyxene/4_Wardrobe/clothing/dresses/Nyxene_Clothing_FlowingSundress.txt",
   "denoise": "~0.5-0.7",
   "name": "Flowing Sundress",
   "aesthetic": "a clean studio presentation of flowing sundress",

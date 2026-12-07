@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "workers",
   "cardId": "WORKER_HUNTER",
-  "output": "prompts/sovereign-dawn/Workers/card/Workers_Card_Hunter.txt",
   "notes": "Mechanical card art for WORKER_HUNTER (SD-138); prompt built from the card's name, element and lore."
 }

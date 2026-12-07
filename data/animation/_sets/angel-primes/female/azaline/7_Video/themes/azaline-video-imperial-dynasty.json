@@ -4,8 +4,7 @@
   "name": "ImperialDynastyMotion",
   "heroArt": "data/art/heroes/angel-primes/female/azaline.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/azaline/5_Scenes/themes/azaline-scene-imperial-dynasty.json",
-    "image": "Azaline_Qwen_Scene_ImperialDynasty_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/female/azaline/5_Scenes/themes/azaline-scene-imperial-dynasty.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

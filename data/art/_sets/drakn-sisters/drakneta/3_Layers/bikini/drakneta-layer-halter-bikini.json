@@ -4,7 +4,6 @@
   "stage": "pose",
   "heroArt": "data/art/heroes/drakn-sisters/drakneta-thorne.json",
   "template": "data/art/_templates/heroes/1_Alpha/pose-female-human.txt",
-  "output": "prompts/drakn-sisters/Drakneta/3_Layers/bikini/Drakneta_Layer_HalterBikini.txt",
   "denoise": "~1.0",
   "components": {
     "underlayer": "data/art/wardrobe/swimwear/bikini/halter-bikini.json"

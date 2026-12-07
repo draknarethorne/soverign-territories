@@ -8,6 +8,5 @@
   "components": {
     "underlayer": "data/art/wardrobe/swimwear/lingerie/silk-slip-set.json"
   },
-  "output": "prompts/drakn-sisters/Draknira/3_Layers/lingerie/Draknira_Layer_SilkSlipSet.txt",
   "notes": "WARDROBE TEST. Same hero, only the pose piece differs (data/art/wardrobe/swimwear/lingerie/silk-slip-set.json)."
 }

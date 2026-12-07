@@ -11,7 +11,6 @@
     "outputRoot": "B:/Comfy-Desktop/ComfyUI-Outputs",
     "outputFolders": {"drakn-sisters": "Sovereign Territories", "drakn-bound": "Sovereign Territories", "elder-dragons": "Sovereign Territories", "sovereign-territories": "Sovereign Territories", "angel-primes": "Angel Primes", "sovereign-females": "Sovereign Females", "sovereign-males": "Sovereign Males", "sovereign-dawn": "Sovereign Dawn Series"}
   },
-  "isolatedOutputGroups": ["sovereign-females", "sovereign-males"],
   "storageRoots": {
     "backup": "_backup",
     "generation": "_generation",

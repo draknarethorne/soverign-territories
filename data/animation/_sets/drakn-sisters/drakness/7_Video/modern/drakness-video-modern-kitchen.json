@@ -4,8 +4,7 @@
   "name": "CandidMoment",
   "heroArt": "data/art/heroes/drakn-sisters/drakness-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/drakness/5_Scenes/modern/drakness-scene-modern-kitchen.json",
-    "image": "Drakness_Qwen_Scene_Modern_Kitchen_00001_.png"
+    "artCard": "data/art/_sets/drakn-sisters/drakness/5_Scenes/modern/drakness-scene-modern-kitchen.json"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

@@ -255,6 +255,8 @@ def check_art_cards(report):
         lead = 3 if division else 2  # folders before the phase folders: <group>/[<division>/]<slug>
         if art_layout.divisions(group) and division is None:
             report.error(where, f"group {group} files its cards below a division folder ({', '.join(art_layout.divisions(group))}), see _settings/groups.json")
+        if "output" in d:
+            report.error(where, "art cards have no 'output': the folder and file name decide the prompt")
         for key in ("heroArt", "template"):
             if key in d and not (ROOT / d[key]).exists():
                 report.error(where, f"{key} {d[key]} does not exist")
@@ -298,7 +300,7 @@ def check_art_cards(report):
         # The card file's folders are its phase and family, both decided by the card (tools/generators/art_layout.py);
         # the path then names its prompt, workflows and render prefix (tools/generators/source_naming.py).
         want = art_layout.card_dirs(d, group, ROOT)
-        if list(set_parts[lead:-1]) != want:
+        if want is not None and list(set_parts[lead:-1]) != want:
             report.error(where, f"card file must sit in {'/'.join(want) or '(slug root)'}/ (the phase and family come from the card, see tools/generators/art_layout.py)")
         folder = stages["cardStageToFolder"].get(d["stage"], d["stage"])
         if folder not in known_folders:
@@ -426,6 +428,8 @@ def check_animation_cards(report):
             report.error(where, f"animId must equal the file name ({f.stem})")
         if "output" in d:
             report.error(where, "animation cards have no 'output': the folder and file name decide the prompt")
+        if "image" in d.get("source", {}):
+            report.error(where, "animation cards have no 'source.image': the image to animate is chosen in the workflow")
         group, division, slug, dirs, _file = art_layout.split_under(f.relative_to(ROOT / "data/animation/_sets").parts)
         if dirs[:1] != ["7_Video"] or not f.stem.startswith(slug + "-video-"):
             report.error(where, f"animation card must sit at <slug>/7_Video/<family>/{slug}-video-<name>.json")

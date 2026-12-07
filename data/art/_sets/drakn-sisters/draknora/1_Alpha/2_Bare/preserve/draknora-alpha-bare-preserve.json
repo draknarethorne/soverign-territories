@@ -4,7 +4,6 @@
   "stage": "alpha",
   "heroArt": "data/art/heroes/drakn-sisters/draknora-thorne.json",
   "template": "data/art/_templates/heroes/1_Alpha/bare-preserve-prime-human.txt",
-  "output": "prompts/drakn-sisters/Draknora/1_Alpha/2_Bare/preserve/Draknora_Alpha_2_Bare_Preserve.txt",
   "denoise": "~1.0",
   "notes": "A/B comparison variant for Alpha 2 Bare: same Prime input, bare result and individual build as Bare Figure, but omit character-specific positive eye and skin details and preserve the incoming Prime appearance.",
   "components": {

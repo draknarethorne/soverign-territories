@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "units",
   "cardId": "UNIT_OCEAN_DRAGOON",
-  "output": "prompts/sovereign-dawn/Units/card/Units_Card_OceanDragoon.txt",
   "notes": "Mechanical card art for UNIT_OCEAN_DRAGOON (SD-190); prompt built from the card's name, element and lore."
 }

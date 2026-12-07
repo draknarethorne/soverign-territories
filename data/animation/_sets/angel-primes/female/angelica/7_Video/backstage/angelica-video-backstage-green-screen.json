@@ -4,8 +4,7 @@
   "name": "CandidMoment",
   "heroArt": "data/art/heroes/angel-primes/female/angelica.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/angelica/5_Scenes/backstage/angelica-scene-backstage-green-screen.json",
-    "image": "Angelica_Qwen_Scene_Backstage_GreenScreen_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/female/angelica/5_Scenes/backstage/angelica-scene-backstage-green-screen.json"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

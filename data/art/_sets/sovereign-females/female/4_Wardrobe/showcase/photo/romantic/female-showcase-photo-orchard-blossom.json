@@ -14,7 +14,6 @@
   },
   "template": "data/art/_templates/heroes/4_Wardrobe/showcase-photo-human.txt",
   "denoise": "~0.6-0.8",
-  "output": "prompts/sovereign-females/Female/4_Wardrobe/showcase/photo/romantic/Female_Showcase_Photo_OrchardBlossom.txt",
   "notes": "MODEL PORTFOLIO (romantic): a real-world photo to test how the identity holds up in this look; not a character.",
   "overrides": {
     "palette": {

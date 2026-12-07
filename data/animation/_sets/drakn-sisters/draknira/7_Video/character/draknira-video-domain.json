@@ -4,8 +4,7 @@
   "name": "DomainMotion",
   "heroArt": "data/art/heroes/drakn-sisters/draknira-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/draknira/5_Scenes/character/draknira-scene-domain.json",
-    "image": "Draknira_Qwen_Scene_Domain_00001_.png"
+    "artCard": "data/art/_sets/drakn-sisters/draknira/5_Scenes/character/draknira-scene-domain.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

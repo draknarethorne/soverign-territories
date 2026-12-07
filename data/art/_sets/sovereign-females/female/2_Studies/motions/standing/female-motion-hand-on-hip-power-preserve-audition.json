@@ -4,7 +4,6 @@
   "stage": "motion",
   "heroArt": "data/art/heroes/sovereign-females/female.json",
   "template": "data/art/_templates/heroes/2_Studies/motion-preserve-reference-human.txt",
-  "output": "prompts/sovereign-females/Female/2_Studies/motions/standing/Female_Motion_Standing_HandOnHipPower_Preserve_Audition.txt",
   "denoise": "~0.4-0.6",
   "name": "Hand-on-hip preservation audition",
   "component": "data/art/motion/standing/hand-on-hip-power.json",

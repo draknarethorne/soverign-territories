@@ -4,7 +4,6 @@
   "stage": "showcase",
   "heroArt": "data/art/heroes/angel-primes/female/haniya.json",
   "template": "data/art/_templates/heroes/4_Wardrobe/showcase-human.txt",
-  "output": "prompts/angel-primes/female/Haniya/4_Wardrobe/showcase/elemental/Haniya_Showcase_ElementalDance.txt",
   "denoise": "~0.5-0.7",
   "name": "Elemental Dance",
   "components": {

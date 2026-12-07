@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "equipment",
   "cardId": "EQUIPMENT_WOODEN_SHIELD",
-  "output": "prompts/sovereign-dawn/Equipment/card/Equipment_Card_WoodenShield.txt",
   "notes": "Mechanical card art for EQUIPMENT_WOODEN_SHIELD (SD-130); prompt built from the card's name, element and lore."
 }

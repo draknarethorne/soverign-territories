@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "units",
   "cardId": "UNIT_ASH_WARRIOR",
-  "output": "prompts/sovereign-dawn/Units/card/Units_Card_AshWarrior.txt",
   "notes": "Mechanical card art for UNIT_ASH_WARRIOR (SD-052); prompt built from the card's name, element and lore."
 }

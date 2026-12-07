@@ -4,8 +4,7 @@
   "name": "VictoryFeastMotion",
   "heroArt": "data/art/heroes/angel-primes/female/remiah.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/remiah/5_Scenes/themes/remiah-scene-victory-feast.json",
-    "image": "Remiah_Qwen_Scene_VictoryFeast_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/female/remiah/5_Scenes/themes/remiah-scene-victory-feast.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

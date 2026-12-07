@@ -141,7 +141,8 @@ class DeluxeReferenceTests(unittest.TestCase):
         source = ROOT / CARD_DIR / "female-edit-deluxe-seated.json"
         card = json.loads(source.read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as tmp:
-            path = pathlib.Path(tmp) / "card.json"
+            path = pathlib.Path(tmp) / CARD_DIR / source.name
+            path.parent.mkdir(parents=True)
             piece = pathlib.Path(tmp) / "wearing.json"
             piece.write_text(json.dumps({
                 "id": "test-wearing", "kind": "wardrobe", "name": "Test clothing",

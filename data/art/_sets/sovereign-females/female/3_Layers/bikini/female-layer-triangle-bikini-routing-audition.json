@@ -4,7 +4,6 @@
   "stage": "pose",
   "heroArt": "data/art/heroes/sovereign-females/female.json",
   "template": "data/art/_templates/heroes/1_Alpha/pose-female-human.txt",
-  "output": "prompts/sovereign-females/Female/3_Layers/bikini/Female_Layer_TriangleBikini_Routing_Audition.txt",
   "denoise": "~1.0",
   "components": {
     "underlayer": "data/art/wardrobe/swimwear/bikini/triangle-bikini.json"

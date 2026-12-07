@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "units",
   "cardId": "UNIT_WAVE_CONJURER",
-  "output": "prompts/sovereign-dawn/Units/card/Units_Card_WaveConjurer.txt",
   "notes": "Mechanical card art for UNIT_WAVE_CONJURER (SD-187); prompt built from the card's name, element and lore."
 }

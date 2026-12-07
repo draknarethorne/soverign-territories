@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "workers",
   "cardId": "WORKER_FARMER",
-  "output": "prompts/sovereign-dawn/Workers/card/Workers_Card_Farmer.txt",
   "notes": "Mechanical card art for WORKER_FARMER (SD-136); prompt built from the card's name, element and lore."
 }

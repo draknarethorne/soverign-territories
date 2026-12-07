@@ -4,7 +4,6 @@
   "stage": "pose",
   "heroArt": "data/art/heroes/angel-primes/female/gavrielle.json",
   "template": "data/art/_templates/heroes/1_Alpha/pose-female-human.txt",
-  "output": "prompts/angel-primes/female/Gavrielle/3_Layers/bikini/Gavrielle_Layer_TriangleBikini.txt",
   "denoise": "~1.0",
   "components": {
     "underlayer": "data/art/wardrobe/swimwear/bikini/triangle-bikini.json"

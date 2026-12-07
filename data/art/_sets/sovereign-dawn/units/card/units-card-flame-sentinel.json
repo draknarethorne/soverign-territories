@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "units",
   "cardId": "UNIT_FLAME_SENTINEL",
-  "output": "prompts/sovereign-dawn/Units/card/Units_Card_FlameSentinel.txt",
   "notes": "Mechanical card art for UNIT_FLAME_SENTINEL (SD-069); prompt built from the card's name, element and lore."
 }

@@ -9,14 +9,6 @@ import re
 
 ENGINES = ("Qwen", "FireRed", "MiniMax")
 COUNTER = re.compile(r"_(\d{3,6})_?$")
-RENAMED_PREFIXES = (
-    ("X_Pose_Layer_", "Layer_"),
-    ("X_Pose_", "Layer_"),
-    ("X_Head", "Head"),
-    ("Alpha_1b_BareBase", "Alpha_2_BareBase"),
-    ("Alpha_1b_NeutralBase", "Alpha_2_BareNeutral"),
-    ("Alpha_2b_Celestial", "Alpha_4_Outfits_Celestial"),
-)
 
 
 def _ratio(a, b):
@@ -41,12 +33,11 @@ def close(word, options, cutoff):
     return lower[hits[0]]
 
 
-def parse_name(name, heroes, stems=(), aliases=None):
+def parse_name(name, heroes, stems=()):
     """{hero, engine, rest, counter, stem, exact} for a saved workflow name, or None when the hero, engine or stage cannot be told.
 
     heroes: the known hero names. stems: the generated workflow names without .json (Hero_Qwen_Alpha_1_Prime); the stage is matched against those of that hero and engine.
-    `exact` is False when anything had to be corrected (case, a typo). aliases: {old stage name: current one} for a stage that was renamed (X_Pose -> Alpha_1_Prime): the save is placed
-    by the current stage but keeps its own file name (`file_stem`)."""
+    `exact` is False when anything had to be corrected (case, a typo); `file_stem` is the corrected name the save is filed under."""
     base = name[:-5] if name.lower().endswith(".json") else name
     counter = None
     m = COUNTER.search(base)
@@ -61,26 +52,11 @@ def parse_name(name, heroes, stems=(), aliases=None):
         return None
     pool = [s for s in stems if s.startswith(f"{hero}_{engine}_")]
     requested = f"{hero}_{engine}_{parts[2]}"
-    stem = requested if requested in pool else None
-    file_stem = stem
+    stem = requested if requested in pool else close(requested, pool, 0.85) if pool else None
     if not stem:
-        for old, new in RENAMED_PREFIXES:
-            if parts[2].startswith(old):
-                renamed = f"{hero}_{engine}_{new}{parts[2][len(old):]}"
-                if renamed in pool:
-                    stem, file_stem = renamed, requested
-                    break
-    if not stem:
-        stem = close(requested, pool, 0.85) if pool else None
-        file_stem = stem
-    if not stem:
-        old = close(parts[2], list(aliases or {}), 0.9)
-        stem = f"{hero}_{engine}_{aliases[old]}" if old and f"{hero}_{engine}_{aliases[old]}" in pool else None
-        if not stem:
-            return None
-        file_stem = f"{hero}_{engine}_{old}"
-    return {"hero": hero, "engine": engine, "rest": stem.split("_", 2)[2], "counter": counter, "stem": stem, "file_stem": file_stem,
-            "exact": file_stem == f"{parts[0]}_{parts[1]}_{parts[2]}"}
+        return None
+    return {"hero": hero, "engine": engine, "rest": stem.split("_", 2)[2], "counter": counter, "stem": stem, "file_stem": stem,
+            "exact": stem == f"{parts[0]}_{parts[1]}_{parts[2]}"}
 
 
 def slot_of(stem, slots):

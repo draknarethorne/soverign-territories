@@ -4,8 +4,7 @@
   "name": "DawnAwakens",
   "heroArt": "data/art/brand/sovereign-territories.json",
   "source": {
-    "artCard": "data/art/_sets/sovereign-territories/sovereign-territories/brand/key-art/sovereign-territories-brand-key-art-poster.json",
-    "image": "SovereignTerritories_Qwen_Brand_KeyArtPoster_00001_.png"
+    "artCard": "data/art/_sets/sovereign-territories/sovereign-territories/brand/key-art/sovereign-territories-brand-key-art-poster.json"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "The camera slowly cranes up and back to reveal the whole ridge, the ten sisters, the dragons in the sky and the empty band across the top.",

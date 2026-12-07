@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Scaffold the studio reference library for ONE hero, all derived from that hero's A-pose.
 
-Writes assembly cards under data/art/_sets/<group>/<slug>/ (re-runnable: it overwrites its own
-files only). Every card is a thin recipe: a template plus tag slots (view / framing /
+Writes assembly cards under data/art/_sets/<group>/[<division>/]<slug>/ (re-runnable: it overwrites its own
+files only; each file's path names its prompt, see source_naming.py). Every card is a thin recipe: a template plus tag slots (view / framing /
 expression / underlayer) that point at proven pieces under data/art/. Then run
 tools/generators/gen_prompt.py --group <group> --slug <slug> to produce the prompts.
 
@@ -15,8 +15,8 @@ Library (per hero):
 The front-facing A-pose and the default glamour-smile head are the hero's existing X cards.
 
 Example:
-  python tools/generators/scaffold_studio_library.py --group angel-primes --slug angelica \
-      --hero Angelica --underlayer data/art/heroes/angel-primes/female/angelica/wearing/angelic-pastel-bikini.json
+  python tools/generators/scaffold_studio_library.py --group angel-primes --division female --slug angelica \
+      --underlayer data/art/heroes/angel-primes/female/angelica/wearing/angelic-pastel-bikini.json
 """
 import argparse
 import json
@@ -82,10 +82,10 @@ def cards(args):
     base = ROOT / "data/art/_sets" / args.group / args.division / args.slug
     PV, HV, HC = ("/".join(art_layout.dirs_for(s, [f])) for s, f in (("poses", "views"), ("head", "views"), ("head", "closeups")))
 
-    def card(art_id, stage, name, template, output, denoise, components, note):
+    def card(art_id, stage, name, template, denoise, components, note):
         return {
             "artId": art_id, "kind": "base-set", "stage": stage, "heroArt": identity, "name": name,
-            "components": components, "template": template, "output": output, "denoise": denoise,
+            "components": components, "template": template, "denoise": denoise,
             "notes": note,
         }
 
@@ -97,7 +97,6 @@ def cards(args):
             comps["underlayer"] = args.underlayer
         yield base / PV / f"{args.slug}-view-{slug}.json", card(
             f"{args.slug}-view-{slug}", "pose", name, POSE_VIEW_TEMPLATE,
-            f"prompts/{args.group}/{args.division + '/' if args.division else ''}{args.hero}/{PV}/{args.hero}_View_{slug.replace('-', '_')}.txt",
             "~0.5-0.7", comps, "Reference-library body view, edited from the front A-pose. Scaffolded.")
 
     for slug, name, piece in HEAD_VIEWS:
@@ -105,7 +104,6 @@ def cards(args):
             continue
         yield base / HV / f"{args.slug}-head-{slug}.json", card(
             f"{args.slug}-head-{slug}", "head", name, HEAD_TEMPLATE,
-            f"prompts/{args.group}/{args.division + '/' if args.division else ''}{args.hero}/{HV}/{args.hero}_Head_{slug.replace('-', '_')}.txt",
             "~0.4-0.6", {"view": piece}, "Reference-library head view, zoomed from the A-pose. Scaffolded.")
 
     for slug, name, piece in HEAD_FRAMING:
@@ -113,7 +111,6 @@ def cards(args):
             continue
         yield base / HC / f"{args.slug}-head-{slug}.json", card(
             f"{args.slug}-head-{slug}", "head", name, HEAD_TEMPLATE,
-            f"prompts/{args.group}/{args.division + '/' if args.division else ''}{args.hero}/{HC}/{args.hero}_Head_{slug.replace('-', '_')}.txt",
             "~0.4-0.6", {"framing": piece}, "Reference-library head framing (front view). Scaffolded.")
 
     for slug, name, piece in HEAD_EXPRESSIONS:
@@ -121,7 +118,6 @@ def cards(args):
             continue
         yield base / HC / f"{args.slug}-head-{slug}.json", card(
             f"{args.slug}-head-{slug}", "head", name, HEAD_TEMPLATE,
-            f"prompts/{args.group}/{args.division + '/' if args.division else ''}{args.hero}/{HC}/{args.hero}_Head_{slug.replace('-', '_')}.txt",
             "~0.4-0.6", {"expression": piece}, "Reference-library head expression (front view). Scaffolded.")
 
 
@@ -129,7 +125,6 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--group", required=True, help="_sets group, e.g. angel-primes")
     ap.add_argument("--slug", required=True, help="hero slug, e.g. angelica")
-    ap.add_argument("--hero", required=True, help="prompts/<group>/<hero>/ folder name, e.g. Angelica")
     ap.add_argument("--identity", help="hero identity json (default: data/art/heroes/<group>/[<division>/]<slug>.json)")
     ap.add_argument("--division", default="", help="division folder of a group that has them (female, male ...), see _settings/groups.json")
     ap.add_argument("--underlayer", help="underlayer piece to keep identical to the hero's A-pose (pose views only)")

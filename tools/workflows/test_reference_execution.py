@@ -42,7 +42,7 @@ class GraphTests(unittest.TestCase):
         bound = {execution.SHARED_PROMPT_ROOT / path for path in execution.SHARED_PROMPTS.values()}
         card_paths = list(cards.rglob("*.json"))
         outputs = {
-            root / json.loads(card.read_text(encoding="utf-8"))["output"]
+            root / execution.workflows.source_naming.parse(card).prompt_path
             for card in card_paths
         }
         self.assertTrue(card_paths)

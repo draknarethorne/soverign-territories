@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "units",
   "cardId": "UNIT_MOUNTAIN_RANGER",
-  "output": "prompts/sovereign-dawn/Units/card/Units_Card_MountainRanger.txt",
   "notes": "Mechanical card art for UNIT_MOUNTAIN_RANGER (SD-205); prompt built from the card's name, element and lore."
 }

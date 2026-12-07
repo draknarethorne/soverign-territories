@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "units",
   "cardId": "UNIT_EMBER_LEGIONNAIRE",
-  "output": "prompts/sovereign-dawn/Units/card/Units_Card_EmberLegionnaire.txt",
   "notes": "Mechanical card art for UNIT_EMBER_LEGIONNAIRE (SD-072); prompt built from the card's name, element and lore."
 }

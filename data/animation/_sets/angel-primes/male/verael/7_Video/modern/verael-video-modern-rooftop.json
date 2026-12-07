@@ -4,8 +4,7 @@
   "name": "CandidMoment",
   "heroArt": "data/art/heroes/angel-primes/male/verael.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/verael/5_Scenes/modern/verael-scene-modern-rooftop.json",
-    "image": "Verael_Qwen_Scene_Modern_Rooftop_00001_.png"
+    "artCard": "data/art/_sets/angel-primes/male/verael/5_Scenes/modern/verael-scene-modern-rooftop.json"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

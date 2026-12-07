@@ -4,8 +4,7 @@
   "name": "AlchemistMotion",
   "heroArt": "data/art/heroes/drakn-sisters/draknira-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/draknira/5_Scenes/themes/draknira-scene-alchemist.json",
-    "image": "Draknira_Qwen_Scene_Alchemist_00001_.png"
+    "artCard": "data/art/_sets/drakn-sisters/draknira/5_Scenes/themes/draknira-scene-alchemist.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

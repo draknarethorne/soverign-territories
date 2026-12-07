@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "units",
   "cardId": "UNIT_STONE_DEFENDER",
-  "output": "prompts/sovereign-dawn/Units/card/Units_Card_StoneDefender.txt",
   "notes": "Mechanical card art for UNIT_STONE_DEFENDER (SD-087); prompt built from the card's name, element and lore."
 }

@@ -706,60 +706,6 @@ class FirstShotTests(unittest.TestCase):
             with mock.patch.object(cw, "output_root", return_value=root):
                 self.assertEqual(cw.final_image_source(cfg, wf, "00001"), image)
 
-    def test_output_organizer_keeps_legacy_and_sorts_new_namespace(self):
-        import organize_outputs
-
-        cfg = cw.load_cfg()
-        with tempfile.TemporaryDirectory(dir=cw.ROOT / "tmp") as tmp:
-            root = pathlib.Path(tmp)
-            legacy = root / "Angel Primes" / "angel-primes" / "alpha" / "Female" / "0_Edit" / "Female_Qwen_Edit_Cleanup_00001_.png"
-            unscoped = root / "Female" / "0_Edit" / "Female_Qwen_Edit_Cleanup_00003_.png"
-            source = root / "Sovereign Females" / "sovereign-females" / "Female" / "0_Edit" / "Female_Qwen_Edit_Cleanup_00002_.png"
-            for path in (legacy, unscoped, source):
-                path.parent.mkdir(parents=True)
-                path.write_bytes(b"fixture")
-            item = {"stem": "Female_Edit_Cleanup", "prefix": "sovereign-females/Female/0_Edit/cleanup/Female_Qwen_Edit_Cleanup"}
-            args = ["organize_outputs.py", "--hero", "Female", "--output", str(root)]
-            with mock.patch.object(cw, "load_cfg", return_value=cfg), \
-                 mock.patch.object(cw, "hero_groups", return_value={"Female": "sovereign-females"}), \
-                 mock.patch.object(cw, "hero_dir", return_value="Female"), \
-                 mock.patch.object(cw, "output_roots", return_value=[root]), \
-                 mock.patch.object(cw, "prompt_index", side_effect=lambda _cfg, engine: [item] if engine == "qwen" else []), \
-                 mock.patch.object(sys, "argv", args), \
-                 contextlib.redirect_stdout(io.StringIO()):
-                organize_outputs.main()
-                self.assertTrue(source.exists())
-                sys.argv.append("--apply")
-                organize_outputs.main()
-            destination = root / "Sovereign Females" / "sovereign-females" / "Female" / "0_Edit" / "cleanup" / source.name
-            self.assertEqual(destination.read_bytes(), b"fixture")
-            self.assertFalse(source.exists())
-            self.assertEqual(legacy.read_bytes(), b"fixture")
-            self.assertEqual(unscoped.read_bytes(), b"fixture")
-
-    def test_output_organizer_preserves_unmapped_hero_behavior(self):
-        import organize_outputs
-
-        cfg = cw.load_cfg()
-        with tempfile.TemporaryDirectory(dir=cw.ROOT / "tmp") as tmp:
-            root = pathlib.Path(tmp)
-            source = root / "Angelica" / "0_Edit" / "Angelica_Qwen_Edit_Cleanup_00001_.png"
-            source.parent.mkdir(parents=True)
-            source.write_bytes(b"fixture")
-            item = {"stem": "Angelica_Edit_Cleanup", "prefix": "angel-primes/female/Angelica/0_Edit/cleanup/Angelica_Qwen_Edit_Cleanup"}
-            args = ["organize_outputs.py", "--hero", "Angelica", "--output", str(root), "--apply"]
-            with mock.patch.object(cw, "load_cfg", return_value=cfg), \
-                 mock.patch.object(cw, "hero_groups", return_value={"Angelica": "angel-primes"}), \
-                 mock.patch.object(cw, "hero_dir", return_value="female/Angelica"), \
-                 mock.patch.object(cw, "output_roots", return_value=[root]), \
-                 mock.patch.object(cw, "prompt_index", side_effect=lambda _cfg, engine: [item] if engine == "qwen" else []), \
-                 mock.patch.object(sys, "argv", args), \
-                 contextlib.redirect_stdout(io.StringIO()):
-                organize_outputs.main()
-            destination = root / "Angel Primes" / "angel-primes" / "female" / "Angelica" / "0_Edit" / "cleanup" / source.name
-            self.assertEqual(destination.read_bytes(), b"fixture")
-            self.assertFalse(source.exists())
-
     def test_the_experiment_folders_and_the_family_round_trip(self):
         lay = cw.art_layout
         card = {"stage": "alpha", "artId": "angelica-alpha-bare-base", "components": {}}
@@ -819,21 +765,16 @@ class FirstShotTests(unittest.TestCase):
         card = {
             "stage": "alpha",
             "artId": "angelica-alpha-outfit-celestial-plate-fitted",
-            "output": "prompts/angel-primes/female/Angelica/1_Alpha/4_Outfits/celestial/platefitted/Angelica_Alpha_4_Outfits_CelestialPlateFitted.txt",
         }
         fitted_dirs = ["1_Alpha", "4_Outfits", "celestial", "platefitted"]
         self.assertEqual(lay.card_dirs(card, "angel-primes"), fitted_dirs)
-        self.assertEqual(
-            lay.output_for(card, "angel-primes", "Angelica", "Angelica_Alpha_4_Outfits_CelestialPlateFitted", division="female"),
-            card["output"],
-        )
 
     def test_outfit_family_routes_prompt_workflow_output_and_photo_input(self):
         lay = cw.art_layout
         cfg = cw.load_cfg()
-        for group, division, hero in (
-            ("sovereign-females", None, "Female"),
-            ("drakn-sisters", None, "Drakness"),
+        for group, hero in (
+            ("sovereign-females", "Female"),
+            ("drakn-sisters", "Drakness"),
         ):
             with self.subTest(hero=hero):
                 card = {"stage": "alpha", "artId": f"{hero.lower()}-alpha-outfit-source-apose"}
@@ -842,8 +783,7 @@ class FirstShotTests(unittest.TestCase):
                 dirs = lay.dirs_for("alpha", family)
                 self.assertEqual(dirs, ["1_Alpha", "4_Outfits"])
                 self.assertEqual(lay.parse_dirs(dirs), ("alpha", family))
-                output = lay.output_for(card, group, hero, f"{hero}_Alpha_4_Outfits_Source_APose", cw.ROOT, division)
-                self.assertEqual(lay.split_output(output)[3], dirs)
+                self.assertEqual(lay.card_dirs(card, group, cw.ROOT), dirs)
                 self.assertEqual(cw.input_role(cfg, hero, "alpha", family), "photo")
                 self.assertEqual(cw.default_input(cfg, hero, "alpha", family), cfg["photos"][hero])
 

@@ -4,8 +4,7 @@
   "name": "CandidMoment",
   "heroArt": "data/art/heroes/sovereign-males/male.json",
   "source": {
-    "artCard": "data/art/_sets/sovereign-males/male/5_Scenes/backstage/male-scene-backstage-fitting.json",
-    "image": "Male_Qwen_Scene_Backstage_Fitting_00001_.png"
+    "artCard": "data/art/_sets/sovereign-males/male/5_Scenes/backstage/male-scene-backstage-fitting.json"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

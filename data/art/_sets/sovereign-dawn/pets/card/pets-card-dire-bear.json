@@ -8,6 +8,5 @@
   "size": "960x1440",
   "category": "pets",
   "cardId": "UNIT_DIRE_BEAR",
-  "output": "prompts/sovereign-dawn/Pets/card/Pets_Card_DireBear.txt",
   "notes": "Mechanical card art for UNIT_DIRE_BEAR (SD-037); prompt built from the card's name, element and lore."
 }

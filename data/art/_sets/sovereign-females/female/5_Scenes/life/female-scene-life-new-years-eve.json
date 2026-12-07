@@ -16,7 +16,6 @@
     "legs_feet": "data/art/wardrobe/footwear/heels/simple-stiletto-heels.json"
   },
   "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
-  "output": "prompts/sovereign-females/Female/5_Scenes/life/Female_Scene_Life_NewYearsEve.txt",
   "denoise": "~0.6-0.8",
   "notes": "NOT canon. MODEL PORTFOLIO (life): a non-character shoot testing the identity in this look.",
   "overrides": {

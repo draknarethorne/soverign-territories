@@ -111,8 +111,7 @@ at dedicated-group paths; twelve reference-only prompts are excluded from
 generic workflow discovery, while the older Prime remains a workflow. Existing
 images and reference receipts were not moved. Thirty-four captured Female
 candidates were moved byte-for-byte to the dedicated repository group.
-`isolatedOutputGroups` prevents the output organizer from sweeping unscoped
-legacy hero folders into either generic group. Sovereign Males is planned and
+Sovereign Males is planned and
 is skipped until installed and explicitly activated. The obsolete 40-file Male
 clone was removed from Sovereign Females after comparison and a verified local
 backup. The Female setup preview also proposes copying 34 historical candidates;
@@ -932,6 +931,6 @@ output directory), and the prefix inside it does not change:
 
 Everything under `Comfy-Desktop` is a transient copy of something that lives in the repo or on the working drive.
 `python tools\workflows\sync_inputs.py` copies, into each workspace's own folder, exactly the images that workspace's workflows load
-(preview first, then `--apply`). `python tools\workflows\organize_outputs.py` moves images rendered earlier (the old shared output) into `<project>/<set>/<Hero>/...`. Set each install's input and output folders in ComfyUI (the `--input-directory` and
+(preview first, then `--apply`). Set each install's input and output folders in ComfyUI (the `--input-directory` and
 `--output-directory` launch arguments), then retire the old shared folders. Until a folder exists, the tools fall back to the
 old shared one.

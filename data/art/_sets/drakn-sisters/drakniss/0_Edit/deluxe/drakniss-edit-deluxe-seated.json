@@ -4,7 +4,6 @@
   "stage": "edit",
   "heroArt": "data/art/heroes/drakn-sisters/drakniss-thorne.json",
   "template": "data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt",
-  "output": "prompts/drakn-sisters/Drakniss/0_Edit/deluxe/Drakniss_Edit_Deluxe_Seated.txt",
   "denoise": "~1.0",
   "edit_name": "Deluxe bedroom: seated upright",
   "components": {

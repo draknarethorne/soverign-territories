@@ -4,8 +4,7 @@
   "name": "NorseMotion",
   "heroArt": "data/art/heroes/drakn-sisters/drakness-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/drakness/5_Scenes/themes/drakness-scene-norse.json",
-    "image": "Drakness_Qwen_Scene_Norse_00001_.png"
+    "artCard": "data/art/_sets/drakn-sisters/drakness/5_Scenes/themes/drakness-scene-norse.json"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

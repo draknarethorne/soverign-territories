@@ -16,6 +16,5 @@
   },
   "template": "data/art/_templates/heroes/4_Wardrobe/armor-human.txt",
   "denoise": "~0.5-0.7",
-  "output": "prompts/drakn-sisters/Drakniss/4_Wardrobe/armor/themes/Drakniss_Armor_Eclipse.txt",
   "notes": "Pre-staged Eclipse Cleric outfit: render it from the A-pose, then feed the image to the Staged eclipse scene. Every item is a library piece."
 }
