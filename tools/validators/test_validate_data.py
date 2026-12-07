@@ -250,6 +250,9 @@ CASES = [
     ("card file filed in the wrong family folder",
      lambda r: (make_dir(r / "data/art/_sets/drakn-sisters/drakness/5_Scenes/story", exist_ok=True),
                 move(r / HOLO_SCENE, r / "data/art/_sets/drakn-sisters/drakness/5_Scenes/story/drakness-scene-signature-holo.json")), "card file must sit in"),
+    ("card file in a phase-style subfolder below its own family",
+     lambda r: (make_dir(r / "data/art/_sets/drakn-sisters/drakness/5_Scenes/signature/1_Prime", exist_ok=True),
+                move(r / HOLO_SCENE, r / "data/art/_sets/drakn-sisters/drakness/5_Scenes/signature/1_Prime/drakness-scene-signature-holo.json")), "must not look like a phase folder"),
     ("variant artCard belonging to a different hero",
      lambda r: edit(r / CARD, lambda d: d["art"]["variants"][0].update(
          {"artCard": "data/art/_sets/drakn-sisters/draknora/5_Scenes/signature/draknora-scene-signature-shiny.json"})), "belongs to"),

@@ -25,6 +25,16 @@ individual workflows. No hand-maintained placement or legacy-name mapping
 is introduced. Specific manual/protected files are ownership exceptions,
 not alternate placement rules for normal generated workflows.
 
+**Required semantic path vs. extra source folders (selected December 7):**
+the card-derived phase/family directories are a required prefix, not the
+entire permitted path. Additional source-owned directories may follow that
+prefix. They affect literal placement and the render prefix, but not source
+identity or the card's stage/family semantics. Validation and source-based
+scaffolders must preserve this distinction; no folder-name mapping is added.
+An extra directory must not look like a phase folder (`<n>_Name`), so a card
+cannot hide under another phase below a short prefix such as `1_Alpha/`
+(enforced by `tools/validators/validate_data.py`).
+
 ### Clean-slate baseline clarification (December 6)
 
 The user accepts a naming/storage reset for repository source and generated
@@ -121,7 +131,9 @@ and zero duplicate source stems across both trees.
    and a final's image under `assets/art/<group>/`. `source_naming` derives
    both paths; consumers look a workflow up by name
    (`comfy_workflows.source_of`) and never parse the Save node for placement
-   (selected December 7).
+   (selected December 7). The phase/family directories derived from card
+   semantics must lead the source path; extra source-owned directories below
+   them are kept literally in workspace placement and the prefix.
 7. **References and metadata.** Assembly references (`poseSource`: 1,104;
    animation `source.artCard`: 956) name the target source stem. Existing
    source scans resolve it, so folder moves do not require edits. Renaming a
@@ -820,6 +832,12 @@ sequence describes the design evidence those phases must produce.
   workspace copy to the source folder. Compare output prefixes under the
   shared rule and surface any intended changes. A rerun makes zero changes;
   unrelated manual and protected files are byte-identical.
+- For art cards with a derived phase/family path, test a folder-only move into
+  an additional nested source directory beneath that path. Validation must
+  keep enforcing the semantic prefix while accepting the extra directory;
+  placement and prefix follow it, while identity, prompt content and graph
+  input remain stable. Source-based scaffolders must preserve the nested
+  parent when creating sibling cards.
 - Test paired art and animation fixtures with matching source-relative folders:
   discovery, group/hero selection, workspace placement, output-prefix and
   subsection logic must follow the same rules without per-video routing or a

@@ -299,9 +299,13 @@ def check_art_cards(report):
                                     "complete scenes must have neither")
         # The card file's folders are its phase and family, both decided by the card (tools/generators/art_layout.py);
         # the path then names its prompt, workflows and render prefix (tools/generators/source_naming.py).
+        # Those folders are a required prefix; extra source-owned subfolders below them only extend the prefix.
         want = art_layout.card_dirs(d, group, ROOT)
-        if want is not None and list(set_parts[lead:-1]) != want:
-            report.error(where, f"card file must sit in {'/'.join(want) or '(slug root)'}/ (the phase and family come from the card, see tools/generators/art_layout.py)")
+        extra = list(set_parts[lead + len(want):-1]) if want is not None else []
+        if want is not None and list(set_parts[lead:lead + len(want)]) != want:
+            report.error(where, f"card file must sit in {'/'.join(want) or '(slug root)'}/ or a subfolder of it (the phase and family come from the card, see tools/generators/art_layout.py)")
+        elif any(re.match(r"\d+[a-z]?_", part) for part in extra):
+            report.error(where, f"extra subfolder under {'/'.join(want)}/ must not look like a phase folder (<n>_Name): {'/'.join(extra)}")
         folder = stages["cardStageToFolder"].get(d["stage"], d["stage"])
         if folder not in known_folders:
             report.error(where, f"stage folder '{folder}' is in no class (studio or scene) in _schema/stages.json")
