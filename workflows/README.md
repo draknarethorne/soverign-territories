@@ -595,7 +595,7 @@ each other (bare, A-pose with an underlayer, outfit, scene) is in [docs/art/tuto
 
 ### Folders inside a workspace
 
-A new workflow is saved in the workspace under its output folder, hero first and then the pipeline phase: `<Hero>/<phase>/...` in every shared workspace (`Draknara/1_Alpha/2_Bare/`, `Draknara/4_Wardrobe/armor/wardrobe/`, `Draknara/5_Scenes/themes/`), and `<phase>/...` in a single-hero workspace such as `Drakness`. The phases follow the pipeline in order:
+A new workflow is saved in the workspace under its source folders, hero first and then the pipeline phase, never under a render subsection: `<hero>/<phase>/...` in every shared workspace (`draknara/1_Alpha/2_Bare/`, `draknara/4_Wardrobe/armor/wardrobe/`, `draknara/5_Scenes/themes/`), and `<phase>/...` in a single-hero workspace such as `Drakness`. Only the render prefix adds a subsection. The phases follow the pipeline in order:
 
 | Phase folder | Holds |
 | --- | --- |

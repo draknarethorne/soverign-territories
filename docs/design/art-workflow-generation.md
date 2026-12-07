@@ -103,6 +103,14 @@ and zero duplicate source stems across both trees.
    workflow gets a convention-following output directory whether or not the
    subsection algorithm drove it. A base workflow's directory may be the
    family folder itself, while sibling workflows use subdirectories.
+   **Two separate paths.** A subsection exists only in the render prefix.
+   Every placement uses the source folders alone: the workflow `.json` in a
+   workspace (`[<division>/]<hero-folder>/<dirs...>/`, or `<dirs...>/` in a
+   hero's own workspace), repository copies of shots, candidates and finals,
+   and a final's image under `assets/art/<group>/`. `source_naming` derives
+   both paths; consumers look a workflow up by name
+   (`comfy_workflows.source_of`) and never parse the Save node for placement
+   (selected December 7).
 7. **References and metadata.** Assembly references (`poseSource`: 1,104;
    animation `source.artCard`: 956) name the target source stem. Existing
    source scans resolve it, so folder moves do not require edits. Renaming a
@@ -239,7 +247,7 @@ sources. Existing rendered images and videos are not moved or deleted.
 | Repo workflows | Engine/group/hero files are flat and indexed by name. | Retain flat storage and stable names for art and animation, with collision-safe indexing. |
 | Output prefixes | Art and animation derive logical output paths through different code; animation may infer a video family from its referenced art output. | Apply one shared prefix/subsection rule to both; preview differences and preserve existing rendered outputs. |
 | Workspace routing | `homes` already selects groups and optional heroes, exclusions or stage classes; `accepts` supports copies on request. It is not a per-workflow list. | Select source subtrees per workspace; discover all eligible workflows under them without per-workflow workspace configuration. Review on-request copies and existing exceptions before retiring routes. |
-| Workspace folder | New deploys and `tidy` derive it from image prefix; existing deploys patch in place, and single-hero and stage-first layouts can differ. | Use one source-derived relative folder for a workflow in every home; remove placement-only layout exceptions after migration and consumer review. |
+| Workspace folder | New deploys and `tidy` derive it from image prefix; existing deploys patch in place, and single-hero and stage-first layouts can differ. | Done December 7: source folders only, never a render subsection (rule 6, two separate paths). Existing files are still patched in place until `tidy` moves them. |
 | Automation | Separate prompt, Qwen, FireRed and video launchers; prompt generation in some previews writes. | One coordinated, genuinely read-only preview and repeat-safe apply; an enabled watcher or equivalent trigger supplies no-command operation and catches up after downtime. |
 | Reconciliation | Status compares by filename and selected graph values; name absence is not proof of ownership. Backup receipts are not an inventory of deployments. | Record successfully deployed ownership, compare every physical copy and show placements, collisions, edits and unresolved stale candidates. Reconcile proven managed predecessors; do not infer ownership of unknown files. |
 
@@ -591,7 +599,7 @@ controls have different jobs and are not per-workflow placement mappings.
 
 | Candidate | Expected benefit and boundary |
 | --- | --- |
-| Use the source record for normal deployment and tidy placement | Removes their reliance on parsing SaveImage/SaveVideo for **placement** after all normal-placement consumers migrate. Share the output-prefix and subsection rules for image and video results. Curated, test, candidate and final consumers need separate tracing or adapters. |
+| Use the source record for normal deployment and tidy placement | Done December 7: deploy, tidy, finals entries/promote/deploy/sort and final images place by source folders through `source_of`; only the render prefix and render lookup read the Save node. |
 | Replace filename-only indexes with collision-aware records | One derived index can serve generation, status and reconciliation; it must retain every physical copy and all engine/flow/workspace variants. It cannot replace ownership evidence. |
 | Coordinate generation/deployment through one interface | Removes repeated operator sequencing for an enabled scope; underlying prompt, engine, video, graph-patch and route steps still exist and can be reused. Do not claim a watcher eliminates them. |
 | Replace workspace home/layout special cases with source-subtree selection and one common path | Removes the need to configure individual workflow choices or maintain a separate single-hero placement convention. Existing homes already select groups/heroes; trace stage rules, exclusions and on-request copies before claiming their routing code or configuration can be removed. Per-workspace ownership, recovery and availability records remain necessary. |

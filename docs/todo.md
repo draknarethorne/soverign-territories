@@ -61,7 +61,7 @@ Open tasks remain in their owning plans; holding is not completion. Use [Now / n
 | [2026-11-05-priority-reset.md](plans/2026-11-05-priority-reset.md) | active | 23 |
 | [2026-11-09-likeness-process-reassessment.md](plans/2026-11-09-likeness-process-reassessment.md) | holding | 6 |
 | [2026-11-22-identity-universe-sandbox.md](plans/2026-11-22-identity-universe-sandbox.md) | holding | 4 |
-| [2026-12-03-source-driven-art-pipeline.md](plans/2026-12-03-source-driven-art-pipeline.md) | active | 11 |
+| [2026-12-03-source-driven-art-pipeline.md](plans/2026-12-03-source-driven-art-pipeline.md) | active | 12 |
 
 </details>
 

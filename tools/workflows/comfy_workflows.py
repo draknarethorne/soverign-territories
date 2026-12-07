@@ -717,20 +717,44 @@ def is_staged(name):
     return "_Scene_Staged_" in plain_name(name)
 
 
-def workspace_subdir(ws, wf):
-    """Folder inside a workspace for a generated workflow, mirroring its output folder: <stage>/<family>/, with the hero
-    first in a workspace that serves several heroes. Curated and test workflows are placed by CURATED_DIR and TEST_DIR instead."""
-    s = save_node(wf)
-    parts = s["widgets_values"][0].split("/") if s else []
-    n = 2 if len(parts) > 1 and parts[1] in art_layout.divisions(parts[0]) else 1  # index of the hero folder (a division sits before it)
-    if len(parts) < n + 3 or parts[n + 1].startswith(("_", ".")):
+_SOURCE_INDEX = {}
+
+
+def source_of(name):
+    """The SourceName a generated workflow comes from (name with or without .json, any engine or flow), or None for curated, test
+    and unknown workflows. Every placement (workspace, repo copies, assets) uses its source folders; only the render prefix adds a subsection."""
+    key = str(SOURCES)
+    if key not in _SOURCE_INDEX:
+        flows = [flow_suffix(f) for f in load_cfg().get("flows", {})]
+        index = {}
+        for src in source_prompts():
+            for engine in source_naming.ENGINES:
+                workflow = src.workflow(engine)
+                index[workflow] = src
+                index.update({f"{workflow}_{f}": src for f in flows})
+        _SOURCE_INDEX.clear()
+        _SOURCE_INDEX[key] = index
+    stem = plain_name(name)
+    return _SOURCE_INDEX[key].get(stem[:-5] if stem.endswith(".json") else stem)
+
+
+def source_sub(name):
+    """A generated workflow's source folders below its hero (1_Alpha/1_Prime), or an empty path when it has no source."""
+    src = source_of(name)
+    return pathlib.Path(*src.dirs) if src else pathlib.Path()
+
+
+def workspace_subdir(ws, name):
+    """Folder inside a workspace for a generated workflow: its source folders, with the hero first in a workspace that serves several
+    heroes. Never a render subsection. Curated, test and unknown workflows get an empty path (CURATED_DIR and TEST_DIR place the first two)."""
+    src = source_of(name)
+    if not src:
         return pathlib.Path()
-    sub = pathlib.Path(*parts[n + 1:-1])
     if ws in hero_groups():
-        return sub
+        return pathlib.Path(*src.dirs)
     if load_cfg().get("layouts", {}).get(ws) == "stage-first":
-        return sub / parts[n]  # a batch workspace: one stage and family holds every hero side by side
-    return pathlib.Path(*parts[1:n + 1]) / sub
+        return pathlib.Path(*src.dirs, src.folder)  # a batch workspace: one stage and family holds every hero side by side
+    return pathlib.Path(src.install_dir)
 
 
 def special_dir(ws, base, hero):
@@ -1665,7 +1689,7 @@ def cmd_deploy(args):
                 print(f"  new      {ws}/{name}")
                 if not args.dry_run:
                     wf = read_wf(p)
-                    write_wf(dest / workspace_subdir(ws, wf) / name, wf)
+                    write_wf(dest / workspace_subdir(ws, name) / name, wf)
                 tally["new"] += 1
                 continue
             state = classify(p, inst[name])
@@ -2297,7 +2321,7 @@ def cmd_tidy(args):
             elif is_hand_made(cfg, ws, p, args.root):
                 continue  # a generated name inside a zz_ folder is yours; never move it out
             else:
-                want = d / workspace_subdir(ws, read_wf(repo[name][2])) / name
+                want = d / workspace_subdir(ws, name) / name
             if p == want:
                 continue
             if want.exists() or want in targets:
@@ -2898,16 +2922,6 @@ def finals_index(cfg):
     return {n[:-5]: v for n, v in repo_files(cfg).items()}
 
 
-def output_sub(wf):
-    """The phase folders of a workflow's output below the hero (1_Alpha/1_Prime), so the repo copy of a candidate or final mirrors the main tree."""
-    s = save_node(wf)
-    parts = s["widgets_values"][0].split("/") if s else []
-    n = 2 if len(parts) > 1 and parts[1] in art_layout.divisions(parts[0]) else 1
-    if len(parts) < n + 3 or parts[n + 1].startswith(("_", ".")):
-        return pathlib.Path()
-    return pathlib.Path(*parts[n + 1:-1])
-
-
 def parse_saved(cfg, name, heroes, stems):
     return finals.parse_name(name, heroes, stems)
 
@@ -3007,17 +3021,17 @@ def final_image_source(cfg, wf, counter):
     return None
 
 
-def final_image_dest(cfg, parsed, master_wf):
-    s = save_node(master_wf)
-    if not s:
+def final_image_dest(cfg, parsed):
+    """assets/art/<group>/<source folders>/<stem>.png: the final's source location, never its render subsection."""
+    src = source_of(parsed["stem"])
+    if not src:
         return None
-    parts = pathlib.PurePosixPath(s["widgets_values"][0]).parent.parts
-    return ASSETS.joinpath(*parts, parsed["stem"] + ".png")
+    return ASSETS.joinpath(src.group, *pathlib.PurePosixPath(src.install_dir).parts, parsed["stem"] + ".png")
 
 
-def capture_final_image(cfg, wf, parsed, master_wf, stamp, dry_run):
+def capture_final_image(cfg, wf, parsed, stamp, dry_run):
     """Copy the render of a final into assets/art. An image it replaces is copied to backup first. Returns 'copied', 'same', 'no image' or 'no counter'."""
-    src, dst = final_image_source(cfg, wf, parsed["counter"]), final_image_dest(cfg, parsed, master_wf)
+    src, dst = final_image_source(cfg, wf, parsed["counter"]), final_image_dest(cfg, parsed)
     if not parsed["counter"]:
         return "no counter"
     if not src or not dst:
@@ -3054,10 +3068,10 @@ def finals_entries(cfg, ws, root=None):
             parsed = parse_saved(cfg, p.name, heroes, stems)
             below = len(rel.parts) - 1  # a shot saved straight into zz_Shots (or straight into its hero folder) is filed by phase; one in a subfolder you made stays there
             if parsed and (below == 1 or (below == 2 and rel.parts[1] == parsed["hero"])):
-                group, _hero, master = idx[parsed["stem"]]
-                wf = read_wf(master)
-                out.append({"path": p, "kind": "shot", "loose": False, "parsed": parsed, "group": group, "hero": parsed["hero"], "sub": output_sub(wf),
-                            "want": d / special_dir(ws, SHOTS_DIR, parsed["hero"]) / output_sub(wf) / p.name})
+                group, _hero, _master = idx[parsed["stem"]]
+                sub = source_sub(parsed["stem"])
+                out.append({"path": p, "kind": "shot", "loose": False, "parsed": parsed, "group": group, "hero": parsed["hero"], "sub": sub,
+                            "want": d / special_dir(ws, SHOTS_DIR, parsed["hero"]) / sub / p.name})
             continue
         if top in (CANDIDATES_DIR, FINAL_DIR):
             kind, loose = ("candidate" if top == CANDIDATES_DIR else "final"), False
@@ -3068,10 +3082,9 @@ def finals_entries(cfg, ws, root=None):
         parsed = parse_saved(cfg, p.name, heroes, stems)
         e = {"path": p, "kind": kind, "loose": loose, "parsed": parsed, "want": None}
         if parsed:
-            group, _hero, master = idx[parsed["stem"]]
-            wf = read_wf(master)
-            e.update(group=group, hero=parsed["hero"], sub=output_sub(wf),
-                     want=d / (CANDIDATES_DIR if kind == "candidate" else FINAL_DIR) / workspace_subdir(ws, wf) / canon_name(parsed))
+            group, _hero, _master = idx[parsed["stem"]]
+            e.update(group=group, hero=parsed["hero"], sub=source_sub(parsed["stem"]),
+                     want=d / (CANDIDATES_DIR if kind == "candidate" else FINAL_DIR) / workspace_subdir(ws, parsed["stem"]) / canon_name(parsed))
         out.append(e)
     return out
 
@@ -3171,9 +3184,7 @@ def finals_promote(cfg, ws, args, stamp):
             print("    " + p.relative_to(d).as_posix())
         return
     src, parsed = hits[0]
-    idx = finals_index(cfg)
-    wf = read_wf(idx[parsed["stem"]][2])
-    dest = d / FINAL_DIR / workspace_subdir(ws, wf) / canon_name(parsed)
+    dest = d / FINAL_DIR / workspace_subdir(ws, parsed["stem"]) / canon_name(parsed)
     if dest.exists() and same_workflow(dest, src):
         print(f"{ws}: {src.name} is already the final for {parsed['stem']}")
         if args.use_as:
@@ -3212,7 +3223,7 @@ def finals_pull(cfg, ws, args, stamp=None):
             continue
         dst = (CANDIDATES if e["kind"] == "candidate" else FINALS) / e["group"] / e["hero"] / e["sub"] / canon_name(parsed)
         if e["kind"] == "final":
-            images[capture_final_image(cfg, read_wf(e["path"]), parsed, read_wf(finals_index(cfg)[parsed["stem"]][2]), stamp, args.dry_run)] += 1
+            images[capture_final_image(cfg, read_wf(e["path"]), parsed, stamp, args.dry_run)] += 1
         if dst.exists() and same_workflow(dst, e["path"]):
             same += 1
             continue
@@ -3241,7 +3252,7 @@ def finals_deploy(cfg, ws, args):
                 continue
             if parsed["stem"] + (parsed["counter"] or "") + kind in have:
                 continue
-            dest = d / base / workspace_subdir(ws, read_wf(idx[parsed["stem"]][2])) / p.name
+            dest = d / base / workspace_subdir(ws, parsed["stem"]) / p.name
             print(f"  {kind:9} {'copy' if args.apply else 'would copy'}  {p.relative_to(ROOT).as_posix()} -> {ws}/{dest.relative_to(d).as_posix()}")
             if args.apply:
                 dest.parent.mkdir(parents=True, exist_ok=True)
@@ -3330,7 +3341,7 @@ def finals_images(cfg, args, stamp):
         parsed = parse_saved(cfg, p.name, heroes, list(idx))
         if not parsed or (args.hero and parsed["hero"].lower() != args.hero.lower()):
             continue
-        tally[capture_final_image(cfg, read_wf(p), parsed, read_wf(idx[parsed["stem"]][2]), stamp, not args.apply)] += 1
+        tally[capture_final_image(cfg, read_wf(p), parsed, stamp, not args.apply)] += 1
     size = sum(f.stat().st_size for f in ASSETS.rglob("*.png")) if ASSETS.is_dir() else 0
     print(f"finals images: {tally['copied']} {'copied' if args.apply else 'to copy'}, {tally['same']} already in assets/art, {tally['no image']} render not found, {tally['no counter']} without a render counter; "
           f"assets/art holds {size / 1024 / 1024:.0f} MB of PNG" + ("" if args.apply else " (preview: add --apply)"))
@@ -3352,8 +3363,8 @@ def finals_reclassify(cfg, args, stamp):
             if not parsed:
                 left.append(p)
             continue
-        group, _h, master = idx[parsed["stem"]]
-        dst = (SHOTS if kind == "shot" else CANDIDATES if kind == "candidate" else FINALS) / group / parsed["hero"] / output_sub(read_wf(master)) / (p.name if kind == "shot" else canon_name(parsed))
+        group, _h, _master = idx[parsed["stem"]]
+        dst = (SHOTS if kind == "shot" else CANDIDATES if kind == "candidate" else FINALS) / group / parsed["hero"] / source_sub(parsed["stem"]) / (p.name if kind == "shot" else canon_name(parsed))
         if p == dst:
             continue
         rel = p.relative_to(ROOT).as_posix()

@@ -1,4 +1,4 @@
-=== Alpha Female - Head View: Profile left visibility audition (group: X_Head) - Edit (img2img) ===
+=== Alpha Female - Head View: Profile left visibility audition (group: Head) - Edit (img2img) ===
 Incoming image: an A-pose or hair variant of Alpha Female. Turn the same subject to the selected head view; keep the incoming identity, hair, expression and outfit. Denoise ~0.4-0.6.
 
 ----------------------------------------------------------------

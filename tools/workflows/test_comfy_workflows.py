@@ -188,6 +188,8 @@ class World:
             if ws != "Ghost":
                 self.dir(ws).mkdir(parents=True)
         self.masters = {}
+        self.sources = {}
+        self.real_source_of = cw.source_of
         self.cfg["storageRoots"]["backup"] = "_backup"
         self.patches = [
             mock.patch.object(cw, "load_cfg", lambda: self.cfg),
@@ -196,6 +198,7 @@ class World:
             mock.patch.object(cw, "curated_files", lambda folder=None: {}),
             mock.patch.object(cw, "shot_files", lambda: {}),
             mock.patch.object(cw, "WF", self.repo),
+            mock.patch.object(cw, "source_of", self.source_of),
         ]
         for p in self.patches:
             p.start()
@@ -214,6 +217,15 @@ class World:
         path = self.repo / self.HEROES[hero] / hero / name
         cw.write_wf(path, content or MASTER)
         self.masters[name] = (self.HEROES[hero], hero, path)
+        # A fixture master stands in for a source JSON: its source folders are the folders its Save prefix names (fixtures use no subsection).
+        prefix = next((n["widgets_values"][0] for n in (content or MASTER)["nodes"] if n.get("type") == "SaveImage"), "")
+        dirs = tuple(prefix.split("/")[2:-1])
+        self.sources[name[:-5]] = cw.source_naming.SourceName("art", self.HEROES[hero], None, hero, dirs, hero.lower())
+
+    def source_of(self, name):
+        stem = cw.plain_name(name)
+        stem = stem[:-5] if stem.endswith(".json") else stem
+        return self.sources.get(stem) or self.real_source_of(name)
 
     def put(self, ws, rel, content=None):
         path = self.dir(ws) / rel
@@ -691,13 +703,12 @@ class FirstShotTests(unittest.TestCase):
         self.assertEqual(indexed["Angelica"]["prefix"], "angel-primes/female/angelica/0_Edit/cleanup/Angelica_Qwen_Edit_Cleanup")
         wf = {"nodes": [{"type": "SaveImage", "widgets_values": [female["prefix"]]}]}
         with mock.patch.object(cw, "load_cfg", return_value=cfg):
-            self.assertEqual(cw.workspace_subdir("Sovereign Females", wf),
+            self.assertEqual(cw.workspace_subdir("Sovereign Females", female["name"]),
                              pathlib.Path("female", "0_Edit", "cleanup"))
         self.assertEqual(cfg["paths"]["outputFolders"]["sovereign-females"], "Sovereign Females")
         parsed = {"hero": "Female", "stem": "Female_Qwen_Edit_Cleanup"}
-        with mock.patch.object(cw, "hero_groups", return_value={"Female": "sovereign-females"}):
-            self.assertEqual(cw.final_image_dest(cfg, parsed, wf),
-                             cw.ASSETS / "sovereign-females" / "female" / "0_Edit" / "cleanup" / "Female_Qwen_Edit_Cleanup.png")
+        self.assertEqual(cw.final_image_dest(cfg, parsed),
+                         cw.ASSETS / "sovereign-females" / "female" / "0_Edit" / "cleanup" / "Female_Qwen_Edit_Cleanup.png")
         with tempfile.TemporaryDirectory(dir=cw.ROOT / "tmp") as tmp:
             root = pathlib.Path(tmp)
             image = root / "Sovereign Females" / (female["prefix"] + "_00001_.png")
@@ -802,14 +813,29 @@ class FirstShotTests(unittest.TestCase):
         self.assertEqual(outfit["prefix"], "sovereign-females/female/1_Alpha/4_Outfits/Female_Qwen_Alpha_4_Outfits_Source_Apose")
         self.assertFalse(cw.takes_photo(outfit))
         self.assertEqual(len(items), len(indexed))
-        wf = {"nodes": [{"type": "SaveImage", "widgets_values": [outfit["prefix"]]}]}
         with mock.patch.object(cw, "load_cfg", return_value=cfg):
-            subdir = cw.workspace_subdir("Sovereign Females", wf)
+            subdir = cw.workspace_subdir("Sovereign Females", outfit["name"])
         self.assertEqual(subdir, pathlib.Path("female", "1_Alpha", "4_Outfits"))
-        wf["nodes"][0]["widgets_values"][0] = items["Drakness_Qwen_Alpha_4_Outfits_Source_Apose"]["prefix"]
         with mock.patch.object(cw, "load_cfg", return_value=cfg):
-            subdir = cw.workspace_subdir("Drakness", wf)
+            subdir = cw.workspace_subdir("Drakness", "Drakness_Qwen_Alpha_4_Outfits_Source_Apose.json")
         self.assertEqual(subdir, pathlib.Path("1_Alpha", "4_Outfits"))
+
+    def test_a_render_subsection_appears_only_in_the_prefix_never_in_a_placement(self):
+        cfg = cw.load_cfg()
+        source_world(self, [
+            "drakn-sisters/drakness/5_Scenes/glamour/drakness-scene-glamour.json",
+            "drakn-sisters/drakness/5_Scenes/glamour/drakness-scene-glamour-kiss.json",
+        ])
+        items = {item["name"]: item for item in cw.prompt_index(cfg)}
+        self.assertEqual(items["Drakness_Qwen_Scene_Glamour_Kiss"]["prefix"],
+                         "drakn-sisters/drakness/5_Scenes/glamour/Kiss/Drakness_Qwen_Scene_Glamour_Kiss")
+        family = pathlib.Path("5_Scenes", "glamour")
+        with mock.patch.object(cw, "load_cfg", return_value=cfg):
+            self.assertEqual(cw.workspace_subdir("Drakn Sisters", "Drakness_Qwen_Scene_Glamour_Kiss.json"), "drakness" / family)
+            self.assertEqual(cw.workspace_subdir("Drakness", "Drakness_Qwen_Scene_Glamour_Kiss.json"), family)
+        self.assertEqual(cw.source_sub("Drakness_Qwen_Scene_Glamour_Kiss"), family)
+        self.assertEqual(cw.final_image_dest(cfg, {"stem": "Drakness_Qwen_Scene_Glamour_Kiss"}),
+                         cw.ASSETS / "drakn-sisters" / "drakness" / family / "Drakness_Qwen_Scene_Glamour_Kiss.png")
 
     def test_0_edit_card_routes_to_studio_edit_workflow_and_photo_input(self):
         lay = cw.art_layout
@@ -1052,7 +1078,7 @@ class HandMadeGuardTests(unittest.TestCase):
             _out, code = w.run("deploy", "--hero", "Alice", "-w", "A-Home")
             self.assertIsNone(code)
             self.assertEqual(json.loads(reference.read_text()), hand)
-            self.assertTrue((w.dir("A-Home") / reference.name).is_file())
+            self.assertTrue((w.dir("A-Home") / "Alice" / reference.name).is_file())
 
     def test_is_hand_made(self):
         with World() as w:

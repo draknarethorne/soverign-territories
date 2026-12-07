@@ -564,6 +564,20 @@ migration event with legacy compatibility.
    render-prefix reader are unchanged.
    - [ ] WFP3.D1 Deploy preview, then (if it looks right) a user-approved
      deployment for manual ComfyUI spot checks of the updates so far.
+     First preview (December 7): 0 aligned in every installed workspace;
+     Drakness into Drakn Sisters would patch 229 in place and add 265.
+     It showed deploy placing new `.json` files by the render subsection.
+   - [x] WFP3.P1 Two separate paths (selected December 7): placement
+     (workspace `.json`, repo shot/candidate/final copies, final images)
+     uses source folders through `comfy_workflows.source_of`; only the render
+     prefix carries a subsection. Stale `X_Head`/`X_Pose` template header
+     labels were fixed in the same change (prompt headers only).
+   - [ ] WFP3.S1 Render-folder collisions: 107 of 12,535 render folders are
+     shared by more than one workflow (for example Prime, Prime Variant and
+     Prime Ponytail Test, and `lingerie/Set`), and some labels are truncated
+     (`Sarong-And`). Recommended: one base keeps the family folder; other
+     workflows use their full words after the shared start. Needs the
+     user's choice before the deployment.
 5. **Order:** naming function and tests -> generators/consumers -> validator
    and schema -> source renames/link rewrites/`output` removal -> regenerate
    and remove obsolete generated outputs. Run `bin\check.cmd` and targeted
@@ -882,6 +896,16 @@ cards, `Alpha_2_Bare_Skin` slot, next step):
 
 ```text
 legacy_apose=remove, xpose_heroes=migrate, bare_skin=true, next_step=deploy-preview, notes=If the deploy preview looks good - I would like to deploy and run a few manual spot checks in ComfyUI for the updates so far.
+```
+
+December 7 deploy-preview form and follow-up (WFP3.P1, WFP3.S1, WFP3.D1):
+
+```text
+subsection_fix=I want to make sure we didn't conflate the subsection with the actual location the workflow .json is deployed to.  That is supposed to be for where the output files are generated to when running the comfyui workflow, but the location of the workflow .json files should mirror the source-driven workflow location hierarchy.  So we need to ensure that rule is clarified and I might have missed that when trying to explain what subsection is for vs. the location where the workflows are deployed to in the workspace.  , deploy_scope=See previous answer and then we can re-discuss, notes=
+```
+
+```text
+Let's make sure we have a clean-and-clear separation between the location of the workflow .json path and the prefix and the only place the subsection should show up is in the prefix -- just making sure we're not mis-matching or patching things in various locations.  Ideally, we figure those things out up front when we get the names and we have two separate paths and we use them consistently through the process.  Make sense?
 ```
 
 ### December 6 clean-slate standard - verbatim chat
