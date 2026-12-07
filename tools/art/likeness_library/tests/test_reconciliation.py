@@ -6727,51 +6727,6 @@ class ReconciliationTests(unittest.TestCase):
                 trusted_sources={"Prospects/A": {"a": "a" * 64}},
             )
 
-    def test_reconcile_command_writes_report_without_changing_source_photo(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = pathlib.Path(directory)
-            photo_path = root / "sophie_image_500001.jpg"
-            photo_path.write_bytes(b"unchanged source")
-            photo = FakePhoto(photo_path.name, [1, 0])
-            photo.path = photo_path
-            photo.key = "Various"
-            report_path = root / "reconciliation.json"
-            settings = {
-                "pool": ["Various"],
-                "minFace": 60,
-                "assign": 0.40,
-                "margin": 0.10,
-                "cluster": 0.25,
-                "minCluster": 3,
-                "castMerge": 0.55,
-            }
-            args = SimpleNamespace(root=None, embedder=None, out=str(report_path), policy=None)
-            output = io.StringIO()
-            with mock.patch.object(
-                likeness,
-                "build",
-                return_value=(
-                    {"photos": {"Sophie": photo_path.name}, "flows": {}},
-                    settings,
-                    root,
-                    None,
-                    SimpleNamespace(photos=[photo], by_key={}, st=settings),
-                ),
-            ), mock.patch.object(likeness, "load_review", return_value=[]), mock.patch.object(
-                likeness.metadata, "load_catalog", return_value={"people": {}, "photos": {}}
-            ), mock.patch.object(likeness.cw, "photo_folders", return_value=[]), mock.patch.object(
-                likeness, "junk_reason", return_value=False
-            ), contextlib.redirect_stdout(output):
-                likeness.cmd_reconcile(args)
-
-            report = json.loads(report_path.read_text(encoding="utf-8"))
-            self.assertEqual(report["candidateCount"], 1)
-            self.assertEqual(report["heldCount"], 1)
-            self.assertEqual(report["held"][0]["reason"], "workflow-selected photo; remains staged")
-            self.assertEqual(report["source"], "likeness-reconcile")
-            self.assertIn("No images or catalogue data are changed", output.getvalue())
-            self.assertEqual(photo_path.read_bytes(), b"unchanged source")
-
 
 class BandFormationAndSinglePhotoTests(unittest.TestCase):
     """Items (b), (c, e) and (f): band-aligned formation and match-only quality."""

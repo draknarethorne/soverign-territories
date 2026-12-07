@@ -26,7 +26,7 @@ class LibrarySyncTests(unittest.TestCase):
         flat = [" ".join(argv) for _t, argv, *_r in steps]
         self.assertTrue(flat[0].endswith("likeness.py --no-originals seed --apply"), "named folders move before originals renames them")
         self.assertTrue(flat[1].endswith("originals.py --apply"))
-        self.assertIn("tools/art/likeness.py reconcile --apply", flat)
+        self.assertFalse(any("likeness.py reconcile" in step for step in flat), "retired legacy reconciliation")
         self.assertFalse(any(" review " in step or " sort " in step or " singles " in step or " rematch " in step for step in flat))
         self.assertIn("tools/art/likeness.py retire-empty --apply", flat)
         self.assertIn("tools/art/duplicates.py --prefer-incoming --apply", flat)
@@ -59,13 +59,14 @@ class LibrarySyncTests(unittest.TestCase):
         req = {t: r for t, _a, r, _i in ls.plan(args())}
         duplicate_step = next(t for t in req if t.startswith("2 duplicates"))
         self.assertTrue(req["0 likeness seed (Various\\<Name> folders of one known person)"])
-        self.assertTrue(req["1 originals: names, scaled copies and headshots"] and req["4 unified likeness reconciliation"])
+        self.assertTrue(req["1 originals: names, scaled copies and headshots"])
         self.assertFalse(req[duplicate_step] or req["9 likeness index"])
 
     def test_the_check_only_reads(self):
         flat = [" ".join(argv) for _t, argv, *_r in ls.check_plan()]
         self.assertFalse(any("--apply" in f for f in flat), flat)
         self.assertIn("tools/art/likeness.py seed", flat)
+        self.assertFalse(any("likeness.py reconcile" in f for f in flat), "retired legacy reconciliation")
 
     def test_junk_is_not_automatically_reconsidered_by_ordinary_runs(self):
         for mode in (args(), args(dry_run=True)):
@@ -81,7 +82,7 @@ class LibrarySyncTests(unittest.TestCase):
             self.assertFalse(any("likeness.py group" in row for row in flat))
             for command in ("crop", "junk", "group"):
                 self.assertTrue(any(f"likeness_artists.py {command}" in row for row in flat), command)
-            self.assertTrue(any("likeness.py reconcile" in row for row in flat))
+            self.assertFalse(any("likeness.py reconcile" in row for row in flat))
             self.assertTrue(any("originals.py" in row for row in flat))
         retry = [" ".join(argv) for _t, argv, *_r in ls.plan(args(retry_junk=True))]
         self.assertTrue(any("likeness.py junk --reset" in row for row in retry))

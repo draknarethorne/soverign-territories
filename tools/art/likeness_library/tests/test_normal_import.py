@@ -2458,24 +2458,21 @@ normal_transaction.publish(
             context = script["_admission_context"](None, {}, {"people": {}}, {})
         self.assertEqual(context["namedFolders"], set())
 
-    def test_legacy_help_does_not_import_experimental_reformation(self):
-        from tools.art import likeness
-
-        with mock.patch.dict(sys.modules, {"likeness_library.directed_reformation": None}):
-            with contextlib.redirect_stdout(io.StringIO()):
-                with self.assertRaises(SystemExit) as result:
-                    likeness.main(["--help"])
-        self.assertEqual(result.exception.code, 0)
-
-    def test_default_likeness_import_does_not_load_legacy_reconciliation(self):
+    def test_likeness_import_and_help_load_no_retired_experiment_modules(self):
         import subprocess
 
         subprocess.run(
             [
                 sys.executable,
                 "-c",
-                "import sys; import tools.art.likeness; "
-                "assert 'tools.art.likeness_experiments.reconcile_command' not in sys.modules",
+                "import contextlib, io, sys; import tools.art.likeness as likeness\n"
+                "try:\n"
+                "    with contextlib.redirect_stdout(io.StringIO()):\n"
+                "        likeness.main(['--help'])\n"
+                "except SystemExit as exc:\n"
+                "    assert exc.code == 0, exc.code\n"
+                "retired = [m for m in sys.modules if 'likeness_experiments' in m or 'directed_reformation' in m]\n"
+                "assert not retired, retired",
             ],
             cwd=ROOT,
             check=True,

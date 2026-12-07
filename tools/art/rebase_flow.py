@@ -55,8 +55,7 @@ SPACE_COLUMNS = (
 PEOPLE = ("Angels", "Sisters", "Models", "Prospects", "Potentials", "Various")
 
 
-def steps(working, run, workers, recovery_mode="full", reuse_run=None, profile=None,
-          regroup=False, baseline="source", review_source=None, directed=False, directed_recipe=None):
+def steps(working, run, workers, recovery_mode="full", reuse_run=None, profile=None, baseline="source"):
     """The ordered flow; every command is a bin launcher run from the repository root."""
     w, r = str(working), str(run)
     rebase = ["bin\\sandbox-rebase.cmd", w, r, *REBASE_FLAGS]
@@ -70,23 +69,6 @@ def steps(working, run, workers, recovery_mode="full", reuse_run=None, profile=N
         rebase += ["--profile", profile]
     if baseline not in ("source", "working"):
         raise ValueError("baseline must be source or working")
-    if regroup:
-        rebase += ["--regroup"]
-    if directed and not regroup:
-        raise ValueError("directed mode requires regrouping")
-    if directed and not directed_recipe:
-        raise ValueError("directed mode requires an explicit recipe")
-    if directed_recipe and not directed:
-        raise ValueError("directed recipe requires directed mode")
-    if directed:
-        from tools.art.likeness_experiments.directed_reformation import recipe_named
-
-        directed_recipe = recipe_named(directed_recipe)["name"]
-        rebase += ["--directed", "--directed-recipe", directed_recipe]
-    if review_source:
-        if not regroup:
-            raise ValueError("review evidence requires regrouping")
-        rebase += ["--review-source", str(review_source)]
     if baseline == "working":
         if reuse_run is not None:
             raise ValueError("current Working baseline cannot reuse a prepared-input continuation")
@@ -145,12 +127,6 @@ def steps(working, run, workers, recovery_mode="full", reuse_run=None, profile=N
         continuation = [
             "bin\\lean-continue.cmd", "--root", w, "--source-run", str(reuse_run), "--run", run.name,
         ]
-        if regroup:
-            continuation.append("--regroup")
-        if directed:
-            continuation.extend(["--directed", "--directed-recipe", directed_recipe])
-        if review_source is not None:
-            continuation.extend(["--review-source", str(review_source)])
         for step in flow:
             if step["id"] in ("reset-preview", "reset-apply", "originals", "originals-check",
                               "backup", "intake-preview", "intake", "intake-check"):
@@ -266,6 +242,12 @@ def load_state(state_path, working, run, workers, flow):
     return state
 
 
+def _refuse_retired_grouping(state):
+    if state.get("regroup") or state.get("directed") or state.get("directedRecipe") or state.get("reviewSource"):
+        raise ValueError("saved flow used the retired regroup/directed mode; it cannot be resumed or checked; "
+                         "use a new --run name")
+
+
 def apply_optional(state, flow, with_previews):
     """Skip read-only previews and duplicate checks unless asked; the apply steps repeat their guards."""
     for step in flow:
@@ -364,8 +346,6 @@ def render_markdown(state, flow, live=None):
     lines = [f"# Rebase flow `{pathlib.Path(state['run']).name}`", "",
              f"- Working: `{state['working']}`",
              f"- Run state: `{state['run']}`",
-             f"- Directed Sandbox mode: {'enabled' if state.get('directed') else 'disabled'}"
-             + (f" · recipe `{state['directedRecipe']}`" if state.get("directedRecipe") else ""),
              f"- Created {state['created']}; updated {_now().isoformat()}",
              f"- Historical remaining reference: {_duration(estimate_remaining(state, flow, live, now))} "
              "(not a forecast for changed code; photo ETA uses live throughput)",
@@ -589,9 +569,7 @@ def run_flow(flow, state, paths, *, start=None, until=None, heartbeat=120, measu
 
 
 def preview(flow, state, md_path, echo=print):
-    mode = "directed experimental" if state.get("directed") else "historical/default"
-    recipe = f" recipe={state['directedRecipe']}" if state.get("directedRecipe") else ""
-    echo(f"Preview only; add --apply to run. Mode: {mode}{recipe}. Live recap will be {md_path}")
+    echo(f"Preview only; add --apply to run. Live recap will be {md_path}")
     within_boundary = True
     for index, step in enumerate(flow, 1):
         record = state["steps"][step["id"]]
@@ -619,15 +597,8 @@ def main(argv=None):
     parser.add_argument("--profile", choices=("fast", "lean", "full"),
                         help="FAST original-byte likeness testing, LEAN balanced, FULL final processing; "
                              "saved flow profile must match on resume; independent of recovery")
-    parser.add_argument("--regroup", action="store_true", help="maintained member/appearance lifecycle and stage viewers")
-    parser.add_argument("--directed", action="store_true",
-                        help="opt into experimental directed Sandbox regrouping; no matching policy default")
-    parser.add_argument("--directed-recipe",
-                        help="explicit experimental recipe required with --directed")
     parser.add_argument("--baseline", choices=("source", "working"), default="source",
                         help="source resets from Production as before; working preserves current assigned inputs")
-    parser.add_argument("--review-source", type=pathlib.Path,
-                        help="absolute bound assessment directory supplying direct human pair evidence")
     parser.add_argument("--recovery-mode", choices=("full", "disposable"), default="full",
                         help="full keeps backup/undo; disposable skips pre-intake derivatives and backup, "
                              "creates no rollback; sandbox LEAN only")
@@ -643,13 +614,6 @@ def main(argv=None):
     mode.add_argument("--dry-run", action="store_true", help="preview only (the default)")
     mode.add_argument("--check", action="store_true", help="read-only status of this flow")
     args = parser.parse_args(argv)
-    if args.directed:
-        from tools.art.likeness_experiments.directed_reformation import recipe_names
-
-        if args.directed_recipe not in recipe_names():
-            parser.error("--directed-recipe must name one of the explicit experimental recipes")
-    elif args.directed_recipe:
-        parser.error("--directed-recipe requires --directed")
     # Progress must reach a redirected console log immediately, not when the buffer fills.
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(line_buffering=True)
@@ -668,8 +632,7 @@ def main(argv=None):
 
         args.workers, source = machine_tuning.preparation_workers()
         print(f"intake workers: {args.workers} ({source}; bin\\machine-tuning.cmd show)")
-    flow = steps(working, run, args.workers, args.recovery_mode, args.reuse_run, args.profile,
-                 args.regroup, args.baseline, args.review_source, args.directed, args.directed_recipe)
+    flow = steps(working, run, args.workers, args.recovery_mode, args.reuse_run, args.profile, args.baseline)
     ids = [step["id"] for step in flow]
     for name in (args.start, args.until):
         if name is not None and name not in ids:
@@ -684,12 +647,9 @@ def main(argv=None):
             print(f"No flow recorded for {args.run} ({paths[1]}).")
             return 1
         state = load_state(paths[1], working, run, args.workers, flow)
-        if (state.get("regroup", False) != args.regroup or state.get("baseline", "source") != args.baseline
-                or state.get("directed", False) != args.directed
-                or state.get("directedRecipe") != args.directed_recipe):
-            raise ValueError("saved flow baseline/regrouping/directed recipe differs")
-        if state.get("reviewSource") != (str(args.review_source) if args.review_source else None):
-            raise ValueError("saved flow human evidence source differs")
+        _refuse_retired_grouping(state)
+        if state.get("baseline", "source") != args.baseline:
+            raise ValueError("saved flow baseline differs")
         if state.get("profile") != args.profile:
             raise ValueError("saved flow profile differs; use the same profile or a new run")
         if state.get("recoveryMode", "full") != args.recovery_mode and paths[1].exists():
@@ -701,17 +661,14 @@ def main(argv=None):
         failed = [step_id for step_id, record in state["steps"].items() if record["status"] == "failed"]
         return 1 if failed else 0
     state = load_state(paths[1], working, run, args.workers, flow)
-    if paths[1].exists() and (
-        state.get("regroup", False) != args.regroup or state.get("baseline", "source") != args.baseline
-        or state.get("directed", False) != args.directed
-        or state.get("directedRecipe") != args.directed_recipe
-    ):
-        raise ValueError("saved flow baseline/regrouping/directed recipe differs")
-    state["regroup"], state["baseline"] = args.regroup, args.baseline
-    state["directed"], state["directedRecipe"] = args.directed, args.directed_recipe
-    if paths[1].exists() and state.get("reviewSource") != (str(args.review_source) if args.review_source else None):
-        raise ValueError("saved flow human evidence source differs")
-    state["reviewSource"] = str(args.review_source) if args.review_source else None
+    if paths[1].exists():
+        _refuse_retired_grouping(state)
+        if state.get("baseline", "source") != args.baseline:
+            raise ValueError("saved flow baseline differs")
+    # Retired regroup/directed fields stay recorded as disabled for saved-state compatibility.
+    state["regroup"], state["baseline"] = False, args.baseline
+    state["directed"], state["directedRecipe"] = False, None
+    state["reviewSource"] = None
     if paths[1].exists() and state.get("profile") != args.profile:
         raise ValueError("saved flow profile differs; use the same profile or a new run")
     state["profile"] = args.profile

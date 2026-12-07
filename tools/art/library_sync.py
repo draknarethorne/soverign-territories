@@ -13,7 +13,7 @@ The steps, in order (each is a legacy command; run one alone if you want to look
   2  duplicates           the same picture kept twice (any folder, any name) is set aside in _archive, a chosen photo and the higher folder first
   3  likeness crop        general photos use the legacy crop; likeness_artists crop/junk runs the same code on Artists separately. The uncropped original is kept in _archive\\...\\gallery_uncropped
      likeness junk       active photos that cannot feed a Prime go to _junk; existing Junk is not implicitly reconsidered
-  4  likeness reconcile   explicit legacy experimental proposal for incoming and Review candidates, with verified backup and a reversible move journal
+  4  (retired Dec 7, 2026) the legacy likeness reconciliation experiment; incoming Various photos are left for normal intake
   5  likeness_artists group  shared grouping with artist-only discovery/cache/history; artists are never mixed with the general identity pool
   6  likeness retire-empty  prospects with no gallery or review photos are moved intact to _retired (previewed on --dry-run)
   7  duplicates, originals  again, because the moves create new names; then `originals --check` must say IN SYNC
@@ -60,7 +60,6 @@ def plan(args):
                   ("3 likeness junk", [ART + "likeness.py", "junk", *go], False, False),
                   ("3 artist crop (shared cleanup, artist scope only)", [ART + "likeness_artists.py", "crop", *go], False, False),
                   ("3 artist junk", [ART + "likeness_artists.py", "junk", *go], False, False),
-                  ("4 unified likeness reconciliation", [ART + "likeness.py", "reconcile", *go], True, False),
                   ("5 artist group --singles (the artists' own galleries)", [ART + "likeness_artists.py", "group", "--singles", "--min-photos", "2", *go], False, False),
                   ("6 likeness retire-empty (empty prospect folders)", [ART + "likeness.py", "retire-empty", *go], True, False)]
     if not args.dry_run:
@@ -83,8 +82,7 @@ def check_plan():
     return [("named Various\\<Name> folders waiting (preview)", [ART + "likeness.py", "seed"], False, False),
             ("originals --check (names, scaled copies and headshots)", [ART + "originals.py", "--check"], False, True),
             ("duplicates (report)", [ART + "duplicates.py"], False, True),
-            ("artist-only usable-face check", [ART + "likeness_artists.py", "--check"], False, True),
-            ("shared reconciliation preview (incoming and Review)", [ART + "likeness.py", "reconcile"], False, False)]
+            ("artist-only usable-face check", [ART + "likeness_artists.py", "--check"], False, True)]
 
 
 def snapshot(cfg):

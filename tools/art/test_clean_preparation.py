@@ -385,49 +385,6 @@ class CleanPreparationTests(unittest.TestCase):
         self.assertEqual(populations[0], populations[1])
         self.assertEqual(populations[0], populations[2])
 
-    def test_regroup_profiles_publish_membership_and_exact_undo(self):
-        manifest_path = self.base / "source-manifest.json"
-        manifest = json.loads(manifest_path.read_text())
-        for index, row in enumerate(manifest["files"]):
-            source = self.source / row["path"]
-            image = Image.new("RGB", (640, 960), "black")
-            ImageDraw.Draw(image).rectangle((12, 12, 627, 947), fill=(65 + index * 25, 65, 35))
-            image.save(source)
-            shutil.copy2(source, self.working / row["path"])
-            row["bytes"], row["sha256"] = source.stat().st_size, metadata.content_sha256(source)
-            self.inputs[row["path"]] = row["bytes"], row["sha256"]
-        manifest["totalBytes"] = sum(row["bytes"] for row in manifest["files"])
-        manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
-
-        def varied_embedding(path):
-            angle = int(metadata.content_sha256(path)[:8], 16) / (2 ** 32) * np.pi * 2
-            return {"v": [float(np.cos(angle)), float(np.sin(angle))], "faces": 1,
-                    "s": .95, "px": 100, "box": [.25, .1, .3, .3]}
-
-        self.embed = varied_embedding
-        populations = []
-        for profile in ("fast", "lean", "full"):
-            with self.subTest(profile=profile):
-                self.run = self.working / "_sandbox-state" / ("grouped-" + profile)
-                flags = dict(profile=profile, cast_seeds="core", regroup=True)
-                self.command(**flags)
-                with mock.patch("library_backup.latest_work_root_backup", return_value=self.base), \
-                        mock.patch("library_backup.verify_backup"):
-                    self.command(apply=True, **flags)
-                self.command(check=True, **flags)
-                plan = json.loads((self.run / "run.json").read_text())
-                catalog = json.loads((self.run / "catalog.json").read_text())
-                metadata.validate_catalog(catalog)
-                populations.append({row["photoId"] for row in plan["photos"]})
-                self.assertEqual(plan["groupLifecycle"]["evaluation"]["identifiedPhotos"], 4)
-                for row in plan["photos"]:
-                    self.assertIn("membership", row)
-                    self.assertTrue((self.working / row["destination"]).is_file())
-                    self.assertEqual(catalog["photos"][row["photoId"]]["membership"], row["membership"])
-                self.command(undo=True, **flags)
-        self.assertEqual(populations[0], populations[1])
-        self.assertEqual(populations[0], populations[2])
-
     def test_lean_new_run_install_check_and_exact_undo(self):
         self.command(intake_only=True, apply=True, storage_mode="lean")
         with self.assertRaisesRegex(ValueError, "storage mode differs"):

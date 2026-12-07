@@ -278,14 +278,12 @@ Old receipts retain their original code/policy bindings.
 | Independent selected framing | `tools\art\originals.py` via `originals.cmd --photo-id ... --no-repoint` | Fixture-tested selection, ambiguous/missing-source guards, no unrelated pruning/rename and surfaced render failures. One real copied arrival produced full/head 944x1104 products; preview/apply/check/repeat passed while source/catalogue bytes remained unchanged. This is explicit framing, not normal-profile preparation or identity acceptance. |
 | Existing cache, core, policy, and recovery helpers | `tools\art\likeness_library\` stable modules | Historically tested by their existing focused test suite; tests must still be run for the current change before claiming this revision is accepted. |
 | Rebase orchestration | `tools\art\rebase_flow.py`, `tools\art\likeness_library\clean_rebase.py` | A deliberate whole-library reassessment path, not normal intake. Rebase checks and receipts do not certify a normal-flow batch. |
-| Optional trial algorithms, compositions, reports, and adapters | `tools\art\likeness_experiments\` | Experimental, even when a fixture or saved-receipt test passes. Explicit compatibility launchers/wrappers route here; normal intake must not import these modules. |
 | Active standalone diagnostics/utilities | `tools\art\likeness_utils\diagnostics.py`, `family_preview.py` | The explicit `likeness diagnostics` and `family-preview` report commands use these modules; both are outside normal intake and import stable core helpers only. `audit.py` stays core because planner/reconciliation and Gallery readers share it; `review_gallery.py` stays core because active Gallery/maintenance consumers share it. Directory role does not certify diagnostics or family suggestions as identity truth. |
 | Shared transaction and retained-receipt services | `tools\art\likeness_library\actions.py`, `storage_retention.py` | `actions.py` supplies the guarded apply/undo engine used by quality-disposition receipts and recovery. `storage_retention.py` registers run receipts from preparation and rebase flows. Both also retain explicit compatibility CLIs; shared transaction, recovery, and receipt services stay in core. |
-| Legacy reconciliation experiment | `tools\art\likeness_experiments\reconcile_command.py` | `likeness-experiments legacy-reconcile` is the explicit entrypoint. `likeness reconcile` remains a lazy compatibility alias; the controller composes merge/category transitions, protection, and family augmentation and is not imported by normal intake. |
 | Current-Sandbox compatibility | Frozen-code read-only preview; one explicit arrival | Latest default-cache preview stopped safely: 3,268 unchanged identity photos lacked current cached vectors (Angels 465, Potentials 933, Prospects 1,012, Sisters 858). Existing membership/protection/rejection provenance remains preserved. Earlier 1,525-photo diagnostics are historical, not the current count. Current Working needs content-bound accepted measurements or the separately approved fresh-baseline preflight; no migration, current catalogue/Gallery mutation or full inference campaign occurred. |
 
-Promotion from `likeness_experiments` is an explicit module/import/test change
-after review of the relevant evidence. Folder placement alone does not mean
+The experimental package was retired; see
+[Retired experimental likeness tools](#retired-experimental-likeness-tools-dec-7-2026). Folder placement alone does not mean
 that a module or workflow has been tested or accepted. Avoid scanning
 `_archive` directories for active code.
 
@@ -308,68 +306,21 @@ Individual thumbnails have no visible filename or appearance captions;
 filenames and recorded appearance details remain in image tooltips and
 accessible text. Other report pages retain their detailed captions.
 
-## Directed reformation shadow
+## Retired experimental likeness tools (Dec 7, 2026)
 
-The entrance-trial harness has an opt-in `--directed` comparison mode for
-saved, own-membership-assessed reports. It pairs the existing
-`ordered-middle` entrance/core/retention control with four explicit directed
-recipes. Preview first, then publish only to a new ignored report directory:
-
-```cmd
-bin\likeness-entrance-trial.cmd --source "ABS-ASSESSED-REPORT" --out "ABS-NEW-REPORT" --directed --dry-run
-bin\likeness-entrance-trial.cmd --source "ABS-ASSESSED-REPORT" --out "ABS-NEW-REPORT" --directed --apply
-bin\likeness-entrance-trial.cmd --source "ABS-ASSESSED-REPORT" --out "ABS-NEW-REPORT" --directed --check
-```
-
-The report compares category-specific admission, frozen source-core
-continuity, own-membership retention, independent reference eligibility, and
-strong wrong-identity release as separate evidence axes. The `.60` core
-diagnostic and `.30/.60/.30` release example are comparison values, not
-selected or installed defaults. Candidate upward ownership is considered
-only after an individual has independently qualified as the same-identity
-appearance. Distinct cast slots remain rivals; full relevant rival evidence,
-including close and overlapping-reference rivals and exact negative or
-uncertain conflicts, remains in the report. Reference inventories are stored
-once per appearance; each rival preserves reference/overlap counts and support
-witnesses, with exact conflict IDs retained.
-
-Before admission, each historical reference inventory is independently
-core-validated. Withdrawn/unstable views remain explicit in the validation
-ledger; their members retain physical placement and frozen core diagnostics.
-An unestablished pooled hypothesis is not a named destination. Reconciled
-same-rank appearances use a deterministic existing owner, separately labelled
-from upward promotions; distinct assigned cast slots never merge.
-
-Tentative and residual clusters have stable report IDs/names and lineage;
-tentative links preserve their physical source home and provide no reference
-authority. Mutual subset reconciliation validates both sides, coherent
-reference cores and every outside rival before removing a proven duplicate
-subset from distinct-person competition; mixed exceptions remain rivals.
-The existing higher-ranked owner receives a named appearance, not a folder.
-Repeated frozen recovery boundaries may add only independently accepted,
-content-distinct members with original-base admission/core witnesses.
-Each growth cohort is jointly core-validated without invalidating its
-frozen-base prerequisites; rejected additions are held with reasons and
-cannot oscillate back into the same run's reference inventory.
-The same recipe records no-growth versus staged-growth upward admission.
-There is no tentative-member certification or chained identity union. Caps fail as incomplete,
-not as a successful report. `index.html` and `directed.json` provide a
-browsable decision summary; `directed-details.json.gz` contains the complete
-candidate/rival evidence and is hash-checked with the report receipt. The
-output is a saved-measurement shadow only:
-it enumerates only active Gallery/Review filenames to locate current originals
-by unique stable ID, checking their current catalogue content bindings.
-This location manifest is receipt-bound; missing, ambiguous and changed
-bindings are explicit, not wrong-image fallbacks. It does not copy library photos, read images, call models, change
-files, install policy, or activate `group_lifecycle`.
-
-The saved evidence does not encode the newly requested overrideable **Keep**
-control, so existing placement locks/intents are preserved and Keep behavior
-is deferred, not simulated. Fictional-family eligibility is a candidate
-assessment only when distinctness and independently supported resemblance
-coexist; no family fact, default story role, or live GUI action is inferred.
-The report's reviewed positive fixtures are development controls, not blind
-accuracy. Independent rule selection and acceptance remain separate gates.
+Retired Dec 7, 2026: the experimental likeness package
+(`tools\art\likeness_experiments\`), its compatibility modules and
+launchers (`likeness-experiments`, `likeness-shadow`, the entrance, fragment,
+hypothesis, reference, disposition and reconcile trials, candidate replay,
+character/review packets, view associations, observe and diagnostics), the
+`likeness reconcile` alias, and clean-rebase's `--regroup`/`--directed` modes
+(including `--directed-recipe`, `--review-source`, `--core-selection-preview`,
+`--dominant-provisional` and `--capture-regroup-call` on clean-rebase,
+`sandbox-rebase`, `rebase-flow` and `lean-continue`) were removed. Retrieve
+them from git history at the parent commit of the removal. Saved runs and
+flows that used the retired regroup/directed mode are refused explicitly
+rather than checked, installed, undone or replanned; the recap shows a short
+note instead of their lifecycle evidence.
 
 ## Sandbox score-band release experiment
 
@@ -403,159 +354,9 @@ then verify the refreshed reports and actual browser separately. Human
 identity acceptance and shared-workspace or Production changes remain
 separate gates.
 
-## Maintained directed Sandbox reformation
+## Historical quality exceptions and Various holds
 
-The saved-report shadow and the maintained runtime are separate surfaces.
-The maintained path is opt-in through `clean-rebase --regroup --directed`;
-`--directed-recipe` is mandatory and there is no selected default. The
-historical regroup path remains unchanged when `--directed` is omitted.
-Supported recipe names are `directed-core-continuity`,
-`directed-lower-category-admission`, `directed-stricter-retention`, and
-`directed-stronger-release`. Their values are experimental and must be
-reviewed with the source-core candidates before matching:
-
-| Recipe axis | Core continuity Sisters/Angels/Models/Prospects/Potentials | Admission Sisters/Angels/Models/Prospects/Potentials | Retention | Strong release source/destination/margin |
-| --- | --- | --- | --- | --- |
-| directed-core-continuity | .60/.60/.50/.45/.40 | .50/.45/.40/.35/.35 | existing ordered-middle recipe | .30/.60/.30 |
-| directed-lower-category-admission | .60/.60/.50/.45/.40 | .50/.45/.35/.30/.25 | existing ordered-middle recipe | .30/.60/.30 |
-| directed-stricter-retention | .60/.60/.50/.45/.40 | .50/.45/.40/.35/.35 | .35/.30/.25/.20/.20 | .30/.60/.30 |
-| directed-stronger-release | .60/.60/.50/.45/.40 | .50/.45/.40/.35/.35 | existing ordered-middle recipe | .25/.65/.35 |
-
-The bounded corrective comparison adds three opt-in recipes:
-
-| Recipe | Starting Sisters/Angels selection minimum | Reference core floor / support | Admission / join / tentative support | Strong source correction | Cohort |
-| --- | --- | --- | --- | --- | --- |
-| directed-corrective-starting-045 | .45 | .40/.35/.30/.25/.25; 3 independent witnesses | .50/.45/.40/.35/.35; 4 join, 2 tentative cast | source ≤.30 + 2 independent refs; destination uses qualified category admission/margin | constrained average-link ≥.25; 2 neighbors/member |
-| directed-corrective-starting-050 | .50 | .40/.35/.30/.25/.25; 3 independent witnesses | .50/.45/.40/.35/.35; 4 join, 2 tentative cast | source ≤.30 + 2 independent refs; destination uses qualified category admission/margin | constrained average-link ≥.25; 2 neighbors/member |
-| directed-corrective-starting-060 | .60 | .40/.35/.30/.25/.25; 3 independent witnesses | .50/.45/.40/.35/.35; 4 join, 2 tentative cast | source ≤.30 + 2 independent refs; destination uses qualified category admission/margin | constrained average-link ≥.25; 2 neighbors/member |
-
-The starting cutoff selects a content-bound subset of eligible references in
-each original Sisters/Angels view; it does not apply the same floor to every
-member or replace the separate qualification gate. Core qualification uses
-the previously tested `ordered-three-core-support` value (three independent
-other witnesses), rather than the historical directed core's four. Strong
-continuity still uses a separate `.80` own-score minimum and is not the seed
-exclusion cutoff. Candidate inventory, selected references, score basis,
-exclusions, and qualified-reference counts remain explicit. Admission floors
-and category distinct-rival margins remain the ordered-middle values
-(.12/.10/.08/.06/.06); retention remains .25/.22/.18/.15/.15. Measured source
-incompatibility uses a frozen own score ≤.30 plus two independent source
-references, or an exact human `different` pair. Exact `different` and
-`uncertain` conflicts, configured identity negatives, placement locks, and
-distinct authored cast slots remain hard blockers where applicable; they are
-not numeric similarity floors. A two-witness cast association may grant a quality- and
-margin-gated tentative Gallery placement when the full independent-member
-reference gate is not met, but it never grants core/reference authority.
-Likewise, source-incompatible weak members may be evaluated with a coherent
-cohort for a provisional non-core owner; low score alone does not release a
-source member, and a provisional owner is not a confirmed identity. Cohort
-formation requires independent nonconflicting neighbors and retains explicit
-negative-identity and authored-cast-slot barriers rather than using
-unconstrained connectivity. Readers retain frozen-source/current scores,
-candidate and qualified reference inventories, exact blockers, and
-assignment-versus-reference provenance. These recipes are comparison
-candidates only: they do not change defaults or independently certify visual
-identity accuracy.
-
-Corrective strong-source release has no absolute destination `.60` or margin
-`.30` gate: the destination must be an individually qualified option, meet its
-normal category admission floor and distinct-rival margin, and retain a
-qualified stable reference view plus the full four-witness join. This cannot
-promote a tentative two-support assignment. The historical
-`directed-core-continuity` recipe continues to require its original absolute
-`.60/.30` destination gates.
-
-For exact runtime parity, a supported LEAN continuation may opt into
-`--capture-regroup-call` on `--apply --regroup --directed`; repeat the flag on
-`--check` and `--install` so the saved continuation mode remains bound. It writes
-`regroup-call-input.json.gz` beside that run's `run.json`; `run.json` binds the
-capture file and input digest. Format `group-lifecycle-regroup-call-v1`
-records the exact pre-call rows, measured `Photo` properties (including raw
-and centered vectors), catalogue, policy, selected IDs, fixed timestamp,
-human pairs, reference exclusions, recipe and dominant-provisional flag. It
-also records the first call's rows, catalogue and report. Name generation is
-captured as an ordered transcript of each seed, sorted `taken` names, and
-returned name. For both replay calls, return the recorded name only when the
-seed and sorted `taken` set match the next transcript entry; fail if a call
-differs or entries remain. Deep-copy the captured initial catalogue for each
-execution, use the same fixed timestamp and all other inputs, reverse only the
-input row order for the third call, and compare canonical outputs and catalogues.
-Rehydrate each measured entry with `engine.Photo` from its saved path, group,
-folder, hash, and raw-measurement fields, then restore its saved centered
-`vec`; no source image reads are needed.
-This is evidence capture for the existing runtime call, not a second matcher or
-a full-population acceptance claim.
-
-These are selectable experiments, not routine policy. A read-only
-pre-intake candidate review can enumerate current Sandbox Working
-Angels/Sisters Gallery rows and their authored anchor, saved supported
-core-use, content-matched protection-provenance, and legacy protected
-placement metadata:
-
-```cmd
-bin\sandbox-rebase.cmd "SANDBOX\Working" "SANDBOX\Working\_sandbox-state\RUN" --baseline working --cast-seeds core --regroup --directed --directed-recipe directed-core-continuity --dry-run --core-selection-preview
-```
-
-The command writes `RUN\core-selection-preview\core-selection-preview.json`
-and an HTML viewer that links directly to current source Gallery images. It
-counts Gallery/Review originals separately from regenerable derivatives;
-duplicate-ID diagnostics use original-source files only. Various is incoming
-mixed intake and is reported as direct Gallery/Review files plus nested
-incoming files, not as unexplained fragmentation or a core/reference source.
-The JSON inventory and candidate list are complete and uncapped. The HTML
-viewer shows 24 original-backed cards per page, with category and identity
-filters in a responsive layout; long duplicate diagnostics are collapsed and
-show at most 50 entries in-page, with the full list in JSON. If Working has no local
-`.likeness-library.json`, the preview does not fall back to the repository
-catalogue. Candidate rows show authored anchors, content-matched supported
-memberships and protection provenance, and legacy protected placement holds
-separately. Every row is `candidate only`; face quality, independent support,
-measurement eligibility, and workflow selection remain unevaluated. Legacy
-protected placement is not evidence that a photo is a trusted reference. This
-command hashes the displayed cast Gallery inputs but does not prepare images,
-detect faces, invoke a model, write a catalogue, or match. Human gate 1 must
-choose the trusted references and recipe; no inferred measurement is implied
-by the metadata tiers.
-
-After that gate, `rebase-flow.cmd --regroup --directed
---directed-recipe NAME --dry-run` binds the selected mode and recipe into
-every matching preview, resume, install and check command. Saved flows and
-clean-rebase previews reject recipe changes. Maintained stage pages and the
-recap distinguish same-home, upward, same-rank, correction, and held rows;
-assignment disposition is separate from reference qualification.
-Residual cohorts are classified using their independent centroid against
-authoritative qualified cast-view centroids (best score per distinct cast
-owner), not an absent cast score. The existing category and visual-review
-gates remain unchanged for confirming independent identities.
-`residualClassifications` records
-their stable candidate names, measured cast scores, core floors, pair-support
-counts and explicit hold reasons; appearance/publication pages expose the
-candidate name and qualification blocker separately from physical assignment.
-Only independently qualified, non-review-held cohorts create confirmed
-independent identities.
-
-Various is transient intake. After supported matching, a credible unambiguous
-parent may receive a **tentative/non-core Gallery assignment** using the
-existing admission floor, reference-support count, full distinct-rival margin,
-quality, negative, rejection and placement checks. Independent cast admission
-is not bypassed. Otherwise usable, safe unmatched photos receive named
-**provisional Potentials**, grouped by the existing bounded coherent-cohort
-routine; a singleton container is allowed. Needing an output folder does not
-certify a distinct person or satisfy a visual-review/core gate. Existing cast
-uncertainty does not authorize ejecting its members. Explicit locks and
-unavailable/ineligible quality remain enumerated intake exceptions rather than
-forced assignments.
-
-Catalogue `identityStatus=provisional` and membership
-`assignmentDisposition`, `sourcePersonIds` and content-bound `assignmentEvidence`
-preserve this distinction and configured-negative lineage. Tentative/provisional
-members always have `coreUse=false`; Gallery location cannot restore their
-reference eligibility after serialization, reload or later directed runs.
-They cannot vote, grow reference views or attract arrivals. Readers label
-provisional containers as uncertified, and `assignmentSummary` separately counts
-supported/tentative/provisional photos, confirmed new identities, provisional
-containers, Review, Junk and remaining Various exceptions.
-
+Runs from the retired directed mode may still carry quality exceptions.
 Quality exceptions preserve measured reasons separately: possible additional
 faces and unavailable measurements are not automatically unusable. Measured
 small faces/head obstruction are recorded as recoverable-Junk candidates.
@@ -595,71 +396,6 @@ active-plus-quarantine acceptance; undo restores the original routes. Refresh
 reports separately using the supported reports-only launcher. Remaining quality
 exceptions retain explicit measured/unknown reasons and are not claimed as Junk.
 
-Family naming runs once over all final qualified lower-owner clusters against
-final qualified cast references, never pre-validation seed cores or provisional
-members. `familyNaming.ownerAssessment` covers every active catalogue owner,
-including empty owners and provisional containers, with canonical folder,
-reference count and explicit insufficient/no-authority/name-ineligible status.
-The recap exposes this coverage separately from actual family assignments;
-an absent family score is not a negative match or permission to fabricate one.
-
-The continuity recipe requires four independent pair witnesses for each
-core member, hence at least five independent photos. A two-to-four-photo
-Potential candidate cannot bootstrap itself into a qualified core. Initial
-reference reconstruction preserves coherent subsets at the same gates; it
-does not convert a pooled historical seed-centroid score into pair evidence.
-Alongside complete-link candidate subsets, reconstruction tries deterministic
-per-anchor independent-support neighbourhoods. Each neighbourhood must
-independently pass the unchanged core qualifier; overlapping qualified views
-remain separate hypotheses. No connected-component union, promoted-reference
-bootstrap, or transitive identity merge is performed. The existing per-call
-two-million-operation bound also limits neighbourhood construction and
-qualification; exceeding it fails explicitly rather than publishing a partial
-result.
-
-Configured `runtimeSettings.different` folder pairs are separate from human
-reviewed photo pairs. Directed matching resolves them case-insensitively
-against active catalogue folders and their recorded folder histories, then
-enforces stable person-ID exclusions across canonical reconciliation,
-destination admission, reference qualification and residual source lineage.
-Ambiguous aliases or both endpoints resolving to the same owner fail.
-Absent owners are explicitly nonparticipating, not guessed from similar names.
-`configuredIdentityNegatives` records the resolution, including absent folders;
-boundary witness policies retain the resolved ID pairs. Renaming a destination
-cannot remove its exclusion. Final row reasons replace pre-directed routing
-prose, and residual holds distinguish no qualifying cluster, classification
-review and insufficient independent references.
-Strong correction still requires affirmative source incompatibility, an
-independently qualified destination, and the full distinct-rival margin.
-The mode is experimental and proposes destinations only; installation,
-Production changes, Keep transactions, live GUI controls and independent
-accuracy acceptance remain separate human gates.
-
-The main Photo review browser includes unassigned `Various/gallery` and
-`Various/review` originals. Overview's **Unassigned Various holds (all
-locations)** link selects `person=Various` without a bucket restriction.
-Each card retains its actual Gallery/Review location and source lineage;
-Various is not a person and its Gallery holds never establish an identity
-core or primary reference. An unavailable requested person remains an empty
-explicit selection instead of silently showing unrelated photos. Empty
-catalogue identity warnings remain visible; retained history is not deleted
-to silence missing-folder diagnostics.
-
-The bounded dominant-face adaptation is opt-in on the existing continuation
-launcher: `lean-continue.cmd --regroup --directed --directed-recipe NAME
---dominant-provisional ...`. It uses the unchanged configured strict
-`secondaryFaceRatio < multiFace` guard and minimum usable face pixels, with an
-explicitly available secondary ratio and the saved largest-human-face embedding.
-Only safe Various intake may use it, only for coherent provisional Potentials.
-It does not enable parent admission, cast/correction matching, references or
-reference growth. Missing ratios, substantial second faces, unavailable vectors,
-quality holds, negatives and placement locks retain their independent safeguards.
-These are dominant-face candidates, not assertions that other detections are ads
-or UI. `assignmentPolicy` binds the opt-in, floors, measurement basis and exact
-assigned IDs; content-bound membership evidence retains the face-count/ratio
-provenance across export/reload. Named provisional Gallery members remain
-reference-ineligible and cannot attract later arrivals.
-
 After guarded quality undo, original prepared-source continuation may additionally
 select `--undone-quality-run ABSOLUTE_APPLIED_RUN`. Before matching it verifies the
 exact undone disposition once, including run/input tuples, restored catalogue
@@ -671,105 +407,15 @@ not the exemption. The original catalogue bytes are never restored manually or
 discarded. New continuation receipts bind the recovery receipt/run hashes and
 reject drift or changed grouping/opt-in options on resume/check/install.
 
-Maintained directed receipts keep scalar decisions and compact stage rows
-readable. Complete per-photo witness/rival diagnostics are stored once in
-`groupLifecycle.decisionEvidence` as deterministic gzip/base64 JSON, bound
-by uncompressed byte count and SHA-256. The versioned interned representation
-stores identical nested view/reference/witness structures once, losslessly.
-Version `gzip-base64-interned-json-v2` also shares scalar strings (including
-photo/view IDs) and dictionary key schemas. Overlapping but nonidentical
-reference inventories therefore reuse their ID vocabulary and option field
-names without deleting any inventory, hypothesis or per-member score.
-String-only inventories store their ordered numeric vocabulary indices once
-per distinct list; decoding restores the exact original order and full IDs.
-`unpack_runtime_decisions` resolves
-the evidence by photo ID; route verification and recap generation validate
-the content binding and materializes independent mutable objects for consumers;
-legacy receipts remain readable. Interned **uncompressed stored evidence** and
-the ordinary run manifest retain their 64 MiB limits; compression does not waive
-either. Expanded consumer JSON may exceed that stored limit because it repeats
-the shared evidence. Receipts record exact stored/expanded byte counts and
-per-section expanded serialization bytes, stored node/string/schema bytes and
-shared-table counts; an over-limit refusal includes those
-diagnostics. No rivals, reference IDs, blockers or witnesses are truncated.
-Fresh Various inputs may qualify against existing destinations, but are
-never reference seeds merely because they are incoming. Cast arrivals
-additionally require the unchanged shared frozen-reference admission gates.
-
-The selected directed recipe produces a copied, versioned experimental policy:
-its admission floors/margins are shared with route verification, and missing
-Sister/Angel Gallery admission flags are enabled for this experiment. Explicit
-`false` refusals remain refusals. Quality, independent-witness, rejection,
-content-binding, protection and distinct-rival checks are unchanged; the
-standard draft policy file is not modified. The receipt exposes this effective
-`admissionPolicy`, rather than treating a directed score as admission approval.
-
-Fresh catalogues reconstruct every existing source owner across the category
-ladder. Gallery rows are reference **candidates**, not trusted by folder.
-Initial inventories and coherent reconstructed subviews must independently
-qualify at the selected recipe's unchanged core floors. Qualified references,
-including certified staged additions, are exported once in
-`groupLifecycle.qualifiedReferences`; membership `coreUse`, group reference
-IDs and packed decisions are checked against this ledger. Explicit withdrawals
-cannot re-enter through growth or serialized resume. Owners with insufficient
-references remain visible in `sourceCoreSelection.referenceUnavailablePersonIds`;
-reference loss alone does not eject members.
-Exact different/uncertain pairs inside one source owner create an explicit
-source-reference hold: splitting them into two appearances cannot silently
-certify contradictory people as the same owner.
-
-Verified starting Sister/Angel references with independent own-seed scores
-of **0.80+** form the strong baseline backbone. This score is recomputed from
-eligible, content-bound, independently selected own-seed witnesses, excluding
-self, identical-content and near-duplicate votes. It is not a calibrated
-probability, arrival threshold, sole seed cutoff or physical lock. Other
-qualified subviews remain usable below .80; a singleton or invalid saved high
-score cannot certify itself. Strong members can still be corrected only with
-independently qualified destination evidence, affirmative source contradiction
-and the existing exceptional-correction gates.
-
-Eligible parentless residual cohorts reuse the maintained stable identity/name
-machinery and existing category classification. They become actual person
-records, named supported or tentative appearance groups and Gallery/Review
-routes; ambiguous, singleton and quality-held exceptions are not forced into
-people. Creative naming and configured family surnames run after identity
-decisions and do not establish same-person evidence or fictional roles.
-
-Directed phase pages retain immutable computational boundary rows for qualified
-references, reconciliation, initial admission-option evaluation, each accepted
-growth boundary, settled membership, appearance hypotheses, named runtime groups
-and final publication. Each captures its actual frozen reference inventory and
-witness policy; the reference boundary includes withdrawals. Initial reference/
-option rows explicitly say membership is not yet decided and retain source paths,
-rather than copying final routes or claiming reference eligibility is membership.
-Final canonical/family renames update only the publication snapshot. Combined
-boundary evidence is capped at 64 MiB; exceeding it refuses incomplete output.
-Serialized stage rows keep a readable photo/status/core index plus lossless
-`boundaryEvidence`; `lifecycle_stage` restores the full immutable boundary.
-Repeated paths, views, witness structures and inventories are interned instead
-of copying all expanded rows into the run manifest. Legacy full-row receipts
-remain readable; recap pages resolve the same full rows through this helper.
-The reference boundary records initial independent own-centroid scores,
-pair-support counts/floors, conflicts and candidate inventories separately from
-qualified inventory. Qualification uses centered normalized cached face vectors:
-the centroid score and pair-support count are distinct gates. A historical
-cast-seed score is not interchangeable with a pair similarity or independently
-qualified score; the actual recognizer/cache binding belongs to the source run,
-not an assumed ArcFace model or calibrated probability.
-Older receipts with final projections retain that explicit warning.
-Bounded recap pages show exact sources/destinations, withdrawal reasons,
-admission blockers and unavailable-reference holds with verified original links.
-
-Cached continuation preserves the same explicit selection:
-
-```cmd
-bin\lean-continue.cmd --root "SANDBOX\Working" --source-run "ABS-PREPARED-RUN" --run "ABS-NEW-CANDIDATE" --regroup --directed --directed-recipe directed-core-continuity --dry-run
-```
-
-Repeat `--regroup --directed --directed-recipe NAME` and any `--review-source`
-on resume/check. The continuation receipt binds these flags and refuses changed
-mode/evidence; cached rebase-flow continuation must not fall back to legacy
-matching. This preview does not authorize applying a new candidate or installation.
+The main Photo review browser includes unassigned `Various/gallery` and
+`Various/review` originals. Overview's **Unassigned Various holds (all
+locations)** link selects `person=Various` without a bucket restriction.
+Each card retains its actual Gallery/Review location and source lineage;
+Various is not a person and its Gallery holds never establish an identity
+core or primary reference. An unavailable requested person remains an empty
+explicit selection instead of silently showing unrelated photos. Empty
+catalogue identity warnings remain visible; retained history is not deleted
+to silence missing-folder diagnostics.
 
 ## Fictional relationship editor
 
@@ -1175,39 +821,10 @@ calibration and real incremental-batch acceptance remain open.
 The sandbox clean installer can add cast Review photos, never cast Gallery
 members. Production requires an approved policy and separate acceptance.
 
-### Legacy reconciliation experiment (explicit only)
+### Legacy reconciliation (retired)
 
-`likeness-experiments legacy-reconcile` runs the explicit legacy controller;
-`likeness reconcile` remains its compatibility alias. This experimental
-composition is not a normal intake stage and is not imported by default. It
-plans incoming/Review routing and qualified Gallery
-outliers together, then proposes disjoint reciprocal identity merges and
-category transitions from final planned usable membership. A folder cannot
-participate in a merge chain in the same pass. Category transitions preserve
-the identity ID; merges retain the source ID with `mergedInto` pointing to the
-survivor. Name histories, Review photos and derivatives travel with the
-identity rather than being discarded. Empty directory shells are left intact
-and can be reused by a later category transition.
-
-The current draft retains a configurable `.95` near-duplicate similarity
-ceiling for independent action support. This is a diversity heuristic, not
-labelled proof of identity or independence. A single unmatched red outlier
-may form a Potential only when its category explicitly permits it, the
-source is large enough, and its retained core has enough diverse support.
-The category split threshold and global outlier limit both apply. Alternative
-identity reassignment still has its own match, margin and support requirements.
-`smallGroupMaximumUsablePhotos` externalizes the cast-review size gate;
-its current value is four, separate from clustering and action support.
-Saved older policies retain the old four-photo gate, and missing new action
-controls do not enable these new automatic actions.
-
-Approved apply validates complete source/merge-target inventories again after
-backup and journals every moved file and catalogue change. It then performs
-one read-only affected-identity check using final membership in the same
-saved scoring space. Its `check-reconcile_*.json` receipt explicitly reports
-further maintenance candidates; it never cascades additional moves or claims
-convergence merely because the first transaction succeeded. Undo uses the
-original `reconcile_*.json` journal, not the check receipt.
+The `likeness reconcile` alias and its legacy controller were retired; see
+[Retired experimental likeness tools](#retired-experimental-likeness-tools-dec-7-2026).
 
 `Various` is the incoming pool beside Prospects and Potentials. The standard
 incremental routine, `bin\library.cmd`, still has legacy cleanup before shared
@@ -3104,7 +2721,6 @@ technical run is not human identity or crop acceptance.
 | --- | --- |
 | `seed [--apply]` | Legacy whole-folder route: assumes every photo in `Various\<Name>\gallery` is that person; it does not independently assess misplaced supplied photos. Do not use it to bypass the named-intake evidence gate above. It joins an existing name or applies its legacy matching/name-correction rules, otherwise creating a Prospect/Potential; `--no-match` skips face matching but still joins an existing same-name folder. Apply marks `namedIntake` in the relevant catalogue. Default `library.cmd` intake selects `Various\gallery`; its explicit selected named-recovery mode has separate experimental gates. |
 | `sort [--singles] [--assign SCORE] [--plan FILE] [--sheet FILE.png]` | Route `Various` photos to known people or new Prospects/Potentials under current rules. |
-| `reconcile [--out FILE.json] [--policy FILE] [--apply]` | Shared incoming/Review proposal; preview by default. Apply requires an approved policy, verified backup, revalidation and a move/catalogue journal. Sandbox draft experiments require `--sandbox-apply-draft`. |
 | `reconcile --undo JOURNAL.json [--apply]` | Preview or reverse a verified reconciliation journal. Changed photos or later catalogue decisions block automatic undo; retain the full backup. |
 | `review [NAMES] [--out]` | Resolve photos in person Review folders: return likely matches, route clear other-person matches, or leave uncertain photos held. |
 | `singles [--min SCORE]` | Preview joining one-photo Prospect/Potential folders to a matching person with the required margin. |

@@ -41,8 +41,7 @@ class LeanContinuationTests(unittest.TestCase):
     def command(self, **flags):
         args = SimpleNamespace(
             root=str(self.working), source_run=self.source.name, run=self.target.name, policy=None,
-            **{**dict(apply=False, check=False, install=False, dry_run=False,
-                      regroup=False, directed=False, directed_recipe=None, review_source=None), **flags},
+            **{**dict(apply=False, check=False, install=False, dry_run=False), **flags},
         )
         with contextlib.redirect_stdout(io.StringIO()), \
                 mock.patch.object(lean_continue, "_layout", return_value=self.fixture.layout), \
@@ -55,58 +54,38 @@ class LeanContinuationTests(unittest.TestCase):
             self.assertEqual(self.command(dry_run=True)["status"], "inventory")
         self.assertFalse(self.target.exists())
 
-    def test_dominant_assignment_refuses_without_explicit_directed_mode(self):
-        with self.assertRaisesRegex(ValueError, "requires explicit directed"):
-            self.command(dry_run=True, dominant_provisional=True)
-
-    def test_regroup_capture_requires_matching_preview_and_explicit_directed_mode(self):
-        with self.assertRaisesRegex(ValueError, "requires a matching"):
-            self.command(
-                dry_run=True, regroup=True, directed=True,
-                directed_recipe="directed-corrective-starting-050",
-                capture_regroup_call=True,
-            )
-
-    def test_supported_launcher_previews_explicit_dominant_and_undone_quality_options(self):
+    def test_supported_launcher_previews_undone_quality_option(self):
         self.prepare()
         launcher = lean_continue.REPO / "bin" / "lean-continue.cmd"
         result = subprocess.run([
             "cmd", "/c", "call", str(launcher), "--root", str(self.working),
             "--source-run", self.source.name, "--run", self.target.name,
-            "--regroup", "--directed", "--directed-recipe", "directed-core-continuity",
-            "--dominant-provisional", "--undone-quality-run", str(self.source), "--dry-run",
+            "--undone-quality-run", str(self.source), "--dry-run",
         ], cwd=lean_continue.REPO, capture_output=True, text=True, timeout=60)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("no matching was started", result.stdout)
         self.assertFalse(self.target.exists())
 
-    def test_selected_directed_options_reach_planner_and_bind_continuation(self):
+    def test_retired_grouping_options_are_rejected(self):
+        for flag in ("--regroup", "--directed", "--dominant-provisional", "--capture-regroup-call"):
+            with self.subTest(flag=flag), contextlib.redirect_stderr(io.StringIO()), \
+                    self.assertRaises(SystemExit):
+                lean_continue.main(["--root", str(self.working), "--source-run", "a", "--run", "b", flag])
+
+    def test_saved_retired_grouping_continuation_is_refused(self):
         self.prepare()
-        review = self.working / "review-evidence"
         with mock.patch.object(clean_rebase, "create_plan", return_value={"status": "preview", "policy": {}}) as create, \
                 mock.patch.object(lean_continue.rebase_recap, "main", return_value=0):
-            self.command(apply=True, regroup=True, directed=True,
-                         directed_recipe="directed-core-continuity", review_source=str(review),
-                         dominant_provisional=True, capture_regroup_call=True)
-        self.assertTrue(create.call_args.kwargs["regroup"])
-        self.assertEqual(create.call_args.kwargs["directed_recipe"], "directed-core-continuity")
-        self.assertEqual(create.call_args.kwargs["review_source"], review)
-        self.assertTrue(create.call_args.kwargs["capture_regroup_call"])
-        receipt = json.loads((self.target / "continuation.json").read_text())
-        self.assertEqual(receipt["grouping"]["directedRecipe"], "directed-core-continuity")
-        self.assertTrue(receipt["grouping"]["dominantProvisional"])
-        self.assertTrue(receipt["grouping"]["captureRegroupCall"])
-        self.assertTrue(create.call_args.kwargs["dominant_provisional"])
-        with self.assertRaisesRegex(ValueError, "grouping mode/recipe"):
-            self.command(check=True, regroup=True, directed=True,
-                         directed_recipe="directed-core-continuity", review_source=str(review))
-
-    def test_existing_continuation_refuses_grouping_recipe_switch(self):
-        self.prepare()
-        self.command(apply=True)
-        with self.assertRaisesRegex(ValueError, "grouping mode/recipe"):
-            self.command(check=True, regroup=True, directed=True,
-                         directed_recipe="directed-core-continuity")
+            self.command(apply=True)
+        for retired in ("regroup", "directed_recipe", "review_source", "dominant_provisional", "capture_regroup_call"):
+            self.assertNotIn(retired, create.call_args.kwargs)
+        receipt_path = self.target / "continuation.json"
+        receipt = json.loads(receipt_path.read_text())
+        self.assertEqual(receipt["grouping"], {"regroup": False, "directedRecipe": None, "reviewSource": None})
+        receipt["grouping"].update(regroup=True, directedRecipe="directed-core-continuity")
+        receipt_path.write_text(json.dumps(receipt), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "retired regroup/directed mode"):
+            self.command(check=True)
 
     def test_quality_recovery_is_verified_once_and_receipt_drift_blocks_every_saved_mode(self):
         self.prepare()

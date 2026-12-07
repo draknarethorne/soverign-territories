@@ -32,7 +32,6 @@ Workspace likeness settings retain explicit anchors and workflow metadata.
   likeness like path\\to\\photo.jpg      which folders a new photo looks like
   likeness sort                       Various: photos that match an existing person move there, clusters of one new person
                                       go to a new Prospects/<invented name> folder; the rest stay
-  likeness reconcile                 legacy experimental compatibility alias; use `likeness-experiments legacy-reconcile`
   likeness seed                       Various\\<Name>\\gallery (photos of one known person): the whole folder goes to <Name>,
                                       an existing person of that name or a new Prospects/Potentials/<Name>; no face matching
   likeness merge Mia "Eva Emily"      move every photo of one folder into another (one person under two names)
@@ -880,11 +879,6 @@ def cmd_sort(args):
         after_moves(args, n > 0)
     else:
         print("preview only; add --apply to move them")
-
-
-def cmd_reconcile(args):
-    from tools.art.likeness_experiments.reconcile_command import run
-    return run(args, sys.modules[__name__])
 
 
 def _named_matches(args, plans):
@@ -3637,14 +3631,6 @@ def main(argv=None, embedder=None, *, domain="general"):
     s = add("seed", cmd_seed, apply=True, help="Various/<Name>/gallery: move a folder of one known person to <Name> (existing person, a clearly matching identity whose person name is corrected, or a new Prospect/Potential)")
     s.add_argument("--policy", help="versioned likeness policy JSON for the merge-rule match (default: shared policy)")
     s.add_argument("--no-match", action="store_true", help="skip face matching: an unknown name always becomes a new identity")
-    s = add(
-        "reconcile", cmd_reconcile, apply=True,
-        help="explicit legacy experimental reconciliation compatibility alias",
-    )
-    s.add_argument("--out", help="write the shared reconciliation proposal as JSON")
-    s.add_argument("--policy", help="versioned likeness policy JSON")
-    s.add_argument("--sandbox-apply-draft", action="store_true", help="allow draft-policy apply only in sandbox Working")
-    s.add_argument("--undo", help="preview or undo a reconciliation journal; use --apply to restore")
     add("merge", cmd_merge, "a", "b", apply=True, sheet=True)
     add("retire", lambda a: cmd_merge(a, retire=True), "name", apply=True, sheet=True)
     add("retire-empty", cmd_retire_empty, apply=True)
@@ -3719,18 +3705,6 @@ def main(argv=None, embedder=None, *, domain="general"):
                    help="FAST keeps original pixels and defers editing/944x1104 outputs; "
                         "LEAN/FULL use standard preparation with lean/full evidence; omitted resumes "
                         "the saved profile or starts LEAN. Recovery remains separately selected.")
-    s.add_argument("--regroup", action="store_true",
-                   help="rebuild member-first identities and named appearances with maintained stage viewers; "
-                        "requires --cast-seeds core, compatible with FAST/LEAN/FULL")
-    s.add_argument("--directed", action="store_true",
-                   help="opt into experimental directed regrouping; requires an explicit --directed-recipe")
-    s.add_argument("--directed-recipe",
-                   help="select one existing experimental recipe; no recipe is a default")
-    s.add_argument("--core-selection-preview", action="store_true",
-                   help="with --dry-run --directed --regroup, print read-only Working cast-core metadata candidates; "
-                        "does not measure faces or establish trusted cores")
-    s.add_argument("--review-source", type=pathlib.Path,
-                   help="absolute verified assessment directory supplying unchanged exact human evidence for --regroup")
     s.add_argument("--recovery-mode", choices=("full", "disposable"),
                    help="sandbox rebase only: full requires backup and keeps undo; disposable requires LEAN "
                         "evidence, creates no baseline backup or rollback; failed publication requires sandbox reset")

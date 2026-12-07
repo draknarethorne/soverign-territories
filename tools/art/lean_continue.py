@@ -191,39 +191,9 @@ def verified_undone_quality(working, current, directory, source_plan=None):
 
 
 def command(args):
-    regroup = args.regroup
-    dominant_provisional = bool(getattr(args, "dominant_provisional", False))
-    capture_regroup_call = bool(getattr(args, "capture_regroup_call", False))
     undone_quality_run = getattr(args, "undone_quality_run", None)
-    if capture_regroup_call and (
-        not any((args.apply, args.check, args.install)) or args.dry_run or not regroup or not args.directed
-    ):
-        raise ValueError("--capture-regroup-call requires a matching --apply/--check/--install --regroup --directed run")
-    if dominant_provisional and not args.directed:
-        raise ValueError("dominant provisional assignment requires explicit directed mode")
-    if args.directed and not regroup:
-        raise ValueError("directed mode requires regrouping")
-    if args.directed and not args.directed_recipe:
-        raise ValueError("directed mode requires an explicit recipe")
-    if args.directed_recipe and not args.directed:
-        raise ValueError("directed recipe requires directed mode")
-    if args.review_source and not regroup:
-        raise ValueError("review evidence requires regrouping")
-    recipe = None
-    if args.directed:
-        from tools.art.likeness_library.directed_reformation import recipe_named
-        recipe = recipe_named(args.directed_recipe)["name"]
-    review_source = pathlib.Path(args.review_source) if args.review_source else None
-    if review_source is not None and not review_source.is_absolute():
-        raise ValueError("review evidence path must be absolute")
-    grouping = {
-        "regroup": regroup, "directedRecipe": recipe,
-        "reviewSource": str(review_source) if review_source else None,
-    }
-    if dominant_provisional:
-        grouping["dominantProvisional"] = True
-    if capture_regroup_call:
-        grouping["captureRegroupCall"] = True
+    # Retired regroup/directed modes stay recorded as disabled so saved default receipts still match.
+    grouping = {"regroup": False, "directedRecipe": None, "reviewSource": None}
     if undone_quality_run:
         grouping["undoneQualityRun"] = str(pathlib.Path(undone_quality_run).resolve())
     working = pathlib.Path(args.root)
@@ -233,8 +203,7 @@ def command(args):
         print("Reuse original prepared pixels and measured faces; recompute cast cores, grouping, refinement and names.")
         print("No reset, intake, backup or rollback. Recovery after failed installation is a fresh sandbox reset.")
         print("--apply creates matching preview only; --install publishes it; --check verifies without writes.")
-        print(f"Grouping: {'directed ' + recipe if recipe else 'historical regroup' if regroup else 'historical default'}")
-        print(f"Dominant-face provisional assignment opt-in: {dominant_provisional}; no reference authority.")
+        print("Grouping: historical default")
         if undone_quality_run:
             print(f"Undone quality recovery to verify before matching: {grouping['undoneQualityRun']}")
         print(f"Original intake count: {original['preparation']['inputCount']}; no matching was started.")
@@ -249,6 +218,12 @@ def command(args):
         recorded_grouping = receipt.get("grouping", {
             "regroup": False, "directedRecipe": None, "reviewSource": None,
         })
+        if (recorded_grouping.get("regroup") or recorded_grouping.get("directedRecipe")
+                or recorded_grouping.get("reviewSource")):
+            raise ValueError(
+                "saved continuation used the retired regroup/directed mode; it can no longer be checked, "
+                "installed or resumed with this code"
+            )
         if recorded_grouping != grouping:
             raise ValueError("saved continuation grouping mode/recipe or review source differs")
         if receipt["sourceRun"] != str(source):
@@ -357,8 +332,6 @@ def command(args):
         working_inputs=working_inputs,
         matching_inputs={row["source"]: row["sha256"] for row in original["photos"]},
         workflow_reset={"mode": "all"},
-        regroup=regroup, review_source=review_source, directed_recipe=recipe,
-        dominant_provisional=dominant_provisional, capture_regroup_call=capture_regroup_call,
     )
     plan.update(
         recoveryMode="disposable", reusedPreparationFrom=str(source), rollbackCreated=False,
@@ -377,14 +350,6 @@ def main(argv=None):
     parser.add_argument("--source-run", required=True)
     parser.add_argument("--run", required=True)
     parser.add_argument("--policy")
-    parser.add_argument("--regroup", action="store_true")
-    parser.add_argument("--directed", action="store_true")
-    parser.add_argument("--directed-recipe")
-    parser.add_argument("--review-source")
-    parser.add_argument("--dominant-provisional", action="store_true",
-                        help="opt in to existing dominant-face guard for provisional intake only, never references")
-    parser.add_argument("--capture-regroup-call", action="store_true",
-                        help="on --apply --regroup --directed, save exact regroup inputs/output; repeat on check/install")
     parser.add_argument("--undone-quality-run",
                         help="explicit applied run with exactly verified undone quality disposition")
     mode = parser.add_mutually_exclusive_group()

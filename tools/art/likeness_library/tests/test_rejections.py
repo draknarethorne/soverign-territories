@@ -1,6 +1,5 @@
 """Persistent negative matches survive scoring, moves, aliases and undo."""
 import copy
-import json
 import pathlib
 import tempfile
 import unittest
@@ -286,36 +285,6 @@ class RejectionTests(unittest.TestCase):
                 [likeness.Move(photo, "Prospects/Beth", "legacy")], self.root, True, None,
             )
         self.assertTrue(self.source.is_file())
-
-    def test_full_reconcile_command_loads_content_bound_exclusions(self):
-        from tools.art import test_likeness as legacy
-
-        fixture = legacy.LikenessTests()
-        fixture.setUp()
-        try:
-            fixture.add("Prospects", "Alice", "ann", 4)
-            fixture.add("Prospects", "Beth", "bob", 4)
-            fixture.add("Prospects", "Various", "ann", 1)
-            incoming = next((fixture.lib / "Prospects" / "Various" / "gallery").glob("*.jpg"))
-            photo_id = metadata.photo_id_from_name(incoming.name)
-            catalog = copy.deepcopy(self.catalog)
-            catalog["photos"][photo_id] = {
-                "contentSha256": metadata.content_sha256(incoming), "protected": False,
-                "rejectedPersonIds": [self.ids[0]],
-            }
-            metadata.save_catalog(catalog, fixture.lib / ".likeness-library.json")
-            output = fixture.tmp / "preview.json"
-            before = incoming.read_bytes()
-            result = fixture.run_tool("reconcile", "--out", str(output))
-            self.assertNotIn("EXIT", result)
-            report = json.loads(output.read_text(encoding="utf-8"))
-            row = next(row for row in report["assignments"] + report["held"] if row["photoId"] == photo_id)
-            self.assertNotEqual(row.get("destination"), "Prospects/Alice")
-            self.assertNotEqual(row.get("reviewDestination"), "Prospects/Alice/review")
-            self.assertEqual(row["excludedIdentityIds"], [self.ids[0]])
-            self.assertEqual(incoming.read_bytes(), before)
-        finally:
-            fixture.tearDown()
 
 
 if __name__ == "__main__":
