@@ -161,15 +161,12 @@ from the same hero data as the Prime) is switched on for every edit stage (`TEMP
 Rules of thumb for tuning: **"change one thing" stages 0.7-0.9**, **polish 0.2-0.4**, **base A-pose 1.0**. If a change does not fully take, raise it by about 0.05; if the face,
 eyes or body drift, lower it, or sharpen the likeness lines of the hero (her `palette` and `physique`). The first value that fully applies the change is the right one.
 
-Use the current `bin\denoise.cmd` launcher and preview before applying. Its behavior,
-supported options, and workspace safeguards are documented in
-[`workflows/README.md`](../../workflows/README.md#denoise-defaults); the historical commands
-and default behavior this section once described may no longer match the launcher.
+The bulk `denoise` launcher was retired in Dec 2026; the current behavior is in
+[`workflows/README.md`](../../workflows/README.md#denoise-defaults).
 
 `make --create` sets the value on every new workflow; `make` without `--create` and a prompt-only `deploy` leave a workflow's denoise alone, so values you tune
-by hand survive. A `--reset` also keeps them: a workspace workflow whose denoise differs from its repo copy was changed by you, so it is listed as `KEPT` and not overwritten
-(`--force` overwrites it, with a backup), and `zz_Shots` and curated workflows are never touched. To change a default, edit the `Denoise ~lo-hi` line of the stage template or
-`denoise` in `workspaces.json` (`golden`, `pick`), regenerate the prompts, `update` the workflows and run `denoise --reset`.
+by hand survive. To change a default, edit the `Denoise ~lo-hi` line of the stage template or
+`denoise` in `workspaces.json` (`golden`, `pick`), and regenerate the prompts; the new default reaches workflows created after it, and an existing workflow's denoise is adjusted in ComfyUI.
 
 The exposure details in this paragraph were a point-in-time observation. Current denoise controls,
 engine support, and templates built by `make` are documented in

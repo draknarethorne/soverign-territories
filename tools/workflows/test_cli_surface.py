@@ -115,8 +115,8 @@ class PreviewByDefaultTests(unittest.TestCase):
             self.assertNotIn("Preview only", out)
 
     def test_read_only_calls_never_say_preview(self):
-        with World() as w, mock.patch.object(cw, "inputs_status") as shown:
-            out, _ = w.run("inputs", "status", "--preview")
+        with World() as w, mock.patch.object(cw, "cmd_status") as shown:
+            out, _ = w.run("status", "-w", "A-Home")
             self.assertNotIn("Preview only", out)
             shown.assert_called_once()
 
@@ -134,20 +134,20 @@ class SimplerOptionsTests(unittest.TestCase):
 
     def test_the_old_switches_are_gone(self):
         with World() as w:
-            for argv in (("deploy", "--hero", "Alice", "--curated"), ("deploy", "--hero", "Alice", "--overwrite"), ("pull", "--shots"), ("inputs", "--pull"), ("inputs", "--reset")):
+            for argv in (("deploy", "--hero", "Alice", "--curated"), ("deploy", "--hero", "Alice", "--overwrite"), ("pull", "--shots"), ("inputs", "--reset"), ("inputs", "pull"), ("inputs", "status"), ("denoise", "--reset")):
                 out, code = w.run(*argv)
                 self.assertEqual(code, 2, argv)
 
     def test_inputs_actions_map_to_the_switches(self):
-        for action in ("pull", "reset", "fix", "status", "photos"):
-            a = types.SimpleNamespace(cmd="inputs", action=action, target=None, status=False, pull=False, reset=False, fix=False, photos=False, set=None, apply=True, dry_run=False)
+        for action in ("reset", "photos"):
+            a = types.SimpleNamespace(cmd="inputs", action=action, target=None, reset=False, photos=False, set=None, apply=True, dry_run=False)
             cw.normalise(a)
             self.assertTrue(getattr(a, action), action)
-        a = types.SimpleNamespace(cmd="inputs", action="set", target="Remiah", status=False, pull=False, reset=False, fix=False, photos=False, set=None, apply=True, dry_run=False)
+        a = types.SimpleNamespace(cmd="inputs", action="set", target="Remiah", reset=False, photos=False, set=None, apply=True, dry_run=False)
         cw.normalise(a)
         self.assertEqual(a.set, "Remiah")
         with self.assertRaises(SystemExit):
-            cw.normalise(types.SimpleNamespace(cmd="inputs", action="set", target=None, status=False, pull=False, reset=False, fix=False, photos=False, set=None, apply=True, dry_run=False))
+            cw.normalise(types.SimpleNamespace(cmd="inputs", action="set", target=None, reset=False, photos=False, set=None, apply=True, dry_run=False))
 
     def test_pull_only_maps_to_the_kinds(self):
         for only, attr in (("shots", "shots"), ("templates", "templates")):

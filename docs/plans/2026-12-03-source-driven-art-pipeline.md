@@ -211,10 +211,19 @@ benchmark, unattended writer or workspace migration.
     steps, `--include finals`/`--only finals`) and the `todo_report` card
     tables. Leftover `zz_Candidates`/`zz_Final` workspace folders are never
     indexed (73 Angel Primes candidates remain untouched).
-    `comfy_workflows.py` 3,595 -> 3,057 lines. Residuals: the
-    `finals-record` schema and `validate_data` check (schema change, awaiting
-    user approval); `likeness_library/rendering.py` still reads the absent
+    `comfy_workflows.py` 3,595 -> 3,057 lines. The `finals-record` schema
+    and its `validate_data` check were then removed (user-approved).
+    Residual: `likeness_library/rendering.py` still reads the absent
     `workflows/_candidates` (likeness owner).
+    R1d-inputs (December 7, user-selected narrow scope) retired `denoise`
+    (launcher, command, `denoise_plan`, `get_denoise`), `inputs`
+    `status`/`pull`/`fix`, the `setup` inputs-pull step and the
+    `sync_inputs` step in `refresh`/`refresh-firered`. Kept for the photo
+    library: `inputs set`/`reset`/`photos`, `repoint_photos` (called by
+    `likeness.py`), `sync_inputs.py`/`sync-inputs.cmd` (`library_sync`
+    step 8). `reset` still stops on a workspace pick that `workspaces.json`
+    lacks and now points to `inputs set`; `make --create` still applies the
+    template denoise. `comfy_workflows.py` 3,057 -> 2,898 lines.
 - [ ] **P1 ai** WFP3 After design approval, specify the source/path and
   identity contract and update schema/validation before code. Establish
   canonical source/generated names, reference checks and semantic stage/input
@@ -575,7 +584,9 @@ step to a daily-use baseline. The table below is the pre-decision record.
 | `finals promote`, `pull`, `deploy`, `images`, `record` | Choose a render, capture it, place it, copy final art, record seed/denoise/input | **Move to the execution plan and freeze**; selected renders are execution results, not generated sources. |
 | `tools/workflows/finals.py` | Name parsing for the above | Follows its callers; drop `X_Pose` aliases in `test_finals.py`. |
 
-**G4 Inputs, run settings and migrations** — selected December 7: **retire**
+**G4 Inputs, run settings and migrations** — selected December 7 and
+narrowed at implementation (see R1d-inputs: the photo library keeps
+`inputs set`/`reset`/`photos` and `sync_inputs`): **retire**
 the `inputs` and `denoise` commands/launchers and `sync-inputs`/
 `sync_inputs.py` now (the execution plan starts clean), and retire
 `backdrop`, `migrate_hairstyle_component.py` and `patch_hero_negatives.py`.

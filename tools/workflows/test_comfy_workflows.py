@@ -1652,8 +1652,8 @@ def image_wf(image):
     return {"nodes": [{"type": "LoadImage", "widgets_values": [image, "image"]}], "id": image}
 
 
-class InputPullTests(unittest.TestCase):
-    """The default images you choose inside a workspace are read back into workspaces.json (inputs pull), flagged by status, and never overwritten by a reset."""
+class InputChoiceTests(unittest.TestCase):
+    """A default image chosen inside a workspace is flagged by status and never overwritten by a reset until workspaces.json holds it (inputs set)."""
 
     PRIME, BARE = "Alice_Qwen_Alpha_1_Prime.json", "Alice_Qwen_Alpha_2_Bare_Figure.json"
 
@@ -1676,47 +1676,6 @@ class InputPullTests(unittest.TestCase):
             w.master(name, image_wf("placeholder.png"))
         return w
 
-    def test_a_chosen_photo_is_pulled_into_the_config(self):
-        w = self.world()
-        try:
-            w.put("A-Home", "alpha/" + self.PRIME, image_wf("my_photo.png"))
-            w.put("A-Home", "alpha/" + self.BARE, image_wf("alice_prime.png"))
-            out, _ = w.run("inputs", "pull", "--dry-run", "-w", "A-Home")
-            self.assertIn("alice_photo.png -> my_photo.png", out)
-            self.assertEqual(w.cfg["photos"]["Alice"], "alice_photo.png", "a dry run changes nothing")
-            out, _ = w.run("inputs", "pull", "-w", "A-Home")
-            self.assertEqual(w.cfg["photos"]["Alice"], "my_photo.png")
-            self.assertEqual(w.cfg["inputs"]["Alice"]["prime"], "alice_prime.png", "an image that already matches is not touched")
-            self.assertEqual(json.loads((w.tmp / "workspaces.json").read_text(encoding="utf-8"))["photos"]["Alice"], "my_photo.png")
-            out, _ = w.run("inputs", "pull", "-w", "A-Home")
-            self.assertIn("0 default image", out)
-        finally:
-            w.__exit__()
-
-    def test_placeholders_and_other_heroes_images_are_not_a_choice(self):
-        w = self.world()
-        try:
-            w.put("A-Home", "alpha/" + self.PRIME, image_wf("Alice_Qwen_Alpha_1_Prime_00001_.png"))
-            w.put("A-Home", "alpha/" + self.BARE, image_wf("bob_image_123.png"))
-            out, _ = w.run("inputs", "pull", "-w", "A-Home")
-            self.assertIn("0 default image", out)
-            self.assertEqual(w.cfg["photos"]["Alice"], "alice_photo.png")
-        finally:
-            w.__exit__()
-
-    def test_workflows_that_disagree_are_reported_not_pulled(self):
-        w = self.world()
-        try:
-            w.index["Alice_Qwen_Alpha_3_Extra"] = ("Alice", "alpha", ["bare"])
-            w.master("Alice_Qwen_Alpha_3_Extra.json", image_wf("placeholder.png"))
-            w.put("A-Home", "alpha/" + self.BARE, image_wf("one.png"))
-            w.put("A-Home", "alpha/Alice_Qwen_Alpha_3_Extra.json", image_wf("two.png"))
-            out, _ = w.run("inputs", "pull", "-w", "A-Home")
-            self.assertIn("MIXED", out)
-            self.assertEqual(w.cfg["inputs"]["Alice"]["prime"], "alice_prime.png")
-        finally:
-            w.__exit__()
-
     def test_status_flags_a_choice_that_is_not_in_the_config(self):
         w = self.world()
         try:
@@ -1724,13 +1683,13 @@ class InputPullTests(unittest.TestCase):
             out, _ = w.run("status", "-w", "A-Home")
             self.assertIn("inputs-changed", out)
             self.assertIn("Alice photo", out)
-            w.run("inputs", "pull", "-w", "A-Home")
+            w.run("inputs", "set", "Alice", "--photo", "my_photo.png")
             out, _ = w.run("status", "-w", "A-Home")
             self.assertNotIn("inputs-changed", out)
         finally:
             w.__exit__()
 
-    def test_reset_stops_until_the_choice_is_pulled(self):
+    def test_reset_stops_until_the_choice_is_set(self):
         w = self.world()
         try:
             w.cfg["homes"][0]["workspace"] = "A-Home"
@@ -1738,10 +1697,10 @@ class InputPullTests(unittest.TestCase):
             out, _ = w.run("inputs", "reset", "--hero", "Alice")
             self.assertIn("STOPPED", out)
             self.assertEqual(cw.input_image(cw.read_wf(path)), "my_photo.png", "your choice survives")
-            w.run("inputs", "pull", "-w", "A-Home")
+            w.run("inputs", "set", "Alice", "--photo", "my_photo.png")
             out, _ = w.run("inputs", "reset", "--hero", "Alice")
             self.assertNotIn("STOPPED", out)
-            self.assertEqual(cw.input_image(cw.read_wf(path)), "my_photo.png", "the pulled photo is now the default, so the reset keeps it")
+            self.assertEqual(cw.input_image(cw.read_wf(path)), "my_photo.png", "the chosen photo is now the default, so the reset keeps it")
         finally:
             w.__exit__()
 
@@ -1865,66 +1824,6 @@ class PhotoRepointTests(unittest.TestCase):
         try:
             self.assertEqual(cw.find_image(w.cfg, self.NEW).name, self.NEW)
             self.assertIsNone(cw.find_image(w.cfg, self.OLD), "the _org archive is not part of the library")
-        finally:
-            w.__exit__()
-
-
-def denoise_wf(value):
-    """A workflow with the outer subgraph node that exposes a denoise widget, as the generated ones do."""
-    return {"nodes": [{"type": "sg", "widgets_values": ["pos", "neg", value], "widgets_values_named": {"positive": "pos", "negative": "neg", "denoise": value}}],
-            "definitions": {"subgraphs": [{"id": "sg"}]}}
-
-
-class DenoiseTests(unittest.TestCase):
-    """denoise --reset sets the denoise every generated workflow should start at, but never overwrites one you set by hand in a workspace."""
-
-    STEM = "Alice_Qwen_Armor_Plate"
-
-    def world(self):
-        w = World().__enter__()
-        w.cfg["templates"] = {"poses": "workflows/_templates/ST1_Qwen_A_Pose.json", "default": "workflows/_templates/ST2_Qwen_Edit.json"}
-        w.cfg["engines"] = {"firered": {"template": "workflows/_templates/ST3_FireRed_Final.json"}}
-        w.cfg["denoise"] = {"pick": "high", "golden": 0.9}
-        patch = mock.patch.object(cw, "denoise_plan", lambda cfg: {self.STEM: ("Alice", "armor", ["wardrobe"], "bare", 0.9)})
-        patch.start()
-        w.patches.append(patch)
-        w.master(self.STEM + ".json", denoise_wf(0.7))
-        return w
-
-    def value(self, path):
-        return cw.get_denoise(cw.read_wf(path))
-
-    def test_reset_sets_the_repo_and_the_workspace_copies(self):
-        w = self.world()
-        try:
-            path = w.put("A-Home", "armor/" + self.STEM + ".json", denoise_wf(0.7))
-            out, _ = w.run("denoise", "--reset", "--hero", "Alice")
-            self.assertEqual(self.value(w.masters[self.STEM + ".json"][2]), 0.9)
-            self.assertEqual(self.value(path), 0.9)
-            self.assertIn("1 in repo", out)
-        finally:
-            w.__exit__()
-
-    def test_a_value_set_by_hand_in_a_workspace_is_kept(self):
-        w = self.world()
-        try:
-            path = w.put("A-Home", "armor/" + self.STEM + ".json", denoise_wf(1.0))
-            out, _ = w.run("denoise", "--reset", "--hero", "Alice")
-            self.assertIn("KEPT", out)
-            self.assertEqual(self.value(path), 1.0, "your 1.0 survives")
-            self.assertEqual(self.value(w.masters[self.STEM + ".json"][2]), 0.9, "the repo copy still follows the tool")
-            out, _ = w.run("denoise", "--reset", "--hero", "Alice", "--force")
-            self.assertEqual(self.value(path), 0.9, "--force overwrites it")
-        finally:
-            w.__exit__()
-
-    def test_a_dry_run_changes_nothing(self):
-        w = self.world()
-        try:
-            path = w.put("A-Home", "armor/" + self.STEM + ".json", denoise_wf(0.7))
-            w.run("denoise", "--reset", "--hero", "Alice", "--dry-run")
-            self.assertEqual(self.value(path), 0.7)
-            self.assertEqual(self.value(w.masters[self.STEM + ".json"][2]), 0.7)
         finally:
             w.__exit__()
 

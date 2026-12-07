@@ -1189,12 +1189,6 @@ def denoise_for(cfg, prompt_text, role):
     return {"low": lo, "mid": round((lo + hi) / 2, 2)}.get(rule.get("pick", "high"), hi)
 
 
-def get_denoise(wf):
-    n = prompt_node(wf)
-    named = n.get("widgets_values_named") if n else None
-    return named.get("denoise") if isinstance(named, dict) else None
-
-
 def set_denoise(wf, value):
     """Set the denoise widget the template exposes on the outer subgraph node; return True if it changed."""
     n = prompt_node(wf)
@@ -1457,7 +1451,7 @@ def cmd_status(args):
                 print(f"    {k} ({hints[k]}): " + ", ".join(names))
         flagged = [c for c in input_choices(cfg, [ws], args.root, args.hero) if c["state"] != "same"]
         if flagged:
-            print("    inputs-changed (inputs pull: keeps the default images you chose here in workspaces.json): "
+            print("    inputs-changed (inputs set HERO --ROLE NAME keeps a choice made here in workspaces.json): "
                   + ", ".join(f"{c['hero']} {c['role']}" + (" (mixed)" if c["state"] == "mixed" else "") for c in flagged))
         if args.templates:
             tpl, itpl = template_files(cfg), {n: p for n, p in inst.items() if is_template(cfg, n)}
@@ -2281,7 +2275,7 @@ def cmd_setup(args):
     root = ["--root", args.root] if args.root else []
     apply = ["--apply"] if args.apply else []
     print(f"setup {ws} ({'APPLY' if args.apply else 'preview; add --apply to do it'}): home for {len(whole)} whole set(s) {whole} and {len(partial)} hero(es) {partial}")
-    steps = [["inputs", "pull", "-w", ws, *apply]]
+    steps = []
     if cfg["workspaces"][ws].get("templates"):
         steps.append(["deploy", "--templates", "-w", ws, *apply])
     for g in whole:
@@ -2355,7 +2349,7 @@ def reset_inputs(cfg, args, workspaces=None, include_repo=True):
         print("inputs reset STOPPED: the workspaces hold default images that workspaces.json does not (a reset would overwrite your choice):")
         for c in pending:
             print(f"    {c['hero']:10} {c['role'] + (' [' + c['flow'] + ']' if c['flow'] else ''):14} {c['state']:8} {c['counts']}   (configured: {c['configured'] or '-'})")
-        print("Run  inputs pull  first to keep them (or --force to overwrite them; a changed workflow is backed up first).")
+        print("Keep one with  inputs set HERO --photo/--prime/... NAME  (or --force to overwrite them; a changed workflow is backed up first).")
         return
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     idx, repo = input_index(cfg), repo_files(cfg)
@@ -2535,56 +2529,6 @@ def input_choices(cfg, workspaces=None, root=None, hero=None):
         state = "same" if set(counts) <= {want} else ("changed" if len(counts) == 1 else "mixed")
         out.append({"hero": h, "role": role, "flow": flow, "configured": want, "counts": dict(counts), "state": state, "chosen": next(iter(counts)) if len(counts) == 1 else None})
     return out
-
-
-def pull_inputs(cfg, args, workspaces=None):
-    """Write the default images you chose in the workspaces into workspaces.json (photos / inputs / flows), so a later `inputs reset` or a rebuilt workflow keeps them."""
-    found = input_choices(cfg, workspaces, args.root, getattr(args, "hero", None))
-    changed = [c for c in found if c["state"] == "changed"]
-    for c in found:
-        if c["state"] == "mixed":
-            where = f" --flow {c['flow']}" if c["flow"] else ""
-            print(f"  MIXED    {c['hero']} {c['role']}{' (flow ' + c['flow'] + ')' if c['flow'] else ''}: the workflows load different images {c['counts']}; set the one you want with: inputs set {c['hero']}{where} --{'photo' if c['role'] == 'photo' else c['role']} NAME")
-    for c in changed:
-        print(f"  pull     {c['hero']:10} {c['role'] + (' [' + c['flow'] + ']' if c['flow'] else ''):14} {c['configured'] or '-'} -> {c['chosen']}  ({sum(c['counts'].values())} workflow(s))")
-        if not args.dry_run:
-            if c["flow"]:
-                cfg["flows"][c["flow"]].setdefault("photos", {})[c["hero"]] = c["chosen"]
-            elif c["role"] == "photo":
-                cfg.setdefault("photos", {})[c["hero"]] = c["chosen"]
-            else:
-                conf = cfg.setdefault("inputs", {}).get(c["hero"])
-                cfg["inputs"][c["hero"]] = conf = conf if isinstance(conf, dict) else {}
-                conf[c["role"]] = c["chosen"]
-    if changed and not args.dry_run:
-        write_cfg(cfg)
-    print(f"inputs pull: {len(changed)} default image(s) " + ("would be " if args.dry_run else "") + "taken from the workspaces" + ("" if changed else " (workspaces.json already matches)") + (" - now run: inputs reset" if changed and not args.dry_run else ""))
-    return len(changed)
-
-
-def inputs_status(cfg):
-    """Per hero: the configured photo, barefoot A-pose and bare-skin images, where each was found and whether it is the standard size."""
-    std = tuple(cfg.get("standardSize") or ())
-    print(f"standard size: {'x'.join(map(str, std)) if std else '(not set)'}")
-    for h in sorted(cfg.get("photos", {})):
-        conf = cfg.get("inputs", {}).get(h)
-        conf = conf if isinstance(conf, dict) else {}
-        print(h)
-        for role, name in (("photo", cfg["photos"].get(h)), ("prime", conf.get("prime")), ("bare", conf.get("bare")), ("apose", conf.get("apose")), ("heels", conf.get("heels")), ("scene", conf.get("scene")), ("polish", conf.get("polish"))):
-            if not name:
-                print(f"    {role:6} -")
-                continue
-            p = find_image(cfg, name)
-            size = image_size(p) if p else None
-            flag = "MISSING" if not p else ("?" if not size else ("ok" if not std or size == std else "WRONG SIZE"))
-            print(f"    {role:6} {name:48} {'x'.join(map(str, size)) if size else '-':10} {flag}" + (f"  ({p.parent.name})" if p else ""))
-        for flow, spec in sorted(cfg.get("flows", {}).items()):
-            name = spec.get("photos", {}).get(h)
-            if name:
-                p = find_image(cfg, name)
-                size = image_size(p) if p else None
-                flag = "MISSING" if not p else ("?" if not size else ("ok" if not std or size == std else "WRONG SIZE"))
-                print(f"    {'flow ' + flow:11} {name:43} {'x'.join(map(str, size)) if size else '-':10} {flag}" + (f"  ({p.parent.name})" if p else ""))
 
 
 def set_inputs(cfg, args):
@@ -2798,108 +2742,15 @@ def repoint_photos(cfg, renames, dry_run, root=None):
     return touched
 
 
-def denoise_plan(cfg):
-    """{workflow name: (hero, stage, family, role, denoise)} for every Qwen and FireRed workflow whose card gives a hint."""
-    plan = {}
-    for engine in ("qwen", "firered"):
-        for it in prompt_index(cfg, engine):
-            it["engine"] = engine
-            if is_text_item(cfg, it):
-                continue
-            role = input_role(cfg, it["hero"], it["stage"], it["family"])
-            dn = denoise_for(cfg, it["path"].read_text(encoding="utf-8"), role)
-            if dn is not None:
-                plan[it["name"]] = (it["hero"], it["stage"], it["family"], role, dn)
-    return plan
-
-
-def cmd_denoise(args):
-    """Show, or with --reset apply, the denoise every generated workflow should start at (see denoise_for). Shots, curated and test workflows are left alone."""
-    cfg = load_cfg()
-    for label, rel in [("poses", cfg["templates"]["poses"]), ("default", cfg["templates"]["default"]), ("firered", cfg["engines"]["firered"]["template"])]:
-        wf = read_wf(ROOT / rel)
-        print(f"template {label:8} {rel}: denoise " + ("exposed on the outer node, set to " + str(get_denoise(wf)) if get_denoise(wf) is not None else "NOT exposed outside the subgraph"))
-    plan = denoise_plan(cfg)
-    rule = cfg.get("denoise", {})
-    print(f"rule: pick the {rule.get('pick', 'high')} end of the range in each stage template (_templates/heroes/*.txt, 'Denoise ~lo-hi'); a 1.0 template fed a golden image uses {rule.get('golden', 0.7)}")
-    wanted = {k: v for k, v in plan.items() if (not args.hero or v[0].lower() == args.hero.lower()) and (not args.stage or v[1] == args.stage)
-              and (not args.match or name_matches(args.match, k))}
-    table = collections.Counter((v[1], v[2][0] if v[2] else "", v[3] or "-", v[4]) for v in wanted.values())
-    print(f"\n{'stage':10} {'family':12} {'input':6} denoise   workflows")
-    for (stage, fam, role, dn), n in sorted(table.items()):
-        print(f"{stage:10} {fam:12} {role:6} {dn:<9} {n}")
-    if not args.reset:
-        print("\nPreview only: add --reset to set these in the repo and every workspace (a changed workspace file is backed up first).")
-        return
-    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
-    changed, kept = collections.Counter(), collections.defaultdict(list)
-    repo = repo_files(cfg)
-    # What the repo copies hold now is what the tool last set; a workspace copy that differs from it was changed by you in place, and is kept (unless --force).
-    before = {}
-    for name, (g, h, p) in repo.items():
-        wf = read_wf(p)
-        before[name[:-5] if name.endswith(".json") else name] = get_denoise(wf) if isinstance(wf, dict) else None
-    spots = [(None, p, name) for name, (g, h, p) in repo.items()]
-    for ws in args.workspace or cfg["workspaces"]:
-        if workspace_ready(cfg, ws, args.root)[0]:
-            spots += [(ws, p, name) for name, p in install_files(cfg, ws, args.root).items() if name in repo and not is_hand_made(cfg, ws, p, args.root)]
-    for ws, p, name in spots:
-        stem = name[:-5] if name.endswith(".json") else name
-        if stem not in wanted:
-            continue
-        wf = read_wf(p)
-        if not isinstance(wf, dict) or get_denoise(wf) == wanted[stem][4] or get_denoise(wf) is None:
-            continue
-        if ws and not getattr(args, "force", False) and before.get(stem) is not None and abs(get_denoise(wf) - before[stem]) > 1e-6:
-            kept[ws].append(f"{p.name} ({round(get_denoise(wf), 3)}, the tool would set {wanted[stem][4]})")
-            continue
-        changed[ws or "repo"] += 1
-        if args.dry_run:
-            continue
-        if ws:
-            backup(cfg, stamp, ws, p.name, p)
-        set_denoise(wf, wanted[stem][4])
-        write_wf(p, wf)
-    for ws, names in kept.items():
-        print(f"  KEPT     {len(names)} workflow(s) in {ws} carry a denoise you set by hand (use --force to overwrite): " + "; ".join(names[:6]) + (" ..." if len(names) > 6 else ""))
-    print("denoise reset: " + (", ".join(f"{v} in {k}" for k, v in changed.items()) or "nothing to change") + (" (dry run)" if args.dry_run else ""))
-
-
 def cmd_inputs(args):
+    """set: write a hero's chosen images into workspaces.json; reset: point the generated workflows back at those defaults; photos: re-point a chosen photo the originals tool renamed."""
     cfg = load_cfg()
-    if args.status:
-        inputs_status(cfg)
-        return
     if args.set:
         set_inputs(cfg, args)
-        return
-    if args.pull:
-        pull_inputs(cfg, args, args.workspace)
-        return
-    if args.reset:
+    elif args.reset:
         reset_inputs(cfg, args, args.workspace)
-        return
-    if args.photos:
+    else:
         reconcile_photos(cfg, args.dry_run, args.root, args.hero)
-        return
-    for h in sorted(hero_groups()):
-        if not hero_files(h):
-            continue
-        conf = cfg.get("inputs", {}).get(h)
-        print(f"  {h:12} configured={conf or '-'}")
-        if not args.fix:
-            continue
-        want = input_for(cfg, h, "scene")
-        for p in hero_files(h):
-            if stage_of(p.name) in ("poses", "alpha"):
-                continue
-            wf = read_wf(p)
-            ln = node_of(wf, "LoadImage")
-            if ln and ln["widgets_values"][0] == placeholder_input(h) and want != ln["widgets_values"][0]:
-                print(f"      fix {p.name}: {ln['widgets_values'][0]} -> {want}")
-                if not args.dry_run:
-                    ln["widgets_values"][0] = want
-                    write_wf(p, wf)
 
 
 ASSETS = ROOT / "assets" / "art"
@@ -2910,7 +2761,7 @@ def subgraph_nodes(wf):
         yield from sg.get("nodes", [])
 
 
-WRITES = ("deploy", "pull", "make", "inputs", "denoise", "fork")
+WRITES = ("deploy", "pull", "make", "inputs", "fork")
 INCLUDE_KINDS = ("curated", "tests", "shots", "staged")
 DEPLOY_MODES = {"overwrite": "overwrite", "existing": "existing", "patch_only": "patch", "new_only": "new"}
 
@@ -2937,10 +2788,9 @@ def normalise(args):
             setattr(args, args.action, True)
     if args.cmd not in WRITES:
         return False
-    writes = not (args.cmd == "inputs" and not (args.pull or args.reset or args.fix or args.set or args.photos)) and not (args.cmd == "denoise" and not args.reset)
     explicit = args.dry_run
     args.dry_run = args.dry_run or not args.apply
-    return writes and not args.apply and not explicit
+    return not args.apply and not explicit
 
 
 def main(argv=None):
@@ -3012,13 +2862,12 @@ def main(argv=None):
     s.add_argument("-v", "--verbose", action="store_true")
     s = sub.add_parser("inputs")
     common(s, True)
-    s.add_argument("action", nargs="?", choices=["status", "pull", "reset", "fix", "set", "photos"],
-                   help="status: which images each hero uses; pull: take the defaults you chose in the workspaces into workspaces.json; reset: point every workflow back at its default image; fix: replace placeholder inputs; "
-                        "photos: re-point a chosen photo that the originals tool renamed or moved (workspaces.json, workflows, input folders); "
-                        "set HERO --photo/--prime/--bare/--apose ...: write a hero's images into workspaces.json. No action lists the configured and inferred A-poses")
+    s.add_argument("action", choices=["set", "reset", "photos"],
+                   help="set HERO --photo/--prime/--bare/--apose ...: write a hero's images into workspaces.json; reset: point every workflow back at its default image; "
+                        "photos: re-point a chosen photo that the originals tool renamed or moved (workspaces.json, workflows, input folders)")
     s.add_argument("target", nargs="?", help="with set: the hero")
     s.add_argument("--apply", action="store_true", help="really do it (default: preview only)")
-    s.add_argument("--force", action="store_true", help="with reset: overwrite images chosen in the workspaces that have not been pulled")
+    s.add_argument("--force", action="store_true", help="with reset: overwrite images chosen in the workspaces that workspaces.json does not hold")
     s.add_argument("--hero", help="with --reset: only this hero")
     s.add_argument("--stage", help="with --reset: only this prompt folder (alpha, poses, armor ...)")
     s.add_argument("--match", help="with --reset: only workflows whose name contains this")
@@ -3030,15 +2879,7 @@ def main(argv=None):
     s.add_argument("--scene", help="with --set: the chosen scene image (Polish reads it)")
     s.add_argument("--polish", help="with --set: the chosen polished image (Final reads it)")
     s.add_argument("--bare", help="with --set: Alpha 2 Bare image (bare skin, individual figure)")
-    s = sub.add_parser("denoise")
-    common(s, True)
-    s.add_argument("--apply", action="store_true", help="with --reset: really do it (default: preview only)")
-    s.add_argument("--reset", action="store_true", help="set every generated workflow's denoise (repo and workspaces) from its stage template's range; without it, only show the plan. A workspace workflow whose denoise you changed by hand is kept")
-    s.add_argument("--force", action="store_true", help="with --reset: also overwrite denoise values you set by hand in a workspace (a changed file is backed up first)")
-    s.add_argument("--hero")
-    s.add_argument("--stage", help="prompt folder: poses, head, scene, hair, motion, armor, clothing, showcase, bare")
-    s.add_argument("--match", help="substring of the file name")
-    sub.choices["inputs"].set_defaults(pull=False, reset=False, fix=False, status=False, set=None, photos=False)
+    sub.choices["inputs"].set_defaults(reset=False, set=None, photos=False)
     s = sub.add_parser("setup")
     common(s, True, False)
     s.add_argument("--apply", action="store_true", help="really do it (default: preview only)")
@@ -3048,7 +2889,7 @@ def main(argv=None):
     s.add_argument("-v", "--verbose", action="store_true")
     args = ap.parse_args(argv)
     previewed = normalise(args)
-    {"list": cmd_list, "status": cmd_status, "deploy": cmd_deploy, "backup-check": cmd_backup_check, "cleanup": cmd_cleanup, "pull": cmd_pull, "make": cmd_make, "inputs": cmd_inputs, "denoise": cmd_denoise, "fork": cmd_fork, "tidy": cmd_tidy, "setup": cmd_setup}[args.cmd](args)
+    {"list": cmd_list, "status": cmd_status, "deploy": cmd_deploy, "backup-check": cmd_backup_check, "cleanup": cmd_cleanup, "pull": cmd_pull, "make": cmd_make, "inputs": cmd_inputs, "fork": cmd_fork, "tidy": cmd_tidy, "setup": cmd_setup}[args.cmd](args)
     if previewed:
         print("Preview only: add --apply to do it.")
 

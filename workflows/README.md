@@ -16,10 +16,10 @@ workflows/
 
 ## Quick reference: the commands you will use most
 
-**Preview by default (Oct 2026).** Every command that changes files (`deploy`, `pull`, `make`, `inputs`, `denoise`, `fork`, and the older `cleanup`, `tidy`, `setup`, `finals`) shows what it would do unless you add `--apply`; `--dry-run` still works and always previews. The `bin\*.cmd` launchers add `--apply` for you, so they do the work and `--dry-run` as the last argument previews them.
+**Preview by default (Oct 2026).** Every command that changes files (`deploy`, `pull`, `make`, `inputs`, `fork`, and the older `cleanup`, `tidy`, `setup`) shows what it would do unless you add `--apply`; `--dry-run` still works and always previews. The `bin\*.cmd` launchers add `--apply` for you, so they do the work and `--dry-run` as the last argument previews them.
 
 The options were simplified at the same time and the old switches are gone:
-`deploy --include curated,shots,tests,staged` and `--mode patch|new|existing|overwrite` replace the old `--curated --shots --tests --staged` and `--patch-only --new-only --existing --overwrite`; `pull --only shots|templates|finals` replaces `--shots` and `--templates`; `inputs status|pull|reset|fix|set HERO` replaces `inputs status|--pull|--reset|--fix|--set`. `status` also lists candidates and finals.
+`deploy --include curated,shots,tests,staged` and `--mode patch|new|existing|overwrite` replace the old `--curated --shots --tests --staged` and `--patch-only --new-only --existing --overwrite`; `pull --only shots|templates` replaces `--shots` and `--templates`; `inputs set HERO|reset|photos` replaces `inputs --set|--reset`.
 
 Run the scripts from a terminal or double-click `bin\menu.cmd` (`bin\help.cmd` lists everything). For the workflow/deployment
 steps, add `--dry-run` as the last argument to preview. **Exception:** `refresh.cmd`, `refresh-group.cmd`,
@@ -676,17 +676,16 @@ During a session you can point a workflow at any other image; a reset (or `input
 `zz_Shots/`.
 
 **Choosing a default inside ComfyUI.** Open the generated workflow (for example `<Hero>_Qwen_Alpha_1_Prime`), pick the image in its Load Image node and save it; that is how you set a hero's photo
-or golden image. Then bring the choice back into `workspaces.json` so it survives a rebuild or a reset:
+or golden image. A deploy keeps that pick. To make it the default that a reset or a rebuilt workflow uses, write it into `workspaces.json`:
 
 ```bash
-python tools/workflows/comfy_workflows.py inputs pull --dry-run -w "Angel Primes"   # preview: which defaults you changed in the workspace
-python tools/workflows/comfy_workflows.py inputs pull -w "Angel Primes" --apply  # write them into photos / inputs in workspaces.json
-python tools/workflows/comfy_workflows.py inputs reset --hero Seraphine --apply  # push them into the repo copies (and the rest of her workflows)
+python tools/workflows/comfy_workflows.py inputs set Seraphine --photo my_photo.png --apply   # photos / inputs in workspaces.json
+python tools/workflows/comfy_workflows.py inputs reset --hero Seraphine --apply                 # push it into the repo copies (and the rest of her workflows)
 ```
 
-`--pull` reads only the generated Qwen workflows, ignores the tool's own `..._00001_` placeholders and images named for another hero, and takes a default only when all the workflows of that role agree
-(otherwise it reports `MIXED` and leaves it to `inputs --set`). `status` shows `inputs-changed` for any default you set in a workspace that `workspaces.json` does not hold yet, `setup` pulls first, and
-`inputs reset` **stops** while such a choice is unpulled (`--force` overrides it, with a backup) so a reset can never silently undo your pick. The golden images are named by step with a `_00000` counter, so they sort above the numbered renders: `<Hero>_Qwen_Alpha_1_Prime_00000.png`,
+`status` shows `inputs-changed` for any default you set in a workspace that `workspaces.json` does not hold yet (it reads only the generated Qwen workflows and ignores the tool's own
+`..._00001_` placeholders and images named for another hero), and `inputs reset` **stops** while such a choice is not in `workspaces.json` (`--force` overrides it, with a backup) so a reset can never silently undo your pick.
+(`inputs pull`, which read these picks back automatically, was retired in Dec 2026.) The golden images are named by step with a `_00000` counter, so they sort above the numbered renders: `<Hero>_Qwen_Alpha_1_Prime_00000.png`,
 `<Hero>_Qwen_Alpha_2_Bare_00000.png`, `<Hero>_Qwen_Alpha_3_Barefoot_00000.png` and `<Hero>_Qwen_Alpha_3_Heels_00000.png`. These are already the names in `inputs`, so
 dropping a chosen render into a workspace's input folder under that name is all it takes; `inputs reset` repoints every workflow (a missing file is reported, not copied).
 
@@ -715,20 +714,18 @@ before the first X Pose, and the X Pose, Bare Skin and Barefoot images are expec
 templates pass it through unchanged; FireRed resizes to 1 MP (947x1107) and the VAE trims it back. The reset sequence for a hero:
 
 ```bash
-python tools/workflows/comfy_workflows.py inputs status                       # every hero's photo / A-pose / bare image: where found, size, ok or WRONG SIZE or MISSING
 python tools/workflows/comfy_workflows.py inputs set Draknara --photo Draknara_Photo_944x1104.png --prime Draknara_Alpha_Prime.png --bare Draknara_Qwen_Bare_Golden.png --apply
 python tools/workflows/comfy_workflows.py inputs reset --hero Draknara --dry-run   # then with --apply; --reset also finds images under the output folders and copies them into each workspace's inputs
 ```
 
 `--set` only needs the roles you give it (`--photo`, `--apose`, `--bare`); with `--dry-run` it prints and writes nothing. Workflows in `zz_Shots/` are never reset.
 
-`bin\sync-inputs.cmd` (preview; `--apply` copies) puts every image a deployed workflow loads into the input folder of its workspace when it is missing: the selected Prime photos, first-shot experiment photos, or a restored photo. It changes no workflow and no setting, so a Prime you chose stays chosen, which `inputs reset` cannot promise (it stops while a choice is unpulled).
-Run it after `make --create` and `deploy` when ComfyUI says an image is missing (`refresh` and `refresh-firered` do it). Placeholder names (`..._00000.png`, "not chosen yet") are counted, and what it cannot find anywhere is listed as NOT FOUND.
+`bin\sync-inputs.cmd` (preview; `--apply` copies) puts every image a deployed workflow loads into the input folder of its workspace when it is missing: the selected Prime photos, first-shot experiment photos, or a restored photo. It changes no workflow and no setting, so a Prime you chose stays chosen, which `inputs reset` cannot promise (it stops while a choice is not in `workspaces.json`).
+Run it after `make --create` and `deploy` when ComfyUI says an image is missing; the photo-library `library_sync` runs it as step 8. `refresh` no longer runs it (copying run inputs belongs to execution). Placeholder names (`..._00000.png`, "not chosen yet") are counted, and what it cannot find anywhere is listed as NOT FOUND.
 
 ### Seeds
 
-Every generated workflow draws a new seed on each run (`control_after_generate` = randomize), in the Qwen, FireRed, Flux and MiniMax templates alike. Only a final fixes a seed: a workflow in `zz_Final`, or a record replayed by `make` (see below).
-`make` sets randomize on every generated workflow it builds or refreshes, and `deploy` does the same on the workspace copies (the seed value, prompt and input stay; a workflow that has a final record is skipped). Hand-made workflows (`zz_Shots`, `zz_Curated`, `zz_Candidates`, `zz_Final`) are never touched. `tools/workflows/test_comfy_workflows.py` fails if a template ships with a fixed seed.
+Every generated workflow draws a new seed on each run (`control_after_generate` = randomize), in the Qwen, FireRed, Flux and MiniMax templates alike. `make` sets randomize on every generated workflow it builds or refreshes, and `deploy` does the same on the workspace copies (the seed value, prompt and input stay). Hand-made workflows (`zz_Shots`, `zz_Curated`, `zz_Test`) are never touched; the retired `zz_Candidates` and `zz_Final` folders are left alone. `tools/workflows/test_comfy_workflows.py` fails if a template ships with a fixed seed.
 
 ### Image size (templates)
 
@@ -739,8 +736,7 @@ Stills keep the standard size (`standardSize` in `workspaces.json`, 944x1104) un
 ### Denoise defaults
 
 New generated workflows start at the high end of the range in their stage template (`Denoise ~0.8-0.9.` in `data/art/_templates/heroes/<stage>/*.txt`; 1.0 only for the Prime from the original photo), not at 1.0. Since Oct 2026 the edit stages run at 0.8 to 0.95
-(0.7 held the pose too tight) and state the likeness in a Critical details block. `make --create` sets it, `comfy_workflows.py denoise` previews the plan and `denoise --reset` applies it to the repo and every workspace (backups first; `zz_Shots` and curated
-workflows are never touched, and a denoise you set by hand in a workspace is listed as `KEPT`, not overwritten, unless you add `--force`).
+(0.7 held the pose too tight) and state the likeness in a Critical details block. `make --create` sets it on each new workflow; after that a workflow's denoise is yours to tune (the bulk `denoise --reset` command was retired in Dec 2026). A changed template range reaches workflows created after it; adjust an existing workflow's denoise in ComfyUI.
 The table and the tuning rules are in [docs/art/comfyui-art-pipeline.md](../docs/art/comfyui-art-pipeline.md#denoise-is-the-key-lever).
 
 ### Shots (zz_Shots)
