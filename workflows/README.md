@@ -19,7 +19,7 @@ workflows/
 **Preview by default (Oct 2026).** Every command that changes files (`deploy`, `pull`, `make`, `inputs`, `denoise`, `fork`, and the older `cleanup`, `tidy`, `setup`, `finals`) shows what it would do unless you add `--apply`; `--dry-run` still works and always previews. The `bin\*.cmd` launchers add `--apply` for you, so they do the work and `--dry-run` as the last argument previews them.
 
 The options were simplified at the same time and the old switches are gone:
-`deploy --include curated,shots,tests,staged,finals` and `--mode patch|new|existing|overwrite` replace the old `--curated --shots --tests --staged` and `--patch-only --new-only --existing --overwrite`; `pull --only shots|templates|finals` replaces `--shots` and `--templates`; `inputs status|pull|reset|fix|set HERO` replaces `inputs status|--pull|--reset|--fix|--set`. `status` also lists candidates and finals.
+`deploy --include curated,shots,tests,staged` and `--mode patch|new|existing|overwrite` replace the old `--curated --shots --tests --staged` and `--patch-only --new-only --existing --overwrite`; `pull --only shots|templates|finals` replaces `--shots` and `--templates`; `inputs status|pull|reset|fix|set HERO` replaces `inputs status|--pull|--reset|--fix|--set`. `status` also lists candidates and finals.
 
 Run the scripts from a terminal or double-click `bin\menu.cmd` (`bin\help.cmd` lists everything). For the workflow/deployment
 steps, add `--dry-run` as the last argument to preview. **Exception:** `refresh.cmd`, `refresh-group.cmd`,
@@ -114,13 +114,12 @@ candidates were moved byte-for-byte to the dedicated repository group.
 Sovereign Males is planned and
 is skipped until installed and explicitly activated. The obsolete 40-file Male
 clone was removed from Sovereign Females after comparison and a verified local
-backup. The Female setup preview also proposes copying 34 historical candidates;
-review that selection separately before applying setup.
+backup.
 The archived [migration plan](../docs/plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md#nov-25-generic-namespace-simplification)
 records the workspace relocation; remaining gates are in the
 [source-driven art pipeline plan](../docs/plans/2026-12-03-source-driven-art-pipeline.md).
 The generic Prime audition is a first-shot workflow, not an automatically
-selected final; promote a chosen result explicitly before using it as a
+selected final; choose a result explicitly before using it as a
 downstream input. The prompt cleanup command retains registered reference
 prompts and the older generic Prime prompt.
 
@@ -750,49 +749,18 @@ A shot is a workflow you tuned for one render: a chosen seed, Turbo on or off, a
 `pull --only shots` (`bin\pull.cmd HERO --only shots`) keeps it in the repo under `workflows/_shots/<set>/<Hero>/` with the same subfolders and captures later edits; its file name and output prefix stay as you set them.
 `deploy --include shots` (`bin\deploy.cmd HERO --include shots`) copies kept shots to a workspace that lacks them and never overwrites a differing copy.
 `status` shows `shots`, `shots-new` (pull it), `shots-changed` and `shots-missing`.
-**Numbered saves are candidates, not shots.** A workflow ComfyUI saves from a render keeps a counter in its name (`Azaline_Qwen_Alpha_1_Prime_00004_.json`) and the seed of that render. Left loose in the workflow list it is a *candidate* (see below), not a shot, not an install-only and not a curated workflow.
+**Numbered saves are not shots.** A workflow ComfyUI saves from a render keeps a counter in its name (`Azaline_Qwen_Alpha_1_Prime_00004_.json`) and the seed of that render. Left loose in the workflow list it is not a shot, not an install-only and not a curated workflow; move it into `zz_Shots` to keep it.
 If two workspaces hold a different shot under one file name (another seed), `pull --only shots` keeps the first one pulled and prints `CONFLICT` for the other; rename one of them to keep both.
 Later, a seed worth keeping can move from a shot into the art data, so the Qwen and FireRed workflows are built with it (not built yet).
 A shot is not a curated workflow: curated ones are the older hand-written workflows (and new ones written from scratch to test a concept), shots are the ones in use. Shots are captured even from a legacy workspace such as Drakness.
 
-### Candidates and finals (zz_Candidates, zz_Final)
+### Retired candidates and finals (zz_Candidates, zz_Final)
 
-| Folder | What it is | Repo copy |
-| --- | --- | --- |
-| `zz_Candidates` | A generated workflow kept for a render with only small changes (seed, denoise, input image, Turbo, toggles). Every numbered save is one. Provisional | `workflows/_candidates/<set>/<Hero>/<phase>/` |
-| `zz_Shots` | Started from a generated prompt, then edited more heavily (may carry explicit wording). Different from a candidate | `workflows/_shots/<set>/<Hero>/` |
-| `zz_Curated` | The older originals, or hand-written from scratch | `workflows/_curated/` |
-| `zz_Final` | The candidate or shot you chose, **from any stage** (Prime, Bare, a scene, a theme ...): one per hero, engine and stage. Holds the seed, denoise and input | `workflows/_final/<set>/<Hero>/<phase>/` |
-
-All of them are hand-made, so `deploy`, `cleanup`, `tidy` and `denoise --reset` never touch them. They are arranged like the main tree (`zz_Final/female/Remiah/1_Alpha/1_Prime/...`), and **the file name decides where a file belongs**, so a save in the wrong place is fine:
-
-```bash
-python tools/workflows/comfy_workflows.py finals status -w "Angel Primes"             # candidates, finals, and which slots still lack a final
-python tools/workflows/comfy_workflows.py finals sort -w "Angel Primes" --apply      # file them where their name says (preview without --apply)
-python tools/workflows/comfy_workflows.py finals promote Remiah_Qwen_Alpha_1_Prime_00015 -w "Angel Primes" --apply   # make it the final; the earlier final is archived in zz_Final/_previous
-python tools/workflows/comfy_workflows.py finals deploy -w "Angel Primes" --apply    # put repo candidates and finals the workspace lacks into their folders
-python tools/workflows/comfy_workflows.py finals promote Remiah_Qwen_Alpha_1_Prime_00015 -w "Angel Primes" --use-as prime --apply   # also make its render the hero's default Prime image (copied to her workspaces' input folders and workspaces.json; then inputs reset --hero Remiah --apply)
-python tools/workflows/comfy_workflows.py finals reclassify --apply                  # clean the repo with the same rules (preview without --apply)
-python tools/workflows/comfy_workflows.py finals record --apply                      # write each final's seed, denoise and inputs into data/art/finals/<set>.json (after pull)
-```
-
-(`bin\finals.cmd` wraps these.) `pull` keeps candidates and finals in the repo as part of its normal run, and `setup` sorts and deploys them, so the loop is: save anywhere, `pull`, `setup` (or `finals sort`).
-
-- **A misspelled hero, engine or stage** (`Remaih_Qwn_Alpha_1_Prim_00004_`), the wrong case, a wrong folder or a drop straight into the `zz_Final` root is matched to the closest known workflow and filed (the file name is corrected to the real one). An ambiguous match is refused, never guessed.
-- **There are no stage aliases.** A save must carry a current workflow name (or its single close spelling); an old name such as `X_Pose` is left as `not placeable`.
-- **Nothing is deleted.** An identical duplicate goes to the configured backup storage root; a different file at the same place is reported as a `CONFLICT` and left alone.
-- **What cannot be placed is left exactly where it is** (never moved to another folder) and is listed as `not placeable`. The same applies in the repo, and to `zz_Curated`, which is not rearranged. A shot you saved into a subfolder of your own stays there; one saved straight into `zz_Shots` is filed by phase, keeping its name.
-- **`finals reclassify`** does the same for what is already in git: numbered saves at the top of a hero's `_shots` folder were candidates and move to `_candidates`, and everything is moved to its proper path. Run it, then `pull` and `setup` a few times, and the repo and the workspaces converge on one structure.
-- **A final keeps its image.** `pull` (or `finals images --apply`) copies the render a final was saved from (`<output project>/<SaveImage prefix>_<counter>_.png`) into `assets/art/<set>/<Hero>/<phase>/<Hero>_<Engine>_<Stage>.png`, the prompt-path convention in [data/art/README.md](../data/art/README.md#where-rendered-images-live-convention) with the engine in the name so a Qwen and a FireRed final stay apart.
-  A newer final of the same stage replaces the image (the old one is copied to backup first).
-  **Only finals get an image**: candidates and shots never do. Watch the size with `finals images` (it prints the PNG total of `assets/art`); the convention allows Git LFS or external storage if it grows.
-- **A final's settings are replayed by `make`.** `finals record --apply` reads every final kept in the repo (`workflows/_final`) and writes its seed, denoise, turbo (the Lightning LoRA), steps, cfg, sampler and the images it loaded into `data/art/finals/<set>.json`, one record per workflow name (so a Qwen and a FireRed final of a stage each have their own).
-  `make` then builds or refreshes that stage's workflow with the record's **seed (its control set to fixed), denoise and turbo** and the new prompt, so a regenerated stage keeps the composition you chose.
-  Not replayed: the input image (nothing is forced, you pick inputs yourself) and steps and cfg (the template sets them from turbo).
-  A record you edited by hand is kept while the render it came from is still the final (`--force` replaces it).
-  `deploy` otherwise keeps a workspace workflow's seed value (it only sets the control to randomize on a generated workflow that has no record), so a final's seed survives; a workflow a workspace lacks (or `deploy --mode overwrite`) comes from the repo copy with the record applied.
-  If ComfyUI still changes the seed after a run, set the seed widget's control to `fixed` once in the UI and tell me.
-- `finals.slots` in `workspaces.json` (optional) sets which stages `finals status` lists as slots to fill (any stage can still be a final, and counts as `+N other`); the default is Prime (`Alpha_1_Prime`), Bare (`Alpha_2_Bare_Figure`) and golden pose (`Alpha_3_Barefoot`).
+The `finals` lifecycle (sort, promote, record, images, candidate/final repo
+stores and `make` replay of final seeds) was retired on December 7, 2026
+(WFP2 G3). Choosing and keeping renders belongs to the future execution plan.
+Leftover `zz_Candidates` and `zz_Final` folders in a workspace are never
+indexed, pulled, moved or deleted; keep a workflow you want with `zz_Shots`.
 
 ### Hand-curated workflows
 

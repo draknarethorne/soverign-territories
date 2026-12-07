@@ -127,8 +127,8 @@ and zero duplicate source stems across both trees.
    **Two separate paths.** A subsection exists only in the render prefix.
    Every placement uses the source folders alone: the workflow `.json` in a
    workspace (`[<division>/]<hero-folder>/<dirs...>/`, or `<dirs...>/` in a
-   hero's own workspace), repository copies of shots, candidates and finals,
-   and a final's image under `assets/art/<group>/`. `source_naming` derives
+   hero's own workspace) and repository copies of shots (finals and
+   candidates were retired December 7, G3). `source_naming` derives
    both paths; consumers look a workflow up by name
    (`comfy_workflows.source_of`) and never parse the Save node for placement
    (selected December 7). The phase/family directories derived from card
@@ -172,14 +172,13 @@ Name-predicate consumers that WFP4 must move to these rules:
 - `engine_prompt`, `takes_photo`/`PHOTO_STEMS`/`FIRST_SHOT_PHOTO_STEMS`, the
   celestial input test, `inputRoleOverrides` and FireRed existence
   eligibility in `tools/workflows/comfy_workflows.py`.
-- Name-keyed finals records and `finals.parse_name`/`slot_of`.
-- `likeness_library/rendering.py`, `identity_audit` and `todo_report`
-  render-name matching.
+- `likeness_library/rendering.py` and `identity_audit` render-name
+  matching (finals and `todo_report` card tables were retired December 7, G3).
 - `reference_prompt_bindings` nested prompt paths.
 
-Consumer review (selected December 7): finals/candidates stay, but the 72
-pre-cutover candidates and the finals rename aliases are removed, so a save
-must match a current name (or its single close spelling). `todo_report`,
+Consumer review (selected December 7): the 72 pre-cutover candidates and
+the finals rename aliases were removed; the WFP2.L1 G3 review later the same
+day retired the whole finals lifecycle and the `todo_report` card tables.
 `identity_audit` and likeness render evidence stay. The 20 drakn-bound and
 elder-dragon `X_Pose` cards then moved to `1_Alpha/1_Prime/<hero>-alpha-prime`
 (stage `alpha`), so `X_Pose` is no longer a generated name; the legacy X_Pose
@@ -194,8 +193,7 @@ Sources carry no `output` and animation sources no `source.image`; the
 validator rejects both, and a video prompt always asks for the image to be
 chosen.
 Retaining phase numbers keeps `_Alpha_1_Prime` names stable, but
-`_Alpha_2_BareBase` becomes `_Alpha_2_Bare_Base`. Finals seed records keyed
-by old names may be reset. Existing images named in `inputs`/`photos`
+`_Alpha_2_BareBase` becomes `_Alpha_2_Bare_Base`. Existing images named in `inputs`/`photos`
 stay valid selections; renders after the cutover use the new names.
 
 | Concern | Selected rule |
@@ -622,7 +620,7 @@ controls have different jobs and are not per-workflow placement mappings.
 
 | Candidate | Expected benefit and boundary |
 | --- | --- |
-| Use the source record for normal deployment and tidy placement | Done December 7: deploy, tidy, finals entries/promote/deploy/sort and final images place by source folders through `source_of`; only the render prefix and render lookup read the Save node. |
+| Use the source record for normal deployment and tidy placement | Done December 7: deploy and tidy place by source folders through `source_of`; only the render prefix and render lookup read the Save node. |
 | Replace filename-only indexes with collision-aware records | One derived index can serve generation, status and reconciliation; it must retain every physical copy and all engine/flow/workspace variants. It cannot replace ownership evidence. |
 | Coordinate generation/deployment through one interface | Removes repeated operator sequencing for an enabled scope; underlying prompt, engine, video, graph-patch and route steps still exist and can be reused. Do not claim a watcher eliminates them. |
 | Replace workspace home/layout special cases with source-subtree selection and one common path | Removes the need to configure individual workflow choices or maintain a separate single-hero placement convention. Existing homes already select groups/heroes; trace stage rules, exclusions and on-request copies before claiming their routing code or configuration can be removed. Per-workspace ownership, recovery and availability records remain necessary. |

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Tests for the command-line surface of comfy_workflows.py: every command that changes files previews unless --apply, the readable options (--include, --mode, --only, inputs actions) map onto what the commands read, the old switches are gone,
-and `status` shows candidates and finals. Run: python tools/workflows/test_cli_surface.py"""
+"""Tests for the command-line surface of comfy_workflows.py: every command that changes files previews unless --apply, the readable options (--include, --mode, --only, inputs actions) map onto what the commands read, the old switches are gone
+and the retired finals stores are ignored. Run: python tools/workflows/test_cli_surface.py"""
 import os
 import pathlib
 import subprocess
@@ -98,14 +98,14 @@ class PreviewByDefaultTests(unittest.TestCase):
                              expected)
 
     def test_pull_and_deploy_preview_unless_apply(self):
-        with World() as w, mock.patch.object(cw, "CANDIDATES", w.repo / "_candidates"), mock.patch.object(cw, "FINALS", w.repo / "_final"), mock.patch.object(cw, "ROOT", w.tmp):
+        with World() as w, mock.patch.object(cw, "SHOTS", w.repo / "_shots"), mock.patch.object(cw, "ROOT", w.tmp):
             w.master("Alice_Qwen_Alpha_1_Prime.json", PRIME)
-            w.put("A-Home", "Alice_Qwen_Alpha_1_Prime_00004_.json", {"nodes": [], "id": "seed"})
+            w.put("A-Home", "zz_Shots/Alice_Qwen_Alpha_2_Bare_Skin.json", {"nodes": [], "id": "shot"})
             out, _ = w.run("pull", "-w", "A-Home", "--preview")
-            self.assertFalse((w.repo / "_candidates").exists(), "a preview writes nothing")
+            self.assertFalse((w.repo / "_shots").exists(), "a preview writes nothing")
             self.assertIn("Preview only: add --apply", out)
             w.run("pull", "-w", "A-Home", "--apply")
-            self.assertTrue(list((w.repo / "_candidates").rglob("*.json")))
+            self.assertTrue(list((w.repo / "_shots").rglob("*.json")))
             out, _ = w.run("deploy", "--hero", "Alice", "-w", "A-Home", "--preview")
             self.assertIn("Preview only", out)
 
@@ -126,7 +126,7 @@ class SimplerOptionsTests(unittest.TestCase):
         a = deploy_args(include="shots,curated", mode="patch")
         cw.normalise(a)
         self.assertTrue(a.shots and a.curated and a.patch_only)
-        self.assertFalse(a.tests or a.staged or a.finals)
+        self.assertFalse(a.tests or a.staged)
 
     def test_unknown_include_is_refused(self):
         with self.assertRaises(SystemExit):
@@ -150,31 +150,25 @@ class SimplerOptionsTests(unittest.TestCase):
             cw.normalise(types.SimpleNamespace(cmd="inputs", action="set", target=None, status=False, pull=False, reset=False, fix=False, photos=False, set=None, apply=True, dry_run=False))
 
     def test_pull_only_maps_to_the_kinds(self):
-        for only, attr in (("shots", "shots"), ("templates", "templates"), ("finals", "only_finals")):
+        for only, attr in (("shots", "shots"), ("templates", "templates")):
             a = types.SimpleNamespace(cmd="pull", only=only, apply=True, dry_run=False)
             cw.normalise(a)
             self.assertTrue(getattr(a, attr), only)
         a = types.SimpleNamespace(cmd="pull", only=None, apply=True, dry_run=False)
         cw.normalise(a)
-        self.assertFalse(a.shots or a.templates or a.only_finals)
+        self.assertFalse(a.shots or a.templates)
 
-    def test_pull_only_shots_does_not_pull_candidates_or_finals(self):
-        with World() as w, mock.patch.object(cw, "finals_pull") as pull_finals:
-            w.put("A-Home", "zz_Shots/Alice/1_Alpha/Alice_Qwen_Alpha_1_Prime.json", {"nodes": [], "id": "shot"})
-            w.put("A-Home", "zz_Candidates/set-a/Alice/Alice_Qwen_Alpha_1_Prime_00004_.json", {"nodes": [], "id": "candidate"})
-            out, _ = w.run("pull", "-w", "A-Home", "--only", "shots", "--dry-run")
-            pull_finals.assert_not_called()
-            self.assertIn("zz_Shots/Alice/1_Alpha/Alice_Qwen_Alpha_1_Prime.json", out)
-            self.assertNotIn("zz_Candidates", out)
-
-
-class StatusShowsFinalsTests(unittest.TestCase):
-    def test_status_lists_candidates_and_finals_by_default(self):
+    def test_retired_candidate_and_final_stores_are_left_alone(self):
         with World() as w:
             w.master("Alice_Qwen_Alpha_1_Prime.json", PRIME)
-            w.put("A-Home", "Alice_Qwen_Alpha_1_Prime_00004_.json")
-            out, _ = w.run("status", "-w", "A-Home")
-            self.assertIn("candidates and finals: 1 candidates (1 loose), 0 finals", out)
+            w.put("A-Home", "zz_Shots/Alice/1_Alpha/Alice_Qwen_Alpha_1_Prime.json", {"nodes": [], "id": "shot"})
+            w.put("A-Home", "zz_Candidates/set-a/Alice/Alice_Qwen_Alpha_1_Prime.json", {"nodes": [], "id": "candidate"})
+            w.put("A-Home", "zz_Final/set-a/Alice/Alice_Qwen_Alpha_1_Prime.json", {"nodes": [], "id": "final"})
+            self.assertEqual(cw.install_files(w.cfg, "A-Home"), {})
+            out, _ = w.run("pull", "-w", "A-Home", "--dry-run")
+            self.assertIn("zz_Shots/Alice/1_Alpha/Alice_Qwen_Alpha_1_Prime.json", out)
+            self.assertNotIn("zz_Candidates", out)
+            self.assertNotIn("zz_Final", out)
 
 
 if __name__ == "__main__":

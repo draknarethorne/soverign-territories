@@ -265,8 +265,6 @@ class StorageRootTests(unittest.TestCase):
             env["SOVEREIGN_TERRITORIES_INSTALLS_ROOT"] = str(installs)
             scripts = (
                 (__file__, "RoutingTests.test_default_deploy_goes_to_every_home_only"),
-                (str(pathlib.Path(__file__).with_name("test_finals_commands.py")),
-                 "FinalsTests.test_loose_save_is_filed_by_its_name_and_the_tree_is_mirrored"),
                 (str(pathlib.Path(__file__).with_name("test_cli_surface.py")),
                  "PreviewByDefaultTests.test_pull_and_deploy_preview_unless_apply"),
             )
@@ -701,21 +699,10 @@ class FirstShotTests(unittest.TestCase):
         self.assertEqual(female["prefix"], "sovereign-females/female/0_Edit/cleanup/Female_Qwen_Edit_Cleanup")
         self.assertEqual(indexed["Male"]["prefix"], "sovereign-males/male/0_Edit/cleanup/Male_Qwen_Edit_Cleanup")
         self.assertEqual(indexed["Angelica"]["prefix"], "angel-primes/female/angelica/0_Edit/cleanup/Angelica_Qwen_Edit_Cleanup")
-        wf = {"nodes": [{"type": "SaveImage", "widgets_values": [female["prefix"]]}]}
         with mock.patch.object(cw, "load_cfg", return_value=cfg):
             self.assertEqual(cw.workspace_subdir("Sovereign Females", female["name"]),
                              pathlib.Path("female", "0_Edit", "cleanup"))
         self.assertEqual(cfg["paths"]["outputFolders"]["sovereign-females"], "Sovereign Females")
-        parsed = {"hero": "Female", "stem": "Female_Qwen_Edit_Cleanup"}
-        self.assertEqual(cw.final_image_dest(cfg, parsed),
-                         cw.ASSETS / "sovereign-females" / "female" / "0_Edit" / "cleanup" / "Female_Qwen_Edit_Cleanup.png")
-        with tempfile.TemporaryDirectory(dir=cw.ROOT / "tmp") as tmp:
-            root = pathlib.Path(tmp)
-            image = root / "Sovereign Females" / (female["prefix"] + "_00001_.png")
-            image.parent.mkdir(parents=True)
-            image.write_bytes(b"fixture")
-            with mock.patch.object(cw, "output_root", return_value=root):
-                self.assertEqual(cw.final_image_source(cfg, wf, "00001"), image)
 
     def test_the_experiment_folders_and_the_family_round_trip(self):
         lay = cw.art_layout
@@ -834,8 +821,6 @@ class FirstShotTests(unittest.TestCase):
             self.assertEqual(cw.workspace_subdir("Drakn Sisters", "Drakness_Qwen_Scene_Glamour_Kiss.json"), "drakness" / family)
             self.assertEqual(cw.workspace_subdir("Drakness", "Drakness_Qwen_Scene_Glamour_Kiss.json"), family)
         self.assertEqual(cw.source_sub("Drakness_Qwen_Scene_Glamour_Kiss"), family)
-        self.assertEqual(cw.final_image_dest(cfg, {"stem": "Drakness_Qwen_Scene_Glamour_Kiss"}),
-                         cw.ASSETS / "drakn-sisters" / "drakness" / family / "Drakness_Qwen_Scene_Glamour_Kiss.png")
 
     def test_0_edit_card_routes_to_studio_edit_workflow_and_photo_input(self):
         lay = cw.art_layout
@@ -921,7 +906,7 @@ class WorkflowSubsectionTests(unittest.TestCase):
 
 
 class SeedTests(unittest.TestCase):
-    """A generated workflow draws a new seed each run; only finals fix one."""
+    """A generated workflow draws a new seed each run."""
 
     @staticmethod
     def wf(control):
@@ -1338,10 +1323,9 @@ class HandMadeGuardTests(unittest.TestCase):
 
 
 class SavedShotTests(unittest.TestCase):
-    """A workflow ComfyUI saved from a render (Hero_Qwen_..._00004_) keeps the seed of that render. Left loose in the list it is a candidate (not a shot, not install-only);
-    `pull` keeps it in workflows/_candidates and `finals sort` files it into zz_Candidates."""
+    """A workflow ComfyUI saved from a render (Hero_Qwen_..._00004_) keeps the seed of that render; loose in the list it is neither a shot nor install-only."""
 
-    def test_numbered_save_is_a_candidate_not_an_install_only_workflow(self):
+    def test_numbered_save_is_not_an_install_only_workflow(self):
         with World() as w:
             w.master("Alice_Qwen_Scene_One.json")
             w.master("Alice_Qwen_Alpha_1_Prime.json")
@@ -1350,8 +1334,6 @@ class SavedShotTests(unittest.TestCase):
             self.assertNotIn("Alice_Qwen_Alpha_1_Prime_00004_.json", cw.install_files(w.cfg, "A-Home"))
             self.assertIn("Alice_Qwen_Scene_One.json", cw.install_files(w.cfg, "A-Home"))
             self.assertEqual(list(cw.workspace_shots(w.cfg, "A-Home")), [])
-            entries = cw.finals_entries(w.cfg, "A-Home")
-            self.assertEqual([(e["kind"], e["loose"]) for e in entries], [("candidate", True)])
             out, _ = w.run("status", "-w", "A-Home")
             self.assertIn("0 install-only", out)
 
@@ -1364,15 +1346,6 @@ class SavedShotTests(unittest.TestCase):
             out, _ = w.run("status", "-w", "A-Home")
             self.assertIn("1 install-only", out)
             self.assertIn("1 hand-made", out)
-
-    def test_pull_keeps_the_save_in_the_repo_as_a_candidate_and_leaves_the_workspace_copy(self):
-        with World() as w, mock.patch.object(cw, "CANDIDATES", w.repo / "_candidates"), mock.patch.object(cw, "FINALS", w.repo / "_final"), mock.patch.object(cw, "ROOT", w.tmp):
-            w.master("Alice_Qwen_Alpha_1_Prime.json")
-            save = w.put("A-Home", "Alice_Qwen_Alpha_1_Prime_00004_.json", {"nodes": [], "id": "seed-4"})
-            w.run("pull", "-w", "A-Home")
-            kept = w.repo / "_candidates" / "set-a" / "Alice" / "Alice_Qwen_Alpha_1_Prime_00004_.json"
-            self.assertEqual(json.loads(kept.read_text())["id"], "seed-4")
-            self.assertTrue(save.exists())
 
     def test_two_workspaces_with_different_shots_of_one_name_do_not_overwrite_each_other(self):
         with World() as w, mock.patch.object(cw, "SHOTS", w.repo / "_shots"), mock.patch.object(cw, "ROOT", w.tmp):

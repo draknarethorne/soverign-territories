@@ -19,7 +19,7 @@ echo    refresh.cmd HERO [STAGE]        prompts, workflows and deploy for one he
 echo    refresh-group.cmd GROUP         the same for a whole set: angel-primes, sovereign-dawn, sovereign-territories, drakn-sisters
 echo    refresh-firered.cmd HERO [STAGE]  the loop for FireRed (local test workflows, not in git)
 echo    animate.cmd HERO                video prompts, MiniMax workflows, deploy
-echo    pull.cmd HERO [STAGE]           keep what you made or edited in ComfyUI (new = curated; edits to curated, zz_Shots, candidates and finals are captured; a final's image goes to assets\art)
+echo    pull.cmd HERO [STAGE]           keep what you made or edited in ComfyUI (new = curated; edits to curated and zz_Shots are captured)
 echo.
 echo  PHOTO LIBRARY: THE ROUTINE (drop new photos in Various\gallery, then)
 echo    library.cmd [--photo-id ID ...] [--profile lean^|full^|fast] [--apply]  selected normal pipeline includes frozen audit/family metadata and Gallery/Overview/Review publication; preview is default
@@ -270,7 +270,6 @@ echo    deploy.cmd [options]            options pass through: --group G ^(a whol
 echo    make.cmd HERO [STAGE] [options] / make.cmd [options]   create or refresh repo workflows from the prompts (repo only); --group G, --match TEXT, --dry-run
 echo    fork.cmd WORKFLOW TAG           copy a generated workflow to hand-edit it (curated), and put it in the home workspace
 echo    pull.cmd HERO [STAGE] [options] / pull.cmd [options]   keep workspace edits and zz_Shots in the repo; --only shots^|templates, -w "WS", --prune, --dry-run
-echo    finals.cmd ACTION "WS"          candidates and finals: status, sort ^(files them where their name says; never deletes^), promote, pull, deploy, reclassify ^(repo cleanup^)
 echo    cleanup.cmd "WS" --group G --hero H --workspace-backups --retire-planned-home [--apply]  retire generated copies to verified workspace-local backup only when all their homes are planned
 echo    inputs.cmd [status ^| pull -w WS ^| reset --hero H ^| photos ^| set HERO --photo F ...]  which images each hero's workflows read; pull keeps the default images you chose in ComfyUI in workspaces.json (do it before reset); photos re-points a chosen photo that was renamed
 echo    originals.cmd [--dry-run] [--only NAME] [--no-headshots] [--archive-old]   the photo library: name originals after their folder, scale to 944x1104 into PERSON\944x1104\full,head,chest ^(former gallery_/headshot_944x1104 folders are moved in^) ^(reel screenshots cut to the picture^), make face headshots, move old copies to _archive, re-point chosen photos  ^(docs\art\original-photos.md^)
@@ -299,7 +298,7 @@ echo    art-refs.cmd where-used^|move^|regroup   find or safely move an art piec
 echo    extract-literals.cmd [--apply]  find text pasted into several cards and turn it into pieces (preview unless --apply)
 echo    audit.cmd NAME [options]        one front door for the audits: identity [--check], negation [--review; advisory], library [--scope S], style [--prompts], codex [--check], all (the cheap checks validate runs); changes nothing
 echo    library-audit.cmd [--scope S]   find thin ART piece folders that many cards lean on, and pieces no card uses ^(not the photo library: that is library.cmd^); changes nothing
-echo    todo.cmd [--print]              write docs\todo.md: where every top-tier card stands (finals and candidates in the repo) and the open work of the active plans; run pull first
+echo    todo.cmd [--print]              write docs\todo.md: the open work of the active plans
 echo.
 echo  CHECKS
 echo    validate.cmd [--quick^|--full]   schema and link checks + tool tests; --quick adds a short validator self-test (under 2 min), --full all of it (about 6 min)

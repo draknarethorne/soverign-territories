@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke tests for todo_report.py: the tables list every top-tier card, the open work comes from the active plans as one queue, and the notes section survives a regeneration.
+"""Smoke tests for todo_report.py: the open work comes from the active plans as one queue, and the notes section survives a regeneration.
 Run: python tools/art/test_todo_report.py"""
 import pathlib
 import sys
@@ -12,13 +12,6 @@ import todo_report as tr  # noqa: E402
 
 
 class TodoReportTests(unittest.TestCase):
-    def test_every_top_tier_card_has_a_row(self):
-        text = tr.build()
-        for heading, count in (("Angel women", 11), ("Angel men", 11), ("Drakn sisters", 10), ("Drakn Bound men", 10), ("Elder Dragons", 10)):
-            self.assertIn(f"### {heading} ({count})", text)
-        for hero in ("Seraphine", "Luzariel", "Draknara", "Pyraxis"):
-            self.assertIn(f"| {hero} |", text)
-
     def test_open_work_comes_from_the_active_plans_as_one_queue_with_the_user_first(self):
         with tempfile.TemporaryDirectory(dir=tr.ROOT / "tmp") as directory:
             root = pathlib.Path(directory)
@@ -33,7 +26,7 @@ class TodoReportTests(unittest.TestCase):
         self.assertIn("## Open work, by priority", text)
         self.assertIn("- [ ]", text)
         self.assertLess(text.index("Your queue"), text.index("For the assistant"))
-        self.assertLess(text.index("## Open work, by priority"), text.index("## Where each card stands"))
+        self.assertLess(text.index("## Open work, by priority"), text.index("## Notes"))
 
     def test_status_is_read_in_bold_and_plain_form(self):
         self.assertEqual(tr.plan_status("# x\n\n**Status:** active (waiting)\n"), "active")
@@ -137,8 +130,8 @@ class TodoReportTests(unittest.TestCase):
 
     def test_supporting_inventories_are_collapsed_and_archive_status_is_honest(self):
         text = tr.build()
-        self.assertEqual(text.count("<details>"), 3)
-        self.assertEqual(text.count("</details>"), 3)
+        self.assertEqual(text.count("<details>"), 2)
+        self.assertEqual(text.count("</details>"), 2)
         self.assertIn("**dropped**:", text)
         self.assertIn("**done**:", text)
         self.assertNotIn("### Completed plans", text)
@@ -157,11 +150,6 @@ class TodoReportTests(unittest.TestCase):
             self.assertIn("plans/_archive/completed/2026-10-30-done.md", text)
             self.assertIn("plans/_archive/superseded-library/2026-10-30-dropped.md", text)
             self.assertIn("Archived plans (2 historical records", text)
-
-    def test_cells_use_final_candidate_or_nothing(self):
-        stems = ["Remiah_Qwen_Alpha_1_Prime", "Remiah_FireRed_Alpha_1_Prime"]
-        self.assertEqual(tr.state({"Remiah_Qwen_Alpha_1_Prime": 2}, {"Remiah_FireRed_Alpha_1_Prime": 3}, "Remiah", stems), "Q FINAL +1 · F c3")
-        self.assertEqual(tr.state({}, {}, "Remiah", stems), "-")
 
 
 if __name__ == "__main__":

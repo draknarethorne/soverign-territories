@@ -70,7 +70,6 @@ import source_naming  # noqa: E402  (the one naming rule: names, prefixes, subse
 sys.path.insert(0, str(ROOT / "tools" / "art"))
 import temporary_storage  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import finals  # noqa: E402  (candidates and finals: tolerant name parsing and slots)
 WF = ROOT / "workflows"
 PROMPTS = ROOT / "prompts"
 SOURCES = ROOT  # the root holding data/art/_sets and data/animation/_sets; prompt_index names every workflow from it
@@ -90,6 +89,8 @@ TEST_DIR = "zz_Test"
 # in the repo under workflows/_shots/<set>/<Hero>/ with the same subfolders; never regenerated, never renamed, prefix left as you set it.
 SHOTS = WF / "_shots"
 SHOTS_DIR = "zz_Shots"
+# Hand-made stores of the retired finals lifecycle: never indexed, so leftovers in a workspace stay untouched.
+RETIRED_STORES = ("zz_Candidates", "zz_Final")
 CAPTURED_NAME = re.compile(r"_\d{5}")
 
 
@@ -797,7 +798,7 @@ def iter_install_files(cfg, ws, root=None):
             rel = p.relative_to(d)
             if ws == cfg.get("referenceWorkspace") and rel.parts[0].casefold() == "reference":
                 continue
-            if rel.parts[0] in (SHOTS_DIR, CANDIDATES_DIR, FINAL_DIR) or any(part.startswith((".", "_")) for part in rel.parts) or excluded(cfg, p.name) or is_capture(rel, p.name):
+            if rel.parts[0] in (SHOTS_DIR, *RETIRED_STORES) or any(part.startswith((".", "_")) for part in rel.parts) or excluded(cfg, p.name) or is_capture(rel, p.name):
                 continue
             yield p
 
@@ -933,7 +934,7 @@ def set_size(wf, prompt_text):
 
 
 def randomize_seed(wf):
-    """A generated workflow draws a new seed on every run (control_after_generate = randomize); only a final (zz_Final, or a record replayed by `make`) fixes one. Returns True if anything changed."""
+    """A generated workflow draws a new seed on every run (control_after_generate = randomize); Returns True if anything changed."""
     changed = False
     for node in subgraph_nodes(wf):
         if node.get("type") not in ("KSampler", "KSamplerAdvanced", "RandomNoise"):
@@ -1446,7 +1447,6 @@ def cmd_status(args):
                 rows["shots-missing"].append(key[1])
         counts = ", ".join(f"{len(rows[k])} {k}" for k in ("aligned", "stale", "missing", "install-only", "published", "unrouted", "curated", "curated-changed", "curated-missing", "test", "test-changed", "shots", "shots-new", "shots-changed", "shots-missing", "staged", "legacy", "hand-made", "unreadable") if rows[k] or k in ("aligned", "stale", "missing", "install-only"))
         print(f"{ws} [{info['status']}]: {counts}")
-        finals_status(cfg, ws, args, brief=True)
         hints = {"stale": "deploy", "missing": "deploy", "install-only": "no repo workflow has this name any more; cleanup --orphans --match ... moves it to backup (pull only to keep it as curated)", "curated-changed": "pull: captures your edits",
                  "published": "a temporary copy of a set whose home is elsewhere; cleanup -w removes it when you are done",
                  "unrouted": "this workspace is neither home for it nor accepts it; cleanup -w moves plain copies to backup once their home workspace holds them, hand-made zz_ ones stay",
@@ -1709,11 +1709,10 @@ def cmd_deploy(args):
                 tally["new"] += 1
                 continue
             state = classify(p, inst[name])
-            reseed = not final_record(cfg, name)  # a final's seed stays fixed; every other generated workflow draws a new one per run
             if state == "aligned" and not replace:
                 probe = read_wf(inst[name])
                 stale_size = align_size(probe, cfg)
-                stale_seed = reseed and randomize_seed(probe)
+                stale_seed = randomize_seed(probe)
                 if not (stale_size or stale_seed):
                     tally["aligned"] += 1
                     continue
@@ -1722,8 +1721,7 @@ def cmd_deploy(args):
                     backup_before_change(inst[name])
                     swf = read_wf(inst[name])
                     align_size(swf, cfg)
-                    if reseed:
-                        randomize_seed(swf)
+                    randomize_seed(swf)
                     write_wf(inst[name], swf)
                 tally["updated"] += 1
                 continue
@@ -1740,8 +1738,7 @@ def cmd_deploy(args):
                     wf = read_wf(inst[name])
                     patch_wf(wf, *get_values(read_wf(p)))
                     align_size(wf, cfg)
-                    if reseed:
-                        randomize_seed(wf)
+                    randomize_seed(wf)
                     write_wf(inst[name], wf)
             tally["updated"] += 1
         if getattr(args, "tests", False):
@@ -2083,19 +2080,13 @@ def cmd_pull(args):
             print(f"{ws} templates: pulled {done}, left {skipped} existing" + (" (dry run)" if args.dry_run else ""))
             continue
         if info.get("pull") is False and not args.force:
-            if not args.only_finals:
-                pull_shots(cfg, ws, args, stamp, seen)
+            pull_shots(cfg, ws, args, stamp, seen)
             scanned |= {h for h, g in groups.items() if holds(cfg, ws, g, h, None)}
             print(f"{ws}: pulling is turned off for this workspace (old hand-made workflows); only its zz_Shots were captured")
-            if not args.shots:
-                finals_pull(cfg, ws, args)
             continue
-        if not args.only_finals:
-            pull_shots(cfg, ws, args, stamp, seen)
-        if not args.shots:
-            finals_pull(cfg, ws, args)  # candidates and finals (and numbered saves loose in the list), arranged like the main tree
+        pull_shots(cfg, ws, args, stamp, seen)
         scanned |= {h for h, g in groups.items() if holds(cfg, ws, g, h, None)}
-        if args.shots or args.only_finals:
+        if args.shots:
             continue
         for name, p in install_files(cfg, ws, args.root).items():
             h = hero_of(name)
@@ -2215,14 +2206,12 @@ def cmd_make(args):
         target = engine_roots(cfg)[it["engine"]] / it["group"] / it["hero"] / f"{it['name']}.json"
         pos, neg = split_prompt(it["path"].read_text(encoding="utf-8"))
         pos = engine_prompt(cfg, it, pos)
-        rec = final_record(cfg, it["name"] + ".json")
         if target.exists():
             wf = read_wf(target)
             resized = is_text_item(cfg, it) and set_size(wf, it["path"].read_text(encoding="utf-8"))
-            replayed = bool(rec) and apply_final_settings(wf, rec)
-            reseeded = not rec and randomize_seed(wf)
+            reseeded = randomize_seed(wf)
             resized = (not is_text_item(cfg, it) and align_size(wf, cfg)) or resized
-            if patch_wf(wf, pos, neg, it["prefix"]) or resized or replayed or reseeded:
+            if patch_wf(wf, pos, neg, it["prefix"]) or resized or reseeded:
                 if not args.dry_run:
                     write_wf(target, wf)
                 tally["updated"] += 1
@@ -2254,10 +2243,7 @@ def cmd_make(args):
                 set_denoise(wf, dn)
         if not is_text:
             align_size(wf, cfg)
-        if rec:
-            apply_final_settings(wf, rec)  # a stage you finalised replays its seed, denoise and turbo
-        else:
-            randomize_seed(wf)
+        randomize_seed(wf)
         video = set_video(wf, it["path"].read_text(encoding="utf-8"), cfg["engines"]["minimax"]) if it["engine"] == "minimax" else None
         wf["id"] = str(uuid.uuid4())
         ln = node_of(wf, "LoadImage")
@@ -2302,7 +2288,7 @@ def cmd_setup(args):
         steps.append(["deploy", "--group", g, "-w", ws, "--include", "curated,shots", *apply])
     for h in partial:
         steps.append(["deploy", "--hero", h, "-w", ws, "--include", "curated,shots", *apply])
-    steps += [["tidy", "-w", ws, *apply], ["finals", "sort", "-w", ws, *apply], ["finals", "deploy", "-w", ws, *apply], ["cleanup", "-w", ws, *apply], ["status", "-w", ws]]
+    steps += [["tidy", "-w", ws, *apply], ["cleanup", "-w", ws, *apply], ["status", "-w", ws]]
     for step in steps:
         print("\n== " + " ".join(step))
         main([step[0], *root, *step[1:]])
@@ -2916,41 +2902,7 @@ def cmd_inputs(args):
                     write_wf(p, wf)
 
 
-# ---------- candidates and finals ----------
-# zz_Candidates: a generated workflow kept for a render with only small changes (seed, denoise, input, toggles); a numbered ComfyUI save (Hero_Qwen_..._00015_) is one.
-# zz_Final: the candidate (or shot) you chose; one per slot (hero x engine x stage). zz_Shots (edited prompts) and zz_Curated (hand-written) are separate.
-# All of them are hand-made (the zz_ guard), kept in the repo under workflows/_candidates and _final, and arranged like the main tree. `finals sort` puts a file where its NAME
-# says it belongs (a misspelling, a wrong folder or a drop into the zz_Final root are corrected), never deleting: an identical duplicate goes to backup, a different one is a conflict.
-CANDIDATES_DIR = "zz_Candidates"
-FINAL_DIR = "zz_Final"
-PREVIOUS_DIR = "_previous"
-CANDIDATES = WF / "_candidates"
-FINALS = WF / "_final"
-DEFAULT_SLOTS = {"prime": ["Alpha_1_Prime"], "bare": ["Alpha_2_Bare_Figure"], "golden": ["Alpha_3_Barefoot"]}
-
-
-def finals_slots(cfg):
-    return cfg.get("finals", {}).get("slots") or DEFAULT_SLOTS
-
-
-def finals_index(cfg):
-    """{stem: (group, hero, path)} for every generated workflow: what a saved candidate or final can be matched to."""
-    return {n[:-5]: v for n, v in repo_files(cfg).items()}
-
-
-def parse_saved(cfg, name, heroes, stems):
-    return finals.parse_name(name, heroes, stems)
-
-
-def canon_name(parsed):
-    return parsed["file_stem"] + (f"_{parsed['counter']}_" if parsed["counter"] else "") + ".json"
-
-
 ASSETS = ROOT / "assets" / "art"
-RECORDS = ROOT / "data" / "art" / "finals"
-# A final's settings are kept in the art data (data/art/finals/<set>.json, one record per workflow name) and replayed by `make`: the same seed (set to fixed), denoise and turbo,
-# with the new prompt, so a regenerated stage keeps the composition you chose. `finals record` reads them from the finals in the repo; a record you edited by hand is kept.
-RECORD_NOTE = "Settings of the workflows you chose as finals, one record per workflow name (Hero_Engine_Stage). Written by `finals record`, replayed by `make`; you may edit a record by hand (it is kept while the render it came from is still the final)."
 
 
 def subgraph_nodes(wf):
@@ -2958,481 +2910,8 @@ def subgraph_nodes(wf):
         yield from sg.get("nodes", [])
 
 
-def final_settings(wf):
-    """What a final workflow holds that is worth replaying: seed, denoise, turbo (the Lightning LoRA) from the outer node, steps, cfg, sampler and scheduler from its KSampler, and every image it loads."""
-    n = prompt_node(wf)
-    named = (n.get("widgets_values_named") if n else None) or {}
-    out = {"seed": named.get("seed"), "denoise": named.get("denoise"), "turbo": named.get("value") if isinstance(named.get("value"), bool) else None}
-    for node in subgraph_nodes(wf):
-        if node.get("type") == "KSampler" and len(node.get("widgets_values", [])) >= 7:
-            _seed, _control, out["steps"], out["cfg"], out["sampler"], out["scheduler"], _denoise = node["widgets_values"][:7]
-    out["inputs"] = [x["widgets_values"][0] for x in list(wf.get("nodes", [])) + list(subgraph_nodes(wf)) if x.get("type") == "LoadImage" and x.get("widgets_values")]
-    return {k: v for k, v in out.items() if v is not None}
-
-
-def apply_final_settings(wf, rec):
-    """Replay a record on a generated workflow: seed (and its control set to fixed), denoise and turbo. Returns True if anything changed."""
-    changed = False
-    n = prompt_node(wf)
-    named = n.get("widgets_values_named") if n else None
-    if isinstance(named, dict):
-        names = list(named)
-        for key in ("seed", "denoise"):
-            if rec.get(key) is not None and key in named and named[key] != rec[key]:
-                named[key] = n["widgets_values"][names.index(key)] = rec[key]
-                changed = True
-        if isinstance(rec.get("turbo"), bool) and isinstance(named.get("value"), bool) and named["value"] != rec["turbo"]:
-            set_turbo(wf, rec["turbo"])
-            changed = True
-    if rec.get("seed") is not None:
-        for node in subgraph_nodes(wf):
-            if node.get("type") == "KSampler" and len(node.get("widgets_values", [])) >= 2 and node["widgets_values"][1] != "fixed":
-                node["widgets_values"][1] = "fixed"
-                changed = True
-    return changed
-
-
-def record_path(group):
-    return RECORDS / f"{group}.json"
-
-
-_RECORD_CACHE = {}
-
-
-def load_records(group):
-    """{workflow name: record} for a set (read once per file version: make asks for every workflow)."""
-    p = record_path(group)
-    if not p.is_file():
-        return {}
-    key = (str(p), p.stat().st_mtime_ns)
-    if key not in _RECORD_CACHE:
-        _RECORD_CACHE.clear()
-        _RECORD_CACHE[key] = json.loads(p.read_text(encoding="utf-8")).get("finals", {})
-    return _RECORD_CACHE[key]
-
-
-def final_record(cfg, name):
-    """The record for a generated workflow name (Hero_Qwen_Alpha_1_Prime.json), or None."""
-    stem = name[:-5] if name.endswith(".json") else name
-    group = hero_groups().get(stem.split("_", 1)[0])
-    return load_records(group).get(stem) if group else None
-
-
-# The image of a final is kept with it: assets/art/<set>/[<division>/]<Hero>/<phase>/<Hero>_<Engine>_<Stage>.png (the prompt-path convention, with the engine in the name so a Qwen and a FireRed final
-# of one stage stay apart). Only finals get an image: candidates and shots never do.
-
-
-def final_image_source(cfg, wf, counter):
-    """The rendered PNG a final was saved from: <output project>/<SaveImage prefix>_<counter>_.png (or None: no counter in the name, or the render is not on disk)."""
-    s = save_node(wf)
-    if not counter or not s:
-        return None
-    prefix = s["widgets_values"][0]
-    project = cfg.get("paths", {}).get("outputFolders", {}).get(prefix.split("/")[0])
-    base = output_root(cfg)
-    roots = ([base / project] if project else []) + [base, shared_output_root(cfg)]
-    for r in roots:
-        if (r / f"{prefix}_{counter}_.png").is_file():
-            return r / f"{prefix}_{counter}_.png"
-    return None
-
-
-def final_image_dest(cfg, parsed):
-    """assets/art/<group>/<source folders>/<stem>.png: the final's source location, never its render subsection."""
-    src = source_of(parsed["stem"])
-    if not src:
-        return None
-    return ASSETS.joinpath(src.group, *pathlib.PurePosixPath(src.install_dir).parts, parsed["stem"] + ".png")
-
-
-def capture_final_image(cfg, wf, parsed, stamp, dry_run):
-    """Copy the render of a final into assets/art. An image it replaces is copied to backup first. Returns 'copied', 'same', 'no image' or 'no counter'."""
-    src, dst = final_image_source(cfg, wf, parsed["counter"]), final_image_dest(cfg, parsed)
-    if not parsed["counter"]:
-        return "no counter"
-    if not src or not dst:
-        return "no image"
-    if dst.exists() and dst.stat().st_size == src.stat().st_size and dst.read_bytes() == src.read_bytes():
-        return "same"
-    if not dry_run:
-        if dst.exists():
-            b = storage_root(cfg, "backup") / stamp / "assets (replaced)" / dst.relative_to(ASSETS)
-            b.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(dst, b)
-            record_backup_receipt(cfg, stamp, dst, b)
-            record_backup_receipt(cfg, stamp, dst, b)
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(src, dst)
-    print(f"  image     {src.name} ({src.stat().st_size // 1024} KB) -> {dst.relative_to(ROOT).as_posix()}" + (" (replaces the earlier image)" if dst.exists() else ""))
-    return "copied"
-
-
-def finals_entries(cfg, ws, root=None):
-    """The candidates and finals a workspace holds (those in zz_Candidates and zz_Final, and numbered saves loose in the list), each with where it belongs: want (None = stay put)."""
-    d = install_dir(cfg, ws, root)
-    out = []
-    if not d.is_dir():
-        return out
-    idx = finals_index(cfg)
-    heroes, stems = list(hero_groups()), list(idx)
-    for p in sorted(d.rglob("*.json")):
-        rel = p.relative_to(d)
-        top = rel.parts[0]
-        if any(x.startswith(".") for x in rel.parts) or PREVIOUS_DIR in rel.parts:
-            continue
-        if top == SHOTS_DIR:
-            parsed = parse_saved(cfg, p.name, heroes, stems)
-            below = len(rel.parts) - 1  # a shot saved straight into zz_Shots (or straight into its hero folder) is filed by phase; one in a subfolder you made stays there
-            if parsed and (below == 1 or (below == 2 and rel.parts[1] == parsed["hero"])):
-                group, _hero, _master = idx[parsed["stem"]]
-                sub = source_sub(parsed["stem"])
-                out.append({"path": p, "kind": "shot", "loose": False, "parsed": parsed, "group": group, "hero": parsed["hero"], "sub": sub,
-                            "want": d / special_dir(ws, SHOTS_DIR, parsed["hero"]) / sub / p.name})
-            continue
-        if top in (CANDIDATES_DIR, FINAL_DIR):
-            kind, loose = ("candidate" if top == CANDIDATES_DIR else "final"), False
-        elif is_capture(rel, p.name) and not any(x.startswith("_") for x in rel.parts):
-            kind, loose = "candidate", True
-        else:
-            continue
-        parsed = parse_saved(cfg, p.name, heroes, stems)
-        e = {"path": p, "kind": kind, "loose": loose, "parsed": parsed, "want": None}
-        if parsed:
-            group, _hero, _master = idx[parsed["stem"]]
-            e.update(group=group, hero=parsed["hero"], sub=source_sub(parsed["stem"]),
-                     want=d / (CANDIDATES_DIR if kind == "candidate" else FINAL_DIR) / workspace_subdir(ws, parsed["stem"]) / canon_name(parsed))
-        out.append(e)
-    return out
-
-
-def _tidy_empty(base):
-    """Remove the empty folders below a zz_ folder (never the folder itself)."""
-    if base.is_dir():
-        for f in sorted((q for q in base.rglob("*") if q.is_dir()), key=lambda q: len(q.parts), reverse=True):
-            if not any(f.iterdir()):
-                f.rmdir()
-
-
-def finals_sort(cfg, ws, args, stamp):
-    d = install_dir(cfg, ws, args.root)
-    moved = dup = conflicts = stray = 0
-    for e in finals_entries(cfg, ws, args.root):
-        p, want, parsed = e["path"], e["want"], e["parsed"]
-        rel = p.relative_to(d).as_posix()
-        if parsed is None:
-            print(f"  ?        {ws}/{rel}: cannot tell where it belongs from its name (left where it is)")
-            stray += 1
-            continue
-        if args.hero and parsed["hero"].lower() != args.hero.lower():
-            continue
-        if want is None or p == want:
-            continue
-        note = f" (name corrected: {p.name} -> {want.name})" if want.name != p.name else ""
-        if want.exists():
-            if same_workflow(want, p):
-                print(f"  duplicate {ws}/{rel}: the proper copy is already at {want.relative_to(d).as_posix()}; this one goes to backup")
-                if args.apply:
-                    backup(cfg, stamp, ws, p.name, p)
-                    p.unlink()
-                dup += 1
-            else:
-                print(f"  CONFLICT {ws}/{rel} differs from {want.relative_to(d).as_posix()}; rename one of them")
-                conflicts += 1
-            continue
-        print(f"  {'move' if args.apply else 'would move'}  {ws}/{rel} -> {want.relative_to(d).as_posix()}{note}")
-        if args.apply:
-            want.parent.mkdir(parents=True, exist_ok=True)
-            shutil.move(str(p), str(want))
-        moved += 1
-    if args.apply:
-        for z in (CANDIDATES_DIR, FINAL_DIR, SHOTS_DIR):
-            _tidy_empty(d / z)
-    print(f"{ws} finals sort: {moved} {'moved' if args.apply else 'to move'}, {dup} duplicate(s) to backup, {conflicts} conflict(s), {stray} not placeable")
-
-
-def finals_find(cfg, ws, args):
-    """Candidates and shots in a workspace whose name contains --match / the given name: [(path, parsed)]."""
-    heroes, stems = list(hero_groups()), list(finals_index(cfg))
-    want = args.name.lower().removesuffix(".json")
-    found = [(e["path"], e["parsed"]) for e in finals_entries(cfg, ws, args.root) if e["kind"] == "candidate"]
-    shots = install_dir(cfg, ws, args.root) / SHOTS_DIR
-    if shots.is_dir():
-        found += [(p, parse_saved(cfg, p.name, heroes, stems)) for p in sorted(shots.rglob("*.json"))]
-    return [(p, q) for p, q in found if q and want in p.name.lower()]
-
-
-USE_AS_ROLES = ("prime", "bare", "apose", "heels", "scene", "polish")
-
-
-def use_final_as_input(cfg, ws, args, final_path, parsed):
-    """Make the render of a final the hero's default image for a role (the Prime final feeds the Alpha 2 workflows, the Bare final the footwear, and so on): the PNG is copied into the input
-    folder of every workspace that is home for the hero and workspaces.json says so; `inputs reset` then points the workflows at it. Only when you ask (--use-as); a plain promote never changes a default."""
-    role, hero, group = args.use_as, parsed["hero"], hero_groups().get(parsed["hero"])
-    src = final_image_source(cfg, read_wf(final_path), parsed["counter"])
-    if not src:
-        print(f"  --use-as {role}: the render of {final_path.name} was not found in the output folders (no render counter in the name, or it is not on disk); nothing changed")
-        return
-    homes = [w for w in home_workspaces(cfg, group, hero) if w in cfg["workspaces"]]
-    for w in homes:
-        dest = input_dir(cfg, w, ) / src.name
-        print(f"  {'copy' if args.apply else 'would copy'}  {src.name} -> {w} input folder")
-        if args.apply and not dest.exists():
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(src, dest)
-    conf = cfg["inputs"].get(hero)
-    conf = conf if isinstance(conf, dict) else {}
-    print(f"  {'set' if args.apply else 'would set'}  workspaces.json inputs.{hero}.{role} = {src.name} (was {conf.get(role)}); then run: inputs reset --hero {hero} --apply")
-    if args.apply:
-        conf[role] = src.name
-        cfg["inputs"][hero] = conf
-        write_cfg(cfg)
-
-
-def finals_promote(cfg, ws, args, stamp):
-    d = install_dir(cfg, ws, args.root)
-    hits = finals_find(cfg, ws, args)
-    if not hits:
-        print(f"{ws}: no candidate or shot matches '{args.name}'")
-        return
-    if len(hits) > 1:
-        print(f"{ws}: '{args.name}' matches {len(hits)} files; give more of the name:")
-        for p, _q in hits[:12]:
-            print("    " + p.relative_to(d).as_posix())
-        return
-    src, parsed = hits[0]
-    dest = d / FINAL_DIR / workspace_subdir(ws, parsed["stem"]) / canon_name(parsed)
-    if dest.exists() and same_workflow(dest, src):
-        print(f"{ws}: {src.name} is already the final for {parsed['stem']}")
-        if args.use_as:
-            use_final_as_input(cfg, ws, args, dest, parsed)
-        return
-    for e in finals_entries(cfg, ws, args.root):
-        if e["kind"] == "final" and e["parsed"] and e["parsed"]["stem"] == parsed["stem"] and e["path"] != dest:
-            old = d / FINAL_DIR / PREVIOUS_DIR / stamp / e["path"].name
-            print(f"  {'archive' if args.apply else 'would archive'}  the earlier final {e['path'].relative_to(d).as_posix()} -> {old.relative_to(d).as_posix()}")
-            if args.apply:
-                old.parent.mkdir(parents=True, exist_ok=True)
-                shutil.move(str(e["path"]), str(old))
-    if dest.exists():
-        old = d / FINAL_DIR / PREVIOUS_DIR / stamp / dest.name
-        print(f"  {'archive' if args.apply else 'would archive'}  the earlier final {dest.relative_to(d).as_posix()} (same file name, other render)")
-        if args.apply:
-            old.parent.mkdir(parents=True, exist_ok=True)
-            shutil.move(str(dest), str(old))
-    print(f"  {'promote' if args.apply else 'would promote'}  {src.relative_to(d).as_posix()} -> {dest.relative_to(d).as_posix()} (the original stays)")
-    if args.apply:
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(src, dest)
-    else:
-        print("Preview only: add --apply to promote it.")
-    if args.use_as:
-        use_final_as_input(cfg, ws, args, dest if args.apply else src, parsed)
-
-
-def finals_pull(cfg, ws, args, stamp=None):
-    stamp = stamp or datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
-    done = same = 0
-    images = collections.Counter()
-    for e in finals_entries(cfg, ws, args.root):
-        parsed = e["parsed"]
-        if e["kind"] == "shot" or not parsed or (args.hero and parsed["hero"].lower() != args.hero.lower()):
-            continue
-        dst = (CANDIDATES if e["kind"] == "candidate" else FINALS) / e["group"] / e["hero"] / e["sub"] / canon_name(parsed)
-        if e["kind"] == "final":
-            images[capture_final_image(cfg, read_wf(e["path"]), parsed, stamp, args.dry_run)] += 1
-        if dst.exists() and same_workflow(dst, e["path"]):
-            same += 1
-            continue
-        print(f"  {e['kind']:9} {ws}/{e['path'].relative_to(install_dir(cfg, ws, args.root)).as_posix()} -> {dst.relative_to(ROOT).as_posix()}" + (" (update)" if dst.exists() else ""))
-        if not args.dry_run:
-            write_wf(dst, read_wf(e["path"]))
-        done += 1
-    print(f"{ws} finals pull: {done} kept in the repo, {same} already there" + (f"; final images: {images['copied']} copied, {images['same']} already in assets/art"
-          + (f", {images['no image']} render not found" if images["no image"] else "") + (f", {images['no counter']} name has no render counter" if images["no counter"] else "") if sum(images.values()) else "")
-          + (" (dry run)" if args.dry_run else ""))
-
-
-def finals_deploy(cfg, ws, args):
-    """Repo candidates and finals of the heroes this workspace is home for that it lacks, into their proper folders. A file the workspace already has (wherever it sits) is left for `finals sort`."""
-    d = install_dir(cfg, ws, args.root)
-    idx = finals_index(cfg)
-    heroes, stems = list(hero_groups()), list(idx)
-    have = {e["parsed"]["stem"] + (e["parsed"]["counter"] or "") + e["kind"] for e in finals_entries(cfg, ws, args.root) if e["parsed"] and e["kind"] != "shot"}
-    done = 0
-    for kind, root, base in (("candidate", CANDIDATES, CANDIDATES_DIR), ("final", FINALS, FINAL_DIR)):
-        for p in sorted(root.rglob("*.json")) if root.is_dir() else []:
-            parts = p.relative_to(root).parts
-            group, hero = parts[0], parts[1]
-            parsed = parse_saved(cfg, p.name, heroes, stems)
-            if not parsed or not is_home(cfg, ws, group, hero) or (args.hero and hero.lower() != args.hero.lower()):
-                continue
-            if parsed["stem"] + (parsed["counter"] or "") + kind in have:
-                continue
-            dest = d / base / workspace_subdir(ws, parsed["stem"]) / p.name
-            print(f"  {kind:9} {'copy' if args.apply else 'would copy'}  {p.relative_to(ROOT).as_posix()} -> {ws}/{dest.relative_to(d).as_posix()}")
-            if args.apply:
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(p, dest)
-            done += 1
-    print(f"{ws} finals deploy: {done} {'copied' if args.apply else 'to copy'}")
-
-
-def finals_status(cfg, ws, args, brief=False):
-    entries = finals_entries(cfg, ws, args.root)
-    d = install_dir(cfg, ws, args.root)
-    count = collections.Counter(e["kind"] for e in entries)
-    loose = sum(1 for e in entries if e["loose"])
-    misplaced = sum(1 for e in entries if e["want"] is not None and e["path"] != e["want"])
-    shots = sum(1 for _ in (d / SHOTS_DIR).rglob("*.json")) if (d / SHOTS_DIR).is_dir() else 0
-    stray = sum(1 for e in entries if e["parsed"] is None)
-    print(f"    candidates and finals: {count['candidate']} candidates ({loose} loose), {count['final']} finals, {shots} shots, {stray} not placeable (left where they are), {misplaced} to re-file (finals sort)"
-          if brief else f"{ws}: {count['candidate']} candidates ({loose} loose), {count['final']} finals, {shots} shots, {stray} not placeable (left where they are), {misplaced} to re-file (finals sort)")
-    if brief:
-        return
-    idx, slots = finals_index(cfg), finals_slots(cfg)
-    heroes = sorted(h for h, g in hero_groups().items() if is_home(cfg, ws, g, h) and (not args.hero or h.lower() == args.hero.lower()))
-    marks = collections.defaultdict(lambda: collections.defaultdict(lambda: collections.Counter()))
-    for e in entries:
-        if e["parsed"] and e["kind"] != "shot":
-            marks[(e["parsed"]["hero"], e["parsed"]["engine"])][e["parsed"]["stem"]][e["kind"]] += 1
-    rows, idle = [], 0
-    for h in heroes:
-        active = False
-        for engine in finals.ENGINES:
-            cells = []
-            for label in slots:
-                stem = next((f"{h}_{engine}_{n}" for n in slots[label] if f"{h}_{engine}_{n}" in idx), None)
-                if stem is None:
-                    continue
-                c = marks.get((h, engine), {}).get(stem, collections.Counter())
-                cells.append(f"{label} " + ("FINAL" if c["final"] else f"c{c['candidate']}" if c["candidate"] else "-"))
-                active = active or bool(c["final"] or c["candidate"])
-            slot_stems = {f"{h}_{engine}_{n}" for names in slots.values() for n in names}
-            other = sum(c["final"] for s, c in marks.get((h, engine), {}).items() if s not in slot_stems)
-            active = active or bool(other)
-            if cells and any(not x.endswith(" -") for x in cells) or other:
-                rows.append(f"    {h:12} {engine:8} " + "   ".join(cells) + (f"   +{other} other final(s)" if other else ""))
-        idle += 0 if active else 1
-    for r in rows:
-        print(r)
-    print(f"    {len(heroes)} hero(es) are home here; {idle} have no candidate or final yet (c<N> = candidates kept, FINAL = a final is set, - = none)")
-
-
-def finals_record(cfg, args):
-    """Write the settings of every final kept in the repo (workflows/_final) into data/art/finals/<set>.json. Preview unless --apply. A record you edited by hand is kept while its render is still the final."""
-    heroes, idx = list(hero_groups()), finals_index(cfg)
-    today = datetime.date.today().isoformat()
-    per_group, tally = {}, collections.Counter()
-    for p in sorted(FINALS.rglob("*.json")) if FINALS.is_dir() else []:
-        parsed = parse_saved(cfg, p.name, heroes, list(idx))
-        if not parsed or (args.hero and parsed["hero"].lower() != args.hero.lower()):
-            continue
-        group = idx[parsed["stem"]][0]
-        records = per_group.setdefault(group, dict(load_records(group)))
-        fresh = final_settings(read_wf(p))
-        fresh.update(render=parsed["counter"], date=today)
-        old = records.get(parsed["stem"])
-        if old and old.get("render") == fresh["render"] and any(old.get(k) != v for k, v in fresh.items() if k != "date") and not getattr(args, "force", False):
-            print(f"  kept     {parsed['stem']}: the record differs from the final it came from (hand edits); --force replaces it")
-            tally["kept"] += 1
-            continue
-        if old and {k: v for k, v in old.items() if k != "date"} == {k: v for k, v in fresh.items() if k != "date"}:
-            tally["same"] += 1
-            continue
-        print(f"  {'record' if args.apply else 'would record'}  {parsed['stem']}: seed {fresh.get('seed')}, denoise {fresh.get('denoise')}, turbo {fresh.get('turbo')}, {len(fresh.get('inputs', []))} input(s)" + (" (replaces the earlier record)" if old else ""))
-        records[parsed["stem"]] = fresh
-        tally["recorded"] += 1
-    if args.apply:
-        for group, records in per_group.items():
-            record_path(group).parent.mkdir(parents=True, exist_ok=True)
-            record_path(group).write_text(json.dumps({"description": RECORD_NOTE, "finals": dict(sorted(records.items()))}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
-    print(f"finals record: {tally['recorded']} {'written' if args.apply else 'to write'}, {tally['same']} unchanged, {tally['kept']} hand-edited kept" + ("" if args.apply else " (preview: add --apply)"))
-
-
-def finals_images(cfg, args, stamp):
-    """Copy the render of every final kept in the repo (workflows/_final) into assets/art; preview unless --apply. Run it after `pull`, or to catch up."""
-    heroes, idx = list(hero_groups()), finals_index(cfg)
-    tally = collections.Counter()
-    for p in sorted(FINALS.rglob("*.json")) if FINALS.is_dir() else []:
-        parsed = parse_saved(cfg, p.name, heroes, list(idx))
-        if not parsed or (args.hero and parsed["hero"].lower() != args.hero.lower()):
-            continue
-        tally[capture_final_image(cfg, read_wf(p), parsed, stamp, not args.apply)] += 1
-    size = sum(f.stat().st_size for f in ASSETS.rglob("*.png")) if ASSETS.is_dir() else 0
-    print(f"finals images: {tally['copied']} {'copied' if args.apply else 'to copy'}, {tally['same']} already in assets/art, {tally['no image']} render not found, {tally['no counter']} without a render counter; "
-          f"assets/art holds {size / 1024 / 1024:.0f} MB of PNG" + ("" if args.apply else " (preview: add --apply)"))
-
-
-def finals_reclassify(cfg, args, stamp):
-    """Clean the repo with the same name rules as `finals sort`: numbered saves at the top of a hero's _shots folder were candidates all along and move to _candidates (a shot in a subfolder was
-    deliberate and stays; a shot at the top of the hero folder is filed into its phase folder, keeping its name); candidates and finals already kept are moved to their proper path (typos corrected); an identical duplicate goes to backup (git history keeps it too);
-    a different file at the same path is a conflict. A name that cannot be placed is left exactly where it is. Preview unless --apply."""
-    heroes, idx = list(hero_groups()), finals_index(cfg)
-    sources = [(p, "candidate" if CAPTURED_NAME.search(rel) else "shot") for (_h, rel), (_g, p) in shot_files().items() if "/" not in rel]
-    for kind, root in (("candidate", CANDIDATES), ("final", FINALS)):
-        sources += [(p, kind) for p in (sorted(root.rglob("*.json")) if root.is_dir() else [])]
-    moved = dup = conflicts = 0
-    left = []
-    for p, kind in sources:
-        parsed = parse_saved(cfg, p.name, heroes, list(idx))
-        if not parsed or (args.hero and parsed["hero"].lower() != args.hero.lower()):
-            if not parsed:
-                left.append(p)
-            continue
-        group, _h, _master = idx[parsed["stem"]]
-        dst = (SHOTS if kind == "shot" else CANDIDATES if kind == "candidate" else FINALS) / group / parsed["hero"] / source_sub(parsed["stem"]) / (p.name if kind == "shot" else canon_name(parsed))
-        if p == dst:
-            continue
-        rel = p.relative_to(ROOT).as_posix()
-        if dst.exists():
-            if same_workflow(dst, p):
-                print(f"  duplicate {rel}: the proper copy is already at {dst.relative_to(ROOT).as_posix()}; this one goes to backup")
-                if args.apply:
-                    b = storage_root(cfg, "backup") / stamp / "repo duplicates" / p.relative_to(WF)
-                    b.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.move(str(p), str(b))
-                    record_backup_receipt(cfg, stamp, p, b)
-                    record_backup_receipt(cfg, stamp, p, b)
-                dup += 1
-            else:
-                print(f"  CONFLICT {rel} differs from {dst.relative_to(ROOT).as_posix()}; left where it is")
-                conflicts += 1
-            continue
-        print(f"  {'move' if args.apply else 'would move'}  {rel} -> {dst.relative_to(ROOT).as_posix()}")
-        if args.apply:
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.move(str(p), str(dst))
-        moved += 1
-    if args.apply:
-        for root in (CANDIDATES, FINALS, SHOTS):
-            _tidy_empty(root)
-    for p in left[:20]:
-        print(f"  ?        {p.relative_to(ROOT).as_posix()}: cannot tell where it belongs; left in place")
-    print(f"finals reclassify: {moved} {'moved' if args.apply else 'to move'}, {dup} duplicate(s) to backup, {conflicts} conflict(s), {len(left)} left in place" + ("" if args.apply else " (preview: add --apply)"))
-
-
-def cmd_finals(args):
-    cfg = load_cfg()
-    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
-    if args.action == "reclassify":
-        return finals_reclassify(cfg, args, stamp)
-    if args.action == "images":
-        return finals_images(cfg, args, stamp)
-    if args.action == "record":
-        return finals_record(cfg, args)
-    if args.action == "promote" and not args.name:
-        sys.exit("finals promote needs the file name (or part of it) of the candidate or shot, e.g.  finals promote Remiah_Qwen_Alpha_1_Prime_00015 -w \"Angel Primes\" --apply")
-    for ws in pick_targets(cfg, args, "all"):
-        if not ready_or_skip(cfg, ws, args.root):
-            continue
-        {"sort": lambda: finals_sort(cfg, ws, args, stamp), "promote": lambda: finals_promote(cfg, ws, args, stamp), "pull": lambda: finals_pull(cfg, ws, args, stamp),
-         "deploy": lambda: finals_deploy(cfg, ws, args), "status": lambda: finals_status(cfg, ws, args)}[args.action]()
-    if args.action in ("sort", "deploy", "promote") and not args.apply:
-        print("Preview only: add --apply to do it. Reload the ComfyUI workflow list afterwards.")
-
-
 WRITES = ("deploy", "pull", "make", "inputs", "denoise", "fork")
-INCLUDE_KINDS = ("curated", "tests", "shots", "staged", "finals")
+INCLUDE_KINDS = ("curated", "tests", "shots", "staged")
 DEPLOY_MODES = {"overwrite": "overwrite", "existing": "existing", "patch_only": "patch", "new_only": "new"}
 
 
@@ -3446,11 +2925,9 @@ def normalise(args):
             setattr(args, kind, True)
         if args.mode:
             setattr(args, {m: a for a, m in DEPLOY_MODES.items()}[args.mode], True)
-        args.finals = "finals" in (args.include or "").split(",")
     if args.cmd == "pull":
         args.shots = args.only == "shots"
         args.templates = args.only == "templates"
-        args.only_finals = args.only == "finals"
     if args.cmd == "inputs":
         if args.action == "set":
             if not args.target:
@@ -3493,7 +2970,7 @@ def main(argv=None):
     common(s, True, True)
     s.add_argument("--all", action="store_true", help="allow a deploy with no filter")
     s.add_argument("--templates", action="store_true", help="deploy the ST?_ stage templates instead of hero workflows")
-    s.add_argument("--include", help="extra kinds to deploy besides the generated workflows, comma separated: curated, shots, tests, staged (scenes held back by default), finals (candidates and finals kept in the repo)")
+    s.add_argument("--include", help="extra kinds to deploy besides the generated workflows, comma separated: curated, shots, tests, staged (scenes held back by default)")
     s.add_argument("--mode", choices=["patch", "new", "existing", "overwrite"],
                    help="patch: only update prompt values in place (also in a legacy workspace); new: only add files the workspace lacks; existing: only refresh files it already has; overwrite: replace the whole file")
     s.add_argument("--workspace-backups", action="store_true",
@@ -3524,7 +3001,7 @@ def main(argv=None):
     common(s, True, True)
     s.add_argument("--force", action="store_true", help="also replace repo copies")
     s.add_argument("--prune", action="store_true", help="with --only shots: also move repo shots that the pulled workspaces no longer hold to backup")
-    s.add_argument("--only", choices=["shots", "templates", "finals"], help="pull only this kind: shots (zz_Shots), templates (the ST stage templates) or finals (candidates and finals); the default is everything")
+    s.add_argument("--only", choices=["shots", "templates"], help="pull only this kind: shots (zz_Shots) or templates (the ST stage templates); the default is everything")
     s.add_argument("--apply", action="store_true", help="really do it (default: preview only)")
     s.set_defaults(shots=False, templates=False)
     s = sub.add_parser("make")
@@ -3569,24 +3046,9 @@ def main(argv=None):
     common(s, True, True)
     s.add_argument("--apply", action="store_true", help="really move the files (default: preview only)")
     s.add_argument("-v", "--verbose", action="store_true")
-    s = sub.add_parser("finals")
-    common(s, True)
-    s.add_argument("action", choices=["sort", "promote", "status", "pull", "deploy", "reclassify", "images", "record"],
-                   help="sort: file candidates and finals where their name says (never deletes); promote: make a candidate or shot the final for its slot; status: candidates, finals and slots per workspace; "
-                        "pull: keep them in the repo (_candidates, _final); deploy: put repo ones a workspace lacks into their folders; reclassify: clean the repo with the same rules; images: copy the render of each final into assets/art; record: write each final's seed, denoise and inputs into data/art/finals so make replays them")
-    s.add_argument("name", nargs="?", help="with promote: the file name (or part of it) of the candidate or shot")
-    s.add_argument("--hero")
-    s.add_argument("--apply", action="store_true", help="really do it (sort, promote, deploy, reclassify, images and record preview by default; pull writes unless --dry-run)")
-    s.add_argument("--force", action="store_true", help="with record: replace a record you edited by hand")
-    s.add_argument("--use-as", choices=list(USE_AS_ROLES), help="with promote: also make this final's render the hero's default image for a role (prime feeds the Alpha 2 workflows, bare the footwear, apose head and motion); a plain promote changes no default")
     args = ap.parse_args(argv)
     previewed = normalise(args)
-    {"list": cmd_list, "status": cmd_status, "deploy": cmd_deploy, "backup-check": cmd_backup_check, "cleanup": cmd_cleanup, "pull": cmd_pull, "make": cmd_make, "inputs": cmd_inputs, "denoise": cmd_denoise, "fork": cmd_fork, "tidy": cmd_tidy, "setup": cmd_setup,
-     "finals": cmd_finals}[args.cmd](args)
-    if args.cmd == "deploy" and args.finals:
-        for ws in pick_targets(load_cfg(), args, "home"):
-            if ready_or_skip(load_cfg(), ws, args.root):
-                finals_deploy(load_cfg(), ws, args)
+    {"list": cmd_list, "status": cmd_status, "deploy": cmd_deploy, "backup-check": cmd_backup_check, "cleanup": cmd_cleanup, "pull": cmd_pull, "make": cmd_make, "inputs": cmd_inputs, "denoise": cmd_denoise, "fork": cmd_fork, "tidy": cmd_tidy, "setup": cmd_setup}[args.cmd](args)
     if previewed:
         print("Preview only: add --apply to do it.")
 

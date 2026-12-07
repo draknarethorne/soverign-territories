@@ -206,6 +206,15 @@ benchmark, unattended writer or workspace migration.
     `deploy-templates`, `pull-shots`, `pull-templates` and pull
     `--include-legacy`; `deploy`, `pull` and `make` keep the
     `HERO [STAGE]` shorthand and pass other options through.
+    R1d-finals (December 7) retired `finals` (launcher, command, `finals.py`,
+    its tests, `make` replay of final seeds, `pull`/`setup`/`status` finals
+    steps, `--include finals`/`--only finals`) and the `todo_report` card
+    tables. Leftover `zz_Candidates`/`zz_Final` workspace folders are never
+    indexed (73 Angel Primes candidates remain untouched).
+    `comfy_workflows.py` 3,595 -> 3,057 lines. Residuals: the
+    `finals-record` schema and `validate_data` check (schema change, awaiting
+    user approval); `likeness_library/rendering.py` still reads the absent
+    `workflows/_candidates` (likeness owner).
 - [ ] **P1 ai** WFP3 After design approval, specify the source/path and
   identity contract and update schema/validation before code. Establish
   canonical source/generated names, reference checks and semantic stage/input

@@ -588,12 +588,11 @@ waist and hips unless a card opts out with `components.body_contour: "off"` or n
 ## Where rendered images live (convention)
 
 The source card's path is the identity of an image. Its folder and file name decide the prompt, the workflow and the
-render prefix (`tools/generators/source_naming.py`), and a final PNG is filed under `assets/art/` along that render prefix,
+render prefix (`tools/generators/source_naming.py`); a chosen PNG belongs under `assets/art/` along its source path,
 so the image path is derived, not stored; a tool (or the validator, later) can check that
 it exists, and Unity import can mirror the folder. Large binaries should use Git LFS or external storage. Still to
 decide (STATUS C1): how the gameplay card's `portraitAsset` / `fullArtAsset` fields point at these.
-**Finals (Oct 9, 2026):** the render of every workflow you save as a final (`zz_Final`, see [workflows/README.md](../../workflows/README.md#candidates-and-finals-zz_candidates-zz_final)) is copied here automatically, from any stage, as
-`assets/art/<set>/[<division>/]<Hero>/<phase>/<Hero>_<Engine>_<Stage>.png`: the same path rule, with the engine in the name because Qwen and FireRed finals of one stage are both kept. Images of candidates and shots are not kept. The settings of those finals (seed, denoise, turbo, the images they loaded) are kept in `data/art/finals/<set>.json` by `finals record` and replayed by `make`.
+The `finals` lifecycle that copied chosen renders here and replayed their settings was retired on December 7, 2026 ([workflows/README.md](../../workflows/README.md#retired-candidates-and-finals-zz_candidates-zz_final)); render selection belongs to the future execution plan.
 
 ## Directory map
 

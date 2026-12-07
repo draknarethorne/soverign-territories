@@ -32,7 +32,6 @@ if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1
 )
-%PY% tools\workflows\test_finals.py
 if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1
@@ -112,7 +111,6 @@ if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1
 )
-%PY% tools\workflows\test_finals_commands.py
 if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1
