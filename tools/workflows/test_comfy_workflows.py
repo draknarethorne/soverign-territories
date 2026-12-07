@@ -901,7 +901,7 @@ class WorkflowSubsectionTests(unittest.TestCase):
             "Female_Alpha_1_Prime_Ordered_Audition": self.ROOT + "1_Alpha/1_Prime/ordered/Audition/Female_Qwen_Alpha_1_Prime_Ordered_Audition",
         })
 
-    def test_directory_remainders_and_directory_primary_fallbacks(self):
+    def test_full_remaining_words_and_a_folder_named_base(self):
         prefixes = self.items([
             "3_Layers/bikini/female-layer-angelic-pastel-bikini.json",
             "3_Layers/bikini/female-layer-armor-bikini.json",
@@ -911,11 +911,11 @@ class WorkflowSubsectionTests(unittest.TestCase):
             "3_Layers/custom-silhouette/female-layer-alternative.json",
         ])
         self.assertEqual(prefixes, {
-            "Female_Layer_Angelic_Pastel_Bikini": self.ROOT + "3_Layers/bikini/Angelic-Pastel/Female_Qwen_Layer_Angelic_Pastel_Bikini",
-            "Female_Layer_Armor_Bikini": self.ROOT + "3_Layers/bikini/Armor/Female_Qwen_Layer_Armor_Bikini",
+            "Female_Layer_Angelic_Pastel_Bikini": self.ROOT + "3_Layers/bikini/Angelic-Pastel-Bikini/Female_Qwen_Layer_Angelic_Pastel_Bikini",
+            "Female_Layer_Armor_Bikini": self.ROOT + "3_Layers/bikini/Armor-Bikini/Female_Qwen_Layer_Armor_Bikini",
             "Female_Layer_Cutout_Monokini": self.ROOT + "3_Layers/one-piece/Cutout-Monokini/Female_Qwen_Layer_Cutout_Monokini",
             "Female_Layer_One_Piece": self.ROOT + "3_Layers/one-piece/Female_Qwen_Layer_One_Piece",
-            "Female_Layer_Custom_Silhouette_One": self.ROOT + "3_Layers/custom-silhouette/One/Female_Qwen_Layer_Custom_Silhouette_One",
+            "Female_Layer_Custom_Silhouette_One": self.ROOT + "3_Layers/custom-silhouette/Custom-Silhouette-One/Female_Qwen_Layer_Custom_Silhouette_One",
             "Female_Layer_Alternative": self.ROOT + "3_Layers/custom-silhouette/Alternative/Female_Qwen_Layer_Alternative",
         })
 

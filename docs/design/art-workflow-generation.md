@@ -103,6 +103,17 @@ and zero duplicate source stems across both trees.
    workflow gets a convention-following output directory whether or not the
    subsection algorithm drove it. A base workflow's directory may be the
    family folder itself, while sibling workflows use subdirectories.
+   **Subsection rule (selected December 7, flat-full).** Among workflows that
+   share a family folder, one base keeps the folder: the one with no words
+   after the siblings' shared start (`Prime` among `Prime_3QG` and
+   `Prime_Variant`), or else the one whose remaining words are the folder's
+   own name (`Scene_Glamour` in `glamour/`). Every other workflow gets one
+   flat subsection of all its remaining words, hyphenated, with `nQX`
+   shortened to `nX` (`Variant-3G`, `Balconette-Set`, `Ball-Gown`). Each
+   render folder therefore holds one workflow's renders; the generator
+   refuses a collision. This replaced the earlier tail-after-longest-base
+   rule, which put 107 folders' renders together and cut labels short
+   (`Sarong-And`).
    **Two separate paths.** A subsection exists only in the render prefix.
    Every placement uses the source folders alone: the workflow `.json` in a
    workspace (`[<division>/]<hero-folder>/<dirs...>/`, or `<dirs...>/` in a

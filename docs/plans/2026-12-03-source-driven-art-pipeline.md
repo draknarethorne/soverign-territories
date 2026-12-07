@@ -572,12 +572,17 @@ migration event with legacy compatibility.
      uses source folders through `comfy_workflows.source_of`; only the render
      prefix carries a subsection. Stale `X_Head`/`X_Pose` template header
      labels were fixed in the same change (prompt headers only).
-   - [ ] WFP3.S1 Render-folder collisions: 107 of 12,535 render folders are
-     shared by more than one workflow (for example Prime, Prime Variant and
-     Prime Ponytail Test, and `lingerie/Set`), and some labels are truncated
-     (`Sarong-And`). Recommended: one base keeps the family folder; other
-     workflows use their full words after the shared start. Needs the
-     user's choice before the deployment.
+   - [x] WFP3.S1 Render-folder collisions (flat-full selected December 7):
+     107 of 12,535 render folders were shared by more than one workflow (for
+     example Prime, Prime Variant and Prime Ponytail Test, and
+     `lingerie/Set`), and some labels were truncated (`Sarong-And`). One base
+     keeps the family folder; every other workflow uses all its words after
+     the shared start. A repository-wide check finds 0 shared render folders;
+     1,187 workflow prefixes changed (prompts and placement unchanged).
+   - [ ] WFP3.C1 Reassess `_candidates`/`_final` (finals) and the remaining
+     process consumers with the user: keep, simplify, or retire for now and
+     revisit. They were adapted to source placement without redesign; do not
+     add patch-work to keep a legacy piece alive.
 5. **Order:** naming function and tests -> generators/consumers -> validator
    and schema -> source renames/link rewrites/`output` removal -> regenerate
    and remove obsolete generated outputs. Run `bin\check.cmd` and targeted
@@ -906,6 +911,14 @@ subsection_fix=I want to make sure we didn't conflate the subsection with the ac
 
 ```text
 Let's make sure we have a clean-and-clear separation between the location of the workflow .json path and the prefix and the only place the subsection should show up is in the prefix -- just making sure we're not mis-matching or patching things in various locations.  Ideally, we figure those things out up front when we get the names and we have two separate paths and we use them consistently through the process.  Make sense?
+```
+
+December 7 subsection-fix and deploy form (WFP3.S1, WFP3.D1, WFP3.C1):
+
+```text
+subsection_fix=flat-full, deploy_scope=drakness-both,
+notes=This is just an observation - don't let it distract from finishing this and getting it right - but If there are complications with _candidate and _final we can discuss any questions as I am unclear whether or not those pieces represent what we want in the long run - they were added early on and with all these path updates and source-driven aspects we may need to adjust things related to those pieces.  If you feel like what you are doing holds together properly, that's fine - if we're making more patch-work just to figure those out, we can discuss.
+Again, the purpose is to simplify how things are working and some older/legacy things always need re-assessment as we find them.  Again, I want to emphasize on trying to simplify things and not band-aid something that was legacy and might need more discussion and whether we retire it for now and revisit it later on.  Same with all the consumers of the process - which we have likely forgotten about as this is taking longer to work through than I expected.
 ```
 
 ### December 6 clean-slate standard - verbatim chat

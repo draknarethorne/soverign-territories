@@ -143,104 +143,12 @@ SUBSECTION_WORD_BOUNDARY = re.compile(r"(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a
 SUBSECTION_QUARTER_ALIAS = re.compile(r"^(\d+)Q(?=[A-Z])")
 
 
-def _workflow_name_tokens(name):
-    tokens = []
-    start = 0
-    for boundary in SUBSECTION_WORD_BOUNDARY.finditer(name):
-        token = name[start:boundary.start()]
-        if token:
-            tokens.append((token, start))
-        start = boundary.end()
-    token = name[start:]
-    if token:
-        tokens.append((token, start))
-    return tokens
+def _words(name):
+    return [w for w in SUBSECTION_WORD_BOUNDARY.split(name) if w]
 
 
-def _common_workflow_name_prefix(names):
-    token_lists = [_workflow_name_tokens(name) for name in sorted(names)]
-    common = []
-    for position in range(min(map(len, token_lists))):
-        column = [tokens[position][0] for tokens in token_lists]
-        if len(set(column)) != 1:
-            break
-        common.append(column[0])
-    return common
-
-
-def _contains_token_sequence(tokens, candidate):
-    return any(
-        tokens[position:position + len(candidate)] == candidate
-        for position in range(len(tokens) - len(candidate) + 1)
-    )
-
-
-def _directory_component_names(component):
-    name = "".join(
-        token[:1].upper() + token[1:]
-        for token in re.split(r"[-_ ]+", component)
-        if token
-    )
-    names = [name]
-    if name.endswith("ies") and len(name) > 3:
-        names.append(name[:-3] + "y")
-    elif name.endswith("es") and len(name) > 2:
-        names.append(name[:-2])
-    elif name.endswith("s") and len(name) > 1:
-        names.append(name[:-1])
-    return names
-
-
-def _token_keys(name):
-    return [token.casefold() for token, _ in _workflow_name_tokens(name)]
-
-
-def _strip_directory_prefix(value, component):
-    tokens, want = _workflow_name_tokens(value), _token_keys(component)
-    if not want or [token.casefold() for token, _ in tokens[:len(want)]] != want:
-        return value
-    return value[tokens[len(want)][1]:] if len(tokens) > len(want) else ""
-
-
-def _strip_directory_suffix(value, component):
-    tokens, want = _workflow_name_tokens(value), _token_keys(component)
-    if not want or len(tokens) < len(want) or [token.casefold() for token, _ in tokens[-len(want):]] != want:
-        return value
-    return value[:tokens[-len(want)][1]].rstrip("_")
-
-
-def _subsection_label(tail, title_case=False):
-    tokens = []
-    for token in tail.split("_"):
-        if not token:
-            continue
-        token = SUBSECTION_QUARTER_ALIAS.sub(r"\1", token)
-        if title_case:
-            token = token[:1].upper() + token[1:]
-        tokens.append(token)
-    return "-".join(tokens)
-
-
-def _fallback_subsection(name, common_prefix, dirs):
-    name_tokens = _workflow_name_tokens(name)
-    if len(common_prefix) >= len(name_tokens):
-        return None
-
-    tail = name[name_tokens[len(common_prefix)][1]:]
-    for directory in dirs[1:]:
-        for directory_name in _directory_component_names(directory):
-            directory_tokens = [token for token, _ in _workflow_name_tokens(directory_name)]
-            if _contains_token_sequence(common_prefix, directory_tokens):
-                continue
-            if re.sub(r"[^a-z0-9]", "", tail.casefold()) == re.sub(
-                    r"[^a-z0-9]", "", directory_name.casefold()):
-                tail = ""
-                break
-            tail = _strip_directory_prefix(tail, directory_name)
-            tail = _strip_directory_suffix(tail, directory_name)
-        if not tail:
-            break
-    return _subsection_label(tail, title_case=True) if tail else None
+def _key(words):
+    return [w.casefold() for w in words]
 
 
 def _prompt_logical_name(item):
@@ -252,40 +160,38 @@ def _prompt_logical_name(item):
 
 def add_output_subsections(items):
     """Insert a subsection folder into each item's prefix ({hero, stem, dirs, prefix}) when siblings share its output folder.
-    A base workflow whose name starts its siblings' names keeps the folder itself; the others get <tail after the base>, or
-    the part of their name not already said by the common prefix and the folders."""
+    One base keeps the folder itself: the workflow with no words after the siblings' shared start (Prime among Prime_3QG,
+    Prime_Variant), or else the one whose remaining words are the folder's own name (Scene_Glamour in glamour/). Every other
+    workflow gets all its remaining words (Variant-3G, Balconette-Set), so each folder holds one workflow's renders."""
     by_directory = collections.defaultdict(list)
     for item in items:
-        directory = item["prefix"].rsplit("/", 1)[0]
-        by_directory[directory].append(item)
+        by_directory[item["prefix"].rsplit("/", 1)[0]].append(item)
 
     subsections = {}
     for directory, entries in by_directory.items():
-        names = {_prompt_logical_name(item) for item in entries}
-        base_names = {
-            name for name in names
-            if any(other.startswith(name + "_") for other in names)
-        }
-        common_prefix = _common_workflow_name_prefix(names)
-        for item in entries:
-            name = _prompt_logical_name(item)
-            subsection = None
-            if len(names) > 1 and name not in base_names:
-                matching_bases = [base for base in base_names if name.startswith(base + "_")]
-                if matching_bases:
-                    base = max(matching_bases, key=len)
-                    subsection = _subsection_label(name[len(base) + 1:])
-                else:
-                    subsection = _fallback_subsection(name, common_prefix, item["dirs"])
-            if subsection:
-                subsections[(directory, name)] = subsection
+        names = sorted({_prompt_logical_name(item) for item in entries})
+        if len(names) < 2:
+            continue
+        split = {name: _words(name) for name in names}
+        common = 0
+        while all(len(w) > common for w in split.values()) and len({_key(w[common:common + 1])[0] for w in split.values()}) == 1:
+            common += 1
+        tails = {name: words[common:] for name, words in split.items()}
+        folder = _key(re.split(r"[-_ ]+", directory.rsplit("/", 1)[-1]))
+        base = next((n for n in names if not tails[n]), None) or next((n for n in names if _key(tails[n]) == folder), None)
+        labels = {}
+        for name in names:
+            if name == base:
+                continue
+            label = "-".join(SUBSECTION_QUARTER_ALIAS.sub(r"\1", w) for w in tails[name])
+            if label.casefold() in labels:
+                raise ValueError(f"{directory}: {name} and {labels[label.casefold()]} would share the render subsection {label}")
+            labels[label.casefold()] = name
+            subsections[(directory, name)] = label
 
     result = []
     for item in items:
-        directory = item["prefix"].rsplit("/", 1)[0]
+        directory, filename = item["prefix"].rsplit("/", 1)
         subsection = subsections.get((directory, _prompt_logical_name(item)))
-        if subsection:
-            parent, filename = item["prefix"].rsplit("/", 1)
-            item = {**item, "prefix": f"{parent}/{subsection}/{filename}"}
-        result.append(item)
+        result.append({**item, "prefix": f"{directory}/{subsection}/{filename}"} if subsection else item)
     return result

@@ -96,6 +96,15 @@ class PrefixTests(unittest.TestCase):
         self.assertEqual(prefixes["Angelica_Qwen_Alpha_1_Prime_Alternate"],
                          "angel-primes/female/angelica/1_Alpha/1_Prime/Alternate/Angelica_Qwen_Alpha_1_Prime_Alternate")
 
+    def test_every_sibling_gets_its_own_render_folder(self):
+        prime = ANGELICA + "1_Prime/angelica-alpha-prime"
+        names = [sn.parse(prime + s + ".json") for s in ("", "-3qg", "-variant", "-variant-3qg", "-ponytail-test")]
+        prefixes = sn.render_prefixes(names, "qwen")
+        folders = {name: prefix.rsplit("/", 1)[0].removeprefix("angel-primes/female/angelica/1_Alpha/1_Prime") for name, prefix in prefixes.items()}
+        self.assertEqual(folders, {"Angelica_Qwen_Alpha_1_Prime": "", "Angelica_Qwen_Alpha_1_Prime_3QG": "/3G",
+                                   "Angelica_Qwen_Alpha_1_Prime_Variant": "/Variant", "Angelica_Qwen_Alpha_1_Prime_Variant_3QG": "/Variant-3G",
+                                   "Angelica_Qwen_Alpha_1_Prime_Ponytail_Test": "/Ponytail-Test"})
+
     def test_a_lone_workflow_needs_no_subsection(self):
         name = sn.parse(ART + "drakn-bound/zephyr-galeheart/1_Alpha/zephyr-galeheart-x-pose.json")
         self.assertEqual(sn.render_prefixes([name], "qwen"),
