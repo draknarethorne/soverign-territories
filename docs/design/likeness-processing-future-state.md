@@ -52,9 +52,9 @@ protection, workflow selections and other human decisions.
 
 The Dec 6 discussion emphasizes removing complexity as the existing
 path changes: inventory routines for safe archival, focused rewrite or
-removal rather than append more reassessment exceptions. Appearance groups
-and family naming are explicit retirement candidates, not already retired
-features. Preserve required consumers, human decisions and historical
+removal rather than append more reassessment exceptions. Family surname
+naming and appearance groups were selected for retirement on Dec 7,
+including their viewers; see [proposed changes](#remove-or-move-out-of-the-routine-path). Preserve required consumers, human decisions and historical
 receipts; a rewrite of a cohesive slice is not a new parallel engine.
 Prioritize trusted-name continuity and the selected protected-photo rule.
 Purple release remains scoped to reliable, unprotected non-core inputs;
@@ -116,11 +116,12 @@ removing anything, inventory its callers, receipt readers and tests.
 
 | Candidate | Reason |
 | --- | --- |
-| Iterative withdraw-and-reassess of trusted folders and the joint restoration loop | Repeatedly removes photos from their own folder's reference and reassesses; this is the fragmentation mechanism the user wants to stop and a long-running loop without a fixed total. Replace with one leave-one-out assessment per trusted photo. |
+| Iterative withdraw-and-reassess of trusted folders and the joint restoration loop | **Removed Dec 7 (C1).** Replaced with one leave-one-out assessment per trusted photo. On the Duvals input, admission fell from 976 s to 17 s ([run](../analysis/likeness-runs/2026-12-07-mw-duvals-timers.md)). |
 | Deep joint regrouping diagnostic | Was the long-running stage that stopped the Dec 2 expanded preview. Keep as a separate diagnostic command if still useful. |
 | Movement-capable settlement | The selected target is a nonmoving audit; today settlement can still move strict non-core red/purple photos. |
-| Second, post-settle trusted reassessment | Silent and only needed while settlement can move photos. |
-| Automatic family/surname inference and appearance grouping | Retirement candidates from the turn-112 lessons; names must not decide identity. Preserve recorded names and history. |
+| Second, post-settle trusted reassessment | Silent and only needed while settlement can move photos. Removing it for trusted photos goes with a nonmoving settlement, as one increment: the first-pass score is then the one score of record. It stays for untrusted photos until that flow is discussed. |
+| Category re-plan loop | Redoes measurement, trusted assessment and admission (up to 8 passes) only to relabel a category that depends on photo count. Relabel once instead. |
+| Family surname naming and appearance groups | **Selected for retirement Dec 7**, including their GUI viewers, as experimental features. Names must not decide identity. Preserve recorded names and history. Rival scores and protected-photo conflicts must stay visible: move that evidence off the appearance membership record onto the photo record first. |
 | Rarely used and recovery options on routine commands | For example `--repeat`, `--release-*`, `--named-intake-preview`, `--skip-joint-diagnostic` and twelve `--named-recovery-*` variants. Consolidate or move to separate commands. |
 | Obsolete trial/experiment launchers | Only after a caller and evidence inventory. |
 
@@ -132,7 +133,7 @@ removing anything, inventory its callers, receipt readers and tests.
 | Automatic protection | Durable, consistent across galleries: initially trusted green/yellow/orange photos are protected, red is not, and photos landing in a Gallery follow one stated rule (to decide). Today automatic protection runs only in clean-rebase core mode. |
 | Trusted purple | A reliably scored, unprotected, non-core trusted photo below 0.05 is released to matching without needing a rival. Today release requires a proven non-cast rival. |
 | Apply | Reuse the reviewed preview plan instead of recomputing measurement and admission, while keeping its bindings. |
-| Observability | Phase log covers all wall time, including preparation, worker count, final reassessment, publication and receipt writing; console lines carry timestamps; long loops report totals. |
+| Observability | Phase log covers all wall time, including preparation, worker count, final reassessment, publication and receipt writing; console lines carry timestamps; long loops report totals. Partly done Dec 7: admission sub-step timers with timestamped lines, and earlier category-pass timings kept in the receipt. |
 | Content sealing | Avoid reading the same ~1.8 GB of viewer inputs several times per run. |
 
 ### Add
@@ -352,13 +353,12 @@ These are not permission to invent default values or add ad hoc exceptions:
 5. Define measurable recovery, false-merge, reference-contamination and churn
    acceptance bounds using leakage-safe evidence. Audit scope and cost need
    measurement; scores and earlier placements are not human identity truth.
-6. Resolve whether and how trusted appearance groups should be represented
-   under a parent identity, including viewer/Explorer access, original-photo
-   ownership and compatibility with existing consumers. Clarify how existing
-   family/surname naming interacts with protected identities. Do not invent
-   physical folders, duplicate originals or new naming thresholds. IU10/RA2d
-   own the likeness decision; existing naming and viewer owners retain their
-   independent work.
+6. Trusted appearance groups and family surname naming are selected for
+   retirement (Dec 7), including their viewers. Open: the caller and
+   receipt-reader inventory, how existing recorded names and history are
+   preserved, and moving rival and protected-conflict evidence onto the
+   photo record so the viewers keep showing rival scores. Do not invent
+   physical folders, duplicate originals or new naming thresholds.
 7. Later, discuss and test the user's **Extras** concept for large trusted
    folders (Drakness/Drakniss examples): many similar photos may dominate
    the reference and depress other angle/pose scores. Consider an Extras

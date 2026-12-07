@@ -3638,3 +3638,49 @@ flow are recorded in the
 Commit the current slice 1.  Then work on C1 for now - we need to discuss C2 as the re-assessment may still be needed when the process takes in non-trusted images from Various/Gallery or I unprotect images and would like the system to re-assign them - but we need to discuss the entire re-scoring aspect and how it works.  Right now we are focused on the trusted name folders and protecting those images, which should be much more streamlined flow but we will need to keep in mind the non-trusted images and how they flow into a gallery.  We'll first just focus no the end-to-end for trusted named folders and we will deal with the non-trusted later, but that also needs to be indicated in the future-state document if omitted as details on how things will work.  Via a single shared scoring system as well.
 ````
 <!-- markdownlint-enable MD013 -->
+
+## Dec 7 Harbor re-alignment and retirement of experimental features (verbatim)
+
+Coverage: the re-assessment against the
+[future state](../design/likeness-processing-future-state.md) selected this
+order: confirm C1 on MW Angels; cleanup C3 and C5; one score of record for
+trusted photos (audit-only settle, no post-settle trusted reassessment);
+durable protection (C6) and the daily-intake trace (C13); then C4, C10 and
+C8. The user selected retirement of family surname code and appearance
+groups, including their GUI viewers, as experimental features. Rival
+scores must remain visible; the viewers currently read rival and
+protected-conflict evidence from appearance membership, so that evidence
+moves onto the photo record before appearance groups are retired (C8).
+
+<!-- markdownlint-disable MD013 -->
+````text
+While we wait, can we step back and re-assess the current state against the future-state and see where we're at and what may be next.  I know we have them in mind already, but I just want to continue to step back and ensure we're aligned with future-state and we can also adjust future-state and the current state as we re-align and remove all the excessive loops or re-scoring or re-grouping or the pieces that have caused the process to spiral out of control.  Those different pieces may still serve a purpose, but the implementation would likey need to change to accomplish what that purpose may be - IF we decide in the future we need it.  So retiring or archiving various pieces to "get them out of the way" is important to ensure we get a cleaner process that is more focused on the trusted named folders for both daily intake and rebase processing.  It's really just untangling the web of the current state and making sure we always are looking at both current and future and what learnings we gain after each incremental change.
+
+[Answer to "Next increment"]: I agree with the order entirely - and that should also include retiring any code related to family surnames as well as anything tied to appearance groups - that also includes in the GUI viewers - those were "experimental" features that I don't think we need any more.  I do want to make sure the Rival scores still exist so I can see if an image does score higher against another rival (is that still the case or was that only done in a loop that also moved files?)
+````
+<!-- markdownlint-enable MD013 -->
+
+## Dec 7 Harbor code-surface inventory and experiments retirement (verbatim)
+
+Coverage: a read-only code inventory found an older whole-library engine
+(clean-rebase, rebase-flow, sandbox-rebase, lean-continue) that the SIMPLE
+path does not import; a 15,196-line experiments package with 14 launchers
+and 38 compatibility shims; three code profiles (full, lean, fast) where
+all 21 Universe receipts used lean; 32 normal-rebase options with four
+always on in practice; family naming in every SIMPLE finish; and policy
+keys read only by retired or old-engine code. Selected: retire the
+experiments package, its launchers and shims, and clean-rebase's
+`--regroup`/`--directed` modes now (removed with history retained).
+Keep plain clean-rebase and rebase-flow until SIMPLE passes a
+full-library Universe run; that run needs separate approval. Tracked as
+C16 to C20 in the [current state](../design/likeness-processing.md#areas-of-concern).
+
+<!-- markdownlint-disable MD013 -->
+````text
+Anything else we can analyze from a code perspective while we're waiting to further define areas of code to retire in any of the processing or areas where things are overly complex and we can simplify - especially in the .cmd files and arguments or even all the various policies/rules - FULL, LEAN, SIMPLE, etc... things that may not be covered in the future-state as it was not a complete assessment of current state and all the complexities of the tangled web of code.
+
+[Answer to "Old clean-rebase engine and experiments"]: I don't feel like we need the experiments as almost all of that is being replaced and archiving all of that is fine.  In terms of the whole-library, I guess I don't know whether or not the new SIMPLE approach works outside the universe of sandboxes or what the whole-library process actually means to what we're doing.  So, I don't want to say to archive it without knowing the ramifications based on the new approach.  Maybe give me more details.  Make sense?
+
+[Answer to "Retirement approach: archive the experiments now and gate clean-rebase on a full-library SIMPLE proof"]: yes
+````
+<!-- markdownlint-enable MD013 -->

@@ -25,3 +25,4 @@ from interpretation, and say what was not measured.
 | [MW Angels, Dec 6: trusted auto-protection](2026-12-06-mw-angels-auto-protection.md) | Same as Dec 5 | Slice 1 (uncommitted) | Passed through apply and checks; 0 lost cores; all 850 protected photos in their home Gallery |
 | [MW Clean, Dec 7: admission timers](2026-12-07-mw-clean-timers.md) | MW Clean, 246 photos | `ddca3d5b4` | Preview passed in 603 s; admission took 7 s, so the slow case did not reproduce |
 | [MW Duvals, Dec 7: slow admission gone](2026-12-07-mw-duvals-timers.md) | MW Duvals, 380 photos | `ddca3d5b4` | Preview passed in 695 s; admission took 17 s, down from 976 s on Dec 5; not blocked |
+| [MW Angels, Dec 7: single assessment confirmed](2026-12-07-mw-angels-confirmation.md) | Same as Dec 5 | `b767ecffd` | Preview 1,332 s, apply 1,666 s (Dec 6: 19,718 s and 20,204 s); admission 105 s; 0 lost cores; checks pass at `b767ecffd` |
