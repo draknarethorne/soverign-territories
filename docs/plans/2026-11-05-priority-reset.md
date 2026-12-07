@@ -3684,3 +3684,29 @@ Anything else we can analyze from a code perspective while we're waiting to furt
 [Answer to "Retirement approach: archive the experiments now and gate clean-rebase on a full-library SIMPLE proof"]: yes
 ````
 <!-- markdownlint-enable MD013 -->
+
+## Dec 7 Harbor step-back after MW Angels confirmation (verbatim)
+
+Coverage: after the MW Angels Dec 7 run, admission is no longer the cost
+(105 s). The preview cost is preparation in a fresh Universe (1,035 of
+1,332 s) and the apply cost is publication (1,361 of 1,666 s, untimed
+inside). The deep joint diagnostic (C3) runs only when the trusted
+assessment blocks, which no run has done since protection and C1, so C3
+is a complexity and risk removal, not a speed fix. The post-settle pass
+(C2) only drives placement for unprotected photos; for protected photos
+it produces conflict evidence. Conflicts block publication only when
+their evidence is unusable. Selected: retire the deep joint diagnostic to
+git history (C3) and the revised order: C3; publication sub-step timers
+(C11); post-settle re-scoring only for unprotected photos together with
+the dead close-rival path (increment c with C5); C8; then C6, C13, C4,
+C10, C18 to C20 and C16. Working rule: do not edit receipt-bound code
+while a Universe chain has steps left to run.
+
+<!-- markdownlint-disable MD013 -->
+````text
+One more time - lets step back and look at the complexity and make sure our plans hold together as we push forward.  I believe C3 is next as well, but also want to validate our assumptions based on what we know now that we did not know earlier today.
+
+[Answer to "Deep joint diagnostic"]: Retire to git history
+[Answer to "Accept the revised order (C3, publication timers, increment c + C5, C8, then the rest)"]: yes
+````
+<!-- markdownlint-enable MD013 -->

@@ -117,12 +117,12 @@ removing anything, inventory its callers, receipt readers and tests.
 | Candidate | Reason |
 | --- | --- |
 | Iterative withdraw-and-reassess of trusted folders and the joint restoration loop | **Removed Dec 7 (C1).** Replaced with one leave-one-out assessment per trusted photo. On the Duvals input, admission fell from 976 s to 17 s ([run](../analysis/likeness-runs/2026-12-07-mw-duvals-timers.md)). |
-| Deep joint regrouping diagnostic | Was the long-running stage that stopped the Dec 2 expanded preview. Keep as a separate diagnostic command if still useful. |
+| Deep joint regrouping diagnostic | Was the long-running stage that stopped the Dec 2 expanded preview. **Selected Dec 7 for retirement to git history (C3):** it ran only when the trusted assessment blocked, which protection and C1 now prevent on the measured inputs. A blocked run stops and lists its blockers. |
 | Movement-capable settlement | The selected target is a nonmoving audit; today settlement can still move strict non-core red/purple photos. |
 | Second, post-settle trusted reassessment | Silent and only needed while settlement can move photos. Removing it for trusted photos goes with a nonmoving settlement, as one increment: the first-pass score is then the one score of record. It stays for untrusted photos until that flow is discussed. |
 | Category re-plan loop | Redoes measurement, trusted assessment and admission (up to 8 passes) only to relabel a category that depends on photo count. Relabel once instead. |
 | Family surname naming and appearance groups | **Selected for retirement Dec 7**, including their GUI viewers, as experimental features. Names must not decide identity. Preserve recorded names and history. Rival scores and protected-photo conflicts must stay visible: move that evidence off the appearance membership record onto the photo record first. |
-| Rarely used and recovery options on routine commands | For example `--repeat`, `--release-*`, `--named-intake-preview`, `--skip-joint-diagnostic` and twelve `--named-recovery-*` variants. Consolidate or move to separate commands. |
+| Rarely used and recovery options on routine commands | For example `--repeat`, `--release-*`, `--named-intake-preview` and twelve `--named-recovery-*` variants (`--skip-joint-diagnostic` goes with C3). Consolidate or move to separate commands. |
 | Obsolete trial/experiment launchers | Only after a caller and evidence inventory. |
 
 ### Change
