@@ -9,20 +9,42 @@ Generation and deployment are owned by the
 [source-driven workflow design](art-workflow-generation.md); this runner
 only consumes their output.
 
+## Vision
+
+**One runner, two classes of subject.** Pick one or more library images
+and one or more workflows, and the runner renders every combination as a
+batch, ready to compare side by side. ComfyUI does the rendering; nobody
+has to hand-build a workflow per image or wire inputs inside ComfyUI.
+
+| Class | Subjects | Workflows | What the batch is for |
+| --- | --- | --- | --- |
+| Characters | Cast heroes with their own workflow sets (Angels, Sisters) | Their character-specific workflows | Compare new images or seeds across that hero's stages and variants. |
+| Non-characters | Anyone else in the library (Various, Prospects, Models...) | The generic sets (`Female` now, `Male` later), applied to any image | Try an identity across many workflows without pre-creating workflows with pre-selected images. |
+
+The engine is the same for both. The only difference is how the batch is
+assembled: which workflows are offered for the chosen images. Once the
+batch exists, planning, submitting, tracking and collecting are identical.
+
+**An interactive GUI, not just a viewer.** The runner's GUI goes beyond
+today's read-only library pages: you choose images and workflows, see the
+planned grid, launch the run, watch progress and review the results there.
+Every action still maps to a CLI command, so the command line stays the
+backbone and anything the GUI does can be scripted.
+
 ## Purpose
 
-Take an image from the library, pick an existing deployed workflow, and
+Take images from the library, pick existing deployed workflows, and
 request a batch of renders, with every path and name derived from one
-naming structure. Then browse the results and promote the chosen ones.
-The command line is the backbone; a local GUI drives the same commands so
-that browsing and choosing is easy.
+naming structure. Then browse and compare the results and promote the
+chosen ones. The command line is the backbone; a local interactive GUI
+drives the same commands.
 
 ## The simplest long-term shape
 
 One run is a small request:
 
 ```text
-subject image + workflow + count (+ optional seed list) -> N jobs -> outputs
+images [1..m] x workflows [1..n] x count (+ optional seed list) -> m x n x count jobs -> outputs
 ```
 
 Everything else is derived:
@@ -67,7 +89,7 @@ One launcher with subcommands, each with a read-only preview:
 | Command | Does |
 | --- | --- |
 | `run catalogue [--images\|--workflows] [filters]` | List what can be run. |
-| `run plan --image I --workflow W --count N` | Show jobs, seeds, input binding and output paths. Writes nothing. |
+| `run plan --images I... --workflows W... --count N` | Show the jobs grid, seeds, input bindings and output paths. Writes nothing. |
 | `run check` | Probe the server: version, roots, nodes, models. |
 | `run start PLAN [--apply]` | Submit within queue policy; write the receipt. |
 | `run status [RUN] [--refresh]` | Job states from the receipt, refreshed from the server. |
@@ -83,14 +105,15 @@ A local page (loopback only) for:
   each workflow needs;
 - browsing workflows by workspace, stage and input role, including the
   generic `Female` set for non-characters;
-- composing a run (image + workflow + count), seeing the plan, then starting
-  it;
+- composing a run (several images x several workflows x count), seeing the
+  planned grid, then launching it from the page;
 - watching the queue and job states;
-- reviewing outputs side by side with the source, and promoting or
-  discarding them;
+- comparing outputs in an images-by-workflows grid next to the sources,
+  and promoting or discarding them;
 - reopening any past run from its receipt.
 
-The GUI never has its own logic: every button maps to a CLI command.
+The GUI has no logic of its own: every button calls the same functions as a
+CLI command.
 
 ## Open decisions
 
@@ -108,8 +131,11 @@ The GUI never has its own logic: every button maps to a CLI command.
 4. **Batching:** N jobs with distinct seeds, or one job with a batch size.
 5. **Which workspace/server** a run targets when a workflow is deployed to
    several homes.
-6. **GUI technology:** a static page that exports commands (as the pilot
-   did) or a small local server that calls the same functions.
+6. **GUI technology:** the GUI must launch runs directly (December 8
+   direction), so a read-only static page that exports commands, as the
+   pilot did, is not enough. A small loopback-only local server that calls
+   the same functions as the CLI is the likely shape; its framework and how
+   it relates to the existing library pages are open.
 7. **Receipt and output retention:** where receipts live and how long
    unpromoted outputs are kept (no automatic pruning).
 

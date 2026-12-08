@@ -221,3 +221,20 @@ December 8 chat:
 > docs/design for the new workflow runner later - if you want to skeleton a
 > design doc with information now, that's also fine whatever makes the most
 > sense to write it up before we get back to what we have next in our plan.
+
+December 8 chat (follow-up):
+
+> I could even want to pick a batch of images and batch of workflows -
+> basically it would allow me to easily generate comparisons between
+> multiple images and multiple workflows of an identity without all the
+> manual work in comfyu without having to pre-create all the workflows with
+> pre-selected images for a non-character, but could also be used for a
+> character as well where they already have more character specific
+> workflows.  So there are "two classes" of the way it works - for
+> characters and non-characters in the library.  That's the last thing to
+> add -but is the very high level and intro vision.  One common runner
+> engine for both scenarios as it's just the pre-creation of the batch, but
+> I also want to be able to launch the runner direct from the GUI - so it's
+> not just a view, but a more interactive and richer GUI that our library
+> viewers.   Add this to the top of the design with your own wording and
+> break-out for the vision.  Then back to R2
