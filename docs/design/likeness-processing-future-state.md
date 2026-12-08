@@ -79,6 +79,12 @@ folder. The result should match a single rebase of
 backups are organized consistently. This follows the trusted-folder rebase
 work and the daily-intake trace (C13).
 
+**Goal and cast characters (Dec 8).** The goal is a from-scratch rebuild of
+the library; today's Production is kept only as a reference until then. Cast
+characters are re-established from `x_<character>.txt` markers in trusted
+named folders, and photo names carry the person rather than the character.
+See [cast markers and rebuild](likeness-cast-and-rebuild.md).
+
 **Deferred: untrusted photos.** These still need a defined flow, using the
 same single shared scoring:
 

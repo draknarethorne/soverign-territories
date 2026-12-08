@@ -3861,3 +3861,87 @@ Yes, the Hadleys look a lot like Angelica and there are a few sisters there and 
 [Answer to "Park daily intake (IU19) until Angels and Sisters run cleanly from scratch?"]: true
 ````
 <!-- markdownlint-enable MD013 -->
+
+## Dec 8 Harbor MW 2026-12-08 run and cast-marker decisions (verbatim)
+
+Coverage: layout A and full-only Review versions were committed (`941a59183`).
+Twenty-two older Universes were deleted, keeping
+`mw-angels-rivalreview-20261207-01`, `mw-angels-20261205-01` and
+`mw-clean-20261207-01` for comparison.
+
+**New Universe `mw-20261208-01`:**
+
+- Input: `B:\Sovereign Territories Intake\Most Wanted 2026-12-08`, 243 photos
+  in 11 named folders. Same SIMPLE LEAN flags as the rival-review run, with
+  default workers.
+- Times: preview 490 s, apply 381 s. The rebase check and the Gallery check
+  passed.
+- Layout A held: 203 Gallery photos × 3 versions; 40 Review photos with the
+  full version only.
+- Placement:
+  - 9 Models and 1 Prospect (Freya Hadley, 6 Gallery).
+  - Katia Duvanti (3 photos) formed no identity: 1 photo went to the
+    **Gallery** of Lora Cross, 1 to Freya Hadley's Review, 1 to
+    Various\review.
+- To follow up:
+  - The Katia photo admitted to another identity's Gallery.
+  - Empty `Various\<Name>` source folders left behind.
+
+Cast decisions (one question at a time):
+
+1. **Signal:** the `x_<character>.txt` file in a person-named source folder
+   is the trusted signal that re-establishes the character on a rebase.
+2. **Duplicates:** a duplicate `x_` marker in one run (or an intake marker for
+   an already-cast character) stops in preview until fixed. The
+   character-to-person assignment should be recorded as an event in a
+   manifest, with the `x_`/`z_` files as the triggers and fallback.
+3. **Library folder:** the cast folder stays named by character
+   (`Sisters\Draknoxa`) with `z_<person>.txt`; category comes from the
+   character's art data.
+4. **Photo names:** carry the person, not the character
+   (`<person>_image_<id>`), and rename when a photo moves person to person.
+   Workflow selections should resolve by image id. Any change to
+   `workspaces.json` storage is coordinated with Beacon's generation work.
+   Production renames need a separate approved migration.
+
+Not implemented; next is a scoped design and slice proposal.
+
+<!-- markdownlint-disable MD013 -->
+````text
+Let's commit and push - and then I think we can clean-up some older universe runs and then I'd like to do a new universe run using B:\Sovereign Territories Intake\Most Wanted 2026-12-08 (notice I switched from the Most Wanted Backups) for the source.  I manually adjusted many images and now I want to see how the output works.  While that is running, we can discuss Angels and Sisters logic around the x_ files and/or a different way to re-establish which ones are the chosen characters on a rebase like this (maybe there are other ways as well instead of the x_ file - but we can discuss).  During the discussion, I acutally think I no longer want to renamed the underlying image filenames to include the character name - but I do want to discuss that as part of how we handle sisters and angels.
+
+Go ahead and delete anything that we don't think we truly need for comparisons moving forward.  I don't know which ones are truly voided at this point - but a couple might serve a purpose for comparison, just not that many since many are somewhat duplicates but a few with the old logic for the time being are fine.
+
+[Q1 cast_source]: x_marker - Using the x_ file was my original thought, so I am fine with that.  I'd like to make sure to discuss how that impacts the workspaces.json and the list of characters and such - but ideally this x_ file is the trusted signal to re-establish that character on the rebase.  We'll have to discuss how things work related to daily intake and what happens if we process a new intake or the x_ files are duplicated in multiple folders.  That's the one gotcha I see with this, but it keeps things simple for now.
+
+[Q2 duplicate_marker]: stop - We'll need to bind that character identity to the person's named folder within the workspaces.json or somewhere so we know from a system perspective how things will work for any other processes, etc... if there are complexities that creates we should discuss those implications - just to make sure I am not over-complicating another aspect of the system when trying to simplify the file renaming aspect.  If that all makes sense.
+
+[Q3 binding]: I would select a - but the underlying image names need not be renamed.  I think that abstraction is fine, I was just trying to ensure that image names always represent the name of the person and not the character.  If their parent folder is the character name, the filenames and z_ file are solid.  When having things like a workflow selection - it can just use the image id and not the image name, so then the other pieces can resolve the actual filename to put into the workflow based on the image id - if that's how it already works great.  If not, then I think that's an improvement we can do there - but we just need to be careful about what work Beacon is doing on the generation, so just all that out if we think it's a major change.
+
+[Q4 naming]: b - with the exception that as a photo moves from person to person, it renamed the photo - which I know is potentially complicated when it comes to sister and angels, so if this answer makes things overly complex, I want to know.  I am trying to ensure that when I use an image in comfy, I actually tied that back to the person and not just the character.  The generated output images will be the character, but the source images would tied to the person.  The sisters/angels character folder name does complicate a few things, but maybe we figure out how to handle that without a ton of complexity and mapping, but I do think the "event" when we assign someone to a character should keep that data into a manifest already and we can also fall-back on the z_ and x_ files as the "triggers" if necessary.  Either way - just want to try to simplify the renaming aspects if possible.
+````
+<!-- markdownlint-enable MD013 -->
+
+## Dec 8 Harbor from-scratch rebuild goal (verbatim)
+
+Coverage: written into the
+[cast markers and rebuild design](../design/likeness-cast-and-rebuild.md).
+
+- **Production:** a reference only; no migration of its names or layouts
+  is planned.
+- **Target root:** `B:\Sovereign Territories\Females`, still to be
+  confirmed. The library-layout plan shows Females only as an example.
+- **Running outside a Universe:** today the from-scratch options are
+  limited by folder name to `...\Sovereign Territories Sandbox\Working`.
+  The two options are rebuild in place (preferred) or promote a Universe;
+  choose after a full-size rehearsal is timed.
+- **Cast slices 1-4** are proposed; Haniah/Haniya needs a spelling
+  decision.
+
+None of this is implemented.
+
+<!-- markdownlint-disable MD013 -->
+````text
+One final comment to keep in mind for our work.  From a production standpoint - we are going to rebuild it from scratch and discard everything in production once we get a full re-base working in the universe.  Production is corrupted due to previous issues bugs and complexity, so eventually we will rebuild it entirely.  I'm only keeping it around as a reference until we can get this work completed.  Which is a question about whether or not we can use the existing code outside a universe or not - and ultimately when I rebuild production it's going to land under B:\Sovereign Territories\Females instead of directly into where it is - I think we already had a document on the restructuring - so maybe I have it wrong and we need to double check that.  Ultimately that is my goal for getting this working as a new "rebase from scratch" in the universe, which I would eventually want to either "promote" to Production location or go ahead and re-run it directly in production from scratch (which might be a preference, just so all the paths and information is up to date - as long as it doesn't take days to run).  I will be adding in more Prospects and Potentials - but the focus is on Most Wanted, Sisters and Angels as the key ones.  If this makes sense. Go ahead and push the design after you think about this.
+````
+<!-- markdownlint-enable MD013 -->
