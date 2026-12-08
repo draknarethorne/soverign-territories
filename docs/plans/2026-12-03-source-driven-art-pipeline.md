@@ -697,10 +697,19 @@ execution plan. Done in R1f (`stageFolders` and `layouts` branch removed).
 | `stageFolders` | 0 | **Remove.** |
 | `layouts` (read by `workspace_subdir` for "stage-first") | key absent | **Remove the dead stage-first branch.** |
 | `homes` | 9 | Replace with selected subtrees (existing ledger). |
-| `exclude`, `stageEngines`, `textGroups`, `skipGroups`, `stageTemplates` | 1-2 each | Verify each reader in WFP3; retire if covered by phase-driven engine/template rules. |
+| `exclude`, `homes.excludeHeroes` | 1-3 each | **Retired** in C1 (Dec 8): no `X_` files in repo/installed workspaces and no Female/Male Angel Primes sources. |
+| `stageEngines` | 1 | Merge into `engines.*.phases` per C; pending. |
+| `textGroups` | 1 | Move text-to-image classification into sources in WFP3. |
+| `skipGroups` | 1 | Retire per C; generate all source groups, deploy only to installed workspaces. |
+| `stageTemplates` | 1 | Keep until the phase/template contract is implemented. |
 | `sharedOutput`, per-workspace `output` | 16 / workspace | **Move to execution plan** (output roots). |
 | `photos`, `likeness`, `storageRoots` | many | Library plan; out of WFP scope. |
-| `engines`, `templates`, `standardSize`, `denoise`, `inputs`, `inputRoles`, `paths`, `installsRoot`, `workflowsSubpath`, `referenceWorkspace`, `workspaces`, `sharedInput` | many | **Keep** (real semantics or roots). |
+| `engines`, `templates`, `standardSize`, `denoise`, `inputs`, `paths`, `installsRoot`, `workflowsSubpath`, `workspaces`, `sharedInput` | many | **Keep** (real semantics or roots). |
+| `inputRoles` | 1 | Merge with the role names into one phase-folder -> feeding-stage table per C; pending. |
+| `referenceWorkspace` | 2 | **Retired** in C1 (Dec 8); preserve the `Reference/` path exclusion globally rather than tying it to a workspace name. |
+
+The December 8 C decision supersedes the earlier preliminary dispositions
+above; `textGroups` remains explicitly owned by WFP3.
 
 **ComfyUI workflow execution plan.** The user asked for a separate future
 plan covering automatic execution of ComfyUI workflows, distinct from
@@ -779,9 +788,10 @@ and two small semantic tables:
 - `stageEngines`: merge into `engines.*.phases` (duplicate rule).
 - Retire `homes.excludeHeroes` (Angel Primes has no Female/Male sources),
   `exclude: X_*.json` (no `X_` files remain) and `skipGroups` (generate
-  everything; deploy only where a workspace is installed).
-- `referenceWorkspace`: verify no reader still needs it after the R1
-  reference-pilot retirement, then retire.
+  everything; deploy only where a workspace is installed). `homes.excludeHeroes`
+  and `exclude` are retired in C1; `skipGroups` remains for its own increment.
+- `referenceWorkspace`: retired in C1 after the workspace-name dependency was
+  removed; the top-level `Reference/` path remains excluded in every workspace.
 - `textGroups`: move text-to-image into the sources in WFP3.
 - Keep `templates` (rekey by phase in WFP3), `denoise`, `standardSize`,
   `stageTemplates` and roots; `photos`, `likeness`, `storageRoots` and
@@ -852,6 +862,18 @@ unchanged, one `_AR` -> `_Ar` case fix). `engines.firered.dir`,
 `tmp/retired-firered/`. The deploy previews show only the expected
 Sovereign Females root move and stale removal; the 25 Angel Primes skips
 are the user's newer lowercase `zz_shots` work, owned by slice 5 (A+B).
+
+Slice 4a (December 8): removed the unused `homes.excludeHeroes` rule (no
+Female/Male Angel Primes sources), the `X_*.json` exclusion (no matching
+files in the repository or installed workspaces), and the
+`referenceWorkspace` mapping. `Reference/` remains excluded by path in all
+workspaces so reference jobs are not indexed or patched. Updated the schema,
+workflow index/reconcile paths, guard test and runbook. The 192 role-based
+input filenames were verified: 191 follow the source-derived naming rule;
+Female Prime is the one exception. Next C increments: replace `skipGroups`
+(80 existing source prompts will newly be eligible for generation), merge
+`stageEngines` with engine phases, and consolidate `inputRoles`; text-to-image
+classification remains for WFP3.
 
 ### Clean-slate standard clarification (December 6)
 

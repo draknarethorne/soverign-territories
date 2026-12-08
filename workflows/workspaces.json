@@ -2,7 +2,6 @@
   "schemaVersion": 1,
   "installsRoot": "B:/Comfy-Desktop/ComfyUI-Installs",
   "workflowsSubpath": "ComfyUI/user/default/workflows",
-  "referenceWorkspace": "Sovereign Females",
   "paths": {
     "productionRoot": "B:/Sovereign Territories",
     "sandboxWorkingRoot": "B:/Sovereign Territories Sandbox/Working",
@@ -71,7 +70,7 @@
   "homes": [
     {"groups": ["sovereign-territories"], "workspace": "Sovereign Territories"},
     {"groups": ["sovereign-dawn"], "workspace": "Sovereign Dawn Series"},
-    {"groups": ["angel-primes"], "excludeHeroes": ["Female", "Male"], "workspace": "Angel Primes"},
+    {"groups": ["angel-primes"], "workspace": "Angel Primes"},
     {"groups": ["sovereign-females"], "workspace": "Sovereign Females"},
     {"groups": ["sovereign-males"], "workspace": "Sovereign Males"},
     {"groups": ["drakn-bound"], "workspace": "Drakn Bound"},
@@ -79,7 +78,6 @@
     {"groups": ["drakn-sisters"], "workspace": "Drakn Sisters"},
     {"groups": ["drakn-sisters"], "heroes": ["Drakness"], "workspace": "Drakness"}
   ],
-  "exclude": ["X_*.json"],
   "stageTemplates": "ST?_*.json",
   "inputRoles": {"edit": "photo", "alpha/": "photo", "alpha/prime": "photo", "alpha/base": "photo", "alpha/bare": "prime", "alpha/footwear": "bare", "alpha/outfits": "photo", "head": "apose", "motion": "apose", "polish": "scene", "final": "polish", "default": "bare"},
   "standardSize": [944, 1104],

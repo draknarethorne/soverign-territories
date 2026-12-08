@@ -210,9 +210,6 @@ def validate_config(cfg):
     workflow_subpath = pathlib.PureWindowsPath(cfg["workflowsSubpath"])
     if workflow_subpath.is_absolute() or workflow_subpath.drive or ".." in workflow_subpath.parts:
         raise ValueError(f"workflowsSubpath must be a contained relative path: {cfg['workflowsSubpath']}")
-    reference_workspace = pathlib.PureWindowsPath(cfg["referenceWorkspace"])
-    if reference_workspace.name != cfg["referenceWorkspace"] or cfg["referenceWorkspace"] in {".", ".."}:
-        raise ValueError(f"referenceWorkspace must be a single folder name: {cfg['referenceWorkspace']}")
     production = production_root(cfg).resolve(strict=False)
     sandbox = sandbox_work_root(cfg).resolve(strict=False)
     if _roots_overlap(production, sandbox):
@@ -562,10 +559,6 @@ def prune_empty_dirs(d, apply):
     return folders
 
 
-def excluded(cfg, name):
-    return any(fnmatch.fnmatch(name, pat) for pat in cfg.get("exclude", []))
-
-
 def is_template(cfg, name):
     return fnmatch.fnmatch(name, cfg.get("stageTemplates", "ST?_*.json"))
 
@@ -615,8 +608,6 @@ def home_workspaces(cfg, group, hero, stage=None):
         if "groups" in r and group not in r["groups"]:
             continue
         if "heroes" in r and hero not in r["heroes"]:
-            continue
-        if hero in r.get("excludeHeroes", []):
             continue
         if "class" in r and (stage is None or class_of(stage) != r["class"]):
             continue
@@ -765,8 +756,7 @@ def repo_files(cfg):
             for h in sorted(g.iterdir()):
                 if h.is_dir():
                     for p in sorted(h.glob("*.json")):
-                        if not excluded(cfg, p.name):
-                            out[p.name] = (g.name, h.name, p)
+                        out[p.name] = (g.name, h.name, p)
     return out
 
 
@@ -781,9 +771,9 @@ def iter_install_files(cfg, ws, root=None):
     if d.is_dir():
         for p in sorted(d.rglob("*.json")):
             rel = p.relative_to(d)
-            if ws == cfg.get("referenceWorkspace") and rel.parts[0].casefold() == "reference":
+            if rel.parts[0].casefold() == "reference":
                 continue
-            if rel.parts[0] in (SHOTS_DIR, *RETIRED_STORES) or any(part.startswith((".", "_")) for part in rel.parts) or excluded(cfg, p.name) or is_capture(rel, p.name):
+            if rel.parts[0] in (SHOTS_DIR, *RETIRED_STORES) or any(part.startswith((".", "_")) for part in rel.parts) or is_capture(rel, p.name):
                 continue
             yield p
 
@@ -1635,7 +1625,7 @@ def reconcile(cfg, ws, args, repo, whole):
     for p in iter_install_files(cfg, ws, args.root):
         rel = p.relative_to(d)
         name = p.name if p.name in repo else by_lower.get(p.name.lower(), p.name)  # an old letter case is the same workflow
-        if is_template(cfg, name) or excluded(cfg, name):
+        if is_template(cfg, name):
             continue
         want = None
         if name in cur or name in tst:

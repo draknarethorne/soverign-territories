@@ -155,7 +155,6 @@ class World:
         self.cfg.update({
             "installsRoot": str(self.tmp / "installs"),
             "workflowsSubpath": SUBPATH,
-            "exclude": ["X_*.json"],
             "stageTemplates": "ST?_*.json",
             "workspaces": {
                 "A-Home": {"status": "active", "role": "x"},
@@ -315,14 +314,6 @@ class StorageRootTests(unittest.TestCase):
             cw.validate_config(invalid)
         invalid["workflowsSubpath"] = "C:outside"
         with self.assertRaisesRegex(ValueError, "contained relative path"):
-            cw.validate_config(invalid)
-        invalid = dict(config)
-        invalid["referenceWorkspace"] = "../outside"
-        with self.assertRaisesRegex(ValueError, "single folder name"):
-            cw.validate_config(invalid)
-        invalid = copy.deepcopy(config)
-        invalid["homes"][2]["excludeHeroes"] = "Female"
-        with self.assertRaisesRegex(ValueError, "excludeHeroes"):
             cw.validate_config(invalid)
         invalid = copy.deepcopy(config)
         invalid["paths"]["outputRoot"] = invalid["paths"]["inputsRoot"]
@@ -661,9 +652,8 @@ class FlowTests(unittest.TestCase):
 class FirstShotTests(unittest.TestCase):
     """First-shot experiments in 2_Bare still start from the photo like the Prime."""
 
-    def test_generic_male_home_is_planned_not_angel_primes(self):
+    def test_generic_male_home_is_planned(self):
         cfg = cw.load_cfg()
-        self.assertEqual(cw.home_workspaces(cfg, "angel-primes", "Male"), [])
         self.assertEqual(cw.home_workspaces(cfg, "sovereign-males", "Male"), ["Sovereign Males"])
         ready, reason = cw.workspace_ready(cfg, "Sovereign Males")
         self.assertFalse(ready)
@@ -916,18 +906,19 @@ class SeedTests(unittest.TestCase):
 
 
 class RoutingTests(unittest.TestCase):
+    def test_generic_heroes_are_not_angel_primes_sources(self):
+        angel_heroes = {name.hero for name in cw.source_prompts() if name.group == "angel-primes"}
+        self.assertNotIn("Female", angel_heroes)
+        self.assertNotIn("Male", angel_heroes)
+
     def test_generic_homes_are_separate_from_angel_characters(self):
         cfg = cw.load_cfg()
         for stage in ("edit", "alpha", "scene"):
             with self.subTest(stage=stage):
-                self.assertEqual(cw.home_workspaces(cfg, "angel-primes", "Female", stage),
-                                 [])
                 self.assertEqual(cw.home_workspaces(cfg, "sovereign-females", "Female", stage),
                                  ["Sovereign Females"])
                 self.assertEqual(cw.home_workspaces(cfg, "angel-primes", "Angelica", stage),
                                  ["Angel Primes"])
-                self.assertEqual(cw.home_workspaces(cfg, "angel-primes", "Male", stage),
-                                 [])
                 self.assertEqual(cw.home_workspaces(cfg, "sovereign-males", "Male", stage),
                                  ["Sovereign Males"])
 
@@ -1042,7 +1033,6 @@ class RoutingTests(unittest.TestCase):
 class HandMadeGuardTests(unittest.TestCase):
     def test_reference_jobs_do_not_shadow_or_get_patched_by_deployment(self):
         with World() as w:
-            w.cfg["referenceWorkspace"] = "A-Home"
             w.master("Alice_Qwen_Scene_One.json")
             hand = {"nodes": [], "id": "reference job"}
             reference = w.put("A-Home", "Reference/job/Alice_Qwen_Scene_One.json", hand)

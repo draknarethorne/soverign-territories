@@ -114,8 +114,9 @@ There is no catch-all workspace and no fallback: a set with no home stops the co
 | `Sovereign Females` | the generic Female set for prospect and potential image preparation | |
 | `Drakn Bound`, `Elder Dragons` | their own sets; `planned`, so skipped by every command until the install exists and the status is `active` | |
 
-Home rules match on `groups` and/or `heroes`; `excludeHeroes` excludes named
-heroes from a rule, and `{hero}` stands for the hero's name. A rule may also carry `"class": "studio"` or `"scene"` and then applies only to
+Home rules match on `groups` and/or `heroes`; `{hero}` stands for the hero's
+name. A top-level `Reference/` folder is excluded from workflow indexing in
+every workspace. A rule may also carry `"class": "studio"` or `"scene"` and then applies only to
 stages of that class (the class of each stage folder is defined in `data/art/_schema/stages.json`; anything that is not a scene is studio). `list` shows the home of every hero and what each workspace accepts.
 
 - **Homes and temporary copies.** Every set has a home (the default of every command). Any workspace whose `accepts` list names the set (or `"*"` for any set) may also be given a
