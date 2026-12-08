@@ -9,13 +9,13 @@ ComfyUI workspaces are DEPLOY TARGETS configured in workflows/workspaces.json. A
             Sovereign Dawn cards, Sovereign Territories for the brand set, Angel Primes ...). A hero may have several (Drakness is kept beside Drakn Sisters
             to work through issues with zz_ items without polluting the shared workspace).
   accepts   a workspace may also take a set on request, for a while: Sovereign Territories accepts any set (promotional videos, reels, a scene kept next to the art),
-            Sovereign Dawn Series accepts the Drakn sets. You ask with deploy -w "<Workspace>" --group G; the copy is temporary and `cleanup -w` removes it when you are done.
+            Sovereign Dawn Series accepts the Drakn sets. You ask with deploy -w "<Workspace>" --group G; the copy is temporary and `deploy --all -w` removes it when you are done.
             A workspace that neither homes nor accepts a set is refused, so a set can never land in the wrong place.
 Which workspace is home for which set is configured under "homes"; nothing is hard-coded, and a set with no home workspace stops the command instead of landing
 somewhere else. Only workspaces whose status is "active" and whose install exists are written to; a planned one is skipped with a message.
 
 Hand-made workflows are mastered in the workspace: anything under a zz_ folder (zz_Curated, zz_Test, zz_Shots) or named zz_Curated_ or test_ is never
-replaced, moved or removed by deploy, cleanup or tidy. Bring them into the repo with pull.
+replaced, moved or removed by deploy. Bring them into the repo with pull.
 
 Commands
   list                                 workspaces, homes and repo contents
@@ -23,12 +23,11 @@ Commands
   make    [filters] [--create]         prompt -> repo workflow: set positive, negative, filename prefix (and file name)
   deploy  [targets] [filters]          repo -> home workspace(s), or -w a workspace that accepts the set. Existing workflows only get the three
                                        prompt values updated, so input image, seed and toggles survive. --overwrite replaces.
-  cleanup -w WORKSPACE [filters] [--apply]
-                                       preview (or --apply) removing the generated workflows the workspace is not home for (clone leftovers and finished temporary
-                                       publishes), once their home workspace has an identical copy; also removes empty folders (not zz_). Everything else stays
-                                       (hand-made, not in the repo, edited, not delivered). Moved to backup, never deleted.
-  setup   -w WORKSPACE [--apply]       the whole job for one workspace: deploy every set it is home for (plus curated workflows and shots), tidy the folders,
-                                       cleanup what it is not home for, show the status. A preview unless --apply.
+                                       Within its filters deploy also reconciles: misplaced workflows move to their standard folder and
+                                       generated-named workflows no source defines any more are backed up and removed (never root-level or zz_ files).
+  deploy  --all [-w WORKSPACE]         the whole job per workspace: every set it is home for (plus its stage templates, curated workflows and shots),
+                                       and copies of sets it is not home for (clone leftovers, finished publishes) removed once every home holds an
+                                       identical copy; empty folders (not zz_) go too. A preview unless --apply.
   pull    [targets] [filters]          workspace -> repo. Files we did not generate are kept as CURATED workflows
                                        (workflows/_curated/<set>/<Hero>/); later edits to a curated file are captured too.
                                        --force also replaces generated repo copies.
@@ -1434,9 +1433,9 @@ def cmd_status(args):
                 rows["shots-missing"].append(key[1])
         counts = ", ".join(f"{len(rows[k])} {k}" for k in ("aligned", "stale", "missing", "install-only", "published", "unrouted", "curated", "curated-changed", "curated-missing", "test", "test-changed", "shots", "shots-new", "shots-changed", "shots-missing", "staged", "legacy", "hand-made", "unreadable") if rows[k] or k in ("aligned", "stale", "missing", "install-only"))
         print(f"{ws} [{info['status']}]: {counts}")
-        hints = {"stale": "deploy", "missing": "deploy", "install-only": "no repo workflow has this name any more; cleanup --orphans --match ... moves it to backup (pull only to keep it as curated)", "curated-changed": "pull: captures your edits",
-                 "published": "a temporary copy of a set whose home is elsewhere; cleanup -w removes it when you are done",
-                 "unrouted": "this workspace is neither home for it nor accepts it; cleanup -w moves plain copies to backup once their home workspace holds them, hand-made zz_ ones stay",
+        hints = {"stale": "deploy", "missing": "deploy", "install-only": "no repo workflow has this name any more; deploy backs it up and removes it (pull first to keep it as curated)", "curated-changed": "pull: captures your edits",
+                 "published": "a temporary copy of a set whose home is elsewhere; deploy --all -w removes it when you are done",
+                 "unrouted": "this workspace is neither home for it nor accepts it; deploy --all -w backs up and removes plain copies once their home workspace holds them, hand-made zz_ ones stay",
                  "curated-missing": "deploy --include curated", "test-changed": "pull: captures your edits", "legacy": "old hand-made, no generated prompt",
                  "shots-new": "pull --only shots", "shots-changed": "pull --only shots", "shots-missing": "deploy --include shots"}
         for k, names in rows.items():
@@ -1614,17 +1613,100 @@ def cmd_backup_check(args):
     print(f"{args.workspace}: verified {len(entries)} workspace backup(s) in {run}")
 
 
+def in_scope(args, name, group, hero):
+    """True when a workspace file falls inside the deploy filters (--hero, --group, --stage, --class, --engine, --match)."""
+    return ((not args.hero or hero.lower() == args.hero.lower()) and (not args.group or group == args.group)
+            and stage_ok(args, name) and (not args.match or name_matches(args.match, name)))
+
+
+def reconcile(cfg, ws, args, repo, whole):
+    """Plan what deploy straightens out in one workspace, within its filters: (path, new path) moves into the standard folders, and
+    (path, why) removals. A removal is a generated-named workflow no source defines any more or, for a whole-workspace deploy, a copy of a
+    set the workspace is not home for once every home holds an identical copy. Root-level, zz_/hand-made, template and excluded files are never removed."""
+    d = install_dir(cfg, ws, args.root)
+    cur, tst, groups = curated_files(), test_files(), hero_groups()
+    moves, removals, kept, targets, cache = [], [], collections.defaultdict(list), set(), {}
+
+    def files_of(w):
+        if w not in cache:
+            cache[w] = install_files(cfg, w, args.root) if workspace_ready(cfg, w, args.root)[0] else None
+        return cache[w]
+
+    for p in iter_install_files(cfg, ws, args.root):
+        name, rel = p.name, p.relative_to(d)
+        if is_template(cfg, name) or excluded(cfg, name):
+            continue
+        want = None
+        if name in cur or name in tst:
+            g, h, _ = cur.get(name) or tst[name]
+            home_dir = CURATED_DIR if name in cur else TEST_DIR
+            if in_scope(args, name, g, h) and rel.parts[0] != home_dir:
+                want = d / special_dir(ws, home_dir, h) / name
+        elif is_hand_made(cfg, ws, p, args.root):
+            continue  # a generated name inside a zz_ folder is yours; never moved or removed
+        elif name in repo:
+            g, h, _ = repo[name]
+            if not in_scope(args, name, g, h):
+                continue
+            stage = stage_of(name)
+            if whole and not is_home(cfg, ws, g, h, stage):
+                dests = [w for w in home_workspaces(cfg, g, h, stage) if w != ws]
+                why = None if dests else "no home workspace is configured for it"
+                for w in dests:
+                    held = files_of(w)
+                    why = (f"{w} is not an active workspace with an install yet" if held is None else
+                           f"not delivered to {w} yet" if name not in held else
+                           None if same_workflow(p, held[name]) else f"differs from the copy in {w} (edited?)")
+                    if why:
+                        break
+                if why:
+                    kept[why].append(name)
+                else:
+                    removals.append((p, f"held by {', '.join(dests)}"))
+                continue
+            sub = pathlib.Path(workspace_subdir(ws, name))
+            if sub == pathlib.Path("."):
+                continue  # no source record names its folder; never guess (a move to the root would be wrong)
+            want = d / sub / name
+        elif hero_of(name) and rel.parent != pathlib.Path(".") and in_scope(args, name, groups[hero_of(name)], hero_of(name)):
+            removals.append((p, "no source defines it any more"))
+        if want is None or p == want:
+            continue
+        if want.exists() or want in targets:
+            kept["another copy already sits at its place (duplicate; remove one yourself)"].append(rel.as_posix())
+            continue
+        targets.add(want)
+        moves.append((p, want))
+    return moves, removals, kept
+
+
+def prune_left_behind(d, sources, destinations, apply, everything):
+    """Empty folders left behind by moves and removals (every empty folder with `everything`), never one that receives a file; removed only if apply."""
+    keep = {a for q in destinations for a in q.parents}
+    candidates = None if everything else {a for q in sources for a in q.parents if d in a.parents} - keep
+    out = [f for f in empty_dirs(d, () if apply else sources) if (candidates is None or f in candidates) and f not in keep]
+    if apply:
+        for folder in out:
+            if folder.is_dir() and not any(folder.iterdir()):
+                folder.rmdir()
+    return out
+
+
 def cmd_deploy(args):
     cfg = load_cfg()
     repo = repo_files(cfg)
     if not args.templates and not (args.hero or args.group or args.stage or args.cls or args.match or args.all):
         sys.exit("Deploy needs a filter (--hero, --group, --stage, --class, --match) or --all, so a whole playground is never pushed by accident.")
+    # --all on its own brings each workspace to its intended state: every set it is home for (with curated and shots), its stage templates, and nothing it is not home for
+    whole = args.all and not args.templates and not (args.hero or args.group or args.stage or args.cls or args.engine or args.match)
+    if whole:
+        args.curated = args.shots = True
     workspace_backups = getattr(args, "workspace_backups", False)
     stamp = datetime.datetime.now().strftime(
         "%Y%m%d-%H%M%S-%f" if workspace_backups else "%Y%m%d-%H%M%S"
     )
     targets = pick_targets(cfg, args, "home")
-    if args.workspace and not args.templates:
+    if args.workspace and not args.templates and not whole:
         for ws in targets:
             refused = refused_groups(cfg, ws, args.hero, args.group, route_stage(args))
             if refused:
@@ -1639,39 +1721,60 @@ def cmd_deploy(args):
         if local_backup is not None:
             print(f"  workspace backups: {local_backup / stamp} (created only for updates)")
 
-        def backup_before_change(path):
+        def backup_before_change(path, by_folder=False):
             nonlocal local_run_started
             if local_backup is None:
-                backup(cfg, stamp, ws, path.name, path)
+                backup(cfg, stamp, ws, path.relative_to(dest).as_posix() if by_folder else path.name, path)
             else:
                 if not local_run_started:
                     (local_backup / stamp).mkdir(parents=True, exist_ok=False)
                     local_run_started = True
                 workspace_backup(cfg, stamp, local_backup, dest, path)
 
-        inst = install_files(cfg, ws, args.root)
         tally = collections.Counter()
-        if args.templates:
+        if not args.templates:
+            moves, removals, kept = reconcile(cfg, ws, args, repo, whole)
+            for p, want in moves:
+                print(f"  move     {ws}/{p.relative_to(dest).as_posix()} -> {want.relative_to(dest).as_posix()}")
+                if not args.dry_run:
+                    if want.exists():
+                        raise ValueError(f"{ws}: refusing to move {p} over existing workflow {want}")
+                    want.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.move(str(p), str(want))
+            for p, why in removals:
+                print(f"  remove   {ws}/{p.relative_to(dest).as_posix()}  ({why}; backed up first)")
+                if not args.dry_run:
+                    backup_before_change(p, by_folder=True)
+                    p.unlink()
+            for why, names in kept.items():
+                print(f"  KEEP {len(names):4}  {why}: " + ", ".join(names[:5]) + (" ..." if len(names) > 5 else ""))
+            for folder in prune_left_behind(dest, [p for p, _ in moves + removals], [q for _, q in moves], not args.dry_run, whole):
+                print(f"  {'rmdir' if not args.dry_run else 'rmdir?'}    {ws}/{folder.relative_to(dest).as_posix()}  (empty folder)")
+            tally.update({"moved": len(moves), "removed": len(removals)} if moves or removals else {})
+        inst = install_files(cfg, ws, args.root)
+        if args.templates or (whole and cfg["workspaces"][ws].get("templates")):
+            tt = collections.Counter()
             for name, p in template_files(cfg).items():
                 if name not in inst:
                     print(f"  template {ws}/{name} (new)")
                     if not args.dry_run:
                         shutil.copy2(p, dest / name)
-                    tally["new"] += 1
+                    tt["new"] += 1
                 elif same_bytes(p, inst[name]):
-                    tally["aligned"] += 1
+                    tt["aligned"] += 1
                 elif args.overwrite:
                     print(f"  template {ws}/{name} (replace)")
                     if not args.dry_run:
                         backup_before_change(inst[name])
                         shutil.copy2(p, inst[name])
-                    tally["updated"] += 1
+                    tt["updated"] += 1
                 else:
                     print(f"  SKIP     {ws}/{name} differs from the repo template; use --overwrite")
-                    tally["skipped"] += 1
-            print(f"{ws} templates: " + ", ".join(f"{v} {k}" for k, v in tally.items()) + (" (dry run)" if args.dry_run else ""))
-            continue
-        for name, (g, h, p) in selected(cfg, ws, args, repo).items():
+                    tt["skipped"] += 1
+            print(f"{ws} templates: " + ", ".join(f"{v} {k}" for k, v in tt.items()) + (" (dry run)" if args.dry_run else ""))
+            if args.templates:
+                continue
+        for name, (g, h, p) in selected(cfg, ws, args, repo, home_only=whole).items():
             replace = args.overwrite or (cfg["workspaces"][ws].get("legacy", False) and not getattr(args, "patch_only", False))
             if name not in inst and getattr(args, "existing", False):
                 continue
@@ -1729,7 +1832,7 @@ def cmd_deploy(args):
                     write_wf(inst[name], wf)
             tally["updated"] += 1
         if getattr(args, "tests", False):
-            for name, (g, h, p) in selected(cfg, ws, args, test_files()).items():
+            for name, (g, h, p) in selected(cfg, ws, args, test_files(), home_only=whole).items():
                 if name not in inst:
                     print(f"  test     {ws}/{name} (new)")
                     if not args.dry_run:
@@ -1741,7 +1844,7 @@ def cmd_deploy(args):
                     print(f"  SKIP     {ws}/{name} differs from the test copy (your edits?): pull it, or use --overwrite")
                     tally["skipped"] += 1
         if getattr(args, "curated", False):
-            for name, (g, h, p) in selected(cfg, ws, args, curated_files()).items():
+            for name, (g, h, p) in selected(cfg, ws, args, curated_files(), home_only=whole).items():
                 if name not in inst:
                     print(f"  curated  {ws}/{name} (new)")
                     if not args.dry_run:
@@ -1760,7 +1863,7 @@ def cmd_deploy(args):
                     tally["skipped"] += 1
         if getattr(args, "shots", False):
             for (h, rel), (g, p) in shot_files().items():
-                if not holds(cfg, ws, g, h, None) or (args.hero and h.lower() != args.hero.lower()) or (args.group and g != args.group) \
+                if not (is_home if whole else holds)(cfg, ws, g, h, None) or (args.hero and h.lower() != args.hero.lower()) or (args.group and g != args.group) \
                         or (args.match and not name_matches(args.match, p.name)):
                     continue
                 have = workspace_shots(cfg, ws, args.root).get((h, rel))
@@ -1782,220 +1885,6 @@ def cmd_deploy(args):
                     tally["skipped"] += 1
         print(f"{ws}: " + ", ".join(f"{v} {k}" for k, v in tally.items()) + (" (dry run)" if args.dry_run else ""))
     print("Restart the ComfyUI workspace (or reload the workflow list) to see changes.")
-
-
-def same_copy(a_path, b_path, master_path):
-    """Loose duplicate test: same prompt values as the repo master and the same input image; seeds and other run-to-run values are ignored."""
-    try:
-        a, b, m = read_wf(a_path), read_wf(b_path), read_wf(master_path)
-    except ValueError:
-        return False
-    return get_values(a) == get_values(b) == get_values(m) and input_image(a) == input_image(b)
-
-
-def same_with_output_prefix_map(source, destination, old_prefix, new_prefix):
-    """Compare entire graphs after the explicitly selected output-root transition."""
-    source_wf, destination_wf = read_wf(source), read_wf(destination)
-    nodes = list(source_wf.get("nodes", []))
-    for subgraph in source_wf.get("definitions", {}).get("subgraphs", []):
-        nodes.extend(subgraph.get("nodes", []))
-    changed = False
-    for node in nodes:
-        if node.get("type") not in {"SaveImage", "SaveImageAdvanced", "SaveVideo"}:
-            continue
-        values = node.get("widgets_values")
-        if not isinstance(values, list) or not values or not isinstance(values[0], str):
-            return False
-        prefix = values[0]
-        if prefix.startswith(old_prefix + "/"):
-            replacement = new_prefix + prefix[len(old_prefix):]
-            values[0] = replacement
-            changed = True
-    return changed and source_wf == destination_wf
-
-
-def cleanup_orphans(cfg, args):
-    """Move workflows named like generated ones that no prompt in the repo defines any more (a renamed or removed card) to backup.
-    Needs --match (end it with $ for a regex) so only what you name is touched; workspace-root, zz_, curated and test files are never moved."""
-    if not args.match:
-        sys.exit("--orphans needs --match, e.g. --match \"_Alpha_3_(Barefoot|Heels)$\"")
-    repo, cur, tst = repo_files(cfg), curated_files(), test_files()
-    groups = hero_groups()
-    stamp = datetime.datetime.now().strftime(
-        "%Y%m%d-%H%M%S-%f" if args.workspace_backups else "%Y%m%d-%H%M%S"
-    )
-    apply = args.apply and not args.dry_run
-    moved = 0
-    for ws in args.workspace or list(cfg["workspaces"]):
-        if not workspace_ready(cfg, ws, args.root)[0]:
-            if args.workspace:
-                ready_or_skip(cfg, ws, args.root)
-            continue
-        d = install_dir(cfg, ws, args.root)
-        local_backup = workspace_backup_root(cfg, ws, args.root) if args.workspace_backups else None
-        if local_backup:
-            print(f"  workspace backups: {local_backup / stamp} (created only for moves)")
-        gone = []
-        for name, p in sorted(install_files(cfg, ws, args.root).items()):
-            h = hero_of(name)
-            if not h or name in repo or name in cur or name in tst or is_template(cfg, name) or excluded(cfg, name):
-                continue
-            rel = p.relative_to(d)
-            if (
-                rel.parent == pathlib.Path(".")
-                or is_hand_made(cfg, ws, p, args.root)
-                or (args.hero and h.lower() != args.hero.lower())
-                or (args.group and groups[h] != args.group)
-                or not stage_ok(args, name)
-                or not name_matches(args.match, name)
-            ):
-                continue
-            print(f"  {'move ' if apply else 'would move'}  {ws}: {rel.as_posix()}")
-            moved += 1
-            gone.append(p)
-            if apply:
-                if local_backup:
-                    with p.open("rb") as current:
-                        digest = hashlib.file_digest(current, "sha256").hexdigest()
-                    workspace_backup(cfg, stamp, local_backup, d, p)
-                    with p.open("rb") as current:
-                        if hashlib.file_digest(current, "sha256").hexdigest() != digest:
-                            raise ValueError(f"workspace workflow changed during backup: {p}")
-                    p.unlink()
-                else:
-                    b = storage_root(cfg, "backup") / stamp / (ws + " (orphans)") / rel
-                    b.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.move(str(p), str(b))
-                    record_backup_receipt(cfg, stamp, p, b)
-        if gone:
-            for folder in ([] if local_backup else
-                           prune_empty_dirs(d, apply) if apply else empty_dirs(d, gone)):
-                print(f"  {'removed' if apply else 'would remove'} empty folder  {ws}: {folder.relative_to(d).as_posix()}")
-    destination = "moved to workspace-local backups" if args.workspace_backups else "moved to workflows/.sync/backup"
-    print(f"orphans: {moved} workflow(s) " + (destination if apply else "would be moved (preview; use --apply)"))
-
-
-def cmd_cleanup(args):
-    """Remove the generated workflows a workspace is not routed to hold, once a workspace that is routed to hold them has an identical copy.
-
-    The workspace is named with -w; there is no default. A file is removed only if all of these hold: it is a generated workflow in the repo, no route sends it to
-    this workspace, it is not hand-made (a zz_ folder or a zz_Curated_/test_ name), and every home workspace that serves it is active and holds an identical copy.
-    Anything else stays and is listed with its reason. Strict by default (identical graphs); --loose ignores seeds and other values that change every run.
-    Temporary copies you published on request (a set this workspace accepts but is not home for) are removed the same way once you are done.
-    Empty folders are removed afterwards (never the top-level zz_ ones). Default is a preview; --apply moves the files to workflows/.sync/backup/ (nothing is deleted)."""
-    cfg = load_cfg()
-    retire_planned = getattr(args, "retire_planned_home", False)
-    if retire_planned and (args.loose or args.orphans or args.prefix_map or
-                           not args.workspace_backups or not args.group or not args.hero):
-        sys.exit("--retire-planned-home requires --workspace-backups, --group and --hero; it cannot be combined with --loose, --orphans or --prefix-map")
-    prefix_map = None
-    if args.prefix_map:
-        if args.loose or args.orphans or not args.workspace_backups or not args.group or not args.hero:
-            sys.exit("--prefix-map requires --workspace-backups, --group and --hero; it cannot be combined with --loose or --orphans")
-        parts = args.prefix_map.split("=")
-        if (len(parts) != 2 or parts[0] == parts[1] or
-                any(not re.fullmatch(r"[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*", part) for part in parts)):
-            sys.exit("--prefix-map requires two distinct relative output roots OLD=NEW")
-        prefix_map = parts
-    if args.workspace_backups and args.loose:
-        sys.exit("--workspace-backups cannot be combined with --loose")
-    if args.orphans:
-        return cleanup_orphans(cfg, args)
-    if not args.workspace:
-        sys.exit("cleanup needs -w WORKSPACE: it removes what that workspace is not home for (see `list`). Use --orphans --match ... for renamed or removed cards.")
-    repo = repo_files(cfg)
-    groups = hero_groups()
-    src = args.workspace[0]
-    if src not in cfg["workspaces"]:
-        sys.exit(f"Unknown workspace '{src}'. Known: {list(cfg['workspaces'])}")
-    ok, why = workspace_ready(cfg, src, args.root)
-    if not ok:
-        sys.exit(f"{src}: {why}.")
-    apply = args.apply and not args.dry_run
-    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f" if args.workspace_backups else "%Y%m%d-%H%M%S")
-    workflow_root = install_dir(cfg, src, args.root)
-    local_backup = workspace_backup_root(cfg, src, args.root) if args.workspace_backups else None
-    if local_backup:
-        print(f"  workspace backups: {local_backup / stamp} (created only for moves)")
-    cache, tally, kept = {}, collections.Counter(), collections.defaultdict(list)
-
-    def files_of(ws):
-        if ws not in cache:
-            cache[ws] = install_files(cfg, ws, args.root) if workspace_ready(cfg, ws, args.root)[0] else None
-        return cache[ws]
-
-    gone = []
-    for name, p in sorted(install_files(cfg, src, args.root).items()):
-        h = hero_of(name)
-        if not h or is_template(cfg, name) or excluded(cfg, name):
-            continue
-        g = groups[h]
-        if (args.hero and h.lower() != args.hero.lower()) or (args.group and g != args.group) or not stage_ok(args, name) \
-                or (args.match and not name_matches(args.match, name)):
-            continue
-        if is_home(cfg, src, g, h, stage_of(name)):
-            tally["home here"] += 1
-            continue
-        why = None
-        dests = [w for w in home_workspaces(cfg, g, h, stage_of(name)) if w != src]
-        if is_hand_made(cfg, src, p, args.root):
-            why = "hand-made (zz_ folder or zz_Curated_/test_ name): never removed; pull it into the repo or delete it yourself"
-        elif name not in repo:
-            why = "not a generated workflow in the repo (yours, curated or renamed)"
-        elif not dests:
-            why = "no home workspace is configured for it"
-        elif retire_planned:
-            if any(cfg["workspaces"].get(w, {}).get("status") != "planned" for w in dests):
-                why = "not all destination homes are planned"
-        else:
-            for w in dests:
-                held = files_of(w)
-                if held is None:
-                    why = f"{w} is not an active workspace with an install yet"
-                elif name not in held:
-                    why = f"not delivered to {w} yet"
-                elif not (same_copy(p, held[name], repo[name][2]) if args.loose else
-                          same_workflow(p, held[name]) or
-                          (prefix_map and same_with_output_prefix_map(p, held[name], *prefix_map))):
-                    why = f"differs from the copy in {w} (edited?)"
-                if why:
-                    break
-        if why:
-            kept[why].append(name)
-            continue
-        destination = f"planned homes: {', '.join(dests)}" if retire_planned else f"held by {', '.join(dests)}"
-        print(f"  {'remove ' if apply else 'would remove'}  {name}  ({destination})")
-        tally["duplicates"] += 1
-        gone.append(p)
-        if apply:
-            if local_backup:
-                with p.open("rb") as current:
-                    digest = hashlib.file_digest(current, "sha256").hexdigest()
-                workspace_backup(cfg, stamp, local_backup, workflow_root, p)
-                with p.open("rb") as current:
-                    if hashlib.file_digest(current, "sha256").hexdigest() != digest:
-                        raise ValueError(f"workspace workflow changed during backup: {p}")
-                if not retire_planned:
-                    for w in dests:
-                        held = install_files(cfg, w, args.root)
-                        if name not in held or not (same_workflow(p, held[name]) or
-                                (prefix_map and same_with_output_prefix_map(p, held[name], *prefix_map))):
-                            raise ValueError(f"home workflow changed during backup: {w}/{name}")
-                p.unlink()
-            else:
-                b = storage_root(cfg, "backup") / stamp / (src + " (cleaned)") / name
-                b.parent.mkdir(parents=True, exist_ok=True)
-                shutil.move(str(p), str(b))
-                record_backup_receipt(cfg, stamp, p, b)
-    for why, names in kept.items():
-        print(f"  KEEP {len(names):4}  {why}")
-        for n in names[: args.show]:
-            print(f"           {n}")
-    d = install_dir(cfg, src, args.root)
-    for folder in ([] if local_backup else (prune_empty_dirs(d, apply) if apply else empty_dirs(d, gone))):
-        print(f"  {'removed' if apply else 'would remove'} empty folder  {folder.relative_to(d).as_posix()}")
-    print(f"{src}: {tally['duplicates']} workflow(s) this workspace is not home for " + ("moved to backup" if apply else "would be removed (preview; use --apply)")
-          + f", {sum(map(len, kept.values()))} kept, {tally['home here']} home here and left alone")
 
 
 def pull_shots(cfg, ws, args, stamp, seen=None):
@@ -2247,91 +2136,6 @@ def cmd_make(args):
     print("make: " + ", ".join(f"{v} {k}" for k, v in tally.items()) + (" (dry run)" if args.dry_run else ""))
     if tally["missing"] and not args.create:
         print("      (use --create to build the missing workflows from the master template)")
-
-
-def cmd_setup(args):
-    """Bring one workspace to its intended state in one go: deploy every set it is home for (plus the curated workflows and shots the repo keeps for them), tidy the folders,
-    remove what it is not home for (a clone's leftovers) and show the status. A preview unless --apply; every step is the normal command, so all the guards apply."""
-    cfg = load_cfg()
-    if not args.workspace or len(args.workspace) != 1:
-        sys.exit("setup needs exactly one -w WORKSPACE.")
-    ws = args.workspace[0]
-    if ws not in cfg["workspaces"]:
-        sys.exit(f"Unknown workspace '{ws}'. Known: {list(cfg['workspaces'])}")
-    ok, why = workspace_ready(cfg, ws, args.root)
-    if not ok:
-        sys.exit(f"{ws}: {why}.")
-    groups = hero_groups()
-    homes = {h: g for h, g in groups.items() if is_home(cfg, ws, g, h)}
-    whole = sorted(g for g in set(homes.values()) if all(h in homes for h, gg in groups.items() if gg == g))
-    partial = sorted(h for h, g in homes.items() if g not in whole)
-    root = ["--root", args.root] if args.root else []
-    apply = ["--apply"] if args.apply else []
-    print(f"setup {ws} ({'APPLY' if args.apply else 'preview; add --apply to do it'}): home for {len(whole)} whole set(s) {whole} and {len(partial)} hero(es) {partial}")
-    steps = []
-    if cfg["workspaces"][ws].get("templates"):
-        steps.append(["deploy", "--templates", "-w", ws, *apply])
-    for g in whole:
-        steps.append(["deploy", "--group", g, "-w", ws, "--include", "curated,shots", *apply])
-    for h in partial:
-        steps.append(["deploy", "--hero", h, "-w", ws, "--include", "curated,shots", *apply])
-    steps += [["tidy", "-w", ws, *apply], ["cleanup", "-w", ws, *apply], ["status", "-w", ws]]
-    for step in steps:
-        print("\n== " + " ".join(step))
-        main([step[0], *root, *step[1:]])
-
-
-def cmd_tidy(args):
-    """Move generated workflows that sit loose in a workspace into <stage>/<family>/ folders, and curated and test ones into zz_Curated/ and zz_Test/, so the ComfyUI list shows folders, not hundreds of files."""
-    cfg = load_cfg()
-    repo, cur, tst = repo_files(cfg), curated_files(), test_files()
-    for ws in pick_targets(cfg, args, "all"):
-        if not ready_or_skip(cfg, ws, args.root):
-            continue
-        d = install_dir(cfg, ws, args.root)
-        moves = []
-        targets = set()
-        for p in iter_install_files(cfg, ws, args.root):
-            name = p.name
-            if not stage_ok(args, name):
-                continue
-            if args.group and (name not in repo or repo[name][0] != args.group):
-                continue
-            top = p.relative_to(d).parts[0]
-            if name in cur or name in tst:
-                if args.hero and (cur.get(name) or tst[name])[1].lower() != args.hero.lower():
-                    continue
-                home_dir = CURATED_DIR if name in cur else TEST_DIR
-                if top == home_dir:
-                    continue  # already where hand-made workflows live, in whatever subfolder you keep it
-                want = d / special_dir(ws, home_dir, hero_of(name)) / name
-            elif name not in repo or (args.hero and repo[name][1].lower() != args.hero.lower()):
-                continue
-            elif is_hand_made(cfg, ws, p, args.root):
-                continue  # a generated name inside a zz_ folder is yours; never move it out
-            else:
-                want = d / workspace_subdir(ws, name) / name
-            if p == want:
-                continue
-            if want.exists() or want in targets:
-                raise ValueError(f"{ws}: refusing to move {p} over existing workflow {want}")
-            targets.add(want)
-            moves.append((p, want))
-        for p, want in moves:
-            if args.verbose:
-                print(f"  {ws}: {p.relative_to(d).as_posix()} -> {want.relative_to(d).as_posix()}")
-            if args.apply:
-                if want.exists():
-                    raise ValueError(f"{ws}: refusing to move {p} over existing workflow {want}")
-                want.parent.mkdir(parents=True, exist_ok=True)
-                shutil.move(str(p), str(want))
-        print(f"{ws}: {len(moves)} workflow(s) {'moved' if args.apply else 'would move'}")
-        # moving leaves empty folders behind (an old layout), which ComfyUI would still list; zz_ folders are never removed
-        folders = [] if args.stage or args.cls or args.engine or args.hero or args.group else prune_empty_dirs(d, args.apply)
-        for folder in folders:
-            print(f"  {'removed' if args.apply else 'would remove'} empty folder  {ws}: {folder.relative_to(d).as_posix()}")
-    if not args.apply:
-        print("Preview only: add --apply to move them. Reload the ComfyUI workflow list afterwards.")
 
 
 def reset_inputs(cfg, args, workspaces=None, include_repo=True):
@@ -2811,7 +2615,7 @@ def main(argv=None):
     s.add_argument("-v", "--verbose", action="store_true")
     s = sub.add_parser("deploy")
     common(s, True, True)
-    s.add_argument("--all", action="store_true", help="allow a deploy with no filter")
+    s.add_argument("--all", action="store_true", help="no filter: bring each workspace to its intended state (home sets, templates, curated, shots; non-home copies removed)")
     s.add_argument("--templates", action="store_true", help="deploy the ST?_ stage templates instead of hero workflows")
     s.add_argument("--include", help="extra kinds to deploy besides the generated workflows, comma separated: curated, shots, tests, staged (scenes held back by default)")
     s.add_argument("--mode", choices=["patch", "new", "existing", "overwrite"],
@@ -2824,16 +2628,6 @@ def main(argv=None):
     s.add_argument("--root", help="override installsRoot (testing)")
     s.add_argument("workspace")
     s.add_argument("run", help="backup run identifier")
-    s = sub.add_parser("cleanup")
-    common(s, False, True)
-    s.add_argument("-w", "--workspace", action="append", help="the workspace to clean (required): removes what it is not home for, once the home workspace holds an identical copy")
-    s.add_argument("--apply", action="store_true", help="really move the files to backup (default: preview only)")
-    s.add_argument("--loose", action="store_true", help="treat a file as an identical copy when prompts and input image match (ignores seeds and other run-to-run changes)")
-    s.add_argument("--workspace-backups", action="store_true", help="save verified copies within the source workspace before moving files")
-    s.add_argument("--retire-planned-home", action="store_true", help="retire generated copies before their planned home is installed; requires explicit group, hero and workspace-local backups")
-    s.add_argument("--prefix-map", help="compare complete graphs after an explicit output-root transition OLD=NEW; requires --workspace-backups, --group and --hero")
-    s.add_argument("--show", type=int, default=5, help="names to list per kept reason")
-    s.add_argument("--orphans", action="store_true", help="instead: move workflows no prompt defines any more (renamed or removed cards) to backup; needs --match, honours -w and --hero")
     s = sub.add_parser("fork")
     common(s)
     s.add_argument("name", help="generated workflow to copy, e.g. Drakness_MiniMax_Video_PrimeLaugh")
@@ -2873,16 +2667,9 @@ def main(argv=None):
     s.add_argument("--polish", help="with --set: the chosen polished image (Final reads it)")
     s.add_argument("--bare", help="with --set: Alpha 2 Bare image (bare skin, individual figure)")
     sub.choices["inputs"].set_defaults(reset=False, set=None, photos=False)
-    s = sub.add_parser("setup")
-    common(s, True, False)
-    s.add_argument("--apply", action="store_true", help="really do it (default: preview only)")
-    s = sub.add_parser("tidy")
-    common(s, True, True)
-    s.add_argument("--apply", action="store_true", help="really move the files (default: preview only)")
-    s.add_argument("-v", "--verbose", action="store_true")
     args = ap.parse_args(argv)
     previewed = normalise(args)
-    {"list": cmd_list, "status": cmd_status, "deploy": cmd_deploy, "backup-check": cmd_backup_check, "cleanup": cmd_cleanup, "pull": cmd_pull, "make": cmd_make, "inputs": cmd_inputs, "fork": cmd_fork, "tidy": cmd_tidy, "setup": cmd_setup}[args.cmd](args)
+    {"list": cmd_list, "status": cmd_status, "deploy": cmd_deploy, "backup-check": cmd_backup_check, "pull": cmd_pull, "make": cmd_make, "inputs": cmd_inputs, "fork": cmd_fork}[args.cmd](args)
     if previewed:
         print("Preview only: add --apply to do it.")
 

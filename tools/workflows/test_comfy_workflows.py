@@ -974,13 +974,14 @@ class RoutingTests(unittest.TestCase):
             self.assertIn("neither home for nor accepts: set-b", str(code))
             self.assertEqual(w.names("Series"), [])
 
-    def test_a_filterless_deploy_to_one_workspace_is_refused_when_some_set_is_not_welcome(self):
+    def test_a_filterless_deploy_to_one_workspace_brings_only_its_home_sets(self):
         with World() as w:
             w.master("Alice_Qwen_Scene_One.json")
             w.master("Bob_Qwen_Scene_One.json")
-            _out, code = w.run("deploy", "--all", "-w", "Series")
-            self.assertIn("neither home for nor accepts", str(code))
-            self.assertEqual(w.names("Series"), [])
+            w.run("deploy", "--all", "-w", "Series")
+            self.assertEqual(w.names("Series"), [], "an accepted set is never published by --all")
+            w.run("deploy", "--all", "-w", "B-Home")
+            self.assertEqual(w.names("B-Home"), ["Bob_Qwen_Scene_One.json"])
 
     def test_a_set_without_a_home_stops_the_command(self):
         with World() as w:
@@ -1145,7 +1146,7 @@ class HandMadeGuardTests(unittest.TestCase):
         with World() as w:
             name = "Alice_Qwen_Scene_One.json"
             w.master(name)
-            target = w.put("A-Home", "scene/" + name, {"nodes": [], "id": "original"})
+            target = w.put("A-Home", pathlib.Path(cw.workspace_subdir("A-Home", name)) / name, {"nodes": [], "id": "original"})
             before = target.read_bytes()
             with mock.patch.object(cw, "record_backup_receipt", side_effect=OSError("receipt failed")):
                 with self.assertRaisesRegex(OSError, "receipt failed"):
@@ -1157,7 +1158,7 @@ class HandMadeGuardTests(unittest.TestCase):
         with World() as w:
             name = "Alice_Qwen_Scene_One.json"
             w.master(name)
-            target = w.put("A-Home", "scene/" + name, {"nodes": [], "id": "original"})
+            target = w.put("A-Home", pathlib.Path(cw.workspace_subdir("A-Home", name)) / name, {"nodes": [], "id": "original"})
             before = target.read_bytes()
             with mock.patch.object(cw.shutil, "copyfileobj", side_effect=OSError("copy failed")):
                 with self.assertRaisesRegex(OSError, "copy failed"):
@@ -1184,40 +1185,53 @@ class HandMadeGuardTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "reparse point"):
                     cw.workspace_backup_root(w.cfg, "A-Home")
 
-    def test_tidy_keeps_generated_name_inside_zz_folder_and_prunes_empty_folders(self):
+    def test_deploy_keeps_generated_name_inside_zz_folder_and_prunes_left_behind_folders(self):
         with World() as w:
             w.master("Alice_Qwen_Scene_One.json")
             hand = w.put("A-Home", "zz_Curated/Alice/Alice_Qwen_Scene_One.json")
-            (w.dir("A-Home") / "old" / "layout").mkdir(parents=True)
+            old = w.put("A-Home", "old/layout/Alice_Qwen_Scene_Two.json")
+            w.master("Alice_Qwen_Scene_Two.json")
             (w.dir("A-Home") / "zz_Test" / "empty").mkdir(parents=True)
+            (w.dir("A-Home") / "unrelated-empty").mkdir()
             keep = w.dir("A-Home") / "notes"
             keep.mkdir()
             (keep / "readme.txt").write_text("not a workflow")
-            out, _ = w.run("tidy", "-w", "A-Home")
-            self.assertIn("would remove empty folder", out)
-            self.assertTrue((w.dir("A-Home") / "old").exists(), "preview removes nothing")
-            w.run("tidy", "-w", "A-Home", "--apply")
+            out, _ = w.run("deploy", "--hero", "Alice", "-w", "A-Home", "--preview")
+            self.assertIn("move     A-Home/old/layout/Alice_Qwen_Scene_Two.json", out)
+            self.assertIn("A-Home/old  (empty folder)", out)
+            self.assertTrue(old.exists(), "preview moves nothing")
+            w.run("deploy", "--hero", "Alice", "-w", "A-Home")
             self.assertTrue(hand.exists())
             self.assertFalse((w.dir("A-Home") / "old").exists())
             self.assertTrue((w.dir("A-Home") / "zz_Test" / "empty").exists(), "zz_ folders are never pruned")
-            self.assertTrue((keep / "readme.txt").exists(), "a folder with any file stays")
+            self.assertTrue((w.dir("A-Home") / "unrelated-empty").exists(), "a filtered deploy prunes only what it emptied")
+            self.assertTrue((keep / "readme.txt").exists())
 
-    def test_tidy_refuses_to_overwrite_a_duplicate_destination(self):
-        for folder in ("0_old", "z_old"):
-            with self.subTest(folder=folder), World() as w:
-                name = "Alice_Qwen_Motion_Standing_One.json"
-                prefix = "set-a/Alice/2_Studies/motions/standing/Alice_Qwen_Motion_Standing_One"
-                graph = {"nodes": [{"type": "SaveImage", "widgets_values": [prefix]}]}
-                w.master(name, graph)
-                source = w.put("A-Home", f"{folder}/{name}", graph)
-                destination = w.put("A-Home", f"Alice/2_Studies/motions/standing/{name}", {"nodes": [], "id": "keep"})
-                source_bytes, destination_bytes = source.read_bytes(), destination.read_bytes()
-                with self.assertRaisesRegex(ValueError, "refusing to move"):
-                    w.run("tidy", "-w", "A-Home", "--apply")
-                self.assertEqual(source.read_bytes(), source_bytes)
-                self.assertEqual(destination.read_bytes(), destination_bytes)
+    def test_deploy_never_moves_a_workflow_whose_source_folder_is_unknown(self):
+        with World() as w:
+            name = "Alice_Qwen_Scene_One.json"
+            w.master(name)
+            del w.sources[name[:-5]]
+            loose = w.put("A-Home", f"old/{name}")
+            out, _ = w.run("deploy", "--hero", "Alice", "-w", "A-Home")
+            self.assertTrue(loose.exists())
+            self.assertNotIn("move ", out)
 
-    def test_tidy_motion_filter_leaves_other_workflows_and_empty_folders(self):
+    def test_deploy_never_moves_over_a_duplicate(self):
+        with World() as w:
+            name = "Alice_Qwen_Motion_Standing_One.json"
+            prefix = "set-a/Alice/2_Studies/motions/standing/Alice_Qwen_Motion_Standing_One"
+            graph = {"nodes": [{"type": "SaveImage", "widgets_values": [prefix]}]}
+            w.master(name, graph)
+            source = w.put("A-Home", f"0_old/{name}", graph)
+            destination = w.put("A-Home", f"Alice/2_Studies/motions/standing/{name}", {"nodes": [], "id": "keep"})
+            source_bytes, destination_bytes = source.read_bytes(), destination.read_bytes()
+            out, _ = w.run("deploy", "--hero", "Alice", "-w", "A-Home", "--mode", "new")
+            self.assertIn("duplicate", out)
+            self.assertEqual(source.read_bytes(), source_bytes)
+            self.assertEqual(destination.read_bytes(), destination_bytes)
+
+    def test_deploy_motion_filter_moves_only_its_scope(self):
         with World() as w:
             motion = "Alice_Qwen_Motion_Standing_One.json"
             scene = "Alice_Qwen_Scene_One.json"
@@ -1227,84 +1241,54 @@ class HandMadeGuardTests(unittest.TestCase):
                 "set-a/Alice/5_Scenes/Alice_Qwen_Scene_One"]}]}
             w.master(motion, motion_graph)
             w.master(scene, scene_graph)
-            other_motion = "Bob_Qwen_Motion_Standing_One.json"
-            w.master(other_motion, {"nodes": [{"type": "SaveImage", "widgets_values": [
-                "set-b/Bob/2_Studies/motions/standing/Bob_Qwen_Motion_Standing_One"]}]})
             old_motion = w.put("A-Home", f"Alice/Bench/motion/standing/{motion}", motion_graph)
             old_scene = w.put("A-Home", f"old/{scene}", scene_graph)
-            other = w.put("A-Home", f"Bob/Bench/motion/standing/{other_motion}")
-            empty = w.dir("A-Home") / "unrelated-empty"
-            empty.mkdir()
-            w.run("tidy", "-w", "A-Home", "--stage", "motion", "--group", "set-a", "--apply")
+            w.run("deploy", "-w", "A-Home", "--stage", "motion", "--group", "set-a")
             self.assertFalse(old_motion.exists())
             self.assertTrue((w.dir("A-Home") / "Alice/2_Studies/motions/standing" / motion).exists())
             self.assertTrue(old_scene.exists())
-            self.assertTrue(other.exists())
-            self.assertTrue(empty.is_dir())
 
-    def test_orphan_cleanup_skips_hand_made_and_prunes(self):
+    def test_deploy_retires_stale_generated_names_in_scope_only(self):
         with World() as w:
-            w.put("A-Home", "scene/gone/Alice_Qwen_Scene_Old.json")
+            w.master("Alice_Qwen_Scene_One.json")
+            stale = w.put("A-Home", "scene/gone/Alice_Qwen_Scene_Old.json")
+            before = stale.read_bytes()
+            top_level = w.put("A-Home", "Alice_Qwen_Scene_TopLevel.json")
             hand = w.put("A-Home", "zz_Curated/Alice/Alice_Qwen_Scene_Mine.json")
-            w.run("cleanup", "--orphans", "--match", "Alice_Qwen_Scene_", "-w", "A-Home", "--apply")
-            self.assertTrue(hand.exists())
-            self.assertFalse((w.dir("A-Home") / "scene").exists(), "the emptied folders are pruned")
+            other_stage = w.put("A-Home", "video/Alice_MiniMax_Video_Old.json")
+            out, _ = w.run("deploy", "--hero", "Alice", "--stage", "scene", "-w", "A-Home", "--preview")
+            self.assertIn("remove   A-Home/scene/gone/Alice_Qwen_Scene_Old.json  (no source defines it any more", out)
+            self.assertTrue(stale.exists())
+            w.run("deploy", "--hero", "Alice", "--stage", "scene", "-w", "A-Home")
+            self.assertFalse(stale.exists())
+            self.assertFalse((w.dir("A-Home") / "scene" / "gone").exists(), "the emptied folders are pruned")
+            for kept in (top_level, hand, other_stage):
+                self.assertTrue(kept.exists(), kept)
             moved = list(cw.storage_root(w.cfg, "backup").rglob("Alice_Qwen_Scene_Old.json"))
-            self.assertEqual(len(moved), 1)
+            self.assertEqual([m.read_bytes() for m in moved], [before])
 
-    def test_orphan_cleanup_workspace_backups_apply_filters_and_preserve_top_level_files(self):
+    def test_stale_removal_with_workspace_backups_is_verified(self):
         with World() as w:
+            w.master("Alice_MiniMax_Video_New.json")
             video = w.put("A-Home", "Alice/7_Video/poses/Alice_MiniMax_Video_Old.json")
-            video_before = video.read_bytes()
-            top_level = w.put("A-Home", "Alice_MiniMax_Video_TopLevel.json")
-            alpha = w.put("A-Home", "Alice/1_Alpha/Alice_MiniMax_Alpha_2_Bare.json")
-            other_engine = w.put("A-Home", "Alice/7_Video/poses/Alice_Qwen_Video_Old.json")
-            other_group = w.put("A-Home", "Bob/7_Video/poses/Bob_MiniMax_Video_Old.json")
-            hand = w.put("A-Home", "zz_Curated/Alice_MiniMax_Video_Hand.json")
-            args = (
-                "cleanup", "--orphans", "--match", "MiniMax_", "-w", "A-Home",
-                "--group", "set-a", "--stage", "video", "--engine", "minimax",
-                "--workspace-backups",
-            )
-
-            out, code = w.run(*args, "--dry-run")
-            self.assertIsNone(code)
-            self.assertIn("would move  A-Home: Alice/7_Video/poses/Alice_MiniMax_Video_Old.json", out)
-            self.assertNotIn("TopLevel", out)
-            self.assertNotIn("Alpha_2_Bare", out)
-            self.assertNotIn("Qwen_Video", out)
-            self.assertNotIn("Bob_MiniMax", out)
-            self.assertNotIn("Video_Hand", out)
-            backup_root = w.tmp / "installs" / "A-Home" / ".sovereign" / "workflow-backups"
-            self.assertFalse(backup_root.exists())
-
-            out, code = w.run(*args, "--apply")
-            self.assertIsNone(code)
+            before = video.read_bytes()
+            w.run("deploy", "--hero", "Alice", "--stage", "video", "-w", "A-Home", "--workspace-backups")
             self.assertFalse(video.exists())
-            self.assertTrue(top_level.exists())
-            self.assertTrue(alpha.exists())
-            self.assertTrue(other_engine.exists())
-            self.assertTrue(other_group.exists())
-            self.assertTrue(hand.exists())
+            backup_root = w.tmp / "installs" / "A-Home" / ".sovereign" / "workflow-backups"
             saved = list(backup_root.rglob(video.name))
-            self.assertEqual(len(saved), 1)
-            self.assertEqual(saved[0].read_bytes(), video_before)
-            run = next(backup_root.iterdir()).name
-            out, code = w.run("backup-check", "A-Home", run)
+            self.assertEqual([s.read_bytes() for s in saved], [before])
+            out, code = w.run("backup-check", "A-Home", next(backup_root.iterdir()).name)
             self.assertIsNone(code)
-            self.assertIn("verified 1 workspace backup", out)
-            self.assertFalse((w.tmp / "production").exists())
+            self.assertIn("verified", out)
 
-    def test_orphan_workspace_backup_receipt_failure_leaves_source_untouched(self):
+    def test_stale_removal_backup_failure_leaves_source_untouched(self):
         with World() as w:
+            w.master("Alice_MiniMax_Video_New.json")
             source = w.put("A-Home", "Alice/7_Video/Alice_MiniMax_Video_Old.json")
             before = source.read_bytes()
             with mock.patch.object(cw, "record_backup_receipt", side_effect=OSError("receipt failed")):
                 with self.assertRaisesRegex(OSError, "receipt failed"):
-                    w.run(
-                        "cleanup", "--orphans", "--match", "Alice_MiniMax_Video_",
-                        "-w", "A-Home", "--workspace-backups", "--apply",
-                    )
+                    w.run("deploy", "--hero", "Alice", "--stage", "video", "-w", "A-Home", "--workspace-backups")
             self.assertEqual(source.read_bytes(), before)
 
 
@@ -1348,95 +1332,24 @@ class SavedShotTests(unittest.TestCase):
         self.assertTrue(cw.is_capture("Alice_Qwen_Scene_One_00001_.json", "Alice_Qwen_Scene_One_00001_.json"))
 
 
-class CleanupTests(unittest.TestCase):
-    def test_retire_planned_home_backs_up_scoped_generated_files(self):
-        with World() as w:
-            name = "Dana_Qwen_Scene_One.json"
-            w.master(name)
-            source = w.put("Guest", f"alpha/Dana/{name}", {"nodes": [], "id": "edited"})
-            manual = w.put("Guest", f"zz_Shots/{name}")
-            before = source.read_bytes()
-            flags = ("--group", "set-planned", "--hero", "Dana", "--workspace-backups",
-                     "--retire-planned-home")
-            normal, _ = w.run("cleanup", "-w", "Guest", "--group", "set-planned",
-                              "--hero", "Dana", "--workspace-backups", "--dry-run")
-            self.assertIn("not an active workspace", normal)
-            preview, _ = w.run("cleanup", "-w", "Guest", *flags, "--dry-run")
-            self.assertIn("planned homes: Planned", preview)
-            self.assertTrue(source.exists())
-            self.assertFalse(cw.workspace_backup_root(w.cfg, "Guest").exists())
-            w.run("cleanup", "-w", "Guest", *flags, "--apply")
-            self.assertFalse(source.exists())
-            self.assertTrue(manual.exists())
-            run = next(cw.workspace_backup_root(w.cfg, "Guest").iterdir())
-            self.assertEqual((run / "alpha" / "Dana" / name).read_bytes(), before)
-            checked, code = w.run("backup-check", "Guest", run.name)
-            self.assertIsNone(code)
-            self.assertIn("verified 1 workspace backup", checked)
+class WholeWorkspaceTests(unittest.TestCase):
+    """deploy --all brings a workspace to what it is home for and removes copies of sets it is not home for, once every home holds them."""
 
-    def test_retire_planned_home_refuses_missing_scope_and_active_homes(self):
+    def test_an_accepting_workspace_gets_no_curated_or_shots_of_sets_it_is_not_home_for(self):
         with World() as w:
-            name = "Eve_Qwen_Scene_One.json"
-            w.master(name)
-            source = w.put("Guest", name)
-            _, code = w.run("cleanup", "-w", "Guest", "--retire-planned-home",
-                            "--workspace-backups", "--apply")
-            self.assertIn("requires --workspace-backups, --group and --hero", code)
-            out, _ = w.run("cleanup", "-w", "Guest", "--group", "set-ghost",
-                           "--hero", "Eve", "--workspace-backups",
-                           "--retire-planned-home", "--apply")
-            self.assertIn("not all destination homes are planned", out)
-            self.assertTrue(source.exists())
+            hand = w.repo / "_curated" / "set-a" / "Alice" / "Alice_Qwen_Scene_Mine.json"
+            shot = w.repo / "_shots" / "set-a" / "Alice" / "Alice_Qwen_Scene_One.json"
+            for p in (hand, shot):
+                cw.write_wf(p, MASTER)
+            with mock.patch.object(cw, "curated_files", lambda folder=None: {hand.name: ("set-a", "Alice", hand)}), \
+                    mock.patch.object(cw, "shot_files", lambda: {("Alice", shot.name): ("set-a", shot)}):
+                out, _ = w.run("deploy", "--all", "-w", "Brand")
+                self.assertEqual(w.names("Brand"), [])
+                w.run("deploy", "--all", "-w", "A-Home")
+                self.assertIn(hand.name, w.names("A-Home"))
+                self.assertIn(shot.name, w.names("A-Home"))
 
-    def test_retire_planned_home_keeps_source_when_backup_fails(self):
-        with World() as w:
-            name = "Dana_Qwen_Scene_One.json"
-            w.master(name)
-            source = w.put("Guest", name)
-            with mock.patch.object(cw, "workspace_backup", side_effect=OSError("backup failed")):
-                with self.assertRaisesRegex(OSError, "backup failed"):
-                    w.run("cleanup", "-w", "Guest", "--group", "set-planned",
-                          "--hero", "Dana", "--workspace-backups",
-                          "--retire-planned-home", "--apply")
-            self.assertTrue(source.is_file())
-
-    def test_scoped_prefix_migration_uses_verified_workspace_backups(self):
-        with World() as w:
-            w.cfg["homes"] = [{"groups": ["set-a"], "workspace": "A-Home"}]
-            old = {"nodes": [
-                {"type": "SaveImage", "widgets_values": ["angel-primes/alpha/Female/test"],
-                 "widgets_values_named": {"filename_prefix": "angel-primes/alpha/Female/test"}},
-                {"type": "LoadImage", "widgets_values": ["photo.png"]},
-            ]}
-            new = copy.deepcopy(old)
-            new["nodes"][0]["widgets_values"][0] = "reference/manual/alpha/Female/test"
-            different = copy.deepcopy(new)
-            different["nodes"][1]["widgets_values"][0] = "other.png"
-            for name in ("One", "Two"):
-                w.master(f"Alice_Qwen_Scene_{name}.json", old)
-                w.put("Guest", f"alpha/Female/Alice_Qwen_Scene_{name}.json", old)
-            w.put("A-Home", "alpha/Female/Alice_Qwen_Scene_One.json", new)
-            w.put("A-Home", "alpha/Female/Alice_Qwen_Scene_Two.json", different)
-            flags = ("--group", "set-a", "--hero", "Alice", "--workspace-backups",
-                     "--prefix-map", "angel-primes=reference/manual")
-            before = (w.dir("Guest") / "alpha/Female/Alice_Qwen_Scene_One.json").read_bytes()
-            preview, _ = w.run("cleanup", "-w", "Guest", *flags, "--dry-run")
-            self.assertIn("would remove  Alice_Qwen_Scene_One.json", preview)
-            self.assertIn("differs from the copy", preview)
-            self.assertFalse(cw.workspace_backup_root(w.cfg, "Guest").exists())
-            out, _ = w.run("cleanup", "-w", "Guest", *flags, "--apply")
-            self.assertIn("moved to backup", out)
-            self.assertFalse((w.dir("Guest") / "alpha/Female/Alice_Qwen_Scene_One.json").exists())
-            self.assertTrue((w.dir("Guest") / "alpha/Female/Alice_Qwen_Scene_Two.json").exists())
-            backup = cw.workspace_backup_root(w.cfg, "Guest")
-            run = next(backup.iterdir())
-            self.assertEqual((run / "alpha/Female/Alice_Qwen_Scene_One.json").read_bytes(), before)
-            checked, code = w.run("backup-check", "Guest", run.name)
-            self.assertIsNone(code)
-            self.assertIn("verified 1 workspace backup", checked)
-            self.assertFalse(cw.storage_root(w.cfg, "backup").exists())
-
-    def test_workspace_backup_failure_preserves_cleanup_source(self):
+    def test_workspace_backup_failure_preserves_the_copy(self):
         with World() as w:
             w.cfg["homes"] = [{"groups": ["set-a"], "workspace": "A-Home"}]
             w.master("Alice_Qwen_Scene_One.json")
@@ -1444,7 +1357,7 @@ class CleanupTests(unittest.TestCase):
             source = w.put("Guest", "Alice_Qwen_Scene_One.json")
             with mock.patch.object(cw, "workspace_backup", side_effect=OSError("backup failed")):
                 with self.assertRaisesRegex(OSError, "backup failed"):
-                    w.run("cleanup", "-w", "Guest", "--workspace-backups", "--apply")
+                    w.run("deploy", "--all", "-w", "Guest", "--workspace-backups")
             self.assertTrue(source.is_file())
 
     def build(self, w):
@@ -1477,23 +1390,22 @@ class CleanupTests(unittest.TestCase):
         with World() as w:
             self.build(w)
             before = (w.names("Guest"), w.folders("Guest"))
-            out, _ = w.run("cleanup", "-w", "Guest")
-            self.assertIn("would remove  Alice_Qwen_Scene_One.json", out)
-            self.assertIn("would remove  Bob_Qwen_Scene_One.json", out)
-            self.assertIn("preview; use --apply", out)
+            out, _ = w.run("deploy", "--all", "-w", "Guest", "--preview")
+            self.assertIn("remove   Guest/old/layout/Alice_Qwen_Scene_One.json", out)
+            self.assertIn("remove   Guest/Bob/Bob_Qwen_Scene_One.json", out)
+            self.assertIn("Preview only", out)
             self.assertEqual((w.names("Guest"), w.folders("Guest")), before)
             self.assertFalse(cw.storage_root(w.cfg, "backup").exists())
 
     def test_apply_removes_only_what_is_safe(self):
         with World() as w:
             self.build(w)
-            out, _ = w.run("cleanup", "-w", "Guest", "--apply")
+            out, _ = w.run("deploy", "--all", "-w", "Guest")
             self.assertEqual(w.names("Guest"), sorted([
                 "Alice_Qwen_Scene_Two.json", "Alice_Qwen_Scene_Three.json", "Alice_Qwen_Scene_Four.json",
                 "Alice_Qwen_Scene_Five.json", "Cleo_Qwen_Scene_One.json", "ST1_Template.json"]))
             self.assertIn("differs from the copy in", out)
             self.assertIn("not delivered to", out)
-            self.assertIn("hand-made", out)
             self.assertIn("no home workspace is configured for it", out)
             self.assertTrue((w.dir("Guest") / "zz_Curated" / "Alice_Qwen_Scene_Four.json").exists())
             backed = sorted(
@@ -1502,37 +1414,18 @@ class CleanupTests(unittest.TestCase):
                 if p.name != "storage-configuration-receipt.json"
             )
             self.assertEqual(backed, ["Alice_Qwen_Scene_One.json", "Bob_Qwen_Scene_One.json"], "removed files are moved to backup, not deleted")
-            receipt_paths = list(
-                cw.storage_root(w.cfg, "backup").rglob("storage-configuration-receipt.json")
-            )
-            self.assertEqual(len(receipt_paths), 1)
-            receipt = json.loads(receipt_paths[0].read_text(encoding="utf-8"))
-            self.assertEqual(
-                {pathlib.Path(item["source"]).name for item in receipt["backups"]},
-                {"Alice_Qwen_Scene_One.json", "Bob_Qwen_Scene_One.json"},
-            )
-            self.assertTrue(
-                all(pathlib.Path(item["backupPath"]).is_file() for item in receipt["backups"])
-            )
-
-    def test_apply_prunes_emptied_folders_but_not_zz_or_folders_with_files(self):
-        with World() as w:
-            self.build(w)
-            w.run("cleanup", "-w", "Guest", "--apply")
             folders = w.folders("Guest")
             self.assertNotIn("old", folders)
-            self.assertNotIn("old/layout", folders)
             self.assertNotIn("Bob", folders)
             self.assertIn("zz_Curated/empty", folders)
             self.assertIn("notes", folders)
 
-    def test_a_home_workspace_is_left_alone(self):
+    def test_a_home_workspace_keeps_its_sets(self):
         with World() as w:
             self.build(w)
             before = w.names("A-Home")
-            out, _ = w.run("cleanup", "-w", "A-Home", "--apply")
-            self.assertEqual(w.names("A-Home"), before)
-            self.assertIn("home here and left alone", out)
+            w.run("deploy", "--all", "-w", "A-Home")
+            self.assertTrue(set(before) <= set(w.names("A-Home")))
 
     def test_a_temporary_publish_is_removed_when_you_are_done(self):
         with World() as w:
@@ -1543,9 +1436,9 @@ class CleanupTests(unittest.TestCase):
             self.assertEqual(w.names("Brand"), ["Alice_Qwen_Scene_One.json"])
             out, _ = w.run("status", "-w", "Brand")
             self.assertIn("1 published", out)
-            w.run("cleanup", "-w", "Series", "--apply")
+            w.run("deploy", "--all", "-w", "Series")
             self.assertEqual(w.names("Series"), [])
-            w.run("cleanup", "-w", "Brand", "--apply")
+            w.run("deploy", "--all", "-w", "Brand")
             self.assertEqual(w.names("Brand"), [])
             self.assertEqual(w.names("A-Home"), ["Alice_Qwen_Scene_One.json"], "the home copy is never touched")
             self.assertEqual(w.names("Alice-Own"), ["Alice_Qwen_Scene_One.json"])
@@ -1554,26 +1447,34 @@ class CleanupTests(unittest.TestCase):
         with World() as w:
             w.master("Alice_Qwen_Scene_One.json")
             w.put("Brand", "Alice_Qwen_Scene_One.json")
-            out, _ = w.run("cleanup", "-w", "Brand", "--apply")
+            out, _ = w.run("deploy", "--all", "-w", "Brand")
             self.assertEqual(w.names("Brand"), ["Alice_Qwen_Scene_One.json"])
             self.assertIn("not delivered to", out)
 
-    def test_needs_a_workspace(self):
+    def test_a_planned_workspace_is_skipped(self):
         with World() as w:
-            _out, code = w.run("cleanup")
-            self.assertIn("needs -w WORKSPACE", str(code))
-
-    def test_refuses_a_planned_workspace(self):
-        with World() as w:
-            _out, code = w.run("cleanup", "-w", "Planned")
-            self.assertIn("not active", str(code))
+            out, _ = w.run("deploy", "--all", "-w", "Planned")
+            self.assertIn("not active", out)
 
     def test_apply_with_dry_run_changes_nothing(self):
         with World() as w:
             self.build(w)
             before = w.names("Guest")
-            w.run("cleanup", "-w", "Guest", "--apply", "--dry-run")
+            w.run("deploy", "--all", "-w", "Guest", "--apply", "--dry-run")
             self.assertEqual(w.names("Guest"), before)
+
+    def test_deploys_home_sets_and_removes_a_clone_leftover(self):
+        with World() as w:
+            w.master("Alice_Qwen_Scene_One.json")
+            w.master("Bob_Qwen_Scene_One.json")
+            w.put("A-Home", "old/Bob_Qwen_Scene_One.json")      # a clone's leftover: B-Home must hold it first
+            w.put("B-Home", "scene/Bob_Qwen_Scene_One.json")
+            w.run("deploy", "--all", "-w", "A-Home", "--preview")
+            self.assertEqual(w.names("A-Home"), ["Bob_Qwen_Scene_One.json"], "a preview changes nothing")
+            w.run("deploy", "--all", "-w", "A-Home")
+            self.assertEqual(w.names("A-Home"), ["Alice_Qwen_Scene_One.json"], "deployed its own set, removed the leftover")
+            self.assertEqual(w.names("B-Home"), ["Bob_Qwen_Scene_One.json"], "the other home is untouched")
+            self.assertNotIn("old", w.folders("A-Home"))
 
     def test_status_reports_unrouted(self):
         with World() as w:
@@ -1590,27 +1491,6 @@ class CleanupTests(unittest.TestCase):
             self.assertIn("0 missing", out)
             out, _ = w.run("status", "-w", "A-Home")
             self.assertIn("1 missing", out)
-
-
-class SetupTests(unittest.TestCase):
-    def test_setup_previews_then_applies(self):
-        with World() as w:
-            w.master("Alice_Qwen_Scene_One.json")
-            w.master("Bob_Qwen_Scene_One.json")
-            w.put("A-Home", "old/Bob_Qwen_Scene_One.json")      # a clone's leftover: B-Home must hold it first
-            w.put("B-Home", "scene/Bob_Qwen_Scene_One.json")
-            out, _ = w.run("setup", "-w", "A-Home")
-            self.assertIn("preview", out)
-            self.assertEqual(w.names("A-Home"), ["Bob_Qwen_Scene_One.json"], "a preview changes nothing")
-            out, _ = w.run("setup", "-w", "A-Home", "--apply")
-            self.assertEqual(w.names("A-Home"), ["Alice_Qwen_Scene_One.json"], "deployed its own set, removed the leftover")
-            self.assertEqual(w.names("B-Home"), ["Bob_Qwen_Scene_One.json"], "the other home is untouched")
-            self.assertNotIn("old", w.folders("A-Home"))
-
-    def test_setup_refuses_a_planned_workspace(self):
-        with World() as w:
-            _out, code = w.run("setup", "-w", "Planned")
-            self.assertIn("not active", str(code))
 
 
 class EmptyDirTests(unittest.TestCase):

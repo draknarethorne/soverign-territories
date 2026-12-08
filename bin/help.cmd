@@ -234,21 +234,18 @@ echo                                    apply reviewed proposals on the same Win
 echo    originals.cmd --check           are the scaled copies and headshots in step with every gallery?
 echo.
 echo  WORKSPACES
-echo    setup-workspace.cmd "WS" [--apply]   the whole job for one workspace: deploy its sets, tidy, cleanup, status (preview unless --apply)
+echo    deploy.cmd --all -w "WS" [--dry-run]   the whole job for one workspace: its home sets, templates, curated and shots; non-home copies removed once their homes hold them
 echo    status.cmd [filters]            repo against every workspace
 echo    workspaces.cmd                  workspaces, homes, what each accepts and what the repo holds
 echo    workspace-backup-check.cmd "WS" RUN  verify one workspace-local deploy backup receipt and hashes, read-only
-echo    cleanup.cmd "WS" [filters] [--workspace-backups] [--prefix-map "OLD=NEW"] [--apply]  preview/move matching non-home workflows to backup
-echo    cleanup.cmd --orphans --match REGEX -w "WS" [--stage STAGE] [--engine ENGINE] [--workspace-backups] [--apply]  retire renamed/removed generated workflows safely
-echo    tidy.cmd "WS"^|all [--stage STAGE] [--group GROUP] [--apply]  sort workflows; filtered runs leave empty folders alone
 echo.
 echo  DEPLOY AND PULL, FINER CONTROL
-echo    deploy.cmd HERO [STAGE] [options]   repo to the hero's home workspace(s); applies unless --dry-run
+echo    deploy.cmd HERO [STAGE] [options]   repo to the hero's home workspace(s); applies unless --dry-run. Within its filters it also moves
+echo                                    misplaced workflows to their standard folder and backs up, then removes, stale generated names
 echo    deploy.cmd [options]            options pass through: --group G ^(a whole set^), -w "WS" ^(a temporary copy in a workspace that accepts the set^), --include curated^|shots, --templates, --mode new^|patch, --match TEXT, --workspace-backups, --dry-run
 echo    make.cmd HERO [STAGE] [options] / make.cmd [options]   create or refresh repo workflows from the prompts (repo only); --group G, --match TEXT, --dry-run
 echo    fork.cmd WORKFLOW TAG           copy a generated workflow to hand-edit it (curated), and put it in the home workspace
 echo    pull.cmd HERO [STAGE] [options] / pull.cmd [options]   keep workspace edits and zz_Shots in the repo; --only shots^|templates, -w "WS", --prune, --dry-run
-echo    cleanup.cmd "WS" --group G --hero H --workspace-backups --retire-planned-home [--apply]  retire generated copies to verified workspace-local backup only when all their homes are planned
 echo    inputs.cmd [set HERO --photo F ... ^| reset --hero H ^| photos]  set writes a hero's default images into workspaces.json; reset points the workflows back at them; photos re-points a chosen photo that was renamed
 echo    originals.cmd [--dry-run] [--only NAME] [--no-headshots] [--archive-old]   the photo library: name originals after their folder, scale to 944x1104 into PERSON\944x1104\full,head,chest ^(former gallery_/headshot_944x1104 folders are moved in^) ^(reel screenshots cut to the picture^), make face headshots, move old copies to _archive, re-point chosen photos  ^(docs\art\original-photos.md^)
 echo    likeness.cmd diagnostics --out DIR [--policy FILE]  active standalone report utility: one-pass calibration + active-person folder checks; CSV/Markdown; no identity or photo changes

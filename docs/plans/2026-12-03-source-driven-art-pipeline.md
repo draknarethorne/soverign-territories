@@ -244,6 +244,20 @@ benchmark, unattended writer or workspace migration.
     R1f (December 7) removed the unread `stageFolders` key and the dead
     `layouts` stage-first branch in `workspace_subdir`; R1 is complete.
     `comfy_workflows.py` 2,893 -> 2,891 lines.
+    R2 step 1 (December 7, user-approved) folded `setup`, `tidy` and
+    `cleanup` into `deploy`. A filtered deploy now moves misplaced generated
+    files to their source folder, curated/test files to `zz_Curated`/`zz_Test`,
+    backs up and removes stale generated files no source defines (in scope,
+    not hand-made, not at the root) and prunes only folders it emptied.
+    `deploy --all` with no other filter reconciles a whole workspace: only
+    the sets (curated, shots) it is home for, its templates, and removal of
+    copies of other sets once every home holds an identical one. A file whose
+    source folder is unknown is never moved. Retired: `setup-workspace.cmd`,
+    `tidy.cmd`, `cleanup.cmd`, their commands and the migration flags
+    `--loose`, `--prefix-map`, `--retire-planned-home` and `--orphans`; menu 3
+    is now whole-workspace reconcile. `comfy_workflows.py` 2,891 -> 2,678
+    lines. Remaining in R2: `list` into `status`, then the 137 `-audition`
+    renames with a reconciled Angel Primes redeploy.
 - [ ] **P1 ai** WFP3 After design approval, specify the source/path and
   identity contract and update schema/validation before code. Establish
   canonical source/generated names, reference checks and semantic stage/input

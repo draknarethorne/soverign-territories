@@ -16,7 +16,7 @@ workflows/
 
 ## Quick reference: the commands you will use most
 
-**Preview by default (Oct 2026).** Every command that changes files (`deploy`, `pull`, `make`, `inputs`, `fork`, and the older `cleanup`, `tidy`, `setup`) shows what it would do unless you add `--apply`; `--dry-run` still works and always previews. The `bin\*.cmd` launchers add `--apply` for you, so they do the work and `--dry-run` as the last argument previews them.
+**Preview by default (Oct 2026).** Every command that changes files (`deploy`, `pull`, `make`, `inputs`, `fork`) shows what it would do unless you add `--apply`; `--dry-run` still works and always previews. The `bin\*.cmd` launchers add `--apply` for you, so they do the work and `--dry-run` as the last argument previews them.
 
 The options were simplified at the same time and the old switches are gone:
 `deploy --include curated,shots,tests,staged` and `--mode patch|new|existing|overwrite` replace the old `--curated --shots --tests --staged` and `--patch-only --new-only --existing --overwrite`; `pull --only shots|templates` replaces `--shots` and `--templates`; `inputs set HERO|reset|photos` replaces `inputs --set|--reset`.
@@ -39,13 +39,11 @@ studio stage.
 | Deploy a set to its home workspace | `python tools\workflows\comfy_workflows.py deploy --group sovereign-dawn` (goes to Sovereign Dawn Series; nothing else needed) |
 | Deploy a sister to Drakn Sisters and to Drakness | `python tools\workflows\comfy_workflows.py deploy --hero Drakness` (every home workspace gets everything; add `--mode new` to protect work in progress) |
 | Put a temporary copy of a set in another workspace (reels, feeds, a scene next to the art) | `bin\deploy.cmd Drakness -w "Sovereign Territories" --dry-run`, or `bin\deploy.cmd --group drakn-sisters -w "Sovereign Territories" --dry-run` |
-| Remove what a workspace is not home for (clone leftovers, finished temporary copies), then its empty folders | `bin\cleanup.cmd "Angel Primes"` (preview), add `--apply` (moves to backup; keeps hand-made `zz_` items, edited and undelivered files) |
 | Copy a workflow so I can hand-edit it | `bin\fork.cmd WORKFLOW Tag` |
 | Keep what I made or changed in ComfyUI | `bin\pull.cmd Drakness` |
-| Sort loose workflows in the workspaces into folders | `python tools\workflows\comfy_workflows.py tidy` (preview), add `--apply` |
 | Add the staged scenes (held back by default) | `python tools\workflows\comfy_workflows.py deploy --group drakn-sisters --class scene --include staged` |
 | Put the ST templates in the templates workspace | `bin\deploy.cmd --templates` |
-| Set a whole workspace up in one go: deploy its sets, tidy, clean leftovers, status (a preview until `--apply`) | `bin\setup-workspace.cmd "Angel Primes"` |
+| Bring a whole workspace to its intended state: its sets, templates, curated and shots; leftovers and finished temporary copies removed | `bin\deploy.cmd --all -w "Angel Primes" --dry-run`, then without `--dry-run` |
 | Write or extend an angel's card set (and her signature items) | `bin\scaffold-angels.cmd [slug]`, `--coverage` for library use |
 | Preview or add missing generic Female and Male baseline cards | `bin\scaffold-generic.cmd` (preview), `--check`, or `--apply` |
 | Find or safely move an art piece and every reference to it (including `extends`) | `bin\art-refs.cmd where-used PATH` |
@@ -53,33 +51,18 @@ studio stage.
 | Turn text pasted into several cards into reusable pieces | `bin\extract-literals.cmd` (preview), add `--apply` |
 | Run every commit hook | `bin\check.cmd` |
 
-For a scoped, verified output-root transition, `cleanup` can compare complete
-graphs with an explicit `--prefix-map "OLD=NEW"` and use
-`--workspace-backups`. This requires `--group` and `--hero`, refuses
-`--loose` and `--orphans`, and leaves nonmatching graphs untouched. Preview
-first; `--apply` copies each source into its workspace-local backup with a
-hash receipt, checks it and the home graph again, then removes the source
-copy. Verify the resulting run with `bin\workspace-backup-check.cmd`.
-
-For renamed or removed generated workflows, orphan cleanup can use a
-workspace-local backup. For example:
-
-```text
-python tools\workflows\comfy_workflows.py cleanup --orphans --match "MiniMax_Video_" -w "Drakn Sisters" --stage video --engine minimax --workspace-backups
-```
-
-Use `--group`, `--hero`, `--stage` and `--engine` to narrow the preview;
-workspace-root files and hand-made `zz_`, curated and test workflows are
-preserved. Preview first, then add `--apply` and verify the run with
-`bin\workspace-backup-check.cmd`.
-
-When explicitly authorized to retire a generic clone before its home is
-installed, `cleanup` also supports `--retire-planned-home` with a specific
-`--group`, `--hero` and `--workspace-backups`. This only selects generated,
-non-manual copies whose configured destination homes are all planned; it
-backs up each original within its source workspace before removing it.
-Preview first and verify the backup receipt. This does not install or activate
-the future home; ordinary cleanup still requires matching installed copies.
+**Deploy reconciles (December 2026).** Within its filters, every deploy also
+moves misplaced workflows to their standard folder and backs up, then removes,
+generated-named workflows that no source defines any more (a renamed or
+removed card). Workspace-root files and hand-made `zz_`, curated and test
+workflows are never removed. `deploy --all` with no other filter does the
+whole job per workspace: every set it is home for, its stage templates,
+curated workflows and shots, and copies of sets it is not home for (clone
+leftovers, finished temporary copies) removed once every home holds an
+identical copy. A duplicate already in place is reported and left alone. With
+`--workspace-backups` removals are verified into the workspace-local backup;
+check the run with `bin\workspace-backup-check.cmd`. The former `setup`,
+`tidy` and `cleanup` commands and their migration options were retired.
 
 ## Workspaces: one home per set
 
@@ -138,16 +121,16 @@ stages of that class (the class of each stage folder is defined in `data/art/_sc
 
 - **Homes and temporary copies.** Every set has a home (the default of every command). Any workspace whose `accepts` list names the set (or `"*"` for any set) may also be given a
   copy on request: `deploy --group G -w "Workspace"` (or `bin\deploy.cmd HERO -w "Workspace"`). A workspace that is neither home for nor accepts a set is refused, so a set can never land in the wrong place.
-  The copy is temporary: when you are done, `cleanup -w "Workspace"` removes it. Nothing is ever published automatically.
+  The copy is temporary: when you are done, `deploy --all -w "Workspace"` removes it. Nothing is ever published automatically.
 - **Duplicates in Drakness and Drakn Sisters are intentional.** While we work on one sister, a deploy puts her in both workspaces (the `Drakness` rule has a `heroes` filter), so we can
   work through issues with `zz_Shots`, `zz_Curated` or test items in her own workspace without polluting Drakn Sisters. Any other sister can get a temporary workspace the same way
-  (add a `homes` rule with `heroes`, create the install, set it `active`) and be discarded afterwards. `cleanup` never treats these as duplicates to remove.
-- **Only active workspaces with an install are written to.** A workspace whose status is `planned`, or whose install folder does not exist, is skipped with a message by deploy, pull,
-  cleanup, tidy and the input reset. Create the install, then set its `status` to `active`. Groups listed under `skipGroups` (today Drakn Bound and Elder Dragons) have no generated workflows yet.
+  (add a `homes` rule with `heroes`, create the install, set it `active`) and be discarded afterwards. Deploy never treats these as duplicates to remove.
+- **Only active workspaces with an install are written to.** A workspace whose status is `planned`, or whose install folder does not exist, is skipped with a message by deploy, pull
+  and the input reset. Create the install, then set its `status` to `active`. Groups listed under `skipGroups` (today Drakn Bound and Elder Dragons) have no generated workflows yet.
 - **Hand-made items are mastered in the workspace.** Anything under a `zz_` folder (`zz_Curated`, `zz_Test`, `zz_Shots`) or named `zz_Curated_...` / `test_...` is never replaced, moved or removed by `deploy` (even with
-  `--overwrite`), `cleanup`, `cleanup --orphans`, `tidy` or the input reset. That is what lets you refine a prompt directly in ComfyUI, fix the art JSON afterwards and redeploy without
+  `--overwrite`) or the input reset. That is what lets you refine a prompt directly in ComfyUI, fix the art JSON afterwards and redeploy without
   losing the hand-tuned version. Bring one into the repo with `pull` (`pull --only shots` for shots); delete one yourself if you want it gone.
-- **`cleanup -w WORKSPACE`** removes the generated workflows that workspace is not home for (a clone's leftovers, or copies you published and are finished with), but only when their home workspace holds an
+- **`deploy --all -w WORKSPACE`** removes the generated workflows that workspace is not home for (a clone's leftovers, or copies you published and are finished with), but only when their home workspace holds an
   identical copy and the repo has the master; moved workflows go to the configured backup storage root and the empty folders are pruned afterwards (never a top-level `zz_` folder, never a folder with any file in it).
   Preview first. `status` shows `published` (a temporary copy of a set whose home is elsewhere) and `unrouted` (the workspace is neither home for it nor accepts it) next to the usual counts.
 
@@ -216,7 +199,7 @@ unchanged until deliberately replaced.
 
 The card folders, the prompts and the ComfyUI output all use these phase folders (`art_layout.phase_path` maps a stage and family to its phase, `parse_dirs` goes back). The SaveImage prefix keeps the prompt's existing folder and workflow name; when a folder contains multiple workflows, one base keeps the folder (the workflow with no words after the siblings' shared start, or else the one named after the folder) and every other workflow gets a flat subsection of all its remaining words (`Variant-3G`, `Ball-Gown`), so each render folder holds one workflow. Numeric `nQ...` aliases are normalized by pattern rather than per-alias lookup. The subsection affects only the output path, not prompt or workflow filenames or workspace placement; new directory components and suffix aliases do not require a generator lookup-table update.
 ComfyUI shows these as folders.
-`tidy` moves loose files into them (and removes folders it empties); curated files go to a `zz_Curated/` folder, test files to `zz_Test/` and shots to `zz_Shots/`, which sort after every stage folder (flat in a single-hero workspace, one folder per hero in a shared one). Staged scenes (`Scene_Staged_*`) are built and kept in the repo but only added to a workspace with `deploy --include staged`, so the lists hold the scenes you are working on.
+Deploy moves loose files into them (and removes folders it empties); curated files go to a `zz_Curated/` folder, test files to `zz_Test/` and shots to `zz_Shots/`, which sort after every stage folder (flat in a single-hero workspace, one folder per hero in a shared one). Staged scenes (`Scene_Staged_*`) are built and kept in the repo but only added to a workspace with `deploy --include staged`, so the lists hold the scenes you are working on.
 
 #### Updating existing motion installations
 
@@ -235,11 +218,9 @@ preview first, then repeat without `--dry-run` only when the changes are wanted:
 cmd /c bin\deploy.cmd --group sovereign-females --stage motion --mode patch --workspace-backups --dry-run
 ```
 
-For each group, separately preview for example
-`cmd /c bin\tidy.cmd all --stage motion --group sovereign-females`. After
-reviewing the targets, add `--apply` to move that group's generated workflows
-to their new folders. Filtered tidy leaves empty folders alone and refuses
-destination collisions; it does not patch the workflows' output prefixes.
+The same deploy moves that group's generated workflows to their new
+folders; a filtered deploy removes only folders it empties and reports
+destination duplicates instead of overwriting them.
 Reload the workflow list.
 Manual `zz_` work, existing images and frozen receipts are not migrated.
 Planned or unavailable workspaces are skipped and need the same steps when
@@ -300,7 +281,7 @@ Retire the temporary `Alpha_2_Bare_Skin` shots once `Alpha_2_Bare_Figure` is tun
 `Angel Primes` input folder, already padded to the standard size; change a name with `inputs set Seraphine --photo <file>`. The male angels have no Barefoot or Heels step, so their `apose`
 role points at the Alpha 2 Bare image and their golden image is the Bare. The ten women's photos are the `various_image_...` files you chose in ComfyUI, pulled into `photos`.
 Angelica and Angelo follow the same Phase 1 and Phase 2 as every other angel (Alpha 1 Prime, 2 Bare, 3 Footwear and the 2b experiments for her; Prime and Bare for him; heads, views, body views and hair for both);
-their old single `X_Pose` workflow was retired (its photo went into `photos`, and the file is in `workflows/_archive/legacy-x-pose/`). The workspace is `active`; a clone of another install is cleaned with `cleanup -w "Angel Primes"` (preview first).
+their old single `X_Pose` workflow was retired (its photo went into `photos`, and the file is in `workflows/_archive/legacy-x-pose/`). The workspace is `active`; a clone of another install is cleaned with `deploy --all -w "Angel Primes"` (preview first).
 
 **Alpha test sets.** Generic Female's configured home is Sovereign Females;
 Male remains in Angel Primes. Their repository prompt paths still live under
@@ -404,7 +385,7 @@ Every command takes `--class studio|scene` (all studio stages, or just scenes), 
 python tools/workflows/comfy_workflows.py deploy --hero Drakness --class scene --mode new --dry-run
 # put a temporary copy of her videos where promotional media is kept, then remove it when done
 python tools/workflows/comfy_workflows.py deploy --hero Drakness --stage video -w "Sovereign Territories" --dry-run
-python tools/workflows/comfy_workflows.py cleanup -w "Sovereign Territories"
+python tools/workflows/comfy_workflows.py deploy --all -w "Sovereign Territories" --dry-run
 ```
 
 ## The loop
@@ -413,7 +394,7 @@ python tools/workflows/comfy_workflows.py cleanup -w "Sovereign Territories"
 2. Run and refine there. Change the input image, seed or prompts as needed. Save a render-specific tuning under `zz_Shots/` or a hand-written one under `zz_Curated/`; both are guarded.
 3. `bin\pull.cmd HERO` keeps what you made or edited in ComfyUI: new workflows become curated, edits to curated ones and shots are captured in the repo. Fix the art JSON, regenerate and redeploy: generated workflows follow
    the new prompts, and the hand-made ones stay as they are.
-4. Need the set somewhere else for a while (reels, feeds, a scene next to the art)? `publish HERO "Workspace"` puts a copy there if that workspace accepts it; `cleanup "Workspace"` removes it when you are done.
+4. Need the set somewhere else for a while (reels, feeds, a scene next to the art)? `publish HERO "Workspace"` puts a copy there if that workspace accepts it; `deploy.cmd --all -w "Workspace"` removes it when you are done.
 
 If a destination workspace is not active or its install does not exist, the workflow is left where it is (skipped, with a message).
 
@@ -427,8 +408,7 @@ bin\refresh-firered.cmd Draknora scene       the same for FireRed (local test wo
 bin\animate.cmd Drakness                     video prompts + MiniMax workflows + deploy to the home workspace
 bin\deploy.cmd HERO [STAGE]              deploy to the hero's home workspace(s)
 bin\deploy.cmd HERO [STAGE] -w "Workspace"  a temporary copy in a workspace that accepts the set
-bin\cleanup.cmd "Workspace" [--apply]        remove what that workspace is not home for (preview unless --apply)
-bin\setup-workspace.cmd "Workspace" [--apply]   deploy its sets, tidy, cleanup and status in one go
+bin\deploy.cmd --all -w "Workspace"       the whole workspace: its sets, templates, curated, shots; leftovers removed
 bin\fork.cmd | pull.cmd | deploy.cmd --include curated   hand-curated workflows
 bin\status.cmd | workspaces.cmd | inputs.cmd
 bin\prompts.cmd | videoprompts.cmd | validate.cmd | check.cmd | audit.cmd | extract-literals.cmd
@@ -442,7 +422,7 @@ Add `--dry-run` as the last argument to preview. The tool behind them is `tools/
 - **Deploy keeps your tuning.** An existing workflow only gets its positive prompt, negative prompt and filename prefix
   updated; input image, seed and toggles stay. `--overwrite` replaces the whole file. A `legacy` workspace (Drakness, which
   still holds hand-made experiments) always gets whole-file replacement. Hand-made `zz_` items are never touched either way.
-- **Workspace backups:** deploy updates and workspace cleanup use
+- **Workspace backups:** deploy updates and removals use
   `storageRoots.backup` beneath the configured Production photo-library root
   (currently `_backup`), with receipts, unless deploy explicitly selects
   `--workspace-backups`. With that option, deploy saves only files it updates
@@ -456,9 +436,8 @@ Add `--dry-run` as the last argument to preview. The tool behind them is `tools/
   After an authorized apply that updates files, verify its printed run ID with
   `bin\workspace-backup-check.cmd "Workspace" RUN`. The check is read-only;
   it verifies receipt paths and backup hashes, not a restore or visual result.
-  This option covers deploy only: cleanup still moves eligible workflows to
-  the Production backup root and removes empty directories. Preview and
-  review exact changes before applying; publication authorization does not
+  Without the option, deploy updates and removals go to the Production
+  backup root. Preview and review exact changes before applying; publication authorization does not
   itself authorize writes to the Production photo library.
 - **Input images:** new workflows read the A-pose the hero's other workflows already use (`inputs`). Pin one in
   `workspaces.json` under `inputs` once you choose a golden pose.
@@ -466,7 +445,7 @@ Add `--dry-run` as the last argument to preview. The tool behind them is `tools/
   them (`templates` and `engines` in `workspaces.json`), so tune one there, `pull --only templates` it back, and every new workflow follows.
 - **`X_*` files are never mirrored** (`exclude` in `workspaces.json`, plus `.gitignore`).
 - `pull -w <Workspace>` brings workflows that only exist in a workspace into the repo; it is off for `legacy` workspaces.
-- **A new install is a clone, so clean it:** cloning a workspace copies everything it holds. Add its `homes` rule, set it `active`, deploy its set, then `cleanup -w "<Workspace>"` (preview, then `--apply`).
+- **A new install is a clone, so clean it:** cloning a workspace copies everything it holds. Add its `homes` rule, set it `active`, then `deploy --all -w "<Workspace>"` (preview with `--dry-run` first).
 - **Studio backdrop is light grey (Oct 26, 2026).** Generated prompts take it from `backgrounds/studio/grey-even`. Hand-made items
   (`zz_Shots`, curated, captured shots, `prompts/_edit`) are never regenerated; the one-time cream-to-grey swap in them is done
   (its `backdrop` tool was retired December 7, 2026), so edit any remaining hand-made wording by hand.

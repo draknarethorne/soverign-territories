@@ -4,7 +4,10 @@ set "HERE=%~dp0"
 if "%~1"=="" (
   echo Usage: deploy HERO [STAGE] [options]    e.g. deploy Draknara scene --dry-run
   echo        deploy [options]                 e.g. deploy --group sovereign-females --stage motion --mode patch --dry-run
+  echo        deploy --all -w "WS" [--dry-run] whole workspace: home sets, templates, curated, shots; removes non-home copies
   echo Copies workflows from the repo to their home workspace^(s^); an existing workflow only gets its prompt values updated.
+  echo Within its filters it also moves misplaced workflows to their standard folder and backs up, then removes,
+  echo   generated-named workflows no source defines any more ^(never root-level or zz_ files^).
   echo Options pass through: --group G, -w "WS" ^(a workspace that accepts the set^), --include curated^|shots, --templates,
   echo   --mode new^|patch, --match TEXT, --workspace-backups, --dry-run ^(preview^).
   call "%HERE%_end.cmd" 1

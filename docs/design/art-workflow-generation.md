@@ -268,7 +268,7 @@ sources. Existing rendered images and videos are not moved or deleted.
 | Repo workflows | Engine/group/hero files are flat and indexed by name. | Retain flat storage and stable names for art and animation, with collision-safe indexing. |
 | Output prefixes | Art and animation derive logical output paths through different code; animation may infer a video family from its referenced art output. | Apply one shared prefix/subsection rule to both; preview differences and preserve existing rendered outputs. |
 | Workspace routing | `homes` already selects groups and optional heroes, exclusions or stage classes; `accepts` supports copies on request. It is not a per-workflow list. | Select source subtrees per workspace; discover all eligible workflows under them without per-workflow workspace configuration. Review on-request copies and existing exceptions before retiring routes. |
-| Workspace folder | New deploys and `tidy` derive it from image prefix; existing deploys patch in place, and single-hero and stage-first layouts can differ. | Done December 7: source folders only, never a render subsection (rule 6, two separate paths). Existing files are still patched in place until `tidy` moves them. |
+| Workspace folder | New deploys and `tidy` derive it from image prefix; existing deploys patch in place, and single-hero and stage-first layouts can differ. | Done December 7: source folders only, never a render subsection (rule 6, two separate paths). Existing files are patched in place and, since R2, deploy moves a misplaced one to its source folder. |
 | Automation | Separate prompt, Qwen, FireRed and video launchers; prompt generation in some previews writes. | One coordinated, genuinely read-only preview and repeat-safe apply; an enabled watcher or equivalent trigger supplies no-command operation and catches up after downtime. |
 | Reconciliation | Status compares by filename and selected graph values; name absence is not proof of ownership. Backup receipts are not an inventory of deployments. | Record successfully deployed ownership, compare every physical copy and show placements, collisions, edits and unresolved stale candidates. Reconcile proven managed predecessors; do not infer ownership of unknown files. |
 
@@ -562,7 +562,7 @@ that claims both are synchronized. A portable workspace copy must preserve
 its metadata or undergo explicit re-adoption.
 
 Before enabling ownership-based reconciliation, inventory the existing
-deploy, tidy, cleanup, input/reset and other workspace writers. Integrate
+deploy (which absorbed tidy and cleanup in R2), input/reset and other workspace writers. Integrate
 each applicable writer with the same lock/journal/inventory, or make it
 explicitly refuse managed targets; otherwise a legacy command could bypass
 the new ownership and recovery guarantees. External editor changes remain
@@ -621,7 +621,7 @@ controls have different jobs and are not per-workflow placement mappings.
 
 | Candidate | Expected benefit and boundary |
 | --- | --- |
-| Use the source record for normal deployment and tidy placement | Done December 7: deploy and tidy place by source folders through `source_of`; only the render prefix and render lookup read the Save node. |
+| Use the source record for normal deployment and placement | Done December 7: deploy places (and, since R2, reconciles misplaced and stale files) by source folders through `source_of`; only the render prefix and render lookup read the Save node. |
 | Replace filename-only indexes with collision-aware records | One derived index can serve generation, status and reconciliation; it must retain every physical copy and all engine/flow/workspace variants. It cannot replace ownership evidence. |
 | Coordinate generation/deployment through one interface | Removes repeated operator sequencing for an enabled scope; underlying prompt, engine, video, graph-patch and route steps still exist and can be reused. Do not claim a watcher eliminates them. |
 | Replace workspace home/layout special cases with source-subtree selection and one common path | Removes the need to configure individual workflow choices or maintain a separate single-hero placement convention. Existing homes already select groups/heroes; trace stage rules, exclusions and on-request copies before claiming their routing code or configuration can be removed. Per-workspace ownership, recovery and availability records remain necessary. |

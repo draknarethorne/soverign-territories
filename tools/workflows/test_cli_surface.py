@@ -77,7 +77,7 @@ class PreviewByDefaultTests(unittest.TestCase):
             self.assertIn("(dry run)", result.stdout)
             self.assertFalse((w.tmp / "installs" / "Sovereign Females" / ".sovereign").exists())
 
-    def test_tidy_launcher_applies_scoped_motion_move(self):
+    def test_deploy_launcher_moves_a_misplaced_workflow(self):
         with World() as w:
             ws = w.tmp / "installs" / "Sovereign Females" / SUBPATH
             name = "Female_Qwen_Motion_Hand_On_Hip_Power.json"
@@ -88,8 +88,8 @@ class PreviewByDefaultTests(unittest.TestCase):
             env = os.environ.copy()
             env["SOVEREIGN_TERRITORIES_INSTALLS_ROOT"] = str(w.tmp / "installs")
             result = subprocess.run(
-                ["cmd", "/c", "bin\\tidy.cmd", "Sovereign Females", "--stage", "motion",
-                 "--group", "sovereign-females", "--apply"],
+                ["cmd", "/c", "bin\\deploy.cmd", "--group", "sovereign-females", "--stage", "motion",
+                 "--match", "Hand_On_Hip_Power", "--mode", "new"],
                 cwd=cw.ROOT, env=env, capture_output=True, text=True,
             )
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

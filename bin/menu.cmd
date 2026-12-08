@@ -5,11 +5,10 @@ echo.
 echo  Sovereign Territories
 echo   1  Refresh a hero (prompts, workflows, deploy to her home workspace)
 echo   2  Refresh a whole set (angel-primes, sovereign-dawn ...)
-echo   3  Set up a workspace (deploy its sets, tidy, cleanup, status)
+echo   3  Reconcile a whole workspace (its sets, templates, curated, shots; removes leftovers)
 echo   SG Preview generic Female/Male scaffolding (no writes)
 echo   SE Preview Edit recipe scaffolding (no writes)
 echo   4  Publish a temporary copy to another workspace
-echo   5  Clean up a workspace
 echo   6  Status
 echo   7  Workspaces
 echo   8  Preview tests for changed work (HEAD; bin\validate.cmd --changed HEAD --check executes)
@@ -83,7 +82,6 @@ if /i "%CH%"=="V" goto artistgallery
 if "%CH%"=="2" goto group
 if "%CH%"=="3" goto setup
 if "%CH%"=="4" goto publish
-if "%CH%"=="5" goto cleanup
 if "%CH%"=="6" call "%~dp0status.cmd" & pause & goto menu
 if "%CH%"=="7" call "%~dp0workspaces.cmd" & pause & goto menu
 if "%CH%"=="8" call "%~dp0validate.cmd" --changed HEAD --dry-run & pause & goto menu
@@ -331,9 +329,9 @@ set "WS="
 set "APPLY="
 set /p "WS=Workspace (for example Angel Primes): "
 set /p "APPLY=Apply (n = preview only)? (y/n): "
-set "FLAG="
-if /i "%APPLY%"=="y" set "FLAG=--apply"
-call "%~dp0setup-workspace.cmd" "%WS%" %FLAG%
+set "FLAG=--dry-run"
+if /i "%APPLY%"=="y" set "FLAG="
+call "%~dp0deploy.cmd" --all -w "%WS%" %FLAG%
 pause
 goto menu
 :publish
@@ -346,16 +344,6 @@ set /p "DRY=Dry run first? (y/n): "
 set "FLAG="
 if /i "%DRY%"=="y" set "FLAG=--dry-run"
 call "%~dp0deploy.cmd" "%HERO%" -w "%WS%" %FLAG%
-pause
-goto menu
-:cleanup
-set "WS="
-set "APPLY="
-set /p "WS=Workspace to clean up (for example Angel Primes): "
-set /p "APPLY=Apply (n = preview only)? (y/n): "
-set "FLAG="
-if /i "%APPLY%"=="y" set "FLAG=--apply"
-call "%~dp0cleanup.cmd" "%WS%" %FLAG%
 pause
 goto menu
 :leancontinue
