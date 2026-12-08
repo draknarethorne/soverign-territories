@@ -1,7 +1,7 @@
 # Revisiting the likeness process: identity, references and bounded experiments
 
 **Dec 2 precedence:** the
-[five-step delivery plan](2026-12-02-likeness-delivery.md) owns the current
+[likeness delivery plan](2026-12-02-likeness-delivery.md) owns the current
 work order; the [design](../design/likeness-processing.md) describes the
 target flow and the
 [processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
@@ -278,7 +278,7 @@ quietly making every one a prerequisite for the bounded rebase repair.
 
 **Historical Nov 13/15 sequence (superseded Dec 2):** RA2j repair, a
 re-audit against Q&A1-40/A01-A17, simplification and a cached review under
-RA2l were the proposed order at that time. The five-step delivery plan now
+RA2l were the proposed order at that time. The likeness delivery plan now
 owns current sequencing and the spine owns task execution; do not treat the
 old RA2j/RA2l route or proposed starting-backbone value as current work or
 policy. Earlier RA3-RA7 outputs remain bounded evidence, not proof of a
@@ -286,7 +286,7 @@ complete rebase. Secondary-cue evidence, numerical acceptance and Sandbox
 installation remain separately gated where the current plan requires them.
 
 **Resume gate:** start with the
-[five-step delivery plan](2026-12-02-likeness-delivery.md) and current spine.
+[likeness delivery plan](2026-12-02-likeness-delivery.md) and current spine.
 The [numbered delivery map](likeness_process/README.md) and phase02 retain
 supporting history and technical contracts; their older sequencing does not
 override current owners. Use the relevant phase evidence to trace incomplete

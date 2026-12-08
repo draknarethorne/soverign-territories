@@ -18,7 +18,7 @@ transfer nor a successful artifact check is human quality acceptance.
 
 The [reset spine](2026-11-05-priority-reset.md#execution-spine) remains the
 only active queue. The current likeness delivery order is the
-[five-step plan](2026-12-02-likeness-delivery.md); the
+[likeness delivery plan]($12026-12-02-likeness-delivery.md); the
 [likeness design](../design/likeness-processing.md) describes its target, and
 the [processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
 owns selected behavior. This holding plan preserves intake evidence and
@@ -28,7 +28,7 @@ second execution queue or permission to run an old intake/rebase.
 The Dec 2 contract selects a **nonmoving audit after grouping** for normal
 daily intake and rebase, superseding older automatic-settlement instructions.
 A separately invoked movement-capable maintenance tool is only a possibility,
-not selected work or authorization. The current five-step delivery and
+not selected work or authorization. The current likeness delivery milestones and
 contract also supersede older likeness/rebase sequencing below. Preparation
 evidence and genuinely independent intake work remain here only as deferred
 scope; resolve any conflict in favor of the current contract. Production

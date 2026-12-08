@@ -7,7 +7,7 @@ do not reactivate this entire historical checklist.
 
 **Dec 2 precedence:** The [processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
 owns selected likeness rules, the [design](../design/likeness-processing.md)
-explains the target, and the [five-step delivery plan](2026-12-02-likeness-delivery.md)
+explains the target, and the [likeness delivery plan](2026-12-02-likeness-delivery.md)
 orders existing owners. Daily intake and rebase share one decision engine;
 their starting populations differ, and the follow-up audit does not move
 photos. The target is not yet implemented or accepted. Earlier instructions,

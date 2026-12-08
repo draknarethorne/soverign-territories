@@ -4,7 +4,7 @@
 not another active queue)
 
 **Dec 2 precedence:** start at the
-[five-step delivery plan](2026-12-02-likeness-delivery.md) and
+[likeness delivery plan](2026-12-02-likeness-delivery.md) and
 [likeness design](../design/likeness-processing.md); the
 [processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
 owns selected rules. Earlier universe sequences, numeric gates, singleton
@@ -482,7 +482,7 @@ selected target, not a claim that the current preview implements it.
 ### Dec 2 single path to delivery
 
 **Current delivery sequence:** use the
-[five-step likeness delivery plan](2026-12-02-likeness-delivery.md), beginning
+[likeness delivery plan](2026-12-02-likeness-delivery.md), beginning
 with the [likeness design](../design/likeness-processing.md). The four-point
 sequence below is retained as the
 earlier outline and evidence context, not a second plan or instruction to

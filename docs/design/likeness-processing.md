@@ -232,7 +232,9 @@ minimum, and a rival audit view for protected imports.
 Each row is a concern to re-align with the future state. Evidence lives in
 the linked run documents; decisions and task status live in the
 [priority-reset plan](../plans/2026-11-05-priority-reset.md). "Next" is a
-proposal until the user selects it.
+proposal until the user selects it. The
+[likeness milestones](../plans/2026-12-02-likeness-delivery.md#concern-and-task-map)
+assign each concern to L1-L5 or another plan.
 
 | # | Concern | Evidence | Next | Status |
 | --- | --- | --- | --- | --- |

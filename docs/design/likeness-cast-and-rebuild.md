@@ -162,11 +162,10 @@ the next one starts.
 
 ### Known gotchas
 
-- **Haniah vs Haniya:**
-  - The sources use `x_haniah.txt`.
-  - The art kit is `angel-primes/haniya.json`.
-  - Production's folder is `Angels\Haniah`, with photos prefixed `haniya_`.
-  Slice 1 would stop on it; the user picks the spelling.
+- **Haniya (resolved Dec 8):** the user corrected the source markers to
+  `x_haniya.txt` in all three `B:\Most Wanted Backups` sets (Kylie Voss),
+  matching `angel-primes/haniya.json`. Production's `Angels\Haniah`
+  folder is reference only and is not migrated.
 - **The organized sources reassign characters compared with Production.**
   This is intended (for example, Draknoxa is now Zara Lane), and with no
   migration planned it needs no special handling.

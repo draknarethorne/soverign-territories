@@ -34,9 +34,11 @@ in the [workflow plan](plans/2026-12-03-source-driven-art-pipeline.md#december-6
 target, reached by incrementally simplifying the existing path; the
 [current state](design/likeness-processing.md) records today's flow and the
 fresh 248-photo timing baseline. The Dec 2
-[delivery plan](plans/2026-12-02-likeness-delivery.md)'s new-tool approach
-is withdrawn and awaits rewrite. Durable automatic protection is not yet in
-the routine path. Human identity and crop acceptance and Production remain
+[delivery plan](plans/2026-12-02-likeness-delivery.md) was rewritten Dec 8
+as likeness milestones L1-L5 (trusted rebase correct, clean-out, cast, daily
+intake, rebuild root), each closed by a fresh Universe run and a step-back.
+Trusted-folder protection works within a run; saving it in the catalogue
+(C6) is L1. Human identity and crop acceptance and Production remain
 separate gates.
 
 **Dec4 workflow source refresh and video cleanup:** the WFP0 source/policy

@@ -2,13 +2,19 @@
 
 **Status:** active (execution spine: FAST likeness, LEAN/FULL acceptance, then character art)
 
-**Queue focus:** IU19, RA2d, RA2j, IU16, IU10, IU14, IU12, T29, T30, RA2o, IU15
+**Dec 8 reading rule for likeness work:** use only the
+[current sources](2026-12-02-likeness-delivery.md#current-sources-and-retired-concepts)
+listed in the likeness milestones plan. Likeness instructions, milestones and
+task details in this spine dated before Dec 6 are historical evidence, not
+instructions; do not reintroduce the retired concepts listed there.
+
+**Queue focus:** IU16, IU19, IU12, IU14, RA2o
 
 **Dec 2 precedence for this entire spine:** The
 [processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
 owns selected likeness rules, the [design](../design/likeness-processing.md)
 explains the target and open decisions, and the
-[five-step delivery plan](2026-12-02-likeness-delivery.md) orders existing
+[likeness delivery plan](2026-12-02-likeness-delivery.md) orders existing
 owners' work. Dated instructions, milestones, task details and run permissions
 below are historical where they conflict: do not resume an old release,
 settlement, replay, threshold experiment or singleton-identity route as
@@ -19,8 +25,16 @@ not yet implemented or accepted. Earlier evidence, raw sources, open task
 owners, independent work and human/Production gates remain intact; this
 notice does not activate holding tasks or authorize a run.
 
-**Dec 2 delivery path:** Start likeness work at the
-[five-step delivery plan](2026-12-02-likeness-delivery.md): freeze the
+**Dec 8 delivery path (supersedes the Dec 2 path below):** likeness work
+follows the [likeness milestones L1-L5](2026-12-02-likeness-delivery.md#milestones),
+which together make up spine milestone M1: L1 trusted rebase correct, L2
+clean-out, L3 cast, L4 daily intake, L5 rebuild root. Each ends with a fresh
+Universe run and a step-back review; new ideas go to that plan's parking
+list. Queue focus is L1 (IU16, IU19, IU12, IU14) plus RA2o. The source is
+[Dec 8 step-back and milestone path](#dec-8-harbor-step-back-and-milestone-path-verbatim).
+
+**Historical Dec 2 delivery path (withdrawn Dec 4):** Start likeness work at the
+[likeness delivery plan](2026-12-02-likeness-delivery.md): freeze the
 small design, build the new isolated `likeness-pipeline` shared engine,
 connect its intake/rebase modes, prove the complete contract, and
 deliver/inspect Sandbox. Its naming and cutover are a target design, not
@@ -1129,7 +1143,7 @@ unresolved human identity acceptance remains open.
   not held-out accuracy. Keep secondary-cue cost/availability and unresolved
   lookalikes visible; do not assume face-only summaries will suffice.
   **Dec 2 precedence:** use the
-  [five-step delivery plan](2026-12-02-likeness-delivery.md) and
+  [likeness delivery plan](2026-12-02-likeness-delivery.md) and
   [design](../design/likeness-processing.md). The dated red-release and
   multi-round implementation instructions below are historical evidence
   where they conflict with the selected protection and nonmoving-audit
@@ -1255,8 +1269,8 @@ unresolved human identity acceptance remains open.
   accuracy or integration approval; next is evaluation/rule disposition
   and lifecycle acceptance, not another confirmation packet for these splits.
 - [ ] **P1 ai** RA2o Reconciling plans, feedback and navigation with the
-  five-step delivery and current design, preserving unfinished independent
-  work, historical evidence and explicit task owners.
+  likeness milestones and current design at each step-back, preserving
+  unfinished independent work, historical evidence and explicit task owners.
   **Historical Nov21 scope:** reconcile the affected protection and
   release guidance with the then-scoped
   [red-member direction](_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning);
@@ -1330,8 +1344,8 @@ unresolved human identity acceptance remains open.
   Production writes require separate authorization. The Most Wanted
   settlement code/config/docs and its 229-test verification are historical;
   the later audit-only target supersedes automatic settlement movement.
-  Complete the shared-engine and Sandbox acceptance path in the
-  [delivery plan](2026-12-02-likeness-delivery.md), not an old-policy run.
+  Complete the trusted-folder work in likeness milestones L1 and L4 of the
+  [delivery plan](2026-12-02-likeness-delivery.md#milestones), not an old-policy run.
   Acceptance includes the Dec 7 daily-intake equivalence test in the
   [future state](../design/likeness-processing-future-state.md#order-of-work-trusted-named-folders-first).
 - [ ] **P1 ai** IU12 Taking `Various/<Name>` photos as native named rebase
@@ -1348,6 +1362,18 @@ unresolved human identity acceptance remains open.
   (coordinated with Beacon; workflow selection follows the [source-driven plan's WFP4/WFP5](2026-12-03-source-driven-art-pipeline.md#ordered-work)) per the [named-core fix contract](2026-11-22-identity-universe-sandbox.md#nov-23-named-core-fix-contract).
 - [ ] **P1 ai** IU16 Retaining user-named identities, valid cores and
   protected members across rebases, with durable identity and source history.
+  **Dec 8:** likeness milestone L1 owns concern C6 (durable protection;
+  needs the user's decision).
+- [ ] **P1 ai** IU22 Re-establishing cast characters from `x_`/`z_` markers
+  in trusted named folders (cast slices 1-3 in
+  [cast markers and rebuild](../design/likeness-cast-and-rebuild.md)) and
+  making Universes test cast (concern C14). Likeness milestone L3; not
+  started before L2 closes.
+- [ ] **P1 either** IU23 Deciding and enabling the from-scratch library
+  rebuild at its new root: confirm the root and categories, guard a run at
+  an empty new root or promote a Universe, using L3's measured time.
+  Likeness milestone L5; Production stays read-only until the user
+  authorizes the rebuild.
 
 IU16's [earlier retention and category-release record](2026-11-22-identity-universe-sandbox.md#nov-24-named-identity-retention-and-gate-round-2-approved)
 remains evidence, not an override of the current protection contract.
@@ -2107,7 +2133,7 @@ Production/shared-workspace publication implied by restart permission.
 
 | Order | Milestone / entry | Exit condition and non-goals |
 | --- | --- | --- |
-| M1 now | Follow the [five-step likeness delivery](2026-12-02-likeness-delivery.md), using the explicit Queue focus above | Complete the shared design, engine, entry-point integration, proof and separately authorized Sandbox inspection; preserve independent acceptance, performance and recovery owners. The old LEAN continuation is evidence, not the current run instruction |
+| M1 now | Follow the [likeness milestones L1-L5](2026-12-02-likeness-delivery.md#milestones), using the explicit Queue focus above | Each likeness milestone ends with its fresh Universe run, run report and step-back review; preserve independent acceptance, performance and recovery owners. The old LEAN continuation and the withdrawn Dec 2 new-tool steps are evidence, not current run instructions |
 | M2 next | Trust Sister/Angel Gallery **and Review**, after M1's correctness/viewer evidence | C7, LY11, N7 and I60 results recorded with user acceptance and explicit unresolved cases; not blanket acceptance of all Models/Various or all recipe experiments |
 | M3 | Select inputs after trusted cast | Review selections, promotions/replacements and source validity; explicitly approve changes. Production comparison PR3 follows, but cutover does not block M4-M6 |
 | M4 | Restore current manual-source fidelity using verified sandbox inputs | Manual P14-P16/P21 and PR4 reconciliation, supported clauses/exclusions and human approval; no assumption an earlier pilot was faithful |
@@ -3943,5 +3969,37 @@ None of this is implemented.
 <!-- markdownlint-disable MD013 -->
 ````text
 One final comment to keep in mind for our work.  From a production standpoint - we are going to rebuild it from scratch and discard everything in production once we get a full re-base working in the universe.  Production is corrupted due to previous issues bugs and complexity, so eventually we will rebuild it entirely.  I'm only keeping it around as a reference until we can get this work completed.  Which is a question about whether or not we can use the existing code outside a universe or not - and ultimately when I rebuild production it's going to land under B:\Sovereign Territories\Females instead of directly into where it is - I think we already had a document on the restructuring - so maybe I have it wrong and we need to double check that.  Ultimately that is my goal for getting this working as a new "rebase from scratch" in the universe, which I would eventually want to either "promote" to Production location or go ahead and re-run it directly in production from scratch (which might be a preference, just so all the paths and information is up to date - as long as it doesn't take days to run).  I will be adding in more Prospects and Potentials - but the focus is on Most Wanted, Sisters and Angels as the key ones.  If this makes sense. Go ahead and push the design after you think about this.
+````
+<!-- markdownlint-enable MD013 -->
+
+## Dec 8 Harbor step-back and milestone path (verbatim)
+
+Coverage: the user selected consolidating the documentation in this chat,
+then handing off L1 to a fresh chat, with the likeness milestones in the
+proposed order (L1 trusted rebase correct, L2 clean-out, L3 cast, L4 daily
+intake, L5 rebuild root). The
+[delivery plan](2026-12-02-likeness-delivery.md#milestones) was rewritten
+around them, with a concern and task map, a parking list and a step-back
+log. Queue focus moved to L1; IU22 (cast) and IU23 (rebuild root) were added.
+The Haniya marker fix is recorded in the
+[cast design](../design/likeness-cast-and-rebuild.md#known-gotchas).
+
+<!-- markdownlint-disable MD013 -->
+````text
+A couple things.  a) I fixed my typo on x_haniya.txt and all should be renamed  b) I've gotten myself into trouble in the past by changing the goals and plans mid-stream during work and wonder if we should stop, do a hand-off with new focus or if context in this chat is important to keep.  c) Switching directions and goals has also gotten me into places where band-aid and patchwork ended up being applied and we lost focus as we switched.  I want to ensure we're stepping back and re-assessing the work and not repeating history once again and end up with a tangled mess.  If that means closing out the work just on the universe and then we deal with production later or we make sure we have completed everything else needed before start on sisters and angels, I just want to ensure we don't leave orphaned decisions or fragments behind.  So let's step back, re-assess and then we can agree on path ahead
+
+[Answer] path=consolidate-then-handoff, order=as-proposed
+````
+<!-- markdownlint-enable MD013 -->
+
+Gut-check follow-up: the user asked that older plans not pollute the new
+work. The milestones plan now lists the
+[current sources and retired concepts](2026-12-02-likeness-delivery.md#current-sources-and-retired-concepts);
+the processing contract has a Dec 8 reading guide; this spine and the family
+naming plan carry Dec 8 notices; L2 includes a full contract reconciliation.
+
+<!-- markdownlint-disable MD013 -->
+````text
+One final gut-check.  I do want to make sure that older docs/plans that might have conflicting information are not polluting our plans - like the priority reset and other older docs.  That is one thing that got us into trouble in the past as well - where we read things that stale and bring that old concept into the new work and then we cause trouble.  So the idea needs to be clear and we do need to ensure that older work "ideas or thoughts" are not being accidentally pulled in.  Once you're sure of that - then I need the docs/handoff document link and the prompt to get started. Then we can commit and push.
 ````
 <!-- markdownlint-enable MD013 -->

@@ -3,7 +3,7 @@
 **Status:** holding (supporting phase contracts, not another execution queue)
 
 **Dec 2 precedence:** the
-[five-step delivery plan](../2026-12-02-likeness-delivery.md) is the current
+[likeness delivery plan](../2026-12-02-likeness-delivery.md) is the current
 likeness execution sequence. These sheets retain earlier evidence and
 untransferred obligations; their historical "next coding slice" and
 delivery order do not override the selected shared-engine path.

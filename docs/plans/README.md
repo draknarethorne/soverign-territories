@@ -59,8 +59,9 @@ An independent project priority needs an explicit scheduling decision.
 For the current likeness work, the
 [likeness future state](../design/likeness-processing-future-state.md) is the
 target; the [current state](../design/likeness-processing.md) records what
-runs today. The [five-step delivery plan](2026-12-02-likeness-delivery.md)'s
-new-tool approach was withdrawn on Dec 4 and awaits rewrite. The processing
+runs today. The [likeness delivery plan](2026-12-02-likeness-delivery.md#milestones)
+orders the work as milestones L1-L5 (rewritten Dec 8; the Dec 2 new-tool
+approach was withdrawn on Dec 4). The processing
 contract owns selected rules. None of these creates a second queue or
 retires untransferred work.
 
@@ -715,9 +716,9 @@ filing does not complete the underlying design and implementation.
 | [2026-11-05-priority-reset.md](2026-11-05-priority-reset.md) | active | Library stream execution spine: M1 LEAN finish line, M2 trusted cast, M3 selections, M4 fidelity, M5 generic workspace, M6 art/video, M7 deliberate backlog selection; explicit source transfers and bounded companion setup |
 | [2026-12-03-source-driven-art-pipeline.md](2026-12-03-source-driven-art-pipeline.md) | active | Workflow stream plan: source-driven prompt/workflow generation and deployment for art and animation (WFP0-WFP7), on-demand rendering (WFP8) and hero inputs (WFI1); transfer ledger for the Dec 3 consolidation |
 | [2026-12-07-comfyui-execution.md](2026-12-07-comfyui-execution.md) | holding | Analysis-only lessons from the retired execution code and principles for a separate execution layer; EX1 (was WFP8) waits for source-driven WFP7 and the user's execution contract |
-| [2026-12-02-likeness-delivery.md](2026-12-02-likeness-delivery.md) | supporting | Earlier five-step likeness path; new-tool approach withdrawn Dec 4, awaiting rewrite for incremental simplification; uses existing spine owners and canonical rules, with no second likeness queue |
+| [2026-12-02-likeness-delivery.md](2026-12-02-likeness-delivery.md) | supporting | Likeness milestones L1-L5 within spine M1 (rewritten Dec 8): concern and task map, parking list and step-back log; uses existing spine owners and canonical rules, with no second likeness queue |
 | [2026-11-09-likeness-process-reassessment.md](2026-11-09-likeness-process-reassessment.md) | holding | Historical Q&A, evidence and secondary-cue obligations; [phase sheets](likeness_process/README.md) are not current delivery order. RA2d owns current rule evidence; independently gated experiments remain open |
-| [2026-11-22-identity-universe-sandbox.md](2026-11-22-identity-universe-sandbox.md) | holding | Historical universe evidence, exact feedback and open deferred experiments; IU3–IU5 are holding, while the five-step delivery uses current spine owners. Production remains separate |
+| [2026-11-22-identity-universe-sandbox.md](2026-11-22-identity-universe-sandbox.md) | holding | Historical universe evidence, exact feedback and open deferred experiments; IU3–IU5 are holding, while the likeness milestones use current spine owners. Production remains separate |
 | [2026-10-12-artists-reset-and-auto-crop.md](2026-10-12-artists-reset-and-auto-crop.md) | holding | Resume Artist-specific review with intake I74 or explicit request; no new reset |
 | [2026-10-12-roadmap-and-mvp-data.md](2026-10-12-roadmap-and-mvp-data.md) | holding | Explicitly select the independent Darkness/Light data or game-design track after this milestone |
 | [2026-10-12-tooling-debt.md](2026-10-12-tooling-debt.md) | holding | Resume selected tooling slice or demonstrated blocker; day-close automation/non-art audit remain separate |

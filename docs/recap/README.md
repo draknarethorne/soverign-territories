@@ -7,9 +7,10 @@ and preserves chronological access to manually archived records.
 
 ## Pinned and current
 
-**Dec 2 precedence:** resume likeness work at the
-[five-step delivery plan](../plans/2026-12-02-likeness-delivery.md) and
-[design](../design/likeness-processing.md). Earlier pins below preserve
+**Dec 8 precedence:** resume likeness work at the
+[likeness milestones](../plans/2026-12-02-likeness-delivery.md#milestones),
+the [current state](../design/likeness-processing.md) and the latest
+[handoff](../handoffs/README.md). Earlier pins below preserve
 receipts and other-machine state, not instructions to restart an old
 settlement or gate experiment.
 

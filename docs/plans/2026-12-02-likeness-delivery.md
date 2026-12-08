@@ -1,159 +1,145 @@
-# Likeness delivery: one simple path
+# Likeness delivery: milestones
 
-**Status:** supporting delivery plan; implementation and acceptance are open.
-**Dec 4:** its new-tool approach (steps 2-3 and the cutover below) is
-withdrawn; the work now follows the
-[future state](../design/likeness-processing-future-state.md#direction-simplify-the-existing-path)
-by incrementally simplifying the existing path. This plan awaits rewrite.
-The [execution spine](2026-11-05-priority-reset.md#execution-spine) remains
-the only active queue. This document orders the selected likeness work; it
-does not create new task IDs, independently activate holding work, authorize
-Production, or claim that the new engine already exists.
+**Status:** supporting delivery plan. Rewritten Dec 8 from the withdrawn
+Dec 2 five-step new-tool plan (preserved in Git history at `0cafba38d`).
+The work incrementally simplifies the existing SIMPLE path, following the
+[future state](../design/likeness-processing-future-state.md#direction-simplify-the-existing-path).
+The [execution spine](2026-11-05-priority-reset.md) remains the only active
+queue and owns the task IDs. This plan sets their order and the exit for
+each milestone. The [current state](../design/likeness-processing.md#areas-of-concern)
+owns the concern list (C1-C20; these are separate from the spine's
+older C-numbered tasks), and the
+[processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
+owns the selected rules. Nothing here authorizes Production writes.
 
 ## Finish line
 
-Daily intake and rebase use one shared decision engine. They differ in the
-photos they start with, not the matching and trusted-folder rules. Trusted
-names, existing cores and protected photos stay; qualified arrivals can
-grow protected identities. Category colors are the score gates. Grouping
-finishes with a visible, nonmoving audit. The
-[processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
-owns the selected rules and their exact exceptions; the
-[likeness design](../design/likeness-processing.md) explains the complete
-flow and its unresolved decisions.
+A from-scratch Universe rebase of Most Wanted, Angels and Sisters puts every
+photo and generated file in the right place, protects trusted named folders
+and cast characters, and runs in a practical time. Daily intake of a trusted
+folder into a finished library gives the same result as a single rebase of
+the combined sources. Then the user decides how to rebuild the library at
+its new root; see [cast markers and rebuild](../design/likeness-cast-and-rebuild.md).
 
-Deliver the complete flow in Sandbox, with durable protection, understandable
-Review reasons, conserved original photos, working Gallery/Overview/Review,
-and user identity and crop review. A passing fixture, preview or apply is not
-the same as installed verification or human acceptance.
+## How we work
 
-## Five steps
+- **One milestone at a time.** Each milestone ends with a fresh Universe run
+  on its stated inputs, a short run report under
+  [likeness runs](../analysis/likeness-runs/README.md), and a step-back
+  review of the current state against the future state before the next
+  milestone starts.
+- **No mid-milestone goal changes.** New ideas and findings go to the
+  [parking list](#parking-list) with the user's words preserved in the spine.
+  The user and assistant review the parking list at each step-back.
+- **Small slices.** Every code change is a bounded slice with focused
+  tests and `bin\check.cmd`; nothing big-bang. Retire excess loops and
+  features rather than adding exceptions around them.
+- **No orphans.** Every open concern, task and decision has a milestone,
+  a parking entry or a recorded closure in the tables below.
 
-### 1. Freeze the focused design
+## Current sources and retired concepts
 
-**Owners:** RA2d, IU10, IU19/IU12; RA2o for documentation.
+Older documents contain ideas that were tried and dropped. Reading them as
+instructions has repeatedly pulled retired concepts back into new work.
+Use only these sources, in this order:
 
-- Complete the [likeness design](../design/likeness-processing.md): the full
-  flow, inputs, outputs, color/gate table, protection, voting, Review and
-  audit. Link it from the canonical contract rather than maintaining
-  competing rule copies.
-- Use its named new `likeness-pipeline` tool and package, typed decision
-  boundary, dependency audit and explicit cutover; do not design a wrapper
-  around either old orchestrator. Names and interfaces are proposed, not
-  yet runnable; freeze unresolved behavior before implementation.
-- Resolve reference reliability, category boundaries, rival comparison and
-  Review eligibility using existing evidence and bounded tests. Purple is
-  strictly below 0.05; the other proposed ranges in the
-  [discussion draft](../art/trusted-identity-grouping-reassessment.md#dec-2-category-color-proposal)
-  are not calibrated or approved. Include the selected local unresolved
-  hold/recovery and purple retry; check that each exception is necessary
-  rather than silently adding more.
-- Disposition the preserved request for trusted appearance groups and
-  their representation, plus family/surname interaction, without assuming
-  nested photo folders or adding new naming thresholds. Coordinate existing
-  naming and viewer owners; preserve one authoritative original.
-- Document representative decisions and expected outcomes for trusted
-  photos, loose arrivals, a stronger rival, a missing reference, manual
-  protection and rebase. Preserve source, workflow and rejection decisions.
+1. The user's latest words, preserved verbatim at the end of the
+   [spine](2026-11-05-priority-reset.md) from Dec 6 onward.
+2. This plan.
+3. The [current state](../design/likeness-processing.md): what the code
+   does today and what is implemented.
+4. The [processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)'s
+   precedence bullets from Dec 1 onward, read with its Dec 8 reading guide.
+5. The [future state](../design/likeness-processing-future-state.md) and
+   [cast markers and rebuild](../design/likeness-cast-and-rebuild.md), for
+   direction.
 
-**Exit:** one coherent, testable design and explicit remaining evidence or
-decision gates. An unresolved score is not a fabricated color or a reason
-to block unrelated trusted folders.
+Everything else, including older spine sections, holding plans, phase
+sheets, run reports and archives, is historical evidence. Read it only to
+answer a specific question; on any conflict the sources above win.
 
-### 2. Build the shared decision engine
+Do not reintroduce these retired or replaced concepts:
 
-**Owners:** IU19/IU12, with the selected likeness slice of E4 and RA2j.
+| Concept | Status |
+| --- | --- |
+| A new `likeness-pipeline` tool with a big-bang cutover (Dec 2 five steps) | Withdrawn Dec 4 |
+| Withdraw-and-reassess, joint restoration, final rejected recheck | Removed Dec 7 (C1) |
+| Post-settle trusted reassessment, settled-core recovery re-plan, cast recovery recheck, red check | Removed Dec 7 (C2) |
+| Re-scoring a trusted photo after its first-pass score | Removed Dec 7 (C2) |
+| Deep joint regrouping diagnostic, `--skip-joint-diagnostic` | Removed Dec 7 (C3) |
+| Close-rival Review path | Removed Dec 7 (C5) |
+| Experiments package: shadow, trial, reformation, realignment, packets, clean-rebase `--regroup`/`--directed` | Removed Dec 7 (C17) |
+| Family surnames, automatic look-alike association, appearance groups | Selected for retirement Dec 7 (C8, L2); still in code, do not extend |
+| Category re-plan loop | To become one relabel in L2 (C4); do not extend |
+| Old whole-library clean-rebase engine, cast-only seeding, reset from a source snapshot, `rebase-flow`/`lean-continue` recipes | Retire in L5 (C16); not used for new work |
+| Automatic settlement moves as the target | Replaced Dec 2 by a nonmoving audit; settlement code stays only until the untrusted-photo plan |
+| Daily intake re-processing existing members' outliers | Replaced Dec 2: daily intake does not sweep existing members |
+| Scoped red/orange release overrides, Nov 21 cleanup runs | Historical evidence only |
+| Migrating or renaming Production's character-named photos | Dropped Dec 8: Production is reference only and will be rebuilt |
 
-- Build the new `tools\art\likeness_pipeline\` package and its single shared
-  decision engine, not another round of exceptions inside old orchestration.
-  Reuse or extract individually audited infrastructure only when its
-  transitive imports and behavior preserve the design; no legacy decision
-  engine, callback or fallback is allowed on the new normal path.
-- Cover the complete decision lifecycle: assess trusted inputs, record
-  protection and voting independently, match eligible candidates, place or
-  hold with reasons, and produce audit flags without audit moves. Preserve
-  durable IDs, original bytes, provenance and explicit human decisions.
-- Inventory direct and indirect legacy callers, tests, viewers, receipt/hash
-  dependencies and recovery paths using the design's disposition matrix.
-  Define boundary tests and identify any still-needed maintenance separately;
-  do not remove source-integrity, transaction or recovery safeguards.
+## Milestones
 
-**Exit:** the new engine implements the complete selected contract with
-focused and dependency-boundary tests; no partial engine is presented as
-the finished flow. Supporting preparation and publication are reused only
-where audited, not preserved or rewritten for their own sake.
+These likeness milestones L1-L5 make up spine milestone M1.
 
-### 3. Connect intake and rebase
+| Milestone | Scope | Owners | Exit |
+| --- | --- | --- | --- |
+| **L1 Trusted rebase correct** | C6 durable protection (needs the user's decision); C7 remainder: one reference set for scoring and placement, and whether a trusted hold or rival should still block publication; trusted photos from a folder too small to form an identity (Katia: one landed in another identity's Gallery); empty `Various\<Name>` folders left after placement | IU16, IU19, IU12, IU14 | Fresh Most Wanted Universe from `B:\Sovereign Territories Intake\Most Wanted 2026-12-08`: protection survives in the catalogue, no trusted photo enters another identity's Gallery without a recorded rule, no empty leftovers, checks pass |
+| **L2 Clean-out** | C4 category re-plan loop to one relabel; C8 family surnames, appearance groups and their viewers (move rival and conflict evidence onto the photo record first) and automatic group merging; C18 keep `lean` only; C19 routine defaults and the release options moved out; C20 unused policy keys; leftovers from C17; reconcile the [processing contract](../art/likeness-processing-contract.md) to current rules, marking retired sections | RA2j, RA2o | Same L1 inputs give the same placements with a shorter command and less code; the run report compares them |
+| **L3 Cast** | [Cast slices 1-3](../design/likeness-cast-and-rebuild.md): read `x_`/`z_` markers and stop on duplicates, place `Angels\|Sisters\<Character>` and record the character, person-prefixed photo names; C14 Universes test cast | IU22 | From-scratch Universe of Most Wanted, Angels and Sisters with correct cast folders and names; full-size timing recorded |
+| **L4 Daily intake** | C13 trace daily intake and converge on one shared scoring engine; the Angels equivalence test in the [future state](../design/likeness-processing-future-state.md#order-of-work-trusted-named-folders-first) | IU19, IU12 | Daily intake into the finished L3-style library equals the single-rebase result |
+| **L5 Rebuild root** | Confirm the target root and categories; allow a from-scratch run at an empty new root behind a guard, or promote a Universe; C16 retire the old whole-library engine; C10 duplicated apply work if timing needs it | IU23, RA2j, T29, T30 | The user decides rebuild in place or promote, with measured time |
 
-**Owners:** IU19/IU12, IU16 and RA2j; IU14 for Review/rival cases.
+After L5, or when the user chooses: the untrusted-photo flow
+(`Various/gallery` arrivals and unprotected photos, settlement, nonmoving
+audit, grouping thresholds C9) becomes its own plan and handoff. Selecting
+workflow photos by image id (cast slice 4, IU15) waits for coordination with
+Beacon.
 
-- Make the new tool's intake and rebase modes call the same decisions.
-  Daily intake does not sweep existing members; rebase retains cores and
-  protected photos and returns eligible unprotected non-core members to
-  matching. Do not route either mode through a legacy entry point.
-- Preserve the scoped trusted-purple retry and the selected local unresolved
-  recovery; do not retry all Review holds. Honor explicit protection,
-  rejections, workflow selections and identity bindings in both paths.
-- Bind preview to apply and integrate audited transaction, recovery and
-  viewer contracts. Prove the normal path cannot directly or indirectly
-  execute legacy routing or settlement. Test conservation and migration of
-  IDs, originals, protections, rejections, selections and historical state.
+## Concern and task map
 
-**Exit:** parity and failure-path tests exercise both real entry points,
-including protected destinations, protected sources, missing evidence, rival
-ambiguity, retry scope and no audit moves. Keep FULL/LEAN recovery guarantees
-distinct from any explicitly disposable reset-only Sandbox mode.
+| Item | Disposition |
+| --- | --- |
+| C1, C2, C3, C5, C17 | Done (Dec 7); C17 leftovers in L2 |
+| C6, C7 | L1 |
+| C4, C8, C18, C19, C20 | L2 |
+| C14 | L3 |
+| C13 | L4 |
+| C10, C16 | L5 |
+| C9 | Untrusted-photo plan, with IU10 |
+| C11 | Ongoing: add timers when a slice touches a phase |
+| C12 | Split into C16-C20 |
+| C15 | Ongoing: extract when a slice touches `_plan_once` or `normal_rebase.py` |
+| IU16, IU19, IU12, IU14 | L1 (IU19 and IU12 continue in L4) |
+| RA2j | L2 and L5 |
+| RA2o | Each step-back: keep plans, design and indexes aligned |
+| IU22 (new) | L3 cast markers |
+| IU23 (new) | L5 rebuild root |
+| T29, T30 | L5, only if the full-size timing needs them |
+| RA2d, IU10 | Untrusted-photo plan |
+| IU15 | After cast, coordinated with Beacon |
+| IU3, IU4, IU5, IU11, IU18, IU20, IU21 | Holding in the [Universe plan](2026-11-22-identity-universe-sandbox.md); reconsider at a step-back, not activated |
+| RA2b, RA2c, RA2l, RA2m | Holding; earlier-path evidence and human gates. Reconsider after L3 |
+| Spine task C7 (user acceptance of Sister/Angel Gallery and Review; not concern C7) | Spine milestone M2, after L3 |
 
-### 4. Prove the complete contract
+## Parking list
 
-**Owners:** RA2d, IU19/IU12, IU14 and RA2j; E4 for legacy decisions.
+Ideas and findings raised during a milestone. Each is reviewed at the next
+step-back and then assigned, dropped or kept here.
 
-- Test scores just below, at and above each selected color boundary, including
-  0.05; candidate-independent references and duplicates; qualified and
-  nonvoting orange; trusted-photo protection and protected-identity growth.
-- Exercise wrong-person and pose variants, close and stronger rivals,
-  unscored/local holds, scoped retries and repeat behavior. Verify that audit
-  can flag protected conflicts without moving photos or changing locks/votes.
-- Use leakage-safe evidence and agreed recovery, false-merge, contamination
-  and churn bounds under RA2d. Compare earlier results as evidence, not as
-  identity truth or an obligation to reproduce legacy placements.
+| Raised | Item | Note |
+| --- | --- | --- |
+| Dec 8 | Skip generating many head/chest versions for low-scoring photos | Review photos are already full-only (Dec 8 layout A); Gallery photos still get all three |
+| Dec 8 | Evidence storage about 8.5 GB per Universe run | Matters for promotion and disk space |
+| Dec 8 | More Prospects and Potentials sources | After L3 |
 
-**Exit:** focused and integrated tests pass, decisions are traceable, and
-remaining unmeasured or human-only outcomes are explicit. Do not tune a
-new exception to make a single fixture or run look better.
+## Step-back log
 
-### 5. Deliver and inspect Sandbox
-
-**Owners:** IU19/IU12 and RA2j for the run; RA2d and the user for identity
-and crop review; RA2o for documentation and retirement.
-
-- Bind the completed implementation, policy, inputs and profile to a new
-  plan. Reuse the preserved same-Universe preparation only if its source
-  and recipe bindings still match; a new independent Universe must not
-  inherit metadata from earlier attempts. Use the supported preview/apply
-  and check path within the separately authorized Sandbox scope.
-- Verify installed checks, unique photo IDs and original hashes; inspect the
-  actual Gallery, Overview and Review with loaded thumbnails and reasons.
-  Record run/profile/code/policy IDs, failures and limitations; the user
-  separately reviews identity and crop quality.
-- Complete the design's caller-by-caller cutover: after verified acceptance
-  and applicable authorization, retire old normal launchers and decision
-  routes, update help/menu/runbooks, and preserve or migrate old receipt
-  checks, recovery, independent utilities and evidence first. Remove obsolete
-  code only after its remaining consumers and hash bindings are resolved.
-  Assess movement-capable settlement separately; normal processing remains
-  audit-only.
-
-**Exit:** installed and browser evidence is verified, human review and
-remaining exceptions are recorded, and superseded routes cannot silently
-reappear. Production publication, destructive cleanup and commit/push
-remain separate permissions.
+| Date | Milestone | Result | Decision |
+| --- | --- | --- | --- |
+| Dec 8 | Before L1 | Protection, C1-C3, C5, C17, rival-review placement and layout A done and run-verified (`mw-20261208-01`); cast and rebuild designed only | Likeness milestones L1-L5 in this order (inside spine milestone M1); consolidate here, then hand off L1 |
 
 ## Staying on track
 
-- Start at step 1; steps 2-5 are one delivery, not permission to stop after
-  a partial implementation. Existing spine task IDs stay open until their
-  own exact exits are met.
 - One canonical rule and one shared implementation for each decision. A
   new case first gets a failing example and an explicit disposition; do not
   add a new gate, numeric threshold, retry or parallel engine just to make
@@ -163,9 +149,11 @@ remain separate permissions.
 - Review current other-machine work and dirty changes before editing shared
   files; preserve existing receipts, source photos and concurrent edits.
   A stopped preview is not an accepted result.
-- Do not create another active queue. The spine retains executable owners;
-  this plan supplies their order and acceptance, the design explains the
-  system, and the processing contract owns selected rules.
+- Do not create another active queue. The spine holds the task IDs and
+  Queue focus; this plan supplies their order and exits; the design explains
+  the system; the processing contract owns selected rules.
+- No Production writes, source pruning, or weakening of the publication
+  block or the rejection, cast, core and photo-protection safeguards.
 
 ## Older documents and retirement
 
@@ -196,16 +184,9 @@ completion.
 
 ### New tool and cutover coverage
 
-The user's requests below were covered by the tool boundary and cutover
-design, withdrawn on Dec 4 (preserved in Git history of
-`docs/design/likeness-processing.md`):
-IU19/IU12 and the likeness slice of E4 build the new named tool and shared
-engine in steps 2-3; RA2j owns transactions, recovery and old-route cutover;
-RA2d/IU14 own decision and acceptance evidence; RA2o owns documentation and
-retirement reconciliation in step 5. The matrix explicitly distinguishes
-replaced decisions from audited support, unrelated utilities, historical
-receipts and possible separate maintenance. None of these tasks is complete
-merely because this design is written.
+Withdrawn Dec 4. The earlier coverage of the user's new-tool requests is in
+Git history at `0cafba38d`; its owners are now mapped in the
+[concern and task map](#concern-and-task-map).
 
 ### Dec 2 cleanup progress and remaining scope
 

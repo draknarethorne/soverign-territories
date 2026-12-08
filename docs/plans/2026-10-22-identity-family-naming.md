@@ -10,6 +10,12 @@ with that flow. Naming provenance, corrections, collision handling and family
 work remain open under their existing owners; no name or policy is changed
 by this notice.
 
+**Dec 8:** family surname naming, automatic look-alike association and
+appearance groups were selected for retirement on Dec 7 (concern C8,
+[likeness milestone L2](2026-12-02-likeness-delivery.md#milestones)). Do not
+start or extend family work from this plan; recorded names and history are
+preserved.
+
 ## Milestone transfer record
 
 Nov 5 16:45: N16 and N7 execution moves with the same IDs to the

@@ -6,29 +6,15 @@
 
 ## Open work, by priority
 
-### Either of us (3)
+### For the assistant, when you say go (6)
 
 **P1 (blocks other work, or cheap and valuable)**
 
-- [ ] RA2d Establish leakage-safe evaluation groups and agree numeric recovery/false-merge/reference-contamination/churn bounds before choosing or enabling a new member rule. Owns this evaluation/acceptance portion transferred from ... ([priority reset](plans/2026-11-05-priority-reset.md))
-- [ ] IU10 Reviewing grouping rules from universe evidence, using delegated recommendations within the selected design and retaining user-only decisions and acceptance gates. ([priority reset](plans/2026-11-05-priority-reset.md))
-
-**P2 (normal)**
-
-- [ ] IU15 Designing a Sandbox-local workflow selection store (coordinated with Beacon; workflow selection follows the [source-driven plan's WFP4/WFP5](2026-12-03-source-driven-art-pipeline.md#ordered-work)) per the [named-core fix ... ([priority reset](plans/2026-11-05-priority-reset.md))
-
-### For the assistant, when you say go (9)
-
-**P1 (blocks other work, or cheap and valuable)**
-
+- [ ] IU16 Retaining user-named identities, valid cores and protected members across rebases, with durable identity and source history. **Dec 8:** likeness milestone L1 owns concern C6 (durable protection; needs the user's decision). ([priority reset](plans/2026-11-05-priority-reset.md))
 - [ ] IU19 Building and verifying selected incremental trusted named-folder recovery and confirming ordinary `Various/gallery` routing, per the [full ... ([priority reset](plans/2026-11-05-priority-reset.md))
-- [ ] RA2j Restoring the normal FULL/LEAN/FAST intake flow and separating exclusive experimental execution. **Dec 2 precedence:** the shared intake/rebase engine, durable trusted protection and nonmoving audit replace the older ... ([priority reset](plans/2026-11-05-priority-reset.md))
-- [ ] IU16 Retaining user-named identities, valid cores and protected members across rebases, with durable identity and source history. ([priority reset](plans/2026-11-05-priority-reset.md))
-- [ ] IU14 Verifying eligible stronger-rival placement and Review outcomes during initial matching, and nonmoving audit flags afterward. A raw higher score alone is not permission to move a protected photo. ([priority reset](plans/2026-11-05-priority-reset.md))
 - [ ] IU12 Taking `Various/<Name>` photos as native named rebase inputs without a separate seed step, using the shared decision engine and preserving trusted names, protection and source history. ([priority reset](plans/2026-11-05-priority-reset.md))
-- [ ] T29 Freeze same-machine representative generation/no-op, warm/cache phase baselines before runtime/path changes, with input/config/ code/resource IDs, timings, read/byte counts and output contracts. **Nov21:** maintain ... ([priority reset](plans/2026-11-05-priority-reset.md))
-- [ ] T30 Remove established repeated work across phase and standalone/continuous boundaries; publish per-hotspot ownership, cost, cache dependencies/invalidation, tests and fixed/deferred/no-gain status. Coordinator decisions, ... ([priority reset](plans/2026-11-05-priority-reset.md))
-- [ ] RA2o Reconciling plans, feedback and navigation with the five-step delivery and current design, preserving unfinished independent work, historical evidence and explicit task owners. **Historical Nov21 scope:** reconcile the ... ([priority reset](plans/2026-11-05-priority-reset.md))
+- [ ] IU14 Verifying eligible stronger-rival placement and Review outcomes during initial matching, and nonmoving audit flags afterward. A raw higher score alone is not permission to move a protected photo. ([priority reset](plans/2026-11-05-priority-reset.md))
+- [ ] RA2o Reconciling plans, feedback and navigation with the likeness milestones and current design at each step-back, preserving unfinished independent work, historical evidence and explicit task owners. **Historical Nov21 ... ([priority reset](plans/2026-11-05-priority-reset.md))
 - [ ] WFP2 Inventory the actual source/output and consumer graph, current nested prompt paths, flat repo graphs, case/name collisions, references, manual exceptions and active engine/home routes. Identify placement-only branches ... ([source driven art pipeline](plans/2026-12-03-source-driven-art-pipeline.md))
 
 <details>
@@ -56,7 +42,7 @@ Open tasks remain in their owning plans; holding is not completion. Use [Now / n
 | [2026-10-28-storage-operations-and-retention.md](plans/2026-10-28-storage-operations-and-retention.md) | holding | 14 |
 | [2026-11-02-library-layout.md](plans/2026-11-02-library-layout.md) | holding | 13 |
 | [2026-11-02-sovereign-spelling-rename.md](plans/2026-11-02-sovereign-spelling-rename.md) | holding | 6 |
-| [2026-11-05-priority-reset.md](plans/2026-11-05-priority-reset.md) | active | 23 |
+| [2026-11-05-priority-reset.md](plans/2026-11-05-priority-reset.md) | active | 31 |
 | [2026-11-09-likeness-process-reassessment.md](plans/2026-11-09-likeness-process-reassessment.md) | holding | 6 |
 | [2026-11-22-identity-universe-sandbox.md](plans/2026-11-22-identity-universe-sandbox.md) | holding | 4 |
 | [2026-12-03-source-driven-art-pipeline.md](plans/2026-12-03-source-driven-art-pipeline.md) | active | 9 |

@@ -3,7 +3,7 @@
 **Status:** holding (spine RA2j repair and RA2l review precede separate RA2m installation gate)
 
 **Dec 2 precedence:** follow the [current design](../../design/likeness-processing.md)
-and [five-step delivery plan](../2026-12-02-likeness-delivery.md) for rebase,
+and [likeness delivery plan](../2026-12-02-likeness-delivery.md) for rebase,
 intake and acceptance. Earlier saved-input, reference-growth and automatic
 refinement sequences below are historical evidence, not a parallel delivery
 order or permission to move protected members or run settlement.

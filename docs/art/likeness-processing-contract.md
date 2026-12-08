@@ -15,6 +15,26 @@ implementation or acceptance claim.
 
 ## Latest precedence and ownership
 
+**Dec 8 reading guide.** Read this contract with the
+[likeness milestones](../plans/2026-12-02-likeness-delivery.md#current-sources-and-retired-concepts),
+which list the retired concepts not to reintroduce.
+
+- **Implementation status:** the [current state](../design/likeness-processing.md)
+  is authoritative. A "not yet implemented" note in a bullet dated before
+  Dec 8 may be out of date. Since then, the Dec 6 initial green, yellow and
+  orange trusted-photo protection works within a run, but is not yet saved
+  in the catalogue (C6, L1). Each trusted photo has one first-pass score of
+  record (Dec 7, C1 and C2). Trusted rival matches wait in Review (Dec 7).
+- **Superseded older sections:** the family surname and look-alike rules in
+  D2, D3 and D6 are selected for retirement (C8). D10, D11, the "Clean
+  sandbox rebase" mode row and the
+  [Sandbox rebase operating model](#sandbox-rebase-operating-model) describe
+  the old whole-library engine (C16). The "Incremental maintenance" row's
+  reprocessing of existing outliers is replaced by the Dec 2 rule that daily
+  intake does not sweep existing members. Bullets dated Dec 1 onward and
+  later decisions win on any conflict.
+- A full reconciliation of this contract is part of likeness milestone L2.
+
 - Dec 6 clarifies **one category-aware color/gate model for placement**,
   not new per-case routing rules. Do not automatically send an initial
   red-but-not-purple trusted photo to Review because it is red. Its named
