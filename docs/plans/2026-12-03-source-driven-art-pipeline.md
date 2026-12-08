@@ -634,9 +634,11 @@ the `inputs` and `denoise` commands/launchers and `sync-inputs`/
 `backdrop`, `migrate_hairstyle_component.py` and `patch_hero_negatives.py`.
 Implementation guards: generation and deploy must keep preserving existing
 in-workflow input picks; `tools/art/library_sync.py:70` calls
-`sync_inputs` and needs a library-plan disposition before that module goes;
-G8 must confirm which `inputs`/`inputRoles`/`denoise`/`photos` config keys
-only these commands read before removing any key. User direction: re-check
+`sync_inputs` and needs a library-plan disposition before that module goes.
+Slice 4d removes the per-hero generated-image map and `inputRoles`, retaining
+the photo library's `photos` map and the explicit brand collage assignment;
+retiring the remaining input commands is a separate G4 implementation step.
+User direction: re-check
 each step against the simplification goals, balance preset launchers
 against remembering arguments, scale back first and add back only when
 needed.
@@ -704,8 +706,9 @@ execution plan. Done in R1f (`stageFolders` and `layouts` branch removed).
 | `stageTemplates` | 1 | Keep until the phase/template contract is implemented. |
 | `sharedOutput`, per-workspace `output` | 16 / workspace | **Move to execution plan** (output roots). |
 | `photos`, `likeness`, `storageRoots` | many | Library plan; out of WFP scope. |
-| `engines`, `templates`, `standardSize`, `denoise`, `inputs`, `paths`, `installsRoot`, `workflowsSubpath`, `workspaces`, `sharedInput` | many | **Keep** (real semantics or roots). |
-| `inputRoles` | 1 | Merge with the role names into one phase-folder -> feeding-stage table per C; pending. |
+| `engines`, `templates`, `standardSize`, `denoise`, `paths`, `installsRoot`, `workflowsSubpath`, `workspaces`, `sharedInput` | many | **Keep** (real semantics or roots). |
+| `inputs` | 1 | Keep only the explicit Sovereign Territories collage assignment; retire generated per-hero image maps in slice 4d. |
+| `inputRoles` | 0 after slice 4d | **Retire**; first-shot photo inputs and downstream placeholders are derived from source folders and names. |
 | `referenceWorkspace` | 2 | **Retired** in C1 (Dec 8); preserve the `Reference/` path exclusion globally rather than tying it to a workspace name. |
 
 The December 8 C decision supersedes the earlier preliminary dispositions
@@ -776,15 +779,24 @@ and deploy previews replace diff review; the December 8 repo letter-case
 test is retired with the tracking (the `write_wf`/deploy case handling
 stays).
 
-**C. Config mappings become naming rules (decided, all accepted).** About
-210 per-hero/per-file entries in `workspaces.json` become one naming rule
-and two small semantic tables:
+**C. Config mappings become naming rules (selected, updated at implementation).**
+Per-hero generated-image entries and the source-folder role map are removed;
+the only explicit image assignment retained in `inputs` is the
+Sovereign Territories collage.
 
-- `inputs` (192 entries): 191 already equal `<Hero>_Qwen_<Stage>_00000.png`;
-  replace the map with that rule and rename the one exception
-  (`Female_Qwen_Alpha_1_Prime_00020_.png`) to fit.
-- `inputRoles` (12) plus the six role names: merge into one table, phase
-  folder -> feeding stage, keyed by source phase names.
+- Original photos remain in the photo library's `photos` map.
+- The default for folder-defined first shots remains the original photo:
+  `1_Alpha/1_Prime` and `1_Alpha/2_Bare/base|neutral`.
+- Every other image workflow uses one per-hero placeholder: the
+  `Alpha_2_Bare` placeholder if a source for that phase exists, otherwise
+  `Alpha_1_Prime`. `_00001_` marks the placeholder; it does not assert that a
+  real image exists or infer image lineage.
+- Remove the 191 generated-image entries and the exceptional
+  `Female_Qwen_Alpha_1_Prime_00020_.png` value; no workflow or source file is
+  renamed by this config change.
+- Retire all 12 `inputRoles` entries rather than merging their old role names
+  into a new mapping. Actual downstream image choices remain manual and
+  belong to the separate runner/GUI design.
 - `stageEngines`: merge into `engines.*.phases`, using derived workflow-stage
   IDs rather than source-folder names; implemented in slice 4c.
 - Retire `homes.excludeHeroes` (Angel Primes has no Female/Male sources),
@@ -798,15 +810,17 @@ and two small semantic tables:
   `stageTemplates` and roots; `photos`, `likeness`, `storageRoots` and
   workspace `output` stay with the library and execution plans.
 
-**D. Input picks by file name (decided).** None of the 191 pattern-named
-`<Hero>_Qwen_<Stage>_00000.png` picks exists on disk yet (choosing them is
-WFI1); only each hero's original photo is a real choice. A pick becomes
-the image saved under its canonical name, so every workflow that uses it
-follows without edits. `inputs set` keeps only `--photo [--flow]` (the
-photo library owns that map); `--prime/--bare/--apose` are retired. Keep
-`inputs reset` (now rule-based) and `inputs photos`; `sync_inputs` stays
-with the photo library. Per-batch image choice belongs to the runner in
-the execution plan.
+**D. Input defaults and picks (selected).** First-shot behavior stays
+folder-defined and photo-first; ordinary Alpha 2 Bare workflows remain
+downstream, not photo-first. Other image workflows receive the common
+placeholder rule above. Keep the explicit collage input. `inputs set` accepts
+only `--photo [--flow]`; `--prime/--bare/--apose` and other per-stage
+selection flags are retired. `inputs reset` restores the rule-based defaults
+and still stops before overwriting an unrecorded workspace choice unless
+forced; the `photos` action remains with the photo library until its G4
+disposition. `make` and deploy preserve existing LoadImage choices.
+Per-batch/downstream image selection belongs to the runner/GUI design in the
+execution plan.
 
 **E. Command end state (decided).** Daily use is `refresh`, `status` and
 `pull`. `refresh [HERO|GROUP] [--engine qwen|firered|minimax|all]
@@ -871,8 +885,9 @@ files in the repository or installed workspaces), and the
 workspaces so reference jobs are not indexed or patched. Updated the schema,
 workflow index/reconcile paths, guard test and runbook. The 192 role-based
 input filenames were verified: 191 follow the source-derived naming rule;
-Female Prime is the one exception. Remaining C increment: consolidate
-`inputRoles`; text-to-image classification remains for WFP3.
+Female Prime is the one exception. Slice 4d removes those per-hero generated
+image mappings and `inputRoles`; text-to-image classification remains for
+WFP3.
 
 Slice 4b (December 8): retired `skipGroups`; the 80 existing Drakn Bound
 and Elder Dragon prompts now build the 130 eligible workflows (80 Qwen,
@@ -892,6 +907,48 @@ The pre-change and new eligibility sets matched exactly: 8,882 Qwen and
 preview reported 0 created, 1 unrelated Female FireRed update, 11,855
 unchanged and 0 missing; it was not written. All 108 workflow tests and
 `bin\check.cmd` passed.
+
+Slice 4d (input defaults): removed `inputRoles` and generated per-hero image
+maps, retaining the explicit Sovereign Territories collage. First-shot
+workflows still default to the hero photo; all other image workflows use the
+Alpha 2 Bare placeholder when that source phase exists, otherwise Alpha 1
+Prime. `inputs set` now accepts only `--photo [--flow]`; reset keeps its
+manual-choice guard and skips copying synthetic placeholder names. The
+photo-library sync helper also recognizes the new placeholder pattern.
+No generated workflows, ComfyUI workspaces or images were written, deployed
+or rendered.
+
+### Slice 4d closeout
+
+**December 8 decision:** Preserve the original photo for Prime and dedicated Bare
+base/neutral first shots; ordinary Alpha 2 Bare remains a downstream workflow.
+All other image workflows use one per-hero placeholder: Alpha 2 Bare when a
+source exists in that phase, otherwise Alpha 1 Prime. The Sovereign
+Territories collage remains an explicit exception. This removes stage-by-stage
+image configuration without pretending a placeholder is a chosen render.
+
+**Scope:** The `inputs set` interface now configures only the source photo
+(`--photo [--flow]`); existing-workflow image choices remain guarded by
+`inputs reset`. This slice did not retire or extend the remaining input
+management lifecycle; it remains under the approved G4 disposition. No
+execution runner, schema, workspace or rendering changes were included.
+
+**Validation:** With `TEMP`, `TMP` and `TMPDIR` set to ignored repository
+`tmp`, the focused test command passed (128 tests, 115.535 seconds):
+
+```powershell
+$env:TEMP='C:\Soverign-Territories\soverign-territories\tmp'; $env:TMP=$env:TEMP; $env:TMPDIR=$env:TEMP; & 'C:\Python314\python.exe' -m unittest tools.workflows.test_comfy_workflows tools.workflows.test_cli_surface
+```
+
+`cmd /c bin\validate.cmd --scope workflow --dry-run` selected ten modules.
+An earlier workflow-scope check stopped in
+`tools.generators.test_gen_prompt_extends` because three in-progress Female
+footwear source cases lacked `EDIT_NAME`/`LEGS_FEET` values and the
+scaffold-count expectation had changed from three to four. Those source edits
+were preserved; the broader check is not reported as passing.
+
+No prompt/workflow regeneration, workspace deployment, image copy or render
+was performed in this slice.
 
 ### Clean-slate standard clarification (December 6)
 
@@ -919,7 +976,7 @@ now resolves each, with
 | --- | --- |
 | 210 stems not starting with their folder slug | Rename once: 50 Drakn Bound (`zephyr-` -> `zephyr-galeheart-`), 160 Sovereign Dawn cards (`worker-carpenter-card` -> `workers-card-carpenter`); plus `female-alpha-prime` -> `-audition` (reference prompt collision). Done December 6 as 235 renames; see step 2a. |
 | Names dropping phase numbers break predicates | Keep the numbered sub-phase in names (`Angelica_Alpha_1_Prime`); 3,570 art names unchanged, zero collisions across 8,916 art and 956 animation sources. |
-| Name-predicate semantics | First shot, FireRed face lock and input role come from source folders; 42 `inputRoleOverrides` become a source `input` field. |
+| Name-predicate semantics | First-shot/photo defaults and FireRed face lock come from source folders; downstream defaults use one source-derived placeholder rule; 42 `inputRoleOverrides` are removed without adding a source `input` field. |
 | Engine availability | Configured per phase (FireRed: `1_Alpha`, `5_Scenes`, `6_Finish` final, `brand`, `card`); no file-existence eligibility, no per-name map. |
 | `output` fields and path references | Remove `output`; `poseSource`/`source.artCard` name a stem and are rewritten with any rename. |
 | Prefix/subsection examples | Literal source path plus retained subsection algorithm; video subsections use the same format. |
@@ -962,9 +1019,10 @@ migration event with legacy compatibility.
    field pre-selects a specific image.
 3. **Concise `workspaces.json`:** per-phase engine availability; delete
    `inputRoleOverrides` and other legacy entries the new rules make unused.
-   Keep `inputRoles` (folder default only), `stageEngines`, `homes` and
-   genuinely used configuration. The December 8 C decision superseded the
-   `stageEngines` retention; see the merged phase allowlists above.
+   Keep genuinely used configuration; remove `inputRoles`, generated
+   per-hero image maps and other legacy entries made unused by the new rules.
+   The December 8 C decision superseded the `stageEngines` retention; see the
+   merged phase allowlists above.
 4. **One naming function:** a single module turns a source path into prompt
    name, workflow name(s), installed path and render prefix; all consumers
    listed in the design use it. Tests use the exact fixtures.
@@ -1531,3 +1589,18 @@ accept=firered_normal, delete_sync, archive_handcrafted, archive_rest, prompts_a
 
 notes=As we do this work, let's make sure we're not getting off track on the goals for the source-driven workflow and pulling in too many other items.  If we need to re-review all items tied to the initial goal, let's make sure we're gotten that done.  We've opened things up a bit with discovery along the way and maybe some work needs to be written to a hand-off and started in another chat as well.  , order=as_proposed, rescope=yes, start=true
 ````
+
+### December 8 input-default review - recorded form answer
+
+The retained session summary records the user's selection as `preserve`; the
+full form turn was not retained verbatim in this context.
+
+```text
+preserve
+```
+
+### December 8 scope and publication clarification - verbatim chat
+
+```text
+You can include my work in the commits and any regeneration and publish we do - it's all part of working things out.  Also, if what we're doing continues to be complex - we can always retire this and deal with it when I figure out a much cleaner and future state for this aspect.  It's somewhat of a side-bar from the source-driven workflow process.  If you have solved it already and it's not a tangled mess, that's fine.  Just trying to let you know I want to try to manage scope creep while still cleaning things up.
+```

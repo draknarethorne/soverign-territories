@@ -1,10 +1,20 @@
 # Project Status
 
-**Updated:** 2026-12-07 · This is the one working document: where the project is, what has
+**Updated:** 2026-12-08 · This is the one working document: where the project is, what has
 been decided, what is open, and what is next. Rules live in the canonical docs listed in
 [README.md](README.md); this file only tracks state and decisions.
 
 ## Current checkpoint
+
+**Dec 8 workflow input defaults (Slice 4d):** first-shot workflows keep the
+original photo; downstream image workflows use one source-derived Alpha 2 Bare
+or Alpha 1 Prime placeholder, with the brand collage preserved. Per-stage
+image maps and `inputRoles` are removed. The focused workflow and CLI tests
+passed (128 tests); the broader workflow selector remains blocked by
+in-progress Female footwear source edits that were preserved. No prompt or
+workflow regeneration, workspace deployment, images or renders were made.
+The `inputs` lifecycle remains within the existing G4 disposition; this slice
+did not expand that side system. See the [Slice 4d closeout](plans/2026-12-03-source-driven-art-pipeline.md#slice-4d-closeout).
 
 **Dec 7 workflow acceptance and workspace reconciliation:** WFP1 remains closed
 by the user's design approval, and WFP0 source-move/placement/prefix behavior

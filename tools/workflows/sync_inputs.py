@@ -22,6 +22,10 @@ import comfy_workflows as cw  # noqa: E402
 IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp"}
 
 
+def is_placeholder(name):
+    return name.endswith("_00000.png") or bool(cw.PLACEHOLDER_WORKFLOW_INPUT.search(name))
+
+
 def referenced(wf):
     names = set()
 
@@ -73,7 +77,7 @@ def main():
         dest = inputs_root / ws
         have = {p.name for p in dest.iterdir()} if dest.is_dir() else set()
         todo = sorted(n for n in need if n not in have and n in index)
-        placeholders = sorted(n for n in need if n not in have and n not in index and n.endswith("_00000.png"))  # "not chosen yet" (see inputs reset): no such file exists
+        placeholders = sorted(n for n in need if n not in have and n not in index and is_placeholder(n))
         missing = sorted(n for n in need if n not in have and n not in index and n not in placeholders)
         print(f"{ws}: loads {len(need)} image(s); {len(need & have)} already in its folder, {len(todo)} to copy, {len(missing)} not found, {len(placeholders)} placeholder name(s) (not chosen yet)")
         for n in missing:

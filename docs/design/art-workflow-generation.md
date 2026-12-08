@@ -152,12 +152,19 @@ and zero duplicate source stems across both trees.
      from today's predicate for 35 sources: 32 `1_Prime\ordered\*-audition`
      and 3 Drakness `PonytailTest`. They become first shots (accepted December 6);
      the preview lists them.
-   - Input image: folder-keyed `inputRoles` only pre-fills the LoadImage
-     default; the user picks the actual image in ComfyUI. Selected December 6:
-     delete the 42 exact-name `inputRoleOverrides` entries (21 sources) and
-     the celestial name test; no source `input` field. The 10 footwear
-     `-prime-input-` sources are renamed to `-prime-` so their names stay
-     unchanged (`Female_Alpha_3_Barefoot_Prime_A`).
+   - Input image: retain the folder-defined first-shot rule: `1_Alpha/1_Prime`
+     and `1_Alpha/2_Bare/base|neutral` start from the original photo. Every
+     other image workflow gets one placeholder per hero, named for the first
+     `2_Bare` source when present and otherwise the first `1_Prime` source;
+     `_00001_` marks a placeholder, not a selected or required file. Keep the
+     explicit Sovereign Territories collage assignment. Actual downstream
+     image choice stays manual; generation and deployment preserve existing
+     workflow choices, and reset remains guarded. No per-stage `inputRoles`
+     or per-hero generated-image map, and no source `input` field. Selected
+     December 6: delete the 42 exact-name `inputRoleOverrides` entries (21
+     sources) and the celestial name test. The 10 footwear `-prime-input-`
+     sources are renamed to `-prime-` so their names stay unchanged
+     (`Female_Alpha_3_Barefoot_Prime_A`).
    - Engine availability uses derived workflow-stage IDs in each engine's
      `phases` list. Qwen is used for its listed stages, excluding `final`;
      MiniMax is used for `7_Video`. FireRed is used for `alpha`, `scene`,
@@ -194,8 +201,10 @@ Sources carry no `output` and animation sources no `source.image`; the
 validator rejects both, and a video prompt always asks for the image to be
 chosen.
 Retaining phase numbers keeps `_Alpha_1_Prime` names stable, but
-`_Alpha_2_BareBase` becomes `_Alpha_2_Bare_Base`. Existing images named in `inputs`/`photos`
-stay valid selections; renders after the cutover use the new names.
+`_Alpha_2_BareBase` becomes `_Alpha_2_Bare_Base`. Original photos and the
+explicit Sovereign Territories collage remain configured inputs; generated
+per-stage image maps are removed. Existing workflow image selections survive
+generation and deployment, while an explicit reset uses the selected defaults.
 
 | Concern | Selected rule |
 | --- | --- |
