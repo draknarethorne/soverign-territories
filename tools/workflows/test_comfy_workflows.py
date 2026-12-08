@@ -80,7 +80,7 @@ class CustomPolicyWorkflowTests(unittest.TestCase):
                  mock.patch("builtins.print"):
                 gp.generate(path)
             positive, negative = cw.split_prompt(write.call_args.args[1])
-        wf = cw.read_wf(root / "workflows/_templates/ST2_Qwen_Edit.json")
+        wf = cw.read_wf(root / "workflows/sovereign-females/Female/Female_Qwen_Edit_Background_Custom.json")
         prefix = cw.get_values(wf)[2]
         cw.patch_wf(wf, positive, negative, prefix)
         actual_positive, actual_negative, actual_prefix = cw.get_values(wf)
@@ -1765,6 +1765,22 @@ class TemplateRangeTests(unittest.TestCase):
                 continue  # These templates select denoise and key details per card.
             if "{{KEY_BLOCK}}" in text and self.high(p.name) >= 0.7 and p.name not in ("pose-female-human.txt", "pose-male-human.txt"):
                 self.assertTrue(self.gp.TEMPLATE_KEY_DEFAULTS.get(p.name), f"{p.name} runs at a high denoise but states no Critical details")
+
+
+class RepoNamingTests(unittest.TestCase):
+    def test_tracked_workflows_use_the_exact_letter_case_of_their_source_name(self):
+        # Windows hides a case-only rename on disk, so read the names git tracks
+        cw.source_of("x")
+        index = cw._SOURCE_INDEX[str(cw.SOURCES)]
+        by_lower = {k.lower(): k for k in index}
+        tracked = subprocess.run(["git", "ls-files", "workflows"], cwd=cw.ROOT, capture_output=True, text=True, check=True).stdout.split()
+        wrong = []
+        for path in tracked:
+            stem = cw.plain_name(pathlib.PurePosixPath(path).name)
+            stem = stem[:-5] if stem.endswith(".json") else stem
+            if stem not in index and stem.lower() in by_lower:
+                wrong.append(f"{path} -> {by_lower[stem.lower()]}")
+        self.assertEqual(wrong[:10], [], f"{len(wrong)} workflows need: git mv OLD NEW")
 
 
 if __name__ == "__main__":

@@ -52,9 +52,8 @@ __pycache__/
 *.pyc
 
 # Local ComfyUI sync state and backups (per machine)
-# Generated workflows are rebuilt from prompts with make; only the _ folders (templates, custom, archives) are tracked
-workflows/*/
-!workflows/_*/
+workflows/.sync/
+workflows/.test/
 
 # Workflows that must never be committed (NSFW experiments and the general ComfyUI workspace)
 workflows/ComfyUI/

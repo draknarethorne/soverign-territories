@@ -83,9 +83,6 @@ class PreviewByDefaultTests(unittest.TestCase):
             name = "Female_Qwen_Motion_Hand_On_Hip_Power.json"
             source = ws / "Female" / "Bench" / "motion" / "standing" / name
             source.parent.mkdir(parents=True)
-            # generated workflows are not tracked, so build this one (a clean clone has none)
-            subprocess.run([sys.executable, "tools/workflows/comfy_workflows.py", "make", "--create", "--group", "sovereign-females",
-                            "--match", "Hand_On_Hip_Power"], cwd=cw.ROOT, check=True, capture_output=True)
             source.write_bytes((cw.ROOT / "workflows" / "sovereign-females" / "Female" / name).read_bytes())
             expected = source.read_bytes()
             env = os.environ.copy()

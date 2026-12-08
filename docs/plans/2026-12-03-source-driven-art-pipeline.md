@@ -276,8 +276,8 @@ benchmark, unattended writer or workspace migration.
     decisions](#december-8-step-back-review) in small, separately tested
     and pushed commits; any workspace write is previewed and approved
     first. Order: (1) housekeeping (`.sync`, docstring, staged wording,
-    `_archive`/`handcrafted`); (2) F untrack generated workflows, with an
-    other-machine `make` note; (3) FireRed into the set folders; (4) C
+    `_archive`/`handcrafted`); (2) F untrack generated workflows (done,
+        then reverted and deferred; see F); (3) FireRed into the set folders; (4) C
     config retirements and naming rules, then D `inputs set` reduction;
     (5) A+B custom class, pull and `zz_` migration; (6) E `status`
     folds, one `prompts`, single `refresh` (R3), `--stage`; (7) R2 step 3
@@ -750,7 +750,12 @@ Selected:
   `zz_Snaps` (16) and lowercase `zz_shots` (38), which are not stored
   today. Preview first; workspace writes need approval.
 
-**F. Generated workflows leave git (decided).** Stop tracking generated
+**F. Generated workflows leave git (deferred December 8).** Slice 2 did
+this (`6717fd692`) and was reverted the same day: untracking makes the
+other machine's pull delete its generated workflows until someone runs
+`make` by hand. The user keeps them in git until a process exists that
+needs no manual step on another machine. The original decision text
+follows for that later revisit. Stop tracking generated
 workflows now (`workflows/<set>/`, about 9,900 files); keep generated
 prompts tracked until WFP7 so wording changes stay reviewable, then ignore
 them too. `_templates`, `_custom`, `prompts/_edit` and `prompts/_reference`
@@ -837,15 +842,6 @@ of any of them in the repo or the workspaces. `.sync` held 19 hand-made
 Enchanted Evening workflows (`20261003-235112-retired-handmade`) found
 nowhere else, including git history; they are rescued byte-identical to
 `workflows/_custom/_archive/retired-handmade/` before `.sync` is deleted.
-
-Slice 2 progress (December 8): `.gitignore` ignores `workflows/*/` except
-the `_` folders, and the six set folders (9,758 files) are removed from
-the index with `git rm -r --cached`; the files stay on disk and history
-keeps the old versions. The repo letter-case test is retired; the two
-tests that read a generated workflow now use the ST2 template or build
-their workflow with `make` first. After pulling this change, the other
-machine runs the rebuild in the [workflow runbook](../../workflows/README.md#generated-workflows-are-not-in-git)
-before its next deploy.
 
 ### Clean-slate standard clarification (December 6)
 
