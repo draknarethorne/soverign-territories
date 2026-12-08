@@ -241,4 +241,4 @@ Check the generated timeline reads in the order you want, that each action ends 
 - [ ] `bin\validate.cmd` passes (it checks every file the card names and every transition).
 - [ ] `bin\videoprompts.cmd` ran and you read the generated prompt.
 - [ ] The image you will animate is in the ComfyUI `input` folder.
-- [ ] Workflows refreshed with `bin\animate.cmd` and committed; generated workflows are tracked in git.
+- [ ] Workflows refreshed with `bin\animate.cmd`; generated workflows are rebuilt locally, not tracked in git.

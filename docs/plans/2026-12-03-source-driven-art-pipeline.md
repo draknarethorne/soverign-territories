@@ -838,6 +838,15 @@ Enchanted Evening workflows (`20261003-235112-retired-handmade`) found
 nowhere else, including git history; they are rescued byte-identical to
 `workflows/_custom/_archive/retired-handmade/` before `.sync` is deleted.
 
+Slice 2 progress (December 8): `.gitignore` ignores `workflows/*/` except
+the `_` folders, and the six set folders (9,758 files) are removed from
+the index with `git rm -r --cached`; the files stay on disk and history
+keeps the old versions. The repo letter-case test is retired; the two
+tests that read a generated workflow now use the ST2 template or build
+their workflow with `make` first. After pulling this change, the other
+machine runs the rebuild in the [workflow runbook](../../workflows/README.md#generated-workflows-are-not-in-git)
+before its next deploy.
+
 ### Clean-slate standard clarification (December 6)
 
 The user accepts additional repository source JSON renames, replacement and

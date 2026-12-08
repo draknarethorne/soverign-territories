@@ -6,13 +6,28 @@ targets tied to sets of cards**: each set has a *home* workspace, and which work
 
 ```text
 workflows/
-  <set>/<Hero>/<Hero>_<Engine>_<Stage>_<Name>.json   generated: Qwen and MiniMax video (tracked in git); set = prompt group
+  <set>/<Hero>/<Hero>_<Engine>_<Stage>_<Name>.json   generated: Qwen and MiniMax video (not in git; rebuild with make --create); set = prompt group
   _templates/                                    the official ST0-ST6 stage templates; new workflows are cloned from them
   _curated/<set>/<Hero>/                         hand-tuned workflows; never regenerated (see Hand-curated workflows)
   .test/firered/<set>/<Hero>/                    generated FireRed test workflows (not in git)
   workspaces.json                                workspaces, homes (which workspace is home for which set), engines, defaults and excludes
   _archive/                                      old layouts and hand-made copies (ignored)
 ```
+
+## Generated workflows are not in git
+
+Since December 8, 2026 the `<set>` folders are ignored (`workflows/*/` in
+`.gitignore`; only the `_` folders are tracked). A fresh clone, or a
+machine that pulled that change, rebuilds them from the prompts before its
+next deploy:
+
+```powershell
+python tools/workflows/comfy_workflows.py make --create --apply
+python tools/workflows/comfy_workflows.py make --engine minimax --create --apply
+```
+
+Review a change with `make --dry-run` and the deploy preview instead of a
+git diff.
 
 ## Quick reference: the commands you will use most
 
@@ -370,7 +385,7 @@ piece (`motion`, `scene`), literal text (a plain string or `beat`), and can carr
 
 ```bash
 python tools/generators/gen_animation.py                                   # cards -> prompts/<group>/<Hero>/7_Video/<family>/
-python tools/workflows/comfy_workflows.py make --engine minimax --create --apply  # prompts -> workflows/<set>/<Hero>/ (ST6 template, tracked in git)
+python tools/workflows/comfy_workflows.py make --engine minimax --create --apply  # prompts -> workflows/<set>/<Hero>/ (ST6 template, not in git)
 python tools/workflows/comfy_workflows.py deploy --hero Drakness --engine minimax --apply
 ```
 
