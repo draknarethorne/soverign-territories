@@ -3743,11 +3743,22 @@ Next in the selected order: C8.
 
 **Dec 7 C2 Gallery surfacing:** the user chose a person flag over a
 report-only or Review-page option and asked for it before C8. Rebase apply
-now writes an optional settleWarning (unId, eason) to each catalogue
-person in settleLostCoreWarnings, replacing the field for all people on
+now writes an optional `settleWarning` (`runId`, `reason`) to each catalogue
+person in `settleLostCoreWarnings`, replacing the field for all people on
 every rebase apply; library intake leaves it alone. The Overview card shows
 a "Core warning" badge whose tooltip holds the reason and run. Schema,
 marking and badge are fixture-tested; not yet seen on a Universe.
+
+**Dec 7 C2 Universe run:** the approved fresh MW Angels Universe
+(`mw-angels-c2-20261207-01`, `fc108470d`) passed preview, apply, installed
+and Gallery checks. Admission fell from 111.9 s to 2.6 s; the first pass
+matched the earlier run on all 907 rows; 0 lost cores, so no person was
+flagged and the badge was not exercised live. One placement changed: a
+Nadia Lora folder photo kept its first-pass rival decision (lead 0.0133 over
+the 0.01 lower-category limit) and went to the Angelica Vale Gallery
+instead of Review. Whether trusted photos should go straight to a rival's
+Gallery on such a small lead is an open protection question. See the
+[run](../analysis/likeness-runs/2026-12-07-mw-angels-c2.md).
 
 <!-- markdownlint-disable MD013 -->
 ````text
