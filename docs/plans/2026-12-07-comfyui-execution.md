@@ -6,7 +6,8 @@
 [source-driven art pipeline](2026-12-03-source-driven-art-pipeline.md).
 That plan generates prompts and workflows and deploys them to workspaces.
 This plan owns running the deployed workflows in ComfyUI and bringing the
-chosen results back. It replaces WFP8 there.
+chosen results back. It replaces WFP8 there. The target shape and open decisions are sketched in
+the [workflow runner design skeleton](../design/comfyui-workflow-runner.md).
 
 ## Why a separate plan
 
@@ -152,7 +153,9 @@ avoids.
 ## Holding item
 
 - [ ] **P2 either** EX1 Design and build on-demand execution (was WFP8).
-  Begin with a user review of the rendering naming and folder contract:
+  Begin with a user review of the
+  [runner design skeleton](../design/comfyui-workflow-runner.md) and the
+  rendering naming and folder contract:
   workflows and outputs follow the shared naming structure under a separate
   top-level rendering folder, instead of photo IDs embedded in names. Then
   build Gallery-selected render jobs on the shared prefix rule and the
@@ -200,3 +203,21 @@ December 7 chat:
 > off into it's own process and not retire directly.  Does that make sense?
 > or am I mis-understanding what some of the remaining pieces are.  We should
 > discuss so I make sure I know what we're doing.
+
+December 8 chat:
+
+> For running the workflows - what is the simplest long term solution?
+> Seems more like having a dynamic generator that can on-the-fly take an
+> image from the library, pick an existing workflow, ensure the "paths" are
+> what we want - which we need to define the structure and directories and
+> names, then request a batch of images.  The entire structure and how
+> things work needs much more details and planning - so we just need to have
+> enough of the raw materials from the pilot work to re-design the entire
+> system and Ideally we have an interactive GUI of our own to use to browse
+> the images, workflows available, even using "female" as the generic
+> pattern for non-characters, etc... there's a lot that the GUI should be
+> able to do to make things easier - but the underlying cli and commands
+> are the backbone.  Just expand on that vision, and we need to write up a
+> docs/design for the new workflow runner later - if you want to skeleton a
+> design doc with information now, that's also fine whatever makes the most
+> sense to write it up before we get back to what we have next in our plan.
