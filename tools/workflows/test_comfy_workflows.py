@@ -571,6 +571,11 @@ class FlowTests(unittest.TestCase):
     def world(self):
         return source_world(self, ["set-a/alice/1_Alpha/1_Prime/alice-alpha-prime.json", "set-a/alice/1_Alpha/2_Bare/alice-alpha-bare.json"])
 
+    def test_planned_groups_are_included_in_the_source_index(self):
+        source_world(self, ["drakn-bound/corin-tidewalker/1_Alpha/1_Prime/corin-tidewalker-alpha-prime.json"])
+        items = cw.prompt_index(cw.load_cfg())
+        self.assertEqual([(item["group"], item["hero"]) for item in items], [("drakn-bound", "CorinTidewalker")])
+
     def test_flow_workflows_sit_beside_the_normal_ones_and_only_for_heroes_with_a_flow_image(self):
         self.world()
         self.assertEqual(cw.flow_suffix("alternate"), "Alternate")

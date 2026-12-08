@@ -1091,7 +1091,7 @@ def prompt_index(cfg, engine="qwen"):
     """One item per workflow an engine builds: every source whose generated prompt exists, named and placed by source_naming."""
     out = []
     for name, path in sorted(source_prompts().items(), key=lambda kv: kv[1].as_posix()):
-        if name.group in cfg.get("skipGroups", []) or not path.is_file():
+        if not path.is_file():
             continue
         dirs = list(name.dirs)
         stagedir, family = art_layout.parse_dirs(dirs)

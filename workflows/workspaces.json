@@ -175,7 +175,6 @@
     "minimax": {"templates": {"reel": "workflows/_templates/ST6_MiniMax_Reel.json", "match": "workflows/_templates/ST6_MiniMax_Match.json"}, "format": "reel", "turbo": true}
   },
   "textGroups": {"sovereign-territories": ["key-art", "plate", "title", "logo", "icon"], "sovereign-dawn": ["card"]},
-  "skipGroups": ["elder-dragons", "drakn-bound"],
   "likeness": {
     "anchors": {"Angelica": ["7508202904299473073", "7513772657979194544", "7513772789697085962"]},
     "keepPhoto": ["Drakness", "Angelica", "Drakneta"]

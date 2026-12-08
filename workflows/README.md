@@ -112,7 +112,7 @@ There is no catch-all workspace and no fallback: a set with no home stops the co
 | `Sovereign Territories` | the art and brand set (`sovereign-territories`: title, logo, icons, key art, plates) and the `ST?_` stage templates | **any set**: promotional videos for reels and feeds, a scene kept next to the art, media for posts |
 | `Angel Primes` | the angel test bed (`angel-primes`); it never produces final artwork | |
 | `Sovereign Females` | the generic Female set for prospect and potential image preparation | |
-| `Drakn Bound`, `Elder Dragons` | their own sets; `planned`, so skipped by every command until the install exists and the status is `active` | |
+| `Drakn Bound`, `Elder Dragons` | their own sets; generated in the repo, but `planned` workspaces are skipped by deploy, pull and input reset until the install exists and the status is `active` | |
 
 Home rules match on `groups` and/or `heroes`; `{hero}` stands for the hero's
 name. A top-level `Reference/` folder is excluded from workflow indexing in
@@ -126,7 +126,7 @@ stages of that class (the class of each stage folder is defined in `data/art/_sc
   work through issues with `zz_Shots`, `zz_Curated` or test items in her own workspace without polluting Drakn Sisters. Any other sister can get a temporary workspace the same way
   (add a `homes` rule with `heroes`, create the install, set it `active`) and be discarded afterwards. Deploy never treats these as duplicates to remove.
 - **Only active workspaces with an install are written to.** A workspace whose status is `planned`, or whose install folder does not exist, is skipped with a message by deploy, pull
-  and the input reset. Create the install, then set its `status` to `active`. Groups listed under `skipGroups` (today Drakn Bound and Elder Dragons) have no generated workflows yet.
+  and the input reset. Create the install, then set its `status` to `active`.
 - **Hand-made items are mastered in the workspace.** Anything under a `zz_` folder (`zz_Curated`, `zz_Test`, `zz_Shots`) or named `zz_Curated_...` / `test_...` is never replaced, moved or removed by `deploy` (even with
   `--overwrite`) or the input reset. That is what lets you refine a prompt directly in ComfyUI, fix the art JSON afterwards and redeploy without
   losing the hand-tuned version. Bring one into the repo with `pull` (`pull --only shots` for shots); delete one yourself if you want it gone.

@@ -700,7 +700,7 @@ execution plan. Done in R1f (`stageFolders` and `layouts` branch removed).
 | `exclude`, `homes.excludeHeroes` | 1-3 each | **Retired** in C1 (Dec 8): no `X_` files in repo/installed workspaces and no Female/Male Angel Primes sources. |
 | `stageEngines` | 1 | Merge into `engines.*.phases` per C; pending. |
 | `textGroups` | 1 | Move text-to-image classification into sources in WFP3. |
-| `skipGroups` | 1 | Retire per C; generate all source groups, deploy only to installed workspaces. |
+| `skipGroups` | 1 | **Retired** in C2 (Dec 8); all source groups generate, while deploy skips planned/uninstalled workspaces. |
 | `stageTemplates` | 1 | Keep until the phase/template contract is implemented. |
 | `sharedOutput`, per-workspace `output` | 16 / workspace | **Move to execution plan** (output roots). |
 | `photos`, `likeness`, `storageRoots` | many | Library plan; out of WFP scope. |
@@ -789,7 +789,7 @@ and two small semantic tables:
 - Retire `homes.excludeHeroes` (Angel Primes has no Female/Male sources),
   `exclude: X_*.json` (no `X_` files remain) and `skipGroups` (generate
   everything; deploy only where a workspace is installed). `homes.excludeHeroes`
-  and `exclude` are retired in C1; `skipGroups` remains for its own increment.
+  and `exclude` are retired in C1; `skipGroups` is retired in C2.
 - `referenceWorkspace`: retired in C1 after the workspace-name dependency was
   removed; the top-level `Reference/` path remains excluded in every workspace.
 - `textGroups`: move text-to-image into the sources in WFP3.
@@ -874,6 +874,15 @@ Female Prime is the one exception. Next C increments: replace `skipGroups`
 (80 existing source prompts will newly be eligible for generation), merge
 `stageEngines` with engine phases, and consolidate `inputRoles`; text-to-image
 classification remains for WFP3.
+
+Slice 4b (December 8): retired `skipGroups`; the 80 existing Drakn Bound
+and Elder Dragon prompts now build the 130 eligible workflows (80 Qwen,
+50 FireRed) in the tracked set folders. Both planned groups remain skipped
+by deployment because their workspaces are not active/installed. Targeted
+`make --create --dry-run` previews were clean before creation. The unfiltered
+preview also reports one unrelated update to
+`sovereign-females/Female/Female_FireRed_Alpha_1_Prime.json`; it was not
+written or included in this increment.
 
 ### Clean-slate standard clarification (December 6)
 
