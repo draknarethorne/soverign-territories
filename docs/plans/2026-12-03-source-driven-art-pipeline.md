@@ -647,7 +647,7 @@ needed.
 | `denoise` | Plan/reset denoise values in deployed workflows | **Move to execution plan**; template defaults stay in templates. |
 | `sync-inputs` (`sync_inputs.py`) | Copy referenced input images into workspace input folders; also called by `refresh`, `refresh-firered` and `tools/art/library_sync.py` | **Move to execution plan**; remove from `refresh`. |
 | `backdrop` (`backdrop.py`) | One-time cream -> light-grey wording migration | **Retire**; remaining "cream" text is intentional (optional cream backgrounds and negatives). |
-| `align_templates.py`, `video_templates.py` | Template resize alignment; MiniMax template builder | **Keep** (generation templates). |
+| `align_templates.py`, `video_templates.py` | Template resize alignment; MiniMax template link check | **Keep** (generation templates; the MiniMax builder was retired December 8). |
 
 **G5 Scaffolders and one-time generator migrations** — selected December 7:
 keep the six scaffolders (prefix-aware in WFP4), remove the gen_prompt
@@ -829,8 +829,14 @@ inventory found two readers the decision did not cover:
 `tools/workflows/video_templates.py` builds the MiniMax templates from
 `workflows/_archive/ST6_MiniMax_Video_legacy.json`, and about 30
 hand-curated `data/art` notes cite `prompts/_archive/...` files as their
-source. Both removals wait on a user decision; `.sync` (67,860 files,
-2.71 GB) waits on the user's go-ahead after its listing.
+source. User decisions (December 8): the builder is retired
+(`video_templates.py` now only checks the live templates' links) and the
+legacy file removed; the rest of `workflows/_archive` (133 files) and
+`prompts/_archive` (72) stay, because a content check found no other copy
+of any of them in the repo or the workspaces. `.sync` held 19 hand-made
+Enchanted Evening workflows (`20261003-235112-retired-handmade`) found
+nowhere else, including git history; they are rescued byte-identical to
+`workflows/_custom/_archive/retired-handmade/` before `.sync` is deleted.
 
 ### Clean-slate standard clarification (December 6)
 

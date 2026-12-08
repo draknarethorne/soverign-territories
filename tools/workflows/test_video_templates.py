@@ -27,17 +27,11 @@ class VideoTemplateTests(unittest.TestCase):
     def test_links_are_consistent(self):
         for key in vt.NAMES:
             self.assertEqual(vt.check_links(wf(key)), [], key)
-        self.assertEqual(vt.check_links(vt.read(vt.LEGACY)), [])
 
     def test_the_checker_catches_a_broken_link(self):
         w = wf("reel")
         w["links"].append([99, 10, 0, 20, 0, "IMAGE"])
         self.assertTrue(vt.check_links(w))
-
-    def test_shipped_templates_match_the_builder(self):
-        legacy = vt.read(vt.LEGACY)
-        self.assertEqual(wf("reel"), {**vt.build_reel(legacy), "id": "st6-minimax-reel"})
-        self.assertEqual(wf("match"), {**vt.build_match(legacy), "id": "st6-minimax-match"})
 
     def test_reel_canvas_is_9_16_in_steps_of_32(self):
         w = wf("reel")
@@ -48,7 +42,7 @@ class VideoTemplateTests(unittest.TestCase):
         self.assertEqual(vt.node(w, "ImageScale")["widgets_values"][3], "center")  # cover-crop, never a stretch
 
     def test_match_canvas_follows_the_still(self):
-        mp, step = vt.MATCH["megapixels"], vt.MATCH["step"]
+        _, mp, step = vt.node(wf("match"), "ImageScaleToTotalPixels")["widgets_values"]
         scale = math.sqrt(mp * 1024 * 1024 / (944 * 1104))
         w, h = round(944 * scale / step) * step, round(1104 * scale / step) * step
         self.assertEqual((w, h), (928, 1088))
