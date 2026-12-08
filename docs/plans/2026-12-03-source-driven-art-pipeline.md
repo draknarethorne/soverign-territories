@@ -235,9 +235,15 @@ benchmark, unattended writer or workspace migration.
     `comfyui-rendering` skill) and created the holding
     [execution plan](2026-12-07-comfyui-execution.md), which takes WFP8.
     `comfy_workflows.py` 2,898 -> 2,893 lines (the pilot lived in its own
-    modules). Open question: 137 other `0_Edit` `-audition` sources (9
-    Female, 88 angel-primes, 40 drakn-sisters) carry the same band-aid
-    suffix; renaming them changes deployed workflow names.
+    modules). 137 other `0_Edit` `-audition` sources (9 Female, 88
+    angel-primes, 40 drakn-sisters) carry the same band-aid suffix; no plain
+    twin exists. Decided December 7: rename them in R2, so deploy
+    reconciliation removes the stale `_Audition` workflows in the same pass.
+    Genuine variants (denoise/preserve/routing/replace, footwear
+    `prime-audition`) keep their names.
+    R1f (December 7) removed the unread `stageFolders` key and the dead
+    `layouts` stage-first branch in `workspace_subdir`; R1 is complete.
+    `comfy_workflows.py` 2,893 -> 2,891 lines.
 - [ ] **P1 ai** WFP3 After design approval, specify the source/path and
   identity contract and update schema/validation before code. Establish
   canonical source/generated names, reference checks and semantic stage/input
@@ -636,7 +642,7 @@ Keep the reserved-name check until the execution plan replaces the mapping.
 **G8 `workspaces.json` keys** — selected December 7: remove `stageFolders`
 and the dead `layouts`/stage-first branch; verify the one- and two-reader
 keys in WFP3 and retire those already covered; output roots go with the
-execution plan.
+execution plan. Done in R1f (`stageFolders` and `layouts` branch removed).
 
 | Key | Readers | Preliminary |
 | --- | --- | --- |

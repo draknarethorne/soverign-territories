@@ -178,7 +178,6 @@
     },
     "minimax": {"templates": {"reel": "workflows/_templates/ST6_MiniMax_Reel.json", "match": "workflows/_templates/ST6_MiniMax_Match.json"}, "format": "reel", "turbo": true, "dir": "workflows"}
   },
-  "stageFolders": {"scene": "scenes"},
   "textGroups": {"sovereign-territories": ["key-art", "plate", "title", "logo", "icon"], "sovereign-dawn": ["card"]},
   "skipGroups": ["elder-dragons", "drakn-bound"],
   "likeness": {

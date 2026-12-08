@@ -753,8 +753,6 @@ def workspace_subdir(ws, name):
         return pathlib.Path()
     if ws in hero_groups():
         return pathlib.Path(*src.dirs)
-    if load_cfg().get("layouts", {}).get(ws) == "stage-first":
-        return pathlib.Path(*src.dirs, src.folder)  # a batch workspace: one stage and family holds every hero side by side
     return pathlib.Path(src.install_dir)
 
 

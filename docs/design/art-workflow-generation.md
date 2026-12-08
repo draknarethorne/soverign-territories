@@ -301,8 +301,9 @@ case-insensitive `artId` invariant.
 The existing deployment routes can have multiple homes: Drakness is routed to
 both Drakn Sisters and Drakness. `home_workspaces` matches group/hero rules
 and `selected` also applies command filters; individual workflows are not
-enumerated in workspace home configuration. `workspace_subdir` uses image
-prefixes and has single-hero and stage-first branches. A successful record
+enumerated in workspace home configuration. `workspace_subdir` uses source
+folders, with the hero first in a shared workspace (the stage-first branch
+was removed December 7). A successful record
 in one home must not mask a failed or unavailable other home. Staged scenes
 and planned or skipped groups retain their current eligibility rules unless
 separately changed.
