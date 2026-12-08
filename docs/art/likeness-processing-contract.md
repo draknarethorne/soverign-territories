@@ -107,6 +107,15 @@ implementation or acceptance claim.
   new directory, source move/prune or derivative change is authorized.
   IU10/RA2d own reference/evaluation discussion; IU16/RA2j retain layout
   and integration questions under the existing owners.
+- Dec 7 selects **trusted rival matches wait in Review**: a photo supplied
+  in a trusted named folder that independently matches another identity
+  goes to that identity's Review as a nonvoter, never directly into its
+  Gallery, in every category. The rival-or-hold classification is
+  unchanged; only the destination bucket changes. Prompted by the MW Angels
+  C2 run, where a trusted Nadia Lora photo reached the Angelica Vale Gallery
+  on an orange score with a 0.013 lead. Implemented in
+  `named_intake.trusted_source_moves`, which selected intake and rebase
+  share; fixture-tested only.
 - Dec 6, refining the Dec 2 trusted-arrival rule, selects **identity
   protection immediately when a trusted named folder is bound**. Protect
   that identity against automatic group merges; an eligible arrival may

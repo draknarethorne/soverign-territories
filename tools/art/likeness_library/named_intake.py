@@ -1627,10 +1627,10 @@ def assessed_trusted_sources(trusted, assessments, candidates):
 
 
 def trusted_source_moves(rows, assessments, cores, reference_version, prefixes, naming_digest, *, policy, blocked=False):
-    """Resolve supplied photos to supported identity, clear rival, or nonvoting Review."""
+    """Resolve supplied photos to supported identity, or to nonvoting Review (rival or uncertain)."""
     from tools.art import originals
     from . import seeded_folders
-    from .policy import lower_decisive_lead, lower_photo_route
+    from .policy import lower_photo_route
 
     by_id = {row["photoId"]: row for row in assessments}
     moves = []
@@ -1640,28 +1640,13 @@ def trusted_source_moves(rows, assessments, cores, reference_version, prefixes, 
         assessment = by_id[row["photoId"]]
         assessment_status = assessment["status"]
         status = assessment_status if not blocked else "supported"
-        rival_review = False
-        if status == "rival" and assessment["destination"].split("/", 1)[0] in ("Models", "Prospects", "Potentials"):
+        if status == "rival":
             score = assessment.get("scores", {}).get(assessment["destination"])
             if isinstance(score, bool) or not isinstance(score, (int, float)) or not np.isfinite(score) or not -1 <= score <= 1:
                 raise ValueError(f'{row["photoId"]}: trusted rival lacks a valid score')
             lower = lower_photo_route(policy, assessment["destination"].split("/", 1)[0])
             if lower and score < lower["minimum"]:
                 raise ValueError(f'{row["photoId"]}: trusted rival is below its Gallery floor')
-            if lower:
-                routing = assessment.get("decision", {}).get("routingEvidence", {})
-                lead = routing.get("margin")
-                rival_review = not (
-                    routing.get("winner") == assessment["destination"]
-                    and isinstance(lead, (int, float)) and not isinstance(lead, bool)
-                    and np.isfinite(lead)
-                    and lower_decisive_lead(lead, lower["reviewMaximumLead"])
-                    and isinstance(routing.get("score"), (int, float))
-                    and not isinstance(routing.get("score"), bool)
-                    and np.isclose(routing["score"], score, rtol=0., atol=1e-12)
-                )
-            else:
-                rival_review = score < policy["scoreBands"]["green"]["minimum"]
         gallery_nonvoting = (
             status == "hold" and row["bucket"] == "gallery"
             and assessment.get("namedGalleryNonvotingEligible") is True
@@ -1698,7 +1683,9 @@ def trusted_source_moves(rows, assessments, cores, reference_version, prefixes, 
                 status != "hold" or target not in cores or assessment.get("sourceSha256") != row["sourceHash"]
             ):
                 raise ValueError(f'{row["photoId"]}: approved Review placement is no longer bound')
-            bucket = "gallery" if status == "rival" and not rival_review else "review"
+            # A trusted-folder photo never lands directly in another identity's Gallery: a rival
+            # match waits in that identity's Review as a nonvoter.
+            bucket = "review"
             name = originals.standard_name(
                 row["standardName"], originals.prefix_of(target.split("/")[-1]), known=prefixes,
                 digest=naming_digest(row["photoId"]),
@@ -1724,8 +1711,8 @@ def trusted_source_moves(rows, assessments, cores, reference_version, prefixes, 
                 "plausible supplied photo retained in its named Gallery without a reference vote"
                 if gallery_nonvoting else
                 "independently supported supplied photo retained in its named identity" if status == "supported" else
-                "lower-scoring rival match held for nonvoting Review" if rival_review else
-                "supplied photo independently matched a clear rival" if status == "rival" else
+                "supplied photo matched another identity; held in its Review as a nonvoter"
+                if status == "rival" else
                 "explicitly approved Review placement; excluded from trusted references"
                 if assessment.get("approvedReviewDestination") else
                 "uncertain supplied photo retained in its named Review; excluded from trusted references"
@@ -1765,8 +1752,8 @@ def trusted_source_moves(rows, assessments, cores, reference_version, prefixes, 
                         move[key] = decision[key]
         elif status == "rival":
             decision = assessment["decision"]
-            for key in ("castAdmission", "routingEvidence", "destinationType", "supportPhotoIds"):
-                if key in decision and not (rival_review and key == "destinationType"):
+            for key in ("routingEvidence", "supportPhotoIds"):
+                if key in decision:
                     move[key] = decision[key]
         elif review_target:
             move["routingEvidence"] = decision["routingEvidence"]

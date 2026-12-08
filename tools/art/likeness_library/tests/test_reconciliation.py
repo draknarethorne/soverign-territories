@@ -1430,7 +1430,7 @@ class NormalAdmissionTests(unittest.TestCase):
         )[0]
         self.assertEqual(move["referenceVersion"], "independent-version")
 
-    def test_trusted_rival_requires_clear_routing_evidence_for_gallery(self):
+    def test_trusted_rival_always_waits_in_rival_review(self):
         from tools.art.likeness_library import named_intake
 
         row = {
@@ -1438,22 +1438,29 @@ class NormalAdmissionTests(unittest.TestCase):
             "sourceHash": "a" * 64, "owner": "Models/Nadia", "bucket": "gallery",
             "standardName": "nadia_image_201.jpg", "trustedSource": True,
         }
-        assessment = {
-            "photoId": row["photoId"], "status": "rival", "destination": "Potentials/Rival",
-            "decision": {"referenceVersion": "independent-version"}, "scores": {"Potentials/Rival": .316},
-        }
-        for score, bucket in ((.316, "review"), (.55, "gallery")):
-            assessment["scores"]["Potentials/Rival"] = score
-            assessment["decision"]["routingEvidence"] = (
-                {"winner": "Potentials/Rival", "score": score, "margin": .02}
-                if bucket == "gallery" else {}
-            )
-            move = named_intake.trusted_source_moves(
-                [row], [assessment], {}, "shared-version", set(), lambda _: "digest", policy=self.policy,
-            )[0]
-            self.assertTrue(move["destination"].startswith(f"Potentials/Rival/{bucket}/"))
-            self.assertFalse(move["referenceEligible"])
-            self.assertEqual(move["referenceVersion"], "independent-version")
+        for target, score, extra in (
+            ("Potentials/Rival", .316, {}),
+            ("Potentials/Rival", .55, {"routingEvidence": {"winner": "Potentials/Rival", "score": .55, "margin": .2}}),
+            ("Angels/Star", .8, {
+                "castAdmission": {"mode": "supported-gallery", "winner": "Angels/Star", "score": .8},
+                "routingEvidence": {"winner": "Angels/Star", "score": .8, "margin": .3},
+                "supportPhotoIds": ["photo:image_1", "photo:image_2"],
+            }),
+        ):
+            with self.subTest(target=target, score=score):
+                assessment = {
+                    "photoId": row["photoId"], "status": "rival", "destination": target,
+                    "decision": {"referenceVersion": "independent-version", **extra}, "scores": {target: score},
+                }
+                move = named_intake.trusted_source_moves(
+                    [row], [assessment], {}, "shared-version", set(), lambda _: "digest", policy=self.policy,
+                )[0]
+                self.assertTrue(move["destination"].startswith(f"{target}/review/"))
+                self.assertFalse(move["referenceEligible"])
+                self.assertIn("nonvoter", move["reason"])
+                self.assertEqual(move["referenceVersion"], "independent-version")
+                self.assertNotIn("castAdmission", move)
+                self.assertNotIn("trustedSourceVote", move)
         assessment["scores"] = {}
         with self.assertRaisesRegex(ValueError, "lacks a valid score"):
             named_intake.trusted_source_moves(

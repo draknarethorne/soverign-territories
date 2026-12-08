@@ -2679,7 +2679,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                     )
                     self.assertEqual((assessment["status"], assessment["destination"]), ("rival", "Prospects/Old"))
                     misplaced = next(row for row in report["proposedMoves"] if row["photoId"] == "photo:image_203")
-                    self.assertTrue(misplaced["destination"].startswith("Prospects/Old/gallery/"))
+                    self.assertTrue(misplaced["destination"].startswith("Prospects/Old/review/"))
                     self.assertFalse(misplaced["referenceEligible"])
                     ambiguous = next(
                         row for row in report["trustedSourceAssessment"] if row["photoId"] == "photo:image_205"
@@ -2755,7 +2755,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                                          ("rival", "Prospects/Old"))
                         self.assertEqual(final["photo:image_205"]["status"], "hold", str(final["photo:image_205"]))
                         moves = {row["photoId"]: row for row in plan["moves"]}
-                        self.assertTrue(moves["photo:image_203"]["destination"].startswith("Prospects/Old/gallery/"))
+                        self.assertTrue(moves["photo:image_203"]["destination"].startswith("Prospects/Old/review/"))
                         self.assertTrue(moves["photo:image_205"]["destination"].startswith("Various/review/"))
                         self.assertEqual(normal_rebase.main(args + ["--apply"]), 0, errors.getvalue())
                         for photo_id in ("photo:image_203", "photo:image_205"):

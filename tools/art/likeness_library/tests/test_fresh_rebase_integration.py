@@ -1543,8 +1543,9 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             self.assertEqual(assessments["photo:image_303"]["destination"], "Models/Rival")
             self.assertFalse(selected["trustedSourceAssessmentPublicationBlocked"])
             move = next(row for row in selected["proposedMoves"] if row["photoId"] == "photo:image_303")
-            self.assertTrue(move["destination"].startswith("Models/Rival/gallery/"))
+            self.assertTrue(move["destination"].startswith("Models/Rival/review/"))
             self.assertFalse(move["referenceEligible"])
+            self.assertIn("held in its Review as a nonvoter", move["reason"])
             normal_named_import.apply(self.fixture.root, ["Trusted"], "contested", api=self.api)
             self.assertEqual((self.fixture.root / move["destination"]).read_bytes(), before)
             self.assertFalse(misplaced.exists())
@@ -2105,7 +2106,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             for photo_id in ("photo:image_301", "photo:image_302"):
                 self.assertTrue(moves[photo_id]["destination"].startswith("Potentials/Trusted/gallery/"))
             for photo_id in ("photo:image_303", "photo:image_304"):
-                self.assertTrue(moves[photo_id]["destination"].startswith("Models/Rival/gallery/"))
+                self.assertTrue(moves[photo_id]["destination"].startswith("Models/Rival/review/"))
                 self.assertEqual(moves[photo_id]["referenceEligible"], False)
 
     def test_category_replan_cycle_remains_blocked_in_both_paths(self):
@@ -2454,7 +2455,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             self.assertEqual((assessment["status"], assessment["destination"]), ("rival", "Prospects/Owner"))
             self.assertFalse(report["trustedSourceAssessmentPublicationBlocked"])
             move = next(row for row in report["proposedMoves"] if row["photoId"] == "photo:image_303")
-            self.assertTrue(move["destination"].startswith("Prospects/Owner/gallery/"))
+            self.assertTrue(move["destination"].startswith("Prospects/Owner/review/"))
             self.assertFalse(move["referenceEligible"])
             normal_named_import.apply(self.fixture.root, ["Trusted"], "named-review", api=self.api)
             self.assertEqual((self.fixture.root / move["destination"]).read_bytes(), b"home review")

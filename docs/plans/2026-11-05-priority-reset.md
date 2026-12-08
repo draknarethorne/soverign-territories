@@ -3760,6 +3760,18 @@ instead of Review. Whether trusted photos should go straight to a rival's
 Gallery on such a small lead is an open protection question. See the
 [run](../analysis/likeness-runs/2026-12-07-mw-angels-c2.md).
 
+**Dec 7 trusted rival placement:** asked how a trusted-folder photo that
+independently matches another identity should be placed, the user chose
+"rival_review": it waits in that identity's Review as a nonvoter and never
+goes straight into another identity's Gallery, in every category. The
+rival classification is unchanged. Implemented in
+`named_intake.trusted_source_moves` (shared by selected intake and rebase),
+which no longer copies a cast Gallery admission onto the Review move.
+Fixture-tested; not yet run on a Universe, where the 12 MW Angels rivals
+should land in Review. Recorded in the
+[contract](../art/likeness-processing-contract.md) and
+[current state](../design/likeness-processing.md#trusted-auto-protection-slice-1).
+
 <!-- markdownlint-disable MD013 -->
 ````text
 One more time - lets step back and look at the complexity and make sure our plans hold together as we push forward.  I believe C3 is next as well, but also want to validate our assumptions based on what we know now that we did not know earlier today.
