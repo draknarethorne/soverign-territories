@@ -32,8 +32,8 @@ Commands
                                        (workflows/_curated/<set>/<Hero>/); later edits to a curated file are captured too.
                                        --force also replaces generated repo copies.
   fork    NAME --as TAG                copy a generated workflow to _curated as NAME_TAG and put it in the hero's home workspace, to hand-edit in ComfyUI
-  deploy  ... --curated                also copy curated workflows a workspace lacks (a differing workspace copy is never overwritten)
-  inputs  [--fix]                      which A-pose image each hero's workflows read
+  deploy  ... --include KINDS          also deploy curated, shots, tests or staged scenes (a differing workspace copy is never overwritten)
+  inputs  set|reset|photos             the input image each hero's workflows read
 
 targets:  (none) = home   |   -w <Workspace> (repeatable; must be home for the set or accept it)
 filters:  --hero H  --group G  --stage S  --class studio|scene  --match TEXT   (stage = prompt folder: poses, head, scene, hair, motion, armor, clothing)
@@ -41,7 +41,7 @@ filters:  --hero H  --group G  --stage S  --class studio|scene  --match TEXT   (
 
 The four values that always agree for a prompt Hero_Stage_Name.txt:
   positive prompt, negative prompt, SaveImage prefix <set>/<Hero>/<stage>/[family/][subsection/]<Hero>_Qwen_<Stage>_<Name>, workflow file <Hero>_Qwen_<Stage>_<Name>.json
-Nothing is ever deleted, and every overwritten workspace file is first copied to workflows/.sync/backup/.
+Every workspace file deploy replaces or removes is first copied to the backup storage root (storageRoots.backup in workspaces.json).
 """
 import argparse
 import collections
@@ -1793,7 +1793,7 @@ def cmd_deploy(args):
             if name not in inst and getattr(args, "existing", False):
                 continue
             if name not in inst and is_staged(name) and not getattr(args, "staged", False):
-                tally["staged held back"] += 1
+                tally["staged scenes not deployed (add with --include staged)"] += 1
                 continue
             if name in inst and is_hand_made(cfg, ws, inst[name], args.root):
                 print(f"  KEEP     {ws}/{name} is hand-made (zz_ folder or zz_Curated_/test_ name); deploy never changes it")

@@ -16,7 +16,7 @@ repos:
       - id: check-json
         stages: [pre-commit]
       - id: end-of-file-fixer
-        exclude: "^workflows/_archive/"
+        exclude: "^workflows/(_archive|_custom/_archive)/"
         stages: [pre-commit]
       - id: trailing-whitespace
         exclude: ".*\\.md$"

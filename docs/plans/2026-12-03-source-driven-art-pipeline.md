@@ -820,6 +820,18 @@ and `workspace-backup-check`/`backup-check` folds into
 - Replace "staged held back" with "N staged scenes not deployed (add with
   `--include staged`)" and list them per scene in `status`.
 
+Slice 1 progress (December 8): the deploy wording is changed (the
+per-scene `status` list comes with the R2 `list` -> `status` step); the
+module docstring no longer cites `.sync`, `deploy --curated` or
+`inputs --fix`; `handcrafted` is moved to `workflows/_custom/_archive/`
+with history (the end-of-file hook exclusion covers it). The removal
+inventory found two readers the decision did not cover:
+`tools/workflows/video_templates.py` builds the MiniMax templates from
+`workflows/_archive/ST6_MiniMax_Video_legacy.json`, and about 30
+hand-curated `data/art` notes cite `prompts/_archive/...` files as their
+source. Both removals wait on a user decision; `.sync` (67,860 files,
+2.71 GB) waits on the user's go-ahead after its listing.
+
 ### Clean-slate standard clarification (December 6)
 
 The user accepts additional repository source JSON renames, replacement and
