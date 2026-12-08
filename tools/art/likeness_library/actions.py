@@ -144,9 +144,8 @@ def _workflow_photo_plan(action, source, root, cfg):
     width, height = cfg.get("standardSize") or (944, 1104)
 
     def scaled_path(original):
-        return (
-            originals.cw.derivative_dir(original.parent.parent, "full", (width, height))
-            / f"{original.stem}_{width}x{height}.png"
+        return originals.cw.gallery_derivative(
+            original.parent.parent, "full", f"{original.stem}_{width}x{height}.png", (width, height)
         )
 
     current_id = metadata.photo_id_from_name(current_name)

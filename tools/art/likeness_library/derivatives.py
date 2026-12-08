@@ -67,7 +67,7 @@ def save(folder, data):
 
 
 def relative_target(source, framing):
-    """<W>x<H>/<kind>/<stem>[_head|_chest]_<W>x<H>.png, under <W>x<H>/review/ for a Review photo."""
+    """<W>x<H>/gallery/<kind>/<stem>[_head|_chest]_<W>x<H>.png, or <W>x<H>/review/<kind>/... for a Review photo (layout A)."""
     source = pathlib.Path(source)
     directory = originals.cw.derivative_dir(
         pathlib.Path(), KINDS[framing], SIZE, review=source.parent.name != "gallery")
@@ -76,12 +76,21 @@ def relative_target(source, framing):
 
 
 def legacy_key(key):
-    """The current manifest key for a key written under the former <prefix>_944x1104 folders (None when not one)."""
-    parts = pathlib.PurePosixPath(key).parts
+    """The layout A manifest key for a key written under a former layout (None when not one): the Nov-2
+    944x1104/<kind>/ folders of Gallery copies, and the older <prefix>_944x1104 folders beside gallery."""
+    path = pathlib.PurePosixPath(key)
     for old, new in originals.cw.legacy_derivative_dirs(pathlib.Path(), SIZE):
-        if len(parts) == 2 and parts[0] == old.name:
-            return (pathlib.PurePosixPath(new.as_posix()) / parts[1]).as_posix()
+        if path.parent.as_posix() == old.as_posix():
+            return (pathlib.PurePosixPath(new.as_posix()) / path.name).as_posix()
     return None
+
+
+REVIEW_REASON = "Review photo; head/chest framing is made when it is accepted into the gallery"
+
+
+def review_source(source):
+    """A photo in a review folder: only its full (padded) 944x1104 version is maintained."""
+    return pathlib.PurePath(source).parent.name == "review"
 
 
 def verified(source, framing, box=None):
@@ -217,10 +226,13 @@ def render_pixels(source, framing, box, *, prepared):
     return output.getvalue()
 
 
-def expected_unavailability(source, framing, box, px, faces):
-    """Explain only known policy exclusions; malformed or unreadable cache data stays actionable."""
+def expected_unavailability(source, framing, box, px, faces, *, review_policy=True):
+    """Explain only known policy exclusions; malformed or unreadable cache data stays actionable.
+    review_policy=False leaves out the Review-photo rule (a face-quality check asks whether framing could be made at all)."""
     if framing not in ("head", "chest"):
         return None
+    if review_policy and review_source(source):
+        return REVIEW_REASON
     valid_box = (
         isinstance(box, (list, tuple)) and len(box) == 4
         and all(isinstance(value, (int, float)) and math.isfinite(value) for value in box)
@@ -281,9 +293,20 @@ def maintain(source, box, px, *, apply=False, faces=None):
 
 def _maintain(source, box, px, apply, faces, data, changes, diagnostics):
     folder = source.parent.parent
+    review_skipped = False
     for framing in ("padded", "head", "chest"):
         relative = relative_target(source, framing)
         target = folder / relative
+        if framing != "padded" and review_source(source):
+            # Intentional: a Review photo gets only its full version; an existing verified head/chest is left alone.
+            if _has_owned_framing(source, framing, data):
+                try:
+                    _verified(source, framing, box, data)
+                except ValueError:
+                    diagnostics.append(f"Stale or edited maintained {framing} remains for a Review photo: {target}")
+                continue
+            review_skipped = True
+            continue
         if framing != "padded" and (not box or px < originals.MIN_FACE_PX):
             if _has_owned_framing(source, framing, data):
                 diagnostics.append(f"Stale maintained {framing} remains although current face policy excludes it: {target}")
@@ -333,6 +356,8 @@ def _maintain(source, box, px, apply, faces, data, changes, diagnostics):
         finally:
             if stage.exists():
                 stage.unlink()
+    if review_skipped:
+        diagnostics.append(f"INFO: {source}: {REVIEW_REASON}")
     return changes, diagnostics
 
 
@@ -342,14 +367,24 @@ def thumbnail_key(source, framing, box=None):
     return target, key
 
 
+def _review_full_fallback(source, framing):
+    """A Review photo's head/chest that the Review rule never made: the full (padded) version stands in, still verified."""
+    if framing not in ("head", "chest") or not review_source(source):
+        return False
+    source = pathlib.Path(source)
+    return not _has_owned_framing(source, framing, load(source.parent.parent))
+
+
 def thumbnail(source, framing, box=None, size=(320, 400), *, px=None, faces=None):
-    """Return a verified-source preview, or a visibly diagnostic placeholder."""
+    """Return a verified-source preview, or a visibly diagnostic placeholder.
+    A Review photo's head/chest preview is made from its verified full 944x1104 version (they are made on acceptance)."""
     import io
     from PIL import ImageDraw
     diagnostic = None
     from . import fast_preparation
 
     fast = None
+    fallback = False
     try:
         fast = fast_preparation.deferred(source)
         if fast:
@@ -358,13 +393,23 @@ def thumbnail(source, framing, box=None, size=(320, 400), *, px=None, faces=None
                 image.thumbnail(size, Image.Resampling.LANCZOS)
             key = hashlib.sha256(("fast-original-preview-v1" + digest(source) + str(size)).encode()).hexdigest()[:12]
             diagnostic = "INFO: FAST original preview; head/chest framing and 944x1104 outputs deferred"
+        elif _review_full_fallback(source, framing):
+            fallback = True
+            target, record = verified(source, "padded")
+            key = hashlib.sha256(("review-full-preview-v1" + RECIPE + record["sha256"] + framing + str(size))
+                                 .encode()).hexdigest()[:12]
+            with Image.open(target) as image:
+                image = ImageOps.pad(image.convert("RGB"), size, Image.Resampling.LANCZOS,
+                                     color=originals.STUDIO_GREY)
+            diagnostic = f"INFO: {REVIEW_REASON}; preview shows the full 944x1104 version"
         else:
             target, key = thumbnail_key(source, framing, box)
             with Image.open(target) as image:
                 image = image.convert("RGB").resize(size, Image.Resampling.LANCZOS)
     except (OSError, ValueError, KeyError) as exc:
         # A refused lineage probe must not become an intentional framing exclusion.
-        reason = expected_unavailability(source, framing, box, px, faces) if fast is False else None
+        reason = (expected_unavailability(source, framing, box, px, faces)
+                  if fast is False and not fallback else None)
         target = pathlib.Path(source).parent.parent / relative_target(source, framing)
         try:
             entry = load(pathlib.Path(source).parent.parent)["entries"].get(
@@ -398,6 +443,9 @@ def prune(folder, work, *, apply=False, protected_names=()):
                           for framing in ("padded", "head", "chest")}
         if (record.get("recipe") != RECIPE or source.parent.name not in {"gallery", "review"}
                 or relative not in expected_paths):
+            if record.get("recipe") == RECIPE and legacy_key(relative) in expected_paths:
+                diagnostics.append(f"Derivative still in a former layout; run bin\\originals.cmd to move it: {target}")
+                continue
             diagnostics.append(f"Preserved unrecognized manifest entry: {target}")
             continue
         if source.exists() or not target.exists():

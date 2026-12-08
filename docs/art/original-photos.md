@@ -313,10 +313,10 @@ Under the configured Production library folder (`paths.productionRoot` in
 ```text
 Angels\Angelica\gallery                  your originals for Angelica (jpg, png, webp, bmp)
 Angels\Angelica\review                   photos the likeness tool is not sure about (yours to look at)
-Angels\Angelica\944x1104\full            made by the tool: every original on a light-grey 944x1104 canvas, as PNG
-Angels\Angelica\944x1104\head            made by the tool: the face of each original, cropped around it and scaled up (see Headshots)
-Angels\Angelica\944x1104\chest           maintained chest-up crop for the viewers, not a new workflow input
-Angels\Angelica\944x1104\review\...      the same full, head and chest copies of the review photos
+Angels\Angelica\944x1104\gallery\full    made by the tool: every gallery original on a light-grey 944x1104 canvas, as PNG
+Angels\Angelica\944x1104\gallery\head    made by the tool: the face of each gallery original, cropped around it and scaled up (see Headshots)
+Angels\Angelica\944x1104\gallery\chest   maintained chest-up crop for the viewers, not a new workflow input
+Angels\Angelica\944x1104\review\full     the full (padded) copy of each review photo; review photos get no head or chest (see below)
 Angels\Angelica\944x1104\.photo-derivatives.json  exact source/output hashes and rendering recipe (keys relative to Angelica)
 Angels\Angelica\gallery\z_angelica.txt   the person's name, profile and history (written by the likeness tool; see likeness.md)
 _processing\Angels\Angelica\<set-key>    prepared-intake history: exact incoming bytes, retained alternatives, manifest
@@ -328,12 +328,28 @@ Sisters\Draknara\...  Prospects\Anya Sloane\...  Artists\Pierre\Mara Locke\...  
 ```
 
 A person folder holds only `gallery`, `review` and `944x1104` (Nov 2, 2026;
-[layout plan](../plans/2026-11-02-library-layout.md)). The former
+[layout plan](../plans/2026-11-02-library-layout.md)). Since Dec 8, 2026
+(layout A) the copies of gallery photos are in `944x1104\gallery\<kind>` and
+the copies of review photos in `944x1104\review\<kind>`; `944x1104\gallery`
+holds copies only and is never read as a person's originals. The Nov-2
+`944x1104\full`, `head` and `chest` folders and the former
 `gallery_944x1104`, `headshot_944x1104`, `chest_944x1104` and `review_*`
-folders are moved into `944x1104` by the next `originals` run (renames only; a
+folders are moved into layout A by the next `originals` run (renames only; a
 byte-identical copy already there is dropped, a different one stays in the old
-folder and is reported; `originals --check` counts what is left to move). File
-names are unchanged, so workflow inputs are unaffected. The former in-person
+folder with its manifest key and is reported; emptied old folders are removed;
+`originals --check` counts what is left to move). Until then ComfyUI photo and
+headshot lookups still find the unmoved copies, and gallery maintenance reports
+each manifest entry still in a former layout. File names are unchanged, so
+workflow inputs are unaffected.
+
+A review photo gets only its full (padded) 944x1104 copy. Its head and chest
+are made when it is accepted into the gallery (the next maintenance after the
+move). This is an intentional, informational exclusion: gallery maintenance and
+publication record "Review photo; head/chest framing is made when it is
+accepted into the gallery", and it is never counted as pending or actionable. The
+Gallery and Review viewers show a thumbnail of the full copy in place of the
+chest or head. A head or chest already made for a review photo is left alone
+while it still verifies; an edited one is reported. The former in-person
 `gallery_org`/`gallery_intake` history is not migrated: retained-preparation
 commands refuse it, and a sandbox is reset from production instead.
 
@@ -1560,7 +1576,8 @@ originals retain their current names and receive derivatives under those
 unchanged names. No file is overwritten or silently skipped. Preview names
 every held collision; apply/check return 1 until the naming conflict is
 resolved deliberately. This includes non-ID names such as `*_base.jpg`.
-The maintained outputs are 944x1104 PNGs: padded full photo, head and chest.
+The maintained outputs are 944x1104 PNGs: padded full photo, head and chest
+(a review photo: the padded full photo only, see [The library](#the-library)).
 Face boxes come from the supplied content-keyed cache, which housekeeping
 does not write. Missing cached faces, insufficient head crops, unreadable
 photos and screenshot UI conflicts are explicit diagnostics, not silent
@@ -1687,7 +1704,7 @@ Legacy seed evaluates its match threshold and rival margin using unrounded
 scores; the console displays rounded scores. This does not resolve its
 face-only matching limitation.
 
-**Prime partial-body frame flow retired (Oct 19).** See [Retired frame images](#retired-prime-partial-body-frames) for what changed and where the preserved files went. Maintained `944x1104\chest` viewer crops are separate from that retired flow; their visual acceptance remains open.
+**Prime partial-body frame flow retired (Oct 19).** See [Retired frame images](#retired-prime-partial-body-frames) for what changed and where the preserved files went. Maintained `944x1104\gallery\chest` viewer crops are separate from that retired flow; their visual acceptance remains open.
 
 The former `review`/`sort`/`singles`/`rematch` decision chain is no longer run
 automatically. Reconciliation now also proposes reciprocal whole-identity
@@ -1786,9 +1803,9 @@ Not every photo has a headshot, by design: a headshot needs a face big enough to
 | Step | What |
 | --- | --- |
 | Rename | Each original prefix follows its current folder; stable IDs are retained. Use supported moves rather than manually shuffling retained/catalogued photos. A collision is held with a warning. |
-| Move | Scaled copies still in the former `gallery_944x1104`, `headshot_944x1104`, `chest_944x1104` (and `review_*`) folders are renamed into `944x1104\full`, `head`, `chest` (`review\...` for review copies) with the derivative manifest; conflicts stay put and are reported. |
-| Scale | Each original is fitted inside 944x1104 (the shape is kept, EXIF rotation applied), centred on light grey (`originals.STUDIO_GREY`, 190,190,190; cream until Oct 26), saved as `944x1104\full\<name>_944x1104.png`. A phone screenshot of Facebook (tall, with the app's light navigation bar along the bottom) is first cut down to the picture itself, without the bars, caption and icons (`tools/art/screens.py`), unless her head reaches into them. A copy already newer than its original is skipped (`--force` redoes all). |
-| Headshots | Each original with a clear face also gets `944x1104\head\<name>_head_944x1104.png` (see Headshots). `--no-headshots` skips this step. |
+| Move | Scaled copies still in the former `gallery_944x1104`, `headshot_944x1104`, `chest_944x1104` (and `review_*`) folders and the Nov-2 `944x1104\full`, `head`, `chest` folders are renamed into `944x1104\gallery\full`, `head`, `chest` (`944x1104\review\...` for review copies) with the derivative manifest keys; conflicts stay put with their keys and are reported. |
+| Scale | Each original is fitted inside 944x1104 (the shape is kept, EXIF rotation applied), centred on light grey (`originals.STUDIO_GREY`, 190,190,190; cream until Oct 26), saved as `944x1104\gallery\full\<name>_944x1104.png`. A phone screenshot of Facebook (tall, with the app's light navigation bar along the bottom) is first cut down to the picture itself, without the bars, caption and icons (`tools/art/screens.py`), unless her head reaches into them. A copy already newer than its original is skipped (`--force` redoes all). |
+| Headshots | Each original with a clear face also gets `944x1104\gallery\head\<name>_head_944x1104.png` (see Headshots). `--no-headshots` skips this step. |
 | Prune | A scaled copy that no original in that folder makes any more is **moved to `_archive\<the folder's path>\gallery_944x1104_org`**, never deleted (a headshot goes to the matching `headshot_944x1104_org`), so the person folders stay free of old copies. `originals --archive-old --apply` moves the `_org` folders that were left in the library (with a manifest; `--undo-archive` reverses it). Other files in the scaled folder are left alone. |
 | Re-point | With the work done, a chosen photo (`photos` in `workspaces.json`) that was renamed is found again by its id: `workspaces.json`, the generated workflows that load it (repo and workspaces; a changed workspace file is backed up first) and the workspace input folders are updated. The same step is available alone as `bin\inputs.cmd photos` (preview with `--dry-run`). |
 

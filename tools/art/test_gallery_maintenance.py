@@ -380,8 +380,134 @@ class MaintenanceTests(unittest.TestCase):
         self.assertEqual(self.call("--apply"), 0)
         source = review / "person_image_987.jpg"
         self.assertTrue(source.exists())
+        target, _ = derivatives.verified(source, "padded")
+        self.assertEqual(target.parent.relative_to(source.parent.parent).as_posix(), "944x1104/review/full")
+        self.assertEqual(sorted(p.name for p in (source.parent.parent / "944x1104").rglob("*.png")), [target.name],
+                         "a Review photo gets only its full version")
+        self.assertEqual(self.call("--check"), 0, "the Review rule is not pending work")
+
+    def test_gallery_derivatives_land_in_the_gallery_folder_of_layout_a(self):
+        self.assertEqual(self.call("--apply"), 0)
+        source = self.gallery / "fixed_slot_image_123.jpg"
+        for framing, kind in (("padded", "full"), ("head", "head"), ("chest", "chest")):
+            target, _ = derivatives.verified(source, framing, self.box)
+            self.assertEqual(target.parent.relative_to(self.folder).as_posix(), f"944x1104/gallery/{kind}")
+        self.assertEqual(sorted(derivatives.load(self.folder)["entries"]), sorted(
+            f"944x1104/gallery/{kind}/fixed_slot_image_123{suffix}_944x1104.png"
+            for kind, suffix in (("full", ""), ("head", "_head"), ("chest", "_chest"))))
+        self.assertEqual(upkeep.folders(self.cfg, self.root), [self.folder], "944x1104/gallery is not an identity folder")
+
+    def review_photo(self):
+        review = self.folder / "review"
+        review.mkdir()
+        source = review / "fixed_slot_image_555.jpg"
+        Image.new("RGB", (400, 600), (230, 10, 10)).save(source)
+        cache = json.loads(self.cache.read_text(encoding="utf-8"))
+        cache["emb"][hashlib.sha1(source.read_bytes()).hexdigest()] = {"box": self.box, "px": 120}
+        self.cache.write_text(json.dumps(cache), encoding="utf-8")
+        return source
+
+    def test_review_photo_gets_only_its_full_version_with_an_informational_reason(self):
+        source = self.review_photo()
+        changes, messages = derivatives.maintain(source, self.box, 120, apply=True, faces=1)
+        self.assertEqual([pathlib.Path(change).relative_to(self.folder).as_posix() for change in changes],
+                         ["944x1104/review/full/fixed_slot_image_555_944x1104.png"])
+        self.assertEqual(messages, [f"INFO: {source}: {derivatives.REVIEW_REASON}"])
+        for framing in ("head", "chest"):
+            self.assertEqual(derivatives.expected_unavailability(source, framing, self.box, 120, 1), derivatives.REVIEW_REASON)
+            self.assertIsNone(derivatives.expected_unavailability(source, framing, self.box, 120, 1, review_policy=False))
+            with self.assertRaisesRegex(ValueError, "Missing maintained"):
+                derivatives.verified(source, framing, self.box)
+        self.assertIsNone(derivatives.expected_unavailability(source, "padded", self.box, 120, 1))
+        self.assertEqual(derivatives.maintain(source, self.box, 120, apply=True, faces=1)[0], [], "repeat-safe")
+        output = io.StringIO()
+        with mock.patch.object(upkeep.cw, "load_cfg", return_value=self.cfg), contextlib.redirect_stdout(output):
+            self.assertEqual(upkeep.main(["--root", str(self.root), "--cache", str(self.cache), "--no-reports", "--apply"]), 0)
+        with mock.patch.object(upkeep.cw, "load_cfg", return_value=self.cfg), contextlib.redirect_stdout(output):
+            self.assertEqual(upkeep.main(["--root", str(self.root), "--cache", str(self.cache), "--no-reports", "--check"]), 0)
+        self.assertIn("0 actionable diagnostic(s)", output.getvalue())
+
+    def test_review_viewer_shows_the_full_version_for_head_and_chest(self):
+        source = self.review_photo()
+        derivatives.maintain(source, self.box, 120, apply=True, faces=1)
+        full, full_key, _ = derivatives.thumbnail(source, "padded", self.box)
+        for framing in ("chest", "head"):
+            data, key, diagnostic = derivatives.thumbnail(source, framing, self.box, px=120, faces=1)
+            self.assertTrue(diagnostic.startswith("INFO: " + derivatives.REVIEW_REASON), diagnostic)
+            self.assertIn("full 944x1104 version", diagnostic)
+            with Image.open(io.BytesIO(data)) as image:
+                self.assertEqual(image.size, (320, 400))
+                red, green, blue = image.convert("RGB").getpixel((160, 200))
+            self.assertGreater(red, 180, "the full version's pixels, not the unavailable tile")
+            self.assertLess(green, 80)
+            self.assertNotEqual(key, full_key)
+        photo = type("Photo", (), {"path": source, "box": self.box, "px": 120, "faces": 1, "sha": "not-used"})()
+        item = {"folder": "Angels/Fixed Slot", "group": "Angels", "bucket": "Review", "name": source.name,
+                "score": None, "state": "Review", "comparison": "not scored", "reason": "", "_photo": photo}
+        rendered, _ = review_gallery.write_thumbnails([item], self.root)
+        self.assertEqual(rendered[0]["derivativeDiagnostics"], [])
+        self.assertTrue(any(derivatives.REVIEW_REASON in value for value in rendered[0]["framingUnavailable"]))
+        with Image.open(self.root / rendered[0]["thumbnail"]) as image:
+            self.assertGreater(image.convert("RGB").getpixel((160, 200))[0], 180)
+        # The full version itself must verify: an edited full copy is a genuine defect, never hidden by the fallback.
+        target, _ = derivatives.verified(source, "padded")
+        target.write_bytes(b"edited")
+        _, _, diagnostic = derivatives.thumbnail(source, "chest", self.box, px=120, faces=1)
+        self.assertFalse(diagnostic.startswith("INFO:"), diagnostic)
+        self.assertIn("Stale or edited maintained padded", diagnostic)
+
+    def test_existing_verified_review_head_and_chest_are_left_alone(self):
+        source = self.review_photo()
+        with mock.patch.object(derivatives, "review_source", return_value=False):
+            derivatives.maintain(source, self.box, 120, apply=True, faces=1)
+        made = {framing: derivatives.verified(source, framing, self.box)[0] for framing in ("head", "chest")}
+        stamps = {framing: path.stat().st_mtime_ns for framing, path in made.items()}
+        changes, messages = derivatives.maintain(source, self.box, 120, apply=True, faces=1)
+        self.assertEqual((changes, messages), ([], []))
+        self.assertEqual({framing: path.stat().st_mtime_ns for framing, path in made.items()}, stamps)
+        _, _, diagnostic = derivatives.thumbnail(source, "chest", self.box)
+        self.assertIsNone(diagnostic, "an existing verified chest is shown as itself")
+        self.assertEqual(derivatives.prune(self.folder, self.root, apply=True), ([], []))
+        made["chest"].write_bytes(b"hand edited")
+        _, messages = derivatives.maintain(source, self.box, 120, apply=True, faces=1)
+        self.assertEqual(len(messages), 1)
+        self.assertIn("Stale or edited maintained chest remains for a Review photo", messages[0])
+        self.assertEqual(made["chest"].read_bytes(), b"hand edited", "never overwritten or deleted")
+
+    def test_a_review_photo_moved_into_the_gallery_gets_head_and_chest(self):
+        source = self.review_photo()
+        derivatives.maintain(source, self.box, 120, apply=True, faces=1)
+        accepted = self.gallery / source.name
+        source.replace(accepted)
+        changes, messages = derivatives.maintain(accepted, self.box, 120, apply=True, faces=1)
+        self.assertEqual(messages, [])
+        self.assertEqual(sorted(pathlib.Path(change).relative_to(self.folder).as_posix() for change in changes), [
+            "944x1104/gallery/chest/fixed_slot_image_555_chest_944x1104.png",
+            "944x1104/gallery/full/fixed_slot_image_555_944x1104.png",
+            "944x1104/gallery/head/fixed_slot_image_555_head_944x1104.png"])
+        for framing in ("padded", "head", "chest"):
+            derivatives.verified(accepted, framing, self.box)
+        changes, _ = derivatives.prune(self.folder, self.root, apply=True)
+        self.assertEqual([pathlib.Path(change).relative_to(self.folder).as_posix() for change in changes],
+                         ["944x1104/review/full/fixed_slot_image_555_944x1104.png"], "the Review copy is archived, not deleted")
+
+    def test_a_derivative_in_the_nov2_layout_is_reported_until_originals_moves_it(self):
+        self.assertEqual(self.call("--apply"), 0)
+        source = self.gallery / "fixed_slot_image_123.jpg"
+        data = derivatives.load(self.folder)
         target, _ = derivatives.verified(source, "chest", self.box)
-        self.assertEqual(target.parent.relative_to(source.parent.parent).as_posix(), "944x1104/review/chest")
+        old = self.folder / "944x1104" / "chest" / target.name
+        old.parent.mkdir(parents=True)
+        target.replace(old)
+        key = target.relative_to(self.folder).as_posix()
+        data["entries"]["944x1104/chest/" + target.name] = data["entries"].pop(key)
+        derivatives.save(self.folder, data)
+        _, messages = derivatives.prune(self.folder, self.root)
+        self.assertEqual(messages, [f"Derivative still in a former layout; run bin\\originals.cmd to move it: {old.resolve()}"])
+        import originals
+        self.assertEqual(originals.migrate_layout(self.folder, derivatives.SIZE, apply=True), (2, []))
+        self.assertEqual(derivatives.verified(source, "chest", self.box)[0], target)
+        self.assertEqual(derivatives.prune(self.folder, self.root), ([], []))
 
     def test_thumbnail_changes_with_recipe_box_or_derivative_and_never_recrops_original(self):
         self.call("--apply")

@@ -3826,3 +3826,38 @@ daily-intake equivalence test stays with IU19.
 Commit and push then can we recap where we are and the last round of decisions and the impacts on the runs and I'd like to view the gallery, so give me a link to that.  I want to make sure I didn't make a mistake in what I asked you to do with respect to the rival decision and placements.  I also want to know when we're good enough to discuss Sisters and Angels on the rebase and what the x_ .txt file means (which you can likely figure out) - but I also want to discuss how we would no longer re-name the images by the character name to see if that can also reduce complexity.  So when we get to a good "pause point" in the series of changes, I do want to discuss that - but we first need to get solid and clean run of the B:\Most Wanted Backups\Most Wanted 2026-12-05 Angels and Sisters completed first.  But that will be after I also make some adjustments to source images based on the rival scores I am seeing ... so don't jump start running that until we can circle back on some smaller runs of Most Wanted 11 identities.
 ````
 <!-- markdownlint-enable MD013 -->
+
+## Dec 8 Harbor 944x1104 layout and Review framings (verbatim)
+
+Coverage: while the user adjusts the Most Wanted sources, the 944x1104
+versions were reviewed in the MW Angels rival-review Universe. Gallery
+versions sat in `944x1104\<kind>` while Review versions sat in
+`944x1104\review\<kind>`; full feeds ComfyUI, chest is the default viewer
+thumbnail and head is the viewer alternative and a ComfyUI headshot input.
+Three proposals were offered. Selected:
+
+- **Layout A:** `<Name>\944x1104\gallery\full|chest|head` and
+  `<Name>\944x1104\review\full|chest|head`; file names unchanged; existing
+  layouts migrate through the existing legacy move. Production keeps its
+  layout until a separately approved migration.
+- **Review photos get only the full version.** Head and chest are made when
+  a photo is accepted into the gallery; viewers show a thumbnail from the
+  full version instead. In that run this affected 58 of 910 photos (about
+  110 of about 2,700 renders); the time saving is not measured.
+- **Daily intake (the IU19 equivalence test) is parked** until Angels and
+  Sisters run cleanly from scratch. Both flows share the derivative code, so
+  the layout applies to intake too.
+
+Observed, not selected: each run keeps about 8.5 GB of evidence (4.64 GB
+apply publication staging, 3.86 GB preview preparation inputs) beside a
+published library of about 3.2 GB.
+
+<!-- markdownlint-disable MD013 -->
+````text
+Yes, the Hadleys look a lot like Angelica and there are a few sisters there and I will use the data from this run to adjust the source directory to get started.  One more thing - I also want to re-review where all the 944x1104 images are created into as part of the next run as well - unless that's a major impact because we need a little more structure for those the gallery version is directlyinto the 944x1104 directory as sub directories, but then review versions have another hierarchy.  Maybe we should follow a slightly different naming and pattern ... which you could work on while I review and fix-up the Most Wanted 11 source identities manually.  Take a deep look at the naming, hierarchy of the generated 944x1104 verions and give me 3 proposals for renaming that hierarchy so it makes more sense and is a bit more consistent in where to find those version of images.  I'm also thinking we might be able to skip generating and excessive amount of head and chest versions for low scoring images as well.  Sorry to get off track, just trying to work towards being able to see a full end-to-end run for the Sisters and Angels versions and get that to a point where all the images land in the right spots and we generate all the right files into the right structure - before we circle back on daily intake.  That way, I could actually generate a universe "from scratch" that includes all the sisters and angels.  So we may need to part the daily intake.  But we can discuss how much of a diversion this is for you and then decide.
+
+[Answer to "944x1104 layout"]: A
+[Answer to "Head and chest versions for Review and low-scoring photos"]: skip_review
+[Answer to "Park daily intake (IU19) until Angels and Sisters run cleanly from scratch?"]: true
+````
+<!-- markdownlint-enable MD013 -->

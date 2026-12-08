@@ -1604,9 +1604,9 @@ class PhotoRepointTests(unittest.TestCase):
     def world(self, folder="Alice", new_name=None):
         w = World().__enter__()
         lib = w.tmp / "lib"
-        (lib / "Angels" / folder / "944x1104" / "full").mkdir(parents=True)
+        (lib / "Angels" / folder / "944x1104" / "gallery" / "full").mkdir(parents=True)
         (lib / "Angels" / folder / "gallery_944x1104_org").mkdir()
-        (lib / "Angels" / folder / "944x1104" / "full" / (new_name or self.NEW)).write_bytes(b"png")
+        (lib / "Angels" / folder / "944x1104" / "gallery" / "full" / (new_name or self.NEW)).write_bytes(b"png")
         (lib / "Angels" / folder / "gallery_944x1104_org" / self.OLD).write_bytes(b"old")
         w.cfg.update({"standardSize": [944, 1104], "photos": {"Alice": self.OLD}, "inputs": {}, "sharedInput": str(w.tmp / "shared-input"), "sharedOutput": str(w.tmp / "shared-output")})
         (w.tmp / "shared-input").mkdir()
@@ -1681,7 +1681,7 @@ class PhotoRepointTests(unittest.TestCase):
         w = self.world()
         try:
             head = "alice_image_123_head_944x1104.png"
-            # still in the former headshot_944x1104 folder: found until originals.cmd moves it to 944x1104/head
+            # still in the former headshot_944x1104 folder: found until originals.cmd moves it to 944x1104/gallery/head
             (w.tmp / "lib" / "Angels" / "Alice" / "headshot_944x1104").mkdir()
             (w.tmp / "lib" / "Angels" / "Alice" / "headshot_944x1104" / head).write_bytes(b"png")
             w.cfg["photos"]["Alice"] = head
@@ -1710,6 +1710,23 @@ class PhotoRepointTests(unittest.TestCase):
         try:
             self.assertEqual(cw.find_image(w.cfg, self.NEW).name, self.NEW)
             self.assertIsNone(cw.find_image(w.cfg, self.OLD), "the _org archive is not part of the library")
+        finally:
+            w.__exit__()
+
+    def test_find_image_still_finds_a_nov2_copy_and_never_a_review_copy(self):
+        w = self.world()
+        try:
+            person = w.tmp / "lib" / "Angels" / "Alice"
+            (person / "gallery").mkdir()
+            for relative in ("944x1104/head/alice_image_5_head_944x1104.png", "944x1104/review/full/alice_image_6_944x1104.png",
+                             "944x1104/gallery/gallery/nested_944x1104.png"):
+                (person / relative).parent.mkdir(parents=True, exist_ok=True)
+                (person / relative).write_bytes(b"png")
+            self.assertEqual(cw.find_image(w.cfg, "alice_image_5_head_944x1104.png").name, "alice_image_5_head_944x1104.png",
+                             "a Nov-2 944x1104/head copy is found until originals.cmd moves it")
+            self.assertIsNone(cw.find_image(w.cfg, "alice_image_6_944x1104.png"), "a Review copy is not a ComfyUI input")
+            self.assertEqual([name for _, name, _ in cw.photo_folders(w.cfg)], ["Alice"], "944x1104/gallery is never an identity")
+            self.assertEqual([p.name for _, p in cw.photo_library(w.cfg)], [self.NEW])
         finally:
             w.__exit__()
 

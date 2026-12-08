@@ -72,10 +72,11 @@ def folders(cfg, root):
     result = set()
     for base in cw.photo_roots(cfg, root):
         candidates = [base]
-        candidates += [p for p in base.iterdir() if p.is_dir() and not p.name.startswith("_")]
+        candidates += [p for p in base.iterdir() if p.is_dir() and not p.name.startswith("_")
+                       and not cw.is_derivative_root(p)]
         if base.name == "Artists":
             candidates += [p for artist in list(candidates[1:]) for p in artist.iterdir()
-                           if p.is_dir() and not p.name.startswith("_")]
+                           if p.is_dir() and not p.name.startswith("_") and not cw.is_derivative_root(p)]
         result.update(p for p in candidates if (p / "gallery").is_dir() or (p / "review").is_dir())
     return sorted(result)
 

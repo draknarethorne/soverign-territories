@@ -94,7 +94,7 @@ class SandboxBaselineTests(unittest.TestCase):
         edited = owner / derivatives.relative_target(edited_original, "padded")
         edited.write_bytes(b"edited derivative")
         unknown = self.write(
-            owner, "944x1104/full/manual_944x1104.png", b"unverified unique image",
+            owner, "944x1104/gallery/full/manual_944x1104.png", b"unverified unique image",
         )
         proposed = baseline.preview(self.working)
         self.assertIn(output.relative_to(self.production).as_posix(), proposed["omittedDerivatives"])

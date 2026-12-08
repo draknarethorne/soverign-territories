@@ -134,8 +134,8 @@ class NormalImportTests(unittest.TestCase):
             owner = root / "Prospects" / "Known"
             native = owner / "gallery" / "known_image_123.png"
             arrival = root / "Various" / "gallery" / "incoming_image_123.png"
-            selected = owner / "944x1104" / "head" / "known.png"
-            unrelated = owner / "944x1104" / "head" / "other.png"
+            selected = owner / "944x1104" / "gallery" / "head" / "known.png"
+            unrelated = owner / "944x1104" / "gallery" / "head" / "other.png"
             for path, payload in ((native, b"old native"), (arrival, b"raw replacement"),
                                   (selected, b"old selected framing"), (unrelated, b"other framing")):
                 path.parent.mkdir(parents=True, exist_ok=True)

@@ -286,7 +286,9 @@ class ArchiveTests(unittest.TestCase):
         original = work / "People" / "Photo" / "review" / "source.png"
         original.parent.mkdir(parents=True)
         Image.new("RGB", (640, 960), (70, 95, 160)).save(original)
-        derivatives.maintain(original, [.3, .2, .3, .35], 200, apply=True, faces=1)
+        # head/chest made before the Review rule (Dec 8) are kept, so their archive regeneration still matters
+        with mock.patch.object(derivatives, "review_source", return_value=False):
+            derivatives.maintain(original, [.3, .2, .3, .35], 200, apply=True, faces=1)
         paths = [original.parent.parent / derivatives.relative_target(original, framing)
                  for framing in ("padded", "head", "chest")]
         self.assertTrue(all(path.is_file() for path in paths))

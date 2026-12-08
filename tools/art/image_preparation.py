@@ -158,6 +158,7 @@ def inventory(root, source_folder=None):
         directory = safe_path(root, directory)
         relative = directory.relative_to(root)
         if (relative.parts[0] not in CATEGORIES or directory.name not in ("gallery", "review")
+                or cw.is_derivative_root(directory.parent)
                 or any(part.startswith(".") or part.startswith("_") for part in relative.parts)
                 or not directory.is_dir()):
             raise ValueError("--source-folder must be an existing active Gallery/Review folder")

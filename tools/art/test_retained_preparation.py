@@ -189,6 +189,38 @@ class RetainedPreparationTests(unittest.TestCase):
         self.assertIsNotNone(retained.verify_link(self.root, self.destination))
         self.assertFalse((self.root / move["destination"]).exists())
 
+    def test_normal_publication_into_review_records_the_review_framing_reason(self):
+        from types import SimpleNamespace
+        from tools.art.likeness_library import derivatives, normal_products
+
+        image = io.BytesIO()
+        Image.new("RGB", (400, 600), "navy").save(image, format="PNG")
+        selected = image.getvalue()
+        self.put(self.root, self.destination, selected)
+        composition = self.row["variants"]["composition"]
+        self.put(self.prep, composition["path"], selected)
+        composition["sha256"] = sha(selected)
+        self.stage()
+        catalog = {"schemaVersion": 1, "people": {}, "photos": {}, "actions": []}
+        metadata.save_catalog(catalog, self.root / ".likeness-library.json")
+        move = {
+            "photoId": self.row["photoId"], "source": self.destination,
+            "destination": "Models/Recovered/review/recovered_image_123.jpg",
+            "sha256": sha(selected), "reason": "qualified recovery into Review",
+        }
+        source = self.root / self.destination
+        photo = SimpleNamespace(name=source.name, box=[.2, .1, .7, .6], px=400, faces=1)
+        stage = self.root / "_reports" / "runs" / "review" / "publication"
+        published, _updated, _removed = normal_products.stage(
+            self.root, stage, [move], None, profile="full", photos=[photo],
+            cfg={}, catalog=catalog, policy=load_policy(),
+        )
+        framing = published[0]["framing"]
+        self.assertTrue(framing["padded"].endswith("Models/Recovered/944x1104/review/full/recovered_image_123_944x1104.png"), framing)
+        for kind in ("head", "chest"):
+            self.assertEqual(framing[kind], "unavailable: " + derivatives.REVIEW_REASON)
+        self.assertFalse(list(stage.rglob("*_head_944x1104.png")) + list(stage.rglob("*_chest_944x1104.png")))
+
     def test_normal_membership_only_keeps_existing_active_preparation_claim(self):
         from tools.art.likeness_library import normal_products
 
@@ -249,6 +281,8 @@ class RetainedPreparationTests(unittest.TestCase):
         self.assertIsNotNone(retained.verify_link(self.root, self.destination))
 
     def test_disjoint_retained_owners_match_serial_derivative_maintenance(self):
+        (self.root / self.destination).unlink()
+        self.destination = "Various/gallery/incoming_image_123.jpg"  # a Gallery photo: all three framings are maintained
         image = io.BytesIO()
         Image.new("RGB", (400, 600), "red").save(image, format="PNG")
         selected = image.getvalue()

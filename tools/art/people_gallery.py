@@ -80,11 +80,13 @@ def sharpness(img):
 
 
 def copies(folder, stem, size):
-    """(headshot path or None, body path or None) of an original, from its scaled copies."""
+    """(headshot path or None, body path or None) of an original, from its scaled copies (also where originals.cmd has not yet moved them)."""
     w, h = size
-    head = cw.derivative_dir(folder, "head", size) / f"{stem}_head_{w}x{h}.png"
-    body = cw.derivative_dir(folder, "full", size) / f"{stem}_{w}x{h}.png"
-    return (head if head.exists() else None), (body if body.exists() else None)
+
+    def find(kind, name):
+        return next((d / name for d in cw.gallery_derivative_dirs(folder, kind, size) if (d / name).exists()), None)
+
+    return find("head", f"{stem}_head_{w}x{h}.png"), find("full", f"{stem}_{w}x{h}.png")
 
 
 def thumb_bytes(path, box=None, framing="chest", kind="JPEG"):

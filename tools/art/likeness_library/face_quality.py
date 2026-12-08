@@ -100,7 +100,9 @@ def derivative_framing(path, photo):
     from . import derivatives
 
     for framing in ("head", "chest"):
-        reason = derivatives.expected_unavailability(path, framing, photo.box, photo.px, photo.faces)
+        # Whether framing could be made at all: the Review-photo rule only defers it until acceptance.
+        reason = derivatives.expected_unavailability(path, framing, photo.box, photo.px, photo.faces,
+                                                     review_policy=False)
         if reason:
             return reason
     return None

@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Keep the original-photo library in step with what you drop in it (preview unless --apply).
 
-The library is <work root>/<Root>/<Name>/gallery (your originals) and <Name>/944x1104/full and /head (what this makes), for the roots
+The library is <work root>/<Root>/<Name>/gallery (your originals) and <Name>/944x1104/gallery/full and /head (what this makes; copies of
+Review photos are under 944x1104/review/), for the roots
 Angels, Sisters, Prospects, Artists and Various (workspaces.json paths.photoRoots; the old name Models is still read). For every <Name> folder that has a gallery:
 
-  0. MOVE    the scaled copies still in the former gallery_944x1104, headshot_944x1104 and chest_944x1104 folders (and their review_
-             twins) into 944x1104/full, head and chest (renames only; a byte-identical copy already there is dropped, a different one is
-             kept in the old folder and reported).
+  0. MOVE    the scaled copies still in a former layout into layout A: the Nov-2 944x1104/full, head and chest folders, and the older
+             gallery_944x1104, headshot_944x1104 and chest_944x1104 folders, into 944x1104/gallery/full, head and chest (the older review_
+             twins into 944x1104/review/...). Renames only; a byte-identical copy already there is dropped, a different one is kept in the
+             old folder and reported; the derivative manifest's keys follow their files and emptied old folders are removed.
   1. RENAME  each original after the FOLDER it is in. Whatever it was called before (another angel, a sister, a prospect, an artist, a facebook
              download, a phone screenshot), its id is kept and only the prefix changes. Rename the folder itself and every name follows.
              The convention is  <name>_image_<facebook id>,  <name>_shot_<yyyymmddhhmmss>  (a screenshot) and  <name>_pic_<8 hex>  (anything with
@@ -19,7 +21,7 @@ Angels, Sisters, Prospects, Artists and Various (workspaces.json paths.photoRoot
              probable duplicates.
   2. SCALE   each original onto a light-grey 944x1104 canvas (shape kept, EXIF rotation applied) as <name>_..._944x1104.png.
              A copy that is already newer than its original is left alone (--force makes them all again).
-  3. PRUNE   every image in 944x1104/full that no original in that folder's gallery makes any more (you deleted or moved the
+  3. PRUNE   every image in 944x1104/gallery/full that no original in that folder's gallery makes any more (you deleted or moved the
              original, or it has an old name). They are moved into <work root>/_archive/<the folder's path>/gallery_944x1104_org, never
              deleted, so the person folders hold only what is live; other files are never touched.
   4. REPOINT (with --apply) a photo you chose in workspaces.json ("photos") that was renamed or moved is pointed at its new name in
@@ -322,21 +324,27 @@ def same_bytes(a, b):
 
 
 def migrate_layout(folder, size, apply):
-    """Move the former gallery_/headshot_/chest_<W>x<H> folders (and review_ ones) into <folder>/<W>x<H>/{full,head,chest}
-    by rename only, and carry the derivative manifest along with its keys rewritten. A file already at the new place is
-    dropped when byte-identical and otherwise kept where it is and reported. Returns (moved, conflicts)."""
+    """Move the scaled copies of a former layout into layout A by rename only: the Nov-2 <W>x<H>/{full,head,chest} folders of
+    Gallery copies into <W>x<H>/gallery/{full,head,chest}, and the older gallery_/headshot_/chest_<W>x<H> folders (and review_ ones)
+    into <W>x<H>/gallery/... (<W>x<H>/review/...). The derivative manifest's keys follow their files (a manifest still in the person
+    folder is carried into <W>x<H>/). A file already at the new place is dropped when byte-identical and otherwise kept where it
+    is (with its manifest key) and reported; an emptied old folder is removed. Returns (moved, conflicts)."""
     from likeness_library import derivatives
-    moved, conflicts = 0, []
+    moved, conflicts, kept, planned = 0, [], set(), {}  # planned: a preview's destination -> the file that would land there
     for old, new in cw.legacy_derivative_dirs(folder, size):
         if not old.is_dir():
             continue
         for p in sorted(old.iterdir()):
             dest = new / p.name
-            if not p.is_file() or (dest.exists() and not (dest.is_file() and same_bytes(p, dest))):
-                conflicts.append(f"{p} (differs from {dest})" if dest.exists() else f"{p} (not a file)")
+            there = planned.get(dest, dest if dest.exists() else None)
+            if not p.is_file() or (there is not None and not (there.is_file() and same_bytes(p, there))):
+                conflicts.append(f"{p} (differs from {dest})" if there is not None else f"{p} (not a file)")
+                kept.add(p)
                 continue
             moved += 1
-            if apply:
+            if not apply:
+                planned.setdefault(dest, p)
+            else:
                 if dest.exists():
                     p.unlink()
                 else:
@@ -344,14 +352,33 @@ def migrate_layout(folder, size, apply):
                     os.replace(p, dest)
         if apply and not any(old.iterdir()):
             old.rmdir()
+
+    def follow(key):
+        """The key a manifest entry has after the move: unchanged while its file stays in the old folder (a conflict)."""
+        new = derivatives.legacy_key(key)
+        return key if new is None or pathlib.Path(folder) / key in kept else new
+
     legacy = pathlib.Path(folder) / derivatives.MANIFEST
+    current = derivatives.load(folder)
+    entries, rekeyed = {}, False
+    for key, record in current.get("entries", {}).items():
+        new = follow(key)
+        if new != key and new in current["entries"] and current["entries"][new] != record:
+            conflicts.append(f"{derivatives.manifest_path(folder)}: {key} differs from {new}")
+            new = key
+        rekeyed |= new != key
+        entries.setdefault(new, record)
+    if rekeyed:
+        moved += 1
+        if apply:
+            current = {**current, "entries": entries}
+            derivatives.save(folder, current)
     if legacy.is_file():
         data = json.loads(legacy.read_text(encoding="utf-8"))
-        current = derivatives.load(folder)
-        entries = dict(current.get("entries", {}))
+        entries = dict(entries)
         clash = False
         for key, record in data.get("entries", {}).items():
-            key = derivatives.legacy_key(key) or key
+            key = follow(key)
             if key in entries and entries[key] != record:
                 conflicts.append(f"{legacy}: {key} differs from {derivatives.manifest_path(folder)}")
                 clash = True
@@ -364,7 +391,7 @@ def migrate_layout(folder, size, apply):
 
 
 def make_headshots(sources, folder, size, args, tally, faces):
-    """<W>x<H>/head/<name>_head_<W>x<H>.png for every original with a usable face (not made again while newer than the original); copies whose original is gone, or has no face, are moved to the _archive copy of headshot_<W>x<H>_org."""
+    """<W>x<H>/gallery/head/<name>_head_<W>x<H>.png for every original with a usable face (not made again while newer than the original); copies whose original is gone, or has no face, are moved to the _archive copy of headshot_<W>x<H>_org."""
     out_dir, archive = cw.derivative_dir(folder, "head", size), archive_dir(folder, args.work, f"headshot_{size[0]}x{size[1]}_org")
     wanted, made, skipped = set(), 0, 0
     for path, final in sources:
@@ -420,11 +447,11 @@ def make_headshots(sources, folder, size, args, tally, faces):
 
 
 def current_copy(dest, folder, size):
-    """dest, or where it still is in a former <prefix>_<W>x<H> folder (a preview runs before the layout move)."""
+    """dest, or where it still is in a former layout's folder (a preview runs before the layout move)."""
     if dest.exists():
         return dest
     for old, new in cw.legacy_derivative_dirs(folder, size):
-        if new == dest.parent:
+        if new == dest.parent and (old / dest.name).exists():
             return old / dest.name
     return dest
 
@@ -546,7 +573,7 @@ def main(argv=None, faces=None, *, configuration=None):
     ap.add_argument("--root", help="the folder that holds Angels, Sisters, Prospects, Artists and Various (default: workspaces.json paths.productionRoot)")
     ap.add_argument("--force", action="store_true", help="make every copy again, even ones newer than their original")
     ap.add_argument("--no-repoint", action="store_true", help="do not re-point chosen photos in workspaces.json and the workflows")
-    ap.add_argument("--no-headshots", action="store_true", help="do not make the 944x1104/head copies (the face, cropped and scaled up)")
+    ap.add_argument("--no-headshots", action="store_true", help="do not make the 944x1104/gallery/head copies (the face, cropped and scaled up)")
     ap.add_argument("--check", action="store_true", help="preview only, then say IN SYNC or OUT OF SYNC (exit 1): is every gallery's scaled copy and headshot there, and nothing left over? Run it after moving photos about")
     ap.add_argument("--archive-old", action="store_true", help="move the *_org folders already in the library into <work root>/_archive (mirrored paths, with a manifest)")
     ap.add_argument("--undo-archive", action="store_true", help="put the files of the last --archive-old back")

@@ -46,6 +46,24 @@ def mark_staged(catalog, bindings, *, now=None):
     metadata.validate_catalog(catalog)
 
 
+def _empty_derivative_tree(folder):
+    """An empty 944x1104 copies folder: only empty full/head/chest folders, directly (the Nov-2 layout) or under
+    gallery/ or review/ (layout A), and no file anywhere; its gallery/ is copies, never originals."""
+    for item in folder.iterdir():
+        if item.is_symlink() or not item.is_dir():
+            return False
+        if item.name in ("full", "head", "chest"):
+            if any(item.iterdir()):
+                return False
+        elif item.name in ("gallery", "review"):
+            if not all(not kind.is_symlink() and kind.is_dir() and kind.name in ("full", "head", "chest")
+                       and not any(kind.iterdir()) for kind in item.iterdir()):
+                return False
+        else:
+            return False
+    return True
+
+
 def new_named_formation(root, catalog, bindings, active, inventory, photos, policy, assess_quality, measurement_hashes):
     """Assess distinct seed-eligible Gallery sources for genuinely new names."""
     root = pathlib.Path(root)
@@ -72,10 +90,7 @@ def new_named_formation(root, catalog, bindings, active, inventory, photos, poli
                     raise ValueError(f"{name}: existing folder lacks identity evidence; resolve its ownership")
                 if entry.name in ("gallery", "review") and not any(entry.iterdir()):
                     continue
-                if entry.name == "944x1104" and all(
-                    not item.is_symlink() and item.is_dir() and item.name in ("full", "head", "chest")
-                    and not any(item.iterdir()) for item in entry.iterdir()
-                ):
+                if entry.name == "944x1104" and _empty_derivative_tree(entry):
                     continue
                 raise ValueError(f"{name}: existing folder lacks identity evidence; resolve its ownership")
         identities, originals, measurements = set(), set(), set()

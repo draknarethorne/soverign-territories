@@ -289,7 +289,7 @@ class NormalRebaseTests(unittest.TestCase):
 
     def test_new_named_formation_accepts_empty_derivative_shell_but_not_files(self):
         shell = self.root / "Potentials" / "Nadia"
-        for folder in ("gallery", "review", "944x1104/full", "944x1104/head", "944x1104/chest"):
+        for folder in ("gallery", "review", "944x1104/full", "944x1104/head", "944x1104/gallery/chest", "944x1104/review/full"):
             (shell / pathlib.PurePosixPath(folder)).mkdir(parents=True)
         args = (
             self.root, self.empty_catalog(), {"Nadia": "Potentials/Nadia"}, [], [], {},
@@ -297,7 +297,7 @@ class NormalRebaseTests(unittest.TestCase):
             lambda _photo, _source: {}, {},
         )
         self.assertIsNone(named_intake.new_named_formation(*args)["Nadia"]["category"])
-        (shell / "944x1104" / "head" / "unresolved.png").write_bytes(b"unresolved")
+        (shell / "944x1104" / "gallery" / "chest" / "unresolved.png").write_bytes(b"unresolved")
         with self.assertRaisesRegex(ValueError, "lacks identity evidence"):
             named_intake.new_named_formation(*args)
 
@@ -2941,8 +2941,11 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         )
         normal_transaction.verify(self.root, journal)
         self.assertIsNotNone(retained_preparation.verify_link(self.root, move["destination"], photo_id))
-        for kind in ("padded", "head", "chest"):
-            derivatives.verified(self.root / move["destination"], kind, box)
+        derivatives.verified(self.root / move["destination"], "padded", box)
+        for kind in ("head", "chest"):  # a red hold lands in Review: its head/chest are made on acceptance
+            self.assertEqual(published[0]["framing"][kind], "unavailable: " + derivatives.REVIEW_REASON)
+            with self.assertRaisesRegex(ValueError, "Missing maintained"):
+                derivatives.verified(self.root / move["destination"], kind, box)
         self.assertTrue(all(not (self.root / relative).exists() for relative in old_products))
         normal_transaction.recover(self.root, journal, apply=True)
         self.assertEqual(source.read_bytes(), payload.getvalue())
@@ -3505,7 +3508,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         gallery = self.photo("Prospects/Owner/gallery/owner_image_101.jpg", b"one")
         various = self.photo("Various/review/various_image_202.jpg", b"two")
         artist = self.photo("Artists/Model/gallery/model_image_303.jpg", b"three")
-        self.photo("Prospects/Owner/944x1104/head/owner_image_101.png", b"derivative")
+        self.photo("Prospects/Owner/944x1104/gallery/head/owner_image_101.png", b"derivative")
         folders = [
             ("Prospects", "Owner", self.root / "Prospects" / "Owner"),
             ("Various", "Various", self.root / "Various"),

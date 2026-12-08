@@ -138,7 +138,9 @@ def _owner(relative):
 def _folder_originals(folder):
     """Gallery/Review originals, counting nested identities' buckets so they are never retired."""
     found = []
-    for directory in (folder / "gallery", folder / "review", *folder.glob("*/gallery"), *folder.glob("*/review")):
+    for directory in (folder / "gallery", folder / "review",
+                      *(path for pattern in ("*/gallery", "*/review") for path in folder.glob(pattern)
+                        if not cw.is_derivative_root(path.parent))):
         if directory.is_dir():
             found.extend(child for child in directory.iterdir()
                          if child.is_file() and child.suffix.casefold() in IMAGES)
@@ -206,7 +208,8 @@ def _empty(entries):
         if (len(parts) == 2 and parts[0].casefold() in ("gallery", "review")
                 and not entry["directory"] and pathlib.PurePosixPath(parts[1]).suffix.casefold() in IMAGES):
             raise ValueError("identity still has a Gallery or Review original")
-        if len(parts) == 2 and parts[1].casefold() == "gallery" and entry["directory"]:
+        if (len(parts) == 2 and parts[1].casefold() == "gallery" and entry["directory"]
+                and not cw.is_derivative_root(parts[0])):
             raise ValueError("identity contains a nested identity")
 
 

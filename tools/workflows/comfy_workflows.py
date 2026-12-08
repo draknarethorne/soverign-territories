@@ -2385,18 +2385,24 @@ def photo_roots(cfg, base=None):
     return [base / n for n in cfg.get("paths", {}).get("photoRoots", PHOTO_ROOTS) if (base / n).is_dir()]
 
 
+def is_derivative_root(path):
+    """True for a <W>x<H> folder of scaled copies (e.g. <person>/944x1104): its gallery/ and review/ subfolders hold copies, never originals,
+    so it is never an identity (or an artist's sub-folder) however it looks."""
+    return bool(re.fullmatch(r"\d+x\d+", pathlib.PurePath(path).name))
+
+
 def photo_folders(cfg, base=None):
     """[(group, name, path)] of every library folder that has a gallery: <root>/<Name>, and <root>/<Name>/<Sub> (an artist's folder grouped by the face in it); name is 'Name' or 'Name/Sub'.
-    A root that has a gallery itself (the Various pool) is one folder whose group and name are both the root's."""
+    A root that has a gallery itself (the Various pool) is one folder whose group and name are both the root's. A <W>x<H> copies folder is never one."""
     out = []
     for root in photo_roots(cfg, base):
         if (root / "gallery").is_dir():
             out.append((root.name, root.name, root))
             continue
-        for d in sorted(p for p in root.iterdir() if p.is_dir()):
+        for d in sorted(p for p in root.iterdir() if p.is_dir() and not is_derivative_root(p)):
             if (d / "gallery").is_dir():
                 out.append((root.name, d.name, d))
-            for s in sorted(p for p in d.iterdir() if p.is_dir()):
+            for s in sorted(p for p in d.iterdir() if p.is_dir() and not is_derivative_root(p)):
                 if (s / "gallery").is_dir():
                     out.append((root.name, f"{d.name}/{s.name}", s))
     return out
@@ -2412,41 +2418,60 @@ def derivative_root(folder, size=(944, 1104)):
 
 
 def derivative_dir(folder, kind, size=(944, 1104), review=False):
-    """<person>/<W>x<H>/<kind>, or <person>/<W>x<H>/review/<kind> for copies of Review photos; kind is full, head or chest."""
+    """<person>/<W>x<H>/gallery/<kind> for copies of Gallery photos, <person>/<W>x<H>/review/<kind> for copies of Review photos
+    (layout A, Dec 8, 2026); kind is full, head or chest. The file names do not depend on the folder."""
     if kind not in DERIVATIVE_KINDS:
         raise ValueError(f"unknown derivative kind: {kind}")
-    root = derivative_root(folder, size)
-    return (root / "review" if review else root) / kind
+    return derivative_root(folder, size) / ("review" if review else "gallery") / kind
 
 
 def legacy_derivative_dirs(folder, size=(944, 1104)):
-    """[(old folder, new folder)]: the former <prefix>_<W>x<H> and review_<prefix>_<W>x<H> folders beside gallery."""
-    return [(pathlib.Path(folder) / f"{'review_' if review else ''}{old}_{size[0]}x{size[1]}",
-             derivative_dir(folder, kind, size, review))
-            for review in (False, True) for kind, old in DERIVATIVE_KINDS.items()]
+    """[(old folder, new folder)] that originals.cmd moves into layout A, newest layout first:
+    the Nov-2 <W>x<H>/<kind> folders of Gallery copies, then the former <prefix>_<W>x<H> and review_<prefix>_<W>x<H> folders beside gallery.
+    (The Nov-2 <W>x<H>/review/<kind> folders are already in place.)"""
+    folder = pathlib.Path(folder)
+    root = derivative_root(folder, size)
+    return ([(root / kind, derivative_dir(folder, kind, size)) for kind in DERIVATIVE_KINDS]
+            + [(folder / f"{'review_' if review else ''}{old}_{size[0]}x{size[1]}", derivative_dir(folder, kind, size, review))
+               for review in (False, True) for kind, old in DERIVATIVE_KINDS.items()])
+
+
+def gallery_derivative_dirs(folder, kind, size=(944, 1104)):
+    """Where a Gallery photo's <kind> copies may be: the layout A folder first, then the folders originals.cmd has not yet moved."""
+    current = derivative_dir(folder, kind, size)
+    return [current] + [old for old, new in legacy_derivative_dirs(folder, size) if new == current]
+
+
+def gallery_derivative(folder, kind, name, size=(944, 1104)):
+    """The Gallery photo copy called name: in layout A, or where originals.cmd has not yet moved it (the layout A path when it is nowhere)."""
+    dirs = gallery_derivative_dirs(folder, kind, size)
+    return next((d / name for d in dirs if (d / name).is_file()), dirs[0] / name)
 
 
 def _derivative_library(cfg, base, kind):
     size = cfg.get("standardSize") or (944, 1104)
     out = []
     for root in photo_roots(cfg, base):
-        for d in ([root] if (root / "gallery").is_dir() else sorted(p for p in root.iterdir() if p.is_dir())):
-            for name, folder in [(d.name, d)] + [(f"{d.name}/{s.name}", s) for s in sorted(p for p in d.iterdir() if p.is_dir())]:
-                g = derivative_dir(folder, kind, size)
-                if not g.is_dir():
-                    g = folder / f"{DERIVATIVE_KINDS[kind]}_{size[0]}x{size[1]}"  # not yet moved by originals.cmd
-                if g.is_dir():
-                    out += [(name, f) for f in sorted(g.glob("*.png"))]
+        for d in ([root] if (root / "gallery").is_dir() else sorted(p for p in root.iterdir() if p.is_dir() and not is_derivative_root(p))):
+            subs = sorted(p for p in d.iterdir() if p.is_dir() and not is_derivative_root(p))
+            for name, folder in [(d.name, d)] + [(f"{d.name}/{s.name}", s) for s in subs]:
+                seen = set()
+                for g in gallery_derivative_dirs(folder, kind, size):  # a copy not yet moved by originals.cmd is still found
+                    if g.is_dir():
+                        for f in sorted(g.glob("*.png")):
+                            if f.name.lower() not in seen:
+                                seen.add(f.name.lower())
+                                out.append((name, f))
     return out
 
 
 def photo_library(cfg, base=None):
-    """[(folder name, path)] of every scaled original: <folder>/<W>x<H>/full/*.png, for each library folder and each person grouped inside an artist's folder (the _archive copies are not part of it)."""
+    """[(folder name, path)] of every scaled Gallery original: <folder>/<W>x<H>/gallery/full/*.png (or a former layout's folder not yet moved), for each library folder and each person grouped inside an artist's folder (the _archive copies and Review copies are not part of it)."""
     return _derivative_library(cfg, base, "full")
 
 
 def headshot_library(cfg, base=None):
-    """[(folder name, path)] of each derived headshot input (<folder>/<W>x<H>/head), separate from the scaled originals."""
+    """[(folder name, path)] of each derived headshot input (<folder>/<W>x<H>/gallery/head), separate from the scaled originals."""
     return _derivative_library(cfg, base, "head")
 
 

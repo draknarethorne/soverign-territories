@@ -481,7 +481,7 @@ class SandboxResetTests(unittest.TestCase):
         processed = b"prepared png of the production original"
         self._working_file("Angels/Keep/gallery/keep_image_1.png", processed)
         self._working_file("Angels/Keep/gallery_944x1104/keep_image_1_944x1104.png", b"rebuilt scaled")
-        self._working_file("Angels/Keep/944x1104/chest/keep_image_1_chest_944x1104.png", b"chest")
+        self._working_file("Angels/Keep/944x1104/gallery/chest/keep_image_1_chest_944x1104.png", b"chest")
         self._working_file("Angels/Keep/review_headshot_944x1104/r_head_944x1104.png", b"review head")
         self._working_file("Angels/Keep/.photo-derivatives.json", b"{}")
         self._working_file("Angels/Keep/gallery_org/set1/original.jpg", original)
@@ -498,7 +498,7 @@ class SandboxResetTests(unittest.TestCase):
 
         self.assertEqual(result["resetBlockers"], [], "a scaled copy at a production path is not a conflict")
         for path in ("Angels/Keep/gallery_944x1104/keep_image_1_944x1104.png",
-                     "Angels/Keep/944x1104/chest/keep_image_1_chest_944x1104.png",
+                     "Angels/Keep/944x1104/gallery/chest/keep_image_1_chest_944x1104.png",
                      "Angels/Keep/review_headshot_944x1104/r_head_944x1104.png",
                      "Angels/Keep/.photo-derivatives.json",
                      "Angels/Keep/gallery_intake/set1/manifest.json",

@@ -2959,7 +2959,8 @@ def verify_staged_install(layout, run, plan):
             manifests[folder] = derivatives.load(folder)
             expected[manifest.relative_to(staged).as_posix()] = metadata.content_sha256(manifest)
         for framing in ("padded", "head", "chest"):
-            available = framing == "padded" or bool(box and px >= originals.MIN_FACE_PX)
+            available = framing == "padded" or bool(
+                box and px >= originals.MIN_FACE_PX and not derivatives.review_source(native))
             if framing == "head" and available:
                 available = originals.headshot(native, None, derivatives.SIZE, box, cleanup=False)
             key = derivatives.relative_target(native, framing).as_posix()

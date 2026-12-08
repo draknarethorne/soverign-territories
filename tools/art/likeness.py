@@ -1488,7 +1488,7 @@ def note_origins(work, extra=None, *, apply=True):
     known = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     seen = dict(extra or {})
     root = pathlib.Path(work) / "Artists"
-    for g in sorted(root.glob("*/gallery")) + sorted(root.glob("*/*/gallery")):
+    for g in sorted(root.glob("*/gallery")) + sorted(q for q in root.glob("*/*/gallery") if not cw.is_derivative_root(q.parent)):
         if domains.CURRENT.get():
             domains.require_path(work, g)
         artist = g.relative_to(root).parts[0]
@@ -2028,7 +2028,7 @@ def retire_empty(work, keys, keep=()):
         if not d.is_dir():
             continue
         left = [p for sub in ("gallery", "review") for p in originals.images(d / sub)]
-        nested = [s for s in d.iterdir() if s.is_dir() and (s / "gallery").is_dir()]
+        nested = [s for s in d.iterdir() if s.is_dir() and not cw.is_derivative_root(s) and (s / "gallery").is_dir()]
         if left or nested:
             continue
         dest = retired_root / key
@@ -2058,7 +2058,8 @@ def cmd_retire_empty(args):
     candidates = []
     for key in keys:
         folder = work / key
-        nested = any(child.is_dir() and (child / "gallery").is_dir() for child in folder.iterdir())
+        nested = any(child.is_dir() and not cw.is_derivative_root(child) and (child / "gallery").is_dir()
+                     for child in folder.iterdir())
         if not nested and not any(originals.images(folder / sub) for sub in ("gallery", "review")):
             candidates.append(key)
     if not candidates:
@@ -2223,7 +2224,7 @@ def cmd_photos(args):
             alt = f"; the best other photo in her folder scores {best_s[0] - cur[0][0]:+.2f} but is a different look: {best.name}" if cur and best_s[0] - cur[0][0] >= args.margin else ""
             rows.append((name, chosen[name], "kept: the sister's photo is your choice" + alt, cur[0][1] if cur else "", "", ""))
             continue
-        scaled = cw.derivative_dir(best.path.parent.parent, "full", cfg['standardSize']) / f"{best.path.stem}_{cfg['standardSize'][0]}x{cfg['standardSize'][1]}.png"
+        scaled = cw.gallery_derivative(best.path.parent.parent, "full", f"{best.path.stem}_{cfg['standardSize'][0]}x{cfg['standardSize'][1]}.png", cfg['standardSize'])
         rows.append((name, chosen[name], f"-> {best.name}", best_s[1], best.name, ("%+.2f" % (best_s[0] - cur[0][0])) if cur else why))
         if scaled.exists() and scaled.name != chosen[name]:
             renames[name] = (chosen[name], scaled)
@@ -2468,7 +2469,7 @@ def cmd_pairs(args):
         if not found or not hero:
             print(f"  no photo set for {slot} ({'photo not found' if not found else 'not in workspaces.json photos'})")
             continue
-        scaled = cw.derivative_dir(found.parent.parent, "full", cfg2['standardSize']) / f"{found.stem}_{cfg2['standardSize'][0]}x{cfg2['standardSize'][1]}.png"
+        scaled = cw.gallery_derivative(found.parent.parent, "full", f"{found.stem}_{cfg2['standardSize'][0]}x{cfg2['standardSize'][1]}.png", cfg2['standardSize'])
         if scaled.exists() and cfg2["photos"][hero] != scaled.name:
             renames[hero] = (cfg2["photos"][hero], scaled)
             print(f"  photo for {slot}: {cfg2['photos'][hero]} -> {scaled.name}")
@@ -3360,7 +3361,7 @@ def cmd_index(args):
         like = max(((float(c @ space.centroid(t)), t) for t in top if t != key and space.by_key.get(t)), default=(None, ""), key=lambda r: r[0]) if c is not None else (None, "")
         rows.append({
             "status": status_of(key), "folder": key.split("/", 1)[1], "name": people.name_of(folder) or "",
-            "photos": len(originals.images(folder / "gallery")), "headshots": len(list(cw.derivative_dir(folder, "head", cfg.get('standardSize', [944, 1104])).glob("*.png"))),
+            "photos": len(originals.images(folder / "gallery")), "headshots": len({p.name.lower() for d in cw.gallery_derivative_dirs(folder, "head", cfg.get('standardSize', [944, 1104])) for p in d.glob("*.png")}),
             "review": len(originals.images(folder / "review")), "best_prime_photo": best.name if best else "",
             "looks_like": like[1].split("/", 1)[1] if like[1] and like[0] is not None and like[0] >= 0.20 else "", "looks_like_score": f"{like[0]:.2f}" if like[0] is not None and like[0] >= 0.20 else "",
             "reserved": "yes" if people.reserved(folder) else "",
