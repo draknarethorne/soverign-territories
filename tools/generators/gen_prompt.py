@@ -357,6 +357,8 @@ TEMPLATE_KEY_DEFAULTS = {
     # The first-shot base variants retain their distinct figure profiles.
     "bare-base-human.txt": ["hair", "ownBust", "eyes", "skin"],
     "bare-neutral-human.txt": ["hair", "bust", "eyes", "skin", "legs"],
+    # Footwear edits keep the outfit but restate the character's own attributes.
+    "footwear-preserve-reference-human.txt": ["hair", "ownBust", "eyes", "skin", "legs"],
 }
 # The edit stages run at a high denoise (_templates/heroes/*.txt, 0.7 to 0.95), where the incoming image no longer pins the likeness, so they state it too: the same
 # hair, eyes, skin and own-bust lines as the Prime and Bare steps. Hair edits do not restate the hair; a staged scene only restates the face.
@@ -838,6 +840,10 @@ def generate(card_path, tokens_only=False):
     sex = None
     if "art" in hero:
         sex = "female" if "bust" in hero["art"]["physique"] else "male"
+        # Footwear sources name the shoe slot footwear or legs_feet; either one fills {{FOOTWEAR}}.
+        components = card.get("components", {})
+        if "{{FOOTWEAR}}" in template and "{{LEGS_FEET}}" not in template and "legs_feet" in components:
+            components.setdefault("footwear", components.pop("legs_feet"))
         if card["stage"] == "alpha" and "{{LIKENESS}}" in template:
             card.setdefault("components", {}).setdefault(
                 "likeness", "data/art/reference/appearance/preserve-face-shape.json")

@@ -402,6 +402,11 @@ benchmark, unattended writer or workspace migration.
   animation JSON (`extends`, custom policies, assemblies) so other
   contributors can edit data without hand-checking the schema. **Gate:** the
   source-driven pipeline is settled; not Queue focus.
+- [ ] **P3 either** WFC3 Add simple Alpha `4_Outfits` variety for Drakn
+  Sisters and Angel Primes (20 sources per hero vs 79 for Sovereign
+  Females) to apply at the Prime phase. New content, not pipeline
+  simplification. Source: December 8 chat. **Gate:** source-driven closeout
+  handoff; not Queue focus.
 
 **Dependencies:** WFP0 -> WFP1 -> WFP2 -> WFP3 -> WFP4 -> WFP5 -> WFP6 -> WFP7
 -> WFI1 (WFP8 moved to the execution plan).
@@ -949,6 +954,23 @@ were preserved; the broader check is not reported as passing.
 
 No prompt/workflow regeneration, workspace deployment, image copy or render
 was performed in this slice.
+
+### December 8 footwear template fix
+
+The user switched all 176 `3_Footwear` sources to
+`footwear-preserve-reference-human.txt` (the previous pose template forced an
+outfit change and lost the footwear) and asked that the JSON stay unchanged.
+The template now leads with the footwear edit and `Footwear:` line, restates
+the character's hair, bust, eyes, skin and legs, and drops `EDIT_NAME`; the
+generator fills `{{FOOTWEAR}}` from either `footwear` or `legs_feet`. The pose
+scaffolder adds no `-a` variant for footwear sources (their input is already
+A-pose) and accepts source subfolders below the phase folder, matching the
+validator; six Drakness Prime variants had stale `poseSource` paths from the
+December 7 folder move and were repointed. Repo-only regeneration changed
+186 prompts and 186 workflows and nothing else. The 184 generator tests,
+`scaffold_alpha_poses.py --check` (1,102 planned, 0 missing) and
+`bin\check.cmd` passed. Not yet deployed. Slice (7) removes every
+`-audition` name (217 sources) and the remaining audition handling in code.
 
 ### Clean-slate standard clarification (December 6)
 
@@ -1603,4 +1625,16 @@ preserve
 
 ```text
 You can include my work in the commits and any regeneration and publish we do - it's all part of working things out.  Also, if what we're doing continues to be complex - we can always retire this and deal with it when I figure out a much cleaner and future state for this aspect.  It's somewhat of a side-bar from the source-driven workflow process.  If you have solved it already and it's not a tangled mess, that's fine.  Just trying to let you know I want to try to manage scope creep while still cleaning things up.
+```
+
+### December 8 footwear and closeout direction - verbatim chat and form
+
+```text
+What is next so we can close out all remaining things that make sense and ensure that we re-generate and republish all the workflows.  I do have an issue that I need to discuss with you about the 3_Footwear flows - but I do need to regenerated and re-published with my change so I can test that ... but again, I don't want to distract you from closing out the source-driven work and if we find other things that end up being too complex, we'll defer them to a new hand-off and chat.
+
+We probably need to stop calling things -auditions as well - if that's kept internally in the scaffolding somewhere, as that might be added complexity of what actually exists within the scaffolding where it's tracking all sorts of legacy things we were "trying" before we settled on what we have.  Consequently in the scaffolding the 4_Outfits are lacking additional simple outfits to apply at the 1_Prime phase in many cases.  I think the sovereign-females has a bunch there, but looks like for sisters and angels it's lacking at least some variety.  These types of issues seem to crop up all the time and we do get distracted from the goal of our work ... so sorry we are dealing with these things mid-flight.
+
+footwear_fix=generator, sequence=recommended, footwear_issue=The template I am using isn't actually the right one - but the other one was causing issues, so I thought it should be an easy swap to this other template so that footwear was emphasized up front and we didn't change the outfit.  It should be focused on the footwear.  So however we do this, I don't want to change the .json data and want to adjust the template or the generator or both - whichever makes the most sense.  This template is no longer used and if we get it working right, probably also need a better name, but that's fine for now.
+
+auditions=which 10 files are you referring to - I want to keep the 1_Alpha/3_Footwear barefoot and heels so it's actually working properly.  If it was classified as an -audition at some point that was probably because we were adding things into 1_Alpha and not sure if we'd keep them.  Does that answer it properly.?  Ultimately, I know I need the footwear ones to work and not force an outfit change, but ensure all the character attributes are included.  The previous template used was forcing the outfit change and the footwaear was not cming through for some reason., order=footwear_first
 ```

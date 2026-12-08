@@ -3240,28 +3240,31 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                             self.assertIn(label, positive)
                         self.assertNotIn("{{", positive + negative)
 
-    def test_prime_input_footwear_auditions_change_only_footwear(self):
+    def test_footwear_edits_change_only_footwear_from_either_slot_name(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         folder = pathlib.Path("data/art/_sets/sovereign-females/female/1_Alpha/3_Footwear")
         for variant in ("barefoot", "heels"):
-            path = folder / variant / f"female-alpha-{variant}-prime-audition.json"
-            with self.subTest(variant=variant), \
-                 mock.patch.object(gp, "ROOT", root), \
-                 mock.patch.object(pathlib.Path, "mkdir"), \
-                 mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
-                 mock.patch("builtins.print"):
-                selected = gp.generate(path, tokens_only=True)
-                gp.generate(path)
-            positive, negative = write.call_args.args[1].split("negative prompt:", 1)
-            self.assertIn("Replace only the footwear", positive)
-            self.assertIn(selected["LEGS_FEET"].rstrip("."), positive)
-            self.assertIn("clothing and accessories", positive)
-            self.assertIn("changed outfit", negative)
-            self.assertNotIn("{{", positive + negative)
-            if variant == "barefoot":
-                self.assertIn("shoes", negative)
-            else:
-                self.assertNotIn("high heels", negative)
+            for name in (f"female-alpha-{variant}", f"female-alpha-{variant}-prime-audition"):
+                path = folder / variant / f"{name}.json"
+                with self.subTest(source=name), \
+                     mock.patch.object(gp, "ROOT", root), \
+                     mock.patch.object(pathlib.Path, "mkdir"), \
+                     mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+                     mock.patch("builtins.print"):
+                    selected = gp.generate(path, tokens_only=True)
+                    gp.generate(path)
+                positive, negative = write.call_args.args[1].split("negative prompt:", 1)
+                footwear = positive.index("Footwear: " + selected["FOOTWEAR"].rstrip("."))
+                self.assertLess(positive.index("Replace only the footwear"), footwear)
+                self.assertLess(footwear, positive.index("Critical details"))
+                self.assertIn("Eyes:", positive)
+                self.assertIn("clothing and accessories", positive)
+                self.assertIn("changed outfit", negative)
+                self.assertNotIn("{{", positive + negative)
+                if variant == "barefoot":
+                    self.assertIn("shoes", negative)
+                else:
+                    self.assertNotIn("high heels", negative)
 
     def test_ordered_reference_templates_can_select_neck_and_shoulder_details(self):
         root = pathlib.Path(__file__).resolve().parents[2]

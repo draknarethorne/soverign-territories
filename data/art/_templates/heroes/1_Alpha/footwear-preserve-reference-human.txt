@@ -1,18 +1,19 @@
-=== {{HERO}} - 1_Alpha / 3_Footwear - {{EDIT_NAME}} ===
+=== {{HERO}} - 1_Alpha / 3_Footwear ===
 Incoming image: a selected source photo or generated image. Denoise {{DENOISE}}.
 
 ----------------------------------------------------------------
 prompt:
 
-?Pose: {{VIEW}}
-?Likeness: {{LIKENESS}}
+Edit the incoming image: {{ALPHA_FOOTWEAR_EDIT}}
+Footwear: {{FOOTWEAR}}
 
+?Pose: {{VIEW}}
 {{ALPHA_FOOTWEAR_POSE}}
 
-Background and lighting: {{ALPHA_FOOTWEAR_BACKGROUND}}
+?{{KEY_BLOCK}}
+?Likeness: {{LIKENESS}}
 
-Edit the incoming image: {{ALPHA_FOOTWEAR_EDIT}}
-Footwear: {{LEGS_FEET}}
+Background and lighting: {{ALPHA_FOOTWEAR_BACKGROUND}}
 
 Result: Preserve the person's recognizable face, body proportions, hair, eye
 and skin colors, expression, makeup, clothing and accessories. Keep the
@@ -26,7 +27,7 @@ same setting{{ALPHA_FOOTWEAR_END}}.
 ----------------------------------------------------------------
 negative prompt:
 
-?{{LEGS_FEET_NEG}},
+?{{FOOTWEAR_NEG}},
 ?{{VIEW_NEG}},
 ?{{BACKGROUND_NEG}},
 ?{{LIGHTING_NEG}},

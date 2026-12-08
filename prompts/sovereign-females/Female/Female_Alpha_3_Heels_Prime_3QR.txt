@@ -1,18 +1,24 @@
-=== Alpha Female - 1_Alpha / 3_Footwear - Heels Prime-input - relaxed three-quarter ===
+=== Alpha Female - 1_Alpha / 3_Footwear ===
 Incoming image: a selected source photo or generated image. Denoise ~0.5-0.7.
 
 ----------------------------------------------------------------
 prompt:
 
-Pose: Show a relaxed three-quarter standing pose, body turned about 45 degrees toward the camera, weight on one leg, one hand resting naturally on the hip and the other arm relaxed. Keep the face visible toward the camera.
-Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
-
-Show the complete figure from head to feet, adjusting the feet as needed for the selected footwear.
-
-Background and lighting: Use the selected background and lighting.
-
 Edit the incoming image: Replace the footwear with the selected result and adopt the selected pose.
 Footwear: high-heeled shoes
+
+Pose: Show a relaxed three-quarter standing pose, body turned about 45 degrees toward the camera, weight on one leg, one hand resting naturally on the hip and the other arm relaxed. Keep the face visible toward the camera.
+Show the complete figure from head to feet, adjusting the feet as needed for the selected footwear.
+
+Critical details - these must be clearly visible:
+Hair: the exact hair colour of the reference image, unchanged, with natural shine.
+Bust: enlarged voluptuous breasts, heavy natural volume, hard nipples, aroused, deep cleavage, soft curve, prominent silhouette, full and heavy profile, detailed anatomy.
+Eyes: the reference image's own eye colour, unchanged, in clear irises with crisp definition.
+Skin: natural skin tone exactly as in the reference image, evenly toned.
+Legs: long, slender legs with slim, tapering thighs.
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
+Background and lighting: Use the selected background and lighting.
 
 Result: Preserve the person's recognizable face, body proportions, hair, eye
 and skin colors, expression, makeup, clothing and accessories. Keep the
