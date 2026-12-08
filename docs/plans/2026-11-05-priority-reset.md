@@ -3801,3 +3801,28 @@ its details are deferred until after C13. Non-protected photos from
 Let's commit where we are and then move onto next step so we can keep on track.  The one thing I do want to make is that the plan does include testing the daily intake where I would supply additional images into a processed library and verify how that works.  We can discuss those specifics later - but making sure we align on the consistent approach in how we handle both flows is important to how things will work as we organically add more images and don't want to re-process the entire batch.  The simple thing I can share is that if we did a clean universe with Most Wanted 2026-12-01 Clean and then wanted to run daily intake supplying B:\Most Wanted Backups\Angels 2026-12-05 into the Various directory of the completed run.  That should result in the same as running B:\Most Wanted Backups\Most Wanted 2026-12-05 Angels in a single rebase.  (assuming that I have those 3 backups organized properly).  But I also don't want to get distracted from this work - but do want to ensure we don't forget about the daily intake and how that will work.  After this is all working - we need items to handle the non-protected photos from Various/gallery - but that might end up being an entirely new plan to keep thing more simple and clean and we'd do another hand-off to another chat to handle that entirely.
 ````
 <!-- markdownlint-enable MD013 -->
+
+## Dec 8 Harbor rival-review recap and Angels/Sisters pause point (verbatim)
+
+Coverage: after the rival-review Universe run was pushed, the user asked for
+a recap, Gallery links and a check of the "rival_review" choice; the recap
+was given in chat. None of the 12 rivals was protected; all scored red or
+purple against their own folder. The user will adjust source images from the
+rival scores before any further run. Selected order:
+
+1. Smaller Most Wanted runs over the 11 identities, after the user's source
+   adjustments. No run starts until the user names the input.
+2. A clean run of `B:\Most Wanted Backups\Most Wanted 2026-12-05 Angels`
+   and Sisters.
+3. At that pause point, discuss how Angels and Sisters are recognized in a
+   rebase (including the `x_<name>.txt` marker, which no code reads today),
+   and whether to stop renaming photos by character name.
+
+C8 does not change runs and waits for the user's go-ahead. The Dec 7
+daily-intake equivalence test stays with IU19.
+
+<!-- markdownlint-disable MD013 -->
+````text
+Commit and push then can we recap where we are and the last round of decisions and the impacts on the runs and I'd like to view the gallery, so give me a link to that.  I want to make sure I didn't make a mistake in what I asked you to do with respect to the rival decision and placements.  I also want to know when we're good enough to discuss Sisters and Angels on the rebase and what the x_ .txt file means (which you can likely figure out) - but I also want to discuss how we would no longer re-name the images by the character name to see if that can also reduce complexity.  So when we get to a good "pause point" in the series of changes, I do want to discuss that - but we first need to get solid and clean run of the B:\Most Wanted Backups\Most Wanted 2026-12-05 Angels and Sisters completed first.  But that will be after I also make some adjustments to source images based on the rival scores I am seeing ... so don't jump start running that until we can circle back on some smaller runs of Most Wanted 11 identities.
+````
+<!-- markdownlint-enable MD013 -->
