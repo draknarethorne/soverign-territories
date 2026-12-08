@@ -3767,8 +3767,11 @@ goes straight into another identity's Gallery, in every category. The
 rival classification is unchanged. Implemented in
 `named_intake.trusted_source_moves` (shared by selected intake and rebase),
 which no longer copies a cast Gallery admission onto the Review move.
-Fixture-tested; not yet run on a Universe, where the 12 MW Angels rivals
-should land in Review. Recorded in the
+Pushed as `b22c76ed9`. A fresh MW Angels Universe run on Dec 8 had the same
+assessment as the C2 run; exactly the 12 rivals moved, from the rival's
+Gallery to its Review, and all checks passed
+([run](../analysis/likeness-runs/2026-12-08-mw-angels-rival-review.md)).
+Recorded in the
 [contract](../art/likeness-processing-contract.md) and
 [current state](../design/likeness-processing.md#trusted-auto-protection-slice-1).
 

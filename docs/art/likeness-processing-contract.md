@@ -115,7 +115,7 @@ implementation or acceptance claim.
   C2 run, where a trusted Nadia Lora photo reached the Angelica Vale Gallery
   on an orange score with a 0.013 lead. Implemented in
   `named_intake.trusted_source_moves`, which selected intake and rebase
-  share; fixture-tested only.
+  share; installed-verified on the MW Angels Universe Dec 8.
 - Dec 6, refining the Dec 2 trusted-arrival rule, selects **identity
   protection immediately when a trusted named folder is bound**. Protect
   that identity against automatic group merges; an eligible arrival may
