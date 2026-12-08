@@ -276,7 +276,7 @@ def collect(cfg, st, work, space, groups, rend=None, catalog=None, policy=None):
                     photo_id,
                     content_sha256(path) if photo_id in catalog["photos"] else None,
                 ))
-    _protected_ids, stale_ids, ambiguous_ids = catalog_photo_flags(source_records, catalog)
+    protected_ids, stale_ids, ambiguous_ids = catalog_photo_flags(source_records, catalog)
     membership_exclusions = membership_excluded(catalog)
     catalog_by_folder = {}
     for person_id, record in catalog["people"].items():
@@ -462,6 +462,27 @@ def collect(cfg, st, work, space, groups, rend=None, catalog=None, policy=None):
                 "processing_profile": "fast" if fast_preparation.deferred(photo) else "standard",
                 "appearance": group_views.describe(catalog, photo_id_from_name(photo.name)),
             })
+            photo_id = photo_id_from_name(photo.name)
+            photo_record = catalog.get("photos", {}).get(photo_id, {})
+            protection_info = protection.describe(photo_record)
+            photo_is_protected = photo_id in protected_ids
+            provenance = photo_record.get("protectionProvenance", {})
+            protection_rule = provenance.get("rule")
+            protection_band = provenance.get("band")
+            gallery_photos[-1].update({
+                "photoProtected": photo_is_protected,
+                "photoProtectionInfo": (
+                    "Protection ignored · stale metadata" if photo_id in stale_ids else
+                    "Protection ignored · ambiguous photo ID" if photo_id in ambiguous_ids else
+                    protection_info
+                ),
+                "photoProtectionLabel": (
+                    "Protected · trusted named intake · " + str(protection_band)
+                    if photo_is_protected and protection_rule == "trustedNamedIntake" else
+                    "Protected" if photo_is_protected else
+                    "Unprotected"
+                ),
+            })
         row["gallery_photos"] = gallery_photos
         row["gallery_photos_identity"] = ordered
         row["gallery_photos_score"] = score_ordered
@@ -533,6 +554,7 @@ CSS = """h2{margin:32px 0 10px;border-bottom:2px solid var(--st-line);padding-bo
 .photos a.assignment-optimistic,.photos a.assignment-ambiguous{display:block;position:relative;box-sizing:border-box;border-radius:3px}.photos a.assignment-optimistic{border:5px solid #65416f}.photos a.assignment-ambiguous{border:4px dashed #9a6a22}
 .assignment-badge{position:absolute;top:5px;left:5px;z-index:1;max-width:calc(100% - 20px);padding:3px 6px;border-radius:3px;background:#49314f;color:#fff;font-size:.72em;font-weight:700;line-height:1.2;overflow-wrap:anywhere}.assignment-ambiguous .assignment-badge{background:#5b431e}
 .assignment-evidence{margin:7px 0;padding:6px 8px;border-left:4px solid #65416f;background:var(--st-accent-soft);font-size:.84em;overflow-wrap:anywhere}.assignment-evidence.assignment-ambiguous{border-left-style:dashed;border-left-color:#9a6a22}.assignment-evidence p{margin:4px 0}.assignment-evidence ul{margin:4px 0;padding-left:22px}
+.photos a{position:relative}.photo-protection-badge{position:absolute;bottom:5px;left:5px;z-index:1;max-width:calc(100% - 10px);padding:3px 6px;border-radius:3px;background:#1f5535;color:#fff;font-size:.68em;font-weight:700;line-height:1.15;overflow-wrap:anywhere}.photo-protection-badge.unprotected{background:rgba(31,42,51,.82)}
 .photos a.workflow-photo{outline:5px solid #8b6d32;outline-offset:-5px;border-radius:3px;background:transparent;color:inherit}.photos a.workflow-photo.workflow-extra{outline-style:dashed}.photos a.workflow-photo.score-green{outline-color:#2e7d32}.photos a.workflow-photo.score-yellow{outline-color:#b38b00}.photos a.workflow-photo.score-orange{outline-color:#c46b16}.photos a.workflow-photo.score-red{outline-color:#a52d2d}.photos a.workflow-photo.score-purple{outline-color:#6a2c9e}
 .card b{font-size:1.05em}.meta{color:#666;font-size:.85em;margin-top:4px}.chosen{background:#2e7d32;color:#fff;border-radius:3px;padding:0 5px;font-size:.8em}.status{color:#888;font-size:.8em}.identity{font-size:.82em;color:#34495e;margin-top:4px}
 .summary{color:#555;font-size:.9em;margin-top:3px}.readiness{color:#555;font-size:.82em;margin-top:5px}.matches,.pairing{font-size:.82em;margin-top:5px}.relationship-row{margin:3px 0}.gallery-jump{margin-left:5px;text-decoration:none;font-weight:700}.pairing-subsection{margin-top:9px;padding-top:7px;border-top:1px solid #e7e0d4}.fit-detail{margin-left:4px}.noimg{display:flex;align-items:center;justify-content:center;aspect-ratio:4/5;background:#eee;color:#999;font-size:.8em}.gallery-controls{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap;margin:12px 0}.person-title{display:flex;align-items:center;gap:5px}.identity-tags{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:5px}.settle-warning-badge{background:#fdebd0;color:#8a4b08}.source-photo{margin-left:5px}.full-details{font-size:.82em;margin-top:5px}.full-details ol{margin:4px 0;padding-left:24px}.preparation-evidence{font-size:.8em;margin-top:6px;overflow-wrap:anywhere}.preparation-evidence summary{cursor:pointer;color:#34495e}.preparation-evidence ul{padding-left:20px}.preparation-evidence li{margin:5px 0}.preparation-evidence code{overflow-wrap:anywhere}.policy-panel{margin:10px 0;padding:8px 10px;background:var(--st-card);border:1px solid var(--st-line);border-radius:6px;font-size:.84em}.policy-panel summary{cursor:pointer;font-weight:600;color:#34495e}.policy-panel pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:520px;overflow:auto;background:#f5f3ee;padding:10px;border-radius:4px;font-size:.9em}body[data-detail-level="summary"] .full-details{display:none}"""
@@ -764,6 +786,14 @@ def render_html(rows, stamp, counts, pairing_report_href="../comparisons/pairing
                 assignment_badge = (
                     f'<span class="assignment-badge" title="{assignment_label}">{thumbnail_label}</span>'
                 )
+            protection_badge = ""
+            if photo.get("photoProtectionInfo"):
+                protection_class = "protected" if photo.get("photoProtected") else "unprotected"
+                protection_badge = (
+                    f'<span class="photo-protection-badge {protection_class}" '
+                    f'title="{html.escape(photo["photoProtectionInfo"], quote=True)}">'
+                    f'{html.escape(photo.get("photoProtectionLabel", "Unprotected"))}</span>'
+                )
             if workflow_class:
                 workflow_class = workflow_class[:-1] + assignment_class + '"'
             elif assignment_class:
@@ -781,7 +811,7 @@ def render_html(rows, stamp, counts, pairing_report_href="../comparisons/pairing
                 f'data-identity-score="{photo.get("identity_score") if photo.get("identity_score") is not None else ""}" '
                 f'data-prime-score="{photo.get("score") if photo.get("score") is not None else ""}" '
                 f'data-photo-name="{html.escape(photo["name"], quote=True)}" '
-                f'alt="{title}" title="{title}">{assignment_badge}</a>'
+                f'alt="{title}" title="{title}">{assignment_badge}{protection_badge}</a>'
             )
         if not imgs:
             imgs.append('<div class="noimg">no photos</div>')

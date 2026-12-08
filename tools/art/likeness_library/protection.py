@@ -22,9 +22,14 @@ def describe(record):
         return "Manual opt-out: auto-protection disabled until explicitly protected again"
     provenance = record.get("protectionProvenance")
     if provenance and record.get("protected"):
+        if provenance.get("rule") == "trustedNamedIntake":
+            return (
+                f"Protected · trusted named intake · {provenance['homeFolder']} · "
+                f"{provenance['band']} ({provenance['ownScore']:.3f}) · run {provenance['runId']}"
+            )
         return (
-            f"Recorded automatic protection · {provenance['policyVersion']} · "
-            f"{provenance['independentSupport']} independent observations · {provenance['reason']}"
+            f"Protected · legacy automatic rule {provenance['recipeVersion']} · "
+            f"{provenance['policyVersion']} · {provenance['reason']}"
         )
     return "Explicitly protected" if record.get("protected") else "Unprotected; automatic evidence gates apply"
 

@@ -1140,12 +1140,31 @@ class NormalAdmissionTests(unittest.TestCase):
         result = named_intake.assess_trusted_sources(*args, protect_initial_core=True)[0]
         self.assertEqual(result["status"], "supported")
         self.assertEqual(result["trustedInitialProtection"]["band"], "orange")
+        move_row = {
+            "trustedSource": True, "photoId": row["photoId"], "owner": owner,
+            "bucket": "gallery", "standardName": "home_image_301.jpg",
+            "source": "Various/Home/gallery/home_image_301.jpg", "sourceHash": "c" * 64,
+        }
+        move = named_intake.trusted_source_moves(
+            [move_row], [result], {owner: {"corePhotoIds": []}},
+            "test-version", set(), lambda photo_id: photo_id,
+            policy=self.policy, run_id="test-run",
+        )[0]
+        self.assertEqual(move["photoProtectionProvenance"], {
+            "rule": "trustedNamedIntake", "runId": "test-run",
+            "homeFolder": owner, "ownScore": result["trustedInitialProtection"]["ownScore"],
+            "band": "orange",
+        })
         evidence = named_intake.trusted_core_conflict_evidence(result)
         self.assertGreater(evidence["scores"][rival], evidence["scores"][owner])
-        for flag in ("explicitReviewPlacement", "identityProtected", "rejectionMetadataStale"):
+        for flag in (
+            "explicitReviewPlacement", "identityProtected", "rejectionMetadataStale",
+            "automaticProtectionOverride",
+        ):
             with self.subTest(flag=flag):
+                value = "disabled" if flag == "automaticProtectionOverride" else True
                 kept = named_intake.assess_trusted_sources(
-                    self.api, [{**row, flag: True}], *args[2:], protect_initial_core=True,
+                    self.api, [{**row, flag: value}], *args[2:], protect_initial_core=True,
                 )[0]
                 self.assertNotIn("trustedInitialProtection", kept)
 

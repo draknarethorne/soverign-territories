@@ -98,6 +98,23 @@ class ProtectionTests(unittest.TestCase):
         self.assertEqual(self.plan()[0], [])
         self.assertEqual(person, before, "existing recorded decisions must not be silently unprotected")
 
+    def test_trusted_named_photo_protection_is_described_from_saved_provenance(self):
+        record = {
+            "protected": True,
+            "protectionProvenance": {
+                "rule": "trustedNamedIntake",
+                "runId": "l1-test",
+                "homeFolder": "Potentials/A",
+                "band": "yellow",
+                "ownScore": 0.41,
+            },
+        }
+
+        self.assertEqual(
+            protection.describe(record),
+            "Protected · trusted named intake · Potentials/A · yellow (0.410) · run l1-test",
+        )
+
     def test_cast_core_acquisition_is_unchanged_in_individual_mode(self):
         self.policy["groupCastReviewEnabled"] = False
         old_folder, self.folder = self.folder, "Angels/A"

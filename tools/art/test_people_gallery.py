@@ -802,6 +802,28 @@ function mockSession() {
         self.assertIn("people_gallery_review_files/one_chest_abc.jpg", markdown)
         self.assertIn("[history](", markdown)
 
+    def test_html_shows_photo_protection_badge_and_rule(self):
+        folder = self.root / "Prospects" / "Sydney Sky"
+        photo = folder / "gallery" / "one.jpg"
+        row = {
+            "status": "Prospects", "folder": "Sydney Sky", "key": "Prospects/Sydney Sky",
+            "photos": 1, "review": 0, "chosen": False, "score": 0.8, "source": "one.jpg",
+            "tags": {}, "gallery_path": folder / "gallery", "z_path": None,
+            "gallery_photos": [{
+                "name": "one.jpg", "path": photo, "score": 0.8, "thumb": b"chest",
+                "thumbnail": None, "photoProtected": True,
+                "photoProtectionInfo": (
+                    "Protected · trusted named intake · Prospects/Sydney Sky · "
+                    "green (0.620) · run c6b-test"
+                ),
+            }],
+        }
+
+        output = gallery.render_html([row], "now", {"Prospects": 1})
+
+        self.assertIn("Protected · trusted named intake · Prospects/Sydney Sky", output)
+        self.assertIn('class="photo-protection-badge protected"', output)
+
     def test_pairing_navigation_links_prospects_and_sorts_them_by_photo_count(self):
         sister = {"status": "Sisters", "folder": "Draknora", "photos": 0}
         best = {"status": "Prospects", "folder": "Best Fit", "photos": 6}

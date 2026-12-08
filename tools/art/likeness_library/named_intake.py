@@ -762,6 +762,7 @@ def recovery_candidate(row, photo, catalog, decision_catalog, settings, locked_i
         "photoId": photo_id, "sourceFolder": row["owner"], "sourceBucket": row["bucket"].title(),
         "side": "Prospects", "vector": photo.vec, "sha256": row["sourceHash"],
         "protected": bool(photo_id in locked_ids or record.get("protected")),
+        "automaticProtectionOverride": record.get("automaticProtectionOverride"),
         "workflowSelected": photo_id in workflow_ids,
         "identityProtected": row["owner"] in protected_folders or row["group"] in CAST,
         "explicitReviewPlacement": (
@@ -995,7 +996,11 @@ def assess_trusted_sources(api, candidates, cores, references, settings, policy,
             progress(assessment_count)
         photo_id = candidate["photoId"]
         source = candidate["sourceFolder"]
-        base = {"photoId": photo_id, "sourceFolder": source}
+        base = {
+            "photoId": photo_id, "sourceFolder": source,
+            **({"automaticProtectionOverride": candidate["automaticProtectionOverride"]}
+               if "automaticProtectionOverride" in candidate else {}),
+        }
         source_hashes = current.get(source, {}).get("trustedSourceHashes", {})
         measurement_hashes = current.get(source, {}).get("trustedMeasurementHashes", {})
         same_source = {
@@ -1082,6 +1087,7 @@ def assess_trusted_sources(api, candidates, cores, references, settings, policy,
             and source_category not in CAST
             and normal_admission.reference_quality(candidate)
             and not bounds and not lost
+            and candidate.get("automaticProtectionOverride") != "disabled"
             and not any(candidate.get(key) for key in (
                 "protected", "workflowSelected", "identityProtected", "explicitReviewPlacement",
                 "rejectionMetadataStale",
@@ -1641,7 +1647,10 @@ def assessed_trusted_sources(trusted, assessments, candidates):
     return sources, any(not entries for entries in sources.values()) or bool(protected)
 
 
-def trusted_source_moves(rows, assessments, cores, reference_version, prefixes, naming_digest, *, policy, blocked=False):
+def trusted_source_moves(
+    rows, assessments, cores, reference_version, prefixes, naming_digest, *,
+    policy, run_id=None, blocked=False,
+):
     """Resolve supplied photos to supported identity, or to nonvoting Review (rival or uncertain)."""
     from tools.art import originals
     from . import seeded_folders
@@ -1765,6 +1774,23 @@ def trusted_source_moves(rows, assessments, cores, reference_version, prefixes, 
                 for key in ("castAdmission", "routingEvidence", "destinationType", "supportPhotoIds"):
                     if key in decision:
                         move[key] = decision[key]
+            initial_protection = assessment.get("trustedInitialProtection")
+            if initial_protection is not None:
+                if (
+                    status != "supported" or run_id is None
+                    or not re.fullmatch(r"[A-Za-z0-9._-]{1,128}", run_id)
+                    or initial_protection.get("homeFolder") != row["owner"]
+                    or initial_protection.get("band") not in ("green", "yellow", "orange")
+                    or isinstance(initial_protection.get("ownScore"), bool)
+                    or not isinstance(initial_protection.get("ownScore"), (int, float))
+                    or not np.isfinite(initial_protection["ownScore"])
+                ):
+                    raise ValueError(f'{row["photoId"]}: trusted protection provenance is invalid')
+                move["photoProtectionProvenance"] = {
+                    "rule": "trustedNamedIntake",
+                    "runId": run_id,
+                    **initial_protection,
+                }
         elif status == "rival":
             decision = assessment["decision"]
             for key in ("routingEvidence", "supportPhotoIds"):

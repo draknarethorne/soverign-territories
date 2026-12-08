@@ -2411,6 +2411,12 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             self.assertIn("/Trusted/gallery/", move["destination"])
             normal_named_import.apply(self.fixture.root, ["Trusted"], "ambiguous", api=self.api)
             self.assertEqual((self.fixture.root / move["destination"]).read_bytes(), b"uncertain")
+            saved = metadata.load_catalog(self.fixture.root / ".likeness-library.json")
+            photo = saved["photos"]["photo:image_303"]
+            self.assertTrue(photo["protected"])
+            self.assertEqual(photo["protectionProvenance"]["rule"], "trustedNamedIntake")
+            self.assertEqual(photo["protectionProvenance"]["runId"], "ambiguous")
+            self.assertEqual(photo["protectionProvenance"]["homeFolder"], "Potentials/Trusted")
             normal_named_import.check_or_recover(self.fixture.root, "ambiguous", api=self.api, recover=True,
                                                  recover_apply=True)
             self.assertEqual(held.read_bytes(), b"uncertain")
@@ -2421,6 +2427,8 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             self.assertEqual(assessment["status"], "supported")
             self.assertFalse(rebase["trustedSourceAssessmentPublicationBlocked"])
             self.assertIn("/Trusted/gallery/", move["destination"])
+            self.assertEqual(move["photoProtectionProvenance"]["rule"], "trustedNamedIntake")
+            self.assertEqual(move["photoProtectionProvenance"]["runId"], "fresh-fixture")
             replay = self.plan(trusted_named_intake=True, for_apply=True, reuse_plan=rebase)
             self.assertEqual(replay["moves"], rebase["moves"])
 

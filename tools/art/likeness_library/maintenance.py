@@ -1,6 +1,7 @@
 """Verified, reversible execution boundary for shared reconciliation proposals."""
 import datetime
 import json
+import math
 import pathlib
 import uuid
 
@@ -364,6 +365,33 @@ def _updated_catalog(catalog, moves, policy, identity_actions=()):
             "contentSha256": row["sha256"],
             "protected": photo_record.get("protected", False),
         })
+        protection_provenance = row.get("photoProtectionProvenance")
+        if protection_provenance is not None:
+            score = protection_provenance.get("ownScore")
+            band = protection_provenance.get("band")
+            expected_band = (
+                next((
+                    name for name in ("green", "yellow", "orange")
+                    if isinstance(score, (int, float)) and not isinstance(score, bool)
+                    and math.isfinite(score)
+                    and score >= policy["scoreBands"][name]["minimum"]
+                ), None)
+            )
+            if (
+                not row.get("trustedNamedIntake") or not row.get("normalAdmission")
+                or parts[0] not in ("Models", "Prospects", "Potentials")
+                or parts[-2] != "gallery"
+                or protection_provenance.get("rule") != "trustedNamedIntake"
+                or protection_provenance.get("homeFolder") != "/".join(parts[:-2])
+                or band != expected_band
+            ):
+                raise ValueError(f'{row["photoId"]}: invalid trusted photo protection publication')
+            if photo_record.get("automaticProtectionOverride") == "disabled":
+                raise ValueError(f'{row["photoId"]}: manual opt-out blocks trusted auto-protection')
+            if photo_record["protected"]:
+                raise ValueError(f'{row["photoId"]}: existing photo protection cannot be overwritten')
+            photo_record["protected"] = True
+            photo_record["protectionProvenance"] = protection_provenance
         if row.get("castAdmission") or row.get("normalAdmission") or row.get("collisionRebind"):
             old = photo_record.get("membership", {})
             old_group = updated.get("photoGroups", {}).get(old.get("groupId"))

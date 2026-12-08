@@ -26,6 +26,41 @@ class LikenessMetadataTests(unittest.TestCase):
         self.assertEqual(catalogue["schemaVersion"], 1)
         self.assertEqual(catalogue["people"], {})
 
+    def test_trusted_named_protection_provenance_is_valid(self):
+        catalog = copy.deepcopy(self.valid)
+        catalog["photos"]["photo:image_123456"] = {
+            "contentSha256": "a" * 64,
+            "protected": True,
+            "protectionProvenance": {
+                "rule": "trustedNamedIntake",
+                "runId": "c6b-test",
+                "homeFolder": "Potentials/A",
+                "band": "orange",
+                "ownScore": 0.2,
+            },
+        }
+
+        metadata.validate_catalog(catalog)
+
+    def test_trusted_protection_provenance_rejects_invalid_fields(self):
+        for band, score, run_id in (("red", 0.2, "c6b-test"), ("orange", 1.1, "c6b-test"),
+                                    ("green", 0.3, "")):
+            with self.subTest(band=band, score=score, run_id=run_id):
+                catalog = copy.deepcopy(self.valid)
+                catalog["photos"]["photo:image_123456"] = {
+                    "contentSha256": "a" * 64,
+                    "protected": True,
+                    "protectionProvenance": {
+                        "rule": "trustedNamedIntake",
+                        "runId": run_id,
+                        "homeFolder": "Potentials/A",
+                        "band": band,
+                        "ownScore": score,
+                    },
+                }
+                with self.assertRaises(ValueError):
+                    metadata.validate_catalog(catalog)
+
     def test_save_catalog_round_trips_atomically(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = pathlib.Path(tmp) / "catalogue.json"

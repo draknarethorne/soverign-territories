@@ -149,8 +149,12 @@ which list the retired concepts not to reintroduce.
   Review viewers must show what is protected and by which rule. The old
   engine's alternative meaning (protected photos excluded from the core
   unless frozen by its recipe; independent-support provenance) is retired
-  with this change; removing that engine stays in L5 (C16). **Not
-  implemented.**
+  with this change; removing that engine stays in L5 (C16).
+  **C6b implemented and fixture-tested Dec 8:** trusted provenance is bound
+  to planned moves, persisted during catalogue publication, and shown in
+  Overview and Review; the explicit opt-out is preserved. Installed/Universe
+  verification remains an L1 gate. Trusted hold/rival publication disposition
+  remains C7; this change does not weaken existing blockers.
 - Dec 7 selects **trusted rival matches wait in Review**: a photo supplied
   in a trusted named folder that independently matches another identity
   goes to that identity's Review as a nonvoter, never directly into its

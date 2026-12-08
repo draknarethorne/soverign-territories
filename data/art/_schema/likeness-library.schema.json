@@ -185,36 +185,52 @@
       }
     },
     "protectionProvenance": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["recipeVersion", "policyVersion", "model", "coreVersion", "reason", "independentSupport"],
-      "properties": {
-        "recipeVersion": {"type": "string", "minLength": 1},
-        "policyVersion": {"type": "string", "minLength": 1},
-        "model": {"type": "string", "minLength": 1},
-        "coreVersion": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-        "reason": {"type": "string", "minLength": 1},
-        "independentSupport": {"type": "integer", "minimum": 0},
-        "score": {"type": ["number", "null"], "minimum": -1, "maximum": 1},
-        "rivalMargin": {"type": ["number", "null"], "minimum": -2, "maximum": 2},
-        "contentSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-        "frozenCorePhotoIds": {
-          "type": "array", "uniqueItems": true,
-          "items": {"$ref": "#/definitions/photoId"}
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["rule", "runId", "homeFolder", "band", "ownScore"],
+          "properties": {
+            "rule": {"const": "trustedNamedIntake"},
+            "runId": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,128}$"},
+            "homeFolder": {"type": "string", "minLength": 1},
+            "band": {"enum": ["green", "yellow", "orange"]},
+            "ownScore": {"type": "number", "minimum": -1, "maximum": 1}
+          }
         },
-        "sources": {
-          "type": "array",
-          "items": {
-            "type": "object", "additionalProperties": false,
-            "required": ["photoId", "path", "sha256"],
-            "properties": {
-              "photoId": {"$ref": "#/definitions/photoId"},
-              "path": {"type": "string", "minLength": 1},
-              "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["recipeVersion", "policyVersion", "model", "coreVersion", "reason", "independentSupport"],
+          "properties": {
+            "recipeVersion": {"type": "string", "minLength": 1},
+            "policyVersion": {"type": "string", "minLength": 1},
+            "model": {"type": "string", "minLength": 1},
+            "coreVersion": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "reason": {"type": "string", "minLength": 1},
+            "independentSupport": {"type": "integer", "minimum": 0},
+            "score": {"type": ["number", "null"], "minimum": -1, "maximum": 1},
+            "rivalMargin": {"type": ["number", "null"], "minimum": -2, "maximum": 2},
+            "contentSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "frozenCorePhotoIds": {
+              "type": "array", "uniqueItems": true,
+              "items": {"$ref": "#/definitions/photoId"}
+            },
+            "sources": {
+              "type": "array",
+              "items": {
+                "type": "object", "additionalProperties": false,
+                "required": ["photoId", "path", "sha256"],
+                "properties": {
+                  "photoId": {"$ref": "#/definitions/photoId"},
+                  "path": {"type": "string", "minLength": 1},
+                  "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+                }
+              }
             }
           }
         }
-      }
+      ]
     },
     "person": {
       "type": "object",

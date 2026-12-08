@@ -4436,7 +4436,7 @@ def _plan_once(
                 raise ValueError("trusted named sources do not have a complete retained disposition")
             moves.extend(named_intake.trusted_source_moves(
                 trusted_rows, trusted_assessment, cores, reference_version, prefixes, _naming_digest,
-                policy=policy, blocked=assessment_blocked,
+                policy=policy, run_id=run_id, blocked=assessment_blocked,
             ))
             for row in trusted_rows:
                 stage_photos.append(raw_photos[row["source"]])

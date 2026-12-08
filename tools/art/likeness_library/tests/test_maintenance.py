@@ -47,6 +47,73 @@ class MaintenanceTests(unittest.TestCase):
         self.assertEqual(metadata.content_sha256(self.root / row["source"]), row["sha256"])
         self.assertEqual(json.loads(journal.read_text())["status"], "undone")
 
+    def test_trusted_named_protection_is_saved_with_its_rule_provenance(self):
+        row = self.move()
+        row.update({
+            "normalAdmission": True,
+            "trustedNamedIntake": True,
+            "referenceVersion": "a" * 64,
+            "referenceEligible": True,
+            "photoProtectionProvenance": {
+                "rule": "trustedNamedIntake",
+                "runId": "c6b-test",
+                "homeFolder": "Potentials/New",
+                "band": "green",
+                "ownScore": 0.62,
+            },
+        })
+
+        updated = maintenance._updated_catalog(
+            {"schemaVersion": 1, "people": {}, "photos": {}, "actions": []},
+            [row],
+            self.policy,
+        )
+
+        photo = updated["photos"][row["photoId"]]
+        self.assertTrue(photo["protected"])
+        self.assertEqual(photo["protectionProvenance"], row["photoProtectionProvenance"])
+        metadata.validate_catalog(updated)
+
+        wrong_band = dict(row)
+        wrong_band["photoProtectionProvenance"] = {
+            **row["photoProtectionProvenance"], "band": "orange",
+        }
+        with self.assertRaisesRegex(ValueError, "invalid trusted photo protection"):
+            maintenance._updated_catalog(
+                {"schemaVersion": 1, "people": {}, "photos": {}, "actions": []},
+                [wrong_band],
+                self.policy,
+            )
+
+    def test_trusted_auto_protection_does_not_override_manual_opt_out(self):
+        row = self.move()
+        row.update({
+            "normalAdmission": True,
+            "trustedNamedIntake": True,
+            "referenceVersion": "a" * 64,
+            "referenceEligible": True,
+            "photoProtectionProvenance": {
+                "rule": "trustedNamedIntake",
+                "runId": "c6b-test",
+                "homeFolder": "Potentials/New",
+                "band": "green",
+                "ownScore": 0.62,
+            },
+        })
+        catalog = {
+            "schemaVersion": 1,
+            "people": {},
+            "photos": {row["photoId"]: {
+                "contentSha256": row["sha256"],
+                "protected": False,
+                "automaticProtectionOverride": "disabled",
+            }},
+            "actions": [],
+        }
+
+        with self.assertRaisesRegex(ValueError, "manual opt-out"):
+            maintenance._updated_catalog(catalog, [row], self.policy)
+
     def test_pool_gallery_normalization_remains_unassigned_and_recoverable(self):
         row = self.move()
         row["destination"] = "Various/gallery/various_image_123456.jpg"
