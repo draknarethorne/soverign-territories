@@ -48,6 +48,96 @@ The removed code is in git history before the R1e commit; its earlier
 history is in the archived
 [reference rendering plan](_archive/superseded-prompts/2026-10-25-reference-rendering.md).
 
+## Technical reference (retired integration)
+
+Recorded December 7 from the removed code so a rebuild does not have to
+rediscover it. Treat it as evidence of what worked, not a design.
+
+**Where the code is.** Read it with `git show <commit>~1:<path>`:
+
+| Area | Retired in | Paths |
+| --- | --- | --- |
+| Reference pilot (request, compile, submit, run, status, reconcile, outputs, Gallery, comparison) | `fc86ee5be` | `tools/workflows/reference_{rendering,execution,outputs,gallery,comparison}.py` and tests, `.github/skills/comfyui-rendering/SKILL.md`, `data/schemas/reference-render-request.schema.json` |
+| Finals and candidates (tolerant name parsing, slots) | `77cf36503`, `cf86fedf5` | `tools/workflows/finals.py`, `finals-record` schema |
+| Input pull/status and denoise plan | `ad4cb4f05` | `pull_inputs`, `inputs_status`, `denoise_plan`, `cmd_denoise` in `tools/workflows/comfy_workflows.py` |
+
+**Server contract.** Plain HTTP to an explicit loopback IP and port
+(`127.0.0.1:8188` was the live Sovereign Females server, ComfyUI 0.38.2,
+970 node types). The client refused proxies, redirects, credentials and
+URL paths, capped response sizes and used short timeouts.
+
+| Call | Use |
+| --- | --- |
+| `GET /system_stats` | Version and `system.argv`; `--input-directory` and `--output-directory` were compared with the expected roots. This is how the misspelled input root (`Sovereigh Females`) was found. |
+| `GET /object_info` | Node catalogue: required nodes present, every input name known, and model choices (`UNETLoader.unet_name`, `CLIPLoader.clip_name`, `VAELoader.vae_name`, `LoraLoader.lora_name`) available. |
+| `GET /queue` | `queue_running` and `queue_pending` lists; item `[1]` is the prompt ID and `[3]` holds `client_id` and `extra_data`. |
+| `POST /prompt` | Body `{"prompt": <API graph>, "client_id": <uuid>, "extra_data": {"extra_pnginfo": {...}}}`. Reply `prompt_id`; `node_errors` or HTTP 400 means rejected. |
+| `GET /history/<prompt_id>`, `GET /history?max_items=64` | `status.status_str` (`error`), `status.completed`, and `outputs.*.images[]` with `filename`, `subfolder` and `type` (`output`). |
+
+**UI graph to API graph.** Deployed workflows are UI-format JSON (`nodes`,
+`links`, `widgets_values`, `definitions.subgraphs`); `/prompt` needs the API
+format (`{id: {class_type, inputs}}`). The pilot converted only one
+reviewed topology (one `LoadImage`, one Qwen subgraph, one `SaveImage`):
+
+- Map `widgets_values` to widget-backed inputs by order. `KSampler` and
+  `PrimitiveInt` store an extra "control after generate" value
+  (`fixed`/`randomize`/...) after the seed, which must be dropped.
+  `LoadImage` keeps only `image`.
+- Subgraph links whose origin is `-10` come from the subgraph's exposed
+  inputs; resolve them to the outer link or the outer widget value.
+- Refuse bypassed or muted nodes (`mode` not 0) and unreviewed node classes;
+  drop `Note`/`MarkdownNote`.
+- Set the seed, the `LoadImage` file and the `SaveImage` `filename_prefix`,
+  then keep only nodes reachable from `SaveImage`.
+- Validate against `/object_info` before every submission.
+
+A general converter (or saving API-format workflows alongside UI ones) is
+an open EX1 design choice.
+
+**Submission and job states.** `compiled` -> `submission-uncertain`
+(written with a fresh `client_id` before the POST) -> `queued`/`running` ->
+`completed`, or `rejected` (HTTP 400), `failed` (server error or no owned
+outputs) and `history-missing` (neither queue nor history knows the
+prompt). Receipts were written atomically under a lock file in
+`<storage generation root>/reference/<batch>/` (`request.json`,
+`compiled.json`, `execution.json`, `jobs/<id>/workflow-api.json`).
+`reconcile` searched queue and recent history for exactly one entry with
+matching `extra_pnginfo` batch/job, `client_id` and identical graph, and
+only then recorded the prompt ID; zero or several matches stayed on hold.
+Nothing was ever resubmitted automatically.
+
+**Queue policy.** Default `wait-idle`: submit only when no foreign jobs are
+running or pending. `append-one` adds at the normal tail. An optional
+pipelined depth (1-16) kept that many owned jobs queued. Limits: queue
+capacity 200, 64 jobs per run, a 6-hour deadline, and poll intervals of
+1-60 s. A failed read-only poll retried within the deadline without
+posting.
+
+**Collecting outputs.** Accept only `type: output` images whose folder
+equals the job prefix's folder and whose filename starts with
+`<prefix name>_`; verify each with Pillow and hash it. ComfyUI writes
+`<prefix>_<5-digit counter>_.png` and embeds the API graph (`prompt`), the UI
+graph (`workflow`) and each `extra_pnginfo` key as PNG text chunks, which
+later recovered lineage without a receipt.
+
+**Browse and pull.** A static page listed every image under the configured
+output root (newest first, paged 60/120/240), parsing workspace, stage,
+variant and subject from the path. `pull` took a manifest of 1-64 chosen
+images, refused any whose size or mtime had changed since listing, skipped
+already-pulled hashes, and wrote the original, a grey-padded 944x1104 copy
+and a sidecar (`kind: pulled-render`, `synthetic: true`,
+`identityCoreEligible: false`, PNG lineage) to
+`_generation/library/<stage>/<variant>/`. Files were never overwritten.
+
+**Finals, inputs and denoise.** Finals parsed saved workflow names
+`<Hero>_<Engine>_<Stage...>[_NNNNN_].json` tolerantly (exact, then
+case-insensitive, then a single clear `difflib` match; ambiguous matches
+were refused). `inputs pull` wrote the workspace's chosen `LoadImage`
+defaults back into `workspaces.json` (`inputs`, `photos`); `denoise`
+derived a starting denoise per workflow from card hints. All three wrote
+render state back into generation config, which is the coupling this plan
+avoids.
+
 ## Principles for the rebuild
 
 1. Execution consumes deployed workflows; it never edits generated prompts,
