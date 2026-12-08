@@ -1207,6 +1207,26 @@ class HandMadeGuardTests(unittest.TestCase):
             self.assertTrue((w.dir("A-Home") / "unrelated-empty").exists(), "a filtered deploy prunes only what it emptied")
             self.assertTrue((keep / "readme.txt").exists())
 
+    def test_deploy_moves_an_old_letter_case_copy_to_its_source_name_and_keeps_it(self):
+        with World() as w:
+            name = "Alice_Qwen_Head_Chin_Up.json"
+            w.master(name)
+            old = w.put("A-Home", "Alice_Qwen_Head_chin_up.json", {"nodes": [], "id": "my-pick"})
+            out, _ = w.run("deploy", "--hero", "Alice", "-w", "A-Home", "--preview")
+            self.assertIn("move     A-Home/Alice_Qwen_Head_chin_up.json", out)
+            self.assertNotIn("new      A-Home/", out)
+            w.run("deploy", "--hero", "Alice", "-w", "A-Home")
+            want = w.dir("A-Home") / cw.workspace_subdir("A-Home", name) / name
+            self.assertEqual([p.name for p in w.dir("A-Home").rglob("*.json")], [name])
+            self.assertEqual(cw.read_wf(want)["id"], "my-pick")
+
+    def test_writing_over_an_old_letter_case_file_takes_the_new_name(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old = pathlib.Path(tmp) / "Alice_Qwen_Head_chin_up.json"
+            cw.write_wf(old, MASTER)
+            cw.write_wf(old.with_name("Alice_Qwen_Head_Chin_Up.json"), MASTER)
+            self.assertEqual(os.listdir(tmp), ["Alice_Qwen_Head_Chin_Up.json"])
+
     def test_deploy_never_moves_a_workflow_whose_source_folder_is_unknown(self):
         with World() as w:
             name = "Alice_Qwen_Scene_One.json"
@@ -1728,6 +1748,22 @@ class TemplateRangeTests(unittest.TestCase):
                 continue  # These templates select denoise and key details per card.
             if "{{KEY_BLOCK}}" in text and self.high(p.name) >= 0.7 and p.name not in ("pose-female-human.txt", "pose-male-human.txt"):
                 self.assertTrue(self.gp.TEMPLATE_KEY_DEFAULTS.get(p.name), f"{p.name} runs at a high denoise but states no Critical details")
+
+
+class RepoNamingTests(unittest.TestCase):
+    def test_tracked_workflows_use_the_exact_letter_case_of_their_source_name(self):
+        # Windows hides a case-only rename on disk, so read the names git tracks
+        cw.source_of("x")
+        index = cw._SOURCE_INDEX[str(cw.SOURCES)]
+        by_lower = {k.lower(): k for k in index}
+        tracked = subprocess.run(["git", "ls-files", "workflows"], cwd=cw.ROOT, capture_output=True, text=True, check=True).stdout.split()
+        wrong = []
+        for path in tracked:
+            stem = cw.plain_name(pathlib.PurePosixPath(path).name)
+            stem = stem[:-5] if stem.endswith(".json") else stem
+            if stem not in index and stem.lower() in by_lower:
+                wrong.append(f"{path} -> {by_lower[stem.lower()]}")
+        self.assertEqual(wrong[:10], [], f"{len(wrong)} workflows need: git mv OLD NEW")
 
 
 if __name__ == "__main__":

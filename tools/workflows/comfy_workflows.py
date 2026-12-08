@@ -834,6 +834,11 @@ def read_wf(p):
 def write_wf(p, d):
     p = pathlib.Path(p)
     p.parent.mkdir(parents=True, exist_ok=True)
+    if p.exists():
+        # Windows keeps an existing file's letter case when it is overwritten; rename it so the name matches its source exactly
+        old = next((x for x in p.parent.iterdir() if x.name.lower() == p.name.lower() and x.name != p.name), None)
+        if old is not None:
+            old.rename(p)
     p.write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
 
 
@@ -1619,6 +1624,11 @@ def in_scope(args, name, group, hero):
             and stage_ok(args, name) and (not args.match or name_matches(args.match, name)))
 
 
+def same_place(p, want):
+    """True when want is p itself, apart from letter case (a case-only rename on a case-insensitive disk)."""
+    return p.parent == want.parent and p.name.lower() == want.name.lower()
+
+
 def reconcile(cfg, ws, args, repo, whole):
     """Plan what deploy straightens out in one workspace, within its filters: (path, new path) moves into the standard folders, and
     (path, why) removals. A removal is a generated-named workflow no source defines any more or, for a whole-workspace deploy, a copy of a
@@ -1626,6 +1636,7 @@ def reconcile(cfg, ws, args, repo, whole):
     d = install_dir(cfg, ws, args.root)
     cur, tst, groups = curated_files(), test_files(), hero_groups()
     moves, removals, kept, targets, cache = [], [], collections.defaultdict(list), set(), {}
+    by_lower = {n.lower(): n for n in repo}
 
     def files_of(w):
         if w not in cache:
@@ -1633,7 +1644,8 @@ def reconcile(cfg, ws, args, repo, whole):
         return cache[w]
 
     for p in iter_install_files(cfg, ws, args.root):
-        name, rel = p.name, p.relative_to(d)
+        rel = p.relative_to(d)
+        name = p.name if p.name in repo else by_lower.get(p.name.lower(), p.name)  # an old letter case is the same workflow
         if is_template(cfg, name) or excluded(cfg, name):
             continue
         want = None
@@ -1672,7 +1684,7 @@ def reconcile(cfg, ws, args, repo, whole):
             removals.append((p, "no source defines it any more"))
         if want is None or p == want:
             continue
-        if want.exists() or want in targets:
+        if (want.exists() and not same_place(p, want)) or want in targets:
             kept["another copy already sits at its place (duplicate; remove one yourself)"].append(rel.as_posix())
             continue
         targets.add(want)
@@ -1737,7 +1749,7 @@ def cmd_deploy(args):
             for p, want in moves:
                 print(f"  move     {ws}/{p.relative_to(dest).as_posix()} -> {want.relative_to(dest).as_posix()}")
                 if not args.dry_run:
-                    if want.exists():
+                    if want.exists() and not same_place(p, want):
                         raise ValueError(f"{ws}: refusing to move {p} over existing workflow {want}")
                     want.parent.mkdir(parents=True, exist_ok=True)
                     shutil.move(str(p), str(want))
@@ -1752,6 +1764,8 @@ def cmd_deploy(args):
                 print(f"  {'rmdir' if not args.dry_run else 'rmdir?'}    {ws}/{folder.relative_to(dest).as_posix()}  (empty folder)")
             tally.update({"moved": len(moves), "removed": len(removals)} if moves or removals else {})
         inst = install_files(cfg, ws, args.root)
+        if args.dry_run and not args.templates:
+            inst.update({want.name: p for p, want in moves})  # a preview shows the deploy as if the moves were made
         if args.templates or (whole and cfg["workspaces"][ws].get("templates")):
             tt = collections.Counter()
             for name, p in template_files(cfg).items():

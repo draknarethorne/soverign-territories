@@ -265,6 +265,13 @@ benchmark, unattended writer or workspace migration.
     inputs and seeds, remove generated files no source defines. Applied
     whole-workspace reconcile to Angel Primes, Sovereign Females, Drakn
     Sisters, Sovereign Territories and Drakness (`--mode new`).
+    Letter-case fix (December 8): Windows keeps an existing file's case on
+    overwrite, so 671 repo workflows kept pre-rename lowercase names
+    (`Head_chin_up` vs source `Head_Chin_Up`). Without an exact source
+    match they deployed to workspace roots. Renamed them with `git mv`;
+    a repo test now fails on any case-only mismatch. `write_wf` takes the
+    new case, and deploy moves an old-case copy to its source folder and
+    name while keeping its contents (679 root files across four workspaces).
 - [ ] **P1 ai** WFP3 After design approval, specify the source/path and
   identity contract and update schema/validation before code. Establish
   canonical source/generated names, reference checks and semantic stage/input
