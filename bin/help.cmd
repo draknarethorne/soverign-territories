@@ -17,7 +17,7 @@ echo  THE USUAL LOOP
 echo    scaffold-alpha-poses.cmd [--group GROUP] [--check ^| --apply]  preview, check or add Alpha pose variants without overwriting existing cards
 echo    refresh.cmd HERO [STAGE]        prompts, workflows and deploy for one hero (to her home workspace^(s^))
 echo    refresh-group.cmd GROUP         the same for a whole set: angel-primes, sovereign-dawn, sovereign-territories, drakn-sisters
-echo    refresh-firered.cmd HERO [STAGE]  the loop for FireRed (local test workflows, not in git)
+echo    refresh-firered.cmd HERO [STAGE]  the loop for FireRed workflows
 echo    animate.cmd HERO                video prompts, MiniMax workflows, deploy
 echo    pull.cmd HERO [STAGE]           keep what you made or edited in ComfyUI (new = curated; edits to curated and zz_Shots are captured)
 echo.

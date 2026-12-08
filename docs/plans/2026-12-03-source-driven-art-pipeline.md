@@ -843,6 +843,16 @@ Enchanted Evening workflows (`20261003-235112-retired-handmade`) found
 nowhere else, including git history; they are rescued byte-identical to
 `workflows/_custom/_archive/retired-handmade/` before `.sync` is deleted.
 
+Slice 3 (December 8): FireRed workflows are generated next to the Qwen and
+MiniMax ones in `workflows/<set>/<Hero>/` and tracked in git (user choice;
+2,924 files moved from the ignored `workflows/.test/firered` with contents
+unchanged, one `_AR` -> `_Ar` case fix). `engines.firered.dir`,
+`engines.minimax.dir` and `engine_roots` are retired. The stale
+`Female_FireRed_Alpha_1_Prime_Audition.json` (no source) was set aside in
+`tmp/retired-firered/`. The deploy previews show only the expected
+Sovereign Females root move and stale removal; the 25 Angel Primes skips
+are the user's newer lowercase `zz_shots` work, owned by slice 5 (A+B).
+
 ### Clean-slate standard clarification (December 6)
 
 The user accepts additional repository source JSON renames, replacement and

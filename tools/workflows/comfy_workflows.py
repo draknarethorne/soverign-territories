@@ -699,15 +699,6 @@ def hero_dir(hero):
     return f"{division}/{hero}" if division else hero
 
 
-def engine_roots(cfg):
-    """{engine: folder holding its generated workflows}. FireRed is a local test engine kept out of git."""
-    roots = {"qwen": WF}
-    for engine in ("firered", "minimax"):
-        if cfg.get("engines", {}).get(engine):
-            roots[engine] = ROOT / cfg["engines"][engine]["dir"]
-    return roots
-
-
 def engine_of(name):
     return "firered" if "_FireRed_" in name else "minimax" if "_MiniMax_" in name else "qwen"
 
@@ -761,16 +752,14 @@ def special_dir(ws, base, hero):
 
 
 def repo_path(cfg, group, hero, name):
-    return engine_roots(cfg)[engine_of(name)] / group / hero / name
+    return WF / group / hero / name
 
 
 def repo_files(cfg):
-    """{name: (group, hero, path)} for every workflow in <engine folder>/<set>/<Hero>/."""
+    """{name: (group, hero, path)} for every generated workflow (all engines) in workflows/<set>/<Hero>/."""
     out = {}
-    for root in engine_roots(cfg).values():
-        if not root.is_dir():
-            continue
-        for g in sorted(root.iterdir()):
+    if WF.is_dir():
+        for g in sorted(WF.iterdir()):
             if not g.is_dir() or g.name.startswith(("_", ".")):
                 continue
             for h in sorted(g.iterdir()):
@@ -2093,7 +2082,7 @@ def cmd_make(args):
         items = [i for i in items if name_matches(args.match, i["stem"])]
     tally = {"created": 0, "updated": 0, "unchanged": 0, "missing": 0}
     for it in items:
-        target = engine_roots(cfg)[it["engine"]] / it["group"] / it["hero"] / f"{it['name']}.json"
+        target = WF / it["group"] / it["hero"] / f"{it['name']}.json"
         pos, neg = split_prompt(it["path"].read_text(encoding="utf-8"))
         pos = engine_prompt(cfg, it, pos)
         if target.exists():

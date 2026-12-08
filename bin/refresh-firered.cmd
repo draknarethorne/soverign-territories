@@ -2,7 +2,7 @@
 call "%~dp0_env.cmd"
 if "%~1"=="" (
   echo Usage: refresh-firered HERO [STAGE] [--dry-run]    e.g. refresh-firered Draknora scene
-  echo The same loop for FireRed: prompts, then FireRed workflows kept in workflows\.test\firered ^(not in git^), then deploy to the home workspace.
+  echo The same loop for FireRed: prompts, then FireRed workflows in workflows\SET\HERO next to the Qwen ones, then deploy to the home workspace.
   call "%~dp0_end.cmd" 1
   exit /b 1
 )
