@@ -185,7 +185,7 @@ several different scores at once.
 | Trusted first pass, [`assess_trusted_sources`](../../tools/art/likeness_library/named_intake.py#L2083) | Strict trusted anchors only ([`frozen_identity_cores`](../../tools/art/likeness_library/reconciliation.py#L172), `anchors_only=True`), excluding the photo's own ID, bytes and measurement ([`refresh_references`](../../tools/art/likeness_library/normal_admission.py#L544)) | `trustedSourceAssessment`; protection, continuity and, since C2, **placement** of every trusted photo |
 | Ordinary and cast admission ([`home_score`](../../tools/art/likeness_library/normal_admission.py#L409), [`cast_route`](../../tools/art/likeness_library/normal_admission.py#L435), `two_round_plan`) | Admission references; home excludes own ID and bytes | Admission decisions |
 | Overview and Review pages ([`people_gallery.py`](../../tools/art/people_gallery.py#L294), [`review_gallery.py`](../../tools/art/likeness_library/review_gallery.py#L1603)) | Recomputed from the published Gallery folder with [`audit_person`](../../tools/art/likeness_library/audit.py#L109): stored anchors and valid trusted voters seed it, then members at or above the category core threshold join; leave-one-out removes only the photo's own vector | The displayed score and closest matches |
-| Automatic protection ([`plan_protection`](../../tools/art/likeness_library/protection.py#L44)) | An independent (near-duplicate-filtered) subset of the core, with a 0.55 own-score and 0.10 rival-margin gate | Durable `protected`; **called only by clean rebase**, never by SIMPLE |
+| Automatic photo protection (`named_intake.assess_trusted_sources`; clean-rebase [`plan_protection`](../../tools/art/likeness_library/protection.py#L44)) | SIMPLE trusted named intake protects eligible initial green, yellow and orange photos; clean rebase retains its separate near-duplicate-filtered core rule | Durable `protected` with rule-specific provenance in the catalogue |
 
 Daily loose intake ranks against cores with its own `_rank` helpers in
 [`planner.py`](../../tools/art/likeness_library/planner.py#L44) and
@@ -200,16 +200,18 @@ reassessment. Details are in the
 
 ## Trusted auto-protection (slice 1)
 
-Status: committed in `55da9b2ce` (not pushed). The first Universe run is the
-[MW Angels Dec 6 run](../analysis/likeness-runs/2026-12-06-mw-angels-auto-protection.md).
+Status: first-pass protection is implemented for SIMPLE trusted named intake.
+The first Universe run for the earlier in-run rule is the [MW Angels Dec 6
+run](../analysis/likeness-runs/2026-12-06-mw-angels-auto-protection.md).
 
 Rule as implemented in `named_intake.assess_trusted_sources`:
 
-- At the first pass, a trusted named-folder photo whose own score is
-  green, yellow or orange is `supported` and carries
+- At the first pass, an eligible trusted named-folder photo whose own score
+  is green, yellow or orange is `supported` and carries
   `trustedInitialProtection` (`homeFolder`, `ownScore`, `band`). It votes
-  in its identity. A close or higher rival is recorded only as
-  `intakeCoreProtectionConflict` evidence; it no longer routes the photo.
+  because it is supported, not because it is protected. A close or higher
+  rival is recorded only as `intakeCoreProtectionConflict` evidence; it no
+  longer routes the photo.
 - Excluded, keeping existing handling: cast folders; photos already
   protected, workflow-selected or with explicit Review placement; stale
   rejection metadata; rejected identities; no reference quality;
@@ -224,12 +226,13 @@ Rule as implemented in `named_intake.assess_trusted_sources`:
   as a nonvoter; it never goes straight into another identity's Gallery
   (selected Dec 7; installed-verified on MW Angels Dec 8).
 
-`trustedInitialProtection` is written only by `assess_trusted_sources` and
-read only by tests; it is not saved protection.
+`trustedInitialProtection` is an in-run assessment marker. C6b binds its
+rule, run ID and score evidence to the planned move; catalogue publication
+persists `protected: true` and `protectionProvenance`. The manual opt-out
+prevents the automatic rule from protecting that photo.
 
-Not yet done: durable catalogue protection (C6, form selected Dec 8 in the
-[processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)),
-the 2-reference minimum, and a rival audit view for protected imports.
+Still separate from C6: the 2-reference minimum and a rival audit view for
+protected imports.
 
 Shared readers that carried the old engine's protection meaning:
 
