@@ -96,7 +96,7 @@ cores; on Dec 6 they changed one decision of 907.
 | Safeguard | Where it applies today |
 | --- | --- |
 | Automatic photo protection (`protection.plan_protection`) | Only in clean-rebase core mode. Not called by SIMPLE rebase or daily intake. The turn-112 and timing catalogues have 0 protected photos. |
-| Trusted-arrival protection (green/yellow/orange) | Slice 1: decided in the first pass of step 5 and kept through every later step of **the same run**. Not written to the catalogue, so the next run starts unprotected. See [trusted auto-protection](#trusted-auto-protection-slice-1). |
+| Trusted-arrival protection (green/yellow/orange) | Slice 1: in practice a placement rule. The first pass of step 5 marks the photo `supported` with a run-local `trustedInitialProtection` label, which keeps it in its home Gallery as a voter and exempts it from the clear-rival release. Nothing else reads the label, and nothing writes the photo `protected` flag, so the next run, the Overview and the Review page see these photos as unprotected (`mw-20261208-01`: 243 catalogue photos, 0 protected). See [trusted auto-protection](#trusted-auto-protection-slice-1) and C6. |
 | Protection on landing in a Gallery | Not implemented. |
 | Cast (Sisters/Angels) | Category policy protects identities by default, disables automatic routing, merging and splitting; manual assignments and `z_<name>.txt` records are preserved. |
 | Rejections, workflow selections, cores | Honored by classification, admission and settlement. |
@@ -224,8 +224,26 @@ Rule as implemented in `named_intake.assess_trusted_sources`:
   as a nonvoter; it never goes straight into another identity's Gallery
   (selected Dec 7; installed-verified on MW Angels Dec 8).
 
-Not yet done: durable catalogue protection (slice 1b), the 2-reference
-minimum, and a rival audit view for protected imports.
+`trustedInitialProtection` is written only by `assess_trusted_sources` and
+read only by tests; it is not saved protection.
+
+Not yet done: durable catalogue protection (C6, form selected Dec 8 in the
+[processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)),
+the 2-reference minimum, and a rival audit view for protected imports.
+
+Shared readers that carried the old engine's protection meaning:
+
+- Switched (C6a, Dec 8): `audit.core_excluded_protection` is removed.
+  Photo protection no longer drops a photo from core construction
+  (reconciliation, normal rebase reference eligibility, CLI audit, Overview
+  and Review), and the Review page's "Protected only" state is gone.
+  Protected photos remain locked against automatic moves.
+- Still to switch in C6b:
+  - [`protection.py`](../../tools/art/likeness_library/protection.py)
+    `describe` expects the old provenance shape.
+  - `named_intake.assess_trusted_sources` excludes already-protected photos
+    from the trusted pass, and `assessed_trusted_sources` blocks
+    publication when a protected trusted photo is not `supported`.
 
 ## Areas of concern
 
@@ -243,7 +261,7 @@ assign each concern to L1-L5 or another plan.
 | C3 | **Deep joint regrouping diagnostic inside the routine path.** Runs only when the trusted assessment blocks, in normal-rebase and named import. | Part of Dec 5's 8,646 s admission; never finished on Dec 2. No run has blocked since protection and C1 (Duvals, Clean, MW Angels Dec 7), so removing it cuts complexity and the risk of an hours-long blocked run, not routine time. [Blocked](../analysis/likeness-runs/2026-12-05-mw-angels-blocked.md#counts-diagnostic-loops-and-the-8646-seconds) | Retire to git history; a blocked run stops and lists its blockers; drop `--skip-joint-diagnostic` | Implemented and fixture-tested Dec 7: about 2,800 lines removed from `named_intake`, `normal_named_import`, `normal_rebase` and both recaps; a blocked preview stays blocked and apply is refused; old previews show a "retired" note. Blocked previews no longer show the per-photo history that only that column displayed |
 | C4 | **Category re-plan loop.** Crossing a category threshold re-runs the whole plan up to 8 times, repeating measurement, trusted assessment and admission (preparation is reused). The category depends only on photo count. | Two fixtures failed once protection raised counts (expected failures); C2 fixed one, and one remains. Clean, Dec 7: one extra pass, 47 s. The slow runs (MW Angels, Sisters, Duvals) did not re-plan. [Clean](../analysis/likeness-runs/2026-12-07-mw-clean-timers.md) | One relabel at the end of the plan; loop to `_archive` | Call-out; low cost, after the admission hotspot |
 | C5 | **Dead close-rival Review path** (`_initial_core_close_rival_review`, `initialTrustedCoreReviewRelease`, `releasedToRivalReviewPhotoIds`). | Unreachable for new runs after C1: it needed a `priorAssessment` marker only the removed loop wrote | Remove; history in git | Removed Dec 7 with increment c, together with the `initialTrustedCoreClearRival` marker it read and its recap line; two tests that exercised it only through injected markers were deleted |
-| C6 | **Protection is not durable.** | The applied Angels catalogue has 0 protected people and photos | Slice 1b: persist protection and provenance without blocking trusted growth | Needs a user decision |
+| C6 | **Protection is not durable.** | The applied Angels catalogue has 0 protected people and photos | Dec 8 decision: the single photo `protected` flag with rule-named `protectionProvenance` (first rule: trusted named intake, green/yellow/orange); protected photos stay put, keep any vote they have and never block publication; person `namedIntake` is the trusted-identity marker; viewers show both; old-engine readers switched | Decided Dec 8; not implemented (L1) |
 | C7 | **Several scores per photo.** One formula, several reference sets; saved conflict scores can come from intermediate rounds. | [Where scores are produced](#where-scores-are-produced); Dec 6: 112 continuity conflicts, 174 after the post-settle pass | Resolved mostly by C1 and C2: one first-pass score of record | Trusted photos now have one score of record. Remaining: the first pass scores against `initial_cores`, while placement, the red check and recovery use the frozen `cores` (normally the same folders, but built separately); and with settlement disabled, any trusted hold or rival still blocks publication |
 | C8 | **Family surname naming, appearance groups and automatic group merging.** | `family_tree` surname naming is wired into clean-rebase mode. The SIMPLE finish also runs `identity_families.plan` and writes a `family` field onto person records (`normal_finish.family_and_final`). Appearance groups feed `group_views`, `people_gallery` and the Review viewer. The viewers read rival alternatives and protected-core conflicts from appearance membership (`assignmentEvidence`). Automatic merging is not traced | Retire family surnames and appearance groups, including viewers (selected Dec 7); first move rival and conflict evidence onto the photo record so rival scores stay visible; trace merging | Selected; needs a caller inventory |
 | C9 | **Stacked thresholds.** Display bands, legacy category gates, the lower-category override and the orange exception are separate rules. | [Protection and color bands](#protection-and-color-bands) | Future-state open decisions 1 and 3 | Open |

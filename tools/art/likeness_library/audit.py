@@ -4,18 +4,6 @@ import numpy as np
 from .scoring import core_scores, nz
 
 
-def core_excluded_protection(catalog, protected_ids):
-    """Automatic locking preserves prior eligibility, never grants new core membership."""
-    return {
-        photo_id for photo_id in protected_ids
-        if (
-            catalog["photos"].get(photo_id, {}).get("protectionProvenance", {}).get("recipeVersion")
-            != "independent-gallery-loo-v1"
-            or photo_id not in catalog["photos"].get(photo_id, {}).get("protectionProvenance", {}).get("frozenCorePhotoIds", ())
-        )
-    }
-
-
 def identity_order_key(is_anchor, is_core, score, name):
     """Order trusted identity anchors, core members, then remaining photos."""
     priority = 0 if is_anchor else 1 if is_core else 2 if score is not None else 3
@@ -106,9 +94,12 @@ def trusted_voter_ids(catalog, person_id, photo_ids, *, stale_ids=(), ambiguous_
     return voters
 
 
-def audit_person(vectors, photo_ids, *, anchor_ids=(), retained_ids=(), protected_ids=(), stale_ids=(), ambiguous_ids=(), excluded_ids=(),
+def audit_person(vectors, photo_ids, *, anchor_ids=(), retained_ids=(), stale_ids=(), ambiguous_ids=(), excluded_ids=(),
                  minimum_core=3, seed_floor=0.2, core_minimum=0.3, anchors_only=False):
-    """Score one folder, keeping trusted anchors distinct from provisional core members."""
+    """Score one folder, keeping trusted anchors distinct from provisional core members.
+
+    Photo protection neither removes nor grants core eligibility (Dec 8, C6).
+    """
     vectors = np.asarray(vectors, dtype=float)
     if vectors.size == 0:
         vectors = vectors.reshape((0, 0))
@@ -132,18 +123,16 @@ def audit_person(vectors, photo_ids, *, anchor_ids=(), retained_ids=(), protecte
     vectors = nz(vectors)
 
     anchors = set(anchor_ids) - set(stale_ids) - set(ambiguous_ids) - set(excluded_ids)
-    protected = set(protected_ids) - set(stale_ids) - set(ambiguous_ids)
     stale = set(stale_ids)
     ambiguous = set(ambiguous_ids)
     anchor_indices = [i for i, photo_id in enumerate(photo_ids) if photo_id in anchors]
-    protected_indices = [i for i, photo_id in enumerate(photo_ids) if photo_id in protected]
     blocked_indices = {
         i for i, photo_id in enumerate(photo_ids)
         if photo_id in stale or photo_id in ambiguous or photo_id in excluded_ids
     }
     eligible = [
         i for i, photo_id in enumerate(photo_ids)
-        if i not in blocked_indices and (i not in protected_indices or i in anchor_indices)
+        if i not in blocked_indices
     ]
     retained_indices = [i for i in eligible if photo_ids[i] in retained_ids]
     seed_indices = sorted(set(anchor_indices) | set(retained_indices))
@@ -203,7 +192,6 @@ def audit_person(vectors, photo_ids, *, anchor_ids=(), retained_ids=(), protecte
         "mode": mode,
         "core_indices": core_indices,
         "anchor_indices": anchor_indices,
-        "protected_indices": protected_indices,
         "blocked_indices": sorted(blocked_indices),
         "scores": scores,
         "core_vector": core_vector,

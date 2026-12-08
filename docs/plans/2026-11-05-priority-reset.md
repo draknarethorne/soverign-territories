@@ -4003,3 +4003,64 @@ naming plan carry Dec 8 notices; L2 includes a full contract reconciliation.
 One final gut-check.  I do want to make sure that older docs/plans that might have conflicting information are not polluting our plans - like the priority reset and other older docs.  That is one thing that got us into trouble in the past as well - where we read things that stale and bring that old concept into the new work and then we cause trouble.  So the idea needs to be clear and we do need to ensure that older work "ideas or thoughts" are not being accidentally pulled in.  Once you're sure of that - then I need the docs/handoff document link and the prompt to get started. Then we can commit and push.
 ````
 <!-- markdownlint-enable MD013 -->
+
+## Dec 8 Harbor L1 C6 protection decisions (verbatim)
+
+Coverage: L1 entry on Harbor. The baseline report is
+[mw-20261208-01](../analysis/likeness-runs/2026-12-08-mw-baseline.md). The
+selected rule is recorded in the
+[processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
+(Dec 8, L1, C6) and in the [current state](../design/likeness-processing.md);
+parked ideas are in the
+[delivery plan](2026-12-02-likeness-delivery.md#parking-list). Not
+implemented.
+
+Question 1, form of durable photo protection: the user selected reusing the
+existing photo `protected` flag with provenance recording why it was
+protected. The full answer text was not retained across a context summary;
+the retained sentence is:
+
+<!-- markdownlint-disable MD013 -->
+````text
+I don't want to stop a publish based on the results.
+````
+<!-- markdownlint-enable MD013 -->
+
+The user also expected protection to be already done, asked for a clear
+account of what is implemented in the new versus old process, and required
+the flags to show in the GUI viewers. The account given: slice 1 is a
+run-local placement label; only the old clean-rebase engine writes the
+photo `protected` flag; the viewers show trusted photos as unprotected.
+
+Question 2, identity-level protection:
+
+<!-- markdownlint-disable MD013 -->
+````text
+I choose A: knowing the fact that lower banded images are not automatically protected and this protection is just a single "protection" as we discussed and we don't want multiple protection flags in the system.  At one point we decided to leave the "legacy" engine in place until we had the new rebase working, but I wonder if that's a bad decision and we should re-think that.  We have continued to analyze the previous work and then simplify as we go - but it seems like we still missed some pieces in the process.  Let me know what you think.
+````
+<!-- markdownlint-enable MD013 -->
+
+Question 3, legacy engine:
+
+<!-- markdownlint-disable MD013 -->
+````text
+I choose one flag meaning in L1 with the ability to add additional rules for auto-protection other than just the trusted and named identity.  Meaning, when an image is moved and it meets a high banded score - like green - we'd auto-protect it as well since it's part of core.  Ideally, we're trying to simplify the various flags as we do the work so we get a more stable gallery as images are scored and the bands are more clear to us now.  Does that make sense?  If it's easier to keep conflicting processes, we can look to move C16 into L2 after we get things working.
+
+Let me know if this conflicts with other statements I have made - that's where we get into trouble sometimes and then we implement things multiple ways and patch decisions.  That's what I am trying to avoid in this work now.
+````
+<!-- markdownlint-enable MD013 -->
+
+Conflicts reported back: the Dec 2 sentence that a loose arrival does not
+gain protection by joining (amend when a landing rule is adopted); the
+contract glossary's legacy "may exclude the photo from core construction"
+(retired by the one-meaning rule); and the Dec 8 note that untrusted
+`Various/gallery` handling may become its own plan (scope).
+
+Question 4, green-on-landing protection:
+
+<!-- markdownlint-disable MD013 -->
+````text
+[Answer] landing=park
+I chose to part it - unless is a very simple implementation with low risk.  I am fine either way as that is a piece that will come eventually or when an image moves to a rival and scores green.
+````
+<!-- markdownlint-enable MD013 -->

@@ -68,13 +68,6 @@ class LikenessAuditTests(unittest.TestCase):
         self.assertIn(0, result["core_indices"])
         self.assertNotIn(3, result["core_indices"])
 
-    def test_protected_only_photo_does_not_influence_core(self):
-        vectors = np.array([[1.0, 0.0], [0.99, 0.01], [0.98, 0.02], [0.0, 1.0]])
-        result = audit_person(vectors, ["a", "b", "c", "protected"], protected_ids={"protected"})
-        self.assertEqual(set(result["core_indices"]), {0, 1, 2})
-        self.assertEqual(result["protected_indices"], [3])
-        self.assertLess(result["scores"][3], 0.1)
-
     def test_previously_qualified_voters_survive_core_reconstruction(self):
         vectors = np.array([[1.0, 0.0]] * 7 + [[0.1, np.sqrt(0.99)]] * 4 + [[-1.0, 0.0]])
         ids = [f"photo-{index}" for index in range(len(vectors))]
@@ -126,12 +119,10 @@ class LikenessAuditTests(unittest.TestCase):
             vectors,
             ["stale", "ambiguous", "c", "d", "e"],
             anchor_ids={"stale", "ambiguous"},
-            protected_ids={"stale", "ambiguous"},
             stale_ids={"stale"},
             ambiguous_ids={"ambiguous"},
         )
         self.assertEqual(result["anchor_indices"], [])
-        self.assertEqual(result["protected_indices"], [])
         self.assertEqual(set(result["blocked_indices"]), {0, 1})
         self.assertEqual(set(result["core_indices"]), {2, 3, 4})
 

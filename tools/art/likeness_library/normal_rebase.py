@@ -168,10 +168,9 @@ def _fresh_gallery_assessment(root, rows, active, held, photos, native_paths, ca
     people = collections.defaultdict(list)
     for person_id, person in catalog.get("people", {}).items():
         people[person["folder"]].append((person_id, person))
-    protected, stale, ambiguous = audit.catalog_photo_flags(
+    _protected, stale, ambiguous = audit.catalog_photo_flags(
         [(row.get("photoId"), row["sourceHash"]) for row in effective_rows], catalog,
     )
-    protected_excluded = audit.core_excluded_protection(catalog, protected)
     excluded = audit.membership_excluded(catalog, [row.get("photoId") for row in gallery if row.get("photoId")])
     inputs = []
     for row in gallery:
@@ -216,7 +215,6 @@ def _fresh_gallery_assessment(root, rows, active, held, photos, native_paths, ca
             row["sourceStatus"] == "eligible" and quality and not source_ambiguous
             and not identity_ambiguous and not stale_rejection and not set(rejected).intersection(owner_ids)
             and (photo_id not in excluded or is_trusted and not record)
-            and (photo_id not in protected_excluded or anchor)
             and not (person and person.get("identityStatus") == "provisional")
             and (not trusted or is_trusted)
         )

@@ -5262,6 +5262,25 @@ class ReconciliationTests(unittest.TestCase):
         self.assertIn("protected", locked)
         self.assertEqual(diagnostics, [])
 
+    def test_protected_photo_keeps_its_core_eligibility(self):
+        photos = [FakePhoto("anchor", [1, 0]), FakePhoto("protected", [0.9, 0.4])]
+        space = SimpleNamespace(photos=photos, by_key={"Prospects/Sophie": photos}, st={"minFace": 60})
+        catalog = {
+            "people": {"person_1": {"folder": "Prospects/Sophie", "identityAnchors": ["anchor"]}},
+            "photos": {
+                "anchor": {"contentSha256": "anchor-hash", "protected": False},
+                "protected": {"contentSha256": "protected-hash", "protected": True},
+            },
+        }
+
+        cores, locked, _ = frozen_identity_cores(
+            space, catalog, photo_id_fn=lambda name: name,
+            content_sha256_fn=lambda path: f"{path}-hash",
+        )
+
+        self.assertGreater(cores["Prospects/Sophie"]["vector"][1], 0.1)
+        self.assertIn("protected", locked)
+
     def test_stale_anchor_is_ignored_for_core_construction(self):
         photos = [
             FakePhoto("anchor", [1, 0]),

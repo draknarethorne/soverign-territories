@@ -22,8 +22,10 @@ which list the retired concepts not to reintroduce.
 - **Implementation status:** the [current state](../design/likeness-processing.md)
   is authoritative. A "not yet implemented" note in a bullet dated before
   Dec 8 may be out of date. Since then, the Dec 6 initial green, yellow and
-  orange trusted-photo protection works within a run, but is not yet saved
-  in the catalogue (C6, L1). Each trusted photo has one first-pass score of
+  orange trusted-photo rule keeps those photos in their home Gallery as
+  voters within a run; nothing writes the photo `protected` flag yet, so
+  the next run and the viewers do not see it (C6, L1; the Dec 8 C6
+  decision below selects the durable form). Each trusted photo has one first-pass score of
   record (Dec 7, C1 and C2). Trusted rival matches wait in Review (Dec 7).
 - **Superseded older sections:** the family surname and look-alike rules in
   D2, D3 and D6 are selected for retirement (C8). D10, D11, the "Clean
@@ -127,6 +129,28 @@ which list the retired concepts not to reintroduce.
   new directory, source move/prune or derivative change is authorized.
   IU10/RA2d own reference/evaluation discussion; IU16/RA2j retain layout
   and integration questions under the existing owners.
+- Dec 8 (L1, C6) selects **one photo protection flag with one meaning**.
+  The existing photo `protected` flag is the only photo protection. A
+  protected photo stays in its Gallery, is never moved or re-assessed for
+  placement automatically, is unprotected only by the user (which records
+  the existing `automaticProtectionOverride: disabled` opt-out, so no
+  automatic rule re-protects it), and never blocks publication by itself.
+  Protection never removes a photo's vote and does not grant one: a
+  supported trusted photo votes because it is supported (Dec 6), not
+  because it is protected. Rival scores remain evidence and
+  stay visible. `protectionProvenance` records which rule set the flag;
+  the first automatic rule is trusted named intake (home folder, band, own
+  score, run) for initial green, yellow and orange trusted photos; red and
+  purple are not protected automatically. Further rules (for example green
+  on landing) may later set the same flag with their own provenance; none
+  is selected yet. The durable trusted-identity marker is the saved person
+  `namedIntake` record, which automatic merges and reclaims respect; person
+  `protected` remains the user's manual identity lock. The Overview and
+  Review viewers must show what is protected and by which rule. The old
+  engine's alternative meaning (protected photos excluded from the core
+  unless frozen by its recipe; independent-support provenance) is retired
+  with this change; removing that engine stays in L5 (C16). **Not
+  implemented.**
 - Dec 7 selects **trusted rival matches wait in Review**: a photo supplied
   in a trusted named folder that independently matches another identity
   goes to that identity's Review as a nonvoter, never directly into its

@@ -131,6 +131,9 @@ step-back and then assigned, dropped or kept here.
 | Dec 8 | Skip generating many head/chest versions for low-scoring photos | Review photos are already full-only (Dec 8 layout A); Gallery photos still get all three |
 | Dec 8 | Evidence storage about 8.5 GB per Universe run | Matters for promotion and disk space |
 | Dec 8 | More Prospects and Potentials sources | After L3 |
+| Dec 8 | Auto-protect a photo that lands in a Gallery, or moves to a rival, with a green score | Second rule on the single photo `protected` flag with its own provenance; amends the Dec 2 "a loose arrival does not gain protection by joining" sentence when adopted. Parked during L1 C6 |
+| Dec 8 | Move C16 (remove the old whole-library engine) from L5 into L2 | Reconsider once L1 works |
+| Dec 8 | When a milestone touches a field or viewer shared with the old engine, switch it to the current meaning then, rather than leaving it for C16 | Process lesson from C6: the old engine's protection meaning lingered in shared readers |
 
 ## Step-back log
 

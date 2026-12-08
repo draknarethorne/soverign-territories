@@ -4,7 +4,7 @@ import heapq
 
 import numpy as np
 
-from .audit import audit_person, core_excluded_protection, membership_excluded, trusted_voter_ids
+from .audit import audit_person, membership_excluded, trusted_voter_ids
 from .scoring import nz
 from . import protection, rejections
 
@@ -174,7 +174,6 @@ def frozen_identity_cores(
             photo_ids,
             anchor_ids=anchor_ids,
             retained_ids=retained_ids,
-            protected_ids=core_excluded_protection(catalog, protected_ids),
             stale_ids=stale_ids,
             ambiguous_ids=ambiguous_ids,
             excluded_ids=excluded,
@@ -186,7 +185,6 @@ def frozen_identity_cores(
         if retained_ids:
             baseline = audit_person(
                 np.asarray([photo.vec for photo in usable]), photo_ids, anchor_ids=anchor_ids,
-                protected_ids=core_excluded_protection(catalog, protected_ids),
                 stale_ids=stale_ids, ambiguous_ids=ambiguous_ids, excluded_ids=excluded,
                 minimum_core=category_policy.get("minimumUsablePhotosForOutlierActions", 3),
                 core_minimum=category_policy.get("identityCoreMinimumSimilarity", 0.3),

@@ -75,7 +75,7 @@ import screens  # noqa: E402
 import people  # noqa: E402
 import library_backup  # noqa: E402
 from likeness_library import domains, metadata, rejections, seeded_folders  # noqa: E402
-from likeness_library.audit import audit_person, core_excluded_protection, trusted_voter_ids  # noqa: E402
+from likeness_library.audit import audit_person, trusted_voter_ids  # noqa: E402
 from likeness_library.sandbox import (  # noqa: E402
     full_reset_apply,
     full_reset_preview,
@@ -429,7 +429,7 @@ def cmd_audit_core(args):
     for person_id, person in catalog["people"].items():
         people_by_folder[person["folder"]].append((person_id, person))
     ambiguous_ids = {photo_id for photo_id, count in id_counts.items() if count > 1}
-    protected_ids, stale_ids = set(), set()
+    stale_ids = set()
     for photo in space.photos:
         photo_id = metadata.photo_id_from_name(photo.name)
         if not photo_id or photo_id not in catalog["photos"] or photo_id in ambiguous_ids:
@@ -437,8 +437,6 @@ def cmd_audit_core(args):
         photo_record = catalog["photos"][photo_id]
         if metadata.content_sha256(photo.path) != photo_record["contentSha256"]:
             stale_ids.add(photo_id)
-        elif photo_record["protected"]:
-            protected_ids.add(photo_id)
 
     names = {name.lower() for name in (args.names or [])}
     person_keys = sorted({photo.key for photo in space.photos if not matches(photo.key, st["mixed"])})
@@ -489,7 +487,6 @@ def cmd_audit_core(args):
                  if getattr(photo, "faces", -1) == 1 and getattr(photo, "f2", 0.) <= st.get("multiFace", 0.3)],
                 stale_ids=stale_ids, ambiguous_ids=ambiguous_ids,
             ),
-            protected_ids=core_excluded_protection(catalog, protected_ids),
             stale_ids=stale_ids,
             ambiguous_ids=ambiguous_ids,
             core_minimum=policy["categoryPolicies"][status_of(key)]["identityCoreMinimumSimilarity"],
@@ -531,8 +528,6 @@ def cmd_audit_core(args):
                 reason = "anchor file not usable for scoring"
             elif index is not None and index in result["anchor_indices"]:
                 reason = "trusted identity anchor"
-            elif photo_id in protected_ids:
-                reason = "protected-only; excluded from core"
             elif not photo.usable(st["minFace"]):
                 reason = "not usable for face scoring"
             elif score is None:

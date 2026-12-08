@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT / "tools/art"))
 import likeness  # noqa: E402
 import originals  # noqa: E402
 from likeness_library import domains, gallery_chrome, group_views, identity_names, metadata, normal_transaction, person_rename, preparation_history, preparation_provenance, protection, rejections, report_assets  # noqa: E402
-from likeness_library.audit import audit_person, catalog_photo_flags, core_excluded_protection, identity_order_key, membership_excluded, trusted_voter_ids  # noqa: E402
+from likeness_library.audit import audit_person, catalog_photo_flags, identity_order_key, membership_excluded, trusted_voter_ids  # noqa: E402
 from likeness_library.cross_reference import CATEGORY_ORDER, rank_identity_centroids, score_band  # noqa: E402
 from likeness_library.policy import (
     default_policy,
@@ -1556,7 +1556,6 @@ def collect_items(
                  if getattr(photo, "faces", -1) == 1 and getattr(photo, "f2", 0.) <= st.get("multiFace", 0.3)],
                 stale_ids=stale_ids, ambiguous_ids=ambiguous_ids,
             ),
-            protected_ids=core_excluded_protection(catalog, protected_ids),
             excluded_ids=membership_excluded(catalog, photo_ids),
             stale_ids=stale_ids,
             ambiguous_ids=ambiguous_ids,
@@ -1610,7 +1609,6 @@ def collect_items(
                  if getattr(photo, "faces", -1) == 1 and getattr(photo, "f2", 0.) <= st.get("multiFace", 0.3)],
                 stale_ids=stale_ids, ambiguous_ids=ambiguous_ids,
             ),
-            protected_ids=core_excluded_protection(catalog, protected_ids),
             excluded_ids=membership_exclusions,
             stale_ids=stale_ids,
             ambiguous_ids=ambiguous_ids,
@@ -1656,8 +1654,6 @@ def collect_items(
                 state, reason = "Excluded from core", "Recorded membership does not authorize core use"
             elif index is not None and index in result["anchor_indices"]:
                 state, reason = "Identity anchor", "User-selected trusted likeness anchor"
-            elif photo_id in protected_ids:
-                state, reason = "Protected only", "Kept in the gallery but excluded from the identity core"
             elif getattr(photo, "measurementDeferred", False):
                 state, reason = "Unscored", "Face measurement deferred; no inference was run"
             elif not photo.usable(st["minFace"]):

@@ -38,7 +38,7 @@ import likeness  # noqa: E402
 import originals  # noqa: E402
 import people  # noqa: E402
 from likeness_library import domains, fictional_relationships, gallery_chrome, group_views, identity_names, preparation_provenance, protection, report_assets  # noqa: E402
-from likeness_library.audit import audit_person, catalog_photo_flags, core_excluded_protection, identity_order_key, membership_excluded, trusted_voter_ids  # noqa: E402
+from likeness_library.audit import audit_person, catalog_photo_flags, identity_order_key, membership_excluded, trusted_voter_ids  # noqa: E402
 from likeness_library.cross_reference import CATEGORY_ORDER, rank_identity_centroids, score_band  # noqa: E402
 from likeness_library.metadata import (  # noqa: E402
     content_sha256, load_catalog, path_for_root, photo_id_from_name, with_configured_anchors,
@@ -276,7 +276,7 @@ def collect(cfg, st, work, space, groups, rend=None, catalog=None, policy=None):
                     photo_id,
                     content_sha256(path) if photo_id in catalog["photos"] else None,
                 ))
-    protected_ids, stale_ids, ambiguous_ids = catalog_photo_flags(source_records, catalog)
+    _protected_ids, stale_ids, ambiguous_ids = catalog_photo_flags(source_records, catalog)
     membership_exclusions = membership_excluded(catalog)
     catalog_by_folder = {}
     for person_id, record in catalog["people"].items():
@@ -303,7 +303,6 @@ def collect(cfg, st, work, space, groups, rend=None, catalog=None, policy=None):
                  if getattr(photo, "faces", -1) == 1 and getattr(photo, "f2", 0.) <= st.get("multiFace", 0.3)],
                 stale_ids=stale_ids, ambiguous_ids=ambiguous_ids,
             ),
-            protected_ids=core_excluded_protection(catalog, protected_ids),
             excluded_ids=membership_exclusions,
             stale_ids=stale_ids,
             ambiguous_ids=ambiguous_ids,
