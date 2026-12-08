@@ -158,9 +158,10 @@ and zero duplicate source stems across both trees.
      the celestial name test; no source `input` field. The 10 footwear
      `-prime-input-` sources are renamed to `-prime-` so their names stay
      unchanged (`Female_Alpha_3_Barefoot_Prime_A`).
-   - Engine availability is configured by phase. Qwen is used everywhere
-     except `stageEngines`. MiniMax is used for `7_Video`. FireRed is used for
-     `1_Alpha`, `5_Scenes`, `6_Finish` final, `brand` and `card`. Each of those
+   - Engine availability uses derived workflow-stage IDs in each engine's
+     `phases` list. Qwen is used for its listed stages, excluding `final`;
+     MiniMax is used for `7_Video`. FireRed is used for `alpha`, `scene`,
+     `final`, `brand` and `card`. Each of those
      phases already has full FireRed coverage: Alpha 1,423/1,423, scenes
      1,278/1,278, brand 16/16 and cards 174/174.
      File existence no longer grants eligibility. Selected December 6: the

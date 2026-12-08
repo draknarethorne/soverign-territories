@@ -155,9 +155,12 @@ All workspaces that share an output project folder (see Where files live) write 
 
 ### FireRed engine
 
-FireRed is built for the source phases listed in `engines.firered.phases` (`1_Alpha`, `5_Scenes`, `6_Finish`,
-`brand` and `card`; `stageEngines` keeps Polish on Qwen and Final on FireRed), for every hero in every set, so images can be
-compared engine against engine. Other phases get no FireRed workflow, whether or not one exists. They are generated next to the Qwen ones in `workflows/<set>/<Hero>/`
+FireRed is built for the workflow phases listed in `engines.firered.phases`
+(`alpha`, `scene`, `final`, `brand` and `card`), for every hero in every
+set, so images can be compared engine against engine. `polish` remains Qwen
+only; the `6_Finish` source folder contains both `polish` and `final`.
+Other phases get no FireRed workflow, whether or not one exists. They are
+generated next to the Qwen ones in `workflows/<set>/<Hero>/`
 (tracked in git since December 8, 2026; they were in an ignored `.test/firered` folder before), named `<Hero>_FireRed_<Stage>_<Name>.json`, from the template in `workspaces.json` under `engines`. They carry the
 positive prompt only and read the same input images as their Qwen twins (so a FireRed Bare reads the Qwen Prime, until you pick another image in ComfyUI), and they deploy next to the Qwen ones by the same
 routing. `--engine qwen|firered` limits any command to one engine. FireRed workflows default to **turbo** (`engines.firered.turbo`;

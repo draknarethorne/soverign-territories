@@ -565,6 +565,16 @@ class StorageRootTests(unittest.TestCase):
                 cw.storage_root(cfg, "reports", root=root)
 
 
+class EnginePhaseTests(unittest.TestCase):
+    def test_engine_phases_keep_polish_qwen_only_and_final_firered_only(self):
+        cfg = cw.load_cfg()
+        self.assertTrue(cw.engine_phase_ok(cfg, "qwen", "polish"))
+        self.assertFalse(cw.engine_phase_ok(cfg, "qwen", "final"))
+        self.assertTrue(cw.engine_phase_ok(cfg, "firered", "final"))
+        self.assertFalse(cw.engine_phase_ok(cfg, "firered", "polish"))
+        self.assertTrue(cw.engine_phase_ok(cfg, "minimax", "video"))
+
+
 class FlowTests(unittest.TestCase):
     """A flow is a second way to run the Prime: the same prompt, another incoming image, its own workflows beside the normal ones."""
 

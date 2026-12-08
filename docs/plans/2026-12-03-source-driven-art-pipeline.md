@@ -698,7 +698,7 @@ execution plan. Done in R1f (`stageFolders` and `layouts` branch removed).
 | `layouts` (read by `workspace_subdir` for "stage-first") | key absent | **Remove the dead stage-first branch.** |
 | `homes` | 9 | Replace with selected subtrees (existing ledger). |
 | `exclude`, `homes.excludeHeroes` | 1-3 each | **Retired** in C1 (Dec 8): no `X_` files in repo/installed workspaces and no Female/Male Angel Primes sources. |
-| `stageEngines` | 1 | Merge into `engines.*.phases` per C; pending. |
+| `stageEngines` | 0 | **Retired in slice 4c:** engine eligibility is defined by each engine's derived-stage `phases` list. |
 | `textGroups` | 1 | Move text-to-image classification into sources in WFP3. |
 | `skipGroups` | 1 | **Retired** in C2 (Dec 8); all source groups generate, while deploy skips planned/uninstalled workspaces. |
 | `stageTemplates` | 1 | Keep until the phase/template contract is implemented. |
@@ -785,7 +785,8 @@ and two small semantic tables:
   (`Female_Qwen_Alpha_1_Prime_00020_.png`) to fit.
 - `inputRoles` (12) plus the six role names: merge into one table, phase
   folder -> feeding stage, keyed by source phase names.
-- `stageEngines`: merge into `engines.*.phases` (duplicate rule).
+- `stageEngines`: merge into `engines.*.phases`, using derived workflow-stage
+  IDs rather than source-folder names; implemented in slice 4c.
 - Retire `homes.excludeHeroes` (Angel Primes has no Female/Male sources),
   `exclude: X_*.json` (no `X_` files remain) and `skipGroups` (generate
   everything; deploy only where a workspace is installed). `homes.excludeHeroes`
@@ -870,10 +871,8 @@ files in the repository or installed workspaces), and the
 workspaces so reference jobs are not indexed or patched. Updated the schema,
 workflow index/reconcile paths, guard test and runbook. The 192 role-based
 input filenames were verified: 191 follow the source-derived naming rule;
-Female Prime is the one exception. Next C increments: replace `skipGroups`
-(80 existing source prompts will newly be eligible for generation), merge
-`stageEngines` with engine phases, and consolidate `inputRoles`; text-to-image
-classification remains for WFP3.
+Female Prime is the one exception. Remaining C increment: consolidate
+`inputRoles`; text-to-image classification remains for WFP3.
 
 Slice 4b (December 8): retired `skipGroups`; the 80 existing Drakn Bound
 and Elder Dragon prompts now build the 130 eligible workflows (80 Qwen,
@@ -883,6 +882,16 @@ by deployment because their workspaces are not active/installed. Targeted
 preview also reports one unrelated update to
 `sovereign-females/Female/Female_FireRed_Alpha_1_Prime.json`; it was not
 written or included in this increment.
+
+Slice 4c (December 8): removed `stageEngines` and the separate FireRed
+source-folder filter. `engines.qwen.phases` and `engines.firered.phases` now
+use derived workflow-stage IDs, preserving the existing `polish`-Qwen /
+`final`-FireRed boundary even though both stages come from `6_Finish`.
+The pre-change and new eligibility sets matched exactly: 8,882 Qwen and
+2,974 FireRed items, with no additions or removals. The unfiltered make
+preview reported 0 created, 1 unrelated Female FireRed update, 11,855
+unchanged and 0 missing; it was not written. All 108 workflow tests and
+`bin\check.cmd` passed.
 
 ### Clean-slate standard clarification (December 6)
 
@@ -954,7 +963,8 @@ migration event with legacy compatibility.
 3. **Concise `workspaces.json`:** per-phase engine availability; delete
    `inputRoleOverrides` and other legacy entries the new rules make unused.
    Keep `inputRoles` (folder default only), `stageEngines`, `homes` and
-   genuinely used configuration.
+   genuinely used configuration. The December 8 C decision superseded the
+   `stageEngines` retention; see the merged phase allowlists above.
 4. **One naming function:** a single module turns a source path into prompt
    name, workflow name(s), installed path and render prefix; all consumers
    listed in the design use it. Tests use the exact fixtures.
@@ -991,7 +1001,7 @@ migration event with legacy compatibility.
    `output`; `comfy_workflows.prompt_index` iterates sources through
    `source_naming.scan`. First shots are folder-decided (`1_Alpha/1_Prime`,
    `1_Alpha/2_Bare/base|neutral`), the FireRed face lock is `1_Prime` only,
-   FireRed workflows are built only for `engines.firered.phases`
+   at this point FireRed workflows were built only for `engines.firered.phases`
    (`1_Alpha`, `5_Scenes`, `6_Finish`, `brand`, `card`), and input roles come
    only from folder-keyed `inputRoles`. `inputRoleOverrides`,
    `minimax.classes`, `firered.classes` and the celestial special case are

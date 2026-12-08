@@ -161,12 +161,12 @@
     "text": "workflows/_templates/ST0_Qwen_Text.json",
     "byStage": {"edit": "workflows/_templates/ST2_Qwen_Edit.json", "polish": "workflows/_templates/ST4_Qwen_Polish.json"}
   },
-  "stageEngines": {"polish": ["qwen"], "final": ["firered"]},
   "engines": {
+    "qwen": {"phases": ["edit", "alpha", "hair", "head", "motion", "poses", "armor", "clothing", "showcase", "scene", "polish", "brand", "card"]},
     "firered": {
       "template": "workflows/_templates/ST3_FireRed_Final.json",
       "turbo": true,
-      "phases": ["1_Alpha", "5_Scenes", "6_Finish", "brand", "card"],
+      "phases": ["alpha", "scene", "final", "brand", "card"],
       "primeFace": "data/art/_templates/heroes/1_Alpha/firered-prime-face-lock.txt",
       "fxScenes": "*",
       "envFirst": ["Signature"],

@@ -694,6 +694,11 @@ def engine_of(name):
     return "firered" if "_FireRed_" in name else "minimax" if "_MiniMax_" in name else "qwen"
 
 
+def engine_phase_ok(cfg, engine, stage):
+    phases = cfg.get("engines", {}).get(engine, {}).get("phases")
+    return phases is None or stage in phases
+
+
 def is_staged(name):
     """A staged scene takes a pre-staged outfit render; it is built and kept in the repo but only deployed on request."""
     return "_Scene_Staged_" in plain_name(name)
@@ -2058,9 +2063,7 @@ def cmd_make(args):
         its = prompt_index(cfg, engine)
         for i in its:
             i["engine"] = engine
-        if engine == "firered":  # FireRed runs only in the phases it is configured for (engines.firered.phases: top source folders)
-            its = [i for i in its if i["dirs"][:1] and i["dirs"][0] in cfg["engines"]["firered"]["phases"]]
-        its = [i for i in its if engine in cfg.get("stageEngines", {}).get(i["stage"], [engine])]  # e.g. final is FireRed only
+        its = [i for i in its if engine_phase_ok(cfg, engine, i["stage"])]
         items += its
     if args.group:
         items = [i for i in items if i["group"] == args.group]
