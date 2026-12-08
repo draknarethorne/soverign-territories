@@ -17,8 +17,9 @@ repository/workspace writes before using a generator or deployment.
 1. Follow the source chain: gameplay/art identity and assembly data ->
    generated prompts -> stage templates -> repo workflows -> chosen workspace.
    The supported ST templates are masters; curated workflows, workspace
-   `zz_` work and `prompts/_edit` manual migration sources are not disposable
-   generated files. Do not hand-edit generated prompt output.
+   `zz_` work, `prompts/_reference` hand-frozen prompts and `prompts/_edit`
+   manual migration sources are not disposable generated files. Do not
+   hand-edit generated prompt output.
 2. Check the actual launcher, arguments and destination before calling it.
    Prompt generation writes files. In particular, `refresh.cmd`,
    `refresh-group.cmd`, `refresh-firered.cmd` and `animate.cmd` invoke prompt
@@ -34,6 +35,6 @@ repository/workspace writes before using a generator or deployment.
    by the [quality gates](../../../docs/guidelines/QUALITY-GATES.md). Distinguish
    generated, deployed, rendered and human-reviewed states.
 
-For frozen reference batches, server compatibility and existing execution
-receipts, use [ComfyUI rendering](../comfyui-rendering/SKILL.md). Preparing
-workflows does not authorize creating art assets or queuing rendering.
+Rendering is not automated: the execution pilot is retired and a future
+execution capability needs its own plan. Preparing workflows does not
+authorize creating art assets or queuing rendering.

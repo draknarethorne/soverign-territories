@@ -669,20 +669,6 @@ class FirstShotTests(unittest.TestCase):
         self.assertFalse(ready)
         self.assertIn("planned", reason)
 
-    def test_reference_only_prompts_are_not_generic_workflows(self):
-        cfg = cw.load_cfg()
-        tmp = source_world(self, ["sovereign-females/female/0_Edit/cleanup/female-edit-cleanup-audition.json"])
-        root = tmp / cw.reference_prompt_bindings.PROMPT_ROOT
-        for path in (*cw.reference_prompt_bindings.SHARED_PROMPTS.values(), *cw.reference_prompt_bindings.RETAINED_PROMPTS):
-            target = root.joinpath(*pathlib.PurePosixPath(path).parts)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text("fixture", encoding="utf-8")
-        items = cw.prompt_index(cfg)
-        self.assertEqual({item["stem"] for item in items},
-                         {"Female_Edit_Cleanup_Audition", "Female_Alpha_1_Prime"}, "only the retained reference prompt has a workflow")
-        prime = next(item for item in items if item["stem"] == "Female_Alpha_1_Prime")
-        self.assertEqual(prime["prefix"], "sovereign-females/female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime")
-
     def test_generic_namespace_routes_without_an_alpha_division(self):
         cfg = cw.load_cfg()
         source_world(self, [

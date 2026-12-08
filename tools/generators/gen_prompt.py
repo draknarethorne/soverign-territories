@@ -30,7 +30,6 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import art_layout  # noqa: E402
-import reference_prompt_bindings  # noqa: E402
 import source_naming  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -1090,17 +1089,11 @@ def cleanup_orphans(expected_outputs, apply=False):
     weren't part of this run. Only DELETES when apply=True; otherwise a safe,
     side-effect-free preview. Never touches prompts/_archive/ (not generator-tracked)."""
     dirs_touched = {(ROOT / out).parent for out in expected_outputs}
-    protected = {
-        (pathlib.PurePosixPath(reference_prompt_bindings.PROMPT_ROOT) / path).as_posix()
-        for path in (*reference_prompt_bindings.SHARED_PROMPTS.values(), *reference_prompt_bindings.RETAINED_PROMPTS)
-    }
     found = []
     for d in dirs_touched:
         for txt in d.glob("*.txt"):
             rel = str(txt.relative_to(ROOT)).replace("\\", "/")
-            if rel in protected and rel not in expected_outputs:
-                print(f"  KEEP retained prompt: {rel}")
-            elif rel not in expected_outputs:
+            if rel not in expected_outputs:
                 found.append((rel, txt))
     if apply:
         for _, txt in found:

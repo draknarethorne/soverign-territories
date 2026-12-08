@@ -26,7 +26,6 @@ class QualitySelectionTests(unittest.TestCase):
             ".github/skills/photo-library/SKILL.md",
             ".github/skills/likeness-rebase/SKILL.md",
             ".github/skills/workflow-generation/SKILL.md",
-            ".github/skills/comfyui-rendering/SKILL.md",
             ".github/skills/gui-validation/SKILL.md",
             ".github/skills/diagnostics-tuning/SKILL.md",
             ".github/skills/code-review/SKILL.md",
@@ -66,12 +65,12 @@ class QualitySelectionTests(unittest.TestCase):
                 self.assertTrue(plan["full"])
                 self.assertTrue(plan["mutations"])
 
-    def test_reference_workflow_skips_intake_library_and_mutations(self):
-        plan = quality.select(["tools/workflows/reference_rendering.py"])
+    def test_standalone_workflow_module_skips_intake_library_and_mutations(self):
+        plan = quality.select(["tools/workflows/video_templates.py"])
         self.assertEqual(plan["scopes"], ["workflow"])
         self.assertFalse(plan["mutations"])
         commands = quality.commands_for(plan)
-        self.assertTrue(any("tools.workflows.test_reference_rendering" in c for c in commands))
+        self.assertTrue(any("tools.workflows.test_video_templates" in c for c in commands))
         self.assertFalse(any("tools.art.test_image_preparation" in c for c in commands))
         self.assertFalse(any("--isolated" in c for c in commands))
 

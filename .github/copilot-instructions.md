@@ -71,7 +71,6 @@ Unity, PvP, alliances, territory maps, AFK systems and Nakama are future scope.
 - [Photo library](skills/photo-library/SKILL.md) — scoped intake and upkeep.
 - [Likeness rebase](skills/likeness-rebase/SKILL.md) — baseline and SIMPLE gates.
 - [Workflow generation](skills/workflow-generation/SKILL.md) — prompts and deployment.
-- [ComfyUI rendering](skills/comfyui-rendering/SKILL.md) — batch/queue evidence and operator guidance.
 - [GUI validation](skills/gui-validation/SKILL.md) — live browser checks and evidence.
 - [Diagnostics and tuning](skills/diagnostics-tuning/SKILL.md) — failures and measured performance.
 - [Code review](skills/code-review/SKILL.md) — bounded reviews and debt discovery.

@@ -25,7 +25,6 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import art_layout  # noqa: E402
-import reference_prompt_bindings  # noqa: E402
 import source_naming  # noqa: E402
 from template_paths import template_path  # noqa: E402
 
@@ -55,10 +54,8 @@ class Writer:
         self.base, self.group, self.made, self.skipped = base, group, 0, 0
         self.dry_run = dry_run
         # A source's path names its prompt (source_naming.py). Hand-made cards use their own file names, so also skip a card
-        # whose prompt name an existing (or already planned) source or a hand-made reference prompt takes.
+        # whose prompt name an existing (or already planned) source takes.
         self.prompts = {source_naming.parse(p).prompt.casefold() for p in base.rglob("*.json")} if base.exists() else set()
-        self.prompts |= {pathlib.PurePosixPath(p).stem.casefold() for p in
-                         (*reference_prompt_bindings.SHARED_PROMPTS.values(), *reference_prompt_bindings.RETAINED_PROMPTS)}
 
     def write(self, folder, art_id, card):
         """File the card below the hero where its phase and family put it; a hair or motion card has no family rule and goes to `folder`."""

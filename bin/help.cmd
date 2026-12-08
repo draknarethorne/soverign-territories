@@ -234,28 +234,6 @@ echo                                    apply reviewed proposals on the same Win
 echo    originals.cmd --check           are the scaled copies and headshots in step with every gallery?
 echo.
 echo  WORKSPACES
-echo    render-reference.cmd preview BATCH.json --root DIR --dry-run   validate exact source-bound reference/character requests offline
-echo    render-reference.cmd prepare BATCH.json --root DIR [--apply]   freeze inputs only under _generation; NO workflows, deploy or queue
-echo    render-reference.cmd check BATCH-ID --root DIR --check         verify frozen evidence without reading current source or contacting ComfyUI
-echo    render-reference.cmd probe URL --input-root DIR --output-root DIR [--require-node CLASS]  read-only GET diagnostics; NO upload or queue
-echo    render-reference.cmd catalog                                  list provisional supported and disabled recipes by stage
-echo    render-reference.cmd compile BATCH --root DIR --endpoint URL --input-root DIR --output-root DIR [--apply]  bind/copy isolated pilot inputs and graphs; no queue
-echo    render-reference.cmd submit BATCH --root DIR --job ID [--apply] one explicit job; never silently retries uncertain submissions
-echo    render-reference.cmd run BATCH --root DIR [--limit 4] [--timeout 3600] [--queue-depth 1] [--apply]  bounded selected batch (limit up to 64); waits existing queue, no interrupt
-echo                                    --queue-depth N keeps up to N owned jobs queued at the tail (2..16); every submit refuses at the 200-job server queue capacity
-echo                                    --timeout accepts 1..21600 seconds (six hours), including waiting behind existing jobs; default 3600
-echo                                    --allow-busy-queue explicitly appends owned jobs at normal tail behind other callers; no priority or cancellation
-echo    render-reference.cmd status BATCH --root DIR [--refresh]        local receipts; refresh explicitly reads server history
-echo    render-reference.cmd reconcile BATCH --root DIR --job ID [--apply]  find one exact uncertain prompt in recent scoped history; NO resubmit
-echo    render-reference.cmd retain BATCH --root DIR --job ID --output-sha SHA [--apply]  copy ONE reviewed synthetic result outside ComfyUI
-echo    render-reference.cmd manual-prefixes --root DIR [--apply]       preview/back up clone manual save-prefix correction; no prompts/settings changed
-echo    render-reference.cmd cleanup-batch --root DIR [--hint H] [--sources SCAN.json] [--recipe R] [--samples 2] [--id ID] [--apply]  requests for intake photos flagged for ComfyUI cleanup; never queues
-echo                                    --per-person N samples assigned original gallery photos by resolution instead of cleanup hints; exact duplicates only, no outfit elimination
-echo    render-reference.cmd compare BATCH --root DIR [--batch OTHER] [--dry-run ^| --check ^| --apply]  frozen sources beside outputs by person/recipe/seed; human review, never identity assignment
-echo    render-reference.cmd overlay-scan --root DIR --inputs RAW-DIR [--id ID] [--apply]  rescan raw intake images for overlays and map hits to Gallery sources
-echo    render-reference.cmd outputs --root DIR [--workspace WS] [--dry-run ^| --check ^| --apply]  browse ALL ComfyUI outputs: filters, full view, pull-manifest export
-echo    render-reference.cmd pull MANIFEST.json --root DIR [--apply]   copy chosen outputs to _generation\library with standard names, 944x1104 copy and sidecar
-echo    render-gallery.cmd --root DIR [--dry-run ^| --check ^| --apply]  stage-grouped request export and server-output result browser
 echo    setup-workspace.cmd "WS" [--apply]   the whole job for one workspace: deploy its sets, tidy, cleanup, status (preview unless --apply)
 echo    status.cmd [filters]            repo against every workspace
 echo    workspaces.cmd                  workspaces, homes, what each accepts and what the repo holds

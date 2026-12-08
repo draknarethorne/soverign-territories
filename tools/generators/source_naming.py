@@ -19,7 +19,6 @@ import pathlib
 import re
 
 import art_layout
-import reference_prompt_bindings
 
 SETS = {"art": ("data", "art", "_sets"), "animation": ("data", "animation", "_sets")}
 ENGINES = {"qwen": "Qwen", "firered": "FireRed", "minimax": "MiniMax"}
@@ -108,9 +107,7 @@ def parse(path):
 
 def scan(root, kinds=("art", "animation")):
     """{repository-relative source path: SourceName} for every source of the given kinds under root. Prompt names must be unique
-    per kind, case-insensitively, and must not take the name of a hand-made reference prompt; a collision raises."""
-    reserved = {pathlib.PurePosixPath(path).stem.casefold(): f"{reference_prompt_bindings.PROMPT_ROOT}/{path}"
-                for path in (*reference_prompt_bindings.SHARED_PROMPTS.values(), *reference_prompt_bindings.RETAINED_PROMPTS)}
+    per kind, case-insensitively; a collision raises."""
     found, seen = {}, {}
     for kind in kinds:
         base = pathlib.Path(root, *SETS[kind])
@@ -118,8 +115,8 @@ def scan(root, kinds=("art", "animation")):
             rel = path.relative_to(root).as_posix()
             name = parse(rel)
             key = (kind, name.prompt.casefold())
-            if key in seen or name.prompt.casefold() in reserved:
-                raise ValueError(f"{rel} and {seen.get(key) or reserved[name.prompt.casefold()]} both name {name.prompt}")
+            if key in seen:
+                raise ValueError(f"{rel} and {seen[key]} both name {name.prompt}")
             seen[key] = rel
             found[rel] = name
     return found

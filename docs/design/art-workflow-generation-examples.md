@@ -112,7 +112,7 @@ Workflows stay flat under `workflows\<group>\<Hero>\`.
 | --- | --- | --- |
 | `drakn-bound\zephyr-galeheart\1_Alpha\zephyr-x-pose.json` | `zephyr-galeheart-x-pose.json` | `ZephyrGaleheart_Qwen_X_Pose` (Hero was `Zephyr`) |
 | `sovereign-dawn\workers\card\worker-carpenter-card.json` | `workers-card-carpenter.json` | `Workers_Qwen_Card_Carpenter` (prompt unchanged) |
-| `sovereign-females\female\1_Alpha\1_Prime\female-alpha-prime.json` | `female-alpha-prime-audition.json` | `Female_Qwen_Alpha_1_Prime_Audition` (unchanged; avoids the retained reference prompt `Female_Alpha_1_Prime.txt`) |
+| `sovereign-females\female\1_Alpha\1_Prime\female-alpha-prime-audition.json` | `female-alpha-prime.json` | `Female_Qwen_Alpha_1_Prime` (December 7: the reference prompts moved to `prompts/_reference`) |
 | `sovereign-dawn\units\card\unit-coral-longbowman-card.json` | `units-card-coral-longbowman.json` | `Units_Qwen_Card_Coral_Longbowman` (was `Units_Card_CoralLongbowman`) |
 
 The same patterns cover all 50 Drakn Bound files and 174 Sovereign Dawn

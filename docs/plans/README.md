@@ -49,7 +49,7 @@ Where to look: **what needs you, by priority, is [../todo.md](../todo.md)** (gen
 The spine is the active plan for the library stream and the source-driven
 art pipeline plan for the workflow stream. Domain plans use `holding` and
 explicit resume gates; a contract may be consulted without reactivating its
-backlog. There are 21 current plan files: two active, eighteen holding and
+backlog. There are 22 current plan files: two active, nineteen holding and
 one supporting. The historical CLI proposal, tidy/classification plan and
 two superseded likeness execution records were archived; their remaining
 decisions and obligations keep their explicit owners. Do not add another
@@ -714,6 +714,7 @@ filing does not complete the underlying design and implementation.
 | --- | --- | --- |
 | [2026-11-05-priority-reset.md](2026-11-05-priority-reset.md) | active | Library stream execution spine: M1 LEAN finish line, M2 trusted cast, M3 selections, M4 fidelity, M5 generic workspace, M6 art/video, M7 deliberate backlog selection; explicit source transfers and bounded companion setup |
 | [2026-12-03-source-driven-art-pipeline.md](2026-12-03-source-driven-art-pipeline.md) | active | Workflow stream plan: source-driven prompt/workflow generation and deployment for art and animation (WFP0-WFP7), on-demand rendering (WFP8) and hero inputs (WFI1); transfer ledger for the Dec 3 consolidation |
+| [2026-12-07-comfyui-execution.md](2026-12-07-comfyui-execution.md) | holding | Analysis-only lessons from the retired execution code and principles for a separate execution layer; EX1 (was WFP8) waits for source-driven WFP7 and the user's execution contract |
 | [2026-12-02-likeness-delivery.md](2026-12-02-likeness-delivery.md) | supporting | Earlier five-step likeness path; new-tool approach withdrawn Dec 4, awaiting rewrite for incremental simplification; uses existing spine owners and canonical rules, with no second likeness queue |
 | [2026-11-09-likeness-process-reassessment.md](2026-11-09-likeness-process-reassessment.md) | holding | Historical Q&A, evidence and secondary-cue obligations; [phase sheets](likeness_process/README.md) are not current delivery order. RA2d owns current rule evidence; independently gated experiments remain open |
 | [2026-11-22-identity-universe-sandbox.md](2026-11-22-identity-universe-sandbox.md) | holding | Historical universe evidence, exact feedback and open deferred experiments; IU3–IU5 are holding, while the five-step delivery uses current spine owners. Production remains separate |

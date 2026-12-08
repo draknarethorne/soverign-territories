@@ -6,7 +6,6 @@ import json
 import pathlib
 
 import art_layout
-import reference_prompt_bindings
 import source_naming
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -263,10 +262,8 @@ def alignment_plan(root, groups):
 
 def plan(root, groups):
     proposed = []
-    # a new source must not take the prompt name of an existing source or of a hand-made reference prompt
+    # a new source must not take the prompt name of an existing source
     prompts = {name.prompt.casefold() for name in source_naming.scan(root, ("art",)).values()}
-    prompts |= {pathlib.PurePosixPath(path).stem.casefold() for path in
-                (*reference_prompt_bindings.SHARED_PROMPTS.values(), *reference_prompt_bindings.RETAINED_PROMPTS)}
     for group, anchor_path, anchor, sex in character_sources(root, groups):
         slug = anchor["artId"][:-len("-edit-background")]
         base = anchor_path.parent.parent

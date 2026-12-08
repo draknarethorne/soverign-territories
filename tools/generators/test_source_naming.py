@@ -68,17 +68,6 @@ class ScanTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Hero_X_Pose"):
                 sn.scan(tmp, kinds=("art",))
 
-    def test_a_source_cannot_take_a_reference_prompt_name(self):
-        import tempfile
-        with tempfile.TemporaryDirectory() as tmp:
-            path = pathlib.Path(tmp, "data/art/_sets/sovereign-females/female/0_Edit/cleanup/female-edit-cleanup-basic.json")
-            path.parent.mkdir(parents=True)
-            path.write_text("{}", encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "Female_Edit_Cleanup_Basic.txt"):
-                sn.scan(tmp, kinds=("art",))
-
-
-class PrefixTests(unittest.TestCase):
     def test_siblings_get_subsections_and_a_base_keeps_the_folder(self):
         scenes = ART + "drakn-sisters/drakness/5_Scenes/glamour/"
         names = [sn.parse(scenes + f"drakness-scene-{s}.json") for s in ("glamour", "staged-enchanted-evening")]

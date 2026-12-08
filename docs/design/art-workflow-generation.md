@@ -78,9 +78,9 @@ and zero duplicate source stems across both trees.
      `units-card-coral-longbowman` -> `Units_Card_Coral_Longbowman`
      (formerly `Units_Card_CoralLongbowman`).
    - `sovereign-females\female\1_Alpha\1_Prime\female-alpha-prime.json`
-     -> `female-alpha-prime-audition.json`. This avoids colliding with the
-     retained reference prompt `Female_Alpha_1_Prime.txt` and keeps its
-     current generated name.
+     keeps its plain name and generates `Female_Alpha_1_Prime`. The
+     hand-frozen reference prompts live under `prompts/_reference` and
+     reserve no names (December 7).
    - 10 footwear sources: `-prime-input-` -> `-prime-`.
    Videos use `<slug>-video-<words>`.
 2. **Hero.** Capitalize each hyphen word of the hero-folder slug and join:
@@ -174,7 +174,6 @@ Name-predicate consumers that WFP4 must move to these rules:
   eligibility in `tools/workflows/comfy_workflows.py`.
 - `likeness_library/rendering.py` and `identity_audit` render-name
   matching (finals and `todo_report` card tables were retired December 7, G3).
-- `reference_prompt_bindings` nested prompt paths.
 
 Consumer review (selected December 7): the 72 pre-cutover candidates and
 the finals rename aliases were removed; the WFP2.L1 G3 review later the same
@@ -183,8 +182,9 @@ day retired the whole finals lifecycle and the `todo_report` card tables.
 elder-dragon `X_Pose` cards then moved to `1_Alpha/1_Prime/<hero>-alpha-prime`
 (stage `alpha`), so `X_Pose` is no longer a generated name; the legacy X_Pose
 input inference, placeholder and workflow branch are removed. `prime_compare`, `organize_outputs` (with `isolatedOutputGroups`)
-and `rename_inputs` are retired. The manual-Qwen `reference_execution`
-pilot is frozen until its naming and process are revisited. Scaffolders
+and `rename_inputs` are retired. The reference-render pilot and
+`reference_prompt_bindings` were retired (December 7); execution is owned by
+the separate [execution plan](../plans/2026-12-07-comfyui-execution.md). Scaffolders
 with launchers stay and derive names and collisions from the source path;
 `scaffold_angel_library`, `scaffold_studio_library` and `scaffold_hero_core`
 stay as their shared libraries; the deprecated or one-time `heroines`,

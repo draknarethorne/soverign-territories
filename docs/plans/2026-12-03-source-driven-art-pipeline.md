@@ -75,7 +75,7 @@ still requires the relevant user approval.
 | 5. Automation and removal | WFP5 | Implement the approved enabled trigger, catch-up and dependency handling; retire obsolete placement-only branches, configuration and files after consumer migration. Update help/runbooks and verify the removal ledger and focused regressions. |
 | 6. Migration review | WFP6 | Preview prompt migration, adoption and exact per-workspace changes, collisions, prefix differences, recovery and known orphan candidates. Obtain separate approval for each migration/publication scope; retain protected/manual work. |
 | 7. Rollout and acceptance | WFP7 | Apply only separately approved batches, verify actual paths, logs, receipts, backups and no-op reruns, then obtain the user's visual/operational review. Record unresolved exceptions and measured results without claiming unmeasured speedups. |
-| 8. On-demand rendering and inputs | WFP8, WFI1 | Start by agreeing the rendering naming/folder contract with the user; then rebuild Gallery-selected render jobs on the shared naming, prefix and manifest rules. Hero input photo selection (WFI1) follows organized workspaces. |
+| 8. Inputs | WFI1 | Hero input photo selection follows organized workspaces. On-demand rendering (was WFP8) moved to the [execution plan](2026-12-07-comfyui-execution.md). |
 
 WFP4 and WFP5 span phases because each owns a coherent existing task; the
 phase gates separate their generation, reconciliation and automation slices.
@@ -224,6 +224,20 @@ benchmark, unattended writer or workspace migration.
     step 8). `reset` still stops on a workspace pick that `workspaces.json`
     lacks and now points to `inputs set`; `make --create` still applies the
     template denoise. `comfy_workflows.py` 3,057 -> 2,898 lines.
+    R1e (December 7, user-selected) moved the 13 hand-frozen Female prompts
+    unchanged to `prompts/_reference/sovereign-females/Female/` (references
+    to liked seeds and images; generation ignores them), kept the legacy
+    Prime workflow as curated `zz_Curated_Female_Qwen_Alpha_1_Prime_XPose`,
+    renamed `female-alpha-prime-audition.json` to `female-alpha-prime.json`
+    and deleted `reference_prompt_bindings.py` with its reserved-name uses.
+    It retired the reference pilot (`render-reference`, `render-gallery`,
+    five modules and tests, the request schema, menu F/D/O/E, hook and the
+    `comfyui-rendering` skill) and created the holding
+    [execution plan](2026-12-07-comfyui-execution.md), which takes WFP8.
+    `comfy_workflows.py` 2,898 -> 2,893 lines (the pilot lived in its own
+    modules). Open question: 137 other `0_Edit` `-audition` sources (9
+    Female, 88 angel-primes, 40 drakn-sisters) carry the same band-aid
+    suffix; renaming them changes deployed workflow names.
 - [ ] **P1 ai** WFP3 After design approval, specify the source/path and
   identity contract and update schema/validation before code. Establish
   canonical source/generated names, reference checks and semantic stage/input
@@ -302,36 +316,10 @@ benchmark, unattended writer or workspace migration.
   idempotent rerun in each selected workspace. The user then inspects and
   tests the organized workspaces. Record actual acceptance and unresolved
   exceptions; tests or previews alone are not human acceptance.
-- [ ] **P2 either** WFP8 On-demand rendering on the shared rules. Begin with
-  a user review of the rendering naming and folder contract: workflows and
-  outputs follow this plan's naming structure under a separate top-level
-  rendering folder, instead of photo IDs embedded in names. Then rebuild
-  Gallery-selected render jobs on the shared prefix rule and deployment
-  manifest, so there is one naming system and one ownership record. Existing
-  pilot outputs, receipts and legacy `reference/<person>/...` and
-  `person-first-v2` paths stay readable and are never renamed. **Gate:**
-  WFP7 and the user's phase 8 contract decision. Consolidated requirements
-  from reference rendering (recorded so nothing depends on the archive):
-  - R44: route by verified category/person from request context, never by
-    parsing display names; define loose Various placement and a stable
-    label for unassigned sources; freeze context and source lineage in the
-    receipt; handle same-name identities, slug collisions, path length,
-    repeated runs and versioned policy.
-  - R2/R4: request, resolved and receipt schemas with validator tests;
-    offline preview/prepare/check through one thin launcher; job-owned
-    workflow clones and explicit input staging, registered in the shared
-    manifest so cleanup, pull, reset and deploy cannot touch them.
-  - R5: API binding with endpoint/model/node preflight, explicit
-    submit/status/collect and durable uncertain-submission recovery.
-  - R7/R10/R33: recipe catalogue with unsupported entries listed with a
-    reason; pose-choosing Edit recipe; male/animal profiles only after
-    suitable sources.
-  - R16 with manual P11/P12: branchable stage-to-stage inputs (original or
-    generated) without creative warnings or blocks, and deterministic
-    promoted-output folders that keep Gallery lineage clear.
-  - R9/R1c: agreed storage, backup and retention limits before broader
-    batches (no automatic pruning or remote exposure); correct the workspace
-    input-directory spelling in a stopped maintenance window.
+- WFP8 On-demand rendering: **transferred December 7** unchanged, with its
+  consolidated reference-rendering requirements, to EX1 in the holding
+  [ComfyUI execution plan](2026-12-07-comfyui-execution.md). Execution is
+  a separate capability over deployed workflows, not part of this plan.
 - [ ] **P2 you** WFI1 Choose and set hero input photos from the Gallery
   selections once workspaces are organized: Angel Primes inputs, replacement
   of male placeholder photos, an original for each top-tier card (angels,
@@ -362,7 +350,7 @@ benchmark, unattended writer or workspace migration.
   source-driven pipeline is settled; not Queue focus.
 
 **Dependencies:** WFP0 -> WFP1 -> WFP2 -> WFP3 -> WFP4 -> WFP5 -> WFP6 -> WFP7
--> WFP8 and WFI1.
+-> WFI1 (WFP8 moved to the execution plan).
 WFP2's evidence may refine WFP1 before implementation. Apply and human
 acceptance remain separate gates even if development is selected later.
 
@@ -632,7 +620,7 @@ execution plan starts clean. In the same removal, decide whether the
 `RETAINED`/`SHARED` prompt files under `reference_prompt_bindings.PROMPT_ROOT`
 are still used by anything else; if only the pilot needed them, drop the
 bindings module and its generation imports rather than keeping a mapping.
-The paragraph below is the pre-decision record.
+Done in R1e (see WFP2 progress). The paragraph below is the pre-decision record.
 
 `render-reference`/`reference_rendering.py`, `reference_execution.py`,
 `render-gallery`/`reference_gallery.py`, `reference_outputs.py`,
@@ -660,12 +648,11 @@ execution plan.
 | `photos`, `likeness`, `storageRoots` | many | Library plan; out of WFP scope. |
 | `engines`, `templates`, `standardSize`, `denoise`, `inputs`, `inputRoles`, `paths`, `installsRoot`, `workflowsSubpath`, `referenceWorkspace`, `workspaces`, `sharedInput` | many | **Keep** (real semantics or roots). |
 
-**Deferred: ComfyUI workflow execution automation plan.** The user asked for
-a separate future plan covering automatic execution of ComfyUI workflows,
-distinct from generation and deployment. Owner: WFP2.L1 until the user
-requests the plan file. Because G3, G4 and G7 retire the existing finals,
-input/denoise and reference-pilot code, that plan starts clean rather than
-inheriting it. No plan file has been created.
+**ComfyUI workflow execution plan.** The user asked for a separate future
+plan covering automatic execution of ComfyUI workflows, distinct from
+generation and deployment. December 7: the analysis-only, holding
+[execution plan](2026-12-07-comfyui-execution.md) records lessons from the
+retired finals, input/denoise and reference-pilot code and owns WFP8 as EX1.
 
 ### Clean-slate standard clarification (December 6)
 
@@ -920,7 +907,7 @@ boxes for transferred work.
 | Manual prompts | P9 | Merged into WFP5 |
 | Manual prompts | P19 | Merged into WFP2 and WFP6 |
 | Manual prompts | P20 | Dropped: per-workflow workspace selection is replaced by source-subtree selection; Sovereign Females is registered |
-| Manual prompts | P11, P12 | Merged into WFP8 |
+| Manual prompts | P11, P12 | Merged into WFP8, now execution EX1 |
 | Workflow-placement sheet | WFP0-WFP7 | Moved unchanged into this plan |
 | Priority reset spine | WF1 | Done: design, audit and this plan |
 | Priority reset spine | WFE2 | Closed with the manual migration |
@@ -932,7 +919,7 @@ boxes for transferred work.
 | Finals and MVP | contact-sheet helper, `_curated`/`_test` rearrangement, Git LFS watch, 3.8, 8.6, 7.3, 8.5 | Dropped: optional ideas or one-off render checks; size or crop problems found later are bugs |
 | Finals and MVP | 8.7, `docs/mvp` recheck | Moved to the [roadmap and MVP data plan](2026-10-12-roadmap-and-mvp-data.md) |
 | CLI simplification | none open | Archived; its only residual was finals 6.3b/6.5 |
-| Reference rendering | R44, R2, R4, R5, R7, R9, R10, R16, R33, R1c | Merged into WFP8 |
+| Reference rendering | R44, R2, R4, R5, R7, R9, R10, R16, R33, R1c | Merged into WFP8, now execution EX1 |
 | Reference rendering | R3, R6, R21, R27, R31, R35, R37, R40 | Dropped: reviews of October pilot runs under superseded rules |
 | Reference rendering | R8, R11, R22, R23, R24, R28, R34, R36, R39 | Handed to the library stream through the [collaboration note](../collab/2026-12-03-workflow-plan-consolidation/README.md) |
 

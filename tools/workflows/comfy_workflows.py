@@ -65,7 +65,6 @@ from jsonschema import Draft7Validator
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "generators"))
 import art_layout  # noqa: E402  (phase_path: the pipeline folders of a workflow and its output)
-import reference_prompt_bindings  # noqa: E402
 import source_naming  # noqa: E402  (the one naming rule: names, prefixes, subsections)
 sys.path.insert(0, str(ROOT / "tools" / "art"))
 import temporary_storage  # noqa: E402
@@ -1103,12 +1102,8 @@ _add_output_subsections = source_naming.add_output_subsections
 
 
 def source_prompts():
-    """{SourceName: prompt file} for every source under SOURCES, plus each retained reference prompt under its virtual source."""
-    out = {name: PROMPTS.joinpath(*pathlib.PurePosixPath(name.prompt_path).parts[1:]) for name in source_naming.scan(SOURCES).values()}
-    reference_root = PROMPTS.joinpath(*pathlib.PurePosixPath(reference_prompt_bindings.PROMPT_ROOT).parts[1:])
-    for source, prompt in reference_prompt_bindings.RETAINED_SOURCES.items():
-        out[source_naming.parse(source)] = reference_root.joinpath(*pathlib.PurePosixPath(prompt).parts)
-    return out
+    """{SourceName: prompt file} for every source under SOURCES."""
+    return {name: PROMPTS.joinpath(*pathlib.PurePosixPath(name.prompt_path).parts[1:]) for name in source_naming.scan(SOURCES).values()}
 
 
 def prompt_index(cfg, engine="qwen"):

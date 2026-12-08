@@ -73,18 +73,9 @@ repos:
         files: ^tools/workflows/
         stages: [manual]
 
-      - id: reference-rendering-tests
-        name: Reference-rendering request, execution, gallery, outputs and comparison tests
-        entry: python -m unittest tools.workflows.test_reference_rendering tools.workflows.test_reference_execution tools.workflows.test_reference_gallery tools.workflows.test_reference_outputs tools.workflows.test_reference_comparison
-        language: python
-        additional_dependencies: [jsonschema, pillow, numpy, opencv-python-headless]
-        pass_filenames: false
-        files: ^(tools/workflows/(reference_(rendering|execution|gallery|outputs|comparison)|test_reference_(rendering|execution|gallery|outputs|comparison))\.py|data/schemas/reference-render-request\.schema\.json|bin/render-(reference|gallery)\.cmd)$
-        stages: [manual]
-
       - id: generator-tests
         name: Generator tests (piece extends)
-        entry: python -m unittest tools.generators.test_gen_prompt_extends tools.generators.test_deluxe_reference
+        entry: python -m unittest tools.generators.test_gen_prompt_extends tools.generators.test_deluxe_reference tools.generators.test_source_naming
         language: python
         pass_filenames: false
         files: ^tools/generators/

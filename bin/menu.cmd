@@ -43,10 +43,6 @@ echo      B also offers lossless snapshot archives or a bounded format benchmark
 echo   X  Intake-aware sandbox clean start (inventory or verify; completed-stage recovery flags in Help)
 echo   LC Preview saved-input LEAN continuation (no reset, intake, matching or install)
 echo   N  Preview sandbox run-retention decisions (read only)
-echo   F  Preview reference-render batch (offline, no workflow deployment or queue)
-echo   D  Refresh rendering selection/results gallery (reports only)
-echo   O  Refresh the ComfyUI outputs browser (reports only; pull is separate)
-echo   E  Compare frozen reference sources and renders (reports only)
 echo   S  Style audit (which art wording leans illustrated)
 echo   H  Help (all scripts)
 echo   Q  Quit
@@ -78,10 +74,6 @@ if /i "%CH%"=="B" goto backup
 if /i "%CH%"=="X" goto sandboxrebase
 if /i "%CH%"=="LC" goto leancontinue
 if /i "%CH%"=="N" goto retention
-if /i "%CH%"=="F" goto referencerender
-if /i "%CH%"=="D" goto rendergallery
-if /i "%CH%"=="O" goto outputsgallery
-if /i "%CH%"=="E" goto referencecomparison
 if /i "%CH%"=="P" goto preparation
 if /i "%CH%"=="U" goto erasercompare
 if /i "%CH%"=="V" goto overlayreview
@@ -116,41 +108,6 @@ if "%STG%"=="" (
 ) else (
   call "%~dp0%SCRIPT%" "%HERO%" "%STG%" %FLAG%
 )
-pause
-goto menu
-:referencerender
-set "ROOT="
-set "BATCH="
-set /p "ROOT=Library absolute path: "
-set /p "BATCH=Render request JSON absolute path: "
-call "%~dp0render-reference.cmd" preview "%BATCH%" --root "%ROOT%" --dry-run
-pause
-goto menu
-:rendergallery
-set "ROOT="
-set /p "ROOT=Library absolute path: "
-call "%~dp0render-gallery.cmd" --root "%ROOT%" --apply
-pause
-goto menu
-:outputsgallery
-set "ROOT="
-set /p "ROOT=Library absolute path: "
-call "%~dp0render-reference.cmd" outputs --root "%ROOT%" --apply
-pause
-goto menu
-:referencecomparison
-set "ROOT="
-set "BATCH="
-set /p "ROOT=Library absolute path: "
-set /p "BATCH=Frozen reference batch ID: "
-call "%~dp0render-reference.cmd" compare "%BATCH%" --root "%ROOT%" --dry-run
-if errorlevel 1 (
-  pause
-  goto menu
-)
-set "APPLY="
-set /p "APPLY=Publish comparison page? (y/n): "
-if /i "%APPLY%"=="y" call "%~dp0render-reference.cmd" compare "%BATCH%" --root "%ROOT%" --apply
 pause
 goto menu
 :normalintake
