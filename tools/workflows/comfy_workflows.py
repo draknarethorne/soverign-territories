@@ -32,8 +32,8 @@ Commands
                                        (workflows/_curated/<set>/<Hero>/); later edits to a curated file are captured too.
                                        --force also replaces generated repo copies.
   fork    NAME --as TAG                copy a generated workflow to _curated as NAME_TAG and put it in the hero's home workspace, to hand-edit in ComfyUI
-  deploy  ... --curated                also copy curated workflows a workspace lacks (a differing workspace copy is never overwritten)
-  inputs  [--fix]                      which A-pose image each hero's workflows read
+  deploy  ... --include KINDS          also deploy curated, shots, tests or staged scenes (a differing workspace copy is never overwritten)
+  inputs  set|reset|photos             the input image each hero's workflows read
 
 targets:  (none) = home   |   -w <Workspace> (repeatable; must be home for the set or accept it)
 filters:  --hero H  --group G  --stage S  --class studio|scene  --match TEXT   (stage = prompt folder: poses, head, scene, hair, motion, armor, clothing)
@@ -41,7 +41,7 @@ filters:  --hero H  --group G  --stage S  --class studio|scene  --match TEXT   (
 
 The four values that always agree for a prompt Hero_Stage_Name.txt:
   positive prompt, negative prompt, SaveImage prefix <set>/<Hero>/<stage>/[family/][subsection/]<Hero>_Qwen_<Stage>_<Name>, workflow file <Hero>_Qwen_<Stage>_<Name>.json
-Nothing is ever deleted, and every overwritten workspace file is first copied to workflows/.sync/backup/.
+Every workspace file deploy replaces or removes is first copied to the backup storage root (storageRoots.backup in workspaces.json).
 """
 import argparse
 import collections
@@ -699,15 +699,6 @@ def hero_dir(hero):
     return f"{division}/{hero}" if division else hero
 
 
-def engine_roots(cfg):
-    """{engine: folder holding its generated workflows}. FireRed is a local test engine kept out of git."""
-    roots = {"qwen": WF}
-    for engine in ("firered", "minimax"):
-        if cfg.get("engines", {}).get(engine):
-            roots[engine] = ROOT / cfg["engines"][engine]["dir"]
-    return roots
-
-
 def engine_of(name):
     return "firered" if "_FireRed_" in name else "minimax" if "_MiniMax_" in name else "qwen"
 
@@ -761,16 +752,14 @@ def special_dir(ws, base, hero):
 
 
 def repo_path(cfg, group, hero, name):
-    return engine_roots(cfg)[engine_of(name)] / group / hero / name
+    return WF / group / hero / name
 
 
 def repo_files(cfg):
-    """{name: (group, hero, path)} for every workflow in <engine folder>/<set>/<Hero>/."""
+    """{name: (group, hero, path)} for every generated workflow (all engines) in workflows/<set>/<Hero>/."""
     out = {}
-    for root in engine_roots(cfg).values():
-        if not root.is_dir():
-            continue
-        for g in sorted(root.iterdir()):
+    if WF.is_dir():
+        for g in sorted(WF.iterdir()):
             if not g.is_dir() or g.name.startswith(("_", ".")):
                 continue
             for h in sorted(g.iterdir()):
@@ -1793,7 +1782,7 @@ def cmd_deploy(args):
             if name not in inst and getattr(args, "existing", False):
                 continue
             if name not in inst and is_staged(name) and not getattr(args, "staged", False):
-                tally["staged held back"] += 1
+                tally["staged scenes not deployed (add with --include staged)"] += 1
                 continue
             if name in inst and is_hand_made(cfg, ws, inst[name], args.root):
                 print(f"  KEEP     {ws}/{name} is hand-made (zz_ folder or zz_Curated_/test_ name); deploy never changes it")
@@ -2093,7 +2082,7 @@ def cmd_make(args):
         items = [i for i in items if name_matches(args.match, i["stem"])]
     tally = {"created": 0, "updated": 0, "unchanged": 0, "missing": 0}
     for it in items:
-        target = engine_roots(cfg)[it["engine"]] / it["group"] / it["hero"] / f"{it['name']}.json"
+        target = WF / it["group"] / it["hero"] / f"{it['name']}.json"
         pos, neg = split_prompt(it["path"].read_text(encoding="utf-8"))
         pos = engine_prompt(cfg, it, pos)
         if target.exists():

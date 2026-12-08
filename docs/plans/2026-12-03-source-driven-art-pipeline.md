@@ -272,6 +272,19 @@ benchmark, unattended writer or workspace migration.
     a repo test now fails on any case-only mismatch. `write_wf` takes the
     new case, and deploy moves an old-case copy to its source folder and
     name while keeping its contents (679 root files across four workspaces).
+  - [ ] WFP2.L3 Implement the [December 8 step-back
+    decisions](#december-8-step-back-review) in small, separately tested
+    and pushed commits; any workspace write is previewed and approved
+    first. Order: (1) housekeeping (`.sync`, docstring, staged wording,
+    `_archive`/`handcrafted`); (2) F untrack generated workflows (done,
+        then reverted and deferred; see F); (3) FireRed into the set folders; (4) C
+    config retirements and naming rules, then D `inputs set` reduction;
+    (5) A+B custom class, pull and `zz_` migration; (6) E `status`
+    folds, one `prompts`, single `refresh` (R3), `--stage`; (7) R2 step 3
+    `-audition` renames and folder-case deploy; (8) WFP3 contract text,
+    then WFP7 acceptance. Goal check before each slice: it must remove a
+    mapping, kind or special case from source -> prompt -> workflow ->
+    deploy/pull, or it goes to its owning plan or a handoff instead.
 - [ ] **P1 ai** WFP3 After design approval, specify the source/path and
   identity contract and update schema/validation before code. Establish
   canonical source/generated names, reference checks and semantic stage/input
@@ -299,6 +312,9 @@ benchmark, unattended writer or workspace migration.
   as each slice is implemented.
   Run focused regressions and, for schema/validator changes, the required
   isolated validation.
+  December 8 re-scope (user-selected): no separate transaction, ownership
+  or locking system; rely on deploy's preview, backup-before-change and
+  idempotent rerun, and keep the fixtures listed above.
 - [ ] **P1 ai** WFP5 Implement the approved coordinated preview/apply/check
   and enabled automatic trigger selected at WFP1, with restart catch-up, visible
   failures, incomplete-write handling, dependency catch-up, locking and
@@ -317,6 +333,10 @@ benchmark, unattended writer or workspace migration.
   `refresh` whose no-argument run covers all active workspaces incrementally
   and stops on conflicts; see the
   [review](#wfp2l1-launcher-and-consumer-simplification-review-december-7).
+  December 8 re-scope (user-selected): WFP5 is that manual `refresh`
+  coordinator plus the obsolete-item removals; the opt-in watcher chosen
+  at WFP1 as the final target becomes a holding item needing separate
+  enablement, with no restart catch-up or locking work until then.
 - [ ] **P1 either** WFP6 Review the one-time prompt-storage migration and
   exact workspace reconciliation, bootstrap adoption evidence, collisions,
   source references, backup receipts and rollback. Inventory Angel Primes
@@ -627,7 +647,7 @@ needed.
 | `denoise` | Plan/reset denoise values in deployed workflows | **Move to execution plan**; template defaults stay in templates. |
 | `sync-inputs` (`sync_inputs.py`) | Copy referenced input images into workspace input folders; also called by `refresh`, `refresh-firered` and `tools/art/library_sync.py` | **Move to execution plan**; remove from `refresh`. |
 | `backdrop` (`backdrop.py`) | One-time cream -> light-grey wording migration | **Retire**; remaining "cream" text is intentional (optional cream backgrounds and negatives). |
-| `align_templates.py`, `video_templates.py` | Template resize alignment; MiniMax template builder | **Keep** (generation templates). |
+| `align_templates.py`, `video_templates.py` | Template resize alignment; MiniMax template link check | **Keep** (generation templates; the MiniMax builder was retired December 8). |
 
 **G5 Scaffolders and one-time generator migrations** — selected December 7:
 keep the six scaffolders (prefix-aware in WFP4), remove the gen_prompt
@@ -687,6 +707,151 @@ plan covering automatic execution of ComfyUI workflows, distinct from
 generation and deployment. December 7: the analysis-only, holding
 [execution plan](2026-12-07-comfyui-execution.md) records lessons from the
 retired finals, input/denoise and reference-pilot code and owns WFP8 as EX1.
+
+### December 8 step-back review
+
+After R2 step 1 and the letter-case fix the user asked for a re-assessment
+of everything from generation through storage, deploy and pull, keeping
+the goal: names drive behavior, and mappings or special kinds that only
+existed to make things work are removed. Execution stays in the
+[execution plan](2026-12-07-comfyui-execution.md). Topics are decided in
+sequence; implementation follows as WFP2.L3 in small, previewed commits.
+
+**A+B. Two workflow classes and a simpler pull (decided).** Today the code
+handles eight kinds (generated, templates, curated, test, shots, staged,
+hand-made, install-only), each with its own folders, renames or prefixes.
+Selected:
+
+- Two classes. *Generated* workflows come from sources, are disposable,
+  are patched by deploy and are never pulled; a hand-edited one is
+  reported by `status` (move it under `zz_` to keep it). *Custom*
+  workflows are anything in a workspace `zz_*` folder: `pull` mirrors them
+  to `workflows/_custom/<Workspace>/<same relative path>` and deploy puts
+  them back. Files saved at a workspace root are personal scratch: left
+  alone, not stored. Templates (`ST*`) remain the one special case.
+- `pull` rewrites only the folder of each Save node in a custom workflow
+  to `_custom/<Workspace>/<zz_ path>/`, keeping each node's file-name part,
+  and writes the same change to both copies after a backup. No hero/set
+  parsing; old renders are not moved. (User selected the workspace rule
+  but asked for more background; revisit before implementation if wanted.)
+- Deleting a `zz_` file in a workspace removes its repo copy on the next
+  pull (mirror; git keeps history).
+- Retire `fork`, `pull --force` for generated files, the Drakness
+  `"pull": false` flag, the `zz_Curated_`/`test_` name prefixes and
+  `curated_name` (existing names untouched), curated/test/shot prefix
+  helpers, shot conflict handling (impossible with per-workspace folders)
+  and the separate curated/test/shots stores.
+- Migration must not lose anything: mirror every workspace's `zz_*`
+  folders into `_custom` (Drakness curated files exist in both Drakn
+  Sisters and Drakness and are stored once per workspace), prove every
+  one of the 102 existing `_curated` (43), `_test` (7) and `_shots` (52)
+  files has a matching copy or place it explicitly, then remove the old
+  folders. This also captures Angel Primes' `zz_Candidates` (73),
+  `zz_Snaps` (16) and lowercase `zz_shots` (38), which are not stored
+  today. Preview first; workspace writes need approval.
+
+**F. Generated workflows leave git (deferred December 8).** Slice 2 did
+this (`6717fd692`) and was reverted the same day: untracking makes the
+other machine's pull delete its generated workflows until someone runs
+`make` by hand. The user keeps them in git until a process exists that
+needs no manual step on another machine. The original decision text
+follows for that later revisit. Stop tracking generated
+workflows now (`workflows/<set>/`, about 9,900 files); keep generated
+prompts tracked until WFP7 so wording changes stay reviewable, then ignore
+them too. `_templates`, `_custom`, `prompts/_edit` and `prompts/_reference`
+stay tracked. Mechanics: add the ignore rules and `git rm -r --cached` the
+set folders (files stay on disk, history keeps old versions, no history
+rewrite). The other machine's pull then deletes its local copies; it must
+run `make` before deploying, so the commit and runbook say so. `status`
+and deploy previews replace diff review; the December 8 repo letter-case
+test is retired with the tracking (the `write_wf`/deploy case handling
+stays).
+
+**C. Config mappings become naming rules (decided, all accepted).** About
+210 per-hero/per-file entries in `workspaces.json` become one naming rule
+and two small semantic tables:
+
+- `inputs` (192 entries): 191 already equal `<Hero>_Qwen_<Stage>_00000.png`;
+  replace the map with that rule and rename the one exception
+  (`Female_Qwen_Alpha_1_Prime_00020_.png`) to fit.
+- `inputRoles` (12) plus the six role names: merge into one table, phase
+  folder -> feeding stage, keyed by source phase names.
+- `stageEngines`: merge into `engines.*.phases` (duplicate rule).
+- Retire `homes.excludeHeroes` (Angel Primes has no Female/Male sources),
+  `exclude: X_*.json` (no `X_` files remain) and `skipGroups` (generate
+  everything; deploy only where a workspace is installed).
+- `referenceWorkspace`: verify no reader still needs it after the R1
+  reference-pilot retirement, then retire.
+- `textGroups`: move text-to-image into the sources in WFP3.
+- Keep `templates` (rekey by phase in WFP3), `denoise`, `standardSize`,
+  `stageTemplates` and roots; `photos`, `likeness`, `storageRoots` and
+  workspace `output` stay with the library and execution plans.
+
+**D. Input picks by file name (decided).** None of the 191 pattern-named
+`<Hero>_Qwen_<Stage>_00000.png` picks exists on disk yet (choosing them is
+WFI1); only each hero's original photo is a real choice. A pick becomes
+the image saved under its canonical name, so every workflow that uses it
+follows without edits. `inputs set` keeps only `--photo [--flow]` (the
+photo library owns that map); `--prime/--bare/--apose` are retired. Keep
+`inputs reset` (now rule-based) and `inputs photos`; `sync_inputs` stays
+with the photo library. Per-batch image choice belongs to the runner in
+the execution plan.
+
+**E. Command end state (decided).** Daily use is `refresh`, `status` and
+`pull`. `refresh [HERO|GROUP] [--engine qwen|firered|minimax|all]
+[--dry-run]` replaces `refresh`, `refresh-group`, `refresh-firered` and
+`animate` (G1, R3; no-argument run covers active workspaces incrementally,
+stops on conflicts, `--dry-run` writes nothing). New selections:
+`videoprompts` merges into one `prompts` launcher running both generators,
+and `workspace-backup-check`/`backup-check` folds into
+`status --backup RUN`. Already decided: `list`/`workspaces` into `status`
+(R2), `fork` retired (A+B), `--class` becomes `--stage`, `inputs` reduced
+(D), `make`/`deploy` kept as low-level steps, scaffolders kept (G5).
+
+**G. Housekeeping (decided, all accepted).**
+
+- FireRed is generated into the normal set folders like Qwen and MiniMax
+  (names already differ by `_FireRed_`); drop `engines.*.dir` and the
+  `workflows/.test` test-kind handling so deploy/status treat every engine
+  alike (this also settles the Sovereign Females FireRed `_AR` root file).
+- Delete the ignored `workflows/.sync` (2.6 GB of September-October deploy
+  backups no code reads) and the stale module docstring that mentions it.
+- Move `workflows/_archive/handcrafted` (39 hand-made) into
+  `workflows/_custom/_archive/`; remove the rest of `workflows/_archive`
+  (`legacy-layout` 74, `frame-retirement-20261019` 55, `legacy-x-pose` 2,
+  old templates) and `prompts/_archive` (71); git history keeps them.
+- Deploy renames workspace folders to their source letter case (Angel
+  Primes hero folders are still capitalized), previewed first.
+- Replace "staged held back" with "N staged scenes not deployed (add with
+  `--include staged`)" and list them per scene in `status`.
+
+Slice 1 progress (December 8): the deploy wording is changed (the
+per-scene `status` list comes with the R2 `list` -> `status` step); the
+module docstring no longer cites `.sync`, `deploy --curated` or
+`inputs --fix`; `handcrafted` is moved to `workflows/_custom/_archive/`
+with history (the end-of-file hook exclusion covers it). The removal
+inventory found two readers the decision did not cover:
+`tools/workflows/video_templates.py` builds the MiniMax templates from
+`workflows/_archive/ST6_MiniMax_Video_legacy.json`, and about 30
+hand-curated `data/art` notes cite `prompts/_archive/...` files as their
+source. User decisions (December 8): the builder is retired
+(`video_templates.py` now only checks the live templates' links) and the
+legacy file removed; the rest of `workflows/_archive` (133 files) and
+`prompts/_archive` (72) stay, because a content check found no other copy
+of any of them in the repo or the workspaces. `.sync` held 19 hand-made
+Enchanted Evening workflows (`20261003-235112-retired-handmade`) found
+nowhere else, including git history; they are rescued byte-identical to
+`workflows/_custom/_archive/retired-handmade/` before `.sync` is deleted.
+
+Slice 3 (December 8): FireRed workflows are generated next to the Qwen and
+MiniMax ones in `workflows/<set>/<Hero>/` and tracked in git (user choice;
+2,924 files moved from the ignored `workflows/.test/firered` with contents
+unchanged, one `_AR` -> `_Ar` case fix). `engines.firered.dir`,
+`engines.minimax.dir` and `engine_roots` are retired. The stale
+`Female_FireRed_Alpha_1_Prime_Audition.json` (no source) was set aside in
+`tmp/retired-firered/`. The deploy previews show only the expected
+Sovereign Females root move and stale removal; the 25 Angel Primes skips
+are the user's newer lowercase `zz_shots` work, owned by slice 5 (A+B).
 
 ### Clean-slate standard clarification (December 6)
 
@@ -1292,4 +1457,36 @@ Coverage: WFP2.L1 G6, G7 (WFP3.R1) and G8 selections.
 
 ````text
 audit_forwarders=retire, config_keys=remove-dead-verify-rest, notes=, reference_modules=retire
+````
+
+### December 8 step-back review - verbatim chat and form answers
+
+Coverage: the December 8 step-back review, topics A+B.
+
+<!-- markdownlint-disable MD013 -->
+
+````text
+Ok - so now a step-back point to re-assess where we are with the plans and are we still staying on track and what is actually next.  What is the state of the worspaces, what other complexities exist we need to discuss or retire, what else is on the list and are we still staying aligned to the plans and goals for the source-driven workflow and not getting off track on it all.  The goal is simplification and driving things automatically based on the names and removing any mapping or complex pieces that had to be setup to get things to work.  We will deal with the running of workflows in our separate plan - so what else remains related to the generation, publish, pull, etc... it's even possible that if the code around the zz_ items to pull is complicated we can discuss refactoring or simplifying that as well.  Everything related to workflow generation and storing them in git is on the table at this point.  All things to re-review.
+
+topic=Let's discuss them all in sequence and capture the plans for each., notes=
+
+classes=I think there are only 2 kinds of workflows generated and manual (or maybe there is a better name) to represent whether I am manually creating/updating or working on tweaks that I might eventually bring back to the .json files.  Anything that there are a couple patterns - if I save one in the root it's something I am playing with and want to keep for some reason, but it need not be stored.  If it's in a zz_ directory, I want it saved in the repo in a respective location.  But we don't need all different kinds to accomplish this.  So, yes simplifying how it works and making things consistent would be best., kept_home=workspace, prefix=Let's discuss the impact of the two options, edited_generated=report, retire=fork, pull_flag, pull_force, I don't understand what 2 and 5 would imply, but I know the others can be retired.  I don't want to lose any zz_curated or zz_shots in this refactoring., notes=We can discuss additional questions base don my answers - the goal is to simplfy and not get off track, so let's keep focus on all of that.
+
+deleted=mirror, name=custom, notes=I like the custom name - it implies I did something by hand, so that's a good type name, prefix=I think I would want them re-written to a separate folder, but I am also unclear on what the implication is to this., retire_more=name_prefixes, shot_conflict
+
+notes=Not sure on the question - need more background details, rule=workspace
+
+choice=workflows_now, notes=I think that if we ignore the workflows for now, that's a step forward.  When we ignore will that clean-up git for those files or is that something separate we need to do.
+
+accept=inputs_rule, merge_roles, merge_engines, retire_exclude_heroes, retire_exclude, retire_skip, retire_reference, text_to_sources, I agree with all of these, notes=Seems like a lot of good "clean-up" work!
+
+choice=I don't know what this means - we need more details on what implications are, but I do want to reduce all the parameters to make things simpler, notes=
+
+choice=recommended, notes=
+
+accept=prompts_merge, backup_status, notes=
+
+accept=firered_normal, delete_sync, archive_handcrafted, archive_rest, prompts_archive, folder_case, staged_wording, notes=
+
+notes=As we do this work, let's make sure we're not getting off track on the goals for the source-driven workflow and pulling in too many other items.  If we need to re-review all items tied to the initial goal, let's make sure we're gotten that done.  We've opened things up a bit with discovery along the way and maybe some work needs to be written to a hand-off and started in another chat as well.  , order=as_proposed, rescope=yes, start=true
 ````

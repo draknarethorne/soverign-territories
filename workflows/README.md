@@ -6,10 +6,9 @@ targets tied to sets of cards**: each set has a *home* workspace, and which work
 
 ```text
 workflows/
-  <set>/<Hero>/<Hero>_<Engine>_<Stage>_<Name>.json   generated: Qwen and MiniMax video (tracked in git); set = prompt group
+  <set>/<Hero>/<Hero>_<Engine>_<Stage>_<Name>.json   generated: Qwen, FireRed and MiniMax video (tracked in git); set = prompt group
   _templates/                                    the official ST0-ST6 stage templates; new workflows are cloned from them
   _curated/<set>/<Hero>/                         hand-tuned workflows; never regenerated (see Hand-curated workflows)
-  .test/firered/<set>/<Hero>/                    generated FireRed test workflows (not in git)
   workspaces.json                                workspaces, homes (which workspace is home for which set), engines, defaults and excludes
   _archive/                                      old layouts and hand-made copies (ignored)
 ```
@@ -153,12 +152,12 @@ All workspaces that share an output project folder (see Where files live) write 
 | `ST6_MiniMax_Reel` | MiniMax H3 image to video, 9:16 for Facebook reels (640x1152, still cover-cropped, 8 s, turbo) | `engines.minimax.templates.reel` (the default format) |
 | `ST6_MiniMax_Match` | the same, the video keeps the still's shape (944x1104 gives 928x1088) | `engines.minimax.templates.match` |
 
-### FireRed test engine (not in git)
+### FireRed engine
 
 FireRed is built for the source phases listed in `engines.firered.phases` (`1_Alpha`, `5_Scenes`, `6_Finish`,
 `brand` and `card`; `stageEngines` keeps Polish on Qwen and Final on FireRed), for every hero in every set, so images can be
-compared engine against engine. Other phases get no FireRed workflow, whether or not one exists. They are generated into `workflows/.test/firered/` (ignored by
-git), named `<Hero>_FireRed_<Stage>_<Name>.json`, from the template in `workspaces.json` under `engines`. They carry the
+compared engine against engine. Other phases get no FireRed workflow, whether or not one exists. They are generated next to the Qwen ones in `workflows/<set>/<Hero>/`
+(tracked in git since December 8, 2026; they were in an ignored `.test/firered` folder before), named `<Hero>_FireRed_<Stage>_<Name>.json`, from the template in `workspaces.json` under `engines`. They carry the
 positive prompt only and read the same input images as their Qwen twins (so a FireRed Bare reads the Qwen Prime, until you pick another image in ComfyUI), and they deploy next to the Qwen ones by the same
 routing. `--engine qwen|firered` limits any command to one engine. FireRed workflows default to **turbo** (`engines.firered.turbo`;
 untick the switch on one workflow for a slow run) and the engine adds a real-then-magic effects instruction to the prompt
