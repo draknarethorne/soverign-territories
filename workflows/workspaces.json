@@ -31,12 +31,11 @@
       "status": "active",
       "templates": true,
       "accepts": ["*"],
-      "role": "HOME of the art and brand set (the sovereign-territories set: title, logo, icons, key art, plates) and the ST stage templates. Also takes any other set on request, for a while: promotional videos for reels and feeds, a scene kept next to the art, media for posts. Deploy it there with -w, remove it with cleanup -w when you are done; the set keeps its own home."
+      "role": "HOME of the art and brand set (the sovereign-territories set: title, logo, icons, key art, plates) and the ST stage templates. Also takes any other set on request, for a while: promotional videos for reels and feeds, a scene kept next to the art, media for posts. Deploy it there with -w, remove it with deploy --all -w when you are done; the set keeps its own home."
     },
     "Drakness": {
       "output": "Sovereign Territories",
       "status": "active",
-      "legacy": true,
       "pull": false,
       "role": "HOME (second copy): Drakness's own workspace beside Drakn Sisters, for working through issues with zz_Shots, zz_Curated and test items without polluting the shared workspace. Kept in sync on purpose; still holds her original hand-made experiments. The other sisters have no workspace of their own; add one only while you need it."
     },
@@ -66,7 +65,7 @@
       "output": "Sovereign Dawn Series",
       "status": "active",
       "accepts": ["drakn-sisters", "drakn-bound", "elder-dragons"],
-      "role": "HOME of the Sovereign Dawn card set (units, pets, buildings, equipment, tactics, workers). Drakn Sisters, Drakn Bound and Elder Dragons can also be put here on request (deploy -w), as a temporary copy that cleanup -w removes."
+      "role": "HOME of the Sovereign Dawn card set (units, pets, buildings, equipment, tactics, workers). Drakn Sisters, Drakn Bound and Elder Dragons can also be put here on request (deploy -w), as a temporary copy that deploy --all -w removes."
     }
   },
   "homes": [

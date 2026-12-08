@@ -19,7 +19,7 @@ replaced, moved or removed by deploy. Bring them into the repo with pull.
 
 Commands
   list                                 workspaces, homes and repo contents
-  status  [targets] [filters] [--lint]      repo vs workspace(s): aligned / stale / missing / install-only / published / unrouted / legacy
+  status  [targets] [filters] [--lint]      repo vs workspace(s): aligned / stale / missing / install-only / published / unrouted
   make    [filters] [--create]         prompt -> repo workflow: set positive, negative, filename prefix (and file name)
   deploy  [targets] [filters]          repo -> home workspace(s), or -w a workspace that accepts the set. Existing workflows only get the three
                                        prompt values updated, so input image, seed and toggles survive. --overwrite replaces.
@@ -1280,7 +1280,7 @@ def cmd_list(args):
     print("workspaces:")
     for ws, info in cfg["workspaces"].items():
         found = "found" if install_exists(cfg, ws, args.root) else "MISSING"
-        flags = ",".join(k for k in ("templates", "legacy") if info.get(k))
+        flags = ",".join(k for k in ("templates",) if info.get(k))
         home = sum(1 for n, (g, h, _p) in repo.items() if is_home(cfg, ws, g, h, stage_of(n)))
         acc = info.get("accepts", [])
         takes = "any set" if "*" in acc else ", ".join(acc) if acc else "-"
@@ -1418,7 +1418,7 @@ def cmd_status(args):
             if is_hand_made(cfg, ws, inst[name], args.root):
                 rows["hand-made"].append(name)
                 continue
-            rows["legacy" if info.get("legacy") else "install-only"].append(name)
+            rows["install-only"].append(name)
         for name in selected(cfg, ws, args, cur, home_only=True):
             if name not in inst:
                 rows["curated-missing"].append(name)
@@ -1431,12 +1431,12 @@ def cmd_status(args):
         for key, (g, p) in store.items():
             if key not in have and is_home(cfg, ws, g, key[0], None) and not (args.hero and key[0].lower() != args.hero.lower()):
                 rows["shots-missing"].append(key[1])
-        counts = ", ".join(f"{len(rows[k])} {k}" for k in ("aligned", "stale", "missing", "install-only", "published", "unrouted", "curated", "curated-changed", "curated-missing", "test", "test-changed", "shots", "shots-new", "shots-changed", "shots-missing", "staged", "legacy", "hand-made", "unreadable") if rows[k] or k in ("aligned", "stale", "missing", "install-only"))
+        counts = ", ".join(f"{len(rows[k])} {k}" for k in ("aligned", "stale", "missing", "install-only", "published", "unrouted", "curated", "curated-changed", "curated-missing", "test", "test-changed", "shots", "shots-new", "shots-changed", "shots-missing", "staged", "hand-made", "unreadable") if rows[k] or k in ("aligned", "stale", "missing", "install-only"))
         print(f"{ws} [{info['status']}]: {counts}")
         hints = {"stale": "deploy", "missing": "deploy", "install-only": "no repo workflow has this name any more; deploy backs it up and removes it (pull first to keep it as curated)", "curated-changed": "pull: captures your edits",
                  "published": "a temporary copy of a set whose home is elsewhere; deploy --all -w removes it when you are done",
                  "unrouted": "this workspace is neither home for it nor accepts it; deploy --all -w backs up and removes plain copies once their home workspace holds them, hand-made zz_ ones stay",
-                 "curated-missing": "deploy --include curated", "test-changed": "pull: captures your edits", "legacy": "old hand-made, no generated prompt",
+                 "curated-missing": "deploy --include curated", "test-changed": "pull: captures your edits",
                  "shots-new": "pull --only shots", "shots-changed": "pull --only shots", "shots-missing": "deploy --include shots"}
         for k, names in rows.items():
             if k in hints and names and (args.verbose or len(names) <= 5):
@@ -1775,7 +1775,7 @@ def cmd_deploy(args):
             if args.templates:
                 continue
         for name, (g, h, p) in selected(cfg, ws, args, repo, home_only=whole).items():
-            replace = args.overwrite or (cfg["workspaces"][ws].get("legacy", False) and not getattr(args, "patch_only", False))
+            replace = args.overwrite
             if name not in inst and getattr(args, "existing", False):
                 continue
             if name not in inst and is_staged(name) and not getattr(args, "staged", False):
@@ -2560,7 +2560,7 @@ def subgraph_nodes(wf):
 
 WRITES = ("deploy", "pull", "make", "inputs", "fork")
 INCLUDE_KINDS = ("curated", "tests", "shots", "staged")
-DEPLOY_MODES = {"overwrite": "overwrite", "existing": "existing", "patch_only": "patch", "new_only": "new"}
+DEPLOY_MODES = {"overwrite": "overwrite", "existing": "existing", "new_only": "new"}
 
 
 def normalise(args):
@@ -2618,12 +2618,12 @@ def main(argv=None):
     s.add_argument("--all", action="store_true", help="no filter: bring each workspace to its intended state (home sets, templates, curated, shots; non-home copies removed)")
     s.add_argument("--templates", action="store_true", help="deploy the ST?_ stage templates instead of hero workflows")
     s.add_argument("--include", help="extra kinds to deploy besides the generated workflows, comma separated: curated, shots, tests, staged (scenes held back by default)")
-    s.add_argument("--mode", choices=["patch", "new", "existing", "overwrite"],
-                   help="patch: only update prompt values in place (also in a legacy workspace); new: only add files the workspace lacks; existing: only refresh files it already has; overwrite: replace the whole file")
+    s.add_argument("--mode", choices=["new", "existing", "overwrite"],
+                   help="default: update prompt values in place, keeping input, seed and toggles; new: only add files the workspace lacks; existing: only refresh files it already has; overwrite: replace the whole file")
     s.add_argument("--workspace-backups", action="store_true",
                    help="back up deploy updates inside each workspace installation, outside its workflow tree")
     s.add_argument("--apply", action="store_true", help="really do it (default: preview only)")
-    s.set_defaults(curated=False, tests=False, shots=False, staged=False, existing=False, patch_only=False, new_only=False, overwrite=False)
+    s.set_defaults(curated=False, tests=False, shots=False, staged=False, existing=False, new_only=False, overwrite=False)
     s = sub.add_parser("backup-check", help="verify one workspace-local deploy backup run")
     s.add_argument("--root", help="override installsRoot (testing)")
     s.add_argument("workspace")

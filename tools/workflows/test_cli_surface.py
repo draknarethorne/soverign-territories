@@ -17,7 +17,7 @@ PRIME = {"nodes": [{"type": "SaveImage", "widgets_values": ["set-a/Alice/1_Alpha
 
 
 def deploy_args(**kw):
-    base = dict(cmd="deploy", include=None, mode=None, curated=False, tests=False, shots=False, staged=False, existing=False, patch_only=False, new_only=False,
+    base = dict(cmd="deploy", include=None, mode=None, curated=False, tests=False, shots=False, staged=False, existing=False, new_only=False,
                 overwrite=False, apply=False, dry_run=False)
     base.update(kw)
     return types.SimpleNamespace(**base)
@@ -32,7 +32,7 @@ class PreviewByDefaultTests(unittest.TestCase):
             env["SOVEREIGN_TERRITORIES_INSTALLS_ROOT"] = str(w.tmp / "installs")
             for stage, options in (([], ["--workspace-backups", "--dry-run"]),
                                    (["alpha"], ["--workspace-backups", "--dry-run"]),
-                                   (["motion"], ["--mode", "patch", "--workspace-backups", "--dry-run"])):
+                                   (["motion"], ["--mode", "existing", "--workspace-backups", "--dry-run"])):
                 with self.subTest(stage=stage, options=options):
                     result = subprocess.run(
                         ["cmd", "/c", "bin\\deploy.cmd", "Female", *stage, "-w", "Sovereign Females", *options],
@@ -60,7 +60,7 @@ class PreviewByDefaultTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn("verified 1 workspace backup", result.stdout)
 
-    def test_deploy_launcher_group_previews_scoped_backed_up_patch(self):
+    def test_deploy_launcher_group_previews_scoped_backed_up_update(self):
         with World() as w:
             target = w.tmp / "installs" / "Sovereign Females" / "ComfyUI" / "user" / "default" / "workflows"
             target.mkdir(parents=True)
@@ -68,7 +68,7 @@ class PreviewByDefaultTests(unittest.TestCase):
             env["SOVEREIGN_TERRITORIES_INSTALLS_ROOT"] = str(w.tmp / "installs")
             result = subprocess.run(
                 ["cmd", "/c", "bin\\deploy.cmd", "--group", "sovereign-females",
-                 "--stage", "motion", "--mode", "patch", "--match", "Motion",
+                 "--stage", "motion", "--mode", "existing", "--match", "Motion",
                  "--workspace-backups", "--dry-run"],
                 cwd=cw.ROOT, env=env, capture_output=True, text=True,
             )
@@ -123,9 +123,9 @@ class PreviewByDefaultTests(unittest.TestCase):
 
 class SimplerOptionsTests(unittest.TestCase):
     def test_deploy_include_and_mode_set_the_switches_the_command_reads(self):
-        a = deploy_args(include="shots,curated", mode="patch")
+        a = deploy_args(include="shots,curated", mode="new")
         cw.normalise(a)
-        self.assertTrue(a.shots and a.curated and a.patch_only)
+        self.assertTrue(a.shots and a.curated and a.new_only)
         self.assertFalse(a.tests or a.staged)
 
     def test_unknown_include_is_refused(self):

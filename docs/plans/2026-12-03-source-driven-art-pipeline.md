@@ -258,6 +258,13 @@ benchmark, unattended writer or workspace migration.
     is now whole-workspace reconcile. `comfy_workflows.py` 2,891 -> 2,678
     lines. Remaining in R2: `list` into `status`, then the 137 `-audition`
     renames with a reconciled Angel Primes redeploy.
+    Follow-up (December 8, user-selected): removed the `legacy` workspace
+    flag (Drakness got whole-file replacement, which would have overwritten
+    65 input/seed picks) and `deploy --mode patch`, now identical to the
+    default. Every workspace follows one rule: patch prompts in place, keep
+    inputs and seeds, remove generated files no source defines. Applied
+    whole-workspace reconcile to Angel Primes, Sovereign Females, Drakn
+    Sisters, Sovereign Territories and Drakness (`--mode new`).
 - [ ] **P1 ai** WFP3 After design approval, specify the source/path and
   identity contract and update schema/validation before code. Establish
   canonical source/generated names, reference checks and semantic stage/input

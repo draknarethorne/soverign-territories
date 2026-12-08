@@ -19,7 +19,7 @@ workflows/
 **Preview by default (Oct 2026).** Every command that changes files (`deploy`, `pull`, `make`, `inputs`, `fork`) shows what it would do unless you add `--apply`; `--dry-run` still works and always previews. The `bin\*.cmd` launchers add `--apply` for you, so they do the work and `--dry-run` as the last argument previews them.
 
 The options were simplified at the same time and the old switches are gone:
-`deploy --include curated,shots,tests,staged` and `--mode patch|new|existing|overwrite` replace the old `--curated --shots --tests --staged` and `--patch-only --new-only --existing --overwrite`; `pull --only shots|templates` replaces `--shots` and `--templates`; `inputs set HERO|reset|photos` replaces `inputs --set|--reset`.
+`deploy --include curated,shots,tests,staged` and `--mode new|existing|overwrite` replace the old `--curated --shots --tests --staged` and `--patch-only --new-only --existing --overwrite`; `pull --only shots|templates` replaces `--shots` and `--templates`; `inputs set HERO|reset|photos` replaces `inputs --set|--reset`.
 
 Run the scripts from a terminal or double-click `bin\menu.cmd` (`bin\help.cmd` lists everything). For the workflow/deployment
 steps, add `--dry-run` as the last argument to preview. **Exception:** `refresh.cmd`, `refresh-group.cmd`,
@@ -215,7 +215,7 @@ For each affected group (`sovereign-females`, `angel-primes`, `drakn-sisters`),
 preview first, then repeat without `--dry-run` only when the changes are wanted:
 
 ```text
-cmd /c bin\deploy.cmd --group sovereign-females --stage motion --mode patch --workspace-backups --dry-run
+cmd /c bin\deploy.cmd --group sovereign-females --stage motion --workspace-backups --dry-run
 ```
 
 The same deploy moves that group's generated workflows to their new
@@ -251,7 +251,7 @@ choices. See
 
 ```bash
 python tools/workflows/comfy_workflows.py inputs reset --hero Drakness --dry-run   # preview: repo and every workspace; copies missing images into each workspace's inputs
-python tools/workflows/comfy_workflows.py deploy --hero Drakness --mode patch --apply          # deploy the prompts only; point the inputs back with: inputs reset --apply
+python tools/workflows/comfy_workflows.py deploy --hero Drakness --apply          # deploy the prompts only; point the inputs back with: inputs reset --apply
 ```
 
 During a session you can point a workflow at any other image; a reset (or `inputs reset`) puts it back. To keep a custom input, save the workflow under
@@ -330,7 +330,7 @@ A shot is a workflow you tuned for one render: a chosen seed, Turbo on or off, a
 **Numbered saves are not shots.** A workflow ComfyUI saves from a render keeps a counter in its name (`Azaline_Qwen_Alpha_1_Prime_00004_.json`) and the seed of that render. Left loose in the workflow list it is not a shot, not an install-only and not a curated workflow; move it into `zz_Shots` to keep it.
 If two workspaces hold a different shot under one file name (another seed), `pull --only shots` keeps the first one pulled and prints `CONFLICT` for the other; rename one of them to keep both.
 Later, a seed worth keeping can move from a shot into the art data, so the Qwen and FireRed workflows are built with it (not built yet).
-A shot is not a curated workflow: curated ones are the older hand-written workflows (and new ones written from scratch to test a concept), shots are the ones in use. Shots are captured even from a legacy workspace such as Drakness.
+A shot is not a curated workflow: curated ones are the older hand-written workflows (and new ones written from scratch to test a concept), shots are the ones in use. Shots are captured from any workspace, Drakness included.
 
 ### Retired candidates and finals (zz_Candidates, zz_Final)
 
@@ -420,8 +420,7 @@ Add `--dry-run` as the last argument to preview. The tool behind them is `tools/
 
 - **Deploy needs a filter** (hero, group, stage or match), or `--all`. A set with no home workspace stops the command, and a workspace given with `-w` must be home for the set or accept it.
 - **Deploy keeps your tuning.** An existing workflow only gets its positive prompt, negative prompt and filename prefix
-  updated; input image, seed and toggles stay. `--overwrite` replaces the whole file. A `legacy` workspace (Drakness, which
-  still holds hand-made experiments) always gets whole-file replacement. Hand-made `zz_` items are never touched either way.
+  updated; input image, seed and toggles stay. `--overwrite` replaces the whole file. Hand-made `zz_` items are never touched either way.
 - **Workspace backups:** deploy updates and removals use
   `storageRoots.backup` beneath the configured Production photo-library root
   (currently `_backup`), with receipts, unless deploy explicitly selects
@@ -444,7 +443,7 @@ Add `--dry-run` as the last argument to preview. The tool behind them is `tools/
 - **Stage templates:** `deploy --templates` puts the `ST?_` templates in the workspace flagged `"templates": true` (Sovereign Territories). They are the only templates: `make --create` clones
   them (`templates` and `engines` in `workspaces.json`), so tune one there, `pull --only templates` it back, and every new workflow follows.
 - **`X_*` files are never mirrored** (`exclude` in `workspaces.json`, plus `.gitignore`).
-- `pull -w <Workspace>` brings workflows that only exist in a workspace into the repo; it is off for `legacy` workspaces.
+- `pull -w <Workspace>` brings workflows that only exist in a workspace into the repo; it is off for a workspace with `"pull": false` (Drakness) unless `--force`.
 - **A new install is a clone, so clean it:** cloning a workspace copies everything it holds. Add its `homes` rule, set it `active`, then `deploy --all -w "<Workspace>"` (preview with `--dry-run` first).
 - **Studio backdrop is light grey (Oct 26, 2026).** Generated prompts take it from `backgrounds/studio/grey-even`. Hand-made items
   (`zz_Shots`, curated, captured shots, `prompts/_edit`) are never regenerated; the one-time cream-to-grey swap in them is done
