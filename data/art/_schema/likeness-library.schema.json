@@ -287,6 +287,16 @@
         "identityStatus": {"enum": ["confirmed", "provisional"]},
         "automaticProtectionOverride": {"enum": ["disabled", "enabled"]},
         "protectionProvenance": {"$ref": "#/definitions/protectionProvenance"},
+        "settleWarning": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["runId", "reason"],
+          "description": "Set by the latest normal rebase when settlement left this folder without a qualifying core; replaced by each rebase. Review only; it never blocks publication.",
+          "properties": {
+            "runId": {"type": "string", "minLength": 1},
+            "reason": {"type": "string", "minLength": 1}
+          }
+        },
         "mergedInto": {"type": "string", "pattern": "^person_[0-9a-f]{32}$"}
       }
     },

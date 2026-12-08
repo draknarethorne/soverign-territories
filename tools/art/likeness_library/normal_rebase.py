@@ -5407,6 +5407,9 @@ def main(argv=None):
                 "durationSeconds": time.perf_counter() - products_started,
             })
             final_data_started = time.perf_counter()
+            report["settleWarningFolders"] = normal_finish.mark_settle_warnings(
+                updated, report.get("settleLostCoreWarnings", []), run_id,
+            )
             projected = normal_finish.projected(api, root, stage_root, space, cache, moves)
             report["finalComparisonAndFamily"] = normal_finish.family_and_final(
                 api, root, stage_root, projected, updated, policy, moves,

@@ -1000,6 +1000,14 @@ function mockSession() {
         self.assertIn("1 photo", output)
         self.assertIn('class="category-badge photo-count">1 photo</span>', output)
         self.assertIn('class="category-badge protected-badge">Protected identity</span>', output)
+        self.assertNotIn("settle-warning-badge\"", output)
+        row["settleWarning"] = {"runId": "run-<7>", "reason": "no qualifying core after settlement"}
+        warned = gallery.render_html([row], "now", {"Prospects": 1})
+        self.assertIn(
+            '<span class="category-badge settle-warning-badge" '
+            'title="no qualifying core after settlement (run run-&lt;7&gt;)">Core warning</span>',
+            warned,
+        )
         self.assertIn('href="' + history.resolve().as_uri() + '"', output)
         self.assertIn("Prime-start photo score 0.76", output)
         self.assertIn('class="score-badge score-green">≥0.55</span>', output)

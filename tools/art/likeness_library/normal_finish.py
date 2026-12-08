@@ -139,6 +139,18 @@ def projected(api, root, stage_root, space, cache, moves):
     return api.Space(photos, space.st, mean=space.mean)
 
 
+def mark_settle_warnings(catalog, folders, run_id):
+    """Replace every person's settle warning with this rebase's lost-core folders."""
+    folders = set(folders)
+    marked = []
+    for person in catalog["people"].values():
+        person.pop("settleWarning", None)
+        if person["folder"] in folders and not person.get("mergedInto"):
+            person["settleWarning"] = {"runId": run_id, "reason": "no qualifying core after settlement"}
+            marked.append(person["folder"])
+    return sorted(marked)
+
+
 def family_and_final(api, root, stage_root, projected_space, catalog, policy, moves):
     final, diagnostics = cores(api, projected_space, catalog, policy)
     actions, family_evidence = identity_families.plan(

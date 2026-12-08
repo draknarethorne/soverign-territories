@@ -277,6 +277,33 @@ class LikenessMetadataTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "required property"):
             metadata.validate_catalog(broken)
 
+    def test_settle_warning_is_replaced_each_rebase_and_validated(self):
+        from tools.art.likeness_library import normal_finish
+
+        def person(suffix, folder, **extra):
+            person_id = "person_" + suffix * 32
+            return person_id, {"id": person_id, "displayName": folder.split("/")[1], "folder": folder,
+                               "folderHistory": [], "identityAnchors": [], **extra}
+
+        kept_id, kept = person("a", "Angels/Kept", settleWarning={"runId": "old", "reason": "stale"})
+        lost_id, lost = person("b", "Angels/Lost")
+        merged_id, merged = person("c", "Angels/Merged", mergedInto=lost_id)
+        self.valid["people"] = {kept_id: kept, lost_id: lost, merged_id: merged}
+
+        marked = normal_finish.mark_settle_warnings(
+            self.valid, ["Angels/Lost", "Angels/Merged", "Angels/Missing"], "run-2",
+        )
+
+        self.assertEqual(marked, ["Angels/Lost"])
+        self.assertNotIn("settleWarning", kept)
+        self.assertNotIn("settleWarning", merged)
+        self.assertEqual(lost["settleWarning"], {"runId": "run-2", "reason": "no qualifying core after settlement"})
+        self.assertEqual(metadata.validation_errors(self.valid), [])
+        lost["settleWarning"] = {"runId": "run-2", "reason": ""}
+        self.assertTrue(metadata.validation_errors(self.valid))
+        lost["settleWarning"] = {"runId": "run-2", "reason": "x", "extra": True}
+        self.assertTrue(metadata.validation_errors(self.valid))
+
 
 if __name__ == "__main__":
     unittest.main()

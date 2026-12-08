@@ -3741,6 +3741,14 @@ and a Universe measurement are not done. See C2 and C7 in the
 [current state](../design/likeness-processing.md#areas-of-concern).
 Next in the selected order: C8.
 
+**Dec 7 C2 Gallery surfacing:** the user chose a person flag over a
+report-only or Review-page option and asked for it before C8. Rebase apply
+now writes an optional settleWarning (unId, eason) to each catalogue
+person in settleLostCoreWarnings, replacing the field for all people on
+every rebase apply; library intake leaves it alone. The Overview card shows
+a "Core warning" badge whose tooltip holds the reason and run. Schema,
+marking and badge are fixture-tested; not yet seen on a Universe.
+
 <!-- markdownlint-disable MD013 -->
 ````text
 One more time - lets step back and look at the complexity and make sure our plans hold together as we push forward.  I believe C3 is next as well, but also want to validate our assumptions based on what we know now that we did not know earlier today.
