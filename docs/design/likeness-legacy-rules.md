@@ -172,11 +172,36 @@ For retirement (L2), all decided Dec 9 by the user:
    switch and rename the `settle-pass-1` timing/receipt step to the final
    audit.
 3. Decided Dec 9: retire released-cohort mode with the red-release flow in
-   C16, after moving the helpers `movement_history` needs into a shared
-   module.
+   C16, including `movement_history.py` and `red_release_diagnostic.py`
+   (both serve only red-release Sandbox runs) and their launchers.
 4. Decided Dec 9: drop the `different` list; source curation handles it.
 5. Decided Dec 9: retire automatic look-alike association together with C8
    in L2, after rival and conflict evidence is on the photo record.
+6. Decided Dec 9: trusted placement uses only the score bands and A15/B2.
+   Remove from the trusted path the reduced placement core
+   (`identityCoreMinimumSimilarity` filtering in
+   `reconciliation.frozen_identity_cores`), the Potentials
+   `photoRouteMinimum` self-support floor, the per-category
+   `photoRouteMargin` and the `two_round_plan` routing result. The reduced
+   core answered untrusted photos polluting Production; a library built
+   from scratch out of trusted folders does not have that problem. The
+   placement reference (decided Dec 9) is built in two passes using only
+   the bands: pass 1 scores each photo against every other photo in its
+   folder (face-quality holds excluded, the photo itself always left out);
+   pass 2 rebuilds the reference from the photos pass 1 would make voters
+   (orange or better and not moved by A15) and places against that. This
+   matches the final voting reference, so placement and Review page scores
+   agree. Still to settle: whether purple photos stay home as nonvoting.
+7. Decided Dec 9: replace per-run centering (the mean of every usable photo
+   in the run, `engine.Space`) with one fixed, versioned reference mean
+   (`general-v1`). The per-run mean came from the old whole-library engine,
+   where the population was always the large Production library; in small
+   runs one identity dominated it and collapsed that identity's scores
+   (Molly: median 0.156 in `duvals-20261209-01`, 0.605 in
+   `combined-20261209-01`, same files). Built once from the kept Universes'
+   measurements with named identities weighted equally and unassigned usable
+   faces as one capped group; tracked data, rebuilt only deliberately as a
+   new version, with a drift warning in the run report.
 
 For daily intake (L4): replace `mergeMinimum`, `reviewRouteMinimum`, the
 automatic merge/split flags, `autoMerge*` and the cast gates with a simpler

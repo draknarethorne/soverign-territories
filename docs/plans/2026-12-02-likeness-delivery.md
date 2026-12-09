@@ -151,7 +151,9 @@ step-back and then assigned, dropped or kept here.
 | Dec 9 | Delete Universes no longer needed and rerun all intakes under the Dec 9 rules to verify the final output | User direction. Done Dec 9: 7 superseded and probe Universes deleted (about 26 GB; receipts kept, see the [runs index](../analysis/likeness-runs/README.md)). Kept for comparison: `mw-20261208-02`, `duvals-20261208-02`, `angels-20261208-01`, `sisters-20261208-01`, `female-20261208-01`, `people-20261208-01`. Rerun all after the `mw-20261209-01` verification |
 | Dec 9 | Phase placement of the next pieces (user direction) | Retire the old engine: L2 (C16). Sisters/Angels rules, then `x_` markers that categorize cast on intake: L3, after L2. Combined Most Wanted + Sisters + Angels Universe: L3 acceptance, once the cast rules are in place. Performance and cache items from the runs (reference-build growth, publication staging, worker memory, preview timing, oversized-image downscaling): collected for L4 timing work, not before the rules and processing settle. Report size (`_reports` is 65-70% of a run; Female 21.5 GB): L5, before choosing rebuild in place or promote |
 | Dec 9 | Trusted Sisters/Angels work like trusted Models; untrusted admission and gates get a new simpler rule rather than the legacy ones | Adopted Dec 9 by user decision ([cast design](../design/likeness-cast-and-rebuild.md#decisions-dec-9)). Trusted cast: same bands, A15/B2 and photo protection, applied in L3 with the character slot. Untrusted: redesign in L4 from the current rules; a legacy gate returns only if a run needs it ([legacy rules reference](../design/likeness-legacy-rules.md)) |
-| Dec 9 | C16 retirement choices | Decided Dec 9 by the user ([legacy rules reference](../design/likeness-legacy-rules.md#open-questions)): remove the group cast Review path and keys (the hold lock reads the green band); replace `settlePassMaximum` with an explicit final-audit switch; retire released-cohort mode with the red-release flow after detaching `movement_history`; drop `runtimeSettings.different`; retire automatic look-alike association with C8. Implement in L2 |
+| Dec 9 | C16 retirement choices | Decided Dec 9 by the user ([legacy rules reference](../design/likeness-legacy-rules.md#open-questions)): remove the group cast Review path and keys (the hold lock reads the green band); replace `settlePassMaximum` with an explicit final-audit switch; retire released-cohort mode with the red-release flow, `movement_history` and `red_release_diagnostic`; drop `runtimeSettings.different`; retire automatic look-alike association with C8. Implement in L2 |
+| Dec 9 | Remove legacy gates from trusted placement | Decided Dec 9 by the user ([legacy rules reference](../design/likeness-legacy-rules.md#open-questions), retirement item 6): trusted placement uses only the bands and A15/B2, not the reduced `identityCoreMinimumSimilarity` core, the `photoRouteMinimum` floor, `photoRouteMargin` or `two_round_plan`. Implement in L2 with C16, after the `combined-20261209-01` baseline. Placement reference decided Dec 9: two passes using only the bands, with pass 2 built from the photos pass 1 would make voters, matching the final voting reference. Still to settle: purple handling. Verify by rerunning Duvals and the combined intake against the Dec 9 baselines |
+| Dec 9 | Scores depend on who else is in the run (centering) | Found Dec 9: `duvals-20261209-01` and `combined-20261209-01` had the same 104 Molly files. Each face vector has the mean of every usable photo in the run subtracted (`engine.Space`); Molly was 77% of the Duvals mean, so her median own score was 0.156 (50 held or released) against 0.605 combined (103 of 104 voted). This, not a hidden gate, explains the Duvals Molly holds. Decided Dec 9: one fixed, versioned reference mean (`general-v1`) built once from the kept Universes (named identities equal, unassigned usable faces one capped group, SHA-256 de-duplication); tracked data named by the policy and checked by `check.cmd`; runs record the version; rebuilt only as a new version via a previewed launcher, switched on approval; run report shows a drift warning ([legacy rules](../design/likeness-legacy-rules.md#open-questions) item 7). Implement in L2 first |
 
 ## Step-back log
 
@@ -492,5 +494,39 @@ the [legacy rules reference](../design/likeness-legacy-rules.md). Adopted
 <!-- markdownlint-disable MD013 -->
 `````text
 I would treat them as trusted Models and with untrusted, I'd want to review and revise the rules so they are simpler based on what we have in place now.  The older admission rules might not even make sense for non-trusted images and we'd want to revise that as we do the work.  In my mind we come up with a simpler rule with respect to the admission and gates for non-trusted as well and not bring the legacy items into play until we know that something special is needed.  Make sense in how I want to keep things simple and we should flesh that out.  But from a trusted intake run like we are doing now - they should work like I am seeing with Models (since the sisters and angels are coming in as Models right now and the rules are solid so far).
+`````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 9 legacy gates in trusted placement: original user words
+
+Source: Harbor conversation, after the placement-versus-final-reference
+recap. Adopted (see the parking list and the
+[legacy rules reference](../design/likeness-legacy-rules.md), retirement
+item 6).
+
+<!-- markdownlint-disable MD013 -->
+`````text
+I think the legacy pieces in the path are skewing the results of the new path using the bands as you suggest.  Those are older attempts to solve the problems we are trying to solve now and the "reduced frozen core" was a byproduct of non-trusted folders polluting the production libraries - since we're starting from scratch, we need to ensure that we do not have legacy rules causing issues with the new flow.
+`````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 9 fixed centering reference: original user words
+
+Source: Harbor decision forms after the `combined-20261209-01` comparison.
+Placement reference selection: `B`. Centering answers in order; adopted
+(see the parking list and the
+[legacy rules reference](../design/likeness-legacy-rules.md), item 7).
+
+<!-- markdownlint-disable MD013 -->
+`````text
+I am unclear what exactly this means in the long run - is this a one-time build that we store and cache or does it need more maintenance over time?  I'm glad we found this, but I guess I want to get the "right" solution in place for both short term and long term.  We could use the full population of identities from the combined Sovereign Territories and the People and Females which is man more identities if this is truly a 1-time run.  Also, I want to know if this is also a legacy issue that crept in or if this is a standard approach for how the process should work.
+
+This is not the full set of identities - over time I will bring in more identities in daily intake or want to build different universes or libraries for other purposes.  So, each time I run a smaller universe - what does this mean to those runs?
+
+Again, so if we build it from what we have - we'd store it where?  So if I wanted to work on another machine and do the runs - is it something we'd store as a config item and over time we could rebuild it again?  Just need complete clarity on how we plan to solve so this doesn't end up being an issue for us later on.
+
+How does including those help or hurt?  I don't want to make a recommendation that is counter to what I want, but the unassigned images in the runs (as long as they are a face) are still useful
+
+I say Yes, but also want to make sure this aligns to our simplification process and also understand how this would impact the runs and timings of the runs in the long term and how do I know if I need to rebuild it later one or we just keep what we have even if I add in another 100 cards and want more identities processed so I can choose art
 `````
 <!-- markdownlint-enable MD013 -->
