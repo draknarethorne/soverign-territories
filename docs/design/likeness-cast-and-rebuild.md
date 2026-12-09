@@ -102,6 +102,10 @@ full-size time.
 - `workspaces.json` stores each character's chosen photo by file name.
   `reconcile_photos` already finds a renamed photo again by the id in its
   name (`photo_key`) and repoints the workflows.
+- The older cast admission caution (`castAdmission`, cast
+  `galleryAdmissionEnabled`, the close-pair exception) still runs on the
+  current path. Its purpose and the questions for the cast rules are in the
+  [legacy rules reference](likeness-legacy-rules.md).
 
 ### Decisions (Dec 8)
 

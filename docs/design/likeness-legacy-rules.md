@@ -1,0 +1,173 @@
+# Likeness legacy rules: reference for retirement
+
+This is a reference record, not a rule. It lists the gates and thresholds
+inherited from the old whole-library engine and the older cast caution, what
+each appears to have guarded against, and whether the current rules cover the
+same risk. Use it when retiring the old engine
+([C16, milestone L2](../plans/2026-12-02-likeness-delivery.md#milestones))
+and when writing the Sisters/Angels and daily-intake rules. The current rules
+are in the [processing contract](../art/likeness-processing-contract.md) and
+the [current state](likeness-processing.md).
+
+Source: a read-only code and document inventory on Dec 9 at `0a9292e42`.
+"Inference" marks a conclusion that was reasoned from evidence but not traced
+fully. Policy keys are in
+[`likeness-engine-policy.json`](../../data/art/likeness-engine-policy.json).
+Line numbers drift; search for the name.
+
+## Working view (user, Dec 9)
+
+A Sister or Angel is a Model with a character slot. The extra caution on
+cast admission and voting came from older logic, and the problems it
+answered came from daily intake of untrusted Various/Gallery photos. The
+Dec 9 rules handle misplaced trusted photos well. An untrusted image may
+need slightly different handling from a misplaced trusted image; that is
+tested when daily intake (L4) gets the same treatment.
+
+## Main findings
+
+- **Cast caution still runs on the current path.** Trusted import reaches
+  `planner.plan_candidates`, which calls `normal_admission.cast_route`. That
+  reads `castAdmission.reviewMinimum`, `minimumIndependentReferences`,
+  `galleryAdmissionEnabled`, `approvedClosePairs` and the `different` pair.
+  Publication rechecks it in `maintenance._validate_permissions`. Retiring
+  the old engine therefore deletes old-only code; the cast keys wait for the
+  Sisters/Angels rules.
+- **The Dec 9 rival rule does not cover cast yet.** Cast sources and
+  destinations keep the Dec 7 rival Review. Whether A15/B2 replaces the old
+  cast caution is a Sisters/Angels decision, not a fact today.
+- **Silent dependencies** (removing these changes behaviour without an
+  error):
+  - `groupCastReviewEnabled` defaults to on when the key is missing
+    (`policy.classify_category`). It must stay `false`, or the default must
+    change, before the key is deleted.
+  - `identityActions.settlePassMaximum` now switches the nonmoving audit on.
+    Setting it to 0 while retiring settlement would turn the audit off.
+  - `lookalikeGroups.automaticAssociationEnabled` still runs in
+    `normal_finish.family_and_final` (a C8 item).
+  - `categoryPolicies.*.identityCoreMinimumSimilarity` decides which photos
+    vote in every reference core, trusted ones included.
+  - `identityProtectedByDefault` is what `planner` uses to decide "cast".
+- **Hidden import chains:** `actions.py` lazily imports
+  `quality_disposition`, which imports `clean_rebase`; `normal_rebase`
+  (released-cohort mode) and `movement_history` import
+  `sandbox_red_release`. Cut these before deleting the modules.
+- `tools\art\likeness.py` is the current path's API module. Only its legacy
+  subcommands retire.
+- Bands are already in one place (`scoreBands`). Gates are not: see the
+  tables.
+
+## Cast (Sisters/Angels) caution
+
+| Rule | Value | What it guarded against | Current path reads it? | Covered by current rules? |
+| --- | --- | --- | --- | --- |
+| `categoryPolicies.{Sisters,Angels}.galleryAdmissionEnabled` | true | Lets a qualified photo enter a protected cast Gallery automatically; without it cast Galleries cannot grow. Initially off; Angels turned on Oct 22, Sisters by Nov 18 | Yes: `cast_route`, `maintenance._validate_permissions` | No. User wants it retired; decide in the Sisters/Angels rules |
+| `castAdmission.reviewMinimum` | 0.35 | Weak resemblance filling cast Review | Yes: `cast_route` | Trusted: bands and margins. Untrusted: only this key |
+| `castAdmission.minimumIndependentReferences` | 2 | One look-alike photo carrying a cast placement (Dec 6) | Yes | Same rule; a shared rule worth keeping |
+| `castAdmission.approvedClosePairs` | Drakness / Nyxene | Real-life sisters scoring as each other (0.54 vs 0.32); allows an unconfirmed, nonvoting, unprotected Gallery entry instead of blocking (Nov 18) | Yes: `cast_route` | No. Gap for the Sisters/Angels rules |
+| `castAdmission.seedEnabled` / `seedTopCount` / `seedReleaseBelow` | false / 9 / 0.60 | Oct 28 cast-seed experiment: top cast photos kept as an untouchable core during a rebase | Partly: `seedEnabled=false` switches on the cast-core release for untrusted cast members below `identityCoreMinimumSimilarity` | Trusted cast members are retained. Seed: retire. Cast-core release: decide with cast rules |
+| `highCastSimilarityMinimum` | 0.55 | Near-miss look-alikes flooding cast; a group must be green before cast Review | Partly: inert in group classification; live in the nonvoting-hold cast lock | Equals green; could read `scoreBands.green` (inference) |
+| `castReviewMinimum` | 0.30 | Lower floor for group-to-cast Review | Inert (group cast Review off) | Equals yellow. Untrusted only, if group cast Review returns |
+| `smallGroupMaximumUsablePhotos` / `smallGroupCastReviewMinimum` | 4 / 0.40 | Small groups needing a stricter cast floor | Read but gated off | Untrusted only |
+| `groupCastReviewEnabled` | false | Whole-group cast Review, replaced Nov 8 by per-photo association | Yes, as the off switch | Silent dependency (default on) |
+| `runtimeSettings.rematch` / `rematchCast` / `castMerge` | 0.48 / 0.50 / 0.55 | Legacy `rematch`, `sort` and clean-rebase merge thresholds | No | Retire with the legacy commands |
+| `runtimeSettings.different` | Brielle Carter / Draknara | Two people who must never merge or cross-admit | Yes | Not by Dec 9. Keep as a shared never-merge list, outside `runtimeSettings` (inference) |
+| `categoryPolicies.*.identityProtectedByDefault` | cast true | Cast identities are not stripped or admitted except through `castAdmission`; new cast folders are created protected | Yes; trusted candidates are overridden to unprotected in `normal_named_import` | Trusted non-cast: protection on bind. Cast: still relies on it |
+
+## Per-category gates
+
+| Rule | Value (Sisters/Angels; Models; Prospects; Potentials) | What it guarded against | Current path reads it? | Covered by current rules? |
+| --- | --- | --- | --- | --- |
+| `photoRouteMinimum` / `photoRouteMargin` | 0.50/0.10; 0.40/0.10; 0.35; 0.30 (Artists 0.50/0.15) | Weak matches promoted into higher categories | Yes: margins in `named_intake`; Potentials minimum as the lower-category vote floor; planner | Trusted placement uses bands and A15/B2; still the cast floor and daily-intake routing |
+| `reviewRouteMinimum` / `reviewRouteMargin` | Models 0.30 / 0.05 | Floor for proposing a Models Review | Yes: planner | Untrusted only |
+| `mergeMinimum` | 0.65; 0.55; 0.48; 0.48 | Two people fusing into one identity | Yes: group attachment and fragment proposals | Not by Dec 9 (per photo); identity formation and daily intake |
+| `identityCoreMinimumSimilarity` | 0.38; 0.38; 0.20; 0.20 (Artists 0.15) | Weak photos voting and drifting the reference | Yes: every reference core | Silent dependency; the per-category values are the fragmentation the user wants removed |
+| `reviewSuggestionBelowSimilarity` / `splitCandidateBelowSimilarity` | 0.15/0.15; 0.30/0.15 | Outliers marked for Review or split | Partly: `normal_finish.check_batch` recommendations | Overlaps the orange/red bands; consolidation candidate |
+| `automaticMerge/Split/PhotoRoutingEnabled`, `reviewAdmissionEnabled`, `unmatchedOutlierSplitEnabled` | Cast and Artists off; others on | Automatic removal from or entry into cast and Artists Galleries | Yes: publication permission gate | Not replaced. A missing key errors rather than loosening (inference) |
+| `minimumUsablePhotosForOutlierActions` | 4; 5; 4; 4 | Outlier actions on tiny folders | Yes | Shared; keep |
+| `categoryAssignmentRules` | Potentials 3-4, Prospects 5-9, Models 10+ | Category of a newly formed identity (Nov 30) | Yes | Current rule |
+
+## Routing, protection, audit and families
+
+| Rule | Value | What it guarded against | Current path reads it? | Covered by current rules? |
+| --- | --- | --- | --- | --- |
+| `photoRouting.lowerCategory` | orange floor; lead > 0.01 | Dec 1 routing down a category; never lowers cast gates | Yes | Current rule |
+| `photoRouting.reviewMinimum` / `automaticRouteMinimum` / `minimumMargin` / `minimumOwnCoreLead` / `namedReviewMinimum` | 0.30 / 0.40 / 0.10 / 0.10 / 0.25 | Ambiguous rivals | Yes, including the A15 next-rival margin | Current; overlaps bands |
+| `lookalikeGroups` | 0.30; 0.40 to <0.55; 5 photos; automatic on | Look-alikes recorded as families instead of merged | Yes: `normal_finish` | Silent dependency; decide with C8 |
+| `familyNaming` | on; 0.40; >0.35 | Cast-surname inheritance for Model look-alikes | No (old engine only) | Retire |
+| `protection.automatic` | `independent-gallery-loo-v1` | Nov 3 automatic core protection during a rebase | No (only caller is `clean_rebase`) | Replaced by `initial_photo_protection`, which skips cast: decide for cast |
+| `protection.identityBlocksAutomaticMoves` and the photo-protection keys | all true | D15 protection meaning | Yes: `maintenance` | Current rule |
+| `rebaseProtection` (injected, not a policy key) | Nov 3 trial values | Core-only rebase protection | No | Retire with its validator |
+| `identityActions.settlePassMaximum` | 1 | Former settlement loop; now the audit switch | Yes | Rename to an explicit audit switch (proposal) |
+| `identityActions.autoMerge*`, `split*`, `matchReviewMinimum`, `intakeReleasePotentialMaxPhotos` | 0.55/0.10/2; 0.15; 0.30; 1 | Merge/split automation in daily intake | Partly; `independentEvidenceMaximumSimilarity` (0.95) is live for cast witnesses | Untrusted only |
+| `runtimeSettings.minFace` / `multiFace` / `dominantFaceSecondaryMaximum` / `odd` / `alike` / `singles` | 60 / 0.30 / 0.50 / 0.15 / 0.30 / 0.35 | Face quality; legacy command thresholds | Partly: face quality live; `odd` in viewers | Cannot delete `runtimeSettings` wholesale |
+
+## Hard-coded values
+
+| Where | Value | Note |
+| --- | --- | --- |
+| `named_intake.TRUSTED_RIVAL_MOVE_LEAD` / `TRUSTED_RIVAL_FLAG_BANDS` | 0.15 / 2 | Current Dec 9 rule, in code; move into the policy |
+| `likeness.py` text verdict | 0.55 "the same person" | Legacy; retire or read the green band |
+| `reconciliation.py` fallbacks | core 0.30; orange 0.15; yellow 0.30; `cast_merge=0.55` | Used only when no policy is passed (inference); remove with `plan_legacy` |
+
+## Retirement candidates
+
+**Old engine only** (no importer outside the old engine, its tests or its
+launchers):
+
+- Modules: `clean_rebase.py`, `refinement.py`, `family_tree.py`,
+  `legacy_reconciliation.py`, `lean_continue.py`, `tools\art\rebase_flow.py`
+  (internals not read).
+- Legacy `likeness.py` subcommands: `clean-rebase`, `rematch`, `singles`,
+  `merge`, `alike`, `sort`, `seed`, `sisters`, `pairs`, `lookalikes`,
+  `family-preview`, `rebaseline`, `sandbox-reset`.
+- Functions and keys: `policy.evaluate_cast_admission`,
+  `normal_admission._apply_cast_seed`, the seed keys, the `rebaseProtection`
+  validator, `familyNaming`, `protection.automatic`, and the runtime keys
+  `rematch`, `rematchCast`, `castMerge`, `singles`, `alike`.
+- Launchers (inference: they wrap old flows): `sandbox-rebase`,
+  `lean-continue`, `rebase-flow`, `sandbox-red-release`,
+  `red-release-diagnostic`, `rebase-manifest`, `sandbox-baseline`.
+- Tests: `test_cast_admission`, `test_clean_rebase`, `test_lean_continue`,
+  `test_rebase_flow`, `test_saved_membership_evidence`, and the old-engine
+  parts of `test_cast_workflow`, `test_rejections`, `test_clean_preparation`.
+
+**Detach first:** `quality_disposition.py` (imported lazily by
+`actions.py`), `sandbox_red_release.py` (released-cohort mode in
+`normal_rebase`, and `movement_history`), the red-release and seed parts of
+`normal_admission.py`, and `protection.plan_protection` (`context()` and
+`_independent` stay).
+
+**Shared, keep:** `likeness.py` (API), `normal_admission`, `planner`,
+`reconciliation`, `policy`, `named_intake`, `normal_rebase`,
+`normal_named_import`, `normal_finish`, `normal_import`, `maintenance`,
+`identity_families`, `identity_maintenance`, `clean_preparation`,
+`sandbox_baseline`, `rebase_recap`, `audit`.
+
+## Open questions
+
+For the Sisters/Angels rules:
+
+1. Keep automatic cast Gallery admission, or make cast like Models (same
+   bands and rival rule, plus a character slot)?
+2. Extend A15/B2 to cast sources and destinations, or keep the Dec 7 rival
+   Review? If extended, does cast identity protection block a move out?
+3. Keep, flag or drop the Drakness/Nyxene close-pair exception?
+4. Should trusted cast photos get photo protection like trusted Models?
+5. Keep the cast-core release, or fold it into the Dec 6 red/purple rule?
+
+For retirement (L2):
+
+1. Delete the group cast Review keys, changing the missing-key default to
+   off first?
+2. Rename `settlePassMaximum` to an explicit audit switch?
+3. Is released-cohort mode (`sandbox_red_release`) in scope?
+4. Keep the `different` never-merge list as a shared rule?
+5. Keep automatic look-alike association until C8 decides families?
+
+For daily intake (L4): do `mergeMinimum`, `reviewRouteMinimum`, the
+automatic merge/split flags and `autoMerge*` stay per category, or move to
+the single band home?
+
+Not verified: `rebase_flow.py` internals, every threshold inside
+`clean_rebase.py`, and exact policy JSON line numbers.
