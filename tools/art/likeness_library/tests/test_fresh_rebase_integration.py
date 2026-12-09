@@ -2572,7 +2572,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             replay = self.plan(trusted_named_intake=True, for_apply=True, reuse_plan=rebase)
             self.assertEqual(replay["moves"], rebase["moves"])
 
-    def test_selected_and_rebase_keep_close_rival_nonvoter_at_home_without_vote(self):
+    def test_selected_and_rebase_move_clear_rival_nonvoter_without_vote(self):
         from tools.art import library_backup
         from tools.art.likeness_library import (
             maintenance, named_intake, normal_finish, normal_named_import, normal_products, normal_transaction, sandbox,
@@ -2600,20 +2600,18 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
                 self.fixture.root, ["Trusted"], "named-review", api=self.api,
             )
             assessment = next(row for row in report["trustedSourceAssessment"] if row["photoId"] == "photo:image_303")
-            self.assertEqual(assessment["status"], "hold")
-            self.assertNotIn("destination", assessment)
-            self.assertEqual(assessment["decision"]["bestMatch"], "Prospects/Owner")
+            self.assertEqual((assessment["status"], assessment["destination"]), ("rival", "Prospects/Owner"))
             self.assertIsNone(assessment.get("trustedRivalMove"))
             self.assertIsNone(assessment.get("trustedRivalFlag"))
             self.assertFalse(report["trustedSourceAssessmentPublicationBlocked"])
             move = next(row for row in report["proposedMoves"] if row["photoId"] == "photo:image_303")
-            self.assertTrue(move["destination"].startswith("Potentials/Trusted/"))
+            self.assertTrue(move["destination"].startswith("Prospects/Owner/review/"))
             self.assertFalse(move["referenceEligible"])
             normal_named_import.apply(self.fixture.root, ["Trusted"], "named-review", api=self.api)
             self.assertEqual((self.fixture.root / move["destination"]).read_bytes(), b"home review")
             catalog = metadata.load_catalog(self.fixture.root / ".likeness-library.json")
             person_id = next(pid for pid, person in catalog["people"].items()
-                             if person["folder"] == "Potentials/Trusted")
+                             if person["folder"] == "Prospects/Owner")
             membership = catalog["photos"]["photo:image_303"]["membership"]
             self.assertEqual((membership["personId"], membership["coreUse"]), (person_id, False))
             normal_named_import.check_or_recover(self.fixture.root, "named-review", api=self.api, recover=True,
@@ -2652,7 +2650,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         self.assertEqual((self.fixture.root / rebase_move["destination"]).read_bytes(), b"home review")
         catalog = metadata.load_catalog(self.fixture.root / ".likeness-library.json")
         person_id = next(pid for pid, person in catalog["people"].items()
-                         if person["folder"] == "Potentials/Trusted")
+                         if person["folder"] == "Prospects/Owner")
         membership = catalog["photos"]["photo:image_303"]["membership"]
         self.assertEqual((membership["personId"], membership["coreUse"]), (person_id, False))
         normal_transaction.recover(self.fixture.root, journal, apply=True)

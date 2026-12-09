@@ -1229,9 +1229,10 @@ def assess_trusted_sources(api, candidates, cores, references, settings, policy,
                         "scores": scores, "namedReviewEligible": True,
                         "reason": "same-source provisional singleton requires named Review",
                     }
-                # Cast destinations keep their rival Review until the Sisters/Angels rules are set.
+                # Only a two-band flag keeps a rival photo home; any other rival keeps the Dec 7
+                # rival Review, and cast destinations keep it until the Sisters/Angels rules are set.
                 home = (_trusted_rival_home(candidate, rival_flag, frozen)
-                        if destination_category not in CAST else None)
+                        if rival_flag is not None and destination_category not in CAST else None)
                 if home is not None:
                     return {**base, **rival_evidence, "decision": result, "scores": scores, **home}
                 return {**base, **rival_evidence, "status": "rival", "destination": destination,
@@ -1327,7 +1328,7 @@ def _trusted_rival_flag(source, scores, policy):
 
 
 def _trusted_rival_home(candidate, flag, cores):
-    """Keep a non-moving trusted rival case nonvoting in its supplied identity (Dec 9 rule)."""
+    """Keep a two-band-flagged trusted rival case nonvoting in its supplied identity (Dec 9 rule)."""
     from . import rejections
 
     source = candidate["sourceFolder"]
@@ -1343,8 +1344,9 @@ def _trusted_rival_home(candidate, flag, cores):
     )
     return {
         "status": "hold", placement: True, "trustedRivalHome": True,
-        "reason": "rival is not a decisive green lead; supplied photo stays nonvoting in its named identity",
-        **({"trustedRivalFlag": flag} if flag is not None else {}),
+        "reason": "rival is two or more bands higher without a decisive green lead; "
+                  "supplied photo stays nonvoting in its named identity",
+        "trustedRivalFlag": flag,
     }
 
 

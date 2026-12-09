@@ -383,11 +383,10 @@ class NormalAdmissionTests(unittest.TestCase):
         self.assertTrue(decision["namedReviewEligible"])
         self.assertIn("singleton", decision["reason"])
         self.references[rival][0]["sourceFolder"] = "Prospects/Other"
-        # Dec 9 rule: a non-green decisive rival stays home nonvoting instead of the singleton Review.
-        self.assertNotIn("singleton", assess()["reason"])
+        self.assertNotEqual(assess()["status"], "hold")
         self.references[rival][0]["sourceFolder"] = owner
         self.cores[rival]["mode"] = "provisional"
-        self.assertNotIn("singleton", assess()["reason"])
+        self.assertNotEqual(assess()["status"], "hold")
 
     def test_weaker_same_source_singleton_still_requires_yellow_voter_margin(self):
         from tools.art.likeness_library import named_intake
@@ -1147,10 +1146,11 @@ class NormalAdmissionTests(unittest.TestCase):
             sha256="c" * 64, measurementSha256="d" * 64,
         )
         args = (self.api, [row], self.cores, self.references, self.settings, self.policy, set())
-        # Dec 9 rule: the rival has no trusted core to move into, so the photo stays home nonvoting.
+        # Orange to green is two bands; without a trusted rival core this is a home flag, not a move.
         unprotected = named_intake.assess_trusted_sources(*args)[0]
         self.assertEqual(unprotected["status"], "hold")
         self.assertTrue(unprotected["namedGalleryNonvotingEligible"])
+        self.assertEqual(unprotected["trustedRivalFlag"]["rule"], "two-band-rival")
         result = named_intake.assess_trusted_sources(*args, protect_initial_core=True)[0]
         self.assertEqual(result["status"], "supported")
         self.assertEqual(result["trustedInitialProtection"]["band"], "orange")
@@ -4023,10 +4023,9 @@ class NormalAdmissionTests(unittest.TestCase):
         self.assertTrue(tied["namedReviewEligible"])
         self.assertEqual(tied["decision"]["reviewDestination"], owner + "/review")
         clear = assess(.18, .20)
-        # Dec 9 rule: an orange rival is not a decisive green lead, so the photo stays home nonvoting.
-        self.assertEqual(clear["status"], "hold")
-        self.assertTrue(clear["namedGalleryNonvotingEligible"])
-        self.assertNotIn("destination", clear)
+        # Neither a green lead nor a two-band flag: the Dec 8 rival Review is unchanged.
+        self.assertEqual((clear["status"], clear["destination"]), ("rival", rival))
+        self.assertIsNone(clear.get("trustedRivalFlag"))
 
     def test_centroid_linkage_joins_a_photo_that_matches_the_group_not_each_member(self):
         from tools.art.likeness_library import reconciliation

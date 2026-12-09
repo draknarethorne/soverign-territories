@@ -177,7 +177,8 @@ which list the retired concepts not to reintroduce.
   the delivery plan's parking list).
 - Dec 9 (L1) selects **trusted rival move on a green lead, flag on a
   two-band rival** for Models, Prospects and Potentials trusted folders,
-  replacing the Dec 7 rival Review there. The rule was chosen from the Dec 9
+  replacing the Dec 7 rival Review for those two cases only. The rule was
+  chosen from the Dec 9
   [run review](../analysis/likeness-runs/2026-12-09-run-review.md) simulation:
   - **Move (A15):** the best rival is green (0.55 or more), leads the
     supplied identity by at least 0.15, beats every other identity by the
@@ -191,18 +192,19 @@ which list the retired concepts not to reintroduce.
     more bands above the supplied identity's, the photo stays in its
     supplied identity, nonvoting, with `trustedRivalFlag` evidence that the
     Overview and Review show as "Rival conflict".
-  - **Stay home:** any other decisive rival also stays in its supplied
-    identity, nonvoting. Nothing is released to `Various` because of a rival.
-  - Photos kept home because of a rival do not count toward the supplied
-    identity's category size (as before, when they left for Review).
+  - **Everything else is unchanged:** any other decisive rival keeps the
+    Dec 7 rule and waits in the rival's Review as a nonvoter. A flagged
+    photo, including a purple one, is not released to `Various`.
+  - Flagged photos kept home do not count toward the supplied identity's
+    category size (as before, when they left for Review).
   - Cast sources and destinations keep the Dec 7 rival Review until the
     Sisters/Angels rules are set.
   **Implemented and fixture-tested Dec 9** in `named_intake` (shared by
   selected intake and rebase), the rebase core build, recovery, staging,
   catalogue validation, schema and both viewers. Universe verification
   remains open.
-- Dec 7 selects **trusted rival matches wait in Review** (superseded Dec 9
-  for non-cast folders; see above): a photo supplied
+- Dec 7 selects **trusted rival matches wait in Review** (Dec 9 replaces it
+  for the green-lead move and two-band flag in non-cast folders; see above): a photo supplied
   in a trusted named folder that independently matches another identity
   goes to that identity's Review as a nonvoter, never directly into its
   Gallery, in every category. The rival-or-hold classification is
