@@ -1,0 +1,2336 @@
+{
+  "status": "coverage-verified-before-legacy-removal",
+  "baseline": "91a882442d",
+  "customCopies": [
+    {
+      "workspace": "Sovereign Territories",
+      "path": "zz_Curated/SovereignTerritories/zz_Curated_SovereignTerritories_Harmonize_Qwen_Edit.json",
+      "beforeSHA256": "af9e09a7ccee66147a63fb0e5f0e29c29d48d236d364999f963cc73f5e763d9a",
+      "workspaceSHA256": "ee268fe02943d1573c5056a68828748b632b109d4564e3da4783a12165b58bc1",
+      "mirrorSHA256": "ee268fe02943d1573c5056a68828748b632b109d4564e3da4783a12165b58bc1"
+    },
+    {
+      "workspace": "Sovereign Territories",
+      "path": "zz_Curated/SovereignTerritories/zz_Curated_SovereignTerritories_Plate_Qwen_Text.json",
+      "beforeSHA256": "3793723a6f286df63b25b9bf12b0fd8f71b7a6b19a7ded335d47d36251a0af27",
+      "workspaceSHA256": "4a4448cc957e036bd5a763427ca59f228c8902287824942714b9610540c34d84",
+      "mirrorSHA256": "4a4448cc957e036bd5a763427ca59f228c8902287824942714b9610540c34d84"
+    },
+    {
+      "workspace": "Sovereign Territories",
+      "path": "zz_Curated/SovereignTerritories/zz_Curated_SovereignTerritories_Title_FireRed_Text.json",
+      "beforeSHA256": "1f3723a59e0bacb82e259bd196a31c3e0fc60972d9d5eed95c82a1ce3d1defc0",
+      "workspaceSHA256": "de2a9c23681133215c34ac9782c70fff5d9bed26df302ffcbba30494b2c1cefb",
+      "mirrorSHA256": "de2a9c23681133215c34ac9782c70fff5d9bed26df302ffcbba30494b2c1cefb"
+    },
+    {
+      "workspace": "Sovereign Territories",
+      "path": "zz_Curated/SovereignTerritories/zz_Curated_SovereignTerritories_Title_Qwen_Text.json",
+      "beforeSHA256": "4037c3f65c658d79f0adb6834f064d41aaaac6902eef452c065a81307a184e10",
+      "workspaceSHA256": "fc14cf8c7b6c87e7440067859df59b2ab5d79a05727db81adf9d9e9ba677e0dd",
+      "mirrorSHA256": "fc14cf8c7b6c87e7440067859df59b2ab5d79a05727db81adf9d9e9ba677e0dd"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/Drakness_Qwen_Armor_Bikini_00001.json",
+      "beforeSHA256": "7580f13041fc3da263871895cad86fe9df0d72092cc95d9ba1c929607c4013db",
+      "workspaceSHA256": "386c378e3dbdf3c7dddba71dc9154791c3c0a84b91ccff8a899c48dc18a8f981",
+      "mirrorSHA256": "386c378e3dbdf3c7dddba71dc9154791c3c0a84b91ccff8a899c48dc18a8f981"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Armor_Bikini.json",
+      "beforeSHA256": "f8efa87fd56a2e51a95803f3d489432c3323386495233605f13743867ee71297",
+      "workspaceSHA256": "67e673f30a7a81410516a848aa9a355fca64a022e646a9e299eda585bb0650df",
+      "mirrorSHA256": "67e673f30a7a81410516a848aa9a355fca64a022e646a9e299eda585bb0650df"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Armor_Bone.json",
+      "beforeSHA256": "49cb1d2632c417b00c4bcfd47e0fd3675208c30440dbba9f9a4f6e79f8799bb2",
+      "workspaceSHA256": "903e855612cfbeca5285e77e4c006acc9e5d5f3163fe37e1954ead10047485db",
+      "mirrorSHA256": "903e855612cfbeca5285e77e4c006acc9e5d5f3163fe37e1954ead10047485db"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Armor_Bone_Stance.json",
+      "beforeSHA256": "192769e7c495cf617c97c53b00e2521c0ab9598355b778f3d1cc31a4d4a10e36",
+      "workspaceSHA256": "632b05607ab5497fba4e06fd5071745948366e379203104dacfe7830e4d46517",
+      "mirrorSHA256": "632b05607ab5497fba4e06fd5071745948366e379203104dacfe7830e4d46517"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Armor_Elegant.json",
+      "beforeSHA256": "5d4e4b6d5d05dd3310b37060ade391dd1687685641a5d3e92227b4d6e2928b92",
+      "workspaceSHA256": "54eb460daea562b78714c4daf7cf0870afbc5b5fd4e07ce29e7283de91bc104a",
+      "mirrorSHA256": "54eb460daea562b78714c4daf7cf0870afbc5b5fd4e07ce29e7283de91bc104a"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Armor_Elegant_Pony.json",
+      "beforeSHA256": "1293da46dbdbcf21e3ebe40a756d7fb66096bc8cd79e8ae85be07c328c9903ea",
+      "workspaceSHA256": "62751672ff2261a66cd0a6029251e9efd20902c0ccc064b341d3162855f8a7c3",
+      "mirrorSHA256": "62751672ff2261a66cd0a6029251e9efd20902c0ccc064b341d3162855f8a7c3"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Armor_Iridescent_Legacy.json",
+      "beforeSHA256": "e727491984c6d7caea37727b512b96a02b8399a5de6281851aebfb2c5afe34fc",
+      "workspaceSHA256": "55585cc1d5d8d35df3143b489e9fd58751c8e0b069620dc45b87a7a597656562",
+      "mirrorSHA256": "55585cc1d5d8d35df3143b489e9fd58751c8e0b069620dc45b87a7a597656562"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Armor_Raven_Legacy.json",
+      "beforeSHA256": "e08671a4860be8ca66b0f2d8b06adfb371d4901cf8b661f663df720af52bfcfc",
+      "workspaceSHA256": "ccb68d00146d42c7f9c0c7eaba8d24e94df94915d9ee1e821d87f2fbebcdd0da",
+      "mirrorSHA256": "ccb68d00146d42c7f9c0c7eaba8d24e94df94915d9ee1e821d87f2fbebcdd0da"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Armor_Raven_Stance.json",
+      "beforeSHA256": "1dd57c5d1d5011b3cf1ecf80b52aa82c47d2086bb6aa59011bf74dfc383b62bf",
+      "workspaceSHA256": "85370f286c06108b8888d89e794f2f1cb51acac33c74899c9b3ba40134fcd267",
+      "mirrorSHA256": "85370f286c06108b8888d89e794f2f1cb51acac33c74899c9b3ba40134fcd267"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Clothing_Dress.json",
+      "beforeSHA256": "581bb1bc4ee198f456175a1d75efde2be6ce0f3e4485c03a2cfbc7ad42c44517",
+      "workspaceSHA256": "d93dfbe803f46aaae3d386845ab3918ad0f300ae63f28b7d77f31c0c169b879b",
+      "mirrorSHA256": "d93dfbe803f46aaae3d386845ab3918ad0f300ae63f28b7d77f31c0c169b879b"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Clothing_Gown_Legacy.json",
+      "beforeSHA256": "fa2a8afb1bfa9d8a6ef7cdd800acfbc0ff4df4b2ab9475aef76ba6cb81f31882",
+      "workspaceSHA256": "b10e475434462537218a833987c0f521ad75f6ab268a40fa57fa64fc57e04c17",
+      "mirrorSHA256": "b10e475434462537218a833987c0f521ad75f6ab268a40fa57fa64fc57e04c17"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Clothing_Gown_Pose.json",
+      "beforeSHA256": "6bf263df22e26a8f8bd3857a5cabc64c0b0e5bf2a15108b7081c56c6b46481f7",
+      "workspaceSHA256": "464f404f6ce8cb41733fa841412c49337c508a13129320067f01a6dbcfdbcd92",
+      "mirrorSHA256": "464f404f6ce8cb41733fa841412c49337c508a13129320067f01a6dbcfdbcd92"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Hair_Flowing.json",
+      "beforeSHA256": "b8503b067bfed528c98b33215451b17e3548149e4841a276a7e9200f27a919cf",
+      "workspaceSHA256": "04f49040bfa3607232c52426fef313398fe85180acad267fb958e383c37795f3",
+      "mirrorSHA256": "04f49040bfa3607232c52426fef313398fe85180acad267fb958e383c37795f3"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Hair_Left.json",
+      "beforeSHA256": "3cea5694e15ccd3b09b9d6c48bc580a3ecdc34f9366c371a313d6a901d7a729b",
+      "workspaceSHA256": "6f47009e35b799e060e532469082ee623df3e3b81814aa92a3be4b96e71dfb06",
+      "mirrorSHA256": "6f47009e35b799e060e532469082ee623df3e3b81814aa92a3be4b96e71dfb06"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Hair_Natural.json",
+      "beforeSHA256": "7fb4d49efe9850fd21dd36ee76ad2431a6b255ab3940aeb670c250275f2bc3da",
+      "workspaceSHA256": "425615657e60aebcda81fba80dde04177d5254e2e4f1a37b0822409feba4b94d",
+      "mirrorSHA256": "425615657e60aebcda81fba80dde04177d5254e2e4f1a37b0822409feba4b94d"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Hair_Pony.json",
+      "beforeSHA256": "ec0c7126bdfb41ba004925f9577bd38e8a0b37d94dbc1c19c8afc2bf9916ef0c",
+      "workspaceSHA256": "f73ac19b86731362661a24a50c0b4c5e15ab16f5bcdc3f3581b722f8c720ad65",
+      "mirrorSHA256": "f73ac19b86731362661a24a50c0b4c5e15ab16f5bcdc3f3581b722f8c720ad65"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Hair_Right.json",
+      "beforeSHA256": "f08ff9d4dffc7961d3196e42e94aec427666c4bc2f7fc495c897e0f1a2d42d54",
+      "workspaceSHA256": "5c4d01b82bd1e47bfaf5a7f295467993d0d7f9bd1ee511e68e8ae14829c8260e",
+      "mirrorSHA256": "5c4d01b82bd1e47bfaf5a7f295467993d0d7f9bd1ee511e68e8ae14829c8260e"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Hair_Straight.json",
+      "beforeSHA256": "f2555ab56dfd795e8bc92e1663a63cd401e717cedaef1b8f16fe60d930d2563e",
+      "workspaceSHA256": "840db8260c70211f28fd1be88d508cf777b159169e97a582eaf7d989d4a1e997",
+      "mirrorSHA256": "840db8260c70211f28fd1be88d508cf777b159169e97a582eaf7d989d4a1e997"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Hair_Straight_Back.json",
+      "beforeSHA256": "5bf7c89b4013884dfe4f64e2cac2f58a0be7dd85503abeb78481739c421650c5",
+      "workspaceSHA256": "eb2ebc9251a5aae66dd53b738b9a6438eb542d13c6bb05ed29e5ae6c9414c3f1",
+      "mirrorSHA256": "eb2ebc9251a5aae66dd53b738b9a6438eb542d13c6bb05ed29e5ae6c9414c3f1"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Hair_Straight_Bangs.json",
+      "beforeSHA256": "c6f77c468e729ec56cbf0f810ba6a0b7640aae2a74e801bf713f3d4c4763e1e2",
+      "workspaceSHA256": "ff301322cb2f524f3bdcc0362d711ac5d2ac2dcc2f923e687db23448c4ebbd68",
+      "mirrorSHA256": "ff301322cb2f524f3bdcc0362d711ac5d2ac2dcc2f923e687db23448c4ebbd68"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Hair_Straight_Frame.json",
+      "beforeSHA256": "8443038bf3c1c343df16421200354d14b7cb9e37e82c3391e4f15d4a46c19906",
+      "workspaceSHA256": "83551138ccbfb6d19244107de6d69a955a46f1121cce39f572ad0427255adbdf",
+      "mirrorSHA256": "83551138ccbfb6d19244107de6d69a955a46f1121cce39f572ad0427255adbdf"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Hair_Straight_Pulled.json",
+      "beforeSHA256": "987f5a402d6051e24c7fb55a5aee23eb6b895fccff0df216d5504c55e50a3df5",
+      "workspaceSHA256": "0c252f237e80c3778b0e6147a8f8da5179e8422a8f289b4f7dbbc2484ce09071",
+      "mirrorSHA256": "0c252f237e80c3778b0e6147a8f8da5179e8422a8f289b4f7dbbc2484ce09071"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Hair_Straight_Semi.json",
+      "beforeSHA256": "e27d37ff4b9c114d943b6ef4b6cd0411b79f766019ecdcb470a009bc2ba01ce7",
+      "workspaceSHA256": "8072ad24da9bb19f56005c4611a7eb77fb62153757deadfadd894950fa266641",
+      "mirrorSHA256": "8072ad24da9bb19f56005c4611a7eb77fb62153757deadfadd894950fa266641"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Hair_Straight_Short.json",
+      "beforeSHA256": "8a7e4fce387711fad0a7ab23713b068ddf298a330cc6330127284d098ceb3791",
+      "workspaceSHA256": "f7679cb9ea3e7b2fc8fb83cbc49baa8888f255fc94c1ccb7b94a27be95f7dc53",
+      "mirrorSHA256": "f7679cb9ea3e7b2fc8fb83cbc49baa8888f255fc94c1ccb7b94a27be95f7dc53"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Hair_Straight_Shoulders.json",
+      "beforeSHA256": "97cac0aaf028af040497513c2771351fa933b6dd015402c6090a41e9429320f8",
+      "workspaceSHA256": "7d4e6c9e6af3d75a4044ad670f108861309334c24456992bc56c1afdd35073dc",
+      "mirrorSHA256": "7d4e6c9e6af3d75a4044ad670f108861309334c24456992bc56c1afdd35073dc"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Hair_Straight_Tapered.json",
+      "beforeSHA256": "55a3eed4ef356e3379a9495e119a1bad471d14b90473e989505d37d915b34058",
+      "workspaceSHA256": "c3bf30d83cea84d63ef4a01ba045a9f469a1969aeb1f96401c86fcf632fc5014",
+      "mirrorSHA256": "c3bf30d83cea84d63ef4a01ba045a9f469a1969aeb1f96401c86fcf632fc5014"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Hair_Wild.json",
+      "beforeSHA256": "841bf81a7c0175a27c3b53a59e74eab948d6ad9afdfa6e6d1d8833bb3bfd840f",
+      "workspaceSHA256": "9ef30e0f688d1653da41dd322b98e6fadfa3986c5deb366b5c47c20506c8e60a",
+      "mirrorSHA256": "9ef30e0f688d1653da41dd322b98e6fadfa3986c5deb366b5c47c20506c8e60a"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Motion_Arching.json",
+      "beforeSHA256": "0211648d50a58fcb655703499bee6735b4d4572713d16f97a06423880af9885f",
+      "workspaceSHA256": "c6fe539aee1f44d5c4e3ca1aa5deec1d78833443724b5bce0e55be4e2b5e5ec8",
+      "mirrorSHA256": "c6fe539aee1f44d5c4e3ca1aa5deec1d78833443724b5bce0e55be4e2b5e5ec8"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Motion_Catwalk.json",
+      "beforeSHA256": "a86fd86b4afffc5ab556938496cace21a1a659b8d78ca64c9ca06d5fc86851de",
+      "workspaceSHA256": "e5d69e50027b31dacaea2001453279130149590c7dae2024aa512c6e8b1232c9",
+      "mirrorSHA256": "e5d69e50027b31dacaea2001453279130149590c7dae2024aa512c6e8b1232c9"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Motion_Fluid.json",
+      "beforeSHA256": "1821f7b59d8644768970d45b970fe69c8098c7f27c3dd1f7bb73879d8a801c6e",
+      "workspaceSHA256": "030c099e04bb5008c39ed13915668ef2334197a95c84ee4834f9763f41c15651",
+      "mirrorSHA256": "030c099e04bb5008c39ed13915668ef2334197a95c84ee4834f9763f41c15651"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Motion_High.json",
+      "beforeSHA256": "2f788d5c0ce25e1a66b84ac562c0e8837ad622fd81a98a7b84ad0d2f19930bd9",
+      "workspaceSHA256": "691b9d387def9b283db17f971575c5130534f458080d57b9ef29f5eb2f6f9379",
+      "mirrorSHA256": "691b9d387def9b283db17f971575c5130534f458080d57b9ef29f5eb2f6f9379"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Motion_Kiss.json",
+      "beforeSHA256": "f94f3cf7e3855d58ad8500f6366c63ce70af8f535fdcea1e17b672a0a52009df",
+      "workspaceSHA256": "53ab5f54910ce24cf0c5e5a46641fe5f41873ce32d34f80869b1cbc288856414",
+      "mirrorSHA256": "53ab5f54910ce24cf0c5e5a46641fe5f41873ce32d34f80869b1cbc288856414"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Motion_Kiss_CloseUp.json",
+      "beforeSHA256": "cafc3eded252d0af941b5c9b199c59b580a2d634b8c26b87646bb801816dba63",
+      "workspaceSHA256": "1ae51dd6cc38c292dcf183f38eb84ecfe601e5ea4cf6f878730707f099c7fbe0",
+      "mirrorSHA256": "1ae51dd6cc38c292dcf183f38eb84ecfe601e5ea4cf6f878730707f099c7fbe0"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Motion_Mild.json",
+      "beforeSHA256": "3e9f0f17d662e2b6930d02cf8aac9a8e788066d80619196e4bb1cc579dba84f4",
+      "workspaceSHA256": "15f302c9449cb7a40134dbc222e648fa2e29195a8d6dc7738c80405f245e5f4b",
+      "mirrorSHA256": "15f302c9449cb7a40134dbc222e648fa2e29195a8d6dc7738c80405f245e5f4b"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_Motion_Pose.json",
+      "beforeSHA256": "bbed6d9bf16e6647e6631fa391007faac6d97f149612e649233b31e034ff035a",
+      "workspaceSHA256": "91c06ea13f3e8f62dcf886b6e5519262ab06fbbe13042975d54861df2ade23c6",
+      "mirrorSHA256": "91c06ea13f3e8f62dcf886b6e5519262ab06fbbe13042975d54861df2ade23c6"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_X_Head_Legacy.json",
+      "beforeSHA256": "6127fcbfe09249c7720dfddcefcd7f6d874392b0ac75825e6ebe27a1e0ba0045",
+      "workspaceSHA256": "1f50b3523516a5bff2e2919e7fb82f47dfabdd264b1d8ffc93d8089b88089c84",
+      "mirrorSHA256": "1f50b3523516a5bff2e2919e7fb82f47dfabdd264b1d8ffc93d8089b88089c84"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_X_Pose_Legacy.json",
+      "beforeSHA256": "c86a58ab43dabddf31e78c131b5e14f3fc95c8f50a4ec0a854f0251ff7eebe74",
+      "workspaceSHA256": "b486b2f41df5c89579c7625202b150cf45ac2ea52fc96c98a1de57bb03373458",
+      "mirrorSHA256": "b486b2f41df5c89579c7625202b150cf45ac2ea52fc96c98a1de57bb03373458"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Curated/zz_Curated_Drakness_Qwen_X_Pose_Original.json",
+      "beforeSHA256": "eeade210e7df0f3bc5323e9087036e7be5f5f19cf94c09d306c3a87c84f13a92",
+      "workspaceSHA256": "d606a4e6d3a2249fa283f6688216d85006158601ac2f24858b22535563ef648c",
+      "mirrorSHA256": "d606a4e6d3a2249fa283f6688216d85006158601ac2f24858b22535563ef648c"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Shots/alpha/bare/Drakness_FireRed_Alpha_2_Bare_Skin.json",
+      "beforeSHA256": "58437e511caa7bd23638d348b8f7841ddcfd663497da539cc91b8d8327c8ed6a",
+      "workspaceSHA256": "7eddced702efe1ae1eae4c3f1b83f5fda4b376b4792cd8bdd766a2a0635814e1",
+      "mirrorSHA256": "7eddced702efe1ae1eae4c3f1b83f5fda4b376b4792cd8bdd766a2a0635814e1"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Shots/alpha/bare/Drakness_Qwen_Alpha_2_Bare_Figure.json",
+      "beforeSHA256": "f92dddc315192e5c3f3977fc6a23105a0571c4790821d0fc1fbd58249fcdd14b",
+      "workspaceSHA256": "b1fc80b3093f5ffbe90a4d26796879d5c7b0ac6c176ea6a04af82a24e1e353cf",
+      "mirrorSHA256": "b1fc80b3093f5ffbe90a4d26796879d5c7b0ac6c176ea6a04af82a24e1e353cf"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Shots/alpha/bare/Drakness_Qwen_Alpha_2_Bare_Figure_00011.json",
+      "beforeSHA256": "32c28e9cfff30518afe09928316847ef84801f6639014a4693e4d14278974622",
+      "workspaceSHA256": "653b826a796790af5c0e804f6680b53647c1dc6fd1da63f1eccd9bb5a1b1f86a",
+      "mirrorSHA256": "653b826a796790af5c0e804f6680b53647c1dc6fd1da63f1eccd9bb5a1b1f86a"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Shots/alpha/bare/Drakness_Qwen_Alpha_2_Bare_Skin.json",
+      "beforeSHA256": "aa308be864aed8e27bb776008062a24d6c16c21b5aff48ec25a44d731dd4a9aa",
+      "workspaceSHA256": "109957563c001263d13b02d8e7c3fd4f6f7b2b516a365f3bccaffb6b96d97dc7",
+      "mirrorSHA256": "109957563c001263d13b02d8e7c3fd4f6f7b2b516a365f3bccaffb6b96d97dc7"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Shots/armor/Drakness_Qwen_Armor_Bikini_00001.json",
+      "beforeSHA256": "4f301a2bd2837756a934e721ed43b2e7c16e0be8c5c25ca9e2463bc4b042fa0c",
+      "workspaceSHA256": "1e86b334724ddbf8379bc7c816f051673d95dfe2ac95284ca80ddff399121de6",
+      "mirrorSHA256": "1e86b334724ddbf8379bc7c816f051673d95dfe2ac95284ca80ddff399121de6"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Shots/armor/Drakness_Qwen_Armor_Bone_Scythe_00003_.json",
+      "beforeSHA256": "c67d646929e3c2ac8abe790cf60980510e16e4bf9c7fe4283aed13edc882d9d4",
+      "workspaceSHA256": "2731500687a0c5b56c3bf02bb2104bb4e50ef9291fa26efaba7b4168cd8c5877",
+      "mirrorSHA256": "2731500687a0c5b56c3bf02bb2104bb4e50ef9291fa26efaba7b4168cd8c5877"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Shots/experiments/Drakness_Qwen_Alpha_2_Bare_Skin_TurboTag.json",
+      "beforeSHA256": "027e77dfce40f0df5c781627daeb9328daaf63a51221c2c3c8560556b0b12bff",
+      "workspaceSHA256": "6d73c5811052b582f592519ed5b2b4c1d56d0dd44ca671eae49b1ce36347d89f",
+      "mirrorSHA256": "6d73c5811052b582f592519ed5b2b4c1d56d0dd44ca671eae49b1ce36347d89f"
+    },
+    {
+      "workspace": "Drakness",
+      "path": "zz_Shots/poses/Drakness_Qwen_X_Pose_00010_.json",
+      "beforeSHA256": "dd507d0626bceae9107848f7611467723e32ac38bca79ecdd53a32c9e63443ce",
+      "workspaceSHA256": "20adb226c22a254149f50b04969e4f885ddd92b6b6e9d7110a045a8c22fbc35b",
+      "mirrorSHA256": "20adb226c22a254149f50b04969e4f885ddd92b6b6e9d7110a045a8c22fbc35b"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime_00006_.json",
+      "beforeSHA256": "ebc75eb17c3725304ffc8faf3e7f69aac5a5011d585b89d7886dec0dc48492e7",
+      "workspaceSHA256": "d6d2073bdd9b23616ffd92efbd0447953b3031f34ccaab8cbb09291d4afd18e7",
+      "mirrorSHA256": "d6d2073bdd9b23616ffd92efbd0447953b3031f34ccaab8cbb09291d4afd18e7"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime_00007_.json",
+      "beforeSHA256": "c22f77e8ecbc6adc72d22d3105b1070c28ddd817b770bfa3805d18ffd61776be",
+      "workspaceSHA256": "d349b9af4f55d4f6f291cda3b15494e6a8630b7e128879111ee64648629ad908",
+      "mirrorSHA256": "d349b9af4f55d4f6f291cda3b15494e6a8630b7e128879111ee64648629ad908"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime_00008_.json",
+      "beforeSHA256": "aedf39a131181d3703b0c98cc68d192c50804f39ac3045a256b84911f6da8b93",
+      "workspaceSHA256": "c6d8b35215c0842e0b1ae24df257b89c01ba437077de28f63e42489a0b2ac564",
+      "mirrorSHA256": "c6d8b35215c0842e0b1ae24df257b89c01ba437077de28f63e42489a0b2ac564"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime_00009_.json",
+      "beforeSHA256": "e7308682903cc1bb70af32ec9e1c08b7eeac74cc30c020b2f9ee1c209dd09c8b",
+      "workspaceSHA256": "c5766dfa739b1c5842283a150e4ffd7f30b93c80228273dfea6161764d1bf44a",
+      "mirrorSHA256": "c5766dfa739b1c5842283a150e4ffd7f30b93c80228273dfea6161764d1bf44a"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime_00010_.json",
+      "beforeSHA256": "53572d00565bec48366f35af0bc80e4d5f130ebd39647ba60963fb92ff327b2f",
+      "workspaceSHA256": "758f5e115c1d70c179dc15441237b73baabe6741d86ba75692d28b329f817433",
+      "mirrorSHA256": "758f5e115c1d70c179dc15441237b73baabe6741d86ba75692d28b329f817433"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime_00019_.json",
+      "beforeSHA256": "d90cd4cb708eb6f77a4650846d532e90aabd61fcf25d40afac6145a8fcc7518f",
+      "workspaceSHA256": "e91c908514ae4f12fa814c3873747c5db8b55a3488c43c0888df388be071564e",
+      "mirrorSHA256": "e91c908514ae4f12fa814c3873747c5db8b55a3488c43c0888df388be071564e"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime_00020_.json",
+      "beforeSHA256": "0df9f9460a2fd403fa808b62bcc56bbefbd6391c7565dcaec861db4d611cd3dc",
+      "workspaceSHA256": "9ac508383c497ab9f14c5f8bccbb4206746e930a8d8eccae9355df303e12e9e9",
+      "mirrorSHA256": "9ac508383c497ab9f14c5f8bccbb4206746e930a8d8eccae9355df303e12e9e9"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime_00022_.json",
+      "beforeSHA256": "b2e7b2a81aadaf4f2bbf037617629db4b78095bb008acf2b0736cca4b1fce10c",
+      "workspaceSHA256": "e986fc1775c385c155ab9e0e9e475fa7522743cbf7794e5eb1b7ae76a1567930",
+      "mirrorSHA256": "e986fc1775c385c155ab9e0e9e475fa7522743cbf7794e5eb1b7ae76a1567930"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime_00031_.json",
+      "beforeSHA256": "5346ce9bbfaa2f15550c655bfe0f20b05319b61bfc24663fd698a42ea73fa7b6",
+      "workspaceSHA256": "9fa0217e2d832b310b3ca3bd07c93881a9b9f9988d4307dfe41c91b6ee259409",
+      "mirrorSHA256": "9fa0217e2d832b310b3ca3bd07c93881a9b9f9988d4307dfe41c91b6ee259409"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime_00035_.json",
+      "beforeSHA256": "811dbc239c3e9492f775a11d04104b48d776a5111299e7d549c75a82bd416c71",
+      "workspaceSHA256": "c4186ffd85329c1c4f1255170d89785fc308afc1058a4b674f5c9dbb7de5469f",
+      "mirrorSHA256": "c4186ffd85329c1c4f1255170d89785fc308afc1058a4b674f5c9dbb7de5469f"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime_00043_.json",
+      "beforeSHA256": "3ad2ce008e39add2db7cb3ac9bb490744712886aeba87dd7f45d8346eed4aa47",
+      "workspaceSHA256": "8665d8b97191f3f2065d1c385019b5a0eb08f8acdf6bf4f667e1970af0d36cca",
+      "mirrorSHA256": "8665d8b97191f3f2065d1c385019b5a0eb08f8acdf6bf4f667e1970af0d36cca"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime_00053_.json",
+      "beforeSHA256": "edb08be0c5c4d04af53efbd7813b24a2ddad46f84a3e9f97cae238156ff58c8c",
+      "workspaceSHA256": "5ea08aefe91a604bcf350528f73b75cd7f75c338748c846dc099d930b454751e",
+      "mirrorSHA256": "5ea08aefe91a604bcf350528f73b75cd7f75c338748c846dc099d930b454751e"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime_00057_.json",
+      "beforeSHA256": "fd44822ac66fd9781c1905b61b881fcb053251c95e5b21bff85eb8f85f27b896",
+      "workspaceSHA256": "ae4595323eda038f55fef0a538d4fb75b805d7412bc6450468142bdc6a5e5c2b",
+      "mirrorSHA256": "ae4595323eda038f55fef0a538d4fb75b805d7412bc6450468142bdc6a5e5c2b"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime_00067_.json",
+      "beforeSHA256": "58153cbf94e0c71f53d83f2989f78c897ea2b09139df4edfdfdc3cbd3da9a168",
+      "workspaceSHA256": "308d6880415eead6ed4617de0e0d70f8f785a1ede6d25026b9a77164b07993ad",
+      "mirrorSHA256": "308d6880415eead6ed4617de0e0d70f8f785a1ede6d25026b9a77164b07993ad"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime_00075_.json",
+      "beforeSHA256": "d78946423eca6d5b469e6e189fd6c12e95dd4961a0d3fb80ec0c072cd8f75759",
+      "workspaceSHA256": "09b1f0adaa073fc14eaeafe663a874d64b837bb8568814d4d3b7d9b6b674d7c4",
+      "mirrorSHA256": "09b1f0adaa073fc14eaeafe663a874d64b837bb8568814d4d3b7d9b6b674d7c4"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime_00077_.json",
+      "beforeSHA256": "1ba20cbcd8bb83b6514e6894d14b8e479f6ab91638b25f0a50f4ea79a75c7616",
+      "workspaceSHA256": "2585157232d2fd1285fe1404dbf3a5d8f187377e2bf4e348047ff7c62b7ed034",
+      "mirrorSHA256": "2585157232d2fd1285fe1404dbf3a5d8f187377e2bf4e348047ff7c62b7ed034"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime_00083_.json",
+      "beforeSHA256": "ce3952def45279ebf2008dc334cc225074e98d4bed9a2028ac1a034f2b86aa51",
+      "workspaceSHA256": "c733a532273db5980a46528507d5f33d6c009aa2a13980d272ff1cabc474147a",
+      "mirrorSHA256": "c733a532273db5980a46528507d5f33d6c009aa2a13980d272ff1cabc474147a"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime_00085_.json",
+      "beforeSHA256": "f254cb195ec9ac9f655ef55fdf4a70934a1b643b32690853125452858a4a2f09",
+      "workspaceSHA256": "ef8a9dfe64af5529429dc13746b84003e96c5829f6592b12ee00a0a5298a4810",
+      "mirrorSHA256": "ef8a9dfe64af5529429dc13746b84003e96c5829f6592b12ee00a0a5298a4810"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime_00087_.json",
+      "beforeSHA256": "5e82d74e3eaba31e9601fc9ca7c57f6025a6808bd9ebc33e1b538cf289546694",
+      "workspaceSHA256": "05ceac78110a3b7158d8cc38bb3a6260b4a544e77315e43888f5d4c6f7c0bcfb",
+      "mirrorSHA256": "05ceac78110a3b7158d8cc38bb3a6260b4a544e77315e43888f5d4c6f7c0bcfb"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime_00099_.json",
+      "beforeSHA256": "f74dd287943f4f376c4e4a215a35c7c5d825ba39e7201bad1af50e1d896a72db",
+      "workspaceSHA256": "4319e2d99637d1f48ec6544fe91cf9ccac3f07e6ffe22e26b7db00c3c4dc6f19",
+      "mirrorSHA256": "4319e2d99637d1f48ec6544fe91cf9ccac3f07e6ffe22e26b7db00c3c4dc6f19"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime_00102_.json",
+      "beforeSHA256": "de23b6baa1a67f2c816d770cc2d5b63f55ea7f02c7c6d516f4d705a1abe8b4f4",
+      "workspaceSHA256": "e0d468146d5657eea6027b75e128a5f4ac8f87192c99f78c6d2087f7fe352793",
+      "mirrorSHA256": "e0d468146d5657eea6027b75e128a5f4ac8f87192c99f78c6d2087f7fe352793"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime_00106_.json",
+      "beforeSHA256": "e2ec1923adf62a3842b971ab7453cc76c9f45ed1665f560562002fc2238f3447",
+      "workspaceSHA256": "7f7b7e0caeccd940fda42ef8f5ae499e9ad8d7833d88149309ca72a487df7215",
+      "mirrorSHA256": "7f7b7e0caeccd940fda42ef8f5ae499e9ad8d7833d88149309ca72a487df7215"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime_00110_.json",
+      "beforeSHA256": "100fe61c4f7443e9e3c5db607bedae2bccdf96ceb2decbb69ef65e78e97d8717",
+      "workspaceSHA256": "eae647a7a62c8dd5fb030650feec9dbfab11e19f13f00c683b24d944e975a307",
+      "mirrorSHA256": "eae647a7a62c8dd5fb030650feec9dbfab11e19f13f00c683b24d944e975a307"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime_00114_.json",
+      "beforeSHA256": "89409838983255eec4d1703f1d664a829484986cbb5103429a40bed52e4a29df",
+      "workspaceSHA256": "e15d33120cb50e88dd9c3036484fb18b0a43c4eb9e1347b1b3e79ae0bc29e360",
+      "mirrorSHA256": "e15d33120cb50e88dd9c3036484fb18b0a43c4eb9e1347b1b3e79ae0bc29e360"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime_00119_.json",
+      "beforeSHA256": "e8f6285d4272c276e18a964ae2d545c26f052f26ab38ac0a29d4618e41f56f32",
+      "workspaceSHA256": "95f124ae2909d66ec5981c04f8d861de0850922c1930ffb4e6312589b421d7b0",
+      "mirrorSHA256": "95f124ae2909d66ec5981c04f8d861de0850922c1930ffb4e6312589b421d7b0"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime_00123_.json",
+      "beforeSHA256": "a610a1f504f59dd7a003b86af30455d676f5ee850c1897fdfb8cd90a47ed3c12",
+      "workspaceSHA256": "673e16935c4ac36e502bf78e77dc6df642ec6851be10451580fe672b7f11aa81",
+      "mirrorSHA256": "673e16935c4ac36e502bf78e77dc6df642ec6851be10451580fe672b7f11aa81"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime_00127_.json",
+      "beforeSHA256": "73b3b58e8529b90b158e60a30d2705d85f33e12a457c777d974409d8010e5f89",
+      "workspaceSHA256": "bd3f5ed902ab2295e6daa805e266db6eb3f82987a7041cc54d6b6cd12828b396",
+      "mirrorSHA256": "bd3f5ed902ab2295e6daa805e266db6eb3f82987a7041cc54d6b6cd12828b396"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime_00129_.json",
+      "beforeSHA256": "0a1b514b14538c66d6222df8227ee56d1c441cb517eed2516963d4c24941fd87",
+      "workspaceSHA256": "ce1cf494d77f40ad17738937397f50805339a054f42f3c2f7078ad9d7fa1b421",
+      "mirrorSHA256": "ce1cf494d77f40ad17738937397f50805339a054f42f3c2f7078ad9d7fa1b421"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime_00133_.json",
+      "beforeSHA256": "34081afd6925ef0d5d8b78d79d62ecab2c933faf6232d98d9c214dbbaa80cf5e",
+      "workspaceSHA256": "a7ef16c30bcfe199071f6eef2df1d13307142ce3689b8611807fbb8511598411",
+      "mirrorSHA256": "a7ef16c30bcfe199071f6eef2df1d13307142ce3689b8611807fbb8511598411"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime_00138_.json",
+      "beforeSHA256": "4cda46e7c043c88b8a51cb480534ff966789481635b8e64ab3f73ed3bb2c2083",
+      "workspaceSHA256": "12b621b1f5aa90ac32b7817ff32e9aa08c387d4b3c657482b2229645ebdc133e",
+      "mirrorSHA256": "12b621b1f5aa90ac32b7817ff32e9aa08c387d4b3c657482b2229645ebdc133e"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime_00142_.json",
+      "beforeSHA256": "057d705379aef6d715a05a7e1f6c7603c58b1587f97bb19a67e297d4228a7a2d",
+      "workspaceSHA256": "c58a339e187d82c6b26869a7d71cf9cc3fd5474c3062214f6f8a66c28159dd6d",
+      "mirrorSHA256": "c58a339e187d82c6b26869a7d71cf9cc3fd5474c3062214f6f8a66c28159dd6d"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime_00145_.json",
+      "beforeSHA256": "160db71cbaa443e1525bd07b12eb6ab9e4911b2c4c06e44359aa8621fa7246c8",
+      "workspaceSHA256": "367f257d0b0a18653580ec3c9543741fee8868a097dfd4d966b7855ea58fe3c3",
+      "mirrorSHA256": "367f257d0b0a18653580ec3c9543741fee8868a097dfd4d966b7855ea58fe3c3"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/1_Prime/Female_Qwen_Alpha_1_Prime_00149_.json",
+      "beforeSHA256": "44ae87ddc3aabed1e30760db05981138e79053fc8992a5b40e2d47ed6236748b",
+      "workspaceSHA256": "9819f8393e1986816f5a5a13e9aafd89aa2d8c4c274ce29edda118761f7cf0b8",
+      "mirrorSHA256": "9819f8393e1986816f5a5a13e9aafd89aa2d8c4c274ce29edda118761f7cf0b8"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/alpha/Female/1_Alpha/2_Bare/Female_FireRed_Alpha_2_Bare_Figure_00001_.json",
+      "beforeSHA256": "9dcfd7dd1496a656ea83103b848e2008776a109ba35209152a7824c1d722275c",
+      "workspaceSHA256": "c210a6f650b300ae8c125ad72ecd8c6c7026094fc39983b1600ccd9b9e7ca382",
+      "mirrorSHA256": "c210a6f650b300ae8c125ad72ecd8c6c7026094fc39983b1600ccd9b9e7ca382"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Angelica/1_Alpha/1_Prime/Angelica_Qwen_X_Pose_00004_.json",
+      "beforeSHA256": "3e7243fbf80252a36d5a95e0145b89b14ebbb7d058b8518e2e0fdc74ad4cd1d7",
+      "workspaceSHA256": "6189baf069e7aaf2ffbc92490ab84b48b2fb27525c0d2b5e8b7ff8656e21348f",
+      "mirrorSHA256": "6189baf069e7aaf2ffbc92490ab84b48b2fb27525c0d2b5e8b7ff8656e21348f"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Angelica/1_Alpha/1_Prime/Angelica_Qwen_X_Pose_00005_.json",
+      "beforeSHA256": "cb20856dd90c0300b8e26c710ca5bf32030459b39b39d3dcc30fed6c848cd901",
+      "workspaceSHA256": "bbf88f8eb7ade76b8e21ff2f1e06ccfe33a48a710b1c5083eec5ebfb84614293",
+      "mirrorSHA256": "bbf88f8eb7ade76b8e21ff2f1e06ccfe33a48a710b1c5083eec5ebfb84614293"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Angelica/1_Alpha/1_Prime/Angelica_Qwen_X_Pose_00012_.json",
+      "beforeSHA256": "29ff5bb4a00a008b7c51d6133ae19903e75efd11251b6afd6b50cd9811793bc2",
+      "workspaceSHA256": "177a44ecf82639f2be8868783eb31f754de033c6795dc0c9c162481037af80f2",
+      "mirrorSHA256": "177a44ecf82639f2be8868783eb31f754de033c6795dc0c9c162481037af80f2"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Angelica/1_Alpha/1_Prime/Angelica_Qwen_X_Pose_00015_.json",
+      "beforeSHA256": "1cd76bb47212dd9e3bfb89b39def0a88a64fcf576874e7a978492ee2bd1ef8ec",
+      "workspaceSHA256": "a279621f8fcb18559acb0a885b34d8c716721826ca82a8fc54575e8c3e85fbff",
+      "mirrorSHA256": "a279621f8fcb18559acb0a885b34d8c716721826ca82a8fc54575e8c3e85fbff"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Angelica/1_Alpha/1_Prime/Angelica_Qwen_X_Pose_00023_.json",
+      "beforeSHA256": "a0d2a10b085de1701032774ff940433e1bf826c78422ab014c0860f40d952d98",
+      "workspaceSHA256": "a66b0a78f560815c33c648e4493cb8d481cacd3554700dafe1be91b502651f24",
+      "mirrorSHA256": "a66b0a78f560815c33c648e4493cb8d481cacd3554700dafe1be91b502651f24"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Angelica/1_Alpha/1_Prime/Angelica_Qwen_X_Pose_00026_.json",
+      "beforeSHA256": "f012a9f5444c04ac0bf651e2e12c827aac340d8fcf25eff9561dd5e913cc103d",
+      "workspaceSHA256": "3fe22719baf3230767ee9f0e7c3d42f1ef5f1bd36a96d851183b7a8b3ab96256",
+      "mirrorSHA256": "3fe22719baf3230767ee9f0e7c3d42f1ef5f1bd36a96d851183b7a8b3ab96256"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Angelica/1_Alpha/1_Prime/Angelica_Qwen_X_Pose_00029_.json",
+      "beforeSHA256": "87c56e07b3ca490c41f71e29b719bfd08b69361979587b4b7fdb7a647cc9b21e",
+      "workspaceSHA256": "1d93394a7ab341fe1430471ef0b24717f4e1d63e030b3b3b7f7a965bfa53fac9",
+      "mirrorSHA256": "1d93394a7ab341fe1430471ef0b24717f4e1d63e030b3b3b7f7a965bfa53fac9"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Angelica/1_Alpha/1_Prime/Angelica_Qwen_X_Pose_00034_.json",
+      "beforeSHA256": "719bb4a95ce6da48382b5a2aaa0a48801d60a988677d1b50e93cb581c61ce356",
+      "workspaceSHA256": "8e67c2352a740caf5f9ecd1c90477d32f3d17cc5cc169c5ded75669873c98a0e",
+      "mirrorSHA256": "8e67c2352a740caf5f9ecd1c90477d32f3d17cc5cc169c5ded75669873c98a0e"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Angelica/1_Alpha/2_Bare/Angelica_Qwen_Alpha_2_Bare_Figure_Org.json",
+      "beforeSHA256": "078eafcfe418e8a92c1002a58ee0bf002f7643b8ca4c6f8bac08b34e9a08a25d",
+      "workspaceSHA256": "a9bb8898d5837bf1859cf5bad8c22bf5c2f9bc57ad50ba6be7d93cde2ff1380d",
+      "mirrorSHA256": "a9bb8898d5837bf1859cf5bad8c22bf5c2f9bc57ad50ba6be7d93cde2ff1380d"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Angelica/1_Alpha/2_Bare/Angelica_Qwen_Alpha_2a_Bare_Figure.json",
+      "beforeSHA256": "450515e98ff376478e56070a37ff1955a1f90179f8a2e686b87b85be2062030c",
+      "workspaceSHA256": "69273d6250c22cdaeeeb28db60b813d1e30ddc26508751e4c9278aa5e80c3d1c",
+      "mirrorSHA256": "69273d6250c22cdaeeeb28db60b813d1e30ddc26508751e4c9278aa5e80c3d1c"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Azaline/1_Alpha/1_Prime/Azaline_Qwen_Alpha_1_Prime_00001_.json",
+      "beforeSHA256": "01ba6e7c6fd9ecc169727b97c8ee185b9f5fcf144d888c9c798a4fe7b6e1a7b6",
+      "workspaceSHA256": "5e07cb86e4acd18d7b41fd8d8cb8cdf3132920513ce0a5f386f98b60bab1fc88",
+      "mirrorSHA256": "5e07cb86e4acd18d7b41fd8d8cb8cdf3132920513ce0a5f386f98b60bab1fc88"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Azaline/1_Alpha/1_Prime/Azaline_Qwen_Alpha_1_Prime_00004_.json",
+      "beforeSHA256": "4d580fc793df11cfd3b2f9bcea13c73b95bf66cd9ba9ef0056b545fb31df42ba",
+      "workspaceSHA256": "92a3a6954e1c8c7f9c3c8179b182e31bf633964499543f87b6073075f00be1f6",
+      "mirrorSHA256": "92a3a6954e1c8c7f9c3c8179b182e31bf633964499543f87b6073075f00be1f6"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Azaline/1_Alpha/1_Prime/Azaline_Qwen_Alpha_1_Prime_00007_.json",
+      "beforeSHA256": "7d5b13072ff19e75112c5b449cea2cbc9ad822e5cf74923d98c9767afdf63d1a",
+      "workspaceSHA256": "ed65cdb2323fb8dcf172b0afedecb9e0c5454eaab6a7a734c878142e180ca79f",
+      "mirrorSHA256": "ed65cdb2323fb8dcf172b0afedecb9e0c5454eaab6a7a734c878142e180ca79f"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Camaris/1_Alpha/1_Prime/Camaris_Qwen_Alpha_1_Prime_00001_.json",
+      "beforeSHA256": "60548f69bf3ce7abd0576958fd5eae804aa41a2d9863bcf14453a559d77ecc5e",
+      "workspaceSHA256": "c613f8486684c68bbca88b1ffb78f08046b7504a0a35b946f980923c590e6136",
+      "mirrorSHA256": "c613f8486684c68bbca88b1ffb78f08046b7504a0a35b946f980923c590e6136"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Camaris/1_Alpha/1_Prime/Camaris_Qwen_Alpha_1_Prime_00003_.json",
+      "beforeSHA256": "3c326c45c77e34f502f0069babb172e5835d8047b67f409320701585ad961340",
+      "workspaceSHA256": "9b2ac28ecce59b6984a55a6226a3cbcc58e55724742eccc06a2c982dc881d9d7",
+      "mirrorSHA256": "9b2ac28ecce59b6984a55a6226a3cbcc58e55724742eccc06a2c982dc881d9d7"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Camaris/1_Alpha/1_Prime/Camaris_Qwen_Alpha_1_Prime_00007_.json",
+      "beforeSHA256": "a1d6f4b55d30eea5a5a304a829e263b9f0a2599b30fcdea55b8df49da5ceeee3",
+      "workspaceSHA256": "ef3dfdc4630ad00484b78b7205ecfc838c0a082d642951abc7ed574c60016cc4",
+      "mirrorSHA256": "ef3dfdc4630ad00484b78b7205ecfc838c0a082d642951abc7ed574c60016cc4"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Camaris/1_Alpha/1_Prime/Camaris_Qwen_Alpha_1_Prime_00010_.json",
+      "beforeSHA256": "8efe3b141abd446733b480dd14b2e6ee42ebe1da3fa5fb701b99c14cd3171d0d",
+      "workspaceSHA256": "4dab6b5c3ff16a14d70fe98cb52ed8adfbe1d0bcb4f486273b2ba771ab19460f",
+      "mirrorSHA256": "4dab6b5c3ff16a14d70fe98cb52ed8adfbe1d0bcb4f486273b2ba771ab19460f"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Camaris/1_Alpha/1_Prime/Camaris_Qwen_Alpha_1_Prime_00012_.json",
+      "beforeSHA256": "503eeca3af8826013bea92b556d5138b1c9d77b1ab207ac4efa40e87a647da0b",
+      "workspaceSHA256": "1fbb3d48d290e6179cf72b2b2cd40b4fa6caa15b6f2d4d196b892e44a571bd36",
+      "mirrorSHA256": "1fbb3d48d290e6179cf72b2b2cd40b4fa6caa15b6f2d4d196b892e44a571bd36"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Gavrielle/1_Alpha/1_Prime/Gavrielle_Qwen_Alpha_1_Prime_00002_.json",
+      "beforeSHA256": "4a2811a726a1dec31e78dfde30d561296f893a87cccdd068f10684662ae310d3",
+      "workspaceSHA256": "6a8af43c4fcd9c4b77327ea50d23b489d90a928021b54edfdbde790d4e77166a",
+      "mirrorSHA256": "6a8af43c4fcd9c4b77327ea50d23b489d90a928021b54edfdbde790d4e77166a"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Gavrielle/1_Alpha/1_Prime/Gavrielle_Qwen_Alpha_1_Prime_00011_.json",
+      "beforeSHA256": "3157f78a4c58c8ca84d1a940e5c63762fa41ed5db7f87c4ef2bc14b23666de13",
+      "workspaceSHA256": "0e97b4a93acad6a0645af160e7eed16a46771a581f7f0b19d9c8fde16f14dfed",
+      "mirrorSHA256": "0e97b4a93acad6a0645af160e7eed16a46771a581f7f0b19d9c8fde16f14dfed"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Gavrielle/1_Alpha/2_Bare/Gavrielle_Qwen_Alpha_2_Bare_Figure_00001_.json",
+      "beforeSHA256": "dd75549ff56288677060540a6aa05b87bf4980162ebc8de96438972a3e972efd",
+      "workspaceSHA256": "8a51fd9a72ccf0c101280019ef77e3a5eac7657f695d2965460ea4cc1d13139c",
+      "mirrorSHA256": "8a51fd9a72ccf0c101280019ef77e3a5eac7657f695d2965460ea4cc1d13139c"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Haniya/1_Alpha/1_Prime/Haniya_Qwen_Alpha_1_Prime_00009_.json",
+      "beforeSHA256": "1871eef43b68b29094d7995900bf91f8eef251ea66d0ff54d5ae7cd00a21f965",
+      "workspaceSHA256": "a3101072ac05b9e35b3b88e152f8e4ee21d56af82531457428caec1c8617442e",
+      "mirrorSHA256": "a3101072ac05b9e35b3b88e152f8e4ee21d56af82531457428caec1c8617442e"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Nyxene/1_Alpha/1_Prime/Nyxene_Qwen_Alpha_1_Prime_00002_.json",
+      "beforeSHA256": "3b7f6e5685aeb78c4737a2c2c0a60dd34aba33881271993feff43a4d3e232958",
+      "workspaceSHA256": "925ed12a41a00d2a237fbd7ea86cd18e1fe710a11cc529e536afa8dedb4216be",
+      "mirrorSHA256": "925ed12a41a00d2a237fbd7ea86cd18e1fe710a11cc529e536afa8dedb4216be"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Nyxene/1_Alpha/1_Prime/Nyxene_Qwen_Alpha_1_Prime_00005_.json",
+      "beforeSHA256": "bf4d10ffad32a220fd2dc09888adbead881ee095882462b771ffc21149217a28",
+      "workspaceSHA256": "ac60645ed06a0d7353aa2d83025b0244ac7fc5e15488e61724feddf78b643473",
+      "mirrorSHA256": "ac60645ed06a0d7353aa2d83025b0244ac7fc5e15488e61724feddf78b643473"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Nyxene/1_Alpha/1_Prime/Nyxene_Qwen_Alpha_1_Prime_00011_.json",
+      "beforeSHA256": "bc0b220a016fa30111cea811310e4aebac5cbdc9912b540229fa6eb591b5bdd8",
+      "workspaceSHA256": "fc17913ce9b442261084861fd0ff86a69ad5412af170b246a1d54b7b39a956ca",
+      "mirrorSHA256": "fc17913ce9b442261084861fd0ff86a69ad5412af170b246a1d54b7b39a956ca"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Nyxene/1_Alpha/1_Prime/Nyxene_Qwen_Alpha_1_Prime_00016_.json",
+      "beforeSHA256": "1f78a83d07d36d8b067c4a6b68f1ead385e8289a211ae0f417a7526d0c0afd91",
+      "workspaceSHA256": "5e35064c24df31817aad1a5399dedfdf04b9d4108b29effd51ac376f7173320d",
+      "mirrorSHA256": "5e35064c24df31817aad1a5399dedfdf04b9d4108b29effd51ac376f7173320d"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Ravaelle/1_Alpha/1_Prime/Ravaelle_Qwen_Alpha_1_Prime_00001_.json",
+      "beforeSHA256": "d9ad81474dc7a606159c647b0701119d6bd7c52b023d69cf1aa0c505c746f1b4",
+      "workspaceSHA256": "746a6ecc5d827003768f99c08d57c3784db5278dd97dac43a6877e1aaaad8fbf",
+      "mirrorSHA256": "746a6ecc5d827003768f99c08d57c3784db5278dd97dac43a6877e1aaaad8fbf"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Ravaelle/1_Alpha/1_Prime/Ravaelle_Qwen_Alpha_1_Prime_00008_.json",
+      "beforeSHA256": "e34a2c8153ad03523f26fb976821f5f22a179739646d9f3161d2ca037732ceee",
+      "workspaceSHA256": "923e7c034c28b9bd2d5480b8862bcd6776f1cec37e16dd34fbc4ccdcc930cca7",
+      "mirrorSHA256": "923e7c034c28b9bd2d5480b8862bcd6776f1cec37e16dd34fbc4ccdcc930cca7"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Ravaelle/1_Alpha/1_Prime/Ravaelle_Qwen_Alpha_1_Prime_00009_.json",
+      "beforeSHA256": "37876d462b498ee0792ec4566d5cd96e5cd7fa80895605e731b3d55968b4a954",
+      "workspaceSHA256": "30d716ebe63b44ae38ceb21763a3f5ea23d5865d69a2196c9e6b8b3a8a00ca9c",
+      "mirrorSHA256": "30d716ebe63b44ae38ceb21763a3f5ea23d5865d69a2196c9e6b8b3a8a00ca9c"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Remiah/1_Alpha/1_Prime/Remiah_Qwen_Alpha_1_Prime_00003_.json",
+      "beforeSHA256": "5f7a3c1f1f4532623150bcb6538fcf36c41271da0d58569c039d264de7cc0037",
+      "workspaceSHA256": "1d1e28635accaad47e2f5367852df9fcd08d9b74ba9e60522f4d6eeef00fdd4c",
+      "mirrorSHA256": "1d1e28635accaad47e2f5367852df9fcd08d9b74ba9e60522f4d6eeef00fdd4c"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Remiah/1_Alpha/1_Prime/Remiah_Qwen_Alpha_1_Prime_00006_.json",
+      "beforeSHA256": "837402314becefa80bfd19a2b480627f8340429bb56bc6ae027e650aa2a144d0",
+      "workspaceSHA256": "5af05cdc185d3161a735bbfa9124bfc2c46721763f05e5769d89e2e3e765c2a7",
+      "mirrorSHA256": "5af05cdc185d3161a735bbfa9124bfc2c46721763f05e5769d89e2e3e765c2a7"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Remiah/1_Alpha/1_Prime/Remiah_Qwen_Alpha_1_Prime_00010_.json",
+      "beforeSHA256": "7683db4cebf9226159d660d1e9107814e600c9cbb0c102f3d3182b482b95246f",
+      "workspaceSHA256": "001ac8a98bd439cfad2b8992f8a24505b20cb2f3de0fd0e0444a32892e06cd8a",
+      "mirrorSHA256": "001ac8a98bd439cfad2b8992f8a24505b20cb2f3de0fd0e0444a32892e06cd8a"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Remiah/1_Alpha/1_Prime/Remiah_Qwen_Alpha_1_Prime_00015_.json",
+      "beforeSHA256": "10390f3d9d8843da618d7515c33a77b18cb5c1ee2fe9c9eb6a590357cf62853b",
+      "workspaceSHA256": "cadecfbee64f71517f1288a997aac700da6817bf7b2d6245346c08007fdd537b",
+      "mirrorSHA256": "cadecfbee64f71517f1288a997aac700da6817bf7b2d6245346c08007fdd537b"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Sammara/1_Alpha/1_Prime/Sammara_Qwen_Alpha_1_Prime_00011_.json",
+      "beforeSHA256": "492fc0e19e62f836448e28fc9cf92c0155c5ab8d6855cefdd3ccdae7b37a8875",
+      "workspaceSHA256": "cd064bae80ac45c9408d9d63a48200af7d93ad2cf44d44a1df07ce6d5149387e",
+      "mirrorSHA256": "cd064bae80ac45c9408d9d63a48200af7d93ad2cf44d44a1df07ce6d5149387e"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Sandalyn/1_Alpha/1_Prime/Sandalyn_Qwen_Alpha_1_Prime_00002_.json",
+      "beforeSHA256": "a51959125b385fd53a69f0ad9d2fca7cab68fa405e512be85a77519f2c0f6b3f",
+      "workspaceSHA256": "5c8302e5c43392682697ce8193d102d51a6a0a440d0e84d44099004a4644b40a",
+      "mirrorSHA256": "5c8302e5c43392682697ce8193d102d51a6a0a440d0e84d44099004a4644b40a"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Sandalyn/1_Alpha/1_Prime/Sandalyn_Qwen_Alpha_1_Prime_00006_.json",
+      "beforeSHA256": "32e0125fe6d7df568305ff0c463d11502752c7e71de08df4164b8622cb7804e7",
+      "workspaceSHA256": "f213cd5ba1b0c5fb98e6633316ee7b551a24ca8bc4942d89ed3b71fffef51224",
+      "mirrorSHA256": "f213cd5ba1b0c5fb98e6633316ee7b551a24ca8bc4942d89ed3b71fffef51224"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Sandalyn/1_Alpha/1_Prime/Sandalyn_Qwen_Alpha_1_Prime_00010_.json",
+      "beforeSHA256": "9c47b05b3258ed948a35f2db062bcdb58af0948b7223fc137efb6c93b192dc23",
+      "workspaceSHA256": "c65feef8ca8cc04819365a47ab78066d61859e7891a20d065ff13d5864edc86a",
+      "mirrorSHA256": "c65feef8ca8cc04819365a47ab78066d61859e7891a20d065ff13d5864edc86a"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Sandalyn/1_Alpha/2_Bare/Sandalyn_Qwen_Alpha_2_Bare_Figure_00004_.json",
+      "beforeSHA256": "c08c6f6de3e759ef6fa4a262b2ed102bcf722236f3278396b4ea332aa8f5c5bc",
+      "workspaceSHA256": "f371aa02b4a3edfd7248abb77b02fd3207e7ca81516edee067d4ba7a5583201c",
+      "mirrorSHA256": "f371aa02b4a3edfd7248abb77b02fd3207e7ca81516edee067d4ba7a5583201c"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Candidates/female/Seraphine/1_Alpha/1_Prime/Seraphine_Qwen_Alpha_1_Prime_00003_.json",
+      "beforeSHA256": "22b3c9dc42a417f03c74ad412b3380cebe89eacb24a9f7cdc981a06086a19b34",
+      "workspaceSHA256": "12e7e4d88e5730905bea94fcccb2e9e4d5ad29737478a2ab1bf4f471ea8e4981",
+      "mirrorSHA256": "12e7e4d88e5730905bea94fcccb2e9e4d5ad29737478a2ab1bf4f471ea8e4981"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Snaps/Angelica_Qwen_Alpha_2_Bare_Crop_00038_.json",
+      "beforeSHA256": "90f11abb7b6d96c955094a8257dbc6c5759987de19fc5595aac185ffce37a349",
+      "workspaceSHA256": "0e273210daa5cc79cef945dec4f35b8a0569fc2705ac0dfb3a3b1d550161daa2",
+      "mirrorSHA256": "0e273210daa5cc79cef945dec4f35b8a0569fc2705ac0dfb3a3b1d550161daa2"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Snaps/Angelica_Qwen_Alpha_2_Bare_Crop_00202_.json",
+      "beforeSHA256": "2ff9a652f2ff14420bbc4be25a1d0c79142079544a81bed02a3aefcb18c48677",
+      "workspaceSHA256": "0ac2a1bfc5da1404e37fa2a2d7e237a09c0ef52ed57e6135eac65013bc3a3faf",
+      "mirrorSHA256": "0ac2a1bfc5da1404e37fa2a2d7e237a09c0ef52ed57e6135eac65013bc3a3faf"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Snaps/Angelica_Qwen_Alpha_2_Bare_Figure_00012_.json",
+      "beforeSHA256": "0cefcea8c0162f2c5a431c7ce027e7410bde8cf2a78f411723d971e241e96ec8",
+      "workspaceSHA256": "c83617ee40f1b719b29d50aaf899001554cc603da460b550efcf75b808edeff7",
+      "mirrorSHA256": "c83617ee40f1b719b29d50aaf899001554cc603da460b550efcf75b808edeff7"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Snaps/Angelica_Qwen_Alpha_2_Bare_Figure_00016_.json",
+      "beforeSHA256": "9c8fd9777b397e3c1c4f690d8f04658a0ea89179eff77892be4d1c31b285fa49",
+      "workspaceSHA256": "2f9efc929dca9a00a6724bb368881e307149639bea74193ebc44eff99a267295",
+      "mirrorSHA256": "2f9efc929dca9a00a6724bb368881e307149639bea74193ebc44eff99a267295"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Snaps/Angelica_Qwen_Alpha_2_Bare_Figure_00021_.json",
+      "beforeSHA256": "f462cc63d393dcb036d540eb7ae318b2600728067eb1b87aee880a2fd362834d",
+      "workspaceSHA256": "74f9cc5925c7bc4ee5f322aecde1ec84093364a15c5ff76f63ec05af68803113",
+      "mirrorSHA256": "74f9cc5925c7bc4ee5f322aecde1ec84093364a15c5ff76f63ec05af68803113"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Snaps/Angelica_Qwen_Alpha_2_Bare_Figure_00024_.json",
+      "beforeSHA256": "c2393c6e04d7b8a7db6c3a755865c04c9487fb60d47736d7e88bf549f06daf07",
+      "workspaceSHA256": "56ee8f8f959d221d34b86d49a77f5721ef05a6635aa6f0af8ee8515eb48a9017",
+      "mirrorSHA256": "56ee8f8f959d221d34b86d49a77f5721ef05a6635aa6f0af8ee8515eb48a9017"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Snaps/Angelica_Qwen_Alpha_2_Bare_Figure_00031_.json",
+      "beforeSHA256": "3f4921826a861b03008131d4e87109fa0900bcce328a5d646250f1b87a95e441",
+      "workspaceSHA256": "c0b3308102c0f92dff79f7b53e89433794bb876dc1e8dd0a524471a3d810bdfe",
+      "mirrorSHA256": "c0b3308102c0f92dff79f7b53e89433794bb876dc1e8dd0a524471a3d810bdfe"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Snaps/Angelica_Qwen_Alpha_2_Bare_Figure_00032_.json",
+      "beforeSHA256": "27aba9753e796ddfd8551b3df0736289ccd18655d7e936a4b1a4b0677ca9dff4",
+      "workspaceSHA256": "69731c3ba6ea6ac9c3f1b70c51a0be31d20059e34a35998a47c46d28ab975af0",
+      "mirrorSHA256": "69731c3ba6ea6ac9c3f1b70c51a0be31d20059e34a35998a47c46d28ab975af0"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Snaps/Angelica_Qwen_Alpha_2_Bare_Figure_00033_.json",
+      "beforeSHA256": "714f0a49ba14ce039ce8f5ea04417fdada24b8e85919160829803c56d91be399",
+      "workspaceSHA256": "c053134006f7aeb569cd2661c686572d128829968b9aeff597c4c8889fc59953",
+      "mirrorSHA256": "c053134006f7aeb569cd2661c686572d128829968b9aeff597c4c8889fc59953"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Snaps/Angelica_Qwen_Alpha_2_Bare_Figure_00035_.json",
+      "beforeSHA256": "f9a6bb1ab9820d58cb4e3a0126c7001e1d1d845bbe9854d029c80f7e6e2e388e",
+      "workspaceSHA256": "95c5eb7d1e27da51798bb50df5b34163ef07f5ebcbf4872b39ca27bc16d2e35d",
+      "mirrorSHA256": "95c5eb7d1e27da51798bb50df5b34163ef07f5ebcbf4872b39ca27bc16d2e35d"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Snaps/Angelica_Qwen_Alpha_2_Bare_Naked_00093_.json",
+      "beforeSHA256": "bd88ea5292b80548881a7ac191126134847cb1a38e1943604d93f2405803f222",
+      "workspaceSHA256": "cb4618b5681a942c11447c9182c53fccb3857f74b1f2f947f8d888445275f34d",
+      "mirrorSHA256": "cb4618b5681a942c11447c9182c53fccb3857f74b1f2f947f8d888445275f34d"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Snaps/Angelica_Qwen_Edit_0c_Cleanup_00006_.json",
+      "beforeSHA256": "9571ee07f2c9cc596acd9216f533387ad2f92b213e0c512fea172ad64090d21b",
+      "workspaceSHA256": "50d5c2160453b2c988218be5d501bcc3249c506b9e4a04b660c757d5942c9813",
+      "mirrorSHA256": "50d5c2160453b2c988218be5d501bcc3249c506b9e4a04b660c757d5942c9813"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Snaps/Angelica_Qwen_Edit_0e_Enhance_00010_.json",
+      "beforeSHA256": "d97c16a660bf2ef4befd76d23c7e7dd3e2cb9b4d1f0a7632d70add3165e22cf1",
+      "workspaceSHA256": "a5f824b8991fe75e75d130880f75c42ca3a626af7d20847cd2ef1a69914e9099",
+      "mirrorSHA256": "a5f824b8991fe75e75d130880f75c42ca3a626af7d20847cd2ef1a69914e9099"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Snaps/Angelica_Qwen_Edit_0e_Enhance_Bare_00034_.json",
+      "beforeSHA256": "d81a17edba98aa26beb25ccb1db850964aab6630b6ba92f37502b72a63a755cc",
+      "workspaceSHA256": "f2f174acb8a93d95cba401f19071d02f96cc23c64c3ae457bf170a94da45aa67",
+      "mirrorSHA256": "f2f174acb8a93d95cba401f19071d02f96cc23c64c3ae457bf170a94da45aa67"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Snaps/Angelica_Qwen_Edit_0e_Enhance_Bare_00038_.json",
+      "beforeSHA256": "bc5f07d55fcc60cd40efe5ad482bbfa2692a724d3fcbf38da92c9004afb0bc84",
+      "workspaceSHA256": "95d0aba4bcab77ad52f616195734637970cf43255a5fa3c87fcbe45969d96666",
+      "mirrorSHA256": "95d0aba4bcab77ad52f616195734637970cf43255a5fa3c87fcbe45969d96666"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_Snaps/Angelica_Qwen_Edit_0e_Enhance_Bare_00039_.json",
+      "beforeSHA256": "9627cd6550099c759066bc17096ddf99025edba48e4f2ce0e7aacdc7475e2c98",
+      "workspaceSHA256": "88e4b8919d2d60cf6b26631534973a305727d1bfd24b210925d512d28ca24302",
+      "mirrorSHA256": "88e4b8919d2d60cf6b26631534973a305727d1bfd24b210925d512d28ca24302"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/0_Edit/0b_Background/Angelica_Qwen_Edit_0b_Background.json",
+      "beforeSHA256": "a11685f6f885f338efeaa01ea3013cc696b15461b51fa13edd13d082cab6e268",
+      "workspaceSHA256": "0f8dd1c1630dde7297e2fa7d100e4f3ecdb45c112ee7eaa2e64c0bf8cd0dc6f7",
+      "mirrorSHA256": "0f8dd1c1630dde7297e2fa7d100e4f3ecdb45c112ee7eaa2e64c0bf8cd0dc6f7"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/0_Edit/0b_Background/Angelica_Qwen_Edit_0b_Background_Bare.json",
+      "beforeSHA256": "76e4a2baac22039ae666a452cc200f9bbecd40cc829ec413bebd7353a0de989c",
+      "workspaceSHA256": "0d6afb6f238626173826e6cc382ae0c7c95d200f9bbdb3342ca2644b67d496ad",
+      "mirrorSHA256": "0d6afb6f238626173826e6cc382ae0c7c95d200f9bbdb3342ca2644b67d496ad"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/0_Edit/0b_Background/Angelica_Qwen_Edit_0b_Background_Basic.json",
+      "beforeSHA256": "fb3f683460b871fbae711fd0148b2eafb565e29b6147d00e7fe20b73648d3b55",
+      "workspaceSHA256": "13798536b428d97e7a55d61a6b5fae19b12b997d4d480f3d3c48adaff8e4c08c",
+      "mirrorSHA256": "13798536b428d97e7a55d61a6b5fae19b12b997d4d480f3d3c48adaff8e4c08c"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/0_Edit/0b_Background/Angelica_Qwen_Edit_0b_Background_Bust.json",
+      "beforeSHA256": "c3ed050a1247ec3361862b198f4abe4666747c12935728e5792128291de39ca4",
+      "workspaceSHA256": "dbb7316bc0c5b09e0401a0562a43a73c29bc3332a8b7ba4df25544cda3667661",
+      "mirrorSHA256": "dbb7316bc0c5b09e0401a0562a43a73c29bc3332a8b7ba4df25544cda3667661"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/0_Edit/0b_Background/Angelica_Qwen_Edit_0b_Background_Enhance.json",
+      "beforeSHA256": "e5112e4b753ce2861c500ad619d7a163ecf0e5a9fcb6eb7abf38ed84a01df553",
+      "workspaceSHA256": "fe9bac55cf88a0140f88027316bdfb2562667dc69927a61bbf4667a2e7c93fdf",
+      "mirrorSHA256": "fe9bac55cf88a0140f88027316bdfb2562667dc69927a61bbf4667a2e7c93fdf"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/0_Edit/0b_Background/Angelica_Qwen_Edit_0b_Background_Plus.json",
+      "beforeSHA256": "d52d08fe9661fd130c01ea1c21a744ed20616deb9871265cc77e34aaba8cc783",
+      "workspaceSHA256": "f4c917aab7ee0b5e70c66a10d8da44e14023e6eecd8f2f2624d9f11d1ea864b0",
+      "mirrorSHA256": "f4c917aab7ee0b5e70c66a10d8da44e14023e6eecd8f2f2624d9f11d1ea864b0"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/0_Edit/0c_Cleanup/Angelica_Qwen_Edit_0c_Cleanup.json",
+      "beforeSHA256": "dc6692e3c723031a96d010461df7beff976b9cc4378719d0e72fc311f273b483",
+      "workspaceSHA256": "e7e2751313e459341a8238b385c7676ca19bf0d1a3a994e06f03e36c4aea20ef",
+      "mirrorSHA256": "e7e2751313e459341a8238b385c7676ca19bf0d1a3a994e06f03e36c4aea20ef"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/0_Edit/0c_Cleanup/Angelica_Qwen_Edit_0c_Cleanup_Bare.json",
+      "beforeSHA256": "0dbd6e92473008217e105ae74f2828783ee68ebe076176be495a11cc37e9055e",
+      "workspaceSHA256": "2b4b9c9abed04a0b9aba9e74f16b48768b0ef88a360411e56631c5b407713716",
+      "mirrorSHA256": "2b4b9c9abed04a0b9aba9e74f16b48768b0ef88a360411e56631c5b407713716"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/0_Edit/0c_Cleanup/Angelica_Qwen_Edit_0c_Cleanup_Basic.json",
+      "beforeSHA256": "5640fa6523e5b512e77e89e4ba4c36e92932bcac7bc495e7bddc2fb2fbc39df9",
+      "workspaceSHA256": "e1610204892a5540fa0238dabf4c742eee703892695dba9cc254e3764cd52eca",
+      "mirrorSHA256": "e1610204892a5540fa0238dabf4c742eee703892695dba9cc254e3764cd52eca"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/0_Edit/0c_Cleanup/Angelica_Qwen_Edit_0c_Cleanup_Basic_Enhance.json",
+      "beforeSHA256": "5cd3757af8d976ab7a55b0f201614560102148a5393755a5d28118a08f7bd86c",
+      "workspaceSHA256": "d54760fbe3dab8c1724694efd97db7269aa27726754beb46d03af9a06eebd77e",
+      "mirrorSHA256": "d54760fbe3dab8c1724694efd97db7269aa27726754beb46d03af9a06eebd77e"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/0_Edit/0c_Cleanup/Angelica_Qwen_Edit_0c_Cleanup_Enhance.json",
+      "beforeSHA256": "697f674f39faf69dbb7237fe5499d2f98389bb86af3c724f967c07752d92b33a",
+      "workspaceSHA256": "6c6705017b1d07c3b909afe686e3e909b0ad93f67b78044e89b71059093c6c84",
+      "mirrorSHA256": "6c6705017b1d07c3b909afe686e3e909b0ad93f67b78044e89b71059093c6c84"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/0_Edit/0d_Deluxe/Angelica_Qwen_Edit_0d_Deluxe_Bare.json",
+      "beforeSHA256": "b4733f8c0ec98ce7b82f59f2f40f3ad57180ca4611cc2e578b00d916c37f4dda",
+      "workspaceSHA256": "cc2fee108137b7ccea96ec68ff62418f96c9b79d2e51df26fdb1cbf8c1079eaa",
+      "mirrorSHA256": "cc2fee108137b7ccea96ec68ff62418f96c9b79d2e51df26fdb1cbf8c1079eaa"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/0_Edit/0d_Deluxe/Angelica_Qwen_Edit_0d_Deluxe_Bare_Back.json",
+      "beforeSHA256": "a77ff472dade2aba5ee9d130d2bfe2ada60a2cc1f83968530c1bcc1e5b79a8a9",
+      "workspaceSHA256": "bf96e02bbe193a4425a33583ebdfb49136dbca1463720970f2d49cddd288046d",
+      "mirrorSHA256": "bf96e02bbe193a4425a33583ebdfb49136dbca1463720970f2d49cddd288046d"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/0_Edit/0d_Deluxe/Angelica_Qwen_Edit_0d_Deluxe_Bare_Back_Extra.json",
+      "beforeSHA256": "efb877f514714d8ea6f600f753e1ecf7551b6f34c73cbb392bffeb6f664111b8",
+      "workspaceSHA256": "3a3c9fb15786bddfcf5becfd635c9f2f5b835edbe58e774be05e979929ffac9d",
+      "mirrorSHA256": "3a3c9fb15786bddfcf5becfd635c9f2f5b835edbe58e774be05e979929ffac9d"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/0_Edit/0d_Deluxe/Angelica_Qwen_Edit_0d_Deluxe_Bare_Back_Simple.json",
+      "beforeSHA256": "18e2f6da92be2928e3530bc4c5c548f69fa7bfc19b5c582b89baccccf871ef9b",
+      "workspaceSHA256": "dde9ce6e61b333273070b88dc50df560a59609b3236682605649b894be6e5006",
+      "mirrorSHA256": "dde9ce6e61b333273070b88dc50df560a59609b3236682605649b894be6e5006"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/0_Edit/0d_Deluxe/Angelica_Qwen_Edit_0d_Deluxe_Bare_Back_Single.json",
+      "beforeSHA256": "6fef479e412800db78f0dd4aa6f36481bb57ecf31a3a91a35860eedc6c61e0dd",
+      "workspaceSHA256": "61c1eef96ea881e4c799c986e29ec064d86c2d6e0757785aa2fa46fc5586d6d9",
+      "mirrorSHA256": "61c1eef96ea881e4c799c986e29ec064d86c2d6e0757785aa2fa46fc5586d6d9"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/0_Edit/0d_Deluxe/Angelica_Qwen_Edit_0d_Deluxe_Bare_Back_Testing.json",
+      "beforeSHA256": "eb798fbe09e7f00636925acce40801287257a8764fd07542c53fb7b4f3a31704",
+      "workspaceSHA256": "71090cf4c25074aaca3ce599d35f321c5d40af6e1be2833198ee4008dfb4049f",
+      "mirrorSHA256": "71090cf4c25074aaca3ce599d35f321c5d40af6e1be2833198ee4008dfb4049f"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/0_Edit/0d_Deluxe/Angelica_Qwen_Edit_0d_Deluxe_Bare_Lying.json",
+      "beforeSHA256": "93889bde9e101a7b4261b8e838e9ff09db06d032436e4346d6ae656194d3207c",
+      "workspaceSHA256": "a01bfacd1e0c28b1ceefa49103806f96e2b19746c58223711b82f933624e20d0",
+      "mirrorSHA256": "a01bfacd1e0c28b1ceefa49103806f96e2b19746c58223711b82f933624e20d0"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/0_Edit/0d_Deluxe/Angelica_Qwen_Edit_0d_Deluxe_Bare_Relaxing.json",
+      "beforeSHA256": "2cc0baf563bc543b642defc8792158ed85e6425bb35871bf02c8de8e7a5cb57c",
+      "workspaceSHA256": "aab836404fc5b70bb9c1b2380000024df72dd8fec8dbe815f453d21d7b81b2a2",
+      "mirrorSHA256": "aab836404fc5b70bb9c1b2380000024df72dd8fec8dbe815f453d21d7b81b2a2"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/0_Edit/0d_Deluxe/Angelica_Qwen_Edit_0d_Deluxe_Bare_Resting.json",
+      "beforeSHA256": "f173d21f20c0a8b59ec18a76647cabffbbdec91bd24ac88d37675fb1d06172c0",
+      "workspaceSHA256": "eee4541d6cab997788aaf6bf0b2451081638ca81a76f143f55f44769e95c6128",
+      "mirrorSHA256": "eee4541d6cab997788aaf6bf0b2451081638ca81a76f143f55f44769e95c6128"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/0_Edit/0d_Deluxe/Angelica_Qwen_Edit_0d_Deluxe_Bare_Sitting.json",
+      "beforeSHA256": "0d682520d6dd7bcc050ee59feb0efaa2a73713d2dd9c74003b73a95ceccf39e8",
+      "workspaceSHA256": "cda02fee6731e30762d8ec75e1a1c71e1b2770bf7998545389913e3d283ca8c5",
+      "mirrorSHA256": "cda02fee6731e30762d8ec75e1a1c71e1b2770bf7998545389913e3d283ca8c5"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/0_Edit/0e_Enhance/Angelica_Qwen_Edit_0e_Enhance.json",
+      "beforeSHA256": "9e85eeea8612d7194734ac769af4306e92db898bf04bd4338a290d69f88de903",
+      "workspaceSHA256": "86d4eaf80f76837c39bbdc57b2b34b137cd64a9a817bd1f5d78609e8f64e9d85",
+      "mirrorSHA256": "86d4eaf80f76837c39bbdc57b2b34b137cd64a9a817bd1f5d78609e8f64e9d85"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/0_Edit/0e_Enhance/Angelica_Qwen_Edit_0e_Enhance_Bare.json",
+      "beforeSHA256": "1d753fef02bf2a476f8f8f126699ff0521a45cc9c3eee203d61d4ebd9b620a20",
+      "workspaceSHA256": "d137b84aa12136f114efb7f08cb9707a1c1ee3663ee3c4b93c16640bb6d8f9bc",
+      "mirrorSHA256": "d137b84aa12136f114efb7f08cb9707a1c1ee3663ee3c4b93c16640bb6d8f9bc"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/0_Edit/0e_Enhance/Angelica_Qwen_Edit_0e_Enhance_Pose.json",
+      "beforeSHA256": "a38566629859c7587a1a61fd0acc201ef575ba0643bdfabf1eebdd0aea185323",
+      "workspaceSHA256": "904ad13e593deda48e8a03dce9d1ade411085d562f9a736790e4180072230b64",
+      "mirrorSHA256": "904ad13e593deda48e8a03dce9d1ade411085d562f9a736790e4180072230b64"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/0_Edit/0f_Full/Angelica_Qwen_Edit_0f_Full.json",
+      "beforeSHA256": "e8aac25400ea103474d9df69778e95a49edae8fd12393e51c2409c3e2ad3daf8",
+      "workspaceSHA256": "d380a53f8c90e16ae0508f81f10c2f6d16e7c231c69416780435a7a11f597c02",
+      "mirrorSHA256": "d380a53f8c90e16ae0508f81f10c2f6d16e7c231c69416780435a7a11f597c02"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/0_Edit/0f_Full/Angelica_Qwen_Edit_0f_Full_Bare.json",
+      "beforeSHA256": "2400795562a0f670f926424c6a77bb220e01dd75440807d225d6eb11a1010de8",
+      "workspaceSHA256": "36ce1384d51ade597b5188476375c6693b486125633debecf1f7729eb632e113",
+      "mirrorSHA256": "36ce1384d51ade597b5188476375c6693b486125633debecf1f7729eb632e113"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/0_Edit/0f_Full/Angelica_Qwen_Edit_0f_Full_Bare_Pose.json",
+      "beforeSHA256": "97161f5440a0836dbe2b9eb7c57a7873791fd92948994241d132f5085fe4f234",
+      "workspaceSHA256": "b59019cf6fa3ffae14a789862c9201016ef6b3d258520d0cfb1e533e1d17edb7",
+      "mirrorSHA256": "b59019cf6fa3ffae14a789862c9201016ef6b3d258520d0cfb1e533e1d17edb7"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/1_Alpha/1_Prime/Angelica_Qwen_Alpha_1_Prime.json",
+      "beforeSHA256": "74297c75db7956c0b961630509cee39f299ee03765301271609910c0de88de6b",
+      "workspaceSHA256": "4d90c6b1873b82f1791224f549d178b99c5081ced159972a71d5043da8b2ea7f",
+      "mirrorSHA256": "4d90c6b1873b82f1791224f549d178b99c5081ced159972a71d5043da8b2ea7f"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/1_Alpha/1_Prime/Angelica_Qwen_Alpha_1_Prime_Outfit.json",
+      "beforeSHA256": "9d9b2b28c52091aac5cedf6b965268ff6054265fe8f0dde8315f1c77bfa1e9ee",
+      "workspaceSHA256": "f3046f22971b6c99cbf9d9f92d5444056730296df6cc7c77eefdea61f8e403cb",
+      "mirrorSHA256": "f3046f22971b6c99cbf9d9f92d5444056730296df6cc7c77eefdea61f8e403cb"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/1_Alpha/1_Prime/Angelica_Qwen_Alpha_1_Prime_Outfit_34.json",
+      "beforeSHA256": "c32d2ee277674b67b7993fbb0243b13bc5164ce35c0d07109b7672de8db6af80",
+      "workspaceSHA256": "cb2f800bd3da75cc92ef9448d5499d22fcad5c4ed681061351b9f7488d9690b1",
+      "mirrorSHA256": "cb2f800bd3da75cc92ef9448d5499d22fcad5c4ed681061351b9f7488d9690b1"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/1_Alpha/1_Prime/Angelica_Qwen_Alpha_1_Prime_Outfit_Celestial.json",
+      "beforeSHA256": "d195f3802198bcc61f4e7716a4ae3803d341908661a6881257e57f89bccabba0",
+      "workspaceSHA256": "10684a22545b56c9bf07efa6e4a72e51172a26b4fc4bf414638c332c63934689",
+      "mirrorSHA256": "10684a22545b56c9bf07efa6e4a72e51172a26b4fc4bf414638c332c63934689"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/1_Alpha/1_Prime/Angelica_Qwen_Alpha_1_Prime_Outfit_Celestial_Skin.json",
+      "beforeSHA256": "5f71e10bf1a0305ed4cbc987fad1c8f00ff5f0c4694118ccdd39c1ff66b1461d",
+      "workspaceSHA256": "1eff5379e8a31685c25782a8a900deb8022ac6b8d4bb69650fd80c7c85fc0737",
+      "mirrorSHA256": "1eff5379e8a31685c25782a8a900deb8022ac6b8d4bb69650fd80c7c85fc0737"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/1_Alpha/1_Prime/Angelica_Qwen_Alpha_1_Prime_Outfit_Gown.json",
+      "beforeSHA256": "79296ef05cc761d86780e063d20f1a3eecf2d8e12a809e214ea87a6e00789892",
+      "workspaceSHA256": "35f9baed38ef91ab05396c5f41c99ad36351d8d962562f503b41e9600f61d3c5",
+      "mirrorSHA256": "35f9baed38ef91ab05396c5f41c99ad36351d8d962562f503b41e9600f61d3c5"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/1_Alpha/1_Prime/Angelica_Qwen_Alpha_1_Prime_Outfit_Halter.json",
+      "beforeSHA256": "b509bdbd5aa71e02fee858eeec054c5328836dfbabf4eb2da2c56d0fcea2452a",
+      "workspaceSHA256": "da99249b1abfe162d4ce53276e5a8e7072f293e19b0bd6d648b5929a41a2515d",
+      "mirrorSHA256": "da99249b1abfe162d4ce53276e5a8e7072f293e19b0bd6d648b5929a41a2515d"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/1_Alpha/1_Prime/Angelica_Qwen_Alpha_1_Prime_Outfit_Pushup.json",
+      "beforeSHA256": "c3998392e98bdc21248ca8fa035868f75bfba23552269cabee6f97d27846a844",
+      "workspaceSHA256": "8092f0a5a48ed0152557bd36175ecb0f6b4715350555d7dadd5f1f6adaa1e688",
+      "mirrorSHA256": "8092f0a5a48ed0152557bd36175ecb0f6b4715350555d7dadd5f1f6adaa1e688"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/1_Alpha/1_Prime/Angelica_Qwen_Alpha_1_Prime_Outfit_Silk.json",
+      "beforeSHA256": "7b06c225d732cc3c6a1b8018516a769d6dbc17488f69a3424ac6ce1ae7aadc9a",
+      "workspaceSHA256": "e4a1eed01a7b32c8ed5c762af48b5741fbd6288939b955308e26f18521857b22",
+      "mirrorSHA256": "e4a1eed01a7b32c8ed5c762af48b5741fbd6288939b955308e26f18521857b22"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/1_Alpha/2_Bare/Angelica_Qwen_Alpha_2_Bare.json",
+      "beforeSHA256": "5bfa2c16eceb08640460e08c25bdd1560e160fdf4724d0ac461cf62f517e2d49",
+      "workspaceSHA256": "d2c4dd656842f083cf68575038307190c3e323fed4b6b7763ecc17e25cf23ac6",
+      "mirrorSHA256": "d2c4dd656842f083cf68575038307190c3e323fed4b6b7763ecc17e25cf23ac6"
+    },
+    {
+      "workspace": "Angel Primes",
+      "path": "zz_shots/Angelica/1_Alpha/2_Bare/Angelica_Qwen_Alpha_2_Bare_Figure.json",
+      "beforeSHA256": "b97c35d54a26f03e7a4978da83bca28c580313d3fe4ff68d8c8df94974866840",
+      "workspaceSHA256": "5cd74f1e5f92f4e21eeb0f09521cfd76c31d4ba95235a53f5ab1aa017770fc7e",
+      "mirrorSHA256": "5cd74f1e5f92f4e21eeb0f09521cfd76c31d4ba95235a53f5ab1aa017770fc7e"
+    },
+    {
+      "workspace": "Sovereign Females",
+      "path": "zz_Curated/Female/zz_Curated_Female_Qwen_Alpha_1_Prime_XPose.json",
+      "beforeSHA256": "f89e2995e0fc97563ff0e3bca60be394d6e4d2c6205d16a9911096bbfa74fc51",
+      "workspaceSHA256": "70080f242524458a1ccf9656e761f375f0b568204fd97df4677f5f01fa7ff2f6",
+      "mirrorSHA256": "70080f242524458a1ccf9656e761f375f0b568204fd97df4677f5f01fa7ff2f6"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/Drakness_Qwen_Armor_Bikini_00001.json",
+      "beforeSHA256": "7580f13041fc3da263871895cad86fe9df0d72092cc95d9ba1c929607c4013db",
+      "workspaceSHA256": "1b36dffd249fa0abb1da65f19eefb479427ca127ed750b1209bf726ef2922bc4",
+      "mirrorSHA256": "1b36dffd249fa0abb1da65f19eefb479427ca127ed750b1209bf726ef2922bc4"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Armor_Bikini.json",
+      "beforeSHA256": "f8efa87fd56a2e51a95803f3d489432c3323386495233605f13743867ee71297",
+      "workspaceSHA256": "1797f11f9d652a504104e2a8efbfec36b35c5828b9af5f9add4d7adf5a2393e2",
+      "mirrorSHA256": "1797f11f9d652a504104e2a8efbfec36b35c5828b9af5f9add4d7adf5a2393e2"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Armor_Bone.json",
+      "beforeSHA256": "49cb1d2632c417b00c4bcfd47e0fd3675208c30440dbba9f9a4f6e79f8799bb2",
+      "workspaceSHA256": "f040c6ac02d8f812f6585cbb1f8dec5da8af098e875d0b3d5bf118f67551cc6a",
+      "mirrorSHA256": "f040c6ac02d8f812f6585cbb1f8dec5da8af098e875d0b3d5bf118f67551cc6a"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Armor_Bone_Stance.json",
+      "beforeSHA256": "192769e7c495cf617c97c53b00e2521c0ab9598355b778f3d1cc31a4d4a10e36",
+      "workspaceSHA256": "e76a094c74f2db4dbe637ce27b9497515d3889cc6b78213c41f666cad67455f0",
+      "mirrorSHA256": "e76a094c74f2db4dbe637ce27b9497515d3889cc6b78213c41f666cad67455f0"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Armor_Elegant.json",
+      "beforeSHA256": "5d4e4b6d5d05dd3310b37060ade391dd1687685641a5d3e92227b4d6e2928b92",
+      "workspaceSHA256": "a51775251095bbd05aa5dff1177c913cb72ecdac5039e8fadf05c9a0e2740643",
+      "mirrorSHA256": "a51775251095bbd05aa5dff1177c913cb72ecdac5039e8fadf05c9a0e2740643"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Armor_Elegant_Pony.json",
+      "beforeSHA256": "1293da46dbdbcf21e3ebe40a756d7fb66096bc8cd79e8ae85be07c328c9903ea",
+      "workspaceSHA256": "6f4f53f800ab8ed3573d99657528611ad66870ef6998f6d3d7fc764e2bab56f9",
+      "mirrorSHA256": "6f4f53f800ab8ed3573d99657528611ad66870ef6998f6d3d7fc764e2bab56f9"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Armor_Iridescent_Legacy.json",
+      "beforeSHA256": "e727491984c6d7caea37727b512b96a02b8399a5de6281851aebfb2c5afe34fc",
+      "workspaceSHA256": "cc076b6005f9c0af4031491b473a18799a21d0c2e1b25c942ae7c5464a955786",
+      "mirrorSHA256": "cc076b6005f9c0af4031491b473a18799a21d0c2e1b25c942ae7c5464a955786"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Armor_Raven_Legacy.json",
+      "beforeSHA256": "e08671a4860be8ca66b0f2d8b06adfb371d4901cf8b661f663df720af52bfcfc",
+      "workspaceSHA256": "f934cb87c876265aa354d8b51dd46992f9decd54064158a8cb306fb3ca33e641",
+      "mirrorSHA256": "f934cb87c876265aa354d8b51dd46992f9decd54064158a8cb306fb3ca33e641"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Armor_Raven_Stance.json",
+      "beforeSHA256": "1dd57c5d1d5011b3cf1ecf80b52aa82c47d2086bb6aa59011bf74dfc383b62bf",
+      "workspaceSHA256": "7487b61ba9e64eeab91b022b93b969fcf8b27aecfcda430d896b5cd0993b1bf6",
+      "mirrorSHA256": "7487b61ba9e64eeab91b022b93b969fcf8b27aecfcda430d896b5cd0993b1bf6"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Clothing_Dress.json",
+      "beforeSHA256": "581bb1bc4ee198f456175a1d75efde2be6ce0f3e4485c03a2cfbc7ad42c44517",
+      "workspaceSHA256": "a9740da2aaf4a2ed64f3ead9cf0fc62ab7805ce301ae3723cbcbcb7d25ae1305",
+      "mirrorSHA256": "a9740da2aaf4a2ed64f3ead9cf0fc62ab7805ce301ae3723cbcbcb7d25ae1305"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Clothing_Gown_Legacy.json",
+      "beforeSHA256": "fa2a8afb1bfa9d8a6ef7cdd800acfbc0ff4df4b2ab9475aef76ba6cb81f31882",
+      "workspaceSHA256": "5d57f2a2213a98e570aa1a0e103e615744b545974fd72d4da19b5b78b2fa1c9a",
+      "mirrorSHA256": "5d57f2a2213a98e570aa1a0e103e615744b545974fd72d4da19b5b78b2fa1c9a"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Clothing_Gown_Pose.json",
+      "beforeSHA256": "6bf263df22e26a8f8bd3857a5cabc64c0b0e5bf2a15108b7081c56c6b46481f7",
+      "workspaceSHA256": "9faf8384428ba5140c3fc0845a4c910e26b205b4fc433f54ffc011ae35840750",
+      "mirrorSHA256": "9faf8384428ba5140c3fc0845a4c910e26b205b4fc433f54ffc011ae35840750"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Hair_Flowing.json",
+      "beforeSHA256": "b8503b067bfed528c98b33215451b17e3548149e4841a276a7e9200f27a919cf",
+      "workspaceSHA256": "6186d7f4730b75f4e47cb9bd5621c8469b3325e6da0d5a771f46003068383ed1",
+      "mirrorSHA256": "6186d7f4730b75f4e47cb9bd5621c8469b3325e6da0d5a771f46003068383ed1"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Hair_Left.json",
+      "beforeSHA256": "3cea5694e15ccd3b09b9d6c48bc580a3ecdc34f9366c371a313d6a901d7a729b",
+      "workspaceSHA256": "3cbc8a9a2a4cc865e4d65519019bd92a945ad85bcf84491b50d3c796301e4b7d",
+      "mirrorSHA256": "3cbc8a9a2a4cc865e4d65519019bd92a945ad85bcf84491b50d3c796301e4b7d"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Hair_Natural.json",
+      "beforeSHA256": "7fb4d49efe9850fd21dd36ee76ad2431a6b255ab3940aeb670c250275f2bc3da",
+      "workspaceSHA256": "45c7aa5e02afa36bba5f0388865a003cd5406d2ca767a264ebb7ac3dfa394527",
+      "mirrorSHA256": "45c7aa5e02afa36bba5f0388865a003cd5406d2ca767a264ebb7ac3dfa394527"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Hair_Pony.json",
+      "beforeSHA256": "ec0c7126bdfb41ba004925f9577bd38e8a0b37d94dbc1c19c8afc2bf9916ef0c",
+      "workspaceSHA256": "6a48336fa43c38ec56266d0df9567a2f3b7ff151cba437424cad6da6239836c1",
+      "mirrorSHA256": "6a48336fa43c38ec56266d0df9567a2f3b7ff151cba437424cad6da6239836c1"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Hair_Right.json",
+      "beforeSHA256": "f08ff9d4dffc7961d3196e42e94aec427666c4bc2f7fc495c897e0f1a2d42d54",
+      "workspaceSHA256": "94b9ee426bd893a3eb48466dac65ed20eb8d2f132f541c736017f0a2a30c5b78",
+      "mirrorSHA256": "94b9ee426bd893a3eb48466dac65ed20eb8d2f132f541c736017f0a2a30c5b78"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Hair_Straight.json",
+      "beforeSHA256": "f2555ab56dfd795e8bc92e1663a63cd401e717cedaef1b8f16fe60d930d2563e",
+      "workspaceSHA256": "349c310f27b279c735fabf79629155af2f523950a9a2f2fcfb10a0ce698dfb25",
+      "mirrorSHA256": "349c310f27b279c735fabf79629155af2f523950a9a2f2fcfb10a0ce698dfb25"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Hair_Straight_Back.json",
+      "beforeSHA256": "5bf7c89b4013884dfe4f64e2cac2f58a0be7dd85503abeb78481739c421650c5",
+      "workspaceSHA256": "987d9c822ebc2530cbbbcd26a41d6738d5e373ea6b603a14c807b4f3bdca55de",
+      "mirrorSHA256": "987d9c822ebc2530cbbbcd26a41d6738d5e373ea6b603a14c807b4f3bdca55de"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Hair_Straight_Bangs.json",
+      "beforeSHA256": "c6f77c468e729ec56cbf0f810ba6a0b7640aae2a74e801bf713f3d4c4763e1e2",
+      "workspaceSHA256": "093ed6cc135db0d2e2b65b624e163c1736588dd63af47052fd23b413495c4be6",
+      "mirrorSHA256": "093ed6cc135db0d2e2b65b624e163c1736588dd63af47052fd23b413495c4be6"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Hair_Straight_Frame.json",
+      "beforeSHA256": "8443038bf3c1c343df16421200354d14b7cb9e37e82c3391e4f15d4a46c19906",
+      "workspaceSHA256": "07154e59d2ff232bbce2d85a6acba0e04a972bf7f1cb7eb9380670a5d1ad5cda",
+      "mirrorSHA256": "07154e59d2ff232bbce2d85a6acba0e04a972bf7f1cb7eb9380670a5d1ad5cda"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Hair_Straight_Pulled.json",
+      "beforeSHA256": "987f5a402d6051e24c7fb55a5aee23eb6b895fccff0df216d5504c55e50a3df5",
+      "workspaceSHA256": "f448d4561a4a8172e2ac06f1027364ce48663eb6c896c07c87461c3ba5b9e2ff",
+      "mirrorSHA256": "f448d4561a4a8172e2ac06f1027364ce48663eb6c896c07c87461c3ba5b9e2ff"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Hair_Straight_Semi.json",
+      "beforeSHA256": "e27d37ff4b9c114d943b6ef4b6cd0411b79f766019ecdcb470a009bc2ba01ce7",
+      "workspaceSHA256": "e8fd62a5c9774818562db33db409c66a41b8b0b21173140e4f0a95d12648a6ec",
+      "mirrorSHA256": "e8fd62a5c9774818562db33db409c66a41b8b0b21173140e4f0a95d12648a6ec"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Hair_Straight_Short.json",
+      "beforeSHA256": "8a7e4fce387711fad0a7ab23713b068ddf298a330cc6330127284d098ceb3791",
+      "workspaceSHA256": "dd5f0806960cd79e741a2d8a55739df4922a6935d66a54603c93aa7ef5a72b78",
+      "mirrorSHA256": "dd5f0806960cd79e741a2d8a55739df4922a6935d66a54603c93aa7ef5a72b78"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Hair_Straight_Shoulders.json",
+      "beforeSHA256": "97cac0aaf028af040497513c2771351fa933b6dd015402c6090a41e9429320f8",
+      "workspaceSHA256": "97e397302da7f27ac51fcc1c84f454155790e3929543ff5e344b66319e714cd8",
+      "mirrorSHA256": "97e397302da7f27ac51fcc1c84f454155790e3929543ff5e344b66319e714cd8"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Hair_Straight_Tapered.json",
+      "beforeSHA256": "55a3eed4ef356e3379a9495e119a1bad471d14b90473e989505d37d915b34058",
+      "workspaceSHA256": "39f0b3942aec25a3e79763d5f33f19af998c97f0e1874ac169c75a1a312cdbe9",
+      "mirrorSHA256": "39f0b3942aec25a3e79763d5f33f19af998c97f0e1874ac169c75a1a312cdbe9"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Hair_Wild.json",
+      "beforeSHA256": "841bf81a7c0175a27c3b53a59e74eab948d6ad9afdfa6e6d1d8833bb3bfd840f",
+      "workspaceSHA256": "9fc0762911d38729ad42c155161889982c0ef0a22101865aaf97d6d66790baa6",
+      "mirrorSHA256": "9fc0762911d38729ad42c155161889982c0ef0a22101865aaf97d6d66790baa6"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Motion_Arching.json",
+      "beforeSHA256": "0211648d50a58fcb655703499bee6735b4d4572713d16f97a06423880af9885f",
+      "workspaceSHA256": "ae62f68c498d99f76869964b408d7cd556d6a435e4714b06dba1450b1ff92d30",
+      "mirrorSHA256": "ae62f68c498d99f76869964b408d7cd556d6a435e4714b06dba1450b1ff92d30"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Motion_Catwalk.json",
+      "beforeSHA256": "a86fd86b4afffc5ab556938496cace21a1a659b8d78ca64c9ca06d5fc86851de",
+      "workspaceSHA256": "c62d749d1b2d9bded92e3a8a930a62cea58e80fbbafa280003f5a90f084719cd",
+      "mirrorSHA256": "c62d749d1b2d9bded92e3a8a930a62cea58e80fbbafa280003f5a90f084719cd"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Motion_Fluid.json",
+      "beforeSHA256": "1821f7b59d8644768970d45b970fe69c8098c7f27c3dd1f7bb73879d8a801c6e",
+      "workspaceSHA256": "ce25a4ceaf63a3d6c83907f2e7c1730a213f312157585dff34803c7cbbbf24b9",
+      "mirrorSHA256": "ce25a4ceaf63a3d6c83907f2e7c1730a213f312157585dff34803c7cbbbf24b9"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Motion_High.json",
+      "beforeSHA256": "2f788d5c0ce25e1a66b84ac562c0e8837ad622fd81a98a7b84ad0d2f19930bd9",
+      "workspaceSHA256": "dbc44a3d859c57ccdcc3fe2274453dc3f075bff3fb687281c9796d3c34e6a28b",
+      "mirrorSHA256": "dbc44a3d859c57ccdcc3fe2274453dc3f075bff3fb687281c9796d3c34e6a28b"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Motion_Kiss.json",
+      "beforeSHA256": "f94f3cf7e3855d58ad8500f6366c63ce70af8f535fdcea1e17b672a0a52009df",
+      "workspaceSHA256": "4f4bb3c13fe5b906c1324773ab932a7e7448b10309eb61ab618d11785a9c18f1",
+      "mirrorSHA256": "4f4bb3c13fe5b906c1324773ab932a7e7448b10309eb61ab618d11785a9c18f1"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Motion_Kiss_CloseUp.json",
+      "beforeSHA256": "cafc3eded252d0af941b5c9b199c59b580a2d634b8c26b87646bb801816dba63",
+      "workspaceSHA256": "6eb60d4ea36ec8ca00e8275226b63a2826f7c55532dadc67245e283ad2bffb4d",
+      "mirrorSHA256": "6eb60d4ea36ec8ca00e8275226b63a2826f7c55532dadc67245e283ad2bffb4d"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Motion_Mild.json",
+      "beforeSHA256": "3e9f0f17d662e2b6930d02cf8aac9a8e788066d80619196e4bb1cc579dba84f4",
+      "workspaceSHA256": "b6dc1c3528e412a0c8fa0b1583155272af205c1ecea8bb87e5a76c9cb09566e5",
+      "mirrorSHA256": "b6dc1c3528e412a0c8fa0b1583155272af205c1ecea8bb87e5a76c9cb09566e5"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_Motion_Pose.json",
+      "beforeSHA256": "bbed6d9bf16e6647e6631fa391007faac6d97f149612e649233b31e034ff035a",
+      "workspaceSHA256": "f01a27b7282c106ccd71079d9207087a24bedff8a4281da7ca207a9f78577ec3",
+      "mirrorSHA256": "f01a27b7282c106ccd71079d9207087a24bedff8a4281da7ca207a9f78577ec3"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_X_Head_Legacy.json",
+      "beforeSHA256": "6127fcbfe09249c7720dfddcefcd7f6d874392b0ac75825e6ebe27a1e0ba0045",
+      "workspaceSHA256": "2c30ff820d9e3afee60ed3ae780e13cd1123b0ab80674f1bd8c5e1f3c37aebee",
+      "mirrorSHA256": "2c30ff820d9e3afee60ed3ae780e13cd1123b0ab80674f1bd8c5e1f3c37aebee"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_X_Pose_Legacy.json",
+      "beforeSHA256": "c86a58ab43dabddf31e78c131b5e14f3fc95c8f50a4ec0a854f0251ff7eebe74",
+      "workspaceSHA256": "af6f21d50f604456201132d10b29d9c7fb7271aa43ad1a363090b7f972578eff",
+      "mirrorSHA256": "af6f21d50f604456201132d10b29d9c7fb7271aa43ad1a363090b7f972578eff"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Curated/Drakness/zz_Curated_Drakness_Qwen_X_Pose_Original.json",
+      "beforeSHA256": "eeade210e7df0f3bc5323e9087036e7be5f5f19cf94c09d306c3a87c84f13a92",
+      "workspaceSHA256": "63039abba53bd13e38c82125496889ceb264c0cf77316fe9fbba9c0fb6b3a4d1",
+      "mirrorSHA256": "63039abba53bd13e38c82125496889ceb264c0cf77316fe9fbba9c0fb6b3a4d1"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Shots/Draknara/alpha/bare/Draknara_FireRed_Alpha_2_Bare_Skin.json",
+      "beforeSHA256": "3b09ab4b62ba239b94cc3653776e51bfad810760b4716372520e98cfef8b2e9f",
+      "workspaceSHA256": "93c109cf0fe10037414f72d9161cb67ace3a4e607085d0a0c460671ab3d9b20c",
+      "mirrorSHA256": "93c109cf0fe10037414f72d9161cb67ace3a4e607085d0a0c460671ab3d9b20c"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Shots/Draknara/alpha/bare/Draknara_Qwen_Alpha_2_Bare_Skin.json",
+      "beforeSHA256": "764b8730d80ba292a1b9a6dddafbe14bee271f262e7b3420565483d66107b741",
+      "workspaceSHA256": "6f1738c610e7a340f614a9b00e2d432bace4e3f8927e88f70cf2b59722df1210",
+      "mirrorSHA256": "6f1738c610e7a340f614a9b00e2d432bace4e3f8927e88f70cf2b59722df1210"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Shots/Draknava/alpha/bare/Draknava_FireRed_Alpha_2_Bare_Skin.json",
+      "beforeSHA256": "4b9f9d2b94071e4b3d02bc076738291f42c5c056caa62f3a4292975aca7ea135",
+      "workspaceSHA256": "0d466eea02154ac5759f051f2311651583acd72aa4cb23f1d5b99044c633f316",
+      "mirrorSHA256": "0d466eea02154ac5759f051f2311651583acd72aa4cb23f1d5b99044c633f316"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Shots/Draknava/alpha/bare/Draknava_Qwen_Alpha_2_Bare_Skin.json",
+      "beforeSHA256": "a508f21037cac0e05bce0817ca36efa613a8930500e33947faec26f02d24d03c",
+      "workspaceSHA256": "794aaa130691d00a639e182f66f2133453bc52aa6285533329c6ee8712d87c46",
+      "mirrorSHA256": "794aaa130691d00a639e182f66f2133453bc52aa6285533329c6ee8712d87c46"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Shots/Drakness/alpha/bare/Drakness_FireRed_Alpha_2_Bare_Skin.json",
+      "beforeSHA256": "58437e511caa7bd23638d348b8f7841ddcfd663497da539cc91b8d8327c8ed6a",
+      "workspaceSHA256": "3f2d54d44e8b62d5d4e4473c04fed3d6efc594782f1168ea584f487ddf6c8ca9",
+      "mirrorSHA256": "3f2d54d44e8b62d5d4e4473c04fed3d6efc594782f1168ea584f487ddf6c8ca9"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Shots/Drakness/alpha/bare/Drakness_Qwen_Alpha_2_Bare_Figure.json",
+      "beforeSHA256": "f92dddc315192e5c3f3977fc6a23105a0571c4790821d0fc1fbd58249fcdd14b",
+      "workspaceSHA256": "92e88a228eed3c86134004cf05b989bb4b170e1c3fef7b90ed34d7f18f56eb72",
+      "mirrorSHA256": "92e88a228eed3c86134004cf05b989bb4b170e1c3fef7b90ed34d7f18f56eb72"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Shots/Drakness/alpha/bare/Drakness_Qwen_Alpha_2_Bare_Figure_00011.json",
+      "beforeSHA256": "32c28e9cfff30518afe09928316847ef84801f6639014a4693e4d14278974622",
+      "workspaceSHA256": "5bd10c3ec9869f97baa9d18a196a0fd7e9fa51bc4fbc4c107ec1d3dbf4522b61",
+      "mirrorSHA256": "5bd10c3ec9869f97baa9d18a196a0fd7e9fa51bc4fbc4c107ec1d3dbf4522b61"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Shots/Drakness/alpha/bare/Drakness_Qwen_Alpha_2_Bare_Skin.json",
+      "beforeSHA256": "aa308be864aed8e27bb776008062a24d6c16c21b5aff48ec25a44d731dd4a9aa",
+      "workspaceSHA256": "a1ef739fe82c15bacd02ba5097a2c2cbf3e60ceec1b8563768032ccd79764285",
+      "mirrorSHA256": "a1ef739fe82c15bacd02ba5097a2c2cbf3e60ceec1b8563768032ccd79764285"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Shots/Drakness/armor/Drakness_Qwen_Armor_Bikini_00001.json",
+      "beforeSHA256": "4f301a2bd2837756a934e721ed43b2e7c16e0be8c5c25ca9e2463bc4b042fa0c",
+      "workspaceSHA256": "f51128beab89c9678958b379a768f50b231222e230ddbd647d14face265de6f6",
+      "mirrorSHA256": "f51128beab89c9678958b379a768f50b231222e230ddbd647d14face265de6f6"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Shots/Drakness/armor/Drakness_Qwen_Armor_Bone_Scythe_00003_.json",
+      "beforeSHA256": "c67d646929e3c2ac8abe790cf60980510e16e4bf9c7fe4283aed13edc882d9d4",
+      "workspaceSHA256": "abf45fac61c163c68b1c6af82f07ba32fedfd545825e88c0ae9ae5a56c0babcb",
+      "mirrorSHA256": "abf45fac61c163c68b1c6af82f07ba32fedfd545825e88c0ae9ae5a56c0babcb"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Shots/Drakness/experiments/Drakness_Qwen_Alpha_2_Bare_Skin_TurboTag.json",
+      "beforeSHA256": "027e77dfce40f0df5c781627daeb9328daaf63a51221c2c3c8560556b0b12bff",
+      "workspaceSHA256": "4dae14d58cc0627336761f43989a2a9eb7a1f390a5633c5153efd77aeea0c62d",
+      "mirrorSHA256": "4dae14d58cc0627336761f43989a2a9eb7a1f390a5633c5153efd77aeea0c62d"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Shots/Drakness/poses/Drakness_Qwen_X_Pose_00010_.json",
+      "beforeSHA256": "dd507d0626bceae9107848f7611467723e32ac38bca79ecdd53a32c9e63443ce",
+      "workspaceSHA256": "3dea68624fd6cd415aa531325b22cd34b8c870a962a2abb076e325eee343ba38",
+      "mirrorSHA256": "3dea68624fd6cd415aa531325b22cd34b8c870a962a2abb076e325eee343ba38"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Shots/Drakneta/alpha/bare/Drakneta_FireRed_Alpha_2_Bare_Skin.json",
+      "beforeSHA256": "7da3b7cec5341b188b736a837b5b2709c25cbd1eac8d02fd87ac46e38c0fdec0",
+      "workspaceSHA256": "9d608e9ce718eb9c1c3d9eeb9eb5059a1dc347aa798cef72b89bcb7daf298da2",
+      "mirrorSHA256": "9d608e9ce718eb9c1c3d9eeb9eb5059a1dc347aa798cef72b89bcb7daf298da2"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Shots/Drakneta/alpha/bare/Drakneta_Qwen_Alpha_2_Bare_Skin.json",
+      "beforeSHA256": "648f6f77fbf0942fa255ac59b6c58efe36d0f038995a894f526528eb3cdfcca9",
+      "workspaceSHA256": "c31732fac3e45066c64f92e381c35e9fd1dd328720924cae4d129b993ebb212c",
+      "mirrorSHA256": "c31732fac3e45066c64f92e381c35e9fd1dd328720924cae4d129b993ebb212c"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Shots/Draknira/alpha/bare/Draknira_FireRed_Alpha_2_Bare_Skin.json",
+      "beforeSHA256": "447ecfcf51195d5f4865000931325f11a858d29939c9b6f2d2f1fef269b289f7",
+      "workspaceSHA256": "96f0d074ca46f3ef53e0ba0ab2719d3e71eed93383543189d6602040673b5403",
+      "mirrorSHA256": "96f0d074ca46f3ef53e0ba0ab2719d3e71eed93383543189d6602040673b5403"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Shots/Draknira/alpha/bare/Draknira_Qwen_Alpha_2_Bare_Skin.json",
+      "beforeSHA256": "7f684b65a55768d6a59a75725aef723f39228117bc4c7abb4f3a3683e26d26fb",
+      "workspaceSHA256": "0dd4c01bac4c80ef1f0301a3a404db0e660ed591f911dccc09e0e9670d9b680c",
+      "mirrorSHA256": "0dd4c01bac4c80ef1f0301a3a404db0e660ed591f911dccc09e0e9670d9b680c"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Shots/Draknisa/alpha/bare/Draknisa_FireRed_Alpha_2_Bare_Skin.json",
+      "beforeSHA256": "4fb3ca8df343eb15073de6b32f0f20d40dc6615be4639b2639493d32132a09ab",
+      "workspaceSHA256": "9cfdabeeae744479d3d14a9dbb2827452e64a354f7134693389124cc7e248840",
+      "mirrorSHA256": "9cfdabeeae744479d3d14a9dbb2827452e64a354f7134693389124cc7e248840"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Shots/Draknisa/alpha/bare/Draknisa_Qwen_Alpha_2_Bare_Skin.json",
+      "beforeSHA256": "2a58360c195912e7c92337a720b71770d6e1cc29ee75ce05da51eae4678e5b85",
+      "workspaceSHA256": "14d29bf7f85a880afa75c4aa17443f03bdfca5b9069e92c6bfcc53b3d6beea8c",
+      "mirrorSHA256": "14d29bf7f85a880afa75c4aa17443f03bdfca5b9069e92c6bfcc53b3d6beea8c"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Shots/Drakniss/alpha/bare/Drakniss_FireRed_Alpha_2_Bare_Skin.json",
+      "beforeSHA256": "58b1fb7f4d674682339412c5ee22e5b9b5edb42fa45df489e50266d91e39bffd",
+      "workspaceSHA256": "17f43e3090d49b61d15a9d1a2bcbb7d12eecd167716f23c260266ceefac6a7c5",
+      "mirrorSHA256": "17f43e3090d49b61d15a9d1a2bcbb7d12eecd167716f23c260266ceefac6a7c5"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Shots/Drakniss/alpha/bare/Drakniss_Qwen_Alpha_2_Bare_Skin.json",
+      "beforeSHA256": "4ce4a85e3041cdd0736a56fc683f0adc27c7471321dfbd78d274fa5cbc724748",
+      "workspaceSHA256": "df3219c112ddcf053a522bc1c1b9156325ef290838afa4ca87dee8449f9085a7",
+      "mirrorSHA256": "df3219c112ddcf053a522bc1c1b9156325ef290838afa4ca87dee8449f9085a7"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Shots/Drakniya/alpha/bare/Drakniya_FireRed_Alpha_2_Bare_Skin.json",
+      "beforeSHA256": "8c64a2d7be8b23bfd0b0da70191dd9d5195ade2a7576ba909d5dacad90712794",
+      "workspaceSHA256": "68b2cbc9ffbe95a30e9f4d6b665b70e2f296d423a23cb20415a9316953dccb6a",
+      "mirrorSHA256": "68b2cbc9ffbe95a30e9f4d6b665b70e2f296d423a23cb20415a9316953dccb6a"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Shots/Drakniya/alpha/bare/Drakniya_Qwen_Alpha_2_Bare_Skin.json",
+      "beforeSHA256": "9ec8f4d09f123d30c528f0338ed96eceec2044c3e0d45b59c4110ef00031eab9",
+      "workspaceSHA256": "f913bf33ca72c34cabf0ff50ef2904d3adef81e363035f0b32ea260ca1a10277",
+      "mirrorSHA256": "f913bf33ca72c34cabf0ff50ef2904d3adef81e363035f0b32ea260ca1a10277"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Shots/Draknora/alpha/bare/Draknora_FireRed_Alpha_2_Bare_Skin.json",
+      "beforeSHA256": "ca75fde78f14a2ecd7f7c72443bea768b0ce9617c658610ee1c3b4f041556e35",
+      "workspaceSHA256": "a9e806d57dca60f114e454d13d019499b6b51dcc67476e5920217b9c972fc2d6",
+      "mirrorSHA256": "a9e806d57dca60f114e454d13d019499b6b51dcc67476e5920217b9c972fc2d6"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Shots/Draknora/alpha/bare/Draknora_Qwen_Alpha_2_Bare_Skin.json",
+      "beforeSHA256": "bd8406d42d368de61208a9d7976521627ff40a76d34d65fcba111d8f591f6766",
+      "workspaceSHA256": "e8c951497ac3ef2e62187231fa23bc7f09cd851d420b08533930f9cbbde06b5b",
+      "mirrorSHA256": "e8c951497ac3ef2e62187231fa23bc7f09cd851d420b08533930f9cbbde06b5b"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Shots/Draknoxa/alpha/bare/Draknoxa_FireRed_Alpha_2_Bare_Skin.json",
+      "beforeSHA256": "fec649bcd473844460042fe258da9d8b1dae58ad77a2c9d988735e00e5dc71d5",
+      "workspaceSHA256": "0e8d2ecfb419cff71fb7acd88aaeb87dac02bf420b32c03c3725db4a90a7c7db",
+      "mirrorSHA256": "0e8d2ecfb419cff71fb7acd88aaeb87dac02bf420b32c03c3725db4a90a7c7db"
+    },
+    {
+      "workspace": "Drakn Sisters",
+      "path": "zz_Shots/Draknoxa/alpha/bare/Draknoxa_Qwen_Alpha_2_Bare_Skin.json",
+      "beforeSHA256": "2290995148b29b52b7aade0c1dfe574585783e94a034d79c2f5482fc0f6e9e70",
+      "workspaceSHA256": "e1416634747efb7afd749a21acb696cdefd6854abbca07b4532d2aa12eeb01f8",
+      "mirrorSHA256": "e1416634747efb7afd749a21acb696cdefd6854abbca07b4532d2aa12eeb01f8"
+    }
+  ],
+  "legacyCoverage": {
+    "workflows/_curated/sovereign-females/Female/zz_Curated_Female_Qwen_Alpha_1_Prime_XPose.json": {
+      "sha256": "f89e2995e0fc97563ff0e3bca60be394d6e4d2c6205d16a9911096bbfa74fc51",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Sovereign Females\\zz_Curated\\Female\\zz_Curated_Female_Qwen_Alpha_1_Prime_XPose.json"
+      ]
+    },
+    "workflows/_curated/key-art/SovereignTerritories/zz_Curated_SovereignTerritories_Harmonize_Qwen_Edit.json": {
+      "sha256": "af9e09a7ccee66147a63fb0e5f0e29c29d48d236d364999f963cc73f5e763d9a",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Sovereign Territories\\zz_Curated\\SovereignTerritories\\zz_Curated_SovereignTerritories_Harmonize_Qwen_Edit.json"
+      ]
+    },
+    "workflows/_curated/key-art/SovereignTerritories/zz_Curated_SovereignTerritories_Plate_Qwen_Text.json": {
+      "sha256": "3793723a6f286df63b25b9bf12b0fd8f71b7a6b19a7ded335d47d36251a0af27",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Sovereign Territories\\zz_Curated\\SovereignTerritories\\zz_Curated_SovereignTerritories_Plate_Qwen_Text.json"
+      ]
+    },
+    "workflows/_curated/key-art/SovereignTerritories/zz_Curated_SovereignTerritories_Title_FireRed_Text.json": {
+      "sha256": "1f3723a59e0bacb82e259bd196a31c3e0fc60972d9d5eed95c82a1ce3d1defc0",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Sovereign Territories\\zz_Curated\\SovereignTerritories\\zz_Curated_SovereignTerritories_Title_FireRed_Text.json"
+      ]
+    },
+    "workflows/_curated/key-art/SovereignTerritories/zz_Curated_SovereignTerritories_Title_Qwen_Text.json": {
+      "sha256": "4037c3f65c658d79f0adb6834f064d41aaaac6902eef452c065a81307a184e10",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Sovereign Territories\\zz_Curated\\SovereignTerritories\\zz_Curated_SovereignTerritories_Title_Qwen_Text.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/Drakness_Qwen_Armor_Bikini_00001.json": {
+      "sha256": "7580f13041fc3da263871895cad86fe9df0d72092cc95d9ba1c929607c4013db",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\Drakness_Qwen_Armor_Bikini_00001.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\Drakness_Qwen_Armor_Bikini_00001.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Armor_Bikini.json": {
+      "sha256": "f8efa87fd56a2e51a95803f3d489432c3323386495233605f13743867ee71297",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Armor_Bikini.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Armor_Bikini.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Armor_Bone.json": {
+      "sha256": "49cb1d2632c417b00c4bcfd47e0fd3675208c30440dbba9f9a4f6e79f8799bb2",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Armor_Bone.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Armor_Bone.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Armor_Bone_Stance.json": {
+      "sha256": "192769e7c495cf617c97c53b00e2521c0ab9598355b778f3d1cc31a4d4a10e36",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Armor_Bone_Stance.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Armor_Bone_Stance.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Armor_Elegant.json": {
+      "sha256": "5d4e4b6d5d05dd3310b37060ade391dd1687685641a5d3e92227b4d6e2928b92",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Armor_Elegant.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Armor_Elegant.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Armor_Elegant_Pony.json": {
+      "sha256": "1293da46dbdbcf21e3ebe40a756d7fb66096bc8cd79e8ae85be07c328c9903ea",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Armor_Elegant_Pony.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Armor_Elegant_Pony.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Armor_Iridescent_Legacy.json": {
+      "sha256": "e727491984c6d7caea37727b512b96a02b8399a5de6281851aebfb2c5afe34fc",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Armor_Iridescent_Legacy.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Armor_Iridescent_Legacy.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Armor_Raven_Legacy.json": {
+      "sha256": "e08671a4860be8ca66b0f2d8b06adfb371d4901cf8b661f663df720af52bfcfc",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Armor_Raven_Legacy.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Armor_Raven_Legacy.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Armor_Raven_Stance.json": {
+      "sha256": "1dd57c5d1d5011b3cf1ecf80b52aa82c47d2086bb6aa59011bf74dfc383b62bf",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Armor_Raven_Stance.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Armor_Raven_Stance.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Clothing_Dress.json": {
+      "sha256": "581bb1bc4ee198f456175a1d75efde2be6ce0f3e4485c03a2cfbc7ad42c44517",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Clothing_Dress.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Clothing_Dress.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Clothing_Gown_Legacy.json": {
+      "sha256": "fa2a8afb1bfa9d8a6ef7cdd800acfbc0ff4df4b2ab9475aef76ba6cb81f31882",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Clothing_Gown_Legacy.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Clothing_Gown_Legacy.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Clothing_Gown_Pose.json": {
+      "sha256": "6bf263df22e26a8f8bd3857a5cabc64c0b0e5bf2a15108b7081c56c6b46481f7",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Clothing_Gown_Pose.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Clothing_Gown_Pose.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Hair_Flowing.json": {
+      "sha256": "b8503b067bfed528c98b33215451b17e3548149e4841a276a7e9200f27a919cf",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Hair_Flowing.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Hair_Flowing.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Hair_Left.json": {
+      "sha256": "3cea5694e15ccd3b09b9d6c48bc580a3ecdc34f9366c371a313d6a901d7a729b",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Hair_Left.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Hair_Left.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Hair_Natural.json": {
+      "sha256": "7fb4d49efe9850fd21dd36ee76ad2431a6b255ab3940aeb670c250275f2bc3da",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Hair_Natural.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Hair_Natural.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Hair_Pony.json": {
+      "sha256": "ec0c7126bdfb41ba004925f9577bd38e8a0b37d94dbc1c19c8afc2bf9916ef0c",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Hair_Pony.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Hair_Pony.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Hair_Right.json": {
+      "sha256": "f08ff9d4dffc7961d3196e42e94aec427666c4bc2f7fc495c897e0f1a2d42d54",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Hair_Right.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Hair_Right.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Hair_Straight.json": {
+      "sha256": "f2555ab56dfd795e8bc92e1663a63cd401e717cedaef1b8f16fe60d930d2563e",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Hair_Straight.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Hair_Straight.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Hair_Straight_Back.json": {
+      "sha256": "5bf7c89b4013884dfe4f64e2cac2f58a0be7dd85503abeb78481739c421650c5",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Hair_Straight_Back.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Hair_Straight_Back.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Hair_Straight_Bangs.json": {
+      "sha256": "c6f77c468e729ec56cbf0f810ba6a0b7640aae2a74e801bf713f3d4c4763e1e2",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Hair_Straight_Bangs.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Hair_Straight_Bangs.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Hair_Straight_Frame.json": {
+      "sha256": "8443038bf3c1c343df16421200354d14b7cb9e37e82c3391e4f15d4a46c19906",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Hair_Straight_Frame.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Hair_Straight_Frame.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Hair_Straight_Pulled.json": {
+      "sha256": "987f5a402d6051e24c7fb55a5aee23eb6b895fccff0df216d5504c55e50a3df5",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Hair_Straight_Pulled.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Hair_Straight_Pulled.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Hair_Straight_Semi.json": {
+      "sha256": "e27d37ff4b9c114d943b6ef4b6cd0411b79f766019ecdcb470a009bc2ba01ce7",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Hair_Straight_Semi.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Hair_Straight_Semi.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Hair_Straight_Short.json": {
+      "sha256": "8a7e4fce387711fad0a7ab23713b068ddf298a330cc6330127284d098ceb3791",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Hair_Straight_Short.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Hair_Straight_Short.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Hair_Straight_Shoulders.json": {
+      "sha256": "97cac0aaf028af040497513c2771351fa933b6dd015402c6090a41e9429320f8",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Hair_Straight_Shoulders.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Hair_Straight_Shoulders.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Hair_Straight_Tapered.json": {
+      "sha256": "55a3eed4ef356e3379a9495e119a1bad471d14b90473e989505d37d915b34058",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Hair_Straight_Tapered.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Hair_Straight_Tapered.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Hair_Wild.json": {
+      "sha256": "841bf81a7c0175a27c3b53a59e74eab948d6ad9afdfa6e6d1d8833bb3bfd840f",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Hair_Wild.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Hair_Wild.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Motion_Arching.json": {
+      "sha256": "0211648d50a58fcb655703499bee6735b4d4572713d16f97a06423880af9885f",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Motion_Arching.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Motion_Arching.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Motion_Catwalk.json": {
+      "sha256": "a86fd86b4afffc5ab556938496cace21a1a659b8d78ca64c9ca06d5fc86851de",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Motion_Catwalk.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Motion_Catwalk.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Motion_Fluid.json": {
+      "sha256": "1821f7b59d8644768970d45b970fe69c8098c7f27c3dd1f7bb73879d8a801c6e",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Motion_Fluid.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Motion_Fluid.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Motion_High.json": {
+      "sha256": "2f788d5c0ce25e1a66b84ac562c0e8837ad622fd81a98a7b84ad0d2f19930bd9",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Motion_High.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Motion_High.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Motion_Kiss.json": {
+      "sha256": "f94f3cf7e3855d58ad8500f6366c63ce70af8f535fdcea1e17b672a0a52009df",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Motion_Kiss.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Motion_Kiss.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Motion_Kiss_CloseUp.json": {
+      "sha256": "cafc3eded252d0af941b5c9b199c59b580a2d634b8c26b87646bb801816dba63",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Motion_Kiss_CloseUp.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Motion_Kiss_CloseUp.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Motion_Mild.json": {
+      "sha256": "3e9f0f17d662e2b6930d02cf8aac9a8e788066d80619196e4bb1cc579dba84f4",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Motion_Mild.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Motion_Mild.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_Motion_Pose.json": {
+      "sha256": "bbed6d9bf16e6647e6631fa391007faac6d97f149612e649233b31e034ff035a",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_Motion_Pose.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_Motion_Pose.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_X_Head_Legacy.json": {
+      "sha256": "6127fcbfe09249c7720dfddcefcd7f6d874392b0ac75825e6ebe27a1e0ba0045",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_X_Head_Legacy.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_X_Head_Legacy.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_X_Pose_Legacy.json": {
+      "sha256": "c86a58ab43dabddf31e78c131b5e14f3fc95c8f50a4ec0a854f0251ff7eebe74",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_X_Pose_Legacy.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_X_Pose_Legacy.json"
+      ]
+    },
+    "workflows/_curated/drakn-sisters/Drakness/zz_Curated_Drakness_Qwen_X_Pose_Original.json": {
+      "sha256": "eeade210e7df0f3bc5323e9087036e7be5f5f19cf94c09d306c3a87c84f13a92",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Curated\\zz_Curated_Drakness_Qwen_X_Pose_Original.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Curated\\Drakness\\zz_Curated_Drakness_Qwen_X_Pose_Original.json"
+      ]
+    },
+    "workflows/_test/drakn-sisters/Drakness/test_Drakness_Qwen_X_Pose_BisectA_NewPromptLegacyHair.json": {
+      "sha256": "a312389a169443459d979aa7d58aa0ad77e0222051042715fb53818d7bd3d852",
+      "mirrors": [],
+      "archive": "workflows/_custom/_archive/legacy-stores/_test/drakn-sisters/Drakness/test_Drakness_Qwen_X_Pose_BisectA_NewPromptLegacyHair.json"
+    },
+    "workflows/_test/drakn-sisters/Drakness/test_Drakness_Qwen_X_Pose_BisectB_LegacyPromptNewHair.json": {
+      "sha256": "2781e71b1e95f720b60352521ab7170701175ab93a59f6380a6c497e82a08049",
+      "mirrors": [],
+      "archive": "workflows/_custom/_archive/legacy-stores/_test/drakn-sisters/Drakness/test_Drakness_Qwen_X_Pose_BisectB_LegacyPromptNewHair.json"
+    },
+    "workflows/_test/drakn-sisters/Drakness/test_Drakness_Qwen_X_Pose_BisectC_LegacyColourNewStyling.json": {
+      "sha256": "5cbf6a4d1ad67afa43c7ba978b0f5ee250ede0b6f0ee67ca34fce42b9d78504e",
+      "mirrors": [],
+      "archive": "workflows/_custom/_archive/legacy-stores/_test/drakn-sisters/Drakness/test_Drakness_Qwen_X_Pose_BisectC_LegacyColourNewStyling.json"
+    },
+    "workflows/_test/drakn-sisters/Drakness/test_Drakness_Qwen_X_Pose_BisectD_CurrentPromptCHair.json": {
+      "sha256": "ff3de27934c7050705f396f8a5843819432a903d98889c94073abac32e7d2d1d",
+      "mirrors": [],
+      "archive": "workflows/_custom/_archive/legacy-stores/_test/drakn-sisters/Drakness/test_Drakness_Qwen_X_Pose_BisectD_CurrentPromptCHair.json"
+    },
+    "workflows/_test/drakn-sisters/Drakness/test_Drakness_Qwen_X_Pose_BisectE_CurrentPromptLegacyHair.json": {
+      "sha256": "109bbebf91c7c0d0da89ede76d2738c5d7223b0314db16d2c56bac63ac66501a",
+      "mirrors": [],
+      "archive": "workflows/_custom/_archive/legacy-stores/_test/drakn-sisters/Drakness/test_Drakness_Qwen_X_Pose_BisectE_CurrentPromptLegacyHair.json"
+    },
+    "workflows/_test/drakn-sisters/Drakness/test_Drakness_Qwen_X_Pose_BisectF_SatinPromptCHair.json": {
+      "sha256": "1ce6634373016c0fb5f15282e2f0357d33e5208d526a2f3c5561f77787da8934",
+      "mirrors": [],
+      "archive": "workflows/_custom/_archive/legacy-stores/_test/drakn-sisters/Drakness/test_Drakness_Qwen_X_Pose_BisectF_SatinPromptCHair.json"
+    },
+    "workflows/_test/drakn-sisters/Drakness/test_Drakness_Qwen_X_Pose_BisectG_StreaksUpFront.json": {
+      "sha256": "21f299aa32cf709625ebc5d8418eced9c01707fc82aadf5b02b92cb515980c5b",
+      "mirrors": [],
+      "archive": "workflows/_custom/_archive/legacy-stores/_test/drakn-sisters/Drakness/test_Drakness_Qwen_X_Pose_BisectG_StreaksUpFront.json"
+    },
+    "workflows/_shots/drakn-sisters/Draknoxa/alpha/bare/Draknoxa_FireRed_Alpha_2_Bare_Skin.json": {
+      "sha256": "fec649bcd473844460042fe258da9d8b1dae58ad77a2c9d988735e00e5dc71d5",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Shots\\Draknoxa\\alpha\\bare\\Draknoxa_FireRed_Alpha_2_Bare_Skin.json"
+      ]
+    },
+    "workflows/_shots/drakn-sisters/Draknoxa/alpha/bare/Draknoxa_Qwen_Alpha_2_Bare_Skin.json": {
+      "sha256": "2290995148b29b52b7aade0c1dfe574585783e94a034d79c2f5482fc0f6e9e70",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Shots\\Draknoxa\\alpha\\bare\\Draknoxa_Qwen_Alpha_2_Bare_Skin.json"
+      ]
+    },
+    "workflows/_shots/drakn-sisters/Draknora/alpha/bare/Draknora_FireRed_Alpha_2_Bare_Skin.json": {
+      "sha256": "ca75fde78f14a2ecd7f7c72443bea768b0ce9617c658610ee1c3b4f041556e35",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Shots\\Draknora\\alpha\\bare\\Draknora_FireRed_Alpha_2_Bare_Skin.json"
+      ]
+    },
+    "workflows/_shots/drakn-sisters/Draknora/alpha/bare/Draknora_Qwen_Alpha_2_Bare_Skin.json": {
+      "sha256": "bd8406d42d368de61208a9d7976521627ff40a76d34d65fcba111d8f591f6766",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Shots\\Draknora\\alpha\\bare\\Draknora_Qwen_Alpha_2_Bare_Skin.json"
+      ]
+    },
+    "workflows/_shots/drakn-sisters/Drakniya/alpha/bare/Drakniya_FireRed_Alpha_2_Bare_Skin.json": {
+      "sha256": "8c64a2d7be8b23bfd0b0da70191dd9d5195ade2a7576ba909d5dacad90712794",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Shots\\Drakniya\\alpha\\bare\\Drakniya_FireRed_Alpha_2_Bare_Skin.json"
+      ]
+    },
+    "workflows/_shots/drakn-sisters/Drakniya/alpha/bare/Drakniya_Qwen_Alpha_2_Bare_Skin.json": {
+      "sha256": "9ec8f4d09f123d30c528f0338ed96eceec2044c3e0d45b59c4110ef00031eab9",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Shots\\Drakniya\\alpha\\bare\\Drakniya_Qwen_Alpha_2_Bare_Skin.json"
+      ]
+    },
+    "workflows/_shots/drakn-sisters/Drakniss/alpha/bare/Drakniss_FireRed_Alpha_2_Bare_Skin.json": {
+      "sha256": "58b1fb7f4d674682339412c5ee22e5b9b5edb42fa45df489e50266d91e39bffd",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Shots\\Drakniss\\alpha\\bare\\Drakniss_FireRed_Alpha_2_Bare_Skin.json"
+      ]
+    },
+    "workflows/_shots/drakn-sisters/Drakniss/alpha/bare/Drakniss_Qwen_Alpha_2_Bare_Skin.json": {
+      "sha256": "4ce4a85e3041cdd0736a56fc683f0adc27c7471321dfbd78d274fa5cbc724748",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Shots\\Drakniss\\alpha\\bare\\Drakniss_Qwen_Alpha_2_Bare_Skin.json"
+      ]
+    },
+    "workflows/_shots/drakn-sisters/Draknisa/alpha/bare/Draknisa_FireRed_Alpha_2_Bare_Skin.json": {
+      "sha256": "4fb3ca8df343eb15073de6b32f0f20d40dc6615be4639b2639493d32132a09ab",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Shots\\Draknisa\\alpha\\bare\\Draknisa_FireRed_Alpha_2_Bare_Skin.json"
+      ]
+    },
+    "workflows/_shots/drakn-sisters/Draknisa/alpha/bare/Draknisa_Qwen_Alpha_2_Bare_Skin.json": {
+      "sha256": "2a58360c195912e7c92337a720b71770d6e1cc29ee75ce05da51eae4678e5b85",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Shots\\Draknisa\\alpha\\bare\\Draknisa_Qwen_Alpha_2_Bare_Skin.json"
+      ]
+    },
+    "workflows/_shots/drakn-sisters/Draknira/alpha/bare/Draknira_FireRed_Alpha_2_Bare_Skin.json": {
+      "sha256": "447ecfcf51195d5f4865000931325f11a858d29939c9b6f2d2f1fef269b289f7",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Shots\\Draknira\\alpha\\bare\\Draknira_FireRed_Alpha_2_Bare_Skin.json"
+      ]
+    },
+    "workflows/_shots/drakn-sisters/Draknira/alpha/bare/Draknira_Qwen_Alpha_2_Bare_Skin.json": {
+      "sha256": "7f684b65a55768d6a59a75725aef723f39228117bc4c7abb4f3a3683e26d26fb",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Shots\\Draknira\\alpha\\bare\\Draknira_Qwen_Alpha_2_Bare_Skin.json"
+      ]
+    },
+    "workflows/_shots/drakn-sisters/Drakneta/alpha/bare/Drakneta_FireRed_Alpha_2_Bare_Skin.json": {
+      "sha256": "7da3b7cec5341b188b736a837b5b2709c25cbd1eac8d02fd87ac46e38c0fdec0",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Shots\\Drakneta\\alpha\\bare\\Drakneta_FireRed_Alpha_2_Bare_Skin.json"
+      ]
+    },
+    "workflows/_shots/drakn-sisters/Drakneta/alpha/bare/Drakneta_Qwen_Alpha_2_Bare_Skin.json": {
+      "sha256": "648f6f77fbf0942fa255ac59b6c58efe36d0f038995a894f526528eb3cdfcca9",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Shots\\Drakneta\\alpha\\bare\\Drakneta_Qwen_Alpha_2_Bare_Skin.json"
+      ]
+    },
+    "workflows/_shots/drakn-sisters/Drakness/armor/Drakness_Qwen_Armor_Bikini_00001.json": {
+      "sha256": "4f301a2bd2837756a934e721ed43b2e7c16e0be8c5c25ca9e2463bc4b042fa0c",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Shots\\armor\\Drakness_Qwen_Armor_Bikini_00001.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Shots\\Drakness\\armor\\Drakness_Qwen_Armor_Bikini_00001.json"
+      ]
+    },
+    "workflows/_shots/drakn-sisters/Drakness/armor/Drakness_Qwen_Armor_Bone_Scythe_00003_.json": {
+      "sha256": "c67d646929e3c2ac8abe790cf60980510e16e4bf9c7fe4283aed13edc882d9d4",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Shots\\armor\\Drakness_Qwen_Armor_Bone_Scythe_00003_.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Shots\\Drakness\\armor\\Drakness_Qwen_Armor_Bone_Scythe_00003_.json"
+      ]
+    },
+    "workflows/_shots/drakn-sisters/Drakness/experiments/Drakness_Qwen_Alpha_2_Bare_Skin_TurboTag.json": {
+      "sha256": "027e77dfce40f0df5c781627daeb9328daaf63a51221c2c3c8560556b0b12bff",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Shots\\experiments\\Drakness_Qwen_Alpha_2_Bare_Skin_TurboTag.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Shots\\Drakness\\experiments\\Drakness_Qwen_Alpha_2_Bare_Skin_TurboTag.json"
+      ]
+    },
+    "workflows/_shots/drakn-sisters/Drakness/poses/Drakness_Qwen_X_Pose_00010_.json": {
+      "sha256": "dd507d0626bceae9107848f7611467723e32ac38bca79ecdd53a32c9e63443ce",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Shots\\poses\\Drakness_Qwen_X_Pose_00010_.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Shots\\Drakness\\poses\\Drakness_Qwen_X_Pose_00010_.json"
+      ]
+    },
+    "workflows/_shots/drakn-sisters/Drakness/alpha/bare/Drakness_FireRed_Alpha_2_Bare_Skin.json": {
+      "sha256": "58437e511caa7bd23638d348b8f7841ddcfd663497da539cc91b8d8327c8ed6a",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Shots\\alpha\\bare\\Drakness_FireRed_Alpha_2_Bare_Skin.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Shots\\Drakness\\alpha\\bare\\Drakness_FireRed_Alpha_2_Bare_Skin.json"
+      ]
+    },
+    "workflows/_shots/drakn-sisters/Drakness/alpha/bare/Drakness_Qwen_Alpha_2_Bare_Figure.json": {
+      "sha256": "f92dddc315192e5c3f3977fc6a23105a0571c4790821d0fc1fbd58249fcdd14b",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Shots\\alpha\\bare\\Drakness_Qwen_Alpha_2_Bare_Figure.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Shots\\Drakness\\alpha\\bare\\Drakness_Qwen_Alpha_2_Bare_Figure.json"
+      ]
+    },
+    "workflows/_shots/drakn-sisters/Drakness/alpha/bare/Drakness_Qwen_Alpha_2_Bare_Figure_00011.json": {
+      "sha256": "32c28e9cfff30518afe09928316847ef84801f6639014a4693e4d14278974622",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Shots\\alpha\\bare\\Drakness_Qwen_Alpha_2_Bare_Figure_00011.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Shots\\Drakness\\alpha\\bare\\Drakness_Qwen_Alpha_2_Bare_Figure_00011.json"
+      ]
+    },
+    "workflows/_shots/drakn-sisters/Drakness/alpha/bare/Drakness_Qwen_Alpha_2_Bare_Skin.json": {
+      "sha256": "aa308be864aed8e27bb776008062a24d6c16c21b5aff48ec25a44d731dd4a9aa",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakness\\zz_Shots\\alpha\\bare\\Drakness_Qwen_Alpha_2_Bare_Skin.json",
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Shots\\Drakness\\alpha\\bare\\Drakness_Qwen_Alpha_2_Bare_Skin.json"
+      ]
+    },
+    "workflows/_shots/drakn-sisters/Draknava/alpha/bare/Draknava_FireRed_Alpha_2_Bare_Skin.json": {
+      "sha256": "4b9f9d2b94071e4b3d02bc076738291f42c5c056caa62f3a4292975aca7ea135",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Shots\\Draknava\\alpha\\bare\\Draknava_FireRed_Alpha_2_Bare_Skin.json"
+      ]
+    },
+    "workflows/_shots/drakn-sisters/Draknava/alpha/bare/Draknava_Qwen_Alpha_2_Bare_Skin.json": {
+      "sha256": "a508f21037cac0e05bce0817ca36efa613a8930500e33947faec26f02d24d03c",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Shots\\Draknava\\alpha\\bare\\Draknava_Qwen_Alpha_2_Bare_Skin.json"
+      ]
+    },
+    "workflows/_shots/drakn-sisters/Draknara/alpha/bare/Draknara_FireRed_Alpha_2_Bare_Skin.json": {
+      "sha256": "3b09ab4b62ba239b94cc3653776e51bfad810760b4716372520e98cfef8b2e9f",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Shots\\Draknara\\alpha\\bare\\Draknara_FireRed_Alpha_2_Bare_Skin.json"
+      ]
+    },
+    "workflows/_shots/drakn-sisters/Draknara/alpha/bare/Draknara_Qwen_Alpha_2_Bare_Skin.json": {
+      "sha256": "764b8730d80ba292a1b9a6dddafbe14bee271f262e7b3420565483d66107b741",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Drakn Sisters\\zz_Shots\\Draknara\\alpha\\bare\\Draknara_Qwen_Alpha_2_Bare_Skin.json"
+      ]
+    },
+    "workflows/_shots/angel-primes/Angelica/1_Alpha/1_Prime/Angelica_Qwen_Alpha_1_Prime.json": {
+      "sha256": "2795957881879341781b8bd124a4ee9fc58f854457538b419e33dfe92fdeff55",
+      "mirrors": [],
+      "archive": "workflows/_custom/_archive/legacy-stores/_shots/angel-primes/Angelica/1_Alpha/1_Prime/Angelica_Qwen_Alpha_1_Prime.json"
+    },
+    "workflows/_shots/angel-primes/Angelica/1_Alpha/1_Prime/Angelica_Qwen_Alpha_1_Prime_Outfit.json": {
+      "sha256": "97a38f6af569533b0ea1dbe44b9d52bd08b06f3519db49e4945011512a06fc13",
+      "mirrors": [],
+      "archive": "workflows/_custom/_archive/legacy-stores/_shots/angel-primes/Angelica/1_Alpha/1_Prime/Angelica_Qwen_Alpha_1_Prime_Outfit.json"
+    },
+    "workflows/_shots/angel-primes/Angelica/1_Alpha/2_Bare/Angelica_Qwen_Alpha_2_Bare.json": {
+      "sha256": "5bc7d5d4083a90b7342cc7b4fc713b8ff266e34df5ad09acb3b5e4781d7b50cf",
+      "mirrors": [],
+      "archive": "workflows/_custom/_archive/legacy-stores/_shots/angel-primes/Angelica/1_Alpha/2_Bare/Angelica_Qwen_Alpha_2_Bare.json"
+    },
+    "workflows/_shots/angel-primes/Angelica/1_Alpha/2_Bare/Angelica_Qwen_Alpha_2_Bare_Figure.json": {
+      "sha256": "e6134711923120452061c9d8299de9bc2d640d27b14f76d301f77fdc31af075e",
+      "mirrors": [],
+      "archive": "workflows/_custom/_archive/legacy-stores/_shots/angel-primes/Angelica/1_Alpha/2_Bare/Angelica_Qwen_Alpha_2_Bare_Figure.json"
+    },
+    "workflows/_shots/angel-primes/Angelica/0_Edit/0b_Background/Angelica_Qwen_Edit_0b_Background.json": {
+      "sha256": "0f4f43f210cfcb7f9dbf1e948e0d934abe4c5eb73dbf3dcfdf4199f86194388d",
+      "mirrors": [],
+      "archive": "workflows/_custom/_archive/legacy-stores/_shots/angel-primes/Angelica/0_Edit/0b_Background/Angelica_Qwen_Edit_0b_Background.json"
+    },
+    "workflows/_shots/angel-primes/Angelica/0_Edit/0b_Background/Angelica_Qwen_Edit_0b_Background_Bare.json": {
+      "sha256": "376356b2c4cf38f0b0b1038f9c2db4a43aa6d94257b2b2b11dd8714a360354a4",
+      "mirrors": [],
+      "archive": "workflows/_custom/_archive/legacy-stores/_shots/angel-primes/Angelica/0_Edit/0b_Background/Angelica_Qwen_Edit_0b_Background_Bare.json"
+    },
+    "workflows/_shots/angel-primes/Angelica/0_Edit/0b_Background/Angelica_Qwen_Edit_0b_Background_Basic.json": {
+      "sha256": "b4a294b93d663ecbc1658bcf563628edc8e48e469982803ba3992ac883ee155a",
+      "mirrors": [],
+      "archive": "workflows/_custom/_archive/legacy-stores/_shots/angel-primes/Angelica/0_Edit/0b_Background/Angelica_Qwen_Edit_0b_Background_Basic.json"
+    },
+    "workflows/_shots/angel-primes/Angelica/0_Edit/0b_Background/Angelica_Qwen_Edit_0b_Background_Bust.json": {
+      "sha256": "c27b9e346319be1384d3a1b23d423afe98f85936645f209f46d0e4ddff69be46",
+      "mirrors": [],
+      "archive": "workflows/_custom/_archive/legacy-stores/_shots/angel-primes/Angelica/0_Edit/0b_Background/Angelica_Qwen_Edit_0b_Background_Bust.json"
+    },
+    "workflows/_shots/angel-primes/Angelica/0_Edit/0b_Background/Angelica_Qwen_Edit_0b_Background_Enhance.json": {
+      "sha256": "254cf6fbe9fb092560937159cabf883ea4d521aff4c4d6f7a0f98c8068a3a3ed",
+      "mirrors": [],
+      "archive": "workflows/_custom/_archive/legacy-stores/_shots/angel-primes/Angelica/0_Edit/0b_Background/Angelica_Qwen_Edit_0b_Background_Enhance.json"
+    },
+    "workflows/_shots/angel-primes/Angelica/0_Edit/0b_Background/Angelica_Qwen_Edit_0b_Background_Plus.json": {
+      "sha256": "63ba5831cdbb7428e17d2e6a1734d6c2f6c86f3b3b52d8b47b1ef091cadfa73b",
+      "mirrors": [],
+      "archive": "workflows/_custom/_archive/legacy-stores/_shots/angel-primes/Angelica/0_Edit/0b_Background/Angelica_Qwen_Edit_0b_Background_Plus.json"
+    },
+    "workflows/_shots/angel-primes/Angelica/0_Edit/0c_Cleanup/Angelica_Qwen_Edit_0c_Cleanup.json": {
+      "sha256": "a9fb59dce92a48c0f4dec0891ec0b524374be7307c4255da528b0fa43a08bf57",
+      "mirrors": [],
+      "archive": "workflows/_custom/_archive/legacy-stores/_shots/angel-primes/Angelica/0_Edit/0c_Cleanup/Angelica_Qwen_Edit_0c_Cleanup.json"
+    },
+    "workflows/_shots/angel-primes/Angelica/0_Edit/0c_Cleanup/Angelica_Qwen_Edit_0c_Cleanup_Bare.json": {
+      "sha256": "c1fa89608b6dfd5d397aba95aa511dea2e624ae8c62d23a9848e49ba7861ddc9",
+      "mirrors": [],
+      "archive": "workflows/_custom/_archive/legacy-stores/_shots/angel-primes/Angelica/0_Edit/0c_Cleanup/Angelica_Qwen_Edit_0c_Cleanup_Bare.json"
+    },
+    "workflows/_shots/angel-primes/Angelica/0_Edit/0c_Cleanup/Angelica_Qwen_Edit_0c_Cleanup_Basic.json": {
+      "sha256": "395778b037094c082ea8549e1142a179cd207602a7ab7c50a6160d417687beb3",
+      "mirrors": [],
+      "archive": "workflows/_custom/_archive/legacy-stores/_shots/angel-primes/Angelica/0_Edit/0c_Cleanup/Angelica_Qwen_Edit_0c_Cleanup_Basic.json"
+    },
+    "workflows/_shots/angel-primes/Angelica/0_Edit/0c_Cleanup/Angelica_Qwen_Edit_0c_Cleanup_Basic_Enhance.json": {
+      "sha256": "5cd3757af8d976ab7a55b0f201614560102148a5393755a5d28118a08f7bd86c",
+      "mirrors": [
+        "C:\\Soverign-Territories\\soverign-territories\\workflows\\_custom\\Angel Primes\\zz_shots\\Angelica\\0_Edit\\0c_Cleanup\\Angelica_Qwen_Edit_0c_Cleanup_Basic_Enhance.json"
+      ]
+    },
+    "workflows/_shots/angel-primes/Angelica/0_Edit/0c_Cleanup/Angelica_Qwen_Edit_0c_Cleanup_Enhance.json": {
+      "sha256": "29fcc48e12d99155ce91ca4ff9568b908d6c0c6db5f158ccc51733a67902c820",
+      "mirrors": [],
+      "archive": "workflows/_custom/_archive/legacy-stores/_shots/angel-primes/Angelica/0_Edit/0c_Cleanup/Angelica_Qwen_Edit_0c_Cleanup_Enhance.json"
+    },
+    "workflows/_shots/angel-primes/Angelica/0_Edit/0d_Deluxe/Angelica_Qwen_Edit_0d_Deluxe_Bare.json": {
+      "sha256": "246e844ab270c915f8fcdb88ccff411ef183c3369725bf18060ab9b4fd0d4b56",
+      "mirrors": [],
+      "archive": "workflows/_custom/_archive/legacy-stores/_shots/angel-primes/Angelica/0_Edit/0d_Deluxe/Angelica_Qwen_Edit_0d_Deluxe_Bare.json"
+    },
+    "workflows/_shots/angel-primes/Angelica/0_Edit/0d_Deluxe/Angelica_Qwen_Edit_0d_Deluxe_Bare_Lying.json": {
+      "sha256": "efb2e0eef4bd331d0550ffc0dbb3c793fddda00c4fcd86312dbe01476df8ef44",
+      "mirrors": [],
+      "archive": "workflows/_custom/_archive/legacy-stores/_shots/angel-primes/Angelica/0_Edit/0d_Deluxe/Angelica_Qwen_Edit_0d_Deluxe_Bare_Lying.json"
+    },
+    "workflows/_shots/angel-primes/Angelica/0_Edit/0d_Deluxe/Angelica_Qwen_Edit_0d_Deluxe_Bare_Relaxing.json": {
+      "sha256": "bc2473fe28f6539938df50b84458a9b087960c00ecd51738592468b2bc9b2e89",
+      "mirrors": [],
+      "archive": "workflows/_custom/_archive/legacy-stores/_shots/angel-primes/Angelica/0_Edit/0d_Deluxe/Angelica_Qwen_Edit_0d_Deluxe_Bare_Relaxing.json"
+    },
+    "workflows/_shots/angel-primes/Angelica/0_Edit/0d_Deluxe/Angelica_Qwen_Edit_0d_Deluxe_Bare_Resting.json": {
+      "sha256": "2f26a2936623bf3f4b70c09e719921552d62d6fedb3b79fcdf9838c9d4954a3c",
+      "mirrors": [],
+      "archive": "workflows/_custom/_archive/legacy-stores/_shots/angel-primes/Angelica/0_Edit/0d_Deluxe/Angelica_Qwen_Edit_0d_Deluxe_Bare_Resting.json"
+    },
+    "workflows/_shots/angel-primes/Angelica/0_Edit/0d_Deluxe/Angelica_Qwen_Edit_0d_Deluxe_Bare_Sitting.json": {
+      "sha256": "2e6573fa05c09398592037ac022017597f3d9c03ea8b9a0a706be70f4ce75a7e",
+      "mirrors": [],
+      "archive": "workflows/_custom/_archive/legacy-stores/_shots/angel-primes/Angelica/0_Edit/0d_Deluxe/Angelica_Qwen_Edit_0d_Deluxe_Bare_Sitting.json"
+    },
+    "workflows/_shots/angel-primes/Angelica/0_Edit/0e_Enhance/Angelica_Qwen_Edit_0e_Enhance.json": {
+      "sha256": "618b8766f6650bb008f4f8a59e809255de4a9321c3a2a5b554592315120987f8",
+      "mirrors": [],
+      "archive": "workflows/_custom/_archive/legacy-stores/_shots/angel-primes/Angelica/0_Edit/0e_Enhance/Angelica_Qwen_Edit_0e_Enhance.json"
+    },
+    "workflows/_shots/angel-primes/Angelica/0_Edit/0e_Enhance/Angelica_Qwen_Edit_0e_Enhance_Bare.json": {
+      "sha256": "221f4938fe42621f3f20ebf0eb3e5dc1f9259193f7ab9472f6295f03bbb0fbff",
+      "mirrors": [],
+      "archive": "workflows/_custom/_archive/legacy-stores/_shots/angel-primes/Angelica/0_Edit/0e_Enhance/Angelica_Qwen_Edit_0e_Enhance_Bare.json"
+    },
+    "workflows/_shots/angel-primes/Angelica/0_Edit/0e_Enhance/Angelica_Qwen_Edit_0e_Enhance_Pose.json": {
+      "sha256": "089029514d9fc736838010c8ee0902e694a4ba7f9e960ea1bd85a0714722be71",
+      "mirrors": [],
+      "archive": "workflows/_custom/_archive/legacy-stores/_shots/angel-primes/Angelica/0_Edit/0e_Enhance/Angelica_Qwen_Edit_0e_Enhance_Pose.json"
+    },
+    "workflows/_shots/angel-primes/Angelica/0_Edit/0f_Full/Angelica_Qwen_Edit_0f_Full.json": {
+      "sha256": "c5760cc9fa8b2827ce663030a91f5294c9ef6a66a26d0108baecac5079f8fe6e",
+      "mirrors": [],
+      "archive": "workflows/_custom/_archive/legacy-stores/_shots/angel-primes/Angelica/0_Edit/0f_Full/Angelica_Qwen_Edit_0f_Full.json"
+    },
+    "workflows/_shots/angel-primes/Angelica/0_Edit/0f_Full/Angelica_Qwen_Edit_0f_Full_Bare.json": {
+      "sha256": "80c33a899edd5582e336fbcc1da79fb8e59cf0b7ea069fbeefdc07114f1e4312",
+      "mirrors": [],
+      "archive": "workflows/_custom/_archive/legacy-stores/_shots/angel-primes/Angelica/0_Edit/0f_Full/Angelica_Qwen_Edit_0f_Full_Bare.json"
+    },
+    "workflows/_shots/angel-primes/Angelica/0_Edit/0f_Full/Angelica_Qwen_Edit_0f_Full_Bare_Pose.json": {
+      "sha256": "d3e63c541837be8e85ddce0a5be9840f1bd69a023cec19cfd945d1bd1f5a7c12",
+      "mirrors": [],
+      "archive": "workflows/_custom/_archive/legacy-stores/_shots/angel-primes/Angelica/0_Edit/0f_Full/Angelica_Qwen_Edit_0f_Full_Bare_Pose.json"
+    }
+  },
+  "workspaceBackupReceipts": [
+    "B:\\Comfy-Desktop\\ComfyUI-Installs\\Angel Primes\\.sovereign\\workflow-backups\\20261208-222809-926270\\storage-configuration-receipt.json",
+    "B:\\Comfy-Desktop\\ComfyUI-Installs\\Drakn Sisters\\.sovereign\\workflow-backups\\20261208-222809-926270\\storage-configuration-receipt.json",
+    "B:\\Comfy-Desktop\\ComfyUI-Installs\\Drakness\\.sovereign\\workflow-backups\\20261208-222809-926270\\storage-configuration-receipt.json",
+    "B:\\Comfy-Desktop\\ComfyUI-Installs\\Sovereign Females\\.sovereign\\workflow-backups\\20261208-222809-926270\\storage-configuration-receipt.json",
+    "B:\\Comfy-Desktop\\ComfyUI-Installs\\Sovereign Territories\\.sovereign\\workflow-backups\\20261208-222809-926270\\storage-configuration-receipt.json"
+  ],
+  "scope": "custom zz_ workflows only; no generated workflows, inputs, seeds or renders changed"
+}

@@ -3,7 +3,7 @@
 **Status:** active (sole plan for workflow, template, prompt generation,
 deployment and on-demand rendering work)
 
-**Queue focus:** WFP2
+**Queue focus:** WFP5
 
 **Stream:** the workflow stream. Library, likeness, Gallery and intake work
 belong to the library stream's own active plan. This plan replaced the
@@ -83,6 +83,109 @@ Capture comparable timing evidence only with authorized bounded work; an
 implementation decision or documentation review does not authorize a live
 benchmark, unattended writer or workspace migration.
 
+## December 8 WFP2 inventory closeout and Slice 5
+
+WFP2's read-only inventory is complete. Its implementation checklists L2/L3
+were mixed into inventory; their remaining command folds and removal work
+belong to WFP5, with source/schema/scaffolder obligations still under
+WFP3/WFP4. Transfer is not completion. WFP5 is the current small-increment
+owner; the broader acceptance gate remains WFP7.
+
+The inventory baseline is `91a882442d` plus the user's subsequent one-line
+relaxed-standing pose wording reduction (preserved). No customs or generated
+files were changed by the inventory. Earlier dated inventory gaps below are
+historical; this section gives their final scope/disposition.
+
+| Inventory | Verified result / disposition |
+| --- | --- |
+| Sources and references | 8,916 art and 956 animation sources; current art token resolution and animation art/action/camera/world chains resolve without errors. The December 7 pass also resolved all 2,631 reusable pieces. No flows are configured; keep flow behavior covered by fixtures, not a fictional live flow inventory. |
+| Prompt storage and collisions | All 9,872 source-derived prompt paths are flat below Hero, with zero combined case-folded collisions. Preserve 13 `_reference` and 44 `_edit` prompts; neither requires a new naming or placement registry. |
+| Repo workflows | Qwen 8,882; FireRed 2,974; MiniMax 956. Keep generated files tracked for cross-machine use. |
+| Physical/projected paths | 45,413 source/prompt/workspace/projected paths checked; no reserved names, invalid characters, trailing dots/spaces, components over 255 characters or full paths over 259. Longest 202 characters. |
+| Installed homes | Five installed active workspaces; no duplicate generated-name paths outside custom folders. Sovereign Dawn Series is active but absent; Sovereign Males, Drakn Bound and Elder Dragons are planned and absent. They are explicitly outside this machine's rollout, not an indefinite inventory gate. No other machine was inspected. |
+| Manual/custom coverage | 242 current `zz_` JSONs: Sovereign Territories 4, Drakness 46, Angel Primes 127, Sovereign Females 1, Drakn Sisters 64. Includes nested/arbitrary names, 73 Candidates, 16 Snaps and 38 lowercase shots. All inventoried Save nodes are SaveImage. Generated/custom basenames may coexist; role plus relative path, not basename, owns a custom. |
+| Old stores | 102 masters: `_curated` 43, `_test` 7, `_shots` 52. 70 have exact JSON equivalents inside workspace `zz_` folders; 32 do not (seven Drakness tests, 25 older Angelica shots). Preserve all 32 byte-identically; do not infer that a newer shot preserves its older version. |
+| Recovery evidence | Latest workspace-local receipts verified: Drakness `20261208-180431-445186` (24), Angel Primes `20261208-180555-152924` (352), Sovereign Females `20261208-180849-248086` (103), Drakn Sisters `20261208-180926-822292` (240); zero hash mismatches. Sovereign Territories needed no recent update and had no local receipt. No receipt-history archaeology or ownership database is required. |
+| Consumers/config | The WFP2.L1 ledger plus implemented slice records cover generators, launchers, source naming, templates, validation and shared photo-library callers. Slice 5 also updates the likeness read-only LoadImage inventory to protect `_custom` repo copies and scan nested workspace customs; it does not change library processing or authorize publication. Retain engine/template semantics, homes, photos and the brand collage; retire placement-only mappings and custom-kind routing. |
+| Instrumentation | Existing loaders/generators/deploy print file/count/error evidence, but the coordinator lacks common phase timings, role-aware duplicate reporting and an aggregate failure result. These are WFP5 delivery gaps, not unfinished discovery. No performance gain has been measured. |
+
+**Comparable baseline plan (WFP5):** for the selected manual coordinator,
+record revision, source/config hashes, engine/workspace scope and counts;
+time discovery/validation, art/video prompts, workflow generation and
+per-workspace deploy separately. Compare the same fixture/source snapshot
+and machine defaults for a no-op and one shared-piece edit, documenting warm
+state and input changes. Do not run competing heavy library I/O or add a
+watcher, manifest, locking or benchmarking subsystem. The requested pose
+regeneration is functional evidence, not a before/after speed comparison.
+
+**Slice 5 migration selected:** mirror all 242 current custom files under
+`workflows/_custom/<Workspace>/<same relative path>`, preserve the 32 unmatched
+versions under `_custom/_archive/legacy-stores/`, then retire old stores only
+after verifying coverage. The user explicitly approved rewriting each
+supported Save node's output directory, retaining its filename part, with a
+verified workspace-local backup before changing the workspace copy.
+Existing rendered files, graph inputs/seeds and generated masters are not
+part of this migration. Custom pull uses workspace/path filters, no hero
+parser; ST template pull stays separate, and its `--force` cannot replace
+generated files. Exact preview matched the approved 242 paths and hashes.
+Applied verification is recorded below after the run, not implied here.
+
+### Slice 5 verified closeout
+
+- Implemented one custom class in `tools/workflows/custom_workflows.py`;
+  `comfy_workflows.py` shrank from 2,689 to 2,403 lines, plus the 153-line
+  focused module. Removed the old custom indexes, naming/prefix helpers,
+  conflict/prune/fork branches, launcher and Drakness pull opt-out. Updated
+  help and art/video tutorials; no custom needs a generated-name parser.
+- Applied the reviewed migration: 242 workspace/repo copies verified;
+  32 unmatched legacy versions preserved byte-identically; all 102 old
+  masters accounted for before removal. The tracked
+  [migration receipt](../../workflows/_custom/_archive/legacy-stores/migration-receipt.json)
+  records original hashes, exact coverage and workspace backup receipts.
+  Custom backup run `20261208-222809-926270`: Sovereign Territories 4,
+  Drakness 46, Angel Primes 127, Sovereign Females 1, Drakn Sisters 64;
+  every receipt passed verification. Only Save directories changed.
+- A real applied pull rerun reported 4/46/127/1/64 aligned, zero captures
+  or removals; workspace/mirror bytes and all backup receipts were unchanged.
+  Offline/planned workspaces were skipped, not treated as empty.
+- Fixtures cover nested/lowercase/underscore-parent paths, arbitrary
+  filenames, every supported Save node including subgraphs, named widgets,
+  same names in different workspaces, no-write previews, mirror deletions,
+  offline/path isolation, malformed JSON, case-only refusal, backup/write
+  failures, protected empty folders and missing-only restore even in generated
+  overwrite mode. Shared input-sync and read-only likeness inventories retain
+  custom coverage without basename conflation.
+- Regenerated all 8,916 art and 956 video prompts with the user's shortened
+  relaxed-standing view description preserved. Qwen/FireRed: 68 updated,
+  11,788 unchanged, zero created/missing; MiniMax: 956 unchanged. Subsequent
+  generation previews are no-ops (11,856 image and 956 video workflows).
+- Whole-workspace deploy preview selected only 68 generated prompt updates:
+  Angel Primes 44, Drakn Sisters 20, Drakness 2, Sovereign Females 2;
+  Sovereign Territories needed none. Applied with verified workspace-local
+  run `20261208-223937-590028`. Comparing every updated graph against its
+  exact backup proved all non-prompt/prefix content, including input and seed
+  settings, unchanged. All 242 migrated custom hashes still match.
+  Final `status --lint` reported zero stale, missing or install-only generated
+  workflows in all five installed active workspaces and no lint findings.
+  Aligned generated/custom counts respectively: Sovereign Territories 34/4,
+  Drakness 494/46, Angel Primes 7,105/127, Sovereign Females 668/1,
+  Drakn Sisters 4,318/64. Existing staged scenes remain staged.
+- Validation: supported workflow selector's ten modules passed, including
+  123 workflow and 187 generator tests; the directly affected likeness
+  inventory suite passed 13 tests. Routine `bin\check.cmd` passed. Prompt
+  regressions now test selected view/structure rather than editable prose.
+  No dependency or schema changes, renders or Production-library writes.
+- Integrated incoming library commits through `189b98c8df` without replacing
+  their documentation or widening this slice into library processing.
+
+**Next (WFP5, Slice 6):** role-aware duplicate/status reporting, one prompts
+entry and one safe no-argument incremental refresh, including phase timings
+and failure propagation; finish the already selected stage/class reduction.
+Then reconcile WFP3's final contract text and WFP4 fixture/scaffolder residuals,
+close the WFP6 migration ledger from actual evidence and perform WFP7 human
+acceptance. Watchers, execution, art/template tuning and new data batches stay
+deferred. This closes WFP2 and Slice 5, not the entire source-driven plan.
+
 ## Ordered work
 
 - [x] **P1 either** WFP0 Organize animation source assemblies before the
@@ -134,7 +237,7 @@ benchmark, unattended writer or workspace migration.
     the selections, concrete current/target paths, preview shape and
     simplicity check. This is design acceptance only, not WFP3 implementation,
     migration, workspace adoption/publication or WFP0 visual acceptance.
-- [ ] **P1 ai** WFP2 Inventory the actual source/output and consumer graph,
+- [x] **P1 ai** WFP2 Inventory the actual source/output and consumer graph,
   current nested prompt paths, flat repo graphs, case/name collisions,
   references, manual exceptions and active engine/home routes. Identify
   placement-only branches versus stage, input, video, flow, final and
@@ -181,7 +284,7 @@ benchmark, unattended writer or workspace migration.
     [the launcher and consumer review](#wfp2l1-launcher-and-consumer-simplification-review-december-7);
     it also carries WFP3.C1 and the WFP5 command folds. Approved removals are
     implemented by WFP3/WFP4/WFP5, not by this inventory.
-  - [ ] WFP2.L2 Implement the approved WFP2.L1 retirements in small,
+  - **WFP2.L2 implementation transfer to WFP5 (not completed):** Implement the approved WFP2.L1 retirements in small,
     separately tested commits (each needs implementation approval):
     R1 pure removals with no behavior change for kept commands: `finals`,
     the reference pilot, `inputs`/`denoise`/`sync_inputs`, `backdrop`, the two
@@ -275,7 +378,7 @@ benchmark, unattended writer or workspace migration.
     a repo test now fails on any case-only mismatch. `write_wf` takes the
     new case, and deploy moves an old-case copy to its source folder and
     name while keeping its contents (679 root files across four workspaces).
-  - [ ] WFP2.L3 Implement the [December 8 step-back
+  - **WFP2.L3 implementation transfer to WFP5 (not completed):** Implement the [December 8 step-back
     decisions](#december-8-step-back-review) in small, separately tested
     and pushed commits; any workspace write is previewed and approved
     first. Order: (1) housekeeping (`.sync`, docstring, staged wording,
@@ -319,11 +422,11 @@ benchmark, unattended writer or workspace migration.
   December 8 re-scope (user-selected): no separate transaction, ownership
   or locking system; rely on deploy's preview, backup-before-change and
   idempotent rerun, and keep the fixtures listed above.
-- [ ] **P1 ai** WFP5 Implement the approved coordinated preview/apply/check
-  and enabled automatic trigger selected at WFP1, with restart catch-up, visible
-  failures, incomplete-write handling, dependency catch-up, locking and
-  safe recovery. No additional per-file setup for ordinary valid supported
-  assemblies after the scope is enabled. Remove verified obsolete placement
+- [ ] **P1 ai** WFP5 Implement the approved manual coordinated
+  preview/apply/check, visible failures, incomplete-write refusal and safe
+  backup/rerun recovery. No watcher, restart catch-up, locking or ownership
+  database is in this closeout (December 8 re-scope). No additional per-file
+  setup for ordinary valid supported assemblies. Remove verified obsolete placement
   branches, entries and files without deleting unrelated live settings; close
   the removal ledger and update supported launcher help and runbooks. Test
   visible progress, partial failure, timing and read-only preview behavior.
@@ -1682,4 +1785,24 @@ We probably need to stop calling things -auditions as well - if that's kept inte
 footwear_fix=generator, sequence=recommended, footwear_issue=The template I am using isn't actually the right one - but the other one was causing issues, so I thought it should be an easy swap to this other template so that footwear was emphasized up front and we didn't change the outfit.  It should be focused on the footwear.  So however we do this, I don't want to change the .json data and want to adjust the template or the generator or both - whichever makes the most sense.  This template is no longer used and if we get it working right, probably also need a better name, but that's fine for now.
 
 auditions=which 10 files are you referring to - I want to keep the 1_Alpha/3_Footwear barefoot and heels so it's actually working properly.  If it was classified as an -audition at some point that was probably because we were adding things into 1_Alpha and not sure if we'd keep them.  Does that answer it properly.?  Ultimately, I know I need the footwear ones to work and not force an outfit change, but ensure all the character attributes are included.  The previous template used was forcing the outfit change and the footwaear was not cming through for some reason., order=footwear_first
+```
+
+### December 8 WFP2/Slice 5 continuation - preserved chat
+
+Coverage: WFP2 inventory closure, WFP5 custom mirror, and the next combined
+generation/deployment verification.
+
+```text
+Can we finish WFP2 and for Slice 5 - I don't want to completely lose the pull of zz_ files, just simplify.  But let's work on the remaining peices to close this work out completely.
+
+I also had to reduce the pose working for the one .json file - so at some point we can regen and deploy, when we're testing other things as well.
+```
+
+The retained session context records these exact selected option labels;
+the complete original form payload is not available here:
+
+```text
+Mirror all 242 current zz_ files per workspace; preserve unmatched legacy versions in _custom/_archive/legacy-stores; retire old stores after verification
+
+Use the selected per-workspace _custom output folder, with verified backup before updating each workspace workflow
 ```

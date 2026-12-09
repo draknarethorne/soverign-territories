@@ -18,7 +18,7 @@ Skin: cool fair porcelain complexion, evenly toned, smooth and blemish-free.
 
 Body: shape the figure to this individual build, keeping her height and facial identity: ethereal, crystalline high-elven build; ultra-slender, with delicate bone structure; completely flat stomach; tight, elegant waist tapering cleanly into the hips; very slender, delicate arms; paper-fine wrists and long, slender fingers; shapely feminine hips, gently curved, narrow and elegant; pelvic area has proper shadowing and shading, detailed anatomy; extremely long, smooth, slender legs.
 
-Pose: Show the subject standing naturally in a relaxed full-body studio pose, head to feet. If the source already shows the subject standing, preserve their natural stance and weight distribution, making only small adjustments for balance and clear visibility. If the source is seated or otherwise not standing, change only the pose to a relaxed upright stance with weight resting naturally on one leg, the other foot slightly forward, knees soft, shoulders relaxed, and arms resting naturally at the sides. Keep the face visible toward camera, and avoid a rigid A-pose.
+Pose: Standing naturally in a relaxed full-body studio pose, weight on one leg, head to feet.
 Background: a plain neutral light-grey seamless studio backdrop
 Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
 Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.

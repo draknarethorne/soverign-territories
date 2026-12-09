@@ -2,7 +2,7 @@
 """Tests for the homes, the accepts rule and the guards of comfy_workflows.py, run against throwaway workspaces (nothing real is touched).
 
 They pin down what must never regress: a set with no home workspace stops a deploy instead of landing somewhere else, a workspace that neither homes nor accepts a set
-is refused, planned or missing workspaces are skipped, hand-made workflows (zz_ folders, zz_Curated_/test_ names) are never replaced, moved or removed, cleanup only
+is refused, planned or missing workspaces are skipped, custom workflows (every zz_ folder) are never replaced, moved or removed, cleanup only
 removes what a workspace is not home for and only when the home workspace has an identical copy, and empty folders are pruned (never the zz_ ones).
 
 Run: python tools/workflows/test_comfy_workflows.py
@@ -195,8 +195,6 @@ class World:
             mock.patch.object(cw, "load_cfg", lambda: self.cfg),
             mock.patch.object(cw, "hero_groups", lambda: dict(self.HEROES)),
             mock.patch.object(cw, "repo_files", lambda cfg: dict(self.masters)),
-            mock.patch.object(cw, "curated_files", lambda folder=None: {}),
-            mock.patch.object(cw, "shot_files", lambda: {}),
             mock.patch.object(cw, "WF", self.repo),
             mock.patch.object(cw, "source_of", self.source_of),
         ]
@@ -223,7 +221,7 @@ class World:
         self.sources[name[:-5]] = cw.source_naming.SourceName("art", self.HEROES[hero], None, hero, dirs, hero.lower())
 
     def source_of(self, name):
-        stem = cw.plain_name(name)
+        stem = name
         stem = stem[:-5] if stem.endswith(".json") else stem
         return self.sources.get(stem) or self.real_source_of(name)
 
@@ -1134,8 +1132,9 @@ class HandMadeGuardTests(unittest.TestCase):
             self.assertTrue(cw.is_hand_made(w.cfg, "A-Home", d / "zz_Curated" / "Alice" / "x.json"))
             self.assertTrue(cw.is_hand_made(w.cfg, "A-Home", d / "zz_Shots" / "x.json"))
             self.assertTrue(cw.is_hand_made(w.cfg, "A-Home", d / "zz_Test" / "x.json"))
-            self.assertTrue(cw.is_hand_made(w.cfg, "A-Home", d / "armor" / "zz_Curated_Alice_x.json"))
-            self.assertTrue(cw.is_hand_made(w.cfg, "A-Home", d / "armor" / "test_Alice_x.json"))
+            self.assertTrue(cw.is_hand_made(w.cfg, "A-Home", d / "armor" / "zz_lower" / "x.json"))
+            self.assertFalse(cw.is_hand_made(w.cfg, "A-Home", d / "armor" / "zz_Curated_Alice_x.json"))
+            self.assertFalse(cw.is_hand_made(w.cfg, "A-Home", d / "armor" / "test_Alice_x.json"))
             self.assertFalse(cw.is_hand_made(w.cfg, "A-Home", d / "armor" / "Alice_Qwen_Armor_x.json"))
 
     def test_deploy_never_changes_a_hand_made_copy_even_with_overwrite(self):
@@ -1145,8 +1144,8 @@ class HandMadeGuardTests(unittest.TestCase):
             path = w.put("A-Home", "zz_Curated/Alice/Alice_Qwen_Scene_One.json", hand)
             out, _ = w.run("deploy", "--hero", "Alice", "--mode", "overwrite")
             self.assertEqual(json.loads(path.read_text()), hand)
-            self.assertIn("hand-made", out)
-            self.assertEqual(w.names("A-Home"), ["Alice_Qwen_Scene_One.json"], "no second copy is created beside it")
+            self.assertTrue((w.dir("A-Home") / "Alice" / "Alice_Qwen_Scene_One.json").exists(),
+                            "a custom's basename must not suppress the generated workflow")
 
     def test_workspace_deploy_backups_are_incremental_and_separate(self):
         with World() as w:
@@ -1388,8 +1387,7 @@ class HandMadeGuardTests(unittest.TestCase):
             self.assertEqual(source.read_bytes(), before)
 
 
-class SavedShotTests(unittest.TestCase):
-    """A workflow ComfyUI saved from a render (Hero_Qwen_..._00004_) keeps the seed of that render; loose in the list it is neither a shot nor install-only."""
+class CustomWorkflowTests(unittest.TestCase):
 
     def test_numbered_save_is_not_an_install_only_workflow(self):
         with World() as w:
@@ -1399,7 +1397,6 @@ class SavedShotTests(unittest.TestCase):
             w.put("A-Home", "Alice_Qwen_Alpha_1_Prime_00004_.json")
             self.assertNotIn("Alice_Qwen_Alpha_1_Prime_00004_.json", cw.install_files(w.cfg, "A-Home"))
             self.assertIn("Alice_Qwen_Scene_One.json", cw.install_files(w.cfg, "A-Home"))
-            self.assertEqual(list(cw.workspace_shots(w.cfg, "A-Home")), [])
             out, _ = w.run("status", "-w", "A-Home")
             self.assertIn("0 install-only", out)
 
@@ -1411,39 +1408,187 @@ class SavedShotTests(unittest.TestCase):
             w.put("A-Home", "scene/Alice_Qwen_Old_Name.json")
             out, _ = w.run("status", "-w", "A-Home")
             self.assertIn("1 install-only", out)
-            self.assertIn("1 hand-made", out)
+            self.assertIn("1 custom-new", out)
 
     def test_two_workspaces_with_different_shots_of_one_name_do_not_overwrite_each_other(self):
-        with World() as w, mock.patch.object(cw, "SHOTS", w.repo / "_shots"), mock.patch.object(cw, "ROOT", w.tmp):
+        with World() as w:
             w.put("A-Home", "zz_Shots/Alice_Qwen_Alpha_2_Bare_Skin.json", {"nodes": [], "id": "seed-1"})
             w.put("Alice-Own", "zz_Shots/Alice_Qwen_Alpha_2_Bare_Skin.json", {"nodes": [], "id": "seed-2"})
-            out, _ = w.run("pull", "--only", "shots", "--hero", "Alice")
-            kept = w.repo / "_shots" / "set-a" / "Alice" / "Alice_Qwen_Alpha_2_Bare_Skin.json"
+            out, code = w.run("pull")
+            self.assertIsNone(code)
+            kept = w.repo / "_custom" / "A-Home" / "zz_Shots" / "Alice_Qwen_Alpha_2_Bare_Skin.json"
             self.assertEqual(json.loads(kept.read_text())["id"], "seed-1", "the first pulled copy stays")
-            self.assertIn("CONFLICT", out)
+            other = w.repo / "_custom" / "Alice-Own" / "zz_Shots" / kept.name
+            self.assertEqual(json.loads(other.read_text())["id"], "seed-2")
+            self.assertNotIn("CONFLICT", out)
 
-    def test_a_generated_workflow_is_never_a_save(self):
-        self.assertFalse(cw.is_capture("scene/Alice_Qwen_Scene_One.json", "Alice_Qwen_Scene_One.json"))
-        self.assertFalse(cw.is_capture("zz_Shots/Alice_Qwen_Scene_One_00001_.json", "Alice_Qwen_Scene_One_00001_.json"))
-        self.assertTrue(cw.is_capture("Alice_Qwen_Scene_One_00001_.json", "Alice_Qwen_Scene_One_00001_.json"))
+    def test_nested_custom_preserves_names_inputs_seeds_and_all_save_filename_parts(self):
+        with World() as w:
+            data = {"nodes": [
+                {"type": "SaveImage", "widgets_values": ["old/keep_%date%", 13],
+                 "widgets_values_named": {"filename_prefix": "old/keep_%date%", "other": 2}},
+                {"type": "LoadImage", "widgets_values": ["my-input.png"]},
+                {"type": "KSampler", "widgets_values": [312, "fixed"]},
+            ], "definitions": {"subgraphs": [{"nodes": [
+                {"type": "SaveVideo", "widgets_values": ["video\\my-film"]},
+                {"type": "SaveImageAdvanced", "widgets_values": ["another/final"]},
+            ]}]}}
+            rel = "Alice/_Studio/zz_shots/nested/free name.json"
+            source = w.put("A-Home", rel, data)
+            before = source.read_bytes()
+            scratch = w.put("A-Home", "loose.json", data)
+            generated = w.put("A-Home", "Alice/Studio/normal.json", data)
+            w.run("pull", "-w", "A-Home", "--dry-run")
+            self.assertEqual(source.read_bytes(), before)
+            self.assertFalse((w.repo / "_custom").exists())
+            self.assertFalse(cw.workspace_backup_root(w.cfg, "A-Home").exists())
+            out, code = w.run("pull", "-w", "A-Home")
+            self.assertIsNone(code, out)
+            result = cw.read_wf(source)
+            expected = copy.deepcopy(data)
+            prefix = "_custom/A-Home/Alice/_Studio/zz_shots/nested/"
+            expected["nodes"][0]["widgets_values"][0] = prefix + "keep_%date%"
+            expected["nodes"][0]["widgets_values_named"]["filename_prefix"] = prefix + "keep_%date%"
+            for node, name in zip(expected["definitions"]["subgraphs"][0]["nodes"], ("my-film", "final")):
+                node["widgets_values"][0] = prefix + name
+            self.assertEqual(result, expected)
+            mirror = w.repo / "_custom" / "A-Home" / rel
+            self.assertEqual(cw.read_wf(mirror), expected)
+            self.assertEqual(cw.read_wf(scratch), data)
+            self.assertEqual(cw.read_wf(generated), data)
+            backup = cw.workspace_backup_root(w.cfg, "A-Home")
+            self.assertEqual([p.read_bytes() for p in backup.rglob(source.name)], [before])
+            run = next(backup.iterdir()).name
+            checked, code = w.run("backup-check", "A-Home", run)
+            self.assertIsNone(code, checked)
+            self.assertIn("verified 1", checked)
+            saved = sorted(p.relative_to(w.tmp) for p in w.tmp.rglob("*"))
+            out, code = w.run("pull", "-w", "A-Home")
+            self.assertIsNone(code, out)
+            self.assertIn("1 aligned", out)
+            self.assertEqual(sorted(p.relative_to(w.tmp) for p in w.tmp.rglob("*")), saved)
+
+    def test_mirror_deletion_is_previewed_and_limited_to_selected_ready_workspace_and_path(self):
+        with World() as w:
+            for ws in ("A-Home", "B-Home", "Ghost", "Planned"):
+                cw.write_wf(w.repo / "_custom" / ws / "zz_Folder" / "gone.json", MASTER)
+            kept = w.repo / "_custom" / "A-Home" / "zz_Folder" / "kept.json"
+            cw.write_wf(kept, MASTER)
+            target = w.repo / "_custom" / "A-Home" / "zz_Folder" / "gone.json"
+            out, _ = w.run("pull", "-w", "A-Home", "--match", "gone", "--dry-run")
+            self.assertIn("remove", out)
+            self.assertTrue(target.exists())
+            self.assertFalse(cw.workspace_backup_root(w.cfg, "A-Home").exists())
+            w.run("pull", "-w", "A-Home", "--match", "gone")
+            self.assertFalse(target.exists())
+            self.assertTrue(kept.exists())
+            w.run("pull", "-w", "Ghost", "-w", "Planned")
+            for ws in ("B-Home", "Ghost", "Planned"):
+                self.assertTrue((w.repo / "_custom" / ws / "zz_Folder" / "gone.json").exists())
+
+    def test_malformed_custom_preflights_before_any_workspace_or_repo_change(self):
+        with World() as w:
+            source = w.put("A-Home", "zz_Work/first.json",
+                           {"nodes": [{"type": "SaveImage", "widgets_values": ["old/first"]}]})
+            before = source.read_bytes()
+            bad = w.dir("A-Home") / "zz_Work" / "second.json"
+            bad.write_text("{", encoding="utf-8")
+            with self.assertRaises(json.JSONDecodeError):
+                w.run("pull", "-w", "A-Home")
+            self.assertEqual(source.read_bytes(), before)
+            self.assertFalse((w.repo / "_custom").exists())
+            self.assertFalse(cw.workspace_backup_root(w.cfg, "A-Home").exists())
+
+    def test_failed_custom_backup_or_atomic_write_keeps_workspace_bytes(self):
+        with World() as w:
+            source = w.put("A-Home", "zz_Work/free.json",
+                           {"nodes": [{"type": "SaveImage", "widgets_values": ["old/free"]}]})
+            before = source.read_bytes()
+            for function in ("record_backup_receipt", "replace_with_retry"):
+                with self.subTest(function=function), mock.patch.object(cw, function, side_effect=OSError("cannot save")):
+                    with self.assertRaisesRegex(OSError, "cannot save"):
+                        w.run("pull", "-w", "A-Home")
+                self.assertEqual(source.read_bytes(), before)
+                self.assertFalse((w.repo / "_custom" / "A-Home" / "zz_Work" / source.name).exists())
+            self.assertEqual(list(source.parent.glob(".custom-*")), [])
+
+    def test_custom_deploy_restores_same_path_without_overwriting_local_edits(self):
+        with World() as w:
+            source = w.put("A-Home", "zz_Work/nested/free.json", {"nodes": [], "id": "v1"})
+            w.run("pull", "-w", "A-Home")
+            cw.write_wf(source, {"nodes": [], "id": "local-v2"})
+            out, _ = w.run("deploy", "--all", "-w", "A-Home", "--mode", "overwrite")
+            self.assertIn("custom edits kept", out)
+            self.assertEqual(cw.read_wf(source)["id"], "local-v2")
+            source.unlink()
+            out, _ = w.run("deploy", "--all", "-w", "A-Home", "--dry-run")
+            self.assertIn("restore missing", out)
+            self.assertFalse(source.exists())
+            w.run("deploy", "--all", "-w", "A-Home")
+            self.assertEqual(cw.read_wf(source)["id"], "v1")
+
+    def test_custom_scan_refuses_unreadable_directory_before_mirror_pruning(self):
+        with World() as w:
+            target = w.repo / "_custom" / "A-Home" / "zz_Work" / "saved.json"
+            cw.write_wf(target, MASTER)
+            def failing_walk(root, **kwargs):
+                kwargs["onerror"](PermissionError("unreadable"))
+                yield
+            with mock.patch.object(cw.custom_workflows.os, "walk", failing_walk):
+                with self.assertRaisesRegex(PermissionError, "unreadable"):
+                    w.run("pull", "-w", "A-Home")
+            self.assertTrue(target.exists())
+
+    def test_case_only_mirror_collision_refuses_before_changing_custom_source(self):
+        with World() as w:
+            source = w.put("A-Home", "zz_Work/free.json",
+                           {"nodes": [{"type": "SaveImage", "widgets_values": ["old/free"]}]})
+            saved = w.repo / "_custom" / "A-Home" / "zz_work" / source.name
+            cw.write_wf(saved, {"nodes": [], "id": "keep"})
+            before, repo_before = source.read_bytes(), saved.read_bytes()
+            with self.assertRaisesRegex(ValueError, "letter case"):
+                w.run("pull", "-w", "A-Home")
+            self.assertEqual(source.read_bytes(), before)
+            self.assertEqual(saved.read_bytes(), repo_before)
+            self.assertFalse(cw.workspace_backup_root(w.cfg, "A-Home").exists())
+
+    def test_nested_case_insensitive_custom_directories_are_never_pruned(self):
+        with World() as w:
+            protected = w.dir("A-Home") / "Studio" / "ZZ_Mine" / "empty"
+            protected.mkdir(parents=True)
+            cw.prune_empty_dirs(w.dir("A-Home"), True)
+            self.assertTrue(protected.is_dir())
+
+    def test_input_sync_still_reads_customs_without_conflating_basenames(self):
+        with World() as w:
+            for folder, image in (("zz_Saves", "one.png"), ("Studio/zz_nested", "two.png")):
+                w.put("A-Home", folder + "/free.json",
+                      {"nodes": [{"type": "LoadImage", "widgets_values": [image]}]})
+            images = {}
+            for name in ("one.png", "two.png"):
+                images[name] = w.tmp / name
+                images[name].write_bytes(name.encode())
+            with mock.patch.object(sys, "argv", ["sync_inputs", "-w", "A-Home", "--apply"]), \
+                    mock.patch.object(sync_inputs, "source_index", return_value=images):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    sync_inputs.main()
+            dest = cw.comfy_input_root(w.cfg) / "A-Home"
+            for name, source in images.items():
+                self.assertEqual((dest / name).read_bytes(), source.read_bytes())
 
 
 class WholeWorkspaceTests(unittest.TestCase):
     """deploy --all brings a workspace to what it is home for and removes copies of sets it is not home for, once every home holds them."""
 
-    def test_an_accepting_workspace_gets_no_curated_or_shots_of_sets_it_is_not_home_for(self):
+    def test_customs_never_leak_to_other_home_or_accepting_workspaces(self):
         with World() as w:
-            hand = w.repo / "_curated" / "set-a" / "Alice" / "Alice_Qwen_Scene_Mine.json"
-            shot = w.repo / "_shots" / "set-a" / "Alice" / "Alice_Qwen_Scene_One.json"
-            for p in (hand, shot):
-                cw.write_wf(p, MASTER)
-            with mock.patch.object(cw, "curated_files", lambda folder=None: {hand.name: ("set-a", "Alice", hand)}), \
-                    mock.patch.object(cw, "shot_files", lambda: {("Alice", shot.name): ("set-a", shot)}):
-                out, _ = w.run("deploy", "--all", "-w", "Brand")
-                self.assertEqual(w.names("Brand"), [])
-                w.run("deploy", "--all", "-w", "A-Home")
-                self.assertIn(hand.name, w.names("A-Home"))
-                self.assertIn(shot.name, w.names("A-Home"))
+            hand = w.repo / "_custom" / "A-Home" / "zz_Mine" / "anything.json"
+            cw.write_wf(hand, MASTER)
+            for other in ("Brand", "Alice-Own"):
+                w.run("deploy", "--all", "-w", other)
+                self.assertEqual(w.names(other), [])
+            w.run("deploy", "--all", "-w", "A-Home")
+            self.assertTrue((w.dir("A-Home") / "zz_Mine" / hand.name).exists())
 
     def test_workspace_backup_failure_preserves_the_copy(self):
         with World() as w:
@@ -1860,10 +2005,14 @@ class RepoNamingTests(unittest.TestCase):
         cw.source_of("x")
         index = cw._SOURCE_INDEX[str(cw.SOURCES)]
         by_lower = {k.lower(): k for k in index}
-        tracked = subprocess.run(["git", "ls-files", "workflows"], cwd=cw.ROOT, capture_output=True, text=True, check=True).stdout.split()
+        tracked = subprocess.run(["git", "ls-files", "-z", "--", "workflows"], cwd=cw.ROOT,
+                                 capture_output=True, text=True, check=True).stdout.split("\0")
         wrong = []
         for path in tracked:
-            stem = cw.plain_name(pathlib.PurePosixPath(path).name)
+            parts = pathlib.PurePosixPath(path).parts
+            if len(parts) < 4 or parts[1].startswith(("_", ".")):
+                continue
+            stem = pathlib.PurePosixPath(path).name
             stem = stem[:-5] if stem.endswith(".json") else stem
             if stem not in index and stem.lower() in by_lower:
                 wrong.append(f"{path} -> {by_lower[stem.lower()]}")

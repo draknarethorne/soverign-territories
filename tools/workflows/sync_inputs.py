@@ -69,7 +69,9 @@ def main():
         if not cw.install_exists(cfg, ws, None):
             continue
         need = set()
-        for name, p in cw.install_files(cfg, ws, None).items():
+        workflows = [*cw.install_files(cfg, ws).values(),
+                     *cw.custom_workflows.files(cw.install_dir(cfg, ws)).values()]
+        for p in workflows:
             try:
                 need |= referenced(cw.read_wf(p))
             except ValueError:

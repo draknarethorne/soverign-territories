@@ -19,7 +19,7 @@ echo    refresh.cmd HERO [STAGE]        prompts, workflows and deploy for one he
 echo    refresh-group.cmd GROUP         the same for a whole set: angel-primes, sovereign-dawn, sovereign-territories, drakn-sisters
 echo    refresh-firered.cmd HERO [STAGE]  the loop for FireRed workflows
 echo    animate.cmd HERO                video prompts, MiniMax workflows, deploy
-echo    pull.cmd HERO [STAGE]           keep what you made or edited in ComfyUI (new = curated; edits to curated and zz_Shots are captured)
+echo    pull.cmd [-w "WS"]              mirror every custom zz_ folder to its workspace's repository store; --dry-run previews
 echo.
 echo  PHOTO LIBRARY: THE ROUTINE (drop new photos in Various\gallery, then)
 echo    library.cmd [--photo-id ID ...] [--profile lean^|full^|fast] [--apply]  selected normal pipeline includes frozen audit/family metadata and Gallery/Overview/Review publication; preview is default
@@ -234,7 +234,7 @@ echo                                    apply reviewed proposals on the same Win
 echo    originals.cmd --check           are the scaled copies and headshots in step with every gallery?
 echo.
 echo  WORKSPACES
-echo    deploy.cmd --all -w "WS" [--dry-run]   the whole job for one workspace: its home sets, templates, curated and shots; non-home copies removed once their homes hold them
+echo    deploy.cmd --all -w "WS" [--dry-run]   reconcile home sets and templates, restore missing customs; preserve local custom edits
 echo    status.cmd [filters]            repo against every workspace
 echo    workspaces.cmd                  workspaces, homes, what each accepts and what the repo holds
 echo    workspace-backup-check.cmd "WS" RUN  verify one workspace-local deploy backup receipt and hashes, read-only
@@ -242,10 +242,10 @@ echo.
 echo  DEPLOY AND PULL, FINER CONTROL
 echo    deploy.cmd HERO [STAGE] [options]   repo to the hero's home workspace(s); applies unless --dry-run. Within its filters it also moves
 echo                                    misplaced workflows to their standard folder and backs up, then removes, stale generated names
-echo    deploy.cmd [options]            options pass through: --group G ^(a whole set^), -w "WS" ^(a temporary copy in a workspace that accepts the set^), --include curated^|shots, --templates, --mode new^|existing, --match TEXT, --workspace-backups, --dry-run
+echo    deploy.cmd [options]            options pass through: --group G ^(a whole set^), -w "WS" ^(a temporary copy in a workspace that accepts the set^), --include custom^|staged, --templates, --mode new^|existing, --match TEXT, --workspace-backups, --dry-run
 echo    make.cmd HERO [STAGE] [options] / make.cmd [options]   create or refresh repo workflows from the prompts (repo only); --group G, --match TEXT, --dry-run
-echo    fork.cmd WORKFLOW TAG           copy a generated workflow to hand-edit it (curated), and put it in the home workspace
-echo    pull.cmd HERO [STAGE] [options] / pull.cmd [options]   keep workspace edits and zz_Shots in the repo; --only shots^|templates, -w "WS", --prune, --dry-run
+echo    pull.cmd [-w "WS"] [--match TEXT] [--dry-run]   mirror custom zz_ paths, retain filenames; verified backup before Save-folder changes
+echo    pull.cmd --only templates [--force] [-w "WS"] [--dry-run]   pull ST templates separately; never pull generated edits
 echo    inputs.cmd [set HERO --photo F ... ^| reset --hero H ^| photos]  set writes a hero's default images into workspaces.json; reset points the workflows back at them; photos re-points a chosen photo that was renamed
 echo    originals.cmd [--dry-run] [--only NAME] [--no-headshots] [--archive-old]   the photo library: name originals after their folder, scale to 944x1104 into PERSON\944x1104\gallery\full,head,chest ^(Review copies: PERSON\944x1104\review\full only; the Nov-2 944x1104\full,head,chest and former gallery_/headshot_944x1104 folders are moved in^) ^(reel screenshots cut to the picture^), make face headshots, move old copies to _archive, re-point chosen photos  ^(docs\art\original-photos.md^)
 echo    likeness.cmd diagnostics --out DIR [--policy FILE]  active standalone report utility: one-pass calibration + active-person folder checks; CSV/Markdown; no identity or photo changes

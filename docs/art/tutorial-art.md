@@ -127,7 +127,9 @@ A-pose supplies the layer under them. Fully pre-staged scenes (a finished bone-a
 **Render and keep.** Qwen is the default engine; FireRed is the photoreal comparison and takes the positive prompt only, so the
 negatives in a card do not apply to it. Run the A-pose and bare stages in non-Turbo mode overnight when you want the most realistic base, since
 everything after them inherits it. Save a workflow you tuned for one render (seed, Turbo or not) in the workspace under `zz_Shots/` and run
-`pull --only shots`; see [workflows/README.md](../../workflows/README.md#shots-zz_shots). Cards, pieces and templates are the permanent record; shots
+`bin\pull.cmd -w "Workspace"`; see
+[custom workflows](../../workflows/README.md#custom-workflows-every-zz_-folder).
+Cards, pieces and templates are the permanent record; customs
 are the tuned renders.
 
 ## The supported art-data loop

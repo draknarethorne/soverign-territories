@@ -16,6 +16,7 @@ settlement or gate experiment.
 
 | State | Recap | Why it remains active |
 | --- | --- | --- |
+| Workflow stream — Dec 8 continuation | [WFP2 inventory and Slice 5 closeout](2026-12-02-2148-recap.md#december-8-continuation-wfp2-and-slice-5-closed) | Verified custom migration and pose republish; resume WFP5 Slice 6, not another migration or render run. |
 | **Paused — Most Wanted** | [Standalone expectations and restart point](../plans/2026-11-22-identity-universe-sandbox.md#nov-27-most-wanted-standalone-expected-outcome-and-restart-point) | User's 13-name expectation, blocked diagnostic, preserved evidence and next gate; resume only after discussion. |
 | **Pinned — resume** | [Sandbox red release and refreshed viewers](2026-11-21-new-pc-recap.md#sandbox-red-release-and-refreshed-viewers) | Current partial Sandbox apply, viewer paths, recovery caveat and remaining workflow/threshold gates. |
 | Daily reflection — Dec 2 | [Prompt and workflow deployment baseline](2026-12-02-2148-recap.md) | Regenerated prompts/workflows and verified patch deployments to the four requested workspaces; manual ComfyUI review remains open. |

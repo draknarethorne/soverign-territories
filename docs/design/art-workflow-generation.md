@@ -1,14 +1,48 @@
 # Source-driven art workflow generation: selected future design
 
-**Status:** WFP1 design selected by the user on December 6, 2026; implementation
-and migration remain gated. This is not the current runtime contract or
-authorization to implement, migrate, deploy or remove files.
+**Status:** WFP1 design selected December 6, 2026, with incremental
+implementation and the December 8 custom migration recorded in the plan.
+The simplification precedence below overrides older proposals. This document
+is not blanket authorization for further implementation or publication.
 The [art-data reference](../../data/art/README.md) and
 [workflow runbook](../../workflows/README.md) describe current behavior.
 The [source-driven art pipeline plan](../plans/2026-12-03-source-driven-art-pipeline.md)
 owns the direction, ordered work and gates; the
 [Angel Primes audit](../audits/2026-12-02-deployed-workflow-structure.md)
 owns the observed snapshot.
+
+## December 8 simplification precedence
+
+The [step-back selections](../plans/2026-12-03-source-driven-art-pipeline.md#december-8-step-back-review)
+supersede the older manifest/locking/watcher proposals below. The current
+delivery uses source scans, inspectable previews, verified workspace-local
+backups and repeat-safe reruns, not a new identity registry, transaction
+framework or background writer. Watchers, execution and art-template tuning
+are outside this closeout. Generated workflows stay tracked so another
+machine's pull does not delete them.
+
+There are two workflow classes: generated and custom. Templates remain the
+one explicit special case. Any JSON inside any workspace directory beginning
+`zz_` (case-insensitive, including nested directories) is custom regardless
+of its filename or hero. Mirror it at
+`workflows/_custom/<Workspace>/<unchanged workspace-relative path>`. Root
+scratch and generated workflows are not pulled. The per-workspace boundary
+eliminates same-name conflicts without renames or hero/set mappings.
+
+Pull rewrites only supported Save nodes' output directories, including
+subgraphs, to `_custom/<Workspace>/<workspace-relative parent>/`, keeping
+each existing filename part. It updates workspace and repository copies
+after a verified workspace-local backup. Existing renders, inputs and seeds
+are untouched. Pull mirrors workspace deletion only for the selected,
+installed active workspace/path scope. Deploy restores missing customs to
+that workspace/path only; it never replaces local custom edits.
+
+The selected migration mirrors all 242 inventoried current customs,
+preserves the 32 unmatched old versions byte-for-byte in
+`_custom/_archive/legacy-stores/`, and removes the three old custom stores
+only after their 102 masters are accounted for. The
+[workflow runbook](../../workflows/README.md#custom-workflows-every-zz_-folder)
+owns supported commands; the plan records applied evidence separately.
 
 ## Selected decisions (December 6, 2026)
 

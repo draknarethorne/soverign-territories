@@ -202,14 +202,16 @@ The video model **stretches** the first frame to whatever size it is given, so t
 - Both run **turbo** (the 8-step LoRA) for **8 seconds** by default; the length of a card is the sum of its actions (7 to 9 s in
   the examples), and the workflow takes that value. Turn turbo off in the workflow for a slower, higher-quality run.
 - Length and format are applied when a workflow is **created**. Changing them in a card later does not rewrite a workflow you
-  already have; delete it (or `fork` it) and run `make --engine minimax --create` again.
+  already have; keep a custom copy under `zz_` first if needed, then delete
+  the generated copy and run `make --engine minimax --create` again.
 - Game animation (animated cards, PNG sequences in Unity) is a separate, later approach; these templates are for reels and cut-scenes.
 - The model also makes audio. Use the `audio` line (or the motions' audio) to say what you want, and `no speech` if you do not.
 
 ## Hand tuning without losing it
 
-- To tweak one clip freely in ComfyUI, run `bin\fork.cmd WORKFLOW Tag` (or `comfy_workflows.py fork NAME --as Tag`), edit it in
-  ComfyUI, save, then `bin\pull.cmd HERO` to keep your changes. It lives in `workflows/_curated/` and is never regenerated.
+- To tweak one clip freely, save it in any workspace `zz_` folder in ComfyUI,
+  then run `bin\pull.cmd -w "Workspace"` to mirror it without renaming.
+  It lives under `workflows/_custom/<Workspace>/` and is never regenerated.
 - If you keep making the same tweak, that is a motion, transition or look waiting to be written. Add it, regenerate, and retire
   the curated copy.
 

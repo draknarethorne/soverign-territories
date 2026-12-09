@@ -344,7 +344,9 @@ class CastWorkflowTests(unittest.TestCase):
     def test_inventory_all_loadimages_handmade_and_input_bytes_without_mutation(self):
         with tempfile.TemporaryDirectory() as root:
             root = pathlib.Path(root)
-            workflow = root / "Nyx_Qwen_test.json"
+            workspace_root = root / "workspace"
+            workflow = workspace_root / "studio" / "zz_custom" / "free-name.json"
+            workflow.parent.mkdir(parents=True)
             workflow.write_text(json.dumps({"nodes": [
                 {"type": "LoadImage", "widgets_values": [self.name]},
                 {"type": "LoadImage", "widgets_values": ["alternate.png"]},
@@ -353,15 +355,23 @@ class CastWorkflowTests(unittest.TestCase):
             inputs.mkdir()
             (inputs / self.name).write_bytes(b"selected pixels")
             before = workflow.read_bytes()
+            repo = root / "repo"
+            mirrored = repo / "_custom" / "manual" / "zz_saved" / workflow.name
+            mirrored.parent.mkdir(parents=True)
+            mirrored.write_bytes(before)
             api = SimpleNamespace(cw=SimpleNamespace(
-                install_files=lambda _cfg, _ws: {workflow.name: workflow},
+                WF=repo, install_files=lambda _cfg, _ws: {},
+                custom_workflows=likeness.cw.custom_workflows,
+                install_dir=lambda _cfg, _ws: workspace_root,
                 is_hand_made=lambda *_args: True, input_dir=lambda *_args: inputs,
             ))
             cfg = {**self.cfg, "workspaces": {"manual": {}}}
             _, _, receipt = cast_workflow.reset_plan(cfg, self.catalog, self.entries, self.cores, api)
             inventory = cast_workflow.publication_inventory(cfg, receipt, api)
-            self.assertEqual(len(inventory), 2)
+            self.assertEqual(len(inventory), 4)
             self.assertTrue(all(row["manual"] for row in inventory))
-            self.assertIsNotNone(inventory[0]["inputSHA256"])
-            self.assertIsNone(inventory[1]["inputSHA256"])
+            installed = [row for row in inventory if row["scope"] == "manual"]
+            self.assertEqual(len(installed), 2)
+            self.assertIsNotNone(installed[0]["inputSHA256"])
+            self.assertIsNone(installed[1]["inputSHA256"])
             self.assertEqual(workflow.read_bytes(), before)

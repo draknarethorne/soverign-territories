@@ -1095,9 +1095,9 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                      mock.patch("builtins.print"):
                     gp.generate(source)
                 positive = write.call_args.args[1].split("negative prompt:", 1)[0]
-                self.assertIn("Pose: Show the subject standing naturally", positive)
-                self.assertIn("If the source already shows the subject standing", positive)
-                self.assertIn("If the source is seated or otherwise not standing", positive)
+                self.assertIn("Pose:", positive)
+                view = gp.load_piece(root / expected_components["view"])
+                self.assertIn(view["description"], positive)
                 self.assertIn("Camera: Show the complete person from head to both feet", positive)
                 self.assertNotIn("Standing A-pose", positive)
 
@@ -1183,7 +1183,8 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                 gp.generate(source)
             positive = write.call_args.args[1].split("negative prompt:", 1)[0]
             if source.name.endswith("-alpha-bare-figure.json") and "preserve" not in source.parts:
-                 self.assertIn("Pose: Show the subject standing naturally", positive)
+                 self.assertIn("Pose:", positive)
+                 self.assertIn(gp.load_piece(root / card["components"]["view"])["description"], positive)
                  self.assertIn("Camera: Show the complete person from head to both feet", positive)
             else:
                  self.assertNotIn("Pose: Show", positive)

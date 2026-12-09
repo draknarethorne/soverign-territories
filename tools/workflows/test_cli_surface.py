@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Tests for the command-line surface of comfy_workflows.py: every command that changes files previews unless --apply, the readable options (--include, --mode, --only, inputs actions) map onto what the commands read, the old switches are gone
-and the retired finals stores are ignored. Run: python tools/workflows/test_cli_surface.py"""
+and all zz_ stores share one custom lifecycle. Run: python tools/workflows/test_cli_surface.py"""
 import os
 import pathlib
 import subprocess
@@ -17,7 +17,7 @@ PRIME = {"nodes": [{"type": "SaveImage", "widgets_values": ["set-a/Alice/1_Alpha
 
 
 def deploy_args(**kw):
-    base = dict(cmd="deploy", include=None, mode=None, curated=False, tests=False, shots=False, staged=False, existing=False, new_only=False,
+    base = dict(cmd="deploy", include=None, mode=None, custom=False, staged=False, existing=False, new_only=False,
                 overwrite=False, apply=False, dry_run=False)
     base.update(kw)
     return types.SimpleNamespace(**base)
@@ -98,14 +98,15 @@ class PreviewByDefaultTests(unittest.TestCase):
                              expected)
 
     def test_pull_and_deploy_preview_unless_apply(self):
-        with World() as w, mock.patch.object(cw, "SHOTS", w.repo / "_shots"), mock.patch.object(cw, "ROOT", w.tmp):
+        with World() as w:
             w.master("Alice_Qwen_Alpha_1_Prime.json", PRIME)
             w.put("A-Home", "zz_Shots/Alice_Qwen_Alpha_2_Bare_Skin.json", {"nodes": [], "id": "shot"})
             out, _ = w.run("pull", "-w", "A-Home", "--preview")
-            self.assertFalse((w.repo / "_shots").exists(), "a preview writes nothing")
+            self.assertFalse((w.repo / "_custom").exists(), "a preview writes nothing")
+            self.assertFalse(cw.workspace_backup_root(w.cfg, "A-Home").exists())
             self.assertIn("Preview only: add --apply", out)
             w.run("pull", "-w", "A-Home", "--apply")
-            self.assertTrue(list((w.repo / "_shots").rglob("*.json")))
+            self.assertTrue(list((w.repo / "_custom" / "A-Home").rglob("*.json")))
             out, _ = w.run("deploy", "--hero", "Alice", "-w", "A-Home", "--preview")
             self.assertIn("Preview only", out)
 
@@ -123,18 +124,21 @@ class PreviewByDefaultTests(unittest.TestCase):
 
 class SimplerOptionsTests(unittest.TestCase):
     def test_deploy_include_and_mode_set_the_switches_the_command_reads(self):
-        a = deploy_args(include="shots,curated", mode="new")
+        a = deploy_args(include="custom", mode="new")
         cw.normalise(a)
-        self.assertTrue(a.shots and a.curated and a.new_only)
-        self.assertFalse(a.tests or a.staged)
+        self.assertTrue(a.custom and a.new_only)
+        self.assertFalse(a.staged)
 
     def test_unknown_include_is_refused(self):
         with self.assertRaises(SystemExit):
-            cw.normalise(deploy_args(include="curated,nonsense"))
+            cw.normalise(deploy_args(include="custom,nonsense"))
 
     def test_the_old_switches_are_gone(self):
         with World() as w:
-            for argv in (("deploy", "--hero", "Alice", "--curated"), ("deploy", "--hero", "Alice", "--overwrite"), ("pull", "--shots"), ("inputs", "--reset"), ("inputs", "pull"), ("inputs", "status"), ("denoise", "--reset")):
+            for argv in (("deploy", "--hero", "Alice", "--curated"), ("deploy", "--hero", "Alice", "--overwrite"),
+                         ("fork", "anything", "--as", "Hand"), ("pull", "--shots"), ("pull", "--only", "shots"),
+                         ("pull", "--prune"), ("pull", "--hero", "Alice"),
+                         ("inputs", "--reset"), ("inputs", "pull"), ("inputs", "status"), ("denoise", "--reset")):
                 out, code = w.run(*argv)
                 self.assertEqual(code, 2, argv)
 
@@ -150,15 +154,15 @@ class SimplerOptionsTests(unittest.TestCase):
             cw.normalise(types.SimpleNamespace(cmd="inputs", action="set", target=None, reset=False, photos=False, set=None, apply=True, dry_run=False))
 
     def test_pull_only_maps_to_the_kinds(self):
-        for only, attr in (("shots", "shots"), ("templates", "templates")):
+        for only, attr in (("templates", "templates"),):
             a = types.SimpleNamespace(cmd="pull", only=only, apply=True, dry_run=False)
             cw.normalise(a)
             self.assertTrue(getattr(a, attr), only)
         a = types.SimpleNamespace(cmd="pull", only=None, apply=True, dry_run=False)
         cw.normalise(a)
-        self.assertFalse(a.shots or a.templates)
+        self.assertFalse(a.templates)
 
-    def test_retired_candidate_and_final_stores_are_left_alone(self):
+    def test_all_zz_folders_are_custom_even_with_old_lifecycle_names(self):
         with World() as w:
             w.master("Alice_Qwen_Alpha_1_Prime.json", PRIME)
             w.put("A-Home", "zz_Shots/Alice/1_Alpha/Alice_Qwen_Alpha_1_Prime.json", {"nodes": [], "id": "shot"})
@@ -167,8 +171,16 @@ class SimplerOptionsTests(unittest.TestCase):
             self.assertEqual(cw.install_files(w.cfg, "A-Home"), {})
             out, _ = w.run("pull", "-w", "A-Home", "--dry-run")
             self.assertIn("zz_Shots/Alice/1_Alpha/Alice_Qwen_Alpha_1_Prime.json", out)
-            self.assertNotIn("zz_Candidates", out)
-            self.assertNotIn("zz_Final", out)
+            self.assertIn("zz_Candidates", out)
+            self.assertIn("zz_Final", out)
+
+    def test_pull_force_cannot_replace_generated_repository_files(self):
+        with World() as w:
+            w.master("Alice_Qwen_Alpha_1_Prime.json", PRIME)
+            w.put("A-Home", "Alice_Qwen_Alpha_1_Prime.json", {"nodes": [], "id": "edited"})
+            out, code = w.run("pull", "-w", "A-Home", "--force")
+            self.assertIn("never overwrites generated", code)
+            self.assertEqual(cw.read_wf(w.masters["Alice_Qwen_Alpha_1_Prime.json"][2]), PRIME)
 
 
 if __name__ == "__main__":

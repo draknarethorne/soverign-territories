@@ -6,6 +6,26 @@ been decided, what is open, and what is next. Rules live in the canonical docs l
 
 ## Current checkpoint
 
+**Dec 8 WFP2 closure and custom workflows (Slice 5):** the source/reference,
+path, collision, consumer and workspace inventory is complete. Custom pull
+now mirrors every workspace `zz_` path into its own `_custom/<Workspace>/`
+store without renaming or hero mappings. All 242 current copies were
+verified; 32 unmatched old versions were preserved byte-identically before
+retiring the 102 old custom masters. Save-folder changes have verified
+workspace-local backups, and a real pull rerun was a no-op.
+The user's shortened pose wording was regenerated across all prompts;
+68 repository workflows and 68 installed copies were updated, with inputs,
+seeds and all other graph settings verified unchanged. All five installed
+active workspaces have zero stale/missing/install-only generated workflows;
+lint is clear and all migrated customs still match their receipts.
+Workflow tests and routine checks passed.
+Queue focus is WFP5's remaining status/prompts/single-refresh slice; contract
+closeout and human acceptance remain, not watchers or art-template tuning.
+See the [verified closeout](plans/2026-12-03-source-driven-art-pipeline.md#slice-5-verified-closeout).
+
+The dated entries below preserve their original snapshots; the latest
+closeout above supersedes their WFP2-open and earlier command/store wording.
+
 **Dec 8 Bare A-pose and workflow republish:** the explicit Bare Figure A-pose
 selection and footwear fix are in the regenerated repository workflows. All
 8,916 art prompts were regenerated; Qwen/FireRed generation created 260 and

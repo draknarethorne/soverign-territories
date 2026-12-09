@@ -310,13 +310,15 @@ def publication_inventory(cfg, receipt, api):
     if repo_root is not None and pathlib.Path(repo_root).is_dir():
         for path in pathlib.Path(repo_root).rglob("*.json"):
             if "_archive" not in path.relative_to(repo_root).parts:
-                files[path] = ("repository", "_curated" in path.parts)
+                files[path] = ("repository", path.relative_to(repo_root).parts[0] == "_custom")
     installer = getattr(workflows, "install_files", None)
     if callable(installer):
         for workspace in cfg.get("workspaces", {}):
             for path in installer(cfg, workspace).values():
                 handmade = workflows.is_hand_made(cfg, workspace, path)
                 files[path] = (workspace, handmade)
+            for path in workflows.custom_workflows.files(workflows.install_dir(cfg, workspace)).values():
+                files[path] = (workspace, True)
     selected_ids = {row["oldPhotoId"] for row in receipt["decisions"]}
     slots = {row["slot"].casefold() for row in receipt["decisions"]}
 

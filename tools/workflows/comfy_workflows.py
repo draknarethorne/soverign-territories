@@ -25,14 +25,12 @@ Commands
                                        prompt values updated, so input image, seed and toggles survive. --overwrite replaces.
                                        Within its filters deploy also reconciles: misplaced workflows move to their standard folder and
                                        generated-named workflows no source defines any more are backed up and removed (never root-level or zz_ files).
-  deploy  --all [-w WORKSPACE]         the whole job per workspace: every set it is home for (plus its stage templates, curated workflows and shots),
+  deploy  --all [-w WORKSPACE]         the whole job per workspace: every home set, stage templates and missing custom workflows,
                                        and copies of sets it is not home for (clone leftovers, finished publishes) removed once every home holds an
                                        identical copy; empty folders (not zz_) go too. A preview unless --apply.
-  pull    [targets] [filters]          workspace -> repo. Files we did not generate are kept as CURATED workflows
-                                       (workflows/_curated/<set>/<Hero>/); later edits to a curated file are captured too.
+  pull    [-w WORKSPACE] [--match TEXT] mirror every zz_ folder to workflows/_custom/<Workspace>/, keeping paths and names.
                                        --force also replaces generated repo copies.
-  fork    NAME --as TAG                copy a generated workflow to _curated as NAME_TAG and put it in the hero's home workspace, to hand-edit in ComfyUI
-  deploy  ... --include KINDS          also deploy curated, shots, tests or staged scenes (a differing workspace copy is never overwritten)
+  deploy  ... --include KINDS          also restore custom workflows or include staged scenes; custom workspace edits are never overwritten.
   inputs  set|reset|photos             the input image each hero's workflows read
 
 targets:  (none) = home   |   -w <Workspace> (repeatable; must be home for the set or accept it)
@@ -68,47 +66,13 @@ import source_naming  # noqa: E402  (the one naming rule: names, prefixes, subse
 sys.path.insert(0, str(ROOT / "tools" / "art"))
 import temporary_storage  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import custom_workflows  # noqa: E402
 WF = ROOT / "workflows"
 PROMPTS = ROOT / "prompts"
 SOURCES = ROOT  # the root holding data/art/_sets and data/animation/_sets; prompt_index names every workflow from it
 CFG_PATH = WF / "workspaces.json"
 CFG_SCHEMA_PATH = WF / "workspaces.schema.json"
-CURATED = WF / "_curated"
-TEST = WF / "_test"
-# Curated workflow files carry this prefix so they sort to the bottom of a workspace list; a name with a render counter
-# (Name_00001) is a workflow captured from a render and keeps its name. Test workflows (experiments, bisects) are kept in
-# workflows/_test under a test_ prefix and are only pushed to a workspace on request (deploy --include tests).
-CURATED_PREFIX = "zz_Curated_"
-TEST_PREFIX = "test_"
-# Inside a workspace, curated and test workflows sit in these folders, which sort after every generated stage folder.
-CURATED_DIR = "zz_Curated"
-TEST_DIR = "zz_Test"
-# Shots: workflows you tuned for a specific render (seed, Turbo on or off). Saved in a workspace under zz_Shots/ (any subfolders) and kept
-# in the repo under workflows/_shots/<set>/<Hero>/ with the same subfolders; never regenerated, never renamed, prefix left as you set it.
-SHOTS = WF / "_shots"
-SHOTS_DIR = "zz_Shots"
-# Hand-made stores of the retired finals lifecycle: never indexed, so leftovers in a workspace stay untouched.
-RETIRED_STORES = ("zz_Candidates", "zz_Final")
 CAPTURED_NAME = re.compile(r"_\d{5}")
-
-
-def plain_name(name):
-    for prefix in (CURATED_PREFIX, TEST_PREFIX):
-        if name.startswith(prefix):
-            return name[len(prefix):]
-    return name
-
-
-def is_capture(rel, name):
-    """A workflow ComfyUI saved from a render (a name with a counter, Hero_Qwen_Alpha_1_Prime_00004_) that sits outside the zz_ folders. It is a saved shot: it keeps the seed of that render,
-    so it is captured as a shot (workflows/_shots) and never treated as a generated or an install-only workflow. A counter name already kept in workflows/_curated stays curated."""
-    if not CAPTURED_NAME.search(name) or name.startswith((CURATED_PREFIX, TEST_PREFIX)) or pathlib.PurePath(rel).parts[0].startswith("zz_"):
-        return False
-    return name not in curated_files() and name not in test_files()
-
-
-def curated_name(name):
-    return name if name.startswith((CURATED_PREFIX, TEST_PREFIX)) or CAPTURED_NAME.search(name) else CURATED_PREFIX + name
 
 
 # ---------- configuration ----------
@@ -527,22 +491,22 @@ def template_workspaces(cfg):
 
 
 def is_hand_made(cfg, ws, path, root=None):
-    """True for a workflow that is mastered in the workspace: anything under a zz_ folder (zz_Curated, zz_Test, zz_Shots) or named zz_Curated_ or test_.
-    Tools never replace, move or remove these unless you ask for it by name; bring them into the repo with pull."""
+    """Custom workflows are identified by their zz_ directory, never their filename."""
     path = pathlib.Path(path)
     try:
         rel = path.relative_to(install_dir(cfg, ws, root))
     except ValueError:
         rel = pathlib.Path(path.name)
-    return rel.parts[0].startswith("zz_") or path.name.startswith((CURATED_PREFIX, TEST_PREFIX))
+    return custom_workflows.is_custom(rel)
 
 
 def empty_dirs(d, ignore=()):
-    """Folders below d that hold no file (counting the files in `ignore` as already gone), deepest first. Top-level zz_ folders and folders starting with . or _ are left alone."""
+    """Empty folders, deepest first; custom, hidden and reserved directories are protected."""
     ignore = set(ignore)
     out = []
     for folder in sorted((q for q in d.rglob("*") if q.is_dir()), key=lambda q: len(q.parts), reverse=True):
-        if folder.relative_to(d).parts[0].startswith(("zz_", ".", "_")):
+        parts = folder.relative_to(d).parts
+        if parts[0].startswith((".", "_")) or any(part.casefold().startswith("zz_") for part in parts):
             continue
         if not any(f.is_file() and f not in ignore for f in folder.rglob("*")):
             out.append(folder)
@@ -701,14 +665,14 @@ def engine_phase_ok(cfg, engine, stage):
 
 def is_staged(name):
     """A staged scene takes a pre-staged outfit render; it is built and kept in the repo but only deployed on request."""
-    return "_Scene_Staged_" in plain_name(name)
+    return "_Scene_Staged_" in name
 
 
 _SOURCE_INDEX = {}
 
 
 def source_of(name):
-    """The SourceName a generated workflow comes from (name with or without .json, any engine or flow), or None for curated, test
+    """The SourceName a generated workflow comes from (name with or without .json, any engine or flow), or None for custom
     and unknown workflows. Every placement (workspace, repo copies, assets) uses its source folders; only the render prefix adds a subsection."""
     key = str(SOURCES)
     if key not in _SOURCE_INDEX:
@@ -721,7 +685,7 @@ def source_of(name):
                 index.update({f"{workflow}_{f}": src for f in flows})
         _SOURCE_INDEX.clear()
         _SOURCE_INDEX[key] = index
-    stem = plain_name(name)
+    stem = name
     return _SOURCE_INDEX[key].get(stem[:-5] if stem.endswith(".json") else stem)
 
 
@@ -733,18 +697,13 @@ def source_sub(name):
 
 def workspace_subdir(ws, name):
     """Folder inside a workspace for a generated workflow: its source folders, with the hero first in a workspace that serves several
-    heroes. Never a render subsection. Curated, test and unknown workflows get an empty path (CURATED_DIR and TEST_DIR place the first two)."""
+    heroes. Never a render subsection. Unknown workflows get an empty path."""
     src = source_of(name)
     if not src:
         return pathlib.Path()
     if ws in hero_groups():
         return pathlib.Path(*src.dirs)
     return pathlib.Path(src.install_dir)
-
-
-def special_dir(ws, base, hero):
-    """zz_Curated, zz_Test and zz_Shots: flat in a sister's own workspace, one folder per hero in a shared one."""
-    return pathlib.Path(base) if ws in hero_groups() or not hero else pathlib.Path(base) / hero
 
 
 def repo_path(cfg, group, hero, name):
@@ -778,7 +737,8 @@ def iter_install_files(cfg, ws, root=None):
             rel = p.relative_to(d)
             if rel.parts[0].casefold() == "reference":
                 continue
-            if rel.parts[0] in (SHOTS_DIR, *RETIRED_STORES) or any(part.startswith((".", "_")) for part in rel.parts) or is_capture(rel, p.name):
+            if (custom_workflows.is_custom(rel) or any(part.startswith((".", "_")) for part in rel.parts)
+                    or CAPTURED_NAME.search(p.name)):
                 continue
             yield p
 
@@ -792,7 +752,7 @@ def install_files(cfg, ws, root=None):
 
 
 def hero_of(name):
-    prefix = plain_name(name).split("_", 1)[0]
+    prefix = name.split("_", 1)[0]
     return prefix if prefix in hero_groups() else None
 
 
@@ -802,7 +762,7 @@ STAGE_WORDS = {"Edit": "edit", "Scene": "scene", "Hair": "hair", "Motion": "moti
 
 def stage_of(name):
     """Prompt folder a workflow file belongs to: Hero_Qwen_Alpha_1_Prime -> alpha, Hero_Qwen_Scene_Glamour -> scene."""
-    m = re.match(r"^[^_]+_(?:Qwen|FireRed|MiniMax)_(.+?)(?:\.json)?$", plain_name(name))
+    m = re.match(r"^[^_]+_(?:Qwen|FireRed|MiniMax)_(.+?)(?:\.json)?$", name)
     if not m:
         return "other"
     parts = m.group(1).split("_")
@@ -853,17 +813,6 @@ def get_values(wf):
     if not n or not s:
         return None
     return n["widgets_values"][0], n["widgets_values"][1], s["widgets_values"][0]
-
-
-def curated_prefix(group, hero, name):
-    """Hand-curated workflows write to <group>/<Hero>/_curated/<name>, apart from the generated art (the sort prefix is not part of the output name)."""
-    name = plain_name(name)
-    return f"{group}/{hero_dir(hero)}/_curated/{name[:-5] if name.endswith('.json') else name}"
-
-
-def test_prefix(group, hero, name):
-    name = plain_name(name)
-    return f"{group}/{hero_dir(hero)}/_test/{name[:-5] if name.endswith('.json') else name}"
 
 
 def set_prefix(wf, prefix):
@@ -1277,54 +1226,6 @@ def cmd_list(args):
             print(f"  {g}/{h:12} {sum(stages.values()):3}  home: {home}   " + ", ".join(f"{s} {c}" for s, c in sorted(stages.items())))
 
 
-def curated_files(folder=None):
-    """{name: (group, hero, path)} for hand-curated workflows in workflows/_curated/<set>/<Hero>/ (or test workflows in _test). make and deploy never touch them."""
-    out = {}
-    folder = folder or CURATED
-    if folder.is_dir():
-        for g in sorted(folder.iterdir()):
-            for h in sorted(g.iterdir()) if g.is_dir() else []:
-                for p in sorted(h.glob("*.json")) if h.is_dir() else []:
-                    out[p.name] = (g.name, h.name, p)
-    return out
-
-
-def test_files():
-    return curated_files(TEST)
-
-
-def shot_files():
-    """{(Hero, 'sub/folders/name.json'): (group, path)} for the shots kept in workflows/_shots/<set>/<Hero>/."""
-    out = {}
-    if SHOTS.is_dir():
-        for g in sorted(SHOTS.iterdir()):
-            for h in sorted(g.iterdir()) if g.is_dir() else []:
-                for p in sorted(h.rglob("*.json")) if h.is_dir() else []:
-                    out[(h.name, p.relative_to(h).as_posix())] = (g.name, p)
-    return out
-
-
-def workspace_shots(cfg, ws, root=None):
-    """{(Hero, 'sub/folders/name.json'): path} for what a workspace holds under zz_Shots/ (a shared workspace may add a hero folder first)."""
-    out, d = {}, install_dir(cfg, ws, root) / SHOTS_DIR
-    if d.is_dir():
-        heroes = hero_groups()
-        for p in sorted(d.rglob("*.json")):
-            parts = p.relative_to(d).parts
-            if any(x.startswith(".") for x in parts):
-                continue
-            hero = hero_of(p.name) or (parts[0] if parts[0] in heroes else None)
-            if not hero:
-                continue
-            sub = parts[1:] if parts[0] == hero and len(parts) > 1 else parts
-            out[(hero, "/".join(sub))] = p
-    return out
-
-
-def shot_home(ws, hero, rel):
-    return special_dir(ws, SHOTS_DIR, hero) / rel
-
-
 def same_workflow(a, b):
     """Same graph, whatever the formatting: ComfyUI re-saves files with its own spacing."""
     return read_wf(a) == read_wf(b)
@@ -1332,7 +1233,7 @@ def same_workflow(a, b):
 
 def lint(cfg, repo):
     idx = {i["stem"]: i for i in prompt_index(cfg)}
-    out = [f"{n}: exists both as a generated and a curated workflow (rename the curated one)" for n in sorted(set(repo) & set(curated_files()))]
+    out = []
     for name, (group, hero, p) in repo.items():
         try:
             wf = read_wf(p)
@@ -1363,8 +1264,6 @@ def lint(cfg, repo):
 def cmd_status(args):
     cfg = load_cfg()
     repo = repo_files(cfg)
-    cur = curated_files()
-    tst = test_files()
     groups = hero_groups()
     for ws in pick_targets(cfg, args, "all"):
         if not install_exists(cfg, ws, args.root):
@@ -1378,56 +1277,46 @@ def cmd_status(args):
                 rows["staged" if is_staged(name) else "missing"].append(name)
             else:
                 rows[classify(p, inst[name])].append(name)
-        for name in inst:
+        for name, path in inst.items():
             h = hero_of(name)
-            if not h:
+            if not h or (args.hero and h.lower() != args.hero.lower()) or (args.group and groups[h] != args.group):
                 continue
             if not holds(cfg, ws, groups[h], h, stage_of(name)):
-                if not (args.hero and h.lower() != args.hero.lower()) and not (args.group and groups[h] != args.group):
-                    rows["unrouted"].append(name)
-                continue
-            if name in repo:
-                if not is_home(cfg, ws, groups[h], h, stage_of(name)) and not (args.hero and h.lower() != args.hero.lower()) and not (args.group and groups[h] != args.group):
+                rows["unrouted"].append(name)
+            elif name in repo:
+                if not is_home(cfg, ws, groups[h], h, stage_of(name)):
                     rows["published"].append(name)
-                continue
-            if args.hero and h.lower() != args.hero.lower():
-                continue
-            if name in cur:
-                rows["curated" if same_workflow(cur[name][2], inst[name]) else "curated-changed"].append(name)
-                continue
-            if name in tst:
-                rows["test" if same_workflow(tst[name][2], inst[name]) else "test-changed"].append(name)
-                continue
-            if is_hand_made(cfg, ws, inst[name], args.root):
-                rows["hand-made"].append(name)
-                continue
-            rows["install-only"].append(name)
-        for name in selected(cfg, ws, args, cur, home_only=True):
-            if name not in inst:
-                rows["curated-missing"].append(name)
-        have = workspace_shots(cfg, ws, args.root)
-        store = shot_files()
-        for key, p in have.items():
-            if args.hero and key[0].lower() != args.hero.lower():
-                continue
-            rows["shots-new" if key not in store else "shots" if same_workflow(store[key][1], p) else "shots-changed"].append(key[1])
-        for key, (g, p) in store.items():
-            if key not in have and is_home(cfg, ws, g, key[0], None) and not (args.hero and key[0].lower() != args.hero.lower()):
-                rows["shots-missing"].append(key[1])
-        counts = ", ".join(f"{len(rows[k])} {k}" for k in ("aligned", "stale", "missing", "install-only", "published", "unrouted", "curated", "curated-changed", "curated-missing", "test", "test-changed", "shots", "shots-new", "shots-changed", "shots-missing", "staged", "hand-made", "unreadable") if rows[k] or k in ("aligned", "stale", "missing", "install-only"))
+            elif path.parent != install_dir(cfg, ws, args.root):
+                rows["install-only"].append(name)
+        workflow_root = install_dir(cfg, ws, args.root)
+        have = custom_workflows.files(workflow_root)
+        saved = custom_workflows.files(custom_store(ws))
+        for rel, path in have.items():
+            state = "custom-new" if rel not in saved else "custom" if same_workflow(saved[rel], path) else "custom-changed"
+            rows[state].append(rel)
+        for rel in saved.keys() - have.keys():
+            rows["custom-repo-only"].append(rel)
+        kinds = ("aligned", "stale", "missing", "install-only", "published", "unrouted", "custom",
+                 "custom-new", "custom-changed", "custom-repo-only", "staged", "unreadable")
+        counts = ", ".join(f"{len(rows[k])} {k}" for k in kinds
+                           if rows[k] or k in ("aligned", "stale", "missing", "install-only"))
         print(f"{ws} [{info['status']}]: {counts}")
-        hints = {"stale": "deploy", "missing": "deploy", "install-only": "no repo workflow has this name any more; deploy backs it up and removes it (pull first to keep it as curated)", "curated-changed": "pull: captures your edits",
-                 "published": "a temporary copy of a set whose home is elsewhere; deploy --all -w removes it when you are done",
-                 "unrouted": "this workspace is neither home for it nor accepts it; deploy --all -w backs up and removes plain copies once their home workspace holds them, hand-made zz_ ones stay",
-                 "curated-missing": "deploy --include curated", "test-changed": "pull: captures your edits",
-                 "shots-new": "pull --only shots", "shots-changed": "pull --only shots", "shots-missing": "deploy --include shots"}
-        for k, names in rows.items():
-            if k in hints and names and (args.verbose or len(names) <= 5):
-                print(f"    {k} ({hints[k]}): " + ", ".join(names))
+        hints = {
+            "stale": "deploy", "missing": "deploy",
+            "install-only": "save under zz_ and pull to keep; deploy may retire obsolete generated names",
+            "published": "temporary copy; deploy --all -w removes it when finished",
+            "unrouted": "neither home nor accepted; review before deploy --all",
+            "custom-new": "pull saves all zz_ folders without renaming",
+            "custom-changed": "pull saves workspace edits",
+            "custom-repo-only": "deploy --include custom restores; pull mirrors the workspace deletion",
+        }
+        for kind, names in rows.items():
+            if kind in hints and names and (args.verbose or len(names) <= 5):
+                print(f"    {kind} ({hints[kind]}): " + ", ".join(sorted(names)))
         flagged = [c for c in input_choices(cfg, [ws], args.root, args.hero) if c["state"] != "same"]
         if flagged:
-            print("    inputs-changed (inputs set HERO --photo IMAGE stores only a Prime photo; other choices stay workspace-local): "
-                  + ", ".join(f"{c['hero']} {c['role']}" + (" (mixed)" if c["state"] == "mixed" else "") for c in flagged))
+            print("    inputs-changed (photo settings or workspace-local choices): "
+                  + ", ".join(f"{c['hero']} {c['role']} ({c['state']})" for c in flagged))
         if args.templates:
             tpl, itpl = template_files(cfg), {n: p for n, p in inst.items() if is_template(cfg, n)}
             st = collections.Counter("missing" if n not in itpl else ("aligned" if same_bytes(p, itpl[n]) else "differs") for n, p in tpl.items())
@@ -1612,7 +1501,7 @@ def reconcile(cfg, ws, args, repo, whole):
     (path, why) removals. A removal is a generated-named workflow no source defines any more or, for a whole-workspace deploy, a copy of a
     set the workspace is not home for once every home holds an identical copy. Root-level, zz_/hand-made, template and excluded files are never removed."""
     d = install_dir(cfg, ws, args.root)
-    cur, tst, groups = curated_files(), test_files(), hero_groups()
+    groups = hero_groups()
     moves, removals, kept, targets, cache = [], [], collections.defaultdict(list), set(), {}
     by_lower = {n.lower(): n for n in repo}
 
@@ -1627,12 +1516,7 @@ def reconcile(cfg, ws, args, repo, whole):
         if is_template(cfg, name):
             continue
         want = None
-        if name in cur or name in tst:
-            g, h, _ = cur.get(name) or tst[name]
-            home_dir = CURATED_DIR if name in cur else TEST_DIR
-            if in_scope(args, name, g, h) and rel.parts[0] != home_dir:
-                want = d / special_dir(ws, home_dir, h) / name
-        elif is_hand_made(cfg, ws, p, args.root):
+        if is_hand_made(cfg, ws, p, args.root):
             continue  # a generated name inside a zz_ folder is yours; never moved or removed
         elif name in repo:
             g, h, _ = repo[name]
@@ -1687,10 +1571,8 @@ def cmd_deploy(args):
     repo = repo_files(cfg)
     if not args.templates and not (args.hero or args.group or args.stage or args.cls or args.match or args.all):
         sys.exit("Deploy needs a filter (--hero, --group, --stage, --class, --match) or --all, so a whole playground is never pushed by accident.")
-    # --all on its own brings each workspace to its intended state: every set it is home for (with curated and shots), its stage templates, and nothing it is not home for
+    # --all includes missing customs and templates as well as generated home sets.
     whole = args.all and not args.templates and not (args.hero or args.group or args.stage or args.cls or args.engine or args.match)
-    if whole:
-        args.curated = args.shots = True
     workspace_backups = getattr(args, "workspace_backups", False)
     stamp = datetime.datetime.now().strftime(
         "%Y%m%d-%H%M%S-%f" if workspace_backups else "%Y%m%d-%H%M%S"
@@ -1774,7 +1656,7 @@ def cmd_deploy(args):
                 tally["staged scenes not deployed (add with --include staged)"] += 1
                 continue
             if name in inst and is_hand_made(cfg, ws, inst[name], args.root):
-                print(f"  KEEP     {ws}/{name} is hand-made (zz_ folder or zz_Curated_/test_ name); deploy never changes it")
+                print(f"  KEEP     {ws}/{name} is custom (zz_ folder); deploy never changes it")
                 tally["hand-made kept"] += 1
                 continue
             if name in inst and getattr(args, "new_only", False):
@@ -1823,224 +1705,63 @@ def cmd_deploy(args):
                     randomize_seed(wf)
                     write_wf(inst[name], wf)
             tally["updated"] += 1
-        if getattr(args, "tests", False):
-            for name, (g, h, p) in selected(cfg, ws, args, test_files(), home_only=whole).items():
-                if name not in inst:
-                    print(f"  test     {ws}/{name} (new)")
-                    if not args.dry_run:
-                        write_wf(dest / special_dir(ws, TEST_DIR, h) / name, read_wf(p))
-                    tally["test"] += 1
-                elif same_workflow(p, inst[name]):
-                    tally["aligned"] += 1
-                else:
-                    print(f"  SKIP     {ws}/{name} differs from the test copy (your edits?): pull it, or use --overwrite")
-                    tally["skipped"] += 1
-        if getattr(args, "curated", False):
-            for name, (g, h, p) in selected(cfg, ws, args, curated_files(), home_only=whole).items():
-                if name not in inst:
-                    print(f"  curated  {ws}/{name} (new)")
-                    if not args.dry_run:
-                        write_wf(dest / special_dir(ws, CURATED_DIR, h) / name, read_wf(p))
-                    tally["curated"] += 1
-                elif same_workflow(p, inst[name]):
-                    tally["aligned"] += 1
-                elif args.overwrite:
-                    print(f"  curated  {ws}/{name} (replace)")
-                    if not args.dry_run:
-                        backup_before_change(inst[name])
-                        write_wf(inst[name], read_wf(p))
-                    tally["curated"] += 1
-                else:
-                    print(f"  SKIP     {ws}/{name} differs from the curated copy (your edits?): pull it, or use --overwrite")
-                    tally["skipped"] += 1
-        if getattr(args, "shots", False):
-            for (h, rel), (g, p) in shot_files().items():
-                if not (is_home if whole else holds)(cfg, ws, g, h, None) or (args.hero and h.lower() != args.hero.lower()) or (args.group and g != args.group) \
-                        or (args.match and not name_matches(args.match, p.name)):
-                    continue
-                have = workspace_shots(cfg, ws, args.root).get((h, rel))
-                if not have:
-                    print(f"  shot     {ws}/{shot_home(ws, h, rel).as_posix()} (new)")
-                    if not args.dry_run:
-                        write_wf(dest / shot_home(ws, h, rel), read_wf(p))
-                    tally["shots"] += 1
-                elif same_workflow(p, have):
-                    tally["aligned"] += 1
-                elif args.overwrite:
-                    print(f"  shot     {ws}/{SHOTS_DIR}/{rel} (replace)")
-                    if not args.dry_run:
-                        backup_before_change(have)
-                        write_wf(have, read_wf(p))
-                    tally["shots"] += 1
-                else:
-                    print(f"  SKIP     {ws}/{SHOTS_DIR}/{rel} differs from the repo copy (your edits?): pull it, or use --overwrite")
-                    tally["skipped"] += 1
+        if whole or args.custom:
+            tally.update(custom_workflows.deploy(
+                ws, dest, custom_store(ws), custom_filter(args), args.dry_run, write_custom))
         print(f"{ws}: " + ", ".join(f"{v} {k}" for k, v in tally.items()) + (" (dry run)" if args.dry_run else ""))
     print("Restart the ComfyUI workspace (or reload the workflow list) to see changes.")
 
 
-def pull_shots(cfg, ws, args, stamp, seen=None):
-    """Keep the workflows under zz_Shots/ in a workspace, and the numbered saves (Hero_Qwen_..._00004_) loose in its list, as repo shots (workflows/_shots/<set>/<Hero>/, same subfolders). Edits are captured again."""
-    groups = hero_groups()
-    done = skipped = 0
-    for (h, rel), p in workspace_shots(cfg, ws, args.root).items():
-        if seen is not None:
-            seen.add((h, rel))
-        if (args.hero and h.lower() != args.hero.lower()) or (args.group and groups[h] != args.group) \
-                or (args.match and not name_matches(args.match, p.name)):
-            continue
-        dst = SHOTS / groups[h] / h / rel
-        first = args.__dict__.setdefault("_shot_sources", {}).setdefault(dst, (ws, p))
-        if first[1] != p and not same_workflow(first[1], p):  # two workspaces save a different shot under one name (another seed, say): the first one pulled stays, rename one of them to keep both
-            print(f"  CONFLICT {ws}/{p.relative_to(install_dir(cfg, ws, args.root)).as_posix()} differs from the copy in {first[0]}, already pulled to {dst.relative_to(ROOT).as_posix()}; rename one of them to keep both")
-            skipped += 1
-            continue
-        if dst.exists() and same_workflow(dst, p):
-            skipped += 1
-            continue
-        print(f"  shot   {ws}/{p.relative_to(install_dir(cfg, ws, args.root)).as_posix()} -> {dst.relative_to(ROOT).as_posix()}" + (" (update)" if dst.exists() else ""))
-        if not args.dry_run:
-            write_wf(dst, read_wf(p))
-        done += 1
-    print(f"{ws} shots: pulled {done}, left {skipped} unchanged" + (" (dry run)" if args.dry_run else ""))
+def custom_store(ws):
+    if pathlib.PurePath(ws).name != ws or ws.startswith((".", "_")):
+        raise ValueError(f"workspace name must be a non-reserved folder name: {ws}")
+    return custom_workflows.checked_path(WF / "_custom" / ws)
 
 
-def prune_shots(cfg, args, stamp, seen, scanned):
-    """Move repo shots that none of the pulled workspaces holds any more to the backup folder (git history keeps them too)."""
-    for (h, rel), (g, p) in shot_files().items():
-        if h not in scanned or (h, rel) in seen or (args.hero and h.lower() != args.hero.lower()) or (args.match and not name_matches(args.match, p.name)):
-            continue
-        print(f"  prune  {p.relative_to(ROOT).as_posix()} (no longer in the pulled workspaces)" + (" (dry run)" if args.dry_run else ""))
-        if not args.dry_run:
-            b = storage_root(cfg, "backup") / stamp / "shots (pruned)" / h / rel
-            b.parent.mkdir(parents=True, exist_ok=True)
-            shutil.move(str(p), str(b))
-            record_backup_receipt(cfg, stamp, p, b)
+def write_custom(path, data):
+    path = custom_workflows.checked_path(path)
+    with temporary_storage.staging_directory(path.parent, ".custom-") as stage:
+        staged = stage / path.name
+        write_wf(staged, data)
+        replace_with_retry(staged, path)
+
+
+def custom_filter(args):
+    return lambda rel: not args.match or name_matches(args.match, rel)
 
 
 def cmd_pull(args):
     cfg = load_cfg()
-    repo = repo_files(cfg)
-    cur = curated_files()
-    tst = test_files()
-    groups = hero_groups()
-    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
-    seen, scanned = set(), set()
-    if args.prune and not (args.shots and args.hero and args.workspace):
-        sys.exit("--prune needs --shots, --hero and an explicit workspace (-w), so a shot another workspace holds is never removed by mistake.")
-    for ws in pick_targets(cfg, args, "home"):
+    if args.force and not args.templates:
+        sys.exit("pull never overwrites generated workflows; save your workflow under a zz_ folder, then pull.")
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    for ws in pick_targets(cfg, args, "all"):
         if not ready_or_skip(cfg, ws, args.root):
             continue
-        info = cfg["workspaces"][ws]
-        done = skipped = 0
+        workflow_root = install_dir(cfg, ws, args.root)
         if args.templates:
-            for name, p in install_files(cfg, ws, args.root).items():
+            done = 0
+            for name, source in install_files(cfg, ws, args.root).items():
                 if not is_template(cfg, name):
                     continue
-                dst = WF / "_templates" / name
-                if dst.exists() and not args.force:
-                    skipped += 1
+                target = WF / "_templates" / name
+                if target.exists() and (same_workflow(target, source) or not args.force):
+                    print(f"  KEEP template {ws}/{name} (use --force with --only templates to replace)")
                     continue
-                print(f"  pull   {ws}/{name} -> workflows/_templates/")
+                print(f"  template {ws}/{name} -> {target}")
                 if not args.dry_run:
-                    shutil.copy2(p, dst)
+                    write_wf(target, read_wf(source))
                 done += 1
-            print(f"{ws} templates: pulled {done}, left {skipped} existing" + (" (dry run)" if args.dry_run else ""))
+            print(f"{ws}: {done} templates pulled" + (" (dry run)" if args.dry_run else ""))
             continue
-        if info.get("pull") is False and not args.force:
-            pull_shots(cfg, ws, args, stamp, seen)
-            scanned |= {h for h, g in groups.items() if holds(cfg, ws, g, h, None)}
-            print(f"{ws}: pulling is turned off for this workspace (old hand-made workflows); only its zz_Shots were captured")
-            continue
-        pull_shots(cfg, ws, args, stamp, seen)
-        scanned |= {h for h, g in groups.items() if holds(cfg, ws, g, h, None)}
-        if args.shots:
-            continue
-        for name, p in install_files(cfg, ws, args.root).items():
-            h = hero_of(name)
-            if not h or is_template(cfg, name) or not holds(cfg, ws, groups[h], h, stage_of(name)):
-                continue
-            if args.hero and h.lower() != args.hero.lower():
-                continue
-            if args.group and groups[h] != args.group:
-                continue
-            if not stage_ok(args, name):
-                continue
-            if args.match and not name_matches(args.match, name):
-                continue
-            if name in cur or name in tst:  # a hand-curated or test workflow: the workspace is where it is edited, so keep the repo copy in step
-                store, make_prefix = (cur, curated_prefix) if name in cur else (tst, test_prefix)
-                wf = read_wf(p)
-                prefix_fix = set_prefix(wf, make_prefix(groups[h], h, name))  # writes to <group>/<Hero>/_curated/ or _test/
-                if prefix_fix and not args.dry_run:
-                    backup(cfg, stamp, ws, name, p)
-                    write_wf(p, wf)  # the workspace copy gets the same prefix so the two stay identical
-                if read_wf(store[name][2]) == wf:
-                    skipped += 1
-                    continue
-                print(f"  update {'curated' if name in cur else 'test'}  {ws}/{name}")
-                if not args.dry_run:
-                    write_wf(store[name][2], wf)
-                done += 1
-                continue
-            if name in repo and not args.force:
-                skipped += 1
-                continue
-            if name in repo:
-                dst = repo_path(cfg, groups[h], h, name)
-            elif name.startswith(TEST_PREFIX):
-                dst = TEST / groups[h] / h / name  # an experiment: kept apart from the curated workflows
-            else:
-                dst = CURATED / groups[h] / h / curated_name(name)  # not generated by us: keep it as a curated workflow
-            print(f"  pull   {ws}/{name} -> {dst.parent.relative_to(ROOT).as_posix()}/{dst.name if dst.name != name else ''}")
-            wf = read_wf(p)
-            if dst.is_relative_to(CURATED) or dst.is_relative_to(TEST):
-                prefix = (test_prefix if dst.is_relative_to(TEST) else curated_prefix)(groups[h], h, name)
-                print(f"           output folder: {prefix.rsplit('/', 1)[0]}/")
-                if set_prefix(wf, prefix) and not args.dry_run:
-                    backup(cfg, stamp, ws, name, p)
-                    write_wf(p, wf)
-            if not args.dry_run:
-                write_wf(dst, wf)
-                if dst.name != name:  # the workspace copy takes the curated name too, so the two stay one workflow
-                    backup(cfg, stamp, ws, name, p)
-                    write_wf(p.with_name(dst.name), wf)
-                    p.unlink()
-            done += 1
-        print(f"{ws}: pulled {done}, left {skipped} unchanged" + (" (dry run)" if args.dry_run else ""))
-    if args.prune:
-        prune_shots(cfg, args, stamp, seen, scanned)
-
-
-def cmd_fork(args):
-    """Copy a generated workflow to workflows/_curated under a new name, so it can be hand-edited in ComfyUI without being regenerated."""
-    cfg = load_cfg()
-    repo, cur = repo_files(cfg), curated_files()
-    src = args.name if args.name.endswith(".json") else args.name + ".json"
-    if src not in repo:
-        sys.exit(f"No generated workflow named {src} (try: status -v, or the name without .json).")
-    g, h, p = repo[src]
-    new = curated_name(f"{src[:-5]}_{args.tag}.json")
-    if new in repo or new in cur:
-        sys.exit(f"{new} already exists.")
-    wf = read_wf(p)
-    set_prefix(wf, curated_prefix(g, h, new))
-    wf.setdefault("extra", {})["curated"] = {"derivedFrom": src, "tag": args.tag, "date": datetime.date.today().isoformat()}
-    wf["id"] = str(uuid.uuid4())
-    dst = CURATED / g / h / new
-    print(f"  fork  {src} -> {dst.relative_to(ROOT).as_posix()}")
-    if args.dry_run:
-        return
-    write_wf(dst, wf)
-    homes = [w for w in home_workspaces(cfg, g, h, "poses") if workspace_ready(cfg, w, args.root)[0]]
-    if args.no_deploy:
-        return
-    if not homes:
-        print(f"  no active home workspace for {h}: the curated copy stays in the repo (deploy --include curated --hero {h} puts it in a workspace later)")
-        return
-    for ws in homes:
-        write_wf(install_dir(cfg, ws, args.root) / special_dir(ws, CURATED_DIR, h) / new, wf)
-        print(f"  deployed to {ws}: open {new} in ComfyUI, edit it, save it, then run pull to keep your changes")
+        backup_root = workspace_backup_root(cfg, ws, args.root)
+        counts = custom_workflows.pull(
+            ws, workflow_root, custom_store(ws), custom_filter(args), args.dry_run,
+            lambda source: workspace_backup(cfg, stamp, backup_root, workflow_root, source),
+            write_custom,
+        )
+        print(f"{ws} custom: " + (", ".join(f"{n} {k}" for k, n in counts.items()) or "none")
+              + (" (dry run)" if args.dry_run else ""))
 
 
 def is_text_item(cfg, item):
@@ -2575,8 +2296,8 @@ def subgraph_nodes(wf):
         yield from sg.get("nodes", [])
 
 
-WRITES = ("deploy", "pull", "make", "inputs", "fork")
-INCLUDE_KINDS = ("curated", "tests", "shots", "staged")
+WRITES = ("deploy", "pull", "make", "inputs")
+INCLUDE_KINDS = ("custom", "staged")
 DEPLOY_MODES = {"overwrite": "overwrite", "existing": "existing", "new_only": "new"}
 
 
@@ -2591,7 +2312,6 @@ def normalise(args):
         if args.mode:
             setattr(args, {m: a for a, m in DEPLOY_MODES.items()}[args.mode], True)
     if args.cmd == "pull":
-        args.shots = args.only == "shots"
         args.templates = args.only == "templates"
     if args.cmd == "inputs":
         if args.action == "set":
@@ -2632,32 +2352,26 @@ def main(argv=None):
     s.add_argument("-v", "--verbose", action="store_true")
     s = sub.add_parser("deploy")
     common(s, True, True)
-    s.add_argument("--all", action="store_true", help="no filter: bring each workspace to its intended state (home sets, templates, curated, shots; non-home copies removed)")
+    s.add_argument("--all", action="store_true", help="no filter: reconcile home sets and templates, restore missing customs; preserve workspace custom edits")
     s.add_argument("--templates", action="store_true", help="deploy the ST?_ stage templates instead of hero workflows")
-    s.add_argument("--include", help="extra kinds to deploy besides the generated workflows, comma separated: curated, shots, tests, staged (scenes held back by default)")
+    s.add_argument("--include", help="extra kinds, comma separated: custom (restore missing only), staged (scenes held back by default)")
     s.add_argument("--mode", choices=["new", "existing", "overwrite"],
                    help="default: update prompt values in place, keeping input, seed and toggles; new: only add files the workspace lacks; existing: only refresh files it already has; overwrite: replace the whole file")
     s.add_argument("--workspace-backups", action="store_true",
                    help="back up deploy updates inside each workspace installation, outside its workflow tree")
     s.add_argument("--apply", action="store_true", help="really do it (default: preview only)")
-    s.set_defaults(curated=False, tests=False, shots=False, staged=False, existing=False, new_only=False, overwrite=False)
+    s.set_defaults(custom=False, staged=False, existing=False, new_only=False, overwrite=False)
     s = sub.add_parser("backup-check", help="verify one workspace-local deploy backup run")
     s.add_argument("--root", help="override installsRoot (testing)")
     s.add_argument("workspace")
     s.add_argument("run", help="backup run identifier")
-    s = sub.add_parser("fork")
-    common(s)
-    s.add_argument("name", help="generated workflow to copy, e.g. Drakness_MiniMax_Video_PrimeLaugh")
-    s.add_argument("--as", dest="tag", required=True, help="short tag added to the new name, e.g. Hand")
-    s.add_argument("--no-deploy", action="store_true", help="only create the curated copy; do not put it in the hero's home workspace")
-    s.add_argument("--apply", action="store_true", help="really do it (default: preview only)")
     s = sub.add_parser("pull")
-    common(s, True, True)
-    s.add_argument("--force", action="store_true", help="also replace repo copies")
-    s.add_argument("--prune", action="store_true", help="with --only shots: also move repo shots that the pulled workspaces no longer hold to backup")
-    s.add_argument("--only", choices=["shots", "templates"], help="pull only this kind: shots (zz_Shots) or templates (the ST stage templates); the default is everything")
+    common(s, True)
+    s.add_argument("--match", help="case-insensitive substring or anchored regex of the workspace-relative path")
+    s.add_argument("--force", action="store_true", help="only with --only templates: replace existing repository templates")
+    s.add_argument("--only", choices=["templates"], help="pull ST stage templates instead of custom zz_ folders")
     s.add_argument("--apply", action="store_true", help="really do it (default: preview only)")
-    s.set_defaults(shots=False, templates=False)
+    s.set_defaults(templates=False)
     s = sub.add_parser("make")
     common(s, False, True)
     s.add_argument("--create", action="store_true", help="also build workflows that do not exist yet")
@@ -2680,7 +2394,7 @@ def main(argv=None):
     sub.choices["inputs"].set_defaults(reset=False, set=None, photos=False)
     args = ap.parse_args(argv)
     previewed = normalise(args)
-    {"list": cmd_list, "status": cmd_status, "deploy": cmd_deploy, "backup-check": cmd_backup_check, "pull": cmd_pull, "make": cmd_make, "inputs": cmd_inputs, "fork": cmd_fork}[args.cmd](args)
+    {"list": cmd_list, "status": cmd_status, "deploy": cmd_deploy, "backup-check": cmd_backup_check, "pull": cmd_pull, "make": cmd_make, "inputs": cmd_inputs}[args.cmd](args)
     if previewed:
         print("Preview only: add --apply to do it.")
 
