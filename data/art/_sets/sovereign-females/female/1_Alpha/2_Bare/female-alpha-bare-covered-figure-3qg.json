@@ -1,7 +1,7 @@
 {
   "artId": "female-alpha-bare-covered-figure-3qg",
-  "notes": "Grounded three-quarter variant of data/art/_sets/sovereign-females/female/1_Alpha/2_Bare/female-alpha-bare-covered-figure-audition.json.",
-  "poseSource": "data/art/_sets/sovereign-females/female/1_Alpha/2_Bare/female-alpha-bare-covered-figure-audition.json",
+  "notes": "Grounded three-quarter variant of data/art/_sets/sovereign-females/female/1_Alpha/2_Bare/female-alpha-bare-covered-figure.json.",
+  "poseSource": "data/art/_sets/sovereign-females/female/1_Alpha/2_Bare/female-alpha-bare-covered-figure.json",
   "kind": "base-set",
   "stage": "alpha",
   "heroArt": "data/art/heroes/sovereign-females/female.json",

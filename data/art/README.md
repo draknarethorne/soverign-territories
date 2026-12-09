@@ -1,6 +1,6 @@
 # `data/art/` — Structure Reference
 
-**Status:** Living document · **Last updated:** 2026-10-26
+**Status:** Living document · **Last updated:** 2026-12-08
 
 This is the authoritative explanation of how `data/art/` is organized. Read this before adding any
 new hero, race, component, or card-production folder — the goal is that we never have to reshuffle
@@ -101,6 +101,13 @@ pieces require a suitable incoming image, and a set must select each piece in
 a slot that its template actually renders. `compatibleStages` describes
 intended applicability, not visual acceptance or automatic template use.
 Existing `edits/policies/` pieces and their consumers remain in place.
+
+For Alpha `2_Bare`, source cards own pose selection through `components.view`.
+The standard Bare Figure uses a relaxed standing view: preserve a natural
+standing stance where possible, convert a seated source to standing, and pair
+it with `framing-full-length` for head-to-toe output. Base and neutral first
+shots select their A-pose explicitly; pose variants select their own view.
+`bare-preserve` intentionally leaves the incoming pose unchanged.
 
 ### Custom policies across phases
 

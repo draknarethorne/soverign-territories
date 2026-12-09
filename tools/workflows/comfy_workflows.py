@@ -210,9 +210,6 @@ def validate_config(cfg):
     workflow_subpath = pathlib.PureWindowsPath(cfg["workflowsSubpath"])
     if workflow_subpath.is_absolute() or workflow_subpath.drive or ".." in workflow_subpath.parts:
         raise ValueError(f"workflowsSubpath must be a contained relative path: {cfg['workflowsSubpath']}")
-    reference_workspace = pathlib.PureWindowsPath(cfg["referenceWorkspace"])
-    if reference_workspace.name != cfg["referenceWorkspace"] or cfg["referenceWorkspace"] in {".", ".."}:
-        raise ValueError(f"referenceWorkspace must be a single folder name: {cfg['referenceWorkspace']}")
     production = production_root(cfg).resolve(strict=False)
     sandbox = sandbox_work_root(cfg).resolve(strict=False)
     if _roots_overlap(production, sandbox):
@@ -562,10 +559,6 @@ def prune_empty_dirs(d, apply):
     return folders
 
 
-def excluded(cfg, name):
-    return any(fnmatch.fnmatch(name, pat) for pat in cfg.get("exclude", []))
-
-
 def is_template(cfg, name):
     return fnmatch.fnmatch(name, cfg.get("stageTemplates", "ST?_*.json"))
 
@@ -615,8 +608,6 @@ def home_workspaces(cfg, group, hero, stage=None):
         if "groups" in r and group not in r["groups"]:
             continue
         if "heroes" in r and hero not in r["heroes"]:
-            continue
-        if hero in r.get("excludeHeroes", []):
             continue
         if "class" in r and (stage is None or class_of(stage) != r["class"]):
             continue
@@ -703,6 +694,11 @@ def engine_of(name):
     return "firered" if "_FireRed_" in name else "minimax" if "_MiniMax_" in name else "qwen"
 
 
+def engine_phase_ok(cfg, engine, stage):
+    phases = cfg.get("engines", {}).get(engine, {}).get("phases")
+    return phases is None or stage in phases
+
+
 def is_staged(name):
     """A staged scene takes a pre-staged outfit render; it is built and kept in the repo but only deployed on request."""
     return "_Scene_Staged_" in plain_name(name)
@@ -765,8 +761,7 @@ def repo_files(cfg):
             for h in sorted(g.iterdir()):
                 if h.is_dir():
                     for p in sorted(h.glob("*.json")):
-                        if not excluded(cfg, p.name):
-                            out[p.name] = (g.name, h.name, p)
+                        out[p.name] = (g.name, h.name, p)
     return out
 
 
@@ -781,9 +776,9 @@ def iter_install_files(cfg, ws, root=None):
     if d.is_dir():
         for p in sorted(d.rglob("*.json")):
             rel = p.relative_to(d)
-            if ws == cfg.get("referenceWorkspace") and rel.parts[0].casefold() == "reference":
+            if rel.parts[0].casefold() == "reference":
                 continue
-            if rel.parts[0] in (SHOTS_DIR, *RETIRED_STORES) or any(part.startswith((".", "_")) for part in rel.parts) or excluded(cfg, p.name) or is_capture(rel, p.name):
+            if rel.parts[0] in (SHOTS_DIR, *RETIRED_STORES) or any(part.startswith((".", "_")) for part in rel.parts) or is_capture(rel, p.name):
                 continue
             yield p
 
@@ -1101,7 +1096,7 @@ def prompt_index(cfg, engine="qwen"):
     """One item per workflow an engine builds: every source whose generated prompt exists, named and placed by source_naming."""
     out = []
     for name, path in sorted(source_prompts().items(), key=lambda kv: kv[1].as_posix()):
-        if name.group in cfg.get("skipGroups", []) or not path.is_file():
+        if not path.is_file():
             continue
         dirs = list(name.dirs)
         stagedir, family = art_layout.parse_dirs(dirs)
@@ -1125,45 +1120,39 @@ def flow_index(cfg):
 
 # ---------- input images ----------
 
-def placeholder_input(hero):
-    """The image a workflow opens until you choose one in ComfyUI (or in workspaces.json inputs)."""
-    return f"{hero}_Qwen_Alpha_1_Prime_00001_.png"
+def placeholder_input(hero, bare_heroes=None):
+    """A downstream placeholder: Alpha 2 Bare when available, otherwise Alpha 1 Prime."""
+    stage = "Alpha_2_Bare" if bare_heroes and hero in bare_heroes else "Alpha_1_Prime"
+    return f"{hero}_Qwen_{stage}_00001_.png"
 
 
-def input_for(cfg, hero, stage):
-    conf = cfg.get("inputs", {}).get(hero)
-    if isinstance(conf, dict):
-        conf = conf.get(stage) or conf.get("default")
-    return conf or placeholder_input(hero)
+def has_bare_source(stage, family):
+    return stage == "alpha" and art_layout.dirs_for(stage, family or [])[:2] == ["1_Alpha", "2_Bare"]
 
 
 def input_role(cfg, hero, stage, family):
-    """The role of a workflow's default incoming image (photo, apose or bare, from cfg inputRoles); None when the hero has no role inputs."""
-    conf, roles = cfg.get("inputs", {}).get(hero), cfg.get("inputRoles", {})
-    if not isinstance(conf, dict) or not roles:
+    """The default is the source photo for first shots, otherwise a placeholder; explicit image assignments are not tracked."""
+    if isinstance(cfg.get("inputs", {}).get(hero), str):
         return None
-    if family and f"{stage}/{family[0]}" in roles:
-        return roles[f"{stage}/{family[0]}"]  # e.g. alpha/bare
-    key = stage + "/"
-    return roles.get(key) if not family and key in roles else roles.get(stage, roles.get("default"))
+    dirs = art_layout.dirs_for(stage, family or [])
+    return "photo" if takes_photo({"stage": stage, "dirs": dirs}) else "placeholder"
 
 
-def default_input(cfg, hero, stage, family):
-    """The image a workflow loads by default, by role (cfg inputRoles): the original photo for the root of poses/, the barefoot A-pose for
-    bare/head/motion, and the bare-skin A-pose for everything else. None when the hero has no role inputs configured (legacy behaviour)."""
+def default_input(cfg, hero, stage, family, bare_heroes=None):
+    """An explicit image assignment wins; otherwise use the photo for first shots and one shared downstream placeholder."""
+    conf = cfg.get("inputs", {}).get(hero)
+    if isinstance(conf, str):
+        return conf
     role = input_role(cfg, hero, stage, family)
-    if role is None:
-        return None
     if role == "photo":
-        return cfg.get("photos", {}).get(hero)
-    conf = cfg["inputs"][hero]
-    return conf.get(role) or conf.get("apose")
+        return cfg.get("photos", {}).get(hero) or placeholder_input(hero, bare_heroes)
+    return placeholder_input(hero, bare_heroes)
 
 
 def denoise_for(cfg, prompt_text, role):
     """The denoise a new workflow starts at: the card's hint (the 'Denoise ~0.5-0.7.' line in the prompt header) at the end cfg denoise.pick
-    names (high by default). A full-generation hint (~1.0) stays 1.0 on the original photo but drops to denoise.golden when the incoming
-    image is a golden A-pose or bare image, since a full redraw there throws the golden image away. None when there is no rule or hint."""
+    names (high by default). A full-generation hint (~1.0) stays 1.0 for a first-shot photo and uses denoise.golden for downstream workflows,
+    which will receive an image chosen by the operator. None when there is no rule or hint."""
     rule = cfg.get("denoise")
     m = re.search(r"Denoise ~?(\d(?:\.\d+)?)(?:-(\d(?:\.\d+)?))?", prompt_text.split("\nprompt:", 1)[0]) if rule else None
     if not m:
@@ -1171,7 +1160,7 @@ def denoise_for(cfg, prompt_text, role):
     lo = float(m.group(1))
     hi = float(m.group(2) or lo)
     if lo >= 1.0:
-        return float(rule.get("golden", 0.7)) if role in ("prime", "apose", "bare", "scene", "polish") else 1.0
+        return float(rule.get("golden", 0.7)) if role == "placeholder" else 1.0
     return {"low": lo, "mid": round((lo + hi) / 2, 2)}.get(rule.get("pick", "high"), hi)
 
 
@@ -1437,7 +1426,7 @@ def cmd_status(args):
                 print(f"    {k} ({hints[k]}): " + ", ".join(names))
         flagged = [c for c in input_choices(cfg, [ws], args.root, args.hero) if c["state"] != "same"]
         if flagged:
-            print("    inputs-changed (inputs set HERO --ROLE NAME keeps a choice made here in workspaces.json): "
+            print("    inputs-changed (inputs set HERO --photo IMAGE stores only a Prime photo; other choices stay workspace-local): "
                   + ", ".join(f"{c['hero']} {c['role']}" + (" (mixed)" if c["state"] == "mixed" else "") for c in flagged))
         if args.templates:
             tpl, itpl = template_files(cfg), {n: p for n, p in inst.items() if is_template(cfg, n)}
@@ -1635,7 +1624,7 @@ def reconcile(cfg, ws, args, repo, whole):
     for p in iter_install_files(cfg, ws, args.root):
         rel = p.relative_to(d)
         name = p.name if p.name in repo else by_lower.get(p.name.lower(), p.name)  # an old letter case is the same workflow
-        if is_template(cfg, name) or excluded(cfg, name):
+        if is_template(cfg, name):
             continue
         want = None
         if name in cur or name in tst:
@@ -2064,14 +2053,19 @@ def cmd_make(args):
     cfg = load_cfg()
     engines = {"firered": ["firered"], "minimax": ["minimax"], "both": ["qwen", "firered"]}.get(args.engine, ["qwen"])
     items = []
+    seed_items = prompt_index(cfg, "qwen") if engines == ["minimax"] else None
     for engine in engines:
-        its = prompt_index(cfg, engine)
+        its = seed_items if engine == "qwen" and seed_items is not None else prompt_index(cfg, engine)
+        if seed_items is None and engine in ("qwen", "firered"):
+            seed_items = its
         for i in its:
             i["engine"] = engine
-        if engine == "firered":  # FireRed runs only in the phases it is configured for (engines.firered.phases: top source folders)
-            its = [i for i in its if i["dirs"][:1] and i["dirs"][0] in cfg["engines"]["firered"]["phases"]]
-        its = [i for i in its if engine in cfg.get("stageEngines", {}).get(i["stage"], [engine])]  # e.g. final is FireRed only
+        its = [i for i in its if engine_phase_ok(cfg, engine, i["stage"])]
         items += its
+    bare_heroes = {
+        item["hero"] for item in seed_items or []
+        if has_bare_source(item["stage"], item["family"])
+    }
     if args.group:
         items = [i for i in items if i["group"] == args.group]
     if args.hero:
@@ -2103,11 +2097,11 @@ def cmd_make(args):
             if args.verbose:
                 print(f"  missing  {it['group']}/{it['hero']}/{target.name}")
             continue
-        is_apose = takes_photo(it)  # a first shot: the only workflows that take the hero's source photo
+        first_shot = takes_photo(it)
         is_text = is_text_item(cfg, it)
         master = ROOT / (video_template(cfg, it["path"].read_text(encoding="utf-8")) if it["engine"] == "minimax"
                          else cfg["engines"][it["engine"]]["template"] if it["engine"] == "firered"
-                         else cfg["templates"].get("byStage", {}).get(it["stage"]) or cfg["templates"]["text" if is_text else "poses" if is_apose else "default"])
+                         else cfg["templates"].get("byStage", {}).get(it["stage"]) or cfg["templates"]["text" if is_text else "poses" if first_shot else "default"])
         if not master.exists():
             sys.exit(f"Master template not found: {master}")
         wf = read_wf(master)
@@ -2126,8 +2120,8 @@ def cmd_make(args):
         video = set_video(wf, it["path"].read_text(encoding="utf-8"), cfg["engines"]["minimax"]) if it["engine"] == "minimax" else None
         wf["id"] = str(uuid.uuid4())
         ln = node_of(wf, "LoadImage")
-        want = args.input or video or (flow_photo(cfg, it["flow"], it["hero"]) if it.get("flow") else None) or default_input(cfg, it["hero"], it["stage"], it["family"]) \
-            or (cfg.get("photos", {}).get(it["hero"]) if is_apose else input_for(cfg, it["hero"], it["stage"]))
+        want = args.input or video or (flow_photo(cfg, it["flow"], it["hero"]) if it.get("flow") else None) \
+            or default_input(cfg, it["hero"], it["stage"], it["family"], bare_heroes)
         if ln and want:
             ln["widgets_values"][0] = want
             if isinstance(ln.get("widgets_values_named"), dict) and "image" in ln["widgets_values_named"]:
@@ -2149,10 +2143,11 @@ def reset_inputs(cfg, args, workspaces=None, include_repo=True):
         print("inputs reset STOPPED: the workspaces hold default images that workspaces.json does not (a reset would overwrite your choice):")
         for c in pending:
             print(f"    {c['hero']:10} {c['role'] + (' [' + c['flow'] + ']' if c['flow'] else ''):14} {c['state']:8} {c['counts']}   (configured: {c['configured'] or '-'})")
-        print("Keep one with  inputs set HERO --photo/--prime/... NAME  (or --force to overwrite them; a changed workflow is backed up first).")
+        print("Keep a photo choice with  inputs set HERO --photo IMAGE  (or --force to overwrite it; a changed workflow is backed up first).")
         return
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     idx, repo = input_index(cfg), repo_files(cfg)
+    bare_heroes = {hero for hero, stage, family in idx.values() if has_bare_source(stage, family)}
     flows = flow_index(cfg)
     needs = collections.defaultdict(set)
     changed = collections.Counter()
@@ -2166,12 +2161,12 @@ def reset_inputs(cfg, args, workspaces=None, include_repo=True):
                 or (getattr(args, "match", None) and not name_matches(args.match, name)):
             return
         flow = flows.get(name[:-5] if name.endswith(".json") else name)
-        want = flow_photo(cfg, flow, hero) if flow else default_input(cfg, hero, stage, family)
+        want = flow_photo(cfg, flow, hero) if flow else default_input(cfg, hero, stage, family, bare_heroes)
         wf = read_wf(p)
         ln = node_of(wf, "LoadImage") if isinstance(wf, dict) else None
         if not want or not ln:
             return
-        if ws:
+        if ws and not PLACEHOLDER_WORKFLOW_INPUT.search(want):
             needs[ws].add(want)
         if ln["widgets_values"][0] == want:
             return
@@ -2291,15 +2286,17 @@ def write_cfg(cfg):
 
 
 PLACEHOLDER_IMAGE = re.compile(r"_00001_\.png$")
+PLACEHOLDER_WORKFLOW_INPUT = re.compile(r"_Qwen_Alpha_(?:1_Prime|2_Bare)_00001_\.png$")
 
 
 def input_choices(cfg, workspaces=None, root=None, hero=None):
     """The default images you chose inside the workspaces' generated Qwen workflows, set against workspaces.json.
 
-    Per (hero, role) - photo, prime, bare, apose, scene, polish - it looks at every generated Qwen workflow whose role that is. The tool's own placeholders (..._00001_.png) and
+    Per (hero, role) - photo or placeholder - it looks at every generated Qwen workflow whose role that is. The tool's own placeholders (..._00001_.png) and
     images named for another hero are not a choice. One image that differs from the configured one is "changed" (pull it); several different ones are "mixed" (reported,
     never pulled); otherwise "same"."""
     idx, repo, groups = input_index(cfg), repo_files(cfg), hero_groups()
+    bare_heroes = {h for h, stage, family in idx.values() if has_bare_source(stage, family)}
     flows = flow_index(cfg)
     seen = collections.defaultdict(collections.Counter)
     for ws in workspaces if workspaces is not None else list(cfg["workspaces"]):
@@ -2323,17 +2320,14 @@ def input_choices(cfg, workspaces=None, root=None, hero=None):
                 seen[(h, role, flows.get(base))][img] += 1
     out = []
     for (h, role, flow), counts in sorted(seen.items(), key=lambda kv: (kv[0][0], kv[0][1], kv[0][2] or "")):
-        conf = cfg.get("inputs", {}).get(h)
-        conf = conf if isinstance(conf, dict) else {}
-        want = flow_photo(cfg, flow, h) if flow else cfg.get("photos", {}).get(h) if role == "photo" else (conf.get(role) or conf.get("apose"))
+        want = flow_photo(cfg, flow, h) if flow else cfg.get("photos", {}).get(h) if role == "photo" else placeholder_input(h, bare_heroes)
         state = "same" if set(counts) <= {want} else ("changed" if len(counts) == 1 else "mixed")
         out.append({"hero": h, "role": role, "flow": flow, "configured": want, "counts": dict(counts), "state": state, "chosen": next(iter(counts)) if len(counts) == 1 else None})
     return out
 
 
 def set_inputs(cfg, args):
-    """Write --photo / --prime / --bare / --apose for one hero into workspaces.json (then run inputs reset). With --flow NAME, --photo is the image that flow feeds the hero's Prime instead
-    (the flow is created when it is new; `make --create` then builds its workflows)."""
+    """Write the selected original photo for one hero into workspaces.json."""
     hero = next((h for h in cfg.get("photos", {}) if h.lower() == args.set.lower()), None)
     if not hero:
         sys.exit(f"Unknown hero '{args.set}'. Known: {list(cfg.get('photos', {}))}")
@@ -2348,15 +2342,10 @@ def set_inputs(cfg, args):
             write_cfg(cfg)
             print(f"workspaces.json updated; now run: make --create --hero {hero} --match Prime (and deploy), or inputs reset --hero {hero}")
         return
-    if args.photo:
-        cfg["photos"][hero] = args.photo
-    conf = cfg["inputs"].get(hero)
-    conf = conf if isinstance(conf, dict) else {}
-    for role in ("prime", "bare", "apose", "heels", "scene", "polish"):
-        if getattr(args, role):
-            conf[role] = getattr(args, role)
-    cfg["inputs"][hero] = conf
-    print(f"{hero}: photo={cfg['photos'].get(hero)} prime={conf.get('prime')} bare={conf.get('bare')} apose={conf.get('apose')} heels={conf.get('heels')}")
+    if not args.photo:
+        sys.exit("inputs set HERO needs --photo IMAGE")
+    cfg["photos"][hero] = args.photo
+    print(f"{hero}: photo={cfg['photos'].get(hero)}")
     if args.dry_run:
         print("(dry run, nothing written)")
     else:
@@ -2678,7 +2667,7 @@ def main(argv=None):
     s = sub.add_parser("inputs")
     common(s, True)
     s.add_argument("action", choices=["set", "reset", "photos"],
-                   help="set HERO --photo/--prime/--bare/--apose ...: write a hero's images into workspaces.json; reset: point every workflow back at its default image; "
+                   help="set HERO --photo IMAGE: update a hero's original photo; reset: point every workflow back at its default image; "
                         "photos: re-point a chosen photo that the originals tool renamed or moved (workspaces.json, workflows, input folders)")
     s.add_argument("target", nargs="?", help="with set: the hero")
     s.add_argument("--apply", action="store_true", help="really do it (default: preview only)")
@@ -2688,12 +2677,6 @@ def main(argv=None):
     s.add_argument("--match", help="with --reset: only workflows whose name contains this")
     s.add_argument("--photo", help="with --set: original photo file name")
     s.add_argument("--flow", help="with --set --photo: the configured alternate flow this photo belongs to")
-    s.add_argument("--prime", help="with --set: Alpha 1 Prime image (the bikini A-pose made from the photo)")
-    s.add_argument("--apose", help="with --set: Barefoot golden A-pose file name (head and motion read it)")
-    s.add_argument("--heels", help="with --set: Heels golden A-pose file name")
-    s.add_argument("--scene", help="with --set: the chosen scene image (Polish reads it)")
-    s.add_argument("--polish", help="with --set: the chosen polished image (Final reads it)")
-    s.add_argument("--bare", help="with --set: Alpha 2 Bare image (bare skin, individual figure)")
     sub.choices["inputs"].set_defaults(reset=False, set=None, photos=False)
     args = ap.parse_args(argv)
     previewed = normalise(args)

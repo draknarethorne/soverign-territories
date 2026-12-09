@@ -4,7 +4,6 @@ import argparse
 import copy
 import json
 import pathlib
-import re
 
 import art_layout
 import source_naming
@@ -19,6 +18,7 @@ PRESERVE = {
     "bare-human.txt", "bare-male-human.txt", "bare-preserve-prime-human.txt",
     "footwear-preserve-reference-human.txt", "celestial-experiment-human.txt",
 }
+A_POSE_INPUT = {"footwear-preserve-reference-human.txt"}
 POSES = {
     "a": ("A-pose", "A", "data/art/studio/views/body/standing-a-pose.json"),
     "3qr": ("relaxed three-quarter", "3QR", "data/art/studio/views/body/relaxed-three-quarter.json"),
@@ -46,9 +46,10 @@ def source_cards(root, groups):
 
 def variants_for(card):
     template = pathlib.PurePosixPath(card["template"]).name
-    if template in PRESERVE:
+    # Footwear edits start from an A-pose Bare or Prime image, so an -a variant would repeat the source.
+    if template in PRESERVE - A_POSE_INPUT:
         return tuple(POSES)
-    if template not in CONSTRUCT:
+    if template not in CONSTRUCT | A_POSE_INPUT:
         raise ValueError(f"Unsupported Alpha template: {card['template']}")
     if "gesture" in card.get("components", {}):
         return ()
@@ -60,8 +61,7 @@ def variants_for(card):
 def variant(root, group, path, source, pose):
     card = copy.deepcopy(source)
     label, _, view = POSES[pose]
-    base_id = re.sub(r"-audition(?=-|$)", "", card["artId"])
-    card["artId"] = base_id + "-" + pose
+    card["artId"] += "-" + pose
     components = card.setdefault("components", {})
     template = pathlib.PurePosixPath(card["template"]).name
     if "custom_view" in components or card.get("customAnchors", {}).get("view"):
@@ -72,7 +72,7 @@ def variant(root, group, path, source, pose):
             if components.get(slot) == BAREFOOT_A:
                 components[slot] = BAREFOOT_FLEXIBLE
     if "edit_name" in card:
-        card["edit_name"] = (re.sub(r"\s+audition\b", "", card["edit_name"], flags=re.I) + " - " + label
+        card["edit_name"] = (card["edit_name"] + " - " + label
                              if template in PRESERVE else "Studio " + label)
     if template != "alpha-reference-human.txt":
         components.setdefault("background", "data/art/backgrounds/studio/light-grey-seamless.json")
@@ -87,7 +87,7 @@ def variant(root, group, path, source, pose):
             "poseSource": path.relative_to(root).as_posix(), **card}
     expected = art_layout.card_dirs(card, group, root)
     source_phase = list(path.parts[path.parts.index("1_Alpha"): -1])
-    if expected != source_phase:
+    if source_phase[:len(expected)] != expected:
         raise ValueError(f"Variant routes to {expected}, not {source_phase}: {path}")
     return path.with_name(card["artId"] + ".json"), card
 

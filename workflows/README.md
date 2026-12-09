@@ -112,10 +112,11 @@ There is no catch-all workspace and no fallback: a set with no home stops the co
 | `Sovereign Territories` | the art and brand set (`sovereign-territories`: title, logo, icons, key art, plates) and the `ST?_` stage templates | **any set**: promotional videos for reels and feeds, a scene kept next to the art, media for posts |
 | `Angel Primes` | the angel test bed (`angel-primes`); it never produces final artwork | |
 | `Sovereign Females` | the generic Female set for prospect and potential image preparation | |
-| `Drakn Bound`, `Elder Dragons` | their own sets; `planned`, so skipped by every command until the install exists and the status is `active` | |
+| `Drakn Bound`, `Elder Dragons` | their own sets; generated in the repo, but `planned` workspaces are skipped by deploy, pull and input reset until the install exists and the status is `active` | |
 
-Home rules match on `groups` and/or `heroes`; `excludeHeroes` excludes named
-heroes from a rule, and `{hero}` stands for the hero's name. A rule may also carry `"class": "studio"` or `"scene"` and then applies only to
+Home rules match on `groups` and/or `heroes`; `{hero}` stands for the hero's
+name. A top-level `Reference/` folder is excluded from workflow indexing in
+every workspace. A rule may also carry `"class": "studio"` or `"scene"` and then applies only to
 stages of that class (the class of each stage folder is defined in `data/art/_schema/stages.json`; anything that is not a scene is studio). `list` shows the home of every hero and what each workspace accepts.
 
 - **Homes and temporary copies.** Every set has a home (the default of every command). Any workspace whose `accepts` list names the set (or `"*"` for any set) may also be given a
@@ -125,7 +126,7 @@ stages of that class (the class of each stage folder is defined in `data/art/_sc
   work through issues with `zz_Shots`, `zz_Curated` or test items in her own workspace without polluting Drakn Sisters. Any other sister can get a temporary workspace the same way
   (add a `homes` rule with `heroes`, create the install, set it `active`) and be discarded afterwards. Deploy never treats these as duplicates to remove.
 - **Only active workspaces with an install are written to.** A workspace whose status is `planned`, or whose install folder does not exist, is skipped with a message by deploy, pull
-  and the input reset. Create the install, then set its `status` to `active`. Groups listed under `skipGroups` (today Drakn Bound and Elder Dragons) have no generated workflows yet.
+  and the input reset. Create the install, then set its `status` to `active`.
 - **Hand-made items are mastered in the workspace.** Anything under a `zz_` folder (`zz_Curated`, `zz_Test`, `zz_Shots`) or named `zz_Curated_...` / `test_...` is never replaced, moved or removed by `deploy` (even with
   `--overwrite`) or the input reset. That is what lets you refine a prompt directly in ComfyUI, fix the art JSON afterwards and redeploy without
   losing the hand-tuned version. Bring one into the repo with `pull` (`pull --only shots` for shots); delete one yourself if you want it gone.
@@ -154,9 +155,12 @@ All workspaces that share an output project folder (see Where files live) write 
 
 ### FireRed engine
 
-FireRed is built for the source phases listed in `engines.firered.phases` (`1_Alpha`, `5_Scenes`, `6_Finish`,
-`brand` and `card`; `stageEngines` keeps Polish on Qwen and Final on FireRed), for every hero in every set, so images can be
-compared engine against engine. Other phases get no FireRed workflow, whether or not one exists. They are generated next to the Qwen ones in `workflows/<set>/<Hero>/`
+FireRed is built for the workflow phases listed in `engines.firered.phases`
+(`alpha`, `scene`, `final`, `brand` and `card`), for every hero in every
+set, so images can be compared engine against engine. `polish` remains Qwen
+only; the `6_Finish` source folder contains both `polish` and `final`.
+Other phases get no FireRed workflow, whether or not one exists. They are
+generated next to the Qwen ones in `workflows/<set>/<Hero>/`
 (tracked in git since December 8, 2026; they were in an ignored `.test/firered` folder before), named `<Hero>_FireRed_<Stage>_<Name>.json`, from the template in `workspaces.json` under `engines`. They carry the
 positive prompt only and read the same input images as their Qwen twins (so a FireRed Bare reads the Qwen Prime, until you pick another image in ComfyUI), and they deploy next to the Qwen ones by the same
 routing. `--engine qwen|firered` limits any command to one engine. FireRed workflows default to **turbo** (`engines.firered.turbo`;
@@ -186,7 +190,7 @@ A new workflow is saved in the workspace under its source folders, hero first an
 | `3_Layers` | the underlayer tests: `base`, `bikini`, `lingerie`, `swimwear`, `athletic`, `one-piece`, `backless` |
 | `4_Wardrobe` | `clothing`, `armor`, `showcase` |
 | `5_Scenes` | `signature`, `glamour`, `story`, `themes` |
-| `6_Finish` | `polish` (Qwen detail pass, input role `scene`), `final` (FireRed look, input role `polish`); upscale is not built yet |
+| `6_Finish` | `polish` (Qwen detail pass) and `final` (FireRed look); both use the shared downstream placeholder until you choose an image; upscale is not built yet |
 | `7_Video` | animation of a finished image |
 
 These are the repository's target routes. Existing workspace copies and
@@ -230,45 +234,58 @@ actions.
 
 ### Default incoming images
 
-Every generated workflow opens with a default incoming image, chosen by its stage in `workspaces.json` (`inputRoles`, and the hero's images under `inputs`):
-`alpha/` (Alpha 1 Prime) loads the original photo (`photos`); `alpha/bare/` (Alpha 2) loads the Prime image (`prime`); `head/` and `motion/` load the hero's
-barefoot golden A-pose (`apose`); everything else (`alpha/footwear/`, `poses/<family>/`, armor, clothing, hair, scenes, showcase) loads her bare-skin image (`bare`). A hero without role inputs keeps the older
-behaviour (the A-pose most of her workflows already read). Images are plain names, so each workspace needs the file in its own input folder.
+Generated workflows use a deliberately small default rule:
 
-There are no per-workflow overrides: the source's folder decides the role,
-and you choose the actual image in the Load Image node.
-This selects a filename, not proof that the image is in a workspace's input folder.
+- Folder-defined first shots (`1_Alpha/1_Prime` and
+  `1_Alpha/2_Bare/base|neutral`) load the hero's original photo from `photos`.
+- Every other image workflow starts with one per-hero placeholder:
+  `<Hero>_Qwen_Alpha_2_Bare_00001_.png` when a source exists in `2_Bare`,
+  otherwise `<Hero>_Qwen_Alpha_1_Prime_00001_.png`. The `_00001_` suffix is
+  the tool's "not chosen yet" sentinel, not a required image or inferred
+  image history.
+- The explicit `SovereignTerritories_Collage_00001_.png` assignment remains
+  for the Sovereign Territories brand workflow. It is not part of the generic
+  placeholder rule.
+
+The hero photo is the only per-hero image default; `inputRoles` and generated
+per-stage image maps are gone. Pick actual downstream images in ComfyUI.
+Generation and deploy preserve the Load Image value in an existing workflow;
+only a newly created workflow receives the default above. `inputs reset`
+restores defaults, stops if it finds an unrecorded workspace choice unless
+`--force` is used, and backs up changed workspace workflows before replacing
+them. Synthetic placeholder names are not copied as if they were real files;
+real photos and the assigned collage can be copied into a workspace input
+folder when missing.
 
 Alpha pose variants request their selected view rather than requiring the
 input to have that pose. Choose a suitable source photo or earlier image in
-the Load Image node. The role identifies a configured default filename;
-reset can restore it, and does not guarantee identity, pose or the result.
-The two Female Prime-input footwear variants and their pose counterparts use
-explicit Prime overrides. Rendering and denoise adjustment remain operator
-choices. See
+the Load Image node. Defaults do not guarantee identity, pose or result.
+Rendering and denoise adjustment remain operator choices. See
 [Alpha studio pose options](../data/art/README.md#alpha-studio-pose-options).
 
 ```bash
-python tools/workflows/comfy_workflows.py inputs reset --hero Drakness --dry-run   # preview: repo and every workspace; copies missing images into each workspace's inputs
-python tools/workflows/comfy_workflows.py deploy --hero Drakness --apply          # deploy the prompts only; point the inputs back with: inputs reset --apply
+python tools/workflows/comfy_workflows.py inputs reset --hero Drakness --dry-run  # preview repo/workspace defaults; real images may be copied when missing
+python tools/workflows/comfy_workflows.py inputs reset --hero Drakness --apply    # apply explicitly; changed workspace workflows are backed up
 ```
 
-During a session you can point a workflow at any other image; a reset (or `inputs reset`) puts it back. To keep a custom input, save the workflow under
-`zz_Shots/`.
+During a session you can point a workflow at any other image. To keep a
+workflow-specific choice, save the workflow under `zz_Shots/`.
 
-**Choosing a default inside ComfyUI.** Open the generated workflow (for example `<Hero>_Qwen_Alpha_1_Prime`), pick the image in its Load Image node and save it; that is how you set a hero's photo
-or golden image. A deploy keeps that pick. To make it the default that a reset or a rebuilt workflow uses, write it into `workspaces.json`:
+**Choosing the original photo.** Update the photo library's `photos` entry
+with `inputs set`; later-stage selections are not stored as role mappings:
 
 ```bash
-python tools/workflows/comfy_workflows.py inputs set Seraphine --photo my_photo.png --apply   # photos / inputs in workspaces.json
-python tools/workflows/comfy_workflows.py inputs reset --hero Seraphine --apply                 # push it into the repo copies (and the rest of her workflows)
+python tools/workflows/comfy_workflows.py inputs set Seraphine --photo my_photo.png --apply
+python tools/workflows/comfy_workflows.py inputs reset --hero Seraphine --dry-run
 ```
 
-`status` shows `inputs-changed` for any default you set in a workspace that `workspaces.json` does not hold yet (it reads only the generated Qwen workflows and ignores the tool's own
-`..._00001_` placeholders and images named for another hero), and `inputs reset` **stops** while such a choice is not in `workspaces.json` (`--force` overrides it, with a backup) so a reset can never silently undo your pick.
-(`inputs pull`, which read these picks back automatically, was retired in Dec 2026.) The golden images are named by step with a `_00000` counter, so they sort above the numbered renders: `<Hero>_Qwen_Alpha_1_Prime_00000.png`,
-`<Hero>_Qwen_Alpha_2_Bare_00000.png`, `<Hero>_Qwen_Alpha_3_Barefoot_00000.png` and `<Hero>_Qwen_Alpha_3_Heels_00000.png`. These are already the names in `inputs`, so
-dropping a chosen render into a workspace's input folder under that name is all it takes; `inputs reset` repoints every workflow (a missing file is reported, not copied).
+`status` reports `inputs-changed` for generated Qwen workflows whose actual
+image choices differ from the configured photo or shared placeholder
+(`_00001_` placeholders and images named for another hero are ignored).
+`inputs reset` stops rather than silently undoing such a choice; `--force`
+overrides it with a workspace backup. `inputs set` supports only
+`--photo [--flow]`; `--prime`, `--bare`, `--apose`, `--heels`, `--scene`
+and `--polish` are retired.
 
 The **original photos** come from the library that `bin\originals.cmd` keeps (names follow the folder, scaled to 944x1104, see [docs/art/original-photos.md](../docs/art/original-photos.md)). When it renames a photo you had chosen, `inputs photos`
 (run by `originals` itself) finds it again by its id and re-points `photos` in `workspaces.json`, the generated workflows that load it (a changed workspace file is backed up) and the workspaces' input folders; a photo whose original
@@ -276,9 +293,8 @@ moved to another hero's folder or was removed is reported, not guessed (`--dry-r
 Retire the temporary `Alpha_2_Bare_Skin` shots once `Alpha_2_Bare_Figure` is tuned.
 
 **Angel Primes.** The `Angel Primes` workspace is one tree for a whole test deck: `female/<Hero>/<phase>/...`, `male/<Hero>/<phase>/...`, and later `pets/`, `units/`, `buildings/`, `equipment/`, `tactics/` and `workers/`
-(the divisions in `data/art/_settings/groups.json`; the repo copies of the workflows stay flat per hero). The twenty angels use the same golden-image names. Their original photo is expected as `<slug>_photo_944x1104.png` (`seraphine_photo_944x1104.png`, `auriel_photo_944x1104.png` ...) in the
-`Angel Primes` input folder, already padded to the standard size; change a name with `inputs set Seraphine --photo <file>`. The male angels have no Barefoot or Heels step, so their `apose`
-role points at the Alpha 2 Bare image and their golden image is the Bare. The ten women's photos are the `various_image_...` files you chose in ComfyUI, pulled into `photos`.
+(the divisions in `data/art/_settings/groups.json`; the repo copies of the workflows stay flat per hero). The twenty angels use the same input-default rule. Their original photo is expected as `<slug>_photo_944x1104.png` (`seraphine_photo_944x1104.png`, `auriel_photo_944x1104.png` ...) in the
+`Angel Primes` input folder, already padded to the standard size; change a name with `inputs set Seraphine --photo <file>`. Male angels without a Barefoot or Heels phase use the shared Alpha 2 Bare placeholder when that source exists; their actual later image is still chosen manually. The ten women's photos are the `various_image_...` files you chose in ComfyUI, pulled into `photos`.
 Angelica and Angelo follow the same Phase 1 and Phase 2 as every other angel (Alpha 1 Prime, 2 Bare, 3 Footwear and the 2b experiments for her; Prime and Bare for him; heads, views, body views and hair for both);
 their old single `X_Pose` workflow was retired (its photo went into `photos`, and the file is in `workflows/_archive/legacy-x-pose/`). The workspace is `active`; a clone of another install is cleaned with `deploy --all -w "Angel Primes"` (preview first).
 
@@ -291,18 +307,20 @@ select the intended photo in its Sovereign Females workflow; verify the actual
 input root before use. Registration alone does not publish revised workflows.
 
 **Standard size (Oct 2026, provisional).** `standardSize` in `workspaces.json` is `[944, 1104]`: every original is scaled to fit and padded (not cropped) to that size
-before the first X Pose, and the X Pose, Bare Skin and Barefoot images are expected at the same size. 944x1104 is one of the Kontext scaler's buckets, so the Qwen
+before a folder-defined first shot. Later-stage images are selected manually and may be prepared separately; there are no per-stage image defaults. 944x1104 is one of the Kontext scaler's buckets, so the Qwen
 templates pass it through unchanged; FireRed resizes to 1 MP (947x1107) and the VAE trims it back. The reset sequence for a hero:
 
 ```bash
-python tools/workflows/comfy_workflows.py inputs set Draknara --photo Draknara_Photo_944x1104.png --prime Draknara_Alpha_Prime.png --bare Draknara_Qwen_Bare_Golden.png --apply
-python tools/workflows/comfy_workflows.py inputs reset --hero Draknara --dry-run   # then with --apply; --reset also finds images under the output folders and copies them into each workspace's inputs
+python tools/workflows/comfy_workflows.py inputs set Draknara --photo Draknara_Photo_944x1104.png --apply
+python tools/workflows/comfy_workflows.py inputs reset --hero Draknara --dry-run   # then with --apply; real selected images may be copied from output folders
 ```
 
-`--set` only needs the roles you give it (`--photo`, `--apose`, `--bare`); with `--dry-run` it prints and writes nothing. Workflows in `zz_Shots/` are never reset.
+`inputs set` changes only the photo (plus an optional alternate `--flow`);
+with `--dry-run` it prints and writes nothing. Workflows in `zz_Shots/` are
+never reset.
 
-`bin\sync-inputs.cmd` (preview; `--apply` copies) puts every image a deployed workflow loads into the input folder of its workspace when it is missing: the selected Prime photos, first-shot experiment photos, or a restored photo. It changes no workflow and no setting, so a Prime you chose stays chosen, which `inputs reset` cannot promise (it stops while a choice is not in `workspaces.json`).
-Run it after `make --create` and `deploy` when ComfyUI says an image is missing; the photo-library `library_sync` runs it as step 8. `refresh` no longer runs it (copying run inputs belongs to execution). Placeholder names (`..._00000.png`, "not chosen yet") are counted, and what it cannot find anywhere is listed as NOT FOUND.
+`bin\sync-inputs.cmd` (preview; `--apply` copies) puts every real image referenced by a deployed workflow into that workspace's input folder when it is missing. It changes no workflow or setting, so an operator-selected image stays selected. Synthetic placeholder names are reported as "not chosen yet", not as missing images.
+Run it after `make --create` and `deploy` when ComfyUI says an image is missing; the photo-library `library_sync` runs it as step 8. `refresh` no longer runs it (copying run inputs belongs to execution). Known placeholder names (`..._00000.png` and `Alpha_1_Prime`/`Alpha_2_Bare` `..._00001_.png`) are counted as "not chosen yet", not missing; other unresolved images are listed as NOT FOUND.
 
 ### Seeds
 
@@ -316,7 +334,7 @@ Stills keep the standard size (`standardSize` in `workspaces.json`, 944x1104) un
 
 ### Denoise defaults
 
-New generated workflows start at the high end of the range in their stage template (`Denoise ~0.8-0.9.` in `data/art/_templates/heroes/<stage>/*.txt`; 1.0 only for the Prime from the original photo), not at 1.0. Since Oct 2026 the edit stages run at 0.8 to 0.95
+New generated workflows start at the high end of the range in their stage template (`Denoise ~0.8-0.9.` in `data/art/_templates/heroes/<stage>/*.txt`; 1.0 only for folder-defined first shots taking the original photo), not at 1.0. Since Oct 2026 the edit stages run at 0.8 to 0.95
 (0.7 held the pose too tight) and state the likeness in a Critical details block. `make --create` sets it on each new workflow; after that a workflow's denoise is yours to tune (the bulk `denoise --reset` command was retired in Dec 2026). A changed template range reaches workflows created after it; adjust an existing workflow's denoise in ComfyUI.
 The table and the tuning rules are in [docs/art/comfyui-art-pipeline.md](../docs/art/comfyui-art-pipeline.md#denoise-is-the-key-lever).
 

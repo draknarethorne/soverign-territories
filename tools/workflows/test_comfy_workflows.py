@@ -24,6 +24,7 @@ from unittest import mock
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import comfy_workflows as cw  # noqa: E402
 import gen_prompt as gp  # noqa: E402
+import sync_inputs  # noqa: E402
 
 SUBPATH = "ComfyUI/user/default/workflows"
 MASTER = {"nodes": [], "id": "master"}
@@ -155,7 +156,6 @@ class World:
         self.cfg.update({
             "installsRoot": str(self.tmp / "installs"),
             "workflowsSubpath": SUBPATH,
-            "exclude": ["X_*.json"],
             "stageTemplates": "ST?_*.json",
             "workspaces": {
                 "A-Home": {"status": "active", "role": "x"},
@@ -315,14 +315,6 @@ class StorageRootTests(unittest.TestCase):
             cw.validate_config(invalid)
         invalid["workflowsSubpath"] = "C:outside"
         with self.assertRaisesRegex(ValueError, "contained relative path"):
-            cw.validate_config(invalid)
-        invalid = dict(config)
-        invalid["referenceWorkspace"] = "../outside"
-        with self.assertRaisesRegex(ValueError, "single folder name"):
-            cw.validate_config(invalid)
-        invalid = copy.deepcopy(config)
-        invalid["homes"][2]["excludeHeroes"] = "Female"
-        with self.assertRaisesRegex(ValueError, "excludeHeroes"):
             cw.validate_config(invalid)
         invalid = copy.deepcopy(config)
         invalid["paths"]["outputRoot"] = invalid["paths"]["inputsRoot"]
@@ -574,11 +566,26 @@ class StorageRootTests(unittest.TestCase):
                 cw.storage_root(cfg, "reports", root=root)
 
 
+class EnginePhaseTests(unittest.TestCase):
+    def test_engine_phases_keep_polish_qwen_only_and_final_firered_only(self):
+        cfg = cw.load_cfg()
+        self.assertTrue(cw.engine_phase_ok(cfg, "qwen", "polish"))
+        self.assertFalse(cw.engine_phase_ok(cfg, "qwen", "final"))
+        self.assertTrue(cw.engine_phase_ok(cfg, "firered", "final"))
+        self.assertFalse(cw.engine_phase_ok(cfg, "firered", "polish"))
+        self.assertTrue(cw.engine_phase_ok(cfg, "minimax", "video"))
+
+
 class FlowTests(unittest.TestCase):
     """A flow is a second way to run the Prime: the same prompt, another incoming image, its own workflows beside the normal ones."""
 
     def world(self):
         return source_world(self, ["set-a/alice/1_Alpha/1_Prime/alice-alpha-prime.json", "set-a/alice/1_Alpha/2_Bare/alice-alpha-bare.json"])
+
+    def test_planned_groups_are_included_in_the_source_index(self):
+        source_world(self, ["drakn-bound/corin-tidewalker/1_Alpha/1_Prime/corin-tidewalker-alpha-prime.json"])
+        items = cw.prompt_index(cw.load_cfg())
+        self.assertEqual([(item["group"], item["hero"]) for item in items], [("drakn-bound", "CorinTidewalker")])
 
     def test_flow_workflows_sit_beside_the_normal_ones_and_only_for_heroes_with_a_flow_image(self):
         self.world()
@@ -642,7 +649,7 @@ class FlowTests(unittest.TestCase):
     def test_footwear_follows_its_folder_role(self):
         cfg = cw.load_cfg()
         for kind in ("barefoot", "heels"):
-            self.assertEqual(cw.input_role(cfg, "Female", "alpha", ["footwear", kind]), "bare")
+            self.assertEqual(cw.input_role(cfg, "Female", "alpha", ["footwear", kind]), "placeholder")
 
     def test_set_inputs_with_an_alternate_flow_keeps_the_normal_photo(self):
         cfg = {"photos": {"Alice": "alice_image_1_944x1104.png"}, "inputs": {}}
@@ -657,13 +664,16 @@ class FlowTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             cw.set_inputs(cfg, args)
 
+    def test_inputs_set_rejects_per_stage_image_flags(self):
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            cw.main(["inputs", "set", "Alice", "--prime", "alice_prime.png"])
+
 
 class FirstShotTests(unittest.TestCase):
     """First-shot experiments in 2_Bare still start from the photo like the Prime."""
 
-    def test_generic_male_home_is_planned_not_angel_primes(self):
+    def test_generic_male_home_is_planned(self):
         cfg = cw.load_cfg()
-        self.assertEqual(cw.home_workspaces(cfg, "angel-primes", "Male"), [])
         self.assertEqual(cw.home_workspaces(cfg, "sovereign-males", "Male"), ["Sovereign Males"])
         ready, reason = cw.workspace_ready(cfg, "Sovereign Males")
         self.assertFalse(ready)
@@ -709,14 +719,14 @@ class FirstShotTests(unittest.TestCase):
         self.assertEqual(lay.parse_dirs(["1_Alpha", "2_Bare", "other"]), ("alpha", ["bare", "other"]))
         self.assertEqual(lay.parse_dirs(["1_Alpha", "1_Prime"]), ("alpha", []), "the Prime is untouched")
 
-    def test_alpha_subfamilies_round_trip_and_keep_input_roles(self):
+    def test_alpha_subfamilies_round_trip_and_use_the_simplified_input_rule(self):
         lay, cfg = cw.art_layout, cw.load_cfg()
         for art_id, family, role in (
             ("angelica-alpha-prime-ordered-3qg", ["prime", "ordered"], "photo"),
-            ("angelica-alpha-bare-preserve-a", ["bare", "preserve"], "prime"),
-            ("female-alpha-barefoot-3qr", ["footwear", "barefoot"], "bare"),
-            ("female-alpha-heels-crouch", ["footwear", "heels"], "bare"),
-            ("angelica-alpha-outfit-celestial-plate-fitted-a", ["outfits", "celestial", "platefitted"], "photo"),
+            ("angelica-alpha-bare-preserve-a", ["bare", "preserve"], "placeholder"),
+            ("female-alpha-barefoot-3qr", ["footwear", "barefoot"], "placeholder"),
+            ("female-alpha-heels-crouch", ["footwear", "heels"], "placeholder"),
+            ("angelica-alpha-outfit-celestial-plate-fitted-a", ["outfits", "celestial", "platefitted"], "placeholder"),
         ):
             card = {"stage": "alpha", "artId": art_id, "poseSource": "data/art/_sets/source.json"}
             with self.subTest(art_id=art_id):
@@ -753,7 +763,7 @@ class FirstShotTests(unittest.TestCase):
         fitted_dirs = ["1_Alpha", "4_Outfits", "celestial", "platefitted"]
         self.assertEqual(lay.card_dirs(card, "angel-primes"), fitted_dirs)
 
-    def test_outfit_family_routes_prompt_workflow_output_and_photo_input(self):
+    def test_outfit_family_routes_prompt_workflow_output_and_uses_placeholder_input(self):
         lay = cw.art_layout
         cfg = cw.load_cfg()
         for group, hero in (
@@ -768,8 +778,9 @@ class FirstShotTests(unittest.TestCase):
                 self.assertEqual(dirs, ["1_Alpha", "4_Outfits"])
                 self.assertEqual(lay.parse_dirs(dirs), ("alpha", family))
                 self.assertEqual(lay.card_dirs(card, group, cw.ROOT), dirs)
-                self.assertEqual(cw.input_role(cfg, hero, "alpha", family), "photo")
-                self.assertEqual(cw.default_input(cfg, hero, "alpha", family), cfg["photos"][hero])
+                self.assertEqual(cw.input_role(cfg, hero, "alpha", family), "placeholder")
+                self.assertEqual(cw.default_input(cfg, hero, "alpha", family, {hero}),
+                                 f"{hero}_Qwen_Alpha_2_Bare_00001_.png")
 
         source_world(self, [
             "sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime-crouch.json",
@@ -808,11 +819,11 @@ class FirstShotTests(unittest.TestCase):
             self.assertEqual(cw.workspace_subdir("Drakness", "Drakness_Qwen_Scene_Glamour_Kiss.json"), family)
         self.assertEqual(cw.source_sub("Drakness_Qwen_Scene_Glamour_Kiss"), family)
 
-    def test_0_edit_card_routes_to_studio_edit_workflow_and_photo_input(self):
+    def test_0_edit_card_routes_to_studio_edit_workflow_and_uses_placeholder_input(self):
         lay = cw.art_layout
         card = {
             "stage": "edit",
-            "artId": "female-edit-cleanup-basic-audition",
+            "artId": "female-edit-cleanup-basic",
             "components": {"edit_task": "data/art/edits/cleanup/basic.json"},
         }
         family = lay.family(card, "angel-primes", cw.ROOT)
@@ -823,8 +834,7 @@ class FirstShotTests(unittest.TestCase):
         self.assertEqual(cw.stage_of("Female_Qwen_Edit_Cleanup_Basic.json"), "edit")
         self.assertEqual(cw.class_of("edit"), "studio")
         self.assertEqual(cw.input_role(
-            {"inputs": {"Female": {}}, "inputRoles": {"edit": "photo"}},
-            "Female", "edit", family), "photo")
+            {"inputs": {}}, "Female", "edit", family), "placeholder")
 
     def test_an_alternate_flow_gives_first_shot_bases_own_variants(self):
         source_world(self, [
@@ -842,7 +852,73 @@ class FirstShotTests(unittest.TestCase):
         self.assertTrue(cw.takes_photo(names["Alice_Qwen_Alpha_2_Bare_Base"]))
         self.assertEqual(names["Alice_Qwen_Alpha_2_Bare_Neutral"]["family"], ["base", "bare-neutral"])
         self.assertTrue(cw.takes_photo(names["Alice_Qwen_Alpha_2_Bare_Neutral"]))
-        self.assertEqual(cw.input_role({"inputs": {"Alice": {}}, "inputRoles": {"alpha/base": "photo", "default": "bare"}}, "Alice", "alpha", ["base", "bare-base"]), "photo")
+        self.assertEqual(cw.input_role({"inputs": {}}, "Alice", "alpha", ["base", "bare-base"]), "photo")
+
+    def test_default_input_uses_photo_for_first_shots_and_bare_then_prime_placeholders(self):
+        cfg = {"photos": {"Alice": "alice_photo.png"}, "inputs": {}}
+        self.assertEqual(cw.default_input(cfg, "Alice", "alpha", [], set()), "alice_photo.png")
+        self.assertEqual(cw.default_input(cfg, "Alice", "alpha", ["base", "bare-base"], set()), "alice_photo.png")
+        self.assertEqual(cw.default_input(cfg, "Alice", "alpha", ["bare"], {"Alice"}),
+                         "Alice_Qwen_Alpha_2_Bare_00001_.png")
+        self.assertEqual(cw.default_input(cfg, "Alice", "head", ["hair"], set()),
+                         "Alice_Qwen_Alpha_1_Prime_00001_.png")
+
+    def test_downstream_placeholder_uses_golden_denoise_but_first_shot_photo_does_not(self):
+        cfg = {"denoise": {"golden": 0.7, "pick": "high"}}
+        prompt = "Denoise ~1.0.\n\nprompt:"
+        self.assertEqual(cw.denoise_for(cfg, prompt, "photo"), 1.0)
+        self.assertEqual(cw.denoise_for(cfg, prompt, "placeholder"), 0.7)
+
+    def test_make_uses_one_bare_placeholder_for_new_downstream_workflows(self):
+        cfg = {"photos": {"Alice": "alice_photo.png"}, "inputs": {},
+               "templates": {"default": ""}, "denoise": {}}
+        with tempfile.TemporaryDirectory(dir=cw.ROOT / "tmp") as tmp:
+            root = pathlib.Path(tmp)
+            template = root / "template.json"
+            template.write_text(json.dumps({
+                "nodes": [{"type": "LoadImage", "widgets_values": ["initial.png", "image"]}]
+            }), encoding="utf-8")
+            cfg["templates"]["default"] = str(template)
+            items = [
+                {"path": root / "bare.txt", "group": "set-a", "hero": "Alice",
+                 "stage": "alpha", "family": ["bare"], "dirs": ["1_Alpha", "2_Bare"],
+                 "stem": "Alice_Alpha_2_Bare_Figure", "name": "Alice_Qwen_Alpha_2_Bare_Figure",
+                 "prefix": "set-a/alice/1_Alpha/2_Bare/Alice_Qwen_Alpha_2_Bare_Figure"},
+                {"path": root / "scene.txt", "group": "set-a", "hero": "Alice",
+                 "stage": "scene", "family": ["modern"], "dirs": ["5_Scenes", "modern"],
+                 "stem": "Alice_Scene_Modern", "name": "Alice_Qwen_Scene_Modern",
+                 "prefix": "set-a/alice/5_Scenes/modern/Alice_Qwen_Scene_Modern"},
+            ]
+            for item in items:
+                item["path"].write_text(PROMPT_TEXT, encoding="utf-8")
+            output = root / "workflows"
+            args = types.SimpleNamespace(engine="qwen", group=None, hero=None, stage=None, cls=None,
+                                         match=None, create=True, dry_run=False, verbose=False, input=None)
+            with mock.patch.object(cw, "load_cfg", return_value=cfg), \
+                    mock.patch.object(cw, "prompt_index", return_value=items), \
+                    mock.patch.object(cw, "WF", output), \
+                    mock.patch.object(cw, "engine_phase_ok", return_value=True), \
+                    mock.patch.object(cw, "engine_prompt", side_effect=lambda _cfg, _item, text: text), \
+                    mock.patch.object(cw, "patch_wf"), \
+                    mock.patch.object(cw, "align_size"), \
+                    mock.patch.object(cw, "randomize_seed"):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    cw.cmd_make(args)
+            for item in items:
+                created = cw.read_wf(output / item["group"] / item["hero"] / f"{item['name']}.json")
+                self.assertEqual(cw.input_image(created), "Alice_Qwen_Alpha_2_Bare_00001_.png")
+
+    def test_explicit_collage_default_is_preserved(self):
+        collage = "SovereignTerritories_Collage_00001_.png"
+        cfg = {"inputs": {"SovereignTerritories": collage}}
+        self.assertEqual(cw.default_input(cfg, "SovereignTerritories", "brand", [], set()), collage)
+        self.assertIsNone(cw.input_role(cfg, "SovereignTerritories", "brand", []))
+        self.assertFalse(cw.PLACEHOLDER_WORKFLOW_INPUT.search(collage))
+
+    def test_input_sync_recognizes_workflow_placeholders_but_not_the_collage(self):
+        self.assertTrue(sync_inputs.is_placeholder("Alice_Qwen_Alpha_2_Bare_00000.png"))
+        self.assertTrue(sync_inputs.is_placeholder("Alice_Qwen_Alpha_2_Bare_00001_.png"))
+        self.assertFalse(sync_inputs.is_placeholder("SovereignTerritories_Collage_00001_.png"))
 
 
 class WorkflowSubsectionTests(unittest.TestCase):
@@ -861,7 +937,7 @@ class WorkflowSubsectionTests(unittest.TestCase):
             "1_Alpha/1_Prime/ordered/female-alpha-prime-ordered-3qg.json",
             "1_Alpha/1_Prime/ordered/female-alpha-prime-ordered-3qr.json",
             "1_Alpha/1_Prime/ordered/female-alpha-prime-ordered-3ql.json",
-            "1_Alpha/1_Prime/ordered/female-alpha-prime-ordered-audition.json",
+            "1_Alpha/1_Prime/ordered/female-alpha-prime-ordered-variant.json",
         ])
         self.assertEqual(prefixes, {
             "Female_Edit_Background_Fixture": self.ROOT + "0_Edit/background/Female_Qwen_Edit_Background_Fixture",
@@ -869,7 +945,7 @@ class WorkflowSubsectionTests(unittest.TestCase):
             "Female_Alpha_1_Prime_Ordered_3QG": self.ROOT + "1_Alpha/1_Prime/ordered/3G/Female_Qwen_Alpha_1_Prime_Ordered_3QG",
             "Female_Alpha_1_Prime_Ordered_3QR": self.ROOT + "1_Alpha/1_Prime/ordered/3R/Female_Qwen_Alpha_1_Prime_Ordered_3QR",
             "Female_Alpha_1_Prime_Ordered_3QL": self.ROOT + "1_Alpha/1_Prime/ordered/3L/Female_Qwen_Alpha_1_Prime_Ordered_3QL",
-            "Female_Alpha_1_Prime_Ordered_Audition": self.ROOT + "1_Alpha/1_Prime/ordered/Audition/Female_Qwen_Alpha_1_Prime_Ordered_Audition",
+            "Female_Alpha_1_Prime_Ordered_Variant": self.ROOT + "1_Alpha/1_Prime/ordered/Variant/Female_Qwen_Alpha_1_Prime_Ordered_Variant",
         })
 
     def test_full_remaining_words_and_a_folder_named_base(self):
@@ -916,18 +992,19 @@ class SeedTests(unittest.TestCase):
 
 
 class RoutingTests(unittest.TestCase):
+    def test_generic_heroes_are_not_angel_primes_sources(self):
+        angel_heroes = {name.hero for name in cw.source_prompts() if name.group == "angel-primes"}
+        self.assertNotIn("Female", angel_heroes)
+        self.assertNotIn("Male", angel_heroes)
+
     def test_generic_homes_are_separate_from_angel_characters(self):
         cfg = cw.load_cfg()
         for stage in ("edit", "alpha", "scene"):
             with self.subTest(stage=stage):
-                self.assertEqual(cw.home_workspaces(cfg, "angel-primes", "Female", stage),
-                                 [])
                 self.assertEqual(cw.home_workspaces(cfg, "sovereign-females", "Female", stage),
                                  ["Sovereign Females"])
                 self.assertEqual(cw.home_workspaces(cfg, "angel-primes", "Angelica", stage),
                                  ["Angel Primes"])
-                self.assertEqual(cw.home_workspaces(cfg, "angel-primes", "Male", stage),
-                                 [])
                 self.assertEqual(cw.home_workspaces(cfg, "sovereign-males", "Male", stage),
                                  ["Sovereign Males"])
 
@@ -1042,7 +1119,6 @@ class RoutingTests(unittest.TestCase):
 class HandMadeGuardTests(unittest.TestCase):
     def test_reference_jobs_do_not_shadow_or_get_patched_by_deployment(self):
         with World() as w:
-            w.cfg["referenceWorkspace"] = "A-Home"
             w.master("Alice_Qwen_Scene_One.json")
             hand = {"nodes": [], "id": "reference job"}
             reference = w.put("A-Home", "Reference/job/Alice_Qwen_Scene_One.json", hand)
@@ -1545,14 +1621,13 @@ class InputChoiceTests(unittest.TestCase):
 
     def world(self):
         w = World().__enter__()
-        w.cfg["inputRoles"] = {"alpha/": "photo", "alpha/bare": "prime", "default": "bare"}
         w.cfg["sharedInput"] = str(w.tmp / "shared-input")
         w.cfg["sharedOutput"] = str(w.tmp / "shared-output")
         (w.tmp / "shared-input").mkdir()
         (w.tmp / "shared-input" / "alice_photo.png").write_bytes(b"x")
         (w.tmp / "shared-input" / "my_photo.png").write_bytes(b"x")
         w.cfg["photos"] = {"Alice": "alice_photo.png"}
-        w.cfg["inputs"] = {"Alice": {"prime": "alice_prime.png", "bare": "alice_bare.png", "apose": "alice_bare.png"}}
+        w.cfg["inputs"] = {}
         w.index = {"Alice_Qwen_Alpha_1_Prime": ("Alice", "alpha", []), "Alice_Qwen_Alpha_2_Bare_Figure": ("Alice", "alpha", ["bare"])}
         patches = [mock.patch.object(cw, "input_index", lambda cfg: dict(w.index)), mock.patch.object(cw, "CFG_PATH", w.tmp / "workspaces.json")]
         for p in patches:
@@ -1587,6 +1662,18 @@ class InputChoiceTests(unittest.TestCase):
             out, _ = w.run("inputs", "reset", "--hero", "Alice")
             self.assertNotIn("STOPPED", out)
             self.assertEqual(cw.input_image(cw.read_wf(path)), "my_photo.png", "the chosen photo is now the default, so the reset keeps it")
+        finally:
+            w.__exit__()
+
+    def test_reset_uses_bare_placeholder_without_copying_a_fake_image(self):
+        w = self.world()
+        try:
+            path = w.put("A-Home", "alpha/" + self.BARE, image_wf("manual_bare.png"))
+            out, _ = w.run("inputs", "reset", "--hero", "Alice", "--force")
+            placeholder = "Alice_Qwen_Alpha_2_Bare_00001_.png"
+            self.assertEqual(cw.input_image(cw.read_wf(path)), placeholder)
+            self.assertNotIn("MISSING", out)
+            self.assertFalse((cw.input_dir(w.cfg, "A-Home") / placeholder).exists())
         finally:
             w.__exit__()
 

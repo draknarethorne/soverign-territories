@@ -6,7 +6,6 @@
     "schemaVersion",
     "installsRoot",
     "workflowsSubpath",
-    "referenceWorkspace",
     "paths",
     "storageRoots",
     "sharedInput",
@@ -26,11 +25,6 @@
     "workflowsSubpath": {
       "type": "string",
       "minLength": 1
-    },
-    "referenceWorkspace": {
-      "type": "string",
-      "minLength": 1,
-      "description": "ComfyUI install used by the manual reference-rendering pilot; may be a legacy install outside deployable workspaces."
     },
     "paths": {
       "type": "object",
@@ -130,14 +124,7 @@
     "homes": {
       "type": "array",
       "items": {
-        "type": "object",
-        "properties": {
-          "excludeHeroes": {
-            "type": "array",
-            "items": {"type": "string", "minLength": 1},
-            "uniqueItems": true
-          }
-        }
+        "type": "object"
       }
     }
   },

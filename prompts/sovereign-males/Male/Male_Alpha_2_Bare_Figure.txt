@@ -15,11 +15,20 @@ Hair: the exact hair colour of the reference image, unchanged, with natural shin
 Eyes: the reference image's own eye colour, unchanged, in clear irises with crisp definition.
 Skin: natural skin tone exactly as in the reference image, evenly toned.
 
-Body: shape the figure to this individual build, keeping his height, head and pose: athletic, broad-shouldered, well-proportioned build; defined, naturally muscular chest and core, toned and healthy; trim, athletic waist; long, strong, well-proportioned legs.
+Body: shape the figure to this individual build, keeping his height and facial identity: athletic, broad-shouldered, well-proportioned build; defined, naturally muscular chest and core, toned and healthy; trim, athletic waist; long, strong, well-proportioned legs.
 
-Keep the face, hairstyle, expression, makeup, the pose, the full-length framing from head to feet, the studio background and the lighting as in the incoming image; where the Critical details above differ from the incoming image, the Critical details win.
+Pose: Show the subject standing naturally in a relaxed full-body studio pose, head to feet. If the source already shows the subject standing, preserve their natural stance and weight distribution, making only small adjustments for balance and clear visibility. If the source is seated or otherwise not standing, change only the pose to a relaxed upright stance with weight resting naturally on one leg, the other foot slightly forward, knees soft, shoulders relaxed, and arms resting naturally at the sides. Keep the face visible toward camera, and avoid a rigid A-pose.
+Background: a plain neutral light-grey seamless studio backdrop
+Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+Camera: Show the complete person from head to both feet with comfortable space around the silhouette. Keep the camera level and proportions natural.
+
+Keep the face, hairstyle, expression, makeup as in the incoming image. Show the complete figure from head to feet; where the Critical details above differ from the incoming image, the Critical details win.
 
 ----------------------------------------------------------------
 negative prompt:
 
-swim trunks, swim brief, shorts, underwear, straps, strings, ties, waistband, fabric, chains, jewelry, shoes, stickers, body paint, painted body, white spots, polka dots, dark clothing, headshot, close-up, cropped body, cropped feet, censored, blurred, mosaic, extra people, extra limbs, extra digits, deformed hands, changed face, recoloured hair, dyed hair, changed hair colour, added highlights, changed eye colour, recoloured eyes, changed pose, text, watermark, logo.
+seated pose, cropped feet, rigid A-pose, hidden face, unbalanced stance,
+colored studio backdrop, busy background,
+cropped head, cropped hands, foreshortened legs,
+swim trunks, swim brief, shorts, underwear, straps, strings, ties, waistband, fabric, chains, jewelry, shoes, stickers, body paint, painted body, white spots, polka dots, dark clothing, headshot, close-up, cropped body, censored, blurred, mosaic, extra people, extra limbs, extra digits, deformed hands, changed face, recoloured hair, dyed hair, changed hair colour, added highlights, changed eye colour, recoloured eyes, text, watermark, logo.

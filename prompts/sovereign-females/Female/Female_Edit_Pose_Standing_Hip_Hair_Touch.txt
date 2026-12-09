@@ -1,4 +1,4 @@
-=== Alpha Female - 0_Edit - Hip hair-touch audition ===
+=== Alpha Female - 0_Edit - Hip hair-touch ===
 Incoming image: the user-selected source photo or selected generated image.
 Denoise ~0.9-1.0.
 

@@ -1,0 +1,27 @@
+{
+  "artId": "draknora-edit-deluxe-side-propped",
+  "kind": "base-set",
+  "stage": "edit",
+  "heroArt": "data/art/heroes/drakn-sisters/draknora-thorne.json",
+  "template": "data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt",
+  "denoise": "~1.0",
+  "edit_name": "Deluxe bedroom: side propped",
+  "components": {
+    "edit_task": "data/art/edits/deluxe/task-side-propped.json",
+    "likeness": "data/art/reference/appearance/preserve-face-shape.json",
+    "view": "data/art/studio/views/body/deluxe-side-propped.json",
+    "camera": "data/art/studio/framing/pullback-full-environment-high-angle-film-still.json",
+    "background": "data/art/backgrounds/modern/bedroom-source-informed.json",
+    "lighting": "data/art/studio/lighting/source-informed-bedroom.json",
+    "photo_style": "data/art/studio/photography/beauty-85mm.json",
+    "result": "data/art/edits/deluxe/result-side-propped.json",
+    "wearing": "data/art/edits/deluxe/outfit-side-propped.json",
+    "body": "{{FIGURE}}"
+  },
+  "notes": "Source-inspired high-angle pose audition using the character frame; no outfit is selected. Synthetic output and visual acceptance remain open. Edit alignment supersedes earlier notes about appearance, outfit and setting; visual acceptance remains open.",
+  "keyDetails": [
+    "hair",
+    "eyes",
+    "skin"
+  ]
+}

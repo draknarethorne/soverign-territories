@@ -1,4 +1,4 @@
-=== Drakniya Thorne - 0_Edit - Relaxed three-quarter audition ===
+=== Drakniya Thorne - 0_Edit - Relaxed three-quarter ===
 Incoming image: the user-selected source photo or selected generated image.
 Denoise ~0.9-1.0.
 

@@ -1,0 +1,37 @@
+=== Auriel Solspire - 0_Edit - Deluxe bedroom: side propped ===
+Incoming image: the user-selected source photo or selected generated image.
+Denoise ~1.0.
+
+----------------------------------------------------------------
+prompt:
+
+Pose: Rest on one side on the bed with the upper body turned toward the camera. Support the upper body on one elbow, with that hand near the hair and the other hand resting at the hip. Bend the legs comfortably, with one foot resting on the bed.
+
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
+Background: A comfortable bedroom informed by the incoming scene's visible colors, light, time of day and any view, where those cues are available. Choose a coherent setting for details not visible in the source.
+Lighting: Use soft bedroom lighting informed by the incoming scene's visible light and time of day, with a natural choice when those cues are unavailable.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+
+Camera: Pull the camera back to reveal the complete figure and show the feet. Include the surrounding scene and extend it seamlessly as needed. Position the camera above the subject and angle it downward. Frame the surrounding scene as a wide environmental film still.
+
+Edit the incoming image: Remove logos, icons and overlays. Remove props and non-jewelry accessories, including purses, cups, glasses and items held in the hands. Retain existing jewelry. Crop top and bottom borders that are not part of the background; extend the selected background as needed. Create a neutral, full-length pose audition of the same person in the selected setting. Use ordinary relaxed body language and a neutral, non-suggestive pose. Arrange the selected indoor layers naturally for the side-propped pose.
+
+Result:
+Keep one person only, with realistic photographic detail and natural skin texture. Remove visible text, logos, watermarks and interface icons. Preserve visible hands, fingers and feet without duplicating limbs. Any newly visible details are synthesized, not recovered from the original. A coherent side-propped portrait in the selected setting and outfit.
+
+Wearing: Tailor relaxed indoor layers for the selected side-propped pose. Preserve the incoming outfit's fabric or material as well. Use its visible colors, pattern, texture and trim as if tailoring from the original garment. If only a little fabric is visible, use its color as a cue; if none is visible, choose a suitable fabric and color.
+
+Critical details - these must be clearly visible:
+Hair: warm golden-blonde hair with sunlit highlights.
+Eyes: clear sky-blue irises with faint dawn-gold striations and a soft gold limbal ring.
+Skin: fair warm complexion with a golden undertone, evenly toned.
+Body: tall, radiant, heroic build; broad-shouldered and noble; broad, defined, naturally muscular chest, open and strong; strong, well-defined arms; trim, athletic waist; long, strong, well-proportioned legs
+
+----------------------------------------------------------------
+negative prompt:
+
+new or substituted props, cropped body, cropped feet, blurred, cropped subject, dramatic or suggestive posing, sexualized direction or anatomy,
+changed identity, altered facial features,
+extra people, extra limbs, extra digits, deformed hands, text, watermark,
+logo.
