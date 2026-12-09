@@ -150,6 +150,8 @@ step-back and then assigned, dropped or kept here.
 | Dec 9 | One home for colour bands and gates; retire category-specific bands and the legacy Sisters/Angels automatic Gallery admission | User direction, after the Dec 9 rival rule. Read-only inventory Dec 9: `scoreBands` in `data/art/likeness-engine-policy.json` is the only band definition, and the viewers read it. Still fragmented: per-category route/merge/core/Review thresholds in `categoryPolicies`; Sisters/Angels `galleryAdmissionEnabled` and `castAdmission`; `cast*` runtime settings; the new `TRUSTED_RIVAL_MOVE_LEAD`/`TRUSTED_RIVAL_FLAG_BANDS` constants in `named_intake.py`; a `0.15` fallback in `reconciliation.py`; and `0.55` in legacy `likeness.py`. Review at the L2 step-back with C16; keep legacy rules only as reference for the Sisters/Angels rules. The Dec 9 rival rule excludes cast, so cast coverage is a Sisters/Angels decision; see the [legacy rules reference](../design/likeness-legacy-rules.md) |
 | Dec 9 | Delete Universes no longer needed and rerun all intakes under the Dec 9 rules to verify the final output | User direction. Done Dec 9: 7 superseded and probe Universes deleted (about 26 GB; receipts kept, see the [runs index](../analysis/likeness-runs/README.md)). Kept for comparison: `mw-20261208-02`, `duvals-20261208-02`, `angels-20261208-01`, `sisters-20261208-01`, `female-20261208-01`, `people-20261208-01`. Rerun all after the `mw-20261209-01` verification |
 | Dec 9 | Phase placement of the next pieces (user direction) | Retire the old engine: L2 (C16). Sisters/Angels rules, then `x_` markers that categorize cast on intake: L3, after L2. Combined Most Wanted + Sisters + Angels Universe: L3 acceptance, once the cast rules are in place. Performance and cache items from the runs (reference-build growth, publication staging, worker memory, preview timing, oversized-image downscaling): collected for L4 timing work, not before the rules and processing settle. Report size (`_reports` is 65-70% of a run; Female 21.5 GB): L5, before choosing rebuild in place or promote |
+| Dec 9 | Trusted Sisters/Angels work like trusted Models; untrusted admission and gates get a new simpler rule rather than the legacy ones | Adopted Dec 9 by user decision ([cast design](../design/likeness-cast-and-rebuild.md#decisions-dec-9)). Trusted cast: same bands, A15/B2 and photo protection, applied in L3 with the character slot. Untrusted: redesign in L4 from the current rules; a legacy gate returns only if a run needs it ([legacy rules reference](../design/likeness-legacy-rules.md)) |
+| Dec 9 | C16 retirement choices | Decided Dec 9 by the user ([legacy rules reference](../design/likeness-legacy-rules.md#open-questions)): remove the group cast Review path and keys (the hold lock reads the green band); replace `settlePassMaximum` with an explicit final-audit switch; retire released-cohort mode with the red-release flow after detaching `movement_history`; drop `runtimeSettings.different`; retire automatic look-alike association with C8. Implement in L2 |
 
 ## Step-back log
 
@@ -478,5 +480,17 @@ Universe cleanup and phase placement.
 <!-- markdownlint-disable MD013 -->
 `````text
 We can do the clean-up of universes now as we prep to re-run ... if we want to keep some for reference that are necessary to compare that's fine.  Just clean-up what we don't need.  In parallel, I think retiring the legacy engine and then moving ahead on Sisters/Angels work we discussed with the x_ file to automatically categorize them on intake is a next piece as well as combining the Most Wanted, Sisters and Angels into a single universe run together to see how that works - once we get Sisters/Angels rules in place.  I'm also concerned about any other performance, cache, and other improvements we might have identified in the all the runs as well, but don't want to get too distracted on optimization until we get the rules and processing concrete and settled.  Space consumption of the reports is also a concern - so that's yet another optimization we will eventually get to.  Just making sure these are captured in some phase of the work.
+`````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 9 trusted cast and untrusted gates: original user words
+
+Source: Harbor conversation, answering the first cast-rules question from
+the [legacy rules reference](../design/likeness-legacy-rules.md). Adopted
+(see the parking list).
+
+<!-- markdownlint-disable MD013 -->
+`````text
+I would treat them as trusted Models and with untrusted, I'd want to review and revise the rules so they are simpler based on what we have in place now.  The older admission rules might not even make sense for non-trusted images and we'd want to revise that as we do the work.  In my mind we come up with a simpler rule with respect to the admission and gates for non-trusted as well and not bring the legacy items into play until we know that something special is needed.  Make sense in how I want to keep things simple and we should flesh that out.  But from a trusted intake run like we are doing now - they should work like I am seeing with Models (since the sisters and angels are coming in as Models right now and the rules are solid so far).
 `````
 <!-- markdownlint-enable MD013 -->

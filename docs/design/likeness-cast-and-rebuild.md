@@ -128,6 +128,20 @@ full-size time.
    slot renames nothing. Generated outputs are named by character.
    Workflow selections should resolve photos by id (see slice 4).
 
+### Decisions (Dec 9)
+
+5. **Trusted cast works like trusted Models.** A trusted Sisters or Angels
+   folder uses the same bands, the A15/B2 rival rule and trusted photo
+   protection as a trusted Model; the character slot is the only
+   difference. The old cast admission caution (`castAdmission`, cast
+   `galleryAdmissionEnabled`, the close-pair exception) does not apply to
+   trusted intake.
+6. **Untrusted gates are redesigned, not inherited.** Admission and gates
+   for untrusted photos get a new, simpler rule built on the current rules
+   during daily-intake work (L4). A legacy gate returns only when a run shows
+   that something special is needed. The
+   [legacy rules reference](likeness-legacy-rules.md) is input, not a rule.
+
 ### Proposed slices
 
 Each slice is small and tested, and is verified on a fresh Universe before

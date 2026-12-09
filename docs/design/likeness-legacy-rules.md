@@ -71,7 +71,7 @@ tested when daily intake (L4) gets the same treatment.
 | `smallGroupMaximumUsablePhotos` / `smallGroupCastReviewMinimum` | 4 / 0.40 | Small groups needing a stricter cast floor | Read but gated off | Untrusted only |
 | `groupCastReviewEnabled` | false | Whole-group cast Review, replaced Nov 8 by per-photo association | Yes, as the off switch | Silent dependency (default on) |
 | `runtimeSettings.rematch` / `rematchCast` / `castMerge` | 0.48 / 0.50 / 0.55 | Legacy `rematch`, `sort` and clean-rebase merge thresholds | No | Retire with the legacy commands |
-| `runtimeSettings.different` | Brielle Carter / Draknara | Two people who must never merge or cross-admit | Yes | Not by Dec 9. Keep as a shared never-merge list, outside `runtimeSettings` (inference) |
+| `runtimeSettings.different` | Brielle Carter / Draknara | Two people who must never merge or cross-admit | Yes | Not by Dec 9. Dropped Dec 9 by user decision: source curation handles it |
 | `categoryPolicies.*.identityProtectedByDefault` | cast true | Cast identities are not stripped or admitted except through `castAdmission`; new cast folders are created protected | Yes; trusted candidates are overridden to unprotected in `normal_named_import` | Trusted non-cast: protection on bind. Cast: still relies on it |
 
 ## Per-category gates
@@ -146,28 +146,42 @@ launchers):
 
 ## Open questions
 
-For the Sisters/Angels rules:
+For the Sisters/Angels rules (Dec 9 decision, see the
+[cast design](likeness-cast-and-rebuild.md#decisions-dec-9): trusted cast
+works like trusted Models; untrusted gates get a new simpler rule in L4):
 
-1. Keep automatic cast Gallery admission, or make cast like Models (same
-   bands and rival rule, plus a character slot)?
-2. Extend A15/B2 to cast sources and destinations, or keep the Dec 7 rival
-   Review? If extended, does cast identity protection block a move out?
-3. Keep, flag or drop the Drakness/Nyxene close-pair exception?
-4. Should trusted cast photos get photo protection like trusted Models?
-5. Keep the cast-core release, or fold it into the Dec 6 red/purple rule?
+1. Decided: trusted cast follows the trusted Model rules; no automatic cast
+   admission caution for trusted intake.
+2. Decided in principle: A15/B2 applies to trusted cast. Still to settle in
+   implementation: whether cast identity protection blocks an A15 move out
+   of a cast folder.
+3. The Drakness/Nyxene close-pair exception: not used by trusted intake;
+   revisit only if the untrusted redesign needs it.
+4. Decided in principle: trusted cast photos get photo protection like
+   trusted Models.
+5. The cast-core release: not used by trusted intake; revisit with the
+   untrusted redesign.
 
-For retirement (L2):
+For retirement (L2), all decided Dec 9 by the user:
 
-1. Delete the group cast Review keys, changing the missing-key default to
-   off first?
-2. Rename `settlePassMaximum` to an explicit audit switch?
-3. Is released-cohort mode (`sandbox_red_release`) in scope?
-4. Keep the `different` never-merge list as a shared rule?
-5. Keep automatic look-alike association until C8 decides families?
+1. Decided Dec 9: remove the group cast Review path and its keys
+   (`groupCastReviewEnabled`, `castReviewMinimum`, `smallGroup*`); the
+   nonvoting-hold cast lock reads the green band instead of
+   `highCastSimilarityMinimum`.
+2. Decided Dec 9: replace `settlePassMaximum` with an explicit final-audit
+   switch and rename the `settle-pass-1` timing/receipt step to the final
+   audit.
+3. Decided Dec 9: retire released-cohort mode with the red-release flow in
+   C16, after moving the helpers `movement_history` needs into a shared
+   module.
+4. Decided Dec 9: drop the `different` list; source curation handles it.
+5. Decided Dec 9: retire automatic look-alike association together with C8
+   in L2, after rival and conflict evidence is on the photo record.
 
-For daily intake (L4): do `mergeMinimum`, `reviewRouteMinimum`, the
-automatic merge/split flags and `autoMerge*` stay per category, or move to
-the single band home?
+For daily intake (L4): replace `mergeMinimum`, `reviewRouteMinimum`, the
+automatic merge/split flags, `autoMerge*` and the cast gates with a simpler
+untrusted rule built on the current bands (Dec 9 decision); bring a legacy
+gate back only when a run shows it is needed.
 
 Not verified: `rebase_flow.py` internals, every threshold inside
 `clean_rebase.py`, and exact policy JSON line numbers.
