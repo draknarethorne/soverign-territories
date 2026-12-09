@@ -26,7 +26,9 @@ which list the retired concepts not to reintroduce.
   voters within a run; nothing writes the photo `protected` flag yet, so
   the next run and the viewers do not see it (C6, L1; the Dec 8 C6
   decision below selects the durable form). Each trusted photo has one first-pass score of
-  record (Dec 7, C1 and C2). Trusted rival matches wait in Review (Dec 7).
+  record (Dec 7, C1 and C2). Trusted rival matches follow the Dec 9
+  green-rival-lead move and two-band flag rule; the Dec 7 rival Review now
+  applies only to cast (Sisters/Angels) sources and destinations.
 - **Superseded older sections:** the family surname and look-alike rules in
   D2, D3 and D6 are selected for retirement (C8). D10, D11, the "Clean
   sandbox rebase" mode row and the
@@ -173,7 +175,34 @@ which list the retired concepts not to reintroduce.
   conflicting trusted core, and an unresolved formation category remain
   publication blockers. Selected named import keeps its existing gates (see
   the delivery plan's parking list).
-- Dec 7 selects **trusted rival matches wait in Review**: a photo supplied
+- Dec 9 (L1) selects **trusted rival move on a green lead, flag on a
+  two-band rival** for Models, Prospects and Potentials trusted folders,
+  replacing the Dec 7 rival Review there. The rule was chosen from the Dec 9
+  [run review](../analysis/likeness-runs/2026-12-09-run-review.md) simulation:
+  - **Move (A15):** the best rival is green (0.55 or more), leads the
+    supplied identity by at least 0.15, beats every other identity by the
+    routing margin, and is itself a trusted named folder with a trusted core
+    in the same run (not a protected or rejected identity). The photo moves
+    to that identity's Gallery, votes there and is protected with
+    `trustedNamedIntake` provenance naming the rival as home and recording
+    `movedFromFolder`; this overrides initial home protection. A rival that
+    is only an existing library folder is never a move target.
+  - **Flag (B2):** otherwise, when the best rival's display band is two or
+    more bands above the supplied identity's, the photo stays in its
+    supplied identity, nonvoting, with `trustedRivalFlag` evidence that the
+    Overview and Review show as "Rival conflict".
+  - **Stay home:** any other decisive rival also stays in its supplied
+    identity, nonvoting. Nothing is released to `Various` because of a rival.
+  - Photos kept home because of a rival do not count toward the supplied
+    identity's category size (as before, when they left for Review).
+  - Cast sources and destinations keep the Dec 7 rival Review until the
+    Sisters/Angels rules are set.
+  **Implemented and fixture-tested Dec 9** in `named_intake` (shared by
+  selected intake and rebase), the rebase core build, recovery, staging,
+  catalogue validation, schema and both viewers. Universe verification
+  remains open.
+- Dec 7 selects **trusted rival matches wait in Review** (superseded Dec 9
+  for non-cast folders; see above): a photo supplied
   in a trusted named folder that independently matches another identity
   goes to that identity's Review as a nonvoter, never directly into its
   Gallery, in every category. The rival-or-hold classification is

@@ -3134,6 +3134,7 @@ def _plan_once(
         trusted_assessment = None
         assessment_blocked = False
         contested_sources = set()
+        moved_sources = {}
         approved_review, assessment_candidates, approved_ids = [], [], set()
         review_cores, review_rows = {}, {}
         trusted_assessment_seconds = None
@@ -3224,6 +3225,7 @@ def _plan_once(
             if reuse_plan is not None and reuse_plan.get("initialTrustedCoreContinuity") != initial_continuity:
                 raise ValueError("initial trusted core continuity differs from preview")
             if not assessment_blocked:
+                moved_sources = named_intake.trusted_rival_move_sources(trusted_sources, trusted_assessment)
                 trusted_sources = supported_sources
                 contested_sources = {
                     row["source"] for row in trusted_assessment if row["status"] != "supported"
@@ -3304,7 +3306,25 @@ def _plan_once(
                 raw_photos[row["source"]] for row in trusted_nonvoting
                 if row["bucket"] == "gallery" and row["source"] not in contested_sources
             )
+            # Dec 9: a decisive green-rival move votes once in its new identity's frozen core.
+            moved_ids = {photo_id: folder for folder, entries in moved_sources.items() for photo_id in entries}
+            moved_found = set()
+            for row in active + trusted_nonvoting:
+                if row.get("trustedSource") and row["photoId"] in moved_ids and row["photoId"] not in moved_found:
+                    moved_found.add(row["photoId"])
+                    group, name = moved_ids[row["photoId"]].split("/", 1)
+                    digest, data = raw_data[row["source"]]
+                    reference_photos.append(_as_photo(
+                        api, {**row, "group": group, "folderName": name},
+                        root / pathlib.PurePosixPath(row["source"]), data, digest,
+                    ))
+            if moved_found != set(moved_ids):
+                raise ValueError("trusted rival move sources were not measured")
         reference_space = api.Space(reference_photos, settings, mean=mean)
+        core_sources = {
+            folder: {**trusted_sources.get(folder, {}), **moved_sources.get(folder, {})}
+            for folder in sorted(set(trusted_sources) | set(moved_sources))
+        }
         all_cores, locked_ids, core_diagnostics = reconciliation.frozen_identity_cores(
             reference_space, decision_catalog,
             photo_id_fn=metadata.photo_id_from_name,
@@ -3314,7 +3334,7 @@ def _plan_once(
             workflow_ids=workflow_ids,
             measurement_sha256_fn=lambda path: metadata.content_sha256(
                 native_paths.get(path.relative_to(root).as_posix(), path)),
-            **({"trusted_sources": trusted_sources} if trusted_named_intake else {}),
+            **({"trusted_sources": core_sources} if trusted_named_intake else {}),
         )
         cores = {
             folder: value for folder, value in all_cores.items()
@@ -4037,6 +4057,9 @@ def _plan_once(
             report["automaticCastEvidence"] = automatic_cast
             report["trustedSourceClaims"] = trusted_claims
             report["trustedSources"] = trusted_sources
+            report["trustedRivalMoveSources"] = moved_sources
+            if reuse_plan is not None and reuse_plan.get("trustedRivalMoveSources", {}) != moved_sources:
+                raise ValueError("trusted rival move sources differ from preview")
         if fresh_source_release:
             report["freshSourceRelease"] = True
             report["freshSourceAssessment"] = fresh_assessment
@@ -4685,6 +4708,7 @@ def _plan_once(
             final_formation = named_intake.final_formation_evidence(
                 formation, target_bindings, report["moves"], rows, raw_photos, policy,
                 candidate_quality, formation_hashes,
+                rival_home_ids=named_intake.trusted_rival_home_ids(report.get("trustedSourceAssessment", [])),
             )
             formation_blockers = [
                 name for name, evidence in final_formation.items() if not evidence["categoryMatches"]

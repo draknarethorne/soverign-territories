@@ -1249,8 +1249,8 @@ class ReviewGalleryTests(unittest.TestCase):
         if not node:
             self.skipTest("Node.js is required to exercise the generated search function")
         script = review_gallery.SCRIPT
-        start = script.index("function matchesQuery(")
-        end = script.index("\n}", start) + 2
+        start = script.index("function rivalEvidence(")
+        end = script.index("\n}", script.index("function matchesQuery(")) + 2
         search = script[start:end]
         cases = [
             [{"folder": "Models/Noelle", "name": "photo.jpg", "reason": "review",
@@ -1269,6 +1269,18 @@ class ReviewGalleryTests(unittest.TestCase):
               "appearance": {"membership": {"assignmentEvidence": {"trustedCoreConflict": {
                   "scores": {"Models/Noelle": .2, "Models/Hidden Rival": .4}, "reason": "conflict",
               }}}}}, "hidden rival", True],
+            [{"folder": "Models/Noelle", "name": "photo.jpg", "reason": "review",
+              "appearance": {"membership": {"assignmentEvidence": {"trustedRivalFlag": {
+                  "scores": {"Models/Noelle": .02, "Models/Flagged Rival": .4}, "reason": "flag",
+              }}}}}, "rival conflict", True],
+            [{"folder": "Models/Noelle", "name": "photo.jpg", "reason": "review",
+              "appearance": {"membership": {"assignmentEvidence": {"trustedRivalFlag": {
+                  "scores": {"Models/Noelle": .02, "Models/Flagged Rival": .4}, "reason": "flag",
+              }}}}}, "flagged rival", True],
+            [{"folder": "Models/Noelle", "name": "photo.jpg", "reason": "review",
+              "appearance": {"membership": {"assignmentEvidence": {"trustedRivalMove": {
+                  "scores": {"Models/Old": .3, "Models/Noelle": .6}, "reason": "moved",
+              }}}}}, "moved to green rival", True],
             [{"folder": "Models/Noelle", "name": "photo.jpg", "reason": "review",
               "closestMatches": [{"folder": "Angels/Sammara", "category": "Angels",
                                   "name": "Sammara", "score": .42}],

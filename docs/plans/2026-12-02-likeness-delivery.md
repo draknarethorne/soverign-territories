@@ -146,6 +146,7 @@ step-back and then assigned, dropped or kept here.
 | Dec 8 | Photos the preparation recipe refuses (over 20 megapixels, transparent, animated, unprofiled CMYK) are now held in place with a warning instead of stopping the run; `bin\intake-preflight.cmd` reports them and cross-person shared bytes/IDs in seconds | Female (8) and People (9) have over-20-megapixel camera photos (Sarah Kellner, Laura Tobin and others) that are held, not placed. Decide whether the recipe should downscale large sources rather than hold them. Probe `holdprobe-20261208-02`: preview, apply and check pass, but the people-gallery check fails because held files stay in `Various\<Name>\gallery` as pending renames/crops. User decision (option B): set the 18 aside before the overnight runs to `B:\Sovereign Territories Intake\_unprocessable\2026-12-08` (`moves.json`); follow-up (option A) moves held files recoverably to `_unprocessable\<run>\` inside the publication transaction |
 | Dec 8 | Cross-person identical photos in staged intake are set aside before a run, both copies, to `B:\Sovereign Territories Intake\_duplicates\cross-person-2026-12-08` with a `moves.json` journal | User decision: de-dupe ahead of time. The rebase still stops on them rather than choosing an owner. Female had 32 pairs (29 Coralie Quinn/Nova Lane); People 3, of which the two Kelly Oconnel/Oconnell copies were returned after the misspelled folder was removed. User sorts the rest by hand |
 | Dec 8 | Trusted photos fall through to the ordinary Review floor: many of Molly Duval's own close-up photos were held in Various with "Best eligible match at placement was 0.119, below the 0.150 Review floor. This trusted-source reassessment was non-voting" (`duvals-20261208-01`), although many are her and show red/orange rather than purple | User: likely a hidden or inherited gate. Cause: the orange floor in `named_intake._named_review_eligible` sent red trusted photos (0.05-0.15) to the ordinary gate (Molly: 26 red, 24 purple; Mauve: 3 red). Decided Dec 8 per the Dec 6 red rule: red with no close or higher rival stays in its named Gallery, nonvoting and unprotected; purple is still released. Done: fixed and verified in [`duvals-20261208-02`](../analysis/likeness-runs/2026-12-08-duvals-red-gallery.md) |
+| Dec 9 | Trusted rival rule: A15 green-lead move and B2 two-band flag (contract Dec 9) | Implemented and fixture-tested Dec 9; needs a fresh Universe run to verify. Open edges: cast sources and destinations keep the Dec 7 rival Review until the Sisters/Angels rules are set; a rival that is only an existing library folder is flagged rather than moved; if every photo of a supplied folder moves away, the run still stops as an unsupported folder |
 
 ## Step-back log
 
@@ -440,5 +441,17 @@ Source: Harbor conversation. Adopted: C16 moves from L5 into L2.
 <!-- markdownlint-disable MD013 -->
 `````text
 You can work on the remaining pieces we just discussed in increments.  So let's keep going.  I just want you to be 100% clear on the direction we're taking.  Use the universe work to clean up source directories.  Get the process simplified.  Retire the older engine and all things related to that so it doesn't conflict with our process.  Then we'll work on the plans for how we rebuild production from scratch.  We've made a lot of improvements to get a much more streamlined process and retained the useful aspects of the the "legacy" process while keeping focus on the future-state goals.  So keep on working.
+`````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 9 trusted rival move and flag: original user words
+
+Source: Harbor conversation, after the Dec 9 run review simulation. Adopted
+as the Dec 9 rule in the
+[processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership).
+
+<!-- markdownlint-disable MD013 -->
+`````text
+In looking at the output, I feel like the A15 rule is best for moving as those photos are fine to move.  So a green rival with 0.15+ margin is the safest rule.  So, then what rule to use to flag for reviews afterwards.  Maybe the B2 rule instead of just a "higher rival" - basically, trying to find where there is strong, but not strong enough evidence for me to spend time on a review.  If the move doesn't result in a voting change on either side, then the photo is likely something I won't use either way - but I still want the gui to show the rival conflict area in the gui - so it sticks out that there is potential for it to be another person.  
 `````
 <!-- markdownlint-enable MD013 -->

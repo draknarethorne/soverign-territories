@@ -28,6 +28,20 @@
     }
   },
   "definitions": {
+    "trustedRivalEvidence": {
+      "type": "object", "additionalProperties": false,
+      "required": ["homeFolder", "scores", "referenceVersion", "rule", "reason"],
+      "properties": {
+        "homeFolder": {"type": "string", "minLength": 1},
+        "scores": {
+          "type": "object", "minProperties": 2,
+          "additionalProperties": {"type": "number", "minimum": -1, "maximum": 1}
+        },
+        "referenceVersion": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "rule": {"enum": ["green-rival-lead", "two-band-rival"]},
+        "reason": {"type": "string", "minLength": 1}
+      }
+    },
     "photoGroup": {
       "type": "object", "additionalProperties": false,
       "required": ["id", "personId", "name", "status", "memberPhotoIds", "referencePhotoIds", "sourcePersonIds", "history", "reason"],
@@ -90,6 +104,8 @@
                 "reason": {"type": "string", "minLength": 1}
               }
             },
+            "trustedRivalMove": {"$ref": "#/definitions/trustedRivalEvidence"},
+            "trustedRivalFlag": {"$ref": "#/definitions/trustedRivalEvidence"},
             "castAdmission": {
               "type": "object", "additionalProperties": false,
               "required": ["mode", "winner", "score", "margin", "alternatives", "closePairs"],
@@ -195,7 +211,8 @@
             "runId": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,128}$"},
             "homeFolder": {"type": "string", "minLength": 1},
             "band": {"enum": ["green", "yellow", "orange"]},
-            "ownScore": {"type": "number", "minimum": -1, "maximum": 1}
+            "ownScore": {"type": "number", "minimum": -1, "maximum": 1},
+            "movedFromFolder": {"type": "string", "minLength": 1}
           }
         },
         {

@@ -519,10 +519,32 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
         or initial_continuity["disconnectedCoreGroups"]
     )
     if not assessment_blocked and any(row["status"] != "supported" for row in trusted_assessment):
+        moved_sources = named_intake.trusted_rival_move_sources(trusted, trusted_assessment)
+        moved_ids = {photo_id: folder for folder, entries in moved_sources.items() for photo_id in entries}
+        moved_references = []
+        for row in measured:
+            if row.get("trustedSource") and row["photoId"] in moved_ids:
+                group, name = moved_ids.pop(row["photoId"]).split("/", 1)
+                digest, measured_data = data[row["source"]]
+                moved_references.append(normal_rebase._as_photo(
+                    api, {**row, "group": group, "folderName": name},
+                    root / pathlib.PurePosixPath(row["source"]), measured_data, digest,
+                ))
+        if moved_ids:
+            raise ValueError("trusted rival move sources were not measured")
+        contested = {row["source"] for row in trusted_assessment if row["status"] == "moved"}
+        reference_space = api.Space(
+            [photo for photo in reference_space.photos
+             if photo.path.relative_to(root).as_posix() not in contested] + moved_references,
+            settings, mean=space.mean,
+        )
         cores, locked, diagnostics = reconciliation.frozen_identity_cores(
             reference_space, decision_catalog, photo_id_fn=metadata.photo_id_from_name,
             content_sha256_fn=metadata.content_sha256, policy=policy, require_single_face=True,
-            trusted_sources=supported_sources,
+            trusted_sources={
+                folder: {**supported_sources.get(folder, {}), **moved_sources.get(folder, {})}
+                for folder in sorted(set(supported_sources) | set(moved_sources))
+            },
             measurement_sha256_fn=lambda path: native_hashes[path.relative_to(root).as_posix()],
             workflow_ids=workflow_ids,
         )
@@ -636,6 +658,7 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
     moves = sorted(recovery_moves + trusted_moves + unformed_moves, key=lambda row: (row["photoId"], row["source"]))
     final_formation = named_intake.final_formation_evidence(
         formation, bindings, moves, rows, raw, policy, candidate_quality, native_hashes,
+        rival_home_ids=named_intake.trusted_rival_home_ids(trusted_assessment),
     )
     formation_blockers = [name for name, evidence in final_formation.items() if not evidence["categoryMatches"]]
     formation_replan_eligible = not assessment_blocked and not unformed_blockers

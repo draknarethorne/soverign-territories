@@ -394,11 +394,10 @@ function card(r, readOnly=false) {
         if(sourceRefs.scoreBasis)refs.title="Score basis: "+sourceRefs.scoreBasis;
         article.append(refs);
       }
-      const conflict=m.assignmentEvidence&&m.assignmentEvidence.trustedCoreConflict;
-      if(conflict){
+      for(const [title,conflict] of rivalEvidence(m)){
         const panel=document.createElement("div");panel.className="detail trusted-core-conflict";
         const label=document.createElement("strong");
-        label.textContent="Protected core conflict · saved intake evidence; not an identity decision";
+        label.textContent=title;
         panel.append(label);
         const list=document.createElement("ul");
         for(const [folder,score] of conflictRows(conflict)){
@@ -429,7 +428,7 @@ function card(r, readOnly=false) {
   const badges=readOnly?[r.referenceLabel]:[
     r.bucket==="Gallery"?"Gallery photo":"Review photo",
     r.workflowSelected?"Workflow-selected · protected":"",
-    r.appearance?.membership?.assignmentEvidence?.trustedCoreConflict?"Protected core conflict":"",
+    ...rivalEvidence(r.appearance?.membership).map(([title])=>title.split(" · ")[0]),
     r.state,
     r.holdEvidence?.tag||"",
     r.primaryReference?r.referenceLabel:""
@@ -859,6 +858,14 @@ function groupCards(items) {
   }
   return nodes;
 }
+function rivalEvidence(membership) {
+  const evidence=membership?.assignmentEvidence||{};
+  return [
+    ["Protected core conflict · saved intake evidence; not an identity decision",evidence.trustedCoreConflict],
+    ["Rival conflict · stronger rival; stays nonvoting in supplied identity",evidence.trustedRivalFlag],
+    ["Moved to green rival · supplied folder lost decisively; votes here",evidence.trustedRivalMove],
+  ].filter(([,item])=>item);
+}
 function conflictRows(conflict) {
   const rows=Object.entries(conflict.scores)
     .sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:a[0]>b[0]?1:0));
@@ -872,9 +879,8 @@ function matchesQuery(record, query) {
   const closest=record.closestMatches?.length
     ? record.closestMatches.map(match=>[match.folder,match.category,match.name].join(" ")).join(" ")
     : (record.best_other||"");
-  const conflict=record.appearance?.membership?.assignmentEvidence?.trustedCoreConflict;
-  const conflictText=conflict
-    ? ["protected core conflict",conflict.reason,...Object.keys(conflict.scores)].join(" ") : "";
+  const conflictText=rivalEvidence(record.appearance?.membership)
+    .map(([title,conflict])=>[title,conflict.reason,...Object.keys(conflict.scores)].join(" ")).join(" ");
   return [record.folder,record.name,record.reason,closest,conflictText,
     record.holdEvidence?.tag,record.holdEvidence?.text].join(" ").toLocaleLowerCase().includes(query);
 }

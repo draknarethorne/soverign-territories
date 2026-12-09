@@ -256,11 +256,16 @@ def viewers(api, root, cfg, space, cache, moves, policy_path=None, *, profile="l
         uri = photo.path.as_uri()
         photo_id = metadata.photo_id_from_name(photo.name)
         membership = catalog["photos"].get(photo_id, {}).get("membership", {})
-        conflict = membership.get("assignmentEvidence", {}).get("trustedCoreConflict")
+        evidence = membership.get("assignmentEvidence", {})
         conflict_text = ""
-        if conflict:
+        for title, key in (("Protected core conflict", "trustedCoreConflict"),
+                           ("Rival conflict", "trustedRivalFlag"),
+                           ("Moved to green rival", "trustedRivalMove")):
+            conflict = evidence.get(key)
+            if not conflict:
+                continue
             home = conflict.get("homeFolder")
-            conflict_text = "<br><strong>Protected core conflict</strong> (saved intake evidence): " + html.escape(
+            conflict_text += f"<br><strong>{title}</strong> (saved intake evidence): " + html.escape(
                 "; ".join(f"{folder} {score:.3f}" + (" (supplied)" if folder == home else "")
                           for folder, score in conflict_rows(conflict))
             )

@@ -411,9 +411,16 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
         if trusted_vote is not None:
             source_parts = pathlib.PurePosixPath(move["source"]).parts
             owner = pathlib.PurePosixPath(move["destination"]).parent.parent.as_posix()
+            rival_move = move.get("trustedRivalMove")
+            bound = None if trusted_named_bindings is None or len(source_parts) not in (3, 4) else (
+                trusted_named_bindings.get(source_parts[1]))
+            # Dec 9: a decisive green-rival move votes in another bound identity, never an unbound folder.
+            bound_ok = bound == owner if rival_move is None else (
+                isinstance(rival_move, dict) and rival_move.get("homeFolder") == bound
+                and bound != owner and owner in trusted_named_bindings.values()
+                and owner in (rival_move.get("scores") or {}))
             if (len(source_parts) not in (3, 4) or source_parts[0] != "Various"
-                    or trusted_named_bindings is None
-                    or trusted_named_bindings.get(source_parts[1]) != owner
+                    or not bound_ok
                     or trusted_vote.get("sourceSha256") != move["sha256"]
                     or trusted_vote.get("measurementSha256") != checksum):
                 raise ValueError(f'{move["photoId"]}: trusted voter staging binding changed')

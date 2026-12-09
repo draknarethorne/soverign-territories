@@ -383,10 +383,11 @@ class NormalAdmissionTests(unittest.TestCase):
         self.assertTrue(decision["namedReviewEligible"])
         self.assertIn("singleton", decision["reason"])
         self.references[rival][0]["sourceFolder"] = "Prospects/Other"
-        self.assertNotEqual(assess()["status"], "hold")
+        # Dec 9 rule: a non-green decisive rival stays home nonvoting instead of the singleton Review.
+        self.assertNotIn("singleton", assess()["reason"])
         self.references[rival][0]["sourceFolder"] = owner
         self.cores[rival]["mode"] = "provisional"
-        self.assertNotEqual(assess()["status"], "hold")
+        self.assertNotIn("singleton", assess()["reason"])
 
     def test_weaker_same_source_singleton_still_requires_yellow_voter_margin(self):
         from tools.art.likeness_library import named_intake
@@ -1146,7 +1147,10 @@ class NormalAdmissionTests(unittest.TestCase):
             sha256="c" * 64, measurementSha256="d" * 64,
         )
         args = (self.api, [row], self.cores, self.references, self.settings, self.policy, set())
-        self.assertEqual(named_intake.assess_trusted_sources(*args)[0]["status"], "rival")
+        # Dec 9 rule: the rival has no trusted core to move into, so the photo stays home nonvoting.
+        unprotected = named_intake.assess_trusted_sources(*args)[0]
+        self.assertEqual(unprotected["status"], "hold")
+        self.assertTrue(unprotected["namedGalleryNonvotingEligible"])
         result = named_intake.assess_trusted_sources(*args, protect_initial_core=True)[0]
         self.assertEqual(result["status"], "supported")
         self.assertEqual(result["trustedInitialProtection"]["band"], "orange")
@@ -1177,6 +1181,84 @@ class NormalAdmissionTests(unittest.TestCase):
                     self.api, [{**row, flag: value}], *args[2:], protect_initial_core=True,
                 )[0]
                 self.assertNotIn("trustedInitialProtection", kept)
+
+    def test_trusted_green_rival_lead_moves_and_two_band_rival_flags_at_home(self):
+        from tools.art.likeness_library import maintenance, metadata, named_intake
+
+        self.cores.clear()
+        self.references.clear()
+        owner, rival = "Potentials/Home", "Models/Rival"
+        self.identity(owner, self.axes[5], self.axes[6])
+        self.identity(rival, self.axes[3], self.axes[6])
+        self.cores[rival]["trustedSourceHashes"] = {row["photoId"]: row["sha256"] for row in self.references[rival]}
+
+        def supplied(own, other, photo_id):
+            rest = np.sqrt(1 - own ** 2 - other ** 2)
+            return candidate(
+                photo_id, own * self.axes[5] + other * self.axes[3] + rest * self.axes[4],
+                folder=owner, bucket="Gallery", qualityEligible=True, referenceQualityEligible=True,
+                sha256="c" * 64, measurementSha256="d" * 64,
+            )
+
+        def assess(row):
+            return named_intake.assess_trusted_sources(
+                self.api, [row], self.cores, self.references, self.settings, self.policy, set(),
+                protect_initial_core=True,
+            )[0]
+
+        moved = assess(supplied(.20, .80, "photo:image_301"))
+        self.assertEqual((moved["status"], moved["destination"]), ("moved", rival))
+        self.assertGreaterEqual(moved["trustedRivalMove"]["lead"], named_intake.TRUSTED_RIVAL_MOVE_LEAD)
+        flagged = assess(supplied(.02, .40, "photo:image_302"))
+        self.assertEqual(flagged["status"], "hold")
+        self.assertTrue(flagged["namedGalleryNonvotingEligible"])
+        self.assertEqual(flagged["trustedRivalFlag"]["rivalFolder"], rival)
+        for unsafe in ({"protected": True}, {"workflowSelected": True}, {"referenceQualityEligible": False}):
+            with self.subTest(unsafe=unsafe):
+                self.assertNotEqual(assess({**supplied(.20, .80, "photo:image_303"), **unsafe})["status"], "moved")
+        del self.cores[rival]["trustedSourceHashes"]
+        self.assertNotEqual(assess(supplied(.20, .80, "photo:image_304"))["status"], "moved")
+
+        version = "e" * 64
+        moved["decision"]["referenceVersion"] = flagged["decision"]["referenceVersion"] = version
+        cores = {
+            owner: {"corePhotoIds": []},
+            rival: {"corePhotoIds": [moved["photoId"]], "trustedSourceHashes": {moved["photoId"]: "c" * 64},
+                    "trustedMeasurementHashes": {moved["photoId"]: "d" * 64}},
+        }
+        rows = [{
+            "trustedSource": True, "photoId": photo_id, "owner": owner, "bucket": "gallery",
+            "standardName": f"home_image_{photo_id[-3:]}.jpg", "sourceHash": "c" * 64,
+            "source": f"Various/Home/gallery/home_image_{photo_id[-3:]}.jpg",
+        } for photo_id in (moved["photoId"], flagged["photoId"])]
+        move, kept = named_intake.trusted_source_moves(
+            rows, [moved, flagged], cores, version, set(), lambda _: "abc", policy=self.policy, run_id="test-run",
+        )
+        self.assertTrue(move["destination"].startswith(rival + "/gallery/"))
+        self.assertTrue(move["referenceEligible"])
+        self.assertEqual(move["trustedSourceVote"]["measurementSha256"], "d" * 64)
+        self.assertEqual(move["photoProtectionProvenance"]["homeFolder"], rival)
+        self.assertEqual(move["photoProtectionProvenance"]["band"], "green")
+        self.assertEqual(move["trustedRivalMove"]["homeFolder"], owner)
+        self.assertTrue(kept["destination"].startswith(owner + "/gallery/"))
+        self.assertFalse(kept["referenceEligible"])
+        self.assertNotIn("trustedSourceVote", kept)
+        self.assertEqual(kept["trustedRivalFlag"]["homeFolder"], owner)
+
+        catalog = {"schemaVersion": 1, "people": {}, "photos": {}, "photoGroups": {}, "actions": []}
+        for folder in (owner, rival):
+            person_id = metadata.new_person_id()
+            catalog["people"][person_id] = {
+                "id": person_id, "folder": folder, "displayName": folder.split("/")[1],
+                "folderHistory": [], "identityAnchors": [], "protected": False,
+            }
+        # Staging replaces the source hash with the published measurement hash.
+        updated = maintenance._updated_catalog(catalog, [{**move, "sha256": "d" * 64}, kept], self.policy)
+        moved_record = updated["photos"][move["photoId"]]
+        self.assertTrue(moved_record["protected"])
+        self.assertIn("trustedRivalMove", moved_record["membership"]["assignmentEvidence"])
+        self.assertFalse(updated["photos"][kept["photoId"]]["membership"]["coreUse"])
+        self.assertIn("trustedRivalFlag", updated["photos"][kept["photoId"]]["membership"]["assignmentEvidence"])
 
     def test_trusted_protection_keeps_close_rival_core_stable_without_lower_policy(self):
         from tools.art.likeness_library import named_intake
@@ -3941,7 +4023,10 @@ class NormalAdmissionTests(unittest.TestCase):
         self.assertTrue(tied["namedReviewEligible"])
         self.assertEqual(tied["decision"]["reviewDestination"], owner + "/review")
         clear = assess(.18, .20)
-        self.assertEqual((clear["status"], clear["destination"]), ("rival", rival))
+        # Dec 9 rule: an orange rival is not a decisive green lead, so the photo stays home nonvoting.
+        self.assertEqual(clear["status"], "hold")
+        self.assertTrue(clear["namedGalleryNonvotingEligible"])
+        self.assertNotIn("destination", clear)
 
     def test_centroid_linkage_joins_a_photo_that_matches_the_group_not_each_member(self):
         from tools.art.likeness_library import reconciliation
