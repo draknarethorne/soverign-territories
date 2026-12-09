@@ -205,7 +205,6 @@ def family(card, group, root=None):
                 break
         # First-shot base variants retain their photo input even under 2_Bare.
         if art_id.endswith(("-alpha-barefoot", "-alpha-heels",
-                            "-alpha-barefoot-prime-audition", "-alpha-heels-prime-audition",
                             "-alpha-barefoot-prime", "-alpha-heels-prime")):
             return ["footwear", "barefoot" if "-alpha-barefoot" in art_id else "heels"]
         if "-alpha-prime-ordered" in art_id:
@@ -229,7 +228,7 @@ def family(card, group, root=None):
     if stage == "showcase":
         return showcase_family(art_id)
     if stage == "head":
-        return [] if art_id.endswith(("-head", "-head-denoise-audition")) else ["views"] if "view" in comps else ["closeups"]
+        return [] if art_id.endswith(("-head", "-head-denoise")) else ["views"] if "view" in comps else ["closeups"]
     if stage in ("clothing", "armor"):
         return wearing_family(card)
     return []

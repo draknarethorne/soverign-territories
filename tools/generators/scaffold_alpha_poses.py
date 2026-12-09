@@ -4,7 +4,6 @@ import argparse
 import copy
 import json
 import pathlib
-import re
 
 import art_layout
 import source_naming
@@ -62,8 +61,7 @@ def variants_for(card):
 def variant(root, group, path, source, pose):
     card = copy.deepcopy(source)
     label, _, view = POSES[pose]
-    base_id = re.sub(r"-audition(?=-|$)", "", card["artId"])
-    card["artId"] = base_id + "-" + pose
+    card["artId"] += "-" + pose
     components = card.setdefault("components", {})
     template = pathlib.PurePosixPath(card["template"]).name
     if "custom_view" in components or card.get("customAnchors", {}).get("view"):
@@ -74,7 +72,7 @@ def variant(root, group, path, source, pose):
             if components.get(slot) == BAREFOOT_A:
                 components[slot] = BAREFOOT_FLEXIBLE
     if "edit_name" in card:
-        card["edit_name"] = (re.sub(r"\s+audition\b", "", card["edit_name"], flags=re.I) + " - " + label
+        card["edit_name"] = (card["edit_name"] + " - " + label
                              if template in PRESERVE else "Studio " + label)
     if template != "alpha-reference-human.txt":
         components.setdefault("background", "data/art/backgrounds/studio/light-grey-seamless.json")

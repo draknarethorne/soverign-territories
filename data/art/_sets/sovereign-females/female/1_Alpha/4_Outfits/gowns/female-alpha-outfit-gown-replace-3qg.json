@@ -1,7 +1,7 @@
 {
   "artId": "female-alpha-outfit-gown-replace-3qg",
-  "notes": "Grounded three-quarter variant of data/art/_sets/sovereign-females/female/1_Alpha/4_Outfits/gowns/female-alpha-outfit-gown-replace-audition.json.",
-  "poseSource": "data/art/_sets/sovereign-females/female/1_Alpha/4_Outfits/gowns/female-alpha-outfit-gown-replace-audition.json",
+  "notes": "Grounded three-quarter variant of data/art/_sets/sovereign-females/female/1_Alpha/4_Outfits/gowns/female-alpha-outfit-gown-replace.json.",
+  "poseSource": "data/art/_sets/sovereign-females/female/1_Alpha/4_Outfits/gowns/female-alpha-outfit-gown-replace.json",
   "kind": "base-set",
   "stage": "alpha",
   "heroArt": "data/art/heroes/sovereign-females/female.json",

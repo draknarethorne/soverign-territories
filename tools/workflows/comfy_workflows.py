@@ -1426,7 +1426,7 @@ def cmd_status(args):
                 print(f"    {k} ({hints[k]}): " + ", ".join(names))
         flagged = [c for c in input_choices(cfg, [ws], args.root, args.hero) if c["state"] != "same"]
         if flagged:
-            print("    inputs-changed (inputs set HERO --ROLE NAME keeps a choice made here in workspaces.json): "
+            print("    inputs-changed (inputs set HERO --photo IMAGE stores only a Prime photo; other choices stay workspace-local): "
                   + ", ".join(f"{c['hero']} {c['role']}" + (" (mixed)" if c["state"] == "mixed" else "") for c in flagged))
         if args.templates:
             tpl, itpl = template_files(cfg), {n: p for n, p in inst.items() if is_template(cfg, n)}

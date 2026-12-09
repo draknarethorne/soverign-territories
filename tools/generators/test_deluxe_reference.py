@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Focused tests for the Deluxe bedroom audition cards."""
+"""Focused tests for the Deluxe bedroom variant cards."""
 import json
 import pathlib
 import re
@@ -67,9 +67,9 @@ class DeluxeReferenceTests(unittest.TestCase):
                     self.assertIn(label, positive)
                 self.assertNotIn("{{", positive + negative)
 
-    def test_source_inspired_deluxe_auditions_use_high_angle_without_level_conflict(self):
+    def test_source_inspired_deluxe_variants_use_high_angle_without_level_conflict(self):
         for variant in ("side-propped", "relaxed-edge", "resting-propped", "seated-edge"):
-            path = CARD_DIR / f"female-edit-deluxe-{variant}-audition.json"
+            path = CARD_DIR / f"female-edit-deluxe-{variant}.json"
             with self.subTest(variant=variant), \
                  mock.patch.object(pathlib.Path, "mkdir"), \
                  mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
@@ -92,7 +92,7 @@ class DeluxeReferenceTests(unittest.TestCase):
             for seed in root.rglob("*-edit-deluxe-seated.json"):
                 slug = seed.name.removesuffix("-edit-deluxe-seated.json")
                 for variant in variants:
-                    path = seed.with_name(f"{slug}-edit-deluxe-{variant}-audition.json")
+                    path = seed.with_name(f"{slug}-edit-deluxe-{variant}.json")
                     card = json.loads(path.read_text(encoding="utf-8"))
                     identity = gp.load_identity(card["heroArt"])
                     figure = gp.tokens_for(identity, ["hair", "eyes", "skin"])["FIGURE"]

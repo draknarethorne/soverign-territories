@@ -5,7 +5,7 @@
   "heroArt": "data/art/heroes/sovereign-females/female.json",
   "template": "data/art/_templates/heroes/1_Alpha/alpha-reference-human.txt",
   "denoise": "~0.9-1.0",
-  "edit_name": "Forward-foot three-quarter outfit audition",
+  "edit_name": "Forward-foot three-quarter outfit",
   "components": {
     "edit_task": "data/art/edits/pose/pose-audition.json",
     "likeness": "data/art/edits/policies/face-preserve.json",

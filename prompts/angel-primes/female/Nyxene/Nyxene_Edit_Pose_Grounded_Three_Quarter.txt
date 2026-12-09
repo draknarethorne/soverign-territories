@@ -1,4 +1,4 @@
-=== Nyxene Duskfall - 0_Edit - Grounded three-quarter audition ===
+=== Nyxene Duskfall - 0_Edit - Grounded three-quarter ===
 Incoming image: the user-selected source photo or selected generated image.
 Denoise ~0.9-1.0.
 

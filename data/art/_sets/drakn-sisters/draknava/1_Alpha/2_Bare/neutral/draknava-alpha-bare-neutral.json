@@ -6,5 +6,8 @@
   "template": "data/art/_templates/heroes/1_Alpha/experiments/bare-neutral-human.txt",
   "denoise": "~1.0",
   "notes": "Alpha Bare Neutral: a skin-tone base layer on the standard figure; Alpha 2 Bare Figure follows.",
-  "figureProfile": "standard"
+  "figureProfile": "standard",
+  "components": {
+    "view": "data/art/studio/views/body/standing-a-pose-legacy-female.json"
+  }
 }

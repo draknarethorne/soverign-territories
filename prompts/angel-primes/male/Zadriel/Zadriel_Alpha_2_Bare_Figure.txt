@@ -15,11 +15,20 @@ Hair: sandy dark-blond hair with cool sea-salt highlights.
 Eyes: deep sea-teal irises with faint pale-aqua striations and a dark navy limbal ring.
 Skin: light olive-tan complexion, evenly toned.
 
-Body: shape the figure to this individual build, keeping his height, head and pose: lean, gentle, swimmer's build; long and fluid; smooth, lean, lightly defined chest; long, lean, sinewy arms; narrow, lean waist; long, lean legs.
+Body: shape the figure to this individual build, keeping his height and facial identity: lean, gentle, swimmer's build; long and fluid; smooth, lean, lightly defined chest; long, lean, sinewy arms; narrow, lean waist; long, lean legs.
 
-Keep the face, hairstyle, expression, makeup, the pose, the full-length framing from head to feet, the studio background and the lighting as in the incoming image; where the Critical details above differ from the incoming image, the Critical details win.
+Pose: Show the subject standing naturally in a relaxed full-body studio pose, head to feet. If the source already shows the subject standing, preserve their natural stance and weight distribution, making only small adjustments for balance and clear visibility. If the source is seated or otherwise not standing, change only the pose to a relaxed upright stance with weight resting naturally on one leg, the other foot slightly forward, knees soft, shoulders relaxed, and arms resting naturally at the sides. Keep the face visible toward camera, and avoid a rigid A-pose.
+Background: a plain neutral light-grey seamless studio backdrop
+Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+Camera: Show the complete person from head to both feet with comfortable space around the silhouette. Keep the camera level and proportions natural.
+
+Keep the face, hairstyle, expression, makeup as in the incoming image. Show the complete figure from head to feet; where the Critical details above differ from the incoming image, the Critical details win.
 
 ----------------------------------------------------------------
 negative prompt:
 
-swim trunks, swim brief, shorts, underwear, straps, strings, ties, waistband, fabric, chains, jewelry, shoes, stickers, body paint, painted body, white spots, polka dots, dark clothing, headshot, close-up, cropped body, cropped feet, censored, blurred, mosaic, extra people, extra limbs, extra digits, deformed hands, changed face, black hair, brown hair, red hair, grey hair, uniform flat one-tone hair, blue eyes, green eyes, brown eyes, grey eyes, hazel eyes, amber eyes, red eyes, violet eyes, changed pose, pale skin, washed-out skin, ruddy skin, text, watermark, logo.
+seated pose, cropped feet, rigid A-pose, hidden face, unbalanced stance,
+colored studio backdrop, busy background,
+cropped head, cropped hands, foreshortened legs,
+swim trunks, swim brief, shorts, underwear, straps, strings, ties, waistband, fabric, chains, jewelry, shoes, stickers, body paint, painted body, white spots, polka dots, dark clothing, headshot, close-up, cropped body, censored, blurred, mosaic, extra people, extra limbs, extra digits, deformed hands, changed face, black hair, brown hair, red hair, grey hair, uniform flat one-tone hair, blue eyes, green eyes, brown eyes, grey eyes, hazel eyes, amber eyes, red eyes, violet eyes, pale skin, washed-out skin, ruddy skin, text, watermark, logo.

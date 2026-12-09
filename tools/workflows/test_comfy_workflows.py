@@ -823,7 +823,7 @@ class FirstShotTests(unittest.TestCase):
         lay = cw.art_layout
         card = {
             "stage": "edit",
-            "artId": "female-edit-cleanup-basic-audition",
+            "artId": "female-edit-cleanup-basic",
             "components": {"edit_task": "data/art/edits/cleanup/basic.json"},
         }
         family = lay.family(card, "angel-primes", cw.ROOT)
@@ -937,7 +937,7 @@ class WorkflowSubsectionTests(unittest.TestCase):
             "1_Alpha/1_Prime/ordered/female-alpha-prime-ordered-3qg.json",
             "1_Alpha/1_Prime/ordered/female-alpha-prime-ordered-3qr.json",
             "1_Alpha/1_Prime/ordered/female-alpha-prime-ordered-3ql.json",
-            "1_Alpha/1_Prime/ordered/female-alpha-prime-ordered-audition.json",
+            "1_Alpha/1_Prime/ordered/female-alpha-prime-ordered-variant.json",
         ])
         self.assertEqual(prefixes, {
             "Female_Edit_Background_Fixture": self.ROOT + "0_Edit/background/Female_Qwen_Edit_Background_Fixture",
@@ -945,7 +945,7 @@ class WorkflowSubsectionTests(unittest.TestCase):
             "Female_Alpha_1_Prime_Ordered_3QG": self.ROOT + "1_Alpha/1_Prime/ordered/3G/Female_Qwen_Alpha_1_Prime_Ordered_3QG",
             "Female_Alpha_1_Prime_Ordered_3QR": self.ROOT + "1_Alpha/1_Prime/ordered/3R/Female_Qwen_Alpha_1_Prime_Ordered_3QR",
             "Female_Alpha_1_Prime_Ordered_3QL": self.ROOT + "1_Alpha/1_Prime/ordered/3L/Female_Qwen_Alpha_1_Prime_Ordered_3QL",
-            "Female_Alpha_1_Prime_Ordered_Audition": self.ROOT + "1_Alpha/1_Prime/ordered/Audition/Female_Qwen_Alpha_1_Prime_Ordered_Audition",
+            "Female_Alpha_1_Prime_Ordered_Variant": self.ROOT + "1_Alpha/1_Prime/ordered/Variant/Female_Qwen_Alpha_1_Prime_Ordered_Variant",
         })
 
     def test_full_remaining_words_and_a_folder_named_base(self):

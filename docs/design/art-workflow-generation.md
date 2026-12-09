@@ -47,10 +47,12 @@ or permanent compatibility solely to preserve them.
 Normalize the sources to the agreed standard at the reviewed cutover, then
 regenerate the owned intermediate set and establish the future baseline.
 Old-to-new lists are one-time inspection evidence, not runtime mappings.
-The exact source/name/reference normalization and removal scope still need
-an inspectable preview before applying. This is not authorization to rewrite
-Git history, reset the worktree, delete authored content, remove protected
-manual workflows or mutate workspace files.
+The December 8 source-name reset removed an experimental marker from the
+reviewed 217-source batch and rewrote its direct references. Other
+normalization and removal scopes still need an inspectable preview before
+applying. This is not authorization to rewrite Git history, reset the
+worktree, delete authored content, remove protected manual workflows or
+mutate workspace files.
 
 Preserve meaningful stage/input/template/engine behavior, not its current
 filename predicates. The [naming and identity standard](#naming-and-identity-standard-december-6)
@@ -82,6 +84,11 @@ and zero duplicate source stems across both trees.
      hand-frozen reference prompts live under `prompts/_reference` and
      reserve no names (December 7).
    - 10 footwear sources: `-prime-input-` -> `-prime-`.
+   - December 8: the experimental `-audition` token is not part of the
+     naming contract. It was removed from 217 art source stems (211 trailing,
+     six internal), with direct references rewritten. No runtime suffix
+     fallback or stripping is retained; historical `notes` remain evidence,
+     not identity or display labels.
    Videos use `<slug>-video-<words>`.
 2. **Hero.** Capitalize each hyphen word of the hero-folder slug and join:
    `drakness` -> `Drakness`; `sovereign-territories` -> `SovereignTerritories`;

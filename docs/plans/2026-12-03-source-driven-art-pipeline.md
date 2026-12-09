@@ -256,8 +256,11 @@ benchmark, unattended writer or workspace migration.
     `tidy.cmd`, `cleanup.cmd`, their commands and the migration flags
     `--loose`, `--prefix-map`, `--retire-planned-home` and `--orphans`; menu 3
     is now whole-workspace reconcile. `comfy_workflows.py` 2,891 -> 2,678
-    lines. Remaining in R2: `list` into `status`, then the 137 `-audition`
-    renames with a reconciled Angel Primes redeploy.
+    lines. Remaining in R2: fold `list` into `status`. The December 8
+    naming decision expanded the earlier 137-source suffix cleanup to all
+    217 marked sources; the repository renames and direct-reference rewrites
+    are applied, with regeneration and whole-workspace reconciliation still
+    pending.
     Follow-up (December 8, user-selected): removed the `legacy` workspace
     flag (Drakness got whole-file replacement, which would have overwritten
     65 input/seed picks) and `deploy --mode patch`, now identical to the
@@ -280,8 +283,9 @@ benchmark, unattended writer or workspace migration.
         then reverted and deferred; see F); (3) FireRed into the set folders; (4) C
     config retirements and naming rules, then D `inputs set` reduction;
     (5) A+B custom class, pull and `zz_` migration; (6) E `status`
-    folds, one `prompts`, single `refresh` (R3), `--stage`; (7) R2 step 3
-    `-audition` renames and folder-case deploy; (8) WFP3 contract text,
+    folds, one `prompts`, single `refresh` (R3), `--stage`; (7) close the
+    217-source name reset with regenerated outputs and reviewed
+    whole-workspace reconciliation; (8) WFP3 contract text,
     then WFP7 acceptance. Goal check before each slice: it must remove a
     mapping, kind or special case from source -> prompt -> workflow ->
     deploy/pull, or it goes to its owning plan or a handoff instead.
@@ -969,8 +973,52 @@ validator; six Drakness Prime variants had stale `poseSource` paths from the
 December 7 folder move and were repointed. Repo-only regeneration changed
 186 prompts and 186 workflows and nothing else. The 184 generator tests,
 `scaffold_alpha_poses.py --check` (1,102 planned, 0 missing) and
-`bin\check.cmd` passed. Not yet deployed. Slice (7) removes every
-`-audition` name (217 sources) and the remaining audition handling in code.
+`bin\check.cmd` passed. Not yet deployed.
+
+### December 8 source-name reset
+
+The user selected removal of the experimental `-audition` marker from every
+source name, not just the earlier 137 `0_Edit` subset. The repository-only
+reset renamed 217 art source JSON files (211 trailing markers, six internal),
+rewrote 111 exact JSON path references, and removed the remaining current
+`name`/`edit_name` labels containing the marker (including 70 additional
+cards); historical `notes` were preserved. The suffix fallback/stripping was
+removed from `scaffold_edit.py`, `scaffold_alpha_poses.py` and `art_layout.py`.
+The post-reset source scan found 8,916 art sources with unique prompt names
+and no normalized prompt/workflow destination collisions. The source-owned
+Bare Figure A-pose correction and footwear template fix were included in the
+repository regeneration.
+
+**Regeneration and deployment closeout (December 8):** the 187-test
+`tools.generators.test_gen_prompt_extends` suite passed; `scaffold-edit
+--check --summary` reported 0 missing and Alpha poses reported 1,102 planned,
+0 missing. Art prompt generation produced 8,916 prompts; animation prompt
+generation produced 956 unchanged prompts. Qwen/FireRed generation created
+260 workflows, updated 253 and left 11,343 unchanged; MiniMax left all 956
+unchanged. After verifying unique replacements, the exact 217 obsolete
+audition-named art prompts and 260 workflow masters were removed. All five
+installed active workspaces now report zero stale, missing or install-only
+generated workflows. Drakness changed 6/added 6/updated 18; Angel Primes
+changed 132/added 132/updated 220; Sovereign Females changed 68/added
+68/updated 35; Drakn Sisters changed 60/added 60/updated 180. Workspace-local
+backups were verified. Angel Primes' 25 changed `zz_Shots` and the staged
+workflows in Angel Primes and Drakn Sisters were left untouched. Existing
+workspace-local input choices were preserved; status still reports 35
+mixed hero/role choices across Drakness, Angel Primes, Sovereign Females and
+Drakn Sisters, separate from generated-workflow alignment. Sovereign Dawn
+Series is configured active but was absent from disk, so it was not deployed.
+No images were rendered.
+
+The first prompt-cleanup preview exposed a producer-boundary bug: it listed
+1,173 candidates, including 956 valid animation prompts alongside the 217
+obsolete art prompts. Only the exact obsolete art prompts were removed.
+`cleanup_orphans` now excludes generated `Hero_Video_*` prompts, with a
+regression test covering preview and apply. WFP2 still owns the wider
+read-only cleanup/consumer inventory; this closes only the observed false
+positive and does not authorize WFP3. Final checks passed:
+`cmd /c bin\validate.cmd --scope workflow --check` (all ten selected modules)
+and `cmd /c bin\check.cmd` (hooks, Markdown, PowerShell analysis and
+data/schema validation).
 
 ### Clean-slate standard clarification (December 6)
 
@@ -1065,16 +1113,13 @@ migration event with legacy compatibility.
    `bin\check.cmd` and the affected generator, validator, workflow and
    likeness suites pass. Open: the first-shot scaffolder still emits
    `<slug>-alpha-prime.json`, which would recreate the female collision.
-   *Step 2b (library scan) done December 6:* `source_naming.scan()` maps
-   every source to its name and fails on a case-insensitive prompt-name
-   collision within a kind or with a retained/shared reference prompt. It
-   found five female `0_Edit` sources (`background-basic`, `cleanup-basic`,
-   `enhance-basic` and both `pose-*-three-quarter`) colliding with shared
-   reference prompts; they were renamed with an `-audition` suffix, matching
-   their existing `..._Audition` outputs. `scaffold_edit` treats an
-   `-audition` file as filling its slot, so it does not recreate them
-   (`--check` reports nothing missing; the 42 pending `--align` updates
-   predate this change).
+   *Step 2b (library scan) done December 6; temporary naming workaround
+   retired December 8:* the original scan treated five Female `0_Edit`
+   names as reserved by the then-active shared-reference binding, and those
+   files received an `-audition` suffix. The reference binding and pilot were
+   retired December 7. The December 8 reset removed the marker from the
+   complete 217-source batch; it is not a permanent source-name distinction
+   or scaffold slot-filling rule.
    *Step 2c (generators and index) done December 6:* `gen_prompt` and
    `gen_animation` write flat source-named prompts
    (`prompts/<group>/[<division>/]<Hero>/<Hero>_<Words>.txt`) and ignore

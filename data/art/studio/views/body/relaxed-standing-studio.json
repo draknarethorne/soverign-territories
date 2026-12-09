@@ -1,0 +1,9 @@
+{
+  "id": "studio/views/body/relaxed-standing-studio",
+  "kind": "view",
+  "name": "Relaxed standing studio pose",
+  "compatibleStages": ["alpha"],
+  "tags": ["full-body", "standing", "relaxed", "studio"],
+  "description": "Show the subject standing naturally in a relaxed full-body studio pose, head to feet. If the source already shows the subject standing, preserve their natural stance and weight distribution, making only small adjustments for balance and clear visibility. If the source is seated or otherwise not standing, change only the pose to a relaxed upright stance with weight resting naturally on one leg, the other foot slightly forward, knees soft, shoulders relaxed, and arms resting naturally at the sides. Keep the face visible toward camera, and avoid a rigid A-pose.",
+  "negatives": ["seated pose", "cropped feet", "rigid A-pose", "hidden face", "unbalanced stance"]
+}
