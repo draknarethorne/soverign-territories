@@ -10,11 +10,16 @@ set "EXTRA=%~2"
 if "%~2"=="" set "EXTRA=%~3"
 if "%~2"=="--dry-run" set "EXTRA=--dry-run"
 echo == video prompts
-%PY% tools\generators\gen_animation.py
+if /i "%EXTRA%"=="--dry-run" (
+  %PY% tools\generators\gen_animation.py --dry-run
+) else (
+  %PY% tools\generators\gen_animation.py
+)
 if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1
 )
+if /i "%EXTRA%"=="--dry-run" echo    Preview only: the workflow steps below compare against prompts already on disk.
 echo == video workflows
 %PY% tools\workflows\comfy_workflows.py make --apply --engine minimax --create --hero %~1 %EXTRA%
 echo == deploy to the home workspace

@@ -22,10 +22,10 @@ workflows/
 The options were simplified at the same time and the old switches are gone:
 `deploy --include custom,staged` and `--mode new|existing|overwrite` select extra kinds and generated update behavior. Custom restore never overwrites workspace edits. `pull --only templates` handles ST templates separately; ordinary `pull` mirrors every `zz_` folder. Hero/stage pull filters, `fork`, shot-only pull and the curated/test/shot store split are retired. `inputs set HERO|reset|photos` replaces `inputs --set|--reset`.
 
-Run the scripts from a terminal or double-click `bin\menu.cmd` (`bin\help.cmd` lists everything). For the workflow/deployment
-steps, add `--dry-run` as the last argument to preview. **Exception:** `refresh.cmd`, `refresh-group.cmd`,
-`refresh-firered.cmd` and `animate.cmd` regenerate their prompts even with `--dry-run`; do not use them when no writes are
-allowed. STAGE is optional: `poses`, `head`, `scene`, `hair`, `motion`, `armor`, `clothing`, `video`, or `studio` for every
+Run the scripts from a terminal or double-click `bin\menu.cmd` (`bin\help.cmd` lists everything). Add `--dry-run` as the
+last argument to preview without writing. `refresh.cmd`, `refresh-group.cmd`, `refresh-firered.cmd` and `animate.cmd` then
+list prompts that would be created or updated; their workflow/deploy previews compare against prompts already on disk, so a
+pending prompt change shows up only in the prompt step until you run without `--dry-run`. STAGE is optional: `poses`, `head`, `scene`, `hair`, `motion`, `armor`, `clothing`, `video`, or `studio` for every
 studio stage.
 
 | I want to | Run |

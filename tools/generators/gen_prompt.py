@@ -23,6 +23,7 @@ Cleanup is scoped to directories touched by the run, skips prompts/_archive/, an
 does not run if generation fails. Successful writes before an error remain in place.
 """
 import argparse
+import collections
 import json
 import pathlib
 import re
@@ -814,7 +815,7 @@ def apply_custom_replacements(toks, template, card):
             toks[custom + "_NEG"] = ""
 
 
-def generate(card_path, tokens_only=False):
+def generate(card_path, tokens_only=False, dry_run=False):
     card = load_json(ROOT / card_path)
     hero = load_identity(card["heroArt"])
     if "art" in hero:
@@ -1065,11 +1066,31 @@ def generate(card_path, tokens_only=False):
         sys.exit(f"ERROR: unresolved tokens remain: {leftover}")
 
     prompt = source_naming.parse(card_path).prompt_path
-    dst = ROOT / prompt
-    dst.parent.mkdir(parents=True, exist_ok=True)
-    dst.write_text(out, encoding="utf-8")
-    print(f"wrote {prompt}")
+    write_prompt(prompt, out, dry_run)
     return prompt
+
+
+PROMPT_CHANGES = collections.Counter()
+
+
+def change_summary():
+    return ", ".join(f"{PROMPT_CHANGES[k]} {k}" for k in ("created", "updated", "unchanged"))
+
+
+def write_prompt(prompt, text, dry_run=False, note=""):
+    """Write one generated prompt, or with dry_run only report what would change. Returns created/updated/unchanged."""
+    dst = ROOT / prompt
+    before = dst.read_text(encoding="utf-8") if dst.exists() else None
+    change = "created" if before is None else ("unchanged" if before == text else "updated")
+    PROMPT_CHANGES[change] += 1
+    if dry_run:
+        if change != "unchanged":
+            print(f"would {change[:-1]} {prompt}{note}")
+        return change
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    dst.write_text(text, encoding="utf-8")
+    print(f"wrote {prompt}{note}")
+    return change
 
 
 _NOT_POSSESSIVE = r"(?:and|or|to|with|as|in|on|at|from|so|while|by|toward|towards|into|onto|of|for|than|but|then|when|until|if)"
@@ -1150,10 +1171,13 @@ def main():
     parser.add_argument("--yes", action="store_true",
                         help="Combined with --cleanup, actually deletes the orphaned files found. "
                              "Without this, --cleanup only lists them (dry-run).")
+    parser.add_argument("--dry-run", action="store_true",
+                        help="Render every selected prompt but write nothing; list prompts that would be created or "
+                             "updated. Cleanup, if requested, only previews.")
     args = parser.parse_args()
 
     if args.card:
-        generate(args.card)
+        generate(args.card, dry_run=args.dry_run)
         return
 
     paths = iter_card_paths(args.group, args.slug, args.stage, args.family)
@@ -1165,25 +1189,28 @@ def main():
     for p in paths:
         rel = str(p.relative_to(ROOT))
         try:
-            out = generate(rel)
+            out = generate(rel, dry_run=args.dry_run)
             expected_outputs.add(out)
             ok += 1
         except SystemExit as e:
             print(f"FAILED {rel}: {e}")
             fail += 1
     print(f"ok={ok} fail={fail}")
+    if args.dry_run:
+        print("prompts (dry run): " + change_summary())
 
     if fail:
         sys.exit(f"ERROR: {fail} prompt generation(s) failed; cleanup was not run.")
 
     if args.cleanup:
-        found = cleanup_orphans(expected_outputs, apply=args.yes)
+        apply = args.yes and not args.dry_run
+        found = cleanup_orphans(expected_outputs, apply=apply)
         if found:
-            verb = "removed" if args.yes else "would remove"
+            verb = "removed" if apply else "would remove"
             print(f"cleanup: {verb} {len(found)} orphaned file(s):")
             for r in found:
                 print(f"  - {r}")
-            if not args.yes:
+            if not apply:
                 print("cleanup: this was a preview -- re-run with --cleanup --yes to actually delete these.")
         else:
             print("cleanup: no orphaned files found")

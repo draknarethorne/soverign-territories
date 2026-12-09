@@ -8,17 +8,26 @@ if "%~1"=="" (
 )
 set "EXTRA=%~2"
 echo == prompts
-%PY% tools\generators\gen_prompt.py --group %~1 >nul
+if /i "%EXTRA%"=="--dry-run" (
+  %PY% tools\generators\gen_prompt.py --group %~1 --dry-run
+) else (
+  %PY% tools\generators\gen_prompt.py --group %~1 >nul
+)
 if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1
 )
 echo == video prompts
-%PY% tools\generators\gen_animation.py >nul
+if /i "%EXTRA%"=="--dry-run" (
+  %PY% tools\generators\gen_animation.py --dry-run
+) else (
+  %PY% tools\generators\gen_animation.py >nul
+)
 if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1
 )
+if /i "%EXTRA%"=="--dry-run" echo    Preview only: the workflow steps below compare against prompts already on disk.
 echo == workflows
 %PY% tools\workflows\comfy_workflows.py make --apply --create --group %~1 %EXTRA%
 %PY% tools\workflows\comfy_workflows.py make --apply --create --engine minimax --group %~1 %EXTRA%

@@ -178,7 +178,7 @@ def world_text(card, toks, art_toks):
     return fill(DEFAULT_WORLD + extra, toks)
 
 
-def generate(card_path):
+def generate(card_path, dry_run=False):
     card = load(card_path)
     toks, art_toks = hero_tokens(card)
     prompt = output_path(ROOT / card_path)
@@ -215,17 +215,18 @@ def generate(card_path):
     left = re.findall(r"{{\w+}}", out)
     if left:
         sys.exit(f"ERROR {card_path}: unresolved tokens {left}")
-    dst = ROOT / prompt
-    dst.parent.mkdir(parents=True, exist_ok=True)
-    dst.write_text(out, encoding="utf-8")
-    print(f"wrote {prompt}  ({total:g}s)")
+    gen_prompt.write_prompt(prompt, out, dry_run, note=f"  ({total:g}s)")
     return prompt
 
 
 def main(argv):
+    dry_run = "--dry-run" in argv
+    argv = [a for a in argv if a != "--dry-run"]
     paths = argv or [str(p.relative_to(ROOT)).replace("\\", "/") for p in sorted(CARDS.glob("**/*.json"))]
     for p in paths:
-        generate(p)
+        generate(p, dry_run)
+    if dry_run:
+        print("video prompts (dry run): " + gen_prompt.change_summary())
 
 
 if __name__ == "__main__":

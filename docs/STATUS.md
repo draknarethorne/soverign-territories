@@ -21,6 +21,8 @@ lint is clear and all migrated customs still match their receipts.
 Workflow tests and routine checks passed.
 Queue focus is WFP5's remaining status/prompts/single-refresh slice; contract
 closeout and human acceptance remain, not watchers or art-template tuning.
+Its first increment is done: the refresh/animate launchers' `--dry-run` no
+longer writes prompts (verified no-op previews; 188 generator tests).
 See the [verified closeout](plans/2026-12-03-source-driven-art-pipeline.md#slice-5-verified-closeout).
 
 The dated entries below preserve their original snapshots; the latest

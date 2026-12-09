@@ -186,6 +186,21 @@ close the WFP6 migration ledger from actual evidence and perform WFP7 human
 acceptance. Watchers, execution, art/template tuning and new data batches stay
 deferred. This closes WFP2 and Slice 5, not the entire source-driven plan.
 
+**Slice 6 first increment (December 8, verified):** `--dry-run` on
+`refresh`, `refresh-group`, `refresh-firered` and `animate` is now read-only.
+`gen_prompt.py`/`gen_animation.py` gained `--dry-run` through one shared
+`write_prompt` helper that renders each prompt and lists only would-create/
+would-update files plus a created/updated/unchanged summary; cleanup stays a
+preview under dry-run. Real previews (Drakness, Drakness video, Female
+FireRed, whole `sovereign-females` group) reported 0 created, 0 updated and
+every prompt/workflow unchanged or aligned; zero of 10,000 prompt files
+changed write time. The three emptied, untracked legacy store folders
+(`_curated`, `_test`, `_shots`, zero files) were removed from disk. The
+generator suite passed 188 tests including a new no-write regression.
+Remaining Slice 6: role-aware duplicate/status reporting, one prompts entry,
+one no-argument incremental refresh with phase timings and failure
+propagation.
+
 ## Ordered work
 
 - [x] **P1 either** WFP0 Organize animation source assemblies before the

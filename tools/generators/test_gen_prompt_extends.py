@@ -283,6 +283,28 @@ class ArtPromptIntegrationTests(unittest.TestCase):
             self.assertFalse(stale.exists())
             self.assertTrue(video.exists())
 
+    def test_dry_run_reports_prompt_changes_without_writing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            same = root / "prompts/test-set/Tester/Tester_Same.txt"
+            changed = root / "prompts/test-set/Tester/Tester_Changed.txt"
+            same.parent.mkdir(parents=True)
+            same.write_text("same\n", encoding="utf-8")
+            changed.write_text("old\n", encoding="utf-8")
+            out = io.StringIO()
+            with mock.patch.object(gp, "ROOT", root), mock.patch.object(gp, "PROMPT_CHANGES", gp.collections.Counter()), \
+                    contextlib.redirect_stdout(out):
+                results = [gp.write_prompt("prompts/test-set/Tester/" + name, text, dry_run=True)
+                           for name, text in (("Tester_Same.txt", "same\n"), ("Tester_Changed.txt", "new\n"),
+                                              ("Tester_New.txt", "new\n"))]
+                summary = gp.change_summary()
+            self.assertEqual(results, ["unchanged", "updated", "created"])
+            self.assertEqual(summary, "1 created, 1 updated, 1 unchanged")
+            self.assertEqual(changed.read_text(encoding="utf-8"), "old\n")
+            self.assertFalse((root / "prompts/test-set/Tester/Tester_New.txt").exists())
+            self.assertNotIn("Tester_Same", out.getvalue())
+            self.assertIn("would update prompts/test-set/Tester/Tester_Changed.txt", out.getvalue())
+
     def assert_sections_include_selected_tokens(self, positive, tokens, sections):
         for label, token in sections:
             with self.subTest(section=label):
