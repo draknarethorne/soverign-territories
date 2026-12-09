@@ -248,12 +248,16 @@ class NormalAdmissionTests(unittest.TestCase):
             source, {"scores": {owner: .15, rival: .299}}, self.cores, self.policy,
         ))
         for unsafe in (
-            {"scores": {owner: .14, rival: .1}},
+            {"scores": {owner: .04, rival: -.1}},
             {"scores": {owner: .2, rival: .3}},
             {"scores": {owner: .2}, "unavailableRivalScoreBounds": {rival: .3}},
             {"scores": {owner: .2}},
         ):
             self.assertFalse(named_intake._named_review_eligible(source, unsafe, self.cores, self.policy))
+        # Red but not purple stays with its named identity rather than falling to Various.
+        self.assertTrue(named_intake._named_review_eligible(
+            source, {"scores": {owner: .14, rival: .1}}, self.cores, self.policy,
+        ))
         for flag in ({"protected": True}, {"workflowSelected": True}, {"identityProtected": True},
                      {"explicitReviewPlacement": True}, {"qualityEligible": False},
                      {"rejectionMetadataStale": True}, {"rejectedPersonIds": [owner]}):
@@ -301,7 +305,13 @@ class NormalAdmissionTests(unittest.TestCase):
                 unsafe, evidence, self.cores, self.policy,
             ))
         self.assertFalse(named_intake._named_gallery_nonvoting_eligible(
-            source, {"scores": {owner: .14, rival: .1}}, self.cores, self.policy,
+            source, {"scores": {owner: .04, rival: -.2}}, self.cores, self.policy,
+        ))
+        self.assertTrue(named_intake._named_gallery_nonvoting_eligible(
+            source, {"scores": {owner: .12, rival: -.18}}, self.cores, self.policy,
+        ))
+        self.assertFalse(named_intake._named_gallery_nonvoting_eligible(
+            source, {"scores": {owner: .12, rival: .115}}, self.cores, self.policy,
         ))
         self.assertFalse(named_intake._named_gallery_nonvoting_eligible(
             source, {"scores": {owner: .2, rival: .3}}, self.cores, self.policy,

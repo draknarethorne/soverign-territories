@@ -1894,9 +1894,13 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             _digest, measurement = self.infer(None, None, None, photo)
             cache.emb[cache.sha(photo)] = measurement
         originals = []
-        red_vectors = [(303, [0., -1., 0.]), (304, [.2, -np.sqrt(.96), 0.])]
+        # Purple own scores (<0.05): red-but-not-purple trusted photos now stay nonvoting in
+        # their named Gallery, so only purple photos exercise release routing.
+        tilt = -.12
+        flat = np.sqrt(1 - tilt ** 2)
+        red_vectors = [(303, [0., -flat, tilt]), (304, [.2 * flat, -np.sqrt(.96) * flat, tilt])]
         if include_third:
-            red_vectors.append((305, [.1, -np.sqrt(.99), 0.]))
+            red_vectors.append((305, [.1 * flat, -np.sqrt(.99) * flat, tilt]))
         for number, vector in red_vectors:
             label = f"red {number}"
             photo = self.fixture.photo(f"Various/Trusted/facebook_1_{number}.jpg", label.encode())
@@ -2190,6 +2194,31 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
                 "photo:image_303", "photo:image_304"
             }]), 2)
         self.assertEqual([photo.read_bytes() for photo in originals], [b"red 303", b"red 304"])
+
+    def test_red_trusted_source_without_rival_stays_nonvoting_in_named_gallery(self):
+        from tools.art.likeness_library import normal_named_import
+
+        originals, cache = self._two_red_fixture()
+        # Red but not purple, with negative rivals (the Duvals Molly/Mauve shape).
+        for path, vector in zip(originals, ([0., -1., 0.], [.2, -np.sqrt(.96), 0.])):
+            self.vectors[path.read_bytes().decode()] = vector
+            _digest, measurement = self.infer(None, None, None, path)
+            cache.emb[cache.sha(path)] = measurement
+        selected = normal_named_import.preview(self.fixture.root, ["Trusted"], api=self.api)
+        rebase = self.plan(trusted_named_intake=True)
+        for report in (selected, rebase):
+            self.assertFalse(report["trustedSourceAssessmentPublicationBlocked"])
+            assessments = {row["photoId"]: row for row in report["trustedSourceAssessment"]}
+            moves = {row["photoId"]: row for row in report.get("proposedMoves", report.get("moves", []))}
+            for photo_id in ("photo:image_303", "photo:image_304"):
+                own = assessments[photo_id]["scores"][assessments[photo_id]["sourceFolder"]]
+                self.assertTrue(.05 <= own < .15, own)
+                self.assertTrue(assessments[photo_id]["namedGalleryNonvotingEligible"])
+                self.assertIn("/Trusted/gallery/", moves[photo_id]["destination"])
+                self.assertFalse(moves[photo_id]["destination"].startswith("Various/"))
+                self.assertIs(moves[photo_id]["referenceEligible"], False)
+            self.assertEqual(report["trustedRedCandidates"], [])
+            self.assertNotIn("trustedRedRoutingPreview", report)
 
     def _fixture_red_moves(self, report, move_key):
         simulation = report["trustedRedRoutingPreview"]

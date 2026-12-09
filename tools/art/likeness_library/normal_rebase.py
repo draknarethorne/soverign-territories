@@ -175,8 +175,9 @@ def _fresh_gallery_assessment(root, rows, active, held, photos, native_paths, ca
     inputs = []
     for row in gallery:
         source, photo_id = row["source"], row.get("photoId")
-        if row.get("sourceStatus") == "duplicate-archive":
-            # Archived recoverably before core formation; it neither votes nor is released.
+        if row.get("sourceStatus") in ("duplicate-archive", "unprocessable-hold"):
+            # Archived recoverably before core formation, or refused by preparation and
+            # held in place; it neither votes nor is released.
             continue
         if source not in classified or classified[source] is not row or source not in photos:
             raise ValueError(f"{source}: initial Gallery source was not classified and measured")
@@ -1221,15 +1222,21 @@ def _resolved_cast_slot_choices(bindings, choices):
 
 def _trusted_source_claims(rows):
     """Bind assertions to exact source bytes and reject conflicts between identities."""
-    by_id, hash_owners = collections.defaultdict(list), {}
+    by_id, hash_owners, shared = collections.defaultdict(list), {}, []
     for row in rows:
         if row.get("sourceStatus") != "unclassified" or not row.get("photoId"):
             raise ValueError(f'{row["source"]}: trusted source has invalid or unbindable lineage')
         by_id[row["photoId"]].append(row)
         digest, owner = row["sourceHash"], row["owner"]
-        if digest in hash_owners and hash_owners[digest] != owner:
-            raise ValueError("trusted source content is shared across identities")
-        hash_owners[digest] = owner
+        if digest in hash_owners and hash_owners[digest][0] != owner:
+            shared.append(f'{hash_owners[digest][1]} = {row["source"]}')
+            continue
+        hash_owners.setdefault(digest, (owner, row["source"]))
+    if shared:
+        raise ValueError(
+            f"trusted source content is shared across identities ({len(shared)}); "
+            "move one or both copies out of the intake: " + "; ".join(shared)
+        )
     claims, references = {}, collections.defaultdict(dict)
     for photo_id, entries in sorted(by_id.items()):
         versions = []
@@ -1731,6 +1738,41 @@ def _no_face_dispositions(root, active, raw_data, catalog, workflow_ids, prefix)
             "faces": 0, "reason": reason,
         }
         row.update(sourceStatus="confirmed-no-face-junk", rebaseRole="recoverable-junk", reason=reason)
+    return results
+
+
+def _hold_unprocessable_sources(root, active, held, updates, trusted_claims, trusted_sources, *nonvoting_lists):
+    """Hold selected sources the preparation recipe refuses, so one photo cannot stop the run."""
+    from tools.art import image_preparation
+
+    results = []
+    candidates = [row for row in [*active, *(row for rows in nonvoting_lists for row in rows)]
+                  if not row.get("retainedManifest")]
+    seen = set()
+    for row in candidates:
+        if row["source"] in seen:
+            continue
+        seen.add(row["source"])
+        reason = image_preparation.source_unsupported_reason(
+            root / pathlib.PurePosixPath(row["source"]), report_unreadable=False,
+        )
+        if not reason:
+            continue
+        row.update({
+            "sourceStatus": "unprocessable-hold", "rebaseRole": "unprocessable-source-held",
+            "reason": f"{reason}; left in place, not prepared, measured or placed",
+        })
+        for rows in (active, *nonvoting_lists):
+            if row in rows:
+                rows.remove(row)
+        if row not in held:
+            held.append(row)
+        updates.pop(row["photoId"], None)
+        claim = trusted_claims.get(row["photoId"])
+        if claim and claim["source"] == row["source"]:
+            trusted_claims.pop(row["photoId"])
+            trusted_sources.get(claim["owner"], {}).pop(row["photoId"], None)
+        results.append(row)
     return results
 
 
@@ -2919,6 +2961,14 @@ def _plan_once(
             held.append(row)
             active.remove(row)
             updates.pop(row["photoId"], None)
+    unprocessable = _hold_unprocessable_sources(
+        root, active, held, updates, trusted_claims, trusted_sources,
+        nonvoting, released_nonvoting, reconsidered_nonvoting, trusted_nonvoting,
+    ) if profile in ("full", "lean") else []
+    if unprocessable:
+        print(f"WARNING: {len(unprocessable)} source(s) cannot be prepared and are held in place:", flush=True)
+        for row in unprocessable[:10]:
+            print(f"  {row['source']}: {row['reason']}", flush=True)
 
     run_suffix = f"normal-rebase-{run_id}" if for_apply else f"normal-rebase-{run_id}-preview"
     run = cw.storage_root(cfg, "reports", root=root) / "runs" / run_suffix
@@ -4078,6 +4128,10 @@ def _plan_once(
             "unresolvedDuplicateIds": unresolved_ids,
             "collisionModifiedNs": collision_dates,
             "sourceHolds": [row for row in held if row not in nonvoting],
+            "unprocessableHolds": [
+                {"source": row["source"], "photoId": row["photoId"], "reason": row["reason"]}
+                for row in unprocessable
+            ],
             "inputPolicy": {
                 "idless": "tools.art.originals.content_id(raw bytes) plus standard_name; no source rename during preview",
                 "sameIdVersions": (

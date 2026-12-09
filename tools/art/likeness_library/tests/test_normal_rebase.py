@@ -539,6 +539,9 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         trusted = source(trusted_path, "photo:image_100", "eligible")
         archived = source(old_version, "photo:image_100", "duplicate-archive")
         candidate = source(old_member, "photo:image_101", "eligible")
+        # Refused by preparation and held in place: never measured, never votes.
+        unprepared = source(self.photo("Potentials/Alice/gallery/alice_image_102.jpg", b"huge"),
+                            "photo:image_102", "unprocessable-hold")
         photos = {
             trusted["source"]: SimpleNamespace(vec=np.array([1., 0.]), faces=1, f2=0., usable=lambda _: True),
             candidate["source"]: SimpleNamespace(vec=np.array([0., 1.]), faces=1, f2=0., usable=lambda _: True),
@@ -546,7 +549,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         sources = {owner: {trusted["photoId"]: trusted["sourceHash"]}}
 
         report = normal_rebase._fresh_gallery_assessment(
-            self.root, [trusted, archived, candidate], [trusted, candidate], [], photos, {},
+            self.root, [trusted, archived, candidate, unprepared], [trusted, candidate], [unprepared], photos, {},
             {"people": {}, "photos": {}}, {"minFace": 60, "multiFace": 0.3}, load_policy(),
             named_folders={owner}, trusted_sources=sources,
         )
@@ -1690,12 +1693,35 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         self.assertEqual(set(references), {"Prospects/Alice", "Prospects/Bob"})
         conflict = copy.deepcopy(rows)
         conflict[1]["sourceHash"] = conflict[0]["sourceHash"]
-        with self.assertRaisesRegex(ValueError, "shared"):
+        with self.assertRaisesRegex(ValueError, r"shared across identities \(1\).*facebook_1_100\.jpg = .*facebook_1_101\.jpg"):
             normal_rebase._trusted_source_claims(conflict)
         conflict = copy.deepcopy(rows)
         conflict[1]["photoId"] = conflict[0]["photoId"]
         with self.assertRaisesRegex(ValueError, "conflict"):
             normal_rebase._trusted_source_claims(conflict)
+
+    def test_unprocessable_trusted_source_is_held_without_stopping_the_run(self):
+        good = self.root / "Various/Alice/gallery/facebook_1_100.jpg"
+        clear = self.root / "Various/Alice/gallery/facebook_1_101.png"
+        good.parent.mkdir(parents=True)
+        Image.new("RGB", (20, 20), "white").save(good)
+        Image.new("RGBA", (20, 20), (255, 0, 0, 20)).save(clear)
+        rows = [
+            {"source": path.relative_to(self.root).as_posix(), "photoId": photo_id, "owner": "Prospects/Alice"}
+            for path, photo_id in ((good, "photo:100"), (clear, "photo:101"))
+        ]
+        active, nonvoting, held = [rows[0]], [rows[1]], []
+        claims = {row["photoId"]: {"source": row["source"], "owner": row["owner"]} for row in rows}
+        sources = {"Prospects/Alice": {"photo:100": "a", "photo:101": "b"}}
+        updates = {"photo:101": {}}
+        result = normal_rebase._hold_unprocessable_sources(
+            self.root, active, held, updates, claims, sources, nonvoting,
+        )
+        self.assertEqual(result, [rows[1]])
+        self.assertEqual((active, nonvoting, held), ([rows[0]], [], [rows[1]]))
+        self.assertEqual(rows[1]["sourceStatus"], "unprocessable-hold")
+        self.assertIn("transparent source", rows[1]["reason"])
+        self.assertEqual((set(claims), sources, updates), ({"photo:100"}, {"Prospects/Alice": {"photo:100": "a"}}, {}))
 
     def test_trusted_named_versions_keep_original_and_preserve_alternate(self):
         original = self.photo("Various/Alice/gallery/.facebook_1_100.jpg", b"original")

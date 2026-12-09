@@ -1243,8 +1243,13 @@ def initial_photo_protection(source, scores, policy):
 
 
 def _named_review_eligible(candidate, assessment, cores, policy):
-    """Keep uncertain asserted photos nonvoting in their named Review when rivals are not yellow."""
+    """Keep uncertain asserted photos nonvoting in their named Review when rivals are not yellow.
+
+    Red-but-not-purple trusted photos qualify (Dec 6 contract): red alone never sends a trusted
+    photo to Various. Only purple, unprotected photos are released to the shared pool.
+    """
     from . import rejections
+    from .policy import purple_maximum
 
     source = candidate["sourceFolder"]
     scores = assessment.get("scores", {})
@@ -1259,7 +1264,7 @@ def _named_review_eligible(candidate, assessment, cores, policy):
         or source in rejections.excluded_folders([candidate], cores)
         or source not in scores
         or set(cores) - set(scores) - set(bounds)
-        or scores[source] < policy["scoreBands"]["orange"]["minimum"]
+        or scores[source] < purple_maximum(policy)
     ):
         return False
     yellow = policy["scoreBands"]["yellow"]["minimum"]
@@ -1366,6 +1371,8 @@ def trusted_red_candidates(candidates, assessments, cores, references, policy):
         candidate = by_id[assessment["photoId"]]
         home = candidate["sourceFolder"]
         if (assessment["status"] != "hold" or home not in cores
+                or assessment.get("namedGalleryNonvotingEligible") is True
+                or assessment.get("namedReviewEligible") is True
                 or home.split("/", 1)[0] in CAST
                 or not candidate.get("qualityEligible")
                 or any(candidate.get(key) for key in (

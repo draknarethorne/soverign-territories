@@ -79,6 +79,9 @@ echo                                    empty ready-to-intake universe; DIR top-
 echo                                    --source-various: DIR\gallery and direct images/gallery under DIR\Various combine in Various\gallery; other DIR\Name folders stay named; combined filename collisions stop
 echo                                    --disposable-no-backup on preview/apply skips Universe-Source; reset-only; check after moves requires separate rebase verification
 echo                                    then normal-rebase.cmd --root UNIVERSE_WORKING --cache UNIVERSE_WORKING\_likeness\general\cache.json --profile lean
+echo    intake-preflight.cmd --source DIR [--source DIR ...] [--json TMP-FILE]
+echo                                    read-only, seconds: same bytes/ID under different people (exit 1, the rebase would stop) and images preparation
+echo                                    refuses (the rebase holds them in place); run before universe-sandbox --mode empty on a staged intake
 echo    universe-sandbox.cmd --name ID --mode snapshot --snapshot-source production^|working --disposable-no-backup [--dry-run ^| --apply --snapshot-sha256 HASH]
 echo                                    full-library reset-only clone from Production or main Working; preview binds sources, code and config; apply uses the printed HASH
 echo                                    no backup/archive/report history; proven 944 derivatives regenerated in Working, unproven originals retained; rebuild viewers

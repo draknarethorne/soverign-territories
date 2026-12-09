@@ -1753,7 +1753,18 @@ ordinary duplicates. A changed file with a different ID cannot be recognized as 
 
 For a separate original-source tree, use
 `bin\duplicates.cmd tree --root "SOURCE" --destination "DUPLICATES" --output "C:\Sovereign-Territories\tmp\PREVIEW"`.
-This recursive preview does not use or change the library's keeper rules and
+
+Before a trusted named-intake run, check the staged intake with
+`bin\intake-preflight.cmd --source "INTAKE"` (repeat `--source`; add
+`--json` with a path under repository `tmp` for evidence). It is read-only and
+takes seconds. It stops on identical bytes or the same photo ID under different
+people, because the rebase stops on those rather than choose an owner. It also
+stops on files that cannot be opened. It warns about photos the preparation
+recipe refuses (over 20 megapixels, transparent, animated or unprofiled CMYK);
+the rebase holds those in place instead of stopping. Set stops and warnings
+aside before the run.
+
+The duplicates-tree preview above does not use or change the library's keeper rules and
 never moves photos. It writes HTML, CSV and JSON evidence under the ignored
 repository `tmp` directory; use a new output directory to avoid overwriting an
 earlier preview. Re-run the same command with `--check` to compare the source
