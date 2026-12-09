@@ -401,7 +401,7 @@ function card(r, readOnly=false) {
         label.textContent="Protected core conflict · saved intake evidence; not an identity decision";
         panel.append(label);
         const list=document.createElement("ul");
-        for(const [folder,score] of Object.entries(conflict.scores).sort((a,b)=>b[1]-a[1])){
+        for(const [folder,score] of conflictRows(conflict)){
           const line=document.createElement("li");
           line.append(personReviewLink(folder,folder));
           line.append(document.createTextNode(" · "+Number(score).toFixed(3)+
@@ -858,6 +858,14 @@ function groupCards(items) {
     appendPhotoGroups(section,photos);nodes.push(section);
   }
   return nodes;
+}
+function conflictRows(conflict) {
+  const rows=Object.entries(conflict.scores)
+    .sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:a[0]>b[0]?1:0));
+  const shown=rows.slice(0,5);
+  const home=rows.find(([folder])=>folder===conflict.homeFolder);
+  if(home&&!shown.includes(home))shown.push(home);
+  return shown;
 }
 function matchesQuery(record, query) {
   if(!query)return true;

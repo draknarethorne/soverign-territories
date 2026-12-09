@@ -790,6 +790,8 @@ _PHASE_DETAILS = {
         "Measure selected sources and freeze identity cores.", ("coreCount",)),
     "fresh-source-measurement": (
         "Measure initial classified sources and establish their centering population.", ()),
+    "trusted-source-assessment-references": (
+        "Build trusted named-folder references once and assess each supplied photo once.", ()),
     "fresh-source-release-selection": (
         "Verify measurement provenance, assess initial Gallery own-core release (including the "
         "Sisters/Angels cast seed) and retire selected membership.",
@@ -800,6 +802,10 @@ _PHASE_DETAILS = {
         "Freeze remaining cores and prepare candidates after source retirement.", ("coreCount",)),
     "bounded-two-round-admission": (
         "Route candidates through bounded admission.",
+        ("candidateCount", "assignedCount", "heldCount",
+         "freshCastSeedReturnedCount", "freshCastWorkflowReplacementCount")),
+    "single-pass-admission": (
+        "Score and place every candidate once against the frozen reference snapshot.",
         ("candidateCount", "assignedCount", "heldCount",
          "freshCastSeedReturnedCount", "freshCastWorkflowReplacementCount")),
     "single-candidate-plan": (

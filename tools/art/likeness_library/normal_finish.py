@@ -188,6 +188,15 @@ def family_and_final(api, root, stage_root, projected_space, catalog, policy, mo
     }
 
 
+def conflict_rows(conflict, limit=5):
+    """Top scores for display, plus the supplied identity when it ranks lower."""
+    rows = sorted(conflict["scores"].items(), key=lambda item: (-item[1], item[0]))
+    shown = rows[:limit]
+    home = conflict.get("homeFolder")
+    shown.extend(row for row in rows[limit:] if row[0] == home)
+    return shown
+
+
 def viewers(api, root, cfg, space, cache, moves, policy_path=None, *, profile="lean",
             publication_evidence=None):
     from tools.art import people_gallery
@@ -250,9 +259,10 @@ def viewers(api, root, cfg, space, cache, moves, policy_path=None, *, profile="l
         conflict = membership.get("assignmentEvidence", {}).get("trustedCoreConflict")
         conflict_text = ""
         if conflict:
-            scores = sorted(conflict["scores"].items(), key=lambda item: (-item[1], item[0]))
+            home = conflict.get("homeFolder")
             conflict_text = "<br><strong>Protected core conflict</strong> (saved intake evidence): " + html.escape(
-                "; ".join(f"{folder} {score:.3f}" for folder, score in scores)
+                "; ".join(f"{folder} {score:.3f}" + (" (supplied)" if folder == home else "")
+                          for folder, score in conflict_rows(conflict))
             )
         gallery.append(
             '<figure style="display:inline-block;vertical-align:top;width:260px">'

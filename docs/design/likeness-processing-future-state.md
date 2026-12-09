@@ -98,7 +98,8 @@ Reassessment may still be needed for these. Since Dec 7 (C2) the
 [post-settle reassessment](likeness-processing.md#areas-of-concern) is
 removed: every trusted photo keeps its first-pass row as the score of
 record, and a folder that settlement leaves without a core is a warning,
-not a publication block. Settlement itself can still move untrusted photos.
+not a publication block. Since Dec 8 settlement is a nonmoving audit; it no
+longer moves untrusted photos.
 The behavior targets below describe loose arrivals in outline only; how
 untrusted photos are matched, re-scored and reassigned will be decided
 when that work starts.
@@ -140,7 +141,7 @@ removing anything, inventory its callers, receipt readers and tests.
 | --- | --- |
 | Iterative withdraw-and-reassess of trusted folders and the joint restoration loop | **Removed Dec 7 (C1).** Replaced with one leave-one-out assessment per trusted photo. On the Duvals input, admission fell from 976 s to 17 s ([run](../analysis/likeness-runs/2026-12-07-mw-duvals-timers.md)). |
 | Deep joint regrouping diagnostic | Was the long-running stage that stopped the Dec 2 expanded preview. **Selected Dec 7 for retirement to git history (C3):** it ran only when the trusted assessment blocked, which protection and C1 now prevent on the measured inputs. A blocked run stops and lists its blockers. |
-| Movement-capable settlement | The selected target is a nonmoving audit; today settlement can still move strict non-core red/purple photos. |
+| Movement-capable settlement | **Retired Dec 8 (L1)**: rebase settlement is a nonmoving audit that flags red/orange members with their best rival; fixture-tested, not yet installed-verified. |
 | Second, post-settle trusted reassessment | **Removed Dec 7 (C2)**, with the settled-core recovery re-plan, cast recovery recheck and red check. Settlement already exempts trusted photos, so the first-pass score is the one score of record for trusted photos. Lost cores after settlement are now a warning. |
 | Category re-plan loop | Redoes measurement, trusted assessment and admission (up to 8 passes) only to relabel a category that depends on photo count. Relabel once instead. |
 | Family surname naming and appearance groups | **Selected for retirement Dec 7**, including their GUI viewers, as experimental features. Names must not decide identity. Preserve recorded names and history. Rival scores and protected-photo conflicts must stay visible: move that evidence off the appearance membership record onto the photo record first. |
@@ -154,8 +155,9 @@ removing anything, inventory its callers, receipt readers and tests.
 | Colors and gates | One category-aware color result is the score gate for display and decisions. Today display bands and category routing gates are separate, overlapping thresholds. |
 | Automatic protection | Durable, consistent across galleries: initially trusted green/yellow/orange photos are protected, red is not, and photos landing in a Gallery follow one stated rule (to decide). Today automatic protection runs only in clean-rebase core mode. |
 | Trusted purple | A reliably scored, unprotected, non-core trusted photo below 0.05 is released to matching without needing a rival. Today release requires a proven non-cast rival. |
+| Core snapshots and final scores | **Selected Dec 8:** implement the lifecycle in the [canonical contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership). Build one reference snapshot up front from the operation's selected inputs; score/place once. After moves, refresh scores once for every member of only the identities whose membership changed. Do not loop back to placement; the final audit may flag newly red photos but does not move them. Candidate-level issues are warnings when a safe per-photo disposition exists; transaction-integrity failures still stop publication. Daily intake and rebase share this engine and lifecycle. |
 | Apply | Reuse the reviewed preview plan instead of recomputing measurement and admission, while keeping its bindings. |
-| Observability | Phase log covers all wall time, including preparation, worker count, final reassessment, publication and receipt writing; console lines carry timestamps; long loops report totals. Partly done Dec 7: admission sub-step timers with timestamped lines, and earlier category-pass timings kept in the receipt. |
+| Observability | Phase log covers all wall time, including preparation, worker count, reference build, first-pass scoring/placement, moved-item counts, the one affected-identity post-move refresh, final audit, publication and receipt writing; console lines carry timestamps; long loops report totals. Partly done Dec 7: admission sub-step timers with timestamped lines, and earlier category-pass timings kept in the receipt. L4 must verify complete phase coverage and comparable daily/rebase timings. |
 | Content sealing | Avoid reading the same ~1.8 GB of viewer inputs several times per run. |
 
 ### Add

@@ -17,7 +17,7 @@ from tools.art import originals
 from tools.art.likeness_library import (
     cast_workflow, empty_retirement, face_quality, maintenance, metadata, named_intake, normal_finish, normal_import,
     normal_products, normal_transaction, normal_recap, reconciliation, rejections, normal_admission,
-    seeded_folders,
+    seeded_folders, source_cleanup,
     verification_reads,
 )
 from tools.art.likeness_library.policy import effective_settings, load_policy, settle_settings
@@ -2493,34 +2493,18 @@ def _explicit_review_placements(catalog, *, action_types=("sent-to-review", "mat
     }
 
 
-def _pre_settle_bindings(plan):
-    """The fresh selection bound by a preview, without the members its settle passes released."""
-    settled = {row["photoId"] for row in plan.get("settleReleasedBindings") or []}
-    selected = [row for row in plan.get("releasedPhotoBindings") or [] if row["photoId"] not in settled]
-    return selected or None
-
-
-def _settle_plan(api, report, *, rows, candidates, raw_photos, release_ids, folders, cores, catalog,
-                 rejection_catalog, settings, policy, names_taken, locked, max_passes, fresh_assessment,
-                 candidate_quality=None, locked_ids=(), workflow_ids=(), protected_folders=(),
+def _settle_plan(report, *, rows, candidates, raw_photos, release_ids, folders, cores, catalog,
+                 rejection_catalog, settings, policy, locked, max_passes, fresh_assessment,
                  named_folders=()):
-    """Run bounded settle passes over the planned decisions.
+    """Run the nonmoving settle audit over the planned decisions.
 
-    Returns settle evidence, bindings, candidates and final reference cores. Every measured
-    planned photo becomes a settle entry. Photos this run placed are
-    releasable unless their candidate evidence carries a protection, explicit
-    Review placement or stale rejection (the bound release cohort's source
-    protections were already overridden). Original named-Gallery members
-    planned at their source location are releasable only in the Sandbox
-    fresh source release, whose user-authorized release already covers every
-    bindable named-Gallery member: a released original that leaves its
-    source becomes an additional release binding (source path and SHA-256)
-    so membership/anchor retirement and the release permission override
-    cover it. Cast top-N seeds stay exempt. In any other rebase originals are
-    scored and reported, never released.
+    Returns settle evidence, timings, the post-placement reference cores and
+    references, and member folders without a qualifying core. Every measured
+    planned photo becomes an audit entry; exemption reasons (protection,
+    explicit Review placement, stale rejection, cast seed, retained original)
+    explain why a flagged photo is a core or protected member. No decision moves.
     """
     candidate_by_id = {row["photoId"]: row for row in candidates}
-    rows_by_id = {row["photoId"]: row for row in rows}
     assessed = {row["photoId"]: row for row in (fresh_assessment or {}).get("assessment", [])}
     seeds = {
         photo_id: owner
@@ -2582,7 +2566,6 @@ def _settle_plan(api, report, *, rows, candidates, raw_photos, release_ids, fold
             vector = np.asarray(photo.vec, dtype=float)
             vector = nz(vector) if vector.ndim == 1 and np.isfinite(vector).all() and np.linalg.norm(vector) else None
         stay = None
-        rival_release = False
         if original(row):
             if fresh_assessment is None:
                 stay = "existing member outside a release cohort; settle releases only photos this run placed"
@@ -2590,11 +2573,6 @@ def _settle_plan(api, report, *, rows, candidates, raw_photos, release_ids, fold
                 stay = "existing member cannot be bound for release (ambiguous, stale or unbindable source)"
             elif row["owner"] in named_folders and (assessed.get(photo_id) or {}).get("band") != "red":
                 stay = "user-named identity member above red; only truly low scores leave a named identity"
-            # IU17: a low original member of a non-cast identity may still leave for a clearly
-            # better established rival (multi-pass refinement), never to a fragment.
-            rival_release = row["group"] not in ("Sisters", "Angels") and (
-                fresh_assessment is None or fresh_bindable(row)
-            ) and not (candidate or {}).get("protected")
         exempt = None
         if candidate is not None and photo_id not in release_ids and not (
             fresh_assessment is not None and original(row) and stay is None
@@ -2608,7 +2586,6 @@ def _settle_plan(api, report, *, rows, candidates, raw_photos, release_ids, fold
             )
         if row.get("trustedSource"):
             exempt = "user-confirmed trusted source retained for this run"
-            rival_release = False
         state = (
             {key: candidate[key] for key in ("rejectedPersonIds", "rejectionMetadataStale") if key in candidate}
             if candidate is not None else rejections.photo_state(rejection_catalog, photo)
@@ -2624,68 +2601,13 @@ def _settle_plan(api, report, *, rows, candidates, raw_photos, release_ids, fold
             ),
             "scorable": bool(candidate.get("qualityEligible")) if candidate is not None else single,
             "exemptReason": exempt, "stayExemptReason": stay,
-            "rivalRelease": rival_release and row["owner"] not in protected_folders,
-            "castReleaseDetached": bool(
-                (assessed.get(photo_id) or {}).get("castCoreMinimum") is not None
-                and not row.get("trustedSource")
-            ),
             "seedOf": seeds.get(photo_id), "candidateState": state, "candidate": candidate,
         })
-    settle_candidates = {}
-
-    def candidate_for(entry):
-        """Candidate evidence for an original fresh member that has no planned decision yet."""
-        row = rows_by_id[entry["photoId"]]
-        photo = raw_photos[row["source"]]
-        record = catalog.get("photos", {}).get(row["photoId"], {})
-        candidate = {
-            "photoId": row["photoId"], "sourceFolder": row["owner"], "sourceBucket": "Pool",
-            "side": "Prospects", "vector": photo.vec, "sha256": row["sourceHash"],
-            "protected": bool(row["photoId"] in locked_ids or record.get("protected")),
-            "workflowSelected": row["photoId"] in workflow_ids,
-            "identityProtected": row["owner"] in protected_folders,
-            "explicitReviewPlacement": False, "priorExplicitReviewPlacement": False,
-            "rebaseCandidate": True, "regroupReview": True, "detachedOutlier": False,
-            **(face_quality.candidate_fields(candidate_quality(photo, row["source"]))
-               if candidate_quality is not None else {"qualityEligible": True}),
-            **rejections.photo_state(rejection_catalog, photo),
-            **({"releaseStandardName": row["standardName"]} if row.get("standardName") else {}),
-        }
-        settle_candidates[row["photoId"]] = candidate
-        return candidate
-
     unkeyed = [row for row in report["held"] if not row.get("photoId")]
     decisions = {row["photoId"]: row for row in report["assignments"] + report["held"] if row.get("photoId")}
-    before = {
-        entry["photoId"]: normal_admission.settle_location(entry, decisions.get(entry["photoId"]))
-        for entry in entries
-    }
     evidence, timings = normal_admission.settle_passes(
-        api, entries, decisions, report["clusters"], identity_meta, settings, policy, names_taken,
-        locked=locked, max_passes=max_passes, candidate_for=candidate_for,
+        entries, decisions, report["clusters"], identity_meta, policy, locked=locked, max_passes=max_passes,
     )
-    bindings = []
-    for entry in entries:
-        row = rows_by_id[entry["photoId"]]
-        after = normal_admission.settle_location(entry, decisions.get(entry["photoId"]))
-        if not original(row) or before[entry["photoId"]] != entry["sourceLocation"] or after == before[entry["photoId"]]:
-            continue
-        membership = catalog.get("photos", {}).get(entry["photoId"], {}).get("membership") or {}
-        if membership.get("assignmentEvidence", {}).get("trustedSourceVote"):
-            raise ValueError(
-                f'{entry["photoId"]}: settle would withdraw a previously trusted core voter '
-                "before independent continuity and rival review"
-            )
-        # An original member that settle moved off its source location.
-        if fresh_assessment is None or entry["stayExemptReason"]:
-            if entry.get("rivalRelease") and (decisions.get(entry["photoId"]) or {}).get("settle"):
-                # IU17: an unprotected original left for a clearly better established rival.
-                if fresh_assessment is not None:
-                    bindings.append({"photoId": row["photoId"], "currentPath": row["source"],
-                                     "sha256": row["sourceHash"]})
-                continue
-            raise ValueError(f'{entry["photoId"]}: settle cannot release an original member outside a fresh release')
-        bindings.append({"photoId": row["photoId"], "currentPath": row["source"], "sha256": row["sourceHash"]})
     report["assignments"] = sorted(
         (row for row in decisions.values() if row.get("destination")), key=lambda row: row["photoId"],
     )
@@ -2696,8 +2618,7 @@ def _settle_plan(api, report, *, rows, candidates, raw_photos, release_ids, fold
     final_members = normal_admission._settle_members(entries, decisions)
     final_voters = normal_admission._settle_voters(final_members, decisions, identity_meta=identity_meta)
     final_cores, final_references = normal_admission._settle_cores(final_voters, identity_meta)
-    return (evidence, timings, sorted(bindings, key=lambda row: row["photoId"]), settle_candidates,
-            final_cores, final_references, sorted(set(final_members) - set(final_cores)))
+    return evidence, timings, final_cores, final_references, sorted(set(final_members) - set(final_cores))
 
 def _plan_once(
     root, profile, run_id, *, api, cache_path=None, policy_path=None,
@@ -3165,7 +3086,9 @@ def _plan_once(
         contested_sources = set()
         approved_review, assessment_candidates, approved_ids = [], [], set()
         review_cores, review_rows = {}, {}
+        trusted_assessment_seconds = None
         if trusted_named_intake:
+            assessment_started = time.perf_counter()
             initial_references = [
                 raw_photos[row["source"]] for row in active + trusted_nonvoting
                 if row["group"] in IDENTITY_ROOTS and row["bucket"] == "gallery"
@@ -3257,13 +3180,14 @@ def _plan_once(
                 }
             if reuse_plan is not None and reuse_plan.get("trustedSourceAssessment") != trusted_assessment:
                 raise ValueError("trusted source assessment differs from preview")
+            trusted_assessment_seconds = time.perf_counter() - assessment_started
         fresh_assessment = None
         fresh_measurement_proof = None
         fresh_selection_seconds = 0.
         fresh_measurement_seconds = None
         if fresh_source_release:
             selection_started = time.perf_counter()
-            fresh_measurement_seconds = selection_started - phase_started
+            fresh_measurement_seconds = selection_started - phase_started - (trusted_assessment_seconds or 0.)
             fresh_measurement_proof = _fresh_measurement_proof(
                 root, measured_rows, raw_data, native_paths, embedder, raw_space.mean,
             )
@@ -3289,7 +3213,7 @@ def _plan_once(
                 raise ValueError("fresh source assessment differs from preview")
             selected = sorted(fresh_assessment["bindings"], key=lambda row: row["photoId"])
             released_bindings = selected or None
-            if reuse_plan is not None and _pre_settle_bindings(reuse_plan) != released_bindings:
+            if reuse_plan is not None and (reuse_plan.get("releasedPhotoBindings") or None) != released_bindings:
                 raise ValueError("fresh source release bindings differ from preview")
             if released_bindings is not None:
                 release_roles = _released_candidate_roles(released_bindings, active, held, archived_rows)
@@ -3470,7 +3394,8 @@ def _plan_once(
             })
         measurement_seconds = time.perf_counter() - phase_started - fresh_selection_seconds
         fresh_core_seconds = (
-            measurement_seconds - fresh_measurement_seconds if fresh_source_release else None
+            measurement_seconds - fresh_measurement_seconds - (trusted_assessment_seconds or 0.)
+            if fresh_source_release else None
         )
         phase_started = time.perf_counter()
         admission_clock = StepClock("Admission")
@@ -3608,6 +3533,7 @@ def _plan_once(
                 reference_rows,
                 settings, policy, all_names, locked=lock_cast_admission,
                 named_folders=named & set(cores),
+                single_pass=trusted_named_intake,
                 **({"released_bindings": [
                     binding for binding in released_bindings
                     if release_roles[binding["photoId"]] == "candidate"
@@ -3619,8 +3545,11 @@ def _plan_once(
                 report["initialTrustedCoreContinuity"] = initial_continuity
                 if approved_review:
                     report["approvedTrustedReviewChoices"] = approved_review
-                report["trustedSourceAssessmentPublicationBlocked"] = (
-                    assessment_blocked or any(row["status"] != "supported" for row in trusted_assessment)
+                # Holds and rival proposals are safe per-photo outcomes reported by the audit;
+                # only identity, core and protection failures block publication.
+                report["trustedSourceAssessmentPublicationBlocked"] = assessment_blocked
+                report["trustedSourceAssessmentWarnings"] = sorted(
+                    row["photoId"] for row in trusted_assessment if row["status"] != "supported"
                 )
             if trusted_recovery is not None:
                 report["trustedRecovery"] = trusted_recovery
@@ -3630,8 +3559,8 @@ def _plan_once(
             )
         admission_clock.start("non-voting duplicates and held reconsideration")
         if released_nonvoting:
-            snapshot = report.get("referenceSnapshots", {}).get("2")
-            if not snapshot or not isinstance(snapshot.get("photoIds"), dict):
+            snapshot = normal_admission.final_reference_round(report)[0]
+            if not isinstance(snapshot.get("photoIds"), dict):
                 raise ValueError("released non-voting scoring lacks the final voting reference snapshot")
             candidate_by_id = {row["photoId"]: row for row in candidates}
             # A canonical keeper may earn its single vote; each non-voter is
@@ -3845,7 +3774,7 @@ def _plan_once(
             report["reconsideredNonVotingEvidence"] = reconsidered
         admission_clock.start("settle")
         settle_limit = settle_settings(policy)["passes"] if admission_enabled else 0
-        settle_seconds, settle_timings, settle_bindings, settle_candidates = 0., [], [], {}
+        settle_seconds, settle_timings = 0., []
         if settle_limit:
             settle_started = time.perf_counter()
             settle_rows = [
@@ -3855,9 +3784,9 @@ def _plan_once(
                 and row["source"] not in contested_sources
             ] + [row for row in nonvoting if row["photoId"] not in recovery_ids
                  and row["source"] not in contested_sources]
-            (settle_evidence, settle_timings, settle_bindings, settle_candidates,
+            (settle_evidence, settle_timings,
              settled_cores, settled_references, unqualified_settled_folders) = _settle_plan(
-                api, report, rows=settle_rows,
+                report, rows=settle_rows,
                 candidates=scoring_candidates + [
                     {**row, "protected": False, "workflowSelected": False, "identityProtected": False}
                     if row["photoId"] in release_ids else row
@@ -3865,55 +3794,14 @@ def _plan_once(
                 ],
                 raw_photos=raw_photos, release_ids=release_ids, folders=folders,
                 cores=all_cores, catalog=decision_catalog, rejection_catalog=catalog,
-                settings=settings, policy=policy, names_taken=all_names,
+                settings=settings, policy=policy,
                 locked=lock_cast_admission, max_passes=settle_limit,
                 fresh_assessment=fresh_assessment if fresh_source_release else None,
-                candidate_quality=candidate_quality, locked_ids=locked_ids, workflow_ids=workflow_ids,
-                protected_folders=protected_folders, named_folders=named,
+                named_folders=named,
             )
             report["settle"] = settle_evidence
-            if settle_bindings:
-                # Fresh release only: originals released by settle join the bound release cohort,
-                # so membership/anchor retirement and the release permission override cover them.
-                settle_roles = _released_candidate_roles(settle_bindings, active, held, archived_rows)
-                release_roles.update(settle_roles)
-                release_ids.update(settle_roles)
-                settled_ids = set(settle_roles)
-                for row in settle_rows:
-                    if row["photoId"] in settled_ids:
-                        row["rebaseRole"] = "settle-released-member"
-                audit_only = [row for row in audit_only if row["photoId"] not in settled_ids]
-                standard_names = {
-                    row["photoId"]: row["standardName"] for row in rows
-                    if row.get("photoId") in settled_ids and row.get("standardName")
-                }
-                settle_retirement = normal_admission.retire_released_catalog(
-                    decision_catalog, settle_bindings, standard_names,
-                )
-                decision_catalog = settle_retirement["catalog"]
-                retirement = {
-                    "catalog": decision_catalog,
-                    "retiredAnchors": (retirement or {}).get("retiredAnchors", [])
-                    + settle_retirement["retiredAnchors"],
-                    "retiredGroups": (retirement or {}).get("retiredGroups", [])
-                    + settle_retirement["retiredGroups"],
-                }
-                released_bindings = sorted(
-                    (released_bindings or []) + settle_bindings, key=lambda row: row["photoId"],
-                )
-            # A settled non-voter that was held in place may now have a placement to publish.
-            placed = {
-                row["photoId"] for row in report["assignments"] + report["held"]
-                if (row.get("destination") or row.get("reviewDestination")) and not row.get("preserveStaged")
-            }
-            for row in settle_rows:
-                if row["photoId"] in placed and row["source"] not in candidate_sources:
-                    candidate_sources[row["source"]] = row
-                    planned_measurements[row["source"]] = raw_data[row["source"]]
-                    move_photos.append(raw_photos[row["source"]])
-            report["settleReleasedBindings"] = settle_bindings
             report["settleFingerprint"] = _preparation_fingerprint({
-                "settle": settle_evidence, "settleReleasedBindings": settle_bindings,
+                "settle": settle_evidence,
                 "assignments": report["assignments"], "held": report["held"], "clusters": report["clusters"],
             })
             if reuse_plan is not None and reuse_plan.get("settleFingerprint") != report["settleFingerprint"]:
@@ -3923,9 +3811,7 @@ def _plan_once(
             raise ValueError("settle pass decisions differ from preview")
         admission_clock.start("post-settle core check")
         if trusted_named_intake and not assessment_blocked and settle_limit:
-            # Trusted decisions are final from the first pass; settlement only affects untrusted photos.
-            # Holds and rival moves are publishable placements here, as the post-settle pass allowed.
-            report["trustedSourceAssessmentPublicationBlocked"] = False
+            # Trusted decisions are final from the first pass; the audit only reports untrusted photos.
             for decision in approved_review:
                 if any(
                     ref["photoId"] == decision["photoId"]
@@ -3979,12 +3865,13 @@ def _plan_once(
         if trusted_named_intake:
             unformed_ids = {row["photoId"] for row in active if row.get("unformedNamedSource")}
             unformed_candidates = [row for row in candidates if row["photoId"] in unformed_ids]
-            unformed_blockers = named_intake.unresolved_unformed_sources(
+            unformed_blockers, unformed_warnings = named_intake.classify_unformed_sources(
                 unformed_candidates, report["assignments"] + report["held"],
             )
             if {row["photoId"] for row in unformed_candidates} != unformed_ids:
                 raise ValueError("unformed trusted named sources lack a complete candidate inventory")
             report["unformedNamedSourceBlockers"] = unformed_blockers
+            report["unformedNamedSourceWarnings"] = unformed_warnings
             if unformed_blockers:
                 report["trustedSourceAssessmentPublicationBlocked"] = True
             if reuse_plan is not None and reuse_plan.get("unformedNamedSourceBlockers", []) != unformed_blockers:
@@ -3992,7 +3879,6 @@ def _plan_once(
         if released_bindings is not None:
             decisions = report["assignments"] + report["held"]
             measured_candidates = {row["photoId"]: row for row in candidates}
-            measured_candidates.update(settle_candidates)
             measured_candidates.update({row["photoId"]: row for row in (
                 nonvoting_candidates if nonvoting else []
             )})
@@ -4029,7 +3915,7 @@ def _plan_once(
                     )
                     matches[0].setdefault(
                         "referenceVersion",
-                        report.get("referenceSnapshots", {}).get("2", {}).get("referenceVersion"),
+                        normal_admission.final_reference_round(report)[0].get("referenceVersion"),
                     )
                     matches[0]["normalAdmission"] = True
                 if len(matches) != 1 or matches[0].get("preserveStaged"):
@@ -4242,7 +4128,9 @@ def _plan_once(
                      "timingScope": "current reuse verification" if (reuse_plan is not None or reuse_preparation is not None)
                      else "current preparation and verification"} if prepared else {})},
                 {"phase": "source-bound-measurement-and-frozen-cores", "status": "complete", "durationSeconds": measurement_seconds},
-                {"phase": "bounded-two-round-admission" if admission_enabled else "single-candidate-plan", "status": "complete", "durationSeconds": admission_seconds,
+                {"phase": "single-pass-admission" if report.get("singlePass") else
+                 "bounded-two-round-admission" if admission_enabled else "single-candidate-plan",
+                 "status": "complete", "durationSeconds": admission_seconds,
                  "steps": admission_clock.steps},
                 {"phase": "bound-admission-and-retained-member-check" if admission_enabled else "single-frozen-low-member-audit", "status": "complete"},
                 {"phase": "final-rival-family-viewer-publication", "status": "apply-only"},
@@ -4252,6 +4140,9 @@ def _plan_once(
             report["phaseLog"][3:4] = [
                 {"phase": "fresh-source-measurement", "status": "complete",
                  "durationSeconds": fresh_measurement_seconds},
+                *([{"phase": "trusted-source-assessment-references", "status": "complete",
+                    "durationSeconds": trusted_assessment_seconds}]
+                  if trusted_assessment_seconds is not None else []),
                 {"phase": "fresh-source-release-selection", "status": "complete",
                  "durationSeconds": fresh_selection_seconds},
                 {"phase": "fresh-post-release-frozen-cores", "status": "complete",
@@ -4261,7 +4152,7 @@ def _plan_once(
             settle = report["settle"]
             position = next(
                 index for index, row in enumerate(report["phaseLog"])
-                if row["phase"] == "bounded-two-round-admission"
+                if row["phase"] in ("bounded-two-round-admission", "single-pass-admission")
             ) + 1
             report["phaseLog"][position:position] = [
                 {"phase": f"settle-pass-{item['pass']}", "status": "complete", "durationSeconds": seconds,
@@ -4765,7 +4656,8 @@ def _plan_once(
                 if report.get("finalNamedFormationBlockers") else "initial source or protection assessment"
             )
             raise ValueError(
-                "trusted source assessment has holds or rival proposals requiring resolution; "
+                "trusted source assessment has identity, core, protection or formation failures "
+                "requiring resolution; "
                 f"publication is blocked: {detail}"
             )
         permission_moves = [
@@ -5478,6 +5370,12 @@ def main(argv=None):
                 timing_steps=transaction_steps,
             )
             publication_steps.extend(transaction_steps)
+            cleanup_started = time.perf_counter()
+            source_cleanup_result = source_cleanup.remove_empty(root, move_sources)
+            publication_steps.append({
+                "step": "empty named source folder removal",
+                "durationSeconds": time.perf_counter() - cleanup_started,
+            })
             if report.get("phaseLog"):
                 report["phaseLog"][-1].update(
                     status="complete", durationSeconds=time.perf_counter() - publication_started,
@@ -5506,6 +5404,8 @@ def main(argv=None):
                 "publication": True,
                 "publishedNative": published,
                 "retiredIdentityFolders": report["emptiedIdentityRetirement"]["folders"],
+                "removedEmptySourceFolders": source_cleanup_result["removed"],
+                "sourceCleanupWarnings": source_cleanup_result["warnings"],
                 "viewerPaths": report["viewerPaths"],
                 "preparationReport": str(prepared[0] / "index.html") if prepared else None,
                 "recovery": (
@@ -5519,7 +5419,10 @@ def main(argv=None):
             normal_recap.publish(receipt_path, apply=True)
             print(f"normal rebase applied: {len(moves)} move(s), {len(report.get('duplicateArchives', {}))} "
                   f"duplicate archive(s), {len(report.get('junkDispositions', {}))} junk disposition(s), "
-                  f"{len(rows)} source row(s), {len(receipt['retiredIdentityFolders'])} emptied identity folder(s) retired")
+                  f"{len(rows)} source row(s), {len(receipt['retiredIdentityFolders'])} emptied identity folder(s) retired, "
+                  f"{len(receipt['removedEmptySourceFolders'])} empty named source folder(s) removed")
+            for warning in receipt["sourceCleanupWarnings"]:
+                print(f"  source cleanup warning: {warning}")
             print(f"receipt: {receipt_path}")
             return 0
         if receipt_path.exists():

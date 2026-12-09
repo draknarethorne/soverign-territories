@@ -29,6 +29,30 @@ def _tree(folder):
             for path in folder.rglob("*") if path.is_file()}
 
 
+class EmptyNamedSourceCleanupTests(unittest.TestCase):
+    """Only empty trusted ``Various/<Name>`` folders are removed after publication."""
+
+    def test_removes_only_empty_named_folders(self):
+        from tools.art.likeness_library import source_cleanup
+        temporary = tempfile.TemporaryDirectory(dir=ROOT / "tmp", prefix="source-cleanup-")
+        self.addCleanup(temporary.cleanup)
+        root = pathlib.Path(temporary.name).resolve()
+        for folder in ("Various/Empty/gallery", "Various/Empty/review", "Various/gallery",
+                       "Various/Note/gallery", "Various/Busy/gallery"):
+            (root / folder).mkdir(parents=True)
+        _write(root, "Various/Note/notes.txt", b"keep")
+        _write(root, "Various/Busy/gallery/busy_image_1.jpg", b"keep")
+        sources = ["Various/Empty/gallery/a.jpg", "Various/Note/gallery/b.jpg",
+                   "Various/Busy/gallery/c.jpg", "Various/gallery/d.jpg", "Models/Alpha/gallery/e.jpg"]
+        result = source_cleanup.remove_empty(root, sources)
+        self.assertEqual(result, {"removed": [
+            "Various/Empty/gallery", "Various/Empty/review", "Various/Empty", "Various/Note/gallery",
+        ], "warnings": []})
+        self.assertEqual(_tree(root / "Various"), {
+            "Note/notes.txt": b"keep", "Busy/gallery/busy_image_1.jpg": b"keep",
+        })
+        self.assertTrue((root / "Various/gallery").is_dir())
+
 class PlanEmptiedTests(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory(dir=ROOT / "tmp", prefix="plan-emptied-")

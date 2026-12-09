@@ -71,8 +71,8 @@ Do not reintroduce these retired or replaced concepts:
 | Experiments package: shadow, trial, reformation, realignment, packets, clean-rebase `--regroup`/`--directed` | Removed Dec 7 (C17) |
 | Family surnames, automatic look-alike association, appearance groups | Selected for retirement Dec 7 (C8, L2); still in code, do not extend |
 | Category re-plan loop | To become one relabel in L2 (C4); do not extend |
-| Old whole-library clean-rebase engine, cast-only seeding, reset from a source snapshot, `rebase-flow`/`lean-continue` recipes | Retire in L5 (C16); not used for new work |
-| Automatic settlement moves as the target | Replaced Dec 2 by a nonmoving audit; settlement code stays only until the untrusted-photo plan |
+| Old whole-library clean-rebase engine, cast-only seeding, reset from a source snapshot, `rebase-flow`/`lean-continue` recipes | Retire in L2 (C16); not used for new work |
+| Automatic settlement moves as the target | Replaced Dec 2 by a nonmoving audit; movement code removed Dec 8 (L1). Git history keeps it for any separately chosen future maintenance tool |
 | Daily intake re-processing existing members' outliers | Replaced Dec 2: daily intake does not sweep existing members |
 | Scoped red/orange release overrides, Nov 21 cleanup runs | Historical evidence only |
 | Migrating or renaming Production's character-named photos | Dropped Dec 8: Production is reference only and will be rebuilt |
@@ -83,11 +83,11 @@ These likeness milestones L1-L5 make up spine milestone M1.
 
 | Milestone | Scope | Owners | Exit |
 | --- | --- | --- | --- |
-| **L1 Trusted rebase correct** | C6 durable protection (needs the user's decision); C7 remainder: one reference set for scoring and placement, and whether a trusted hold or rival should still block publication; trusted photos from a folder too small to form an identity (Katia: one landed in another identity's Gallery); empty `Various\<Name>` folders left after placement | IU16, IU19, IU12, IU14 | Fresh Most Wanted Universe from `B:\Sovereign Territories Intake\Most Wanted 2026-12-08`: protection survives in the catalogue, no trusted photo enters another identity's Gallery without a recorded rule, no empty leftovers, checks pass |
-| **L2 Clean-out** | C4 category re-plan loop to one relabel; C8 family surnames, appearance groups and their viewers (move rival and conflict evidence onto the photo record first) and automatic group merging; C18 keep `lean` only; C19 routine defaults and the release options moved out; C20 unused policy keys; leftovers from C17; reconcile the [processing contract](../art/likeness-processing-contract.md) to current rules, marking retired sections | RA2j, RA2o | Same L1 inputs give the same placements with a shorter command and less code; the run report compares them |
+| **L1 Trusted rebase correct** | C6 durable protection (fixture-tested; installed acceptance remains); C7 per the [contract](../art/likeness-processing-contract.md): references once, score/place once, no movement-capable settlement, one affected-identity refresh, nonmoving audit; candidate issues warn when a safe per-photo outcome exists (rejection/cast/core/protection and transaction-integrity safeguards remain); unformed-folder photos join another Gallery only by recorded ordinary admission (Katia); remove only affected empty `Various\<Name>` folders after publication; conflict notices show the top five scores plus a lower-ranked supplied identity | IU16, IU19, IU12, IU14 | Fresh Most Wanted Universe from `B:\Sovereign Territories Intake\Most Wanted 2026-12-08`: protection survives in the catalogue, every cross-identity Gallery placement has a recorded rule, candidate issues appear in the final audit without blocking safe publication, no empty leftovers, checks pass |
+| **L2 Clean-out** | C16 retire the old whole-library engine and everything that depends only on it, so it cannot conflict with the current process; C4 category re-plan loop to one relabel; C8 family surnames, appearance groups and their viewers (move rival and conflict evidence onto the photo record first) and automatic group merging; C18 keep `lean` only; C19 routine defaults and the release options moved out; C20 unused policy keys; leftovers from C17; reconcile the [processing contract](../art/likeness-processing-contract.md) to current rules, marking retired sections | RA2j, RA2o | Same L1 inputs give the same placements with a shorter command and less code; the run report compares them |
 | **L3 Cast** | [Cast slices 1-3](../design/likeness-cast-and-rebuild.md): read `x_`/`z_` markers and stop on duplicates, place `Angels\|Sisters\<Character>` and record the character, person-prefixed photo names; C14 Universes test cast | IU22 | From-scratch Universe of Most Wanted, Angels and Sisters with correct cast folders and names; full-size timing recorded |
-| **L4 Daily intake** | C13 trace daily intake and converge on one shared scoring engine; the Angels equivalence test in the [future state](../design/likeness-processing-future-state.md#order-of-work-trusted-named-folders-first) | IU19, IU12 | Daily intake into the finished L3-style library equals the single-rebase result |
-| **L5 Rebuild root** | Confirm the target root and categories; allow a from-scratch run at an empty new root behind a guard, or promote a Universe; C16 retire the old whole-library engine; C10 duplicated apply work if timing needs it | IU23, RA2j, T29, T30 | The user decides rebuild in place or promote, with measured time |
+| **L4 Daily intake** | C13 trace daily intake and converge on one shared engine, up-front reference build and affected-identity final refresh; the Angels equivalence test in the [future state](../design/likeness-processing-future-state.md#order-of-work-trusted-named-folders-first) | IU19, IU12 | Daily intake into the finished L3-style library equals the single-rebase result; report full wall time, worker count, timestamped phase durations and long-loop totals for preparation, reference build, scoring/placement, moves, affected refresh, final audit, publication and receipts; no iterative placement loop or whole-library rescore |
+| **L5 Rebuild root** | Confirm the target root and categories; allow a from-scratch run at an empty new root behind a guard, or promote a Universe; C10 duplicated apply work if timing needs it | IU23, RA2j, T29, T30 | The user decides rebuild in place or promote, with measured time |
 
 After L5, or when the user chooses: the untrusted-photo flow
 (`Various/gallery` arrivals and unprotected photos, settlement, nonmoving
@@ -101,10 +101,10 @@ Beacon.
 | --- | --- |
 | C1, C2, C3, C5, C17 | Done (Dec 7); C17 leftovers in L2 |
 | C6, C7 | L1 |
-| C4, C8, C18, C19, C20 | L2 |
+| C4, C8, C16, C18, C19, C20 | L2 |
 | C14 | L3 |
 | C13 | L4 |
-| C10, C16 | L5 |
+| C10 | L5 |
 | C9 | Untrusted-photo plan, with IU10 |
 | C11 | Ongoing: add timers when a slice touches a phase |
 | C12 | Split into C16-C20 |
@@ -129,11 +129,20 @@ step-back and then assigned, dropped or kept here.
 | Raised | Item | Note |
 | --- | --- | --- |
 | Dec 8 | Skip generating many head/chest versions for low-scoring photos | Review photos are already full-only (Dec 8 layout A); Gallery photos still get all three |
-| Dec 8 | Evidence storage about 8.5 GB per Universe run | Matters for promotion and disk space |
+| Dec 8 | Evidence storage about 8.5 GB per Universe run | Matters for promotion and disk space. Dec 8 L1 series: MW 4.74 GB (243 photos), Duvals 1.06 (134), Angels 9.30 (742), Sisters 10.98 (1058); `_reports` is 65-70% of each |
+| Dec 8 | Trusted reference build and assessment grows faster than the photo count: 3.3 s (134 photos), 77.5 s (742), 259 s (1058) | From the four Dec 8 L1 runs. Measure before the L3 combined Universe; candidate C11/C15 timing work |
+| Dec 8 | Publication staging is 70-74% of apply publication (Sisters 1278 of 1719 s) | From the four Dec 8 L1 runs; relates to the head/chest-versions row above and to C10 |
+| Dec 8 | The machine default of 4 preparation workers needs 11 GiB; every Dec 8 L1 run used 2 because less memory was free | Per-run exception; the machine configuration was not changed. Decide before L3 full-size timing |
 | Dec 8 | More Prospects and Potentials sources | After L3 |
 | Dec 8 | Auto-protect a photo that lands in a Gallery, or moves to a rival, with a green score | Second rule on the single photo `protected` flag with its own provenance; amends the Dec 2 "a loose arrival does not gain protection by joining" sentence when adopted. Parked during L1 C6 |
-| Dec 8 | Move C16 (remove the old whole-library engine) from L5 into L2 | Reconsider once L1 works |
+| Dec 8 | Move C16 (remove the old whole-library engine) from L5 into L2 | Adopted Dec 8 by user direction: L2 now owns C16 |
 | Dec 8 | When a milestone touches a field or viewer shared with the old engine, switch it to the current meaning then, rather than leaving it for C16 | Process lesson from C6: the old engine's protection meaning lingered in shared readers |
+| Dec 8 | User source curation: Duvals, Angels and Sisters may have cross-identity mix-ups like Most Wanted | User-owned; after Most Wanted is clean. Corrections are made in the source and checked by a fresh Universe run, not by GUI moves or automated settlement. The Most Wanted intake folder changed after `mw-20261208-01`, so that baseline does not describe the current source |
+| Dec 8 | Two tests also failed at clean `17102a608`: `NormalRebaseTests.test_selected_recovery_preview_reads_library_without_publishing` and `FreshRebaseIntegrationTests.test_scored_protected_conflict_is_published_as_bound_gallery_evidence` | Resolved Dec 8 in L1 (C6 fallout). Trusted auto-protection no longer protects a same-content non-voting copy. The second test's repeated move no longer carries first-run protection provenance |
+| Dec 8 | Selected named import (`normal_named_import`) still blocks publication on trusted holds/rivals and staged unformed photos | L1 warning gates changed only the fresh rebase path the acceptance run uses. Decide at the L2 step-back whether selected import is part of C16 retirement or adopts the same warnings |
+| Dec 8 | L1 single-pass admission applies only to trusted fresh rebase; selected import and daily intake still run two rounds, so an unformed pair can reach an identity in selected import while only its individually qualifying photo does in rebase (`test_new_named_pair_routes_individually_to_clear_existing_identity`) | Parity owned by C13/L4; decide with the selected-import question above |
+| Dec 8 | `normal-rebase --apply` without `--cache` resolves the cache outside the domain scope (shared model cache) and stops safely; runs must pass `--cache <Working>\_likeness\general\cache.json` | Run-verified on `mw-20261208-02`. L2 shorter command: default the cache inside Working under the general domain |
+| Dec 8 | The catalogue membership of an unformed-folder photo admitted elsewhere records the rule but not its source folder. (The other half of this row is done: nonmoving-audit rows now say "core reference member; audit flag only" instead of the settlement wording "core member retained regardless of score".) | Seen in [MW L1 single pass](../analysis/likeness-runs/2026-12-08-mw-l1-single-pass.md). Small L1 fix, kept out of the Dec 8 run series for comparability |
 
 ## Step-back log
 
@@ -324,4 +333,109 @@ One question I have is whether we trying to start a brand new tool or whether we
 
 We need to update the plan so it's clear - and what the tool name will be and how we eliminate all the old pieces or move them away if we choose a new tool with the same name.  So I need a better understanding of that detail called out in the design before we start.  That part needs to be crystal clear from a code level aspect.  Not just cursory.
 ```
+<!-- markdownlint-enable MD013 -->
+
+### Dec 8 core-set follow-up: original user words
+
+Source: Harbor conversation, in response to the C7 reference-set question.
+The operation-snapshot direction is selected in the contract and assigned to
+C7/L1 and C13/L4; shared-engine implementation and parity remain open.
+
+<!-- markdownlint-disable MD013 -->
+`````text
+I don't know if I know the delta between then and what the implications are when it comes to ongoing daily intake or other incremental adds of images and how the cores should be working.  Ideally, we would get to a single engine and single set of cores that makes the most send for all scenarios so we don't have things shifting places unexpcetedly or the scores changing incorrectly because we reduced the core along the way.
+`````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 8 clean-start boundary: original user words
+
+Source: Harbor conversation, clarification of the future-state target.
+This keeps Production and retired-run compatibility out of C7/L4 decisions.
+
+<!-- markdownlint-disable MD013 -->
+`````text
+So - we are in the middle of rebuilding the new approach and we will sunset existing runs and production does not matter as we will rebuild the library from scratch - as noted in our plans.  So, I would not compromise the new approach due to existing production.  We've retired and move things out of the way on purpose, so that approach should be consistent in how we're building the new and sunsetting anything that is not going to be part of the future state appraoch.  That should have been clear in the way we're working things out towards future state.
+`````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 8 underformed trusted-folder routing: original user selection
+
+Source: Harbor decision form for the L1 routing question.
+
+<!-- markdownlint-disable MD013 -->
+`````text
+allow_with_recorded_rule
+`````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 8 core refresh and observability: original user words
+
+Source: Harbor conversation, selecting the one-time affected-identity refresh
+and clarifying the final audit and timing evidence.
+
+<!-- markdownlint-disable MD013 -->
+`````text
+I like the simple "My recommendation is to refresh scores for all members of those affected identities, since their core vectors may have changed, while leaving unrelated identities untouched" approach.  We'll need to ensure all our observability requirements are in place to check timings - but this lines up with my original thought and what I would like to see and addresses both a fresh run with potential rival moves (that may impact cores) and daily intake.  The key is we have just a few places instead of the excessive looping.  And if at the end some other photos drop to red after - the final audit after all moves can flag or identify those but we don't need to take action.  I mentioned this earlier that we're moving away from all the iterative auto-reconcilliation to a point where each run could "defrag" any loose items that exist - but we don't get stuck into the old rules we were using.  That again is trying to find the balance of simple approach, reusing the results of previous steps and not rebuilding things over and over again in a single run.
+`````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 8 empty source-folder cleanup: original user selection
+
+Source: Harbor decision form for the L1 cleanup question.
+
+<!-- markdownlint-disable MD013 -->
+`````text
+true
+`````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 8 settlement and warning-only candidate issues: original user words
+
+Source: Harbor conversation, clarifying settlement retirement and publication.
+
+<!-- markdownlint-disable MD013 -->
+`````text
+We can retire it - but I would not block publication on any potential issues.  I want to see the runs all the way through to publication along with the audit.  The blocks we had put in place also need to be loosened or just informational or warnings - I thought I clarified that earlier as well in previous dicusion
+`````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 8 protected-core-conflict review: original user words
+
+Source: Harbor conversation, clarifying final Gallery review and source correction.
+
+<!-- markdownlint-disable MD013 -->
+`````text
+Yes, I agree and To add to that - what I am doing is reviewing the final gallery and when I see "**Protected core conflict · saved intake evidence; not an identity decision**" I am going looking at the source and manually adjusting the source for the next run in a universe to get my sources clean.
+`````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 8 protected-core-conflict score display: original user words
+
+Source: Harbor conversation. The user then selected `include_extra`: show
+the supplied identity as an extra row when it ranks below fifth.
+
+<!-- markdownlint-disable MD013 -->
+`````text
+It is somewhat of a repeat of the rivals shown, but what it shows is where my "assigned" score fits into the list.  So, it's fine to have it as the top 5 scores based on what I am seeing.
+`````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 8 source curation instead of settlement: original user words
+
+Source: Harbor conversation.
+
+<!-- markdownlint-disable MD013 -->
+`````text
+In short, what I am doing is using the universe to hand-curate the incoming trusted folders where I have some things mixed up so the runs are cleaner and I don't need to automated settlement - that was causing all the issues.  One key reason for this is that the process for me to use the GUI to move things after the fact was not really usable and it's just easier for me to move the source and re-run the entire intake fresh and see if that works better.  Which is what I have done with B:\Sovereign Territories Intake\Most Wanted 2026-12-08 ... I made some changes to that even after the last run again.  Those 11 identities have cross-over and I am manually sorting that out.  The same may be true with the Duvals, Angels and Sisters - but I need to solve the Most Wanted first and then work on the others.
+`````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 8 overall direction: original user words
+
+Source: Harbor conversation. Adopted: C16 moves from L5 into L2.
+
+<!-- markdownlint-disable MD013 -->
+`````text
+You can work on the remaining pieces we just discussed in increments.  So let's keep going.  I just want you to be 100% clear on the direction we're taking.  Use the universe work to clean up source directories.  Get the process simplified.  Retire the older engine and all things related to that so it doesn't conflict with our process.  Then we'll work on the plans for how we rebuild production from scratch.  We've made a lot of improvements to get a much more streamlined process and retained the useful aspects of the the "legacy" process while keeping focus on the future-state goals.  So keep on working.
+`````
 <!-- markdownlint-enable MD013 -->

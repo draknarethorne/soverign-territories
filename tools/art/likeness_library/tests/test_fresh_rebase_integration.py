@@ -35,6 +35,20 @@ class SingleVotePerContentTests(unittest.TestCase):
         self.assertIsNone(none["unresolvedReleaseReview"]["score"])
         self.assertTrue(held["preserveStaged"])
 
+    def test_staged_unformed_source_warns_but_missing_or_duplicate_decision_blocks(self):
+        from tools.art.likeness_library import named_intake
+
+        candidates = [{"photoId": pid} for pid in ("photo:placed", "photo:staged", "photo:missing", "photo:twice")]
+        decisions = [
+            {"photoId": "photo:placed", "destination": "Models/A/gallery/a.jpg"},
+            {"photoId": "photo:staged", "preserveStaged": True},
+            {"photoId": "photo:twice", "destination": "Models/A/gallery/b.jpg"},
+            {"photoId": "photo:twice", "reviewDestination": "Models/B/review"},
+        ]
+        blockers, warnings = named_intake.classify_unformed_sources(candidates, decisions)
+        self.assertEqual(blockers, ["photo:missing", "photo:twice"])
+        self.assertEqual(warnings, ["photo:staged"])
+
     def test_distinct_sources_with_identical_prepared_measurement_keep_one_vote(self):
         rows = [
             {"photoId": pid, "currentPath": path, "sha256": source, "measurementSha256": measured,
@@ -226,15 +240,23 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             )
         self.assertEqual(direct.read_bytes(), b"trusted one")
         rebase = self.plan(trusted_named_intake=True)
-        for report, key in ((selected, "proposedMoves"), (rebase, "moves")):
-            with self.subTest(path=key):
-                moves = [move for move in report[key] if move["photoId"] in {
-                    "photo:image_301", "photo:image_302",
-                }]
-                self.assertEqual(len(moves), 2)
-                self.assertTrue(all(move["destination"].startswith("Prospects/Owner/gallery/") for move in moves))
-                self.assertTrue(all(move.get("normalAdmission") for move in moves))
-                self.assertFalse(report["trustedSourceAssessmentPublicationBlocked"])
+        selected_pair = [move for move in selected["proposedMoves"] if move["photoId"] in {
+            "photo:image_301", "photo:image_302",
+        }]
+        self.assertEqual(len(selected_pair), 2)
+        self.assertTrue(all(move["destination"].startswith("Prospects/Owner/gallery/") for move in selected_pair))
+        self.assertTrue(all(move.get("normalAdmission") for move in selected_pair))
+        self.assertFalse(selected["trustedSourceAssessmentPublicationBlocked"])
+        # L1 single pass: only the photo that qualifies against the frozen core
+        # joins; the other no longer rides on its newly admitted sibling.
+        rebase_pair = {move["photoId"]: move for move in rebase["moves"] if move["photoId"] in {
+            "photo:image_301", "photo:image_302",
+        }}
+        self.assertTrue(rebase_pair["photo:image_302"]["destination"].startswith("Prospects/Owner/gallery/"))
+        self.assertTrue(rebase_pair["photo:image_302"].get("normalAdmission"))
+        self.assertTrue(rebase_pair["photo:image_301"]["destination"].startswith("Various/review/"))
+        self.assertTrue(rebase_pair["photo:image_301"].get("manualIntakeOnly"))
+        self.assertFalse(rebase["trustedSourceAssessmentPublicationBlocked"])
         report, photos, _space, catalog, cfg, policy, _cache, prepared, run, _rows = normal_rebase._plan(
             self.fixture.root, "fast", "fresh-fixture", api=self.api, fresh_source_release=True,
             trusted_named_intake=True, for_apply=True, reuse_plan=rebase,
@@ -248,10 +270,10 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         )
         rebase_owner_id = next(pid for pid, person in updated["people"].items()
                                if person["folder"] == "Prospects/Owner")
-        for photo_id in ("photo:image_301", "photo:image_302"):
-            membership = updated["photos"][photo_id]["membership"]
-            self.assertEqual(membership["personId"], rebase_owner_id)
-            self.assertNotIn("manualIntakeOnly", membership)
+        membership = updated["photos"]["photo:image_302"]["membership"]
+        self.assertEqual(membership["personId"], rebase_owner_id)
+        self.assertNotIn("manualIntakeOnly", membership)
+        self.assertNotEqual(updated["photos"]["photo:image_301"]["membership"].get("personId"), rebase_owner_id)
         journal = run / "unformed-pair-journal.json"
         sources = {move["source"] for move in report["moves"]} | set(removed) | set(report["duplicateArchives"])
         from tools.art import library_backup
@@ -1196,12 +1218,15 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
                 contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as errors:
             self.assertEqual(normal_rebase.main(common + options), 0, errors.getvalue())
             self.assertEqual(normal_rebase.main(common + options + ["--apply"]), 0, errors.getvalue())
+            trusted_source = self.fixture.root / "Various" / "Trusted"
+            self.assertFalse(trusted_source.exists())
             self.assertEqual(normal_rebase.main(common + ["--check"]), 0, errors.getvalue())
             person = metadata.load_catalog(catalogue)["people"][person_id]
             self.assertEqual(person["folder"], "Sisters/Trusted")
             self.assertEqual(person["names"]["originalName"], "Trusted")
             self.assertEqual(normal_rebase.main(common + ["--recover"]), 0, errors.getvalue())
             self.assertEqual(normal_rebase.main(common + ["--recover-apply"]), 0, errors.getvalue())
+        self.assertEqual(len(list((trusted_source / "gallery").glob("*.jpg"))), 4)
         self.assertEqual(catalogue.read_bytes(), before_catalogue)
         self.assertEqual(history.read_bytes(), before_history)
         self.assertFalse((history.parent / "z_trusted.txt").exists())
@@ -1558,6 +1583,19 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         self.assertEqual(assessment["photo:image_303"]["destination"], "Models/Rival")
         self.assertNotIn("trustedFinalSourceAssessment", rebase)
         self.assertFalse(rebase["trustedSourceAssessmentPublicationBlocked"])
+        self.assertIn("photo:image_303", rebase["trustedSourceAssessmentWarnings"])
+        # A rival proposal stays a warning even when the nonmoving audit is switched off.
+        from tools.art.likeness_library.policy import load_policy
+
+        no_audit = load_policy()
+        no_audit["identityActions"]["settlePassMaximum"] = 0
+        policy_path = self.fixture.root.parent / "no-audit-policy.json"
+        policy_path.write_text(json.dumps(no_audit), encoding="utf-8")
+        with mock.patch.object(normal_rebase.normal_finish, "check_batch", side_effect=real_check_batch):
+            unaudited = self.plan(trusted_named_intake=True, policy_path=policy_path)
+        self.assertNotIn("settle", unaudited)
+        self.assertFalse(unaudited["trustedSourceAssessmentPublicationBlocked"])
+        self.assertIn("photo:image_303", unaudited["trustedSourceAssessmentWarnings"])
         self.assertNotIn(
             "photo:image_303", {row["photoId"] for row in rebase["freshSourceAssessment"]["assessment"]},
         )
@@ -2608,6 +2646,8 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         metadata.validate_catalog(updated)
         next_move = copy.deepcopy(next(row for row in rebase["moves"] if row["photoId"] == "photo:image_301"))
         next_move.pop("trustedCoreConflict")
+        # A later run never re-protects an already protected photo (C6).
+        next_move.pop("photoProtectionProvenance", None)
         repeated = maintenance._updated_catalog(updated, [next_move], policy)
         self.assertEqual(repeated["photos"]["photo:image_301"]["membership"]["assignmentEvidence"]
                          ["trustedCoreConflict"]["scores"]["Models/Rival"], .34)
@@ -4606,14 +4646,14 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         self.assertTrue(arrivals <= admitted)
         settle = report["settle"]
         self.assertNotIn(edge, {item["photoId"] for item in settle["passes"][0]["released"]})
-        self.assertNotIn(edge, {row["photoId"] for row in report["settleReleasedBindings"]})
+        self.assertNotIn("settleReleasedBindings", report)
         self.assertFalse([row for row in report["moves"] if row["photoId"] == edge])
         decision = next(row for row in report["assignments"] + report["held"] if row["photoId"] == edge)
         self.assertTrue(decision["preserveStaged"])
         self.assertEqual(decision["sourceFolder"], "Prospects/Owner")
         pending = {row["photoId"]: row for row in settle["didNotSettle"]}
         self.assertEqual(pending[edge]["band"], "orange")
-        self.assertEqual(pending[edge]["reason"], "core member retained regardless of score")
+        self.assertEqual(pending[edge]["reason"], "core reference member; audit flag only")
         phases = [row["phase"] for row in report["phaseLog"]]
         self.assertEqual(phases.index("settle-pass-1"), phases.index("bounded-two-round-admission") + 1)
         record = next(row for row in report["phaseLog"] if row["phase"] == "settle-pass-1")
@@ -4663,7 +4703,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         catalog["photos"][edge] = {"contentSha256": metadata.content_sha256(names[b"owner edge"]), "protected": False}
         metadata.save_catalog(catalog, self.fixture.root / ".likeness-library.json")
         report = self.plan()
-        self.assertNotIn(edge, {row["photoId"] for row in report["settleReleasedBindings"]})
+        self.assertNotIn("settleReleasedBindings", report)
         self.assertNotIn({"photoId": edge, "personId": person_id},
                          report["releasedSourceRetirement"]["retiredAnchors"])
         self.assertFalse([row for row in report["moves"] if row["photoId"] == edge])
@@ -4693,7 +4733,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         metadata.save_catalog(catalog, catalog_path)
         before = catalog_path.read_bytes()
         report = self.plan()
-        self.assertNotIn(edge, {row["photoId"] for row in report["settleReleasedBindings"]})
+        self.assertNotIn("settleReleasedBindings", report)
         self.assertFalse([row for row in report["moves"] if row["photoId"] == edge])
         self.assertEqual(catalog_path.read_bytes(), before)
         self.assertEqual(names[b"owner edge"].read_bytes(), b"owner edge")
@@ -4706,9 +4746,9 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         unsettled = {row["photoId"]: row for row in report["settle"]["didNotSettle"]}
         self.assertEqual(unsettled[edge]["band"], "orange")
         self.assertEqual(unsettled[edge]["identity"], "Prospects/Owner")
-        self.assertEqual(unsettled[edge]["reason"], "core member retained regardless of score")
+        self.assertEqual(unsettled[edge]["reason"], "core reference member; audit flag only")
         self.assertNotIn(edge, {item["photoId"] for item in report["settle"]["passes"][0]["released"]})
-        self.assertEqual(report["settleReleasedBindings"], [])
+        self.assertNotIn("settleReleasedBindings", report)
         self.assertNotIn("releasedPhotoBindings", report)
         self.assertFalse([row for row in report["moves"]
                           if row["photoId"] == edge and row["source"] != row["destination"]])

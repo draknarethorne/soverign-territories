@@ -38,8 +38,15 @@ fresh 248-photo timing baseline. The Dec 2
 as likeness milestones L1-L5 (trusted rebase correct, clean-out, cast, daily
 intake, rebuild root), each closed by a fresh Universe run and a step-back.
 Trusted-folder protection works within a run; saving it in the catalogue
-(C6) is L1. Human identity and crop acceptance and Production remain
-separate gates.
+(C6b) is implemented and fixture-tested. L1 remains open for C7, the
+remaining trusted-placement and empty-folder cases, and installed/Universe
+acceptance. The target is a clean-start rebuild:
+Production and retired runs are not compatibility constraints, and no
+Production changes are authorized. C7 now targets an upfront reference build,
+one placement pass, a single affected-identity score refresh and a nonmoving
+final audit; candidate-level issues warn when safe outcomes can publish.
+Rejection, cast, core, photo-protection and transaction-integrity safeguards
+remain. Human identity and crop acceptance remain separate gates.
 
 **Dec4 workflow source refresh and video cleanup:** the WFP0 source/policy
 changes and regenerated prompt/workflow outputs are committed and pushed.

@@ -1454,53 +1454,39 @@ duplicate holds.
 
 #### Settle passes and intake small-Potential release
 
-Every SIMPLE rebase with normal two-round admission then runs an audit-first
-settle pass before publication (`identityActions.settlePassMaximum`, default
-1; 0 disables). Each pass rebuilds every identity from its final planned
-Gallery members, existing and admitted. Match-only dominant-face photos,
-non-voters, optimistic cast placements and Review placements never vote, and
-duplicate content gets one vote. Each planned Gallery member is rescored
-against its identity's other voters (leave-one-out). Red and orange members
-are flagged, but settlement releases only a non-core, unprotected red member
-with a score below 0.05 and a proven non-cast rival. The rival must have at
-least two members, score yellow or better, and meet the configured minimum
-lead. A released photo must land in that rival's Gallery or Review; if the
-planner does not place it there, settlement keeps its source placement.
+Every SIMPLE rebase with normal two-round admission then runs a nonmoving
+settle audit before publication (`identityActions.settlePassMaximum`; 0
+disables it, any positive value runs its single pass). Since Dec 8 the audit
+never moves a photo: it does not change any decision, cluster, release binding or core.
+The user corrects a wrong identity by editing the trusted source and
+rerunning a fresh Universe. The audit rebuilds every identity from its final
+planned Gallery members, existing and admitted. Match-only dominant-face
+photos, non-voters, optimistic cast placements and Review placements never
+vote, and duplicate content gets one vote. Each planned Gallery member is
+rescored against its identity's other voters (leave-one-out).
 
-Core status is established by current voting references, provisional cluster
-core IDs and explicitly reference-eligible decisions. Core members remain in
-place regardless of score; protection gates also remain in force. Orange
-members and red members scoring 0.05 or higher are audit-only. No generic
-Various Review fallback or settlement-driven single-photo reduction is
-performed. Provisional identities left below the minimum usable size are
-retained and recorded as under-minimum evidence rather than dissolved or
-reclassified. This deliberately prevents settlement from shrinking an
-identity's core; ordinary admission, explicit source-release eligibility and
-independent protection checks remain separate.
+Red and orange members are listed as "did not settle", with their reason,
+the best rival, its score and its lead. Core status (current voting
+references, provisional cluster core IDs and explicitly reference-eligible
+decisions), protection, cast seeds, explicit Review placement, stale
+rejection and retained originals are reported as the reason. Other flagged
+photos carry the reason "nonmoving audit; correct the source and rerun if
+this is the wrong identity". Provisional identities below the minimum usable
+size are recorded as under-minimum evidence. The pass records a
+`settle-pass-1` phase with its timing and flagged counts; its released and
+moved counts are always zero. The recap adds "Settle passes" and "Did not
+settle" sections. The settle evidence and decisions are fingerprinted, and
+apply refuses a changed outcome.
 
-Photos the run placed can be released unless a protection, explicit Review
-placement or stale rejection exempts them. Original named-Gallery members
-that stayed in place are releasable only with `--fresh-source-release`, whose
-release already covers every bindable named-Gallery member. Such a member
-joins the bound release cohort with its source path and SHA-256, so its
-membership and anchors are retired and the release permission override
-covers its move. When the opt-in cast seed is enabled
-(`castAdmission.seedEnabled`, default false), its top-N seeds stay exempt.
-In a fresh Sandbox source release without trusted named arrivals and without
-the opt-in cast seed, initial Sisters/Angels Gallery members scoring below
-their category's independent-core minimum are also released. The former cast
-slot is excluded when these released members are routed. A member without an
-independent comparison is retained and flagged for review, not assumed to be
-a supported core member. This does not establish trusted-folder or
-incremental-intake parity. Settle passes themselves release only red and
-orange members. In any other rebase original
-members are scored and reported, never released. Members still red or
-orange after the last pass are listed
-as "did not settle", with the best rival score and lead shown for diagnosis.
-Each pass records a `settle-pass-N` phase with its timing, released, moved,
-still-flagged and under-minimum counts. The recap adds "Settle passes" and
-"Did not settle" sections. The settle evidence and resulting decisions are
-fingerprinted, and apply refuses a changed outcome.
+When the opt-in cast seed is enabled (`castAdmission.seedEnabled`, default
+false), its top-N seeds are reported as exempt. In a fresh Sandbox source
+release without trusted named arrivals and without the opt-in cast seed, the
+source assessment (not settlement) releases initial Sisters/Angels Gallery
+members scoring below their category's independent-core minimum. The former
+cast slot is excluded when these released members are routed. A member
+without an independent comparison is retained and flagged for review, not
+assumed to be a supported core member. This does not establish
+trusted-folder or incremental-intake parity.
 
 When a selected Sister or Angel photo is renamed in its Gallery, SIMPLE
 follows that same photo ID. If it leaves the Gallery, SIMPLE previews a

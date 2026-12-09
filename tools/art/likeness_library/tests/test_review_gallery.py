@@ -1441,6 +1441,33 @@ console.log(JSON.stringify(items.map(item=>assignmentSummary(item))));
         self.assertIn("Protected core conflict · saved intake evidence", page)
         self.assertIn('folder===conflict.homeFolder?" · supplied identity":" · rival"', page)
 
+    def test_conflict_display_shows_top_five_plus_lower_supplied_identity(self):
+        from tools.art.likeness_library import normal_finish
+        scores = {f"Models/R{index}": .5 - index / 100 for index in range(7)}
+        cases = [
+            {"homeFolder": "Models/Home", "scores": {**scores, "Models/Home": .1}},
+            {"homeFolder": "Models/R2", "scores": scores},
+            {"homeFolder": "Models/Home", "scores": {"Models/Home": .2, "Models/B": .3, "Models/A": .3}},
+        ]
+        expected = [
+            [[f"Models/R{index}", .5 - index / 100] for index in range(5)] + [["Models/Home", .1]],
+            [[f"Models/R{index}", .5 - index / 100] for index in range(5)],
+            [["Models/A", .3], ["Models/B", .3], ["Models/Home", .2]],
+        ]
+        self.assertEqual([[list(row) for row in normal_finish.conflict_rows(case)] for case in cases], expected)
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node.js is required to exercise the generated conflict display")
+        script = review_gallery.SCRIPT
+        start = script.index("function conflictRows(")
+        program = script[start:script.index("\n}", start) + 2] + """
+const cases=JSON.parse(require("fs").readFileSync(0,"utf8"));
+console.log(JSON.stringify(cases.map(conflictRows)));
+"""
+        result = subprocess.run([node, "-e", program], input=json.dumps(cases),
+                                capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(result.stdout), expected)
+
     def test_review_category_hierarchy_is_shared_by_sections_and_rankings(self):
         self.assertEqual(
             review_gallery.SECTIONS,

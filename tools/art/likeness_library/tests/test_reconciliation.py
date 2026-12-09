@@ -1159,7 +1159,7 @@ class NormalAdmissionTests(unittest.TestCase):
         self.assertGreater(evidence["scores"][rival], evidence["scores"][owner])
         for flag in (
             "explicitReviewPlacement", "identityProtected", "rejectionMetadataStale",
-            "automaticProtectionOverride",
+            "automaticProtectionOverride", "sameContentNonVoting",
         ):
             with self.subTest(flag=flag):
                 value = "disabled" if flag == "automaticProtectionOverride" else True
@@ -4351,6 +4351,55 @@ class NormalAdmissionTests(unittest.TestCase):
         self.assertEqual(report["clusters"], [])
         self.assertEqual(report["held"], [])
         self.assertFalse(report["passCapReached"])
+
+    def test_single_pass_places_once_against_the_frozen_snapshot(self):
+        self.without_home_lead()
+        seed = self.photo(
+            .8 * self.axes[0] + .6 * self.axes[1], "seed",
+            folder="Models/Fragment", bucket="Gallery", rebaseCandidate=True,
+        )
+        second = self.photo(
+            .28 * self.axes[0] + np.sqrt(1 - .28 ** 2) * self.axes[1], "second",
+            folder="Models/Fragment", bucket="Gallery", rebaseCandidate=True,
+        )
+        survivor = self.photo(self.axes[1], "survivor")
+        released = self.photo(
+            self.axes[1], "released", folder="Various", bucket="Pool",
+            rebaseCandidate=True, regroupReview=True,
+        )
+        self.identity("Models/Fragment", self.axes[1], self.axes[4])
+        refs = [seed, second, survivor]
+        self.references["Models/Fragment"] = refs
+        self.cores["Models/Fragment"]["corePhotoIds"] = [row["photoId"] for row in refs]
+        vector = np.mean([row["vector"] for row in refs], axis=0)
+        self.cores["Models/Fragment"]["vector"] = vector / np.linalg.norm(vector)
+
+        report = self.admission.two_round_plan(
+            self.api, [seed, second, released], self.cores, self.references,
+            self.settings, self.policy, set(), single_pass=True,
+        )
+        # Departing members neither reduce the core mid-pass nor trigger a second placement round.
+        self.assertTrue(report["singlePass"])
+        self.assertEqual(report["referenceRefreshCount"], 0)
+        self.assertEqual([row["round"] for row in report["matchingRounds"]], [1])
+        self.assertEqual(report["matchingRounds"][0]["recomputedCores"], [])
+        self.assertEqual(sorted(report["referenceSnapshots"]), ["1"])
+        self.assertEqual(
+            report["referenceSnapshots"]["1"]["photoIds"]["Models/Fragment"], ["seed", "second", "survivor"],
+        )
+        decided = [row["photoId"] for row in report["assignments"] + report["held"]]
+        self.assertEqual(sorted(decided), ["released", "second", "seed"])
+        snapshot, history = self.admission.final_reference_round(report)
+        self.assertIs(snapshot, report["referenceSnapshots"]["1"])
+        self.assertIs(history, report["matchingRounds"][0])
+
+        two_round = self.admission.two_round_plan(
+            self.api, [seed, second, released], self.cores, self.references,
+            self.settings, self.policy, set(),
+        )
+        self.assertIs(self.admission.final_reference_round(two_round)[0], two_round["referenceSnapshots"]["2"])
+        with self.assertRaisesRegex(ValueError, "complete reference round history"):
+            self.admission.final_reference_round({**report, "singlePass": False})
 
     def residual_integration_fixture(self):
         seed = self.photo(

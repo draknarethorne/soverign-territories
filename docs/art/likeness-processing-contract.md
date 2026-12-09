@@ -141,7 +141,10 @@ which list the retired concepts not to reintroduce.
   stay visible. `protectionProvenance` records which rule set the flag;
   the first automatic rule is trusted named intake (home folder, band, own
   score, run) for initial green, yellow and orange trusted photos; red and
-  purple are not protected automatically. Further rules (for example green
+  purple are not protected automatically. A same-content non-voting copy of
+  a trusted photo is not protected automatically: only one copy of
+  identical bytes may hold protection (fixture-tested Dec 8).
+  Further rules (for example green
   on landing) may later set the same flag with their own provenance; none
   is selected yet. The durable trusted-identity marker is the saved person
   `namedIntake` record, which automatic merges and reclaims respect; person
@@ -153,8 +156,23 @@ which list the retired concepts not to reintroduce.
   **C6b implemented and fixture-tested Dec 8:** trusted provenance is bound
   to planned moves, persisted during catalogue publication, and shown in
   Overview and Review; the explicit opt-out is preserved. Installed/Universe
-  verification remains an L1 gate. Trusted hold/rival publication disposition
-  remains C7; this change does not weaken existing blockers.
+  verification remains an L1 gate. Dec 8 selects publication warnings for
+  candidate-level uncertainty: publish safe per-photo outcomes and unrelated
+  safe moves, then show the final audit, rather than blocking the whole run.
+  Rejection, cast, core and photo-protection rules still forbid unsafe
+  per-photo moves; keep an affected photo safely in place or in Review.
+  Source/hash/plan integrity and transaction-recovery failures remain hard
+  stops. This supersedes the earlier direction to retain the global
+  publication block for potential candidate issues.
+  **Implemented and fixture-tested Dec 8 (fresh rebase):** trusted hold and
+  rival rows are listed in `trustedSourceAssessmentWarnings` and no longer
+  block, whether or not the nonmoving audit runs; an unformed-folder photo
+  left staged is listed in `unformedNamedSourceWarnings`. A missing or
+  duplicate unformed decision, an assessment that leaves a supplied folder
+  unsupported, an unsupported protected/workflow/Review photo, a lost or
+  conflicting trusted core, and an unresolved formation category remain
+  publication blockers. Selected named import keeps its existing gates (see
+  the delivery plan's parking list).
 - Dec 7 selects **trusted rival matches wait in Review**: a photo supplied
   in a trusted named folder that independently matches another identity
   goes to that identity's Review as a nonvoter, never directly into its
@@ -222,8 +240,13 @@ which list the retired concepts not to reintroduce.
   remains a possibility, not selected work or permission to move photos.
   Rebase remains available, but the desired steady state is reliable daily
   intake without needing routine rebases. This target supersedes older
-  automatic-settlement descriptions and is **not yet implemented or
-  accepted**.
+  automatic-settlement descriptions. Dec 8: rebase settlement is now this
+  nonmoving audit. It flags red/orange Gallery members with their best rival
+  and never changes a decision, cluster or release binding. This is fixture-tested,
+  not installed or accepted. The user corrects an identity by editing the trusted
+  source and rerunning a fresh Universe. `settlePassMaximum` is only an
+  on/off switch for the audit (L2 C20 owns its cleanup). The GUI
+  presentation is **not yet accepted**.
 - Dec 2 selects **purple for a score strictly below 0.05**, as the very-low
   subset of red considered for automatic release. A score of exactly 0.05 is
   not purple; an unavailable score is not a color. Purple is not permission
@@ -234,9 +257,9 @@ which list the retired concepts not to reintroduce.
   protected photo or existing core remains protected; an unreliable or
   unavailable score follows the unresolved-reference disposition. The
   exact reference-reliability criteria still require design and tests.
-  The existing settlement check uses the same strict numeric boundary but
-  has additional conditions, including a qualifying rival; it does not
-  implement this trusted-release behavior. This target is **not yet
+  The retired movement-capable settlement used the same strict numeric
+  boundary; since Dec 8 settlement only reports and does not implement
+  this trusted-release behavior. This target is **not yet
   implemented or accepted**.
 - Dec 2 selects a scoped Review retry: a released purple photo from a trusted
   folder that has no suitable placement waits in `Various/review`, visibly
@@ -295,10 +318,12 @@ which list the retired concepts not to reintroduce.
   and recovery implementation remain to be designed and tested. This target
   is **not yet implemented or accepted**.
 - Dec 2 selects the initial trusted-reference direction: retain an existing
-  valid core for a correctly bound known trusted identity; for a new trusted
-  folder, use a provisional representative built from usable independent
-  folder photos, resisting obvious outliers rather than assuming every photo
-  is correct. The user accepts the trusted-folder majority as the practical
+  valid core for a correctly bound known trusted identity in the target
+  library's clean-start baseline; this does not require importing or
+  preserving Production or retired-run state. For a new trusted folder, use
+  a provisional representative built from usable independent folder photos,
+  resisting obvious outliers rather than assuming every photo is correct.
+  The user accepts the trusted-folder majority as the practical
   starting assumption for their curated work; similarity alone does not prove
   identity. Score each photo independently of itself and duplicate content,
   record its initial score, and apply the selected trusted protection and
@@ -306,8 +331,7 @@ which list the retired concepts not to reintroduce.
   independent rival or repeatedly shrink an accepted core on that basis.
   An unreliable or conflicting reference follows the local unresolved hold
   above; later audit only flags concerns. Representative selection, conflict
-  criteria, category boundaries and acceptance tests remain open. This target
-  is **not yet implemented or accepted**.
+  criteria, category boundaries and acceptance tests remain open.
 - Dec 2 clarifies the selected simplification target: **daily intake and
   rebase are the two processing types**, using one shared matching and
   comparison engine with the same trusted-folder behavior. They differ in
@@ -335,10 +359,56 @@ which list the retired concepts not to reintroduce.
   are not red, and source bindings, manual decisions and protected originals
   remain preserved. Profiles and diagnostic options are not separate
   matching engines. This target supersedes conflicting cast-only initial
-  reference descriptions below; it is **not yet implemented or accepted**.
+  reference descriptions below. The shared-engine and operation-snapshot
+  direction was selected Dec 8; implementation and acceptance remain open
+  under C7/L1 and C13/L4.
   IU19/IU12 and E4 retain implementation, parity and simplification work in
   the [Universe plan](../plans/2026-11-22-identity-universe-sandbox.md).
   Production and any destructive operation still require separate authority.
+- Dec 8 selects one shared matching engine and an up-front reference build
+  for each operation in the clean-start target. Build references once from
+  the operation's planned input population before scoring: daily intake uses
+  the published target-library cores plus its selected arrivals; fresh
+  rebase builds from its full selected source population. New trusted named
+  folders get one provisional core from their eligible independent photos.
+  Freeze this decision snapshot for one score-and-placement pass; do not
+  rebuild or reduce it as candidates are admitted, rejected or moved. After
+  all planned moves, refresh core vectors and scores once for every member
+  of only those identities whose membership changed. Do not re-place photos
+  from this refresh; unrelated identities remain untouched. Then run the
+  final audit, which may flag photos (including newly red scores) without
+  moving or settling them. Publish the moves and refreshed results together
+  only if the transaction succeeds. C7/L1 owns trusted reference alignment;
+  C13/L4 owns shared-engine implementation, daily/rebase parity and phase
+  timing evidence. Fixture validation is pending; this direction does not
+  authorize Production changes or compatibility with Production/retired-run
+  behavior. **Implemented and fixture-tested Dec 8 (trusted fresh rebase):**
+  admission runs `single_pass`: one frozen snapshot, no mid-pass core
+  reduction and no second placement round (`matchingRounds` has one round;
+  `referenceRefreshCount` 0). The phase log times the trusted reference
+  build and assessment (`trusted-source-assessment-references`) separately
+  from `single-pass-admission`. The final audit reports each Gallery
+  member's refreshed own score and best rival. A clean start has no prior
+  identities, so the affected-identity refresh is exercised by daily intake
+  (L4).
+- Dec 8 selects an explicit exception for a trusted named folder that cannot
+  bind/form a new identity: an individual photo may enter an existing
+  identity's Gallery only through ordinary normal admission, with source
+  provenance and the rule recorded. This exception does not convert an
+  assessed trusted rival into a normal admission, or relax rejection, cast,
+  core, photo-protection or publication-block safeguards. The ordinary
+  trusted-rival-to-Review rule remains in force for rival proposals.
+- Dec 8 selects narrow source-folder cleanup: after successful publication,
+  remove an affected `Various/<Name>` folder only if it is empty. Never remove
+  source files or a non-empty folder.
+- A protected core conflict remains saved evidence, not an identity decision:
+  keep the protected photo in its current Gallery and show the existing
+  **Protected core conflict · saved intake evidence; not an identity
+  decision** notice in the final Gallery. The user reviews it and may manually
+  adjust the source for a later Universe run. Do not automatically move the
+  photo or edit its source from this evidence. Each notice lists the five
+  highest identity scores in score order, plus the supplied identity as an
+  extra row when it ranks lower; the complete score set stays saved.
 - Dec 1 selects a lower-category routing trial for Models, Prospects and
   Potentials: an eligible orange-or-better match (at least 0.15) can join
   an existing Gallery when its lead over the next eligible identity is

@@ -11,7 +11,7 @@ import datetime
 import itertools
 import pathlib
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 import numpy as np
 
@@ -229,6 +229,20 @@ def unresolved_unformed_sources(candidates, decisions):
                 or not (rows[0].get("destination") or rows[0].get("reviewDestination"))):
             blocked.append(candidate["photoId"])
     return sorted(blocked)
+
+
+def classify_unformed_sources(candidates, decisions):
+    """Split unresolved unformed sources into integrity blockers and staged warnings.
+
+    A photo with exactly one decision that leaves it staged keeps its source,
+    so it is a warning; a missing or duplicate decision still blocks publication.
+    """
+    counts = Counter(row.get("photoId") for row in decisions)
+    unresolved = unresolved_unformed_sources(candidates, decisions)
+    return (
+        [photo_id for photo_id in unresolved if counts[photo_id] != 1],
+        [photo_id for photo_id in unresolved if counts[photo_id] == 1],
+    )
 
 
 def prepare_cast_corrections(root, catalog, cfg, bindings, rows, retained, moves, archives, assessments):
@@ -771,6 +785,7 @@ def recovery_candidate(row, photo, catalog, decision_catalog, settings, locked_i
         ),
         "qualityEligible": bool(photo.usable(settings["minFace"]) and photo.faces == 1
                                 and getattr(photo, "f2", 0.) <= settings["multiFace"]),
+        **({"sameContentNonVoting": True} if row.get("sourceStatus") == "same-content-nonvoting" else {}),
         **rejections.photo_state(catalog, photo),
     }
 
@@ -1090,7 +1105,7 @@ def assess_trusted_sources(api, candidates, cores, references, settings, policy,
             and candidate.get("automaticProtectionOverride") != "disabled"
             and not any(candidate.get(key) for key in (
                 "protected", "workflowSelected", "identityProtected", "explicitReviewPlacement",
-                "rejectionMetadataStale",
+                "rejectionMetadataStale", "sameContentNonVoting",
             ))
             and source not in rejections.excluded_folders([candidate], frozen)
         ) else None

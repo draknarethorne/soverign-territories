@@ -109,11 +109,15 @@ See [launcher help](../../../bin/help.cmd). A fresh Universe and rebase:
 
 ```text
 bin\universe-sandbox.cmd --name ID --mode empty --source-various "B:\Sovereign Territories Intake\Most Wanted 2026-12-08" --disposable-no-backup --apply
-bin\normal-rebase.cmd --root <Working> --profile lean --run-id ID --fresh-source-release --trusted-named-intake --reconsider-holds --disposable-no-backup --dry-run
-bin\normal-rebase.cmd --root <Working> --profile lean --run-id ID --fresh-source-release --trusted-named-intake --reconsider-holds --disposable-no-backup --apply --sandbox-apply-draft
+bin\normal-rebase.cmd --root <Working> --cache <Working>\_likeness\general\cache.json --profile lean --run-id ID --fresh-source-release --trusted-named-intake --reconsider-holds --disposable-no-backup --dry-run
+bin\normal-rebase.cmd --root <Working> --cache <Working>\_likeness\general\cache.json --profile lean --run-id ID --fresh-source-release --trusted-named-intake --reconsider-holds --disposable-no-backup --apply --sandbox-apply-draft
 bin\normal-rebase.cmd --root <Working> --profile lean --run-id ID --check
+bin\people-gallery.cmd --root <Working> --cache <Working>\_likeness\general\cache.json --check
 ```
 
-Check the exact options against `bin\help.cmd` and the latest run report
-before running; the default of 4 preparation workers needs about 11 GiB
-free memory. No reset or intake is needed to start L1's entry step.
+Apply needs the explicit `--cache`; without it the cache resolves outside
+Working and apply stops safely. Check the exact options against
+`bin\help.cmd` and the latest run report before running; the default of 4
+preparation workers needs about 11 GiB free memory (use
+`--preparation-workers 2` on both preview and apply when less is free). No
+reset or intake is needed to start L1's entry step.

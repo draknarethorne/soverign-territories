@@ -499,10 +499,10 @@ class NormalRecapTests(unittest.TestCase):
             ],
             "didNotSettle": [
                 {"photoId": "photo:image_3", "identity": "Models/Mia", "score": .04, "band": "red",
-                 "reason": "core member retained regardless of score", "releasedInPasses": [],
+                 "reason": "core reference member; audit flag only", "releasedInPasses": [],
                  "bestRival": "Potentials/Pair", "bestRivalScore": .38, "rivalLead": .34},
                 {"photoId": "photo:image_4", "identity": "Angels/Ava", "score": .2, "band": "orange",
-                 "reason": "core member retained regardless of score", "releasedInPasses": [],
+                 "reason": "core reference member; audit flag only", "releasedInPasses": [],
                  "bestRival": None, "bestRivalScore": None, "rivalLead": None},
             ],
         }
@@ -523,7 +523,7 @@ class NormalRecapTests(unittest.TestCase):
                      "Prospects/Fixture/review", "0.040", "red",
                      "Provisional identities retained below minimum", "Potentials/Pair",
                      "photo:pair_1, photo:pair_2", "minimum 3", "Did not settle (2)",
-                     "core member retained regardless of score", "Potentials/Pair",
+                     "core reference member; audit flag only", "Potentials/Pair",
                      "0.380", "0.340", "none found", "photo:image_4"):
             self.assertIn(text, section)
         self.assertLess(section.index("Settle passes"), section.index("Did not settle"))

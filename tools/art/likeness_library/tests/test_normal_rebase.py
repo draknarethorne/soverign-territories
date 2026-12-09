@@ -2345,7 +2345,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                         if entry == "rebase":
                             earlier = plan["formationReplanPhaseLogs"]
                             self.assertEqual(len(earlier), len(plan["formationReplan"]))
-                            self.assertIn("bounded-two-round-admission", [row["phase"] for row in earlier[0]])
+                            self.assertIn("single-pass-admission", [row["phase"] for row in earlier[0]])
                         self.assertFalse(plan["trustedSourceAssessmentPublicationBlocked"])
                         cache_before_apply = cache.read_bytes()
                         self.assertEqual(action(planned + apply), 0, errors.getvalue())
@@ -6260,18 +6260,13 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
 
 
 class SettlePassTests(unittest.TestCase):
-    """Item (d): bounded settle passes over planned identities (pure planning)."""
+    """Nonmoving settle audit over planned identities (pure planning)."""
 
     def setUp(self):
-        from tools.art.likeness_library import normal_admission, policy, reconciliation
+        from tools.art.likeness_library import normal_admission, policy
 
         self.admission = normal_admission
         self.policy = policy.load_policy()
-        self.settings = policy.effective_settings({}, self.policy)
-        self.api = SimpleNamespace(
-            plan_reconciliation=reconciliation.plan_reconciliation,
-            invent_name=lambda seed, _taken: "Fixture-" + seed[:8],
-        )
 
     @staticmethod
     def unit(*values):
@@ -6300,10 +6295,12 @@ class SettlePassTests(unittest.TestCase):
 
     def settle(self, entries, decisions, clusters=None, *, passes=3):
         clusters = [] if clusters is None else clusters
+        before = (copy.deepcopy(decisions), copy.deepcopy(clusters))
         result, timings = self.admission.settle_passes(
-            self.api, entries, decisions, clusters, {}, self.settings, self.policy, set(),
-            max_passes=passes,
+            entries, decisions, clusters, {}, self.policy, max_passes=passes,
         )
+        self.assertEqual((decisions, clusters), before, "the audit must never move a photo")
+        self.assertEqual(result["releasedPhotoIds"], [])
         self.assertEqual(len(timings), result["passCount"])
         self.assertTrue(all(seconds >= 0 for seconds in timings))
         return result, clusters
@@ -6339,22 +6336,8 @@ class SettlePassTests(unittest.TestCase):
         self.assertTrue(result["converged"])
         self.assertEqual(
             [(row["photoId"], row["band"], row["reason"]) for row in result["didNotSettle"]],
-            [("x", "orange", "core member retained regardless of score")],
+            [("x", "orange", "core reference member; audit flag only")],
         )
-
-    def test_settle_does_not_return_detached_cast_member_to_original_slot(self):
-        entries = [
-            self.entry("s1", "Sisters/Seed", (1, 0, .1)),
-            self.entry("s2", "Sisters/Seed", (1, 0, -.1)),
-            self.entry("m1", "Models/Other", (0, 1, .1)),
-            self.entry("m2", "Models/Other", (0, 1, -.1)),
-            self.entry("x", "Sisters/Seed", (1, 0, 0), castReleaseDetached=True),
-        ]
-        decisions = {"x": self.admitted("x", "Models/Other")}
-        result, _clusters = self.settle(entries, decisions, passes=1)
-        self.assertEqual(result["passes"][0]["released"], [])
-        self.assertNotEqual(decisions["x"].get("destination"), "Sisters/Seed")
-        self.assertNotEqual(decisions["x"].get("reviewDestination"), "Sisters/Seed/review")
 
     def test_core_red_member_is_retained_without_a_release_cascade(self):
         entries, decisions = self.chain()
@@ -6364,7 +6347,7 @@ class SettlePassTests(unittest.TestCase):
         self.assertEqual(limited["passes"][0]["remainingFlaggedCount"], 1)
         self.assertTrue(limited["converged"])
         self.assertEqual({row["photoId"] for row in limited["didNotSettle"]}, {"z"})
-        self.assertTrue(all(row["reason"] == "core member retained regardless of score"
+        self.assertTrue(all(row["reason"] == "core reference member; audit flag only"
                             for row in limited["didNotSettle"]))
         settled, _clusters = self.settle(entries, decisions, passes=3)
         self.assertEqual([item["releasedCount"] for item in settled["passes"]], [0])
@@ -6374,66 +6357,36 @@ class SettlePassTests(unittest.TestCase):
         self.assertEqual(_clusters, [])
         self.assertEqual(settled["passes"][0]["newIdentities"], [])
 
-    def test_original_low_member_leaves_only_for_a_clearly_better_established_rival(self):
-        stay = "existing member outside a release cohort; settle releases only photos this run placed"
-
-        def fixture(odd_vector, *, voter=False, **extra):
+    def test_low_member_is_flagged_with_its_best_rival_but_never_moved(self):
+        def fixture(odd_vector, **extra):
             return [
                 self.entry("a1", "Prospects/Alpha", (1, 0, 0)),
                 self.entry("a2", "Prospects/Alpha", (1, .05, 0)),
                 self.entry("a3", "Prospects/Alpha", (1, -.05, 0)),
                 self.entry("b1", "Potentials/Beta", (0, 1, .05)),
                 self.entry("b2", "Potentials/Beta", (0, 1, -.05)),
-                self.entry("odd", "Prospects/Alpha", odd_vector, voter=voter,
-                           stayExemptReason=stay, rivalRelease=True, **extra),
+                self.entry("odd", "Prospects/Alpha", odd_vector, voter=False, **extra),
             ]
 
         decisions = {}
         result, _ = self.settle(fixture((.04, .999, 0)), decisions)
-        self.assertEqual(decisions["odd"]["destination"], "Potentials/Beta")
-        self.assertEqual(decisions["odd"]["settle"]["releasedFrom"], "Prospects/Alpha")
-        # A low-scoring member without a qualifying rival stays home.
-        decisions = {}
-        result, _ = self.settle(fixture((.04, .1, .995)), decisions)
-        self.assertNotIn("odd", decisions)
-        self.assertEqual(result["passes"][0]["releasedCount"], 0)
-        # A higher-than-cutoff score, core membership, or protection blocks release.
-        cases = (
-            ((.06, .998, 0), False, {}),
-            ((.04, .999, 0), True, {}),
-            ((.04, .999, 0), False, {"exemptReason": "protected photo"}),
-            ((.04, .999, 0), False, {"rivalRelease": False}),
-        )
-        for odd_vector, voter, extra in cases:
-            decisions = {}
-            entries = fixture(odd_vector, voter=voter)
-            entries[-1].update(extra)
-            result, _ = self.settle(entries, decisions)
-            self.assertNotIn("odd", decisions)
-            self.assertEqual(result["passes"][0]["releasedCount"], 0)
+        self.assertEqual(decisions, {})
+        flag = result["didNotSettle"][0]
+        self.assertEqual((flag["photoId"], flag["identity"], flag["band"]), ("odd", "Prospects/Alpha", "red"))
+        self.assertEqual(flag["reason"], "nonmoving audit; correct the source and rerun if this is the wrong identity")
+        self.assertEqual(flag["bestRival"], "Potentials/Beta")
+        self.assertGreater(flag["rivalLead"], 0)
+        self.assertEqual((result["passes"][0]["movedCount"], result["passes"][0]["releasedCount"]), (0, 0))
 
-        decisions = {}
-        with mock.patch.object(self.api, "plan_reconciliation", return_value={
-            "assignments": [{"photoId": "odd", "destination": "Models/Wrong"}],
-            "held": [], "clusters": [],
-        }):
-            result, _ = self.settle(fixture((.04, .999, 0)), decisions)
-        self.assertNotIn("odd", decisions)
-        self.assertEqual(result["passes"][0]["released"][0]["moved"], False)
-        self.assertEqual(result["passes"][0]["rivalReleaseKept"][0]["rival"], "Potentials/Beta")
-        self.assertEqual(result["didNotSettle"][0]["reason"],
-                         "rematch did not land at the proven rival; retained at the source")
+        result, _ = self.settle(fixture((.04, .999, 0), exemptReason="protected photo"), {})
+        self.assertEqual(result["didNotSettle"][0]["reason"], "protected photo")
+        self.assertEqual(result["didNotSettle"][0]["bestRival"], "Potentials/Beta")
 
-        decisions = {}
-        result, _ = self.settle(fixture((.04, .999, 0)), decisions, passes=0)
-        self.assertEqual(result["passCount"], 0)
-        self.assertEqual(
-            result["didNotSettle"][0]["reason"],
-            "existing member outside a release cohort; settle releases only photos this run placed",
-        )
-        self.assertNotIn("odd", decisions)
+        result, _ = self.settle(fixture((.04, .999, 0)), {}, passes=0)
+        self.assertEqual((result["passCount"], result["passes"]), (0, []))
+        self.assertEqual([row["photoId"] for row in result["didNotSettle"]], ["odd"])
 
-    def test_release_preserves_under_minimum_provisional_core_for_audit(self):
+    def test_low_provisional_member_stays_and_reports_its_rival(self):
         entries = [
             self.entry("p1", "Various", (1, 0, 0), sourceLocation=("Various", "gallery")),
             self.entry("p2", "Various", (1, .01, 0), sourceLocation=("Various", "gallery")),
@@ -6453,13 +6406,12 @@ class SettlePassTests(unittest.TestCase):
 
         result, retained = self.settle(entries, decisions, clusters)
 
-        self.assertEqual([item["photoId"] for item in result["passes"][0]["released"]], ["odd"])
-        self.assertEqual(decisions["odd"]["destination"], "Models/Rival")
-        self.assertEqual(retained[0]["photoIds"], ["p1", "p2"])
-        self.assertEqual(retained[0]["corePhotoIds"], ["p1", "p2"])
-        self.assertEqual(result["passes"][0]["retainedUnderMinimum"], [{
-            "identity": "Potentials/Pair", "photoIds": ["p1", "p2"], "minimumUsablePhotos": 3,
-        }])
+        self.assertEqual(result["passes"][0]["released"], [])
+        self.assertEqual(decisions["odd"]["destination"], "Potentials/Pair")
+        self.assertEqual(retained[0]["photoIds"], ["p1", "p2", "odd"])
+        flag = next(row for row in result["didNotSettle"] if row["photoId"] == "odd")
+        self.assertEqual(flag["bestRival"], "Models/Rival")
+        self.assertEqual(result["passes"][0]["retainedUnderMinimum"], [])
 
     def test_under_minimum_audit_uses_the_provisional_category_rule(self):
         entries = [
@@ -6490,9 +6442,7 @@ class SettlePassTests(unittest.TestCase):
             self.entry("x", "Various", (.27, .963, 0), sourceLocation=("Various", "gallery")),
         ]
         decisions = {"x": self.admitted("x", "Potentials/Pia")}
-        result, _timings = self.admission.settle_passes(
-            self.api, entries, decisions, [], {}, self.settings, policy, set(), max_passes=3,
-        )
+        result, _timings = self.admission.settle_passes(entries, decisions, [], {}, policy, max_passes=3)
         self.assertEqual(result["passes"][0]["releasedCount"], 0)
         self.assertEqual(decisions["x"]["destination"], "Potentials/Pia")
 
@@ -6520,10 +6470,10 @@ class SettlePassTests(unittest.TestCase):
         released = [item["photoId"] for item in result["passes"][0]["released"]]
         self.assertEqual(released, [])
         reasons = {row["photoId"]: row["reason"] for row in result["didNotSettle"]}
-        self.assertEqual(reasons["seed"], "core member retained regardless of score")
+        self.assertEqual(reasons["seed"], "core reference member; audit flag only")
         self.assertEqual(reasons["kept"], "protected photo")
-        self.assertEqual(reasons["stay"], "core member retained regardless of score")
-        self.assertEqual(reasons["loose"], "core member retained regardless of score")
+        self.assertEqual(reasons["stay"], "core reference member; audit flag only")
+        self.assertEqual(reasons["loose"], "core reference member; audit flag only")
         self.assertEqual(clusters, [])
         self.assertNotIn("loose", decisions)
 
@@ -6548,7 +6498,7 @@ class SettlePassTests(unittest.TestCase):
         self.assertEqual(sorted(clusters[0]["photoIds"]), ["p1", "p2", "p3"])
         for photo_id in ("p2", "p3"):
             self.assertEqual(decisions[photo_id]["destination"], "Potentials/Pair")
-            self.assertEqual(result["didNotSettle"][0]["reason"], "core member retained regardless of score")
+            self.assertEqual(result["didNotSettle"][0]["reason"], "core reference member; audit flag only")
 
         result, decisions, clusters = self.reduced((.5, 0, .866))
         for photo_id in ("p2", "p3"):

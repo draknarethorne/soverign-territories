@@ -28,8 +28,8 @@ SETTLE_DEFAULTS = {"settlePassMaximum": 1, "intakeReleasePotentialMaxPhotos": 1}
 def settle_settings(policy):
     """Return the validated settle-pass and intake small-Potential release limits.
 
-    ``settlePassMaximum`` bounds audit-first SIMPLE rebase settlement (0
-    disables; the default is one pass). ``intakeReleasePotentialMaxPhotos``
+    ``settlePassMaximum`` switches the nonmoving rebase settle audit (0
+    disables it; any positive value runs its single pass). ``intakeReleasePotentialMaxPhotos``
     is the largest existing Potential (Gallery photo count) released for
     rescoring at the start of normal intake (0 disables).
     """
