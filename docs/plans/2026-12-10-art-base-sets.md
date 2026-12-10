@@ -132,8 +132,9 @@ hero with one refresh, and scaffolds stop copying recipes per hero.
     frame-changing pose variants.
   - Review, one at a time, any pose or garment text that carries details
     needed to drive the render.
-  - Add the `chest` key detail. Converge the 6 custom-edit pairs, the male
-    ordered Prime and `enhance-pose` onto shared recipes.
+  - Add the neutral `ownChest` key detail (bust for female, chest for
+    male). Converge the 7 `ownBust`/`chest` Edit recipes, the 6 custom-edit
+    pairs, the male ordered Prime and `enhance-pose` onto shared recipes.
   - Retire the 32 experiment variants in 2_Studies (previewed deletion).
   - Rename the generic heroes from `female` and `male` to Evette and Kris.
 

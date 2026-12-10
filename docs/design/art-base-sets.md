@@ -533,11 +533,25 @@ defaults, sex sections, hero `extends`, poses and pieces all use it:
 
 **Remaining sex splits converge.** Of the 55 female and male pairs, only
 sex values remain different:
-- A `chest` key detail is added as the male counterpart of `ownBust`. The
-  6 custom-edit pairs then become one recipe each.
+- **A neutral `ownChest` key detail.** It renders the hero's own `bust`
+  line for a female hero and her `chest` line for a male hero, taken from
+  the identity. `ownBust` and `chest` already exist
+  (`gen_prompt.KEY_LABELS`) and stay valid; the male recipes simply never
+  used `chest`. With `ownChest`:
+  - The 7 Edit recipes whose sections only swap `ownBust` for `chest` need
+    no sex section.
+  - The 6 custom-edit pairs become one recipe each.
 - The male ordered Prime (×4) and `enhance-pose` copies move to the
   `keyDetails` mechanism and the female eye-detail piece. These were drift:
   the male copies were not updated when female moved on.
+
+**File layout (round 6).**
+- Keys are written in this order: setup fields (`stage`, `template`,
+  `denoise`, `poses`, `items`), `edit_name`, `components`, `keyDetails`,
+  then the `female` and `male` sections, which use the same order inside.
+- An empty section such as `"female": {}` is the female-only marker: the
+  other sex has no section, so it is excluded (rule 2). The prototype has
+  87 of these: 76 female and 11 male, mostly 3_Layers garments.
 
 **Other decisions.**
 - **Experiment variants retire.** The 32 `-denoise`, `-preserve`,
