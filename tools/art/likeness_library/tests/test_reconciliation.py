@@ -22,7 +22,6 @@ from tools.art.likeness_library.reconciliation import (  # noqa: E402
     plan_reconciliation,
 )
 from tools.art import likeness  # noqa: E402
-from tools.art.likeness import apply_category_changes  # noqa: E402
 
 
 def candidate(photo_id, vector, *, folder="Various", bucket="Pool", side="Prospects", **values):
@@ -3387,14 +3386,12 @@ class FragmentProposalTests(unittest.TestCase):
         source, target = "Models/Fragment", "Sisters/Canonical"
         report = self.result(blocked_ids=[self.references[source][0]["photoId"]])
         self.assertIn("protected", report["comparisons"][0]["reason"])
-        for mutate in ("source-protected", "different", "source-rejects", "target-rejects",
+        for mutate in ("source-protected", "source-rejects", "target-rejects",
                        "stale", "quality", "missing"):
             with self.subTest(mutate=mutate):
                 cores, references, policy = copy.deepcopy((self.cores, self.references, self.policy))
                 if mutate == "source-protected":
                     cores[source]["identityProtected"] = True
-                elif mutate == "different":
-                    policy["runtimeSettings"]["different"].append([source, target])
                 elif mutate == "source-rejects":
                     references[source][0]["rejectedPersonIds"] = [target]
                 elif mutate == "target-rejects":
@@ -3490,28 +3487,6 @@ class ReconciliationTests(unittest.TestCase):
         self.assertEqual(result["assignedCount"], 6)
         self.assertEqual(result["held"], [])
         self.assertTrue(result["clusters"][0]["destination"].startswith("Prospects/"))
-
-    def test_category_moves_create_missing_configured_destination_root(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = pathlib.Path(directory)
-            source = root / "Prospects" / "Sophie"
-            source.mkdir(parents=True)
-            photo = source / "gallery" / "sophie.jpg"
-            photo.parent.mkdir()
-            photo.write_bytes(b"photo")
-
-            moved = apply_category_changes(
-                root,
-                [("Prospects/Sophie", "Models/Sophie", 1, False)],
-                {"Prospects", "Models"},
-            )
-
-            self.assertEqual(moved, 1)
-            self.assertFalse(source.exists())
-            self.assertEqual(
-                (root / "Models" / "Sophie" / "gallery" / "sophie.jpg").read_bytes(),
-                b"photo",
-            )
 
     def test_workflow_selected_photos_are_collected_across_all_flows(self):
         config = {

@@ -1395,6 +1395,12 @@ def saved_hold_explanations(cfg, work, catalog, *, publication_evidence=None):
     return {key: values[0] for key, values in matches.items() if len(values) == 1}, warnings
 
 
+TRUSTED_RELEASE_REASONS = (
+    "trusted source did not reach a voting band for its asserted identity",
+    "trusted source did not independently qualify for its asserted identity",
+)
+
+
 def describe_saved_hold(evidence):
     if not evidence:
         return {"tag": "", "text": "Saved placement reason unavailable or no longer bound to this photo."}
@@ -1416,14 +1422,23 @@ def describe_saved_hold(evidence):
             "match-only dominant-face photo has no existing match and cannot found a new identity",
             "too few usable photos to form an identity; waiting individually in Various/review",
         ) and isinstance(score, (int, float)) and isinstance(minimum, (int, float)) and score < minimum):
-        tag = "Low match"
-        text = f"Best eligible match at placement was {score:.3f}, below the {minimum:.3f} Review floor."
-        if decision_reason.startswith("too few"):
-            text += " Too few photos remained to form a new identity."
-        elif assessment:
-            text += " This trusted-source reassessment was non-voting; the label does not imply poor face quality."
+        routed = (f"Its best match at placement was {score:.3f}, below the {minimum:.3f} needed to send it "
+                  "to an identity's Review, so it waits in Various.")
+        if assessment and reason in TRUSTED_RELEASE_REASONS:
+            source = assessment.get("sourceFolder") or "its supplied identity"
+            own = (assessment.get("scores") or {}).get(assessment.get("sourceFolder"))
+            tag = "Released"
+            text = f"Released from {source}" + (
+                f" (own score {own:.3f})." if isinstance(own, (int, float)) else ".") + " " + routed
         else:
-            text += " The detected dominant face was match-only and could not found an identity."
+            tag = "Low match"
+            text = routed
+            if decision_reason.startswith("too few"):
+                text += " Too few photos remained to form a new identity."
+            elif assessment:
+                text += f" Saved assessment: {reason or 'specific reason unavailable'}."
+            else:
+                text += " The detected dominant face was match-only and could not found an identity."
     elif decision_reason == "existing identity match needs review":
         routing = decision.get("routingEvidence") or {}
         margin = routing.get("margin")

@@ -111,7 +111,6 @@ def validate_policy(policy):
         "categoryOrder",
         "scoreBands",
         "categoryAssignmentRules",
-        "castReviewMinimum",
         "photoRouting",
         "identityActions",
         "lookalikeGroups",
@@ -161,7 +160,6 @@ def validate_policy(policy):
     runtime = policy["runtimeSettings"]
     required_runtime = {
         "mixed", "pool", "minCluster", "odd", "alike", "minFace", "multiFace",
-        "singles", "rematch", "rematchCast", "different", "castMerge",
     }
     if not required_runtime <= set(runtime) <= required_runtime | {"dominantFaceSecondaryMaximum"}:
         raise ValueError("runtimeSettings keys are incomplete or unsupported")
@@ -170,7 +168,7 @@ def validate_policy(policy):
             not isinstance(value, str) or not value for value in runtime[key]
         ):
             raise ValueError(f"runtimeSettings/{key} must be a non-empty path list")
-    for key in ("odd", "alike", "multiFace", "singles", "rematch", "rematchCast", "castMerge"):
+    for key in ("odd", "alike", "multiFace"):
         _number(runtime[key], f"runtimeSettings/{key}")
     if "dominantFaceSecondaryMaximum" in runtime:
         # Matching-only dominant-face gate; multiFace keeps its reference meaning.
@@ -181,12 +179,6 @@ def validate_policy(policy):
         raise ValueError("runtimeSettings/minCluster must be 1 to preserve small groups")
     if isinstance(runtime["minFace"], bool) or not isinstance(runtime["minFace"], int) or runtime["minFace"] < 1:
         raise ValueError("runtimeSettings/minFace must be a positive integer")
-    if not isinstance(runtime["different"], list) or any(
-        not isinstance(pair, list) or len(pair) != 2
-        or any(not isinstance(value, str) or not value for value in pair)
-        for pair in runtime["different"]
-    ):
-        raise ValueError("runtimeSettings/different must contain folder pairs")
 
     categories = policy["categoryOrder"]
     if (
@@ -274,7 +266,6 @@ def validate_policy(policy):
 
     validate_score_bands(policy["scoreBands"])
 
-    _number(policy["castReviewMinimum"], "cast review minimum")
     assignment_rules = policy["categoryAssignmentRules"]
     if not isinstance(assignment_rules, list) or not assignment_rules:
         raise ValueError("categoryAssignmentRules must be a non-empty list")
@@ -549,7 +540,6 @@ def classify_category(
         ]
         return {
             "category": "Review",
-            "reviewRequired": True,
             "reason": reason,
             "castSimilarity": cast_similarity,
             "reviewDestination": destination,
@@ -559,7 +549,6 @@ def classify_category(
     if usable_photo_count == 0:
         return {
             "category": None,
-            "reviewRequired": True,
             "reason": "no usable photos",
             "castSimilarity": cast_similarity,
             "reviewDestination": None,
@@ -568,7 +557,6 @@ def classify_category(
     if usable_photo_count < min(rule["minimumUsablePhotos"] for rule in config["categoryAssignmentRules"]):
         return {
             "category": "Review",
-            "reviewRequired": True,
             "reason": "too few usable photos to form an identity",
             "castSimilarity": cast_similarity,
             "reviewDestination": None,
@@ -594,15 +582,10 @@ def classify_category(
             and cast_similarity >= rule["maximumCastSimilarityExclusive"]
         ):
             continue
-        review_required = (
-            cast_similarity is not None
-            and cast_similarity >= config["castReviewMinimum"]
-        )
         category_rules = config["categoryPolicies"][rule["category"]]
         if category_rules["identityProtectedByDefault"]:
             return {
                 "category": "Review",
-                "reviewRequired": True,
                 "reason": "configured destination category is identity-protected",
                 "castSimilarity": cast_similarity,
                 "reviewDestination": None,
@@ -610,12 +593,7 @@ def classify_category(
             }
         return {
             "category": rule["category"],
-            "reviewRequired": review_required,
-            "reason": (
-                "lookalike score meets the visual-review threshold"
-                if review_required
-                else f"matches configured {rule['category']} assignment rule"
-            ),
+            "reason": f"matches configured {rule['category']} assignment rule",
             "castSimilarity": cast_similarity,
             "reviewDestination": None,
             "reviewAlternatives": [],

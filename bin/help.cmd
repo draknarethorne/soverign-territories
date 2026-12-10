@@ -206,13 +206,9 @@ echo    inputs.cmd [set HERO --photo F ... ^| reset --hero H ^| photos]  set wri
 echo    originals.cmd [--dry-run] [--only NAME] [--no-headshots] [--archive-old]   the photo library: name originals after their folder, scale to 944x1104 into PERSON\944x1104\gallery\full,head,chest ^(Review copies: PERSON\944x1104\review\full only; the Nov-2 944x1104\full,head,chest and former gallery_/headshot_944x1104 folders are moved in^) ^(reel screenshots cut to the picture^), make face headshots, move old copies to _archive, re-point chosen photos  ^(docs\art\original-photos.md^)
 echo    likeness.cmd diagnostics --out DIR [--policy FILE]  active standalone report utility: one-pass calibration + active-person folder checks; CSV/Markdown; no identity or photo changes
 echo                                    --root, --cache, and --out are required; sandbox paths stay under Working; report output is new and cache reads/writes are separate
-echo    likeness.cmd family-preview [--policy FILE] [--out DIR]  active standalone report utility: direct reference scores, surname reuse and naming collisions ^(JSON + HTML; suggestions only^)
-echo    likeness.cmd sandbox-reset       preview restoring only Models, Prospects, Potentials from the verified sandbox Source snapshot; --apply to restore ^(requires --root ...\Working^)
-echo    likeness.cmd sandbox-reset --full  read-only exact Working reset preview against current Production; --apply stages and verifies the baseline, preserves unique active photos and review metadata
-echo    likeness.cmd audit-core ^| calibrate ^| folder ^| clean ^| sisters ^| pairs ^| alike ^| compare ^| like ^| sort --singles ^| singles ^| junk ^| review --out ^| loosen ^| lookalikes ^| names ^| index ^| profile ^| who ^| merge ^| retire ^| retire-empty ^| archive-list ^| promote ^| rename ^| undo   core and explicit maintenance operations; moving commands preview before --apply  ^(docs\art\likeness.md^)
+echo    likeness.cmd audit-core ^| calibrate ^| folder ^| clean ^| compare ^| like ^| junk ^| review --out ^| loosen ^| names ^| index ^| profile ^| who ^| retire ^| retire-empty ^| archive-list ^| promote ^| rename ^| undo   core and explicit maintenance operations; moving commands preview before --apply  ^(docs\art\likeness.md^)
 echo                                    likeness.cmd retire-empty is the legacy direct move with NO journal or recovery; prefer retire-empty.cmd after a SIMPLE rebase
-echo    likeness.cmd policy                 show the validated draft shared likeness thresholds; rebaseline remains gated pending review
-echo    likeness.cmd rebaseline              read-only category, routing, and cast-similarity preview; sandbox category moves require --apply-categories and a verified Working backup
+echo    likeness.cmd policy                 show the validated draft shared likeness thresholds
 echo    sync-inputs.cmd   copy the images deployed workflows load into each workspace's input folder (preview; --apply copies)
 echo.
 echo  ART DATA

@@ -1293,7 +1293,7 @@ def _cast_seed_section(data, out_dir):
 
 
 def _settle_section(data, out_dir):
-    """Settle passes: per-pass counts and timings, released photos and the did-not-settle list."""
+    """Final audit: counts and timing, flagged members and the did-not-settle list (older receipts may show moves)."""
     settle = data.get("settle")
     if not isinstance(settle, dict):
         return ""
@@ -1317,20 +1317,16 @@ def _settle_section(data, out_dir):
         return "unavailable"
 
     passes = settle.get("passes", [])
+    moved = any(item.get("movedCount") or item.get("releasedCount") for item in passes)
     parts = [
-        '<h2 id="settle">Settle passes</h2>',
-        f'<p>Before publication, each identity was rebuilt from its final planned members (existing and '
-        f'admitted; match-only dominant-face photos, non-voters and Review placements never vote; one vote '
-        f'per content), and each planned Gallery member was rescored leave-one-out. Current policy flags '
-        f'red/orange members, but only non-core, unprotected red members below 0.05 can move, and only to a proven '
-        f'non-cast rival with at least two members, a yellow-or-better score and the configured minimum lead. '
-        f'The rematch must land at that rival; otherwise the source placement is retained. Core and protected '
-        f'members, orange members and red members scoring 0.05 or higher stay in place. Provisional identities '
-        f'below the minimum usable size are reported, not dissolved. The bound limit was '
-        f'{html.escape(str(settle.get("maximumPasses")))} pass(es). Saved outcomes below remain bound to the '
-        f'policy used for this run. {len(passes)} pass(es) ran; '
-        + ("the last pass changed nothing." if settle.get("converged") else
-           "the pass limit was reached while photos were still moving.") + "</p>",
+        '<h2 id="settle">Final audit</h2>',
+        '<p>Before publication, each identity was rebuilt from its final planned members (match-only '
+        'dominant-face photos, non-voters and Review placements never vote; one vote per content), and each '
+        'planned Gallery member was rescored leave-one-out. The audit flags red and orange members with their '
+        'best rival; it does not move photos. Provisional identities below the minimum usable size are '
+        'reported, not dissolved. '
+        + (f'{len(passes)} audit pass ran.' if passes else 'The final audit was switched off for this run.')
+        + (' This older run recorded moves under the retired settlement rule.' if moved else '') + '</p>',
         '<table><tr><th>Pass</th><th>Time</th><th>Flagged</th><th>Released</th><th>Moved</th>'
         '<th>Under-minimum identities</th>'
         '<th>Still flagged after</th><th>New identities</th></tr>',

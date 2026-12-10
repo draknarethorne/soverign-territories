@@ -440,9 +440,6 @@ def cast_route(candidate, cores, policy, admission):
     excluded = rejections.excluded_folders([candidate], cores)
     if admission.get("redRelease") and candidate.get("redRelease") and candidate.get("detachedOutlier"):
         excluded.add(candidate["sourceFolder"])
-    for pair in policy["runtimeSettings"]["different"]:
-        if candidate["sourceFolder"] in pair:
-            excluded.update(folder for folder in pair if folder != candidate["sourceFolder"])
     ranked = []
     for folder, core in cores.items():
         if folder.split("/", 1)[0] not in CAST or folder in excluded:
@@ -749,12 +746,6 @@ def score_nonvoting_duplicates(api, candidates, cores, references, settings, pol
             for folder, core in frozen.items():
                 if (folder in excluded_folders or core["side"] != candidate.get("side")
                         or vector.shape != np.asarray(core["vector"]).shape):
-                    continue
-                if folder.split("/", 1)[0] in CAST and any(
-                    candidate["sourceFolder"] in pair and folder in pair
-                    and folder != candidate["sourceFolder"]
-                    for pair in policy["runtimeSettings"]["different"]
-                ):
                     continue
                 comparisons.append({"folder": folder, "score": float(vector @ core["vector"])})
         comparisons.sort(key=lambda row: (-row["score"], row["folder"].casefold(), row["folder"]))
@@ -1437,13 +1428,6 @@ def _rescore_released_holds(api, candidates, decisions, current, current_rows, r
         excluded = rejections.excluded_folders([candidate], frozen)
         if candidate.get("detachedOutlier"):
             excluded.add(candidate["sourceFolder"])
-        excluded.update(
-            folder for folder in frozen if folder.split("/", 1)[0] in CAST
-            and any(
-                candidate["sourceFolder"] in pair and folder in pair and folder != candidate["sourceFolder"]
-                for pair in policy["runtimeSettings"]["different"]
-            )
-        )
         vector = nz(np.asarray(candidate["vector"], dtype=float))
         comparisons = []
         for folder, core in frozen.items():
@@ -1905,11 +1889,8 @@ def _settle_cores(voters, identity_meta):
     return cores, refs
 
 
-def _settle_rivals(entry, cores, policy, *, locked, exclude=()):
+def _settle_rivals(entry, cores, *, locked, exclude=()):
     blocked = set(rejections.excluded_folders([entry.get("candidateState", {})], cores)) | set(exclude)
-    for pair in policy["runtimeSettings"]["different"]:
-        if entry["sourceFolder"] in pair:
-            blocked.update(folder for folder in pair if folder != entry["sourceFolder"])
     if locked:
         blocked.update(folder for folder in cores if folder.split("/", 1)[0] in CAST)
     return sorted(
@@ -2003,7 +1984,7 @@ def settle_passes(entries, decisions, clusters, identity_meta, policy, *, locked
             "score unavailable; retained for audit" if row["score"] is None
             else "nonmoving audit; correct the source and rerun if this is the wrong identity"
         )
-        rivals = (_settle_rivals(entry, final_cores, policy, locked=locked, exclude={row["identity"]})
+        rivals = (_settle_rivals(entry, final_cores, locked=locked, exclude={row["identity"]})
                   if entry["vector"] is not None else [])
         best_rival = rivals[0] if rivals else None
         did_not_settle.append({

@@ -513,17 +513,18 @@ class NormalRecapTests(unittest.TestCase):
             "retainedUnderMinimumCount: 1",
             summary,
         )
-        self.assertIn("only non-core, unprotected red members below 0.05", page)
+        self.assertIn("it does not move photos", page)
+        self.assertIn("This older run recorded moves under the retired settlement rule.", page)
         section = page[page.index('<h2 id="settle">'):]
         section = section[:section.index("</section>")]
-        for text in ("1 pass(es)", "the last pass changed nothing", "0.250 s",
+        for text in ("1 audit pass ran", "0.250 s",
                      "Prospects/Fixture/review", "0.040", "red",
                      "Provisional identities retained below minimum", "Potentials/Pair",
                      "photo:pair_1, photo:pair_2", "minimum 3", "Did not settle (2)",
                      "core reference member; audit flag only", "Potentials/Pair",
                      "0.380", "0.340", "none found", "photo:image_4"):
             self.assertIn(text, section)
-        self.assertLess(section.index("Settle passes"), section.index("Did not settle"))
+        self.assertLess(section.index("Final audit"), section.index("Did not settle"))
         self.assertNotIn("settle-lost-cores", section)
         plan["settleLostCoreWarnings"] = ["Potentials/Pair"]
         self.save()

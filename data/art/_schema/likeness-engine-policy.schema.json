@@ -12,7 +12,6 @@
     "categoryOrder",
     "scoreBands",
     "categoryAssignmentRules",
-    "castReviewMinimum",
     "photoRouting",
     "identityActions",
     "lookalikeGroups",
@@ -50,7 +49,7 @@
     "runtimeSettings": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["mixed", "pool", "minCluster", "odd", "alike", "minFace", "multiFace", "singles", "rematch", "rematchCast", "different", "castMerge"],
+      "required": ["mixed", "pool", "minCluster", "odd", "alike", "minFace", "multiFace"],
       "properties": {
         "mixed": {"$ref": "#/definitions/pathPatterns"},
         "pool": {"$ref": "#/definitions/pathPatterns"},
@@ -59,15 +58,7 @@
         "alike": {"$ref": "#/definitions/score"},
         "minFace": {"type": "integer", "minimum": 1},
         "multiFace": {"$ref": "#/definitions/score"},
-        "dominantFaceSecondaryMaximum": {"$ref": "#/definitions/score", "description": "Matching-only gate: a photo may be matched when every other detected face is below this fraction of the main face area; such photos never vote as references. multiFace keeps its reference-eligibility meaning."},
-        "singles": {"$ref": "#/definitions/score"},
-        "rematch": {"$ref": "#/definitions/score"},
-        "rematchCast": {"$ref": "#/definitions/score"},
-        "different": {
-          "type": "array",
-          "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string", "minLength": 1}}
-        },
-        "castMerge": {"$ref": "#/definitions/score"}
+        "dominantFaceSecondaryMaximum": {"$ref": "#/definitions/score", "description": "Matching-only gate: a photo may be matched when every other detected face is below this fraction of the main face area; such photos never vote as references. multiFace keeps its reference-eligibility meaning."}
       }
     },
     "schemaVersion": {
@@ -145,9 +136,6 @@
       "items": {
         "$ref": "#/definitions/categoryAssignmentRule"
       }
-    },
-    "castReviewMinimum": {
-      "$ref": "#/definitions/score"
     },
     "photoRouting": {
       "type": "object",

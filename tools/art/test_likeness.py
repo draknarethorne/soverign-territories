@@ -215,8 +215,8 @@ class LikenessTests(unittest.TestCase):
 
     def test_artist_commands_are_explicit_not_a_general_matching_backdoor(self):
         self.assertIn("EXIT", self.run_tool("group"))
-        self.assertIn("EXIT", self.run_tool("sort", artists=True))
-        self.assertIn("EXIT", self.run_tool("merge", "A", "B", artists=True))
+        self.assertIn("EXIT", self.run_tool("review", artists=True))
+        self.assertIn("EXIT", self.run_tool("retire", "A", artists=True))
 
     def test_artist_index_has_its_own_report_names(self):
         self.add("Artists/Painter", "One", "a", 3)
@@ -566,46 +566,6 @@ class LikenessTests(unittest.TestCase):
         d = self.lib / root / folder / "gallery"
         return sorted(p.name for p in d.iterdir() if not p.name.startswith("z_")) if d.is_dir() else []
 
-    def test_category_migration_moves_whole_folders_and_preserves_history(self):
-        source = self.lib / "Prospects/Afton/gallery"
-        source.mkdir(parents=True)
-        (source / "z_afton.txt").write_text("name: Afton\n")
-        (source / "afton_image_1.jpg").write_text("afton|1")
-        (self.lib / "Potentials").mkdir()
-
-        moved = L.apply_category_changes(
-            self.lib, [("Prospects/Afton", "Potentials/Afton", 1, False)]
-        )
-
-        self.assertEqual(moved, 1)
-        self.assertFalse((self.lib / "Prospects/Afton").exists())
-        self.assertEqual(
-            (self.lib / "Potentials/Afton/gallery/z_afton.txt").read_text(),
-            "name: Afton\n",
-        )
-        self.assertEqual(
-            (self.lib / "Potentials/Afton/gallery/afton_image_1.jpg").read_text(),
-            "afton|1",
-        )
-
-    def test_category_migration_checks_every_destination_before_moving(self):
-        for root, name in (("Prospects", "Afton"), ("Prospects", "Amara")):
-            (self.lib / root / name / "gallery").mkdir(parents=True)
-        (self.lib / "Potentials/Amara").mkdir(parents=True)
-
-        with self.assertRaises(FileExistsError):
-            L.apply_category_changes(
-                self.lib,
-                [
-                    ("Prospects/Afton", "Potentials/Afton", 1, False),
-                    ("Prospects/Amara", "Potentials/Amara", 1, False),
-                ],
-            )
-
-        self.assertTrue((self.lib / "Prospects/Afton").is_dir())
-        self.assertTrue((self.lib / "Prospects/Amara").is_dir())
-        self.assertFalse((self.lib / "Potentials/Afton").exists())
-
     def test_cluster_groups_the_same_person(self):
         vecs = np.array([face("a", i) for i in range(4)] + [face("b", 10 + i) for i in range(4)])
         c = L.nz(vecs - vecs.mean(0))
@@ -617,48 +577,6 @@ class LikenessTests(unittest.TestCase):
         first = L.invent_name("y", set())
         self.assertNotEqual(L.invent_name("y", {first}).lower(), first.lower())
         self.assertNotEqual(L.invent_name("y", {first.upper()}).lower(), first.lower(), "a name that differs only in case is taken")
-
-    def test_rebaseline_writes_cast_photo_audit_and_flags_potential_exceptions_without_moving(self):
-        self.add("Angels", "Angelica", "ann", 4)
-        self.add("Prospects", "Petra Cole", "ann", 3)
-        self.add("Potentials", "Former Sister", "ann", 5)
-        potential_history = self.lib / "Potentials/Former Sister/gallery/z_former_sister.txt"
-        potential_history.write_text(
-            "name: Former Sister\n2026-10-01 was the Sister Draknara\n",
-            encoding="utf-8",
-        )
-        (self.lib / "Potentials/Former Sister/gallery/no_face_image_999.jpg").write_text("noface|999")
-        report = self.tmp / "reports" / "rebaseline.md"
-        photo_paths = [
-            self.lib / "Prospects/Petra Cole/gallery" / name
-            for name in self.names("Prospects", "Petra Cole")
-        ]
-
-        output = self.run_tool("rebaseline", "--out", str(report))
-
-        audit_path = report.with_name("prospect-cast-audit.csv")
-        self.assertTrue(audit_path.is_file())
-        self.assertIn("configured-category Gallery photos audited", output)
-        self.assertIn("Photo-by-photo scores", report.read_text(encoding="utf-8"))
-        with audit_path.open(encoding="utf-8-sig", newline="") as stream:
-            rows = list(csv.DictReader(stream))
-        petra_rows = [row for row in rows if row["source_folder"] == "Prospects/Petra Cole"]
-        former_rows = [row for row in rows if row["source_folder"] == "Potentials/Former Sister"]
-        self.assertEqual(len(petra_rows), 3)
-        self.assertTrue(all(row["best_cast_folder"] == "Angels/Angelica" for row in petra_rows))
-        self.assertTrue(all(row["suggested_review_only"] == "Angels/Angelica/review" for row in petra_rows))
-        self.assertEqual(len(former_rows), 6)
-        self.assertTrue(all("5+ usable photos" in row["potential_status_flags"] for row in former_rows))
-        self.assertTrue(
-            all("history mentions prior cast identity" in row["potential_status_flags"] for row in former_rows),
-            [(row["history"], row["potential_status_flags"]) for row in former_rows],
-        )
-        no_face = next(row for row in former_rows if row["photo"].startswith("no_face"))
-        self.assertEqual(no_face["usable"], "False")
-        self.assertEqual(no_face["best_cast_folder"], "")
-        self.assertTrue(all(path.is_file() for path in photo_paths))
-        self.assertTrue((self.lib / "Prospects/Petra Cole").is_dir())
-        self.assertTrue((self.lib / "Potentials/Former Sister").is_dir())
 
     def test_the_mixed_folders_are_never_read_and_the_cache_spares_a_second_run(self):
         self.standard_library()
@@ -673,27 +591,9 @@ class LikenessTests(unittest.TestCase):
         self.assertEqual(self.fake.calls, first, "a moved or renamed file costs nothing: the cache is keyed by its content")
 
     def test_prospects_and_artists_are_never_mixed(self):
-        self.standard_library()
-        g = self.lib / "Artists/Pierre/Elise/gallery"
-        g.mkdir(parents=True)
-        for i in range(4):
-            (g / f"elise_image_{900 + i}.jpg").write_text(f"art|{900 + i}")
-        self.add("Prospects", "Various", "art", 2)  # looks just like the artist's person
-        for i, who in enumerate(("w1", "w2", "w3", "w4")):
-            self.add("Prospects", f"Person {i}", who, 3)
-        self.assertIn("no person folder", self.run_tool("merge", "Mia", "Elise") + self.run_tool("merge", "Elise", "Mia"))
-        out = self.run_tool("sort", "--singles", apply=True)
-        self.assertEqual(len(self.names("Artists", "Pierre/Elise")), 4, "nothing from the pool goes to an artist's person")
-        self.assertTrue(any(f"art|" in p.read_text()
-                            for root in ("Prospects", "Potentials")
-                            for q in (self.lib / root).glob("*/gallery")
-                            if q.parent.name != "Various"
-                            for p in q.iterdir()
-                            if p.suffix == ".jpg"), "it became a prospect instead")
         self.assertEqual(L.new_home("Artists/Pierre/Elise", "Zoe Cole"), "Artists/Pierre/Zoe Cole", "a new person split from an artist's person stays with the artist")
         self.assertEqual(L.new_home("Sisters/Draknara", "Zoe Cole"), "Potentials/Zoe Cole")
         self.assertTrue(L.apart("Various", "Artists/Pierre/Elise") and not L.apart("Angels/Angelica", "Artists/Pierre/Elise"))
-        self.assertIsNotNone(out)
 
     def test_junk_sets_aside_photos_that_cannot_feed_a_prime_but_never_an_angels_own_gallery(self):
         self.add("Angels", "Angelica", "ann", 4)
@@ -715,24 +615,6 @@ class LikenessTests(unittest.TestCase):
         self.assertFalse((self.lib / "_junk/Prospects/Person 0").exists())
         self.assertEqual(len(self.names("Angels", "Angelica")), 5, "an angel's own gallery is never touched")
         self.assertTrue(any("junk:" in ln for ln in L.people.read(self.lib / "Prospects/Person 0")[1]))
-
-    def test_singles_merges_a_one_photo_prospect_into_the_prospect_she_looks_like_and_into_a_sister_she_is(self):
-        self.add("Sisters", "Draknara", "dee", 4)
-        self.add("Prospects", "Mia", "mia", 4)
-        self.add("Prospects", "Solo Mia", "mia", 1)
-        self.add("Prospects", "Solo Dee", "dee", 1)
-        self.add("Prospects", "Lone", "lone", 1)
-        for i, who in enumerate(("w1", "w2", "w3", "w4")):
-            self.add("Prospects", f"Person {i}", who, 3)
-        out = self.run_tool("singles")
-        self.assertIn("Solo Mia", out)
-        self.run_tool("singles", apply=True)
-        self.assertEqual(len(self.names("Prospects", "Mia")), 5)
-        self.assertEqual(len(self.names("Sisters", "Draknara")), 5, "she is the same person as a sister, so she joins her (the z_ file remembers who she was)")
-        self.assertFalse((self.lib / "Prospects/Solo Dee").exists() and self.names("Prospects", "Solo Dee"))
-        self.assertTrue(any("Solo Dee" in ln for ln in L.people.read(self.lib / "Sisters/Draknara")[1]))
-        self.assertEqual(len(self.names("Prospects", "Lone")), 1)
-        self.assertTrue((self.lib / "_retired/Prospects/Solo Mia").exists())
 
     def test_index_profile_who_and_the_spreadsheet_round_trip(self):
         self.add("Angels", "Angelica", "ann", 4)
@@ -787,30 +669,6 @@ class LikenessTests(unittest.TestCase):
         self.assertEqual([p.name for p in junk.glob("*.jpg")], ["person_0_image_901.jpg"])
         self.assertTrue(list((self.lib / "Prospects/Person 0/gallery").glob("*903*")), "back in her own folder, found by the name in the file")
 
-    def test_sort_assigns_confident_matches_and_invents_a_folder_for_a_new_person(self):
-        self.standard_library()
-        out = self.run_tool("sort")
-        self.assertIn("-> Angels/Angelica", out)
-        self.assertIn("-> Models/Draknara", out)
-        self.assertIn("(NEW folder)", out)
-        self.assertEqual(len(self.names("Prospects", "Various")), 9, "a preview moves nothing")
-        self.run_tool("sort", apply=True)
-        self.assertEqual(len(self.names("Prospects", "Various")), 0, "the policy preserves a genuine unmatched singleton as a Potential")
-        self.assertEqual(sum(len(self.names("Potentials", folder.name)) for folder in (self.lib / "Potentials").iterdir()), 1)
-        self.assertEqual(len(self.names("Angels", "Angelica")), 5)
-        self.assertEqual(len(self.names("Models", "Draknara")), 6)
-        new = [p for p in (self.lib / "Prospects").iterdir() if p.name not in ("Mia", "Various")]
-        self.assertEqual(len(new), 1)
-        self.assertEqual(len([p for p in (new[0] / "gallery").iterdir() if not p.name.startswith("z_")]), 5)
-
-    def test_a_photo_chosen_in_workspaces_json_is_never_sorted_away(self):
-        self.standard_library()
-        keep = self.names("Prospects", "Various")[0]
-        cfg = dict(self.cfg, photos={"Angelica": keep.replace(".jpg", "_944x1104.png")})
-        with mock.patch.object(cw, "load_cfg", lambda: cfg):
-            self.run_tool("sort", apply=True)
-        self.assertIn(keep, self.names("Prospects", "Various"))
-
     def test_retire_returns_a_folder_to_the_pool_and_undo_puts_it_back(self):
         self.standard_library()
         before = self.names("Angels", "Azaline")
@@ -825,42 +683,17 @@ class LikenessTests(unittest.TestCase):
         self.assertEqual(len(self.names("Prospects", "Various")), 9)
         self.assertIn("EXIT", self.run_tool("undo", apply=True), "nothing left to undo")
 
-    def test_merge_moves_everything_into_the_other_folder(self):
-        self.standard_library()
-        self.run_tool("merge", "Mia", "Draknara", apply=True)
-        self.assertEqual(self.names("Prospects", "Mia"), [])
-        self.assertEqual(len(self.names("Models", "Draknara")), 8)
-
-    def test_a_duplicate_already_in_the_destination_is_set_aside_not_overwritten(self):
-        self.standard_library()
-        src = self.lib / "Angels/Azaline/gallery"
-        dup = self.names("Angels", "Azaline")[0]
-        (self.lib / "Angels/Angelica/gallery" / dup).write_bytes((src / dup).read_bytes())
-        self.run_tool("merge", "Azaline", "Angelica", apply=True)
-        self.assertTrue((self.lib / "_archive/Angels/Azaline/gallery_org" / dup).exists())
-        self.assertEqual(len(self.names("Angels", "Angelica")), 4 + 3)
-
-    def test_alike_finds_the_look_alike_pair_and_compare_scores_it(self):
+    def test_compare_scores_the_look_alike_pair(self):
         self.add("Angels", "Angelica", "ann", 4)
         self.add("Angels", "Twin", "ann", 4)
         self.add("Models", "Draknara", "dee", 4)
         self.add("Prospects", "Mia", "mia", 4)
         self.add("Prospects", "Eva", "eve", 4)
-        out = self.run_tool("alike")
-        self.assertIn("Angels/Angelica  ~  Angels/Twin", out)
-        self.assertNotIn("Draknara", out)
         self.assertIn("the same person", self.run_tool("compare", "Angelica", "Twin"))
         self.assertIn("different people", self.run_tool("compare", "Angelica", "Draknara"))
 
-    def test_sorting_writes_the_z_file_of_each_destination_and_the_new_prospect_keeps_its_invented_name(self):
+    def test_names_lists_the_person_folders(self):
         self.standard_library()
-        self.run_tool("sort", apply=True)
-        name, hist = L.people.read(self.lib / "Models/Draknara")
-        self.assertEqual(name, "Draknara")
-        self.assertTrue(any("+2 from Prospects/Various" in h for h in hist), hist)
-        new = [p for p in (self.lib / "Prospects").iterdir() if p.name not in ("Mia", "Various")][0]
-        self.assertEqual(L.people.read(new)[0], new.name)
-        self.assertIsNone(L.people.read(self.lib / "Prospects/Various"), "the pool keeps no file")
         out = self.run_tool("names")
         self.assertIn("Angels/Azaline", out)
 
@@ -872,14 +705,9 @@ class LikenessTests(unittest.TestCase):
         self.add("", "Various", "dee", 2)
         self.add("", "Various", "zed", 4)
         self.add("", "Various", "solo", 1)
-        out = self.run_tool("sort")
-        self.assertIn("-> Sisters/Draknara", out)
-        self.run_tool("sort", apply=True)
-        self.assertEqual(len(self.names("Sisters", "Draknara")), 6)
-        self.assertEqual(len(self.names("", "Various")), 0, "the policy no longer discards singleton evidence")
         self.assertIn("Angels/Azaline -> Various: 3", self.run_tool("retire", "azaline"))
         self.run_tool("retire", "azaline", apply=True)
-        self.assertEqual(len(self.names("", "Various")), 3, "a retired folder goes back to the top-level pool")
+        self.assertEqual(len(self.names("", "Various")), 10, "a retired folder goes back to the top-level pool")
         self.assertTrue(L.is_sister("Sisters/Draknara") and not L.is_sister("Models/Draknara") and not L.is_sister("Angels/Angelica"))
 
     def test_group_splits_an_artist_folder_by_face_into_named_subfolders(self):
@@ -899,8 +727,6 @@ class LikenessTests(unittest.TestCase):
         self.assertEqual(len(self.names("Artists", "Pierre")), 1, "the photo that matches nobody stays with the artist")
         scan = self.run_tool("scan")
         self.assertIn("person folder", scan)
-        self.assertIn("Artists/Pierre/", self.run_tool("alike", "--min", "-1", artists=True), "the grouped people are people now")
-        self.assertNotIn("Artists/Pierre/", self.run_tool("alike", "--min", "-1"), "general CLI cannot see artist people")
 
     def test_crop_box_keeps_the_main_face_and_cuts_away_the_others(self):
         main = (400, 100, 100, 120)
@@ -944,30 +770,6 @@ class LikenessTests(unittest.TestCase):
         self.assertEqual(len(self.names("Artists", "Pierre")), 1, "only the photo with no face is left")
         subs = [p for p in (self.lib / "Artists/Pierre").iterdir() if p.is_dir() and p.name not in ("gallery", "Elise")]
         self.assertEqual(len(subs), 1)
-
-    def test_recorded_artist_photo_in_general_pool_is_held_for_explicit_intake(self):
-        for i, who in enumerate(("w1", "w2", "w3")):
-            self.add("Prospects", f"Person {i}", who, 3)
-        self.add("Artists/Pierre", "Elise", "pa", 3)
-        photo = next((self.lib / "Artists/Pierre/Elise/gallery").glob("*.jpg"))
-        pid = L.photo_id(photo.name)
-        g = self.lib / "Prospects/Various/gallery"
-        g.mkdir(parents=True, exist_ok=True)
-        (g / f"various_{pid}.jpg").write_text("pa|777")
-        L.note_origins(self.lib)
-        self.run_tool("sort", apply=True)
-        self.assertFalse((self.lib / "Artists/Pierre/gallery" / f"various_{pid}.jpg").exists())
-        self.assertEqual(len(self.names("Prospects", "Various")), 1, "neither CLI transfers across its domain")
-
-    def test_rematch_joins_a_prospect_who_is_the_same_person_as_a_sister_to_her(self):
-        self.add("Sisters", "Draknara", "dee", 4)
-        self.add("Prospects", "Dee Two", "dee", 3)
-        for i, who in enumerate(("w1", "w2", "w3", "w4")):
-            self.add("Prospects", f"Person {i}", who, 3)
-        self.run_tool("rematch", apply=True)
-        self.assertEqual(len(self.names("Sisters", "Draknara")), 7)
-        self.assertTrue((self.lib / "_retired/Prospects/Dee Two").exists(), "the folder and its z_ file are kept in _retired")
-        self.assertTrue(any("Dee Two" in ln for ln in L.people.read(self.lib / "Sisters/Draknara")[1]), "the z_ file remembers who she was")
 
     def test_review_leaves_alone_a_photo_that_crop_held_for_a_clean_up(self):
         for i, who in enumerate(("w1", "w2", "w3")):
@@ -1045,31 +847,6 @@ class LikenessTests(unittest.TestCase):
             self.run_tool("clean", "Drakness", apply=True)
         self.assertIn("drakness_image_950.jpg", self.names("Models", "Drakness"))
 
-    def test_sisters_flags_one_who_is_nothing_like_the_anchor_and_pairs_picks_a_similar_not_same_face(self):
-        blend("dn", "dk", 0.0)
-        self.add("Sisters", "Drakness", "dk", 5)
-        self.add("Sisters", "Draknira", "dn", 5)
-        out = self.run_tool("sisters")
-        self.assertIn("VASTLY UNLIKE", out, "Draknira is nothing like the anchor in this made-up family")
-        blend("sim", "dn", 0.45)       # similar to her sister
-        blend("twin", "dn", 0.95)      # the same as her sister
-        blend("far", "dk", 0.0)        # unrelated
-        self.add("Angels", "azaline", "far", 3)
-        self.add("Prospects", "Lena Marsh", "sim", 5)
-        self.add("Prospects", "Twin Person", "twin", 5)
-        self.add("Prospects", "Far Person", "far", 5)
-        self.add("Angels", "Angelica", "ann", 3)
-        out = self.run_tool("pairs", "--sister", "Draknira", "--trials", "100")
-        row = [line for line in out.splitlines() if line.strip().startswith("Azaline")][0]
-        self.assertIn("Prospects/Lena Marsh", row, "similar but not the same: neither the twin nor the stranger")
-        self.assertIn("preview only", out)
-        self.assertTrue((self.lib / "Prospects/Lena Marsh/gallery").exists() and len(self.names("Angels", "azaline")) == 3, "a preview moves nothing")
-        self.run_tool("pairs", "--sister", "Draknira", "--trials", "100", apply=True)
-        self.assertEqual(len(self.names("Angels", "azaline")), 5, "her new face's photos are in her gallery")
-        review = list((self.lib / "Angels/azaline/review").iterdir())
-        self.assertEqual(len(review), 3, "and her earlier photos are set aside for review, not lost")
-        self.assertEqual(self.names("Prospects", "Lena Marsh"), [])
-
     def test_pair_candidate_score_uses_bounded_photo_variety_tiers(self):
         score_9 = L.pairing_candidate_score(0.28, 9, 0.28, 0.15, 0.40)
         score_10 = L.pairing_candidate_score(0.28, 10, 0.28, 0.15, 0.40)
@@ -1082,34 +859,6 @@ class LikenessTests(unittest.TestCase):
         balanced = L.pairing_candidate_score(0.22, 20, 0.28, 0.15, 0.40)
         self.assertAlmostEqual(balanced["cost"], score_9["cost"],
                                msg="20 photos can offset a modest 0.06 likeness-fit difference")
-
-    def test_an_angel_made_from_an_artists_person_is_replaced_by_a_prospect_and_artists_are_never_candidates(self):
-        blend("dn", "dk", 0.0)
-        self.add("Sisters", "Drakness", "dk", 5)
-        self.add("Sisters", "Draknira", "dn", 5)
-        blend("art", "dn", 0.45)       # an artist's face that suits her sister best
-        blend("sim", "dn", 0.35)       # a prospect that suits her a little less
-        blend("far", "dk", 0.0)
-        self.add("Angels", "Angelica", "ann", 3)
-        self.add("Angels", "azaline", "art", 4)
-        self.add("Artists", "Fantasy", "collage", 3)
-        L.people.write(self.lib / "Angels/azaline", "Ada Frost", ["2026-10-11 +4 from Artists/Pierre/Ada Frost: Pierre/Ada Frost is the new Azaline"])
-        self.add("Prospects", "Lena Marsh", "sim", 5)
-        self.add("Prospects", "Far Person", "far", 5)
-        g = self.lib / "Artists/Pierre/Other Artist Person/gallery"
-        g.mkdir(parents=True)
-        for i in range(4):
-            (g / f"other_{i}.jpg").write_text(f"art|{800 + i}")
-        self.assertEqual(L.artist_origin(self.lib, "Angels/azaline"), "Artists/Pierre/Ada Frost")
-        out = self.run_tool("pairs", "--sister", "Draknira", "--trials", "100")
-        row = [line for line in out.splitlines() if line.strip().startswith("Azaline")][0]
-        self.assertIn("Prospects/Lena Marsh", row)
-        self.assertIn("artist's person", row)
-        applied = self.run_tool("pairs", "--sister", "Draknira", "--trials", "100", apply=True)
-        self.assertIn("EXIT", applied, "cross-domain legacy transfer now requires explicit migration")
-        self.assertEqual(len(self.names("Artists", "Pierre/Ada Frost")), 0)
-        self.assertEqual(len(self.names("Angels", "azaline")), 4, "batch refuses before any moves")
-        self.assertEqual(len(self.names("Prospects", "Lena Marsh")), 5)
 
     def test_photos_picks_the_best_angel_photo_keeps_favourites_and_only_reports_for_sisters(self):
         self.add("Angels", "Angelica", "ann", 4)            # favourite: never changes
@@ -1184,20 +933,6 @@ class LikenessTests(unittest.TestCase):
         self.assertTrue(any("from Draknara review" in ln for ln in L.people.read(made[0])[1]))
         self.assertEqual(L.people.read(made[0])[0], made[0].name, "photos split off a sister are not her: the new prospect does not take her name")
 
-    def test_lookalikes_reserves_a_prospect_who_looks_like_a_top_tier_person(self):
-        self.add("Sisters", "Draknara", "dee", 4)
-        self.add("Angels", "Angelica", "ann", 4)
-        self.add("Prospects", "Twin", "ann", 4)
-        for i, who in enumerate(("w1", "w2", "w3", "w4", "w5")):
-            self.add("Prospects", f"Person {i}", who, 3)
-        out = self.run_tool("lookalikes")
-        self.assertIn("Prospects/Twin", out)
-        self.assertNotIn("Person 0", out)
-        self.run_tool("lookalikes", apply=True)
-        self.assertTrue(L.people.reserved(self.lib / "Prospects/Twin"))
-        self.run_tool("lookalikes", apply=True)
-        self.assertEqual(len(L.people.reserved(self.lib / "Prospects/Twin")), 1, "a second run does not repeat the line")
-
     def test_loosen_reports_without_moving_anything(self):
         self.add("Sisters", "Draknara", "dee", 4)
         self.add("Angels", "Angelica", "ann", 4)
@@ -1205,14 +940,6 @@ class LikenessTests(unittest.TestCase):
         out = self.run_tool("loosen")
         self.assertIn("Various photos that get a home", out)
         self.assertEqual(len(self.names("", "Various")), 2)
-
-    def test_a_merge_retires_the_emptied_folder(self):
-        self.add("Sisters", "Draknara", "dee", 4)
-        self.add("Prospects", "Twin", "dee", 3)
-        self.run_tool("merge", "Twin", "Draknara", apply=True)
-        self.assertFalse((self.lib / "Prospects/Twin").exists())
-        self.assertTrue((self.lib / "_retired/Prospects/Twin").exists())
-        self.assertEqual(len(self.names("Sisters", "Draknara")), 7)
 
     def test_a_folder_with_a_different_person_in_it_names_the_odd_one(self):
         self.add("Angels", "Angelica", "ann", 5)

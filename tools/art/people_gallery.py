@@ -1233,9 +1233,9 @@ def render_pairing_report(rows, stamp):
     lines = [
         "# Angel–Prospect candidates by sister pairing",
         "",
-        f"Generated {stamp}. Each eligible candidate is scored against the configured counterpart using the same shared scoring function as `likeness pairs` and the rebaseline report.",
+        f"Generated {stamp}. Each eligible candidate is scored against the configured counterpart using the shared pairing score function.",
         "Stage 1 requires at least five usable photos and 0.45 folder cohesion. Stage 2 combines likeness fit with a bounded variety bonus: +0.02 at 10 photos, +0.04 at 15, and +0.06 at 20. The bonus subtracts from fit cost; it lets a larger, coherent group edge ahead when likeness fits are reasonably close, but does not remove the preferred likeness band.",
-        "The target similarity is 0.28 (preferred band 0.15–0.40). Candidates are ranked independently per Angel, so the same Prospect may appear more than once. The global `likeness pairs` preview additionally prevents duplicate assignments and penalizes clashes with other selected Angels. Scores are relative likeness evidence, not verified identity. No files or assignments are changed.",
+        "The target similarity is 0.28 (preferred band 0.15–0.40). Candidates are ranked independently per Angel, so the same Prospect may appear more than once. Scores are relative likeness evidence, not verified identity. No files or assignments are changed.",
         "",
     ]
     for angel in (row for row in rows if row["status"] == "Angels" and row.get("paired_sister")):
@@ -1271,7 +1271,7 @@ def _main(argv=None, space=None, *, context=None, provenance=None):
     ap.add_argument("--root", help="the photo library folder (default: workspaces.json paths.productionRoot)")
     ap.add_argument("--cache", help="embedding cache file (default: the user-local likeness cache)")
     ap.add_argument("--policy", help="versioned likeness policy JSON")
-    ap.add_argument("--no-renders", action="store_true", help="ignore saved ComfyUI face renders, matching `likeness pairs --no-renders`")
+    ap.add_argument("--no-renders", action="store_true", help="ignore saved ComfyUI face renders")
     args = ap.parse_args(argv)
     if args.artists:
         ap.error("--artists no longer mixes Artists into people pages; use bin\\artists-gallery.cmd")

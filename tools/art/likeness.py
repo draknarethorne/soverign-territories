@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare the faces in the original-photo library, and sort, merge and retire photos by likeness (preview unless --apply).
+"""Compare the faces in the original-photo library and inspect, clean and retire photos by likeness (preview unless --apply).
 
 Faces are found and turned into an identity vector with OpenCV's YuNet and SFace models (two small files, downloaded once to
 the configured per-user model cache; nothing leaves your machine). Every photo is cached by its content, so a rename or a move
@@ -11,31 +11,22 @@ the model. Read a score as a ranking inside your own library, not as a yes/no:
     below 0.15          different people
 
 The library is <work root>/<Root>/<Name>/gallery. A folder of one person (Angels, Sisters, named Prospects) is a "person" folder;
-Artists/* and Various hold many people and are "mixed": they are never used to describe a person, and Various is the pool that `sort` empties
+Artists/* and Various hold many people and are "mixed": they are never used to describe a person, and Various is the pool normal intake places
 (Various sits beside Angels; a Prospects/Various is still read). Sisters was called Models until Oct 10; both names work.
 Each person folder keeps a z_ file with her name and history (see people.py; `likeness names` lists them).
 Thresholds and grouping defaults come from data/art/likeness-engine-policy.json.
 Workspace likeness settings retain explicit anchors and workflow metadata.
 
-  likeness rebaseline                 read-only category, routing, and cast-similarity preview
-  likeness rebaseline --apply-categories  apply approved category changes in sandbox Working only
   likeness scan                       read every photo once (cached); lists photos with no usable face
   likeness calibrate                  how reliable the scores are on YOUR library (the thresholds in effect)
   likeness diagnostics                one-pass calibration and active-person folder reports (CSV + Markdown)
   likeness policy                     validate and show the shared, versioned likeness policy
-  likeness sandbox-reset              preview a reset of generated sandbox categories from its verified Source snapshot
-  likeness sandbox-reset --full       read-only Production comparison and exact full-Working reset boundary preview (Artists left out unless --include-artists)
   likeness audit-core [NAMES]         read-only core and low-score report, with tracked anchors/protection applied
-  likeness alike                      pairs of people who look alike (angel against angel, angel against sister ...), most alike first
   likeness compare Angelica azaline   how alike two folders are, and the photos that match best
   likeness folder Drakness            the photos that look like a different person from the rest of the folder
   likeness like path\\to\\photo.jpg      which folders a new photo looks like
-  likeness sort                       Various: photos that match an existing person move there, clusters of one new person
-                                      go to a new Prospects/<invented name> folder; the rest stay
   likeness seed                       Various\\<Name>\\gallery (photos of one known person): the whole folder goes to <Name>,
                                       an existing person of that name or a new Prospects/Potentials/<Name>; no face matching
-  likeness merge Mia "Eva Emily"      move every photo of one folder into another (one person under two names)
-  likeness rematch                    prospect folders that are one person under two names are merged (0.48); look-alikes of an angel or sister are listed
   likeness retire-empty               archive empty Prospect folders to configured retired storage (preview unless --apply)
   likeness retire azaline             move a folder's photos back to Various so she can be cast again
   likeness archive-list tmp\\archive-people.md [--apply] archive listed prospects or artist people under configured retired storage
@@ -44,11 +35,10 @@ Workspace likeness settings retain explicit anchors and workflow metadata.
 
 Every command that moves files previews first; add --apply to do it (the bin launcher does not add it for you: moving photos is the one
 thing worth a second look). After moving, the originals tool renames, scales, prunes and re-points as usual. Add --sheet FILE to any
-command to save a picture of the faces involved. Photos chosen in workspaces.json are never moved by `sort` and are flagged by merge and retire.
+command to save a picture of the faces involved. Photos chosen in workspaces.json are flagged by retire.
 """
 import argparse
 import collections
-import contextlib
 import csv
 import datetime
 import hashlib
@@ -57,7 +47,6 @@ import itertools
 import json
 import os
 import pathlib
-import random
 import re
 import shutil
 import sys
@@ -77,15 +66,12 @@ import library_backup  # noqa: E402
 from likeness_library import domains, metadata, rejections, seeded_folders  # noqa: E402
 from likeness_library.audit import audit_person, trusted_voter_ids  # noqa: E402
 from likeness_library.sandbox import (  # noqa: E402
-    full_reset_apply,
-    full_reset_preview,
     is_sandbox_working_path,
     require_sandbox_cache,
     require_sandbox_output,
-    reset_generated_categories,
 )
-from likeness_library.reconciliation import frozen_identity_cores, plan_reconciliation  # noqa: E402
-from likeness_library.policy import classify_category, effective_settings, load_policy  # noqa: E402
+from likeness_library.reconciliation import plan_reconciliation  # noqa: E402
+from likeness_library.policy import effective_settings, load_policy  # noqa: E402
 from likeness_library.engine import (
     Cache,
     Photo,
@@ -100,13 +86,10 @@ from likeness_library.engine import (
     pool_home,
     read_library,
     settings,
-    side,
-    unassigned_home,
 )
 from likeness_library.engine import Embedder as _Embedder  # noqa: E402
 from likeness_library.scoring import core_scores, nz  # noqa: E402
 from likeness_library.identity import (
-    SAME_LOOK,
     anchor_args,
     folder_core,
     identity,
@@ -218,39 +201,6 @@ def chosen_keys(cfg):
 def configured_storage_path(cfg, name, work):
     root = pathlib.Path(work).resolve()
     return cw.storage_root(cfg, name, root=root)
-
-
-def plan_sort(space, st, cfg, taken, singles=False):
-    """Moves for the pool photos: to the person folder they match confidently, or into a new folder when several look like one new person.
-    With singles, a photo that matches nobody and has no look-alike in the pool gets a new folder of its own, so the pool is left holding only photos with no usable face."""
-    pool = [p for p in space.photos if matches(p.key, st["pool"]) and p.usable(st["minFace"]) and not junk_reason(p, st)]
-    protected = chosen_keys(cfg)
-    moves, left = [], []
-    for p in pool:
-        if cw.photo_key(p.name) in protected:
-            continue
-        rank = space.ranking(p.vec, source=p.key)
-        if rank and rank[0][0] >= st["assign"] and (len(rank) < 2 or rank[0][0] - rank[1][0] >= st["margin"]):
-            moves.append(Move(p, rank[0][1], f"looks like {rank[0][1]} ({rank[0][0]:.2f}; next {rank[1][0]:.2f})" if len(rank) > 1 else f"looks like {rank[0][1]}", rank[0][0]))
-        else:
-            left.append(p)
-    if left:
-        vecs = np.array([p.vec for p in left])
-        for g in cluster(vecs, st["cluster"]):
-            if len(g) >= st["minCluster"] or singles:
-                members = [left[i] for i in g]
-                near = space.ranking(nz(np.mean([m.vec for m in members], axis=0)))
-                if near and near[0][0] >= st["castMerge"] and (near[0][1].startswith("Angels/") or is_sister(near[0][1])):
-                    moves += [Move(m, near[0][1], f"is {near[0][1]} ({near[0][0]:.2f}; a group of {len(members)})", near[0][0]) for m in members]
-                    continue
-                name = invent_name("|".join(sorted(m.sha for m in members)), taken | {m.to.split("/", 1)[-1] for m in moves})
-                new = unassigned_home(name, len(members))
-                taken = taken | {name}
-                note = f"; alike {near[0][1]} ({near[0][0]:.2f})" if near and near[0][0] >= st["alike"] else ""
-                what = f"one new person ({len(members)} photos{note})" if len(members) >= st["minCluster"] else f"a face that matches nobody{note}"
-                for m in members:
-                    moves.append(Move(m, new, what, None))
-    return moves
 
 
 def record_history(done, work):
@@ -665,88 +615,10 @@ def cmd_diagnostics(args):
     print(f"folder photo CSV: {paths['photo_csv']}")
 
 
-def cmd_sandbox_reset(args):
-    if not args.root:
-        raise ValueError("sandbox-reset requires an explicit --root pointing to the sandbox Working directory")
-    if args.full:
-        cfg = cw.load_cfg()
-        working = pathlib.Path(args.root).resolve()
-        storage_receipt = cw.storage_configuration_receipt(
-            cfg,
-            args.root,
-            {
-                "sourceSnapshotRoot": working.parent / "Source",
-                "sourceManifest": working.parent / "source-manifest.json",
-            },
-        )
-        if args.apply:
-            result = full_reset_apply(
-                args.root,
-                production_root=cw.production_root(cfg),
-                cfg=cfg,
-                storage_receipt=storage_receipt,
-                include_artists=getattr(args, "include_artists", False),
-            )
-        else:
-            result = full_reset_preview(
-                args.root, production_root=cw.production_root(cfg), cfg=cfg,
-                include_artists=getattr(args, "include_artists", False),
-            )
-            result["configurationReceipt"] = storage_receipt
-        print(json.dumps(result, indent=2, ensure_ascii=True))
-        return
-    if args.apply:
-        backup = library_backup.latest_work_root_backup(args.root)
-        library_backup.verify_backup(backup)
-    state_root = cw.storage_root(cw.load_cfg(), "sandboxState", root=args.root)
-    result = reset_generated_categories(
-        args.root, apply=args.apply, state_root=state_root
-    )
-    action = "reset applied" if result["applied"] else "reset preview"
-    print(
-        f"{action}: verified {result['snapshot_file_count']} source files "
-        f"({result['snapshot_bytes']:,} bytes)"
-    )
-    print(f"source verification: {result['verification_seconds']:.2f}s")
-    print(f"Working: {pathlib.Path(args.root).resolve()}")
-    for category, count in result["categories"].items():
-        print(f"  {category}: restore {count} source file(s)")
-    print(f"  exactly reproducible derivatives regenerated: {result['regeneratedDerivativeCount']}")
-    print("  other Working paths, the Source snapshot, and production are unchanged")
-
-
 def cmd_policy(args):
     policy = load_policy(args.policy)
     print(f"likeness policy: {policy['version']} ({policy['status']})")
     print(json.dumps(policy, indent=2, ensure_ascii=True))
-
-
-def cmd_alike(args):
-    cfg, st, work, cache, space = build(args)
-    cents, pairs = space.pair_matrix()
-    v = np.array(list(pairs.values()))
-    rows = sorted(((s, a, b) for (a, b), s in pairs.items() if s >= (args.min if args.min is not None else st["alike"])), reverse=True)
-    print(f"{len(rows)} pair(s) at or above {args.min if args.min is not None else st['alike']} (median pair {np.median(v):.2f}, p95 {np.percentile(v, 95):.2f}):")
-    for s, a, b in rows:
-        ga, gb = a.split("/")[0], b.split("/")[0]
-        note = ""
-        if "Angels" in (ga, gb) and (ga in cw.SISTER_ROOTS or gb in cw.SISTER_ROOTS):
-            angel, sister = (a, b) if ga == "Angels" else (b, a)
-            mine = PAIRS.get(angel.split("/")[-1].capitalize()) or PAIRS.get(angel.split("/")[-1])
-            note = "  <- her own sister: the intended pair" if mine and mine.lower() == sister.split("/")[-1].lower() else "  <- an angel who resembles a DIFFERENT sister"
-        elif ga == gb == "Angels":
-            note = "  <- two angels"
-        print(f"  {s:.2f}  {a}  ~  {b}  (percentile {np.mean(v <= s):.0%}){note}")
-    chosen_heroes = {h.lower() for h in cfg.get("photos", {})}
-    thr = args.min if args.min is not None else st["alike"]
-    keys = space.keys
-    fams = [sorted(keys[i] for i in g) for g in cluster(np.array([cents[k] for k in keys]), thr) if len(g) > 1]
-    if fams:
-        print(f"\nlook-alike families (everyone alike on average at {thr}); keep one per family and retire the rest with: likeness retire NAME")
-        for g in sorted(fams, key=len, reverse=True):
-            print("  " + "  ~  ".join(f"{k} ({len(space.by_key[k])}{', has a chosen photo' if k.split('/', 1)[1].lower() in chosen_heroes else ''})" for k in g))
-    if args.sheet:
-        make_sheet([(k.split("/", 1)[1], space.by_key[k][:10]) for g in fams for k in g], args.sheet)
 
 
 def cmd_compare(args):
@@ -834,46 +706,6 @@ def cmd_like(args):
         print(f"{path}:")
         for s, k in space.ranking(vec)[:6]:
             print(f"    {s:.2f}  {k}")
-
-
-def cmd_sort(args):
-    cfg, st, work, cache, space = build(args)
-    if args.assign:
-        st["assign"] = args.assign
-    taken = {name.split("/")[-1] for _, name, _ in cw.photo_folders(cfg, work)}
-    moves = plan_sort(space, st, cfg, taken, singles=args.singles)
-    origins = (json.loads((work / "_origins.json").read_text(encoding="utf-8"))
-               if (work / "_origins.json").is_file() else {})
-    home = [p for p in space.photos if matches(p.key, st["pool"]) and photo_id(p.name) in origins]
-    if home:
-        gone = {id(p) for p in home}
-        moves = [m for m in moves if id(m.photo) not in gone]
-        if domains.CURRENT.get() is None:
-            moves += [Move(p, f"Artists/{origins[photo_id(p.name)]}", f"came from the artist {origins[photo_id(p.name)]}", force=True) for p in home]
-        print(f"{len(home)} photo(s) have recorded artist provenance; "
-              + ("held for explicit artist intake; no cross-domain transfer" if domains.CURRENT.get()
-                 else "returning to that artist's gallery"))
-    pool = [p for p in space.photos if matches(p.key, st["pool"])]
-    print(f"{len(pool)} photo(s) in the pool; {len(moves)} would move (assign >= {st['assign']} with a margin of {st['margin']}, or a new person of {st['minCluster']}+ photos at {st['cluster']}):")
-    print_plan(moves, space, work)
-    if args.sheet:
-        rows = []
-        for to in sorted({m.to for m in moves}):
-            rows.append((f"-> {to.split('/', 1)[-1]}", [m.photo for m in moves if m.to == to]))
-            if to in space.by_key:
-                rows.append((f"   is {to.split('/', 1)[-1]}", space.by_key[to][:10]))
-        make_sheet(rows, args.sheet)
-    if not moves:
-        return
-    if args.plan:
-        pathlib.Path(args.plan).write_text(json.dumps([m.as_dict() for m in moves], indent=1), encoding="utf-8")
-        print(f"plan written: {args.plan}")
-    if args.apply:
-        n = execute(moves, work, True, cache)
-        print(f"{n} photo(s) moved")
-        after_moves(args, n > 0)
-    else:
-        print("preview only; add --apply to move them")
 
 
 def _named_matches(args, plans):
@@ -1097,7 +929,7 @@ def whole_folder(space, cfg, name):
 
 
 def cmd_pullback(args):
-    """Send Prospect and Potential folders back to Various so the next `sort` places their photos again."""
+    """Send Prospect and Potential folders back to Various so normal intake places their photos again."""
     cfg, st, work, cache, space = build(args)
     chosen = chosen_keys(cfg)
     wanted = {n.lower() for n in (args.names or [])}
@@ -1120,7 +952,7 @@ def cmd_pullback(args):
     if not moves:
         return
     if not args.apply:
-        print("preview only; add --apply to move them, then run `likeness sort --singles` (or bin\\library.cmd)")
+        print("preview only; add --apply to move them, then run normal intake (bin\\library.cmd)")
         return
     n = execute(moves, work, True, cache)
     gone = retire_empty(work, keys)
@@ -1130,17 +962,17 @@ def cmd_pullback(args):
     after_moves(args, n > 0)
 
 
-def cmd_merge(args, retire=False):
+def cmd_retire(args):
     cfg, st, work, cache, space = build(args)
-    src, photos = whole_folder(space, cfg, args.a if not retire else args.name)
-    to = pool_home(st) if retire else folder_key(space, args.b)
+    src, photos = whole_folder(space, cfg, args.name)
+    to = pool_home(st)
     if to == src:
         sys.exit("source and destination are the same folder")
     chosen = chosen_keys(cfg)
     if apart(src, to):
         sys.exit(f"{src} and {to} are not merged: prospects and artists come from different places and are kept apart")
     hero_hit = [p.name for p in photos if cw.photo_key(p.name) in chosen]
-    moves = [Move(p, to, f"{'retired' if retire else 'merged'} from {src}") for p in photos]
+    moves = [Move(p, to, f"retired from {src}") for p in photos]
     print(f"{src} -> {to}: {len(moves)} photo(s)")
     for h in hero_hit:
         print(f"  NOTE {h} is a photo chosen in workspaces.json; after the move run: inputs photos (it will say where it went), then choose another with inputs set")
@@ -1149,10 +981,6 @@ def cmd_merge(args, retire=False):
     if args.apply:
         n = execute(moves, work, True, cache)
         print(f"{n} photo(s) moved")
-        if not retire:
-            gone = retire_empty(work, [src], keep={k for k in space.keys if k.startswith("Angels/") or is_sister(k)})
-            if gone:
-                print("emptied folder moved to configured retired storage: " + ", ".join(gone))
         after_moves(args, n > 0)
     else:
         print("preview only; add --apply to move them")
@@ -1417,7 +1245,6 @@ def cmd_undo(args):
 # each angel and the Drakn sister of her element (the codex's pairs); Angelica is the Neutral herald and has no sister
 PAIRS = {"Seraphine": "Drakniss", "Ravaelle": "Draknisa", "Haniya": "Drakniya", "Gavrielle": "Draknava", "Sandalyn": "Draknara",
          "Remiah": "Drakneta", "Azaline": "Draknira", "Camaris": "Draknora", "Sammara": "Draknoxa", "Nyxene": "Drakness"}
-FIXED_ANGELS = ["Angelica"]
 def cmd_clean(args):
     cfg, st, work, cache, space = build(args)
     rend = None if args.no_renders else Renders(cfg, cache, args.embedder or Embedder(), st, space)
@@ -1928,74 +1755,6 @@ def cmd_crosscheck(args):
     print(f"{len(rows)} pair(s); written to {out}")
 
 
-def cmd_sisters(args):
-    """Do the sisters read as one family? Drakness is the anchor; a sister who is too different (or too alike another) is a candidate to replace."""
-    cfg, st, work, cache, space = build(args)
-    rend = None if args.no_renders else Renders(cfg, cache, args.embedder or Embedder(), st, space)
-    keys = [k for k in space.keys if is_sister(k)]
-    anchor = next((k for k in keys if k.split("/")[-1].lower() == args.anchor_sister.lower()), "")
-    if anchor not in keys:
-        sys.exit(f"anchor sister {args.anchor_sister} not found; sisters: {', '.join(k.split('/')[1] for k in keys)}")
-    info = {}
-    for k in keys:
-        ident = identity(space, cfg, st, rend, k)
-        ps, scores, core, c = folder_core(space, k, ident)
-        info[k] = {"vec": identity_vec(c, ident), "c": c, "r": ident["r"], "nr": ident["nr"], "n": len(ps), "core": len(core)}
-    rspace = rend.render_space([k.split("/")[1] for k in keys], "sister") if rend else {}
-    # where each sister falls, against Drakness, among ALL the people in the library (photo space): a sister near the bottom is vastly unlike her
-    others_all = [k for k in space.keys if k not in keys and len(space.by_key[k]) >= 3]
-    pool = np.array([float(nz(np.mean([p.vec for p in space.by_key[k]], axis=0)) @ info[anchor]["c"]) for k in others_all]) if others_all else np.zeros(1)
-
-    def pct(x):
-        return float(np.mean(pool <= x))
-    print(f"{len(keys)} sisters; {args.anchor_sister} is the anchor. Her sisters are different women, so the question is whether any is VASTLY unlike her: the bottom 10% of the library against her.")
-    print(f"  {'sister':10} {'photos':>6} {'renders~photos':>15} {'photos vs ' + args.anchor_sister[:4]:>15} {'(library %ile)':>14} {'renders vs ' + args.anchor_sister[:4]:>17}  nearest other sister (photos)   verdict")
-    flagged, md = [], []
-    for k in sorted(keys, key=lambda k: (k != anchor, k)):
-        v, name = info[k], k.split("/")[1]
-        to_p = float(v["c"] @ info[anchor]["c"]) if k != anchor else 1.0
-        rk = name in rspace and args.anchor_sister in rspace
-        to_a = float(rspace[name] @ rspace[args.anchor_sister]) if rk and k != anchor else (1.0 if rk else None)
-        others = sorted(((float(v["c"] @ info[o]["c"]), o.split("/")[1]) for o in keys if o != k), reverse=True)
-        rp = float(v["c"] @ v["r"]) if v["r"] is not None else None
-        verdict = []
-        if k != anchor and pct(to_p) <= 0.10:
-            verdict.append(f"VASTLY UNLIKE {args.anchor_sister} (bottom {pct(to_p):.0%} of the library)")
-        if others and others[0][0] >= 0.45:
-            verdict.append(f"TOO ALIKE {others[0][1]}")
-        if rp is not None and rp < SAME_LOOK:
-            verdict.append("her old renders do not match her photos")
-        if verdict and k != anchor:
-            flagged.append(k)
-        txt = ", ".join(verdict) or "ok"
-        print(f"  {name:10} {v['n']:6} {('%.2f' % rp) if rp is not None else '-':>15} {to_p:15.2f} {('%.0f%%' % (pct(to_p) * 100)) if k != anchor else '-':>14} {('%.2f' % to_a) if to_a is not None else '-':>17}  {others[0][1]:10} {others[0][0]:5.2f}            {txt}")
-        md.append((name, v["n"], rp, to_p, (pct(to_p) if k != anchor else None), to_a, f"{others[0][1]} {others[0][0]:.2f}", txt))
-    order = sorted(((float(info[k]["c"] @ info[anchor]["c"]), k.split("/")[1]) for k in keys if k != anchor), reverse=True)
-    print(f"\nclosest to {args.anchor_sister} by photos: " + ", ".join(f"{n} {s:.2f}" for s, n in order[:4]) + "; furthest: " + ", ".join(f"{n} {s:.2f}" for s, n in order[-3:]))
-    if rspace:
-        ro = sorted(((float(rspace[k.split('/')[1]] @ rspace[args.anchor_sister]), k.split("/")[1]) for k in keys if k != anchor and k.split("/")[1] in rspace), reverse=True)
-        print(f"closest to {args.anchor_sister} by renders (compared only with other renders): " + ", ".join(f"{n} {s:.2f}" for s, n in ro[:3]) + "; furthest: " + ", ".join(f"{n} {s:.2f}" for s, n in ro[-3:]))
-    if flagged:
-        print("\nif you would swap a flagged sister, these look most like Drakness's sister (similar, not the same) and are not another sister:")
-        cands = [k for k in space.keys if not is_sister(k) and len(space.by_key[k]) >= 3]
-        for k in flagged:
-            rows = []
-            for c in cands:
-                vc = nz(np.mean([p.vec for p in space.by_key[c]], axis=0))
-                s = float(vc @ info[anchor]["c"])
-                worst = max(float(vc @ info[o]["c"]) for o in keys if o != anchor and o != k)
-                rows.append((abs(s - 0.28) + 2 * max(0.0, worst - 0.30), s, worst, c))
-            print(f"  instead of {k.split('/')[1]}: " + "; ".join(f"{c} ({s:.2f} to {args.anchor_sister}, {w:.2f} to another sister)" for _, s, w, c in sorted(rows)[:3]))
-    if args.sheet:
-        make_sheet([(k.split("/")[1], space.by_key[k][:8]) for k in sorted(keys, key=lambda k: (k != anchor, k))], args.sheet)
-    if args.md:
-        lines = ["| Sister | Photos | Old renders match her photos | Photos vs Drakness | Library percentile | Renders vs Drakness | Nearest other sister | Verdict |", "| --- | --- | --- | --- | --- | --- | --- | --- |"]
-        for name, n, rp, to_p, pc, to_a, near, txt in md:
-            lines.append(f"| {name} | {n} | {('%.2f' % rp) if rp is not None else '-'} | {to_p:.2f} | {('%.0f%%' % (pc * 100)) if pc is not None else '-'} | {('%.2f' % to_a) if to_a is not None else '-'} | {near} | {txt} |")
-        pathlib.Path(args.md).write_text("\n".join(lines) + "\n", encoding="utf-8")
-        print(f"table written: {args.md}")
-
-
 def best_photo(space, key, c):
     """The photo of this person to start a render from: a clear single face that looks like her, large, portrait."""
     from PIL import Image
@@ -2245,234 +2004,6 @@ def cmd_photos(args):
     print(f"\n{len(renames)} photo(s) set; workflows changed: " + (", ".join(f"{v} in {k}" for k, v in touched.items()) or "none"))
 
 
-def artist_origin(work, key):
-    """The artist person an angel folder was made from ('Artists/Pierre/Mara Locke'), or None: her z_ file says '+N from Artists/<artist>/<name>' and she still carries that name."""
-    got = people.read(pathlib.Path(work) / key)
-    if not got:
-        return None
-    name = got[0].lower()
-    for ln in reversed(got[1]):
-        m = re.search(r"\+\d+ from (Artists/[^:(]+?)(?: \(|:|$)", ln)
-        if m and m[1].split("/")[-1].strip().lower() == name:
-            return m[1].strip()
-    return None
-
-
-def cmd_pairs(args):
-    """Pair every angel with the sister of her element from ALL the faces in the library (angels, prospects, grouped artists), similar to the sister but not the same, and not like anyone else."""
-    cfg, st, work, cache, space = build(args)
-    rend = None if args.no_renders else Renders(cfg, cache, args.embedder or Embedder(), st, space)
-    pairs = dict(PAIRS)
-    pairs.update(st.get("pairs", {}))
-    low, high = st.get("pairLow", 0.15), st.get("pairHigh", 0.40)
-    target = args.target if args.target is not None else st.get("pairTarget", 0.28)
-    min_photos = args.min_photos if args.min_photos is not None else st.get("pairMinPhotos", 5)
-    min_cohesion = args.min_cohesion if args.min_cohesion is not None else st.get("pairMinCohesion", 0.45)
-    sis_key = {s: k for k in space.keys if is_sister(k) for s in [k.split("/")[-1]] if s in set(pairs.values())}
-    angel_dir = {}
-    for k in space.keys:
-        if k.startswith("Angels/"):
-            angel_dir[k.split("/")[-1].lower()] = k
-    ident_of = {}
-    cohesion = {}
-
-    def vec_of(key):
-        if key not in ident_of:
-            ident = identity(space, cfg, st, rend, key)
-            ps, scores, core, c = folder_core(space, key, ident)
-            ident_of[key] = (identity_vec(c, ident), c)
-            cohesion[key] = float(np.mean(scores)) if len(ps) > 1 else 0.0
-        return ident_of[key][0]
-    # an angel who is an artist's person (Pierre's fantasy faces are for the art, not for the Prime photos) is replaced, and her photos go back to the artist
-    artist_of = {k: a for k in angel_dir.values() for a in [artist_origin(work, k)] if a}
-    sis_vec = {s: vec_of(k) for s, k in sis_key.items()}
-    wanted = {s.lower() for s in (args.sister or [])}
-    slots = [a for a, s in pairs.items() if s in sis_vec and (not wanted or s.lower() in wanted)]
-    if args.low_photo_only:
-        slots = [a for a in slots if not angel_dir.get(a.lower()) or candidate_photo_count(space, angel_dir[a.lower()], st) < min_photos]
-    fixed_keys = [angel_dir[a.lower()] for a in FIXED_ANGELS if a.lower() in angel_dir]
-    kept = [angel_dir[a.lower()] for a in pairs if a not in slots and a.lower() in angel_dir]
-    for a in pairs:
-        if a not in slots and angel_dir.get(a.lower()) in artist_of:
-            print(f"  NOTE {a} is an artist's person ({artist_of[angel_dir[a.lower()]]}); add --sister {pairs[a]} to replace her")
-    cands = [k for k in space.keys if not is_sister(k) and k not in fixed_keys and k not in kept and k not in artist_of and side(k) != "Artists" and candidate_photo_count(space, k, st) >= min_photos]
-    weak = [k for k in cands if (vec_of(k) is not None) and cohesion[k] < min_cohesion and k not in {angel_dir.get(a.lower()) for a in slots}]
-    if weak:
-        print(f"left out ({len(weak)}): too few photos that agree on one face (cohesion below {min_cohesion}): " + ", ".join(f"{k.split('/', 1)[1]} {cohesion[k]:.2f}" for k in weak[:12]))
-    cands = [k for k in cands if k not in weak]
-    if not slots or not cands:
-        sys.exit("nothing to pair: need sisters with photos and candidate people with enough photos")
-    cv = np.array([vec_of(k) for k in cands])
-    ca = {k: i for i, k in enumerate(cands)}
-    sv_names = list(sis_vec)
-    SV = np.array([sis_vec[s] for s in sv_names])
-    sim_cs = cv @ SV.T
-    sim_cc = cv @ cv.T
-    fixed_vec = [vec_of(k) for k in fixed_keys + kept]
-    sim_cf = cv @ np.array(fixed_vec).T if fixed_vec else np.zeros((len(cands), 0))
-    n_photos = np.array([candidate_photo_count(space, k, st) for k in cands])
-
-    def pair_score(ci, slot):
-        sname = pairs[slot]
-        s = sim_cs[ci, sv_names.index(sname)]
-        score = pairing_candidate_score(float(s), int(n_photos[ci]), target, low, high)
-        cost = score["cost"]
-        others = [sim_cs[ci, j] for j, nme in enumerate(sv_names) if nme != sname]
-        cost += 2.0 * max(0.0, max(others) - 0.28) if others else 0.0
-        if cands[ci] == angel_dir.get(slot.lower()):
-            cost -= args.keep_bonus
-        return cost, score
-
-    def pair_cost(ci, slot):
-        return pair_score(ci, slot)[0]
-
-    def clash(ci, cj):
-        return 4.0 * max(0.0, sim_cc[ci, cj] - 0.22)
-
-    def fixed_clash(ci):
-        return sum(4.0 * max(0.0, x - 0.30) for x in sim_cf[ci])
-
-    def total(assign):
-        t = sum(pair_cost(ci, a) + fixed_clash(ci) for a, ci in assign.items())
-        return t + sum(clash(x, y) for x, y in itertools.combinations(assign.values(), 2))
-
-    rng = random.Random(7)
-    best_assign, best_total = None, 1e9
-    for trial in range(args.trials):
-        order = slots[:]
-        rng.shuffle(order)
-        assign = {}
-        for slot in order:
-            opts = [(pair_cost(ci, slot) + fixed_clash(ci) + sum(clash(ci, cj) for cj in assign.values()) + (rng.random() * 0.08 if trial else 0), ci) for ci in range(len(cands)) if ci not in assign.values()]
-            assign[slot] = min(opts)[1]
-        t = total(assign)
-        if t < best_total:
-            best_assign, best_total = dict(assign), t
-    improved = True
-    while improved:
-        improved = False
-        for slot in slots:
-            for ci in range(len(cands)):
-                if ci in best_assign.values():
-                    continue
-                trial_assign = dict(best_assign)
-                trial_assign[slot] = ci
-                t = total(trial_assign)
-                if t < best_total - 1e-9:
-                    best_assign, best_total, improved = trial_assign, t, True
-    print(f"pairing {len(slots)} angel(s) with their sisters from {len(cands)} people (target {target:.2f} against the sister; {low} to {high} is the band); {len(fixed_keys)} fixed ({', '.join(FIXED_ANGELS)}), {len(kept)} kept as they are")
-    print("  ranking: likeness fit, then a bounded photo-variety bonus (+0.02 at 10, +0.04 at 15, +0.06 at 20 usable photos)")
-    print(f"  {'angel':10} {'sister':10}  {'now':32} {'now fit':>8}   {'recommended':28} {'similarity':>10} {'photos':>6} {'fit cost':>9} {'bonus':>7} {'adjusted':>9} {'global':>9}  clashes with / note")
-    result, md = [], []
-    for slot in slots:
-        sname = pairs[slot]
-        j = sv_names.index(sname)
-        cur = angel_dir.get(slot.lower())
-        cur_s = float(vec_of(cur) @ SV[j]) if cur else None
-        ci = best_assign[slot]
-        rec = cands[ci]
-        s = float(sim_cs[ci, j])
-        near = sorted(((float(sim_cc[ci, ca[cands[cj]]]), cands[cj].split("/", 1)[1]) for slot2, cj in best_assign.items() if slot2 != slot), reverse=True)[:1]
-        note = f"{near[0][1]} {near[0][0]:.2f}" if near else ""
-        alts = sorted(((pair_cost(c2, slot) + fixed_clash(c2), c2) for c2 in range(len(cands)) if c2 != ci))[:3]
-        alt_names = [cands[c2] for _, c2 in alts]
-        # a replacement only counts when it is inside the band; otherwise the angel already in the folder stays and the slot waits for better candidates
-        # (unless she is a near twin of a fixed angel such as Angelica: then even a candidate below the band is better)
-        twin = max((float(vec_of(cur) @ fv) for fv in fixed_vec), default=-1.0) if cur and fixed_vec else -1.0
-        if cur and rec != cur and not low <= s <= high and twin < args.twin and cur not in artist_of:
-            note = f"no candidate in the band yet (best {rec.split('/', 1)[1]} {s:.2f}); kept. {note}"
-            rec, s = cur, cur_s if cur_s is not None else 0.0
-        elif cur in artist_of and rec != cur:
-            note = f"{cur.split('/', 1)[1]} is an artist's person ({artist_of[cur]}): replaced by the best prospect" + ("" if s >= low else f", even though {s:.2f} is below the band") + f". {note}"
-        elif cur and rec != cur and twin >= args.twin:
-            note = f"{cur.split('/', 1)[1]} is a near twin of a fixed angel ({twin:.2f}); replaced by the best available even though it is below the band. {note}"
-        score_parts = pairing_candidate_score(s, candidate_photo_count(space, rec, st), target, low, high)
-        recommended_photos = candidate_photo_count(space, rec, st)
-        global_cost = pair_cost(ci, slot) + fixed_clash(ci) + sum(
-            clash(ci, other_ci) for other_slot, other_ci in best_assign.items() if other_slot != slot
-        )
-        global_adjustment = global_cost - score_parts["cost"] if rec == cands[ci] else 0.0
-        mark = "(keep)" if rec == cur else ""
-        print(f"  {slot:10} {sname:10}  {cur or '(no folder)':32} {('%.2f' % cur_s) if cur_s is not None else '-':>8}   {rec + ' ' + mark:28} {s:10.2f} {recommended_photos:6} {score_parts['likeness_cost']:9.3f} {score_parts['photo_bonus']:7.2f} {score_parts['cost']:9.3f} {global_adjustment:9.3f}  {note}")
-        result.append({"slot": slot, "sister": sname, "now": cur, "now_s": cur_s, "rec": rec, "rec_s": s, "alts": alt_names, "note": note,
-                       "photos": recommended_photos, "global_adjustment": global_adjustment, **score_parts})
-        md.append((slot, sname, cur or "-", cur_s, rec, s, recommended_photos, score_parts["likeness_cost"],
-                   score_parts["photo_bonus"], score_parts["cost"], global_adjustment,
-                   ", ".join(c.split("/", 1)[1] for c in alt_names), note))
-    if args.sheet:
-        rows = []
-        for r in result:
-            rows.append((f"{r['sister']} (sister)", space.by_key[sis_key[r['sister']]][:6]))
-            rows.append((f"-> {r['slot']}: {r['rec'].split('/', 1)[1]}", space.by_key[r["rec"]][:6]))
-        make_sheet(rows, args.sheet)
-    if args.md:
-        lines = [
-            "# Angel pairing preview", "",
-            "Scoring is shared with the People Gallery, its full candidate report, and the library rebaseline. Candidates need the configured minimum usable-photo count (default 5) and cohesion (default 0.45). The ranking combines likeness fit with a bounded variety bonus: +0.02 at 10 photos, +0.04 at 15, and +0.06 at 20+. Replacements must remain in the preferred likeness band unless replacing an Angel who is an artist's person or a near-twin of a fixed Angel.",
-            "The displayed adjusted cost is the per-candidate likeness cost minus the photo bonus. Global adjustment adds counterpart/fixed-cast similarity penalties, conflicts with other selected replacements, and any keep bonus. The global assignment avoids duplicate people, so it may differ from independent candidate-report ordering. Saved ComfyUI renders are included unless `--no-renders` is specified.", "",
-            "| Angel | Sister | Folder now | Now vs sister | Recommended | Similarity | Usable photos | Likeness cost | Photo bonus | Adjusted cost | Global adjustment | Alternatives | Note |",
-                 "| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |"]
-        for slot, sname, cur, cs, rec, s, photos, likeness_cost, photo_bonus, adjusted_cost, global_adjustment, alts, note in md:
-            lines.append(f"| {slot} | {sname} | {cur} | {('%.2f' % cs) if cs is not None else '-'} | {rec} | {s:.2f} | {photos} | {likeness_cost:.3f} | {photo_bonus:.2f} | {adjusted_cost:.3f} | {global_adjustment:.3f} | {alts} | {note} |")
-        pathlib.Path(args.md).write_text("\n".join(lines) + "\n", encoding="utf-8")
-        print(f"table written: {args.md}")
-    if not args.apply:
-        print("\npreview only; add --apply to arrange the folders, set the recommended photos and re-point the workflows")
-        return
-    # arrange: each photo of a chosen person goes to the gallery of the angel it was chosen for; an angel folder nobody chose goes to that angel's review folder
-    chosen_for = {r["rec"]: r["slot"] for r in result}
-    moves, pick = [], {}
-    dir_of = {a.lower(): angel_dir.get(a.lower(), f"Angels/{a}") for a in pairs}
-    for r in result:
-        slot, rec = r["slot"], r["rec"]
-        to = dir_of[slot.lower()]
-        ident = identity(space, cfg, st, rend, rec)
-        ps, scores, core, c = folder_core(space, rec, ident)
-        bp = best_photo(space, rec, c) if rec != r["now"] else None  # a kept angel keeps the photo you chose
-        pick[slot] = bp.sha if bp else None
-        if rec != to:
-            moves += [Move(p, to, f"{rec.split('/', 1)[1]} is the new {slot} (paired with {r['sister']}, {r['rec_s']:.2f})") for p in space.by_key[rec]]
-    for slot in slots:
-        cur = angel_dir.get(slot.lower())
-        if cur in artist_of and cur in {r["now"] for r in result if r["rec"] != r["now"]}:
-            moves += [Move(p, artist_of[cur], f"{slot} was an artist's person; her photos go back to the artist", bucket="gallery") for p in space.by_key[cur]]
-        elif cur and cur not in chosen_for:
-            moves += [Move(p, cur, f"{slot}'s earlier photos, set aside for the new {slot}", bucket="review") for p in space.by_key[cur]]
-    who = {}
-    for r in result:
-        to = dir_of[r["slot"].lower()]
-        if r["rec"] != to:
-            who[to] = (people.name_of(work / r["rec"]) or r["rec"].split("/")[-1], r)
-    n = execute(moves, work, True, cache)
-    print(f"\n{n} photo(s) moved")
-    for to, (nm, r) in who.items():
-        people.adopt(work / to, nm, f"now the angel {r['slot']}: paired with {r['sister']} ({r['rec_s']:.2f})")
-    gone = retire_empty(work, [m.photo.key for m in moves], keep={cur for cur in angel_dir.values()} | {k for k in space.keys if is_sister(k) or k.startswith("Angels/")})
-    if gone:
-        print("emptied folders moved to configured retired storage: " + ", ".join(gone))
-    after_moves(args, n > 0)
-    # set the recommended photo and point the angel's workflows at it
-    cfg2 = cw.load_cfg()
-    cache2 = Cache(cache_path(args, work))
-    renames = {}
-    for slot, sha in pick.items():
-        if not sha:
-            continue  # a kept angel keeps her photo
-        folder = work / dir_of[slot.lower()] / "gallery"
-        found = next((p for p in originals.images(folder) if cache2.sha(p) == sha), None) if sha else None
-        hero = next((h for h in cfg2.get("photos", {}) if h.lower() == slot.lower()), None)
-        if not found or not hero:
-            print(f"  no photo set for {slot} ({'photo not found' if not found else 'not in workspaces.json photos'})")
-            continue
-        scaled = cw.gallery_derivative(found.parent.parent, "full", f"{found.stem}_{cfg2['standardSize'][0]}x{cfg2['standardSize'][1]}.png", cfg2['standardSize'])
-        if scaled.exists() and cfg2["photos"][hero] != scaled.name:
-            renames[hero] = (cfg2["photos"][hero], scaled)
-            print(f"  photo for {slot}: {cfg2['photos'][hero]} -> {scaled.name}")
-    if renames:
-        touched = cw.repoint_photos(cfg2, renames, False)
-        print("workflows changed: " + (", ".join(f"{v} in {k}" for k, v in touched.items()) or "none"))
-
-
 def cmd_loosen(args):
     """What would change if the comparison were looser: counts and examples at lower thresholds, for the photos waiting for a home (Various and the review folders) and for prospects that might be one person. Nothing moves."""
     cfg, st, work, cache, space = build(args)
@@ -2518,30 +2049,6 @@ def cmd_loosen(args):
         print(f"  {s:.2f}  {a}  ~  {b}")
 
 
-def cmd_lookalikes(args):
-    """Prospects and artist people who look like a sister or an angel (the top tier). Such a person is 'reserved': cards below the top tier should not use her face, or players see two near-identical characters.
-    With --apply each gets a line in her z_ file saying so."""
-    cfg, st, work, cache, space = build(args)
-    thr = args.min if args.min is not None else st["alike"]
-    top = [k for k in space.keys if k.startswith("Angels/") or is_sister(k)]
-    rows = []
-    for k in space.keys:
-        if k in top or len(space.by_key[k]) < 3:
-            continue
-        c = space.centroid(k)
-        best = max(((float(c @ space.centroid(t)), t) for t in top if len(space.by_key[t]) >= 3), default=(-1.0, ""))
-        if best[0] >= thr:
-            rows.append((best[0], k, best[1]))
-    rows.sort(reverse=True)
-    print(f"{len(rows)} prospect/artist folder(s) score {thr:.2f} or more against a sister or an angel:")
-    for s, k, t in rows:
-        print(f"  {s:.2f}  {k:34} looks like {t}  ({len(space.by_key[k])} photos)" + ("   [reserved]" if people.reserved(work / k) else ""))
-        if args.apply and not any(f"looks like {t} (" in ln for ln in people.reserved(work / k)):
-            people.note(work / k, f"reserved: looks like {t} ({s:.2f}); keep off cards below the top tier")
-    if not args.apply and rows:
-        print("preview only; add --apply to write the reserved lines into the z_ files")
-
-
 def junk_reason(p, st, multi=True):
     """Explain a quality exclusion, including a possible additional detected face."""
     if p.raw is None:
@@ -2573,78 +2080,6 @@ def candidate_photo_count(space, key, st):
     return count
 
 
-def cast_audit_records(space, st, work, items, policy_cores, categories=None):
-    """Rank generated-category gallery photos against current Angel/Sister centroids."""
-    categories = set(categories or {"Prospects", "Potentials"})
-    cast_keys = [
-        key for key in space.keys
-        if key.startswith("Angels/") or is_sister(key)
-    ]
-    cast_centroids = {
-        key: policy_cores[key]["vector"]
-        for key in cast_keys
-        if key in policy_cores
-    }
-    gallery_counts = collections.Counter(
-        key for photo, key, bucket in items
-        if bucket == "gallery"
-        and key.split("/", 1)[0] in categories
-        and photo.usable(st["minFace"])
-        and not junk_reason(photo, st)
-    )
-    records = []
-    for photo, key, bucket in items:
-        if bucket != "gallery" or key.split("/", 1)[0] not in categories:
-            continue
-        own_score = policy_cores.get(key, {}).get("photoScores", {}).get(photo.name)
-        rankings = sorted(
-            (
-                (float(photo.vec @ centroid), candidate)
-                for candidate, centroid in cast_centroids.items()
-                if photo.usable(st["minFace"]) and photo.vec is not None and centroid is not None
-            ),
-            reverse=True,
-        )
-        history_record = people.read(work / key)
-        history = history_record[1] if history_record else []
-        former_cast = any(
-            re.search(r"\b(?:Angel|Sister|Model)\b", event, re.IGNORECASE)
-            for event in history
-        )
-        usable_count = gallery_counts[key]
-        potential_flags = []
-        if key.startswith("Potentials/") and usable_count >= 5:
-            potential_flags.append("5+ usable photos; review category")
-        if key.startswith("Potentials/") and former_cast:
-            potential_flags.append("history mentions prior cast identity; review category")
-        junk = junk_reason(photo, st)
-        best = rankings[0] if rankings else (None, "")
-        second = rankings[1] if len(rankings) > 1 else (None, "")
-        records.append({
-            "source_folder": key,
-            "source_status": key.split("/", 1)[0],
-            "photo": photo.name,
-            "photo_uri": photo.path.resolve().as_uri(),
-            "usable": photo.usable(st["minFace"]),
-            "face_count": photo.faces,
-            "face_pixels": photo.px,
-            "quality_note": junk or "",
-            "source_core_score": own_score,
-            "source_core_type": "leave-one-out folder centroid" if own_score is not None else "no peer core",
-            "best_cast_folder": best[1],
-            "best_cast_score": best[0],
-            "second_cast_folder": second[1],
-            "second_cast_score": second[0],
-            "cast_lead": best[0] - second[0] if best[0] is not None and second[0] is not None else None,
-            "all_cast_scores": "; ".join(f"{score:.4f} {candidate}" for score, candidate in rankings),
-            "suggested_review_only": f"{best[1]}/review" if best[1] else "",
-            "usable_gallery_photo_count": usable_count,
-            "potential_status_flags": "; ".join(potential_flags),
-            "history": " | ".join(history),
-        })
-    return records
-
-
 def pairing_candidate_score(similarity, photo_count, target, low, high):
     """Return likeness fit, a bounded photo-variety bonus, and their combined ranking cost."""
     likeness_cost = abs(similarity - target) + 2 * max(0.0, low - similarity) + 2 * max(0.0, similarity - high)
@@ -2654,427 +2089,6 @@ def pairing_candidate_score(similarity, photo_count, target, low, high):
         "photo_bonus": photo_bonus,
         "cost": likeness_cost - photo_bonus,
     }
-
-
-def cmd_rebaseline(args):
-    """Read-only whole-library review: propose category changes, confident reassignment, Junk and Retired candidates, and low-photo Angel pairings."""
-    sandbox_root = bool(args.root and is_sandbox_working_path(args.root))
-    if sandbox_root:
-        require_sandbox_cache(args.root, args.cache)
-    policy = load_policy(args.policy)
-    cfg, st, work, cache, space = build(args)
-    sandbox_draft_apply = bool(getattr(args, "sandbox_apply_draft", False))
-    if sandbox_draft_apply and not is_sandbox_working_path(work):
-        raise ValueError("--sandbox-apply-draft is restricted to sandbox Working")
-    embed = args.embedder or Embedder()
-    chosen = chosen_keys(cfg)
-    catalog = metadata.load_catalog()
-    person_by_folder = {
-        person["folder"]: person for person in catalog.get("people", {}).values()
-    }
-    protected_photo_ids = {
-        photo_id for photo_id, record in catalog.get("photos", {}).items()
-        if record.get("protected")
-    }
-    anchors = [a.lower() for values in cfg.get("likeness", {}).get("anchors", {}).values() for a in values]
-    items = [(p, p.key, "gallery") for p in space.photos]
-    for group, name, folder in cw.photo_folders(cfg, work):
-        key = f"{group}/{name}"
-        if matches(key, st["mixed"]) and not matches(key, st["pool"]):
-            continue
-        for path in originals.images(folder / "review"):
-            sha = cache.sha(path)
-            if sha not in cache.emb:
-                cache.emb[sha] = embed(path) or {"faces": -1}
-            items.append((Photo(path, group, name, sha, cache.emb[sha]), key, "review"))
-    cache.save()
-
-    policy_cores, _locked_ids, core_diagnostics = frozen_identity_cores(
-        space,
-        catalog,
-        photo_id_fn=metadata.photo_id_from_name,
-        content_sha256_fn=metadata.content_sha256,
-        policy=policy,
-    )
-    centroids = {
-        key: core["vector"]
-        for key, core in policy_cores.items()
-    }
-    assignment_categories = {
-        rule["category"] for rule in policy["categoryAssignmentRules"]
-    }
-    junk_rows, retirement_rows, category_rows, reassignment_rows = [], [], [], []
-    counts = collections.Counter()
-    for photo, key, bucket in items:
-        reason = junk_reason(photo, st)
-        if reason:
-            protected = cw.photo_key(photo.name) in chosen or any(anchor in photo.name.lower() for anchor in anchors)
-            row = (key, bucket, photo.name, reason, protected)
-            if reason == "cannot be read":
-                retirement_rows.append(row)
-            else:
-                junk_rows.append(row)
-            continue
-        counts[key] += 1
-        if not photo.usable(st["minFace"]) or photo.vec is None:
-            continue
-        top = key.split("/", 1)[0]
-        if top in assignment_categories:
-            other = sorted(((float(photo.vec @ centroid), candidate) for candidate, centroid in centroids.items()
-                            if candidate != key and centroid is not None and not apart(key, candidate)), reverse=True)
-            own_score = policy_cores.get(key, {}).get("photoScores", {}).get(photo.name)
-            if own_score is None and key in centroids:
-                own_score = float(photo.vec @ centroids[key])
-            route = policy["photoRouting"]
-            if other and other[0][0] >= route["automaticRouteMinimum"] and (
-                    own_score is None or other[0][0] - own_score >= route["minimumOwnCoreLead"]):
-                photo_id = metadata.photo_id_from_name(photo.name)
-                source_root = key.split("/", 1)[0]
-                destination_root = other[0][1].split("/", 1)[0]
-                protected = (
-                    cw.photo_key(photo.name) in chosen
-                    or photo_id in protected_photo_ids
-                    or bool(person_by_folder.get(key, {}).get("protected"))
-                    or bool(person_by_folder.get(other[0][1], {}).get("protected"))
-                    or policy["categoryPolicies"].get(source_root, {}).get("identityProtectedByDefault", False)
-                    or policy["categoryPolicies"].get(destination_root, {}).get("identityProtectedByDefault", False)
-                )
-                reassignment_rows.append((other[0][0], key, bucket, photo.name, other[0][1], own_score, protected))
-
-    cast_audit = cast_audit_records(
-        space, st, work, items, policy_cores, assignment_categories
-    )
-    cast_centroids = {
-        key: vector for key, vector in centroids.items()
-        if key.startswith(("Angels/", "Sisters/")) and vector is not None
-    }
-    classification_rows = []
-    assignment_categories = {
-        rule["category"] for rule in policy["categoryAssignmentRules"]
-    }
-    for key in space.keys:
-        root = key.split("/", 1)[0]
-        if root not in assignment_categories:
-            continue
-        gallery_count = candidate_photo_count(space, key, st)
-        vector = centroids.get(key)
-        cast_scores = sorted([
-            (float(vector @ cast_vector), cast_key)
-            for cast_key, cast_vector in cast_centroids.items()
-        ], reverse=True) if vector is not None else []
-        best_cast_score, best_cast_folder = max(cast_scores, default=(None, None))
-        second_cast_score, second_cast_folder = (
-            cast_scores[1] if len(cast_scores) > 1 else (None, None)
-        )
-        cast_margin = (
-            best_cast_score - second_cast_score
-            if best_cast_score is not None and second_cast_score is not None
-            else None
-        )
-        person = person_by_folder.get(key)
-        identity_protected = (
-            bool(person and person.get("protected"))
-            or policy["categoryPolicies"].get(root, {}).get("identityProtectedByDefault", False)
-        )
-        if identity_protected:
-            classification = {
-                "category": root,
-                "reviewRequired": True,
-                "reason": "identity protected; automatic category moves are blocked",
-                "castSimilarity": best_cast_score,
-                "reviewDestination": None,
-                "reviewAlternatives": [],
-            }
-        else:
-            classification = classify_category(
-                gallery_count,
-                best_cast_score,
-                policy,
-                best_cast_folder=best_cast_folder,
-                second_cast_folder=second_cast_folder,
-                cast_margin=cast_margin,
-            )
-        target = classification["category"] if (
-            classification["category"] is not None
-            and classification["category"] != "Review"
-        ) else root
-        counts.setdefault(key, gallery_count)
-        destination = f"{target}/{key.split('/', 1)[1]}"
-        if root != target:
-            collision = (work / destination).exists()
-            category_rows.append((key, destination, gallery_count, collision))
-        classification_rows.append({
-            "source": key,
-            "count": gallery_count,
-            "cast": best_cast_score,
-            "target": target,
-            "review": classification["reviewRequired"],
-            "reviewDestination": classification["reviewDestination"],
-            "reviewAlternatives": classification["reviewAlternatives"],
-            "reason": classification["reason"],
-        })
-
-    if args.apply_categories:
-        if policy["status"] != "approved" and not sandbox_draft_apply:
-            raise ValueError("category changes are blocked until the likeness policy is approved")
-        if not is_sandbox_working_path(work):
-            raise ValueError("rebaseline category changes are restricted to the sandbox Working directory")
-        backup = library_backup.latest_work_root_backup(work)
-        library_backup.verify_backup(backup)
-        movable_categories = {
-            category for category, rules in policy["categoryPolicies"].items()
-            if not rules["identityProtectedByDefault"] and category not in {"Artists"}
-        }
-        moved = apply_category_changes(work, category_rows, movable_categories)
-        print(f"Applied {moved} configured category folder change(s)")
-        args.applied_category_moves = moved
-        args.applied_category_rows = category_rows
-        args.apply_categories = False
-        return cmd_rebaseline(args)
-
-    taken = {name.split("/")[-1] for _, name, _ in cw.photo_folders(cfg, work)}
-    pool_moves = plan_sort(space, st, cfg, taken, singles=True)
-    different = {frozenset(x.casefold() for x in pair) for pair in st.get("different", [])}
-    pairs = {
-        (left, right): float(centroids[left] @ centroids[right])
-        for left, right in itertools.combinations(sorted(centroids), 2)
-    }
-    lookalike_threshold = policy["lookalikeGroups"]["suggestionMinimumSimilarity"]
-    candidate_pairs = sorted(
-        ((score, a, b) for (a, b), score in pairs.items()
-         if a.split("/", 1)[0] in assignment_categories
-         and b.split("/", 1)[0] in assignment_categories
-         and score >= lookalike_threshold
-         and frozenset((a.casefold(), b.casefold())) not in different),
-        reverse=True,
-    )
-    angels = []
-    for key in space.keys:
-        if not key.startswith("Angels/"):
-            continue
-        usable = candidate_photo_count(space, key, st)
-        if usable < 5:
-            angels.append((key, usable))
-
-    report_root = configured_storage_path(cfg, "reports", work)
-    pair_report = report_root / "library" / "rebaseline-angel-pairings.md"
-    pair_output = io.StringIO()
-    pair_args = types.SimpleNamespace(
-        root=str(work), cache=args.cache, embedder=embed, no_renders=args.no_renders, sister=None, target=0.28,
-        keep_bonus=0.06, min_photos=5, min_cohesion=0.45, twin=0.45, trials=1500,
-        sheet=None, md=str(pair_report), apply=False, low_photo_only=True, no_originals=True,
-    )
-    with contextlib.redirect_stdout(pair_output):
-        try:
-            cmd_pairs(pair_args)
-        except SystemExit as exc:
-            pair_output.write(str(exc))
-
-    report = pathlib.Path(args.out) if args.out else report_root / "library" / "rebaseline.md"
-    if sandbox_root:
-        require_sandbox_output(args.root, report)
-    report.parent.mkdir(parents=True, exist_ok=True)
-    applied_category_moves = getattr(args, "applied_category_moves", 0)
-    reported_category_rows = getattr(args, "applied_category_rows", category_rows)
-    run_scope = (
-        f"Applied {applied_category_moves} configured category-folder move(s). "
-        "Photo routing, Review, Junk, and lookalike entries below remain suggestions; "
-        "no photos were moved."
-        if applied_category_moves else
-        "Read-only preview; no photos or folders were moved."
-    )
-    lines = [
-        "# Whole-library rebaseline report", "",
-        f"{run_scope} This report covers {len(items)} gallery and review photos "
-        f"in {len(space.keys)} person folders. Face embeddings may be added to the local cache.", "",
-        f"Policy: `{policy['version']}` ({policy['status']}). "
-        + (
-            "An explicit sandbox-only draft override was used for the category move; "
-            if sandbox_draft_apply else
-            "Draft policies are preview-only; "
-        )
-        + "the score colors are similarity bands, not identity proof.", "",
-        "## Configured identity classification", "",
-        "| Current folder | Usable photos | Best Angel/Sister score | Proposed category | Review candidate | Reason |",
-        "| --- | ---: | ---: | --- | --- | --- |",
-    ]
-    for row in classification_rows:
-        cast = f"{row['cast']:.3f}" if row["cast"] is not None else "n/a"
-        if row["reviewDestination"]:
-            review_candidate = f"`{row['reviewDestination']}`"
-        elif len(row["reviewAlternatives"]) > 1:
-            review_candidate = "ambiguous: " + " / ".join(
-                f"`{folder}`" for folder in row["reviewAlternatives"]
-            )
-        else:
-            review_candidate = "yes" if row["review"] else "no"
-        lines.append(
-            f"| `{row['source']}` | {row['count']} | {cast} | `{row['target']}` | "
-            f"{review_candidate} | "
-            f"{row['reason']} |"
-        )
-    if not classification_rows:
-        lines.append("| No Model/Prospect/Potential identities | - | - | - | - | - |")
-    lines += [
-        "",
-        "## Proposed category changes", "",
-        "The configured rule uses usable gallery photos that do not currently trigger the Junk rules. "
-        "High cast similarity is held for Review; the configured category-assignment rules are shown in the gallery policy panel.", "",
-        "| Current folder | Proposed folder | Usable gallery photos | Result |",
-        "| --- | --- | ---: | --- |",
-    ]
-    for src, dst, count, collision in reported_category_rows:
-        result = (
-            "blocked: destination exists"
-            if collision else "applied"
-            if applied_category_moves else "proposed"
-        )
-        lines.append(f"| `{src}` | `{dst}` | {count} | {result} |")
-    if not category_rows:
-        lines.append("| No Prospect/Potential folder crosses the threshold | - | - | - |")
-    lines += ["", "## Confidently mismatched Model/Prospect/Potential photos", "",
-              f"Review candidates require the best other folder to score at least "
-              f"{policy['photoRouting']['automaticRouteMinimum']:.2f} and beat the photo's own-folder "
-              f"score by {policy['photoRouting']['minimumMargin']:.2f}. They are never applied from this report.", "",
-              "| Score | Current folder | Photo | Best other folder | Own-folder score |",
-              "| ---: | --- | --- | --- | ---: |"]
-    for score, key, bucket, name, dest, own, protected in sorted(reassignment_rows, reverse=True):
-        note = " (protected; do not move automatically)" if protected else " (draft; review only)"
-        lines.append(f"| {score:.3f} | `{key}/{bucket}` | `{name}`{note} | `{dest}` | {own:.3f} |" if own is not None
-                     else f"| {score:.3f} | `{key}/{bucket}` | `{name}`{note} | `{dest}` | no peer photos |")
-    if not reassignment_rows:
-        lines.append("| No confident out-of-folder matches | - | - | - | - |")
-    cast_csv = report.with_name("prospect-cast-audit.csv")
-    cast_csv.parent.mkdir(parents=True, exist_ok=True)
-    cast_fields = [
-        "source_folder", "source_status", "photo", "photo_uri", "usable", "face_count", "face_pixels",
-        "quality_note", "source_core_score", "source_core_type", "best_cast_folder", "best_cast_score",
-        "second_cast_folder", "second_cast_score", "cast_lead", "all_cast_scores", "suggested_review_only",
-        "usable_gallery_photo_count", "potential_status_flags", "history",
-    ]
-    with cast_csv.open("w", encoding="utf-8-sig", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=cast_fields)
-        writer.writeheader()
-        writer.writerows(cast_audit)
-
-    lines += ["", "## Prospect/Potential photos compared with Angels and Sisters", "",
-              f"Photo-by-photo scores for {len(cast_audit)} existing Gallery photos are in "
-              f"[{cast_csv.name}]({cast_csv.name}). The report ranks each photo against every current "
-              "Angel/Sister folder centroid and its own leave-one-out folder centroid. These are "
-              "provisional folder comparisons, not verified identity cores or move instructions. "
-              "The suggested Review column is a candidate destination only; nothing is moved.", "",
-              "Potential status flags use usable-photo counts and recorded history. They identify folders "
-              "for review and do not reclassify them.", "",
-              "## Photos matching Junk rules", "",
-              "These are cleanup/reprocess candidates, not identity-based retirements. Selected source/anchor photos are protected.", "",
-              "| Current folder | Bucket | Photo | Rule | Handling |",
-              "| --- | --- | --- | --- | --- |"]
-    junk_prefix = configured_storage_path(cfg, "junk", work).relative_to(
-        pathlib.Path(work).resolve()
-    ).as_posix()
-    retired_prefix = configured_storage_path(cfg, "retired", work).relative_to(
-        pathlib.Path(work).resolve()
-    ).as_posix()
-    for key, bucket, name, reason, protected in sorted(junk_rows):
-        handling = "keep selected source/anchor" if protected else f"send to `{junk_prefix}/{status_of(key)}` for cleanup"
-        lines.append(f"| `{key}` | {bucket} | `{name}` | {reason} | {handling} |")
-    if not junk_rows:
-        lines.append("| No photos match current Junk rules | - | - | - | - |")
-    lines += ["", "## Unreadable files", "",
-              "Unreadable files are the only automatic Retired candidates in this preview; they cannot be face-matched. "
-              f"They are proposed for archive under `{retired_prefix}/photos`, never deleted. Confirm they are genuinely unreadable before applying.", "",
-              "| Current folder | Bucket | Photo | Handling |",
-              "| --- | --- | --- | --- |"]
-    for key, bucket, name, _reason, protected in sorted(retirement_rows):
-        handling = "keep selected source/anchor" if protected else f"archive under `{retired_prefix}/photos`"
-        lines.append(f"| `{key}` | {bucket} | `{name}` | {handling} |")
-    if not retirement_rows:
-        lines.append("| No unreadable files | - | - | - |")
-    lines += ["", "## Existing Various pool", "",
-              f"{len([p for p in space.photos if matches(p.key, st['pool'])])} pool photo(s); "
-              f"{len(pool_moves)} currently have a confident destination or form a group. No files were moved.", "",
-              "| Photo | Proposed destination | Reason |", "| --- | --- | --- |"]
-    for move in pool_moves:
-        lines.append(f"| `{move.photo.name}` | `{move.to}` | {move.reason} |")
-    if not pool_moves:
-        lines.append("| No pool moves proposed | - | - |")
-    lines += ["", "## Visual lookalike candidates", "",
-              f"{len(candidate_pairs)} distinct-identity pair(s) at or above {lookalike_threshold:.2f}. "
-              "These are visual-review and possible family-group candidates, not same-person merge instructions.", "",
-              "| Similarity | Folder A | Folder B |", "| ---: | --- | --- |"]
-    for score, a, b in candidate_pairs:
-        lines.append(f"| {score:.3f} | `{a}` | `{b}` |")
-    if not candidate_pairs:
-        lines.append("| No candidate pairs | - | - |")
-    lines += ["", "## Low-photo Angels", "",
-              "The paired report considers only Angels below five usable photos and candidates with at least five; "
-              "Sisters remain fixed. This is a preview, not an automatic swap.", ""]
-    lines.extend(f"- `{key}`: {count} usable photo(s)" for key, count in angels)
-    if not angels:
-        lines.append("- No Angel is below five usable photos.")
-    lines += ["", f"See [{pair_report.name}]({pair_report.name}) for the low-photo Angel pairing preview.",
-              "", "## Limits", "",
-              "Face likeness cannot reliably determine closed eyes or whether an angle is aesthetically unusable. "
-              "Those photos are not auto-retired by this report. Existing objective Junk rules route no-face, too-small, "
-              "multi-face, and obstructed-head photos to Junk for your cleanup. No identity match is treated as proof "
-              "that a photo is bad.", ""]
-    report.write_text("\n".join(lines), encoding="utf-8")
-    print(f"whole-library report: {len(items)} photos; {len(cast_audit)} configured-category Gallery photos audited; "
-          f"{len(reported_category_rows)} category change(s), "
-          f"{len(reassignment_rows)} high-confidence routing candidate(s), {len(junk_rows)} Junk candidate(s), "
-          f"{len(retirement_rows)} unreadable Retired candidate(s), {len(candidate_pairs)} likely folder pair(s), "
-          f"{len(angels)} low-photo Angel(s)")
-    print(f"report: {report}")
-    print(f"Prospect/Potential cast audit: {cast_csv}")
-    print(f"Angel pairing preview: {pair_report}")
-
-
-def apply_category_changes(work, category_rows, allowed_categories=None):
-    """Move whole generated-category folders after validating the entire batch."""
-    allowed_categories = set(allowed_categories or {"Models", "Prospects", "Potentials"})
-    work = pathlib.Path(work).resolve()
-    moves = []
-    destination_roots = set()
-    for source_key, destination_key, _count, collision in category_rows:
-        source_parts = pathlib.PurePosixPath(source_key).parts
-        destination_parts = pathlib.PurePosixPath(destination_key).parts
-        if (len(source_parts) != 2 or len(destination_parts) != 2
-                or source_parts[0] not in allowed_categories
-                or destination_parts[0] not in allowed_categories
-                or source_parts[0] == destination_parts[0]
-                or source_parts[1] != destination_parts[1]):
-            raise ValueError(f"invalid generated-category move: {source_key} -> {destination_key}")
-        source, destination = work.joinpath(*source_parts), work.joinpath(*destination_parts)
-        if collision or destination.exists():
-            raise FileExistsError(f"category destination already exists: {destination}")
-        if not source.is_dir():
-            raise FileNotFoundError(f"category source folder is missing: {source}")
-        root = destination.parent
-        if root.is_symlink() or (root.exists() and not root.is_dir()):
-            raise ValueError(f"unsafe category root: {root}")
-        if work not in root.resolve(strict=False).parents:
-            raise ValueError(f"category root escapes the library root: {root}")
-        destination_roots.add(root)
-        moves.append((source, destination))
-
-    created_roots = []
-    completed = []
-    try:
-        for root in sorted(destination_roots):
-            if not root.exists():
-                root.mkdir()
-                created_roots.append(root)
-        for source, destination in moves:
-            source.rename(destination)
-            completed.append((source, destination))
-    except OSError as error:
-        for source, destination in reversed(completed):
-            destination.rename(source)
-        for root in reversed(created_roots):
-            if root.exists() and not any(root.iterdir()):
-                root.rmdir()
-        raise OSError(f"category migration stopped and prior folder moves were rolled back: {error}") from error
-    return len(completed)
 
 
 def reset_junk(args, cfg, st, work, cache, embed):
@@ -3207,111 +2221,6 @@ def cmd_junk(args):
             people.note(work / key, f"junk: {len(ms)} photo(s) set aside in {junk_prefix} ({'; '.join(sorted({m.reason.split(' (')[0] for m in ms}))})")
     gone = retire_empty(work, [m.photo.key for m in moves if not matches(m.photo.key, st["mixed"])],
                         keep={k for k in space.keys if k.startswith("Angels/") or is_sister(k)} | set(st["pool"]))
-    if gone:
-        print("emptied folders moved to configured retired storage: " + ", ".join(gone))
-    print(f"{n} photo(s) moved")
-    after_moves(args, n > 0)
-
-
-def cmd_singles(args):
-    """A prospect with a single photo is probably someone already in the library whose photo is odd (an angle, a screenshot): this lists, for each, the prospect she looks most like.
-    One that scores at least --min (default: settings `singles`, 0.35) with a margin over the next goes into that prospect's folder. Prospects only: never an artist's person (they are kept apart), nor an angel or a sister."""
-    cfg, st, work, cache, space = build(args)
-    thr = args.min if args.min is not None else st["singles"]
-    protected = chosen_keys(cfg)
-    rows, moves = [], []
-    for k in space.keys:
-        ps = space.by_key[k]
-        if not k.startswith(("Prospects/", "Potentials/")) or len(ps) != 1 or len(originals.images(work / k / "review")):
-            continue
-        p = ps[0]
-        rank = [r for r in space.ranking(p.vec, source=k) if r[1] != k and ((r[1].startswith(("Prospects/", "Potentials/")) and len(space.by_key[r[1]]) >= 2) or r[1].startswith("Angels/") or is_sister(r[1]))]
-        top, second = (rank[0] if rank else (-1.0, "")), (rank[1][0] if len(rank) > 1 else -1.0)
-        need = st["castMerge"] if top[1].startswith("Angels/") or is_sister(top[1]) else thr  # an angel or a sister is only joined when it is clearly the same woman
-        ok = top[0] >= need and top[0] - second >= args.margin and cw.photo_key(p.name) not in protected
-        rows.append((top[0], k, top[1], second, ok, p))
-        if ok:
-            moves.append(Move(p, top[1], f"a single photo that looks like {top[1].split('/', 1)[1]} ({top[0]:.2f}; next {second:.2f})", top[0]))
-    rows.sort(key=lambda r: -r[0])
-    print(f"{len(rows)} prospect(s) with one photo; merge at {thr:.2f} or more with a margin of {args.margin:.2f}:")
-    for s, k, t, sec, ok, p in rows:
-        print(f"  {s:5.2f}  {k.split('/', 1)[1]:22} looks most like {t.split('/', 1)[1] if t else '-':22} (next {sec:.2f})  {'-> merge' if ok else ''}")
-    print(f"\n{len(moves)} would merge, {len(rows) - len(moves)} stay as they are")
-    if args.sheet and moves:
-        make_sheet([(m.to.split("/", 1)[1], [m.photo]) for m in moves], args.sheet)
-    if not moves:
-        return
-    if not args.apply:
-        print("preview only; add --apply to merge them")
-        return
-    n = execute(moves, work, True, cache)
-    gone = retire_empty(work, [m.photo.key for m in moves])
-    if gone:
-        print("emptied folders moved to configured retired storage: " + ", ".join(gone))
-    print(f"{n} photo(s) moved")
-    after_moves(args, n > 0)
-
-
-def cmd_rematch(args):
-    """Prospect folders that are one person under two names. Two prospect folders whose centroids score at least --min (default: settings `rematch`, 0.48; at 0.45 a folder of six different-looking women was merged into another) are merged, the smaller into the larger
-    (a folder that was merged is not merged again in the same run). A prospect that scores at least `rematchCast` (0.50) against an angel or a sister is only listed: the cast is yours to change
-    (`likeness merge PROSPECT ANGEL`). Pairs under `different` in workspaces.json are never merged or listed. Artists are kept apart. Run it again after a merge: the centroids moved."""
-    cfg, st, work, cache, space = build(args)
-    thr = args.min if args.min is not None else st["rematch"]
-    different = {frozenset(x.lower() for x in pair) for pair in st.get("different", [])}
-    _cents, pairs = space.pair_matrix()
-    prospects = {k for k in space.keys if k.startswith(("Prospects/", "Potentials/"))}
-    size = {k: len(space.by_key[k]) for k in prospects}
-    chosen = chosen_keys(cfg)
-    held = {k for k in prospects if any(cw.photo_key(p.name) in chosen for p in space.by_key[k])}
-    rows = sorted(((s, a, b) for (a, b), s in pairs.items() if a in prospects and b in prospects and s >= thr and frozenset((a.lower(), b.lower())) not in different), reverse=True)
-    into, plan = {}, []
-
-    def home(k):
-        while k in into:
-            k = into[k]
-        return k
-
-    for s, a, b in rows:
-        ra, rb = home(a), home(b)
-        if ra == rb or ra in held and rb in held:
-            continue
-        src = sorted((ra, rb), key=lambda k: (k in held, size[k], k))[0]
-        dst = rb if src == ra else ra
-        into[src] = dst
-        size[dst] += size[src]
-        plan.append((s, src, dst))
-    cast_keys = [k for k in space.keys if k.startswith("Angels/") or is_sister(k)]
-    for k in sorted(prospects):
-        if k in into:
-            continue
-        best = max(((pairs.get((k, c), pairs.get((c, k), -1.0)), c) for c in cast_keys if frozenset((k.lower(), c.lower())) not in different), default=(-1.0, ""))
-        if best[0] >= st["castMerge"]:
-            into[k] = best[1]
-            plan.append((best[0], k, best[1]))
-    print(f"{len(prospects)} prospect folder(s); {len(plan)} merge(s) at {thr:.2f} or more (the same person scores about 0.55):")
-    for s, src, dst in plan:
-        print(f"  {s:.2f}  {src.split('/', 1)[1]:22} ({len(space.by_key[src])}) -> {dst.split('/', 1)[1]:22} ({len(space.by_key[dst])} before)")
-    cast = sorted(((s, a, b) for (a, b), s in pairs.items() if st["rematchCast"] <= s < st["castMerge"] and ((a in prospects) != (b in prospects)) and frozenset((a.lower(), b.lower())) not in different
-                   and any(k.startswith("Angels/") or is_sister(k) for k in (a, b))), reverse=True)
-    if cast:
-        print(f"\nprospects that look like an angel or a sister at {st['rematchCast']:.2f} to {st['castMerge']:.2f} (not merged: very alike, not the same person; yours to decide with `likeness merge PROSPECT NAME`, or add the pair to `different`):")
-        for s, a, b in cast:
-            print(f"  {s:.2f}  {a}  ~  {b}")
-    moves = []
-    for _s, src, dst in plan:
-        final = home(dst)
-        moves += [Move(p, final, f"folder merged: {src.split('/', 1)[1]} looks like {final.split('/', 1)[1]} ({_s:.2f})", _s) for p in space.photos if p.key == src]
-    if args.sheet and plan:
-        make_sheet([(f"{s.split('/', 1)[1]} -> {d.split('/', 1)[1]}", space.by_key[s][:5] + space.by_key[d][:5]) for _sc, s, d in plan], args.sheet)
-    if not moves:
-        print("\nnothing to merge")
-        return
-    if not args.apply:
-        print("\npreview only; add --apply to merge them")
-        return
-    n = execute(moves, work, True, cache)
-    gone = retire_empty(work, [src for _s, src, _d in plan])
     if gone:
         print("emptied folders moved to configured retired storage: " + ", ".join(gone))
     print(f"{n} photo(s) moved")
@@ -3489,12 +2398,6 @@ def cmd_names(args):
     print(f"\n{len(rows)} person folder(s); {made} without a z_ file" + ("; written" if args.apply and made else ("; add --apply to write them" if made else "")))
 
 
-def cmd_family_preview(args):
-    from likeness_utils.family_preview import run
-    run(args, sys.modules[__name__])
-    return 0
-
-
 def cmd_rename(args):
     """Rename a Prospect or Potential folder and its recorded name, preserving history and updating photo names."""
     cfg = configuration()
@@ -3605,30 +2508,17 @@ def main(argv=None, embedder=None, *, domain="general"):
     s = add("diagnostics", cmd_diagnostics)
     s.add_argument("--out", help="new output directory for Markdown and CSV evidence (default: configured reports root/diagnostics/diagnostics-<UTC timestamp>)")
     s.add_argument("--policy", help="versioned likeness policy JSON (default: shared policy)")
-    s = add("sandbox-reset", cmd_sandbox_reset)
-    s.add_argument("--full", action="store_true", help="read-only current-Production and active-file carry-forward preview for the exact Working root")
-    s.add_argument("--apply", action="store_true", help="restore only Models, Prospects, and Potentials from the verified Source snapshot; incompatible with --full")
-    s.add_argument("--include-artists", action="store_true", help="with --full: also copy Production Artists (left out of the sandbox by default)")
     s = add("policy", cmd_policy)
     s.add_argument("--policy", help="versioned policy JSON (default: data\\art\\likeness-engine-policy.json)")
-    s = add("family-preview", cmd_family_preview, help="read-only direct family references, surname reuse and naming collisions")
-    s.add_argument("--policy", help="versioned likeness policy JSON")
-    s.add_argument("--out", help="output directory for JSON and static HTML (default: dated configured reports root/analysis folder)")
-    add("alike", cmd_alike, sheet=True).add_argument("--min", type=float, help="show pairs at or above this score (default: settings alike)")
     add("compare", cmd_compare, "a", "b", sheet=True)
     s = add("folder", cmd_folder, "name", apply=True, sheet=True)
     s.add_argument("--all", action="store_true", help="list every photo's score, not just the ones to check")
     s.add_argument("--outside", action="store_true", help="always list who else in the library looks like this folder (done automatically when the folder is one person)")
     add("like", cmd_like).add_argument("paths", nargs="+")
-    s = add("sort", cmd_sort, apply=True, sheet=True)
-    s.add_argument("--plan", help="also write the moves to this JSON file")
-    s.add_argument("--singles", action="store_true", help="a photo that matches nobody and has no look-alike in the pool gets a new folder of its own, so the pool ends up holding only photos with no usable face")
-    s.add_argument("--assign", type=float, help="score that makes a match for this run (default: settings assign, 0.40); a lower one is a looser second look, best used after `pullback`")
     s = add("seed", cmd_seed, apply=True, help="Various/<Name>/gallery: move a folder of one known person to <Name> (existing person, a clearly matching identity whose person name is corrected, or a new Prospect/Potential)")
     s.add_argument("--policy", help="versioned likeness policy JSON for the merge-rule match (default: shared policy)")
     s.add_argument("--no-match", action="store_true", help="skip face matching: an unknown name always becomes a new identity")
-    add("merge", cmd_merge, "a", "b", apply=True, sheet=True)
-    add("retire", lambda a: cmd_merge(a, retire=True), "name", apply=True, sheet=True)
+    add("retire", cmd_retire, "name", apply=True, sheet=True)
     add("retire-empty", cmd_retire_empty, apply=True)
     s = add("archive-list", cmd_archive_list, apply=True)
     s.add_argument("list", help="Markdown checklist of Prospects/Name or Artists/Artist/Person folders to archive")
@@ -3668,31 +2558,6 @@ def main(argv=None, embedder=None, *, domain="general"):
     s = add("crosscheck", cmd_crosscheck)
     s.add_argument("--min", type=float, help="report pairs at or above this score (default: settings alike, 0.30)")
     s.add_argument("--out", help="write the report here (default: configured reports root/library/crosscheck.md)")
-    s = add("sisters", cmd_sisters, sheet=True)
-    s.add_argument("--anchor-sister", default="Drakness")
-    s.add_argument("--no-renders", action="store_true")
-    s.add_argument("--md", help="also write the table as markdown to this file")
-    s = add("pairs", cmd_pairs, apply=True, sheet=True)
-    s.add_argument("--sister", action="append", help="only (re-)pair the angel of this sister (repeatable); the other angels stay as they are")
-    s.add_argument("--target", type=float, help="how alike a candidate should be to her configured counterpart (default: settings pairTarget or 0.28)")
-    s.add_argument("--keep-bonus", type=float, default=0.06, help="how much better a replacement must be than the angel already in the folder")
-    s.add_argument("--min-photos", type=int, help="a candidate needs this many usable photos to be considered (default: settings pairMinPhotos or 5)")
-    s.add_argument("--min-cohesion", type=float, help="candidate photos must agree on one face this well (default: settings pairMinCohesion or 0.45)")
-    s.add_argument("--twin", type=float, default=0.45, help="an angel this alike a fixed angel (Angelica) is replaced even when no candidate is in the band")
-    s.add_argument("--low-photo-only", action="store_true", help="only re-pair Angels with fewer than --min-photos; keep other Angel slots fixed")
-    s.add_argument("--trials", type=int, default=1500)
-    s.add_argument("--no-renders", action="store_true")
-    s.add_argument("--md", help="also write the table as markdown to this file")
-    s = add("rebaseline", cmd_rebaseline)
-    s.add_argument("--out", help="write the read-only whole-library report here (default: configured reports root/library/rebaseline.md); writes prospect-cast-audit.csv beside it")
-    s.add_argument("--no-renders", action="store_true", help="ignore saved ComfyUI face renders when scoring Angel pairings")
-    s.add_argument("--apply-categories", action="store_true", help="apply approved category changes in sandbox Working after verifying a backup")
-    s.add_argument("--policy", help="versioned likeness policy JSON")
-    s.add_argument(
-        "--sandbox-apply-draft",
-        action="store_true",
-        help="allow this category-only move with a draft policy in sandbox Working after verifying a backup",
-    )
     s = add("review", cmd_review, apply=True, sheet=True)
     s.add_argument("names", nargs="*", help="folders whose review photos to look at (default: all)")
     s.add_argument("--back", type=float, default=0.20, help="a review photo scoring at least this against her own folder goes back to her gallery (default 0.20)")
@@ -3702,13 +2567,6 @@ def main(argv=None, embedder=None, *, domain="general"):
     s.add_argument("--keep-multi", action="store_true", help="do not treat a photo with a second person (a second face at least `multiFace`, 0.3, of the main face's size) as junk")
     s.add_argument("--recheck", action="store_true", help="look at configured junk storage again: photos that are usable under the current rules go back to Various to be sorted")
     s.add_argument("--reset", action="store_true", help="send everything in configured junk storage back (prospects' photos to Various, an artist's to that artist's gallery) to be cropped and sorted again; what is still junk returns to configured junk storage")
-    s = add("singles", cmd_singles, apply=True, sheet=True)
-    s.add_argument("--min", type=float, help="score that makes a single photo one of an existing prospect (default: assign less 0.10)")
-    s.add_argument("--margin", type=float, default=0.05, help="she must score this much better against that prospect than against the next (default 0.05)")
-    s = add("rematch", cmd_rematch, apply=True, sheet=True)
-    s.add_argument("--min", type=float, help="score at which two prospect folders are one person (default: settings rematch, 0.48)")
-    s = add("lookalikes", cmd_lookalikes, apply=True)
-    s.add_argument("--min", type=float, help="score against a sister or angel that makes a prospect or artist person 'reserved' (default: settings alike, 0.30)")
     s = add("photos", cmd_photos, apply=True, sheet=True)
     s.add_argument("names", nargs="*", help="heroes (default: every angel and sister)")
     s.add_argument("--group", help="Angels or Sisters")
@@ -3747,7 +2605,7 @@ def main(argv=None, embedder=None, *, domain="general"):
         if not hasattr(args, k):
             setattr(args, k, None if k not in ("apply", "all", "outside") else False)
     try:
-        with domains.activate(domain, read_only=args.check or args.dry_run or args.cmd == "family-preview"):
+        with domains.activate(domain, read_only=args.check or args.dry_run):
             if args.cache is None:
                 cfg = configuration()
                 work = pathlib.Path(args.root) if args.root else cw.work_root(cfg)

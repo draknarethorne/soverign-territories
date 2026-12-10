@@ -112,6 +112,24 @@ tested when daily intake (L4) gets the same treatment.
 
 ## Retirement candidates
 
+**Status Dec 9 (L2, C16):** retired, with the code in git history. That
+covers every old-engine module, the subcommands and launchers listed below,
+`quality_disposition`, `sandbox_red_release`, `movement_history`,
+`red_release_diagnostic`, `rebase-replay` and `storage-experiment`, plus the
+removed policy keys (group cast Review, `highCastSimilarityMinimum`,
+`castReviewMinimum`, `familyNaming`, `protection.automatic`,
+`rebaseProtection`, runtime `singles`/`rematch`/`rematchCast`/`castMerge`/
+`different`). Still present:
+- `likeness seed`, used by `library-legacy`;
+- the runtime key `alike`, read by calibrate/compare/group/crosscheck;
+- cast seeding in `normal_admission`, which L3 replaces with the
+  Model rules;
+- `rebase_manifest`, `sandbox_baseline` and `rebase_recap`, which live code
+  uses (I6).
+
+Dropping `different` removed the Brielle Carter / Draknara block; source
+curation now owns that pair.
+
 **Old engine only** (no importer outside the old engine, its tests or its
 launchers):
 
@@ -167,7 +185,7 @@ For retirement (L2), all decided Dec 9 by the user:
 1. Decided Dec 9: remove the group cast Review path and its keys
    (`groupCastReviewEnabled`, `castReviewMinimum`, `smallGroup*`); the
    nonvoting-hold cast lock reads the green band instead of
-   `highCastSimilarityMinimum`.
+   `highCastSimilarityMinimum`. Implemented Dec 9.
 2. Decided Dec 9: replace `settlePassMaximum` with an explicit final-audit
    switch and rename the `settle-pass-1` timing/receipt step to the final
    audit. Implemented Dec 9: `identityActions.finalAuditEnabled` and the
@@ -175,7 +193,9 @@ For retirement (L2), all decided Dec 9 by the user:
 3. Decided Dec 9: retire released-cohort mode with the red-release flow in
    C16, including `movement_history.py` and `red_release_diagnostic.py`
    (both serve only red-release Sandbox runs) and their launchers.
+   Implemented Dec 9.
 4. Decided Dec 9: drop the `different` list; source curation handles it.
+   Implemented Dec 9.
 5. Decided Dec 9: retire automatic look-alike association together with C8
    in L2, after rival and conflict evidence is on the photo record.
 6. Decided Dec 9: trusted placement uses only the score bands and A15/B2.

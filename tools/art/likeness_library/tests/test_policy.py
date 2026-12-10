@@ -206,18 +206,15 @@ class LikenessPolicyTests(unittest.TestCase):
             with self.subTest(bound=bound), self.assertRaisesRegex(ValueError, "purple maximum"):
                 validate_policy(invalid)
 
-    def test_ladder_classification_flags_cast_lookalikes_without_holding_groups(self):
+    def test_ladder_classification_does_not_hold_cast_lookalike_groups(self):
         flagged = classify_category(
             4, 0.46, self.policy, best_cast_folder="Angels/Angelica",
             second_cast_folder="Sisters/Draknara", cast_margin=0.30,
         )
         self.assertEqual(flagged["category"], "Potentials")
-        self.assertTrue(flagged["reviewRequired"])
-        self.assertEqual(flagged["reason"], "lookalike score meets the visual-review threshold")
+        self.assertEqual(flagged["reason"], "matches configured Potentials assignment rule")
         self.assertIsNone(flagged["reviewDestination"])
-        below_review = classify_category(4, 0.29, self.policy)
-        self.assertEqual(below_review["category"], "Potentials")
-        self.assertFalse(below_review["reviewRequired"])
+        self.assertEqual(classify_category(4, 0.29, self.policy)["category"], "Potentials")
         self.assertEqual(classify_category(4, None, self.policy)["category"], "Potentials")
 
     def test_classification_uses_count_ladder(self):
@@ -230,7 +227,6 @@ class LikenessPolicyTests(unittest.TestCase):
             second_cast_folder="Angels/sammara", cast_margin=0.20,
         )
         self.assertEqual(high_cast["category"], "Prospects")
-        self.assertTrue(high_cast["reviewRequired"])
         self.assertIsNone(high_cast["reviewDestination"])
 
     def test_outlier_split_flag_is_a_validated_policy_control(self):

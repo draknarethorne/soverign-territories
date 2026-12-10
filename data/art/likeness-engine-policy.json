@@ -18,12 +18,7 @@
     "alike": 0.3,
     "minFace": 60,
     "multiFace": 0.3,
-    "dominantFaceSecondaryMaximum": 0.5,
-    "singles": 0.35,
-    "rematch": 0.48,
-    "rematchCast": 0.5,
-    "different": [["Prospects/Brielle Carter", "Sisters/Draknara"]],
-    "castMerge": 0.55
+    "dominantFaceSecondaryMaximum": 0.5
   },
   "categoryOrder": [
     "Sisters",
@@ -66,7 +61,6 @@
       "maximumUsablePhotos": 9
     }
   ],
-  "castReviewMinimum": 0.3,
   "photoRouting": {
     "reviewMinimum": 0.3,
     "automaticRouteMinimum": 0.4,

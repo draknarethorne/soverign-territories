@@ -20,16 +20,17 @@ that evidence.
 | `bin\people-gallery.cmd --check` | `gallery_maintenance.py` | Separate Gallery maintenance check; no matching |
 | `bin\people-gallery-review.cmd` | `likeness_library\review_gallery.py` | Read-only Gallery/Review viewer |
 | `bin\universe-sandbox.cmd` | `likeness_library\universe_sandbox.py` | Builds disposable Sandbox Universes |
-| `bin\rebase-flow.cmd`, `bin\lean-continue.cmd`, `bin\rebase-replay.cmd` | `rebase_flow.py`, `lean_continue.py`, `library_rebase_replay.py` | Composed/continued/replayed rebases; `lean-continue` reaches clean-rebase core mode |
 | `bin\likeness.cmd` | `tools\art\likeness.py` | Manual actions and maintenance; `reconcile` is a legacy alias |
 | `bin\library-legacy.cmd` | `library_sync.py` | Legacy |
 
 The experiments package and its 14 launchers were retired Dec 7 (C17).
-There were 107 `bin\*.cmd` launchers before that. two decision paths coexist: the SIMPLE path (`normal_rebase` /
-`normal_import`, which reaches `normal_admission`, `named_intake` and
-`reconciliation`/`planner`) and clean-rebase core mode (`clean_rebase.py`).
-SIMPLE trusted named intake now persists its selected automatic photo
-protection rule; clean-rebase core mode retains its separate protection path.
+There were 107 `bin\*.cmd` launchers before that. The old whole-library
+engine (clean-rebase core mode, `rebase-flow`, `lean-continue`,
+`rebase-replay`, `sandbox-rebase` and the legacy `likeness` subcommands) was
+retired Dec 9 (C16), so one decision path remains: the SIMPLE path
+(`normal_rebase` / `normal_import`, which reaches `normal_admission`,
+`named_intake` and `reconciliation`/`planner`). The text below records the
+Dec 7 state where it mentions clean-rebase.
 
 ## SIMPLE rebase flow
 
@@ -278,7 +279,7 @@ assign each concern to L1-L5 or another plan.
 | C13 | **Daily intake not traced; two scoring engines.** | `normal_import` and parts of admission score through `api.plan_reconciliation` (`likeness.py` engine; five calls in `normal_admission.py`), while trusted photos use `named_intake.assess_trusted_sources` | Trace (A4); converge on one shared assessment (future state) | Open |
 | C14 | **Universes do not test cast behavior.** | Every destination in the series is Models or `Various/review` | Decide whether Universes seed cast categories (A8) | Open |
 | C15 | **Module size.** `_plan_once` is about 2,240 lines; `normal_rebase.py` about 5,730. | — | Extract as each increment touches it | Ongoing |
-| C16 | **Old whole-library engine.** `clean-rebase` (via `sandbox-rebase`, `rebase-flow`, `lean-continue`) resets Working to originals and rebuilds every identity. SIMPLE does not import it. Both are Sandbox-only. | `clean_rebase.py` 4,819 lines, `rebase_flow.py` 743, `rebase_recap.py` 2,120, `rebase_manifest.py` 2,257, `refinement.py` 573. Largest SIMPLE run so far: about 1,060 photos; full Sandbox: about 3,300 | Retire after SIMPLE passes a full-library Universe run (needs separate approval). Old rules and their purpose: [legacy rules reference](likeness-legacy-rules.md) | Gated (selected Dec 7) |
+| C16 | **Old whole-library engine.** `clean-rebase` (via `sandbox-rebase`, `rebase-flow`, `lean-continue`) resets Working to originals and rebuilds every identity. SIMPLE does not import it. Both are Sandbox-only. | `clean_rebase.py` 4,819 lines, `rebase_flow.py` 743, `rebase_recap.py` 2,120, `rebase_manifest.py` 2,257, `refinement.py` 573. Largest SIMPLE run so far: about 1,060 photos; full Sandbox: about 3,300 | Retire after SIMPLE passes a full-library Universe run (needs separate approval). Old rules and their purpose: [legacy rules reference](likeness-legacy-rules.md) | Retired Dec 9 (L2) by user direction; see the [legacy rules reference](likeness-legacy-rules.md#retirement-candidates) |
 | C17 | **Experiments package.** Shadow, trial, reformation, realignment and packet tools, plus clean-rebase's `--regroup`/`--directed` modes. | 15,196 lines; 14 launchers; 38 compatibility shims; not imported by SIMPLE | Remove; history retained in git at the parent of the removal commit | Removed Dec 7 in `d15305b06`: 118 files (about 24,900 lines) deleted, 22 edited; targeted tests pass. Saved regroup/directed runs are now refused; `library-legacy` lost its reconcile step. Leftovers: `reference_report.py` (unused), the directed-only quality-disposition action, `lean-continue --undone-quality-run` |
 | C18 | **Three processing profiles.** `full`, `lean` and `fast` in code ("SIMPLE" is not a profile). | All 21 Universe receipts are `lean`; many tests run every case for both lean and full; `fast` defers framing | Decide whether to keep `lean` only | Open |
 | C19 | **normal-rebase options.** 32 options; a standard run needs 11. | `--fresh-source-release`, `--trusted-named-intake`, `--reconsider-holds` and `--profile lean` are always on in practice; six `--release-*` options serve red release; `--skip-joint-diagnostic` goes with C3 | Make the four defaults; move release options to their own tool | Open |

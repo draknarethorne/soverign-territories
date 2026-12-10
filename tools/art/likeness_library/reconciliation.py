@@ -345,10 +345,6 @@ def fragment_proposals(cores, references, policy, *, blocked_ids=()):
             None
         )
         prepared[folder] = (rows, protection._independent(rows, policy), reason)
-    different = {
-        frozenset(folder.replace("\\", "/") for folder in pair)
-        for pair in policy["runtimeSettings"]["different"]
-    }
     results = []
     for source, source_core in sorted(cores.items()):
         source_category = source_core.get("category", source.split("/", 1)[0])
@@ -374,8 +370,6 @@ def fragment_proposals(cores, references, policy, *, blocked_ids=()):
                     if source_core.get("identityProtected")
                     or not source_rules["automaticMergeEnabled"]
                     or blocked_ids.intersection(source_core["corePhotoIds"]) else None)
-                or ("explicit different-identity evidence"
-                    if frozenset((source, target)) in different else None)
                 or ("explicit rejected-identity evidence"
                     if target in rejections.excluded_folders(source_rows, cores)
                     or source in rejections.excluded_folders(target_rows, cores) else None)

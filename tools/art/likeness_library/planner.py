@@ -426,13 +426,10 @@ def plan_candidates(candidates, cores, policy, name_factory, names_taken, cluste
         groups.append({"rows": [row], "vector": row["vector"], "side": row["side"], "matchOnly": True})
 
     def single_photo_rivals(row):
-        """Every existing identity, minus rejected, cast-separated, detached or locked ones."""
+        """Every existing identity, minus rejected, detached or locked ones."""
         blocked = excluded([row], cores)
         if row.get("detachedOutlier"):
             blocked.add(row["sourceFolder"])
-        for pair in policy["runtimeSettings"]["different"]:
-            if row["sourceFolder"] in pair:
-                blocked.update(folder for folder in pair if folder != row["sourceFolder"])
         if locked:
             blocked.update(folder for folder in cores if folder.split("/", 1)[0] in CAST_CATEGORIES)
         return _rank(row["vector"], cores, row["side"], excluded=blocked)
