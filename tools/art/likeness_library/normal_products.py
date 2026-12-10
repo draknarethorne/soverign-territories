@@ -399,19 +399,8 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
                     or trusted_vote.get("sourceSha256") != move["sha256"]
                     or trusted_vote.get("measurementSha256") != checksum):
                 raise ValueError(f'{move["photoId"]}: trusted voter staging binding changed')
-        trusted_red = move.get("trustedRedRelease")
-        if trusted_red is not None:
-            source_parts = pathlib.PurePosixPath(move["source"]).parts
-            if (not isinstance(trusted_red, dict)
-                    or set(trusted_red) != {"sourceFolder", "sourceSha256", "measurementSha256", "referenceVersion"}
-                    or len(source_parts) not in (3, 4) or source_parts[0] != "Various"
-                    or trusted_named_bindings is None
-                    or trusted_named_bindings.get(source_parts[1]) != trusted_red["sourceFolder"]
-                    or trusted_red["sourceSha256"] != move["sha256"]
-                    or trusted_red["measurementSha256"] != checksum
-                    or not isinstance(trusted_red["referenceVersion"], str)
-                    or not trusted_red["referenceVersion"]):
-                raise ValueError(f'{move["photoId"]}: trusted red release staging binding changed')
+        if "trustedRedRelease" in move:
+            raise ValueError(f'{move["photoId"]}: trusted red release moves are retired (Dec 10)')
         updated_moves.append({**move, "sha256": checksum})
         if move.get("membershipOnly"):
             if move["source"] != move["destination"] or checksum != move["sha256"]:

@@ -3111,47 +3111,24 @@ def _plan_once(
                 row for row in trusted_candidates if row["photoId"] not in approved_ids
             ]
             assessment_trace = []
-            assessment_kwargs = {
-                "locked": lock_cast_admission, "protect_initial_core": True, "band_only": True,
-            }
-            print(f"Trusted placement pass 1: {len(assessment_candidates)} source(s) against their folders.",
-                  flush=True)
-            first_pass = named_intake.assess_trusted_sources(
-                api, assessment_candidates, review_cores, review_rows, settings, policy,
-                {name for _group, name, _folder in folders}, **assessment_kwargs,
-                progress=lambda count: print(
-                    f"Trusted placement pass 1: comparison {count} of {len(assessment_candidates)}.",
-                    flush=True,
-                ),
+
+            def band_reference(sources):
+                band, _, _ = reconciliation.frozen_identity_cores(
+                    initial_space, decision_catalog, photo_id_fn=metadata.photo_id_from_name,
+                    content_sha256_fn=metadata.content_sha256, policy=policy, require_single_face=True,
+                    trusted_sources=sources,
+                    measurement_sha256_fn=lambda path: metadata.content_sha256(
+                        native_paths.get(path.relative_to(root).as_posix(), path)),
+                    workflow_ids=workflow_ids,
+                )
+                return band, normal_admission.reference_rows(initial_space, band, decision_catalog)
+
+            trusted_assessment, band_cores = named_intake.two_pass_band_assessment(
+                api, assessment_candidates, review_cores, review_rows, trusted_sources, band_reference,
+                settings, policy, {name for _group, name, _folder in folders}, locked=lock_cast_admission,
+                assessment_trace=assessment_trace, announce=lambda text: print(text, flush=True),
             )
-            # Dec 9 item 6: pass 2 places every photo against the pass-1 voters only.
-            band_sources = named_intake.band_reference_sources(
-                trusted_sources, first_pass, assessment_candidates, review_cores, policy,
-            )
-            band_cores, _, _ = reconciliation.frozen_identity_cores(
-                initial_space, decision_catalog, photo_id_fn=metadata.photo_id_from_name,
-                content_sha256_fn=metadata.content_sha256, policy=policy, require_single_face=True,
-                trusted_sources=band_sources,
-                measurement_sha256_fn=lambda path: metadata.content_sha256(
-                    native_paths.get(path.relative_to(root).as_posix(), path)),
-                workflow_ids=workflow_ids,
-            )
-            band_rows = normal_admission.reference_rows(initial_space, band_cores, decision_catalog)
-            band_cores = {**{folder: core for folder, core in review_cores.items() if folder not in band_cores},
-                          **band_cores}
-            band_rows = {**{folder: rows for folder, rows in review_rows.items() if folder not in band_rows},
-                         **band_rows}
-            print("Trusted placement pass 2: placing against the pass-1 voters.", flush=True)
-            trusted_assessment = named_intake.assess_trusted_sources(
-                api, assessment_candidates, band_cores, band_rows, settings, policy,
-                {name for _group, name, _folder in folders}, **assessment_kwargs,
-                assessment_trace=assessment_trace,
-                progress=lambda count: print(
-                    f"Trusted placement pass 2: comparison {count} of {len(assessment_candidates)}.",
-                    flush=True,
-                ),
-            ) + approved_review
-            print("Trusted placement complete.", flush=True)
+            trusted_assessment += approved_review
             trusted_assessment.sort(key=lambda row: row["photoId"])
             for assessment in trusted_assessment:
                 assessment["source"] = trusted_by_id[assessment["photoId"]]
@@ -3179,8 +3156,9 @@ def _plan_once(
             if not assessment_blocked:
                 moved_sources = named_intake.trusted_rival_move_sources(trusted_sources, trusted_assessment)
                 trusted_sources = supported_sources
+                voting_ids = {photo_id for entries in supported_sources.values() for photo_id in entries}
                 contested_sources = {
-                    row["source"] for row in trusted_assessment if row["status"] != "supported"
+                    row["source"] for row in trusted_assessment if row["photoId"] not in voting_ids
                 }
             if reuse_plan is not None and reuse_plan.get("trustedSourceAssessment") != trusted_assessment:
                 raise ValueError("trusted source assessment differs from preview")
@@ -3853,33 +3831,7 @@ def _plan_once(
                 reuse_plan.get("settleLostCoreWarnings") != report["settleLostCoreWarnings"]
             ):
                 raise ValueError("post-settle core warnings differ from preview")
-        admission_clock.start("trusted red and recovery checks")
-        if trusted_named_intake and admission_enabled:
-            red_assessment = [row for row in trusted_assessment if row["photoId"] not in approved_ids]
-            red_cores, red_references = cores, reference_rows
-            report["trustedRedCandidates"] = (
-                [] if report["trustedSourceAssessmentPublicationBlocked"] else
-                named_intake.trusted_red_candidates(assessment_candidates, red_assessment, red_cores, red_references, policy)
-            )
-            report["trustedRedAssessmentStatus"] = (
-                "blocked" if report["trustedSourceAssessmentPublicationBlocked"] else "evaluated"
-            )
-            if report["trustedRedCandidates"]:
-                measurement_hashes = {
-                    row["source"]: metadata.content_sha256(
-                        native_paths.get(row["source"], root / pathlib.PurePosixPath(row["source"]))
-                    ) for row in measured_rows
-                }
-                report["trustedRedRoutingPreview"] = named_intake.plan_trusted_red_sources(
-                    api, assessment_candidates, red_assessment, measured_rows, measurement_hashes,
-                    red_cores, red_references, settings, policy, all_names, locked=lock_cast_admission,
-                )
-            if reuse_plan is not None and (
-                reuse_plan.get("trustedRedCandidates") != report["trustedRedCandidates"]
-                or reuse_plan.get("trustedRedAssessmentStatus") != report["trustedRedAssessmentStatus"]
-                or reuse_plan.get("trustedRedRoutingPreview") != report.get("trustedRedRoutingPreview")
-            ):
-                raise ValueError("trusted red candidate evidence differs from preview")
+        admission_clock.start("trusted recovery checks")
         if trusted_recovery is not None:
             for decision in trusted_recovery["proposals"]:
                 (report["assignments"] if decision.get("destination") else report["held"]).append(decision)

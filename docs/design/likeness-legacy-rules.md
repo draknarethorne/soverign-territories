@@ -225,8 +225,12 @@ For retirement (L2), all decided Dec 9 by the user:
    produced on this path; B2 is the review flag. Correction: the trusted
    pass-1 core already kept every anchor (`anchors_only` skips the
    core-minimum filter), so the missing piece was pass 2, not a reduced
-   core. Sisters/Angels keep the earlier route until the L3 cast rules;
-   `normal_named_import` keeps the old assessment until C16 decides it.
+   core. Sisters/Angels keep the earlier route until the L3 cast rules.
+   Since Dec 10 `normal_named_import` uses the same two-pass band placement
+   (shared `named_intake.two_pass_band_assessment`); its trusted-red
+   candidates, red routing preview and red-release staging are retired,
+   and on both paths only single-face supported photos join the voting
+   core (a match-only orange photo stays home nonvoting).
 7. Decided Dec 9: replace per-run centering (the mean of every usable photo
    in the run, `engine.Space`) with one fixed, versioned reference mean
    (`general-v1`). The per-run mean came from the old whole-library engine,

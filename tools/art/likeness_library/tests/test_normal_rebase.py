@@ -2598,7 +2598,8 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                     )
                     self.assertEqual(ambiguous["status"], "hold")
                     held = next(row for row in report["proposedMoves"] if row["photoId"] == "photo:image_205")
-                    self.assertTrue(held["destination"].startswith("Various/review/"))
+                    # Band placement (Dec 10): a purple trusted photo stays home nonvoting on both paths.
+                    self.assertTrue(held["destination"].startswith("Potentials/Nadia/"))
                     self.assertFalse(held["referenceEligible"])
                     bound = json.loads(pathlib.Path(bound_output["preview"]).read_text(encoding="utf-8"))
                     evidence_cache = pathlib.Path(bound["nativeEvidence"]["path"])

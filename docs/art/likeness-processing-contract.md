@@ -199,10 +199,13 @@ which list the retired concepts not to reintroduce.
     category size (as before, when they left for Review).
   - Cast sources and destinations keep the Dec 7 rival Review until the
     Sisters/Angels rules are set.
-  - **Dec 10, rebase path:** an unflagged purple trusted photo also stays
+  - **Dec 10, both paths:** an unflagged purple trusted photo also stays
     nonvoting in its supplied identity, like red, instead of being released
-    to `Various`; selected named import keeps the release until its L2
-    decision.
+    to `Various`. Selected named import adopted the rebase's two-pass band
+    placement the same day; its trusted-red candidate diagnostics, red
+    routing preview and red-release staging are retired. On both paths only
+    single-face (reference-quality) supported photos join the voting core;
+    a match-only photo at orange or better stays home nonvoting.
   **Implemented and fixture-tested Dec 9** in `named_intake` (shared by
   selected intake and rebase), the rebase core build, recovery, staging,
   catalogue validation, schema and both viewers. Universe verification
@@ -296,7 +299,8 @@ which list the retired concepts not to reintroduce.
   boundary; since Dec 8 settlement only reports and does not implement
   this trusted-release behavior. This target is **not yet
   implemented or accepted**.
-- Dec 2 selects a scoped Review retry: a released purple photo from a trusted
+- Dec 2 selects a scoped Review retry (superseded Dec 10: trusted purple
+  photos are no longer released, so this retry has no trusted input): a released purple photo from a trusted
   folder that has no suitable placement waits in `Various/review`, visibly
   tagged with specific reasons and explanations and its trusted-source
   history. It is automatically reconsidered with the next intake group,
@@ -467,7 +471,7 @@ which list the retired concepts not to reintroduce.
   classification. Count alone does not establish identity. Keep unmatched
   singles and sub-minimum candidates individually in `Various/review`,
   visible without a new identity; the user manually returns them to intake,
-  except for the later selected trusted-purple retry above.
+  except for the later selected trusted-purple retry above (superseded Dec 10).
   Before that fallback, assess each photo against eligible existing rivals;
   an eligible match can enter the rival's permitted Review without
   voting under the later lower-category routing rule, subject to rejection,

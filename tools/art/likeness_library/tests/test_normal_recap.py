@@ -220,52 +220,6 @@ class NormalRecapTests(unittest.TestCase):
         self.assertNotIn("old &lt;evidence&gt;", page)
         self.assertFalse(hasattr(rebase_recap, "_joint_diagnostic_cell"))
 
-    def test_preview_explains_current_red_candidate_without_claiming_release(self):
-        data = {"trustedRedCandidates": {"photo:image_1": {
-            "sourceFolder": "Prospects/<Home>", "ownScore": .087, "bestRivalScore": .2,
-        }}, "trustedRedRoutingPreview": {"photo:image_1": {
-            "destination": "Potentials/<Group>", "reason": "grouped <hypothesis>",
-        }}}
-        row = {"photoId": "photo:image_1"}
-        rendered = rebase_recap._trusted_red_candidate_cell(row, data, {"photo:image_1": 1})
-        self.assertIn("Prospects/&lt;Home&gt;", rendered)
-        self.assertIn("0.087", rendered)
-        self.assertIn("0.200", rendered)
-        self.assertIn("does not release or route", rendered)
-        self.assertIn("not the planned placement", rendered)
-        self.assertIn("Potentials/&lt;Group&gt;", rendered)
-        self.assertIn("grouped &lt;hypothesis&gt;", rendered)
-        self.assertEqual(rebase_recap._trusted_red_candidate_cell(row, data, {"photo:image_1": 2}), "")
-
-    def test_preview_distinguishes_blocked_red_diagnostic_from_evaluated(self):
-        data = {"rows": [], "trustedRedCandidates": {}, "trustedRedAssessmentStatus": "blocked"}
-        rendered = rebase_recap._all_rows(data, pathlib.Path("."))
-        self.assertIn("assessment blocked", rendered)
-        self.assertIn("does not mean there are no red photos", rendered)
-        data["trustedRedAssessmentStatus"] = "evaluated"
-        rendered = rebase_recap._all_rows(data, pathlib.Path("."))
-        self.assertIn("0 met the diagnostic safeguards", rendered)
-        self.assertIn("not a complete count", rendered)
-        del data["trustedRedAssessmentStatus"]
-        self.assertNotIn("Independent red", rebase_recap._all_rows(data, pathlib.Path(".")))
-
-    def test_receipt_red_diagnostics_are_collected_and_rendered(self):
-        self.receipt.update(kind="normal-rebase-preview", status="preview", publishedNative=[])
-        evidence = {"photoId": "photo:image_1", "sourceFolder": "Prospects/<Home>",
-                    "ownScore": .087, "bestRivalScore": .2}
-        self.receipt["plan"]["trustedRedAssessmentStatus"] = "evaluated"
-        self.receipt["plan"]["trustedRedCandidates"] = [evidence]
-        self.save()
-        data = normal_recap.collect(self.report)
-        self.assertEqual(data["trustedRedCandidates"]["photo:image_1"], evidence)
-        page = normal_recap.render(data, self.library / "preview.html")
-        self.assertIn("Prospects/&lt;Home&gt;", page)
-        self.assertIn("does not release or route", page)
-        self.receipt["plan"]["trustedRedCandidates"].append(evidence)
-        self.save()
-        with self.assertRaisesRegex(ValueError, "duplicate trusted red candidate"):
-            normal_recap.collect(self.report)
-
     def test_preview_shows_receipt_bound_selected_preparation_and_original(self):
         source = self.root / pathlib.PurePosixPath(self.b)
         source.parent.mkdir(parents=True, exist_ok=True)

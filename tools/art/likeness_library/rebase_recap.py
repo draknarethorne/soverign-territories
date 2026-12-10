@@ -1374,31 +1374,6 @@ def _flow_section(data, out_dir):
     return "".join(parts)
 
 
-def _trusted_red_candidate_cell(row, data, id_counts):
-    red = data.get("trustedRedCandidates", {}).get(row["photoId"])
-    if not red or id_counts[row["photoId"]] != 1:
-        return ""
-    rendered = (
-        "<p><strong>Current independent red candidate:</strong> home "
-        + html.escape(str(red["sourceFolder"])) + " " + _score_text(red.get("ownScore"))
-        + "; best rival " + _score_text(red.get("bestRivalScore"))
-        + ". Diagnostic only: this does not release or route the photo.</p>"
-    )
-    routing = data.get("trustedRedRoutingPreview", {}).get(row["photoId"])
-    if routing:
-        target = routing.get("destination") or routing.get("reviewDestination")
-        rendered += (
-            "<p><strong>Separate grouping simulation, not the planned placement:</strong> "
-            + html.escape(str(target or "no destination"))
-            + "; " + html.escape(str(routing.get("reason", "reason unavailable"))) + ".</p>"
-        )
-    excluded = data.get("trustedRedRoutingExcluded", {}).get(row["photoId"])
-    if excluded:
-        rendered += ("<p><strong>Not included in grouping simulation:</strong> "
-                     + html.escape(str(excluded.get("reason", "reason unavailable"))) + ".</p>")
-    return rendered
-
-
 def _all_rows(data, out_dir):
     final_cast = _final_cast_by_source(data)
     planned = data.get("normalReport") and data["status"] != "applied"
@@ -1408,7 +1383,6 @@ def _all_rows(data, out_dir):
         "Provisional destination (publication blocked)" if blocked
         else "Planned destination" if planned else "Final destination"
     )
-    id_counts = collections.Counter(row["photoId"] for row in data["rows"])
     parts = ["<h2 id=all>Every photo</h2>"
              "<p class=muted>Saved <code>bestScore</code> is the planned group-to-frozen-core match score; "
              "<code>initialBestCastScore</code> is an INITIAL per-photo comparison. Recorded audit "
@@ -1421,14 +1395,6 @@ def _all_rows(data, out_dir):
              f"<th>{destination_header}</th>"
              + "<th>Group size</th><th>Group-to-core score</th><th>Top three per-photo cast references</th>"
              "<th>Saved reason</th></tr>"]
-    red_status = data.get("trustedRedAssessmentStatus")
-    if red_status == "blocked":
-        parts.insert(1, "<p><strong>Independent red assessment blocked:</strong> no complete candidate "
-                        "list is available; an empty list does not mean there are no red photos.</p>")
-    elif red_status == "evaluated":
-        parts.insert(1, f"<p><strong>Independent red candidates:</strong> "
-                        f'{len(data.get("trustedRedCandidates", {}))} met the diagnostic safeguards. '
-                        "This is not a complete count of all red photos and does not release or route them.</p>")
     if any("2+ faces" in row["reason"] for row in data["rows"]):
         parts.insert(1, MULTIFACE_NOTE)
     for row in sorted(data["rows"], key=lambda r: (r["kind"] == "stayed", r["oldPerson"], r["source"])):
@@ -1454,8 +1420,7 @@ def _all_rows(data, out_dir):
             f'<td>{_person_link(row["newPerson"], data, out_dir, bucket=row["newBucket"])}'
             f'<br>{html.escape(row["destination"])}<br>{_destination_links(row, data, out_dir)}</td>'
             + f'<td>{html.escape(group_size)}</td><td>{_score_text(row["bestScore"])}</td>'
-            f'<td>{refs}</td><td>{html.escape(row["reason"])}'
-            f'{_trusted_red_candidate_cell(row, data, id_counts)}</td></tr>')
+            f'<td>{refs}</td><td>{html.escape(row["reason"])}</td></tr>')
     parts.append("</table>")
     return "".join(parts)
 

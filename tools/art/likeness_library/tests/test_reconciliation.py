@@ -127,40 +127,6 @@ class NormalAdmissionTests(unittest.TestCase):
             self.assertTrue(held["manualIntakeOnly"])
             self.assertFalse(held["referenceEligible"])
 
-    def test_trusted_red_candidates_require_current_independent_unambiguous_evidence(self):
-        from tools.art.likeness_library import named_intake
-
-        self.cores.clear()
-        self.references.clear()
-        home = "Potentials/Home"
-        self.identity(home, self.axes[0], self.axes[2])
-        self.identity("Models/Rival", self.axes[3], self.axes[4])
-        red = candidate(
-            "photo:red", .1 * self.axes[0] + np.sqrt(.99) * self.axes[1], folder=home,
-            sha256="a" * 64, measurementSha256="b" * 64, qualityEligible=True,
-        )
-        assessments = [{"photoId": red["photoId"], "status": "hold"}]
-
-        def selected(rows=None, decisions=None):
-            return named_intake.trusted_red_candidates(
-                rows or [red], decisions or assessments, self.cores, self.references, self.policy,
-            )
-
-        evidence = selected()
-        self.assertEqual([row["photoId"] for row in evidence], ["photo:red"])
-        self.assertAlmostEqual(evidence[0]["ownScore"], .1)
-        for flag in ("protected", "workflowSelected", "identityProtected", "explicitReviewPlacement",
-                     "rejectionMetadataStale"):
-            with self.subTest(flag=flag):
-                self.assertEqual(selected([{**red, flag: True}]), [])
-        self.assertEqual(selected([{**red, "qualityEligible": False}]), [])
-        orange = {**red, "vector": .2 * self.axes[0] + np.sqrt(.96) * self.axes[1]}
-        self.assertEqual(selected([orange]), [])
-        alias = {**red, "photoId": "photo:alias"}
-        self.assertEqual(selected([red, alias], assessments + [{"photoId": "photo:alias", "status": "hold"}]), [])
-        self.references["Models/Rival"][0]["sha256"] = red["sha256"]
-        self.assertEqual(selected(), [])
-
     def test_trusted_release_bindings_accept_named_sources_only_with_bound_measurements(self):
         source = "Various/Home/facebook_1_123.jpg"
         row = candidate(
@@ -187,48 +153,6 @@ class NormalAdmissionTests(unittest.TestCase):
         self.assertIn(row["photoId"], self.admission._released_bindings(
             [{**row, "trustedNamedSource": nested}], [{**binding, "currentPath": nested}],
         ))
-
-    def test_trusted_red_sources_reenter_bound_grouping_without_matching_their_home(self):
-        from tools.art.likeness_library import named_intake
-
-        self.cores.clear()
-        self.references.clear()
-        home = "Potentials/Home"
-        self.identity(home, self.axes[0], self.axes[2])
-        first = .1 * self.axes[0] + np.sqrt(.99) * self.axes[1]
-        second = .1 * self.axes[0] + np.sqrt(.99) * (.98 * self.axes[1] + np.sqrt(1 - .98 ** 2) * self.axes[3])
-        candidates, assessments, sources = [], [], []
-        for number, vector, digest in ((123, first, "a"), (124, second, "b")):
-            photo_id = f"photo:image_{number}"
-            candidates.append(candidate(
-                photo_id, vector, folder=home, sha256=digest * 64, measurementSha256=digest * 64,
-                qualityEligible=True,
-            ))
-            assessments.append({"photoId": photo_id, "status": "hold"})
-            sources.append({
-                "photoId": photo_id, "owner": home, "sourceHash": digest * 64, "trustedSource": True,
-                "source": f"Various/Home/facebook_1_{number}.jpg", "standardName": f"home_image_{number}.jpg",
-            })
-        plan = named_intake.plan_trusted_red_sources(
-            self.api, candidates, assessments, sources,
-            {row["source"]: row["sourceHash"] for row in sources}, self.cores, self.references,
-            self.settings, self.policy, set(),
-        )
-        decisions = plan["result"]["assignments"] + plan["result"]["held"]
-        self.assertEqual({row["photoId"] for row in decisions}, {row["photoId"] for row in candidates})
-        self.assertEqual(len(plan["bindings"]), 2)
-        self.assertTrue(all(row.get("destination") != home for row in decisions))
-        self.assertEqual(plan["result"]["clusters"], [])
-        self.assertTrue(all(row.get("reviewDestination") == "Various/review" for row in decisions))
-        self.assertTrue(all(not row.get("referenceEligible") for row in decisions))
-        alias = {"photoId": "other", "source": "Various/gallery/image_200.jpg", "sourceHash": "c" * 64}
-        aliased = named_intake.plan_trusted_red_sources(
-            self.api, candidates, assessments, sources + [alias],
-            {**{row["source"]: row["sourceHash"] for row in sources}, alias["source"]: "a" * 64},
-            self.cores, self.references, self.settings, self.policy, set(),
-        )
-        self.assertEqual([row["photoId"] for row in aliased["excluded"]], ["photo:image_123"])
-        self.assertEqual([row["photoId"] for row in aliased["bindings"]], ["photo:image_124"])
 
     def test_uncertain_trusted_photo_uses_named_review_only_with_close_rivals(self):
         from tools.art.likeness_library import named_intake
@@ -1286,19 +1210,24 @@ class NormalAdmissionTests(unittest.TestCase):
     def test_band_reference_sources_keeps_orange_unmoved_voters_with_folder_fallback(self):
         from tools.art.likeness_library import named_intake
 
-        trusted = {"Models/A": {"a1": "1" * 64, "a2": "2" * 64, "a3": "3" * 64},
+        trusted = {"Models/A": {"a1": "1" * 64, "a2": "2" * 64, "a3": "3" * 64, "a4": "6" * 64},
                    "Models/B": {"b1": "4" * 64}, "Models/C": {"c1": "5" * 64}}
         assessments = [
             {"photoId": "a1", "status": "supported", "scores": {"Models/A": .40}},
             {"photoId": "a2", "status": "moved", "scores": {"Models/A": .20}},
             {"photoId": "a3", "status": "hold", "scores": {"Models/A": .10}},
+            {"photoId": "a4", "status": "supported", "scores": {"Models/A": .35}},
             {"photoId": "b1", "status": "hold", "scores": {"Models/B": .01}},
         ]
-        candidates = [{"photoId": row["photoId"]} for row in assessments]
+        candidates = [{"photoId": row["photoId"], "qualityEligible": True,
+                       "referenceQualityEligible": row["photoId"] != "a4"} for row in assessments]
+        # a4 is orange but match-only (not single-face), so it never enters the placement reference.
         self.assertEqual(
             named_intake.band_reference_sources(trusted, assessments, candidates, {}, self.policy),
             {"Models/A": {"a1": "1" * 64}, "Models/B": {"b1": "4" * 64}},
         )
+
+    def test_initial_core_voter_is_supported_and_protected_without_conflict(self):
         from tools.art.likeness_library import named_intake
         from tools.art.likeness_library.scoring import nz
 

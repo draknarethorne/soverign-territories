@@ -1519,122 +1519,6 @@ def _same_source_singleton_review_eligible(candidate, rival, assessment, cores, 
     }, policy)
 
 
-def trusted_red_candidates(candidates, assessments, cores, references, policy):
-    """Identify held trusted sources that are independently red against current cores."""
-    from . import normal_admission
-
-    shape = normal_admission._validate_red_references(cores, references)
-    if shape is None:
-        return []
-    by_id = {row["photoId"]: row for row in candidates}
-    if len(by_id) != len(candidates) or len(assessments) != len(by_id):
-        raise ValueError("trusted red assessment requires one candidate and assessment per photo")
-    if {row["photoId"] for row in assessments} != set(by_id):
-        raise ValueError("trusted red assessment does not cover its candidates")
-    sources = defaultdict(int)
-    measurements = defaultdict(int)
-    for candidate in candidates:
-        sources[candidate["sha256"]] += 1
-        measurements[candidate["measurementSha256"]] += 1
-    selected = []
-    for assessment in sorted(assessments, key=lambda row: row["photoId"]):
-        candidate = by_id[assessment["photoId"]]
-        home = candidate["sourceFolder"]
-        if (assessment["status"] != "hold" or home not in cores
-                or assessment.get("namedGalleryNonvotingEligible") is True
-                or assessment.get("namedReviewEligible") is True
-                or home.split("/", 1)[0] in CAST
-                or not candidate.get("qualityEligible")
-                or any(candidate.get(key) for key in (
-                    "protected", "workflowSelected", "identityProtected", "explicitReviewPlacement",
-                    "rejectionMetadataStale", "rejectedPersonIds",
-                ))
-                or sources[candidate["sha256"]] != 1
-                or measurements[candidate["measurementSha256"]] != 1):
-            continue
-        vector = np.asarray(candidate["vector"], dtype=float)
-        if (vector.shape != shape or not np.isfinite(vector).all()
-                or not np.isclose(np.linalg.norm(vector), 1.)):
-            raise ValueError(f'{candidate["photoId"]}: trusted red candidate has an invalid vector')
-        # A same-content reference elsewhere cannot be safely retired as this source.
-        if any(
-            ref["photoId"] != candidate["photoId"] and (
-                ref["sha256"] == candidate["sha256"]
-                or ref.get("measurementSha256") == candidate["measurementSha256"]
-            )
-            for rows in references.values() for ref in rows
-        ):
-            continue
-        independent, independent_rows = normal_admission.refresh_references(
-            cores, references, retire_ids=[candidate["photoId"]],
-            retire_sha256=[candidate["sha256"]],
-            retire_measurement_sha256=[candidate["measurementSha256"]],
-        )
-        if set(independent) != set(cores):
-            continue
-        own = float(np.clip(vector @ independent[home]["vector"], -1., 1.))
-        if own >= policy["scoreBands"]["orange"]["minimum"]:
-            continue
-        rivals = [float(np.clip(vector @ core["vector"], -1., 1.))
-                  for folder, core in independent.items() if folder != home]
-        selected.append({
-            "photoId": candidate["photoId"], "sourceFolder": home,
-            "sourceSha256": candidate["sha256"], "measurementSha256": candidate["measurementSha256"],
-            "ownScore": own, "bestRivalScore": max(rivals) if rivals else None,
-            "referenceVersion": normal_admission.context(independent, independent_rows, policy)["referenceVersion"],
-        })
-    return selected
-
-
-def plan_trusted_red_sources(api, candidates, assessments, rows, measurement_hashes,
-                             cores, references, settings, policy, names_taken, *, locked=False):
-    """Plan red releases after the caller verifies every source and measurement binding."""
-    from . import normal_admission
-
-    evidence = trusted_red_candidates(candidates, assessments, cores, references, policy)
-    by_id = {row["photoId"]: row for row in candidates}
-    sources = {row["photoId"]: row for row in rows if row.get("trustedSource")}
-    if len(sources) != sum(bool(row.get("trustedSource")) for row in rows):
-        raise ValueError("trusted red routing requires unique named source IDs")
-    if set(measurement_hashes) != {row["source"] for row in rows}:
-        raise ValueError("trusted red routing requires the complete measurement inventory")
-    source_counts, measurement_counts = defaultdict(int), defaultdict(int)
-    for row in rows:
-        measurement = measurement_hashes[row["source"]]
-        if not isinstance(measurement, str) or not re.fullmatch(r"[0-9a-f]{64}", measurement):
-            raise ValueError(f'{row["source"]}: invalid trusted red measurement binding')
-        source_counts[row["sourceHash"]] += 1
-        measurement_counts[measurement] += 1
-    pending, bindings, excluded = [], [], []
-    for item in evidence:
-        photo_id = item["photoId"]
-        row, candidate = sources.get(photo_id), by_id[photo_id]
-        if (row is None or row["owner"] != candidate["sourceFolder"]
-                or row["sourceHash"] != item["sourceSha256"]
-                or measurement_hashes[row["source"]] != item["measurementSha256"]):
-            raise ValueError(f"{photo_id}: trusted red source differs from its assessment")
-        if source_counts[row["sourceHash"]] != 1 or measurement_counts[item["measurementSha256"]] != 1:
-            excluded.append({
-                "photoId": photo_id,
-                "reason": "source or prepared measurement is shared with another inventory entry",
-            })
-            continue
-        pending.append({
-            **candidate, "sourceBucket": "Pool", "regroupReview": True, "rebaseCandidate": True,
-            "redRelease": True, "detachedOutlier": True, "trustedNamedSource": row["source"],
-            "releaseStandardName": row["standardName"],
-        })
-        bindings.append({
-            "photoId": photo_id, "currentPath": row["source"], "sha256": row["sourceHash"],
-            "trustedSourceFolder": row["owner"], "measurementSha256": item["measurementSha256"],
-        })
-    result = normal_admission.two_round_plan(
-        api, pending, cores, references, settings, policy, names_taken,
-        locked=locked, released_bindings=bindings, allow_reference_growth=False,
-    )
-    return {"evidence": evidence, "bindings": bindings, "excluded": excluded, "result": result}
-
-
 def trusted_core_conflict_evidence(assessment):
     """Return displayable rival evidence, or None when a conflict is unsafe to publish."""
     conflict = assessment.get("intakeCoreProtectionConflict")
@@ -1863,16 +1747,18 @@ def initial_trusted_core_continuity(trace, assessments, cores, *, candidates, po
 def band_reference_sources(trusted, assessments, candidates, cores, policy):
     """Select the pass-2 placement reference: pass-1 photos at orange or better and not A15-moved.
 
-    A folder with no such photo keeps every assessed source so its reference stays available.
+    Only reference-quality (single-face) photos may vote. A folder with no such orange photo keeps
+    every reference-quality assessed source so its reference stays available.
     """
-    from . import rejections
+    from . import normal_admission, rejections
 
     orange = policy["scoreBands"]["orange"]["minimum"]
     by_id = {row["photoId"]: row for row in assessments}
     by_candidate = {row["photoId"]: row for row in candidates}
     selected = {}
     for folder, entries in trusted.items():
-        assessed = {photo_id: digest for photo_id, digest in entries.items() if photo_id in by_id}
+        assessed = {photo_id: digest for photo_id, digest in entries.items()
+                    if photo_id in by_id and normal_admission.reference_quality(by_candidate[photo_id])}
         voters = {
             photo_id: digest for photo_id, digest in assessed.items()
             if by_id[photo_id]["status"] != "moved"
@@ -1885,10 +1771,52 @@ def band_reference_sources(trusted, assessments, candidates, cores, policy):
     return selected
 
 
+def two_pass_band_assessment(api, candidates, cores, references, trusted, build_cores, settings, policy,
+                             names_taken, *, locked=False, assessment_trace=None, announce=None):
+    """Place trusted sources by bands in two passes (Dec 9 item 6).
+
+    Pass 1 scores every photo against its folder; pass 2 places every photo against only the pass-1
+    voters, rebuilt by ``build_cores(sources) -> (cores, references)``. Returns the pass-2 assessment
+    and the band reference it used.
+    """
+    def progress(label):
+        if announce is None:
+            return None
+        return lambda count: announce(f"{label}: comparison {count} of {len(candidates)}.")
+
+    kwargs = {"locked": locked, "protect_initial_core": True, "band_only": True}
+    if announce is not None:
+        announce(f"Trusted placement pass 1: {len(candidates)} source(s) against their folders.")
+    first_pass = assess_trusted_sources(
+        api, candidates, cores, references, settings, policy, names_taken, **kwargs,
+        progress=progress("Trusted placement pass 1"),
+    )
+    band_cores, band_rows = build_cores(band_reference_sources(trusted, first_pass, candidates, cores, policy))
+    band_cores = {**{folder: core for folder, core in cores.items() if folder not in band_cores}, **band_cores}
+    band_rows = {**{folder: rows for folder, rows in references.items() if folder not in band_rows}, **band_rows}
+    if announce is not None:
+        announce("Trusted placement pass 2: placing against the pass-1 voters.")
+    assessment = assess_trusted_sources(
+        api, candidates, band_cores, band_rows, settings, policy, names_taken, **kwargs,
+        assessment_trace=assessment_trace, progress=progress("Trusted placement pass 2"),
+    )
+    if announce is not None:
+        announce("Trusted placement complete.")
+    return assessment, band_cores
+
+
 def assessed_trusted_sources(trusted, assessments, candidates):
+    """Return voting sources: supported photos with single-face reference quality, plus the block flag."""
+    from . import normal_admission
+
+    by_candidate = {row["photoId"]: row for row in candidates}
     supported = {row["photoId"] for row in assessments if row["status"] == "supported"}
+    voting = {
+        photo_id for photo_id in supported
+        if photo_id not in by_candidate or normal_admission.reference_quality(by_candidate[photo_id])
+    }
     sources = {
-        folder: {photo_id: digest for photo_id, digest in entries.items() if photo_id in supported}
+        folder: {photo_id: digest for photo_id, digest in entries.items() if photo_id in voting}
         for folder, entries in trusted.items()
     }
     protected = [

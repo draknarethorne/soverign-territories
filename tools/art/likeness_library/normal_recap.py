@@ -284,29 +284,6 @@ def collect(receipt_path, *, read_bytes=None):
         data["preRegroupingTrustedAssessments"] = assessments
         data["initialTrustedCoreContinuity"] = plan.get("initialTrustedCoreContinuity")
         data["approvedTrustedReviewChoices"] = plan.get("approvedTrustedReviewChoices", [])
-        red_candidates = {}
-        for row in plan.get("trustedRedCandidates", []):
-            photo_id = row["photoId"]
-            if photo_id in red_candidates:
-                raise ValueError(f"duplicate trusted red candidate: {photo_id}")
-            red_candidates[photo_id] = row
-        data["trustedRedCandidates"] = red_candidates
-        data["trustedRedAssessmentStatus"] = plan.get("trustedRedAssessmentStatus")
-        red_preview = plan.get("trustedRedRoutingPreview") or {}
-        red_routing = red_preview.get("result") or {}
-        red_decisions = {}
-        for row in red_routing.get("assignments", []) + red_routing.get("held", []):
-            photo_id = row["photoId"]
-            if photo_id in red_decisions:
-                raise ValueError(f"duplicate trusted red routing decision: {photo_id}")
-            red_decisions[photo_id] = row
-        data["trustedRedRoutingPreview"] = red_decisions
-        data["trustedRedRoutingExcluded"] = {}
-        for row in red_preview.get("excluded", []):
-            photo_id = row["photoId"]
-            if photo_id in red_decisions or photo_id in data["trustedRedRoutingExcluded"]:
-                raise ValueError(f"duplicate trusted red routing decision: {photo_id}")
-            data["trustedRedRoutingExcluded"][photo_id] = row
         # Older previews may still carry retired deep joint regrouping evidence.
         data["jointDiagnosticRetired"] = (
             "trustedJointGroupingEvidence" in plan or "trustedJointGroupingDiagnostic" in plan

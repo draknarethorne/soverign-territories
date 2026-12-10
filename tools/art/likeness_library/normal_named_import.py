@@ -497,11 +497,22 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
     approved_ids = {row["photoId"] for row in approved_review}
     assessment_candidates = [row for row in trusted_candidates if row["photoId"] not in approved_ids]
     assessment_trace = []
-    trusted_assessment = named_intake.assess_trusted_sources(
-        api, assessment_candidates, review_cores, review_rows, settings, policy,
+
+    def band_reference(sources):
+        band, _, _ = reconciliation.frozen_identity_cores(
+            reference_space, decision_catalog, photo_id_fn=metadata.photo_id_from_name,
+            content_sha256_fn=metadata.content_sha256, policy=policy, require_single_face=True,
+            trusted_sources=sources,
+            measurement_sha256_fn=lambda path: native_hashes[path.relative_to(root).as_posix()],
+            workflow_ids=workflow_ids,
+        )
+        return band, normal_admission.reference_rows(reference_space, band, decision_catalog)
+
+    trusted_assessment, band_cores = named_intake.two_pass_band_assessment(
+        api, assessment_candidates, review_cores, review_rows, trusted, band_reference, settings, policy,
         {name for _group, name, _folder in folders}, assessment_trace=assessment_trace,
-        protect_initial_core=True,
-    ) + approved_review
+    )
+    trusted_assessment += approved_review
     trusted_assessment.sort(key=lambda row: row["photoId"])
     for assessment in trusted_assessment:
         assessment["source"] = trusted_by_id[assessment["photoId"]]
@@ -511,14 +522,15 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
         trusted, trusted_assessment, trusted_candidates,
     )
     initial_continuity = named_intake.initial_trusted_core_continuity(
-        assessment_trace, trusted_assessment, cores, candidates=trusted_candidates, policy=policy,
+        assessment_trace, trusted_assessment, band_cores, candidates=trusted_candidates, policy=policy,
     )
     assessment_blocked = assessment_blocked or bool(
         initial_continuity["lostPhotoIds"]
         or named_intake.trusted_core_conflict_blockers(initial_continuity, trusted_assessment)
         or initial_continuity["disconnectedCoreGroups"]
     )
-    if not assessment_blocked and any(row["status"] != "supported" for row in trusted_assessment):
+    if not assessment_blocked and (supported_sources != trusted
+                                   or any(row["status"] != "supported" for row in trusted_assessment)):
         moved_sources = named_intake.trusted_rival_move_sources(trusted, trusted_assessment)
         moved_ids = {photo_id: folder for folder, entries in moved_sources.items() for photo_id in entries}
         moved_references = []
@@ -549,20 +561,6 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
             workflow_ids=workflow_ids,
         )
         reference_rows = normal_admission.reference_rows(reference_space, cores, decision_catalog)
-    trusted_red_candidates = (
-        [] if assessment_blocked else
-        named_intake.trusted_red_candidates(
-            assessment_candidates, [row for row in trusted_assessment if row["photoId"] not in approved_ids],
-            cores, reference_rows, policy,
-        )
-    )
-    red_routing_preview = None
-    if trusted_red_candidates:
-        red_routing_preview = named_intake.plan_trusted_red_sources(
-            api, assessment_candidates,
-            [row for row in trusted_assessment if row["photoId"] not in approved_ids], measured, native_hashes,
-            cores, reference_rows, settings, policy, {name for _group, name, _folder in folders},
-        )
     reference_version = normal_admission.context(cores, reference_rows, policy)["referenceVersion"]
     candidates, sources = [], {}
     cast_correction_folders = named_intake.cast_correction_folders(root, catalog, bindings)
@@ -740,9 +738,6 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
         **({"approvedTrustedReviewChoices": approved_review} if approved_review else {}),
         "initialTrustedCoreContinuity": initial_continuity,
         "trustedSourceAssessmentPublicationBlocked": assessment_blocked,
-        "trustedRedAssessmentStatus": "blocked" if assessment_blocked else "evaluated",
-        "trustedRedCandidates": trusted_red_candidates,
-        **({"trustedRedRoutingPreview": red_routing_preview} if red_routing_preview is not None else {}),
         "selectedSources": [
             {"source": row["source"], "photoId": row["photoId"], "sha256": row["sourceHash"],
              "destinationFolder": row["owner"], "bucket": row["bucket"],
