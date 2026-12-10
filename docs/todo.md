@@ -10,7 +10,7 @@
 
 **P1 (blocks other work, or cheap and valuable)**
 
-- [ ] BS1a Review the Sovereign Test output, including Sarazin's replace and extends tests, and confirm the mechanism before any existing set migrates. ([art base sets](plans/2026-12-10-art-base-sets.md))
+- [ ] BS1c Review the proposed unified recipe model (sex sections, cascading defaults, pose catalog, item lists, kits as hero values) in the [design](../design/art-base-sets.md#proposed-unified-recipe-model-review-draft-december-10) ... ([art base sets](plans/2026-12-10-art-base-sets.md))
 
 ### Either of us (1)
 
@@ -57,7 +57,7 @@ Open tasks remain in their owning plans; holding is not completion. Use [Now / n
 | [2026-11-09-likeness-process-reassessment.md](plans/2026-11-09-likeness-process-reassessment.md) | holding | 6 |
 | [2026-11-22-identity-universe-sandbox.md](plans/2026-11-22-identity-universe-sandbox.md) | holding | 4 |
 | [2026-12-07-comfyui-execution.md](plans/2026-12-07-comfyui-execution.md) | holding | 1 |
-| [2026-12-10-art-base-sets.md](plans/2026-12-10-art-base-sets.md) | active | 12 |
+| [2026-12-10-art-base-sets.md](plans/2026-12-10-art-base-sets.md) | active | 13 |
 | [2026-12-10-art-open-topics.md](plans/2026-12-10-art-open-topics.md) | holding | 9 |
 
 </details>

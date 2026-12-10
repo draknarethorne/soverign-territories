@@ -449,26 +449,99 @@ that later phases read:
 The roughly 3,500 kit-scaffolded files in phases 4 to 6 then become
 catalog recipes plus hero values.
 
+### Review decisions (Q&A, December 10)
+
+These are an initial approval; decisions may be refined as the work
+proceeds. At each step, check that the result still serves simplification,
+de-duplication and reuse, and that the code gets simpler too.
+
+**Goal.** Adding one small JSON file must generate all of its workflows
+automatically, as source-driven generation does today, without breaking
+that work. A file states only what it changes.
+
+**Rules.** Rules 1 to 10 are approved as the direction.
+- **Sex and species are two axes.** Sex sections stay `female` and `male`,
+  read from the identity. Species (human, dragon) is chosen by the base set,
+  and a non-human base may have its own sex sections.
+- **BS1a.** The replace and `extends` mechanism is confirmed as the
+  hero-level override.
+
+**Layering, later wins:**
+root defaults → phase folder → sub-phase folder → workflow recipe → pose →
+hero values.
+- Each phase or sub-phase sets a standard frame: background, lighting and
+  camera.
+- A workflow overrides only what it needs. A scene may override its whole
+  frame and still list several poses.
+- Shot type (head-shot, chest-up, full body) is an ordinary camera or
+  framing component: a folder default, with recipe overrides. No separate
+  catalog.
+
+**Poses.**
+- There is one catalog. Each entry is a small overlay: a suffix, a label,
+  and only pose slots. Those are `view` for studio poses, or `pose` and
+  `expression` for motion poses.
+- A pose never sets the frame. No current case needs it: the outfit poses
+  reach parity with view and label alone. The 41 Prime, Bare and Footwear
+  variants that change the frame are drift, and get fixed by giving each
+  folder one frame.
+- Pose labels append to the recipe label, for example
+  `"{{BASE}}, studio crouch"`. This is accepted as a label-only change.
+
+**One inheritance rule.** Piece `extends` (`gen_prompt.load_piece`) and
+recipe `extends` (`base_sets.resolve`) become one shared merge. Folder
+defaults, sex sections, hero `extends`, poses and pieces all use it:
+- Text: `{{BASE}}` or a leading `+` splices in the inherited text.
+- Lists: a plain list replaces the inherited one. `"{{BASE}}"` inside a
+  list inserts the inherited items. To remove an item, write the full list.
+- Components: merge by slot and keep their order; `null` removes a slot.
+- `negatives`: always appended.
+
+**Prompt intent is protected.**
+- A migration never rewrites piece text. It is checked by comparing
+  resolved prompts; only labels may change.
+- Some text that looks like drift exists to drive the model: deluxe poses
+  that name the bed or framing, a staircase pose that mentions a skirt,
+  heel and toe placement in views.
+- Such cases are reviewed one at a time. When a case cannot be
+  generalized, it stays a full override rather than an `extends`.
+- Drift cleanup comes after the base works, as tracked incremental tasks.
+
+**Outfits and items.**
+- **Audience.** Item lists filter by the hero's sex from wardrobe tags
+  (`female`, `male`, `unisex`).
+- **Untagged items count for both sexes,** but male heroes must not receive
+  female-specific garments. The guard has two parts. An outfit folder's sex
+  section limits who it applies to (rule 2): gowns and bikinis stay
+  female-only. The 24 untagged garments (16 robes, 4 tops, 2 gowns, 2 sets)
+  are reviewed and tagged before the full catalog turns on.
+- **True duplicates retire.** The 11 second cards that dress the same
+  garment as another card retire, and their references are swapped to the
+  surviving card. If a duplicate is worth keeping, it becomes a distinct
+  garment to expand the catalog.
+- **Renames.** The 3 renamed folders (`robe`, `cowgirl`, `yoga`) are
+  renamed to match their item. Their artIds change during migration.
+- **Figure pins.** The 8 `runway-lean` pins stay as small refinements, so
+  their prompts do not change.
+- **One footwear slot.**
+  - `footwear` and `legs_feet` become one slot, covering feet only.
+  - `legs_feet` today holds footwear in practice: about 5,300 uses point at
+    footwear pieces.
+  - Legwear (leggings, trousers, stockings) belongs to the garment.
+  - The one combined piece, `wardrobe/footwear/hosiery/thigh-high-stockings`
+    (stockings over heels, 2 uses), is reviewed on its own.
+
 ### Questions for review
 
-1. Approve rules 1 to 5 as the direction for BS2 and the migration.
-2. Frame from the folder, pose limited to view and label: yes or no?
-3. One catalog with two entry kinds (studio views, motion poses), or two
-   catalogs?
-4. Item lists: approve rules 6 to 10. Should items filter by the hero's
-   sex from their tags? Should untagged garments count as both sexes, or be
-   tagged first? Should the 14 alias folders be renamed (artIds change) or
-   stay as standalone files? Should `runway-lean` pins converge, and should
-   `footwear` and `legs_feet` become one slot?
-5. Should male custom edits get a `Chest` key, so the 6 custom-edit pairs
+1. Should male custom edits get a `Chest` key, so the 6 custom-edit pairs
    converge?
-6. Should ordered Prime and `enhance-pose` converge to one style, or keep a
+2. Should ordered Prime and `enhance-pose` converge to one style, or keep a
    sex split?
-7. Do the experiment variants (`-denoise`, `-preserve`, `-routing`,
+3. Do the experiment variants (`-denoise`, `-preserve`, `-routing`,
    `-visibility`) stay in a base?
-8. What generic hero name replaces "female" and "male" for the
+4. What generic hero name replaces "female" and "male" for the
    sovereign-females and sovereign-males sets?
-9. Should Elder Dragons get a non-human base now, or later?
+5. Should Elder Dragons get a non-human base now, or later?
 
 ## Open design questions
 

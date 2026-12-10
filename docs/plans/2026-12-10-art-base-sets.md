@@ -6,7 +6,7 @@ transfer from the
 archived on December 10 once its open items were transferred here or to
 the holding [art open topics](2026-12-10-art-open-topics.md))
 
-**Queue focus:** BS0, BS1a, BS1c
+**Queue focus:** BS0, BS1c
 
 **Stream:** the workflow stream (Beacon leads).
 
@@ -63,9 +63,9 @@ hero with one refresh, and scaffolds stop copying recipes per hero.
 - [x] Base expansion, set-file composition, replace and extends, with
   fixture tests and Sovereign Test prompts and workflows generated (design,
   prototype).
-- [ ] **P1 you** BS1a Review the Sovereign Test output, including Sarazin's
+- [x] **P1 you** BS1a Review the Sovereign Test output, including Sarazin's
   replace and extends tests, and confirm the mechanism before any existing
-  set migrates.
+  set migrates. Confirmed December 10 as the hero-level override.
 - [ ] **P1 you** BS1c Review the proposed unified recipe model (sex
   sections, cascading defaults, pose catalog, item lists, kits as hero
   values) in the [design](../design/art-base-sets.md#proposed-unified-recipe-model-review-draft-december-10)
@@ -106,6 +106,20 @@ hero with one refresh, and scaffolds stop copying recipes per hero.
   hairstyle belongs in `hair_policy`, and how Background, Deluxe and Pose,
   which select no face policy, render it. Source: December 4 Edit-series
   tuning chat. **Gate:** the user's tuning session and base-piece decision.
+
+- [ ] **P2 either** BS2e Drift cleanup after the unified model works,
+  incremental and prompt-compared; the
+  [review decisions](../design/art-base-sets.md#review-decisions-qa-december-10)
+  own the rules. Tasks:
+  - Retire the 11 duplicate outfit cards and swap their references.
+  - Rename the `robe`, `cowgirl` and `yoga` outfit folders to their items.
+  - Tag the 24 untagged garments before the full catalog turns on.
+  - Merge `footwear` and `legs_feet` into one feet-only slot, and review
+    the hosiery piece.
+  - Give each Prime, Bare and Footwear folder one frame, folding the 41
+    frame-changing pose variants.
+  - Review, one at a time, any pose or garment text that carries details
+    needed to drive the render.
 
 ### BS3 Bindings in the set file
 
