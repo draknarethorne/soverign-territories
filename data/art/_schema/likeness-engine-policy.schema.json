@@ -296,9 +296,9 @@
           "type": "integer",
           "minimum": 2
         },
-        "settlePassMaximum": {
-          "type": "integer", "minimum": 0, "default": 1,
-          "description": "SIMPLE rebase audit passes before publication: flag red/orange members, but release only non-core, unprotected red members below 0.05 when a proven rival qualifies. Core membership is not reduced; 0 disables."
+        "finalAuditEnabled": {
+          "type": "boolean", "default": true,
+          "description": "Run the nonmoving final audit before publication: rescore planned Gallery members leave-one-out and flag red/orange members with their best rival. It never moves photos or reduces core membership."
         },
         "intakeReleasePotentialMaxPhotos": {
           "type": "integer", "minimum": 0, "default": 1,

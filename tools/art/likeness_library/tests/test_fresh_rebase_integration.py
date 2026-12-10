@@ -1662,7 +1662,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         from tools.art.likeness_library.policy import load_policy
 
         no_audit = load_policy()
-        no_audit["identityActions"]["settlePassMaximum"] = 0
+        no_audit["identityActions"]["finalAuditEnabled"] = False
         policy_path = self.fixture.root.parent / "no-audit-policy.json"
         policy_path.write_text(json.dumps(no_audit), encoding="utf-8")
         with mock.patch.object(normal_rebase.normal_finish, "check_batch", side_effect=real_check_batch):
@@ -4773,8 +4773,8 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         self.assertEqual(pending[edge]["band"], "orange")
         self.assertEqual(pending[edge]["reason"], "core reference member; audit flag only")
         phases = [row["phase"] for row in report["phaseLog"]]
-        self.assertEqual(phases.index("settle-pass-1"), phases.index("bounded-two-round-admission") + 1)
-        record = next(row for row in report["phaseLog"] if row["phase"] == "settle-pass-1")
+        self.assertEqual(phases.index("final-audit"), phases.index("bounded-two-round-admission") + 1)
+        record = next(row for row in report["phaseLog"] if row["phase"] == "final-audit")
         self.assertGreaterEqual(record["durationSeconds"], 0)
         self.assertEqual(record["releasedCount"], settle["passes"][0]["releasedCount"])
         self.assertEqual(record["movedCount"], settle["passes"][0]["movedCount"])
@@ -4799,11 +4799,11 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         changed["settleFingerprint"] = "0" * 64
         with self.assertRaisesRegex(ValueError, "settle pass decisions differ from preview"):
             self.plan(for_apply=True, reuse_plan=changed)
-        # A different pass limit at apply cannot reuse the preview's settled plan.
+        # A different final-audit switch at apply cannot reuse the preview's settled plan.
         from tools.art.likeness_library.policy import load_policy
 
         policy = load_policy()
-        policy["identityActions"]["settlePassMaximum"] = 0
+        policy["identityActions"]["finalAuditEnabled"] = False
         path = self.fixture.root.parent / "apply-no-settle-policy.json"
         path.write_text(json.dumps(policy), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "differ from preview"):
@@ -4871,16 +4871,16 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         self.assertFalse([row for row in report["moves"]
                           if row["photoId"] == edge and row["source"] != row["destination"]])
 
-    def test_settle_passes_can_be_disabled_by_policy(self):
+    def test_final_audit_can_be_disabled_by_policy(self):
         from tools.art.likeness_library.policy import load_policy
 
         policy = load_policy()
-        policy["identityActions"]["settlePassMaximum"] = 0
+        policy["identityActions"]["finalAuditEnabled"] = False
         path = self.fixture.root.parent / "no-settle-policy.json"
         path.write_text(json.dumps(policy), encoding="utf-8")
         names, report = self.settle_plan(policy_path=path)
         self.assertNotIn("settle", report)
-        self.assertNotIn("settle-pass-1", [row["phase"] for row in report["phaseLog"]])
+        self.assertNotIn("final-audit", [row["phase"] for row in report["phaseLog"]])
         edge = metadata.photo_id_from_name(names[b"owner edge"].name)
         self.assertNotIn(edge, {row["photoId"] for row in report["moves"] if not row.get("preparationOnly")})
 

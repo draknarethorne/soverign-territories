@@ -41,8 +41,8 @@ tested when daily intake (L4) gets the same treatment.
   - `groupCastReviewEnabled` defaults to on when the key is missing
     (`policy.classify_category`). It must stay `false`, or the default must
     change, before the key is deleted.
-  - `identityActions.settlePassMaximum` now switches the nonmoving audit on.
-    Setting it to 0 while retiring settlement would turn the audit off.
+  - `identityActions.settlePassMaximum` switched the nonmoving audit on.
+    Replaced in L2 by the boolean `finalAuditEnabled`.
   - `lookalikeGroups.automaticAssociationEnabled` still runs in
     `normal_finish.family_and_final` (a C8 item).
   - `categoryPolicies.*.identityCoreMinimumSimilarity` decides which photos
@@ -98,7 +98,7 @@ tested when daily intake (L4) gets the same treatment.
 | `protection.automatic` | `independent-gallery-loo-v1` | Nov 3 automatic core protection during a rebase | No (only caller is `clean_rebase`) | Replaced by `initial_photo_protection`, which skips cast: decide for cast |
 | `protection.identityBlocksAutomaticMoves` and the photo-protection keys | all true | D15 protection meaning | Yes: `maintenance` | Current rule |
 | `rebaseProtection` (injected, not a policy key) | Nov 3 trial values | Core-only rebase protection | No | Retire with its validator |
-| `identityActions.settlePassMaximum` | 1 | Former settlement loop; now the audit switch | Yes | Rename to an explicit audit switch (proposal) |
+| `identityActions.settlePassMaximum` | 1 | Former settlement loop; then the audit switch | Yes | Replaced in L2 by `finalAuditEnabled` (true) |
 | `identityActions.autoMerge*`, `split*`, `matchReviewMinimum`, `intakeReleasePotentialMaxPhotos` | 0.55/0.10/2; 0.15; 0.30; 1 | Merge/split automation in daily intake | Partly; `independentEvidenceMaximumSimilarity` (0.95) is live for cast witnesses | Untrusted only |
 | `runtimeSettings.minFace` / `multiFace` / `dominantFaceSecondaryMaximum` / `odd` / `alike` / `singles` | 60 / 0.30 / 0.50 / 0.15 / 0.30 / 0.35 | Face quality; legacy command thresholds | Partly: face quality live; `odd` in viewers | Cannot delete `runtimeSettings` wholesale |
 
@@ -170,7 +170,8 @@ For retirement (L2), all decided Dec 9 by the user:
    `highCastSimilarityMinimum`.
 2. Decided Dec 9: replace `settlePassMaximum` with an explicit final-audit
    switch and rename the `settle-pass-1` timing/receipt step to the final
-   audit.
+   audit. Implemented Dec 9: `identityActions.finalAuditEnabled` and the
+   `final-audit` phase; the recap still reads old `settle-pass-1` receipts.
 3. Decided Dec 9: retire released-cohort mode with the red-release flow in
    C16, including `movement_history.py` and `red_release_diagnostic.py`
    (both serve only red-release Sandbox runs) and their launchers.

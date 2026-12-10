@@ -3906,7 +3906,7 @@ def _plan_once(
             nonvoting_candidates.extend(ordinary_candidates)
             report["reconsideredNonVotingEvidence"] = reconsidered
         admission_clock.start("settle")
-        settle_limit = settle_settings(policy)["passes"] if admission_enabled else 0
+        settle_limit = 1 if admission_enabled and settle_settings(policy)["finalAudit"] else 0
         settle_seconds, settle_timings = 0., []
         if settle_limit:
             settle_started = time.perf_counter()
@@ -4297,7 +4297,7 @@ def _plan_once(
                 if row["phase"] in ("bounded-two-round-admission", "single-pass-admission")
             ) + 1
             report["phaseLog"][position:position] = [
-                {"phase": f"settle-pass-{item['pass']}", "status": "complete", "durationSeconds": seconds,
+                {"phase": "final-audit", "status": "complete", "durationSeconds": seconds,
                  "settlePass": item["pass"], "releasedCount": item["releasedCount"],
                  "movedCount": item["movedCount"], "remainingFlaggedCount": item["remainingFlaggedCount"],
                  "retainedUnderMinimumCount": len(item.get("retainedUnderMinimum", [])),

@@ -114,17 +114,17 @@ class LikenessPolicyTests(unittest.TestCase):
     def test_settle_settings_default_and_reject_invalid_values(self):
         from tools.art.likeness_library.policy import settle_settings
 
-        self.assertEqual(settle_settings(self.policy), {"passes": 1, "potentialMaxPhotos": 1})
+        self.assertEqual(settle_settings(self.policy), {"finalAudit": True, "potentialMaxPhotos": 1})
         legacy = copy.deepcopy(self.policy)
-        for key in ("settlePassMaximum", "intakeReleasePotentialMaxPhotos"):
+        for key in ("finalAuditEnabled", "intakeReleasePotentialMaxPhotos"):
             del legacy["identityActions"][key]
         validate_policy(legacy)
-        self.assertEqual(settle_settings(legacy), {"passes": 1, "potentialMaxPhotos": 1})
+        self.assertEqual(settle_settings(legacy), {"finalAudit": True, "potentialMaxPhotos": 1})
         custom = copy.deepcopy(self.policy)
-        custom["identityActions"].update(settlePassMaximum=0, intakeReleasePotentialMaxPhotos=2)
+        custom["identityActions"].update(finalAuditEnabled=False, intakeReleasePotentialMaxPhotos=2)
         validate_policy(custom)
-        self.assertEqual(settle_settings(custom), {"passes": 0, "potentialMaxPhotos": 2})
-        for key, value in (("settlePassMaximum", -1), ("settlePassMaximum", True),
+        self.assertEqual(settle_settings(custom), {"finalAudit": False, "potentialMaxPhotos": 2})
+        for key, value in (("finalAuditEnabled", 1), ("finalAuditEnabled", "yes"),
                            ("intakeReleasePotentialMaxPhotos", 1.5)):
             invalid = copy.deepcopy(self.policy)
             invalid["identityActions"][key] = value

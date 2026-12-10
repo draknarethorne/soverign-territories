@@ -21,28 +21,29 @@ def _number(value, label, minimum=-1.0, maximum=1.0):
 
 CAST_SEED_KEYS = frozenset(("seedEnabled", "seedTopCount", "seedReleaseBelow"))
 CAST_SEED_DEFAULTS = {"seedTopCount": 9, "seedReleaseBelow": 0.60}
-SETTLE_KEYS = frozenset(("settlePassMaximum", "intakeReleasePotentialMaxPhotos"))
-SETTLE_DEFAULTS = {"settlePassMaximum": 1, "intakeReleasePotentialMaxPhotos": 1}
+SETTLE_KEYS = frozenset(("finalAuditEnabled", "intakeReleasePotentialMaxPhotos"))
+SETTLE_DEFAULTS = {"finalAuditEnabled": True, "intakeReleasePotentialMaxPhotos": 1}
 
 
 def settle_settings(policy):
-    """Return the validated settle-pass and intake small-Potential release limits.
+    """Return the validated final-audit switch and intake small-Potential release limit.
 
-    ``settlePassMaximum`` switches the nonmoving rebase settle audit (0
-    disables it; any positive value runs its single pass). ``intakeReleasePotentialMaxPhotos``
-    is the largest existing Potential (Gallery photo count) released for
-    rescoring at the start of normal intake (0 disables).
+    ``finalAuditEnabled`` switches the nonmoving rebase final audit, which
+    flags red/orange Gallery members but never moves them.
+    ``intakeReleasePotentialMaxPhotos`` is the largest existing Potential
+    (Gallery photo count) released for rescoring at the start of normal
+    intake (0 disables).
     """
     identity = policy.get("identityActions") if isinstance(policy, dict) else None
     if not isinstance(identity, dict):
         raise ValueError("settle settings require identityActions")
-    result = {}
-    for key, label in (("settlePassMaximum", "passes"), ("intakeReleasePotentialMaxPhotos", "potentialMaxPhotos")):
-        value = identity.get(key, SETTLE_DEFAULTS[key])
-        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-            raise ValueError(f"identityActions/{key} must be a non-negative integer")
-        result[label] = value
-    return result
+    audit = identity.get("finalAuditEnabled", SETTLE_DEFAULTS["finalAuditEnabled"])
+    if not isinstance(audit, bool):
+        raise ValueError("identityActions/finalAuditEnabled must be a boolean")
+    limit = identity.get("intakeReleasePotentialMaxPhotos", SETTLE_DEFAULTS["intakeReleasePotentialMaxPhotos"])
+    if isinstance(limit, bool) or not isinstance(limit, int) or limit < 0:
+        raise ValueError("identityActions/intakeReleasePotentialMaxPhotos must be a non-negative integer")
+    return {"finalAudit": audit, "potentialMaxPhotos": limit}
 
 
 def cast_seed_settings(policy):

@@ -841,14 +841,15 @@ def _phase_sections(data):
             timing = "duration unavailable"
         title = html.escape(name)
         purpose, keys = _PHASE_DETAILS.get(name, ("Purpose not recorded.", ()))
-        if name.startswith("settle-pass-"):
-            purpose = ("Current policy: rescore planned members leave-one-out; only non-core, unprotected red "
-                       "members below 0.05 may move, and only to a proven rival. Retain all other core "
-                       "membership and flag unresolved red/orange members. Saved outcomes remain run-bound.")
+        audit_phase = name == "final-audit" or name.startswith("settle-pass-")
+        if audit_phase:
+            purpose = ("Nonmoving final audit: rescore planned Gallery members leave-one-out against their "
+                       "identity's voters and flag red/orange members with their best rival. Photos are never "
+                       "moved and core membership is unchanged. Saved outcomes remain run-bound.")
         if name == "fresh-source-release-selection":
             values = [f"{key}: {counts.get(key) if counts.get(key) is not None else 'unavailable'}"
                       for key in keys]
-        elif name.startswith("settle-pass-"):
+        elif audit_phase:
             values = [f"{key}: {phase[key]}" for key in (
                 "releasedCount", "movedCount", "remainingFlaggedCount", "retainedUnderMinimumCount",
                 "newIdentityCount",

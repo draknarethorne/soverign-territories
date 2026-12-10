@@ -90,7 +90,7 @@
     "splitMinimumAlternativeSimilarity": 0.3,
     "splitMinimumMargin": 0.1,
     "splitMinimumIndependentPhotos": 2,
-    "settlePassMaximum": 1,
+    "finalAuditEnabled": true,
     "intakeReleasePotentialMaxPhotos": 1,
     "formationLinkage": "centroid"
   },

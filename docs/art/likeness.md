@@ -1455,8 +1455,8 @@ duplicate holds.
 #### Settle passes and intake small-Potential release
 
 Every SIMPLE rebase with normal two-round admission then runs a nonmoving
-settle audit before publication (`identityActions.settlePassMaximum`; 0
-disables it, any positive value runs its single pass). Since Dec 8 the audit
+final audit before publication (`identityActions.finalAuditEnabled`, default
+true; it replaced `settlePassMaximum` in L2). Since Dec 8 the audit
 never moves a photo: it does not change any decision, cluster, release binding or core.
 The user corrects a wrong identity by editing the trusted source and
 rerunning a fresh Universe. The audit rebuilds every identity from its final
@@ -1472,8 +1472,9 @@ decisions), protection, cast seeds, explicit Review placement, stale
 rejection and retained originals are reported as the reason. Other flagged
 photos carry the reason "nonmoving audit; correct the source and rerun if
 this is the wrong identity". Provisional identities below the minimum usable
-size are recorded as under-minimum evidence. The pass records a
-`settle-pass-1` phase with its timing and flagged counts; its released and
+size are recorded as under-minimum evidence. The audit records a
+`final-audit` phase (`settle-pass-1` in receipts before L2) with its timing
+and flagged counts; its released and
 moved counts are always zero. The recap adds "Settle passes" and "Did not
 settle" sections. The settle evidence and decisions are fingerprinted, and
 apply refuses a changed outcome.

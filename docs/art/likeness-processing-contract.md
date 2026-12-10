@@ -275,8 +275,8 @@ which list the retired concepts not to reintroduce.
   nonmoving audit. It flags red/orange Gallery members with their best rival
   and never changes a decision, cluster or release binding. This is fixture-tested,
   not installed or accepted. The user corrects an identity by editing the trusted
-  source and rerunning a fresh Universe. `settlePassMaximum` is only an
-  on/off switch for the audit (L2 C20 owns its cleanup). The GUI
+  source and rerunning a fresh Universe. `identityActions.finalAuditEnabled`
+  switches the audit on or off (it replaced `settlePassMaximum` in L2). The GUI
   presentation is **not yet accepted**.
 - Dec 2 selects **purple for a score strictly below 0.05**, as the very-low
   subset of red considered for automatic release. A score of exactly 0.05 is
