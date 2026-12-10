@@ -6,6 +6,14 @@ been decided, what is open, and what is next. Rules live in the canonical docs l
 
 ## Current checkpoint
 
+**Dec 9 WFP6 closed:** all five active workspaces are aligned with 0
+stale, 0 missing and 0 install-only workflows, and no generated repo
+workflow lacks a source. The new `bin\prune-backups.cmd` (preview first)
+removed 201 workspace backup runs older than 7 days, freeing 1.05 GiB.
+Queue focus is now WFP7: the user inspects the organized workspaces. See
+the WFP6 closeout in the
+[pipeline plan](plans/2026-12-03-source-driven-art-pipeline.md).
+
 **Dec 9 refresh fix:** `bin\refresh.cmd` now deploys per hero to a home
 that holds only some heroes of a group (Drakness), instead of failing with
 "neither home for nor accepts". A full costume refresh then applied in place

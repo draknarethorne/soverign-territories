@@ -10,7 +10,7 @@
 
 **P1 (blocks other work, or cheap and valuable)**
 
-- [ ] WFP6 Review the one-time prompt-storage migration and exact workspace reconciliation, bootstrap adoption evidence, collisions, source references, backup receipts and rollback. Inventory Angel Primes first, then each additional ... ([source driven art pipeline](plans/2026-12-03-source-driven-art-pipeline.md))
+- [ ] WFP7 After separately authorized migration/publication, verify actual physical paths, graph inputs, image prefixes, backups and idempotent rerun in each selected workspace. The user then inspects and tests the organized ... ([source driven art pipeline](plans/2026-12-03-source-driven-art-pipeline.md))
 
 ### For the assistant, when you say go (5)
 
@@ -50,7 +50,7 @@ Open tasks remain in their owning plans; holding is not completion. Use [Now / n
 | [2026-11-05-priority-reset.md](plans/2026-11-05-priority-reset.md) | active | 31 |
 | [2026-11-09-likeness-process-reassessment.md](plans/2026-11-09-likeness-process-reassessment.md) | holding | 6 |
 | [2026-11-22-identity-universe-sandbox.md](plans/2026-11-22-identity-universe-sandbox.md) | holding | 4 |
-| [2026-12-03-source-driven-art-pipeline.md](plans/2026-12-03-source-driven-art-pipeline.md) | active | 5 |
+| [2026-12-03-source-driven-art-pipeline.md](plans/2026-12-03-source-driven-art-pipeline.md) | active | 4 |
 | [2026-12-07-comfyui-execution.md](plans/2026-12-07-comfyui-execution.md) | holding | 1 |
 
 </details>

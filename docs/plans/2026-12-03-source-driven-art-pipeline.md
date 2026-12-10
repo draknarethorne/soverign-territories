@@ -3,7 +3,7 @@
 **Status:** active (sole plan for workflow, template, prompt generation,
 deployment and on-demand rendering work)
 
-**Queue focus:** WFP6
+**Queue focus:** WFP7
 
 **Stream:** the workflow stream. Library, likeness, Gallery and intake work
 belong to the library stream's own active plan. This plan replaced the
@@ -782,7 +782,7 @@ Open options, measured cost first; none is scheduled:
   Complete December 9 at the fixture/CLI gate; no workspace apply or
   installed/human acceptance is implied. Remaining acceptance belongs to
   WFP7.
-- [ ] **P1 either** WFP6 Review the one-time prompt-storage migration and
+- [x] **P1 either** WFP6 Review the one-time prompt-storage migration and
   exact workspace reconciliation, bootstrap adoption evidence, collisions,
   source references, backup receipts and rollback. Inventory Angel Primes
   first, then each additional affected workspace. Preview the 80 Angel Primes
@@ -810,6 +810,34 @@ Open options, measured cost first; none is scheduled:
     These are reported by status as keep/pull-as-curated or old hand-made
     legacy items. This does not complete the other WFP6 migration items or
     user visual acceptance; no renders were run.
+  - Closeout, 2026-12-09 (user approved closing it on this evidence).
+    Read-only `status -w WS -v` of all five active workspaces: Angel Primes
+    8,459, Drakn Sisters 5,672, Drakness 1,848, Sovereign Females 1,876 and
+    Sovereign Territories 18 aligned, all with 0 stale, 0 missing and 0
+    install-only. No `NeutralBase` workflow remains in any install. The
+    removed ones are in workspace backups (Angel Primes 90, Drakn Sisters 80,
+    Drakness 8, Sovereign Females 10, before the prune below). All 16,538 repo
+    generated workflows map to a source.
+    - Retained by design:
+      - three same-basename pairs, each a generated workflow plus its `zz_`
+        shot (the two Angelica exceptions and one Drakness pair, in both
+        Drakness homes);
+      - `zz_` customs: 127, 64, 46, 1 and 4;
+      - staged scenes: 92, 20 and 2.
+    - Sovereign Dawn: its 174 repo workflows were never installed, and the
+      install folder is empty, so there is nothing to clean.
+    - Inputs not found (`bin\sync-inputs.cmd` preview): images from earlier,
+      unrendered stages, plus the ComfyUI sample images in the `ST*` stage
+      templates. These belong to WFI1 and rendering.
+    - New launcher `bin\prune-backups.cmd` (`tools/workflows/prune_backups.py`):
+      a preview by default that deletes whole workspace-local backup runs
+      older than `--keep-days` (7), always keeps each workspace's newest run
+      and non-run folders, and never touches live workflows. Covered by
+      `PruneBackupTests`.
+    - The user chose to keep the last 7 days. The apply deleted 201 runs
+      (1.05 GiB) and kept 9 runs per workspace (2 for Sovereign Territories).
+      A re-preview found 0 to delete, and Drakness `status --check` was
+      clean afterwards.
 - [ ] **P1 either** WFP7 After separately authorized migration/publication,
   verify actual physical paths, graph inputs, image prefixes, backups and
   idempotent rerun in each selected workspace. The user then inspects and

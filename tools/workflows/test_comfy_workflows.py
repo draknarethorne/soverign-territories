@@ -9,6 +9,7 @@ Run: python tools/workflows/test_comfy_workflows.py
 """
 import contextlib
 import copy
+import datetime
 import io
 import json
 import os
@@ -24,6 +25,7 @@ from unittest import mock
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import comfy_workflows as cw  # noqa: E402
 import gen_prompt as gp  # noqa: E402
+import prune_backups  # noqa: E402
 import sync_inputs  # noqa: E402
 
 SUBPATH = "ComfyUI/user/default/workflows"
@@ -2247,6 +2249,33 @@ class RepoNamingTests(unittest.TestCase):
             if stem not in index and stem.lower() in by_lower:
                 wrong.append(f"{path} -> {by_lower[stem.lower()]}")
         self.assertEqual(wrong[:10], [], f"{len(wrong)} workflows need: git mv OLD NEW")
+
+
+class PruneBackupTests(unittest.TestCase):
+    def test_prune_removes_only_old_runs_keeping_the_newest_and_foreign_folders(self):
+        with World() as w:
+            name = "Alice_Qwen_Scene_One.json"
+            w.master(name)
+            w.put("A-Home", "scene/" + name, {"nodes": [], "id": "mine"})
+            w.run("deploy", "--hero", "Alice", "-w", "A-Home", "--mode", "overwrite", "--workspace-backups")
+            root = w.tmp / "installs" / "A-Home" / ".sovereign" / "workflow-backups"
+            newest = next(root.iterdir())  # the real deploy run, dated now
+            for old in ("20200101-120000", "20200102-120000-000001"):
+                (root / old / "scene").mkdir(parents=True)
+                (root / old / "scene" / name).write_text("{}")
+            (root / "notes").mkdir()
+            live = sorted(p.relative_to(w.dir("A-Home")) for p in w.dir("A-Home").rglob("*"))
+            self.assertTrue(live)
+            with contextlib.redirect_stdout(io.StringIO()):
+                prune_backups.main(["-w", "A-Home", "--root", str(w.tmp / "installs")])
+            self.assertEqual(len(list(root.iterdir())), 4, "a preview deletes nothing")
+            with contextlib.redirect_stdout(io.StringIO()):
+                prune_backups.main(["-w", "A-Home", "--root", str(w.tmp / "installs"), "--apply"])
+            self.assertEqual(sorted(p.name for p in root.iterdir()), sorted([newest.name, "notes"]))
+            self.assertEqual(sorted(p.relative_to(w.dir("A-Home")) for p in w.dir("A-Home").rglob("*")), live)
+            # with every run old, the newest run still stays
+            delete, keep = prune_backups.prune_plan(root, datetime.datetime(2100, 1, 1), 7)
+            self.assertEqual((delete, [p.name for p in keep]), ([], [newest.name]))
 
 
 if __name__ == "__main__":

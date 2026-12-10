@@ -469,7 +469,9 @@ Add `--dry-run` to preview. The tool behind the lower-level workflow commands is
   active workflow tree, with source paths and SHA-256 hashes in a receipt.
   The run path is printed in the preview and apply; apply has its own run ID.
   Unchanged overwrite targets are not copied again. No older backups are
-  pruned automatically.
+  pruned automatically; `bin\prune-backups.cmd` previews deleting whole runs
+  older than 7 days (always keeping each workspace's newest run, and only
+  workspace-local backups), and `--apply` deletes them.
 - Preview the selected workspace backup destination and workflow changes
   with `bin\deploy.cmd HERO -w "Workspace" --workspace-backups --dry-run`.
   After an authorized apply that updates files, verify its printed run ID with
