@@ -499,6 +499,8 @@ Open options, measured cost first; none is scheduled:
   `--engine` narrow every phase. `bin\refresh.cmd Drakness --stage alpha`
   takes about 1.4 minutes (preview measured).
 
+## Tasks
+
 - [x] **P1 either** WFP0 Organize animation source assemblies before the
   unified pipeline implementation. Inventory every source, its intended
   phase/family, current outputs, explicit references, scaffold/test consumers
@@ -874,13 +876,14 @@ the [art base sets plan](../../2026-12-10-art-base-sets.md): "close out the
 source-driven-art-pipeline.md work now since we're branching off to the base
 sets work". WFP0-WFP6 are closed with the evidence below; WFP7 and WFP8
 were transferred, not completed. Dispositions of the open tasks are in
-[implementation phases and gates](#implementation-phases-and-gates); the prose follow-ups went as follows.
+the [task list](#tasks); the prose follow-ups went as follows.
 
 | Follow-up (section) | Disposition |
 | --- | --- |
 | Embedded `{{FOOTWEAR}}`/`{{SHEEN}}` at Alpha (WFP4 outfit proof, library catalog) | AT1 in [art open topics](../../2026-12-10-art-open-topics.md) |
 | `pose-*-human` default view (WFP5 progress) | AT2 |
 | Celestial pattern and makeup deltas (WFP4 outfit proof) | BS2a |
+| Outfits for the other 19 heroes and male Angel Prime outfits (WFP4 outfit proof); per-outfit 1_Alpha folders on rollout (1_Alpha pose-group folders) | BS2a and BS5a (added December 10 by the closeout validation) |
 | Nine duplicate `silk-crouch` cards (1_Alpha pose-group folders) | AT3 |
 | Drakness Bare Figure 0.8 vs 0.9 (template-driven denoise) | AT4 |
 | `scaffold_hero_core.alpha_chain` footwear template (template-driven denoise) | BS2c |
@@ -889,7 +892,7 @@ were transferred, not completed. Dispositions of the open tasks are in
 | Opt-in watcher (WFP5 December 8 re-scope) | AT8 |
 | Codex page sync (WFP5 R1a-R1c) | AT9 |
 | Refresh-speed options | BS4a |
-| `likeness_library/rendering.py` reads the absent `workflows/_candidates` | Stays with the likeness owner |
+| `likeness_library/rendering.py` reads the absent `workflows/_candidates` | Stays with the likeness owner; no library-stream plan records it yet (flagged to the user December 10) |
 | Earlier WFP2 inventory leftovers (filesystem/path limits, receipt history, other-machine inventories) | Superseded: the delivered refresh scans sources and keeps workspace-local backups |
 | December 8 footwear template "not yet deployed" | Resolved by later full refreshes |
 

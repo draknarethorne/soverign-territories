@@ -76,7 +76,10 @@ hero with one refresh, and scaffolds stop copying recipes per hero.
   have standard recipes. Include the two December 9 outfit-proof deltas:
   the celestial pattern (Female uses `alpha-reference-human`, the sisters
   `bare-human`) and makeup (Female `soft-natural`, hero Prime
-  `dewy-skin-no-makeup`). This supersedes WFC3's per-hero outfit rollout.
+  `dewy-skin-no-makeup`). This supersedes WFC3's per-hero outfit rollout,
+  including the outfits still pending for the other 19 heroes and male
+  Angel Prime outfits. Generated outfits keep one pose group per 1_Alpha
+  folder (`validate_data.check_alpha_groups`).
 - [ ] **P2 either** BS2b Place the 30 recipes excluded from bases (per-set
   bases or per-set values, for example the sisters' celestial armor).
 - [ ] **P2 either** BS2c Inventory the remaining physical-file consumers:
