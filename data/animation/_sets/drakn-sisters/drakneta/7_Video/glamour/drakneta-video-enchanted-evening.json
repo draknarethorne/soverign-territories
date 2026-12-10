@@ -4,7 +4,7 @@
   "name": "EveningSway",
   "heroArt": "data/art/heroes/drakn-sisters/drakneta-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/drakneta/5_Scenes/glamour/drakneta-scene-enchanted-evening.json"
+    "artCard": "drakneta-scene-enchanted-evening"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

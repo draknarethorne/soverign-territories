@@ -4,7 +4,7 @@
   "name": "AztecMotion",
   "heroArt": "data/art/heroes/angel-primes/female/seraphine.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/seraphine/5_Scenes/themes/seraphine-scene-aztec.json"
+    "artCard": "seraphine-scene-aztec"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

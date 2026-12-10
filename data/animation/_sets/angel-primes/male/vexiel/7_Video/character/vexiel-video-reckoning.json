@@ -4,7 +4,7 @@
   "name": "ReckoningMotion",
   "heroArt": "data/art/heroes/angel-primes/male/vexiel.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/vexiel/5_Scenes/character/vexiel-scene-reckoning.json"
+    "artCard": "vexiel-scene-reckoning"
   },
   "look": "data/animation/looks/card-art.json",
   "world": "The setting is alive around {{him}}: light shifts through the air and {{her}} hair and clothing move with every gesture.",

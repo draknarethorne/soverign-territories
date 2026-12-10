@@ -4,7 +4,7 @@
   "name": "CandidMoment",
   "heroArt": "data/art/heroes/angel-primes/female/remiah.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/remiah/5_Scenes/backstage/remiah-scene-backstage-fitting.json"
+    "artCard": "remiah-scene-backstage-fitting"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

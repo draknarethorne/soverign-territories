@@ -4,7 +4,7 @@
   "name": "CandidMoment",
   "heroArt": "data/art/heroes/angel-primes/female/nyxene.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/nyxene/5_Scenes/backstage/nyxene-scene-backstage-between-takes.json"
+    "artCard": "nyxene-scene-backstage-between-takes"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

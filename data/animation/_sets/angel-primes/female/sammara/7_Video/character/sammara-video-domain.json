@@ -4,7 +4,7 @@
   "name": "DomainMotion",
   "heroArt": "data/art/heroes/angel-primes/female/sammara.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/sammara/5_Scenes/character/sammara-scene-domain.json"
+    "artCard": "sammara-scene-domain"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

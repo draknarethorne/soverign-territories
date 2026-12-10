@@ -3,8 +3,8 @@
   "kind": "base-set",
   "stage": "brand",
   "heroArt": "data/art/brand/sovereign-territories.json",
+  "workflowMode": "text-to-image",
   "template": "data/art/_templates/brand/icon-element.txt",
-  "denoise": "1.0",
   "size": "1024x1024",
   "notes": "Lightning element icon for cards, the map and the deck builder.",
   "element": "Lightning"

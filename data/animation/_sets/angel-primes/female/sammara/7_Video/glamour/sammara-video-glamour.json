@@ -4,7 +4,7 @@
   "name": "KissTossLaugh",
   "heroArt": "data/art/heroes/angel-primes/female/sammara.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/sammara/5_Scenes/glamour/sammara-scene-glamour.json"
+    "artCard": "sammara-scene-glamour"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "actions": [

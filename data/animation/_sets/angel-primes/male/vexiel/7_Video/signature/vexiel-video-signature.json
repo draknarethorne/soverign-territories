@@ -4,7 +4,7 @@
   "name": "Ascension",
   "heroArt": "data/art/heroes/angel-primes/male/vexiel.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/vexiel/5_Scenes/signature/vexiel-scene-signature.json"
+    "artCard": "vexiel-scene-signature"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/crane-rise.json",

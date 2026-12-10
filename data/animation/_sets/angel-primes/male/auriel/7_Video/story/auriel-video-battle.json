@@ -4,7 +4,7 @@
   "name": "BattleSurge",
   "heroArt": "data/art/heroes/angel-primes/male/auriel.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/auriel/5_Scenes/story/auriel-scene-battle.json"
+    "artCard": "auriel-scene-battle"
   },
   "look": "data/animation/looks/card-art.json",
   "world": "The setting is alive around {{him}}: light shifts through the air and {{her}} hair and clothing move with every gesture.",

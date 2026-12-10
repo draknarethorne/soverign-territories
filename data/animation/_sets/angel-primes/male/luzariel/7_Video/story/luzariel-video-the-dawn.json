@@ -4,7 +4,7 @@
   "name": "Rising",
   "heroArt": "data/art/heroes/angel-primes/male/luzariel.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/luzariel/5_Scenes/story/luzariel-scene-the-dawn.json"
+    "artCard": "luzariel-scene-the-dawn"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/orbit-reveal.json",

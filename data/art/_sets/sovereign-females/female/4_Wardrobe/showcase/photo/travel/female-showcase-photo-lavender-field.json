@@ -14,6 +14,5 @@
     "holding": "a woven straw sun hat"
   },
   "template": "data/art/_templates/heroes/4_Wardrobe/showcase-photo-human.txt",
-  "denoise": "~0.6-0.8",
   "notes": "MODEL PORTFOLIO (travel): a real-world photo to test how the identity holds up in this look; not a character."
 }

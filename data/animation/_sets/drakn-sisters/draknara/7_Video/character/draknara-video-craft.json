@@ -4,7 +4,7 @@
   "name": "CraftMotion",
   "heroArt": "data/art/heroes/drakn-sisters/draknara-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/draknara/5_Scenes/character/draknara-scene-craft.json"
+    "artCard": "draknara-scene-craft"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

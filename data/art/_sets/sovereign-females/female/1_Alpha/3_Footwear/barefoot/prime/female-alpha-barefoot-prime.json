@@ -1,0 +1,12 @@
+{
+  "artId": "female-alpha-barefoot-prime",
+  "kind": "base-set",
+  "stage": "alpha",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "template": "data/art/_templates/heroes/1_Alpha/footwear-preserve-reference-human.txt",
+  "edit_name": "Barefoot Prime-input",
+  "components": {
+    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot-a-pose.json"
+  },
+  "notes": "Preserve the selected Prime and replace footwear only; this does not replace the legacy Bare-input footwear workflow."
+}

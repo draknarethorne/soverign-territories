@@ -4,7 +4,7 @@
   "name": "SpringMotion",
   "heroArt": "data/art/heroes/angel-primes/female/gavrielle.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/gavrielle/5_Scenes/themes/gavrielle-scene-spring.json"
+    "artCard": "gavrielle-scene-spring"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

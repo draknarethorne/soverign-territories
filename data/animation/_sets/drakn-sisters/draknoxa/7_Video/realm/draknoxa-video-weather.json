@@ -4,7 +4,7 @@
   "name": "WeatherMotion",
   "heroArt": "data/art/heroes/drakn-sisters/draknoxa-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/draknoxa/5_Scenes/realm/draknoxa-scene-weather.json"
+    "artCard": "draknoxa-scene-weather"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

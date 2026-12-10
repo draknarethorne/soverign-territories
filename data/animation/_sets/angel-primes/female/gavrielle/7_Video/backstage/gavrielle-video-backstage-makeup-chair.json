@@ -4,7 +4,7 @@
   "name": "CandidMoment",
   "heroArt": "data/art/heroes/angel-primes/female/gavrielle.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/gavrielle/5_Scenes/backstage/gavrielle-scene-backstage-makeup-chair.json"
+    "artCard": "gavrielle-scene-backstage-makeup-chair"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

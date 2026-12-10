@@ -4,7 +4,7 @@
   "name": "BattleSurge",
   "heroArt": "data/art/heroes/drakn-sisters/drakneta-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/drakneta/5_Scenes/story/drakneta-scene-battle.json"
+    "artCard": "drakneta-scene-battle"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

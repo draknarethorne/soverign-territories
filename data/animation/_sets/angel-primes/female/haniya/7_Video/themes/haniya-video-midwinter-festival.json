@@ -4,7 +4,7 @@
   "name": "MidwinterFestivalMotion",
   "heroArt": "data/art/heroes/angel-primes/female/haniya.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/haniya/5_Scenes/themes/haniya-scene-midwinter-festival.json"
+    "artCard": "haniya-scene-midwinter-festival"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

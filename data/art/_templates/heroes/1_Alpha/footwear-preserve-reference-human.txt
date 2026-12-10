@@ -1,5 +1,5 @@
 === {{HERO}} - 1_Alpha / 3_Footwear ===
-Incoming image: a selected source photo or generated image. Denoise {{DENOISE}}.
+Incoming image: a selected source photo or generated image. Denoise ~0.7-0.9.
 
 ----------------------------------------------------------------
 prompt:

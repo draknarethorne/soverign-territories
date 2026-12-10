@@ -1,0 +1,11 @@
+{
+  "artId": "drakness-alpha-flats",
+  "kind": "base-set",
+  "stage": "alpha",
+  "heroArt": "data/art/heroes/drakn-sisters/drakness-thorne.json",
+  "template": "data/art/_templates/heroes/1_Alpha/footwear-preserve-reference-human.txt",
+  "notes": "Alpha 3 flats A-pose, fed the Bare image; ballet flats.",
+  "components": {
+    "footwear": "data/art/wardrobe/footwear/flats/ballet-flats.json"
+  }
+}

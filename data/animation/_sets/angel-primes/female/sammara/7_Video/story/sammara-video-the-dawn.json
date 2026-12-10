@@ -4,7 +4,7 @@
   "name": "Rising",
   "heroArt": "data/art/heroes/angel-primes/female/sammara.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/sammara/5_Scenes/story/sammara-scene-the-dawn.json"
+    "artCard": "sammara-scene-the-dawn"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/orbit-reveal.json",

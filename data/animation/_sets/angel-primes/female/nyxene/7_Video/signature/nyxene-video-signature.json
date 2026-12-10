@@ -4,7 +4,7 @@
   "name": "Ascension",
   "heroArt": "data/art/heroes/angel-primes/female/nyxene.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/nyxene/5_Scenes/signature/nyxene-scene-signature.json"
+    "artCard": "nyxene-scene-signature"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/crane-rise.json",

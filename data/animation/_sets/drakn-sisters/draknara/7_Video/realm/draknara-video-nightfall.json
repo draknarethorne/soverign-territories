@@ -4,7 +4,7 @@
   "name": "NightfallMotion",
   "heroArt": "data/art/heroes/drakn-sisters/draknara-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/draknara/5_Scenes/realm/draknara-scene-nightfall.json"
+    "artCard": "draknara-scene-nightfall"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

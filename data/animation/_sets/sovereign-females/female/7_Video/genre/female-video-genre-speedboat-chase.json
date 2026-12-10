@@ -4,7 +4,7 @@
   "name": "HeroShot",
   "heroArt": "data/art/heroes/sovereign-females/female.json",
   "source": {
-    "artCard": "data/art/_sets/sovereign-females/female/5_Scenes/genre/female-scene-genre-speedboat-chase.json"
+    "artCard": "female-scene-genre-speedboat-chase"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/orbit-reveal.json",

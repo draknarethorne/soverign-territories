@@ -4,7 +4,7 @@
   "name": "HalloweenMotion",
   "heroArt": "data/art/heroes/angel-primes/male/verael.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/verael/5_Scenes/themes/verael-scene-halloween.json"
+    "artCard": "verael-scene-halloween"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

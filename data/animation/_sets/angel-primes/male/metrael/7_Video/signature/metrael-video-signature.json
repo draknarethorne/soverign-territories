@@ -4,7 +4,7 @@
   "name": "Ascension",
   "heroArt": "data/art/heroes/angel-primes/male/metrael.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/metrael/5_Scenes/signature/metrael-scene-signature.json"
+    "artCard": "metrael-scene-signature"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/crane-rise.json",

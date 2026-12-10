@@ -1,5 +1,5 @@
 === {{HERO}} - Pose View: {{NAME}} (group: X_Pose) - Edit (img2img) ===
-Incoming image: the front-facing A-pose of {{HERO}}. Turn the same subject to the selected view; keep the incoming identity, figure, hair and outfit. Denoise {{DENOISE}}.
+Incoming image: the front-facing A-pose of {{HERO}}. Turn the same subject to the selected view; keep the incoming identity, figure, hair and outfit. Denoise ~0.5-0.7.
 
 ----------------------------------------------------------------
 prompt:

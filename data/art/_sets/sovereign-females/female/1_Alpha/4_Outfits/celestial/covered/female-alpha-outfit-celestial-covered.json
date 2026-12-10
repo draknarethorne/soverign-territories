@@ -4,7 +4,6 @@
   "stage": "alpha",
   "heroArt": "data/art/heroes/sovereign-females/female.json",
   "template": "data/art/_templates/heroes/1_Alpha/alpha-reference-human.txt",
-  "denoise": "~1.0",
   "edit_name": "Covered source-color celestial ensemble",
   "keyDetails": ["hair", "eyes", "skin"],
   "components": {

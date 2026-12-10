@@ -12,6 +12,5 @@
   },
   "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
   "aesthetic": "light, relaxed, sunny casual look",
-  "denoise": "~0.5-0.7",
   "notes": "Clothing library test; arms/jewelry/footwear are literal one-offs rather than pieces."
 }

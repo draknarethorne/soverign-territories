@@ -4,7 +4,7 @@
   "name": "ImperialDynastyMotion",
   "heroArt": "data/art/heroes/angel-primes/male/angelo.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/angelo/5_Scenes/themes/angelo-scene-imperial-dynasty.json"
+    "artCard": "angelo-scene-imperial-dynasty"
   },
   "look": "data/animation/looks/card-art.json",
   "world": "The setting is alive around {{him}}: light shifts through the air and {{her}} hair and clothing move with every gesture.",

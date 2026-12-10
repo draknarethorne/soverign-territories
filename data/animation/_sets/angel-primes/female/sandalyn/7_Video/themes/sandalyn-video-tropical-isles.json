@@ -4,7 +4,7 @@
   "name": "TropicalIslesMotion",
   "heroArt": "data/art/heroes/angel-primes/female/sandalyn.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/sandalyn/5_Scenes/themes/sandalyn-scene-tropical-isles.json"
+    "artCard": "sandalyn-scene-tropical-isles"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

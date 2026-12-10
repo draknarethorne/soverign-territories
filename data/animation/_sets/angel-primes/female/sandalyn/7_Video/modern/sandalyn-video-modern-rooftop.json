@@ -4,7 +4,7 @@
   "name": "CandidMoment",
   "heroArt": "data/art/heroes/angel-primes/female/sandalyn.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/sandalyn/5_Scenes/modern/sandalyn-scene-modern-rooftop.json"
+    "artCard": "sandalyn-scene-modern-rooftop"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

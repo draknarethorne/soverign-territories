@@ -1,12 +1,11 @@
 {
   "artId": "angelica-alpha-bare-base-3qg",
   "notes": "Grounded three-quarter variant of data/art/_sets/angel-primes/female/angelica/1_Alpha/2_Bare/base/angelica-alpha-bare-base.json.",
-  "poseSource": "data/art/_sets/angel-primes/female/angelica/1_Alpha/2_Bare/base/angelica-alpha-bare-base.json",
+  "poseSource": "angelica-alpha-bare-base",
   "kind": "base-set",
   "stage": "alpha",
   "heroArt": "data/art/heroes/angel-primes/female/angelica.json",
   "template": "data/art/_templates/heroes/1_Alpha/experiments/bare-base-human.txt",
-  "denoise": "~1.0",
   "components": {
     "view": "data/art/studio/views/body/three-quarter-studio.json",
     "background": "data/art/backgrounds/studio/light-grey-seamless.json",

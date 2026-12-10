@@ -4,7 +4,7 @@
   "name": "MidwinterFestivalMotion",
   "heroArt": "data/art/heroes/drakn-sisters/drakniya-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/drakniya/5_Scenes/themes/drakniya-scene-midwinter-festival.json"
+    "artCard": "drakniya-scene-midwinter-festival"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

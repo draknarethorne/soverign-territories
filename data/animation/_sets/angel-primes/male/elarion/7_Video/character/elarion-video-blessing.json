@@ -4,7 +4,7 @@
   "name": "BlessingMotion",
   "heroArt": "data/art/heroes/angel-primes/male/elarion.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/elarion/5_Scenes/character/elarion-scene-blessing.json"
+    "artCard": "elarion-scene-blessing"
   },
   "look": "data/animation/looks/card-art.json",
   "world": "The setting is alive around {{him}}: light shifts through the air and {{her}} hair and clothing move with every gesture.",

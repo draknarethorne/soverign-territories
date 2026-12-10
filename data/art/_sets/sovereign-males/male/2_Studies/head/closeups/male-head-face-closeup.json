@@ -8,6 +8,5 @@
     "framing": "data/art/studio/framing/face-closeup.json"
   },
   "template": "data/art/_templates/heroes/2_Studies/head-human.txt",
-  "denoise": "~0.4-0.6",
   "notes": "Reference-library head framing (front view). Scaffolded."
 }

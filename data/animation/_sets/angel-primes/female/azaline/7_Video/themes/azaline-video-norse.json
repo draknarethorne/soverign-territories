@@ -4,7 +4,7 @@
   "name": "NorseMotion",
   "heroArt": "data/art/heroes/angel-primes/female/azaline.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/azaline/5_Scenes/themes/azaline-scene-norse.json"
+    "artCard": "azaline-scene-norse"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

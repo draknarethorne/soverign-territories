@@ -4,7 +4,7 @@
   "name": "SunlitStand",
   "heroArt": "data/art/heroes/sovereign-females/female.json",
   "source": {
-    "artCard": "data/art/_sets/sovereign-females/female/5_Scenes/signature/female-scene-signature.json"
+    "artCard": "female-scene-signature"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/push-in-follow.json",

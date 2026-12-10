@@ -4,7 +4,7 @@
   "name": "CandidMoment",
   "heroArt": "data/art/heroes/angel-primes/male/baracel.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/baracel/5_Scenes/backstage/baracel-scene-backstage-green-screen.json"
+    "artCard": "baracel-scene-backstage-green-screen"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

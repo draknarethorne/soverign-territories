@@ -4,7 +4,7 @@
   "name": "CloisterMotion",
   "heroArt": "data/art/heroes/angel-primes/female/seraphine.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/seraphine/5_Scenes/character/seraphine-scene-cloister.json"
+    "artCard": "seraphine-scene-cloister"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

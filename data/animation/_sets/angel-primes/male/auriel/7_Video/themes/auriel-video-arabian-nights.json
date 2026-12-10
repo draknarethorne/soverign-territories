@@ -4,7 +4,7 @@
   "name": "ArabianNightsMotion",
   "heroArt": "data/art/heroes/angel-primes/male/auriel.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/auriel/5_Scenes/themes/auriel-scene-arabian-nights.json"
+    "artCard": "auriel-scene-arabian-nights"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

@@ -4,7 +4,7 @@
   "name": "PirateMotion",
   "heroArt": "data/art/heroes/drakn-sisters/drakneta-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/drakneta/5_Scenes/themes/drakneta-scene-pirate.json"
+    "artCard": "drakneta-scene-pirate"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

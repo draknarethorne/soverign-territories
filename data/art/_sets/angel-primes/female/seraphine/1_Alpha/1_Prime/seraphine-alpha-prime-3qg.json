@@ -1,7 +1,7 @@
 {
   "artId": "seraphine-alpha-prime-3qg",
   "notes": "Grounded three-quarter variant of data/art/_sets/angel-primes/female/seraphine/1_Alpha/1_Prime/seraphine-alpha-prime.json.",
-  "poseSource": "data/art/_sets/angel-primes/female/seraphine/1_Alpha/1_Prime/seraphine-alpha-prime.json",
+  "poseSource": "seraphine-alpha-prime",
   "kind": "base-set",
   "stage": "alpha",
   "heroArt": "data/art/heroes/angel-primes/female/seraphine.json",

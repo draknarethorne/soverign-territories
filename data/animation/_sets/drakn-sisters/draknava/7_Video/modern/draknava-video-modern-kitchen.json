@@ -4,7 +4,7 @@
   "name": "CandidMoment",
   "heroArt": "data/art/heroes/drakn-sisters/draknava-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/draknava/5_Scenes/modern/draknava-scene-modern-kitchen.json"
+    "artCard": "draknava-scene-modern-kitchen"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

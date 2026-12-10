@@ -4,7 +4,7 @@
   "name": "ThanksgivingMotion",
   "heroArt": "data/art/heroes/angel-primes/male/baracel.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/baracel/5_Scenes/themes/baracel-scene-thanksgiving.json"
+    "artCard": "baracel-scene-thanksgiving"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

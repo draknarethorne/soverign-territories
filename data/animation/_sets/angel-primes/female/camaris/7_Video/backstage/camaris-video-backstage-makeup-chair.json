@@ -4,7 +4,7 @@
   "name": "CandidMoment",
   "heroArt": "data/art/heroes/angel-primes/female/camaris.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/camaris/5_Scenes/backstage/camaris-scene-backstage-makeup-chair.json"
+    "artCard": "camaris-scene-backstage-makeup-chair"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

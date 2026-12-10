@@ -4,7 +4,7 @@
   "name": "WayfarerMotion",
   "heroArt": "data/art/heroes/drakn-sisters/drakniss-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/drakniss/5_Scenes/realm/drakniss-scene-wayfarer.json"
+    "artCard": "drakniss-scene-wayfarer"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

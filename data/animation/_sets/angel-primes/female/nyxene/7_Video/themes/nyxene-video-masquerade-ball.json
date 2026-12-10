@@ -4,7 +4,7 @@
   "name": "MasqueradeBallMotion",
   "heroArt": "data/art/heroes/angel-primes/female/nyxene.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/nyxene/5_Scenes/themes/nyxene-scene-masquerade-ball.json"
+    "artCard": "nyxene-scene-masquerade-ball"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

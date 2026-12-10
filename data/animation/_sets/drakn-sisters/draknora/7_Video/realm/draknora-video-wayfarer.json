@@ -4,7 +4,7 @@
   "name": "WayfarerMotion",
   "heroArt": "data/art/heroes/drakn-sisters/draknora-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/draknora/5_Scenes/realm/draknora-scene-wayfarer.json"
+    "artCard": "draknora-scene-wayfarer"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

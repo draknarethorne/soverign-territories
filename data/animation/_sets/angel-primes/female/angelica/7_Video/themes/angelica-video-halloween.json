@@ -4,7 +4,7 @@
   "name": "HalloweenMotion",
   "heroArt": "data/art/heroes/angel-primes/female/angelica.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/angelica/5_Scenes/themes/angelica-scene-halloween.json"
+    "artCard": "angelica-scene-halloween"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

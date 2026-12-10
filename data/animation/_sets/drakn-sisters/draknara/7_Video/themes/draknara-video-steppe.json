@@ -4,7 +4,7 @@
   "name": "SteppeMotion",
   "heroArt": "data/art/heroes/drakn-sisters/draknara-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/draknara/5_Scenes/themes/draknara-scene-steppe.json"
+    "artCard": "draknara-scene-steppe"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

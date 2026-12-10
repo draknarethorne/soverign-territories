@@ -4,7 +4,7 @@
   "name": "EclipseMotion",
   "heroArt": "data/art/heroes/drakn-sisters/drakness-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/drakness/5_Scenes/themes/drakness-scene-eclipse.json"
+    "artCard": "drakness-scene-eclipse"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

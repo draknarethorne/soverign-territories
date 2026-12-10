@@ -4,7 +4,7 @@
   "name": "CastingFlourish",
   "heroArt": "data/art/heroes/angel-primes/female/azaline.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/azaline/5_Scenes/glamour/azaline-scene-elegant-casting.json"
+    "artCard": "azaline-scene-elegant-casting"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

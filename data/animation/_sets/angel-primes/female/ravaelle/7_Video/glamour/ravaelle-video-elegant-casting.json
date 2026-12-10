@@ -4,7 +4,7 @@
   "name": "CastingFlourish",
   "heroArt": "data/art/heroes/angel-primes/female/ravaelle.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/ravaelle/5_Scenes/glamour/ravaelle-scene-elegant-casting.json"
+    "artCard": "ravaelle-scene-elegant-casting"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

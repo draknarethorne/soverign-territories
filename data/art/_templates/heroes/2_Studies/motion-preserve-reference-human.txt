@@ -1,5 +1,5 @@
 === {{HERO}} - Motion: {{NAME}} - Edit (img2img) ===
-Incoming image: a selected reference image of {{HERO}}. Apply the selected motion while preserving the incoming identity, outfit and setting. Denoise {{DENOISE}}.
+Incoming image: a selected reference image of {{HERO}}. Apply the selected motion while preserving the incoming identity, outfit and setting. Denoise ~0.4-0.6.
 
 ----------------------------------------------------------------
 prompt:

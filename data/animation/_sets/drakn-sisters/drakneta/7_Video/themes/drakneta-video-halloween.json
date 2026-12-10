@@ -4,7 +4,7 @@
   "name": "HalloweenMotion",
   "heroArt": "data/art/heroes/drakn-sisters/drakneta-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/drakneta/5_Scenes/themes/drakneta-scene-halloween.json"
+    "artCard": "drakneta-scene-halloween"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

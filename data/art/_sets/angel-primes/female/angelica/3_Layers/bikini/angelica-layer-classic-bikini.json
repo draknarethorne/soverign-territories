@@ -8,6 +8,5 @@
     "underlayer": "data/art/wardrobe/swimwear/bikini/triangle-bikini.json"
   },
   "template": "data/art/_templates/heroes/1_Alpha/pose-female-human.txt",
-  "denoise": "~1.0",
   "notes": "Same A-pose as the standard X, but with the plain pearl-white triangle bikini (the default underlayer other heroes use)."
 }

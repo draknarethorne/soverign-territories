@@ -4,7 +4,7 @@
   "name": "CandidLaugh",
   "heroArt": "data/art/heroes/angel-primes/male/metrael.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/metrael/5_Scenes/glamour/metrael-scene-glamour.json"
+    "artCard": "metrael-scene-glamour"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

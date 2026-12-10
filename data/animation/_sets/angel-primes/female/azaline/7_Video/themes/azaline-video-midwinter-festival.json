@@ -4,7 +4,7 @@
   "name": "MidwinterFestivalMotion",
   "heroArt": "data/art/heroes/angel-primes/female/azaline.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/azaline/5_Scenes/themes/azaline-scene-midwinter-festival.json"
+    "artCard": "azaline-scene-midwinter-festival"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

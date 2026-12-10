@@ -4,7 +4,7 @@
   "name": "HauntMotion",
   "heroArt": "data/art/heroes/drakn-sisters/draknara-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/draknara/5_Scenes/realm/draknara-scene-haunt.json"
+    "artCard": "draknara-scene-haunt"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

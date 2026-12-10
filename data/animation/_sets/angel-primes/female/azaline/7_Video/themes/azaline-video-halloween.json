@@ -4,7 +4,7 @@
   "name": "HalloweenMotion",
   "heroArt": "data/art/heroes/angel-primes/female/azaline.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/azaline/5_Scenes/themes/azaline-scene-halloween.json"
+    "artCard": "azaline-scene-halloween"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

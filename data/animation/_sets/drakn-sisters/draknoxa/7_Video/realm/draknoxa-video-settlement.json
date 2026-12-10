@@ -4,7 +4,7 @@
   "name": "SettlementMotion",
   "heroArt": "data/art/heroes/drakn-sisters/draknoxa-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/draknoxa/5_Scenes/realm/draknoxa-scene-settlement.json"
+    "artCard": "draknoxa-scene-settlement"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

@@ -4,7 +4,7 @@
   "name": "BondMoment",
   "heroArt": "data/art/heroes/angel-primes/female/sandalyn.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/sandalyn/5_Scenes/story/sandalyn-scene-bond.json"
+    "artCard": "sandalyn-scene-bond"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

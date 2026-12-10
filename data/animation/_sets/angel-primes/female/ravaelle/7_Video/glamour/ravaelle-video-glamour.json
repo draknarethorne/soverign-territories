@@ -4,7 +4,7 @@
   "name": "KissTossLaugh",
   "heroArt": "data/art/heroes/angel-primes/female/ravaelle.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/ravaelle/5_Scenes/glamour/ravaelle-scene-glamour.json"
+    "artCard": "ravaelle-scene-glamour"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "actions": [

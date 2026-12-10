@@ -4,7 +4,6 @@
   "stage": "pose",
   "heroArt": "data/art/heroes/sovereign-males/male.json",
   "template": "data/art/_templates/heroes/1_Alpha/pose-male-human.txt",
-  "denoise": "~1.0",
   "components": {
     "underlayer": "data/art/wardrobe/swimwear/trunks/swim-jammer.json"
   },

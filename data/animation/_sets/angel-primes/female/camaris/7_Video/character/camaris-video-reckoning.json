@@ -4,7 +4,7 @@
   "name": "ReckoningMotion",
   "heroArt": "data/art/heroes/angel-primes/female/camaris.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/camaris/5_Scenes/character/camaris-scene-reckoning.json"
+    "artCard": "camaris-scene-reckoning"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

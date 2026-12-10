@@ -4,7 +4,7 @@
   "name": "SteppeMotion",
   "heroArt": "data/art/heroes/angel-primes/female/sammara.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/sammara/5_Scenes/themes/sammara-scene-steppe.json"
+    "artCard": "sammara-scene-steppe"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

@@ -1,7 +1,7 @@
 {
   "artId": "judiel-alpha-prime-crouch",
   "notes": "Crouch variant of data/art/_sets/angel-primes/male/judiel/1_Alpha/1_Prime/judiel-alpha-prime.json.",
-  "poseSource": "data/art/_sets/angel-primes/male/judiel/1_Alpha/1_Prime/judiel-alpha-prime.json",
+  "poseSource": "judiel-alpha-prime",
   "kind": "base-set",
   "stage": "alpha",
   "heroArt": "data/art/heroes/angel-primes/male/judiel.json",

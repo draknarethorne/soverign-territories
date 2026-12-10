@@ -4,7 +4,7 @@
   "name": "FrontierMotion",
   "heroArt": "data/art/heroes/angel-primes/female/ravaelle.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/ravaelle/5_Scenes/themes/ravaelle-scene-frontier.json"
+    "artCard": "ravaelle-scene-frontier"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

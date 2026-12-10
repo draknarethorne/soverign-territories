@@ -1,12 +1,11 @@
 {
   "artId": "nyxene-alpha-bare-preserve-3qr",
   "notes": "Relaxed three-quarter variant of data/art/_sets/angel-primes/female/nyxene/1_Alpha/2_Bare/preserve/nyxene-alpha-bare-preserve.json. The selected view requests this pose from the incoming image.",
-  "poseSource": "data/art/_sets/angel-primes/female/nyxene/1_Alpha/2_Bare/preserve/nyxene-alpha-bare-preserve.json",
+  "poseSource": "nyxene-alpha-bare-preserve",
   "kind": "base-set",
   "stage": "alpha",
   "heroArt": "data/art/heroes/angel-primes/female/nyxene.json",
   "template": "data/art/_templates/heroes/1_Alpha/bare-preserve-prime-human.txt",
-  "denoise": "~1.0",
   "components": {
     "wearing": "data/art/wardrobe/swimwear/base/edit/bare-skin-study-prime-match.json",
     "view": "data/art/studio/views/body/relaxed-three-quarter.json",

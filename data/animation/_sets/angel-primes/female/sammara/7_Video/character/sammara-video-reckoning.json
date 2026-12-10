@@ -4,7 +4,7 @@
   "name": "ReckoningMotion",
   "heroArt": "data/art/heroes/angel-primes/female/sammara.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/sammara/5_Scenes/character/sammara-scene-reckoning.json"
+    "artCard": "sammara-scene-reckoning"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

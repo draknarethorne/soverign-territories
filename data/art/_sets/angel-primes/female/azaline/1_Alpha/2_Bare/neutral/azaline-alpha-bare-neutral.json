@@ -4,7 +4,6 @@
   "stage": "alpha",
   "heroArt": "data/art/heroes/angel-primes/female/azaline.json",
   "template": "data/art/_templates/heroes/1_Alpha/experiments/bare-neutral-human.txt",
-  "denoise": "~1.0",
   "notes": "Alpha Bare Neutral: a skin-tone base layer on the standard figure; Alpha 2 Bare Figure follows.",
   "figureProfile": "standard",
   "components": {

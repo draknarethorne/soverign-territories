@@ -15,6 +15,5 @@
     "background": "data/art/backgrounds/fantasy/evening/moonlit-terrace.json"
   },
   "template": "data/art/_templates/heroes/5_Scenes/scene-combat-human.txt",
-  "denoise": "~0.5-0.7",
   "notes": "First-pass minimal signature scene — reuses the tank-group default wardrobe set + the existing moonlit-terrace background."
 }

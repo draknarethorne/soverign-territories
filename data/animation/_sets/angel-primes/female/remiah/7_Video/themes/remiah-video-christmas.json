@@ -4,7 +4,7 @@
   "name": "ChristmasMotion",
   "heroArt": "data/art/heroes/angel-primes/female/remiah.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/remiah/5_Scenes/themes/remiah-scene-christmas.json"
+    "artCard": "remiah-scene-christmas"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

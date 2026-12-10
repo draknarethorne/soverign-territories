@@ -4,7 +4,7 @@
   "name": "DomainMotion",
   "heroArt": "data/art/heroes/drakn-sisters/draknava-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/draknava/5_Scenes/character/draknava-scene-domain.json"
+    "artCard": "draknava-scene-domain"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

@@ -26,6 +26,5 @@
       ]
     }
   },
-  "denoise": "~0.5-0.7",
   "notes": "Thanksgiving event expansion (druid at the harvest feast). Every piece comes from themes/thanksgiving/, so the whole event can be retired as one folder. overrides.palette gives the event its own seasonal colours instead of the hero's element colours."
 }

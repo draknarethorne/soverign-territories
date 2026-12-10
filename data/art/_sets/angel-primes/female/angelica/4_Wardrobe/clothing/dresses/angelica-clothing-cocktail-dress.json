@@ -12,6 +12,5 @@
   },
   "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
   "aesthetic": "polished, elegant evening-out look",
-  "denoise": "~0.5-0.7",
   "notes": "Clothing library test on the test-bed hero."
 }

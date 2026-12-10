@@ -1,0 +1,11 @@
+{
+  "artId": "angelica-alpha-sandals",
+  "kind": "base-set",
+  "stage": "alpha",
+  "heroArt": "data/art/heroes/angel-primes/female/angelica.json",
+  "template": "data/art/_templates/heroes/1_Alpha/footwear-preserve-reference-human.txt",
+  "components": {
+    "footwear": "data/art/wardrobe/footwear/sandals/strappy-flat-sandals.json"
+  },
+  "notes": "Alpha 3 sandals A-pose, fed the Bare image; strappy flat sandals."
+}

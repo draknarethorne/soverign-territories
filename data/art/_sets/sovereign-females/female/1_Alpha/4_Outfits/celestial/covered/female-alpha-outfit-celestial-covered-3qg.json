@@ -1,12 +1,11 @@
 {
   "artId": "female-alpha-outfit-celestial-covered-3qg",
   "notes": "Grounded three-quarter variant of data/art/_sets/sovereign-females/female/1_Alpha/4_Outfits/celestial/covered/female-alpha-outfit-celestial-covered.json.",
-  "poseSource": "data/art/_sets/sovereign-females/female/1_Alpha/4_Outfits/celestial/covered/female-alpha-outfit-celestial-covered.json",
+  "poseSource": "female-alpha-outfit-celestial-covered",
   "kind": "base-set",
   "stage": "alpha",
   "heroArt": "data/art/heroes/sovereign-females/female.json",
   "template": "data/art/_templates/heroes/1_Alpha/alpha-reference-human.txt",
-  "denoise": "~1.0",
   "edit_name": "Studio grounded three-quarter",
   "keyDetails": [
     "hair",

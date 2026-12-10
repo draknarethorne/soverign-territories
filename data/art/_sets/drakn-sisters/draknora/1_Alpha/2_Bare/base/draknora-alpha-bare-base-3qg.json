@@ -1,12 +1,11 @@
 {
   "artId": "draknora-alpha-bare-base-3qg",
   "notes": "Grounded three-quarter variant of data/art/_sets/drakn-sisters/draknora/1_Alpha/2_Bare/base/draknora-alpha-bare-base.json.",
-  "poseSource": "data/art/_sets/drakn-sisters/draknora/1_Alpha/2_Bare/base/draknora-alpha-bare-base.json",
+  "poseSource": "draknora-alpha-bare-base",
   "kind": "base-set",
   "stage": "alpha",
   "heroArt": "data/art/heroes/drakn-sisters/draknora-thorne.json",
   "template": "data/art/_templates/heroes/1_Alpha/experiments/bare-base-human.txt",
-  "denoise": "~1.0",
   "components": {
     "view": "data/art/studio/views/body/three-quarter-studio.json",
     "background": "data/art/backgrounds/studio/light-grey-seamless.json",

@@ -4,7 +4,7 @@
   "name": "WatchFireMotion",
   "heroArt": "data/art/heroes/angel-primes/female/sammara.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/sammara/5_Scenes/character/sammara-scene-watch-fire.json"
+    "artCard": "sammara-scene-watch-fire"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

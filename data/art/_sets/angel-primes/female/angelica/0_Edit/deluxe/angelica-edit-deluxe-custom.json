@@ -4,7 +4,6 @@
   "stage": "edit",
   "heroArt": "data/art/heroes/angel-primes/female/angelica.json",
   "template": "data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt",
-  "denoise": "~1.0",
   "edit_name": "Deluxe Custom",
   "components": {
     "edit_task": "data/art/edits/deluxe/task-seated.json",

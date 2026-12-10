@@ -4,7 +4,7 @@
   "name": "BondMoment",
   "heroArt": "data/art/heroes/drakn-sisters/draknira-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/draknira/5_Scenes/story/draknira-scene-bond.json"
+    "artCard": "draknira-scene-bond"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

@@ -1,12 +1,11 @@
 {
   "artId": "draknoxa-alpha-bare-base-crouch",
   "notes": "Crouch variant of data/art/_sets/drakn-sisters/draknoxa/1_Alpha/2_Bare/base/draknoxa-alpha-bare-base.json.",
-  "poseSource": "data/art/_sets/drakn-sisters/draknoxa/1_Alpha/2_Bare/base/draknoxa-alpha-bare-base.json",
+  "poseSource": "draknoxa-alpha-bare-base",
   "kind": "base-set",
   "stage": "alpha",
   "heroArt": "data/art/heroes/drakn-sisters/draknoxa-thorne.json",
   "template": "data/art/_templates/heroes/1_Alpha/experiments/bare-base-human.txt",
-  "denoise": "~1.0",
   "components": {
     "view": "data/art/studio/views/body/crouched-forward-camera.json",
     "background": "data/art/backgrounds/studio/light-grey-seamless.json",

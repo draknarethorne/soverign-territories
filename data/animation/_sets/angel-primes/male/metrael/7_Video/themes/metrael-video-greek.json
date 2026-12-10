@@ -4,7 +4,7 @@
   "name": "GreekMotion",
   "heroArt": "data/art/heroes/angel-primes/male/metrael.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/metrael/5_Scenes/themes/metrael-scene-greek.json"
+    "artCard": "metrael-scene-greek"
   },
   "look": "data/animation/looks/card-art.json",
   "world": "The setting is alive around {{him}}: light shifts through the air and {{her}} hair and clothing move with every gesture.",

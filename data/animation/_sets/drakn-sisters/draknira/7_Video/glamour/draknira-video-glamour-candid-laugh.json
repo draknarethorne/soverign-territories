@@ -4,7 +4,7 @@
   "name": "CandidLaugh",
   "heroArt": "data/art/heroes/drakn-sisters/draknira-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/draknira/5_Scenes/glamour/draknira-scene-glamour.json"
+    "artCard": "draknira-scene-glamour"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

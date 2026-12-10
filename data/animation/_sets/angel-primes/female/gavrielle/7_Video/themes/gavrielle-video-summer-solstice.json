@@ -4,7 +4,7 @@
   "name": "SummerSolsticeMotion",
   "heroArt": "data/art/heroes/angel-primes/female/gavrielle.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/gavrielle/5_Scenes/themes/gavrielle-scene-summer-solstice.json"
+    "artCard": "gavrielle-scene-summer-solstice"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

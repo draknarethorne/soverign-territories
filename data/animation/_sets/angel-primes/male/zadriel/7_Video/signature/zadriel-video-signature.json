@@ -4,7 +4,7 @@
   "name": "Ascension",
   "heroArt": "data/art/heroes/angel-primes/male/zadriel.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/zadriel/5_Scenes/signature/zadriel-scene-signature.json"
+    "artCard": "zadriel-scene-signature"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/crane-rise.json",

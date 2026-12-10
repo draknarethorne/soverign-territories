@@ -4,7 +4,7 @@
   "name": "EclipseMotion",
   "heroArt": "data/art/heroes/angel-primes/female/angelica.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/angelica/5_Scenes/themes/angelica-scene-eclipse.json"
+    "artCard": "angelica-scene-eclipse"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

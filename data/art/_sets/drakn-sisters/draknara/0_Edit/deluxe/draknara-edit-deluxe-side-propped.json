@@ -4,7 +4,6 @@
   "stage": "edit",
   "heroArt": "data/art/heroes/drakn-sisters/draknara-thorne.json",
   "template": "data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt",
-  "denoise": "~1.0",
   "edit_name": "Deluxe bedroom: side propped",
   "components": {
     "edit_task": "data/art/edits/deluxe/task-side-propped.json",

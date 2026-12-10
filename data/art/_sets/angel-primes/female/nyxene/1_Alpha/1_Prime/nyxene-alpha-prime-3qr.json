@@ -1,7 +1,7 @@
 {
   "artId": "nyxene-alpha-prime-3qr",
   "notes": "Relaxed three-quarter variant of data/art/_sets/angel-primes/female/nyxene/1_Alpha/1_Prime/nyxene-alpha-prime.json.",
-  "poseSource": "data/art/_sets/angel-primes/female/nyxene/1_Alpha/1_Prime/nyxene-alpha-prime.json",
+  "poseSource": "nyxene-alpha-prime",
   "kind": "base-set",
   "stage": "alpha",
   "heroArt": "data/art/heroes/angel-primes/female/nyxene.json",

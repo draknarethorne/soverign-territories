@@ -4,7 +4,7 @@
   "name": "EveningSway",
   "heroArt": "data/art/heroes/angel-primes/female/haniya.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/haniya/5_Scenes/glamour/haniya-scene-enchanted-evening.json"
+    "artCard": "haniya-scene-enchanted-evening"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

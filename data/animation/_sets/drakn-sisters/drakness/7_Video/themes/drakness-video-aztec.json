@@ -4,7 +4,7 @@
   "name": "AztecMotion",
   "heroArt": "data/art/heroes/drakn-sisters/drakness-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/drakness/5_Scenes/themes/drakness-scene-aztec.json"
+    "artCard": "drakness-scene-aztec"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [
