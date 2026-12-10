@@ -1,8 +1,8 @@
 """Shared base sets: recipes under data/art/_base_sets/<base>/ that every hero of a composing set gets at generation.
 
-data/art/_base_sets/sets.json names, per set (a data/art/_sets group), its shared bases and its heroes:
+A set file data/art/_sets/<group>/<group>.json names the set's shared bases and its heroes; it is not a card:
 
-  {"sets": {"<group>": {"bases": ["human"], "heroes": {"[<division>/]<hero-folder>": "data/art/heroes/.../<hero>.json"}}}}
+  {"kind": "set", "bases": ["human"], "heroes": {"[<division>/]<hero-folder>": "data/art/heroes/.../<hero>.json"}}
 
 Each hero also gets the base named by its sex (art.physique.bust -> female, chest -> male), after the listed bases. A base recipe
 data/art/_base_sets/<base>/<dirs...>/<words>.json becomes, in memory, the card a per-hero copy would be:
@@ -17,7 +17,7 @@ import pathlib
 
 BASES = ("data", "art", "_base_sets")
 SETS = ("data", "art", "_sets")
-CONFIG = "sets.json"
+SET_KIND = "set"
 HERO = "{hero}"
 SEXES = {"bust": "female", "chest": "male"}
 
@@ -28,9 +28,28 @@ def _load(path):
     return json.loads(pathlib.Path(path).read_text(encoding="utf-8-sig"))
 
 
+def set_file(root, group):
+    return pathlib.Path(root, *SETS, group, f"{group}.json")
+
+
+def is_set_file(path):
+    """True for data/art/_sets/<group>/<group>.json, the set file that every source scan skips."""
+    parts = pathlib.PurePath(path).parts
+    return (len(parts) >= 4 and parts[-4:-2] == SETS[1:] and parts[-1] == f"{parts[-2]}.json")
+
+
 def config(root):
-    path = pathlib.Path(root, *BASES, CONFIG)
-    return _load(path).get("sets", {}) if path.is_file() else {}
+    """{group: set file} for every set that has one."""
+    out = {}
+    sets = pathlib.Path(root, *SETS)
+    for folder in sorted(sets.iterdir()) if sets.is_dir() else ():
+        path = set_file(root, folder.name)
+        if folder.is_dir() and path.is_file():
+            entry = _load(path)
+            if entry.get("kind") != SET_KIND:
+                raise ValueError(f"{path.relative_to(root).as_posix()} must have \"kind\": \"{SET_KIND}\"")
+            out[folder.name] = entry
+    return out
 
 
 def sex_of(root, hero_art):
@@ -104,7 +123,7 @@ def paths(root):
 
 
 def read(root, path):
-    """The card at a source path: the expanded base recipe when there is no file there, else the file."""
+    """The card at a source path: the expanded base recipe when there is no file there, else the file (resolved when it extends a base recipe)."""
     path = pathlib.Path(path)
     if not path.is_absolute():
         path = pathlib.Path(root, path)
@@ -113,4 +132,48 @@ def read(root, path):
     except ValueError:
         rel = None
     card = cards(root).get(rel) if rel else None
-    return copy.deepcopy(card) if card is not None else _load(path)
+    return copy.deepcopy(card) if card is not None else resolve(root, path, _load(path))
+
+
+def _hero_of(root, path):
+    """(hero folder, identity) for a source path of a set with a set file, else (None, None)."""
+    parts = pathlib.Path(path).resolve().relative_to(pathlib.Path(root).resolve()).parts
+    if parts[:3] != SETS or len(parts) < 6:
+        return None, None
+    heroes = config(root).get(parts[3], {}).get("heroes", {})
+    for hero_dir, hero_art in heroes.items():
+        if tuple(hero_dir.split("/")) == parts[4:4 + len(hero_dir.split("/"))]:
+            return hero_dir.rsplit("/", 1)[-1], hero_art
+    return None, None
+
+
+def resolve(root, path, card):
+    """A set card that names a base recipe in "extends": the recipe expanded for its hero, then the card's own fields.
+    Components merge in the recipe's order (order shapes the prompt): a slot keeps its place when replaced, a new slot follows,
+    and a null slot is removed. artId and heroArt come from expansion unless the card states them."""
+    ref = card.get("extends") if isinstance(card, dict) else None
+    if not ref:
+        return card
+    where = pathlib.PurePosixPath(ref).parts
+    if tuple(where[:3]) != BASES or not pathlib.Path(root, ref).is_file():
+        raise ValueError(f"{path}: extends {ref}, which is not a base recipe under {'/'.join(BASES)}")
+    folder, hero_art = _hero_of(root, path)
+    if folder is None:
+        raise ValueError(f"{path}: extends a base recipe but is not a hero of a set file")
+    out = _substitute(_load(pathlib.Path(root, ref)), folder)
+    out["artId"] = pathlib.Path(path).stem
+    out["heroArt"] = hero_art
+    for key, value in card.items():
+        if key == "extends":
+            continue
+        if key == "components" and isinstance(value, dict):
+            merged = dict(out.get("components", {}))
+            for slot, piece in value.items():
+                if piece is None:
+                    merged.pop(slot, None)
+                else:
+                    merged[slot] = piece
+            out["components"] = merged
+        else:
+            out[key] = value
+    return out

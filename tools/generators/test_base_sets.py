@@ -25,8 +25,8 @@ class BaseSetsTest(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.write("data/art/heroes/test/she.json", {"art": {"physique": {"bust": "x"}}})
         self.write("data/art/heroes/test/he.json", {"art": {"physique": {"chest": "x"}}})
-        self.write("data/art/_base_sets/sets.json", {"sets": {GROUP: {"bases": ["human"], "heroes": {
-            "she": "data/art/heroes/test/she.json", "he": "data/art/heroes/test/he.json"}}}})
+        self.write_set({"kind": "set", "bases": ["human"], "heroes": {
+            "she": "data/art/heroes/test/she.json", "he": "data/art/heroes/test/he.json"}})
         self.write("data/art/_base_sets/human/0_Edit/edit-shared.json", {"from": "human", "pose": "{hero}/pose.png"})
         self.write("data/art/_base_sets/human/0_Edit/edit-sexed.json", {"from": "human"})
         self.write("data/art/_base_sets/female/0_Edit/edit-sexed.json", {"from": "female"})
@@ -36,6 +36,9 @@ class BaseSetsTest(unittest.TestCase):
         path = self.root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(data), encoding="utf-8")
+
+    def write_set(self, data):
+        self.write(f"data/art/_sets/{GROUP}/{GROUP}.json", data)
 
     def card(self, hero, words):
         return f"data/art/_sets/{GROUP}/{hero}/0_Edit/{hero}-{words}.json"
@@ -66,19 +69,49 @@ class BaseSetsTest(unittest.TestCase):
         self.assertEqual(base_sets.read(self.root, self.root / rel)["pose"], "she/pose.png")
 
     def test_missing_base_is_reported(self):
-        self.write("data/art/_base_sets/sets.json", {"sets": {GROUP: {"bases": ["absent"], "heroes": {
-            "she": "data/art/heroes/test/she.json"}}}})
+        self.write_set({"kind": "set", "bases": ["absent"], "heroes": {"she": "data/art/heroes/test/she.json"}})
         with self.assertRaises(ValueError):
             base_sets.cards(self.root)
 
-    def test_no_config_expands_nothing(self):
-        (self.root / "data/art/_base_sets/sets.json").unlink()
+    def test_set_file_needs_set_kind(self):
+        self.write_set({"bases": ["human"], "heroes": {}})
+        with self.assertRaises(ValueError):
+            base_sets.config(self.root)
+
+    def test_no_set_file_expands_nothing(self):
+        (self.root / f"data/art/_sets/{GROUP}/{GROUP}.json").unlink()
         self.assertEqual(base_sets.cards(self.root), {})
 
-    def test_scan_includes_expanded_sources(self):
+    def test_scan_includes_expanded_sources_and_skips_the_set_file(self):
         found = source_naming.scan(self.root, kinds=("art",))
         self.assertIn(self.card("she", "edit-shared"), found)
         self.assertIn(self.card("he", "edit-male-only"), found)
+        self.assertNotIn(f"data/art/_sets/{GROUP}/{GROUP}.json", found)
+
+    def test_only_the_group_named_file_is_a_set_file(self):
+        self.assertTrue(base_sets.is_set_file(f"data/art/_sets/{GROUP}/{GROUP}.json"))
+        self.assertFalse(base_sets.is_set_file(f"data/art/_sets/{GROUP}/she/she.json"))
+        self.assertFalse(base_sets.is_set_file(f"data/art/_sets/{GROUP}/other.json"))
+
+    def test_extends_merges_components_in_base_order(self):
+        self.write("data/art/_base_sets/female/0_Edit/edit-ordered.json",
+                   {"denoise": "~0.9", "components": {"a": "1", "b": "2", "c": "3"}})
+        own = self.card("she", "edit-ordered")
+        self.write(own, {"extends": "data/art/_base_sets/female/0_Edit/edit-ordered.json", "denoise": "~0.8",
+                         "components": {"c": None, "a": "changed", "d": "new"}})
+        base_sets.clear()
+        card = base_sets.read(self.root, own)
+        self.assertEqual(list(card["components"].items()), [("a", "changed"), ("b", "2"), ("d", "new")])
+        self.assertEqual(card["denoise"], "~0.8")
+        self.assertEqual((card["artId"], card["heroArt"]), ("she-edit-ordered", "data/art/heroes/test/she.json"))
+        self.assertNotIn("extends", card)
+
+    def test_extends_must_name_a_base_recipe(self):
+        own = self.card("she", "edit-bad")
+        self.write("data/art/policies/not-a-base.json", {"components": {}})
+        self.write(own, {"extends": "data/art/policies/not-a-base.json"})
+        with self.assertRaises(ValueError):
+            base_sets.read(self.root, own)
 
     def test_validator_glob_match(self):
         path = self.card("she", "edit-shared")

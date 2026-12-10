@@ -1,9 +1,10 @@
 # 2026-12-03: source-driven art and animation pipeline
 
-**Status:** active (sole plan for workflow, template, prompt generation,
-deployment and on-demand rendering work)
-
-**Queue focus:** WFP7
+**Status:** holding (was the workflow stream's active plan until the
+December 10 transfer to the
+[art base sets plan](2026-12-10-art-base-sets.md), which took WFP7 as BS0.
+WFP0-WFP6 are closed. WFI1 and WFC1-WFC3 stay here with their own gates;
+resume or transfer them at a workflow-stream gate.)
 
 **Stream:** the workflow stream. Library, likeness, Gallery and intake work
 belong to the library stream's own active plan. This plan replaced the
@@ -838,11 +839,9 @@ Open options, measured cost first; none is scheduled:
       (1.05 GiB) and kept 9 runs per workspace (2 for Sovereign Territories).
       A re-preview found 0 to delete, and Drakness `status --check` was
       clean afterwards.
-- [ ] **P1 either** WFP7 After separately authorized migration/publication,
-  verify actual physical paths, graph inputs, image prefixes, backups and
-  idempotent rerun in each selected workspace. The user then inspects and
-  tests the organized workspaces. Record actual acceptance and unresolved
-  exceptions; tests or previews alone are not human acceptance.
+- WFP7 Workspace acceptance: **transferred December 10** unchanged to BS0
+  in the active [art base sets plan](2026-12-10-art-base-sets.md). Transfer
+  is not completion; the acceptance remains open there.
 - WFP8 On-demand rendering: **transferred December 7** unchanged, with its
   consolidated reference-rendering requirements, to EX1 in the holding
   [ComfyUI execution plan](2026-12-07-comfyui-execution.md). Execution is

@@ -6,11 +6,17 @@
 
 ## Open work, by priority
 
+### Your queue: needs your hands or a decision (1)
+
+**P1 (blocks other work, or cheap and valuable)**
+
+- [ ] BS1a Review the Sovereign Test output, including Sarazin's replace and extends tests, and confirm the mechanism before any existing set migrates. ([art base sets](plans/2026-12-10-art-base-sets.md))
+
 ### Either of us (1)
 
 **P1 (blocks other work, or cheap and valuable)**
 
-- [ ] WFP7 After separately authorized migration/publication, verify actual physical paths, graph inputs, image prefixes, backups and idempotent rerun in each selected workspace. The user then inspects and tests the organized ... ([source driven art pipeline](plans/2026-12-03-source-driven-art-pipeline.md))
+- [ ] BS0 Workspace acceptance, transferred unchanged from WFP7 on December 10: verify actual physical paths, graph inputs, image prefixes, backups and idempotent rerun in each selected workspace; the user then inspects and tests ... ([art base sets](plans/2026-12-10-art-base-sets.md))
 
 ### For the assistant, when you say go (5)
 
@@ -50,8 +56,9 @@ Open tasks remain in their owning plans; holding is not completion. Use [Now / n
 | [2026-11-05-priority-reset.md](plans/2026-11-05-priority-reset.md) | active | 31 |
 | [2026-11-09-likeness-process-reassessment.md](plans/2026-11-09-likeness-process-reassessment.md) | holding | 6 |
 | [2026-11-22-identity-universe-sandbox.md](plans/2026-11-22-identity-universe-sandbox.md) | holding | 4 |
-| [2026-12-03-source-driven-art-pipeline.md](plans/2026-12-03-source-driven-art-pipeline.md) | active | 4 |
+| [2026-12-03-source-driven-art-pipeline.md](plans/2026-12-03-source-driven-art-pipeline.md) | holding | 4 |
 | [2026-12-07-comfyui-execution.md](plans/2026-12-07-comfyui-execution.md) | holding | 1 |
+| [2026-12-10-art-base-sets.md](plans/2026-12-10-art-base-sets.md) | active | 10 |
 
 </details>
 

@@ -1,10 +1,20 @@
 # Project Status
 
-**Updated:** 2026-12-09 · This is the one working document: where the project is, what has
+**Updated:** 2026-12-10 · This is the one working document: where the project is, what has
 been decided, what is open, and what is next. Rules live in the canonical docs listed in
 [README.md](README.md); this file only tracks state and decisions.
 
 ## Current checkpoint
+
+**Dec 10 workflow stream moved to base sets:** at the user's request the
+[art base sets plan](plans/2026-12-10-art-base-sets.md) is now the
+workflow stream's active plan, Queue focus BS0 (workspace acceptance,
+carried unchanged from WFP7) and BS1a (review the Sovereign Test
+prototype). The
+[source-driven art pipeline plan](plans/2026-12-03-source-driven-art-pipeline.md)
+is holding with WFP0-WFP6 closed; WFI1 and WFC1-WFC3 stay there. Sovereign
+Test is now defined by `data/art/_sets/sovereign-test/sovereign-test.json`,
+and Sarazin carries one replace and one extends test card.
 
 **Dec 9 WFP6 closed:** all five active workspaces are aligned with 0
 stale, 0 missing and 0 install-only workflows, and no generated repo

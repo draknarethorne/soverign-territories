@@ -10,7 +10,7 @@ Where to look: **what needs you, by priority, is [../todo.md](../todo.md)** (gen
    or every domain's old checklist. Two streams are active: the library
    stream's [execution spine](2026-11-05-priority-reset.md#execution-spine)
    and the workflow stream's
-   [source-driven art pipeline plan](2026-12-03-source-driven-art-pipeline.md).
+   [art base sets plan](2026-12-10-art-base-sets.md).
 2. Work one milestone or phase to an explicit finish line. Each active plan
    declares its own **Queue focus**; later tasks are not current work.
 3. Keep technical rules and detailed contracts in their established homes.
@@ -43,14 +43,14 @@ Where to look: **what needs you, by priority, is [../todo.md](../todo.md)** (gen
 | --- | --- | --- |
 | Now | [M1 / current Queue focus](2026-11-05-priority-reset.md#execution-spine) | Harbor leads likeness, Gallery, studio, intake and processing through existing owners; Beacon assists those only when directly requested. Human acceptance and recovery gates remain open. Preserve run15, run13 and frozen Source. |
 | Next | [M2-M6](2026-11-05-priority-reset.md#execution-spine) | Trusted cast -> selections -> source fidelity -> generic female pilot -> character art/video; advance only at entry gates |
-| Workflow stream | [Source-driven art pipeline plan](2026-12-03-source-driven-art-pipeline.md), Queue focus WFP4 | Beacon leads. WFP0-WFP3 are closed; WFP5 custom-mirror and command-simplification implementation is closed at fixture/CLI validation. WFP4 owns remaining source/scaffolder fixtures; WFP6 migration review and WFP7 installed/human acceptance remain open. Earlier plans retain their transfer ledger. Spelling/new-PC track stays with the spine. |
+| Workflow stream | [Art base sets plan](2026-12-10-art-base-sets.md), Queue focus BS0, BS1a | Beacon leads. Took over on December 10 from the now-holding [source-driven art pipeline plan](2026-12-03-source-driven-art-pipeline.md) (WFP0-WFP6 closed); its WFP7 workspace acceptance moved unchanged to BS0, and WFI1/WFC1-WFC3 stay there with their gates. Earlier plans retain their transfer ledger. Spelling/new-PC track stays with the spine. |
 | Holding | Remaining open domain tasks in the [inventory](#plans) | Deferred, not completed; select/transfer only needed tasks at a milestone gate |
 
-The spine is the active plan for the library stream and the source-driven
-art pipeline plan for the workflow stream. Domain plans use `holding` and
+The spine is the active plan for the library stream and the art base sets
+plan for the workflow stream. Domain plans use `holding` and
 explicit resume gates; a contract may be consulted without reactivating its
-backlog. There are 22 current plan files: two active, nineteen holding and
-one supporting. The historical CLI proposal, tidy/classification plan and
+backlog. There are 23 current plan files: two active, twenty holding and one
+supporting. The historical CLI proposal, tidy/classification plan and
 two superseded likeness execution records were archived; their remaining
 decisions and obligations keep their explicit owners. Do not add another
 active plan simply because a task touches another system.
@@ -418,7 +418,7 @@ Root migration/`_Intake` S17-S19 remains proposed, not installed behavior.
 | Kind of document | Where | Rule |
 | --- | --- | --- |
 | Raw feedback and draft thinking | `feedback/<topic>.md` (git-ignored), or directly in chat | Brain-dumps, review notes and drafts, free-form. Preserve each file until its complete text is captured word for word in the owning plan and coverage is verified. Never bulk-clear this directory |
-| Active stream plans | [Priority reset](2026-11-05-priority-reset.md#execution-spine) (library); [source-driven art pipeline](2026-12-03-source-driven-art-pipeline.md) (workflow) | Current ordered milestone or phase tasks, transfers, gates and closeouts; one active plan per stream, each with its own Queue focus |
+| Active stream plans | [Priority reset](2026-11-05-priority-reset.md#execution-spine) (library); [art base sets](2026-12-10-art-base-sets.md) (workflow) | Current ordered milestone or phase tasks, transfers, gates and closeouts; one active plan per stream, each with its own Queue focus |
 | Domain reference/backlog | `docs/plans/YYYY-MM-DD-<slug>.md` (this folder, tracked) | Contracts, detailed evidence/source coverage and deferred tasks; select/transfer work before execution, preserve raw words at the end |
 | A finished plan | `docs/plans/_archive/` | `Status: done` or `dropped`, with a `Result` section; it stays as history and is ignored when reading |
 | Current state | [../STATUS.md](../STATUS.md) | Decisions and open questions only. It does not list the plans: this README does |
@@ -714,7 +714,8 @@ filing does not complete the underlying design and implementation.
 | Plan | Status | What it is |
 | --- | --- | --- |
 | [2026-11-05-priority-reset.md](2026-11-05-priority-reset.md) | active | Library stream execution spine: M1 LEAN finish line, M2 trusted cast, M3 selections, M4 fidelity, M5 generic workspace, M6 art/video, M7 deliberate backlog selection; explicit source transfers and bounded companion setup |
-| [2026-12-03-source-driven-art-pipeline.md](2026-12-03-source-driven-art-pipeline.md) | active | Workflow stream plan: source-driven prompt/workflow generation and deployment for art and animation (WFP0-WFP7), on-demand rendering (WFP8) and hero inputs (WFI1); transfer ledger for the Dec 3 consolidation |
+| [2026-12-03-source-driven-art-pipeline.md](2026-12-03-source-driven-art-pipeline.md) | holding | Former workflow stream plan (WFP0-WFP6 closed): source-driven prompt/workflow generation and deployment for art and animation; WFP7 moved to BS0 on Dec 10; keeps hero inputs (WFI1), Edit tuning, editor and outfit backlog (WFC1-WFC3) and the Dec 3 transfer ledger |
+| [2026-12-10-art-base-sets.md](2026-12-10-art-base-sets.md) | active | Workflow stream plan: workspace acceptance carried from WFP7 (BS0), shared `_base_sets` composed by `_sets/<group>/<group>.json`, prototype in Sovereign Test, bindings, refresh-speed prerequisites and set-by-set migration (BS1-BS5) |
 | [2026-12-07-comfyui-execution.md](2026-12-07-comfyui-execution.md) | holding | Analysis-only lessons from the retired execution code and principles for a separate execution layer; EX1 (was WFP8) waits for source-driven WFP7 and the user's execution contract |
 | [2026-12-02-likeness-delivery.md](2026-12-02-likeness-delivery.md) | supporting | Likeness milestones L1-L5 within spine M1 (rewritten Dec 8): concern and task map, parking list and step-back log; uses existing spine owners and canonical rules, with no second likeness queue |
 | [2026-11-09-likeness-process-reassessment.md](2026-11-09-likeness-process-reassessment.md) | holding | Historical Q&A, evidence and secondary-cue obligations; [phase sheets](likeness_process/README.md) are not current delivery order. RA2d owns current rule evidence; independently gated experiments remain open |

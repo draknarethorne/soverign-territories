@@ -53,7 +53,10 @@ def load(path):
         text = p.read_text(encoding="utf-8-sig")
         if key:
             _TEXT[key] = text
-    return json.loads(text)
+    data = json.loads(text)
+    if isinstance(data, dict) and data.get("extends") and p.is_absolute() and p.is_relative_to(ROOT / "data/art/_sets"):
+        return base_sets.resolve(ROOT, p, data)
+    return data
 
 
 def rel(path):
@@ -61,9 +64,10 @@ def rel(path):
 
 
 def rglob(pattern):
-    """Files matching a glob below ROOT; a data/art/_sets pattern also matches the cards base sets expand."""
+    """Files matching a glob below ROOT; a data/art/_sets pattern also matches the cards base sets expand, and never a set file."""
     found = set(ROOT.glob(pattern))
     if pattern.startswith("data/art/_sets/"):
+        found = {p for p in found if not base_sets.is_set_file(p)}
         found.update(p for p in base_sets.paths(ROOT) if glob_match(rel(p), pattern))
     return sorted(found)
 
@@ -740,14 +744,15 @@ def check_scene_recipes(report):
 
 
 def check_base_sets(report):
-    """data/art/_base_sets: sets.json names real bases and hero identities, and a base recipe leaves artId and heroArt to expansion."""
-    where = "data/art/_base_sets/sets.json"
+    """Set files (data/art/_sets/<group>/<group>.json) name real bases and hero identities, and a base recipe leaves artId and heroArt to expansion."""
+    where = "data/art/_sets"
     try:
         sets = base_sets.config(ROOT)
     except (OSError, ValueError) as error:
         report.error(where, str(error))
         return
     for group, entry in sets.items():
+        where = rel(base_sets.set_file(ROOT, group))
         divisions = art_layout.divisions(group)
         for hero_dir, hero_art in entry.get("heroes", {}).items():
             if not (ROOT / hero_art).is_file():

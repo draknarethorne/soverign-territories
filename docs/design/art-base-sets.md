@@ -162,11 +162,13 @@ The user chose a two-step prototype: a read-only parity check, then a new
 **Mechanism** (`tools/generators/base_sets.py`, implemented and
 fixture-tested in `tools/generators/test_base_sets.py`):
 
-- `data/art/_base_sets/sets.json` composes sets:
-  `{"sets": {"<group>": {"bases": ["human"], "heroes":
-  {"[<division>/]<hero-folder>": "<hero identity path>"}}}}`. The map is
+- A set file `data/art/_sets/<group>/<group>.json` composes its set:
+  `{"kind": "set", "bases": ["human"], "heroes":
+  {"[<division>/]<hero-folder>": "<hero identity path>"}}`. The map is
   explicit because folder and identity names can differ (Drakness uses
-  `drakness-thorne.json`).
+  `drakness-thorne.json`). Only the file named after its group folder, with
+  `"kind": "set"`, is a set file; source scans, prompt generation and the
+  validator skip it as a card. A set without a set file expands nothing.
 - Each hero also gets the base for its sex (identity `physique.bust` means
   `female`, `chest` means `male`), after the listed bases. A later base wins
   at the same path, and a real hero file at the target path wins over every
@@ -181,7 +183,20 @@ fixture-tested in `tools/generators/test_base_sets.py`):
   - `comfy_workflows.is_text_item`.
   - The validator's `rglob`, `load` and `check_base_sets`.
   - `refresh`, which now accepts a set before its first prompt: groups come
-    from sources or `sets.json`, and heroes from the source scan.
+    from sources or set files, and heroes from the source scan.
+- A hero file may **replace** a base recipe by existing at its target
+  path as a full card, or **extend** it with
+  `"extends": "data/art/_base_sets/<base>/<dirs>/<words>.json"` plus only
+  the fields that change. Extension expands the recipe for the hero, then
+  applies the card's fields. `components` merge in the recipe's order,
+  because order shapes the prompt: a replaced slot keeps its place, a new
+  slot follows and a `null` slot is removed. `extends` must name a base
+  recipe, and the card must belong to a hero listed in a set file.
+  Sarazin carries one test of each in `0_Edit/background/` (Basic replaces;
+  Custom extends with denoise `~0.85`, `preserve-face-shape` likeness and
+  no hair policy). Regeneration changed only those two prompts and the one
+  Custom workflow whose denoise changed; the validator, check and prompt
+  and workflow tests pass.
 
   Scaffolds, audits and `check_kits` still see only physical files.
 
@@ -251,6 +266,21 @@ uses the new `edit-custom-background-wearing-basic.json` policy (extends
 per-hero copy. Drakness keeps her own identical copy until Drakn Sisters
 migrate; the user chose to delete it then.
 
+## Bindings today and selected direction (December 10)
+
+| Binding | Today | Selected direction |
+|---|---|---|
+| Set to workspace | `workflows/workspaces.json` `homes` (`groups`, `workspace`, optional `heroes`; Drakness is a hero-limited second home of Drakn Sisters) | Stays in `homes` |
+| Hero membership | Implicit: the folders under `_sets/<group>/` | The set file's `heroes` map |
+| Hero to identity | `heroArt` repeated in about 10,900 cards; identity names vary (`drakness-thorne.json`, `female/angelica.json`, `female.json`) | Derived from the set file; cards stop carrying it as sets migrate |
+| Divisions | `data/art/_settings/groups.json` (Angel Primes only) | Move into the set file as each set migrates |
+| Hero to group (workflows) | `comfy_workflows.hero_homes()` scans generated `prompts/` folders | Read set files (plan task) |
+| Kits | `_kits/<slug>.json` and `_kits/angel-primes/<slug>.json` repeat hero, group, slug, class and element; used only by scaffolds and `check_kits` | Rethink their purpose first, then fold what remains into set files (plan placeholder) |
+
+Scaffolds that scan `_sets/<group>` (for example `scaffold_angel_library.py`
+and `scaffold_alpha_poses.py`) do not skip set files yet; handle them before
+a set with scaffolds migrates.
+
 ## Open design questions
 
 - **Retiring per-hero copies.** Proposal, not yet approved for this design:
@@ -258,9 +288,8 @@ migrate; the user chose to delete it then.
   losing their git history. During the source-naming reset the user accepted
   losing history; confirm that this also covers base-set migration, and
   decide when and how the copies are removed.
-- **Set composition file.** Prototype answer: `data/art/_base_sets/sets.json`
-  with an explicit hero map (above). A file inside `_sets` would be scanned
-  as a card. Confirm before migration.
+- **Set composition file.** Selected December 10: `_sets/<group>/<group>.json`
+  (above), so set-specific recipes sit beside the set's definition.
 - **Expansion identity.** Prototype answer: above; it agrees with
   `source_naming` and nested outfit folders.
 - **Exclusion.** How does a set or hero decline a base recipe? Options are
@@ -305,4 +334,5 @@ migrate; the user chose to delete it then.
    (above), with a `sovereign-test` set instead of in-memory only.
 5. Return to design review with the results, then draft the plan. The plan's
    later gates decide migration order, file deletion, scaffold retirement and
-   the `_kits` redesign.
+   the `_kits` redesign. Drafted December 10 as the proposed
+   [base sets plan](../plans/2026-12-10-art-base-sets.md).

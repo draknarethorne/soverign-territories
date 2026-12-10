@@ -42,9 +42,9 @@ def load_json(path):
 
 
 def load_card(card_path):
-    """A source card: its file, or the base-set recipe expanded at that path when the hero has no file of its own."""
+    """A source card: its file (resolved when it extends a base recipe), or the base-set recipe expanded at that path when the hero has no file of its own."""
     path = ROOT / card_path
-    return load_json(path) if path.exists() else base_sets.read(ROOT, path)
+    return base_sets.resolve(ROOT, path, load_json(path)) if path.exists() else base_sets.read(ROOT, path)
 
 
 _SLOT = re.compile(r"\[\[([A-Za-z0-9_]+)\]\]")
@@ -1152,7 +1152,7 @@ def iter_card_paths(group="*", slug="*", stage="*", family=None):
     """Every card under data/art/_sets/<group>/<slug>/ (the folders below the slug are the pipeline phase and family), narrowed by the
     card's own stage (as written in the card or as its prompt folder, e.g. pose or poses) and by a family folder of its source path."""
     base = ROOT / "data/art/_sets"
-    paths = set(base.glob(f"{group}/**/*.json"))
+    paths = {p for p in base.glob(f"{group}/**/*.json") if not base_sets.is_set_file(p)}
     paths.update(p for p in base_sets.paths(ROOT) if fnmatch.fnmatchcase(p.relative_to(base).parts[0], group))
     paths = sorted(paths)
     if slug != "*":  # the slug folder follows the group, or the group's division folder; a division named like the slug (female, male) is not a hero

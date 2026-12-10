@@ -1,13 +1,13 @@
 === Sarazin - 0_Edit - Background Custom ===
 Incoming image: the user-selected source photo or selected generated image.
-Denoise ~0.9.
+Denoise ~0.85.
 
 ----------------------------------------------------------------
 prompt:
 
 Pose: Keep the same overall body posture and camera angle, with hands positioned naturally for the selected result.
 
-Likeness: Maintain strict fidelity to the reference person's facial features and bone structure; preserve expression and eye color.
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
 Background: a plain neutral light-grey seamless studio backdrop, with a soft, darker grey vignette toward the edges
 Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
@@ -23,16 +23,13 @@ Wearing: nothing but bare skin from head to toe, with natural, realistic, detail
 Critical details - these must be clearly visible:
 Bust: enlarged voluptuous breasts, heavy natural volume, hard nipples, aroused, deep cleavage, soft curve, prominent silhouette, full and heavy profile, detailed anatomy.
 
-Hair: Keep the incoming hairstyle, hair length, texture and color.
-
 ----------------------------------------------------------------
 negative prompt:
 
 changed pose, changed camera angle,
 colored studio backdrop, busy background,
 new or substituted props, cropped body, cropped feet, blurred,
-changed identity, changed eye color,
+changed identity, altered facial features,
 bikini, black bikini, swimsuit, bra, panties, thong, straps, strings, ties, waistband, lingerie, lace, fabric, chains, jewelry, shoes, pasties, stickers, body paint, painted body, white spots, polka dots, dark clothing, headshot, close-up, censored, mosaic,
-changed hair,
 extra people, extra limbs, extra digits, deformed hands, text, watermark,
 logo.

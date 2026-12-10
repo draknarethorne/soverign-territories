@@ -118,7 +118,7 @@ def scan(root, kinds=("art", "animation")):
     found, prompts, stems = {}, {}, {}
     for kind in kinds:
         base = pathlib.Path(root, *SETS[kind])
-        found_paths = set(base.rglob("*.json"))
+        found_paths = {p for p in base.rglob("*.json") if not base_sets.is_set_file(p)}
         if kind == "art":
             found_paths.update(base_sets.paths(root))
         for path in sorted(found_paths):
