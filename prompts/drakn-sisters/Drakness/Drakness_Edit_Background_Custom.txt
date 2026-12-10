@@ -5,6 +5,8 @@ Denoise ~0.9.
 ----------------------------------------------------------------
 prompt:
 
+Keep the original face, expression and makeup.
+
 Pose: Keep the same overall body posture and camera angle, with hands positioned naturally for the selected result.
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure; preserve expression and eye color.
