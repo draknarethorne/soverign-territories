@@ -8,7 +8,7 @@
 - **Delivery at creation:** local handoff; the next session had not yet acknowledged it.
   It does not change task ownership or grant new execution authority.
 - **Dec 3 update:** the workflow plan named below is archived; open workflow
-  work is owned by the [source-driven art pipeline plan](../../plans/2026-12-03-source-driven-art-pipeline.md).
+  work is owned by the [source-driven art pipeline plan](../../plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md).
 
 ## Recipient continuation - Nov 23
 

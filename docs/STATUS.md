@@ -10,11 +10,18 @@ been decided, what is open, and what is next. Rules live in the canonical docs l
 [art base sets plan](plans/2026-12-10-art-base-sets.md) is now the
 workflow stream's active plan, Queue focus BS0 (workspace acceptance,
 carried unchanged from WFP7) and BS1a (review the Sovereign Test
-prototype). The
-[source-driven art pipeline plan](plans/2026-12-03-source-driven-art-pipeline.md)
-is holding with WFP0-WFP6 closed; WFI1 and WFC1-WFC3 stay there. Sovereign
-Test is now defined by `data/art/_sets/sovereign-test/sovereign-test.json`,
-and Sarazin carries one replace and one extends test card.
+prototype). Sovereign Test is now defined by
+`data/art/_sets/sovereign-test/sovereign-test.json`, and Sarazin carries one
+replace and one extends test card. The user then closed the
+[source-driven art pipeline plan](plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md)
+and it is archived (WFP0-WFP6 closed): WFI1 and WFC1 moved to BS0b and BS2d,
+and WFC2 plus the remaining follow-ups (token resolution at Alpha, silk-crouch
+duplicates, Drakness denoise, render review, generated workflows in git,
+watcher, codex sync) to the holding
+[art open topics](plans/2026-12-10-art-open-topics.md); WFC3 is superseded
+by base-set catalogs. Losing git history for per-hero copies deleted during
+migration is approved. The next Beacon session starts from the
+[base sets handoff](handoffs/2026-12-10-base-sets/README.md).
 
 **Dec 9 WFP6 closed:** all five active workspaces are aligned with 0
 stale, 0 missing and 0 install-only workflows, and no generated repo
@@ -22,7 +29,7 @@ workflow lacks a source. The new `bin\prune-backups.cmd` (preview first)
 removed 201 workspace backup runs older than 7 days, freeing 1.05 GiB.
 Queue focus is now WFP7: the user inspects the organized workspaces. See
 the WFP6 closeout in the
-[pipeline plan](plans/2026-12-03-source-driven-art-pipeline.md).
+[pipeline plan](plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md).
 
 **Dec 9 refresh fix:** `bin\refresh.cmd` now deploys per hero to a home
 that holds only some heroes of a group (Drakness), instead of failing with
@@ -40,14 +47,14 @@ graph, and refresh phase timings. gen_prompt's unused positional card form
 was removed. Workflow tests 131/131, CLI surface tests 21/21 and
 `bin\check.cmd` pass. Queue focus is now WFP6, the workspace migration
 review, which needs approval; WFP7 acceptance follows. See the WFP4 task in
-the [pipeline plan](plans/2026-12-03-source-driven-art-pipeline.md).
+the [pipeline plan](plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md).
 
 **Dec 9 1_Alpha library outfit catalog:** Female, Drakness and Angelica
 gained 437 outfit studies covering every unused female library piece, with
 default footwear by family, plus boots, flats and sandals footwear studies.
 That is 1,738 cards with pose variants and 3,496 workflows, now deployed and
 aligned; nothing was rendered. See the
-[catalog record](plans/2026-12-03-source-driven-art-pipeline.md#1_alpha-library-outfit-catalog-december-9).
+[catalog record](plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md#1_alpha-library-outfit-catalog-december-9).
 
 **Dec 9 1_Alpha pose-group folders:** each 1_Alpha folder now holds one
 pose group (a source and its `-a`/`-3qr`/`-3qg`/`-crouch` variants), with
@@ -55,7 +62,7 @@ the primary group allowed at the phase root. 302 Female, Drakness and
 Angelica sources moved. Names are unchanged, and 814 installed copies moved
 to the new folders; all workspaces are aligned. A validator guard enforces
 the rule. See the
-[regroup record](plans/2026-12-03-source-driven-art-pipeline.md#1_alpha-pose-group-folders-december-9).
+[regroup record](plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md#1_alpha-pose-group-folders-december-9).
 
 **Dec 9 template-driven denoise:** a template's `Denoise ~lo-hi.` line sets
 the stage default and a card's optional `denoise` overrides it. A missing
@@ -68,7 +75,7 @@ were repaired; a rerun reports everything aligned. A second regression,
 the brand Harmonize edit dropping to 0.9, was fixed with `Denoise ~1.0.`
 in the brand templates. Nothing was rendered or
 committed. See the
-[denoise record](plans/2026-12-03-source-driven-art-pipeline.md#template-driven-denoise-december-9).
+[denoise record](plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md#template-driven-denoise-december-9).
 
 **Dec 9 WFP4 outfit proof:** Drakness and Angelica each gained 29 Alpha
 outfit sources with scaffolded poses (242 files across the two heroes), in
@@ -82,8 +89,8 @@ the rerun reported no changes). Nothing was rendered. FireRed was simplified
 per aspect: Alpha, scenes, `envFirst` and Final are kept, `fxScenes` is
 dropped, and card/brand (190 graphs plus 16 installed, backed up) and
 `ST0_FireRed_Text` are retired. See the
-[outfit proof](plans/2026-12-03-source-driven-art-pipeline.md#wfp4-outfit-proof-without-mapping-december-9)
-and the [FireRed simplification](plans/2026-12-03-source-driven-art-pipeline.md#firered-simplification-december-9).
+[outfit proof](plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md#wfp4-outfit-proof-without-mapping-december-9)
+and the [FireRed simplification](plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md#firered-simplification-december-9).
 
 **Dec 9 WFP3 contract closeout:** the validator and generators now use
 source stems for pose provenance and animation art links. Qwen text-to-image
@@ -92,7 +99,7 @@ inputs and stage template choices are preserved. The workflow suite passed,
 and read-only previews found no changes to the tested prompts and graphs.
 No deployment, render or publication was performed. Queue focus is WFP4
 (add/move/rename and scaffolder fixtures); WFP6 migration review and WFP7
-installed/human acceptance remain open. See the [WFP3 closeout](plans/2026-12-03-source-driven-art-pipeline.md#wfp3-source-contract-closeout-december-9).
+installed/human acceptance remain open. See the [WFP3 closeout](plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md#wfp3-source-contract-closeout-december-9).
 
 **Dec 9 WFP5 Slice 6 implementation:** the old refresh/video-prompt/workspace
 forwarders are consolidated into one coordinated `refresh`, one combined
@@ -107,7 +114,7 @@ with no files or Git-status changes. No prompt or workflow generation, real
 workspace deployment, render or human acceptance was performed. WFP5
 implementation is closed at fixture/CLI validation; WFP7
 installed and human acceptance remains open. See the [Slice 6
-closeout](plans/2026-12-03-source-driven-art-pipeline.md#slice-6-implementation-closeout-december-9).
+closeout](plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md#slice-6-implementation-closeout-december-9).
 
 **Dec 8 WFP2 closure and custom workflows (Slice 5):** the source/reference,
 path, collision, consumer and workspace inventory is complete. Custom pull
@@ -126,7 +133,7 @@ Queue focus is WFP5's remaining status/prompts/single-refresh slice; contract
 closeout and human acceptance remain, not watchers or art-template tuning.
 Its first increment is done: the refresh/animate launchers' `--dry-run` no
 longer writes prompts (verified no-op previews; 188 generator tests).
-See the [verified closeout](plans/2026-12-03-source-driven-art-pipeline.md#slice-5-verified-closeout).
+See the [verified closeout](plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md#slice-5-verified-closeout).
 
 The dated entries below preserve their original snapshots; the latest
 closeout above supersedes their WFP2-open and earlier command/store wording.
@@ -145,7 +152,7 @@ The cleanup preview's video-prompt false positives are fixed and covered by
 a regression test. The focused workflow validator and repository checks
 passed. No images were rendered; reload ComfyUI to use the updated workflows.
 WFP2 remains open for its broader read-only inventory. See the
-[workflow plan](plans/2026-12-03-source-driven-art-pipeline.md#december-8-source-name-reset).
+[workflow plan](plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md#december-8-source-name-reset).
 
 **Dec 8 workflow input defaults (Slice 4d):** first-shot workflows keep the
 original photo; downstream image workflows use one source-derived Alpha 2 Bare
@@ -155,7 +162,7 @@ passed (128 tests); the broader workflow selector remains blocked by
 in-progress Female footwear source edits that were preserved. No prompt or
 workflow regeneration, workspace deployment, images or renders were made.
 The `inputs` lifecycle remains within the existing G4 disposition; this slice
-did not expand that side system. See the [Slice 4d closeout](plans/2026-12-03-source-driven-art-pipeline.md#slice-4d-closeout).
+did not expand that side system. See the [Slice 4d closeout](plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md#slice-4d-closeout).
 
 **Dec 7 workflow acceptance and workspace reconciliation:** WFP1 remains closed
 by the user's design approval, and WFP0 source-move/placement/prefix behavior
@@ -178,7 +185,7 @@ removals (WFP2.L2) need implementation approval. ComfyUI execution
 automation is deferred to a future separate plan that starts clean.
 No renders or WFP3 implementation were authorized. The user's clean-slate
 naming/storage direction remains unchanged. Evidence and remaining gates live
-in the [workflow plan](plans/2026-12-03-source-driven-art-pipeline.md#december-6-wfp1-closeout-and-wfp2-inventory).
+in the [workflow plan](plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md#december-6-wfp1-closeout-and-wfp2-inventory).
 
 **Dec 4 likeness direction:** The
 [likeness future state](design/likeness-processing-future-state.md) is the
@@ -209,7 +216,7 @@ workspace. The Sovereign Females custom video example was preserved, along
 with top-level, `zz_` and Angelica `Alpha_2_Bare` work. No renders or human
 visual acceptance were performed. Detailed run receipts and remaining
 install-only items are in the
-[source-driven art pipeline plan](plans/2026-12-03-source-driven-art-pipeline.md).
+[source-driven art pipeline plan](plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md).
 
 ### Dated checkpoints (historical)
 
@@ -229,7 +236,7 @@ render acceptance. The source-driven placement
 archived; the workflow-placement sheet, CLI simplification, finals/MVP and
 reference-rendering plans were archived as superseded. Every open task has a
 recorded disposition in the
-[source-driven art pipeline plan](plans/2026-12-03-source-driven-art-pipeline.md#transfer-ledger-2026-12-03),
+[source-driven art pipeline plan](plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md#transfer-ledger-2026-12-03),
 now the single active workflow plan (Queue focus WFP0, WFP1). Library tasks
 from reference rendering were handed to the other machine through a
 [collaboration note](collab/2026-12-03-workflow-plan-consolidation/README.md).

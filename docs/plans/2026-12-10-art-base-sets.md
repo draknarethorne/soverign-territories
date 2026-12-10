@@ -2,8 +2,9 @@
 
 **Status:** active (the workflow stream's active plan since the December 10
 transfer from the
-[source-driven art pipeline plan](2026-12-03-source-driven-art-pipeline.md),
-which is now holding)
+[source-driven art pipeline plan](_archive/completed/2026-12-03-source-driven-art-pipeline.md),
+archived on December 10 once its open items were transferred here or to
+the holding [art open topics](2026-12-10-art-open-topics.md))
 
 **Queue focus:** BS0, BS1a
 
@@ -26,11 +27,12 @@ hero with one refresh, and scaffolds stop copying recipes per hero.
 
 - Migrate one set and its workspace at a time, each with its own preview and
   approval. Tests and previews are not human acceptance.
-- Per-hero copies are deleted as their set migrates. Loss of their git
-  history is a proposal awaiting the user's confirmation (design, open
-  questions).
-- No renders. Workspace deploys follow the source-driven plan's refresh and
-  input-preservation rules.
+- Per-hero copies are deleted as their set migrates. The user approved
+  losing their git history on December 10 ("losing git history is fine when
+  they are deleted").
+- No renders. Workspace deploys follow the
+  [workflow runbook](../../workflows/README.md)'s refresh and
+  input-preservation rules (a default deploy keeps selected inputs).
 - Preserve hand-curated hero values: a field that differs because of the
   character stays in the hero's card; drift is normalized to the newest style
   only with review of the changed prompts.
@@ -46,6 +48,15 @@ hero with one refresh, and scaffolds stop copying recipes per hero.
   acceptance and unresolved exceptions; tests or previews alone are not
   human acceptance. The Drakness Background Custom Basic refresh
   (December 9-10) is part of this review.
+- [ ] **P2 you** BS0b Hero input photos, transferred unchanged from WFI1 on
+  December 10: choose and set hero input photos from the Gallery selections
+  once workspaces are organized: Angel Primes inputs, replacement of male
+  placeholder photos, an original for each top-tier card (angels, sisters,
+  bound heroes, dragons), resolving `inputs-changed` workflows and recording
+  settled Primes. Use the supported `inputs` commands and the
+  [original photos runbook](../art/original-photos.md); settle identity JSON
+  before re-running Prime/Bare. Replaces finals I1, I2, 5b and the per-card
+  photo steps. **Gate:** BS0 and the library stream's selections.
 
 ### BS1 Prototype in Sovereign Test (in progress)
 
@@ -62,12 +73,31 @@ hero with one refresh, and scaffolds stop copying recipes per hero.
 
 - [ ] **P2 either** BS2a Per-field intent/drift pass for 4_Wardrobe and
   5_Scenes; decide standard versus character outfits and whether scenes
-  have standard recipes.
+  have standard recipes. Include the two December 9 outfit-proof deltas:
+  the celestial pattern (Female uses `alpha-reference-human`, the sisters
+  `bare-human`) and makeup (Female `soft-natural`, hero Prime
+  `dewy-skin-no-makeup`). This supersedes WFC3's per-hero outfit rollout.
 - [ ] **P2 either** BS2b Place the 30 recipes excluded from bases (per-set
   bases or per-set values, for example the sisters' celestial armor).
 - [ ] **P2 either** BS2c Inventory the remaining physical-file consumers:
   scaffolds (`scaffold_angel_library`, `scaffold_alpha_poses` and others
-  that scan `_sets/<group>`), audits and `check_kits`.
+  that scan `_sets/<group>`), audits and `check_kits`. Known scaffold debt:
+  `scaffold_hero_core.alpha_chain` creates Barefoot/Heels cards with
+  `pose-female-human.txt`, whereas the repo uses
+  `footwear-preserve-reference-human.txt`; fix it or retire the scaffold.
+- [ ] **P3 either** BS2d Edit-series tuning, transferred from WFC1 on
+  December 10; the recipes now live in base sets. Background and Cleanup
+  should keep as much of the original person as possible (including
+  expression, which some outputs lose), changing only the selected
+  attributes such as hair, eyes, bust and body. Review the Edit-series
+  template inconsistencies. Add a shared face custom policy to the
+  `edit-custom-<family>-<target>` suite with a reusable base that keeps the
+  incoming face, expression and hairstyle more reliably. Decide which base
+  piece it extends (`preserve-face-expression-makeup.json` is selected; the
+  user edited `preserve-face-makeup.json` as a trial patch), whether
+  hairstyle belongs in `hair_policy`, and how Background, Deluxe and Pose,
+  which select no face policy, render it. Source: December 4 Edit-series
+  tuning chat. **Gate:** the user's tuning session and base-piece decision.
 
 ### BS3 Bindings in the set file
 
@@ -82,10 +112,22 @@ hero with one refresh, and scaffolds stop copying recipes per hero.
 
 ### BS4 Refresh-speed prerequisites
 
-- [ ] **P2 either** BS4a Prompt dependency tracking and faster deploy
-  comparison (owned as options in the source-driven plan) before full
-  catalogs multiply sources about 3.9 times; decide whether each workspace
-  installs every generated workflow or a selection.
+- [ ] **P2 either** BS4a Speed up refresh before full catalogs multiply
+  sources about 3.9 times; decide whether each workspace installs every
+  generated workflow or a selection. Baseline: a no-change full refresh
+  takes 8.6 minutes (prompts 3.0, make 0.9, deploy 4.4); evidence is in the
+  archived plan's
+  [refresh speed](_archive/completed/2026-12-03-source-driven-art-pipeline.md#refresh-speed-december-9)
+  section. Options, measured cost first:
+  - Prompts: skip unchanged sources using per-prompt dependency records
+    (source, assemblies, templates and settings read), so moves and
+    re-references stay correct. Defaults built into code are the stale-hit
+    risk. Medium effort.
+  - Deploy in large workspaces (about 1 minute for Angel Primes, Qwen):
+    compare only files whose repo graph changed, or size and modification
+    time first. Medium effort.
+  - One deploy per workspace for all engines instead of one per engine,
+    keeping per-engine labels and timings. Small-to-medium effort.
 
 ### BS5 Migrate set by set
 
@@ -94,6 +136,24 @@ hero with one refresh, and scaffolds stop copying recipes per hero.
   normalization, delete per-hero copies that bases now provide, refresh and
   deploy with inputs preserved, then record the user's acceptance. Drakness
   deletes her Background Custom Basic copy when Drakn Sisters migrate.
+
+## Transfers in (December 10)
+
+From the archived
+[source-driven art pipeline plan](_archive/completed/2026-12-03-source-driven-art-pipeline.md),
+which keeps the original records:
+
+| Source | Destination | Note |
+| --- | --- | --- |
+| WFP7 workspace acceptance | BS0 | Unchanged |
+| WFI1 hero input photos | BS0b | Unchanged; gate now BS0 |
+| WFC1 Edit-series tuning | BS2d | Recipes now live in base sets |
+| WFC2 JSON editor | [AT6](2026-12-10-art-open-topics.md) | Backlog |
+| WFC3 per-hero outfit rollout | BS2a, BS5a | Superseded by base-set catalogs |
+| Refresh-speed options | BS4a | Options copied with baseline |
+| Celestial and makeup drift | BS2a | From the WFP4 outfit proof |
+| `scaffold_hero_core` footwear template | BS2c | Scaffold debt |
+| Other follow-ups | [AT1-AT9](2026-12-10-art-open-topics.md) | Tokens, silk-crouch, denoise, reviews, git, watcher, codex |
 
 ## User source (verbatim, December 10)
 

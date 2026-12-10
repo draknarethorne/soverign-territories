@@ -1,10 +1,13 @@
 # 2026-12-03: source-driven art and animation pipeline
 
-**Status:** holding (was the workflow stream's active plan until the
-December 10 transfer to the
-[art base sets plan](2026-12-10-art-base-sets.md), which took WFP7 as BS0.
-WFP0-WFP6 are closed. WFI1 and WFC1-WFC3 stay here with their own gates;
-resume or transfer them at a workflow-stream gate.)
+**Status:** done (archived December 10. WFP0-WFP6 are closed; WFP7 moved
+to BS0 and WFI1/WFC1 to BS0b/BS2d in the
+[art base sets plan](../../2026-12-10-art-base-sets.md), WFC2 and the
+remaining follow-ups to the holding
+[art open topics](../../2026-12-10-art-open-topics.md), and WFC3 is
+superseded by base-set catalogs. See the
+[December 10 closeout](#december-10-closeout). This is a historical record;
+do not execute it as a backlog.)
 
 **Stream:** the workflow stream. Library, likeness, Gallery and intake work
 belong to the library stream's own active plan. This plan replaced the
@@ -12,13 +15,13 @@ manual prompts, workflow-placement, CLI simplification, finals and
 reference rendering plans on 2026-12-03; every unfinished task from them
 has a disposition in the
 [transfer ledger](#transfer-ledger-2026-12-03) and the
-[consolidation audit](../audits/2026-12-03-workflow-plan-consolidation.md).
+[consolidation audit](../../../audits/2026-12-03-workflow-plan-consolidation.md).
 New workflow-area ideas join this plan as backlog; they do not start a
 parallel plan.
 
-**Design:** the [art workflow generation design](../design/art-workflow-generation.md)
+**Design:** the [art workflow generation design](../../../design/art-workflow-generation.md)
 owns target behavior, exceptions, failure cases and acceptance scenarios.
-The [Angel Primes audit](../audits/2026-12-02-deployed-workflow-structure.md)
+The [Angel Primes audit](../../../audits/2026-12-02-deployed-workflow-structure.md)
 owns observed placement evidence and the user's stated preference.
 
 ## Outcome
@@ -76,7 +79,7 @@ still requires the relevant user approval.
 | 5. Automation and removal | WFP5 | Implement the approved enabled trigger, catch-up and dependency handling; retire obsolete placement-only branches, configuration and files after consumer migration. Update help/runbooks and verify the removal ledger and focused regressions. |
 | 6. Migration review | WFP6 | Preview prompt migration, adoption and exact per-workspace changes, collisions, prefix differences, recovery and known orphan candidates. Obtain separate approval for each migration/publication scope; retain protected/manual work. |
 | 7. Rollout and acceptance | WFP7 | Apply only separately approved batches, verify actual paths, logs, receipts, backups and no-op reruns, then obtain the user's visual/operational review. Record unresolved exceptions and measured results without claiming unmeasured speedups. |
-| 8. Inputs | WFI1 | Hero input photo selection follows organized workspaces. On-demand rendering (was WFP8) moved to the [execution plan](2026-12-07-comfyui-execution.md). |
+| 8. Inputs | WFI1 | Hero input photo selection follows organized workspaces. On-demand rendering (was WFP8) moved to the [execution plan](../../2026-12-07-comfyui-execution.md). |
 
 WFP4 and WFP5 span phases because each owns a coherent existing task; the
 phase gates separate their generation, reconciliation and automation slices.
@@ -141,7 +144,7 @@ Applied verification is recorded below after the run, not implied here.
 - Applied the reviewed migration: 242 workspace/repo copies verified;
   32 unmatched legacy versions preserved byte-identically; all 102 old
   masters accounted for before removal. The tracked
-  [migration receipt](../../workflows/_custom/_archive/legacy-stores/migration-receipt.json)
+  [migration receipt](../../../../workflows/_custom/_archive/legacy-stores/migration-receipt.json)
   records original hashes, exact coverage and workspace backup receipts.
   Custom backup run `20261208-222809-926270`: Sovereign Territories 4,
   Drakness 46, Angel Primes 127, Sovereign Females 1, Drakn Sisters 64;
@@ -233,7 +236,7 @@ acceptance remain WFP7.
 
 ### WFP3 source contract closeout (December 9)
 
-The [naming and identity standard](../design/art-workflow-generation.md#naming-and-identity-standard-december-6)
+The [naming and identity standard](../../../design/art-workflow-generation.md#naming-and-identity-standard-december-6)
 is implemented. The source scan rejects invalid or duplicate stems, and the
 validator rejects mismatched art IDs and invalid references. `poseSource`
 records scaffolding provenance; animation `source.artCard` resolves art
@@ -354,7 +357,7 @@ Old values had been written when workflows were created, and a hidden
 `golden` rule supplied others, so editing a card changed nothing.
 
 Selected rule, now in the
-[workflow runbook](../../workflows/README.md#denoise-defaults):
+[workflow runbook](../../../../workflows/README.md#denoise-defaults):
 
 - The template's `Denoise ~lo-hi.` line is the stage default.
 - A card's optional `denoise` overrides it.
@@ -425,7 +428,7 @@ the phase root. Applied with the user's approved defaults.
   holds several pose groups, with an isolated mutation case. Generator tests
   now locate Female Alpha fixtures by filename instead of hard-coded
   folders. The rule is recorded in the
-  [art-data reference](../../data/art/README.md).
+  [art-data reference](../../../../data/art/README.md).
 - Rollout note: when outfits roll out to other heroes, the outfit scaffold
   must write per-outfit folders. The user may add several outfits per family
   in 1_Alpha to see outfits in several poses early.
@@ -519,7 +522,7 @@ Open options, measured cost first; none is scheduled:
     (260 verified), Drakness `20261204-163038-475514` (26 verified), Angel
     Primes `20261204-163051-417837` (574 verified), Sovereign Females
     `20261204-163337-647375` (27 verified). The rule is in the
-    [design](../design/art-workflow-generation.md#selected-layout-and-naming-implemented-locally-2026-12-04).
+    [design](../../../design/art-workflow-generation.md#selected-layout-and-naming-implemented-locally-2026-12-04).
     Human acceptance, December 7: the user reviewed and accepted the
     source-move, workspace-placement and render-prefix behavior in ComfyUI.
     No renders were run; this closes WFP0's workflow-behavior review only.
@@ -540,8 +543,8 @@ Open options, measured cost first; none is scheduled:
     routing remain open.
   - Closed, 2026-12-06: the user approved the consolidated design review and
     requested a sample representation document. The
-    [selected design](../design/art-workflow-generation.md#selected-decisions-december-6-2026)
-    and [examples](../design/art-workflow-generation-examples.md) record
+    [selected design](../../../design/art-workflow-generation.md#selected-decisions-december-6-2026)
+    and [examples](../../../design/art-workflow-generation-examples.md) record
     the selections, concrete current/target paths, preview shape and
     simplicity check. This is design acceptance only, not WFP3 implementation,
     migration, workspace adoption/publication or WFP0 visual acceptance.
@@ -644,7 +647,7 @@ Open options, measured cost first; none is scheduled:
     It retired the reference pilot (`render-reference`, `render-gallery`,
     five modules and tests, the request schema, menu F/D/O/E, hook and the
     `comfyui-rendering` skill) and created the holding
-    [execution plan](2026-12-07-comfyui-execution.md), which takes WFP8.
+    [execution plan](../../2026-12-07-comfyui-execution.md), which takes WFP8.
     `comfy_workflows.py` 2,898 -> 2,893 lines (the pilot lived in its own
     modules). 137 other `0_Edit` `-audition` sources (9 Female, 88
     angel-primes, 40 drakn-sisters) carry the same band-aid suffix; no plain
@@ -840,52 +843,55 @@ Open options, measured cost first; none is scheduled:
       A re-preview found 0 to delete, and Drakness `status --check` was
       clean afterwards.
 - WFP7 Workspace acceptance: **transferred December 10** unchanged to BS0
-  in the active [art base sets plan](2026-12-10-art-base-sets.md). Transfer
+  in the active [art base sets plan](../../2026-12-10-art-base-sets.md). Transfer
   is not completion; the acceptance remains open there.
 - WFP8 On-demand rendering: **transferred December 7** unchanged, with its
   consolidated reference-rendering requirements, to EX1 in the holding
-  [ComfyUI execution plan](2026-12-07-comfyui-execution.md). Execution is
+  [ComfyUI execution plan](../../2026-12-07-comfyui-execution.md). Execution is
   a separate capability over deployed workflows, not part of this plan.
-- [ ] **P2 you** WFI1 Choose and set hero input photos from the Gallery
-  selections once workspaces are organized: Angel Primes inputs, replacement
-  of male placeholder photos, an original for each top-tier card (angels,
-  sisters, bound heroes, dragons), resolving `inputs-changed` workflows and
-  recording settled Primes. Use the supported `inputs` commands and the
-  [original photos runbook](../art/original-photos.md); settle identity JSON
-  before re-running Prime/Bare. Replaces finals I1, I2, 5b and the
-  per-card photo steps. **Gate:** WFP7 and the library stream's selections.
-- [ ] **P3 either** WFC1 Tune the Edit series, standard and Custom, after
-  the source-driven work. Background and Cleanup should keep as much of the
-  original person as possible (including expression, which some outputs
-  currently lose), changing only the selected character attributes such as
-  hair, eyes, bust and body. Review the Edit-series template
-  inconsistencies. Add a shared face custom policy to the
-  `edit-custom-<family>-<target>` suite with a reusable base, similar to
-  the current face-preserve piece, that keeps the incoming face, expression
-  and hairstyle more reliably. Decide which base piece it extends
-  (`preserve-face-expression-makeup.json` is selected, the user edited
-  `preserve-face-makeup.json` as a trial patch) and whether hairstyle
-  belongs in `hair_policy`. Align the existing hero `*-custom` assemblies
-  through `scaffold_edit.py`, and decide how Background, Deluxe and Pose,
-  which select no face policy, render it. Review which other targets belong
-  in the shared suite. Source: Dec 4 Edit-series tuning chat. **Gate:** the
-  user's tuning session and base-piece decision; not Queue focus.
-- [ ] **P3 either** WFC2 Later backlog: a schema-aware editor for art and
-  animation JSON (`extends`, custom policies, assemblies) so other
-  contributors can edit data without hand-checking the schema. **Gate:** the
-  source-driven pipeline is settled; not Queue focus.
-- [ ] **P3 either** WFC3 Add simple Alpha `4_Outfits` variety for Drakn
-  Sisters and Angel Primes (20 sources per hero vs 79 for Sovereign
-  Females) to apply at the Prime phase. New content, not pipeline
-  simplification. Source: December 8 chat. **Gate:** source-driven closeout
-  handoff; not Queue focus. December 9: the Drakness and Angelica proof is
-  generated (see the [outfit proof](#wfp4-outfit-proof-without-mapping-december-9));
-  the other heroes wait for the user's review.
+- WFI1 Hero input photos: **transferred December 10** unchanged to BS0b in
+  the [art base sets plan](../../2026-12-10-art-base-sets.md); its gate is
+  now BS0 and the library stream's selections. Transfer is not completion.
+- WFC1 Edit-series tuning and shared face policy: **transferred December 10**
+  to BS2d in the [art base sets plan](../../2026-12-10-art-base-sets.md),
+  because the Edit recipes now live in base sets.
+- WFC2 Schema-aware JSON editor: **transferred December 10** to AT6 in the
+  holding [art open topics](../../2026-12-10-art-open-topics.md).
+- WFC3 Alpha `4_Outfits` rollout per hero: **superseded December 10** by
+  base-set full catalogs (BS2a and BS5a). The Drakness and Angelica proof
+  stays deployed (see the
+  [outfit proof](#wfp4-outfit-proof-without-mapping-december-9)).
 
 **Dependencies:** WFP0 -> WFP1 -> WFP2 -> WFP3 -> WFP4 -> WFP5 -> WFP6 -> WFP7
 -> WFI1 (WFP8 moved to the execution plan).
 WFP2's evidence may refine WFP1 before implementation. Apply and human
 acceptance remain separate gates even if development is selected later.
+
+## December 10 closeout
+
+The user closed this plan on December 10 when the workflow stream moved to
+the [art base sets plan](../../2026-12-10-art-base-sets.md): "close out the
+source-driven-art-pipeline.md work now since we're branching off to the base
+sets work". WFP0-WFP6 are closed with the evidence below; WFP7 and WFP8
+were transferred, not completed. Dispositions of the open tasks are in
+[implementation phases and gates](#implementation-phases-and-gates); the prose follow-ups went as follows.
+
+| Follow-up (section) | Disposition |
+| --- | --- |
+| Embedded `{{FOOTWEAR}}`/`{{SHEEN}}` at Alpha (WFP4 outfit proof, library catalog) | AT1 in [art open topics](../../2026-12-10-art-open-topics.md) |
+| `pose-*-human` default view (WFP5 progress) | AT2 |
+| Celestial pattern and makeup deltas (WFP4 outfit proof) | BS2a |
+| Nine duplicate `silk-crouch` cards (1_Alpha pose-group folders) | AT3 |
+| Drakness Bare Figure 0.8 vs 0.9 (template-driven denoise) | AT4 |
+| `scaffold_hero_core.alpha_chain` footwear template (template-driven denoise) | BS2c |
+| 12 FireRed renders and 73 Angel Primes `zz_Candidates` (FireRed simplification, WFP5) | AT5 |
+| Generated workflows leave git (decision F, December 8) | AT7 |
+| Opt-in watcher (WFP5 December 8 re-scope) | AT8 |
+| Codex page sync (WFP5 R1a-R1c) | AT9 |
+| Refresh-speed options | BS4a |
+| `likeness_library/rendering.py` reads the absent `workflows/_candidates` | Stays with the likeness owner |
+| Earlier WFP2 inventory leftovers (filesystem/path limits, receipt history, other-machine inventories) | Superseded: the delivered refresh scans sources and keeps workspace-local backups |
+| December 8 footwear template "not yet deployed" | Resolved by later full refreshes |
 
 ## December 6 WFP1 closeout and WFP2 inventory
 
@@ -893,11 +899,11 @@ Git was clean at `df24ac3d08` on `work/sandbox-rebase-acceptance`;
 `git fetch` followed by divergence check showed `0 0`. WFP1's eight
 decisions were discussed in structured topic forms and a final consolidated
 sign-off. The user approved the design with the additional requirement for
-the [sample representation](../design/art-workflow-generation-examples.md).
+the [sample representation](../../../design/art-workflow-generation-examples.md).
 It includes actual paired art/video paths, desired paths, rename/cleanup
 examples and the two individually verified protected Angelica files.
 
-The [design selections](../design/art-workflow-generation.md#selected-decisions-december-6-2026)
+The [design selections](../../../design/art-workflow-generation.md#selected-decisions-december-6-2026)
 are canonical. The later flat-prompt choice supersedes the intermediate
 request to keep nested prompt directories: the user selected a one-time
 reviewed migration to avoid remembering old family directories. No legacy
@@ -968,11 +974,11 @@ bindings required by eighteen historical recipes; it is not adoption-ready.
 
 | Disposition | Evidence and boundary |
 | --- | --- |
-| Replace normal placement | `workspace_subdir` single-Hero/stage-first branches and normal deploy/tidy calls: [workflow tool](../../tools/workflows/comfy_workflows.py), lines 728-742, 1851, 2486. |
-| Verify removal candidate | `stageFolders`: [workspace config](../../workflows/workspaces.json), line 227; no scoped executable consumer found, broader confirmation still required. |
+| Replace normal placement | `workspace_subdir` single-Hero/stage-first branches and normal deploy/tidy calls: [workflow tool](../../../../tools/workflows/comfy_workflows.py), lines 728-742, 1851, 2486. |
+| Verify removal candidate | `stageFolders`: [workspace config](../../../../workflows/workspaces.json), line 227; no scoped executable consumer found, broader confirmation still required. |
 | Replace scope representation | Nine home rules become selected subtrees; preserve multiple homes, availability and explicit on-request behavior: workflow tool lines 617-648, 1415-1430. |
-| Integrate flat readers | Prompt index, text detection, sibling grouping, input/flow indexes, lint/output sorting and reference bindings; workflow tool lines 1202-1268, 2330-2334; [reference bindings](../../tools/generators/reference_prompt_bindings.py), lines 3-18. |
-| Replace generated cleanup ownership | [prompt generator](../../tools/generators/gen_prompt.py), lines 1080-1105: touched-directory TXT cleanup cannot own omitted siblings in a filtered flat-directory run. |
+| Integrate flat readers | Prompt index, text detection, sibling grouping, input/flow indexes, lint/output sorting and reference bindings; workflow tool lines 1202-1268, 2330-2334; [reference bindings](../../../../tools/generators/reference_prompt_bindings.py), lines 3-18. |
+| Replace generated cleanup ownership | [prompt generator](../../../../tools/generators/gen_prompt.py), lines 1080-1105: touched-directory TXT cleanup cannot own omitted siblings in a filtered flat-directory run. |
 | Retain real semantics | Stage/template/engine eligibility, inputs, overrides, denoise, video format and staged holds; workflow tool lines 947-1089, 1293-1346, 2337-2417. |
 | Integrate special consumers/writers | Candidate/final/shot lifecycles and deploy, cleanup, tidy, pull, setup, input, denoise and final writers; workflow tool lines 1773-3584. Template/backdrop/input/reference writers also need shared safety participation or refusal of managed targets. |
 
@@ -1196,7 +1202,7 @@ above; `textGroups` remains explicitly owned by WFP3.
 **ComfyUI workflow execution plan.** The user asked for a separate future
 plan covering automatic execution of ComfyUI workflows, distinct from
 generation and deployment. December 7: the analysis-only, holding
-[execution plan](2026-12-07-comfyui-execution.md) records lessons from the
+[execution plan](../../2026-12-07-comfyui-execution.md) records lessons from the
 retired finals, input/denoise and reference-pilot code and owns WFP8 as EX1.
 
 ### December 8 step-back review
@@ -1205,7 +1211,7 @@ After R2 step 1 and the letter-case fix the user asked for a re-assessment
 of everything from generation through storage, deploy and pull, keeping
 the goal: names drive behavior, and mappings or special kinds that only
 existed to make things work are removed. Execution stays in the
-[execution plan](2026-12-07-comfyui-execution.md). Topics are decided in
+[execution plan](../../2026-12-07-comfyui-execution.md). Topics are decided in
 sequence; implementation follows as WFP2.L3 in small, previewed commits.
 
 **A+B. Two workflow classes and a simpler pull (decided).** Today the code
@@ -1496,8 +1502,8 @@ The user accepts additional repository source JSON renames, replacement and
 cleanup of owned generated artifacts, and loss of item rename continuity to
 establish a streamlined new standard. Existing names/output metadata are
 not constraints requiring permanent aliases or compatibility. The
-[design clarification](../design/art-workflow-generation.md#clean-slate-baseline-clarification-december-6)
-is canonical; the [sample](../design/art-workflow-generation-examples.md)
+[design clarification](../../../design/art-workflow-generation.md#clean-slate-baseline-clarification-december-6)
+is canonical; the [sample](../../../design/art-workflow-generation-examples.md)
 now includes candidate source normalizations and distinguishes source
 removal from a workspace selection change.
 
@@ -1508,9 +1514,9 @@ preview. This is authority in principle for the direction, not an executed
 reset, move, schema edit or workspace publication.
 
 The preceding read-only design review exposed concrete gaps. The
-[naming and identity standard](../design/art-workflow-generation.md#naming-and-identity-standard-december-6)
+[naming and identity standard](../../../design/art-workflow-generation.md#naming-and-identity-standard-december-6)
 now resolves each, with
-[exact fixtures](../design/art-workflow-generation-examples.md#exact-standard-fixtures):
+[exact fixtures](../../../design/art-workflow-generation-examples.md#exact-standard-fixtures):
 
 | Gap | Standard resolution |
 | --- | --- |
@@ -1626,7 +1632,7 @@ migration event with legacy compatibility.
    scaffolder review; `isolatedOutputGroups` remains only for
    `organize_outputs`, pending that review.
    *Consumer review and step 4 done December 7 (selections in the
-   [design](../design/art-workflow-generation.md)):* `output` was stripped
+   [design](../../../design/art-workflow-generation.md)):* `output` was stripped
    from 8,916 art sources and `source.image` from 956 animation sources by
    line removal with a parsed-equality check; the validator rejects both
    (two new mutation cases). Video prompts now always ask for the image to
@@ -1752,19 +1758,19 @@ boxes for transferred work.
 | Finals and MVP | I3 | Merged into WFP6 |
 | Finals and MVP | 6.3b, 6.5 | Merged into WFP5 |
 | Finals and MVP | contact-sheet helper, `_curated`/`_test` rearrangement, Git LFS watch, 3.8, 8.6, 7.3, 8.5 | Dropped: optional ideas or one-off render checks; size or crop problems found later are bugs |
-| Finals and MVP | 8.7, `docs/mvp` recheck | Moved to the [roadmap and MVP data plan](2026-10-12-roadmap-and-mvp-data.md) |
+| Finals and MVP | 8.7, `docs/mvp` recheck | Moved to the [roadmap and MVP data plan](../../2026-10-12-roadmap-and-mvp-data.md) |
 | CLI simplification | none open | Archived; its only residual was finals 6.3b/6.5 |
 | Reference rendering | R44, R2, R4, R5, R7, R9, R10, R16, R33, R1c | Merged into WFP8, now execution EX1 |
 | Reference rendering | R3, R6, R21, R27, R31, R35, R37, R40 | Dropped: reviews of October pilot runs under superseded rules |
-| Reference rendering | R8, R11, R22, R23, R24, R28, R34, R36, R39 | Handed to the library stream through the [collaboration note](../collab/2026-12-03-workflow-plan-consolidation/README.md) |
+| Reference rendering | R8, R11, R22, R23, R24, R28, R34, R36, R39 | Handed to the library stream through the [collaboration note](../../../collab/2026-12-03-workflow-plan-consolidation/README.md) |
 
 Context with a live home: Edit series decisions are in the
-[art-data reference](../../data/art/README.md#edit-series-decisions-dec-1);
+[art-data reference](../../../../data/art/README.md#edit-series-decisions-dec-1);
 custom policies in the
-[art-data reference](../../data/art/README.md#custom-policies-across-phases);
-prompt structure in [prompt-structure.md](../art/prompt-structure.md);
-source mapping in [prompt-migration-omissions.md](../art/prompt-migration-omissions.md);
-target pipeline behavior in the [design](../design/art-workflow-generation.md).
+[art-data reference](../../../../data/art/README.md#custom-policies-across-phases);
+prompt structure in [prompt-structure.md](../../../art/prompt-structure.md);
+source mapping in [prompt-migration-omissions.md](../../../art/prompt-migration-omissions.md);
+target pipeline behavior in the [design](../../../design/art-workflow-generation.md).
 Still-valid Nov 5 workspace scope: Female-first and generic-first homes,
 named jobs on demand (WFP8), Sovereign Males deferred until selected, and no
 blind reset of manual or curated files. Dated rollout receipts and raw
@@ -1992,7 +1998,7 @@ Coverage: WFP3 contract slice items 1-5 above.
 ### December 7 consumer review - verbatim chat and form answers
 
 Coverage: WFP3 slice steps 2-4 and the consumer review recorded in the
-[design](../design/art-workflow-generation.md).
+[design](../../../design/art-workflow-generation.md).
 
 ```text
 Let's move onto step 2 and step 3 remove the output settings and let's discuss what the purpose is of the consumers as we might not need all of that, but we need to re-review each one, what it's purpose is in the entire flow and then define next steps.

@@ -1,13 +1,14 @@
 # Shared base sets for art sources: design draft
 
-**Status:** ideation draft with a working prototype, December 9, 2026. No
-plan exists yet; the prototype below covers phases 0 to 3 in a new
-`sovereign-test` set only. The intended order is analysis, then
-design review, then an iteratively written plan. The
-[art-data reference](../../data/art/README.md) and
-[workflow runbook](../../workflows/README.md) describe current behavior; the
-[source-driven art pipeline plan](../plans/2026-12-03-source-driven-art-pipeline.md)
-remains the active workflow plan and is not changed by this draft.
+**Status:** draft design with a working prototype (December 9-10, 2026).
+The prototype covers phases 0 to 3 in the `sovereign-test` set only, and
+no existing set has migrated. The
+[art base sets plan](../plans/2026-12-10-art-base-sets.md) is the workflow
+stream's active plan and orders the work; this design is not approval to
+migrate a set. The [art-data reference](../../data/art/README.md) and
+[workflow runbook](../../workflows/README.md) describe current behavior. The
+archived [source-driven art pipeline plan](../plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md)
+holds the history this design builds on.
 
 ## Problem
 
@@ -283,11 +284,11 @@ a set with scaffolds migrates.
 
 ## Open design questions
 
-- **Retiring per-hero copies.** Proposal, not yet approved for this design:
-  once base sets are proven, delete the duplicated per-hero copies and accept
-  losing their git history. During the source-naming reset the user accepted
-  losing history; confirm that this also covers base-set migration, and
-  decide when and how the copies are removed.
+- **Retiring per-hero copies.** Selected December 10: per-hero copies that
+  a base now provides are deleted as their set migrates (BS5a), and losing
+  their git history is accepted ("losing git history is fine when they are
+  deleted"). Each set's deletion is previewed and approved with its
+  migration.
 - **Set composition file.** Selected December 10: `_sets/<group>/<group>.json`
   (above), so set-specific recipes sit beside the set's definition.
 - **Expansion identity.** Prototype answer: above; it agrees with
@@ -306,8 +307,7 @@ a set with scaffolds migrates.
 - **Scale.** Full catalogs take sources from about 10,655 to about 41,668,
   roughly 3.9 times (the analysis table above), with workflows growing
   similarly. A full refresh already takes 8.6 minutes for 16,538
-  workflows, so the refresh-speed options in the
-  [pipeline plan](../plans/2026-12-03-source-driven-art-pipeline.md)
+  workflows, so the refresh-speed options in the plan's BS4a
   (prompt dependency tracking, faster deploy comparison) become
   prerequisites. Decide whether each workspace installs every generated
   workflow or a selection.
@@ -334,5 +334,5 @@ a set with scaffolds migrates.
    (above), with a `sovereign-test` set instead of in-memory only.
 5. Return to design review with the results, then draft the plan. The plan's
    later gates decide migration order, file deletion, scaffold retirement and
-   the `_kits` redesign. Drafted December 10 as the proposed
-   [base sets plan](../plans/2026-12-10-art-base-sets.md).
+   the `_kits` redesign. Drafted December 10 as the
+   [base sets plan](../plans/2026-12-10-art-base-sets.md), now active.

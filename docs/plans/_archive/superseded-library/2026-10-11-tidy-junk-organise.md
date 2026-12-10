@@ -78,7 +78,7 @@ owns user-led element/profile classification.
 - [x] 4.2b (corrected Oct 11) The frame experiment used a separate `flows.frame` input and `_Frame` Prime workflows beside the normal workflows. That flow and its generated assets were retired and archived on Oct 19; the normal photo flow remains.
 - [x] 4.2c FireRed identity lock: `engines.firered.primeFace` puts `1_Alpha/firered-prime-face-lock.txt` in front of the FireRed Prime prompt; Qwen is untouched.
 - [x] 4.2d `bin\compare-primes.cmd`: newest render of each variant per hero, a picture and a face score against the photo each flow started from, with the average per variant.
-The remaining Prime-path comparison was consolidated into E6 of [the first-shot plan](../completed/2026-10-22-manual-prompts-to-art-library.md) (archived Dec 3; open workflow work moved to the [source-driven art pipeline plan](../../2026-12-03-source-driven-art-pipeline.md)): the historical scope was to test P1/P2/P3 with Qwen and FireRed as appropriate, not frame variants.
+The remaining Prime-path comparison was consolidated into E6 of [the first-shot plan](../completed/2026-10-22-manual-prompts-to-art-library.md) (archived Dec 3; open workflow work moved to the [source-driven art pipeline plan](../completed/2026-12-03-source-driven-art-pipeline.md)): the historical scope was to test P1/P2/P3 with Qwen and FireRed as appropriate, not frame variants.
 **4.4 transferred, not completed:** [spine TC2](../../2026-11-05-priority-reset.md#remaining-work-map-nov-5-non-archive-plan-inventory)
 retains the conditional two-image face-pass evaluation.
 

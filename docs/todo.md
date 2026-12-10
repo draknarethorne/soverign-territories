@@ -56,14 +56,14 @@ Open tasks remain in their owning plans; holding is not completion. Use [Now / n
 | [2026-11-05-priority-reset.md](plans/2026-11-05-priority-reset.md) | active | 31 |
 | [2026-11-09-likeness-process-reassessment.md](plans/2026-11-09-likeness-process-reassessment.md) | holding | 6 |
 | [2026-11-22-identity-universe-sandbox.md](plans/2026-11-22-identity-universe-sandbox.md) | holding | 4 |
-| [2026-12-03-source-driven-art-pipeline.md](plans/2026-12-03-source-driven-art-pipeline.md) | holding | 4 |
 | [2026-12-07-comfyui-execution.md](plans/2026-12-07-comfyui-execution.md) | holding | 1 |
-| [2026-12-10-art-base-sets.md](plans/2026-12-10-art-base-sets.md) | active | 10 |
+| [2026-12-10-art-base-sets.md](plans/2026-12-10-art-base-sets.md) | active | 12 |
+| [2026-12-10-art-open-topics.md](plans/2026-12-10-art-open-topics.md) | holding | 9 |
 
 </details>
 
 <details>
-<summary>Archived plans (18 historical records, not all completed)</summary>
+<summary>Archived plans (19 historical records, not all completed)</summary>
 
 ### Archived plans
 
@@ -72,6 +72,7 @@ Use the [archive guide](guidelines/ARCHIVE-GUIDE.md) for topic navigation. `drop
 - **done**: [Plan: names that follow the photos, the new Various batch, headshots, look-alike guard](plans/_archive/completed/2026-10-10-names-ingest-headshots.md)
 - **done**: [2026-10-22: manual prompt migration into reusable art data](plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md)
 - **done**: [2026-10-22: preservation-first plan reconciliation](plans/_archive/completed/2026-10-22-plan-reconciliation.md)
+- **done**: [2026-12-03: source-driven art and animation pipeline](plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md)
 - **dropped**: [Plan: tidy the library, junk and screenshots, organise people for the lower tiers](plans/_archive/superseded-library/2026-10-11-tidy-junk-organise.md)
 - **dropped**: [2026-10-19: library management rebaseline](plans/_archive/superseded-library/2026-10-19-library-management-rebaseline.md)
 - **dropped**: [2026-10-19: library rebaseline, frame retirement and Angel Primes shots](plans/_archive/superseded-library/2026-10-19-library-rebaseline-and-frame-retirement.md)

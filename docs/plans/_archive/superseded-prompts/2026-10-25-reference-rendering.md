@@ -4,7 +4,7 @@
 > **Reason:** on-demand rendering becomes phase 8 of the single source-driven
 > workflow plan, adopting its naming, prefix and manifest rules; Gallery and
 > likeness follow-ups belong to the library stream.
-> **Successors:** [source-driven art pipeline plan](../../2026-12-03-source-driven-art-pipeline.md); its [transfer ledger](../../2026-12-03-source-driven-art-pipeline.md#transfer-ledger-2026-12-03) maps every task.
+> **Successors:** [source-driven art pipeline plan](../completed/2026-12-03-source-driven-art-pipeline.md); its [transfer ledger](../completed/2026-12-03-source-driven-art-pipeline.md#transfer-ledger-2026-12-03) maps every task.
 > **Unfinished work:** R44, R2, R4, R5, R7, R9, R10, R16, R33, R1c -> WFP8;
 > R8, R11, R22, R23, R24, R28, R34, R36, R39 -> library stream via the
 > [collaboration note](../../../collab/2026-12-03-workflow-plan-consolidation/README.md);

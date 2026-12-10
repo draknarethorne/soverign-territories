@@ -4,7 +4,7 @@
 > **Reason:** the finals, input-photo and video checks belong either to the
 > single source-driven workflow plan or to the roadmap; the remaining
 > optional ideas were dropped by the user.
-> **Successors:** [source-driven art pipeline plan](../../2026-12-03-source-driven-art-pipeline.md); its [transfer ledger](../../2026-12-03-source-driven-art-pipeline.md#transfer-ledger-2026-12-03) maps every task.
+> **Successors:** [source-driven art pipeline plan](../completed/2026-12-03-source-driven-art-pipeline.md); its [transfer ledger](../completed/2026-12-03-source-driven-art-pipeline.md#transfer-ledger-2026-12-03) maps every task.
 > **Unfinished work:** I1, I2, 5b and the per-card photo steps -> WFI1; I3 -> WFP6;
 > 6.3b/6.5 -> WFP5; 8.7 and the `docs/mvp` recheck -> [roadmap and MVP data plan](../../2026-10-12-roadmap-and-mvp-data.md);
 > the contact-sheet helper, `_curated`/`_test` rearrangement, Git LFS watch,

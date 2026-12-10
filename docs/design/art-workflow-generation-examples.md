@@ -6,7 +6,7 @@ were performed.
 
 The [design](art-workflow-generation.md#selected-decisions-december-6-2026)
 owns the rules; the
-[plan](../plans/2026-12-03-source-driven-art-pipeline.md#december-6-wfp1-closeout-and-wfp2-inventory)
+[plan](../plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md#december-6-wfp1-closeout-and-wfp2-inventory)
 owns evidence, residuals and approval gates. Current-file observations below
 come from the read-only WFP2 inventory at `df24ac3d08`.
 

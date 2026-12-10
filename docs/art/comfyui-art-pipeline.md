@@ -8,7 +8,7 @@ stage descriptions, paths, commands, and open questions are not authoritative in
 For the current art data model and card workflow, use [`data/art/README.md`](../../data/art/README.md)
 and [`tutorial-art.md`](tutorial-art.md). For current workflow generation, deployment, inputs,
 and stage templates, use [`workflows/README.md`](../../workflows/README.md). Workflow generation
-and deployment work is governed by the [source-driven art pipeline plan](../plans/2026-12-03-source-driven-art-pipeline.md);
+and deployment work is governed by the [art base sets plan](../plans/2026-12-10-art-base-sets.md);
 the [manual migration plan](../plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md) is archived history.
 The `edit` stage and one data-driven generic Female cleanup pilot are implemented; the remaining
 manual edit variants and revised Prime/Bare approaches are not. Do not use this historical document
@@ -353,7 +353,7 @@ description of the Alpha pipeline.
 
 The checklist below is retained for its rationale only. Current decisions and unfinished
 work are tracked in [`docs/STATUS.md`](../STATUS.md) and the
-[source-driven art pipeline plan](../plans/2026-12-03-source-driven-art-pipeline.md).
+[art base sets plan](../plans/2026-12-10-art-base-sets.md).
 
 - ✅ Drakness has extensive experiments across pose, hair, armor, clothing, and motion.
 - The historical model benchmark harness described above is not a current status claim.

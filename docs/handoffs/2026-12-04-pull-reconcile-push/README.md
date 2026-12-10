@@ -58,7 +58,7 @@ Branch `work/sandbox-rebase-acceptance` tracks
 
 | Side | Commits | Content |
 | --- | --- | --- |
-| Remote (Beacon) | `2d3c159f6`..`7a77ef668` (16) | Source-driven art pipeline. About 27,500 changed files, mostly `workflows/`, `prompts/` and `data/art/`. Adds the [workflow design](../../design/art-workflow-generation.md) and [pipeline plan](../../plans/2026-12-03-source-driven-art-pipeline.md), and archives the earlier workflow plans. |
+| Remote (Beacon) | `2d3c159f6`..`7a77ef668` (16) | Source-driven art pipeline. About 27,500 changed files, mostly `workflows/`, `prompts/` and `data/art/`. Adds the [workflow design](../../design/art-workflow-generation.md) and [pipeline plan](../../plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md), and archives the earlier workflow plans. |
 | Local (Harbor) | `4b35db6a4`..`0cafba38d` (12), plus this handoff | Guarded legacy likeness entry points. Turn-112 recovery fixes (`72f0b9f0a`). Purple band (`779820d98`). Likeness design split into [current state](../../design/likeness-processing.md) and [future state](../../design/likeness-processing-future-state.md) (`0cafba38d`). |
 
 The worktree was clean when this handoff was written. No code or data file

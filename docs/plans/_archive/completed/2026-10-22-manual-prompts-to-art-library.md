@@ -3,10 +3,10 @@
 > **Superseded:** 2026-12-03 14:20:00 -06:00 (local offset recorded).
 > **Reason:** the manual prompt migration is complete; the user consolidated
 > all workflow, template, generation and deployment work into one plan.
-> **Successors:** [source-driven art pipeline plan](../../2026-12-03-source-driven-art-pipeline.md).
+> **Successors:** [source-driven art pipeline plan](2026-12-03-source-driven-art-pipeline.md).
 > **Unfinished work:** every open task now has a plain-text record; transferred
 > work lives only in the successor's
-> [transfer ledger](../../2026-12-03-source-driven-art-pipeline.md#transfer-ledger-2026-12-03).
+> [transfer ledger](2026-12-03-source-driven-art-pipeline.md#transfer-ledger-2026-12-03).
 > **Context:** Edit series decisions moved to the
 > [art-data reference](../../../../data/art/README.md#edit-series-decisions-dec-1);
 > the [consolidation audit](../../../audits/2026-12-03-workflow-plan-consolidation.md)

@@ -3,7 +3,7 @@
 > **Superseded:** 2026-12-03 14:20:00 -06:00 (local offset recorded).
 > **Reason:** the supporting sheet was folded into the single source-driven
 > workflow plan when the user consolidated workflow planning.
-> **Successors:** [source-driven art pipeline plan](../../2026-12-03-source-driven-art-pipeline.md); its [transfer ledger](../../2026-12-03-source-driven-art-pipeline.md#transfer-ledger-2026-12-03) maps every task.
+> **Successors:** [source-driven art pipeline plan](../completed/2026-12-03-source-driven-art-pipeline.md); its [transfer ledger](../completed/2026-12-03-source-driven-art-pipeline.md#transfer-ledger-2026-12-03) maps every task.
 > **Unfinished work:** WFP0-WFP7 moved unchanged; WFP8 and WFI1 were added there.
 > **Context:** target behavior in the [design](../../../design/art-workflow-generation.md); dispositions in the [consolidation audit](../../../audits/2026-12-03-workflow-plan-consolidation.md).
 > **Completion:** archival is not implementation; WFP0-WFP7 remain open in the successor.

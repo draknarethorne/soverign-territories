@@ -345,9 +345,11 @@ independent engines merely to draw this chart.
   selected from other tiers, including after Gallery pullback. Photo studios
   and ComfyUI workspaces are distinct; generated-image ownership and other
   pullback semantics remain open. The
-  [source-driven art pipeline plan](2026-12-03-source-driven-art-pipeline.md) owns
-  workspace mapping, source binding and deployment (WFP2-WFP6, formerly
-  P19/P20) and on-demand rendering (WFP8, formerly R44); its gates apply. The generic Females reference pilot is bounded, not a
+  archived [source-driven art pipeline plan](_archive/completed/2026-12-03-source-driven-art-pipeline.md)
+  delivered workspace mapping, source binding and deployment (WFP2-WFP6,
+  formerly P19/P20); on-demand rendering (WFP8, formerly R44) is EX1 in the
+  [ComfyUI execution plan](2026-12-07-comfyui-execution.md), whose gates
+  apply. The generic Females reference pilot is bounded, not a
   complete arbitrary-image runner.
 
 ### Named-intake clarification: original-name recovery

@@ -9,7 +9,7 @@ test, or a new hero. It assumes nothing. The reference for *why* the folders are
 > layout and workflow routing. One generic Female `0c_Cleanup_Basic` card, prompt template and
 > repository workflow were generated and deployed; the manual migration plan is complete and
 > archived. Stage-input, promoted-output and source-driven placement work continue in
-> [the active plan](../plans/2026-12-03-source-driven-art-pipeline.md).
+> [the active plan](../plans/2026-12-10-art-base-sets.md).
 >
 > The agreed progression is image-first and branchable: the user selects a source and a
 > stage, then explicitly chooses which results to advance or promote. `0_Edit` is optional, not
@@ -69,7 +69,7 @@ own and why an issue in the Prime is caught at `2_Studies` or `3_Layers` and fix
 Skip any of them when you trust the result; they are kept because they make a problem cheap to find. Experiments that did not hold up (the bare-chest study and the covering
 experiments: pasties, contoured, paint) were dropped.
 
-**Installed first-shot variants.** Bare Base and Bare Neutral start from the same photo in `1_Alpha/2_Bare/`, under `base` and `neutral`; their generated prompt basenames are `BareBase` and `BareNeutral`. Bare preservation variants live in `2_Bare/preserve`. The current comparison commands remain in [prime-flows.md](prime-flows.md#comparing-prime-renders). The [source-driven art pipeline plan](../plans/2026-12-03-source-driven-art-pipeline.md) owns remaining workflow work; the archived [manual migration plan](../plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md) records the edit-variant history. Celestial edits now live under `4_Outfits/celestial` and retain Prime input.
+**Installed first-shot variants.** Bare Base and Bare Neutral start from the same photo in `1_Alpha/2_Bare/`, under `base` and `neutral`; their generated prompt basenames are `BareBase` and `BareNeutral`. Bare preservation variants live in `2_Bare/preserve`. The current comparison commands remain in [prime-flows.md](prime-flows.md#comparing-prime-renders). The [source-driven art pipeline plan](../plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md) owns remaining workflow work; the archived [manual migration plan](../plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md) records the edit-variant history. Celestial edits now live under `4_Outfits/celestial` and retain Prime input.
 
 | Phase | Folder (under `<Hero>/` in the workspace) | Incoming image | Produces |
 | --- | --- | --- | --- |

@@ -15,12 +15,22 @@ appropriate group and update this index and the live transfer ledger together.
 - [Names, intake and headshots](completed/2026-10-10-names-ingest-headshots.md).
 - [Preservation-first plan reconciliation](completed/2026-10-22-plan-reconciliation.md).
 - [Manual prompts to art library](completed/2026-10-22-manual-prompts-to-art-library.md).
+- [Source-driven art pipeline](completed/2026-12-03-source-driven-art-pipeline.md),
+  archived December 10: WFP0-WFP6 closed. Its
+  [December 10 closeout](completed/2026-12-03-source-driven-art-pipeline.md#december-10-closeout)
+  moved WFP7, WFI1 and WFC1 to the
+  [art base sets plan](../2026-12-10-art-base-sets.md) (BS0, BS0b, BS2d),
+  WFC2 and the remaining follow-ups to the
+  [art open topics](../2026-12-10-art-open-topics.md), and WFP8 to the
+  [ComfyUI execution plan](../2026-12-07-comfyui-execution.md); WFC3 is
+  superseded by base-set catalogs. Transfers are not completion.
 
 ## Superseded prompt and workflow plans
 
-These have `Status: dropped`, not completed. Current ownership: the
-[source-driven art pipeline plan](../2026-12-03-source-driven-art-pipeline.md)
-and its transfer ledger.
+These have `Status: dropped`, not completed. Their dispositions are in the
+archived [source-driven art pipeline plan](completed/2026-12-03-source-driven-art-pipeline.md)'s
+transfer ledger; current workflow work belongs to the
+[art base sets plan](../2026-12-10-art-base-sets.md).
 
 - [First-shot flows](superseded-prompts/2026-10-11-first-shot-flows.md).
 - [Prime, frames and inputs](superseded-prompts/2026-10-12-prime-prompts-frames-and-inputs.md).

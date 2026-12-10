@@ -4,7 +4,7 @@
 > **Reason:** the proposal's remaining folds and forwarders became one
 > source-driven command-consolidation task when the user consolidated
 > workflow planning.
-> **Successors:** [source-driven art pipeline plan](../../2026-12-03-source-driven-art-pipeline.md); its [transfer ledger](../../2026-12-03-source-driven-art-pipeline.md#transfer-ledger-2026-12-03) maps every task.
+> **Successors:** [source-driven art pipeline plan](../completed/2026-12-03-source-driven-art-pipeline.md); its [transfer ledger](../completed/2026-12-03-source-driven-art-pipeline.md#transfer-ledger-2026-12-03) maps every task.
 > **Unfinished work:** no open boxes remained; finals 6.3b/6.5 (command folds,
 > forwarder removal) moved to WFP5.
 > **Context:** supported commands in [bin help](../../../../bin/help.cmd) and the [workflow runbook](../../../../workflows/README.md); dispositions in the [consolidation audit](../../../audits/2026-12-03-workflow-plan-consolidation.md).

@@ -6,14 +6,15 @@ The simplification precedence below overrides older proposals. This document
 is not blanket authorization for further implementation or publication.
 The [art-data reference](../../data/art/README.md) and
 [workflow runbook](../../workflows/README.md) describe current behavior.
-The [source-driven art pipeline plan](../plans/2026-12-03-source-driven-art-pipeline.md)
-owns the direction, ordered work and gates; the
+The archived [source-driven art pipeline plan](../plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md)
+recorded the direction, ordered work and gates; current workflow work is in
+the [art base sets plan](../plans/2026-12-10-art-base-sets.md). The
 [Angel Primes audit](../audits/2026-12-02-deployed-workflow-structure.md)
 owns the observed snapshot.
 
 ## December 8 simplification precedence
 
-The [step-back selections](../plans/2026-12-03-source-driven-art-pipeline.md#december-8-step-back-review)
+The [step-back selections](../plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md#december-8-step-back-review)
 supersede the older manifest/locking/watcher proposals below. The current
 delivery uses source scans, inspectable previews, verified workspace-local
 backups and repeat-safe reruns, not a new identity registry, transaction
@@ -302,7 +303,12 @@ proposed action/block reason. Every physical copy remains visible.
 WFP1 approval selects this design only. WFP3 schema/validator implementation,
 tracked moves, generated cleanup, workspace adoption/deployment, watcher
 enablement, rendering and commit/push each retain their applicable approval
-gates. WFP0 visual acceptance and WFP2 residual inventory are not closed.
+gates. December 10 closeout: WFP0-WFP6 are closed. The user accepted
+WFP0's workflow behavior on December 7, but no renders were run, so
+rendered results are still unaccepted; the WFP2 residual inventory is
+superseded (see the archived plan's December 10 closeout). Workspace
+acceptance, including the user's testing, continues as BS0 in the
+[art base sets plan](../plans/2026-12-10-art-base-sets.md).
 
 ## Desired outcome
 
@@ -838,7 +844,7 @@ any enabled trigger:
 
 ## Migration and acceptance
 
-The [implementation phases and gates](../plans/2026-12-03-source-driven-art-pipeline.md#implementation-phases-and-gates)
+The [implementation phases and gates](../plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md#implementation-phases-and-gates)
 sequence animation source organization, review, contracts, generation,
 reconciliation, automation and removal, migration review, and rollout.
 Instrumentation is introduced during
