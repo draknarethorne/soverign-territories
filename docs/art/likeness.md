@@ -1759,11 +1759,14 @@ visible; it never waives source/artifact checks or human image-quality review.
 `bin\universe-sandbox.cmd` builds a small, disposable Sandbox Working for one
 named identity's "universe" (contract:
 [identity-universe plan](../plans/2026-11-22-identity-universe-sandbox.md)).
-The new Working is
-`B:\Sovereign Territories Universes\<ID>\Sovereign Territories Sandbox\Working`.
+The new Universe root is `B:\Sovereign Territories Universes\<ID>` (flat
+since L2). Its staging and retained source sit beside it as
+`<ID>.universe-staging` and `<ID>.universe-source`, so other Universes can
+be used as sources. A legacy
+`...\<ID>\Sovereign Territories Sandbox\Working` root is still accepted.
 It must be outside the main Sandbox and Production, and the existing
 Sandbox-only tools accept it. Preview is the default. `--apply` builds the
-Working in a sibling staging folder and renames it into place. `--check`
+Universe in a sibling staging folder and renames it into place. `--check`
 rehashes every recorded copy.
 
 - **blank / named:** `--seed CATEGORY/Name` plus repeatable `--include`.

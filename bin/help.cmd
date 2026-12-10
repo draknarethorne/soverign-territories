@@ -72,13 +72,14 @@ echo                                    omit 944 derivatives reproducible withou
 echo                                    --frozen-source-sha256 HASH --run-id ID replays existing sealed Source, preserves old Working, and never refreshes Source
 echo    universe-sandbox.cmd --name ID --seed CATEGORY/Name [--include CATEGORY/Name ...] [--mode blank ^| named] [--dry-run ^| --apply ^| --check]
 echo                                    copies a verified identity universe (pre-rebase originals, sealed LEAN preparation, cache) into a NEW
-echo                                    B:\Sovereign Territories Universes\ID\Sovereign Territories Sandbox\Working; main Sandbox and Production read-only
+echo                                    B:\Sovereign Territories Universes\ID (retained source beside it in ID.universe-source); main Sandbox and Production read-only
+echo                                    legacy ...\ID\Sovereign Territories Sandbox\Working roots still accepted via --out-root
 echo                                    --expand-band yellow^|green^|orange (default yellow) --hop2-band (default green) --hops 0^|1^|2 (default 1) --max-photos N
 echo    universe-sandbox.cmd --name ID --mode empty [--source-folder DIR ^| --source-various DIR] [--dry-run ^| --apply ^| --check]
 echo                                    empty ready-to-intake universe; DIR top-level images copied read-only into Various\gallery, SHA-256 verified
 echo                                    --source-various: DIR\gallery and direct images/gallery under DIR\Various combine in Various\gallery; other DIR\Name folders stay named; combined filename collisions stop
-echo                                    --disposable-no-backup on preview/apply skips Universe-Source; reset-only; check after moves requires separate rebase verification
-echo                                    then normal-rebase.cmd --root UNIVERSE_WORKING --cache UNIVERSE_WORKING\_likeness\general\cache.json --profile lean
+echo                                    --disposable-no-backup on preview/apply skips the retained source copy; reset-only; check after moves requires separate rebase verification
+echo                                    then normal-rebase.cmd --root UNIVERSE_ROOT --cache UNIVERSE_ROOT\_likeness\general\cache.json --profile lean
 echo                                    every universe-sandbox preview/apply needs --centering-reference NAME^|self; apply pins it in _likeness\centering-pin.json
 echo                                    and normal-rebase in that Universe uses it (self: first run builds it; needs 20+ named identities with 5+ usable photos)
 echo    centering-reference.cmd --version NAME-vN --universe ID [--universe ID ...] [--write]

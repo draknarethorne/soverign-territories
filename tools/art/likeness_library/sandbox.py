@@ -65,12 +65,26 @@ def _processed_copy_sources(working):
     return sources
 
 
+UNIVERSES_ROOT_NAME = "sovereign territories universes"
+
+
+def is_flat_universe_path(path):
+    """A Universe library directly inside the Universes root (not its staging/source siblings)."""
+    path = pathlib.Path(path).expanduser().resolve(strict=False)
+    name = path.name.casefold()
+    return (
+        path.parent.name.casefold() == UNIVERSES_ROOT_NAME
+        and not name.startswith(("_", "."))
+        and ".universe-" not in name
+    )
+
+
 def is_sandbox_working_path(path):
     path = pathlib.Path(path).expanduser().resolve(strict=False)
     return (
         path.name.casefold() == "working"
         and path.parent.name.casefold() == "sovereign territories sandbox"
-    )
+    ) or is_flat_universe_path(path)
 
 
 def is_normal_flow_proof_path(path):

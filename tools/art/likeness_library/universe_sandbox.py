@@ -2,8 +2,10 @@
 
 IU1 selects a named identity's related "universe" from the clean pre-rebase
 inventory, the latest Sandbox placement and saved face vectors, then copies
-byte-verified pre-rebase originals into a separate
-``...\\Sovereign Territories Sandbox\\Working`` root outside the main Sandbox.
+byte-verified pre-rebase originals into a separate Universe root: flat
+``Sovereign Territories Universes\\<name>`` (default; staging and retained
+source sit beside it as ``<name>.universe-staging``/``<name>.universe-source``)
+or a legacy ``...\\Sovereign Territories Sandbox\\Working``.
 IU6 ``--mode empty`` creates the same valid layout with no photos.
 
 Production and the main Sandbox are only read. Preview (the default) writes
@@ -83,6 +85,7 @@ CENTERING_STATE = (
     f"_likeness/{centering_reference.PIN_FILE}", f"_likeness/{centering_reference.SELF_FILE}",
 )
 STAGING_SUFFIX = ".universe-staging"
+SOURCE_SUFFIX = ".universe-source"
 IMAGE_EXTENSIONS = frozenset({".jpg", ".jpeg", ".png", ".webp", ".bmp"})
 PRISTINE = "Universe-Source"
 CHUNK = 1024 * 1024
@@ -145,6 +148,18 @@ def _overlaps(first, second):
     return first == second or first in second.parents or second in first.parents
 
 
+def _in_universe_area(path, out_root):
+    """Whether ``path`` overlaps the new Universe, its staging or its retained source.
+
+    A legacy Universe owns its whole ``Sovereign Territories Sandbox`` folder;
+    a flat one owns only its three siblings, so other Universes remain usable sources.
+    """
+    out_root = pathlib.Path(out_root)
+    if not sandbox.is_flat_universe_path(out_root):
+        return _overlaps(path, out_root.parent)
+    return any(_overlaps(path, area) for area in (out_root, *sibling_paths(out_root)))
+
+
 def _identity_name(key):
     return key.split("/", 1)[1] if "/" in key else key
 
@@ -174,12 +189,13 @@ def default_paths(cfg):
 
 
 def validate_out_root(out_root, cfg, *, main_sandbox=None):
-    """A Sandbox Working outside Production and the main Sandbox."""
+    """A Universe root (flat ``Universes\\<name>`` or legacy Sandbox Working) outside Production and the main Sandbox."""
     path = pathlib.Path(out_root).expanduser()
     if not path.is_absolute():
         raise UniverseError("--out-root must be absolute")
     if not sandbox.is_sandbox_working_path(path):
-        raise UniverseError("--out-root must end with 'Sovereign Territories Sandbox\\Working'")
+        raise UniverseError("--out-root must be 'Sovereign Territories Universes\\<name>' "
+                            "or end with 'Sovereign Territories Sandbox\\Working'")
     for candidate in (path, *path.parents):
         if sandbox._is_reparse_point(candidate):
             raise UniverseError(f"refusing linked out-root component: {candidate}")
@@ -192,6 +208,29 @@ def validate_out_root(out_root, cfg, *, main_sandbox=None):
     if any(parent.name.casefold() == "sovereign territories" for parent in path.parents):
         raise UniverseError("universe Sandbox must not be inside a Production library")
     return path.resolve()
+
+
+def sibling_paths(out_root):
+    """Staging and retained-source folders for a Universe root.
+
+    Flat Universes keep them beside the library as ``<name>.universe-staging``
+    and ``<name>.universe-source``; legacy ones sit beside ``Working``.
+    """
+    out_root = pathlib.Path(out_root)
+    staging = out_root.parent / (out_root.name + STAGING_SUFFIX)
+    if sandbox.is_flat_universe_path(out_root):
+        return staging, out_root.parent / (out_root.name + SOURCE_SUFFIX)
+    return staging, out_root.parent / PRISTINE
+
+
+def recorded_path(out_root, recorded):
+    """Map a manifest path (``Working/...`` or ``Universe-Source/...``) to its file."""
+    first, *rest = pathlib.PurePosixPath(recorded).parts
+    if first == "Working":
+        return pathlib.Path(out_root).joinpath(*rest)
+    if first == PRISTINE:
+        return sibling_paths(out_root)[1].joinpath(*rest)
+    raise UniverseError(f"unexpected universe manifest path: {recorded}")
 
 
 # ------------------------------------------------------------------ evidence
@@ -959,13 +998,13 @@ def empty_readme(out_root, cfg_policy, name, named_folders=0, *, disposable_no_b
 """
     disposable = " --disposable-no-backup" if disposable_no_backup else ""
     recovery = (
-        "\nThis disposable universe has no Universe-Source copy. The rebase commands below "
+        "\nThis disposable universe has no retained source copy. The rebase commands below "
         "also use reset-only transactions; preserve external inputs if needed.\n"
         if disposable_no_backup else ""
     )
     return f"""# Empty universe Sandbox: {name}
 
-This Working starts without a catalogue, cache, preparation or history.
+This Universe starts without a catalogue, cache, preparation or history.
 {recovery}
 
 1. Copy your originals into `Various\\gallery` (unnamed intake), or directly
@@ -1041,7 +1080,7 @@ def _build_snapshot(args, cfg, out_root, staging, paths, *, apply):
             or any(sandbox._is_reparse_point(path) for path in (source, *source.parents))):
         raise UniverseError(f"snapshot source is missing or unsafe: {source}")
     source = source.resolve(strict=True)
-    if _overlaps(source, out_root.parent):
+    if _in_universe_area(source, out_root):
         raise UniverseError("snapshot source overlaps the destination")
     if args.snapshot_source == "working":
         selection = cast_workflow._selection_path(cfg, source)[1]
@@ -1531,7 +1570,7 @@ def _build_current_snapshot(args, cfg, policy, out_root, staging, paths, *, appl
     source = source.resolve(strict=True)
     if not sandbox.is_sandbox_working_path(source):
         raise UniverseError("--current-root must be a Sandbox Working directory")
-    if _overlaps(source, out_root.parent) or _overlaps(source, pathlib.Path(cw.production_root(cfg))):
+    if _in_universe_area(source, out_root) or _overlaps(source, pathlib.Path(cw.production_root(cfg))):
         raise UniverseError("current Sandbox source overlaps the destination or Production")
 
     catalog_path = metadata.path_for_root(source)
@@ -1543,7 +1582,7 @@ def _build_current_snapshot(args, cfg, policy, out_root, staging, paths, *, appl
         cw.storage_root(cfg, "reports", root=source) / "library" / "people_gallery_review.html"
     )).resolve()
     if (not review_path.is_file() or sandbox._is_reparse_point(review_path)
-            or _overlaps(review_path, out_root.parent)):
+            or _in_universe_area(review_path, out_root)):
         raise UniverseError(f"current review is missing or unsafe: {review_path}")
     records = load_review_records(review_path)
     catalogue_folders = [person["folder"] for person in catalog["people"].values()]
@@ -1572,7 +1611,7 @@ def _build_current_snapshot(args, cfg, policy, out_root, staging, paths, *, appl
         else:
             cache_path = default_cache
     cache_path = cache_path.resolve()
-    if not cache_path.is_file() or _overlaps(cache_path, out_root.parent):
+    if not cache_path.is_file() or _in_universe_area(cache_path, out_root):
         raise UniverseError(f"current cache is missing or unsafe: {cache_path}")
     try:
         cache_path.relative_to(source)
@@ -1608,7 +1647,7 @@ def _build_current_snapshot(args, cfg, policy, out_root, staging, paths, *, appl
 
     receipt_path = pathlib.Path(args.current_receipt or _latest_current_receipt(source, cfg)).resolve()
     if (not receipt_path.is_file() or sandbox._is_reparse_point(receipt_path)
-            or _overlaps(receipt_path, out_root.parent)):
+            or _in_universe_area(receipt_path, out_root)):
         raise UniverseError(f"current rebase receipt is missing or unsafe: {receipt_path}")
     receipt, preparation, preparation_sha = _current_receipt(receipt_path, source)
     if args.preparation and pathlib.Path(args.preparation).resolve() != preparation:
@@ -1829,9 +1868,7 @@ def _build_current_snapshot(args, cfg, policy, out_root, staging, paths, *, appl
 def build(args, cfg, policy, paths, *, apply):
     started = time.perf_counter()
     out_root = validate_out_root(args.out_root, cfg, main_sandbox=paths["mainSandbox"])
-    sandbox_dir = out_root.parent
-    staging = sandbox_dir / (out_root.name + STAGING_SUFFIX)
-    pristine_root = sandbox_dir / PRISTINE
+    staging, pristine_root = sibling_paths(out_root)
     for path in (out_root, staging, pristine_root):
         if path.exists():
             raise UniverseError(f"refusing to reuse an existing path; choose a new --name/--out-root: {path}")
@@ -1861,7 +1898,7 @@ def build(args, cfg, policy, paths, *, apply):
     for label, path in sources.items():
         if not path.exists():
             raise UniverseError(f"missing {label}: {path}")
-        if _overlaps(path, out_root.parent):
+        if _in_universe_area(path, out_root):
             raise UniverseError(f"{label} must not be inside the universe Sandbox: {path}")
     print("reading evidence ...", flush=True)
     pre_rows = load_pre_rows(sources["preReceipt"])
@@ -1901,7 +1938,7 @@ def build(args, cfg, policy, paths, *, apply):
     counts = _counts(selection, staging_folders)
     _print_preview(selection, counts, missing, time.perf_counter() - started)
     if args.disposable_no_backup:
-        print("  reset-only: no Universe-Source copy; sealed preparation and Working evidence remain")
+        print("  reset-only: no retained source copy; sealed preparation and Working evidence remain")
     if missing:
         raise UniverseError(f"{len(missing)} selected photo(s) have no verified pre-rebase bytes; refusing")
     if not apply:
@@ -2020,7 +2057,7 @@ def _validated_source(folder, out_root, cfg, option):
     if not folder.is_dir() or sandbox._is_reparse_point(folder):
         raise UniverseError(f"{option} is not a plain folder: {folder}")
     folder = folder.resolve()
-    if _overlaps(folder, out_root.parent):
+    if _in_universe_area(folder, out_root):
         raise UniverseError(f"{option} must be outside the universe Sandbox")
     if _overlaps(folder, pathlib.Path(cw.production_root(cfg))):
         raise UniverseError(f"{option} must not be in Production (no new intake from Production)")
@@ -2160,7 +2197,7 @@ def _build_empty(args, cfg, out_root, staging, pristine_root, parameters, *, app
     print(f"empty universe Sandbox preview: {out_root}")
     print("  layout: Various/gallery, reports root with universe manifest; no catalogue, cache, preparation or history")
     if args.disposable_no_backup:
-        print("  reset-only: no Universe-Source copy; external inputs are not changed")
+        print("  reset-only: no retained source copy; external inputs are not changed")
     if folder is not None:
         print(f"  source folder (read-only): {folder}")
         print(f"  images to copy: {len(planned)} "
@@ -2292,7 +2329,6 @@ def check(args, cfg):
     )
     results = collections.Counter()
     failures = []
-    base = out_root.parent
     if manifest["mode"] == "snapshot":
         from . import normal_transaction
 
@@ -2382,7 +2418,7 @@ def check(args, cfg):
             else:
                 results["snapshot-directory:verified"] += 1
     for entry in manifest["files"]:
-        path = base.joinpath(*pathlib.PurePosixPath(entry["path"]).parts)
+        path = recorded_path(out_root, entry["path"])
         ok = path.is_file() and path.stat().st_size == entry["bytes"] and _sha256(path) == entry["sha256"]
         if ok:
             results[f"{entry['kind']}:verified"] += 1
@@ -2426,7 +2462,8 @@ def _parser():
     parser.add_argument("--seed", action="append", default=[], help="seed identity CATEGORY/Name; repeatable")
     parser.add_argument("--include", action="append", default=[], help="extra identity CATEGORY/Name; repeatable")
     parser.add_argument("--name", required=True, help="universe ID, e.g. angelica-20261122")
-    parser.add_argument("--out-root", help="new ...\\Sovereign Territories Sandbox\\Working outside the main Sandbox")
+    parser.add_argument("--out-root", help="new Universe root (default: Sovereign Territories Universes\\<name>); "
+                        "a legacy ...\\Sovereign Territories Sandbox\\Working is still accepted")
     parser.add_argument("--expand-band", choices=BANDS, default="yellow", help="hop-1 band (default yellow)")
     parser.add_argument("--hop2-band", choices=BANDS, default="green", help="hop-2 band (default green)")
     parser.add_argument("--hops", type=int, choices=(0, 1, 2), default=1)
@@ -2524,7 +2561,7 @@ def main(argv=None):
         cfg = cw.load_cfg()
         paths = default_paths(cfg)
         if not args.out_root:
-            args.out_root = str(paths["universes"] / args.name / "Sovereign Territories Sandbox" / "Working")
+            args.out_root = str(paths["universes"] / args.name)
         if args.check:
             return check(args, cfg)
         policy = load_policy(args.policy)
