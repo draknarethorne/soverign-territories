@@ -165,23 +165,6 @@ echo                                    --sequence --enhancements compares nativ
 echo    overlay-review.cmd --report DIR --sources LIST.json --out "Working\_reports\eraser-compare\NEW" [--dry-run ^| --apply ^| --check]
 echo                                    unconfirmed logo/pill reference proposals anywhere in the image; no source repainting or automatic confirmation
 echo                                    comparison only: no selection, assignment, model load or source change; --check verifies every hash read-only
-echo    rebase-flow.cmd --root "SANDBOX\Working" --run NAME [--profile fast ^| lean ^| full] [--dry-run ^| --apply ^| --check] [--recovery-mode full ^| disposable] [--workers N] [--from STEP] [--until STEP] [--with-previews]
-echo                                    --baseline working skips destructive reset
-echo                                    the whole fresh rebase in order: full reset, originals + check, backup of the fresh baseline, intake, matching plan, install, checks
-echo                                    explicit disposable sandbox/LEAN skips originals + baseline backup and creates NO transaction rollback; reset-only recovery, reports retained
-echo                                    full recovery is the default, with backup and exact undo; use the SAME recovery mode on resume/check
-echo                                    FAST skips pre-intake originals/check, image editing and installed 944x1104 generation; backup remains with full recovery. All profiles share matching/publication/checks
-echo                                    reset preview, intake inventory and the separate intake check are skipped unless --with-previews (the apply steps repeat their guards)
-echo                                    live progress: per-step start/finish, phase timings, photo count + ETA, space after each step; resumes at the first unfinished step
-echo                                    --verbose streams EVERY child line; --heartbeat N sets progress seconds; full per-step logs are always retained
-echo                                    timing references: Nov 5 LEAN for measured disposable steps, Nov 3 otherwise; NOT a new-code forecast; --until bounds remaining work
-echo                                    process-flow recap and per-step logs: tmp\session-logs\rebase-flow\NAME\flow.md; --check prints it read-only
-echo                                    --reuse-run ORIGINAL --recovery-mode disposable starts at matching from verified saved LEAN intake; skips reset/intake and keeps ORIGINAL unchanged
-echo    lean-continue.cmd --root "SANDBOX\Working" --source-run ORIGINAL --run NEW [--dry-run ^| --apply ^| --check ^| --install]
-echo                                    --dry-run is inventory only; --apply builds a SEPARATE matching preview with original prepared pixels and measured faces; no intake or install
-echo                                    --undone-quality-run ABS_RUN verifies exact completed quality undo before original-input reuse
-echo                                    --check verifies saved inputs/preview/publication without writes; --install publishes reviewed preview with NO backup or rollback
-echo                                    decisions bind by photo ID and content; generated identities/automatic locks are not seeds; missing measurements or ambiguous manual decisions refuse
 echo    sandbox-rebase.cmd "SANDBOX\Working" "RUN-DIR" --dry-run  inventory ALL immutable inputs; no models, reports or matching
 echo                                    --profile fast^|lean^|full: FAST keeps original pixels, defers editing/944x1104, uses original-backed viewers; LEAN/FULL preserve standard preparation. No implicit recovery change
 echo                                    --baseline working freezes current galleries plus Various for a fresh Production-like rehearsal; historical Source stays untouched
@@ -212,7 +195,6 @@ echo    likeness-actions.cmd validate FILE.json  check staged actions against cu
 echo    likeness-actions.cmd preview FILE.json   show intended destinations; never moves photos or edits metadata
 echo    likeness-actions.cmd apply FILE.json --apply  verified backup, then apply staged moves and metadata decisions
 echo    likeness-actions.cmd undo [BATCH_ID] --apply  verified backup, then undo the newest action batch
-echo    likeness-actions.cmd quality APPLIED_RUN [--dry-run ^| --apply ^| --check] [--undo]  Sandbox-only measured unusable intake via existing guarded Junk actions; scoped recovery, retained preparation and bound conservation receipt; no models
 echo    likeness.cmd crops              one web page with every cropped photo, the uncropped original beside it ^(likeness.cmd crop --undo --apply reverses the last batch^)
 echo    likeness.cmd                    general roots ONLY: Angels, Sisters, Models, Prospects, Potentials, Various; Artists are excluded
 echo    likeness-artists.cmd --root "SANDBOX\Working" --dry-run group --singles  shared engine, artist-only preview; --check scans without cache/history writes

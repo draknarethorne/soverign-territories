@@ -38,7 +38,6 @@ echo   C  Photo library check (read only: anything waiting?)
 echo   B  Back up the photo library and ComfyUI inputs
 echo      B also offers lossless snapshot archives or a bounded format benchmark (Help lists apply/check)
 echo   X  Intake-aware sandbox clean start (inventory or verify; completed-stage recovery flags in Help)
-echo   LC Preview saved-input LEAN continuation (no reset, intake, matching or install)
 echo   N  Preview sandbox run-retention decisions (read only)
 echo   S  Style audit (which art wording leans illustrated)
 echo   H  Help (all scripts)
@@ -63,7 +62,6 @@ if /i "%CH%"=="GR" call "%~dp0people-gallery.cmd" --reports-only --dry-run & pau
 if /i "%CH%"=="C" call "%~dp0library-check.cmd" & pause & goto menu
 if /i "%CH%"=="B" goto backup
 if /i "%CH%"=="X" goto sandboxrebase
-if /i "%CH%"=="LC" goto leancontinue
 if /i "%CH%"=="N" goto retention
 if /i "%CH%"=="P" goto preparation
 if /i "%CH%"=="U" goto erasercompare
@@ -278,7 +276,6 @@ if /i "%VERIFY%"=="y" (
 ) else (
   call "%~dp0sandbox-rebase.cmd" "%ROOT%" "%RUN%" --dry-run
 )
-echo Whole fresh rebase with live progress: bin\rebase-flow.cmd --root "%ROOT%" --run NAME --apply (preview without --apply)
 echo Select --profile fast^|lean^|full; FAST is original-byte grouping/naming testing, not an implicit disposable mode.
 echo Add --baseline working to preserve the installed baseline.
 echo Explicit disposable sandbox/LEAN: add --recovery-mode disposable on every command; skips pre-intake derivatives/backup, reset-only recovery.
@@ -320,16 +317,6 @@ set /p "DRY=Dry run first? (y/n): "
 set "FLAG="
 if /i "%DRY%"=="y" set "FLAG=--dry-run"
 call "%~dp0deploy.cmd" "%HERO%" -w "%WS%" %FLAG%
-pause
-goto menu
-:leancontinue
-set "LCROOT="
-set "LCSOURCE="
-set "LCRUN="
-set /p "LCROOT=Absolute sandbox Working path: "
-set /p "LCSOURCE=Original completed LEAN run name: "
-set /p "LCRUN=New continuation run name: "
-call "%~dp0lean-continue.cmd" --root "%LCROOT%" --source-run "%LCSOURCE%" --run "%LCRUN%" --dry-run
 pause
 goto menu
 :backup
