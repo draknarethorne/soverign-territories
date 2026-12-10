@@ -394,11 +394,10 @@ function card(r, readOnly=false) {
         if(sourceRefs.scoreBasis)refs.title="Score basis: "+sourceRefs.scoreBasis;
         article.append(refs);
       }
-      const conflict=m.assignmentEvidence&&m.assignmentEvidence.trustedCoreConflict;
-      if(conflict){
+      for(const [title,conflict] of rivalEvidence(m)){
         const panel=document.createElement("div");panel.className="detail trusted-core-conflict";
         const label=document.createElement("strong");
-        label.textContent="Protected core conflict · saved intake evidence; not an identity decision";
+        label.textContent=title;
         panel.append(label);
         const list=document.createElement("ul");
         for(const [folder,score] of conflictRows(conflict)){
@@ -429,7 +428,7 @@ function card(r, readOnly=false) {
   const badges=readOnly?[r.referenceLabel]:[
     r.bucket==="Gallery"?"Gallery photo":"Review photo",
     r.workflowSelected?"Workflow-selected · protected":"",
-    r.appearance?.membership?.assignmentEvidence?.trustedCoreConflict?"Protected core conflict":"",
+    ...rivalEvidence(r.appearance?.membership).map(([title])=>title.split(" · ")[0]),
     r.state,
     r.holdEvidence?.tag||"",
     r.primaryReference?r.referenceLabel:""
@@ -859,6 +858,14 @@ function groupCards(items) {
   }
   return nodes;
 }
+function rivalEvidence(membership) {
+  const evidence=membership?.assignmentEvidence||{};
+  return [
+    ["Protected core conflict · saved intake evidence; not an identity decision",evidence.trustedCoreConflict],
+    ["Rival conflict · stronger rival; stays nonvoting in supplied identity",evidence.trustedRivalFlag],
+    ["Moved to green rival · supplied folder lost decisively; votes here",evidence.trustedRivalMove],
+  ].filter(([,item])=>item);
+}
 function conflictRows(conflict) {
   const rows=Object.entries(conflict.scores)
     .sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:a[0]>b[0]?1:0));
@@ -872,9 +879,8 @@ function matchesQuery(record, query) {
   const closest=record.closestMatches?.length
     ? record.closestMatches.map(match=>[match.folder,match.category,match.name].join(" ")).join(" ")
     : (record.best_other||"");
-  const conflict=record.appearance?.membership?.assignmentEvidence?.trustedCoreConflict;
-  const conflictText=conflict
-    ? ["protected core conflict",conflict.reason,...Object.keys(conflict.scores)].join(" ") : "";
+  const conflictText=rivalEvidence(record.appearance?.membership)
+    .map(([title,conflict])=>[title,conflict.reason,...Object.keys(conflict.scores)].join(" ")).join(" ");
   return [record.folder,record.name,record.reason,closest,conflictText,
     record.holdEvidence?.tag,record.holdEvidence?.text].join(" ").toLocaleLowerCase().includes(query);
 }
@@ -1389,6 +1395,12 @@ def saved_hold_explanations(cfg, work, catalog, *, publication_evidence=None):
     return {key: values[0] for key, values in matches.items() if len(values) == 1}, warnings
 
 
+TRUSTED_RELEASE_REASONS = (
+    "trusted source did not reach a voting band for its asserted identity",
+    "trusted source did not independently qualify for its asserted identity",
+)
+
+
 def describe_saved_hold(evidence):
     if not evidence:
         return {"tag": "", "text": "Saved placement reason unavailable or no longer bound to this photo."}
@@ -1410,14 +1422,23 @@ def describe_saved_hold(evidence):
             "match-only dominant-face photo has no existing match and cannot found a new identity",
             "too few usable photos to form an identity; waiting individually in Various/review",
         ) and isinstance(score, (int, float)) and isinstance(minimum, (int, float)) and score < minimum):
-        tag = "Low match"
-        text = f"Best eligible match at placement was {score:.3f}, below the {minimum:.3f} Review floor."
-        if decision_reason.startswith("too few"):
-            text += " Too few photos remained to form a new identity."
-        elif assessment:
-            text += " This trusted-source reassessment was non-voting; the label does not imply poor face quality."
+        routed = (f"Its best match at placement was {score:.3f}, below the {minimum:.3f} needed to send it "
+                  "to an identity's Review, so it waits in Various.")
+        if assessment and reason in TRUSTED_RELEASE_REASONS:
+            source = assessment.get("sourceFolder") or "its supplied identity"
+            own = (assessment.get("scores") or {}).get(assessment.get("sourceFolder"))
+            tag = "Released"
+            text = f"Released from {source}" + (
+                f" (own score {own:.3f})." if isinstance(own, (int, float)) else ".") + " " + routed
         else:
-            text += " The detected dominant face was match-only and could not found an identity."
+            tag = "Low match"
+            text = routed
+            if decision_reason.startswith("too few"):
+                text += " Too few photos remained to form a new identity."
+            elif assessment:
+                text += f" Saved assessment: {reason or 'specific reason unavailable'}."
+            else:
+                text += " The detected dominant face was match-only and could not found an identity."
     elif decision_reason == "existing identity match needs review":
         routing = decision.get("routingEvidence") or {}
         margin = routing.get("margin")

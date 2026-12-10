@@ -237,7 +237,7 @@ def _released_source_lineage(catalog, source_catalog, moves):
 
 
 def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, policy, archives=None, junk=None,
-          red_snapshot_candidates=None, red_routing_plan=None, released_source_catalog=None,
+          released_source_catalog=None,
           trusted_named_bindings=None, trusted_complete_reclaims=None, trusted_remainder_splits=(),
           trusted_cast_corrections=()):
     """Stage products; optional released_source_catalog is the caller-verified pre-retirement catalogue."""
@@ -257,7 +257,6 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
         from . import named_intake
 
         if (profile != "fast" or prepared or junk or released_source_catalog is not None
-                or red_snapshot_candidates is not None or red_routing_plan is not None
                 or trusted_named_bindings is None):
             raise ValueError("remainder staging requires unprepared FAST selected named recovery")
         for split in trusted_remainder_splits:
@@ -277,29 +276,7 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
         )
     released_lineage = None
     if released_source_catalog is not None:
-        if red_snapshot_candidates is not None or red_routing_plan is not None:
-            raise ValueError("released source catalogue cannot be combined with red release staging")
         released_lineage = _released_source_lineage(catalog, released_source_catalog, moves)
-    red_catalog = None
-    if red_snapshot_candidates is not None:
-        from . import normal_admission
-
-        if prepared or archives or junk:
-            raise ValueError("red hold staging cannot mix preparation or other dispositions")
-        red_catalog = (
-            normal_admission.red_release_routed_catalog(
-                catalog, moves, red_snapshot_candidates, policy, red_routing_plan,
-            ) if red_routing_plan is not None else
-            normal_admission.red_release_hold_catalog(catalog, moves, red_snapshot_candidates, policy)
-        )
-        destinations = set()
-        for move in moves:
-            target = safe(root, move["destination"])
-            if target in destinations or target.exists() or target.is_symlink():
-                raise ValueError(f"red hold destination already exists or is duplicated: {target}")
-            destinations.add(target)
-    elif red_routing_plan is not None:
-        raise ValueError("red routing staging requires saved snapshot candidates")
     stage_root = pathlib.Path(stage_root)
     if stage_root.exists():
         raise ValueError("normal publication staging already exists; preserve it and use recovery/new run")
@@ -405,15 +382,20 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, target)
         checksum = metadata.content_sha256(target)
-        if red_catalog is not None and checksum != move["sha256"]:
-            raise ValueError(f"red hold source changed during staging: {move['source']}")
         trusted_vote = move.get("trustedSourceVote")
         if trusted_vote is not None:
             source_parts = pathlib.PurePosixPath(move["source"]).parts
             owner = pathlib.PurePosixPath(move["destination"]).parent.parent.as_posix()
+            rival_move = move.get("trustedRivalMove")
+            bound = None if trusted_named_bindings is None or len(source_parts) not in (3, 4) else (
+                trusted_named_bindings.get(source_parts[1]))
+            # Dec 9: a decisive green-rival move votes in another bound identity, never an unbound folder.
+            bound_ok = bound == owner if rival_move is None else (
+                isinstance(rival_move, dict) and rival_move.get("homeFolder") == bound
+                and bound != owner and owner in trusted_named_bindings.values()
+                and owner in (rival_move.get("scores") or {}))
             if (len(source_parts) not in (3, 4) or source_parts[0] != "Various"
-                    or trusted_named_bindings is None
-                    or trusted_named_bindings.get(source_parts[1]) != owner
+                    or not bound_ok
                     or trusted_vote.get("sourceSha256") != move["sha256"]
                     or trusted_vote.get("measurementSha256") != checksum):
                 raise ValueError(f'{move["photoId"]}: trusted voter staging binding changed')
@@ -448,12 +430,7 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
                 storage_mode="full" if profile == "full" else "lean",
             )
         elif not stage_retained(move) and profile != "fast":
-            if not (red_catalog is not None and move.get("unpreparedNonVoting") is True
-                    and red_routing_plan is not None
-                    and move["photoId"] in red_routing_plan.get("nonVotingIds", ())
-                    and pathlib.PurePosixPath(move["destination"]).parent.as_posix() == "Various/review"
-                    and not retained_preparation.claims_photo(root, move["source"])):
-                raise ValueError(f"selected native has neither new preparation nor verified retained lineage: {move['source']}")
+            raise ValueError(f"selected native has neither new preparation nor verified retained lineage: {move['source']}")
         old_folder = (pathlib.Path(root) / move["destination"]).parent.parent
         if not derivatives.manifest_path(target.parent.parent).exists():
             prior = derivatives.load(old_folder)
@@ -493,7 +470,7 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
             "photoId": move["photoId"], "native": move["destination"], "sha256": checksum,
             "framing": framing,
         })
-    updated = red_catalog["catalog"] if red_catalog is not None else maintenance._updated_catalog(
+    updated = maintenance._updated_catalog(
         split_catalog if split_catalog is not None else catalog, updated_moves, policy,
     )
     if trusted_named_bindings is not None:

@@ -1,5 +1,4 @@
 """Deterministic, read-only routing plan for incoming and reviewed likeness candidates."""
-import hashlib
 import heapq
 
 import numpy as np
@@ -346,10 +345,6 @@ def fragment_proposals(cores, references, policy, *, blocked_ids=()):
             None
         )
         prepared[folder] = (rows, protection._independent(rows, policy), reason)
-    different = {
-        frozenset(folder.replace("\\", "/") for folder in pair)
-        for pair in policy["runtimeSettings"]["different"]
-    }
     results = []
     for source, source_core in sorted(cores.items()):
         source_category = source_core.get("category", source.split("/", 1)[0])
@@ -375,8 +370,6 @@ def fragment_proposals(cores, references, policy, *, blocked_ids=()):
                     if source_core.get("identityProtected")
                     or not source_rules["automaticMergeEnabled"]
                     or blocked_ids.intersection(source_core["corePhotoIds"]) else None)
-                or ("explicit different-identity evidence"
-                    if frozenset((source, target)) in different else None)
                 or ("explicit rejected-identity evidence"
                     if target in rejections.excluded_folders(source_rows, cores)
                     or source in rejections.excluded_folders(target_rows, cores) else None)
@@ -440,14 +433,6 @@ def _rank(vector, cores, side):
         if core["side"] == side:
             ranked.append((float(vector @ core["vector"]), folder))
     return sorted(ranked, key=lambda item: (-item[0], item[1].casefold()))
-
-
-def _confident(ranked, threshold, margin):
-    if not ranked or ranked[0][0] < threshold:
-        return None
-    if len(ranked) > 1 and ranked[0][0] - ranked[1][0] < margin:
-        return None
-    return ranked[0]
 
 
 def _average_linkage(candidates, threshold):
@@ -518,11 +503,6 @@ def _centroid_linkage(candidates, threshold):
     return [[ordered[index] for index in groups[key]] for key in sorted(groups)]
 
 
-def _cluster_id(candidates):
-    seed = "\n".join(sorted(candidate["photoId"] for candidate in candidates))
-    return hashlib.sha256(seed.encode("utf-8")).hexdigest()[:16]
-
-
 def plan_reconciliation(
     candidates,
     cores,
@@ -543,7 +523,9 @@ def plan_reconciliation(
     Core records map folder names to vector and side fields. Results are suggestions
     only; this function never changes the library or catalogue.
     """
-    if minimum_cluster < (1 if policy is not None else 2):
+    if policy is None:
+        raise ValueError("plan_reconciliation requires a likeness policy")
+    if minimum_cluster < 1:
         raise ValueError("minimum_cluster is below the supported minimum")
     if not 0 <= assign <= 1 or not 0 <= margin <= 2 or not -1 <= cluster <= 1:
         raise ValueError("invalid reconciliation threshold")
@@ -629,7 +611,7 @@ def plan_reconciliation(
             })
             continue
         gallery_outlier = (
-            policy is not None and candidate.get("sourceBucket") == "Gallery"
+            candidate.get("sourceBucket") == "Gallery"
             and candidate.get("outlierCandidate")
             and candidate.get("sourceFolder") in cores
         )
@@ -647,7 +629,7 @@ def plan_reconciliation(
         vector = np.asarray(candidate.get("vector"), dtype=float)
         if vector.ndim != 1 or not vector.size or not np.isfinite(vector).all() or np.linalg.norm(vector) == 0:
             placement = {}
-            if policy is not None and admission_context is not None:
+            if admission_context is not None:
                 from .planner import loose_waiting_review
 
                 placement = loose_waiting_review(candidate, policy)
@@ -664,50 +646,32 @@ def plan_reconciliation(
         candidate["vector"] = nz(vector)
         prepared.append(candidate)
 
-    if policy is not None:
-        from .planner import plan_candidates
+    from .planner import plan_candidates
 
-        linkage = (
-            _centroid_linkage if policy["identityActions"].get("formationLinkage", "average") == "centroid"
-            else _average_linkage
-        )
-        result = plan_candidates(
-            prepared, cores, policy, name_factory, names_taken, linkage,
-            admission_context=admission_context,
-        )
-        result["held"].extend(held)
-        result["assignments"].sort(key=lambda row: row["photoId"])
-        result["held"].sort(key=lambda row: (row.get("photoId") or "", row.get("sourceFolder") or ""))
-        result["clusters"].sort(key=lambda row: row["clusterId"])
-        ids = [
-            row["photoId"] for row in result["assignments"] + result["held"]
-            if row["photoId"] and row["photoId"] not in ambiguous_ids
-        ]
-        if len(ids) != len(set(ids)):
-            raise AssertionError("a candidate was planned more than once")
-        if len(result["assignments"]) + len(result["held"]) != len(candidates):
-            raise AssertionError("reconciliation did not account for every candidate")
-        result.update({
-            "candidateCount": len(candidates), "assignedCount": len(result["assignments"]),
-            "heldCount": len(result["held"]), "coreFolders": len(cores),
-            "authorizationRequired": policy["status"] != "approved",
-            "policyVersion": policy["version"],
-        })
-        return result
-
-    from .legacy_reconciliation import plan_legacy
-    if any(row.get("rejectedPersonIds") for row in prepared):
-        raise ValueError("persistent identity rejections require the policy-driven planner")
-    return plan_legacy(
-        prepared,
-        cores,
-        held,
-        candidates,
-        assign=assign,
-        margin=margin,
-        cluster=cluster,
-        minimum_cluster=minimum_cluster,
-        cast_merge=cast_merge,
-        names_taken=names_taken,
-        name_factory=name_factory,
+    linkage = (
+        _centroid_linkage if policy["identityActions"].get("formationLinkage", "average") == "centroid"
+        else _average_linkage
     )
+    result = plan_candidates(
+        prepared, cores, policy, name_factory, names_taken, linkage,
+        admission_context=admission_context,
+    )
+    result["held"].extend(held)
+    result["assignments"].sort(key=lambda row: row["photoId"])
+    result["held"].sort(key=lambda row: (row.get("photoId") or "", row.get("sourceFolder") or ""))
+    result["clusters"].sort(key=lambda row: row["clusterId"])
+    ids = [
+        row["photoId"] for row in result["assignments"] + result["held"]
+        if row["photoId"] and row["photoId"] not in ambiguous_ids
+    ]
+    if len(ids) != len(set(ids)):
+        raise AssertionError("a candidate was planned more than once")
+    if len(result["assignments"]) + len(result["held"]) != len(candidates):
+        raise AssertionError("reconciliation did not account for every candidate")
+    result.update({
+        "candidateCount": len(candidates), "assignedCount": len(result["assignments"]),
+        "heldCount": len(result["held"]), "coreFolders": len(cores),
+        "authorizationRequired": policy["status"] != "approved",
+        "policyVersion": policy["version"],
+    })
+    return result

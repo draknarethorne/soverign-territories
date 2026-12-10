@@ -46,7 +46,7 @@ if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1
 )
-%PY% -m unittest tools.art.test_clean_preparation tools.art.test_retained_preparation tools.art.test_verification_reads tools.art.test_preparation_history_bundle tools.art.test_library_storage_experiment tools.art.test_library_rebase_replay tools.art.test_normal_finish
+%PY% -m unittest tools.art.test_clean_preparation tools.art.test_retained_preparation tools.art.test_verification_reads tools.art.test_preparation_history_bundle tools.art.test_normal_finish
 if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1
@@ -130,7 +130,7 @@ if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1
 )
-%PY% -m unittest tools.art.test_dragon_companions tools.art.test_rename_originals_storage tools.art.test_storage_retention tools.art.test_temporary_storage tools.art.test_rebase_flow tools.art.test_lean_continue tools.art.test_machine_tuning
+%PY% -m unittest tools.art.test_dragon_companions tools.art.test_rename_originals_storage tools.art.test_storage_retention tools.art.test_temporary_storage tools.art.test_machine_tuning
 if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1

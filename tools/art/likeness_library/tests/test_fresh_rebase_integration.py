@@ -519,7 +519,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         self.assertNotIn("trustedJointGroupingEvidence", report)
         self.assertNotIn("trustedJointGroupingDiagnostic", report)
         self.assertNotIn("deep joint diagnostic", json.dumps(report))
-        self.assertIn("Trusted source assessment: starting comparison 1", output.getvalue())
+        self.assertIn("Trusted placement pass 1: comparison 1", output.getvalue())
 
         receipt = self.fixture.root / "blocked-preview.json"
         receipt.write_text(json.dumps({
@@ -1536,14 +1536,85 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
                                   wraps=named_intake.plan_selected_recovery) as recovery:
             rebase = self.plan(trusted_named_intake=True)
         self.assertTrue(rebase["settle"]["passes"])
-        self.assertEqual(len(calls), 1)
+        # Pass 1 selects the voter reference; pass 2 places against it; neither is repeated.
+        self.assertEqual(len(calls), 2)
         self.assertLessEqual(recovery.call_count, 1)
         self.assertNotIn("trustedFinalSourceAssessment", rebase)
         self.assertEqual(rebase["settleLostCoreWarnings"], [])
         initial = {row["photoId"]: row for row in rebase["trustedSourceAssessment"]}
-        self.assertEqual(initial["photo:image_303"]["status"], "rival")
+        self.assertEqual(initial["photo:image_303"]["status"], "hold")
+        self.assertEqual(initial["photo:image_303"]["trustedRivalFlag"]["rivalFolder"], "Models/Rival")
         self.assertTrue(any(row.get("trustedInitialProtection") for row in initial.values()))
         self.assertFalse(rebase["trustedSourceAssessmentPublicationBlocked"])
+
+    def test_green_rival_lead_moves_between_trusted_folders_and_votes(self):
+        from tools.art.likeness_library import maintenance, normal_finish, normal_named_import, sandbox
+
+        self._selected_disposable_fixture(third=True)
+        other = [
+            self.fixture.photo(f"Various/Other/gallery/facebook_1_{401 + index}.jpg", f"other {index}".encode())
+            for index in range(3)
+        ]
+        self.vectors.update({
+            "other 0": [0., -1., 0.],
+            "other 1": [.2, -np.sqrt(.96), 0.],
+            "other 2": [0., -np.sqrt(.96), .2],
+        })
+        misplaced = self.fixture.photo("Various/Trusted/gallery/facebook_1_303.jpg", b"misfiled other")
+        self.vectors["misfiled other"] = [.05, -np.sqrt(.995), .05]
+        cache = self.api.Cache(None)
+        for path in [*other, misplaced]:
+            _digest, measurement = self.infer(None, None, None, path)
+            cache.emb[cache.sha(path)] = measurement
+        before = misplaced.read_bytes()
+        with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True), \
+                mock.patch.object(maintenance, "require_authorization"), \
+                mock.patch.object(normal_finish, "viewers", return_value=[]):
+            _path, selected = normal_named_import.bind_preview(
+                self.fixture.root, ["Trusted", "Other"], "green-rival", api=self.api,
+            )
+            self.assertFalse(selected["trustedSourceAssessmentPublicationBlocked"])
+            assessment = next(row for row in selected["trustedSourceAssessment"]
+                              if row["photoId"] == "photo:image_303")
+            self.assertEqual(assessment["status"], "moved")
+            destination = assessment["destination"]
+            self.assertTrue(destination.endswith("/Other"))
+            self.assertEqual(assessment["trustedRivalMove"]["rule"], "green-rival-lead")
+            move = next(row for row in selected["proposedMoves"] if row["photoId"] == "photo:image_303")
+            self.assertTrue(move["destination"].startswith(destination + "/gallery/"))
+            self.assertTrue(move["referenceEligible"])
+            self.assertEqual(move["trustedRivalMove"]["homeFolder"].rsplit("/", 1)[1], "Trusted")
+            normal_named_import.apply(self.fixture.root, ["Trusted", "Other"], "green-rival", api=self.api)
+            self.assertEqual((self.fixture.root / move["destination"]).read_bytes(), before)
+            self.assertFalse(misplaced.exists())
+            catalog = metadata.load_catalog(self.fixture.root / ".likeness-library.json")
+            owner = next(pid for pid, person in catalog["people"].items() if person["folder"] == destination)
+            photo = catalog["photos"]["photo:image_303"]
+            self.assertEqual((photo["membership"]["personId"], photo["membership"]["coreUse"]), (owner, True))
+            self.assertTrue(photo["protected"])
+            self.assertEqual(photo["protectionProvenance"]["homeFolder"], destination)
+            self.assertTrue(photo["protectionProvenance"]["movedFromFolder"].endswith("/Trusted"))
+            self.assertIn("trustedRivalMove", photo["membership"]["assignmentEvidence"])
+            metadata.validate_catalog(catalog)
+            normal_named_import.check_or_recover(self.fixture.root, "green-rival", api=self.api, recover=True,
+                                                 recover_apply=True)
+            self.assertEqual(misplaced.read_bytes(), before)
+        with mock.patch.object(normal_rebase.normal_finish, "check_batch", side_effect=real_check_batch):
+            rebase = self.plan(trusted_named_intake=True)
+            self.assertFalse(rebase["trustedSourceAssessmentPublicationBlocked"])
+            assessment = next(row for row in rebase["trustedSourceAssessment"]
+                              if row["photoId"] == "photo:image_303")
+            self.assertEqual(assessment["status"], "moved")
+            self.assertEqual(rebase["trustedRivalMoveSources"], {
+                assessment["destination"]: {"photo:image_303": metadata.content_sha256(misplaced)},
+            })
+            rebase_move = next(row for row in rebase["moves"] if row["photoId"] == "photo:image_303")
+            self.assertTrue(rebase_move["destination"].startswith(assessment["destination"] + "/gallery/"))
+            self.assertTrue(rebase_move["referenceEligible"])
+            self.assertIn("photo:image_303",
+                          rebase["referenceSnapshots"]["1"]["photoIds"][assessment["destination"]])
+            replay = self.plan(trusted_named_intake=True, for_apply=True, reuse_plan=rebase)
+            self.assertEqual(replay["moves"], rebase["moves"])
 
     def test_misplaced_named_source_routes_in_selected_and_rebase(self):
         from tools.art.likeness_library import (
@@ -1564,13 +1635,16 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
                 self.fixture.root, ["Trusted"], "contested", api=self.api,
             )
             assessments = {row["photoId"]: row for row in selected["trustedSourceAssessment"]}
-            self.assertEqual(assessments["photo:image_303"]["status"], "rival")
-            self.assertEqual(assessments["photo:image_303"]["destination"], "Models/Rival")
+            self.assertEqual(assessments["photo:image_303"]["status"], "hold")
+            self.assertNotIn("destination", assessments["photo:image_303"])
+            # A green lead over a library folder without a trusted core is flagged, not moved.
+            self.assertNotIn("trustedRivalMove", assessments["photo:image_303"])
+            self.assertEqual(assessments["photo:image_303"]["trustedRivalFlag"]["rivalFolder"], "Models/Rival")
             self.assertFalse(selected["trustedSourceAssessmentPublicationBlocked"])
             move = next(row for row in selected["proposedMoves"] if row["photoId"] == "photo:image_303")
-            self.assertTrue(move["destination"].startswith("Models/Rival/review/"))
+            self.assertTrue(move["destination"].startswith("Potentials/Trusted/"))
             self.assertFalse(move["referenceEligible"])
-            self.assertIn("held in its Review as a nonvoter", move["reason"])
+            self.assertEqual(move["trustedRivalFlag"]["rule"], "two-band-rival")
             normal_named_import.apply(self.fixture.root, ["Trusted"], "contested", api=self.api)
             self.assertEqual((self.fixture.root / move["destination"]).read_bytes(), before)
             self.assertFalse(misplaced.exists())
@@ -1579,8 +1653,8 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         with mock.patch.object(normal_rebase.normal_finish, "check_batch", side_effect=real_check_batch):
             rebase = self.plan(trusted_named_intake=True)
         assessment = {row["photoId"]: row for row in rebase["trustedSourceAssessment"]}
-        self.assertEqual(assessment["photo:image_303"]["status"], "rival")
-        self.assertEqual(assessment["photo:image_303"]["destination"], "Models/Rival")
+        self.assertEqual(assessment["photo:image_303"]["status"], "hold")
+        self.assertEqual(assessment["photo:image_303"]["trustedRivalFlag"]["rivalFolder"], "Models/Rival")
         self.assertNotIn("trustedFinalSourceAssessment", rebase)
         self.assertFalse(rebase["trustedSourceAssessmentPublicationBlocked"])
         self.assertIn("photo:image_303", rebase["trustedSourceAssessmentWarnings"])
@@ -1588,7 +1662,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         from tools.art.likeness_library.policy import load_policy
 
         no_audit = load_policy()
-        no_audit["identityActions"]["settlePassMaximum"] = 0
+        no_audit["identityActions"]["finalAuditEnabled"] = False
         policy_path = self.fixture.root.parent / "no-audit-policy.json"
         policy_path.write_text(json.dumps(no_audit), encoding="utf-8")
         with mock.patch.object(normal_rebase.normal_finish, "check_batch", side_effect=real_check_batch):
@@ -1606,7 +1680,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         ))
         rebase_move = next(row for row in rebase["moves"] if row["photoId"] == "photo:image_303")
         self.assertEqual(rebase_move["destination"], move["destination"])
-        self.assertEqual(rebase_move["referenceVersion"], assessment["photo:image_303"]["decision"]["referenceVersion"])
+        self.assertEqual(assessment["photo:image_303"]["decision"]["placement"], "trusted-bands")
         self.assertIn(
             "photo:image_303",
             {row["photoId"] for row in rebase["frozenConsistencyCheck"]["lowMemberChecks"] if "photoId" in row},
@@ -1790,7 +1864,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             released = {row["photoId"] for row in report["freshSourceAssessment"]["bindings"]}
             self.assertTrue(protected <= released)
 
-    def test_selected_and_rebase_previews_identify_independent_red_source(self):
+    def test_selected_previews_identify_independent_red_source_and_rebase_keeps_it_home(self):
         from tools.art.likeness_library import normal_named_import
 
         self._selected_disposable_fixture(third=True)
@@ -1802,19 +1876,30 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
 
         selected = normal_named_import.preview(self.fixture.root, ["Trusted"], api=self.api)
         rebase = self.plan(trusted_named_intake=True)
-        for report in (selected, rebase):
-            self.assertFalse(report["trustedSourceAssessmentPublicationBlocked"])
-            evidence = next(row for row in report["trustedRedCandidates"] if row["photoId"] == "photo:image_303")
-            self.assertLess(evidence["ownScore"], .15)
-            self.assertEqual(evidence["sourceSha256"], metadata.content_sha256(red))
-            routing = report["trustedRedRoutingPreview"]
-            decisions = routing["result"]["assignments"] + routing["result"]["held"]
-            self.assertEqual([row["photoId"] for row in decisions], ["photo:image_303"])
-            self.assertEqual(routing["bindings"][0]["currentPath"], red.relative_to(self.fixture.root).as_posix())
-            json.dumps(routing)
-            moves = report["proposedMoves"] if report is selected else report["moves"]
-            self.assertEqual(len([move for move in moves if move["photoId"] == "photo:image_303"]), 1)
+        self.assertFalse(selected["trustedSourceAssessmentPublicationBlocked"])
+        evidence = next(row for row in selected["trustedRedCandidates"] if row["photoId"] == "photo:image_303")
+        self.assertLess(evidence["ownScore"], .15)
+        self.assertEqual(evidence["sourceSha256"], metadata.content_sha256(red))
+        routing = selected["trustedRedRoutingPreview"]
+        decisions = routing["result"]["assignments"] + routing["result"]["held"]
+        self.assertEqual([row["photoId"] for row in decisions], ["photo:image_303"])
+        self.assertEqual(routing["bindings"][0]["currentPath"], red.relative_to(self.fixture.root).as_posix())
+        json.dumps(routing)
+        self.assertEqual(len([move for move in selected["proposedMoves"] if move["photoId"] == "photo:image_303"]), 1)
+        self._assert_rebase_keeps_purple_home(rebase, {"photo:image_303"})
         self.assertEqual(red.read_bytes(), b"red candidate")
+
+    def _assert_rebase_keeps_purple_home(self, report, photo_ids):
+        # Band placement (Dec 10): purple trusted photos stay nonvoting in their named identity.
+        self.assertFalse(report["trustedSourceAssessmentPublicationBlocked"])
+        assessments = {row["photoId"]: row for row in report["trustedSourceAssessment"]}
+        moves = {row["photoId"]: row for row in report["moves"]}
+        for photo_id in photo_ids:
+            self.assertTrue(assessments[photo_id]["reason"].startswith("purple own score"))
+            self.assertIn("/Trusted/", moves[photo_id]["destination"])
+            self.assertIs(moves[photo_id]["referenceEligible"], False)
+        self.assertEqual(report["trustedRedCandidates"], [])
+        self.assertNotIn("trustedRedRoutingPreview", report)
 
     def test_prepared_trusted_voter_keeps_native_binding_after_publication_and_rebuild(self):
         from tools.art.likeness_library import normal_named_import, normal_products, normal_transaction
@@ -1894,9 +1979,13 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             _digest, measurement = self.infer(None, None, None, photo)
             cache.emb[cache.sha(photo)] = measurement
         originals = []
-        red_vectors = [(303, [0., -1., 0.]), (304, [.2, -np.sqrt(.96), 0.])]
+        # Purple own scores (<0.05): red-but-not-purple trusted photos now stay nonvoting in
+        # their named Gallery, so only purple photos exercise release routing.
+        tilt = -.12
+        flat = np.sqrt(1 - tilt ** 2)
+        red_vectors = [(303, [0., -flat, tilt]), (304, [.2 * flat, -np.sqrt(.96) * flat, tilt])]
         if include_third:
-            red_vectors.append((305, [.1, -np.sqrt(.99), 0.]))
+            red_vectors.append((305, [.1 * flat, -np.sqrt(.99) * flat, tilt]))
         for number, vector in red_vectors:
             label = f"red {number}"
             photo = self.fixture.photo(f"Various/Trusted/facebook_1_{number}.jpg", label.encode())
@@ -1906,7 +1995,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             cache.emb[cache.sha(photo)] = measurement
         return originals, cache
 
-    def test_new_named_final_count_replans_category_in_both_paths(self):
+    def test_new_named_final_count_replans_selected_category_and_rebase_counts_kept_purples(self):
         from tools.art.likeness_library import (
             maintenance, normal_finish, normal_named_import, normal_products, normal_transaction, sandbox,
         )
@@ -1915,15 +2004,20 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         selected = normal_named_import.preview(self.fixture.root, ["Trusted"], api=self.api)
         rebase = self.plan(trusted_named_intake=True)
         replay = self.plan(trusted_named_intake=True, for_apply=True, reuse_plan=rebase)
-        for report in (selected, rebase):
-            self.assertFalse(report["trustedSourceAssessmentPublicationBlocked"])
-            evidence = report["finalNamedFormation"]["Trusted"]
-            self.assertEqual(evidence["folder"], "Prospects/Trusted")
-            self.assertEqual(evidence["usablePhotos"], 9)
-            self.assertEqual(evidence["requiredCategory"], "Prospects")
-            self.assertEqual(report["finalNamedFormationBlockers"], [])
+        self.assertFalse(selected["trustedSourceAssessmentPublicationBlocked"])
+        evidence = selected["finalNamedFormation"]["Trusted"]
+        self.assertEqual(evidence["folder"], "Prospects/Trusted")
+        self.assertEqual(evidence["usablePhotos"], 9)
+        self.assertEqual(evidence["requiredCategory"], "Prospects")
+        self.assertEqual(selected["finalNamedFormationBlockers"], [])
+        self.assertTrue(selected["formationReplan"])
+        # The rebase keeps both purples nonvoting at home, so the larger count stays in Models.
+        self._assert_rebase_keeps_purple_home(rebase, {"photo:image_303", "photo:image_304"})
+        evidence = rebase["finalNamedFormation"]["Trusted"]
+        self.assertEqual((evidence["folder"], evidence["usablePhotos"]), ("Models/Trusted", 11))
+        self.assertTrue(evidence["categoryMatches"])
         self.assertEqual(replay["finalNamedFormation"], rebase["finalNamedFormation"])
-        self.assertEqual(replay["formationReplan"], rebase["formationReplan"])
+        self.assertEqual(replay.get("formationReplan"), rebase.get("formationReplan"))
         with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True), \
                 mock.patch.object(maintenance, "require_authorization"), \
                 mock.patch.object(normal_finish, "viewers", return_value=[]):
@@ -1946,7 +2040,8 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             trusted_named_bindings=report["trustedNamedBindings"],
             trusted_complete_reclaims=report["trustedCompleteReclaims"]["complete"],
         )
-        self.assertTrue(any(person["folder"] == "Prospects/Trusted" for person in updated["people"].values()))
+        # The full rebase reclaims the two purples the selected import released and keeps them home.
+        self.assertTrue(any(person["folder"] == "Models/Trusted" for person in updated["people"].values()))
         journal = run / "publication-journal.json"
         sources = {move["source"] for move in report["moves"]} | set(removed) | set(report["duplicateArchives"])
         from tools.art import library_backup
@@ -1964,7 +2059,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
                 retire_folders=report["emptiedIdentityRetirement"]["folders"],
             )
         catalog = metadata.load_catalog(self.fixture.root / ".likeness-library.json")
-        self.assertTrue(any(person["folder"] == "Prospects/Trusted" for person in catalog["people"].values()))
+        self.assertTrue(any(person["folder"] == "Models/Trusted" for person in catalog["people"].values()))
         normal_transaction.recover(self.fixture.root, journal, apply=True)
 
     def test_disconnected_trusted_pairs_cannot_form_a_blended_voting_core(self):
@@ -2170,26 +2265,50 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             self.assertEqual(report["formationReplanError"], "count-based category reassessment did not converge")
             self.assertLessEqual(len(report["formationReplan"]), 8)
 
-    def test_selected_and_rebase_simulate_grouping_two_independent_red_sources(self):
+    def test_selected_simulates_grouping_two_independent_red_sources_and_rebase_keeps_them_home(self):
         from tools.art.likeness_library import normal_named_import
 
         originals, _cache = self._two_red_fixture()
         selected = normal_named_import.preview(self.fixture.root, ["Trusted"], api=self.api)
         rebase = self.plan(trusted_named_intake=True)
+        self.assertFalse(selected["trustedSourceAssessmentPublicationBlocked"])
+        simulation = selected["trustedRedRoutingPreview"]
+        decisions = simulation["result"]["assignments"] + simulation["result"]["held"]
+        self.assertEqual({row["photoId"] for row in decisions}, {"photo:image_303", "photo:image_304"})
+        self.assertEqual(simulation["result"]["clusters"], [])
+        self.assertTrue(all(row.get("reviewDestination") == "Various/review" for row in decisions))
+        self.assertTrue(all(not row.get("referenceEligible") for row in decisions))
+        self.assertEqual(len([row for row in selected["proposedMoves"] if row["photoId"] in {
+            "photo:image_303", "photo:image_304"
+        }]), 2)
+        self._assert_rebase_keeps_purple_home(rebase, {"photo:image_303", "photo:image_304"})
+        self.assertEqual([photo.read_bytes() for photo in originals], [b"red 303", b"red 304"])
+
+    def test_red_trusted_source_without_rival_stays_nonvoting_in_named_gallery(self):
+        from tools.art.likeness_library import normal_named_import
+
+        originals, cache = self._two_red_fixture()
+        # Red but not purple against the folder's voters, with negative rivals (the Duvals Molly/Mauve shape).
+        flat = np.sqrt(1 - .5 ** 2 - .08 ** 2)
+        for path, vector in zip(originals, ([.5, -flat, .08], [-.5, -flat, .08])):
+            self.vectors[path.read_bytes().decode()] = vector
+            _digest, measurement = self.infer(None, None, None, path)
+            cache.emb[cache.sha(path)] = measurement
+        selected = normal_named_import.preview(self.fixture.root, ["Trusted"], api=self.api)
+        rebase = self.plan(trusted_named_intake=True)
         for report in (selected, rebase):
             self.assertFalse(report["trustedSourceAssessmentPublicationBlocked"])
-            self.assertIn("trustedRedRoutingPreview", report)
-            simulation = report["trustedRedRoutingPreview"]
-            decisions = simulation["result"]["assignments"] + simulation["result"]["held"]
-            self.assertEqual({row["photoId"] for row in decisions}, {"photo:image_303", "photo:image_304"})
-            self.assertEqual(simulation["result"]["clusters"], [])
-            self.assertTrue(all(row.get("reviewDestination") == "Various/review" for row in decisions))
-            self.assertTrue(all(not row.get("referenceEligible") for row in decisions))
-            moves = report["proposedMoves"] if report is selected else report["moves"]
-            self.assertEqual(len([row for row in moves if row["photoId"] in {
-                "photo:image_303", "photo:image_304"
-            }]), 2)
-        self.assertEqual([photo.read_bytes() for photo in originals], [b"red 303", b"red 304"])
+            assessments = {row["photoId"]: row for row in report["trustedSourceAssessment"]}
+            moves = {row["photoId"]: row for row in report.get("proposedMoves", report.get("moves", []))}
+            for photo_id in ("photo:image_303", "photo:image_304"):
+                own = assessments[photo_id]["scores"][assessments[photo_id]["sourceFolder"]]
+                self.assertTrue(.05 <= own < .15, own)
+                self.assertTrue(assessments[photo_id]["namedGalleryNonvotingEligible"])
+                self.assertIn("/Trusted/gallery/", moves[photo_id]["destination"])
+                self.assertFalse(moves[photo_id]["destination"].startswith("Various/"))
+                self.assertIs(moves[photo_id]["referenceEligible"], False)
+            self.assertEqual(report["trustedRedCandidates"], [])
+            self.assertNotIn("trustedRedRoutingPreview", report)
 
     def _fixture_red_moves(self, report, move_key):
         simulation = report["trustedRedRoutingPreview"]
@@ -2314,40 +2433,6 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         normal_transaction.recover(self.fixture.root, journal, apply=True)
         self.assertEqual([photo.read_bytes() for photo in originals], [b"red 303", b"red 304", b"red 305"])
 
-    def test_isolated_rebase_red_group_staging_and_rollback(self):
-        from tools.art.likeness_library import maintenance, normal_products, normal_transaction
-
-        originals, _cache = self._two_red_fixture(include_third=True)
-        preview = self.plan(trusted_named_intake=True)
-        report, photos, _space, catalog, cfg, policy, _cache, prepared, run, _rows = normal_rebase._plan(
-            self.fixture.root, "fast", "fresh-fixture", api=self.api, fresh_source_release=True,
-            trusted_named_intake=True, for_apply=True, reuse_plan=preview,
-        )
-        moves, decisions = self._fixture_red_moves(report, "moves")
-        maintenance.validate_moves(self.fixture.root, moves)
-        stage = run / "red-fixture-publication"
-        published, _updated, removed = normal_products.stage(
-            self.fixture.root, stage, moves, prepared, profile="fast", photos=photos, cfg=cfg,
-            catalog=catalog, policy=policy, archives=report["duplicateArchives"],
-            trusted_named_bindings=report["trustedNamedBindings"],
-            trusted_complete_reclaims=report["trustedCompleteReclaims"]["complete"],
-        )
-        journal = run / "red-fixture-journal.json"
-        sources = {row["source"] for row in moves} | set(removed) | set(report["duplicateArchives"])
-        normal_transaction.publish(
-            self.fixture.root, stage, sorted(sources), journal=journal,
-            bindings=report["bindings"], profile="fast", run_id="red-fixture",
-            expected_sources={**report["sourceHashes"], **removed},
-            expected_staged={row["native"]: row["sha256"] for row in published},
-            retire_folders=report["emptiedIdentityRetirement"]["folders"],
-        )
-        for move in moves:
-            if move["photoId"] in decisions:
-                self.assertEqual((self.fixture.root / move["destination"]).read_bytes(),
-                                 f'red {move["photoId"].rsplit("_", 1)[1]}'.encode())
-        normal_transaction.recover(self.fixture.root, journal, apply=True)
-        self.assertEqual([photo.read_bytes() for photo in originals], [b"red 303", b"red 304", b"red 305"])
-
     def test_later_selected_preview_requalifies_a_rebase_orange_voter(self):
         from tools.art.likeness_library import normal_named_import, normal_products, normal_transaction, sandbox
 
@@ -2363,7 +2448,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         self.assertFalse(preview["trustedSourceAssessmentPublicationBlocked"])
         assessment = next(row for row in preview["trustedSourceAssessment"] if row["photoId"] == "photo:image_303")
         self.assertEqual(assessment["status"], "supported")
-        self.assertIn("trustedOrangeAdmission", assessment)
+        self.assertEqual(assessment["trustedInitialProtection"]["band"], "orange")
         report, photos, _space, catalog, cfg, policy, _cache, prepared, run, _rows = normal_rebase._plan(
             self.fixture.root, "fast", "fresh-fixture", api=self.api, fresh_source_release=True,
             trusted_named_intake=True, for_apply=True, reuse_plan=preview,
@@ -2499,6 +2584,8 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             )
             assessment = next(row for row in report["trustedSourceAssessment"] if row["photoId"] == "photo:image_303")
             self.assertEqual((assessment["status"], assessment["destination"]), ("rival", "Prospects/Owner"))
+            self.assertIsNone(assessment.get("trustedRivalMove"))
+            self.assertIsNone(assessment.get("trustedRivalFlag"))
             self.assertFalse(report["trustedSourceAssessmentPublicationBlocked"])
             move = next(row for row in report["proposedMoves"] if row["photoId"] == "photo:image_303")
             self.assertTrue(move["destination"].startswith("Prospects/Owner/review/"))
@@ -2517,8 +2604,9 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             rebase = self.plan(trusted_named_intake=True)
             self.assertFalse(rebase["trustedSourceAssessmentPublicationBlocked"])
             rebase_move = next(row for row in rebase["moves"] if row["photoId"] == "photo:image_303")
-            self.assertEqual(rebase_move["destination"], move["destination"])
-            self.assertFalse(rebase_move["referenceEligible"])
+            # Band placement retired the lower-category clear-rival route: only an A15 green rival
+            # moves a trusted photo, so this orange-own photo stays in its supplied Gallery.
+            self.assertTrue(rebase_move["destination"].startswith("Potentials/Trusted/gallery/"))
             replay = self.plan(trusted_named_intake=True, for_apply=True, reuse_plan=rebase)
             self.assertEqual(replay["moves"], rebase["moves"])
             report, photos, _space, catalog, cfg, policy, _cache, prepared, run, _rows = normal_rebase._plan(
@@ -2546,9 +2634,10 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         self.assertEqual((self.fixture.root / rebase_move["destination"]).read_bytes(), b"home review")
         catalog = metadata.load_catalog(self.fixture.root / ".likeness-library.json")
         person_id = next(pid for pid, person in catalog["people"].items()
-                         if person["folder"] == "Prospects/Owner")
+                         if person["folder"] == "Potentials/Trusted")
         membership = catalog["photos"]["photo:image_303"]["membership"]
-        self.assertEqual((membership["personId"], membership["coreUse"]), (person_id, False))
+        self.assertEqual((membership["personId"], membership["coreUse"]),
+                         (person_id, rebase_move["referenceEligible"]))
         normal_transaction.recover(self.fixture.root, journal, apply=True)
         self.assertEqual(held.read_bytes(), b"home review")
 
@@ -2570,7 +2659,10 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
                               if row["photoId"] == "photo:image_303")
             move = next(row for row in report[moves_key] if row["photoId"] == "photo:image_303")
             self.assertEqual(assessment["status"], "supported")
-            self.assertIn("trustedOrangeAdmission", assessment)
+            if report is selected:
+                self.assertIn("trustedOrangeAdmission", assessment)
+            else:
+                self.assertEqual(assessment["trustedInitialProtection"]["band"], "orange")
             self.assertTrue(move["destination"].startswith("Potentials/Trusted/gallery/"))
             self.assertTrue(move["referenceEligible"])
 
@@ -2600,8 +2692,9 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
 
         def conflicted(*args, **kwargs):
             result = assess(*args, **kwargs)
-            calls.append(None)
-            if len(calls) == 1:
+            if kwargs.get("assessment_trace") is not None:
+                calls.append(None)
+            if len(calls) == 1 and kwargs.get("assessment_trace") is not None:
                 row = result[0]
                 self.assertEqual(row["status"], "supported")
                 row["intakeCoreProtectionConflict"] = {
@@ -2709,8 +2802,9 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
 
                 def lose_support(*args, **kwargs):
                     result = assess(*args, **kwargs)
-                    calls.append(None)
-                    if len(calls) == 1:
+                    if kwargs.get("assessment_trace") is not None:
+                        calls.append(None)
+                    if len(calls) == 1 and kwargs.get("assessment_trace") is not None:
                         self.assertEqual(result[0]["status"], "supported")
                         if conflict:
                             result[0]["intakeCoreProtectionConflict"] = {"status": "rival"}
@@ -3713,8 +3807,13 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             self.assertEqual(assessments["photo:image_301"]["status"], "supported")
             self.assertEqual(assessments["photo:image_302"]["status"], "supported")
             self.assertIn("trustedInitialProtection", assessments["photo:image_302"])
-            evidence = named_intake.trusted_core_conflict_evidence(assessments["photo:image_302"])
-            self.assertGreater(evidence["scores"]["Prospects/Owner"], evidence["scores"][evidence["homeFolder"]])
+            if report is selected:
+                evidence = named_intake.trusted_core_conflict_evidence(assessments["photo:image_302"])
+                self.assertGreater(evidence["scores"]["Prospects/Owner"],
+                                   evidence["scores"][evidence["homeFolder"]])
+            else:
+                # Band placement: a higher rival is evidence only; B2 is the review flag.
+                self.assertNotIn("intakeCoreProtectionConflict", assessments["photo:image_302"])
             self.assertEqual(assessments["photo:image_399"]["status"], "supported")
         self.assertTrue(rebase["publicationPermissionsVerified"])
         selected_sources = {row["photoId"]: row for row in selected["selectedSources"]}
@@ -4381,7 +4480,8 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         self.assertTrue(decision["reviewDestination"].endswith("/review"))
         self.assertFalse(decision.get("referenceEligible", False))
         self.assertIn("match-only dominant-face", decision["reason"])
-        with self.assertRaisesRegex(ValueError, "cannot replay release lineage"):
+        # External release-lineage replay was retired (C16 I3): _plan no longer accepts bindings.
+        with self.assertRaisesRegex(TypeError, "released_bindings"):
             self.plan(released_bindings=[{"photoId": "x"}])
         with mock.patch.object(normal_rebase, "is_sandbox_working_path", return_value=False):
             with self.assertRaisesRegex(ValueError, "requires Sandbox"):
@@ -4422,12 +4522,15 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "current source/model provenance"):
                 self.plan()
 
-    def test_cli_refuses_lineage_mix_and_non_sandbox(self):
+    def test_cli_refuses_retired_release_lineage_options_and_non_sandbox(self):
+        # The external release-lineage replay options were retired (C16 I3); argparse rejects them.
         lineage = ["--release-receipt", "receipt", "--release-audit", "audit",
                    "--release-review", "review", "--release-run", "run"]
-        with contextlib.redirect_stderr(io.StringIO()):
+        errors = io.StringIO()
+        with contextlib.redirect_stderr(errors):
             with self.assertRaises(SystemExit):
                 normal_rebase.main(["--root", str(self.fixture.root), "--fresh-source-release", *lineage])
+            self.assertIn("unrecognized arguments: --release-receipt", errors.getvalue())
             with mock.patch.object(normal_rebase, "is_sandbox_working_path", return_value=False):
                 with self.assertRaises(SystemExit):
                     normal_rebase.main(["--root", str(self.fixture.root), "--fresh-source-release"])
@@ -4655,8 +4758,8 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         self.assertEqual(pending[edge]["band"], "orange")
         self.assertEqual(pending[edge]["reason"], "core reference member; audit flag only")
         phases = [row["phase"] for row in report["phaseLog"]]
-        self.assertEqual(phases.index("settle-pass-1"), phases.index("bounded-two-round-admission") + 1)
-        record = next(row for row in report["phaseLog"] if row["phase"] == "settle-pass-1")
+        self.assertEqual(phases.index("final-audit"), phases.index("bounded-two-round-admission") + 1)
+        record = next(row for row in report["phaseLog"] if row["phase"] == "final-audit")
         self.assertGreaterEqual(record["durationSeconds"], 0)
         self.assertEqual(record["releasedCount"], settle["passes"][0]["releasedCount"])
         self.assertEqual(record["movedCount"], settle["passes"][0]["movedCount"])
@@ -4681,11 +4784,11 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         changed["settleFingerprint"] = "0" * 64
         with self.assertRaisesRegex(ValueError, "settle pass decisions differ from preview"):
             self.plan(for_apply=True, reuse_plan=changed)
-        # A different pass limit at apply cannot reuse the preview's settled plan.
+        # A different final-audit switch at apply cannot reuse the preview's settled plan.
         from tools.art.likeness_library.policy import load_policy
 
         policy = load_policy()
-        policy["identityActions"]["settlePassMaximum"] = 0
+        policy["identityActions"]["finalAuditEnabled"] = False
         path = self.fixture.root.parent / "apply-no-settle-policy.json"
         path.write_text(json.dumps(policy), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "differ from preview"):
@@ -4753,16 +4856,16 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         self.assertFalse([row for row in report["moves"]
                           if row["photoId"] == edge and row["source"] != row["destination"]])
 
-    def test_settle_passes_can_be_disabled_by_policy(self):
+    def test_final_audit_can_be_disabled_by_policy(self):
         from tools.art.likeness_library.policy import load_policy
 
         policy = load_policy()
-        policy["identityActions"]["settlePassMaximum"] = 0
+        policy["identityActions"]["finalAuditEnabled"] = False
         path = self.fixture.root.parent / "no-settle-policy.json"
         path.write_text(json.dumps(policy), encoding="utf-8")
         names, report = self.settle_plan(policy_path=path)
         self.assertNotIn("settle", report)
-        self.assertNotIn("settle-pass-1", [row["phase"] for row in report["phaseLog"]])
+        self.assertNotIn("final-audit", [row["phase"] for row in report["phaseLog"]])
         edge = metadata.photo_id_from_name(names[b"owner edge"].name)
         self.assertNotIn(edge, {row["photoId"] for row in report["moves"] if not row.get("preparationOnly")})
 

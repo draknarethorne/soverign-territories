@@ -29,11 +29,9 @@ from tools.art.likeness_library.policy import (  # noqa: E402
 class LikenessPolicyTests(unittest.TestCase):
     def setUp(self):
         self.policy = load_policy()
-        self.policy["groupCastReviewEnabled"] = True
 
     def test_individual_association_keeps_competing_groups_without_category_gaps(self):
         policy = load_policy()
-        self.assertFalse(policy["groupCastReviewEnabled"])
         for count, score, expected in ((1, .9, "Review"), (2, .2, "Review"), (3, .2, "Potentials"),
                                         (4, .46, "Potentials"), (5, .55, "Prospects"),
                                         (9, .39, "Prospects"), (10, .2, "Models"), (19, .9, "Models")):
@@ -44,13 +42,22 @@ class LikenessPolicyTests(unittest.TestCase):
                 self.assertEqual(result["category"], expected)
                 self.assertIsNone(result["reviewDestination"])
                 self.assertEqual(result["castSimilarity"], score)
-        legacy = copy.deepcopy(policy)
-        del legacy["groupCastReviewEnabled"]
-        self.assertEqual(classify_category(19, .9, legacy)["category"], "Review")
-        for value in (0, None, "false"):
-            policy["groupCastReviewEnabled"] = value
-            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "groupCastReviewEnabled"):
+
+    def test_retired_legacy_policy_keys_are_rejected(self):
+        for key, value in (
+            ("groupCastReviewEnabled", True), ("highCastSimilarityMinimum", .55),
+            ("smallGroupMaximumUsablePhotos", 4), ("smallGroupCastReviewMinimum", .4),
+            ("familyNaming", {"enabled": True}),
+            ("rebaseProtection", {"enabled": False, "minimumOwnCoreSimilarities": {"Models": .5}}),
+        ):
+            policy = copy.deepcopy(self.policy)
+            policy[key] = value
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, "extra=\\['" + key):
                 validate_policy(policy)
+        policy = copy.deepcopy(self.policy)
+        policy["protection"]["automatic"] = {"enabled": True}
+        with self.assertRaisesRegex(ValueError, "protection policy is incomplete"):
+            validate_policy(policy)
 
     def test_versioned_policy_matches_its_schema(self):
         schema_path = ROOT / "data" / "art" / "_schema" / "likeness-engine-policy.schema.json"
@@ -114,17 +121,17 @@ class LikenessPolicyTests(unittest.TestCase):
     def test_settle_settings_default_and_reject_invalid_values(self):
         from tools.art.likeness_library.policy import settle_settings
 
-        self.assertEqual(settle_settings(self.policy), {"passes": 1, "potentialMaxPhotos": 1})
+        self.assertEqual(settle_settings(self.policy), {"finalAudit": True, "potentialMaxPhotos": 1})
         legacy = copy.deepcopy(self.policy)
-        for key in ("settlePassMaximum", "intakeReleasePotentialMaxPhotos"):
+        for key in ("finalAuditEnabled", "intakeReleasePotentialMaxPhotos"):
             del legacy["identityActions"][key]
         validate_policy(legacy)
-        self.assertEqual(settle_settings(legacy), {"passes": 1, "potentialMaxPhotos": 1})
+        self.assertEqual(settle_settings(legacy), {"finalAudit": True, "potentialMaxPhotos": 1})
         custom = copy.deepcopy(self.policy)
-        custom["identityActions"].update(settlePassMaximum=0, intakeReleasePotentialMaxPhotos=2)
+        custom["identityActions"].update(finalAuditEnabled=False, intakeReleasePotentialMaxPhotos=2)
         validate_policy(custom)
-        self.assertEqual(settle_settings(custom), {"passes": 0, "potentialMaxPhotos": 2})
-        for key, value in (("settlePassMaximum", -1), ("settlePassMaximum", True),
+        self.assertEqual(settle_settings(custom), {"finalAudit": False, "potentialMaxPhotos": 2})
+        for key, value in (("finalAuditEnabled", 1), ("finalAuditEnabled", "yes"),
                            ("intakeReleasePotentialMaxPhotos", 1.5)):
             invalid = copy.deepcopy(self.policy)
             invalid["identityActions"][key] = value
@@ -199,85 +206,30 @@ class LikenessPolicyTests(unittest.TestCase):
             with self.subTest(bound=bound), self.assertRaisesRegex(ValueError, "purple maximum"):
                 validate_policy(invalid)
 
-    def test_small_cast_like_groups_are_held_before_potential_classification(self):
-        held = classify_category(
-            4,
-            0.46,
-            self.policy,
-            best_cast_folder="Angels/Angelica",
-            second_cast_folder="Sisters/Draknara",
-            cast_margin=0.30,
+    def test_ladder_classification_does_not_hold_cast_lookalike_groups(self):
+        flagged = classify_category(
+            4, 0.46, self.policy, best_cast_folder="Angels/Angelica",
+            second_cast_folder="Sisters/Draknara", cast_margin=0.30,
         )
-        self.assertEqual(held["category"], "Review")
-        self.assertEqual(held["reviewDestination"], "Angels/Angelica/review")
-        self.assertEqual(
-            held["reviewAlternatives"],
-            ["Angels/Angelica", "Sisters/Draknara"],
-        )
-        self.assertIn("before assigning it as a Potential", held["reason"])
+        self.assertEqual(flagged["category"], "Potentials")
+        self.assertEqual(flagged["reason"], "matches configured Potentials assignment rule")
+        self.assertIsNone(flagged["reviewDestination"])
+        self.assertEqual(classify_category(4, 0.29, self.policy)["category"], "Potentials")
+        self.assertEqual(classify_category(4, None, self.policy)["category"], "Potentials")
 
-        ambiguous = classify_category(
-            3,
-            0.431,
-            self.policy,
-            best_cast_folder="Angels/angelica",
-            second_cast_folder="Angels/sammara",
-            cast_margin=0.029,
-        )
-        self.assertEqual(ambiguous["category"], "Review")
-        self.assertIsNone(ambiguous["reviewDestination"])
-        self.assertEqual(
-            ambiguous["reviewAlternatives"],
-            ["Angels/angelica", "Angels/sammara"],
-        )
-        self.assertIn("ambiguous cast review", ambiguous["reason"])
-
-        below_hold = classify_category(4, 0.39, self.policy)
-        self.assertEqual(below_hold["category"], "Potentials")
-        self.assertTrue(below_hold["reviewRequired"])
-
-        no_cast_match = classify_category(4, None, self.policy)
-        self.assertEqual(no_cast_match["category"], "Potentials")
-
-    def test_classification_uses_count_ladder_and_preserves_cast_review(self):
+    def test_classification_uses_count_ladder(self):
         self.assertEqual(classify_category(5, 0.39, self.policy)["category"], "Prospects")
         self.assertEqual(classify_category(5, 0.40, self.policy)["category"], "Prospects")
         self.assertEqual(classify_category(9, 0.5499, self.policy)["category"], "Prospects")
         self.assertEqual(classify_category(10, None, self.policy)["category"], "Models")
         high_cast = classify_category(
-            5,
-            0.55,
-            self.policy,
-            best_cast_folder="Angels/Angelica",
-            second_cast_folder="Angels/sammara",
-            cast_margin=0.20,
+            5, 0.55, self.policy, best_cast_folder="Angels/Angelica",
+            second_cast_folder="Angels/sammara", cast_margin=0.20,
         )
-        self.assertEqual(high_cast["category"], "Review")
-        self.assertTrue(high_cast["reviewRequired"])
-        self.assertEqual(high_cast["reviewDestination"], "Angels/Angelica/review")
+        self.assertEqual(high_cast["category"], "Prospects")
+        self.assertIsNone(high_cast["reviewDestination"])
 
-    def test_small_group_cast_review_threshold_must_fit_between_cues(self):
-        invalid = copy.deepcopy(self.policy)
-        invalid["smallGroupCastReviewMinimum"] = 0.29
-        with self.assertRaisesRegex(ValueError, "small-group cast review minimum"):
-            validate_policy(invalid)
-        invalid = copy.deepcopy(self.policy)
-        invalid["smallGroupCastReviewMinimum"] = 0.55
-        with self.assertRaisesRegex(ValueError, "small-group cast review minimum"):
-            validate_policy(invalid)
-
-    def test_small_group_size_and_outlier_flags_are_validated_policy_controls(self):
-        policy = copy.deepcopy(self.policy)
-        policy["smallGroupMaximumUsablePhotos"] = 2
-        validate_policy(policy)
-        self.assertEqual(classify_category(3, .46, policy)["category"], "Potentials")
-        del policy["smallGroupMaximumUsablePhotos"]
-        validate_policy(policy)
-        self.assertEqual(classify_category(3, .46, policy)["category"], "Review")
-        for invalid_value in (True, 0, 1.5):
-            policy["smallGroupMaximumUsablePhotos"] = invalid_value
-            with self.assertRaisesRegex(ValueError, "smallGroupMaximumUsablePhotos"):
-                validate_policy(policy)
+    def test_outlier_split_flag_is_a_validated_policy_control(self):
         policy = copy.deepcopy(self.policy)
         policy["categoryPolicies"]["Potentials"]["unmatchedOutlierSplitEnabled"] = "yes"
         with self.assertRaises(ValueError):

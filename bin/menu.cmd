@@ -22,13 +22,11 @@ echo   VC Scan for exact Various arrivals or preview a reviewed cleanup plan (no
 echo   SR Preview SIMPLE whole-library rebase (can prepare/measure the full library)
 echo   RR Preview saved SIMPLE recap/audit (reports only; no matching or moves)
 echo   RE Preview recoverable retirement of folders emptied by an applied SIMPLE rebase (Sandbox; no moves)
-echo   MH Sandbox movement history: see Help for ordered-release command (reports only)
-echo   RD Check red-release snapshot evidence (read only; no release)
 echo   R  Photo review gallery (read-only audit; history-only repair flags in Help)
 echo   G  Preview gallery upkeep (rename, padded/head/chest; no matching or writes)
 echo   GR Preview reports-only gallery refresh (no photo upkeep)
 echo   P  Preview sandbox image preparation comparisons (no source or identity changes)
-echo      P also offers COMPACT/COLLAGE history, mixed storage experiments or a complete rebase replay
+echo      P also offers COMPACT/COLLAGE preparation history
 echo   U  Preview same-mask eraser A/B (LaMa vs OpenCV; comparison only)
 echo   V  Preview unconfirmed overlay reference candidates
 echo   J  Preview early Junk quarantine from a completed preparation report (no moves)
@@ -37,8 +35,6 @@ echo   V  Preview separate Artist gallery pages (no matching or source changes)
 echo   C  Photo library check (read only: anything waiting?)
 echo   B  Back up the photo library and ComfyUI inputs
 echo      B also offers lossless snapshot archives or a bounded format benchmark (Help lists apply/check)
-echo   X  Intake-aware sandbox clean start (inventory or verify; completed-stage recovery flags in Help)
-echo   LC Preview saved-input LEAN continuation (no reset, intake, matching or install)
 echo   N  Preview sandbox run-retention decisions (read only)
 echo   S  Style audit (which art wording leans illustrated)
 echo   H  Help (all scripts)
@@ -50,12 +46,6 @@ if /i "%CH%"=="SG" call "%~dp0scaffold-generic.cmd" & pause & goto menu
 if /i "%CH%"=="SE" call "%~dp0scaffold-edit.cmd" --summary & pause & goto menu
 if /i "%CH%"=="RR" goto simplerecap
 if /i "%CH%"=="RE" goto retireempty
-if /i "%CH%"=="MH" (
-  echo Use movement-history.cmd in Help; supply all release IDs in order.
-  pause
-  goto menu
-)
-if /i "%CH%"=="RD" goto reddiagnostic
 if /i "%CH%"=="H" call "%~dp0help.cmd" & pause & goto menu
 if /i "%CH%"=="S" call "%~dp0audit.cmd" style & pause & goto menu
 if /i "%CH%"=="L" goto normalintake
@@ -68,8 +58,6 @@ if /i "%CH%"=="G" call "%~dp0people-gallery.cmd" --dry-run & pause & goto menu
 if /i "%CH%"=="GR" call "%~dp0people-gallery.cmd" --reports-only --dry-run & pause & goto menu
 if /i "%CH%"=="C" call "%~dp0library-check.cmd" & pause & goto menu
 if /i "%CH%"=="B" goto backup
-if /i "%CH%"=="X" goto sandboxrebase
-if /i "%CH%"=="LC" goto leancontinue
 if /i "%CH%"=="N" goto retention
 if /i "%CH%"=="P" goto preparation
 if /i "%CH%"=="U" goto erasercompare
@@ -187,22 +175,6 @@ if "%SIMPLERUN%"=="" goto menu
 call "%~dp0normal-rebase.cmd" --root "B:\Sovereign Territories Sandbox\Working" --profile lean --run-id "%SIMPLERUN%" --dry-run
 pause
 goto menu
-:reddiagnostic
-set "RDROOT="
-set "RDRECEIPT="
-set "RDREPORT="
-set "RDCACHE="
-set /p "RDROOT=Absolute Sandbox Working root (blank cancels): "
-if "%RDROOT%"=="" goto menu
-set /p "RDRECEIPT=Applied SIMPLE receipt path (blank cancels): "
-if "%RDRECEIPT%"=="" goto menu
-set /p "RDREPORT=Checked snapshot HTML path (blank cancels): "
-if "%RDREPORT%"=="" goto menu
-set /p "RDCACHE=Saved general-domain cache path (blank cancels): "
-if "%RDCACHE%"=="" goto menu
-call "%~dp0red-release-diagnostic.cmd" --root "%RDROOT%" --receipt "%RDRECEIPT%" --report "%RDREPORT%" --cache "%RDCACHE%" --check
-pause
-goto menu
 :rebasemanifest
 set "MANIFESTRUN="
 set /p "MANIFESTRUN=New manifest report run-id (letters/numbers/dot/dash/underscore): "
@@ -212,10 +184,8 @@ pause
 goto menu
 :preparation
 set "PREPARATION=prepare"
-set /p "PREPARATION=Preview prepare/history/experiment/replay (Enter keeps prepare): "
+set /p "PREPARATION=Preview prepare/history (Enter keeps prepare): "
 if /i "%PREPARATION%"=="history" goto preparationhistory
-if /i "%PREPARATION%"=="experiment" goto storageexperiment
-if /i "%PREPARATION%"=="replay" goto rebasepreview
 set "ROOT="
 set "RUN="
 set /p "ROOT=Sandbox Working absolute path: "
@@ -239,18 +209,6 @@ set /p "REPORT=Existing FULL or LEAN preparation report absolute path: "
 set /p "RUN=New output directly inside Working\_reports\preparation-history: "
 set /p "STORAGE=History mode compact/collage (Enter keeps compact): "
 call "%~dp0preparation-history.cmd" --root "%ROOT%" --report "%REPORT%" --out "%RUN%" --mode "%STORAGE%" --dry-run
-pause
-goto menu
-:rebasepreview
-call "%~dp0rebase-replay.cmd" --dry-run
-pause
-goto menu
-:storageexperiment
-set "ROOT="
-set "RUN="
-set /p "ROOT=Read-only source library Working absolute path: "
-set /p "RUN=NEW experiment output absolute path strictly under repository tmp: "
-call "%~dp0storage-experiment.cmd" --root "%ROOT%" --out "%RUN%" --dry-run
 pause
 goto menu
 :erasercompare
@@ -293,25 +251,6 @@ set /p "ROOT=Sandbox Working absolute path: "
 call "%~dp0artists-gallery.cmd" --root "%ROOT%" --dry-run
 pause
 goto menu
-:sandboxrebase
-set "ROOT="
-set "RUN="
-set /p "ROOT=Sandbox Working absolute path: "
-set /p "RUN=New run directory inside Working (or existing run to verify): "
-set "VERIFY="
-set /p "VERIFY=Verify existing run only? (y/n): "
-if /i "%VERIFY%"=="y" (
-  call "%~dp0sandbox-rebase.cmd" "%ROOT%" "%RUN%" --check
-  call "%~dp0rebase-recap.cmd" "%RUN%" --dry-run
-) else (
-  call "%~dp0sandbox-rebase.cmd" "%ROOT%" "%RUN%" --dry-run
-)
-echo Whole fresh rebase with live progress: bin\rebase-flow.cmd --root "%ROOT%" --run NAME --apply (preview without --apply)
-echo Select --profile fast^|lean^|full; FAST is original-byte grouping/naming testing, not an implicit disposable mode.
-echo Add --baseline working to preserve the installed baseline.
-echo Explicit disposable sandbox/LEAN: add --recovery-mode disposable on every command; skips pre-intake derivatives/backup, reset-only recovery.
-pause
-goto menu
 :retention
 set "ROOT="
 set /p "ROOT=Sandbox Working absolute path: "
@@ -348,16 +287,6 @@ set /p "DRY=Dry run first? (y/n): "
 set "FLAG="
 if /i "%DRY%"=="y" set "FLAG=--dry-run"
 call "%~dp0deploy.cmd" "%HERO%" -w "%WS%" %FLAG%
-pause
-goto menu
-:leancontinue
-set "LCROOT="
-set "LCSOURCE="
-set "LCRUN="
-set /p "LCROOT=Absolute sandbox Working path: "
-set /p "LCSOURCE=Original completed LEAN run name: "
-set /p "LCRUN=New continuation run name: "
-call "%~dp0lean-continue.cmd" --root "%LCROOT%" --source-run "%LCSOURCE%" --run "%LCRUN%" --dry-run
 pause
 goto menu
 :backup

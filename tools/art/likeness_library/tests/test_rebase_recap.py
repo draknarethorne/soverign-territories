@@ -459,7 +459,7 @@ console.log(JSON.stringify(['image_123','SAMMARA','no match',''].map(run)));
         self.assertIn("copy&lt;&amp;&gt;.jpg", page)
         self.assertIn(source, page)
         self.assertIn("no undo; recover by full sandbox reset", page)
-        self.assertNotIn("Undo only through", page)
+        self.assertNotIn("cannot be undone from this page", page)
         overlay_path.write_text("changed", encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "overlay differs"):
             rebase_recap.collect(self.run)

@@ -211,15 +211,34 @@ def decode_file(path):
         return decode_image(opened)
 
 
-def decode_image(opened):
+def unsupported_reason(opened):
+    """The recipe's refusal reason for an opened source, or None when it can be prepared."""
     if getattr(opened, "is_animated", False):
-        raise ValueError("animated source: preparation requires a separate frame policy")
+        return "animated source: preparation requires a separate frame policy"
     if opened.width * opened.height > RECIPE["maxPixels"]:
-        raise ValueError("source exceeds the pilot's 20 megapixel limit")
+        return "source exceeds the pilot's 20 megapixel limit"
+    if "A" in opened.getbands() or "transparency" in opened.info:
+        if opened.convert("RGBA").getchannel("A").getextrema()[0] < 255:
+            return "transparent source: compositing is not approved"
+    if not opened.info.get("icc_profile") and opened.mode == "CMYK":
+        return "unprofiled CMYK: color conversion needs review"
+    return None
+
+
+def source_unsupported_reason(path, *, report_unreadable=True):
+    """Read-only check that applies the same refusal rules as ``decode_file``."""
+    try:
+        with Image.open(path) as opened:
+            return unsupported_reason(opened)
+    except (OSError, ValueError, Image.DecompressionBombError) as exc:
+        return f"unreadable source: {exc}" if report_unreadable else None
+
+
+def decode_image(opened):
+    reason = unsupported_reason(opened)
+    if reason:
+        raise ValueError(reason)
     image = ImageOps.exif_transpose(opened)
-    if "A" in image.getbands() or "transparency" in image.info:
-        if image.convert("RGBA").getchannel("A").getextrema()[0] < 255:
-            raise ValueError("transparent source: compositing is not approved")
     profile = opened.info.get("icc_profile")
     if profile:
         image = ImageCms.profileToProfile(

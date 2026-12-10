@@ -3,7 +3,6 @@ import hashlib
 import json
 import pathlib
 import os
-import stat
 import tempfile
 import unittest
 from unittest import mock
@@ -17,7 +16,7 @@ from tools.art.likeness_library.sandbox import (
     is_sandbox_working_path,
     require_sandbox_cache,
     require_sandbox_output,
-    reset_generated_categories,
+    validate_sandbox,
 )
 
 
@@ -69,103 +68,6 @@ class SandboxResetTests(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(contents)
         return path
-
-    def test_reset_restores_only_allowlisted_category_roots(self):
-        self._working_file("Models/Generated/model.jpg", b"generated model")
-        self._working_file("Prospects/Generated/gallery/old.jpg", b"generated prospect")
-        readonly = self._working_file(
-            "Prospects/Generated/gallery/readonly.jpg", b"readonly generated prospect"
-        )
-        os.chmod(readonly, stat.S_IREAD)
-        self._working_file("Potentials/Generated/gallery/old.jpg", b"generated potential")
-        self._working_file("Angels/Keep/gallery/keep.jpg", b"working angel")
-        self._working_file("_reports/keep.md", b"report")
-        self._working_file("_sandbox-state/likeness-cache.json", b"cache")
-
-        result = reset_generated_categories(self.working, apply=True)
-
-        self.assertTrue(result["applied"])
-        self.assertFalse((self.working / "Models").exists())
-        self.assertEqual(
-            (self.working / "Prospects/Seed/gallery/seed.jpg").read_bytes(),
-            b"seed prospect",
-        )
-        self.assertEqual(
-            (self.working / "Potentials/Seed/gallery/seed.jpg").read_bytes(),
-            b"seed potential",
-        )
-        self.assertEqual(
-            (self.working / "Angels/Keep/gallery/keep.jpg").read_bytes(),
-            b"working angel",
-        )
-        self.assertEqual((self.working / "_reports/keep.md").read_bytes(), b"report")
-        self.assertEqual(
-            (self.working / "_sandbox-state/likeness-cache.json").read_bytes(),
-            b"cache",
-        )
-        self.assertEqual(
-            (self.source / "Prospects/Seed/gallery/seed.jpg").read_bytes(),
-            b"seed prospect",
-        )
-
-    def test_preview_does_not_modify_working_copy(self):
-        old = self._working_file("Prospects/Generated/old.jpg", b"old")
-
-        result = reset_generated_categories(self.working)
-
-        self.assertFalse(result["applied"])
-        self.assertEqual(old.read_bytes(), b"old")
-
-    def test_category_reset_regenerates_proven_derivative_instead_of_copying(self):
-        from PIL import Image
-        from tools.art.likeness_library import derivatives
-
-        original = self.source / "Prospects" / "Owner" / "gallery" / "owner_image_123.png"
-        original.parent.mkdir(parents=True)
-        Image.new("RGB", (37, 53), (80, 110, 150)).save(original)
-        derivatives.maintain(original, None, None, apply=True)
-        derivative = original.parent.parent / derivatives.relative_target(original, "padded")
-        expected = derivative.read_bytes()
-        edited = derivative.parent / "edited_image_456.png"
-        edited.write_bytes(b"unproven derivative")
-        original_bytes = original.read_bytes()
-        files = [path for path in self.source.rglob("*") if path.is_file()]
-        self.manifest["files"] = [{
-            "path": path.relative_to(self.source).as_posix(), "bytes": path.stat().st_size,
-            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-        } for path in files]
-        self.manifest["fileCount"] = len(files)
-        self.manifest["totalBytes"] = sum(path.stat().st_size for path in files)
-        (self.sandbox / "source-manifest.json").write_text(json.dumps(self.manifest), encoding="utf-8")
-        self.assertEqual(reset_generated_categories(self.working)["regeneratedDerivativeCount"], 1)
-        copytree = sandbox_module.shutil.copytree
-        old = self._working_file("Prospects/Old/gallery/old.jpg", b"old working")
-        changed = []
-
-        def copy_with_drift(source, destination, *args, **kwargs):
-            if not changed:
-                original.write_bytes(b"changed after proof")
-                changed.append(True)
-            return copytree(source, destination, *args, **kwargs)
-
-        with mock.patch.object(sandbox_module.shutil, "copytree", side_effect=copy_with_drift):
-            with self.assertRaisesRegex(ValueError, "source changed before derivative regeneration"):
-                reset_generated_categories(self.working, apply=True)
-        self.assertEqual(old.read_bytes(), b"old working")
-        original.write_bytes(original_bytes)
-        ignored = []
-
-        def verify_ignored(source, destination, *args, **kwargs):
-            predicate = kwargs.get("ignore") if "ignore" in kwargs else args[1]
-            ignored.extend(predicate(derivative.parent, [derivative.name]))
-            return copytree(source, destination, *args, **kwargs)
-
-        with mock.patch.object(sandbox_module.shutil, "copytree", side_effect=verify_ignored):
-            result = reset_generated_categories(self.working, apply=True)
-        self.assertIn(derivative.name, ignored)
-        self.assertEqual(result["regeneratedDerivativeCount"], 1)
-        self.assertEqual((self.working / derivative.relative_to(self.source)).read_bytes(), expected)
-        self.assertEqual((self.working / edited.relative_to(self.source)).read_bytes(), b"unproven derivative")
 
     def test_full_reset_preserves_changed_name_history_in_bundle_not_active_seeds(self):
         relative = "Potentials/Uma Rowe/gallery/z_uma_rowe.txt"
@@ -745,28 +647,9 @@ class SandboxResetTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "does not match the verified sandbox manifest"):
             full_reset_preview(self.working, other_production)
 
-    def test_reset_uses_configured_working_local_state_root(self):
-        state = self.working / "_tmp" / "reset-state"
-
-        result = reset_generated_categories(
-            self.working, apply=True, state_root=state
-        )
-
-        self.assertTrue(result["applied"])
-        self.assertTrue(state.is_dir())
-        self.assertEqual(list(state.iterdir()), [])
-        self.assertFalse((self.working / "_sandbox-state").exists())
-
-    def test_reset_rejects_state_root_outside_working(self):
-        with self.assertRaisesRegex(ValueError, "sandbox state must stay inside Working"):
-            reset_generated_categories(
-                self.working, apply=True, state_root=self.production / "_sandbox-state"
-            )
-        self.assertFalse((self.production / "Prospects").exists())
-
     def test_rejects_non_sandbox_root_before_writing(self):
         with self.assertRaisesRegex(ValueError, "Working directory"):
-            reset_generated_categories(self.production, apply=True)
+            validate_sandbox(self.production)
         self.assertFalse((self.production / "Prospects").exists())
 
     def test_rejects_modified_source_before_writing(self):
@@ -775,7 +658,7 @@ class SandboxResetTests(unittest.TestCase):
         changed.write_bytes(b"modified")
 
         with self.assertRaisesRegex(ValueError, "size mismatch|checksum mismatch"):
-            reset_generated_categories(self.working, apply=True)
+            validate_sandbox(self.working)
 
         self.assertEqual(
             (self.working / "Prospects/Generated/old.jpg").read_bytes(),
@@ -789,7 +672,7 @@ class SandboxResetTests(unittest.TestCase):
         )
 
         with self.assertRaisesRegex(ValueError, "invalid source-manifest path"):
-            reset_generated_categories(self.working, apply=True)
+            validate_sandbox(self.working)
 
     def test_rejects_manifest_that_does_not_identify_the_sibling_library(self):
         self.manifest["sourceRoot"] = str(self.sandbox / "wrong-source")
@@ -798,7 +681,7 @@ class SandboxResetTests(unittest.TestCase):
         )
 
         with self.assertRaisesRegex(ValueError, "sibling of the named production"):
-            reset_generated_categories(self.working, apply=True)
+            validate_sandbox(self.working)
 
     def test_sandbox_cache_and_report_paths_must_stay_inside_working(self):
         self.assertTrue(is_sandbox_working_path(self.working))

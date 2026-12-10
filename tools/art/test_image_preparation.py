@@ -428,6 +428,27 @@ class PreparationTests(unittest.TestCase):
         self.assertEqual(self.call("--apply"), 1)
         self.assertIn("transparent", self.manifest()["photos"][0]["diagnostics"][-1])
 
+    def test_source_check_uses_the_decode_refusal_rules(self):
+        cases = {
+            "clear.png": Image.new("RGBA", (20, 20), (255, 0, 0, 20)),
+            "opaque.png": Image.new("RGBA", (20, 20), (255, 0, 0, 255)),
+            "cmyk.jpg": Image.new("CMYK", (20, 20)),
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            for name, image in cases.items():
+                path = pathlib.Path(directory) / name
+                image.save(path)
+                reason = preparation.source_unsupported_reason(path)
+                try:
+                    preparation.decode_file(path)
+                    refused = None
+                except ValueError as exc:
+                    refused = str(exc)
+                self.assertEqual(reason, refused, name)
+            broken = pathlib.Path(directory) / "broken.jpg"
+            broken.write_bytes(b"not an image")
+            self.assertIn("unreadable source", preparation.source_unsupported_reason(broken))
+
     def test_retained_bytes_survive_source_change_and_old_run_refuses_reuse(self):
         before = self.photo.read_bytes()
         self.assertEqual(self.call("--apply"), 0)

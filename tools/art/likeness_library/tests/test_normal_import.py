@@ -54,40 +54,6 @@ class NormalImportTests(unittest.TestCase):
             self.assertEqual(json.loads(path.read_text(encoding="utf-8")), {"status": "after"})
             self.assertEqual(list(path.parent.glob("*.tmp")), [])
 
-    def test_unprepared_nonvoting_release_stages_native_only_with_bound_hold(self):
-        from PIL import Image
-        from tools.art.likeness_library import normal_admission, normal_products
-
-        with tempfile.TemporaryDirectory(dir=self.scratch) as temporary:
-            root = pathlib.Path(temporary)
-            source = root / "Potentials" / "Former" / "gallery" / "former_image_123.jpg"
-            source.parent.mkdir(parents=True)
-            Image.new("RGB", (120, 120), "white").save(source)
-            digest = metadata.content_sha256(source)
-            move = {
-                "photoId": "photo:image_123", "source": source.relative_to(root).as_posix(),
-                "destination": "Various/review/former_image_123.jpg", "sha256": digest,
-                "unpreparedNonVoting": True,
-            }
-            catalog = {"schemaVersion": 1, "people": {}, "photos": {}, "actions": []}
-            photo = SimpleNamespace(name=source.name, box=None, px=0, faces=0)
-            routing = {"nonVotingIds": [move["photoId"]]}
-            with mock.patch.object(normal_admission, "red_release_routed_catalog",
-                                   return_value={"catalog": catalog}):
-                normal_products.stage(
-                    root, root / "stage", [move], None, profile="lean", photos=[photo],
-                    cfg={}, catalog=catalog, policy={}, red_snapshot_candidates=[{}], red_routing_plan=routing,
-                )
-                target = root / "stage" / pathlib.PurePosixPath(move["destination"])
-                self.assertEqual(metadata.content_sha256(target), digest)
-                self.assertEqual(metadata.content_sha256(source), digest)
-                with self.assertRaisesRegex(ValueError, "neither new preparation nor verified retained lineage"):
-                    normal_products.stage(
-                        root, root / "refused", [move], None, profile="lean", photos=[photo],
-                        cfg={}, catalog=catalog, policy={}, red_snapshot_candidates=[{}],
-                        red_routing_plan={"nonVotingIds": []},
-                    )
-
     def test_prepared_history_staging_resolves_lean_alias_without_rewriting_old_detail(self):
         from tools.art.likeness_library import normal_history, retained_preparation, metadata
 

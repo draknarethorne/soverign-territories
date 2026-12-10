@@ -20,16 +20,17 @@ that evidence.
 | `bin\people-gallery.cmd --check` | `gallery_maintenance.py` | Separate Gallery maintenance check; no matching |
 | `bin\people-gallery-review.cmd` | `likeness_library\review_gallery.py` | Read-only Gallery/Review viewer |
 | `bin\universe-sandbox.cmd` | `likeness_library\universe_sandbox.py` | Builds disposable Sandbox Universes |
-| `bin\rebase-flow.cmd`, `bin\lean-continue.cmd`, `bin\rebase-replay.cmd` | `rebase_flow.py`, `lean_continue.py`, `library_rebase_replay.py` | Composed/continued/replayed rebases; `lean-continue` reaches clean-rebase core mode |
 | `bin\likeness.cmd` | `tools\art\likeness.py` | Manual actions and maintenance; `reconcile` is a legacy alias |
 | `bin\library-legacy.cmd` | `library_sync.py` | Legacy |
 
 The experiments package and its 14 launchers were retired Dec 7 (C17).
-There were 107 `bin\*.cmd` launchers before that. two decision paths coexist: the SIMPLE path (`normal_rebase` /
-`normal_import`, which reaches `normal_admission`, `named_intake` and
-`reconciliation`/`planner`) and clean-rebase core mode (`clean_rebase.py`).
-SIMPLE trusted named intake now persists its selected automatic photo
-protection rule; clean-rebase core mode retains its separate protection path.
+There were 107 `bin\*.cmd` launchers before that. The old whole-library
+engine (clean-rebase core mode, `rebase-flow`, `lean-continue`,
+`rebase-replay`, `sandbox-rebase` and the legacy `likeness` subcommands) was
+retired Dec 9 (C16), so one decision path remains: the SIMPLE path
+(`normal_rebase` / `normal_import`, which reaches `normal_admission`,
+`named_intake` and `reconciliation`/`planner`). The text below records the
+Dec 7 state where it mentions clean-rebase.
 
 ## SIMPLE rebase flow
 
@@ -126,7 +127,9 @@ individual route today. See
 [`lower_decisive_lead`](../../tools/art/likeness_library/policy.py#L941).
 Trusted assessment also has its own orange-retention exception. Display
 bands, legacy gates and these exceptions are not yet one unified rule.
-Trusted purple release without a rival is not implemented.
+Trusted purple release without a rival is not implemented. On the fresh
+rebase band path (Dec 10), a trusted purple photo stays nonvoting in its
+named identity, like red; only an A15 move takes it elsewhere.
 
 ## Trusted assessment in code
 
@@ -146,7 +149,7 @@ current working tree. The worked examples are in the
 | Protection (slice 1) | [`named_intake.py:2206`](../../tools/art/likeness_library/named_intake.py#L2206), [`named_intake.py:2347`](../../tools/art/likeness_library/named_intake.py#L2347) | A non-cast trusted photo with reference quality, no bounded or lost references and no existing lock, workflow, explicit Review or stale-rejection flag is `supported` and receives trusted named-intake protection when its own first-pass score is green, yellow or orange. A close or higher rival adds conflict evidence only. |
 | Orange exception | [`named_intake.py:2242`](../../tools/art/likeness_library/named_intake.py#L2242), [`scoring.py:10`](../../tools/art/likeness_library/scoring.py#L10) | An independent orange home can remain supported even when another orange rival scores higher: each rival must be below yellow, or trail home by the required margin. This can produce a conflict flag. |
 | Other supported/rival results | [`named_intake.py:2273`](../../tools/art/likeness_library/named_intake.py#L2273) | Home support otherwise needs the route/vote floor and margins. A routed rival must pass independent decisiveness; a higher number alone is not the complete condition. |
-| Rival placement | [`named_intake.trusted_source_moves`](../../tools/art/likeness_library/named_intake.py#L1629) | A trusted rival always goes to the rival's Review as a nonvoter, never its Gallery, in every category (selected Dec 7). Its Gallery admission evidence is not copied onto the move. Selected intake and rebase share this function. Installed-verified on MW Angels at `b22c76ed9`: exactly the 12 rivals moved, from the rival's Gallery to its Review ([run](../analysis/likeness-runs/2026-12-08-mw-angels-rival-review.md)). |
+| Rival placement | [`named_intake.trusted_source_moves`](../../tools/art/likeness_library/named_intake.py#L1629) | Dec 9 rule for Models, Prospects and Potentials trusted folders (assessed in `_trusted_rival_move`, `_trusted_rival_flag`, `_trusted_rival_home`): a green rival that leads by 0.15 or more and is a trusted folder in the same run gets the photo in its Gallery as a protected voter (`trustedRivalMove`, provenance `movedFromFolder`; the rebase and recovery core builds include it via `trusted_rival_move_sources`). Otherwise a rival two or more display bands higher keeps the photo in its supplied identity as a nonvoter (`trustedRivalHome` with `trustedRivalFlag`, shown as "Rival conflict"); these do not count toward that identity's category size. Any other decisive rival, and every cast source or destination, keeps the Dec 7 rival Review as a nonvoter. Selected intake and rebase share this function. Fixture-tested Dec 9; the Dec 7 cast behavior was installed-verified on MW Angels at `b22c76ed9` ([run](../analysis/likeness-runs/2026-12-08-mw-angels-rival-review.md)). |
 | One pass (C1) | [`named_intake.py:2321`](../../tools/art/likeness_library/named_intake.py#L2321), [`named_intake.py:2394`](../../tools/art/likeness_library/named_intake.py#L2394) | Assess each ID once, in sorted order, against the same references, with itself left out. That decision is final; no photo is re-scored after another fails. A clear lower-category rival releases an unprotected initial core photo from continuity (`_clear_lower_category_rival`). C6b carries eligible first-pass protection provenance through the move plan and persists it in the catalogue; the user's opt-out remains authoritative. |
 | Continuity and publication | [`named_intake.py:2818`](../../tools/art/likeness_library/named_intake.py#L2818), [`normal_rebase.py:3245`](../../tools/art/likeness_library/normal_rebase.py#L3245) | Initial supported core IDs must still be supported. With one pass the final decision is the first one, so continuity can no longer report lost or released IDs from step 5; unsafe conflict evidence still blocks. |
 | Post-settle core check (C2) | [`normal_rebase.py:3926`](../../tools/art/likeness_library/normal_rebase.py#L3926) | No second assessment. When settlement ran and the first pass did not block, trusted holds and rival moves are publishable placements. Folders left without a qualifying core after settlement go to `settleLostCoreWarnings` (console, receipt and recap); they do not block. Apply marks those people with `settleWarning`, which the Overview card shows as a "Core warning" badge. An approved Review photo that became a settle reference still raises. The red check, selected recovery and cast corrections use the first-pass assessment and cores. |
@@ -224,7 +227,9 @@ Rule as implemented in `named_intake.assess_trusted_sources`:
   to unprotected photos.
 - A trusted photo classified as a rival waits in that identity's Review
   as a nonvoter; it never goes straight into another identity's Gallery
-  (selected Dec 7; installed-verified on MW Angels Dec 8).
+  (selected Dec 7; installed-verified on MW Angels Dec 8). Since Dec 9
+  this applies only to cast sources and destinations; see the rival
+  placement row above.
 
 `trustedInitialProtection` is an in-run assessment marker. C6b binds its
 rule, run ID and score evidence to the planned move; catalogue publication
@@ -276,8 +281,8 @@ assign each concern to L1-L5 or another plan.
 | C13 | **Daily intake not traced; two scoring engines.** | `normal_import` and parts of admission score through `api.plan_reconciliation` (`likeness.py` engine; five calls in `normal_admission.py`), while trusted photos use `named_intake.assess_trusted_sources` | Trace (A4); converge on one shared assessment (future state) | Open |
 | C14 | **Universes do not test cast behavior.** | Every destination in the series is Models or `Various/review` | Decide whether Universes seed cast categories (A8) | Open |
 | C15 | **Module size.** `_plan_once` is about 2,240 lines; `normal_rebase.py` about 5,730. | — | Extract as each increment touches it | Ongoing |
-| C16 | **Old whole-library engine.** `clean-rebase` (via `sandbox-rebase`, `rebase-flow`, `lean-continue`) resets Working to originals and rebuilds every identity. SIMPLE does not import it. Both are Sandbox-only. | `clean_rebase.py` 4,819 lines, `rebase_flow.py` 743, `rebase_recap.py` 2,120, `rebase_manifest.py` 2,257, `refinement.py` 573. Largest SIMPLE run so far: about 1,060 photos; full Sandbox: about 3,300 | Retire after SIMPLE passes a full-library Universe run (needs separate approval) | Gated (selected Dec 7) |
+| C16 | **Old whole-library engine.** `clean-rebase` (via `sandbox-rebase`, `rebase-flow`, `lean-continue`) resets Working to originals and rebuilds every identity. SIMPLE does not import it. Both are Sandbox-only. | `clean_rebase.py` 4,819 lines, `rebase_flow.py` 743, `rebase_recap.py` 2,120, `rebase_manifest.py` 2,257, `refinement.py` 573. Largest SIMPLE run so far: about 1,060 photos; full Sandbox: about 3,300 | Retire after SIMPLE passes a full-library Universe run (needs separate approval). Old rules and their purpose: [legacy rules reference](likeness-legacy-rules.md) | Retired Dec 9 (L2) by user direction; see the [legacy rules reference](likeness-legacy-rules.md#retirement-candidates) |
 | C17 | **Experiments package.** Shadow, trial, reformation, realignment and packet tools, plus clean-rebase's `--regroup`/`--directed` modes. | 15,196 lines; 14 launchers; 38 compatibility shims; not imported by SIMPLE | Remove; history retained in git at the parent of the removal commit | Removed Dec 7 in `d15305b06`: 118 files (about 24,900 lines) deleted, 22 edited; targeted tests pass. Saved regroup/directed runs are now refused; `library-legacy` lost its reconcile step. Leftovers: `reference_report.py` (unused), the directed-only quality-disposition action, `lean-continue --undone-quality-run` |
 | C18 | **Three processing profiles.** `full`, `lean` and `fast` in code ("SIMPLE" is not a profile). | All 21 Universe receipts are `lean`; many tests run every case for both lean and full; `fast` defers framing | Decide whether to keep `lean` only | Open |
 | C19 | **normal-rebase options.** 32 options; a standard run needs 11. | `--fresh-source-release`, `--trusted-named-intake`, `--reconsider-holds` and `--profile lean` are always on in practice; six `--release-*` options serve red release; `--skip-joint-diagnostic` goes with C3 | Make the four defaults; move release options to their own tool | Open |
-| C20 | **Unused and old-engine policy keys.** | `smallGroupMaximumUsablePhotos` is validated but unread; `familyNaming`, `groupCastReviewEnabled` and `smallGroupCastReviewMinimum` are read only by clean-rebase; `lookalikeGroups` only by family and realignment code ([policy.py](../../tools/art/likeness_library/policy.py#L118)) | Remove with C8, C16 and C17 | Open |
+| C20 | **Unused and old-engine policy keys.** | Corrected Dec 9: `familyNaming` is read only by the old engine; `smallGroup*` and `groupCastReviewEnabled` are read by `policy.classify_category` on the current path but gated off, and `groupCastReviewEnabled` defaults to on when missing; `lookalikeGroups` is applied by `normal_finish`. See the [legacy rules reference](likeness-legacy-rules.md) | Remove with C8, C16 and C17; change silent defaults before deleting keys | Open |

@@ -277,8 +277,8 @@ Old receipts retain their original code/policy bindings.
 | Normal pipeline and shared matching | `tools\art\likeness_library\normal_import.py`, `normal_products.py`, `normal_finish.py`, `normal_history.py`, `normal_transaction.py`; shared reconciliation/engine/maintenance | Fixture-tested selection, complete rivals, shared policy, cache/authorization guards, immutable history and rollback. Final 172-test selected suite passed. Operationally verified final three-profile and prepared-owner cycles above; browser-loaded sources/thumbs/history links. No full-library or human identity acceptance. |
 | Independent selected framing | `tools\art\originals.py` via `originals.cmd --photo-id ... --no-repoint` | Fixture-tested selection, ambiguous/missing-source guards, no unrelated pruning/rename and surfaced render failures. One real copied arrival produced full/head 944x1104 products; preview/apply/check/repeat passed while source/catalogue bytes remained unchanged. This is explicit framing, not normal-profile preparation or identity acceptance. |
 | Existing cache, core, policy, and recovery helpers | `tools\art\likeness_library\` stable modules | Historically tested by their existing focused test suite; tests must still be run for the current change before claiming this revision is accepted. |
-| Rebase orchestration | `tools\art\rebase_flow.py`, `tools\art\likeness_library\clean_rebase.py` | A deliberate whole-library reassessment path, not normal intake. Rebase checks and receipts do not certify a normal-flow batch. |
-| Active standalone diagnostics/utilities | `tools\art\likeness_utils\diagnostics.py`, `family_preview.py` | The explicit `likeness diagnostics` and `family-preview` report commands use these modules; both are outside normal intake and import stable core helpers only. `audit.py` stays core because planner/reconciliation and Gallery readers share it; `review_gallery.py` stays core because active Gallery/maintenance consumers share it. Directory role does not certify diagnostics or family suggestions as identity truth. |
+| Rebase orchestration | `tools\art\likeness_library\normal_rebase.py` (`bin\normal-rebase.cmd`) | The old whole-library engine (`clean_rebase.py`, `rebase_flow.py`) was retired Dec 9; see [Retired old whole-library engine](#retired-old-whole-library-engine-dec-9-2026). Rebase checks and receipts do not certify a normal-flow batch. |
+| Active standalone diagnostics/utilities | `tools\art\likeness_utils\diagnostics.py` | The explicit `likeness diagnostics` report command uses this module; it is outside normal intake and imports stable core helpers only (`family-preview` was retired Dec 9). `audit.py` stays core because planner/reconciliation and Gallery readers share it; `review_gallery.py` stays core because active Gallery/maintenance consumers share it. Directory role does not certify diagnostics or family suggestions as identity truth. |
 | Shared transaction and retained-receipt services | `tools\art\likeness_library\actions.py`, `storage_retention.py` | `actions.py` supplies the guarded apply/undo engine used by quality-disposition receipts and recovery. `storage_retention.py` registers run receipts from preparation and rebase flows. Both also retain explicit compatibility CLIs; shared transaction, recovery, and receipt services stay in core. |
 | Current-Sandbox compatibility | Frozen-code read-only preview; one explicit arrival | Latest default-cache preview stopped safely: 3,268 unchanged identity photos lacked current cached vectors (Angels 465, Potentials 933, Prospects 1,012, Sisters 858). Existing membership/protection/rejection provenance remains preserved. Earlier 1,525-photo diagnostics are historical, not the current count. Current Working needs content-bound accepted measurements or the separately approved fresh-baseline preflight; no migration, current catalogue/Gallery mutation or full inference campaign occurred. |
 
@@ -322,9 +322,39 @@ flows that used the retired regroup/directed mode are refused explicitly
 rather than checked, installed, undone or replanned; the recap shows a short
 note instead of their lifecycle evidence.
 
+## Retired old whole-library engine (Dec 9, 2026)
+
+Retired Dec 9, 2026 (L2, C16), replaced by `bin\normal-rebase.cmd` with
+band-only trusted placement:
+
+- Engine modules `clean_rebase.py`, `refinement.py`, `family_tree.py`,
+  `legacy_reconciliation.py`, `tools\art\rebase_flow.py`,
+  `tools\art\lean_continue.py`, `quality_disposition.py`, and the
+  `likeness clean-rebase` command.
+- The red-release flow and released-cohort mode: `sandbox_red_release.py`,
+  `red_release_diagnostic.py`, `movement_history.py` and the
+  `normal-rebase --release-*` options.
+- Launchers `sandbox-rebase`, `rebase-flow`, `lean-continue`,
+  `sandbox-red-release`, `red-release-diagnostic`, `movement-history`,
+  `rebase-replay`, `storage-experiment`, and `likeness-actions quality`.
+- `likeness` commands `rematch`, `singles`, `merge`, `alike`, `sort`,
+  `sisters`, `pairs`, `lookalikes`, `family-preview`, `rebaseline` and
+  `sandbox-reset`.
+- Policy keys `settlePassMaximum` (now `identityActions.finalAuditEnabled`),
+  the group cast Review keys, `highCastSimilarityMinimum`,
+  `castReviewMinimum`, `familyNaming`, `protection.automatic`,
+  `rebaseProtection` and runtime `singles`, `rematch`, `rematchCast`,
+  `castMerge` and `different`.
+
+Sections below that describe these commands are historical. Retrieve the
+code from git history; the old rules and their purpose are kept in the
+[legacy rules reference](../design/likeness-legacy-rules.md).
+
 ## Sandbox score-band release experiment
 
-`bin\sandbox-red-release.cmd` is an isolated Sandbox experiment, not normal
+Retired Dec 9, 2026 (see above); kept as history.
+
+`bin\sandbox-red-release.cmd` was an isolated Sandbox experiment, not normal
 intake or a workflow replacement. Its current Review mode selects the
 requested `--release-band` values using the saved policy, verifies the
 Review and cached scores, and defaults to a read-only census. The supported
@@ -938,6 +968,8 @@ population are separate from source and identity changes.
 
 ### `likeness family-preview`: direct references and naming collisions
 
+Retired Dec 9, 2026; kept as history.
+
 `bin\likeness.cmd --root "<library>" --cache "<cache>" family-preview
 --policy "<policy.json>" --out "<report-folder>"` writes `family-preview.json`
 and a static `family-preview.html` with links to the existing review gallery.
@@ -970,6 +1002,8 @@ change `automaticAssociationEnabled`, rename anything, save the catalogue or
 move photos. It may populate the specified embedding cache.
 
 ### `likeness sandbox-reset`: restore the sandbox baseline categories
+
+Retired Dec 9, 2026; kept as history.
 
 `bin\likeness.cmd --root "B:\Sovereign Territories Sandbox\Working"
 sandbox-reset` verifies every file in the sibling immutable `Source` snapshot
@@ -1063,6 +1097,8 @@ returns the existing receipt; it does not reset Working a second time or discard
 the carried metadata bundle.
 
 ### Saved-input LEAN continuation (sandbox only)
+
+Retired Dec 9, 2026 with `lean-continue`; kept as history.
 
 Use `bin\lean-continue.cmd --root W --source-run ORIGINAL --run NEW
 --dry-run` to inspect the restart boundary without starting matching.
@@ -1455,8 +1491,8 @@ duplicate holds.
 #### Settle passes and intake small-Potential release
 
 Every SIMPLE rebase with normal two-round admission then runs a nonmoving
-settle audit before publication (`identityActions.settlePassMaximum`; 0
-disables it, any positive value runs its single pass). Since Dec 8 the audit
+final audit before publication (`identityActions.finalAuditEnabled`, default
+true; it replaced `settlePassMaximum` in L2). Since Dec 8 the audit
 never moves a photo: it does not change any decision, cluster, release binding or core.
 The user corrects a wrong identity by editing the trusted source and
 rerunning a fresh Universe. The audit rebuilds every identity from its final
@@ -1472,8 +1508,9 @@ decisions), protection, cast seeds, explicit Review placement, stale
 rejection and retained originals are reported as the reason. Other flagged
 photos carry the reason "nonmoving audit; correct the source and rerun if
 this is the wrong identity". Provisional identities below the minimum usable
-size are recorded as under-minimum evidence. The pass records a
-`settle-pass-1` phase with its timing and flagged counts; its released and
+size are recorded as under-minimum evidence. The audit records a
+`final-audit` phase (`settle-pass-1` in receipts before L2) with its timing
+and flagged counts; its released and
 moved counts are always zero. The recap adds "Settle passes" and "Did not
 settle" sections. The settle evidence and decisions are fingerprinted, and
 apply refuses a changed outcome.
@@ -1759,11 +1796,14 @@ visible; it never waives source/artifact checks or human image-quality review.
 `bin\universe-sandbox.cmd` builds a small, disposable Sandbox Working for one
 named identity's "universe" (contract:
 [identity-universe plan](../plans/2026-11-22-identity-universe-sandbox.md)).
-The new Working is
-`B:\Sovereign Territories Universes\<ID>\Sovereign Territories Sandbox\Working`.
+The new Universe root is `B:\Sovereign Territories Universes\<ID>` (flat
+since L2). Its staging and retained source sit beside it as
+`<ID>.universe-staging` and `<ID>.universe-source`, so other Universes can
+be used as sources. A legacy
+`...\<ID>\Sovereign Territories Sandbox\Working` root is still accepted.
 It must be outside the main Sandbox and Production, and the existing
 Sandbox-only tools accept it. Preview is the default. `--apply` builds the
-Working in a sibling staging folder and renames it into place. `--check`
+Universe in a sibling staging folder and renames it into place. `--check`
 rehashes every recorded copy.
 
 - **blank / named:** `--seed CATEGORY/Name` plus repeatable `--include`.
@@ -2782,6 +2822,9 @@ See the
 for the full configuration and remaining acceptance gates.
 
 ### Clean sandbox rebuild versus category reclassification
+
+Retired Dec 9, 2026 (`clean-rebase`, `sandbox-rebase` and `rebaseline`);
+kept as history.
 
 The stable entry point remains `tools/art/likeness.py`; new rebuild logic is
 in `tools/art/likeness_library/clean_rebase.py`, not added to the CLI monolith.

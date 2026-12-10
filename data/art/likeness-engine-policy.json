@@ -2,7 +2,6 @@
   "schemaVersion": 1,
   "version": "draft-2026-12-01-lower-photo-routing",
   "status": "draft",
-  "groupCastReviewEnabled": false,
   "castAdmission": {
     "reviewMinimum": 0.35,
     "minimumIndependentReferences": 2,
@@ -19,12 +18,7 @@
     "alike": 0.3,
     "minFace": 60,
     "multiFace": 0.3,
-    "dominantFaceSecondaryMaximum": 0.5,
-    "singles": 0.35,
-    "rematch": 0.48,
-    "rematchCast": 0.5,
-    "different": [["Prospects/Brielle Carter", "Sisters/Draknara"]],
-    "castMerge": 0.55
+    "dominantFaceSecondaryMaximum": 0.5
   },
   "categoryOrder": [
     "Sisters",
@@ -67,10 +61,6 @@
       "maximumUsablePhotos": 9
     }
   ],
-  "highCastSimilarityMinimum": 0.55,
-  "castReviewMinimum": 0.3,
-  "smallGroupMaximumUsablePhotos": 4,
-  "smallGroupCastReviewMinimum": 0.4,
   "photoRouting": {
     "reviewMinimum": 0.3,
     "automaticRouteMinimum": 0.4,
@@ -90,7 +80,7 @@
     "splitMinimumAlternativeSimilarity": 0.3,
     "splitMinimumMargin": 0.1,
     "splitMinimumIndependentPhotos": 2,
-    "settlePassMaximum": 1,
+    "finalAuditEnabled": true,
     "intakeReleasePotentialMaxPhotos": 1,
     "formationLinkage": "centroid"
   },
@@ -101,12 +91,6 @@
     "associationMaximumSimilarityExclusive": 0.55,
     "minimumIndependentPhotos": 5,
     "minimumReferenceMargin": 0.05
-  },
-  "familyNaming": {
-    "enabled": true,
-    "directCastMinimumSimilarity": 0.4,
-    "secondaryMinimumSimilarityExclusive": 0.35,
-    "castSurnameOverrides": {}
   },
   "categoryPolicies": {
     "Sisters": {
@@ -206,14 +190,6 @@
     }
   },
   "protection": {
-    "automatic": {
-      "enabled": true,
-      "recipeVersion": "independent-gallery-loo-v1",
-      "minimumOwnCoreSimilarity": 0.55,
-      "minimumRivalMargin": 0.1,
-      "minimumIndependentReferences": 4,
-      "minimumEstablishedPhotos": 5
-    },
     "identityBlocksAutomaticMoves": true,
     "photoBlocksAutomaticRemoval": true,
     "photoBlocksReviewRouting": true,

@@ -122,15 +122,22 @@ class ReviewGalleryTests(unittest.TestCase):
             self.assertIn("unavailable", review_gallery.describe_saved_hold(None)["text"])
 
     def test_hold_explanations_distinguish_low_match_and_face_quality(self):
-        low = ("run", {"reason": "trusted source did not independently qualify"}, {
+        gate = {
             "photoId": "photo:image_1",
             "reason": "match-only dominant-face photo has no existing match and cannot found a new identity",
-            "singlePhotoGate": {"bestRivalScore": .2, "yellowMinimum": .3},
-        })
-        described = review_gallery.describe_saved_hold(low)
-        self.assertEqual(described["tag"], "Low match")
-        self.assertIn("non-voting", described["text"])
-        self.assertIn("does not imply poor face quality", described["text"])
+            "singlePhotoGate": {"bestRivalScore": .037, "reviewMinimum": .15},
+        }
+        released = review_gallery.describe_saved_hold(("run", {
+            "reason": "trusted source did not reach a voting band for its asserted identity",
+            "sourceFolder": "Models/Molly Duval", "scores": {"Models/Molly Duval": .037},
+        }, gate))
+        self.assertEqual(released["tag"], "Released")
+        self.assertIn("Released from Models/Molly Duval (own score 0.037)", released["text"])
+        self.assertIn("below the 0.150 needed to send it to an identity's Review", released["text"])
+        self.assertNotIn("non-voting", released["text"])
+        low = review_gallery.describe_saved_hold(("run", {"reason": "a recorded rejection excludes this photo"}, gate))
+        self.assertEqual(low["tag"], "Low match")
+        self.assertIn("Saved assessment: a recorded rejection excludes this photo.", low["text"])
         face = review_gallery.describe_saved_hold((
             "run", {"reason": "trusted source lacks eligible single-face quality"}, {},
         ))
@@ -1249,8 +1256,8 @@ class ReviewGalleryTests(unittest.TestCase):
         if not node:
             self.skipTest("Node.js is required to exercise the generated search function")
         script = review_gallery.SCRIPT
-        start = script.index("function matchesQuery(")
-        end = script.index("\n}", start) + 2
+        start = script.index("function rivalEvidence(")
+        end = script.index("\n}", script.index("function matchesQuery(")) + 2
         search = script[start:end]
         cases = [
             [{"folder": "Models/Noelle", "name": "photo.jpg", "reason": "review",
@@ -1269,6 +1276,18 @@ class ReviewGalleryTests(unittest.TestCase):
               "appearance": {"membership": {"assignmentEvidence": {"trustedCoreConflict": {
                   "scores": {"Models/Noelle": .2, "Models/Hidden Rival": .4}, "reason": "conflict",
               }}}}}, "hidden rival", True],
+            [{"folder": "Models/Noelle", "name": "photo.jpg", "reason": "review",
+              "appearance": {"membership": {"assignmentEvidence": {"trustedRivalFlag": {
+                  "scores": {"Models/Noelle": .02, "Models/Flagged Rival": .4}, "reason": "flag",
+              }}}}}, "rival conflict", True],
+            [{"folder": "Models/Noelle", "name": "photo.jpg", "reason": "review",
+              "appearance": {"membership": {"assignmentEvidence": {"trustedRivalFlag": {
+                  "scores": {"Models/Noelle": .02, "Models/Flagged Rival": .4}, "reason": "flag",
+              }}}}}, "flagged rival", True],
+            [{"folder": "Models/Noelle", "name": "photo.jpg", "reason": "review",
+              "appearance": {"membership": {"assignmentEvidence": {"trustedRivalMove": {
+                  "scores": {"Models/Old": .3, "Models/Noelle": .6}, "reason": "moved",
+              }}}}}, "moved to green rival", True],
             [{"folder": "Models/Noelle", "name": "photo.jpg", "reason": "review",
               "closestMatches": [{"folder": "Angels/Sammara", "category": "Angels",
                                   "name": "Sammara", "score": .42}],

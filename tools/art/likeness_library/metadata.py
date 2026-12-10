@@ -137,6 +137,16 @@ def validation_errors(data):
             trusted_vote is None or trusted_conflict["homeFolder"] not in trusted_conflict["scores"]
         ):
             errors.append(f"photos/{photo_id}/membership: protected conflict lacks trusted voter or home score")
+        for key in ("trustedRivalMove", "trustedRivalFlag"):
+            rival = membership.get("assignmentEvidence", {}).get(key)
+            if rival is None:
+                continue
+            folder = people.get(person_id, {}).get("folder")
+            if (not isinstance(rival, dict) or not isinstance(rival.get("scores"), dict)
+                    or rival.get("homeFolder") not in rival["scores"]
+                    or (key == "trustedRivalMove") != (rival.get("homeFolder") != folder)
+                    or key == "trustedRivalMove" and folder not in rival["scores"]):
+                errors.append(f"photos/{photo_id}/membership: {key} evidence is inconsistent")
         if trusted_vote is not None and (
             membership["status"] != "supported" or not membership["coreUse"]
             or membership.get("assignmentDisposition") != "supported"

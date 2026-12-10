@@ -15,7 +15,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from tools.art import originals
 from tools.art.likeness_library import (
-    cast_workflow, empty_retirement, face_quality, maintenance, metadata, named_intake, normal_finish, normal_import,
+    cast_workflow, centering_reference, empty_retirement, face_quality, maintenance, metadata, named_intake, normal_finish, normal_import,
     normal_products, normal_transaction, normal_recap, reconciliation, rejections, normal_admission,
     seeded_folders, source_cleanup,
     verification_reads,
@@ -41,85 +41,6 @@ def _file_sha256(path):
 def _naming_digest(photo_id):
     value = photo_id.split(":", 1)[-1]
     return value[4:] if value.startswith("pic_") else value
-
-
-def _released_photo_bindings(reports, inventory):
-    """Conserve already-verified chronological release reports against a frozen inventory.
-
-    This is a pure consistency check, not report, journal, or inventory verification.
-    Reports contain ``moves``; inventory rows use the normal source/sourceHash fields.
-    """
-    def relative(value):
-        if (
-            not isinstance(value, str) or not value or value.startswith("/")
-            or "\\" in value or ":" in value
-            or any(part in ("", ".", "..") for part in value.split("/"))
-        ):
-            raise ValueError("release lineage has an invalid relative path")
-        return value
-
-    def digest(value):
-        if not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value):
-            raise ValueError("release lineage has an invalid SHA-256")
-        return value
-
-    if not isinstance(reports, list) or not reports:
-        raise ValueError("release lineage reports are missing")
-    current = {}
-    for report in reports:
-        if not isinstance(report, dict) or not isinstance(report.get("moves"), list):
-            raise ValueError("release lineage report moves are missing")
-        batch, ids, sources, destinations = [], set(), set(), set()
-        occupied = {path.casefold(): photo_id for photo_id, (path, _) in current.items()}
-        for move in report["moves"]:
-            if not isinstance(move, dict):
-                raise ValueError("release lineage move is invalid")
-            photo_id = move.get("photoId")
-            if not isinstance(photo_id, str) or not photo_id or photo_id != photo_id.strip():
-                raise ValueError("release lineage move lacks a stable photo ID")
-            source = relative(move.get("source"))
-            destination = relative(move.get("destination"))
-            checksum = digest(move.get("sha256"))
-            source_key, destination_key = source.casefold(), destination.casefold()
-            if photo_id in ids or source_key in sources or destination_key in destinations:
-                raise ValueError("release lineage has ambiguous moves in one report")
-            if photo_id in current and current[photo_id] != (source, checksum):
-                raise ValueError(f"{photo_id}: discontinuous release lineage")
-            if source_key in occupied and occupied[source_key] != photo_id:
-                raise ValueError(f"{photo_id}: ambiguous release source ownership")
-            ids.add(photo_id)
-            sources.add(source_key)
-            destinations.add(destination_key)
-            batch.append((photo_id, destination, checksum))
-        stationary = {key: photo_id for key, photo_id in occupied.items() if photo_id not in ids}
-        if destinations.intersection(stationary):
-            raise ValueError("release lineage has an ambiguous occupied destination")
-        for photo_id, destination, checksum in batch:
-            current[photo_id] = (destination, checksum)
-    if not current:
-        raise ValueError("release lineage has no move records")
-    if not isinstance(inventory, list):
-        raise ValueError("release inventory is missing")
-    by_id, by_path = collections.defaultdict(list), collections.defaultdict(list)
-    for row in inventory:
-        if not isinstance(row, dict):
-            raise ValueError("release inventory row is invalid")
-        source = relative(row.get("source"))
-        checksum = digest(row.get("sourceHash"))
-        photo_id = row.get("photoId")
-        if photo_id is not None and (not isinstance(photo_id, str) or not photo_id):
-            raise ValueError("release inventory photo ID is invalid")
-        by_id[photo_id].append((source, checksum))
-        by_path[source.casefold()].append(photo_id)
-    result = []
-    for photo_id, (path, checksum) in sorted(current.items()):
-        entries = by_id.get(photo_id, [])
-        if len(entries) > 1 or len(by_path.get(path.casefold(), [])) > 1:
-            raise ValueError(f"{photo_id}: ambiguous release inventory")
-        if entries != [(path, checksum)] or by_path.get(path.casefold()) != [photo_id]:
-            raise ValueError(f"{photo_id}: missing or stale release inventory")
-        result.append({"photoId": photo_id, "currentPath": path, "sha256": checksum})
-    return result
 
 
 def _released_candidate_roles(bindings, active, held, archived=()):
@@ -175,8 +96,9 @@ def _fresh_gallery_assessment(root, rows, active, held, photos, native_paths, ca
     inputs = []
     for row in gallery:
         source, photo_id = row["source"], row.get("photoId")
-        if row.get("sourceStatus") == "duplicate-archive":
-            # Archived recoverably before core formation; it neither votes nor is released.
+        if row.get("sourceStatus") in ("duplicate-archive", "unprocessable-hold"):
+            # Archived recoverably before core formation, or refused by preparation and
+            # held in place; it neither votes nor is released.
             continue
         if source not in classified or classified[source] is not row or source not in photos:
             raise ValueError(f"{source}: initial Gallery source was not classified and measured")
@@ -412,6 +334,32 @@ def _single_vote_per_content(inputs, *, trusted_sources=None):
             "paths": [inputs[index]["currentPath"] for index in members],
         })
     return sorted(records, key=lambda row: row["paths"][0].casefold())
+
+
+def _fixed_centering(root, centering, usable_rows, raw_photos, embedder):
+    """Return the pinned (or newly self-built) centering mean and its run receipt."""
+    import cv2
+
+    _model, model_id = embedder._model_identity(cv2)
+    groups = centering_reference.group_vectors(
+        (row["sourceHash"],
+         row["owner"] if row["owner"] != "Various" and row.get("bucket") == "gallery" else None,
+         raw_photos[row["source"]].raw)
+        for row in usable_rows
+    )
+    record = centering.get("record")
+    built = record is None
+    if built:
+        record = centering_reference.build_self(groups, centering_reference.library_name(root), model_id)
+    if record["modelId"] != model_id:
+        raise ValueError(
+            f"centering reference {record['version']} was built with face model {record['modelId']}, "
+            f"not the current {model_id}; build a new reference version"
+        )
+    receipt = centering_reference.run_record(centering, record, groups, built_now=built)
+    if built:
+        receipt["record"] = record
+    return np.asarray(record["vector"], float), receipt
 
 
 def _fresh_measurement_proof(root, measured_rows, raw_data, native_paths, embedder, mean):
@@ -1221,15 +1169,21 @@ def _resolved_cast_slot_choices(bindings, choices):
 
 def _trusted_source_claims(rows):
     """Bind assertions to exact source bytes and reject conflicts between identities."""
-    by_id, hash_owners = collections.defaultdict(list), {}
+    by_id, hash_owners, shared = collections.defaultdict(list), {}, []
     for row in rows:
         if row.get("sourceStatus") != "unclassified" or not row.get("photoId"):
             raise ValueError(f'{row["source"]}: trusted source has invalid or unbindable lineage')
         by_id[row["photoId"]].append(row)
         digest, owner = row["sourceHash"], row["owner"]
-        if digest in hash_owners and hash_owners[digest] != owner:
-            raise ValueError("trusted source content is shared across identities")
-        hash_owners[digest] = owner
+        if digest in hash_owners and hash_owners[digest][0] != owner:
+            shared.append(f'{hash_owners[digest][1]} = {row["source"]}')
+            continue
+        hash_owners.setdefault(digest, (owner, row["source"]))
+    if shared:
+        raise ValueError(
+            f"trusted source content is shared across identities ({len(shared)}); "
+            "move one or both copies out of the intake: " + "; ".join(shared)
+        )
     claims, references = {}, collections.defaultdict(dict)
     for photo_id, entries in sorted(by_id.items()):
         versions = []
@@ -1731,6 +1685,41 @@ def _no_face_dispositions(root, active, raw_data, catalog, workflow_ids, prefix)
             "faces": 0, "reason": reason,
         }
         row.update(sourceStatus="confirmed-no-face-junk", rebaseRole="recoverable-junk", reason=reason)
+    return results
+
+
+def _hold_unprocessable_sources(root, active, held, updates, trusted_claims, trusted_sources, *nonvoting_lists):
+    """Hold selected sources the preparation recipe refuses, so one photo cannot stop the run."""
+    from tools.art import image_preparation
+
+    results = []
+    candidates = [row for row in [*active, *(row for rows in nonvoting_lists for row in rows)]
+                  if not row.get("retainedManifest")]
+    seen = set()
+    for row in candidates:
+        if row["source"] in seen:
+            continue
+        seen.add(row["source"])
+        reason = image_preparation.source_unsupported_reason(
+            root / pathlib.PurePosixPath(row["source"]), report_unreadable=False,
+        )
+        if not reason:
+            continue
+        row.update({
+            "sourceStatus": "unprocessable-hold", "rebaseRole": "unprocessable-source-held",
+            "reason": f"{reason}; left in place, not prepared, measured or placed",
+        })
+        for rows in (active, *nonvoting_lists):
+            if row in rows:
+                rows.remove(row)
+        if row not in held:
+            held.append(row)
+        updates.pop(row["photoId"], None)
+        claim = trusted_claims.get(row["photoId"])
+        if claim and claim["source"] == row["source"]:
+            trusted_claims.pop(row["photoId"])
+            trusted_sources.get(claim["owner"], {}).pop(row["photoId"], None)
+        results.append(row)
     return results
 
 
@@ -2414,7 +2403,7 @@ def _automatic_cast_names(root, rows, bindings, choices, catalog):
 
 def _assess_automatic_cast(root, rows, incoming, bindings, choices, catalog, decision_catalog,
                            cfg, settings, policy, *, api, cache, embedder, locked=False,
-                           allow_inference=True, refreshed_sources=None):
+                           allow_inference=True, refreshed_sources=None, fixed_mean=None):
     """Assess unresolved names against old Gallery evidence before duplicate classification."""
     names = _automatic_cast_names(root, rows, bindings, choices, catalog)
     if not names:
@@ -2471,7 +2460,10 @@ def _assess_automatic_cast(root, rows, incoming, bindings, choices, catalog, dec
     finally:
         api.domains.CURRENT.reset(token)
     old_photos = [photos[row["source"]] for row in old]
-    saved_mean = cache.centering_mean if cache.centering_domain == "general" else None
+    if fixed_mean is not None:
+        saved_mean = fixed_mean
+    else:
+        saved_mean = cache.centering_mean if cache.centering_domain == "general" else None
     mean = api.Space(old_photos, settings, mean=saved_mean).mean
     assessment = named_intake.assess_independent_prebinding(
         root, api, rows, incoming, photos, measurements, catalog, decision_catalog, cfg,
@@ -2625,13 +2617,14 @@ def _plan_once(
     for_apply=False, reuse_plan=None, reuse_preparation=None,
     reuse_preparation_sha256=None, lock_cast_admission=False, preparation_workers=None,
     release_named_categories=(),
-    released_bindings=None, reconsider_holds=False, fresh_source_release=False,
+    reconsider_holds=False, fresh_source_release=False,
     trusted_named_intake=False, disposable_no_backup=False, cast_choices=(), review_choices=(),
-    _formation_overrides=None,
+    centering=None, _formation_overrides=None,
 ):
     from tools.workflows import comfy_workflows as cw
 
     root = pathlib.Path(root).resolve()
+    centering_receipt = None
     parsed_choices = _cast_slot_choices(cast_choices)
     if parsed_choices and not trusted_named_intake:
         raise ValueError("cast slot choices require trusted named intake")
@@ -2666,8 +2659,6 @@ def _plan_once(
     if fresh_source_release:
         if not is_sandbox_working_path(root):
             raise ValueError("fresh source release requires Sandbox Working")
-        if released_bindings is not None:
-            raise ValueError("fresh source release cannot replay release lineage")
         if "castAdmission" not in policy:
             raise ValueError("fresh source release requires normal two-round admission")
         if for_apply and reuse_plan is None:
@@ -2675,23 +2666,10 @@ def _plan_once(
         reconsider_holds = True
     if reuse_plan is not None and bool(reuse_plan.get("freshSourceRelease")) != fresh_source_release:
         raise ValueError("fresh source release selection differs from preview")
-    if released_bindings is not None:
-        if not isinstance(released_bindings, list) or not released_bindings:
-            raise ValueError("released cohort requires nonempty verified bindings")
-        if any(
-            not isinstance(row, dict) or set(row) != {"photoId", "currentPath", "sha256"}
-            or not isinstance(row["photoId"], str) or not row["photoId"]
-            or not isinstance(row["currentPath"], str) or not row["currentPath"]
-            or not isinstance(row["sha256"], str) or not re.fullmatch(r"[0-9a-f]{64}", row["sha256"])
-            for row in released_bindings
-        ):
-            raise ValueError("released cohort has malformed verified bindings")
-        if "castAdmission" not in policy:
-            raise ValueError("released cohort requires normal two-round admission")
-        if for_apply and reuse_plan is None:
-            raise ValueError("released cohort apply requires its bound preview plan")
-        released_bindings = sorted(released_bindings, key=lambda row: row["photoId"])
-    if reuse_plan is not None and not fresh_source_release and reuse_plan.get("releasedPhotoBindings") != released_bindings:
+    # Only the fresh source release path binds released photos (assigned below);
+    # every other preview must carry no released bindings.
+    released_bindings = None
+    if reuse_plan is not None and not fresh_source_release and reuse_plan.get("releasedPhotoBindings") is not None:
         raise ValueError("released cohort bindings differ from preview")
     if reuse_plan is not None and bool(reuse_plan.get("lockCastAdmission")) != lock_cast_admission:
         raise ValueError("cast receiving lock differs from preview")
@@ -2784,6 +2762,7 @@ def _plan_once(
                 root, rows, incoming_rows, target_bindings, cast_choices, catalog, old_catalog,
                 selection_cfg, settings, policy, api=api, cache=cache, embedder=embedder,
                 locked=lock_cast_admission,
+                fixed_mean=centering.get("vector") if centering else None,
             )
             if automatic_cast and automatic_cast["choices"]:
                 effective = {name: folder for name, folder in _cast_slot_choices(cast_choices).values()}
@@ -2816,19 +2795,6 @@ def _plan_once(
     formation = {}
     inventory_seconds = time.perf_counter() - phase_started
     phase_started = time.perf_counter()
-    if released_bindings is not None:
-        for binding in released_bindings:
-            by_id = [row for row in rows if row.get("photoId") == binding["photoId"]]
-            by_path = [
-                row for row in rows
-                if row["source"].casefold() == binding["currentPath"].casefold()
-            ]
-            if (
-                len(by_id) != 1 or len(by_path) != 1 or by_id[0] is not by_path[0]
-                or (by_id[0]["source"], by_id[0]["sourceHash"])
-                != (binding["currentPath"], binding["sha256"])
-            ):
-                raise ValueError(f"{binding['photoId']}: released binding is stale or ambiguous in frozen inventory")
     if reuse_plan is not None:
         current_hashes = {row["source"]: row["sourceHash"] for row in rows}
         if current_hashes != reuse_plan.get("sourceHashes"):
@@ -2867,10 +2833,6 @@ def _plan_once(
     release_roles = {}
     retirement = None
     archived_rows = [row for row in rows if row.get("sourceStatus") == "duplicate-archive"]
-    if released_bindings is not None:
-        release_roles = _released_candidate_roles(released_bindings, active, held, archived_rows)
-        retirement = normal_admission.retire_released_catalog(decision_catalog, released_bindings)
-        decision_catalog = retirement["catalog"]
     release_ids = {photo_id for photo_id, role in release_roles.items() if role != "archived-duplicate"}
     released_nonvoting = [row for row in held if release_roles.get(row.get("photoId")) == "nonvoting-candidate"]
     reconsidered_nonvoting = [
@@ -2919,6 +2881,14 @@ def _plan_once(
             held.append(row)
             active.remove(row)
             updates.pop(row["photoId"], None)
+    unprocessable = _hold_unprocessable_sources(
+        root, active, held, updates, trusted_claims, trusted_sources,
+        nonvoting, released_nonvoting, reconsidered_nonvoting, trusted_nonvoting,
+    ) if profile in ("full", "lean") else []
+    if unprocessable:
+        print(f"WARNING: {len(unprocessable)} source(s) cannot be prepared and are held in place:", flush=True)
+        for row in unprocessable[:10]:
+            print(f"  {row['source']}: {row['reason']}", flush=True)
 
     run_suffix = f"normal-rebase-{run_id}" if for_apply else f"normal-rebase-{run_id}-preview"
     run = cw.storage_root(cfg, "reports", root=root) / "runs" / run_suffix
@@ -3072,9 +3042,11 @@ def _plan_once(
             active = [row for row in active if row["source"] not in junk]
         if reuse_plan is not None and junk != reuse_plan.get("junkDispositions", {}):
             raise ValueError("confirmed no-face dispositions changed since preview")
-        usable_raw = [raw_photos[row["source"]].raw for row in active
-                      if raw_photos[row["source"]].usable(settings["minFace"])]
-        mean = np.mean(usable_raw, axis=0) if usable_raw else None
+        usable_active = [row for row in active if raw_photos[row["source"]].usable(settings["minFace"])]
+        if centering is None:
+            mean = np.mean([raw_photos[row["source"]].raw for row in usable_active], axis=0) if usable_active else None
+        else:
+            mean, centering_receipt = _fixed_centering(root, centering, usable_active, raw_photos, embedder)
         cache.centering_mean = mean.tolist() if mean is not None else None
         cache.centering_domain = "general"
         raw_space = api.Space([raw_photos[row["source"]] for row in active], settings, mean=mean)
@@ -3084,6 +3056,7 @@ def _plan_once(
         trusted_assessment = None
         assessment_blocked = False
         contested_sources = set()
+        moved_sources = {}
         approved_review, assessment_candidates, approved_ids = [], [], set()
         review_cores, review_rows = {}, {}
         trusted_assessment_seconds = None
@@ -3138,17 +3111,47 @@ def _plan_once(
                 row for row in trusted_candidates if row["photoId"] not in approved_ids
             ]
             assessment_trace = []
-            print(f"Assessing {len(assessment_candidates)} trusted source(s) once each.", flush=True)
-            trusted_assessment = named_intake.assess_trusted_sources(
+            assessment_kwargs = {
+                "locked": lock_cast_admission, "protect_initial_core": True, "band_only": True,
+            }
+            print(f"Trusted placement pass 1: {len(assessment_candidates)} source(s) against their folders.",
+                  flush=True)
+            first_pass = named_intake.assess_trusted_sources(
                 api, assessment_candidates, review_cores, review_rows, settings, policy,
-                {name for _group, name, _folder in folders}, locked=lock_cast_admission,
-                assessment_trace=assessment_trace, protect_initial_core=True,
+                {name for _group, name, _folder in folders}, **assessment_kwargs,
                 progress=lambda count: print(
-                    f"Trusted source assessment: starting comparison {count} of {len(assessment_candidates)}.",
+                    f"Trusted placement pass 1: comparison {count} of {len(assessment_candidates)}.",
+                    flush=True,
+                ),
+            )
+            # Dec 9 item 6: pass 2 places every photo against the pass-1 voters only.
+            band_sources = named_intake.band_reference_sources(
+                trusted_sources, first_pass, assessment_candidates, review_cores, policy,
+            )
+            band_cores, _, _ = reconciliation.frozen_identity_cores(
+                initial_space, decision_catalog, photo_id_fn=metadata.photo_id_from_name,
+                content_sha256_fn=metadata.content_sha256, policy=policy, require_single_face=True,
+                trusted_sources=band_sources,
+                measurement_sha256_fn=lambda path: metadata.content_sha256(
+                    native_paths.get(path.relative_to(root).as_posix(), path)),
+                workflow_ids=workflow_ids,
+            )
+            band_rows = normal_admission.reference_rows(initial_space, band_cores, decision_catalog)
+            band_cores = {**{folder: core for folder, core in review_cores.items() if folder not in band_cores},
+                          **band_cores}
+            band_rows = {**{folder: rows for folder, rows in review_rows.items() if folder not in band_rows},
+                         **band_rows}
+            print("Trusted placement pass 2: placing against the pass-1 voters.", flush=True)
+            trusted_assessment = named_intake.assess_trusted_sources(
+                api, assessment_candidates, band_cores, band_rows, settings, policy,
+                {name for _group, name, _folder in folders}, **assessment_kwargs,
+                assessment_trace=assessment_trace,
+                progress=lambda count: print(
+                    f"Trusted placement pass 2: comparison {count} of {len(assessment_candidates)}.",
                     flush=True,
                 ),
             ) + approved_review
-            print("Initial trusted source assessment complete.", flush=True)
+            print("Trusted placement complete.", flush=True)
             trusted_assessment.sort(key=lambda row: row["photoId"])
             for assessment in trusted_assessment:
                 assessment["source"] = trusted_by_id[assessment["photoId"]]
@@ -3163,7 +3166,7 @@ def _plan_once(
                 trusted_sources, trusted_assessment, trusted_candidates,
             )
             initial_continuity = named_intake.initial_trusted_core_continuity(
-                assessment_trace, trusted_assessment, initial_cores, candidates=trusted_candidates, policy=policy,
+                assessment_trace, trusted_assessment, band_cores, candidates=trusted_candidates, policy=policy,
             )
             assessment_blocked = assessment_blocked or bool(
                 initial_continuity["lostPhotoIds"]
@@ -3174,6 +3177,7 @@ def _plan_once(
             if reuse_plan is not None and reuse_plan.get("initialTrustedCoreContinuity") != initial_continuity:
                 raise ValueError("initial trusted core continuity differs from preview")
             if not assessment_blocked:
+                moved_sources = named_intake.trusted_rival_move_sources(trusted_sources, trusted_assessment)
                 trusted_sources = supported_sources
                 contested_sources = {
                     row["source"] for row in trusted_assessment if row["status"] != "supported"
@@ -3254,7 +3258,25 @@ def _plan_once(
                 raw_photos[row["source"]] for row in trusted_nonvoting
                 if row["bucket"] == "gallery" and row["source"] not in contested_sources
             )
+            # Dec 9: a decisive green-rival move votes once in its new identity's frozen core.
+            moved_ids = {photo_id: folder for folder, entries in moved_sources.items() for photo_id in entries}
+            moved_found = set()
+            for row in active + trusted_nonvoting:
+                if row.get("trustedSource") and row["photoId"] in moved_ids and row["photoId"] not in moved_found:
+                    moved_found.add(row["photoId"])
+                    group, name = moved_ids[row["photoId"]].split("/", 1)
+                    digest, data = raw_data[row["source"]]
+                    reference_photos.append(_as_photo(
+                        api, {**row, "group": group, "folderName": name},
+                        root / pathlib.PurePosixPath(row["source"]), data, digest,
+                    ))
+            if moved_found != set(moved_ids):
+                raise ValueError("trusted rival move sources were not measured")
         reference_space = api.Space(reference_photos, settings, mean=mean)
+        core_sources = {
+            folder: {**trusted_sources.get(folder, {}), **moved_sources.get(folder, {})}
+            for folder in sorted(set(trusted_sources) | set(moved_sources))
+        }
         all_cores, locked_ids, core_diagnostics = reconciliation.frozen_identity_cores(
             reference_space, decision_catalog,
             photo_id_fn=metadata.photo_id_from_name,
@@ -3264,7 +3286,7 @@ def _plan_once(
             workflow_ids=workflow_ids,
             measurement_sha256_fn=lambda path: metadata.content_sha256(
                 native_paths.get(path.relative_to(root).as_posix(), path)),
-            **({"trusted_sources": trusted_sources} if trusted_named_intake else {}),
+            **({"trusted_sources": core_sources} if trusted_named_intake else {}),
         )
         cores = {
             folder: value for folder, value in all_cores.items()
@@ -3773,7 +3795,7 @@ def _plan_once(
             nonvoting_candidates.extend(ordinary_candidates)
             report["reconsideredNonVotingEvidence"] = reconsidered
         admission_clock.start("settle")
-        settle_limit = settle_settings(policy)["passes"] if admission_enabled else 0
+        settle_limit = 1 if admission_enabled and settle_settings(policy)["finalAudit"] else 0
         settle_seconds, settle_timings = 0., []
         if settle_limit:
             settle_started = time.perf_counter()
@@ -3987,6 +4009,9 @@ def _plan_once(
             report["automaticCastEvidence"] = automatic_cast
             report["trustedSourceClaims"] = trusted_claims
             report["trustedSources"] = trusted_sources
+            report["trustedRivalMoveSources"] = moved_sources
+            if reuse_plan is not None and reuse_plan.get("trustedRivalMoveSources", {}) != moved_sources:
+                raise ValueError("trusted rival move sources differ from preview")
         if fresh_source_release:
             report["freshSourceRelease"] = True
             report["freshSourceAssessment"] = fresh_assessment
@@ -4033,6 +4058,8 @@ def _plan_once(
         # Stable rebase never performs an identity auto-merge. Keep any planner
         # merge-like diagnostic as a hold rather than granting an implicit action.
         report["identityActions"] = []
+        if centering is not None:
+            report["centeringReference"] = centering_receipt
         report.update({
             "kind": "normal-rebase-plan",
             "schemaVersion": 1,
@@ -4078,6 +4105,10 @@ def _plan_once(
             "unresolvedDuplicateIds": unresolved_ids,
             "collisionModifiedNs": collision_dates,
             "sourceHolds": [row for row in held if row not in nonvoting],
+            "unprocessableHolds": [
+                {"source": row["source"], "photoId": row["photoId"], "reason": row["reason"]}
+                for row in unprocessable
+            ],
             "inputPolicy": {
                 "idless": "tools.art.originals.content_id(raw bytes) plus standard_name; no source rename during preview",
                 "sameIdVersions": (
@@ -4155,7 +4186,7 @@ def _plan_once(
                 if row["phase"] in ("bounded-two-round-admission", "single-pass-admission")
             ) + 1
             report["phaseLog"][position:position] = [
-                {"phase": f"settle-pass-{item['pass']}", "status": "complete", "durationSeconds": seconds,
+                {"phase": "final-audit", "status": "complete", "durationSeconds": seconds,
                  "settlePass": item["pass"], "releasedCount": item["releasedCount"],
                  "movedCount": item["movedCount"], "remainingFlaggedCount": item["remainingFlaggedCount"],
                  "retainedUnderMinimumCount": len(item.get("retainedUnderMinimum", [])),
@@ -4631,6 +4662,7 @@ def _plan_once(
             final_formation = named_intake.final_formation_evidence(
                 formation, target_bindings, report["moves"], rows, raw_photos, policy,
                 candidate_quality, formation_hashes,
+                rival_home_ids=named_intake.trusted_rival_home_ids(report.get("trustedSourceAssessment", [])),
             )
             formation_blockers = [
                 name for name, evidence in final_formation.items() if not evidence["categoryMatches"]
@@ -4707,17 +4739,19 @@ def _plan(
     for_apply=False, reuse_plan=None, reuse_preparation=None,
     reuse_preparation_sha256=None, lock_cast_admission=False, preparation_workers=None,
     release_named_categories=(),
-    released_bindings=None, reconsider_holds=False, fresh_source_release=False,
+    reconsider_holds=False, fresh_source_release=False,
     trusted_named_intake=False, disposable_no_backup=False, cast_choices=(), review_choices=(),
+    centering=None,
 ):
     options = dict(
         api=api, cache_path=cache_path, policy_path=policy_path, for_apply=for_apply,
         reuse_plan=reuse_plan, reuse_preparation=reuse_preparation,
         reuse_preparation_sha256=reuse_preparation_sha256, lock_cast_admission=lock_cast_admission,
         preparation_workers=preparation_workers, release_named_categories=release_named_categories,
-        released_bindings=released_bindings, reconsider_holds=reconsider_holds,
+        reconsider_holds=reconsider_holds,
         fresh_source_release=fresh_source_release, trusted_named_intake=trusted_named_intake,
         disposable_no_backup=disposable_no_backup, cast_choices=cast_choices, review_choices=review_choices,
+        centering=centering,
     )
     if not trusted_named_intake:
         return _plan_once(root, profile, run_id, **options)
@@ -4842,11 +4876,6 @@ def _parser():
     parser.add_argument("--run-id", help="stable receipt/run directory identifier")
     parser.add_argument("--receipt", help="receipt path; defaults to the configured reports root under runs/")
     parser.add_argument("--preview-receipt", help="custom preview receipt path to reuse during --apply")
-    parser.add_argument("--release-receipt", help="original applied rebase receipt for a verified release cohort")
-    parser.add_argument("--release-audit", help="hash-bound original release audit snapshot")
-    parser.add_argument("--release-review", help="checked final Review directory following the releases")
-    parser.add_argument("--release-run", action="append", default=[],
-                        help="release run ID in chronological order; repeat for each release")
     parser.add_argument(
         "--fresh-source-release", action="store_true",
         help="Sandbox-only initial Gallery release assessment before identity formation; repeat on apply",
@@ -4862,6 +4891,10 @@ def _parser():
     parser.add_argument(
         "--trusted-review", action="append", default=[], metavar="PHOTO_ID=TARGET_NAME=SOURCE_SHA256",
         help="explicit nonvoting Review choice for a trusted voter; repeat on preview and apply",
+    )
+    parser.add_argument(
+        "--centering-reference", metavar="NAME|self",
+        help="fixed centering reference; must match the Universe pin (Universes require a pin or this option)",
     )
     parser.add_argument(
         "--named-folder", action="append", default=[],
@@ -4994,38 +5027,6 @@ def _preview_for_apply(root, path, run_id, profile, bindings, cfg=None):
     return plan
 
 
-def _verified_released_lineage(root, cfg, receipt, audit, review, runs):
-    from tools.art.likeness_library import movement_history, sandbox_red_release
-    from tools.workflows import comfy_workflows as cw
-
-    if not is_sandbox_working_path(root):
-        raise ValueError("released cohort rebase requires Sandbox Working")
-    reports = cw.storage_root(cfg, "reports", root=root).relative_to(root).as_posix()
-    _, records, hashes, successor, inputs = movement_history.collect(
-        root, receipt, audit, review, runs, reports,
-    )
-    if successor is not None:
-        raise ValueError("released cohort must start from the current verified release state")
-    bindings = sorted(
-        ({"photoId": row["photoId"], "currentPath": final, "sha256": row["preparedSHA256"]}
-         for row, history, final, active in records if active and history),
-        key=lambda row: row["photoId"],
-    )
-    if not bindings or len({row["photoId"] for row in bindings}) != len(bindings):
-        raise ValueError("released cohort is empty or ambiguous")
-    evidence = {
-        "receipt": str(pathlib.Path(receipt).absolute()),
-        "audit": str(pathlib.Path(audit).absolute()),
-        "review": str(pathlib.Path(review).absolute()),
-        "runs": list(runs), "journalSHA256": hashes, "inputs": inputs,
-        "producers": {
-            module.__name__: metadata.content_sha256(pathlib.Path(module.__file__))
-            for module in (movement_history, sandbox_red_release, normal_recap)
-        },
-    }
-    return bindings, evidence
-
-
 def main(argv=None):
     parser = _parser()
     args = parser.parse_args(argv)
@@ -5063,7 +5064,6 @@ def main(argv=None):
             parser.error("--named-intake-preview requires an explicit Sandbox Working root")
         if (args.cache or args.policy or args.reuse_preparation or args.preparation_workers is not None
                 or args.release_named_category or args.run_id or args.receipt or args.preview_receipt
-                or args.release_receipt or args.release_audit or args.release_review or args.release_run
                 or args.fresh_source_release or args.trusted_named_intake
                 or args.disposable_no_backup
                 or args.sandbox_apply_draft or args.lock_cast_admission
@@ -5082,15 +5082,6 @@ def main(argv=None):
         parser.error("--apply requires the exact --run-id used for preview")
     if args.preview_receipt and not args.apply:
         parser.error("--preview-receipt is only valid with --apply")
-    release_options = (args.release_receipt, args.release_audit, args.release_review, args.release_run)
-    if any(release_options) and not all(release_options):
-        parser.error("--release-receipt, --release-audit, --release-review and --release-run are required together")
-    if any(release_options) and (args.check or args.repeat or args.recover or args.recover_apply):
-        parser.error("release lineage options are only valid for a preview or apply")
-    if any(release_options) and not is_sandbox_working_path(root):
-        parser.error("release lineage requires Sandbox Working")
-    if args.fresh_source_release and any(release_options):
-        parser.error("--fresh-source-release cannot be combined with release lineage")
     if args.fresh_source_release and not is_sandbox_working_path(root):
         parser.error("--fresh-source-release requires Sandbox Working")
     if args.fresh_source_release and (args.check or args.repeat or args.recover or args.recover_apply):
@@ -5199,13 +5190,8 @@ def main(argv=None):
                 argparse.Namespace(cache=None), root,
             )
             cache_binding = _rebase_cache_binding(root, cache_location)
-        release_bindings, release_evidence = (None, None)
-        if all(release_options):
-            release_bindings, release_evidence = _verified_released_lineage(
-                root, cfg, args.release_receipt, args.release_audit, args.release_review, args.release_run,
-            )
-        if preview_plan is not None and preview_plan.get("releaseLineage") != release_evidence:
-            raise ValueError("released lineage differs from preview")
+        release_bindings = None
+        centering = centering_reference.resolve(root, args.centering_reference)
         report, photos, space, catalog, cfg, policy, cache, prepared, run, rows = _plan(
             root, args.profile, run_id, api=api, cache_path=args.cache, policy_path=args.policy,
             for_apply=args.apply, reuse_plan=preview_plan,
@@ -5214,18 +5200,21 @@ def main(argv=None):
             lock_cast_admission=args.lock_cast_admission,
             preparation_workers=args.preparation_workers,
             release_named_categories=args.release_named_category,
-            released_bindings=release_bindings,
             reconsider_holds=args.reconsider_holds,
             fresh_source_release=args.fresh_source_release,
             trusted_named_intake=args.trusted_named_intake,
             disposable_no_backup=args.disposable_no_backup,
             cast_choices=args.cast_slot,
             review_choices=_trusted_review_choices(args.trusted_review),
+            centering=centering,
         )
+        if preview_plan is not None and (
+            (preview_plan.get("centeringReference") or {}).get("vectorSha256")
+            != (report.get("centeringReference") or {}).get("vectorSha256")
+        ):
+            raise ValueError("centering reference differs from preview")
         if args.fresh_source_release:
             release_bindings = report.get("releasedPhotoBindings")
-        if release_evidence is not None:
-            report["releaseLineage"] = release_evidence
         if args.apply:
             publication_started = time.perf_counter()
             publication_steps = []
@@ -5416,6 +5405,10 @@ def main(argv=None):
             }
             normal_import._write_receipt(receipt_path, receipt)
             saved_status = "applied"
+            built_reference = (report.get("centeringReference") or {}).get("record")
+            if built_reference and (report["centeringReference"] or {}).get("builtThisRun"):
+                centering_reference.write_new(centering["selfPath"], built_reference)
+                print(f"centering reference built from this library: {centering['selfPath']}")
             normal_recap.publish(receipt_path, apply=True)
             print(f"normal rebase applied: {len(moves)} move(s), {len(report.get('duplicateArchives', {}))} "
                   f"duplicate archive(s), {len(report.get('junkDispositions', {}))} junk disposition(s), "

@@ -84,7 +84,7 @@ These likeness milestones L1-L5 make up spine milestone M1.
 | Milestone | Scope | Owners | Exit |
 | --- | --- | --- | --- |
 | **L1 Trusted rebase correct** | C6 durable protection (fixture-tested; installed acceptance remains); C7 per the [contract](../art/likeness-processing-contract.md): references once, score/place once, no movement-capable settlement, one affected-identity refresh, nonmoving audit; candidate issues warn when a safe per-photo outcome exists (rejection/cast/core/protection and transaction-integrity safeguards remain); unformed-folder photos join another Gallery only by recorded ordinary admission (Katia); remove only affected empty `Various\<Name>` folders after publication; conflict notices show the top five scores plus a lower-ranked supplied identity | IU16, IU19, IU12, IU14 | Fresh Most Wanted Universe from `B:\Sovereign Territories Intake\Most Wanted 2026-12-08`: protection survives in the catalogue, every cross-identity Gallery placement has a recorded rule, candidate issues appear in the final audit without blocking safe publication, no empty leftovers, checks pass |
-| **L2 Clean-out** | C16 retire the old whole-library engine and everything that depends only on it, so it cannot conflict with the current process; C4 category re-plan loop to one relabel; C8 family surnames, appearance groups and their viewers (move rival and conflict evidence onto the photo record first) and automatic group merging; C18 keep `lean` only; C19 routine defaults and the release options moved out; C20 unused policy keys; leftovers from C17; reconcile the [processing contract](../art/likeness-processing-contract.md) to current rules, marking retired sections | RA2j, RA2o | Same L1 inputs give the same placements with a shorter command and less code; the run report compares them |
+| **L2 Clean-out** | C16 retire the old whole-library engine and everything that depends only on it, so it cannot conflict with the current process (old rules kept as a [reference](../design/likeness-legacy-rules.md)); C4 category re-plan loop to one relabel; C8 family surnames, appearance groups and their viewers (move rival and conflict evidence onto the photo record first) and automatic group merging; C18 keep `lean` only; C19 routine defaults and the release options moved out; C20 unused policy keys; leftovers from C17; reconcile the [processing contract](../art/likeness-processing-contract.md) to current rules, marking retired sections | RA2j, RA2o | Same L1 inputs give the same placements with a shorter command and less code; the run report compares them |
 | **L3 Cast** | [Cast slices 1-3](../design/likeness-cast-and-rebuild.md): read `x_`/`z_` markers and stop on duplicates, place `Angels\|Sisters\<Character>` and record the character, person-prefixed photo names; C14 Universes test cast | IU22 | From-scratch Universe of Most Wanted, Angels and Sisters with correct cast folders and names; full-size timing recorded |
 | **L4 Daily intake** | C13 trace daily intake and converge on one shared engine, up-front reference build and affected-identity final refresh; the Angels equivalence test in the [future state](../design/likeness-processing-future-state.md#order-of-work-trusted-named-folders-first) | IU19, IU12 | Daily intake into the finished L3-style library equals the single-rebase result; report full wall time, worker count, timestamped phase durations and long-loop totals for preparation, reference build, scoring/placement, moves, affected refresh, final audit, publication and receipts; no iterative placement loop or whole-library rescore |
 | **L5 Rebuild root** | Confirm the target root and categories; allow a from-scratch run at an empty new root behind a guard, or promote a Universe; C10 duplicated apply work if timing needs it | IU23, RA2j, T29, T30 | The user decides rebuild in place or promote, with measured time |
@@ -143,6 +143,20 @@ step-back and then assigned, dropped or kept here.
 | Dec 8 | L1 single-pass admission applies only to trusted fresh rebase; selected import and daily intake still run two rounds, so an unformed pair can reach an identity in selected import while only its individually qualifying photo does in rebase (`test_new_named_pair_routes_individually_to_clear_existing_identity`) | Parity owned by C13/L4; decide with the selected-import question above |
 | Dec 8 | `normal-rebase --apply` without `--cache` resolves the cache outside the domain scope (shared model cache) and stops safely; runs must pass `--cache <Working>\_likeness\general\cache.json` | Run-verified on `mw-20261208-02`. L2 shorter command: default the cache inside Working under the general domain |
 | Dec 8 | The catalogue membership of an unformed-folder photo admitted elsewhere records the rule but not its source folder. (The other half of this row is done: nonmoving-audit rows now say "core reference member; audit flag only" instead of the settlement wording "core member retained regardless of score".) | Seen in [MW L1 single pass](../analysis/likeness-runs/2026-12-08-mw-l1-single-pass.md). Small L1 fix, kept out of the Dec 8 run series for comparability |
+| Dec 8 | Photos the preparation recipe refuses (over 20 megapixels, transparent, animated, unprofiled CMYK) are now held in place with a warning instead of stopping the run; `bin\intake-preflight.cmd` reports them and cross-person shared bytes/IDs in seconds | Female (8) and People (9) have over-20-megapixel camera photos (Sarah Kellner, Laura Tobin and others) that are held, not placed. Decide whether the recipe should downscale large sources rather than hold them. Probe `holdprobe-20261208-02`: preview, apply and check pass, but the people-gallery check fails because held files stay in `Various\<Name>\gallery` as pending renames/crops. User decision (option B): set the 18 aside before the overnight runs to `B:\Sovereign Territories Intake\_unprocessable\2026-12-08` (`moves.json`); follow-up (option A) moves held files recoverably to `_unprocessable\<run>\` inside the publication transaction |
+| Dec 8 | Cross-person identical photos in staged intake are set aside before a run, both copies, to `B:\Sovereign Territories Intake\_duplicates\cross-person-2026-12-08` with a `moves.json` journal | User decision: de-dupe ahead of time. The rebase still stops on them rather than choosing an owner. Female had 32 pairs (29 Coralie Quinn/Nova Lane); People 3, of which the two Kelly Oconnel/Oconnell copies were returned after the misspelled folder was removed. User sorts the rest by hand |
+| Dec 8 | Trusted photos fall through to the ordinary Review floor: many of Molly Duval's own close-up photos were held in Various with "Best eligible match at placement was 0.119, below the 0.150 Review floor. This trusted-source reassessment was non-voting" (`duvals-20261208-01`), although many are her and show red/orange rather than purple | User: likely a hidden or inherited gate. Cause: the orange floor in `named_intake._named_review_eligible` sent red trusted photos (0.05-0.15) to the ordinary gate (Molly: 26 red, 24 purple; Mauve: 3 red). Decided Dec 8 per the Dec 6 red rule: red with no close or higher rival stays in its named Gallery, nonvoting and unprotected; purple is still released. Done: fixed and verified in [`duvals-20261208-02`](../analysis/likeness-runs/2026-12-08-duvals-red-gallery.md) |
+| Dec 9 | Trusted rival rule: A15 green-lead move and B2 two-band flag (contract Dec 9) | Implemented and fixture-tested Dec 9; needs a fresh Universe run to verify. Other decisive rivals keep the Dec 7 rival Review. Open edges: cast sources and destinations keep the Dec 7 rival Review until the Sisters/Angels rules are set; a rival that is only an existing library folder is flagged rather than moved; if every photo of a supplied folder moves away, the run still stops as an unsupported folder |
+| Dec 9 | One home for colour bands and gates; retire category-specific bands and the legacy Sisters/Angels automatic Gallery admission | User direction, after the Dec 9 rival rule. Read-only inventory Dec 9: `scoreBands` in `data/art/likeness-engine-policy.json` is the only band definition, and the viewers read it. Still fragmented: per-category route/merge/core/Review thresholds in `categoryPolicies`; Sisters/Angels `galleryAdmissionEnabled` and `castAdmission`; `cast*` runtime settings; the new `TRUSTED_RIVAL_MOVE_LEAD`/`TRUSTED_RIVAL_FLAG_BANDS` constants in `named_intake.py`; a `0.15` fallback in `reconciliation.py`; and `0.55` in legacy `likeness.py`. Review at the L2 step-back with C16; keep legacy rules only as reference for the Sisters/Angels rules. The Dec 9 rival rule excludes cast, so cast coverage is a Sisters/Angels decision; see the [legacy rules reference](../design/likeness-legacy-rules.md) |
+| Dec 9 | Delete Universes no longer needed and rerun all intakes under the Dec 9 rules to verify the final output | User direction. Done Dec 9: 7 superseded and probe Universes deleted (about 26 GB; receipts kept, see the [runs index](../analysis/likeness-runs/README.md)). Kept for comparison: `mw-20261208-02`, `duvals-20261208-02`, `angels-20261208-01`, `sisters-20261208-01`, `female-20261208-01`, `people-20261208-01`. Rerun all after the `mw-20261209-01` verification |
+| Dec 9 | Phase placement of the next pieces (user direction) | Retire the old engine: L2 (C16). Sisters/Angels rules, then `x_` markers that categorize cast on intake: L3, after L2. Combined Most Wanted + Sisters + Angels Universe: L3 acceptance, once the cast rules are in place. Performance and cache items from the runs (reference-build growth, publication staging, worker memory, preview timing, oversized-image downscaling): collected for L4 timing work, not before the rules and processing settle. Report size (`_reports` is 65-70% of a run; Female 21.5 GB): L5, before choosing rebuild in place or promote |
+| Dec 9 | Trusted Sisters/Angels work like trusted Models; untrusted admission and gates get a new simpler rule rather than the legacy ones | Adopted Dec 9 by user decision ([cast design](../design/likeness-cast-and-rebuild.md#decisions-dec-9)). Trusted cast: same bands, A15/B2 and photo protection, applied in L3 with the character slot. Untrusted: redesign in L4 from the current rules; a legacy gate returns only if a run needs it ([legacy rules reference](../design/likeness-legacy-rules.md)) |
+| Dec 9 | C16 retirement choices | Decided Dec 9 by the user ([legacy rules reference](../design/likeness-legacy-rules.md#open-questions)): remove the group cast Review path and keys (the hold lock reads the green band); replace `settlePassMaximum` with an explicit final-audit switch; retire released-cohort mode with the red-release flow, `movement_history` and `red_release_diagnostic`; drop `runtimeSettings.different`; retire automatic look-alike association with C8. Implement in L2 |
+| Dec 9 | C16 implemented, except C8 look-alike association | Done Dec 9 in local commits I1-I5, I2 and I7: old engine, red-release flow, lean-continue/rebase-flow, quality disposition, rebase-replay, storage-experiment, legacy `likeness` subcommands and their policy keys removed; tests and `bin\check.cmd` pass. Kept: cast seeding (L3 replaces it with the Model rules), `likeness seed` (`library-legacy`), `alike`. Order chosen by the user: rerun Duvals and combined now, then selected named import, C4, C8, C18-C20 and a second rerun at L2 exit. Debt: `clean_preparation` tests fell from 51 to 4 (they drove `clean_rebase`); historical runbook sections still describe retired commands |
+| Dec 9 | Remove legacy gates from trusted placement | Decided Dec 9 by the user ([legacy rules reference](../design/likeness-legacy-rules.md#open-questions), retirement item 6): trusted placement uses only the bands and A15/B2, not the reduced `identityCoreMinimumSimilarity` core, the `photoRouteMinimum` floor, `photoRouteMargin` or `two_round_plan`. Implement in L2 with C16, after the `combined-20261209-01` baseline. Placement reference decided Dec 9: two passes using only the bands, with pass 2 built from the photos pass 1 would make voters, matching the final voting reference. Purple handling settled Dec 10 (stays home, nonvoting). Verify by rerunning Duvals and the combined intake against the Dec 9 baselines |
+| Dec 9 | Scores depend on who else is in the run (centering) | Found Dec 9: the same 104 Molly files had median own score 0.156 in `duvals-20261209-01` and 0.605 in `combined-20261209-01`, because each run subtracts its own population mean (`engine.Space`) and Molly was 77% of the Duvals mean. This, not a hidden gate, explains the Duvals Molly holds. Decided Dec 9, refined after measurement: one fixed reference per population in a repository registry (`females-v1` first, from the kept non-People Universes); each Universe pins a registry name or `self` (first run builds it from 20+ identities and registers it) at creation; narrower runs must pin; no blending; runs record the version and report drift and identity growth; rebuilds are previewed new versions on approval. Revisit at L5 ([legacy rules](../design/likeness-legacy-rules.md#open-questions) item 7). Implement in L2 first |
+| Dec 9 | Universes as the path to production: each library (combined trusted, People, later Artists) lives in its own clearly named Universe-style root, and a test copy can be made from an existing one | User direction, thinking ahead; not to distract from L2-L4; fits L5's "promote a Universe" option. Read-only check Dec 9: the engine already takes `--root`; the `Sovereign Territories Sandbox\Working` nesting comes only from `universe-sandbox`; sandbox-only parts are `--sandbox-apply-draft`, `--disposable-no-backup` and disposable-run assumptions. L2-L4 guardrail: no new Sandbox- or path-specific assumptions; library data (centering reference, policy) stays root-independent. L5 decides: named library roots, independent (People) versus merged (Female into combined) libraries, copy-for-test, non-disposable needs. Decided Dec 9: flatten new Universes to `Sovereign Territories Universes\<name>` in L2, before the comparison reruns (old layout readable). After L2: retire "sandbox" wording |
+| Dec 10 | Purple trusted photos on the rebase path: release to `Various` or stay home | Decided Dec 10 by the user after the reruns [`duvals-20261210-01` and `combined-20261210-01`](../analysis/likeness-runs/2026-12-10-l2-reruns.md): only 2 of 1,964 combined photos were released, both to `Various/review` with no match above 0.15 anywhere, so release gave them no better home and risked new fragment groups. Purple now stays nonvoting in its named identity, like red; only A15 moves a trusted photo and B2 flags it. Done Dec 10 in `named_intake._band_placement`, fixture-tested. Kept-home purples count toward the identity's category size, like red. Selected named import (`normal_named_import`) still releases purple until its L2 decision |
 
 ## Step-back log
 
@@ -437,5 +451,124 @@ Source: Harbor conversation. Adopted: C16 moves from L5 into L2.
 <!-- markdownlint-disable MD013 -->
 `````text
 You can work on the remaining pieces we just discussed in increments.  So let's keep going.  I just want you to be 100% clear on the direction we're taking.  Use the universe work to clean up source directories.  Get the process simplified.  Retire the older engine and all things related to that so it doesn't conflict with our process.  Then we'll work on the plans for how we rebuild production from scratch.  We've made a lot of improvements to get a much more streamlined process and retained the useful aspects of the the "legacy" process while keeping focus on the future-state goals.  So keep on working.
+`````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 9 trusted rival move and flag: original user words
+
+Source: Harbor conversation, after the Dec 9 run review simulation. Adopted
+as the Dec 9 rule in the
+[processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership).
+
+<!-- markdownlint-disable MD013 -->
+`````text
+In looking at the output, I feel like the A15 rule is best for moving as those photos are fine to move.  So a green rival with 0.15+ margin is the safest rule.  So, then what rule to use to flag for reviews afterwards.  Maybe the B2 rule instead of just a "higher rival" - basically, trying to find where there is strong, but not strong enough evidence for me to spend time on a review.  If the move doesn't result in a voting change on either side, then the photo is likely something I won't use either way - but I still want the gui to show the rival conflict area in the gui - so it sticks out that there is potential for it to be another person.  
+`````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 9 single band configuration: original user words
+
+Source: Harbor conversation, while `mw-20261209-01` verified the Dec 9
+rival rule. Parked for the L2 step-back (see the parking list).
+
+<!-- markdownlint-disable MD013 -->
+`````text
+Yes start that now and we'll eventually want to clean-up the universes we no longer need and free up some space so we can re-run them all again with the new rules to verify the final output against what we just decided.  While those are running - As we've done this work - are we making sure that we are also focused on a consistent use of the colors bands and configuration in a single place and not fragmenting our code and decisions as well.  What I am trying to do here is make the color bands consistent across all categories and not having category specific color bands in the code - which was something that was legacy as well.  Simplifying things so if we change a color band rule, it's a single change.  When it comes to automatic admission to a gallery that existed for Angels and Sisters - we may need to clean that up as well.  So after this set of rule changes - let's step back and review where the configuration is for all the colors and gates.  I feel like we're close to a point where we should retire the legacy engine, bands, rules and only use some of them as a reference when we start to work on Angels and Sisters - that way we don't bleed legacy fragmentation rules into the new path.  The rules we just put in place might address the issues I was trying to prevent in the older approach for Angels and Sisters.  So we might just have solved that complexity right here and now.
+`````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 9 cleanup and phase placement: original user words
+
+Source: Harbor conversation. Recorded in the parking list rows for Dec 9
+Universe cleanup and phase placement.
+
+<!-- markdownlint-disable MD013 -->
+`````text
+We can do the clean-up of universes now as we prep to re-run ... if we want to keep some for reference that are necessary to compare that's fine.  Just clean-up what we don't need.  In parallel, I think retiring the legacy engine and then moving ahead on Sisters/Angels work we discussed with the x_ file to automatically categorize them on intake is a next piece as well as combining the Most Wanted, Sisters and Angels into a single universe run together to see how that works - once we get Sisters/Angels rules in place.  I'm also concerned about any other performance, cache, and other improvements we might have identified in the all the runs as well, but don't want to get too distracted on optimization until we get the rules and processing concrete and settled.  Space consumption of the reports is also a concern - so that's yet another optimization we will eventually get to.  Just making sure these are captured in some phase of the work.
+`````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 9 trusted cast and untrusted gates: original user words
+
+Source: Harbor conversation, answering the first cast-rules question from
+the [legacy rules reference](../design/likeness-legacy-rules.md). Adopted
+(see the parking list).
+
+<!-- markdownlint-disable MD013 -->
+`````text
+I would treat them as trusted Models and with untrusted, I'd want to review and revise the rules so they are simpler based on what we have in place now.  The older admission rules might not even make sense for non-trusted images and we'd want to revise that as we do the work.  In my mind we come up with a simpler rule with respect to the admission and gates for non-trusted as well and not bring the legacy items into play until we know that something special is needed.  Make sense in how I want to keep things simple and we should flesh that out.  But from a trusted intake run like we are doing now - they should work like I am seeing with Models (since the sisters and angels are coming in as Models right now and the rules are solid so far).
+`````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 9 legacy gates in trusted placement: original user words
+
+Source: Harbor conversation, after the placement-versus-final-reference
+recap. Adopted (see the parking list and the
+[legacy rules reference](../design/likeness-legacy-rules.md), retirement
+item 6).
+
+<!-- markdownlint-disable MD013 -->
+`````text
+I think the legacy pieces in the path are skewing the results of the new path using the bands as you suggest.  Those are older attempts to solve the problems we are trying to solve now and the "reduced frozen core" was a byproduct of non-trusted folders polluting the production libraries - since we're starting from scratch, we need to ensure that we do not have legacy rules causing issues with the new flow.
+`````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 9 fixed centering reference: original user words
+
+Source: Harbor decision forms after the `combined-20261209-01` comparison.
+Placement reference selection: `B`. Centering answers in order; adopted
+(see the parking list and the
+[legacy rules reference](../design/likeness-legacy-rules.md), item 7).
+
+<!-- markdownlint-disable MD013 -->
+`````text
+I am unclear what exactly this means in the long run - is this a one-time build that we store and cache or does it need more maintenance over time?  I'm glad we found this, but I guess I want to get the "right" solution in place for both short term and long term.  We could use the full population of identities from the combined Sovereign Territories and the People and Females which is man more identities if this is truly a 1-time run.  Also, I want to know if this is also a legacy issue that crept in or if this is a standard approach for how the process should work.
+
+This is not the full set of identities - over time I will bring in more identities in daily intake or want to build different universes or libraries for other purposes.  So, each time I run a smaller universe - what does this mean to those runs?
+
+Again, so if we build it from what we have - we'd store it where?  So if I wanted to work on another machine and do the runs - is it something we'd store as a config item and over time we could rebuild it again?  Just need complete clarity on how we plan to solve so this doesn't end up being an issue for us later on.
+
+How does including those help or hurt?  I don't want to make a recommendation that is counter to what I want, but the unassigned images in the runs (as long as they are a face) are still useful
+
+I say Yes, but also want to make sure this aligns to our simplification process and also understand how this would impact the runs and timings of the runs in the long term and how do I know if I need to rebuild it later one or we just keep what we have even if I add in another 100 cards and want more identities processed so I can choose art
+`````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 9 centering per population: original user words
+
+Source: Harbor decision forms after the per-population centering
+measurements. Adopted as the refinement in the parking-list centering row
+and [legacy rules reference](../design/likeness-legacy-rules.md) item 7.
+
+<!-- markdownlint-disable MD013 -->
+`````text
+Well, the next step was going to be adding People into the universe along with what I had combined already - as those are others that I intend to look at additional cards - but I hate that it breaks the bands and this highlights why I think the world kept changing and fragmentation kept happening in what is the Production library today as I brought in new identities.  I'm just trying to step back and think about how it should all work beyond this testing and how the libraries should be organized.  I guess I need more help with some Q&A to discuss the pros/cons of each approach.
+
+I meant bringing in Females - People will be separate
+
+Just to be clear - what I'll actually be doing is merging all the "non-people" ones into a universe that will be "Females" or something like that to represent the female population in the universe.  When I run the "People" as a more general one - will that automatically build a new model based on the large amount of inputs or how will that work.  Why I am asking is whether it's a two-step approach which would force me to build a new reference model for People ahead of time or if things auto-build and whether that auto-build could be something we do if I just combine all the identities into a single intake B:\Sovereign Territories Intake\Sovereign Females 2026-12-09 and we then can use the outcome of that run as the model?  Now that I know how things are scoring better, just trying to make sure we don't make another short-term decision that falls short later on when I bring in males and forget to "pre-build" the reference.  So, one last gut-check
+
+Yes, I like the concepts of having a general reference for when the intake runs are too small and wondering if we can actually combine using that general reference along with a pre-built one based on the new images (or is that already happening based on your plans) or maybe that causes issues since my general references are 100% females and don't have any males yet.  But I like that idea of still having a fall-back so if I run smaller tests on identities that we don't run into the Duval problem.
+
+I don't know how many - you have to help figure that out - based on my previous answer as well.
+
+What do you think?
+
+How does that work in a library when I add more identities over time.  Say I chose to make a library with just Most Wanted, Sisters and Angels - then later brought in the large number of Females ... how does that work then?  I don't want to lock on an older reference library if it should be expanded, but I also don't want to be changing the scores and dropping images all the time due to expanded identities influencing the scoring.  So, just thinking through how it should and should not work.
+
+So, how do we link a reference to a library - as you can see in the runs we have the universe names are changing based on the intakes and sometimes there's 20+ identities and sometimes not - in some cases with 20+ and we auto-build, we'll get different outcomes for different runs ... but maybe that's expected since the population changes and it's just a matter of we figured out that we need to have a general one as the catch-all for smaller tests I do run.  Sorry to belaber this - but jumping ahead with a conclusion and not fully understanding how things work and a universe is a place where we have many libraries we're testing with and combining and trying things out.
+
+I approve, but I am still hesitant for long term - but this will get us moving ahead and not blocking and going in circles and solves the problems with the larger set of Females (all combined) that I do care about and it allows for People to automatically build and store it's reference as well.
+`````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 9 Universes as the path to production: original user words
+
+Source: Harbor conversation, after the centering decision. Recorded on the
+parking list for L5.
+
+<!-- markdownlint-disable MD013 -->
+`````text
+I agree on that order and I'm actually considering whether the universes as we're building them would become the production libraries over time because we're putting so much work into the universes that I am concerned about how it all translates into a production run - specifically what I mean is ... eventually I wanted to take the Females and bring all those into the current combined universe and process them all together, but People is an independent universe and would not want combined.  I don't want to distract from all this work - but we tend to get fixated on a problem, like this and solve it for a sandbox, but then when I want to have it as a production library there's a ton of more work.  So, as we are making huge progress here and uncovering hidden issues like this - I also want to make sure we understand that with a small structural change and removing the "Sovereign Territories Sandbox/Working" directory and making the universe names more clear that they "could" becomes separate libraries - then if I wanted one for Artists, I just build it as a separate universe alongside the others.  I know this is yet another distraction - but I am thinking 2 steps ahead of where we are, but I see a "path to production" where the libraries/galleries live in their own universe and if I want to create a new one based on existing to test, I can do that easily - where today to get to "production" seems like it's going to be a challenge.
 `````
 <!-- markdownlint-enable MD013 -->

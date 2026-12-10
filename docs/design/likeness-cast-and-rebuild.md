@@ -102,6 +102,10 @@ full-size time.
 - `workspaces.json` stores each character's chosen photo by file name.
   `reconcile_photos` already finds a renamed photo again by the id in its
   name (`photo_key`) and repoints the workflows.
+- The older cast admission caution (`castAdmission`, cast
+  `galleryAdmissionEnabled`, the close-pair exception) still runs on the
+  current path. Its purpose and the questions for the cast rules are in the
+  [legacy rules reference](likeness-legacy-rules.md).
 
 ### Decisions (Dec 8)
 
@@ -123,6 +127,20 @@ full-size time.
    different person is renamed. Putting a person into, or out of, a cast
    slot renames nothing. Generated outputs are named by character.
    Workflow selections should resolve photos by id (see slice 4).
+
+### Decisions (Dec 9)
+
+5. **Trusted cast works like trusted Models.** A trusted Sisters or Angels
+   folder uses the same bands, the A15/B2 rival rule and trusted photo
+   protection as a trusted Model; the character slot is the only
+   difference. The old cast admission caution (`castAdmission`, cast
+   `galleryAdmissionEnabled`, the close-pair exception) does not apply to
+   trusted intake.
+6. **Untrusted gates are redesigned, not inherited.** Admission and gates
+   for untrusted photos get a new, simpler rule built on the current rules
+   during daily-intake work (L4). A legacy gate returns only when a run shows
+   that something special is needed. The
+   [legacy rules reference](likeness-legacy-rules.md) is input, not a rule.
 
 ### Proposed slices
 

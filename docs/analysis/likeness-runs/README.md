@@ -17,6 +17,15 @@ Write one document per run, or per comparison, named
 revision, command, receipts and phase times. Keep measurements separate
 from interpretation, and say what was not measured.
 
+Universes deleted Dec 9 to prepare the rerun under the Dec 9 rules:
+`dupprobe-20261208-01`, `holdprobe-20261208-02`, `duvals-20261208-01`,
+`mw-20261208-01`, `mw-angels-20261205-01`,
+`mw-angels-rivalreview-20261207-01` and `mw-clean-20261207-01`. Their GUI
+links in the run documents no longer open. Their top-level run receipts,
+console logs and catalogue were copied, hash-verified, to
+`B:\Sovereign Territories Universes\_retired-receipts\<id>`. The latest run
+for each source is kept for comparison.
+
 | Run | Input | Code | Outcome |
 | --- | --- | --- | --- |
 | [Timing baseline, Dec 4](2026-12-04-timing-most-wanted.md) | `B:\Most Wanted`, 248 photos | `779820d98` | Passed; 758 s preview, 510 s apply |
@@ -34,3 +43,8 @@ from interpretation, and say what was not measured.
 | [Duvals, Dec 8: L1 single pass](2026-12-08-duvals-l1-single-pass.md) | `Duvals 2026-12-05`, 134 photos | `17102a608` + L1 worktree | Preview 174 s, apply 175 s; 80 in Gallery, 54 held in Review (51 Molly); no rivals or cross-placement; 34 audit flags; 1.06 GB; checks pass |
 | [Angels, Dec 8: L1 single pass](2026-12-08-angels-l1-single-pass.md) | `Angels 2026-12-05`, 742 photos | `17102a608` + L1 worktree | Preview 1129 s, apply 1264 s; 695 in Gallery, 41 held (36 face quality), 6 rivals in the rival's Review; 46 orange audit flags; 9.30 GB; checks pass |
 | [Sisters, Dec 8: L1 single pass](2026-12-08-sisters-l1-single-pass.md) | `Sisters 2026-12-05`, 1058 photos | `17102a608` + L1 worktree | Preview 1622 s, apply 2086 s; 969 in Gallery, 37 held, 52 rivals in Review (32 Maisie Savannah photos score as Natti Nova); 66 audit flags; 10.98 GB; checks pass |
+| [Duvals, Dec 8: red trusted photos stay in Gallery](2026-12-08-duvals-red-gallery.md) | `Duvals 2026-12-05`, 134 photos | `189b98c8d` + worktree | Preview 148 s, apply 167 s; Molly's 26 red and Mauve's 3 red now in their named Gallery (nonvoting); 24 purple still released; 1.14 GB; all checks pass |
+| [Female and People, Dec 8-9: overnight bulk runs](2026-12-09-female-people-bulk.md) | `Female 2026-12-08` 1,722 photos; `People 2026-12-08` 944 photos | `189b98c8d` + worktree | Female: preview 3,181 s, apply 2,831 s, 21.46 GB. People: preview 1,284 s, apply 1,327 s, 11.71 GB. All checks pass, not blocked; 3 two-photo folders placed into another identity's Gallery |
+| [Run review, Dec 8-9: six Universes](2026-12-09-run-review.md) | MW, Duvals, Angels, Sisters, Female, People (latest runs) | Receipts only | Core solid: all passed, none blocked; remaining edges are source cross-over (Maisie Savannah / Natti Nova, Nova Lane / Coralie Quinn, Petra Cole, Aria Laurent) and unformed folders; HTML companion in `reports\likeness-run-review` |
+| [Most Wanted, Dec 9: rival rule A15/B2](2026-12-09-mw-rival-rule.md) | `Most Wanted 2026-12-08`, 243 photos | `0a9292e42` | Preview 591 s, apply 372 s; 3 A15 moves, 9 B2 "Rival conflict" flags (6 Petra Cole), 11 rivals in Review; 4.79 GB; all checks pass |
+| [Duvals and combined, Dec 10: reruns after retiring the old engine](2026-12-10-l2-reruns.md) | `Duvals 2026-12-05` 134 photos; `Soverign Territories 2026-12-09` 1,964 photos | `475f87977` | Duvals: Molly 103 in Gallery (was 79), 5 holds (was 54). Combined: preview 2,820 s, apply 3,419 s (was 3,387 s and 4,165 s); no rival Review spill; 1 A15 move; 2 purples released, which led to the Dec 10 stay-home rule; all checks pass |

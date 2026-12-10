@@ -20,8 +20,6 @@ deletion or folder moves, when a photo has catalogue decisions or retained sets.
 | Resume a selected recovery binding | `bin\library.cmd --root WORKING --profile lean --run-id RUN --named-recovery-bind-resume --named-folder NAME [--cache CACHE]` | Resumes bound per-image preparation checkpoints or reuses complete origin-sealed preparation after verification. Measurements restart; existing measurement output requires inspection. |
 | Apply/check or recover bound recovery | `bin\library.cmd --root WORKING --profile lean --run-id RUN --named-recovery-apply --named-folder NAME [--cache CACHE]` | Experimental Sandbox-only publication; the exact preview, profile, selection, cache and policy must match. Check and recovery use the bound run, not folder/cache arguments. Installed and human acceptance remain separate. |
 | Preview a trusted named experiment | `bin\normal-rebase.cmd --root WORKING --profile lean --run-id RUN --fresh-source-release --trusted-named-intake --dry-run` | Sandbox-only; review source/version dispositions, rival routing and complete-reclaim proposals before a bound apply. A blocked preview stops with its blockers in the receipt and does not permit apply. Unresolved name collisions and human review remain open |
-| Prepare immutable inputs through the legacy retained-cast flow | `bin\sandbox-rebase.cmd` | Existing historical flow, not the selected SIMPLE clean-start sequence |
-| Observe/resume a legacy sandbox rebase | `bin\rebase-flow.cmd` | Existing timing/recovery orchestration; not proof of strict Source refresh or the stable SIMPLE composition |
 | Maintain names/derivatives and refresh galleries without matching | `bin\people-gallery.cmd` | Preview/check/apply with backup and action-undo guards |
 | Rebuild only People viewers after exact recovery | `bin\people-gallery.cmd --reports-only` | Preview/check/apply; existing photos and maintained derivatives are not renamed, pruned or regenerated |
 | Change one photo or a recorded name deliberately | `bin\likeness-actions.cmd` | Validate/preview first; supported actions use backed-up transactions |
@@ -1753,7 +1751,18 @@ ordinary duplicates. A changed file with a different ID cannot be recognized as 
 
 For a separate original-source tree, use
 `bin\duplicates.cmd tree --root "SOURCE" --destination "DUPLICATES" --output "C:\Sovereign-Territories\tmp\PREVIEW"`.
-This recursive preview does not use or change the library's keeper rules and
+
+Before a trusted named-intake run, check the staged intake with
+`bin\intake-preflight.cmd --source "INTAKE"` (repeat `--source`; add
+`--json` with a path under repository `tmp` for evidence). It is read-only and
+takes seconds. It stops on identical bytes or the same photo ID under different
+people, because the rebase stops on those rather than choose an owner. It also
+stops on files that cannot be opened. It warns about photos the preparation
+recipe refuses (over 20 megapixels, transparent, animated or unprofiled CMYK);
+the rebase holds those in place instead of stopping. Set stops and warnings
+aside before the run.
+
+The duplicates-tree preview above does not use or change the library's keeper rules and
 never moves photos. It writes HTML, CSV and JSON evidence under the ignored
 repository `tmp` directory; use a new output directory to avoid overwriting an
 earlier preview. Re-run the same command with `--check` to compare the source

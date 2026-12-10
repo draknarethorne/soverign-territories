@@ -21,28 +21,29 @@ def _number(value, label, minimum=-1.0, maximum=1.0):
 
 CAST_SEED_KEYS = frozenset(("seedEnabled", "seedTopCount", "seedReleaseBelow"))
 CAST_SEED_DEFAULTS = {"seedTopCount": 9, "seedReleaseBelow": 0.60}
-SETTLE_KEYS = frozenset(("settlePassMaximum", "intakeReleasePotentialMaxPhotos"))
-SETTLE_DEFAULTS = {"settlePassMaximum": 1, "intakeReleasePotentialMaxPhotos": 1}
+SETTLE_KEYS = frozenset(("finalAuditEnabled", "intakeReleasePotentialMaxPhotos"))
+SETTLE_DEFAULTS = {"finalAuditEnabled": True, "intakeReleasePotentialMaxPhotos": 1}
 
 
 def settle_settings(policy):
-    """Return the validated settle-pass and intake small-Potential release limits.
+    """Return the validated final-audit switch and intake small-Potential release limit.
 
-    ``settlePassMaximum`` switches the nonmoving rebase settle audit (0
-    disables it; any positive value runs its single pass). ``intakeReleasePotentialMaxPhotos``
-    is the largest existing Potential (Gallery photo count) released for
-    rescoring at the start of normal intake (0 disables).
+    ``finalAuditEnabled`` switches the nonmoving rebase final audit, which
+    flags red/orange Gallery members but never moves them.
+    ``intakeReleasePotentialMaxPhotos`` is the largest existing Potential
+    (Gallery photo count) released for rescoring at the start of normal
+    intake (0 disables).
     """
     identity = policy.get("identityActions") if isinstance(policy, dict) else None
     if not isinstance(identity, dict):
         raise ValueError("settle settings require identityActions")
-    result = {}
-    for key, label in (("settlePassMaximum", "passes"), ("intakeReleasePotentialMaxPhotos", "potentialMaxPhotos")):
-        value = identity.get(key, SETTLE_DEFAULTS[key])
-        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-            raise ValueError(f"identityActions/{key} must be a non-negative integer")
-        result[label] = value
-    return result
+    audit = identity.get("finalAuditEnabled", SETTLE_DEFAULTS["finalAuditEnabled"])
+    if not isinstance(audit, bool):
+        raise ValueError("identityActions/finalAuditEnabled must be a boolean")
+    limit = identity.get("intakeReleasePotentialMaxPhotos", SETTLE_DEFAULTS["intakeReleasePotentialMaxPhotos"])
+    if isinstance(limit, bool) or not isinstance(limit, int) or limit < 0:
+        raise ValueError("identityActions/intakeReleasePotentialMaxPhotos must be a non-negative integer")
+    return {"finalAudit": audit, "potentialMaxPhotos": limit}
 
 
 def cast_seed_settings(policy):
@@ -110,28 +111,17 @@ def validate_policy(policy):
         "categoryOrder",
         "scoreBands",
         "categoryAssignmentRules",
-        "highCastSimilarityMinimum",
-        "castReviewMinimum",
-        "smallGroupCastReviewMinimum",
         "photoRouting",
         "identityActions",
         "lookalikeGroups",
         "categoryPolicies",
         "protection",
     }
-    optional = {"smallGroupMaximumUsablePhotos", "rebaseProtection", "familyNaming", "groupCastReviewEnabled", "castAdmission"}
+    optional = {"castAdmission"}
     if not required <= set(policy) or set(policy) - required - optional:
         missing = sorted(required - set(policy))
         extra = sorted(set(policy) - required - optional)
         raise ValueError(f"likeness policy keys mismatch; missing={missing}, extra={extra}")
-    if "groupCastReviewEnabled" in policy and not isinstance(policy["groupCastReviewEnabled"], bool):
-        raise ValueError("groupCastReviewEnabled must be a boolean")
-    small_group_maximum = policy.get("smallGroupMaximumUsablePhotos", 4)
-    if (
-        isinstance(small_group_maximum, bool) or not isinstance(small_group_maximum, int)
-        or small_group_maximum < 1
-    ):
-        raise ValueError("smallGroupMaximumUsablePhotos must be a positive integer")
     if policy["schemaVersion"] != 1:
         raise ValueError("unsupported likeness policy schemaVersion")
     if not isinstance(policy["version"], str) or not policy["version"].strip():
@@ -170,7 +160,6 @@ def validate_policy(policy):
     runtime = policy["runtimeSettings"]
     required_runtime = {
         "mixed", "pool", "minCluster", "odd", "alike", "minFace", "multiFace",
-        "singles", "rematch", "rematchCast", "different", "castMerge",
     }
     if not required_runtime <= set(runtime) <= required_runtime | {"dominantFaceSecondaryMaximum"}:
         raise ValueError("runtimeSettings keys are incomplete or unsupported")
@@ -179,7 +168,7 @@ def validate_policy(policy):
             not isinstance(value, str) or not value for value in runtime[key]
         ):
             raise ValueError(f"runtimeSettings/{key} must be a non-empty path list")
-    for key in ("odd", "alike", "multiFace", "singles", "rematch", "rematchCast", "castMerge"):
+    for key in ("odd", "alike", "multiFace"):
         _number(runtime[key], f"runtimeSettings/{key}")
     if "dominantFaceSecondaryMaximum" in runtime:
         # Matching-only dominant-face gate; multiFace keeps its reference meaning.
@@ -190,12 +179,6 @@ def validate_policy(policy):
         raise ValueError("runtimeSettings/minCluster must be 1 to preserve small groups")
     if isinstance(runtime["minFace"], bool) or not isinstance(runtime["minFace"], int) or runtime["minFace"] < 1:
         raise ValueError("runtimeSettings/minFace must be a positive integer")
-    if not isinstance(runtime["different"], list) or any(
-        not isinstance(pair, list) or len(pair) != 2
-        or any(not isinstance(value, str) or not value for value in pair)
-        for pair in runtime["different"]
-    ):
-        raise ValueError("runtimeSettings/different must contain folder pairs")
 
     categories = policy["categoryOrder"]
     if (
@@ -208,45 +191,6 @@ def validate_policy(policy):
     category_policies = policy["categoryPolicies"]
     if not isinstance(category_policies, dict) or set(category_policies) != set(categories):
         raise ValueError("categoryPolicies must define exactly the categories in categoryOrder")
-    rebase = policy.get("rebaseProtection")
-    if rebase is not None:
-        if (
-            not isinstance(rebase, dict)
-            or set(rebase) != {"enabled", "minimumOwnCoreSimilarities"}
-            or not isinstance(rebase["enabled"], bool)
-            or not isinstance(rebase["minimumOwnCoreSimilarities"], dict)
-            or not rebase["minimumOwnCoreSimilarities"]
-            or set(rebase["minimumOwnCoreSimilarities"]) - set(categories)
-        ):
-            raise ValueError("invalid rebaseProtection policy")
-        for category, minimum in rebase["minimumOwnCoreSimilarities"].items():
-            if minimum is not None:
-                _number(minimum, f"rebaseProtection/{category}", 0, 1)
-    family = policy.get("familyNaming")
-    if family is not None:
-        overrides = family.get("castSurnameOverrides", {}) if isinstance(family, dict) else None
-        if (
-            not isinstance(family, dict)
-            or set(family) - {
-                "enabled", "directCastMinimumSimilarity", "secondaryMinimumSimilarityExclusive",
-                "castSurnameOverrides", "secondarySurnameLinksEnabled",
-            }
-            or not isinstance(family.get("enabled"), bool)
-            or not isinstance(overrides, dict)
-            or any(
-                not isinstance(folder, str) or folder.split("/", 1)[0] not in ("Angels", "Sisters")
-                or folder.count("/") != 1 or not isinstance(surname, str)
-                or len(surname.split()) != 1 or not surname[:1].isalpha()
-                for folder, surname in overrides.items()
-            )
-        ):
-            raise ValueError("invalid familyNaming policy")
-        if not isinstance(family.get("secondarySurnameLinksEnabled", True), bool):
-            raise ValueError("familyNaming/secondarySurnameLinksEnabled must be boolean")
-        for field, default in (
-            ("directCastMinimumSimilarity", .4), ("secondaryMinimumSimilarityExclusive", .35),
-        ):
-            _number(family.get(field, default), f"familyNaming/{field}", 0, 1)
     for category, rules in category_policies.items():
         required_category_keys = {
             "identityProtectedByDefault",
@@ -322,19 +266,6 @@ def validate_policy(policy):
 
     validate_score_bands(policy["scoreBands"])
 
-    cast_review = _number(policy["castReviewMinimum"], "cast review minimum")
-    high_cast = _number(policy["highCastSimilarityMinimum"], "high cast review minimum")
-    if high_cast < cast_review:
-        raise ValueError("high cast review minimum must be at or above cast review minimum")
-    small_group_cast_review = _number(
-        policy["smallGroupCastReviewMinimum"],
-        "small-group cast review minimum",
-    )
-    if not cast_review <= small_group_cast_review < high_cast:
-        raise ValueError(
-            "small-group cast review minimum must be at or above cast review minimum "
-            "and below the high cast review minimum"
-        )
     assignment_rules = policy["categoryAssignmentRules"]
     if not isinstance(assignment_rules, list) or not assignment_rules:
         raise ValueError("categoryAssignmentRules must be a non-empty list")
@@ -460,37 +391,15 @@ def validate_policy(policy):
         _number(lower["reviewMaximumLead"], "lower-category review maximum lead", 0., 2.)
 
     protection = policy["protection"]
-    if set(protection) - {"automatic"} != {
+    if set(protection) != {
         "identityBlocksAutomaticMoves",
         "photoBlocksAutomaticRemoval",
         "photoBlocksReviewRouting",
         "protectedPhotoMayBeExcludedFromCore",
-    } or any(not isinstance(value, bool) for key, value in protection.items() if key != "automatic"):
+    } or any(not isinstance(value, bool) for value in protection.values()):
         raise ValueError("protection policy is incomplete or invalid")
-    if not all(value for key, value in protection.items() if key != "automatic"):
+    if not all(protection.values()):
         raise ValueError("protection policy must preserve every approved protection rule")
-    automatic = protection.get("automatic")
-    if rebase and rebase["enabled"] and automatic is None:
-        raise ValueError("rebase protection requires automatic protection evidence gates")
-    if automatic is not None:
-        if not isinstance(automatic, dict) or set(automatic) != {
-            "enabled", "recipeVersion", "minimumOwnCoreSimilarity", "minimumRivalMargin",
-            "minimumIndependentReferences", "minimumEstablishedPhotos",
-        }:
-            raise ValueError("automatic protection policy is incomplete or invalid")
-        if not isinstance(automatic["enabled"], bool) or automatic["recipeVersion"] != "independent-gallery-loo-v1":
-            raise ValueError("unsupported automatic protection recipe")
-        if rebase and rebase["enabled"] and not automatic["enabled"]:
-            raise ValueError("rebase protection requires enabled automatic protection evidence gates")
-        _number(automatic["minimumOwnCoreSimilarity"], "automatic protection own core similarity", 0, 1)
-        _number(automatic["minimumRivalMargin"], "automatic protection rival margin", 0, 2)
-        for key in ("minimumIndependentReferences", "minimumEstablishedPhotos"):
-            if isinstance(automatic[key], bool) or not isinstance(automatic[key], int) or automatic[key] < 2:
-                raise ValueError(f"automatic protection {key} must be an integer >= 2")
-        if automatic["minimumEstablishedPhotos"] <= automatic["minimumIndependentReferences"]:
-            raise ValueError("establishment must exceed leave-one-out reference count")
-        if "independentEvidenceMaximumSimilarity" not in identity:
-            raise ValueError("automatic protection requires an independent evidence similarity ceiling")
     return policy
 
 
@@ -600,7 +509,7 @@ def classify_category(
     second_cast_folder=None,
     cast_margin=None,
 ):
-    """Classify a candidate group, holding small cast-like groups for review."""
+    """Classify a candidate group by the configured usable-photo ladder."""
     config = policy or default_policy()
     if isinstance(usable_photo_count, bool) or not isinstance(usable_photo_count, int):
         raise ValueError("usable photo count must be an integer")
@@ -631,7 +540,6 @@ def classify_category(
         ]
         return {
             "category": "Review",
-            "reviewRequired": True,
             "reason": reason,
             "castSimilarity": cast_similarity,
             "reviewDestination": destination,
@@ -641,46 +549,14 @@ def classify_category(
     if usable_photo_count == 0:
         return {
             "category": None,
-            "reviewRequired": True,
             "reason": "no usable photos",
             "castSimilarity": cast_similarity,
             "reviewDestination": None,
             "reviewAlternatives": [],
         }
-    group_cast_review = config.get("groupCastReviewEnabled", True)
-    if group_cast_review and cast_similarity is not None and cast_similarity >= config["highCastSimilarityMinimum"]:
-        reason = (
-            "high cast similarity may indicate a same-person match; do not auto-classify"
-        )
-        if (
-            second_cast_folder
-            and cast_margin is not None
-            and cast_margin < config["photoRouting"]["minimumMargin"]
-        ):
-            reason = "high similarity to multiple cast identities; hold for ambiguous cast review"
-        return review_result(reason)
-    if (
-        group_cast_review
-        and usable_photo_count <= config.get("smallGroupMaximumUsablePhotos", 4)
-        and cast_similarity is not None
-        and cast_similarity >= config["smallGroupCastReviewMinimum"]
-    ):
-        if (
-            second_cast_folder
-            and cast_margin is not None
-            and cast_margin < config["photoRouting"]["minimumMargin"]
-        ):
-            reason = "small group has close matches to multiple cast identities; hold for ambiguous cast review"
-        else:
-            reason = (
-                "small group falls in the configured Model resemblance band; "
-                "review cast match before assigning it as a Potential"
-            )
-        return review_result(reason)
     if usable_photo_count < min(rule["minimumUsablePhotos"] for rule in config["categoryAssignmentRules"]):
         return {
             "category": "Review",
-            "reviewRequired": True,
             "reason": "too few usable photos to form an identity",
             "castSimilarity": cast_similarity,
             "reviewDestination": None,
@@ -701,20 +577,15 @@ def classify_category(
             continue
         if (
             rule.get("maximumCastSimilarityExclusive") is not None
-            and (group_cast_review or rule["category"] != "Models")
+            and rule["category"] != "Models"
             and cast_similarity is not None
             and cast_similarity >= rule["maximumCastSimilarityExclusive"]
         ):
             continue
-        review_required = (
-            cast_similarity is not None
-            and cast_similarity >= config["castReviewMinimum"]
-        )
         category_rules = config["categoryPolicies"][rule["category"]]
         if category_rules["identityProtectedByDefault"]:
             return {
                 "category": "Review",
-                "reviewRequired": True,
                 "reason": "configured destination category is identity-protected",
                 "castSimilarity": cast_similarity,
                 "reviewDestination": None,
@@ -722,12 +593,7 @@ def classify_category(
             }
         return {
             "category": rule["category"],
-            "reviewRequired": review_required,
-            "reason": (
-                "lookalike score meets the visual-review threshold"
-                if review_required
-                else f"matches configured {rule['category']} assignment rule"
-            ),
+            "reason": f"matches configured {rule['category']} assignment rule",
             "castSimilarity": cast_similarity,
             "reviewDestination": None,
             "reviewAlternatives": [],
@@ -900,31 +766,6 @@ def evaluate_identity_action(
             else "split evidence does not meet every automatic threshold"
         ),
     }
-
-
-def evaluate_cast_admission(category, *, score, margin, independent_support,
-                            quality_eligible, rejection_history=False, metadata_stale=False,
-                            protected=False, policy=None):
-    """The staged cast Gallery gate is separate from slot/identity protection."""
-    config = policy or default_policy()
-    rules = config["categoryPolicies"].get(category, {})
-    if score is not None:
-        _number(score, "cast admission score")
-    _number(margin, "cast admission margin", 0, 2)
-    if isinstance(independent_support, bool) or not isinstance(independent_support, int) or independent_support < 0:
-        raise ValueError("cast admission independent support must be a nonnegative integer")
-    reason = (
-        "cast Gallery admission is not approved" if not rules.get("galleryAdmissionEnabled") else
-        "quality or stale-byte gate" if not quality_eligible or metadata_stale else
-        "manual protection or rejection evidence requires review" if protected or rejection_history else
-        "own-core similarity or all-category rival margin below admission minimum"
-        if score is None or score < rules.get("galleryAdmissionMinimumSimilarity", rules["photoRouteMinimum"])
-        or margin < rules["photoRouteMargin"] else
-        "insufficient independent frozen destination-core support"
-        if independent_support < config["protection"]["automatic"]["minimumIndependentReferences"] else None
-    )
-    return {"decision": "hold" if reason else "admit", "reason": reason or
-            f"approved {category} Gallery admission against one frozen all-category reference set"}
 
 
 LOWER_CATEGORIES = frozenset(("Models", "Prospects", "Potentials"))

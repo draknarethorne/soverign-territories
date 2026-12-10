@@ -1445,13 +1445,6 @@ def undo_actions(catalog, root, cfg, pool_folder, *, batch_id=None, backup_fn=No
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="command", required=True)
-    quality_parser = subparsers.add_parser("quality", help="run-bound Sandbox measured-unusable quarantine")
-    quality_parser.add_argument("run", help="installed directed run directory")
-    quality_mode = quality_parser.add_mutually_exclusive_group()
-    quality_mode.add_argument("--dry-run", action="store_true", help="preview only (default)")
-    quality_mode.add_argument("--apply", action="store_true", help="use existing backed-up action transaction")
-    quality_mode.add_argument("--check", action="store_true", help="verify durable disposition and conservation")
-    quality_parser.add_argument("--undo", action="store_true", help="preview or apply exact guarded action undo")
     for command in ("validate", "preview", "apply"):
         subparser = subparsers.add_parser(command, help=f"{command} a staged action manifest")
         subparser.add_argument("manifest", help="JSON file downloaded from the review gallery")
@@ -1466,10 +1459,6 @@ def main(argv=None):
 
     try:
         cfg = likeness.cw.load_cfg()
-        if args.command == "quality":
-            from likeness_library import quality_disposition
-            quality_disposition.execute(args.run, cfg, apply=args.apply, check=args.check, undo=args.undo)
-            return 0
         root = pathlib.Path(args.root) if args.root else pathlib.Path(likeness.cw.work_root(cfg))
         root = root.resolve()
         if (

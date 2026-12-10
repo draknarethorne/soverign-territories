@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
 """Tests for frozen-core, deterministic Review and pool reconciliation."""
-import contextlib
 import copy
 import hashlib
-import io
 import itertools
 import json
 import pathlib
@@ -24,7 +22,6 @@ from tools.art.likeness_library.reconciliation import (  # noqa: E402
     plan_reconciliation,
 )
 from tools.art import likeness  # noqa: E402
-from tools.art.likeness import apply_category_changes  # noqa: E402
 
 
 def candidate(photo_id, vector, *, folder="Various", bucket="Pool", side="Prospects", **values):
@@ -248,12 +245,16 @@ class NormalAdmissionTests(unittest.TestCase):
             source, {"scores": {owner: .15, rival: .299}}, self.cores, self.policy,
         ))
         for unsafe in (
-            {"scores": {owner: .14, rival: .1}},
+            {"scores": {owner: .04, rival: -.1}},
             {"scores": {owner: .2, rival: .3}},
             {"scores": {owner: .2}, "unavailableRivalScoreBounds": {rival: .3}},
             {"scores": {owner: .2}},
         ):
             self.assertFalse(named_intake._named_review_eligible(source, unsafe, self.cores, self.policy))
+        # Red but not purple stays with its named identity rather than falling to Various.
+        self.assertTrue(named_intake._named_review_eligible(
+            source, {"scores": {owner: .14, rival: .1}}, self.cores, self.policy,
+        ))
         for flag in ({"protected": True}, {"workflowSelected": True}, {"identityProtected": True},
                      {"explicitReviewPlacement": True}, {"qualityEligible": False},
                      {"rejectionMetadataStale": True}, {"rejectedPersonIds": [owner]}):
@@ -301,7 +302,13 @@ class NormalAdmissionTests(unittest.TestCase):
                 unsafe, evidence, self.cores, self.policy,
             ))
         self.assertFalse(named_intake._named_gallery_nonvoting_eligible(
-            source, {"scores": {owner: .14, rival: .1}}, self.cores, self.policy,
+            source, {"scores": {owner: .04, rival: -.2}}, self.cores, self.policy,
+        ))
+        self.assertTrue(named_intake._named_gallery_nonvoting_eligible(
+            source, {"scores": {owner: .12, rival: -.18}}, self.cores, self.policy,
+        ))
+        self.assertFalse(named_intake._named_gallery_nonvoting_eligible(
+            source, {"scores": {owner: .12, rival: .115}}, self.cores, self.policy,
         ))
         self.assertFalse(named_intake._named_gallery_nonvoting_eligible(
             source, {"scores": {owner: .2, rival: .3}}, self.cores, self.policy,
@@ -777,20 +784,6 @@ class NormalAdmissionTests(unittest.TestCase):
             photo_id, vector, qualityEligible=True, sha256=f"bytes:{photo_id}", **kwargs,
         )
 
-    def red_evidence(self, rows):
-        result = []
-        for row in rows:
-            row.setdefault(
-                "currentPath",
-                f'{row["sourceFolder"]}/{row["sourceBucket"].lower()}/{row["photoId"].replace(":", "_")}.jpg',
-            )
-            result.append({
-                "photoId": row["photoId"], "owner": row["sourceFolder"],
-                "bucket": row["sourceBucket"].lower(), "currentPath": row["currentPath"],
-                "nativeSha256": row["sha256"], "score": row.get("redScore"),
-            })
-        return result
-
     def route(self, rows, **kwargs):
         ctx = self.admission.context(self.cores, self.references, self.policy, **kwargs)
         return plan_reconciliation(
@@ -1136,7 +1129,11 @@ class NormalAdmissionTests(unittest.TestCase):
             sha256="c" * 64, measurementSha256="d" * 64,
         )
         args = (self.api, [row], self.cores, self.references, self.settings, self.policy, set())
-        self.assertEqual(named_intake.assess_trusted_sources(*args)[0]["status"], "rival")
+        # Orange to green is two bands; without a trusted rival core this is a home flag, not a move.
+        unprotected = named_intake.assess_trusted_sources(*args)[0]
+        self.assertEqual(unprotected["status"], "hold")
+        self.assertTrue(unprotected["namedGalleryNonvotingEligible"])
+        self.assertEqual(unprotected["trustedRivalFlag"]["rule"], "two-band-rival")
         result = named_intake.assess_trusted_sources(*args, protect_initial_core=True)[0]
         self.assertEqual(result["status"], "supported")
         self.assertEqual(result["trustedInitialProtection"]["band"], "orange")
@@ -1168,7 +1165,140 @@ class NormalAdmissionTests(unittest.TestCase):
                 )[0]
                 self.assertNotIn("trustedInitialProtection", kept)
 
-    def test_trusted_protection_keeps_close_rival_core_stable_without_lower_policy(self):
+    def test_trusted_green_rival_lead_moves_and_two_band_rival_flags_at_home(self):
+        from tools.art.likeness_library import maintenance, metadata, named_intake
+
+        self.cores.clear()
+        self.references.clear()
+        owner, rival = "Potentials/Home", "Models/Rival"
+        self.identity(owner, self.axes[5], self.axes[6])
+        self.identity(rival, self.axes[3], self.axes[6])
+        self.cores[rival]["trustedSourceHashes"] = {row["photoId"]: row["sha256"] for row in self.references[rival]}
+
+        def supplied(own, other, photo_id):
+            rest = np.sqrt(1 - own ** 2 - other ** 2)
+            return candidate(
+                photo_id, own * self.axes[5] + other * self.axes[3] + rest * self.axes[4],
+                folder=owner, bucket="Gallery", qualityEligible=True, referenceQualityEligible=True,
+                sha256="c" * 64, measurementSha256="d" * 64,
+            )
+
+        def assess(row):
+            return named_intake.assess_trusted_sources(
+                self.api, [row], self.cores, self.references, self.settings, self.policy, set(),
+                protect_initial_core=True,
+            )[0]
+
+        moved = assess(supplied(.20, .80, "photo:image_301"))
+        self.assertEqual((moved["status"], moved["destination"]), ("moved", rival))
+        self.assertGreaterEqual(moved["trustedRivalMove"]["lead"], named_intake.TRUSTED_RIVAL_MOVE_LEAD)
+        flagged = assess(supplied(.02, .40, "photo:image_302"))
+        self.assertEqual(flagged["status"], "hold")
+        self.assertTrue(flagged["namedGalleryNonvotingEligible"])
+        self.assertEqual(flagged["trustedRivalFlag"]["rivalFolder"], rival)
+        for unsafe in ({"protected": True}, {"workflowSelected": True}, {"referenceQualityEligible": False}):
+            with self.subTest(unsafe=unsafe):
+                self.assertNotEqual(assess({**supplied(.20, .80, "photo:image_303"), **unsafe})["status"], "moved")
+        del self.cores[rival]["trustedSourceHashes"]
+        self.assertNotEqual(assess(supplied(.20, .80, "photo:image_304"))["status"], "moved")
+
+        version = "e" * 64
+        moved["decision"]["referenceVersion"] = flagged["decision"]["referenceVersion"] = version
+        cores = {
+            owner: {"corePhotoIds": []},
+            rival: {"corePhotoIds": [moved["photoId"]], "trustedSourceHashes": {moved["photoId"]: "c" * 64},
+                    "trustedMeasurementHashes": {moved["photoId"]: "d" * 64}},
+        }
+        rows = [{
+            "trustedSource": True, "photoId": photo_id, "owner": owner, "bucket": "gallery",
+            "standardName": f"home_image_{photo_id[-3:]}.jpg", "sourceHash": "c" * 64,
+            "source": f"Various/Home/gallery/home_image_{photo_id[-3:]}.jpg",
+        } for photo_id in (moved["photoId"], flagged["photoId"])]
+        move, kept = named_intake.trusted_source_moves(
+            rows, [moved, flagged], cores, version, set(), lambda _: "abc", policy=self.policy, run_id="test-run",
+        )
+        self.assertTrue(move["destination"].startswith(rival + "/gallery/"))
+        self.assertTrue(move["referenceEligible"])
+        self.assertEqual(move["trustedSourceVote"]["measurementSha256"], "d" * 64)
+        self.assertEqual(move["photoProtectionProvenance"]["homeFolder"], rival)
+        self.assertEqual(move["photoProtectionProvenance"]["band"], "green")
+        self.assertEqual(move["trustedRivalMove"]["homeFolder"], owner)
+        self.assertTrue(kept["destination"].startswith(owner + "/gallery/"))
+        self.assertFalse(kept["referenceEligible"])
+        self.assertNotIn("trustedSourceVote", kept)
+        self.assertEqual(kept["trustedRivalFlag"]["homeFolder"], owner)
+
+        catalog = {"schemaVersion": 1, "people": {}, "photos": {}, "photoGroups": {}, "actions": []}
+        for folder in (owner, rival):
+            person_id = metadata.new_person_id()
+            catalog["people"][person_id] = {
+                "id": person_id, "folder": folder, "displayName": folder.split("/")[1],
+                "folderHistory": [], "identityAnchors": [], "protected": False,
+            }
+        # Staging replaces the source hash with the published measurement hash.
+        updated = maintenance._updated_catalog(catalog, [{**move, "sha256": "d" * 64}, kept], self.policy)
+        moved_record = updated["photos"][move["photoId"]]
+        self.assertTrue(moved_record["protected"])
+        self.assertIn("trustedRivalMove", moved_record["membership"]["assignmentEvidence"])
+        self.assertFalse(updated["photos"][kept["photoId"]]["membership"]["coreUse"])
+        self.assertIn("trustedRivalFlag", updated["photos"][kept["photoId"]]["membership"]["assignmentEvidence"])
+
+    def test_band_only_trusted_placement_uses_own_band_and_skips_routing(self):
+        from unittest import mock
+        from tools.art.likeness_library import named_intake, normal_admission
+
+        self.cores.clear()
+        self.references.clear()
+        owner, rival = "Potentials/Home", "Models/Rival"
+        self.identity(owner, self.axes[5], self.axes[6])
+        self.identity(rival, self.axes[3], self.axes[6])
+
+        def place(own, other, photo_id):
+            rest = np.sqrt(1 - own ** 2 - other ** 2)
+            row = candidate(
+                photo_id, own * self.axes[5] + other * self.axes[3] + rest * self.axes[4],
+                folder=owner, bucket="Gallery", qualityEligible=True, referenceQualityEligible=True,
+                sha256=hashlib.sha256(photo_id.encode()).hexdigest(),
+                measurementSha256=hashlib.sha256(photo_id.encode()).hexdigest(),
+            )
+            with mock.patch.object(normal_admission, "two_round_plan", side_effect=AssertionError("routed")):
+                return named_intake.assess_trusted_sources(
+                    self.api, [row], self.cores, self.references, self.settings, self.policy, set(),
+                    protect_initial_core=True, band_only=True,
+                )[0]
+
+        # Orange votes even with a higher yellow rival; the rival is evidence, not a routing conflict.
+        orange = place(.20, .40, "photo:image_401")
+        self.assertEqual(orange["status"], "supported")
+        self.assertEqual(orange["trustedInitialProtection"]["band"], "orange")
+        self.assertNotIn("intakeCoreProtectionConflict", orange)
+        self.assertRegex(orange["decision"]["referenceVersion"], "^[0-9a-f]{64}$")
+        red = place(.10, .20, "photo:image_402")
+        self.assertEqual(red["status"], "hold")
+        self.assertTrue(red["namedGalleryNonvotingEligible"])
+        # Purple stays nonvoting at home too; only an A15 move takes a trusted photo elsewhere.
+        purple = place(.02, .10, "photo:image_403")
+        self.assertEqual(purple["status"], "hold")
+        self.assertTrue(purple["namedGalleryNonvotingEligible"])
+        self.assertTrue(purple["reason"].startswith("purple own score"))
+        self.assertNotEqual(orange["decision"]["referenceVersion"], red["decision"]["referenceVersion"])
+
+    def test_band_reference_sources_keeps_orange_unmoved_voters_with_folder_fallback(self):
+        from tools.art.likeness_library import named_intake
+
+        trusted = {"Models/A": {"a1": "1" * 64, "a2": "2" * 64, "a3": "3" * 64},
+                   "Models/B": {"b1": "4" * 64}, "Models/C": {"c1": "5" * 64}}
+        assessments = [
+            {"photoId": "a1", "status": "supported", "scores": {"Models/A": .40}},
+            {"photoId": "a2", "status": "moved", "scores": {"Models/A": .20}},
+            {"photoId": "a3", "status": "hold", "scores": {"Models/A": .10}},
+            {"photoId": "b1", "status": "hold", "scores": {"Models/B": .01}},
+        ]
+        candidates = [{"photoId": row["photoId"]} for row in assessments]
+        self.assertEqual(
+            named_intake.band_reference_sources(trusted, assessments, candidates, {}, self.policy),
+            {"Models/A": {"a1": "1" * 64}, "Models/B": {"b1": "4" * 64}},
+        )
         from tools.art.likeness_library import named_intake
         from tools.art.likeness_library.scoring import nz
 
@@ -2157,351 +2287,6 @@ class NormalAdmissionTests(unittest.TestCase):
         self.assertEqual(len(duplicate[source]), 2)
         self.assertEqual(len(duplicate["Angels/Other"]), 2)
 
-    def test_red_refresh_census_reports_new_red_and_unavailable_scores(self):
-        red, one, two, survivor = "r", "a", "b", "c"
-        vectors = {red: np.array([0., 1.]), one: np.array([1., 0.]),
-                   two: np.array([1., 0.]), survivor: np.array([-.2, np.sqrt(.96)])}
-        prior_center = np.array([2., 1.]) / np.sqrt(5.)
-        rows = [
-            {"photoId": red, "owner": "Sisters/Owner", "sha256": red, "score": 0.,
-             "coreMember": True, "coreSize": 3},
-            *[{"photoId": item, "owner": "Sisters/Owner", "sha256": item, "score": float(1. / np.sqrt(2.)),
-               "coreMember": True, "coreSize": 3} for item in (one, two)],
-            {"photoId": survivor, "owner": "Sisters/Owner", "sha256": survivor,
-             "score": float(vectors[survivor] @ prior_center), "coreMember": False, "coreSize": 3},
-            {"photoId": "unscored", "owner": "Sisters/Owner", "sha256": "unscored", "score": None},
-        ]
-        result = self.admission.red_refresh_score_census(rows, {red}, vectors, self.policy["scoreBands"])
-        self.assertEqual([row["photoId"] for row in result["newlyRed"]], [survivor])
-        self.assertAlmostEqual(result["newlyRed"][0]["refreshedScore"], -.2)
-        self.assertEqual(result["checkedCount"], 3)
-        self.assertEqual(result["unavailable"][0]["photoId"], "unscored")
-        stale = copy.deepcopy(rows)
-        stale[1]["score"] = .9
-        with self.assertRaisesRegex(ValueError, "not reproducible"):
-            self.admission.red_refresh_score_census(stale, {red}, vectors, self.policy["scoreBands"])
-
-    def test_rebuilt_review_census_finds_red_created_by_removing_noncore_members(self):
-        vectors = np.array([
-            [.6883224297497105, -.29416615321126327, .6630825793280521],
-            [.13720175166576093, .9842629434522524, .11136488444099024],
-            [-.15024461443903436, -.7987659237234364, -.5825800845637547],
-            [-.6024423663068798, .7889159153980171, .12113989314125974],
-            [-.6273078530859915, -.5422537111548693, .5589684876586656],
-            [-.21185814674292425, -.09541615365648222, .9726314221122285],
-            [-.8296027915595102, -.36434708961541085, -.4230962142650859],
-            [.7441403320967994, .6680218261100546, -.0014163288647542657],
-        ])
-        scores = [.3364574467365479, -.3077687936112286, -.13815115107267137,
-                  .10112908868580629, .7283103576838011, .7283103576838011,
-                  .15086792763665183, -.5661599075225604]
-        rows = [{
-            "photoId": f"photo:{i}", "owner": "Sisters/Owner", "bucket": "gallery",
-            "sha256": str(i), "score": score, "coreMember": i in (4, 5),
-            "coreSize": 2, "coreMode": "provisional", "usable": True,
-            "identityAnchor": False, "membershipExcluded": False, "protected": False,
-            "state": "Core member" if i in (4, 5) else "Excluded from core",
-        } for i, score in enumerate(scores)]
-        rows.append({
-            "photoId": "photo:review", "owner": "Sisters/Owner", "bucket": "review",
-            "sha256": "6", "score": scores[6], "coreMember": False,
-            "coreSize": 2, "coreMode": "provisional", "usable": True,
-            "identityAnchor": False, "membershipExcluded": True, "protected": False, "state": "Review",
-        })
-        vector_map = {str(i): vector for i, vector in enumerate(vectors)}
-        retiring = {f"photo:{i}" for i in (1, 2, 3, 7)}
-        rules = copy.deepcopy(self.policy)
-        rules["categoryPolicies"]["Sisters"]["identityCoreMinimumSimilarity"] = .3
-        result = self.admission.rebuilt_red_review_census(rows, retiring, vector_map, rules)
-        self.assertEqual([row["photoId"] for row in result["newlyRed"]], ["photo:6", "photo:review"])
-        self.assertAlmostEqual(result["newlyRed"][0]["refreshedScore"], -.19417929053464925)
-        self.assertEqual(result["checkedCount"], 5)
-        self.assertTrue(result["planningOnly"])
-        changed = copy.deepcopy(rows)
-        changed[0]["score"] = .9
-        with self.assertRaisesRegex(ValueError, "saved Review score"):
-            self.admission.rebuilt_red_review_census(changed, retiring, vector_map, rules)
-        changed = copy.deepcopy(rows)
-        changed[0]["protected"] = True
-        with self.assertRaisesRegex(ValueError, "unsupported"):
-            self.admission.rebuilt_red_review_census(changed, retiring, vector_map, rules)
-
-        destination_rows = [{
-            "photoId": f"photo:target{i}", "owner": "Angels/Target", "bucket": "gallery",
-            "sha256": "target", "score": 1., "coreMember": True,
-            "coreSize": 3, "coreMode": "provisional", "usable": True,
-            "identityAnchor": False, "membershipExcluded": False, "protected": False,
-            "state": "Core member",
-        } for i in range(3)]
-        vector_map["target"] = np.array([1., 0., 0.])
-        destinations = {photo_id: "Various" for photo_id in retiring}
-        destinations["photo:1"] = "Angels/Target"
-        result = self.admission.rebuilt_red_review_census(
-            rows + destination_rows, retiring, vector_map, rules, destinations=destinations,
-        )
-        moved = {row["photoId"]: row for row in result["movedScores"]}
-        self.assertAlmostEqual(moved["photo:1"]["score"], vectors[1][0])
-        self.assertEqual(moved["photo:1"]["band"], "red")
-        self.assertIsNone(moved["photo:2"]["score"])
-        self.assertEqual(moved["photo:2"]["reason"], "unassigned Review has no identity score")
-        with self.assertRaisesRegex(ValueError, "destination"):
-            self.admission.rebuilt_red_review_census(
-                rows + destination_rows, retiring, vector_map, rules, destinations={"photo:1": "Angels/Target"},
-            )
-        destination_review = {
-            **destination_rows[0], "bucket": "review", "score": None, "coreMember": False,
-            "coreSize": 0, "coreMode": "none", "state": "Review",
-        }
-        result = self.admission.rebuilt_red_review_census(
-            rows + [destination_review], retiring, vector_map, rules, destinations=destinations,
-        )
-        moved = {row["photoId"]: row for row in result["movedScores"]}
-        self.assertIsNone(moved["photo:1"]["score"])
-        self.assertEqual(moved["photo:1"]["reason"], "destination comparison core unavailable")
-
-    def test_checked_red_refresh_census_binds_affected_native_bytes(self):
-        from tools.art.likeness_library import normal_recap
-
-        with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as directory:
-            root = pathlib.Path(directory).resolve()
-            cache = root / "cache.json"
-            cache.write_bytes(b"cache")
-            cache_hash = hashlib.sha256(cache.read_bytes()).hexdigest()
-            vectors, records = {}, []
-            raw = {
-                "r": (np.array([0., 1.]), 0., True),
-                "a": (np.array([1., 0.]), float(1. / np.sqrt(2.)), True),
-                "b": (np.array([1., 0.]), float(1. / np.sqrt(2.)), True),
-                "c": (np.array([-.2, np.sqrt(.96)]),
-                      float(np.array([-.2, np.sqrt(.96)]) @ (np.array([2., 1.]) / np.sqrt(5.))), False),
-            }
-            for name, (vector, score, member) in raw.items():
-                path = root / f"{name}.jpg"
-                path.write_bytes(name.encode())
-                digest = hashlib.sha256(path.read_bytes()).hexdigest()
-                vectors[digest] = vector
-                records.append({
-                    "row": {"photoId": name, "newPerson": "Sisters/Owner", "destination": path.name},
-                    "record": {"contentSha256": digest, "scoreContext": {"coreMember": member, "coreSize": 3}},
-                    "score": score,
-                })
-            first = records[0]
-            snapshot = {
-                "inputBindings": {}, "snapshotBands": self.policy["scoreBands"],
-                "snapshotCandidates": [{"photoId": "r", "owner": "Sisters/Owner", "currentPath": "r.jpg",
-                                        "nativeSha256": first["record"]["contentSha256"], "score": 0.}],
-            }
-            data = {"snapshotDiagnostics": [], "snapshotIdUnavailable": 0, "inputs": {}, "auditRecords": records}
-            with mock.patch.object(normal_recap, "collect", return_value=data), \
-                 mock.patch.object(self.admission, "_red_cache_vectors",
-                                   return_value=(cache, cache_hash, vectors, set(), {})):
-                result = self.admission.verified_red_refresh_census(root, root / "receipt.json", cache,
-                                                                    snapshot, cache_hash)
-                self.assertEqual([row["photoId"] for row in result["newlyRed"]], ["c"])
-                (root / "c.jpg").write_bytes(b"changed")
-                with self.assertRaisesRegex(ValueError, "native changed"):
-                    self.admission.verified_red_refresh_census(root, root / "receipt.json", cache,
-                                                               snapshot, cache_hash)
-
-    def test_red_gallery_inventory_rebuilds_all_rivals_and_refuses_missing_measurements(self):
-        model = {
-            "detector": {"name": "YuNet", "file": "face_detection_yunet_2023mar.onnx", "sha256": "1" * 64},
-            "recognizer": {"name": "SFace", "file": "face_recognition_sface_2021dec.onnx", "sha256": "2" * 64},
-            "opencv": "fixture", "alignment": "FaceRecognizerSF.alignCrop",
-        }
-        model_id = hashlib.sha256(
-            json.dumps(model, sort_keys=True, separators=(",", ":")).encode()
-        ).hexdigest()
-        with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as directory:
-            root = pathlib.Path(directory).resolve()
-            (root / ".likeness-library.json").write_text("{}", encoding="utf-8")
-            measurements = {}
-            for group, person, vector, first in (
-                ("Sisters", "Owner", [1., 0.], 100),
-                ("Angels", "Rival", [0., 1.], 200),
-            ):
-                gallery = root / group / person / "gallery"
-                gallery.mkdir(parents=True)
-                for number in (first, first + 1):
-                    payload = f"photo-{number}".encode()
-                    (gallery / f"owner_image_{number}.jpg").write_bytes(payload)
-                    measurements[hashlib.sha1(payload).hexdigest()] = {
-                        "v": vector, "faces": 1, "px": 1000, "f2": 0.,
-                        "alignmentEvidence": {
-                            "state": "persisted", "sourceSha256": hashlib.sha256(payload).hexdigest(),
-                            "model": model, "modelId": model_id,
-                        },
-                    }
-            cache_path = root / "cache.json"
-            cache_path.write_text(json.dumps({
-                "centeringDomain": "general", "centeringMean": [0., 0.], "emb": measurements,
-            }), encoding="utf-8")
-            with mock.patch.object(self.admission.metadata, "load_catalog", return_value={"people": {}, "photos": {}}):
-                result = self.admission.frozen_red_gallery_inventory(
-                    likeness, root, {}, self.policy, cache_path, nonvoting_paths={},
-                )
-                self.assertEqual(set(result["cores"]), {"Sisters/Owner", "Angels/Rival"})
-                self.assertEqual(len(result["nativeBindings"]), 4)
-                self.assertEqual(len(result["referencePaths"]), 4)
-                self.assertFalse(result["centeringPopulationVerified"])
-                changed_path = root / "Sisters" / "Owner" / "gallery" / "owner_image_100.jpg"
-                real_vectors = self.admission._red_cache_vectors
-
-                def change_native(*args):
-                    proof = real_vectors(*args)
-                    changed_path.write_bytes(b"edited")
-                    return proof
-
-                with mock.patch.object(self.admission, "_red_cache_vectors", side_effect=change_native):
-                    with self.assertRaisesRegex(ValueError, "native changed during collection"):
-                        self.admission.frozen_red_gallery_inventory(
-                            likeness, root, {}, self.policy, cache_path, nonvoting_paths={},
-                        )
-                changed_path.write_bytes(b"photo-100")
-                with self.assertRaisesRegex(ValueError, "omits identity roots"):
-                    self.admission.frozen_red_gallery_inventory(
-                        likeness, root, {"paths": {"photoRoots": ["Sisters"]}}, self.policy, cache_path,
-                        nonvoting_paths={},
-                    )
-                invalid = copy.deepcopy(measurements)
-                first = next(iter(invalid))
-                invalid[first] = {"faces": -1, "t": .5}
-                cache_path.write_text(json.dumps({
-                    "centeringDomain": "general", "centeringMean": [0., 0.], "emb": invalid,
-                }), encoding="utf-8")
-                with self.assertRaisesRegex(ValueError, "missing a current Gallery measurement"):
-                    self.admission.frozen_red_gallery_inventory(
-                        likeness, root, {}, self.policy, cache_path, nonvoting_paths={},
-                    )
-                invalid = copy.deepcopy(measurements)
-                invalid[first]["alignmentEvidence"]["sourceSha256"] = "0" * 64
-                cache_path.write_text(json.dumps({
-                    "centeringDomain": "general", "centeringMean": [0., 0.], "emb": invalid,
-                }), encoding="utf-8")
-                with self.assertRaisesRegex(ValueError, "not bound to native bytes"):
-                    self.admission.frozen_red_gallery_inventory(
-                        likeness, root, {}, self.policy, cache_path, nonvoting_paths={},
-                    )
-                cache_path.write_text(json.dumps({
-                    "centeringDomain": "general", "centeringMean": [0., 0.], "emb": measurements,
-                }), encoding="utf-8")
-                extra = root / "Angels" / "Rival" / "gallery" / "owner_image_202.jpg"
-                extra.write_bytes(b"unmeasured")
-                with self.assertRaisesRegex(ValueError, "missing a current Gallery measurement"):
-                    self.admission.frozen_red_gallery_inventory(
-                        likeness, root, {}, self.policy, cache_path, nonvoting_paths={},
-                    )
-                cache_before = cache_path.read_bytes()
-
-                class FakeEmbedder:
-                    def __init__(self):
-                        self.model_id = model_id
-
-                    def load(self):
-                        if not likeness.domains.READ_ONLY.get():
-                            raise AssertionError("inference must remain read-only")
-
-                    def __call__(self, path):
-                        return {
-                            "v": [0., 1.], "faces": 1, "px": 1000, "f2": 0.,
-                            "alignmentEvidence": {
-                                "state": "read-only-not-persisted",
-                                "sourceSha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-                                "modelId": self.model_id,
-                            },
-                        }
-
-                    def _model_identity(self, _cv2):
-                        return model, self.model_id
-
-                with mock.patch.object(likeness, "Embedder", FakeEmbedder):
-                    inferred = self.admission.frozen_red_gallery_inventory(
-                        likeness, root, {}, self.policy, cache_path, nonvoting_paths={}, measure_missing=True,
-                    )
-                self.assertEqual(len(inferred["nativeBindings"]), 5)
-                self.assertEqual(len(inferred["supplementalMeasurements"]), 1)
-                self.assertTrue(inferred["currentModelBytesVerified"])
-                self.assertFalse(inferred["supplementalMeasurementsPersisted"])
-                self.assertEqual(cache_path.read_bytes(), cache_before)
-                self.assertEqual(extra.read_bytes(), b"unmeasured")
-                wrong_model = mock.Mock(model_id="wrong-model")
-                with mock.patch.object(likeness, "Embedder", return_value=wrong_model):
-                    with self.assertRaisesRegex(ValueError, "models differ"):
-                        self.admission.frozen_red_gallery_inventory(
-                            likeness, root, {}, self.policy, cache_path, nonvoting_paths={}, measure_missing=True,
-                        )
-                wrong_model.assert_not_called()
-                extra.write_bytes(b"photo-100")
-                with self.assertRaisesRegex(ValueError, "ambiguous voting authority"):
-                    self.admission.frozen_red_gallery_inventory(
-                        likeness, root, {}, self.policy, cache_path, nonvoting_paths={},
-                    )
-                nonvoting = {extra.relative_to(root).as_posix(): hashlib.sha256(b"photo-100").hexdigest()}
-                inventory = self.admission.frozen_red_gallery_inventory(
-                    likeness, root, {}, self.policy, cache_path, nonvoting_paths=nonvoting,
-                )
-                self.assertEqual(inventory["nonvotingBindings"], nonvoting)
-                self.assertNotIn("photo:image_202", inventory["referencePaths"])
-                missing = {"Sisters/Owner/gallery/missing_image_999.jpg": "0" * 64}
-                with self.assertRaisesRegex(ValueError, "missing or out-of-scope paths"):
-                    self.admission.frozen_red_gallery_inventory(
-                        likeness, root, {}, self.policy, cache_path, nonvoting_paths={**nonvoting, **missing},
-                    )
-                extra.write_bytes(b"changed")
-                with self.assertRaisesRegex(ValueError, "non-voting Gallery native changed"):
-                    self.admission.frozen_red_gallery_inventory(
-                        likeness, root, {}, self.policy, cache_path, nonvoting_paths=nonvoting,
-                    )
-                extra.write_bytes(b"photo-200")
-                collapsed = self.admission.frozen_red_gallery_inventory(
-                    likeness, root, {}, self.policy, cache_path, nonvoting_paths={},
-                    collapse_identical_same_owner=True,
-                )
-                relative = extra.relative_to(root).as_posix()
-                self.assertEqual(collapsed["derivedNonvotingBindings"][relative], {
-                    "sha256": hashlib.sha256(b"photo-200").hexdigest(),
-                    "keeper": "Angels/Rival/gallery/owner_image_200.jpg",
-                })
-                self.assertNotIn("photo:image_202", collapsed["referencePaths"])
-                self.assertEqual(extra.read_bytes(), b"photo-200")
-                config = {"photos": {"Rival": "owner_image_202_944x1104.png"}}
-                with self.assertRaisesRegex(ValueError, "ambiguous voting authority"):
-                    self.admission.frozen_red_gallery_inventory(
-                        likeness, root, config, self.policy, cache_path, nonvoting_paths={},
-                        collapse_identical_same_owner=True,
-                    )
-                config = {"photos": {"Rival": "unidentified.png"}}
-                with self.assertRaisesRegex(ValueError, "ambiguous voting authority"):
-                    self.admission.frozen_red_gallery_inventory(
-                        likeness, root, config, self.policy, cache_path, nonvoting_paths={},
-                        collapse_identical_same_owner=True,
-                    )
-                record = {"contentSha256": hashlib.sha256(b"photo-200").hexdigest(), "protected": True}
-                with mock.patch.object(
-                    self.admission.metadata, "load_catalog",
-                    return_value={"people": {}, "photos": {"photo:image_200": record}},
-                ):
-                    with self.assertRaisesRegex(ValueError, "ambiguous voting authority"):
-                        self.admission.frozen_red_gallery_inventory(
-                            likeness, root, {}, self.policy, cache_path, nonvoting_paths={},
-                            collapse_identical_same_owner=True,
-                        )
-                anchor_catalog = {
-                    "people": {"owner": {"identityAnchors": ["photo:image_200"]}}, "photos": {},
-                }
-                with mock.patch.object(self.admission.metadata, "load_catalog", return_value=anchor_catalog):
-                    with self.assertRaisesRegex(ValueError, "ambiguous voting authority"):
-                        self.admission.frozen_red_gallery_inventory(
-                            likeness, root, {}, self.policy, cache_path, nonvoting_paths={},
-                            collapse_identical_same_owner=True,
-                        )
-                extra.write_bytes(b"photo-100")
-                with self.assertRaisesRegex(ValueError, "ambiguous voting authority"):
-                    self.admission.frozen_red_gallery_inventory(
-                        likeness, root, {}, self.policy, cache_path, nonvoting_paths={},
-                        collapse_identical_same_owner=True,
-                    )
-
     def test_detached_cast_outlier_does_not_route_back_to_former_owner(self):
         red = self.photo(
             self.axes[0], folder="Sisters/Drakness", bucket="Gallery",
@@ -2523,1303 +2308,6 @@ class NormalAdmissionTests(unittest.TestCase):
             self.admission.cast_route(red, self.cores, self.policy, context)[1]["destination"],
             "Angels/Other",
         )
-
-    def test_current_release_candidates_selects_exact_bands_and_review_cores(self):
-        def row(number, score, *, bucket="Gallery", core=False):
-            name = f"owner_image_{number}.jpg"
-            return {
-                "photoId": f"photo:image_{number}", "folder": "Sisters/Owner", "bucket": bucket,
-                "name": name, "contentSha256": str(number) * 64, "score": score,
-                "generationSource": f"Sisters/Owner/{bucket.lower()}/{name}",
-                "scoreContext": {"coreMember": core, "coreSize": 2},
-            }
-
-        rows = [row(1, .149999, core=True), row(2, .15, core=True),
-                row(3, .299999, bucket="Review"), row(4, .30), row(5, None)]
-        red = self.admission.current_release_candidates(rows, self.policy)
-        self.assertEqual([item["photoId"] for item in red["snapshotCandidates"]], ["photo:image_1"])
-        selected = self.admission.current_release_candidates(rows, self.policy, release_bands=("red", "orange"))
-        self.assertEqual({item["photoId"] for item in selected["snapshotCandidates"]},
-                         {"photo:image_1", "photo:image_2", "photo:image_3"})
-        self.assertEqual(selected["unavailableIds"], ["photo:image_5"])
-        including_unscored = self.admission.current_release_candidates(
-            rows, self.policy, release_bands=("red", "orange"), include_unscored=True,
-        )
-        self.assertEqual({item["photoId"] for item in including_unscored["snapshotCandidates"]},
-                         {"photo:image_1", "photo:image_2", "photo:image_3", "photo:image_5"})
-        self.assertIsNone(next(item for item in including_unscored["snapshotCandidates"]
-                               if item["photoId"] == "photo:image_5")["score"])
-        self.assertEqual(including_unscored["unavailableIds"], ["photo:image_5"])
-        self.assertEqual({member["photoId"] for member in selected["snapshotCandidates"][0]["reviewCore"]},
-                         {"photo:image_1", "photo:image_2"})
-        with self.assertRaisesRegex(ValueError, "ambiguous"):
-            self.admission.current_release_candidates(rows + [copy.deepcopy(rows[0])], self.policy)
-        bad = copy.deepcopy(rows)
-        bad[2]["scoreContext"]["coreSize"] = 3
-        with self.assertRaisesRegex(ValueError, "incomplete or inconsistent"):
-            self.admission.current_release_candidates(bad, self.policy, release_bands=("red", "orange"))
-        bad = copy.deepcopy(rows)
-        bad[0]["generationSource"] = "Sisters/Owner/gallery/another.jpg"
-        with self.assertRaisesRegex(ValueError, "invalid current Review path"):
-            self.admission.current_release_candidates(bad, self.policy)
-
-    def test_unscored_measurements_bind_cache_and_read_only_inference(self):
-        with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as directory:
-            root = pathlib.Path(directory).resolve()
-            cached_path, missing_path = root / "cached.jpg", root / "missing.jpg"
-            cached_path.write_bytes(b"cached")
-            missing_path.write_bytes(b"missing")
-            cached_hash = hashlib.sha256(b"cached").hexdigest()
-            missing_hash = hashlib.sha256(b"missing").hexdigest()
-            data = {
-                "faces": 1, "px": 100, "f2": 0, "v": [1., 0.],
-                "alignmentEvidence": {"state": "persisted"},
-            }
-            cache_path = root / "cache.json"
-            cache_path.write_text(json.dumps({
-                "centeringMean": [0., 0.],
-                "emb": {hashlib.sha1(b"cached").hexdigest(): data},
-            }), encoding="utf-8")
-            cache_hash = hashlib.sha256(cache_path.read_bytes()).hexdigest()
-            candidates = [
-                {"photoId": "cached", "nativeSha256": cached_hash, "currentPath": "cached.jpg", "score": None},
-                {"photoId": "missing", "nativeSha256": missing_hash, "currentPath": "missing.jpg", "score": None},
-            ]
-
-            class Embedder:
-                model_id = "saved-model"
-
-                def load(self):
-                    self.read_only = likeness.domains.READ_ONLY.get()
-
-                def __call__(self, path):
-                    self.assert_path = path
-                    return {
-                        "faces": 1, "px": 100, "f2": 0, "v": [0., 1.],
-                        "alignmentEvidence": {
-                            "state": "read-only-not-persisted",
-                            "sourceSha256": missing_hash, "modelId": self.model_id,
-                        },
-                    }
-
-                def _model_identity(self, _cv2):
-                    return {}, self.model_id
-
-            embedder = Embedder()
-            api = SimpleNamespace(domains=likeness.domains, Embedder=lambda: embedder)
-            proof = (cache_path, cache_hash, {cached_hash: np.array([1., 0.])},
-                     {"saved-model"}, {cached_hash: data})
-            with mock.patch.object(self.admission, "_red_cache_vectors", return_value=proof):
-                result = self.admission.measure_unscored_release_candidates(
-                    api, root, cache_path, candidates, self.settings,
-                )
-                self.assertEqual(result["remeasuredCount"], 1)
-                self.assertFalse(result["measurementsPersisted"])
-                self.assertTrue(embedder.read_only)
-                self.assertEqual(embedder.assert_path, missing_path)
-                np.testing.assert_allclose(result["candidates"][1]["vector"], [0., 1.])
-                self.assertTrue(all(row["qualityEligible"] for row in result["candidates"]))
-                embedder.model_id = "different-model"
-                with self.assertRaisesRegex(ValueError, "models differ"):
-                    self.admission.measure_unscored_release_candidates(
-                        api, root, cache_path, candidates, self.settings,
-                    )
-                missing_path.write_bytes(b"changed")
-                with self.assertRaisesRegex(ValueError, "native changed"):
-                    self.admission.measure_unscored_release_candidates(
-                        api, root, cache_path, candidates, self.settings,
-                    )
-
-    def test_current_release_snapshot_refuses_stale_policy_and_native(self):
-        from tools.art import gallery_maintenance
-
-        with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as directory:
-            root = pathlib.Path(directory).resolve()
-            native = root / "Sisters" / "Owner" / "gallery" / "owner_image_123.jpg"
-            native.parent.mkdir(parents=True)
-            native.write_bytes(b"fixture")
-            unscored = native.parent / "owner_image_124.jpg"
-            unscored.write_bytes(b"unscored fixture")
-            output = root / "report"
-            output.mkdir()
-            cache = root / "cache.json"
-            cache.write_text("{}", encoding="utf-8")
-            (output / ".gallery-maintenance-report-state.json").write_text("{}", encoding="utf-8")
-            record = {
-                "photoId": "photo:image_123", "folder": "Sisters/Owner", "bucket": "Gallery",
-                "name": native.name, "generationSource": native.relative_to(root).as_posix(),
-                "contentSha256": hashlib.sha256(b"fixture").hexdigest(), "score": .2,
-                "scoreContext": {"coreMember": True, "coreSize": 1},
-            }
-            missing = {
-                "photoId": "photo:image_124", "folder": "Sisters/Owner", "bucket": "Gallery",
-                "name": unscored.name, "generationSource": unscored.relative_to(root).as_posix(),
-                "contentSha256": hashlib.sha256(b"unscored fixture").hexdigest(), "score": None,
-                "scoreContext": {"coreMember": False, "coreSize": 1},
-            }
-            review = output / "people_gallery_review.html"
-
-            def write_review(policy):
-                review.write_text(
-                    '<script id="review-data">' + json.dumps([record, missing]) + '</script>'
-                    '<script id="likeness-policy-data">' + json.dumps(policy) + '</script>',
-                    encoding="utf-8",
-                )
-
-            write_review(self.policy)
-            with mock.patch.object(gallery_maintenance, "folders", return_value=[]), \
-                 mock.patch.object(gallery_maintenance, "reports_pending", return_value=False) as pending, \
-                 mock.patch.object(self.admission, "verify_red_review_measurements",
-                                   return_value={"scoreCount": 1}) as verify:
-                snapshot = self.admission.verified_current_release_snapshot(
-                    root, output, cache, {}, self.policy, release_bands=("red", "orange"),
-                )
-                self.assertEqual(len(snapshot["snapshotCandidates"]), 1)
-                self.assertEqual(snapshot["nativeBindings"][record["generationSource"]], record["contentSha256"])
-                snapshot = self.admission.verified_current_release_snapshot(
-                    root, output, cache, {}, self.policy,
-                    release_bands=("red", "orange"), include_unscored=True,
-                )
-                self.assertEqual(len(snapshot["snapshotCandidates"]), 2)
-                self.assertEqual(snapshot["nativeBindings"][missing["generationSource"]], missing["contentSha256"])
-                self.assertEqual(len(verify.call_args.args[2]), 1)
-                pending.return_value = True
-                with self.assertRaisesRegex(ValueError, "source bindings are stale"):
-                    self.admission.verified_current_release_snapshot(root, output, cache, {}, self.policy)
-                pending.return_value = False
-                other_policy = copy.deepcopy(self.policy)
-                other_policy["version"] = "different"
-                write_review(other_policy)
-                with self.assertRaisesRegex(ValueError, "policy differs"):
-                    self.admission.verified_current_release_snapshot(root, output, cache, {}, self.policy)
-                write_review(self.policy)
-                native.write_bytes(b"changed")
-                with self.assertRaisesRegex(ValueError, "native differs"):
-                    self.admission.verified_current_release_snapshot(
-                        root, output, cache, {}, self.policy, release_bands=("red", "orange"),
-                    )
-
-    def test_current_release_census_never_applies(self):
-        from tools.art.likeness_library import sandbox_red_release
-
-        with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as directory:
-            root = pathlib.Path(directory).resolve()
-            snapshot = {
-                "snapshotCandidates": [{"bucket": "gallery", "workflowSelected": True, "score": .1}],
-                "unavailableIds": [], "releaseBands": ["orange", "red"],
-                "reviewMeasurementProof": {"scoreCount": 1}, "reviewSHA256": "1" * 64,
-            }
-            args = ["--root", str(root), "--run-id", "census", "--current-review", str(root),
-                    "--cache", str(root / "cache"), "--release-band", "red", "--release-band", "orange"]
-            with mock.patch.object(sandbox_red_release.likeness.cw, "sandbox_work_root", return_value=root), \
-                 mock.patch.object(sandbox_red_release.normal_admission, "verified_current_release_snapshot",
-                                   return_value=snapshot) as verify, \
-                 contextlib.redirect_stdout(io.StringIO()):
-                self.assertEqual(sandbox_red_release.main(args + ["--dry-run"]), 0)
-                self.assertEqual(verify.call_args.kwargs["release_bands"], ["red", "orange"])
-                with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
-                    sandbox_red_release.main(args + ["--apply"])
-                self.assertEqual(verify.call_count, 1)
-
-    def test_current_lineage_conserves_moves_and_nonvoting_members(self):
-        from tools.art.likeness_library import sandbox_red_release
-
-        with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as directory:
-            root = pathlib.Path(directory).resolve()
-            reports = root / "_reports"
-            journal = reports / "runs" / "prior" / "publication-journal.json"
-            journal.parent.mkdir(parents=True)
-            receipt = root / "receipt.json"
-            receipt.write_text(json.dumps({"plan": {"sourceRows": [{
-                "source": "Sisters/Owner/gallery/owner_image_124.jpg",
-                "sourceStatus": "same-content-nonvoting", "sourceHash": hashlib.sha256(b"same").hexdigest(),
-            }]}}), encoding="utf-8")
-            native = root / "Sisters" / "Owner" / "gallery" / "owner_image_124.jpg"
-            native.parent.mkdir(parents=True)
-            native.write_bytes(b"same")
-            audit = root / "snapshot.html"
-            prior_source = "Sisters/Owner/gallery/owner_image_123.jpg"
-            destination = "Various/review/owner_image_123.jpg"
-            digest = "1" * 64
-            manifest = {
-                "receipt": str(receipt), "inputs": {str(receipt): hashlib.sha256(receipt.read_bytes()).hexdigest()},
-                "redCandidates": [{"photoId": "photo:image_123", "currentPath": prior_source, "nativeSha256": digest}],
-            }
-            manifest_path = audit.with_suffix(".report.json")
-            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
-            manifest_hash = hashlib.sha256(manifest_path.read_bytes()).hexdigest()
-            journal.write_text(json.dumps({"runId": "prior", "bindings": {
-                "snapshotReportManifestSHA256": manifest_hash}}), encoding="utf-8")
-            prior = {"runId": "prior", "snapshotReportManifestSHA256": manifest_hash, "moves": [{
-                "photoId": "photo:image_123", "source": prior_source, "destination": destination, "sha256": digest,
-            }]}
-            original = {
-                "status": "applied", "workingRoot": str(root), "snapshotDiagnostics": [],
-                "snapshotIdUnavailable": 0, "inputs": manifest["inputs"], "auditRecords": [
-                    {"row": {"photoId": "photo:image_123", "source": prior_source,
-                             "destination": prior_source, "preparedSHA256": digest}},
-                    {"row": {"photoId": "photo:image_124", "source": native.relative_to(root).as_posix(),
-                             "destination": native.relative_to(root).as_posix(), "newPerson": "Sisters/Owner",
-                             "newBucket": "gallery", "preparedSHA256": hashlib.sha256(b"same").hexdigest()}},
-                ],
-            }
-            review_dir = root / "review"
-            review_dir.mkdir()
-            review = review_dir / "people_gallery_review.html"
-            records = [
-                {"photoId": "photo:image_123", "generationSource": destination, "contentSha256": digest},
-                {"photoId": "photo:image_124", "generationSource": native.relative_to(root).as_posix(),
-                 "contentSha256": hashlib.sha256(b"same").hexdigest()},
-            ]
-            review.write_text('<script id="review-data">' + json.dumps(records) + '</script>', encoding="utf-8")
-            snapshot = {"reviewSHA256": hashlib.sha256(review.read_bytes()).hexdigest()}
-            with mock.patch.object(sandbox_red_release.likeness.cw, "storage_root", return_value=reports), \
-                 mock.patch.object(sandbox_red_release, "check_publication", return_value=prior), \
-                 mock.patch.object(sandbox_red_release.normal_recap, "collect", return_value=original):
-                result = sandbox_red_release.verified_current_lineage(
-                    root, receipt, audit, "prior", review_dir, snapshot,
-                )
-                self.assertEqual(result["conservedCount"], 2)
-                self.assertEqual(result["nonvotingBindings"], {
-                    native.relative_to(root).as_posix(): hashlib.sha256(b"same").hexdigest(),
-                })
-                moved = {
-                    "photoId": "photo:image_124", "source": native.relative_to(root).as_posix(),
-                    "destination": "Various/review/owner_image_124.jpg",
-                    "sha256": hashlib.sha256(b"same").hexdigest(),
-                }
-                continuation = {"snapshotReportManifestSHA256": manifest_hash, "moves": [moved]}
-                records[1]["generationSource"] = moved["destination"]
-                review.write_text('<script id="review-data">' + json.dumps(records) + '</script>', encoding="utf-8")
-                snapshot["reviewSHA256"] = hashlib.sha256(review.read_bytes()).hexdigest()
-                with mock.patch.object(sandbox_red_release, "verified_release_chain",
-                                       return_value=([prior, continuation], ["first", "second"])):
-                    result = sandbox_red_release.verified_current_lineage(
-                        root, receipt, audit, "prior", review_dir, snapshot, ("later",),
-                    )
-                    self.assertEqual(result["nonvotingBindings"], {})
-                    moved["destination"] = "Sisters/Other/gallery/owner_image_124.jpg"
-                    records[1]["generationSource"] = moved["destination"]
-                    review.write_text('<script id="review-data">' + json.dumps(records) + '</script>',
-                                      encoding="utf-8")
-                    snapshot["reviewSHA256"] = hashlib.sha256(review.read_bytes()).hexdigest()
-                    with self.assertRaisesRegex(ValueError, "not in an unassigned hold"):
-                        sandbox_red_release.verified_current_lineage(
-                            root, receipt, audit, "prior", review_dir, snapshot, ("later",),
-                        )
-                records[1]["generationSource"] = native.relative_to(root).as_posix()
-                records[0]["generationSource"] = prior_source
-                review.write_text('<script id="review-data">' + json.dumps(records) + '</script>', encoding="utf-8")
-                snapshot["reviewSHA256"] = hashlib.sha256(review.read_bytes()).hexdigest()
-                with self.assertRaisesRegex(ValueError, "does not conserve"):
-                    sandbox_red_release.verified_current_lineage(root, receipt, audit, "prior", review_dir, snapshot)
-                manifest_path.write_text("{}", encoding="utf-8")
-                with self.assertRaisesRegex(ValueError, "not bound"):
-                    sandbox_red_release.verified_current_lineage(root, receipt, audit, "prior", review_dir, snapshot)
-
-    def test_release_chain_verifies_historical_sources_and_refuses_tampering(self):
-        from tools.art.likeness_library import sandbox_red_release
-
-        with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as directory:
-            root = pathlib.Path(directory).resolve()
-            reports = root / "_reports"
-            digest = hashlib.sha256(b"photo").hexdigest()
-            current = root / "b.jpg"
-            current.write_bytes(b"photo")
-            for index, run_id in enumerate(("first", "second")):
-                backup = root / "_backup" / run_id
-                backup.mkdir(parents=True)
-                entries = []
-                if index:
-                    saved = backup / "saved.jpg"
-                    saved.write_bytes(b"photo")
-                    entries.append({"source": str(root / "a.jpg"), "backup": "saved.jpg", "sha256": digest})
-                manifest = backup / "manifest.json"
-                manifest.write_text(json.dumps({"entries": entries}), encoding="utf-8")
-                report = reports / "library" / run_id / "report.json"
-                report.parent.mkdir(parents=True)
-                publication = {
-                    "kind": "sandbox-red-release-experiment", "root": str(root), "runId": run_id,
-                    "moves": [] if not index else [{"source": "a.jpg", "destination": "b.jpg", "sha256": digest}],
-                    "unaffectedNativeSHA256": {},
-                }
-                if index:
-                    publication["planSHA256"] = "bound-plan"
-                report.write_text(json.dumps(publication), encoding="utf-8")
-                journal = reports / "runs" / run_id / "publication-journal.json"
-                journal.parent.mkdir(parents=True)
-                journal.write_text(json.dumps({
-                    "kind": "normal-publication", "status": "applied", "root": str(root), "runId": run_id,
-                    "backup": str(backup), "backupManifestSHA256": hashlib.sha256(manifest.read_bytes()).hexdigest(),
-                    "bindings": {"planSHA256": "bound-plan"} if index else {},
-                    "after": {report.relative_to(root).as_posix(): hashlib.sha256(report.read_bytes()).hexdigest(),
-                              "b.jpg" if index else "a.jpg": digest},
-                    "removed": ["a.jpg"] if index else [],
-                }), encoding="utf-8")
-            results, hashes = sandbox_red_release.verified_release_chain(root, "_reports", "first", ["second"])
-            self.assertEqual(len(results), 2)
-            self.assertEqual(len(hashes), 2)
-            saved.write_bytes(b"changed")
-            with self.assertRaisesRegex(ValueError, "snapshot changed"):
-                sandbox_red_release.verified_release_chain(root, "_reports", "first", ["second"])
-            saved.write_bytes(b"photo")
-            current.write_bytes(b"changed")
-            with self.assertRaisesRegex(ValueError, "published content changed"):
-                sandbox_red_release.verified_release_chain(root, "_reports", "first", ["second"])
-            with self.assertRaisesRegex(ValueError, "repeats"):
-                sandbox_red_release.verified_release_chain(root, "_reports", "first", ["first"])
-
-    def test_current_release_apply_requires_matching_preview(self):
-        from tools.art.likeness_library import sandbox_red_release
-
-        with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as directory:
-            root = pathlib.Path(directory).resolve()
-            snapshot = {
-                "snapshotCandidates": [{"bucket": "gallery", "workflowSelected": False, "score": .2}],
-                "unavailableIds": [], "releaseBands": ["orange", "red"],
-                "reviewMeasurementProof": {"scoreCount": 1}, "reviewSHA256": "1" * 64,
-            }
-            plan = {"moves": [{"photoId": "photo:image_123", "source": "a", "destination": "b", "reason": "hold"}],
-                    "routing": {"emptySourceCores": [], "assignments": [],
-                                "held": [{"photoId": "photo:image_123"}]}, "workflowSelected": []}
-            args = ["--root", str(root), "--run-id", "release", "--current-review", str(root),
-                    "--cache", str(root / "cache"), "--receipt", str(root / "receipt"),
-                    "--report", str(root / "report"), "--prior-run", "previous",
-                    "--release-band", "red", "--release-band", "orange"]
-            with mock.patch.object(sandbox_red_release.likeness.cw, "sandbox_work_root", return_value=root), \
-                 mock.patch.object(sandbox_red_release.normal_admission, "verified_current_release_snapshot",
-                                   return_value=snapshot), \
-                 mock.patch.object(sandbox_red_release, "verified_current_lineage", return_value={"conservedCount": 1}), \
-                 mock.patch.object(sandbox_red_release, "checked_current_routing", return_value=plan), \
-                 mock.patch.object(sandbox_red_release, "current_plan_binding", return_value=({}, "a" * 64)), \
-                 mock.patch.object(sandbox_red_release, "publish_current_release") as publish, \
-                 contextlib.redirect_stdout(io.StringIO()):
-                self.assertEqual(sandbox_red_release.main(args + ["--dry-run"]), 0)
-                with self.assertRaisesRegex(ValueError, "differs from the authorized preview"):
-                    sandbox_red_release.main(args + ["--apply", "--expected-plan-sha256", "b" * 64])
-                self.assertFalse(publish.called)
-                self.assertEqual(sandbox_red_release.main(
-                    args + ["--apply", "--expected-plan-sha256", "a" * 64],
-                ), 0)
-                self.assertEqual(publish.call_count, 1)
-
-    def test_current_release_publishes_and_recovers_orange_cohort(self):
-        self._check_release_publishes_and_recovers(score=.2)
-
-    def test_current_release_publishes_and_recovers_unscored_hold(self):
-        self._check_release_publishes_and_recovers(score=None)
-
-    def _check_release_publishes_and_recovers(self, *, score):
-        from tools.art.likeness_library import metadata, normal_transaction, sandbox_red_release
-
-        with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as directory:
-            root = pathlib.Path(directory).resolve()
-            source = root / "Sisters" / "Owner" / "gallery" / "owner_image_123.jpg"
-            source.parent.mkdir(parents=True)
-            source.write_bytes(b"orange")
-            other = root / "Sisters" / "Owner" / "gallery" / "owner_image_124.jpg"
-            other.write_bytes(b"unaffected")
-            cache = root / "cache.json"
-            cache.write_bytes(b"cache")
-            catalog = root / ".likeness-library.json"
-            metadata.save_catalog({"schemaVersion": 1, "actions": [], "people": {}, "photos": {}}, catalog)
-            before_catalog = catalog.read_bytes()
-            digest = metadata.content_sha256(source)
-            move = {"photoId": "photo:image_123", "source": source.relative_to(root).as_posix(),
-                    "destination": "Various/review/owner_image_123.jpg", "sha256": digest, "reason": "hold"}
-            snapshot = {
-                "releaseBands": ["orange", "red"],
-                "snapshotCandidates": [{"photoId": move["photoId"], "score": score,
-                                        "scoreContext": {}, "comparison": None}],
-                "allNativeBindings": {move["source"]: digest, other.relative_to(root).as_posix():
-                                      metadata.content_sha256(other)},
-                "nativeBindings": {move["source"]: digest},
-            }
-            lineage = {"receiptSHA256": "1", "priorJournalSHA256": "2", "continuationJournalSHA256": [],
-                       "priorManifestSHA256": "3",
-                       "currentReviewSHA256": "4", "nonvotingBindings": {}}
-            plan = {
-                "moves": [move], "cacheSHA256": metadata.content_sha256(cache), "catalog": {},
-                "inventory": {"nativeBindings": {move["source"]: digest},
-                              "catalogSHA256": metadata.content_sha256(catalog)},
-                "routing": {"emptySourceCores": ["Sisters/Owner"], "assignments": [],
-                            "held": [{"photoId": move["photoId"], **(
-                                {"unscoredAssessment": {"bestRival": "Angels/Other",
-                                                         "bestRivalScore": .7,
-                                                         "qualityEligible": False,
-                                                         "basis": "independent rival core"}}
-                                if score is None else {}
-                            )}]},
-                "measurements": {digest: {}}, "workflowSelected": [move["photoId"]],
-            }
-            args = SimpleNamespace(
-                run_id="orange-fixture", cache=str(cache), current_review="review", receipt="receipt",
-                report="report", prior_run="prior",
-            )
-
-            def stage(_root, stage_root, moves, *_args, **_kwargs):
-                stage_root.mkdir(parents=True)
-                target = stage_root / pathlib.PurePosixPath(moves[0]["destination"])
-                target.parent.mkdir(parents=True)
-                target.write_bytes(source.read_bytes())
-                (stage_root / ".likeness-library.json").write_bytes(before_catalog)
-                return ([{"native": moves[0]["destination"], "sha256": digest}], {}, {})
-
-            with mock.patch.object(sandbox_red_release.likeness.cw, "storage_root", return_value=root / "_reports"), \
-                 mock.patch.object(sandbox_red_release.normal_admission, "_red_cache_vectors",
-                                   return_value=(cache, plan["cacheSHA256"], {}, set(), {digest: {}})), \
-                 mock.patch.object(sandbox_red_release.normal_products, "stage", side_effect=stage), \
-                 mock.patch.object(sandbox_red_release.normal_admission, "verified_current_release_snapshot",
-                                   return_value=snapshot), \
-                 mock.patch.object(sandbox_red_release, "verified_current_lineage", return_value=lineage), \
-                 mock.patch.object(sandbox_red_release, "current_plan_binding", return_value=({"bound": True}, "hash")), \
-                 contextlib.redirect_stdout(io.StringIO()):
-                sandbox_red_release.publish_current_release(
-                    root, {}, self.policy, args, snapshot, lineage, plan, {"bound": True}, "hash",
-                )
-                target = root / pathlib.PurePosixPath(move["destination"])
-                self.assertEqual(target.read_bytes(), b"orange")
-                self.assertFalse(source.exists())
-                report = json.loads((root / "_reports" / "library" / "orange-fixture" / "report.json").read_bytes())
-                self.assertEqual(report["moves"][0]["band"], "unscored" if score is None else "orange")
-                if score is None:
-                    self.assertIsNone(report["moves"][0]["score"])
-                    self.assertEqual(report["moves"][0]["unscoredAssessment"]["bestRivalScore"], .7)
-                self.assertTrue(report["moves"][0]["workflowSelected"])
-                self.assertFalse(report["workflowChangesApplied"])
-                journal = root / "_reports" / "runs" / "orange-fixture" / "publication-journal.json"
-                normal_transaction.recover(root, journal, apply=True)
-                self.assertEqual(source.read_bytes(), b"orange")
-                self.assertFalse(target.exists())
-                self.assertEqual(catalog.read_bytes(), before_catalog)
-
-    def test_red_hold_retires_anchor_and_group_without_changing_protection_or_other_photos(self):
-        person_id, group_id = "person_" + "a" * 32, "group_" + "b" * 32
-        red_id, other_id = "photo:image_123", "photo:image_124"
-        red_hash, other_hash = "1" * 64, "2" * 64
-        membership = {
-            "personId": person_id, "groupId": group_id, "status": "supported", "coreUse": True,
-            "reason": "supported", "referenceVersion": "3" * 64,
-        }
-        catalog = {
-            "schemaVersion": 1, "actions": [],
-            "people": {person_id: {
-                "id": person_id, "displayName": "Owner", "folder": "Sisters/Owner",
-                "folderHistory": [], "identityAnchors": [red_id, other_id],
-            }},
-            "photos": {
-                red_id: {"contentSha256": red_hash, "protected": True, "membership": copy.deepcopy(membership)},
-                other_id: {"contentSha256": other_hash, "protected": False, "membership": copy.deepcopy(membership)},
-            },
-            "photoGroups": {group_id: {
-                "id": group_id, "personId": person_id, "name": "core", "status": "supported",
-                "memberPhotoIds": [red_id, other_id], "referencePhotoIds": [red_id, other_id],
-                "sourcePersonIds": [], "history": [], "reason": "supported",
-            }},
-        }
-        source = "Sisters/Owner/gallery/owner_image_123.jpg"
-        move = {
-            "photoId": red_id, "source": source, "destination": "Various/review/owner_image_123.jpg",
-            "sha256": red_hash,
-        }
-        snapshot = [{
-            "photoId": red_id, "owner": "Sisters/Owner", "bucket": "gallery",
-            "currentPath": source, "nativeSha256": red_hash, "score": .1,
-        }]
-        original = copy.deepcopy(catalog)
-        result = self.admission.red_release_hold_catalog(catalog, [move], snapshot, self.policy)
-        updated = result["catalog"]
-        self.assertEqual(catalog, original)
-        self.assertTrue(updated["photos"][red_id]["protected"])
-        self.assertNotIn("membership", updated["photos"][red_id])
-        self.assertEqual(updated["photos"][other_id], catalog["photos"][other_id])
-        self.assertEqual(updated["people"][person_id]["identityAnchors"], [other_id])
-        self.assertEqual(updated["photoGroups"][group_id]["memberPhotoIds"], [other_id])
-        self.assertEqual(updated["photoGroups"][group_id]["referencePhotoIds"], [other_id])
-        self.assertEqual(result["retiredAnchors"], [{"photoId": red_id, "personId": person_id}])
-        self.assertEqual(result["retiredGroups"], [{"photoId": red_id, "groupId": group_id}])
-        binding = {"photoId": red_id, "currentPath": source, "sha256": red_hash}
-        self.assertEqual(self.admission.retire_released_catalog(catalog, [binding]), result)
-        for change in (
-            {"currentPath": "Various/review/owner_image_123.jpg"},
-            {"sha256": other_hash},
-        ):
-            with self.subTest(change=change), self.assertRaises(ValueError):
-                self.admission.retire_released_catalog(catalog, [{**binding, **change}])
-        with self.assertRaisesRegex(ValueError, "invalid released source"):
-            self.admission.retire_released_catalog(catalog, [binding, binding])
-        descriptive = {**binding, "currentPath": "Sisters/Owner/gallery/owner_pose_7.jpg"}
-        with self.assertRaisesRegex(ValueError, "invalid released source"):
-            self.admission.retire_released_catalog(catalog, [descriptive])
-        with self.assertRaisesRegex(ValueError, "invalid released source"):
-            self.admission.retire_released_catalog(catalog, [descriptive], {red_id: "owner_pose_7.jpg"})
-        self.assertEqual(
-            self.admission.retire_released_catalog(catalog, [descriptive], {red_id: "owner_image_123.jpg"}),
-            result,
-        )
-        altered = copy.deepcopy(snapshot)
-        altered[0]["score"] = .15
-        with self.assertRaisesRegex(ValueError, "differs from checked red evidence"):
-            self.admission.red_release_hold_catalog(catalog, [move], altered, self.policy)
-        orange = self.admission.red_release_hold_catalog(
-            catalog, [move], altered, self.policy, release_bands=("red", "orange"),
-        )
-        self.assertNotIn("membership", orange["catalog"]["photos"][red_id])
-        for score in (.30, None):
-            outside = copy.deepcopy(snapshot)
-            outside[0]["score"] = score
-            with self.assertRaises(ValueError):
-                self.admission.red_release_hold_catalog(
-                    catalog, [move], outside, self.policy, release_bands=("red", "orange"),
-                )
-        outside[0]["score"] = None
-        unscored = self.admission.red_release_hold_catalog(
-            catalog, [move], outside, self.policy, include_unscored=True,
-        )
-        self.assertNotIn("membership", unscored["catalog"]["photos"][red_id])
-        with self.assertRaises(ValueError):
-            self.admission.red_release_hold_catalog(
-                catalog, [move], snapshot, self.policy, release_bands=("red", "yellow"),
-            )
-        changed = {**move, "destination": "Various/gallery/owner_image_123.jpg"}
-        with self.assertRaisesRegex(ValueError, "differs from checked red evidence"):
-            self.admission.red_release_hold_catalog(catalog, [changed], snapshot, self.policy)
-        stale = copy.deepcopy(catalog)
-        stale["photos"][red_id]["contentSha256"] = "4" * 64
-        with self.assertRaisesRegex(ValueError, "catalogue content is stale"):
-            self.admission.red_release_hold_catalog(stale, [move], snapshot, self.policy)
-
-        destination_id = "person_" + "c" * 32
-        catalog["people"][destination_id] = {
-            "id": destination_id, "displayName": "Target", "folder": "Angels/Target",
-            "folderHistory": [], "identityAnchors": [],
-        }
-        routed = {**move, "destination": "Angels/Target/gallery/owner_image_123.jpg", "reason": "qualified"}
-        decision = {
-            "photoId": red_id, "sourceFolder": "Sisters/Owner", "sourceBucket": "Gallery",
-            "destination": "Angels/Target", "reason": "qualified", "referenceEligible": True,
-        }
-        plan = {"assignments": [decision], "held": [], "referenceVersion": "5" * 64, "planningOnly": True,
-                "candidateCount": 1, "retiredReferenceIds": [red_id], "retiredReferenceSHA256": [red_hash]}
-        with self.assertRaisesRegex(ValueError, "complete retired snapshot candidate set"):
-            self.admission.red_release_routed_catalog(
-                catalog, [routed], snapshot, self.policy, {**plan, "retiredReferenceSHA256": []},
-            )
-        result = self.admission.red_release_routed_catalog(catalog, [routed], snapshot, self.policy, plan)
-        updated = result["catalog"]
-        self.assertTrue(updated["photos"][red_id]["protected"])
-        self.assertEqual(updated["photos"][red_id]["membership"]["personId"], destination_id)
-        self.assertEqual(updated["photos"][red_id]["membership"]["sourcePersonIds"], [person_id])
-        self.assertTrue(updated["photos"][red_id]["membership"]["coreUse"])
-        self.assertEqual(updated["people"][person_id]["identityAnchors"], [other_id])
-        self.assertEqual(updated["photos"][other_id], catalog["photos"][other_id])
-        orange_plan = {**plan, "releaseBands": ["orange", "red"]}
-        orange_snapshot = copy.deepcopy(snapshot)
-        orange_snapshot[0]["score"] = .29
-        with self.assertRaises(ValueError):
-            self.admission.red_release_routed_catalog(catalog, [routed], orange_snapshot, self.policy, plan)
-        orange_result = self.admission.red_release_routed_catalog(
-            catalog, [routed], orange_snapshot, self.policy, orange_plan,
-        )
-        self.assertEqual(orange_result["catalog"]["photos"][red_id]["membership"]["personId"], destination_id)
-        admission = {"mode": "optimistic-gallery", "winner": "Angels/Target", "score": .8,
-                     "margin": .2, "alternatives": [], "closePairs": []}
-        optimistic = {**plan, "assignments": [{**decision, "castAdmission": admission}]}
-        with self.assertRaisesRegex(ValueError, "protected optimistic Gallery"):
-            self.admission.red_release_routed_catalog(catalog, [routed], snapshot, self.policy, optimistic)
-        unprotected = copy.deepcopy(catalog)
-        unprotected["photos"][red_id]["protected"] = False
-        optimistic_catalog = self.admission.red_release_routed_catalog(
-            unprotected, [routed], snapshot, self.policy, optimistic,
-        )["catalog"]
-        optimistic_membership = optimistic_catalog["photos"][red_id]["membership"]
-        self.assertEqual(optimistic_membership["status"], "tentative")
-        self.assertFalse(optimistic_membership["coreUse"])
-        self.assertEqual(optimistic_membership["assignmentEvidence"]["castAdmission"], admission)
-        rejected = copy.deepcopy(catalog)
-        rejected["photos"][red_id]["rejectedPersonIds"] = [destination_id]
-        with self.assertRaisesRegex(ValueError, "explicitly rejected"):
-            self.admission.red_release_routed_catalog(rejected, [routed], snapshot, self.policy, plan)
-        with self.assertRaisesRegex(ValueError, "differs from red routing decision"):
-            self.admission.red_release_routed_catalog(
-                catalog, [{**routed, "destination": "Angels/Target/review/owner_image_123.jpg"}],
-                snapshot, self.policy, plan,
-            )
-        review_decision = {**decision, "destination": None, "reviewDestination": "Angels/Target/review"}
-        review_plan = {**plan, "assignments": [], "held": [review_decision]}
-        review_move = {**routed, "destination": "Angels/Target/review/owner_image_123.jpg"}
-        review = self.admission.red_release_routed_catalog(catalog, [review_move], snapshot, self.policy, review_plan)
-        self.assertEqual(review["catalog"]["photos"][red_id]["membership"]["status"], "tentative")
-        self.assertFalse(review["catalog"]["photos"][red_id]["membership"]["coreUse"])
-        self.assertTrue(review["catalog"]["photos"][red_id]["protected"])
-
-    def test_incomplete_rival_cores_force_unassigned_holds(self):
-        from tools.art.likeness_library import sandbox_red_release
-
-        routing = {
-            "assignments": [{"photoId": "a", "destination": "Angels/Target", "reason": "match",
-                             "unscoredAssessment": {"basis": "independent rival"}}],
-            "held": [{"photoId": "b", "reviewDestination": "Potentials/Target/review", "reason": "review"}],
-        }
-        sandbox_red_release.hold_for_incomplete_rivals(
-            routing, ["Potentials/Unknown: no eligible identity core; skipped"],
-        )
-        self.assertEqual(routing["assignments"], [])
-        self.assertEqual([row["reviewDestination"] for row in routing["held"]],
-                         ["Various/review", "Various/review"])
-        self.assertIn("available rivals only", routing["held"][0]["unscoredAssessment"]["basis"])
-        self.assertFalse(routing["held"][0]["referenceEligible"])
-        with self.assertRaisesRegex(ValueError, "conflicting catalogue"):
-            sandbox_red_release.hold_for_incomplete_rivals(
-                routing, ["Potentials/Unknown: conflicting catalogue records; skipped"],
-            )
-
-    def test_sandbox_red_moves_conserve_candidates_and_refuse_blocked_routes(self):
-        from tools.art.likeness_library import sandbox_red_release
-
-        snapshot = [{
-            "photoId": "photo:image_123", "currentPath": "Sisters/Owner/gallery/owner_image_123.jpg",
-            "nativeSha256": "1" * 64,
-        }]
-        decision = {
-            "photoId": "photo:image_123", "sourceFolder": "Sisters/Owner", "sourceBucket": "Gallery",
-            "reviewDestination": "Various/review", "reason": "unassigned",
-        }
-        routing = {"assignments": [], "held": [decision]}
-        moves = sandbox_red_release.moves_from_plan(snapshot, routing)
-        self.assertEqual(moves[0]["destination"], "Various/review/owner_image_123.jpg")
-        self.assertEqual(moves[0]["sha256"], "1" * 64)
-        with self.assertRaisesRegex(ValueError, "conserve"):
-            sandbox_red_release.moves_from_plan(snapshot, {"assignments": [], "held": []})
-        with self.assertRaisesRegex(ValueError, "blocked"):
-            sandbox_red_release.moves_from_plan(
-                snapshot, {"assignments": [], "held": [{**decision, "releaseBlocked": True}]},
-            )
-        with self.assertRaisesRegex(ValueError, "exactly one"):
-            sandbox_red_release.moves_from_plan(
-                snapshot, {"assignments": [{**decision, "destination": "Angels/Target"}], "held": []},
-            )
-        with self.assertRaisesRegex(ValueError, "no progress"):
-            sandbox_red_release.moves_from_plan(
-                snapshot, {"assignments": [{**decision, "reviewDestination": None,
-                                             "destination": "Sisters/Owner"}], "held": []},
-            )
-        with self.assertRaisesRegex(ValueError, "no progress"):
-            sandbox_red_release.moves_from_plan(
-                snapshot, {"assignments": [{**decision, "reviewDestination": None,
-                                             "destination": "sisters/owner"}], "held": []},
-            )
-
-    def test_current_release_does_not_publish_an_empty_plan(self):
-        from tools.art.likeness_library import sandbox_red_release
-
-        with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as directory:
-            root = pathlib.Path(directory).resolve()
-            args = SimpleNamespace(run_id="empty")
-            with self.assertRaisesRegex(ValueError, "no progress"):
-                sandbox_red_release.publish_current_release(
-                    root, {}, self.policy, args, {}, {}, {"moves": []}, {}, "hash",
-                )
-            self.assertEqual(list(root.iterdir()), [])
-
-    def test_sandbox_red_command_previews_applies_checks_and_recovers(self):
-        from tools.art.likeness_library import metadata, sandbox_red_release
-
-        with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as temporary:
-            root = pathlib.Path(temporary).resolve()
-            source = root / "Sisters" / "Owner" / "gallery" / "owner_image_123.jpg"
-            source.parent.mkdir(parents=True)
-            source.write_bytes(b"red")
-            other = source.parent / "owner_image_456.jpg"
-            other.write_bytes(b"unaffected")
-            cache = root / "cache.json"
-            cache.write_bytes(b"cache")
-            catalog = root / ".likeness-library.json"
-            metadata.save_catalog({"schemaVersion": 1, "actions": [], "people": {}, "photos": {}}, catalog)
-            saved_catalog = catalog.read_bytes()
-            checksum = metadata.content_sha256(source)
-            row = {
-                "photoId": "photo:image_123", "currentPath": source.relative_to(root).as_posix(),
-                "nativeSha256": checksum,
-            }
-            decision = {
-                "photoId": row["photoId"], "sourceFolder": "Sisters/Owner", "sourceBucket": "Gallery",
-                "reviewDestination": "Various/review", "reason": "unassigned",
-            }
-            routing = {"assignments": [], "held": [decision]}
-            snapshot = {"snapshotCandidates": [row], "inputBindings": {}, "reportManifestSHA256": "1" * 64}
-            result = {
-                "hypotheticalRouting": routing,
-                "hypotheticalReviewCensus": {"newlyRed": [], "unavailable": []},
-                "workflowReplacementProposals": [],
-                "galleryInventoryProof": {
-                    "cacheSHA256": metadata.content_sha256(cache), "catalogSHA256": metadata.content_sha256(catalog),
-                    "nativeBindings": {row["currentPath"]: checksum,
-                                       other.relative_to(root).as_posix(): metadata.content_sha256(other)},
-                },
-            }
-
-            def stage(_root, stage_root, moves, *_args, **_kwargs):
-                stage_root.mkdir(parents=True)
-                target = stage_root / pathlib.PurePosixPath(moves[0]["destination"])
-                target.parent.mkdir(parents=True)
-                target.write_bytes(source.read_bytes())
-                (stage_root / ".likeness-library.json").write_bytes(saved_catalog)
-                return ([{"native": moves[0]["destination"], "sha256": checksum}], {}, {})
-
-            args = ["--root", str(root), "--run-id", "red-fixture", "--receipt", "receipt",
-                    "--report", "report", "--cache", str(cache)]
-            short_args = ["--root", str(root), "--run-id", "red-fixture"]
-            cfg = sandbox_red_release.likeness.cw.load_cfg()
-            with mock.patch.object(sandbox_red_release.likeness.cw, "load_cfg", return_value=cfg), \
-                 mock.patch.object(sandbox_red_release.likeness.cw, "sandbox_work_root", return_value=root), \
-                 mock.patch.object(sandbox_red_release.normal_admission, "checked_red_release_diagnostic",
-                                   return_value=result), \
-                 mock.patch.object(sandbox_red_release.normal_admission, "verified_red_snapshot",
-                                   return_value=snapshot), \
-                 mock.patch.object(sandbox_red_release.normal_admission, "red_release_routed_catalog"), \
-                 mock.patch.object(sandbox_red_release.normal_admission, "_red_cache_vectors",
-                                   return_value=(cache, metadata.content_sha256(cache), {}, set(), {checksum: {}})), \
-                 mock.patch.object(sandbox_red_release.normal_products, "stage", side_effect=stage), \
-                 contextlib.redirect_stdout(io.StringIO()):
-                self.assertEqual(sandbox_red_release.main(args), 0)
-                self.assertTrue(source.exists())
-                self.assertEqual(sandbox_red_release.main(args + ["--apply"]), 0)
-                target = root / "Various" / "review" / source.name
-                self.assertFalse(source.exists())
-                self.assertEqual(target.read_bytes(), b"red")
-                self.assertEqual(sandbox_red_release.main(short_args + ["--check"]), 0)
-                other.write_bytes(b"changed")
-                with self.assertRaisesRegex(ValueError, "unaffected Sandbox Gallery photo changed"):
-                    sandbox_red_release.main(short_args + ["--check"])
-                other.write_bytes(b"unaffected")
-                self.assertEqual(sandbox_red_release.main(short_args + ["--recover"]), 0)
-                self.assertEqual(sandbox_red_release.main(short_args + ["--recover-apply"]), 0)
-                self.assertEqual(source.read_bytes(), b"red")
-                self.assertFalse(target.exists())
-                self.assertEqual(catalog.read_bytes(), saved_catalog)
-
-    def test_red_hold_staging_uses_checked_metadata_and_refuses_changed_source(self):
-        from tools.art import library_backup
-        from tools.art.likeness_library import (
-            metadata, normal_history, normal_products, normal_transaction, red_release_diagnostic, retained_preparation,
-        )
-
-        with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as directory:
-            base = pathlib.Path(directory).resolve()
-            root = base / "Working"
-            root.mkdir()
-            source = root / "Sisters" / "Owner" / "gallery" / "owner_image_123.jpg"
-            source.parent.mkdir(parents=True)
-            source.write_bytes(b"red fixture")
-            checksum = hashlib.sha256(source.read_bytes()).hexdigest()
-            photo_id = "photo:image_123"
-            person_id = "person_" + "a" * 32
-            catalog = {
-                "schemaVersion": 1, "actions": [],
-                "people": {person_id: {
-                    "id": person_id, "displayName": "Owner", "folder": "Sisters/Owner",
-                    "folderHistory": [], "identityAnchors": [photo_id],
-                }},
-                "photos": {photo_id: {"contentSha256": checksum, "protected": True}},
-            }
-            move = {
-                "photoId": photo_id, "source": source.relative_to(root).as_posix(),
-                "destination": "Various/review/owner_image_123.jpg", "sha256": checksum, "reason": "red hold",
-            }
-            snapshot = [{
-                "photoId": photo_id, "owner": "Sisters/Owner", "bucket": "gallery",
-                "currentPath": move["source"], "nativeSha256": checksum, "score": .1,
-            }]
-            catalog_path = root / ".likeness-library.json"
-            metadata.save_catalog(catalog, catalog_path)
-            catalog_before = catalog_path.read_bytes()
-            stage = root / "stage"
-            with mock.patch.object(retained_preparation, "plan_transfer", return_value=None), \
-                 mock.patch.object(normal_history, "stage"):
-                published, updated, _ = normal_products.stage(
-                    root, stage, [move], None, profile="fast", photos=[], cfg={}, catalog=catalog,
-                    policy=self.policy, red_snapshot_candidates=snapshot,
-                )
-                self.assertEqual(published[0]["sha256"], checksum)
-                self.assertEqual((stage / move["destination"]).read_bytes(), b"red fixture")
-                self.assertEqual(source.read_bytes(), b"red fixture")
-                self.assertEqual(updated["people"][person_id]["identityAnchors"], [])
-                self.assertTrue(updated["photos"][photo_id]["protected"])
-                journal = root / "journal.json"
-                normal_transaction.publish(
-                    root, stage, [move["source"]], journal=journal, bindings={}, profile="fast",
-                    run_id="red-fixture", expected_sources={
-                        move["source"]: checksum,
-                        ".likeness-library.json": hashlib.sha256(catalog_before).hexdigest(),
-                    }, exclusive_targets=[move["destination"]],
-                )
-                normal_transaction.verify(root, journal)
-                self.assertFalse(source.exists())
-                self.assertEqual((root / move["destination"]).read_bytes(), b"red fixture")
-                self.assertEqual(metadata.load_catalog(catalog_path)["people"][person_id]["identityAnchors"], [])
-                normal_transaction.recover(root, journal, apply=True)
-                self.assertEqual(source.read_bytes(), b"red fixture")
-                self.assertFalse((root / move["destination"]).exists())
-                self.assertEqual(catalog_path.read_bytes(), catalog_before)
-                target_id = "person_" + "b" * 32
-                routed_catalog = copy.deepcopy(catalog)
-                routed_catalog["people"][target_id] = {
-                    "id": target_id, "displayName": "Target", "folder": "Angels/Target",
-                    "folderHistory": [], "identityAnchors": [],
-                }
-                metadata.save_catalog(routed_catalog, catalog_path)
-                routed_before = catalog_path.read_bytes()
-                routed = {**move, "destination": "Angels/Target/gallery/owner_image_123.jpg", "reason": "qualified"}
-                plan = {
-                    "assignments": [{"photoId": photo_id, "sourceFolder": "Sisters/Owner",
-                                     "sourceBucket": "Gallery", "destination": "Angels/Target",
-                                     "reason": "qualified", "referenceEligible": True}],
-                    "held": [], "referenceVersion": "5" * 64, "planningOnly": True,
-                    "candidateCount": 1, "retiredReferenceIds": [photo_id],
-                    "retiredReferenceSHA256": [checksum],
-                }
-                routed_stage = root / "routed-stage"
-                normal_products.stage(
-                    root, routed_stage, [routed], None, profile="fast", photos=[], cfg={},
-                    catalog=routed_catalog, policy=self.policy, red_snapshot_candidates=snapshot,
-                    red_routing_plan=plan,
-                )
-                external = base / "workflow"
-                external.mkdir()
-                config, workflow = external / "workspaces.json", external / "workflow.json"
-                old_input, new_input = external / "owner_image_123.png", external / "owner_image_456.png"
-                config.write_text(json.dumps({"photos": {"Owner": old_input.name}}), encoding="utf-8")
-                workflow.write_text(json.dumps({"class_type": "LoadImage", "inputs": {"image": old_input.name}}),
-                                    encoding="utf-8")
-                old_input.write_bytes(b"old input")
-                original_config, original_workflow = config.read_bytes(), workflow.read_bytes()
-                proposal = {
-                    "state": "proposed", "photoId": photo_id, "beforeDerivative": str(old_input),
-                    "afterDerivative": str(new_input),
-                    "selectionChanges": [{"hero": "Owner", "flow": None, "before": old_input.name,
-                                          "after": new_input.name}],
-                }
-                inventory = red_release_diagnostic.inspect_consumers({"workflow": external}, [photo_id])
-                retargets = red_release_diagnostic.plan_consumer_retargets(inventory, [proposal], config)
-                self.assertFalse(retargets["blocked"])
-                external_stage = root / "external-stage"
-                external_stage.mkdir()
-                updates = []
-                for item in retargets["plans"]:
-                    staged = external_stage / pathlib.Path(item["path"]).name
-                    staged.write_bytes(item["afterBytes"])
-                    updates.append({"target": item["path"], "staged": staged, "beforeSha256": item["beforeSHA256"]})
-                staged_input = external_stage / new_input.name
-                staged_input.write_bytes(b"new input")
-                updates.extend([
-                    {"target": old_input, "delete": True, "beforeSha256": metadata.content_sha256(old_input)},
-                    {"target": new_input, "staged": staged_input, "beforeSha256": None},
-                ])
-                routed_journal = root / "routed-journal.json"
-                create_backup = library_backup.create_backup
-                with mock.patch.object(library_backup, "create_backup",
-                                       side_effect=lambda *args, **kwargs: create_backup(
-                                           *args, stamp="20990101-000000", **kwargs,
-                                       )):
-                    normal_transaction.publish(
-                        root, routed_stage, [routed["source"]], journal=routed_journal, bindings={}, profile="fast",
-                        run_id="red-routed-fixture", expected_sources={
-                            routed["source"]: checksum,
-                            ".likeness-library.json": hashlib.sha256(routed_before).hexdigest(),
-                        }, exclusive_targets=[routed["destination"]],
-                        external_updates=updates, allowed_external_roots=[external],
-                    )
-                normal_transaction.verify(root, routed_journal, allowed_external_roots=[external])
-                self.assertEqual(metadata.load_catalog(catalog_path)["photos"][photo_id]["membership"]["personId"],
-                                 target_id)
-                self.assertEqual(json.loads(config.read_bytes())["photos"]["Owner"], new_input.name)
-                self.assertEqual(json.loads(workflow.read_bytes())["inputs"]["image"], new_input.name)
-                self.assertFalse(old_input.exists())
-                self.assertEqual(new_input.read_bytes(), b"new input")
-                normal_transaction.recover(root, routed_journal, apply=True, allowed_external_roots=[external])
-                self.assertEqual(source.read_bytes(), b"red fixture")
-                self.assertFalse((root / routed["destination"]).exists())
-                self.assertEqual(catalog_path.read_bytes(), routed_before)
-                self.assertEqual(config.read_bytes(), original_config)
-                self.assertEqual(workflow.read_bytes(), original_workflow)
-                self.assertEqual(old_input.read_bytes(), b"old input")
-                self.assertFalse(new_input.exists())
-                catalog_path.write_bytes(catalog_before)
-                destination = root / move["destination"]
-                destination.parent.mkdir(parents=True, exist_ok=True)
-                for existing in (b"other photo", b"red fixture"):
-                    with self.subTest(existing=existing):
-                        destination.write_bytes(existing)
-                        collision_stage = root / "collision-stage"
-                        with self.assertRaisesRegex(ValueError, "hold destination already exists"):
-                            normal_products.stage(
-                                root, collision_stage, [move], None, profile="fast", photos=[], cfg={},
-                                catalog=catalog, policy=self.policy, red_snapshot_candidates=snapshot,
-                            )
-                        self.assertEqual(destination.read_bytes(), existing)
-                        self.assertFalse(collision_stage.exists())
-                        destination.unlink()
-                source.write_bytes(b"changed")
-                with self.assertRaisesRegex(ValueError, "source changed during staging"):
-                    normal_products.stage(
-                        root, root / "other-stage", [move], None, profile="fast", photos=[], cfg={},
-                        catalog=catalog, policy=self.policy, red_snapshot_candidates=snapshot,
-                    )
-
-    def test_red_plan_retires_core_vote_and_routes_protected_member_to_qualified_rival(self):
-        source, target = "Sisters/Drakness", "Angels/Other"
-        self.identity(target, self.axes[1], self.axes[4])
-        red = self.photo(
-            self.axes[1], folder=source, bucket="Gallery", photo_id="photo:image_123",
-            protected=True, identityProtected=True, redScore=.149999,
-        )
-        red["sha256"] = "1" * 64
-        self.references[source][0].update(photoId=red["photoId"], sha256=red["sha256"])
-        self.cores[source]["corePhotoIds"][0] = red["photoId"]
-        report = self.admission.red_release_plan(
-            self.api, [red], self.cores, self.references, self.settings, self.policy, set(),
-            snapshot_bands=self.policy["scoreBands"], snapshot_candidates=self.red_evidence([red]), selected_ids=set(),
-        )
-        self.assertEqual(report["assignments"][0]["destination"], target)
-        self.assertEqual(report["retiredReferenceIds"], [red["photoId"]])
-        self.assertEqual(report["retiredReferenceSHA256"], [red["sha256"]])
-        self.assertTrue(report["planningOnly"])
-        self.assertEqual(len(self.references[source]), 2)
-
-    def test_red_plan_refuses_nonred_and_blocks_current_workflow_selection(self):
-        red = self.photo(self.axes[0], folder="Sisters/Drakness", bucket="Gallery", redScore=.15)
-        red["sha256"] = "2" * 64
-        args = (self.api, [red], self.cores, self.references, self.settings, self.policy, set())
-        with self.assertRaisesRegex(ValueError, "not red"):
-            self.admission.red_release_plan(
-                *args, snapshot_bands=self.policy["scoreBands"],
-                snapshot_candidates=self.red_evidence([red]), selected_ids=set(),
-            )
-        orange = self.admission.red_release_plan(
-            *args, snapshot_bands=self.policy["scoreBands"],
-            snapshot_candidates=self.red_evidence([red]), selected_ids=set(),
-            release_bands=("red", "orange"),
-        )
-        self.assertEqual(orange["releaseBands"], ["orange", "red"])
-        red["redScore"] = .30
-        with self.assertRaises(ValueError):
-            self.admission.red_release_plan(
-                *args, snapshot_bands=self.policy["scoreBands"],
-                snapshot_candidates=self.red_evidence([red]), selected_ids=set(),
-                release_bands=("red", "orange"),
-            )
-        red["redScore"] = .1
-        report = self.admission.red_release_plan(
-            *args, snapshot_bands=self.policy["scoreBands"],
-            snapshot_candidates=self.red_evidence([red]), selected_ids={red["photoId"]},
-        )
-        self.assertEqual(report["assignments"], [])
-        self.assertTrue(report["held"][0]["releaseBlocked"])
-        self.assertIn("workflow replacement", report["held"][0]["reason"])
-        self.assertEqual(report["retiredReferenceIds"], [])
-
-    def test_protected_red_optimistic_cast_route_becomes_nonvoting_review(self):
-        self.paired()
-        self.identity("Models/Owner", self.axes[6], self.axes[5])
-        red = self.photo(
-            self.axes[0], folder="Models/Owner", bucket="Gallery", photo_id="photo:image_123",
-            protected=True, redScore=.1,
-        )
-        red["sha256"] = "9" * 64
-        report = self.admission.red_release_plan(
-            self.api, [red], self.cores, self.references, self.settings, self.policy, set(),
-            snapshot_bands=self.policy["scoreBands"], snapshot_candidates=self.red_evidence([red]), selected_ids=set(),
-        )
-        self.assertEqual(report["assignments"], [])
-        self.assertEqual(report["held"][0]["reviewDestination"], "Sisters/Drakness/review")
-        self.assertEqual(report["held"][0]["castAdmission"]["mode"], "ambiguous-review")
-        self.assertFalse(report["held"][0]["referenceEligible"])
-        self.assertIn("protected red", report["held"][0]["reason"])
-        policy = copy.deepcopy(self.policy)
-        policy["categoryPolicies"]["Sisters"]["reviewAdmissionEnabled"] = False
-        no_review = self.admission.red_release_plan(
-            self.api, [red], self.cores, self.references, self.settings, policy, set(),
-            snapshot_bands=policy["scoreBands"], snapshot_candidates=self.red_evidence([red]), selected_ids=set(),
-        )
-        self.assertEqual(no_review["held"][0]["reviewDestination"], "Various/review")
-        unprotected = {**red, "protected": False}
-        ordinary = self.admission.red_release_plan(
-            self.api, [unprotected], self.cores, self.references, self.settings, self.policy, set(),
-            snapshot_bands=self.policy["scoreBands"], snapshot_candidates=self.red_evidence([unprotected]),
-            selected_ids=set(),
-        )
-        self.assertEqual(ordinary["assignments"][0]["castAdmission"]["mode"], "optimistic-gallery")
-
-    def test_red_plan_holds_unmatched_and_honors_negative_rival_evidence(self):
-        source, target = "Sisters/Drakness", "Angels/Other"
-        self.identity(target, self.axes[1], self.axes[4])
-        red = self.photo(
-            self.axes[1], folder=source, bucket="Gallery", redScore=.1,
-            rejectedPersonIds=[target],
-        )
-        red["sha256"] = "3" * 64
-        report = self.admission.red_release_plan(
-            self.api, [red], self.cores, self.references, self.settings, self.policy, set(),
-            snapshot_bands=self.policy["scoreBands"], snapshot_candidates=self.red_evidence([red]), selected_ids=set(),
-        )
-        self.assertEqual(report["assignments"], [])
-        self.assertTrue(report["held"][0]["releaseHold"])
-        self.assertEqual(report["held"][0]["reviewDestination"], "Various/review")
-        self.assertFalse(report["held"][0]["preserveStaged"])
-        self.assertIn("unassigned hold", report["held"][0]["reason"])
-        self.assertEqual(report["held"][0]["excludedIdentityIds"], [target])
-
-    def test_red_plan_does_not_return_to_former_owner_and_ordinary_protection_remains(self):
-        red = self.photo(
-            self.axes[0], folder="Sisters/Drakness", bucket="Gallery",
-            redScore=.1, protected=True, redRelease=True, detachedOutlier=True,
-        )
-        red["sha256"] = "4" * 64
-        ordinary = self.route([red])
-        self.assertEqual(ordinary["assignments"], [])
-        self.assertIn("protected", ordinary["held"][0]["reason"])
-        report = self.admission.red_release_plan(
-            self.api, [red], self.cores, self.references, self.settings, self.policy, set(),
-            snapshot_bands=self.policy["scoreBands"], snapshot_candidates=self.red_evidence([red]), selected_ids=set(),
-        )
-        self.assertEqual(report["assignments"], [])
-        self.assertTrue(report["held"][0]["releaseHold"])
-
-    def test_red_review_without_rival_requires_unassigned_hold(self):
-        red = self.photo(
-            self.axes[0], folder="Sisters/Drakness", bucket="Review",
-            redScore=.1, explicitReviewPlacement=True, identityProtected=True,
-        )
-        red["sha256"] = "6" * 64
-        report = self.admission.red_release_plan(
-            self.api, [red], self.cores, self.references, self.settings, self.policy, set(),
-            snapshot_bands=self.policy["scoreBands"], snapshot_candidates=self.red_evidence([red]), selected_ids=set(),
-        )
-        self.assertEqual(report["assignments"], [])
-        self.assertTrue(report["held"][0]["releaseHold"])
-        self.assertNotIn("explicit Review placement", report["held"][0]["reason"])
-
-    def test_unmatched_red_proposes_unassigned_move_but_selected_red_stays_blocked(self):
-        from tools.art.likeness_library import maintenance, metadata
-
-        with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as temporary:
-            root = pathlib.Path(temporary).resolve()
-            source = root / "Sisters" / "Drakness" / "gallery" / "owner_image_123.jpg"
-            source.parent.mkdir(parents=True)
-            source.write_bytes(b"fixture native")
-            red = self.photo(
-                self.axes[0], folder="Sisters/Drakness", bucket="Gallery", redScore=.1,
-                currentPath=source.relative_to(root).as_posix(),
-            )
-            red["sha256"] = metadata.content_sha256(source)
-            args = (self.api, [red], self.cores, self.references, self.settings, self.policy, set())
-            kwargs = dict(
-                snapshot_bands=self.policy["scoreBands"], snapshot_candidates=self.red_evidence([red]),
-            )
-            photo = SimpleNamespace(path=source, name=source.name)
-            report = self.admission.red_release_plan(*args, **kwargs, selected_ids=set())
-            moves = maintenance.proposed_moves(report, [photo], root)
-            self.assertEqual(len(moves), 1)
-            self.assertEqual(moves[0]["destination"], "Various/review/owner_image_123.jpg")
-            self.assertEqual(moves[0]["sha256"], red["sha256"])
-            blocked = self.admission.red_release_plan(*args, **kwargs, selected_ids={red["photoId"]})
-            self.assertEqual(maintenance.proposed_moves(blocked, [photo], root), [])
-            self.assertEqual(source.read_bytes(), b"fixture native")
-
-    def test_red_plan_refuses_invalid_score_and_changed_snapshot_bands(self):
-        red = self.photo(self.axes[0], folder="Sisters/Drakness", bucket="Gallery")
-        red["sha256"] = "5" * 64
-        args = (self.api, [red], self.cores, self.references, self.settings, self.policy, set())
-        for score in (None, float("nan"), True, .15):
-            with self.subTest(score=score), self.assertRaises(ValueError):
-                red["redScore"] = score
-                self.admission.red_release_plan(
-                    *args, snapshot_bands=self.policy["scoreBands"],
-                    snapshot_candidates=self.red_evidence([red]), selected_ids=set(),
-                )
-        bands = copy.deepcopy(self.policy["scoreBands"])
-        bands["red"]["maximumExclusive"] = .2
-        bands["orange"]["minimum"] = .2
-        red["redScore"] = .1
-        with self.assertRaisesRegex(ValueError, "differ"):
-            self.admission.red_release_plan(
-                *args, snapshot_bands=bands, snapshot_candidates=self.red_evidence([red]), selected_ids=set(),
-            )
-
-    def test_red_plan_refuses_mismatched_or_incomplete_saved_candidates(self):
-        red = self.photo(self.axes[0], folder="Sisters/Drakness", bucket="Gallery", redScore=.1)
-        red["sha256"] = "7" * 64
-        evidence = self.red_evidence([red])
-        args = (self.api, [red], self.cores, self.references, self.settings, self.policy, set())
-        for field, value in (("currentPath", "other.jpg"), ("nativeSha256", "8" * 64), ("owner", "Angels/Other")):
-            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "saved Review evidence"):
-                altered = [{**evidence[0], field: value}]
-                self.admission.red_release_plan(
-                    *args, snapshot_bands=self.policy["scoreBands"], snapshot_candidates=altered, selected_ids=set(),
-                )
-        with self.assertRaisesRegex(ValueError, "saved evidence set"):
-            self.admission.red_release_plan(
-                self.api, [], self.cores, self.references, self.settings, self.policy, set(),
-                snapshot_bands=self.policy["scoreBands"], snapshot_candidates=evidence, selected_ids=set(),
-            )
-
-    def test_red_plan_refuses_stale_or_ambiguous_frozen_reference(self):
-        source = "Sisters/Drakness"
-        red = self.photo(self.axes[0], folder=source, bucket="Gallery", redScore=.1)
-        red["sha256"] = "9" * 64
-        self.references[source][0]["photoId"] = red["photoId"]
-        args = (self.api, [red], self.cores, self.references, self.settings, self.policy, set())
-        with self.assertRaisesRegex(ValueError, "frozen reference differs"):
-            self.admission.red_release_plan(
-                *args, snapshot_bands=self.policy["scoreBands"],
-                snapshot_candidates=self.red_evidence([red]), selected_ids=set(),
-            )
-        self.references[source][0]["sha256"] = red["sha256"]
-        self.references[source][1].update(photoId=red["photoId"], sha256=red["sha256"])
-        with self.assertRaisesRegex(ValueError, "frozen reference differs"):
-            self.admission.red_release_plan(
-                *args, snapshot_bands=self.policy["scoreBands"],
-                snapshot_candidates=self.red_evidence([red]), selected_ids=set(),
-            )
-
-    def test_red_plan_refuses_ineligible_reference_votes(self):
-        red = self.photo(self.axes[1], folder="Sisters/Drakness", bucket="Gallery", redScore=.1)
-        red["sha256"] = "a" * 64
-        args = (self.api, [red], self.cores, self.references, self.settings, self.policy, set())
-        self.references["Sisters/Drakness"][0]["rejectionMetadataStale"] = True
-        with self.assertRaisesRegex(ValueError, "reference is not eligible"):
-            self.admission.red_release_plan(
-                *args, snapshot_bands=self.policy["scoreBands"],
-                snapshot_candidates=self.red_evidence([red]), selected_ids=set(),
-            )
-
-    def test_unscored_plan_releases_missing_core_and_holds_nonvoting_or_low_quality(self):
-        rows = []
-        for number, extra in ((1, {"nonVoting": True}), (2, {"qualityEligible": False})):
-            row = self.photo(
-                self.axes[0], folder="Potentials/Former", bucket="Gallery",
-                photo_id=f"photo:image_{number}", redScore=None,
-            )
-            row["sha256"] = str(number) * 64
-            row.update(extra)
-            rows.append(row)
-        snapshot = self.red_evidence(rows)
-
-        def fake_plan(candidates, *_args, **_kwargs):
-            decisions = [
-                {"photoId": row["photoId"], "sourceFolder": row["sourceFolder"],
-                 "sourceBucket": row["sourceBucket"], "reason": "fixture"}
-                for row in candidates
-            ]
-            return {"assignments": [{**decisions[0], "destination": "Sisters/Drakness"}],
-                    "held": [{**decisions[1], "preserveStaged": True}]}
-
-        api = SimpleNamespace(plan_reconciliation=fake_plan, invent_name=stable_name)
-        args = (api, rows, self.cores, self.references, self.settings, self.policy, set())
-        kwargs = dict(snapshot_bands=self.policy["scoreBands"], snapshot_candidates=snapshot, selected_ids=set())
-        with self.assertRaisesRegex(ValueError, "saved own-core score"):
-            self.admission.red_release_plan(*args, **kwargs)
-        result = self.admission.red_release_plan(*args, **kwargs, include_unscored=True)
-        self.assertTrue(result["includeUnscored"])
-        self.assertFalse(result["assignments"])
-        self.assertEqual(len(result["held"]), 2)
-        for decision in result["held"]:
-            self.assertEqual(decision["reviewDestination"], "Various/review")
-            self.assertFalse(decision["preserveStaged"])
-            self.assertAlmostEqual(decision["unscoredAssessment"]["bestRivalScore"], 1.)
-        self.assertFalse(result["held"][1]["unscoredAssessment"]["qualityEligible"])
-
-    def test_red_plan_rejects_incomplete_or_inconsistent_rival_references(self):
-        source, rival = "Sisters/Drakness", "Angels/Other"
-        self.identity(rival, self.axes[1], self.axes[4])
-        red = self.photo(self.axes[1], folder=source, bucket="Gallery", redScore=.1)
-        red["sha256"] = "b" * 64
-        args = (self.api, [red], self.cores, self.references, self.settings, self.policy, set())
-        kwargs = dict(
-            snapshot_bands=self.policy["scoreBands"], snapshot_candidates=self.red_evidence([red]),
-            selected_ids=set(),
-        )
-        original = copy.deepcopy(self.references)
-        self.references[rival].pop()
-        with self.assertRaisesRegex(ValueError, "incomplete or ambiguous frozen references"):
-            self.admission.red_release_plan(*args, **kwargs)
-        self.references[rival] = copy.deepcopy(original[rival])
-        self.references[rival][0]["vector"] = self.axes[2].copy()
-        with self.assertRaisesRegex(ValueError, "frozen core differs"):
-            self.admission.red_release_plan(*args, **kwargs)
-        self.references[rival] = copy.deepcopy(original[rival])
-        self.references[rival][0]["sha256"] = "not-a-hash"
-        with self.assertRaisesRegex(ValueError, "invalid frozen reference"):
-            self.admission.red_release_plan(*args, **kwargs)
-        self.references[rival] = copy.deepcopy(original[rival])
-        red["vector"] = np.full(7, np.nan)
-        with self.assertRaisesRegex(ValueError, "invalid red candidate vector"):
-            self.admission.red_release_plan(*args, **kwargs)
-
-    def test_red_plan_rejects_lost_duplicate_or_self_returning_decisions(self):
-        red = self.photo(self.axes[0], folder="Sisters/Drakness", bucket="Gallery", redScore=.1)
-        red["sha256"] = "c" * 64
-        kwargs = dict(
-            snapshot_bands=self.policy["scoreBands"], snapshot_candidates=self.red_evidence([red]),
-            selected_ids=set(),
-        )
-        decision = {
-            "photoId": red["photoId"], "sourceFolder": red["sourceFolder"],
-            "sourceBucket": red["sourceBucket"], "reason": "fixture",
-        }
-        cases = (
-            ({"assignments": [], "held": []}, "conserve"),
-            ({"assignments": [], "held": [decision, decision]}, "conserve"),
-            ({"assignments": [{**decision, "destination": red["sourceFolder"]}], "held": []},
-             "invalid destination"),
-        )
-        for result, message in cases:
-            with self.subTest(message=message):
-                api = SimpleNamespace(plan_reconciliation=lambda *args, **options: copy.deepcopy(result),
-                                      invent_name=stable_name)
-                with self.assertRaisesRegex(ValueError, message):
-                    self.admission.red_release_plan(
-                        api, [red], self.cores, self.references, self.settings, self.policy, set(), **kwargs,
-                    )
-
-    def test_red_plan_refuses_artist_domain(self):
-        red = self.photo(self.axes[0], folder="Artists/Source", bucket="Gallery", redScore=.1, side="Artists")
-        red["sha256"] = "d" * 64
-        with self.assertRaisesRegex(ValueError, "restricted to people identities"):
-            self.admission.red_release_plan(
-                self.api, [red], self.cores, self.references, self.settings, self.policy, set(),
-                snapshot_bands=self.policy["scoreBands"], snapshot_candidates=self.red_evidence([red]),
-                selected_ids=set(),
-            )
-
-    def test_red_plan_refuses_retirement_that_empties_a_core(self):
-        source = "Sisters/Drakness"
-        rows = []
-        for index, reference in enumerate(self.references[source]):
-            reference["photoId"] = f"photo:image_{index + 1}"
-            reference["sha256"] = str(index + 1) * 64
-            self.cores[source]["corePhotoIds"][index] = reference["photoId"]
-            red = self.photo(
-                self.axes[1], folder=source, bucket="Gallery",
-                photo_id=reference["photoId"], redScore=.1,
-            )
-            red["sha256"] = reference["sha256"]
-            rows.append(red)
-        with self.assertRaisesRegex(ValueError, "unusable cores"):
-            self.admission.red_release_plan(
-                self.api, rows, self.cores, self.references, self.settings, self.policy, set(),
-                snapshot_bands=self.policy["scoreBands"], snapshot_candidates=self.red_evidence(rows), selected_ids=set(),
-            )
-        self.identity("Angels/Other", self.axes[1], self.axes[4])
-        report = self.admission.red_release_plan(
-            self.api, rows, self.cores, self.references, self.settings, self.policy, set(),
-            snapshot_bands=self.policy["scoreBands"], snapshot_candidates=self.red_evidence(rows),
-            selected_ids=set(), allow_empty_source_cores=True,
-        )
-        self.assertEqual(report["emptySourceCores"], [source])
-        self.assertEqual(len(report["assignments"]) + len(report["held"]), 2)
-        self.assertTrue(all(row.get("destination") != source for row in report["assignments"]))
 
     def test_home_identity_retains_member_unless_beaten_by_own_core_lead(self):
         # IU13a (Nov 23): an existing member's own core outscoring the cast rival keeps it home.
@@ -3931,7 +2419,9 @@ class NormalAdmissionTests(unittest.TestCase):
         self.assertTrue(tied["namedReviewEligible"])
         self.assertEqual(tied["decision"]["reviewDestination"], owner + "/review")
         clear = assess(.18, .20)
+        # Neither a green lead nor a two-band flag: the Dec 8 rival Review is unchanged.
         self.assertEqual((clear["status"], clear["destination"]), ("rival", rival))
+        self.assertIsNone(clear.get("trustedRivalFlag"))
 
     def test_centroid_linkage_joins_a_photo_that_matches_the_group_not_each_member(self):
         from tools.art.likeness_library import reconciliation
@@ -4681,8 +3171,8 @@ class NormalAdmissionTests(unittest.TestCase):
             photo["photoId"] not in ids for ids in report["referenceSnapshots"]["2"]["photoIds"].values()
         ))
 
-    def test_optimistic_membership_detaches_old_reference_and_stays_unprotected_next_run(self):
-        from tools.art.likeness_library import audit, maintenance, metadata, protection
+    def test_optimistic_membership_detaches_old_reference_and_rejects_protection(self):
+        from tools.art.likeness_library import audit, maintenance, metadata
 
         self.paired()
         decision = self.route([self.photo(self.axes[0])])["assignments"][0]
@@ -4726,23 +3216,6 @@ class NormalAdmissionTests(unittest.TestCase):
                 broken["people"][person_id]["identityAnchors"] = [photo_id]
             with self.subTest(field=field), self.assertRaisesRegex(ValueError, "unconfirmed Gallery"):
                 metadata.validate_catalog(broken)
-        scratch = ROOT / "tmp" / "normal-flow-restoration"
-        scratch.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(dir=scratch) as temporary:
-            root = pathlib.Path(temporary)
-            native = root / pathlib.PurePosixPath(move["destination"])
-            native.parent.mkdir(parents=True)
-            native.write_bytes(b"same unconfirmed pixels")
-            updated["photos"][photo_id]["contentSha256"] = metadata.content_sha256(native)
-            photo = SimpleNamespace(
-                path=native, name=native.name, key=decision["destination"],
-                vec=self.axes[0], sha=metadata.content_sha256(native), faces=1, f2=0.,
-                usable=lambda _minimum: True,
-            )
-            space = SimpleNamespace(photos=[photo], st=self.settings)
-            actions, evidence = protection.plan_protection(space, {}, updated, self.policy, root=root)
-        self.assertEqual(actions, [])
-        self.assertTrue(any("unconfirmed assignment-only" in row["reason"] for row in evidence))
         self.assertTrue(catalog["photos"][photo_id]["membership"]["coreUse"])
 
     def test_cast_receiving_permission_does_not_unlock_outgoing_cast_gallery(self):
@@ -4914,14 +3387,12 @@ class FragmentProposalTests(unittest.TestCase):
         source, target = "Models/Fragment", "Sisters/Canonical"
         report = self.result(blocked_ids=[self.references[source][0]["photoId"]])
         self.assertIn("protected", report["comparisons"][0]["reason"])
-        for mutate in ("source-protected", "different", "source-rejects", "target-rejects",
+        for mutate in ("source-protected", "source-rejects", "target-rejects",
                        "stale", "quality", "missing"):
             with self.subTest(mutate=mutate):
                 cores, references, policy = copy.deepcopy((self.cores, self.references, self.policy))
                 if mutate == "source-protected":
                     cores[source]["identityProtected"] = True
-                elif mutate == "different":
-                    policy["runtimeSettings"]["different"].append([source, target])
                 elif mutate == "source-rejects":
                     references[source][0]["rejectedPersonIds"] = [target]
                 elif mutate == "target-rejects":
@@ -4998,11 +3469,6 @@ class ReconciliationTests(unittest.TestCase):
         reverse = plan_reconciliation(list(reversed(rows)), cores, policy=policy, name_factory=stable_name)
         self.assertEqual(result["assignments"], reverse["assignments"])
         self.assertEqual(result["clusters"], reverse["clusters"])
-        policy["groupCastReviewEnabled"] = True
-        legacy = plan_reconciliation(rows, cores, policy=policy, name_factory=stable_name)
-        self.assertEqual(legacy["assignedCount"], 0)
-        self.assertTrue(all(row["reviewDestination"] == "Angels/Angelica/review"
-                            and row["automaticReviewAssociation"] for row in legacy["held"]))
 
     def test_individually_yellow_cast_matches_use_photo_count_ladder(self):
         from tools.art.likeness_library.policy import load_policy
@@ -5023,28 +3489,6 @@ class ReconciliationTests(unittest.TestCase):
         self.assertEqual(result["held"], [])
         self.assertTrue(result["clusters"][0]["destination"].startswith("Prospects/"))
 
-    def test_category_moves_create_missing_configured_destination_root(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = pathlib.Path(directory)
-            source = root / "Prospects" / "Sophie"
-            source.mkdir(parents=True)
-            photo = source / "gallery" / "sophie.jpg"
-            photo.parent.mkdir()
-            photo.write_bytes(b"photo")
-
-            moved = apply_category_changes(
-                root,
-                [("Prospects/Sophie", "Models/Sophie", 1, False)],
-                {"Prospects", "Models"},
-            )
-
-            self.assertEqual(moved, 1)
-            self.assertFalse(source.exists())
-            self.assertEqual(
-                (root / "Models" / "Sophie" / "gallery" / "sophie.jpg").read_bytes(),
-                b"photo",
-            )
-
     def test_workflow_selected_photos_are_collected_across_all_flows(self):
         config = {
             "photos": {"Sophie": "sophie_image_500001.jpg"},
@@ -5063,40 +3507,9 @@ class ReconciliationTests(unittest.TestCase):
             },
         )
 
-    def test_review_and_pool_candidates_form_one_order_independent_cluster(self):
-        rows = [
-            candidate("photo:image_100001", [1, 0], folder="Various"),
-            candidate("photo:image_100002", [0.99, 0.01], folder="Prospects/Sophie", bucket="Review"),
-            candidate("photo:image_100003", [0.98, 0.02], folder="Various"),
-        ]
-        first = plan_reconciliation(rows, {}, name_factory=stable_name)
-        second = plan_reconciliation(list(reversed(rows)), {}, name_factory=stable_name)
-
-        self.assertEqual(first["clusters"], second["clusters"])
-        self.assertEqual(first["assignments"], second["assignments"])
-        self.assertEqual(first["held"], [])
-        self.assertEqual(first["clusters"][0]["destinationType"], "provisional")
-        self.assertTrue(first["clusters"][0]["destination"].startswith("Potentials/"))
-        self.assertEqual(first["assignedCount"], 3)
-
-    def test_confident_existing_match_respects_margin_and_artist_boundary(self):
-        cores = {
-            "Prospects/A": {"vector": np.array([1.0, 0.0]), "side": "Prospects"},
-            "Prospects/B": {"vector": np.array([0.0, 1.0]), "side": "Prospects"},
-            "Artists/One/Person": {"vector": np.array([1.0, 0.0]), "side": "Artists"},
-        }
-        rows = [
-            candidate("photo:image_200001", [0.99, 0.01]),
-            candidate("photo:image_200002", [0.71, 0.70]),
-            candidate("photo:image_200003", [0.99, 0.01], side="Artists"),
-        ]
-
-        result = plan_reconciliation(rows, cores, name_factory=stable_name)
-
-        assigned = {row["photoId"]: row["destination"] for row in result["assignments"]}
-        self.assertEqual(assigned["photo:image_200001"], "Prospects/A")
-        self.assertEqual(assigned["photo:image_200003"], "Artists/One/Person")
-        self.assertIn("photo:image_200002", {row["photoId"] for row in result["held"]})
+    def test_reconciliation_requires_a_likeness_policy(self):
+        with self.assertRaisesRegex(ValueError, "requires a likeness policy"):
+            plan_reconciliation([candidate("photo:image_100001", [1, 0])], {}, name_factory=stable_name)
 
     def test_policy_protects_target_identity_from_photo_routing(self):
         from tools.art.likeness_library.policy import load_policy
@@ -5161,17 +3574,6 @@ class ReconciliationTests(unittest.TestCase):
         self.assertEqual(result["assignedCount"], 4)
         self.assertEqual(result["heldCount"], 0)
         self.assertTrue(result["clusters"][0]["destination"].startswith("Potentials/"))
-        legacy_policy = load_policy()
-        legacy_policy["groupCastReviewEnabled"] = True
-        result = plan_reconciliation(rows, cores, policy=legacy_policy, name_factory=stable_name)
-        self.assertEqual(result["heldCount"], 4)
-        self.assertEqual(
-            {row["reviewDestination"] for row in result["held"]},
-            {"Angels/angelica/review"},
-        )
-        self.assertTrue(
-            all(row["bestMatch"] == "Angels/angelica" for row in result["held"])
-        )
 
     def test_draft_proposal_reports_qualified_destination_without_authorizing_apply(self):
         from tools.art.likeness_library.policy import load_policy
@@ -5234,64 +3636,6 @@ class ReconciliationTests(unittest.TestCase):
         self.assertEqual(len(result["clusters"]), 1)
         self.assertEqual(len(result["clusters"][0]["photoIds"]), 5)
         self.assertTrue(result["clusters"][0]["destination"].startswith("Prospects/"))
-
-    def test_remaining_candidate_can_join_fixed_provisional_cluster(self):
-        angles = [-10, 0, 10, 60]
-        rows = [
-            candidate(
-                f"photo:image_{300001 + index}",
-                [np.cos(np.deg2rad(angle)), np.sin(np.deg2rad(angle))],
-                bucket="Review" if index == 1 else "Pool",
-            )
-            for index, angle in enumerate(angles)
-        ]
-
-        result = plan_reconciliation(
-            rows,
-            {},
-            assign=0.48,
-            margin=0.10,
-            cluster=0.80,
-            minimum_cluster=3,
-            name_factory=stable_name,
-        )
-
-        self.assertEqual(len(result["clusters"]), 1)
-        destination = result["clusters"][0]["destination"]
-        joined = next(row for row in result["assignments"] if row["photoId"] == "photo:image_300004")
-        self.assertEqual(joined["destination"], destination)
-        self.assertEqual(joined["destinationType"], "provisional")
-        self.assertIn("frozen provisional cluster", joined["reason"])
-
-    def test_ambiguous_candidate_cluster_does_not_create_a_new_identity(self):
-        cores = {
-            "Prospects/A": {"vector": np.array([0.99, 0.10]), "side": "Prospects"},
-            "Prospects/B": {"vector": np.array([0.99, -0.10]), "side": "Prospects"},
-        }
-        rows = [candidate(f"photo:image_{350001 + index}", [1, 0]) for index in range(3)]
-
-        result = plan_reconciliation(rows, cores, name_factory=stable_name)
-
-        self.assertEqual(result["assignments"], [])
-        self.assertEqual(result["clusters"], [])
-        self.assertEqual(result["heldCount"], 3)
-        self.assertTrue(all("ambiguous destination" in row["reason"] for row in result["held"]))
-
-    def test_protected_duplicate_and_missing_ids_stay_staged(self):
-        rows = [
-            candidate("photo:image_400001", [1, 0], protected=True),
-            candidate("photo:image_400002", [1, 0], protected=True),
-            candidate("photo:image_400002", [0.99, 0.01]),
-            candidate(None, [1, 0]),
-        ]
-
-        result = plan_reconciliation(rows, {}, name_factory=stable_name)
-
-        reasons = [row["reason"] for row in result["held"]]
-        self.assertEqual(result["assignments"], [])
-        self.assertIn("protected photo; remains staged", reasons)
-        self.assertIn("duplicate stable photo ID; remains staged", reasons)
-        self.assertIn("missing stable photo ID", reasons)
 
     def test_frozen_core_uses_anchors_and_excludes_protected_photos(self):
         photos = [

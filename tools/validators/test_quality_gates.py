@@ -171,7 +171,6 @@ class QualityGateTests(unittest.TestCase):
             [
                 "tools/art/likeness_utils/tests/test_diagnostics.py",
                 "tools/art/likeness_utils/tests/test_diagnostics_routing.py",
-                "tools/art/likeness_utils/tests/test_family_preview.py",
             ],
         )
 

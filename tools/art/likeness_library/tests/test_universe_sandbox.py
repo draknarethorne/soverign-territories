@@ -400,12 +400,44 @@ class FileTests(unittest.TestCase):
             self.assertEqual(us.validate_out_root(good, {}, main_sandbox=main), good)
             for bad, message in (
                 ("relative/Sovereign Territories Sandbox/Working", "absolute"),
-                (self.base / "Universes" / "u1" / "Working", "must end with"),
+                (self.base / "Universes" / "u1" / "Working", "--out-root must be"),
                 (main / "Working" / "Sovereign Territories Sandbox" / "Working", "outside the main Sandbox"),
                 (production / "x" / "Sovereign Territories Sandbox" / "Working", "outside Production"),
             ):
                 with self.subTest(bad=bad), self.assertRaisesRegex(us.UniverseError, message):
                     us.validate_out_root(bad, {}, main_sandbox=main)
+            universes = self.base / "Sovereign Territories Universes"
+            self.assertEqual(us.validate_out_root(universes / "duvals-01", {}, main_sandbox=main),
+                             universes / "duvals-01")
+            for bad in ("_retired-receipts", ".hidden", "duvals-01.universe-staging", "duvals-01.universe-source"):
+                with self.subTest(bad=bad), self.assertRaisesRegex(us.UniverseError, "must be"):
+                    us.validate_out_root(universes / bad, {}, main_sandbox=main)
+
+    def test_flat_universe_keeps_its_own_source_and_may_copy_from_another_universe(self):
+        universes = self.base / "Sovereign Territories Universes"
+        source = universes / "older" / "Models" / "A"
+        source.mkdir(parents=True)
+        (source / "one_image_1.jpg").write_bytes(b"one")
+        out_root = universes / "flat-01"
+        common = ("--name", "flat-01", "--mode", "empty", "--out-root", str(out_root))
+        code, text = self.run_main(*common, "--source-folder", str(source), "--apply")
+        self.assertEqual(code, 0, text)
+        self.assertEqual((out_root / "Various" / "gallery" / "one_image_1.jpg").read_bytes(), b"one")
+        retained = universes / "flat-01.universe-source" / "Various" / "gallery" / "one_image_1.jpg"
+        self.assertEqual(retained.read_bytes(), b"one")
+        self.assertEqual(sorted(path.name for path in universes.iterdir()),
+                         ["flat-01", "flat-01.universe-source", "older"])
+        code, text = self.run_main(*common, "--check")
+        self.assertEqual(code, 0, text)
+        self.assertIn("universe-source:verified: 1", text)
+        retained.write_bytes(b"edited")
+        code, text = self.run_main(*common, "--check")
+        self.assertEqual(code, 1, text)
+        self.assertIn("universe-source:FAILED: 1", text)
+        code, text = self.run_main("--name", "flat-02", "--mode", "empty", "--out-root", str(universes / "flat-02"),
+                                   "--source-folder", str(universes))
+        self.assertEqual(code, 1, text)
+        self.assertIn("outside the universe", text)
 
     def test_originals_lookup_verifies_bytes(self):
         output = self.base / "prep" / "inputs" / "_reports" / "preparation" / "selected"
@@ -424,6 +456,8 @@ class FileTests(unittest.TestCase):
         self.assertEqual(us.Originals(output, {}, by_hash, []).find(photo), (None, None))
 
     def run_main(self, *argv):
+        if "--check" not in argv and "--centering-reference" not in argv:
+            argv = (*argv, "--centering-reference", "self")
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
             code = us.main(list(argv))

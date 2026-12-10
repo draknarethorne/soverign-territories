@@ -431,6 +431,25 @@ def _updated_catalog(catalog, moves, policy, identity_actions=()):
                 or trusted_vote.get("referenceVersion") != row["referenceVersion"]
             ):
                 raise ValueError(f'{row["photoId"]}: invalid trusted voter publication binding')
+            rival_move, rival_flag = row.get("trustedRivalMove"), row.get("trustedRivalFlag")
+            if rival_move is not None and (
+                not isinstance(rival_move, dict) or rival_move.get("homeFolder") == folder
+                or folder not in (rival_move.get("scores") or {})
+                or row.get("trustedNamedIntake") is not True or tentative
+            ):
+                raise ValueError(f'{row["photoId"]}: trusted rival move lacks its rival Gallery evidence')
+            if rival_flag is not None and (
+                not isinstance(rival_flag, dict) or rival_flag.get("homeFolder") != folder
+                or row.get("trustedNamedIntake") is not True
+            ):
+                raise ValueError(f'{row["photoId"]}: trusted rival flag is not in its supplied identity')
+            evidence = {
+                **({"castAdmission": admission} if admission else {}),
+                **({"trustedSourceVote": trusted_vote} if trusted_vote else {}),
+                **({"trustedCoreConflict": trusted_conflict} if trusted_conflict is not None else {}),
+                **({"trustedRivalMove": rival_move} if rival_move is not None else {}),
+                **({"trustedRivalFlag": rival_flag} if rival_flag is not None else {}),
+            }
             photo_record["membership"] = {
                 "personId": person["id"] if person else None, "groupId": None,
                 "status": "tentative" if tentative else "supported",
@@ -442,11 +461,7 @@ def _updated_catalog(catalog, moves, policy, identity_actions=()):
                 "sourcePersonIds": sorted(set(old.get("sourcePersonIds", ())) | (
                     {old["personId"]} if old.get("personId") else set()
                 )),
-                **({"assignmentEvidence": {
-                    **({"castAdmission": admission} if admission else {}),
-                    **({"trustedSourceVote": trusted_vote} if trusted_vote else {}),
-                    **({"trustedCoreConflict": trusted_conflict} if trusted_conflict is not None else {}),
-                }} if admission or trusted_vote else {}),
+                **({"assignmentEvidence": evidence} if evidence else {}),
             }
     metadata.validate_catalog(updated)
     return updated
