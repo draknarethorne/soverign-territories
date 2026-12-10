@@ -1276,10 +1276,11 @@ class NormalAdmissionTests(unittest.TestCase):
         red = place(.10, .20, "photo:image_402")
         self.assertEqual(red["status"], "hold")
         self.assertTrue(red["namedGalleryNonvotingEligible"])
+        # Purple stays nonvoting at home too; only an A15 move takes a trusted photo elsewhere.
         purple = place(.02, .10, "photo:image_403")
         self.assertEqual(purple["status"], "hold")
-        self.assertNotIn("namedGalleryNonvotingEligible", purple)
-        self.assertNotIn("namedReviewEligible", purple)
+        self.assertTrue(purple["namedGalleryNonvotingEligible"])
+        self.assertTrue(purple["reason"].startswith("purple own score"))
         self.assertNotEqual(orange["decision"]["referenceVersion"], red["decision"]["referenceVersion"])
 
     def test_band_reference_sources_keeps_orange_unmoved_voters_with_folder_fallback(self):

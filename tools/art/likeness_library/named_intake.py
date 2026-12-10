@@ -1296,11 +1296,11 @@ def initial_photo_protection(source, scores, policy):
 def _band_placement(candidate, base, evidence, scores, cores, frozen, bounds, lost, policy, version, *, protect):
     """Place one trusted Models/Prospects/Potentials photo by its own band and the A15/B2 rule.
 
-    Orange or better votes; red stays nonvoting in its supplied identity; purple is released
-    unless a B2 rival keeps it home. Rivals are evidence only unless A15 moves the photo.
+    Orange or better votes; red and purple stay nonvoting in their supplied identity (Dec 10).
+    Rivals are evidence only unless A15 moves the photo.
     """
     from . import normal_admission, rejections
-    from .policy import purple_maximum
+    from .policy import display_band
 
     source = candidate["sourceFolder"]
     record = {**base, **evidence, "scores": scores,
@@ -1330,13 +1330,13 @@ def _band_placement(candidate, base, evidence, scores, cores, frozen, bounds, lo
         home = _trusted_rival_home(candidate, flag, frozen)
         if home is not None:
             return {**record, **home}
-    if own >= purple_maximum(policy) and not any(candidate.get(key) for key in (
+    if not any(candidate.get(key) for key in (
             "protected", "workflowSelected", "identityProtected", "explicitReviewPlacement",
             "rejectionMetadataStale")):
         placement = ("namedGalleryNonvotingEligible" if candidate.get("sourceBucket") == "Gallery"
                      else "namedReviewEligible")
         return {**record, **flagged, "status": "hold", placement: True,
-                "reason": "red own score; stays nonvoting in its supplied identity"}
+                "reason": f"{display_band(own, policy)} own score; stays nonvoting in its supplied identity"}
     return {**record, **flagged, "status": "hold",
             "reason": "trusted source did not reach a voting band for its asserted identity"}
 

@@ -2669,7 +2669,10 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                         moves = {row["photoId"]: row for row in plan["moves"]}
                         self.assertTrue(moves["photo:image_203"]["destination"].startswith("Potentials/Nadia/"))
                         self.assertFalse(moves["photo:image_203"]["referenceEligible"])
-                        self.assertTrue(moves["photo:image_205"]["destination"].startswith("Various/review/"))
+                        # Purple stays nonvoting in its supplied identity (Dec 10), not released to Various.
+                        self.assertTrue(final["photo:image_205"]["reason"].startswith("purple own score"))
+                        self.assertTrue(moves["photo:image_205"]["destination"].startswith("Potentials/Nadia/"))
+                        self.assertFalse(moves["photo:image_205"]["referenceEligible"])
                         self.assertEqual(normal_rebase.main(args + ["--apply"]), 0, errors.getvalue())
                         for photo_id in ("photo:image_203", "photo:image_205"):
                             self.assertTrue((self.root / pathlib.PurePosixPath(moves[photo_id]["destination"])).is_file())

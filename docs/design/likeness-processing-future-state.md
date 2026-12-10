@@ -58,6 +58,8 @@ including their viewers; see [proposed changes](#remove-or-move-out-of-the-routi
 receipts; a rewrite of a cohesive slice is not a new parallel engine.
 Prioritize trusted-name continuity and the selected protected-photo rule.
 Purple release remains scoped to reliable, unprotected non-core inputs;
+since Dec 10, a trusted purple photo on the rebase path stays nonvoting in
+its named identity instead (only A15 moves it);
 other initial red placement follows the unified category color/gates,
 not a new unconditional Review rule.
 
@@ -316,7 +318,8 @@ Its category and singleton/unscored placement need explicit refinement,
 not an invented count-based identity or reference vote.
 
 A released trusted-purple photo without a suitable placement waits in
-`Various/review` with source history, reason and tags. Retry it with the
+`Various/review` with source history, reason and tags (selected named
+import only; the rebase keeps trusted purples home since Dec 10). Retry it with the
 next intake, at most once in that run; if still unresolved it remains for a
 future intake. Other Review holds are not automatically reintaken by that
 rule. The named no-reference recovery above is a separate, local scope.

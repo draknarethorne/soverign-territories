@@ -127,7 +127,9 @@ individual route today. See
 [`lower_decisive_lead`](../../tools/art/likeness_library/policy.py#L941).
 Trusted assessment also has its own orange-retention exception. Display
 bands, legacy gates and these exceptions are not yet one unified rule.
-Trusted purple release without a rival is not implemented.
+Trusted purple release without a rival is not implemented. On the fresh
+rebase band path (Dec 10), a trusted purple photo stays nonvoting in its
+named identity, like red; only an A15 move takes it elsewhere.
 
 ## Trusted assessment in code
 

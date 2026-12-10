@@ -199,6 +199,10 @@ which list the retired concepts not to reintroduce.
     category size (as before, when they left for Review).
   - Cast sources and destinations keep the Dec 7 rival Review until the
     Sisters/Angels rules are set.
+  - **Dec 10, rebase path:** an unflagged purple trusted photo also stays
+    nonvoting in its supplied identity, like red, instead of being released
+    to `Various`; selected named import keeps the release until its L2
+    decision.
   **Implemented and fixture-tested Dec 9** in `named_intake` (shared by
   selected intake and rebase), the rebase core build, recovery, staging,
   catalogue validation, schema and both viewers. Universe verification

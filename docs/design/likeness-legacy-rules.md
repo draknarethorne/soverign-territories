@@ -212,14 +212,15 @@ For retirement (L2), all decided Dec 9 by the user:
    pass 2 rebuilds the reference from the photos pass 1 would make voters
    (orange or better and not moved by A15) and places against that. This
    matches the final voting reference, so placement and Review page scores
-   agree. Still to settle: whether purple photos stay home as nonvoting.
+   agree. Purple decided Dec 10: it stays home as nonvoting, like red.
    Implemented Dec 9 (L2), fresh rebase only: `assess_trusted_sources`
    gains `band_only`, used by `normal_rebase` in two passes
    (`band_reference_sources` selects the pass-2 reference). Models,
    Prospects and Potentials photos skip `two_round_plan`, the route floor and
    margins: orange or better votes, red stays nonvoting at home, A15 moves
-   and B2 flags as before, and purple keeps the current release (or stays
-   home under a B2 flag) until the purple question is settled. The
+   and B2 flags as before. Since Dec 10, purple also stays home as a
+   nonvoting member (the reruns released only 2 combined photos, both with
+   no match above 0.15 anywhere). The
    `intakeCoreProtectionConflict` "close rival" evidence is no longer
    produced on this path; B2 is the review flag. Correction: the trusted
    pass-1 core already kept every anchor (`anchors_only` skips the
