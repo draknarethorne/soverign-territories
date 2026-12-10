@@ -447,7 +447,8 @@ that later phases read:
 - scene and showcase compositions
 
 The roughly 3,500 kit-scaffolded files in phases 4 to 6 then become
-catalog recipes plus hero values.
+catalog recipes plus hero values. Refined in rounds 7 to 9 (below): kit
+selection becomes trait filters plus per-hero lists.
 
 ### Review decisions (Q&A, December 10)
 
@@ -563,6 +564,87 @@ sex values remain different:
 - **Elder Dragons wait.** Their base comes after the human base is migrated
   and working.
 
+### Later phases end to end (Q&A rounds 7 to 9, December 10)
+
+Before implementing anything, phases 4 to 7 were surveyed so that the
+model covers the whole flow. The survey was read-only (scratch
+`tmp\base_model\later.py` and `e2e.py`). A *role* is the same card path
+below the hero, with the hero name replaced. A role's base is its most
+common hero-normalized content.
+
+| Phase | Cards | Base recipes | Hero card equals base | Hero extends base (average changed fields) | Hero-only |
+|---|---|---|---|---|---|
+| 4_Wardrobe | 2,128 | 245 | 855 | 1,164 (2.0) | 109 |
+| 5_Scenes | 1,308 | 101 | 164 | 1,078 (4.0) | 66 |
+| 6_Finish | 68 | 2 | 68 | 0 | 0 |
+| 7_Video | 956 | 68 | 386 | 502 (1.4) | 68 |
+
+**Findings.**
+- **Automatic application would explode.** Phases 0 to 3 test generation,
+  so every hero takes every base card. If later-phase bases applied to
+  every hero in the groups that use them, about 4,600 wardrobe, 1,500
+  scene and 900 video workflows would be added. Phases 4 to 7 build the
+  real cards, so they need a selection.
+- **Kits are not a reliable source.** They were curated by hand from
+  character data. Later cards were added without updating them, so 1,166
+  carded garments appear in no kit, and 170 kit entries are used only in
+  other phases. Migration reads the existing cards, not the kits.
+- **Differences are mostly rotation picks.** Hero scene changes are
+  background 515, pose 489, effects 480 and legs_feet 380, mostly library
+  or theme picks made for simplicity at the time. Treating the hero's own
+  pieces as hero values removes only 59 of them.
+- **Signature content is real.** Her own regalia, wings, jewelry, effects
+  and companion, plus the hero-only roles above, belong to the hero.
+- **Video.** 951 of 956 videos animate a 5_Scenes card. Within each scene
+  family, look 892, camera 859 and audio 855 of 956 match the family's most
+  common value. Actions match in only 121, so the motion timeline is the
+  per-video content. Reusable timelines already exist in
+  `data/animation/sequences` and `motions`.
+- **6_Finish** is two base recipes, `polish` and `final`, with no hero
+  content.
+
+**Decisions.**
+1. **Trait filters generalize sex sections.** A base folder `_defaults` or
+   a recipe may declare `"when": {"class": [...], "element": [...]}`. The
+   traits are `sex`, `class`, `archetype`, `race`, `element` and rarity
+   tier. They are read from the canonical hero card
+   (`data/cards/<series>/heroes/hero-*.json`), not copied into art data.
+   With no `when`, the recipe applies to every hero of the matching sex.
+2. **A hero's later-phase cards** are her own (signature) recipes plus
+   every base recipe whose filters match her. Optional `exclude` and
+   `include` lists handle the exceptions.
+3. **Phased to stay simple.**
+   - Migration gives each hero an explicit `include` list derived from her
+     existing cards. Every current workflow is kept, with no explosion and
+     no filter work.
+   - Later, family by family: add `when` filters and drop the per-hero
+     lists. Each step is previewed with a dry-run count of added and
+     removed workflows before approval.
+4. **What is base-worthy.** A role shared by two or more heroes is a
+   *starting point*, not the rule. Bases are curated per family by
+   character type (class, element, race), so the right characters get an
+   expanded base. This must stay within the trait-filter mechanism, not
+   become a new system.
+5. **Heroes adapt a base.** A hero recipe extends a base scene or wardrobe
+   recipe and changes only what makes it hers. For example, Drakness and
+   Draknora replace or extend an alchemist scene's background and add
+   their own elements. Signature recipes, backgrounds and items exist only
+   for that hero.
+6. **Rotation picks converge.** Where heroes differ only by library or
+   theme picks, the base value wins. This changes renders, so it is applied
+   per family with a dry-run diff and approval. Signature recipes,
+   hero-only recipes and her own pieces are never touched.
+7. **Traits come from the hero.** Scenes do not embed traits. A scene may
+   still force specific wording when the image needs it (prompt-intent
+   protection).
+8. **Kits retire.** First, harvest any curation hints they still hold (for
+   example, Necromancer means bone armor) into the first `when` filters.
+9. **Video split.** Video stays in `data/animation`, because there are
+   non-character and other unique animations. Base video recipes per scene
+   family carry look, camera, audio and world defaults. A scene-linked
+   video file holds only its actions and any overrides. Standalone
+   animations stay as they are.
+
 ## Open design questions
 
 - **Retiring per-hero copies.** Selected December 10: per-hero copies that
@@ -574,17 +656,16 @@ sex values remain different:
   (above), so set-specific recipes sit beside the set's definition.
 - **Expansion identity.** Prototype answer: above; it agrees with
   `source_naming` and nested outfit folders.
-- **Exclusion.** How does a set or hero decline a base recipe? Options are
-  an exclude list in the set file or a hero file that disables it.
-- **Per-hero values.** Which varying fields are real hero choices (filled
-  from the hero or later from kits) and which are drift to normalize?
-  Normalizing drift changes prompts, so it needs its own review.
+- **Exclusion.** Selected (round 9): `when` trait filters plus per-hero
+  `exclude` and `include` lists (later phases, above).
+- **Per-hero values.** Selected (round 8): signature content stays with the
+  hero, and rotation picks converge per family with approval.
 - **Sex-specific templates.** `template` differs in 1,051 files. Decide
   whether female and male bases select different templates or templates
   branch on tokens.
-- **Catalog recipes.** Selected: full catalogs by sex (direction 7). Still
-  open: how 4_Wardrobe separates standard outfits (every hero) from
-  character outfits, and whether 5_Scenes has standard recipes at all.
+- **Catalog recipes.** Selected: full catalogs by sex (direction 7) for
+  phases 0 to 3. Phases 4 to 7 use curated bases with trait filters (later
+  phases, above).
 - **Scale.** Full catalogs take sources from about 10,655 to about 41,668,
   roughly 3.9 times (the analysis table above), with workflows growing
   similarly. A full refresh already takes 8.6 minutes for 16,538
@@ -592,8 +673,9 @@ sex values remain different:
   (prompt dependency tracking, faster deploy comparison) become
   prerequisites. Decide whether each workspace installs every generated
   workflow or a selection.
-- **Low-fit phases.** Do 1_Alpha and 5_Scenes stay hero-owned, or do they
-  become base recipes multiplied by per-hero choice lists?
+- **Low-fit phases.** Selected (round 8): 5_Scenes becomes base recipes
+  plus hero adaptations and signature recipes; 1_Alpha is settled by the
+  pose catalog.
 - **Non-human sets.** Elder Dragons need their own base (for example
   `dragon`) or stay hero-owned. Sovereign Dawn and Sovereign Territories
   need a role. Drakn Bound are human males and join the `male` base.

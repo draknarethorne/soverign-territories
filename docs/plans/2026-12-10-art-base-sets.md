@@ -79,12 +79,20 @@ hero with one refresh, and scaffolds stop copying recipes per hero.
   - Cascading `_defaults.json`.
   - The pose catalog.
   - Item lists with audience filtering.
+  - `when` trait filters read from the hero card, plus per-hero `include`
+    and `exclude` lists
+    ([later phases](../design/art-base-sets.md#later-phases-end-to-end-qa-rounds-7-to-9-december-10)).
+  - Sovereign Test fixtures covering every phase:
+    - a 6_Finish base
+    - a wardrobe and a scene base with a hero adaptation
+    - a scene-linked video with family defaults
   - A parity check: the prompts resolved from a factored tree must match
     today's.
 
   Any schema change needs the user's approval first.
-- [ ] **P2 either** BS1b Decide exclusion (how a set or hero declines a base
-  recipe) and add a test.
+- [x] **P2 either** BS1b Decide exclusion (how a set or hero declines a base
+  recipe). Selected in round 9: `when` filters plus `include` and `exclude`
+  lists. The test is part of BS1d.
 
 ### BS2 Remaining analysis
 
@@ -137,6 +145,16 @@ hero with one refresh, and scaffolds stop copying recipes per hero.
     pairs, the male ordered Prime and `enhance-pose` onto shared recipes.
   - Retire the 32 experiment variants in 2_Studies (previewed deletion).
   - Rename the generic heroes from `female` and `male` to Evette and Kris.
+- [ ] **P2 either** BS2f Later-phase rollout after each set migrates, one
+  family at a time. For each family:
+  - curate its base by character type
+  - add `when` filters and drop the per-hero `include` lists
+  - converge rotation picks onto the base
+
+  Each step shows a dry-run diff and a count of added and removed
+  workflows for the user's approval. Signature recipes and her own pieces
+  are never touched. Source: rounds 7 to 9 of the
+  [design](../design/art-base-sets.md#later-phases-end-to-end-qa-rounds-7-to-9-december-10).
 
 ### BS3 Bindings in the set file
 
@@ -145,8 +163,10 @@ hero with one refresh, and scaffolds stop copying recipes per hero.
 - [ ] **P2 either** BS3b Derive `heroArt` from the set file and remove it
   from cards as each set migrates; move divisions from
   `_settings/groups.json` into set files.
-- [ ] **P3 you** BS3c Placeholder: decide what `_kits` still provide, then
-  fold the remainder into set files or retire them with their scaffolds.
+- [ ] **P3 either** BS3c Retire `_kits` with their scaffolds once their
+  curation hints are harvested into the first `when` filters (selected in
+  round 9). Migration reads existing cards, not kits, because the kits are
+  out of date.
 - [ ] **P3 you** BS3d Placeholder: normalize hero identity file naming.
 
 ### BS4 Refresh-speed prerequisites
