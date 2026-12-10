@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Alpha Female, wearing a retro 1950s Mint Green diner waitress dress, fitted with a button front, in a 1950s retro diner with a chrome-edged counter, red vinyl stools, a checkerboard floor, a jukebox and pie under glass domes.
+Scene: The first frame shows Alpha Female, wearing a retro 1950s Mint Green diner waitress dress, in a 1950s retro diner with a chrome-edged counter, red vinyl stools, a checkerboard floor, a jukebox and pie under glass domes.
 
 Timeline:
 [0s-2s] Motion: She steps in with a bright smile, balancing what she carries, and gives a playful little curtsy; at the same time, soft steam curls up from the food and drink, catching the warm light.

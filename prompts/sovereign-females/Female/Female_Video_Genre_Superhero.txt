@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Alpha Female, wearing a sleek Deep Crimson superhero suit of textured stretch fabric with sculpted panels, in a city rooftop at night high above a glittering skyline, a water tower and rooftop vents.
+Scene: The first frame shows Alpha Female, wearing a sleek Deep Crimson superhero suit of textured stretch fabric with sculpted panels with neckline cut to show, in a city rooftop at night high above a glittering skyline, a water tower and rooftop vents.
 
 Timeline:
 [0s-3s] Motion: She plants her feet, squares her shoulders and lifts her chin, hair and costume streaming in a strong wind; at the same time, thin ribbons of smoke curl upward from every fire, censer and chimney, drifting and twisting in the air.

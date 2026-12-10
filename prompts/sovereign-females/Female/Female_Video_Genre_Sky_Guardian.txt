@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Alpha Female, wearing a sleek Electric Blue superhero suit of textured stretch fabric with sculpted panels, in the top of a glass skyscraper above the clouds at dusk, storm clouds churning below and lightning flickering in the distance.
+Scene: The first frame shows Alpha Female, wearing a sleek Electric Blue superhero suit of textured stretch fabric with sculpted panels with neckline cut to, in the top of a glass skyscraper above the clouds at dusk, storm clouds churning below and lightning flickering in the distance.
 
 Timeline:
 [0s-3s] Motion: She plants her feet, squares her shoulders and lifts her chin, hair and costume streaming in a strong wind; at the same time, distant lightning flickers inside the clouds, flashing the whole scene white for an instant before the thunder rolls in.
