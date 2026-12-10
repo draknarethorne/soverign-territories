@@ -2001,9 +2001,10 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             evidence = report["finalNamedFormation"]["Trusted"]
             self.assertEqual((evidence["folder"], evidence["usablePhotos"]), ("Models/Trusted", 11))
             self.assertTrue(evidence["categoryMatches"])
-        self.assertEqual(selected["finalNamedFormationBlockers"], [])
+        self.assertEqual(selected["finalNamedFormationMismatches"], [])
+        self.assertEqual(selected["categoryMismatchWarnings"], [])
         self.assertEqual(replay["finalNamedFormation"], rebase["finalNamedFormation"])
-        self.assertEqual(replay.get("formationReplan"), rebase.get("formationReplan"))
+        self.assertEqual(replay.get("categoryRelabel"), rebase.get("categoryRelabel"))
         with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True), \
                 mock.patch.object(maintenance, "require_authorization"), \
                 mock.patch.object(normal_finish, "viewers", return_value=[]):
@@ -2194,7 +2195,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             self.assertTrue(report["trustedSourceAssessmentPublicationBlocked"])
             self.assertEqual(report["initialTrustedCoreContinuity"]["conflictedPhotoIds"], ["photo:image_311"])
 
-    @unittest.expectedFailure  # Known: auto-protection raises the count and triggers the category re-plan loop (IU16 finding).
+    @unittest.expectedFailure  # Known: auto-protection raises the count and triggers the category relabel (IU16 finding).
     def test_final_named_pair_is_retained_and_clear_rivals_are_routed(self):
         from tools.art.likeness_library import normal_named_import
 
@@ -2228,13 +2229,15 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
                 self.assertTrue(moves[photo_id]["destination"].startswith("Models/Rival/review/"))
                 self.assertEqual(moves[photo_id]["referenceEligible"], False)
 
-    def test_category_replan_cycle_remains_blocked_in_both_paths(self):
+    def test_category_relabel_runs_once_then_warns_without_blocking_in_both_paths(self):
         from tools.art.likeness_library import named_intake, normal_named_import
 
         self._two_red_fixture(home_end=317)
         actual = named_intake.final_formation_evidence
+        calls = []
 
         def oscillating(*args, **kwargs):
+            calls.append(1)
             evidence = actual(*args, **kwargs)
             for value in evidence.values():
                 value["requiredCategory"] = (
@@ -2245,11 +2248,24 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
 
         with mock.patch.object(named_intake, "final_formation_evidence", side_effect=oscillating):
             selected = normal_named_import.preview(self.fixture.root, ["Trusted"], api=self.api)
-            rebase = self.plan(trusted_named_intake=True)
-        for report in (selected, rebase):
-            self.assertTrue(report["trustedSourceAssessmentPublicationBlocked"])
-            self.assertEqual(report["formationReplanError"], "count-based category reassessment did not converge")
-            self.assertLessEqual(len(report["formationReplan"]), 8)
+            selected_calls = len(calls)
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                rebase = self.plan(trusted_named_intake=True)
+            replay = self.plan(trusted_named_intake=True, for_apply=True, reuse_plan=rebase)
+        self.assertEqual((selected_calls, len(calls)), (2, 5))
+        self.assertIn("Warning: Prospects/Trusted", output.getvalue())
+        for report in (selected, rebase, replay):
+            self.assertFalse(report["trustedSourceAssessmentPublicationBlocked"])
+            self.assertEqual(report["categoryRelabel"]["Trusted"]["requiredCategory"], "Prospects")
+            self.assertEqual(report["categoryMismatchWarnings"], [{
+                "name": "Trusted", "folder": "Prospects/Trusted",
+                "usablePhotos": report["finalNamedFormation"]["Trusted"]["usablePhotos"],
+                "requiredCategory": "Models",
+            }])
+        self.assertTrue(rebase["categoryRelabelPhaseLog"])
+        stale = {**rebase, "formationReplan": []}
+        with self.assertRaisesRegex(ValueError, "predates the single category relabel"):
+            self.plan(trusted_named_intake=True, for_apply=True, reuse_plan=stale)
 
     def test_two_purple_trusted_sources_stay_home_in_selected_and_rebase(self):
         from tools.art.likeness_library import normal_named_import
@@ -4109,7 +4125,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
                          [("Prospects/Former", "Prospects/Trusted")])
         # The first-pass decision is final, so the plan stays publishable and the count re-plan applies.
         self.assertFalse(report["trustedSourceAssessmentPublicationBlocked"])
-        self.assertEqual(report["formationReplan"][0]["Trusted"]["requiredCategory"], "Prospects")
+        self.assertEqual(report["categoryRelabel"]["Trusted"]["requiredCategory"], "Prospects")
         altered = copy.deepcopy(report)
         altered["trustedCompleteReclaims"]["complete"] = []
         with self.assertRaisesRegex(ValueError, "reclaim decisions differ from preview"):

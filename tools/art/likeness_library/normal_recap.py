@@ -245,7 +245,8 @@ def collect(receipt_path, *, read_bytes=None):
         "coreDiagnostics": plan.get("coreDiagnostics", []),
         "recordedAudit": plan.get("frozenConsistencyCheck", {}),
         "phaseLog": plan.get("phaseLog", []),
-        "earlierPassPhaseLogs": plan.get("formationReplanPhaseLogs", []),
+        "earlierPassPhaseLogs": [plan["categoryRelabelPhaseLog"]] if plan.get("categoryRelabelPhaseLog") else [],
+        "categoryMismatchWarnings": plan.get("categoryMismatchWarnings", []),
         "phaseCounts": {key: plan[key] for key in (
             "sourceRowCount", "canonicalInputCount", "exactAliasCount", "heldSourceCount",
             "preparationInputCount", "preparedReferenceCount", "preparedCandidateCount",
@@ -875,9 +876,20 @@ def _phase_sections(data):
         seconds = [row.get("durationSeconds") for row in log if isinstance(row, dict)] if isinstance(log, list) else []
         seconds = [value for value in seconds if isinstance(value, (int, float)) and not isinstance(value, bool)
                    and math.isfinite(value) and value >= 0]
-        earlier.append(f"<li>Category pass {number}: {sum(seconds):.1f} seconds measured, not counted above.</li>")
-    earlier_section = ("<h2>Earlier category passes</h2><p>The plan was redone after a named-folder category "
-                       "change; these passes were superseded.</p><ol>" + "".join(earlier) + "</ol>") if earlier else ""
+        earlier.append(f"<li>First pass: {sum(seconds):.1f} seconds measured, not counted above.</li>")
+    earlier_section = ("<h2>Category relabel</h2><p>A new name's final photo count changed its category, "
+                       "so the plan was redone once with the new category; the first pass was "
+                       "superseded.</p><ol>" + "".join(earlier) + "</ol>") if earlier else ""
+    mismatches = [row for row in data.get("categoryMismatchWarnings") or [] if isinstance(row, dict)]
+    if mismatches:
+        earlier_section += (
+            f'<h3 id="category-mismatch">Warning: category differs from the final count ({len(mismatches)})</h3>'
+            "<p>Published as planned; a later run relabels these folders.</p><ul>" + "".join(
+                f'<li>{html.escape(str(row.get("folder")))}: {html.escape(str(row.get("usablePhotos")))} usable '
+                f'photo(s) suggest {html.escape(str(row.get("requiredCategory") or "no category"))}</li>'
+                for row in mismatches
+            ) + "</ul>"
+        )
     return ('<h2 id="steps">Ordered processing summary</h2><ol>' + "".join(summary)
             + '</ol><h2>Processing step details</h2><ol>' + "".join(details) + "</ol>" + earlier_section)
 

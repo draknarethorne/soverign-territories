@@ -4616,18 +4616,16 @@ def _plan_once(
                 candidate_quality, formation_hashes,
                 rival_home_ids=named_intake.trusted_rival_home_ids(report.get("trustedSourceAssessment", [])),
             )
-            formation_blockers = [
+            formation_mismatches = [
                 name for name, evidence in final_formation.items() if not evidence["categoryMatches"]
             ]
             report["finalNamedFormation"] = final_formation
-            report["finalNamedFormationBlockers"] = formation_blockers
+            report["finalNamedFormationMismatches"] = formation_mismatches
             report["finalNamedFormationReviewNames"] = sorted(
                 name for name, evidence in final_formation.items()
                 if evidence.get("retainedBelowFormationMinimum")
             )
-            report["formationReplanEligible"] = not report["trustedSourceAssessmentPublicationBlocked"]
-            if formation_blockers:
-                report["trustedSourceAssessmentPublicationBlocked"] = True
+            report["categoryRelabelEligible"] = not report["trustedSourceAssessmentPublicationBlocked"]
             if reuse_plan is not None and reuse_plan.get("finalNamedFormation") != final_formation:
                 raise ValueError("final named formation evidence differs from preview")
         _validate_move_destinations(report["moves"])
@@ -4635,14 +4633,9 @@ def _plan_once(
         report["sourceConservation"]["coalescedExactAliasTargets"] = len(report["exactAliasTargets"])
         trusted_blocked = trusted_named_intake and report["trustedSourceAssessmentPublicationBlocked"]
         if trusted_blocked and for_apply:
-            detail = (
-                "final named formation: " + ", ".join(report["finalNamedFormationBlockers"])
-                if report.get("finalNamedFormationBlockers") else "initial source or protection assessment"
-            )
             raise ValueError(
-                "trusted source assessment has identity, core, protection or formation failures "
-                "requiring resolution; "
-                f"publication is blocked: {detail}"
+                "trusted source assessment has identity, core or protection failures requiring resolution; "
+                "publication is blocked: initial source or protection assessment"
             )
         permission_moves = [
             move for move in report["moves"]
@@ -4708,37 +4701,34 @@ def _plan(
     if not trusted_named_intake:
         return _plan_once(root, profile, run_id, **options)
     if reuse_plan is not None:
-        history = reuse_plan.get("formationReplan", [])
-        overrides = {}
-        for step in history:
-            for name, evidence in step.items():
-                if evidence.get("categoryMatches") is not False:
-                    raise ValueError("preview category replan contains invalid evidence")
-                overrides[name] = evidence["requiredCategory"]
-        result = _plan_once(root, profile, run_id, _formation_overrides=overrides, **options)
+        if "formationReplan" in reuse_plan:
+            raise ValueError("preview predates the single category relabel; preview again")
+        relabel = reuse_plan.get("categoryRelabel", {})
+        result = _plan_once(
+            root, profile, run_id, _formation_overrides=named_intake.relabel_overrides(relabel), **options,
+        )
         report = result[0]
-        if report["formationReplanEligible"] != reuse_plan.get("formationReplanEligible"):
-            raise ValueError("category replan eligibility differs from preview")
-        if history:
-            report["formationReplan"] = history
+        if report["categoryRelabelEligible"] != reuse_plan.get("categoryRelabelEligible"):
+            raise ValueError("category relabel eligibility differs from preview")
+        named_intake.record_category_relabel(report, relabel)
         return result
-    overrides, history, seen, pass_logs = {}, [], set(), []
-    for _ in range(8):
-        result = _plan_once(root, profile, run_id, _formation_overrides=overrides, **options)
-        report = result[0]
-        pass_logs.append([dict(row) for row in report.get("phaseLog", [])])
-        if not named_intake.advance_formation_replan(report, overrides, history, seen):
-            break
-        if report.get("preparationRoot"):
-            options["reuse_preparation"] = report["preparationRoot"]
-            options["reuse_preparation_sha256"] = report["preparationManifestSHA256"]
-    else:
-        report["formationReplanError"] = "count-based category reassessment exceeded its pass limit"
-    if history:
-        report["formationReplan"] = history
-    if len(pass_logs) > 1:
-        # The final pass owns phaseLog; keep superseded passes' timings so the receipt covers the whole run.
-        report["formationReplanPhaseLogs"] = pass_logs[:-1]
+    result = _plan_once(root, profile, run_id, **options)
+    relabel = named_intake.category_relabel(result[0])
+    if relabel:
+        first_log = [dict(row) for row in result[0].get("phaseLog", [])]
+        if result[0].get("preparationRoot"):
+            options["reuse_preparation"] = result[0]["preparationRoot"]
+            options["reuse_preparation_sha256"] = result[0]["preparationManifestSHA256"]
+        result = _plan_once(
+            root, profile, run_id, _formation_overrides=named_intake.relabel_overrides(relabel), **options,
+        )
+        # The relabelled pass owns phaseLog; keep the first pass's timings so the receipt covers the whole run.
+        result[0]["categoryRelabelPhaseLog"] = first_log
+    report = result[0]
+    named_intake.record_category_relabel(report, relabel)
+    for warning in report["categoryMismatchWarnings"]:
+        print(f"Warning: {warning['folder']} has {warning['usablePhotos']} usable photo(s), which suggests "
+              f"category {warning['requiredCategory'] or 'none'}; published as planned.", flush=True)
     return result
 
 

@@ -658,9 +658,8 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
         formation, bindings, moves, rows, raw, policy, candidate_quality, native_hashes,
         rival_home_ids=named_intake.trusted_rival_home_ids(trusted_assessment),
     )
-    formation_blockers = [name for name, evidence in final_formation.items() if not evidence["categoryMatches"]]
-    formation_replan_eligible = not assessment_blocked and not unformed_blockers
-    assessment_blocked = assessment_blocked or bool(formation_blockers)
+    formation_mismatches = [name for name, evidence in final_formation.items() if not evidence["categoryMatches"]]
+    category_relabel_eligible = not assessment_blocked and not unformed_blockers
     prepared = []
     for rename in remainder_names["prepared"]:
         try:
@@ -722,12 +721,12 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
         "selectedNames": sorted(input_bindings), "bindings": bindings,
         "inputBindings": input_bindings, "unformedNamedSources": unformed,
         "unformedNamedSourceBlockers": unformed_blockers,
-        "finalNamedFormation": final_formation, "finalNamedFormationBlockers": formation_blockers,
+        "finalNamedFormation": final_formation, "finalNamedFormationMismatches": formation_mismatches,
         "finalNamedFormationReviewNames": sorted(
             name for name, evidence in final_formation.items()
             if evidence.get("retainedBelowFormationMinimum")
         ),
-        "formationReplanEligible": formation_replan_eligible,
+        "categoryRelabelEligible": category_relabel_eligible,
         "castSlotChoices": slot_choices,
         "automaticCastEvidence": automatic_cast,
         "unselectedNames": sorted(
@@ -780,7 +779,7 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
         report["limitations"] += " Same-name remainders require a rename transaction before publication."
     if report["trustedSourceAssessmentPublicationBlocked"]:
         report["limitations"] += (
-            " Trusted-source assessment or final named formation requires resolution; matching results "
+            " Trusted-source assessment requires resolution; matching results "
             "are provisional until its publication blockers are resolved."
         )
     if include_runtime:
@@ -803,18 +802,14 @@ def preview(root, names, *, api, cache_path=None, policy_path=None, include_runt
     )
     if _inventory_only or _measurements_only:
         return _preview_once(root, names, include_runtime=include_runtime, _cache=_cache, **options)
-    overrides, history, seen = {}, [], set()
-    for _ in range(8):
+    report, runtime = _preview_once(root, names, include_runtime=True, _cache=_cache, **options)
+    relabel = named_intake.category_relabel(report)
+    if relabel:
         report, runtime = _preview_once(
-            root, names, include_runtime=True, _cache=_cache, _formation_overrides=overrides, **options,
+            root, names, include_runtime=True, _cache=runtime["cache"],
+            _formation_overrides=named_intake.relabel_overrides(relabel), **options,
         )
-        if not named_intake.advance_formation_replan(report, overrides, history, seen):
-            break
-        _cache = runtime["cache"]
-    else:
-        report["formationReplanError"] = "count-based category reassessment exceeded its pass limit"
-    if history:
-        report["formationReplan"] = history
+    named_intake.record_category_relabel(report, relabel)
     return (report, runtime) if include_runtime else report
 
 

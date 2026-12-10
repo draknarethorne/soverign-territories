@@ -153,11 +153,11 @@ def formation_overrides(formation, overrides, policy):
     """Apply planner-selected categories before any identity references are built."""
     categories = {rule["category"] for rule in policy["categoryAssignmentRules"]}
     if set(overrides) - set(formation):
-        raise ValueError("category replan names an existing or unavailable identity")
+        raise ValueError("category relabel names an existing or unavailable identity")
     result = {name: dict(evidence) for name, evidence in formation.items()}
     for name, category in overrides.items():
         if category is not None and category not in categories:
-            raise ValueError(f"{name}: category replan uses an unknown category")
+            raise ValueError(f"{name}: category relabel uses an unknown category")
         result[name]["category"] = category
     return result
 
@@ -222,20 +222,34 @@ def final_formation_evidence(formation, bindings, moves, rows, photos, policy, a
     return evidence
 
 
-def advance_formation_replan(report, overrides, history, seen):
-    """Choose the next category pass or keep the current blocked plan."""
-    blockers = report["finalNamedFormationBlockers"]
-    if not blockers or not report["formationReplanEligible"]:
-        return False
-    updates = {name: report["finalNamedFormation"][name]["requiredCategory"] for name in blockers}
-    history.append({name: report["finalNamedFormation"][name] for name in sorted(updates)})
-    overrides.update(updates)
-    state = tuple(sorted(overrides.items()))
-    if state in seen:
-        report["formationReplanError"] = "count-based category reassessment did not converge"
-        return False
-    seen.add(state)
-    return True
+def category_relabel(report):
+    """Return the one count-based category relabel this plan needs, or an empty mapping."""
+    mismatches = report["finalNamedFormationMismatches"]
+    if not mismatches or not report["categoryRelabelEligible"]:
+        return {}
+    return {name: report["finalNamedFormation"][name] for name in sorted(mismatches)}
+
+
+def relabel_overrides(relabel):
+    """Turn recorded relabel evidence back into planner category overrides."""
+    if any(evidence.get("categoryMatches") is not False for evidence in relabel.values()):
+        raise ValueError("preview category relabel contains invalid evidence")
+    return {name: evidence["requiredCategory"] for name, evidence in relabel.items()}
+
+
+def record_category_relabel(report, relabel):
+    """Record the applied relabel; a category that still differs is a warning, not a block.
+
+    Planning runs at most twice. A later run corrects any remaining drift.
+    """
+    if relabel:
+        report["categoryRelabel"] = relabel
+    report["categoryMismatchWarnings"] = [
+        {"name": name, "folder": report["finalNamedFormation"][name]["folder"],
+         "usablePhotos": report["finalNamedFormation"][name]["usablePhotos"],
+         "requiredCategory": report["finalNamedFormation"][name]["requiredCategory"]}
+        for name in report["finalNamedFormationMismatches"]
+    ]
 
 
 def unresolved_unformed_sources(candidates, decisions):

@@ -2252,11 +2252,11 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                         plan = json.loads(receipt.read_text(encoding="utf-8"))["plan"]
                         self.assertEqual(plan["finalNamedFormation"]["Trusted"]["folder"], "Prospects/Trusted")
                         self.assertEqual(plan["finalNamedFormation"]["Trusted"]["usablePhotos"], 9)
-                        self.assertTrue(plan["formationReplan"])
+                        self.assertTrue(plan["categoryRelabel"])
+                        self.assertEqual(plan["categoryMismatchWarnings"], [])
                         if entry == "rebase":
-                            earlier = plan["formationReplanPhaseLogs"]
-                            self.assertEqual(len(earlier), len(plan["formationReplan"]))
-                            self.assertIn("single-pass-admission", [row["phase"] for row in earlier[0]])
+                            earlier = plan["categoryRelabelPhaseLog"]
+                            self.assertIn("single-pass-admission", [row["phase"] for row in earlier])
                         self.assertFalse(plan["trustedSourceAssessmentPublicationBlocked"])
                         cache_before_apply = cache.read_bytes()
                         self.assertEqual(action(planned + apply), 0, errors.getvalue())
