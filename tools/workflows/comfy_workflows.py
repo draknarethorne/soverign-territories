@@ -632,8 +632,25 @@ def hero_groups():
     return {hero: group for hero, (group, _division) in hero_homes().items()}
 
 
+# Memo for one CLI command (see main): the source and prompt trees do not change while a command runs, but status and deploy
+# would otherwise rescan them thousands of times. Direct callers (tests) get no memo and always read fresh.
+_run_memo = None
+
+
+def _memo(key, build):
+    if _run_memo is None:
+        return build()
+    if key not in _run_memo:
+        _run_memo[key] = build()
+    return dict(_run_memo[key])
+
+
 def hero_homes():
     """{hero: (group, division or None)} from prompts/<group>/[<division>/]<Hero>/; a division folder is one listed in data/art/_settings/groups.json."""
+    return _memo(("hero_homes", PROMPTS), _scan_hero_homes)
+
+
+def _scan_hero_homes():
     out = {}
     for g in sorted(PROMPTS.iterdir()):
         if g.is_dir() and not g.name.startswith(("_", ".")):
@@ -1070,6 +1087,10 @@ _add_output_subsections = source_naming.add_output_subsections
 
 def source_prompts():
     """{SourceName: prompt file} for every source under SOURCES."""
+    return _memo(("source_prompts", SOURCES, PROMPTS), _scan_source_prompts)
+
+
+def _scan_source_prompts():
     return {name: PROMPTS.joinpath(*pathlib.PurePosixPath(name.prompt_path).parts[1:]) for name in source_naming.scan(SOURCES).values()}
 
 
@@ -1716,6 +1737,7 @@ def cmd_deploy(args):
         "%Y%m%d-%H%M%S-%f" if workspace_backups else "%Y%m%d-%H%M%S"
     )
     targets = pick_targets(cfg, args, "home")
+    changes = 0
     if args.workspace and not args.templates and not whole:
         for ws in targets:
             refused = refused_groups(cfg, ws, args.hero, args.group, route_stage(args))
@@ -1784,6 +1806,7 @@ def cmd_deploy(args):
                     print(f"  SKIP     {ws}/{name} differs from the repo template; use --overwrite")
                     tt["skipped"] += 1
             print(f"{ws} templates: " + ", ".join(f"{v} {k}" for k, v in tt.items()) + (" (dry run)" if args.dry_run else ""))
+            changes += tt["new"] + tt["updated"]
             if args.templates:
                 continue
         for name, (g, h, p) in selected(cfg, ws, args, repo, home_only=whole).items():
@@ -1849,6 +1872,9 @@ def cmd_deploy(args):
             tally.update(custom_workflows.deploy(
                 ws, dest, custom_store(ws), custom_filter(args), args.dry_run, write_custom))
         print(f"{ws}: " + ", ".join(f"{v} {k}" for k, v in tally.items()) + (" (dry run)" if args.dry_run else ""))
+        changes += sum(tally[k] for k in ("moved", "removed", "new", "updated"))
+    if not args.dry_run:
+        print(f"deploy changes: {changes}")  # refresh reads this to skip post-checks of scopes deploy left untouched
     print("Restart the ComfyUI workspace (or reload the workflow list) to see changes.")
 
 
@@ -2546,7 +2572,12 @@ def main(argv=None):
     sub.choices["inputs"].set_defaults(reset=False, set=None, photos=False)
     args = ap.parse_args(argv)
     previewed = normalise(args)
-    {"status": cmd_status, "deploy": cmd_deploy, "pull": cmd_pull, "make": cmd_make, "inputs": cmd_inputs}[args.cmd](args)
+    global _run_memo
+    _run_memo = {}
+    try:
+        {"status": cmd_status, "deploy": cmd_deploy, "pull": cmd_pull, "make": cmd_make, "inputs": cmd_inputs}[args.cmd](args)
+    finally:
+        _run_memo = None
     if previewed:
         print("Preview only: add --apply to do it.")
 

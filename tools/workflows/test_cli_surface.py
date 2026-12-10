@@ -254,6 +254,26 @@ class CoordinatedWorkflowTests(unittest.TestCase):
         self.assertIn("deploy A-Home/set-a qwen", text)
         self.assertRegex(text, r"(?m)^refresh complete: 1 workspace/group scope\(s\), elapsed=\d+\.\d{3}s$")
 
+    def test_refresh_checks_only_scopes_whose_deploy_changed_something(self):
+        def fake_run(command, **_kwargs):
+            report = {"A-Home": b"deploy changes: 2\n", "B-Home": b"deploy changes: 0\n"}
+            ws = command[command.index("--workspace") + 1] if "deploy" in command else None
+            return types.SimpleNamespace(returncode=0, stdout=report.get(ws))
+
+        out = io.StringIO()
+        with mock.patch.object(refresh_workflows.cw, "load_cfg", return_value={}), \
+                mock.patch.object(refresh_workflows, "target_workspaces",
+                                  return_value=({"A-Home": {"set-a"}, "B-Home": {"set-b"}}, ["set-a", "set-b"])), \
+                mock.patch.object(refresh_workflows, "deploy_scopes",
+                                  return_value=[("A-Home", "set-a", None), ("B-Home", "set-b", None)]), \
+                mock.patch.object(refresh_workflows, "preflight_duplicates"), \
+                mock.patch.object(refresh_workflows.subprocess, "run", side_effect=fake_run), \
+                contextlib.redirect_stdout(out):
+            self.assertEqual(refresh_workflows.main(["--engine", "qwen"]), 0)
+        checked = re.findall(r"^phase check (\S+) ", out.getvalue(), re.M)
+        self.assertEqual(checked, ["A-Home/set-a"])
+        self.assertIn("check B-Home/set-b qwen: skipped (deploy changed nothing)", out.getvalue())
+
     def test_combined_prompt_command_runs_both_generators_in_preview_mode(self):
         with mock.patch.object(generate_prompts.gen_prompt, "iter_card_paths",
                           return_value=[generate_prompts.ROOT / "art-card"]) as art_paths, \

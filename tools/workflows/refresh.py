@@ -2,7 +2,9 @@
 """Coordinate source-driven prompt generation, workflow creation and workspace deployment."""
 import argparse
 import datetime
+import os
 import pathlib
+import re
 import subprocess
 import sys
 import time
@@ -147,11 +149,20 @@ def preflight_duplicates(cfg, args, by_workspace, groups):
         raise ValueError("resolve generated-role duplicates before refresh:\n  " + "\n  ".join(issues))
 
 
-def run_phase(run_id, label, command):
+def run_phase(run_id, label, command, sink=None):
+    """Run one phase; with a sink list, capture its output (still echoed) and append it to the sink."""
     print(f"== [{run_id}] {label}")
     started = time.perf_counter()
     try:
-        result = subprocess.run(command, cwd=ROOT, check=False)
+        if sink is None:
+            result = subprocess.run(command, cwd=ROOT, check=False)
+        else:
+            sys.stdout.flush()
+            result = subprocess.run(command, cwd=ROOT, check=False, stdout=subprocess.PIPE,
+                                    env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+            text = (getattr(result, "stdout", None) or b"").decode("utf-8", "replace")
+            print(text, end="")
+            sink.append(text)
         code = result.returncode
     except OSError as error:
         print(f"ERROR: could not start phase: {error}")
@@ -159,6 +170,12 @@ def run_phase(run_id, label, command):
     elapsed = max(0.0, time.perf_counter() - started)
     print(f"phase {label}: exit={code}, elapsed={elapsed:.3f}s")
     return code
+
+
+def deploy_changed(output):
+    """False only when deploy reported it wrote nothing; an unknown report counts as changed so the post-check still runs."""
+    found = re.search(r"^deploy changes: (\d+)\s*$", output or "", re.M)
+    return found is None or int(found.group(1)) > 0
 
 
 def prompt_args(args, group=None, hero=None):
@@ -238,6 +255,7 @@ def main(argv=None):
     else:
         engine_filters = (args.engine,)
     scopes = deploy_scopes(cfg, args, by_workspace)
+    changed = set()
     for ws, group, hero in scopes:
         for engine in engine_filters:
             command = [sys.executable, str(make_script), "deploy", "--workspace-backups",
@@ -249,13 +267,19 @@ def main(argv=None):
             if args.root:
                 command.extend(("--root", args.root))
             command.append("--dry-run" if args.dry_run else "--apply")
-            if run_phase(run_id, f"deploy {ws}/{hero or group} {engine}", command):
+            output = []
+            if run_phase(run_id, f"deploy {ws}/{hero or group} {engine}", command, sink=output):
                 print("refresh stopped after workspace-deployment failure; inspect prior phases and rerun after resolving it.")
                 return 1
+            if deploy_changed("".join(output)):
+                changed.add((ws, group, hero, engine))
 
     if not args.dry_run:
         for ws, group, hero in scopes:
             for engine in engine_filters:
+                if (ws, group, hero, engine) not in changed:
+                    print(f"check {ws}/{hero or group} {engine}: skipped (deploy changed nothing)")
+                    continue
                 command = [sys.executable, str(make_script), "status", "--check",
                            "--workspace", ws, "--group", group, "--engine", engine]
                 if hero:

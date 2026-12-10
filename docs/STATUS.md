@@ -9,7 +9,10 @@ been decided, what is open, and what is next. Rules live in the canonical docs l
 **Dec 9 refresh fix:** `bin\refresh.cmd` now deploys per hero to a home
 that holds only some heroes of a group (Drakness), instead of failing with
 "neither home for nor accepts". A full costume refresh then applied in place
-with picks kept and all five active workspaces checked clean.
+with picks kept and all five active workspaces checked clean. Refresh then
+skips the post-check of any scope its deploy left untouched, and workflow
+commands cache the source scan per run: a no-change full refresh fell from
+24.5 to 8.6 minutes (prompts about 3 minutes, deploy about 4.5).
 
 **Dec 9 WFP4 closed:** source-derived placement is fixture-proven with
 synthetic structural tests, none tied to card data or template wording. The
