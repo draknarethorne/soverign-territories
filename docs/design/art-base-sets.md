@@ -645,6 +645,59 @@ common hero-normalized content.
    video file holds only its actions and any overrides. Standalone
    animations stay as they are.
 
+**End-to-end prototype (measured, December 10).** Scratch
+`tmp\base_model\later_model.py` factors every phase 4 to 7 card into
+`tmp\base_model\out_later\` with three layers: base, then set, then hero.
+It expands that tree back independently, and all 4,460 cards match exactly
+(none missing, extra or different).
+- **Layout.**
+  - **Base.** Folder `_defaults.json` plus base recipes, for roles shared
+    by two or more sets.
+  - **Set.** Set recipes in `_sets/<group>/<phase>/` hold the set's version
+    of a role two or more of its heroes use. They extend the base or stand
+    alone.
+  - **Hero.** A `_hero.json` names her hero card and lists her includes,
+    using `folder/*` when she takes a whole folder. Her recipes extend a set
+    or base recipe with changes only, or are hero-only.
+  - **Derived, not stored.** Ids come from file names, `heroArt` from the
+    set file, and the video `source.artCard` from the video name (926 of
+    956 videos).
+- **Size.** 4,460 files (4.3 MB) become 3,399 files (1.5 MB). By phase:
+
+  | Phase | Cards | Base | Set | Taken unchanged | Extends (average changes) | Hero-only |
+  |---|---|---|---|---|---|---|
+  | 4_Wardrobe | 2,128 | 142 | 239 | 1,112 | 907 (2.1) | 109 |
+  | 5_Scenes | 1,308 | 63 | 123 | 305 | 937 (3.7) | 66 |
+  | 6_Finish | 68 | 2 | 0 | 68 | 0 | 0 |
+  | 7_Video | 956 | 41 | 60 | 389 | 499 (1.5) | 68 |
+
+- **What the extends files hold.**
+  - **Wardrobe.** Mostly library picks. 456 of 907 files hold only picks
+    or removals, so they disappear if rotation converges.
+  - **Scenes.** Mostly her element flavour: inline `effects` text in 572
+    files, plus companion, expressions and her own pieces. Only 134 of 937
+    files are picks alone.
+  - **Video.** Her motion timeline (`actions`, 412 files) and `world`
+    text (239).
+- **Trait fit.** Counted per set, for roles two or more heroes share but
+  not the whole set. A filter counts only if it names fewer values than
+  heroes:
+
+  | Phase | Whole set | One element filter | One race filter | Hero list |
+  |---|---|---|---|---|
+  | 5_Scenes | 51 | 68 | 3 | 38 |
+  | 7_Video | 40 | 41 | 2 | 21 |
+  | 4_Wardrobe | 58 | 26 | 15 | 235 |
+
+  Scenes and video already follow element, as `scene-recipes.json`
+  intended. Wardrobe selection is mostly hand rotation.
+- **Trait source.** Only 20 of 55 heroes have a hero card. Angels carry
+  `element`, `alignmentRank` and `archetype` in their art identity
+  `profile`, and archetypes are unique per angel. Filters therefore need
+  hero card traits, falling back to the identity profile.
+- **A `{class}` text token** (names such as "Alchemist's Guild
+  Necromancer") saved only 2 files. Not proposed.
+
 ## Open design questions
 
 - **Retiring per-hero copies.** Selected December 10: per-hero copies that
