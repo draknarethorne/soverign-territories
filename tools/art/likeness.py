@@ -3683,54 +3683,6 @@ def main(argv=None, embedder=None, *, domain="general"):
     s.add_argument("--trials", type=int, default=1500)
     s.add_argument("--no-renders", action="store_true")
     s.add_argument("--md", help="also write the table as markdown to this file")
-    def clean_rebase_command(args):
-        from likeness_library.clean_rebase import command
-        command(args, sys.modules[__name__])
-
-    s = add("clean-rebase", clean_rebase_command, apply=True)
-    s.add_argument("--run-dir", required=True, help="new sandbox Working-local directory for the fresh cache, plan, and rollback copies")
-    s.add_argument("--intake-only", action="store_true",
-                   help="prepare all immutable inputs with --apply, then stop before matching; same run resumes")
-    s.add_argument("--workers", type=int,
-                   help="parallel intake preparation processes (default ST_INTAKE_WORKERS or the measured default); "
-                        "matching stays single-process")
-    s.add_argument("--storage-mode", choices=("full", "lean"),
-                   help="new-run evidence storage; omitted resumes the saved mode or starts LEAN; "
-                        "LEAN shares installed native bytes and pads only the recommendation")
-    s.add_argument("--profile", choices=("fast", "lean", "full"),
-                   help="FAST keeps original pixels and defers editing/944x1104 outputs; "
-                        "LEAN/FULL use standard preparation with lean/full evidence; omitted resumes "
-                        "the saved profile or starts LEAN. Recovery remains separately selected.")
-    s.add_argument("--recovery-mode", choices=("full", "disposable"),
-                   help="sandbox rebase only: full requires backup and keeps undo; disposable requires LEAN "
-                        "evidence, creates no baseline backup or rollback; failed publication requires sandbox reset")
-    s.add_argument("--include-current-various", action="store_true",
-                   help="stage current Working Various images over matching immutable IDs and include genuinely new images")
-    s.add_argument("--baseline", choices=("source", "working"),
-                   help="source keeps the historical snapshot default; working freezes current galleries plus Various "
-                        "in a hash-bound run-local overlay without changing Source")
-    s.add_argument(
-        "--cast-seeds", choices=("all", "core"), default="all",
-        help="retain all existing cast membership (default), or reset old workflow selections and regroup non-core cast photos",
-    )
-    s.add_argument("--workflow-reset", choices=("all", "scoped", "low-score", "none"),
-                   help="core-rebase selection reset (default all); no shared workspace/configuration changes")
-    s.add_argument("--workflow-reset-slot", action="append", default=[],
-                   help="slot name or category/slot for scoped reset; repeat for multiple slots")
-    s.add_argument("--workflow-reset-cutoff", type=float,
-                   help="reset selections below this own-core score with --workflow-reset low-score")
-    s.add_argument("--policy", help="versioned likeness policy JSON")
-    s.add_argument("--check", action="store_true", help="verify the saved plan and installed outputs without changing photos")
-    s.add_argument("--record-core-protection", action="store_true",
-                   help="with --cast-seeds core, use approved rebase category core thresholds and record automatic "
-                        "photo protection; ordinary processing and default all-seeds runs are unchanged")
-    s.add_argument("--dry-run", action="store_true", help="inventory immutable inputs only; no preparation, downloads or matching")
-    s.add_argument("--undo", action="store_true", help="restore the retained pre-run categories and withdraw this run's cast Review additions")
-    s.add_argument("--replan", action="store_true", help="rebuild an unapplied preview from its own fresh measurements, with no old candidate identities")
-    s.add_argument("--resume-install", action="store_true",
-                   help="with --check or --apply, verify and reuse completed unpublished staging; never resumes a partial stage")
-    s.add_argument("--preserve-legacy-derivatives", action="store_true",
-                   help="explicitly retain colliding unowned cast derivatives byte-for-byte in rollback storage; edited owned outputs still refuse")
     s = add("rebaseline", cmd_rebaseline)
     s.add_argument("--out", help="write the read-only whole-library report here (default: configured reports root/library/rebaseline.md); writes prospect-cast-audit.csv beside it")
     s.add_argument("--no-renders", action="store_true", help="ignore saved ComfyUI face renders when scoring Angel pairings")
@@ -3788,8 +3740,8 @@ def main(argv=None, embedder=None, *, domain="general"):
         ap.error(f"{args.cmd} is not an artist-domain operation; use guarded manual actions if needed")
     if domain == "artists" and args.cmd == "folder" and args.apply:
         ap.error("artist folder inspection is read-only; use group or staged manual actions for moves")
-    if args.dry_run and args.cmd not in ("scan", "group", "artists", "junk", "crop", "undo", "policy", "clean-rebase"):
-        ap.error("--dry-run is supported for scan/group/artists/junk/crop/undo/policy/clean-rebase only; reports write explicit outputs")
+    if args.dry_run and args.cmd not in ("scan", "group", "artists", "junk", "crop", "undo", "policy"):
+        ap.error("--dry-run is supported for scan/group/artists/junk/crop/undo/policy only; reports write explicit outputs")
     args.embedder = embedder
     for k in ("apply", "sheet", "plan", "all", "outside"):
         if not hasattr(args, k):

@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from tools.art.likeness_library import actions, clean_rebase, maintenance, metadata, rejections, review_gallery
+from tools.art.likeness_library import actions, maintenance, metadata, rejections, review_gallery
 from tools.art.likeness_library.policy import load_policy
 from tools.art.likeness_library.reconciliation import plan_reconciliation
 
@@ -183,7 +183,7 @@ class RejectionTests(unittest.TestCase):
         self.assertNotIn("match-rejected", dict(review_gallery.action_options(
             "Review", self.photo_id, registered=True, protected=True,
         )))
-        with self.assertRaisesRegex(ValueError, "policy-driven planner"):
+        with self.assertRaisesRegex(ValueError, "requires a likeness policy"):
             plan_reconciliation([{
                 "photoId": self.photo_id, "sourceFolder": "Various", "sourceBucket": "Pool",
                 "side": "Prospects", "vector": np.array([1., 0.]), "rejectedPersonIds": [self.ids[0]],
@@ -216,34 +216,6 @@ class RejectionTests(unittest.TestCase):
                 self.root, [move], self.policy, {}, backup_fn=lambda *_: self.fail("must stop before backup"),
             )
         self.assertTrue(self.source.is_file())
-
-    def test_rebuild_install_cannot_overwrite_rejections_added_after_preview(self):
-        path = self.root / ".likeness-library.json"
-        metadata.save_catalog(self.catalog, path)
-        plan = {"sourceCatalogSHA256": metadata.content_sha256(path)}
-        self.catalog["photos"][self.photo_id] = {
-            "contentSha256": self.digest, "protected": False, "rejectedPersonIds": [self.ids[0]],
-        }
-        metadata.save_catalog(self.catalog, path)
-        with self.assertRaisesRegex(ValueError, "catalogue changed since"):
-            clean_rebase.install_plan(
-                {"working_root": self.root, "source_root": self.root}, self.root, plan,
-            )
-        with self.assertRaisesRegex(ValueError, "predates persistent rejections"):
-            clean_rebase.install_plan(
-                {"working_root": self.root, "source_root": self.root}, self.root, {},
-            )
-
-    def test_rebuild_refuses_to_discard_noncast_rejection_before_measuring(self):
-        self.catalog["photos"][self.photo_id] = {
-            "contentSha256": self.digest, "protected": False, "rejectedPersonIds": [self.ids[0]],
-        }
-        metadata.save_catalog(self.catalog, self.root / ".likeness-library.json")
-        api = SimpleNamespace(cw=SimpleNamespace(load_cfg=lambda: {}))
-        with self.assertRaisesRegex(ValueError, "stable-ID migration"):
-            clean_rebase.create_plan(
-                {"working_root": self.root, "source_root": self.root}, self.root, self.policy, api,
-            )
 
     def test_photo_hash_check_uses_sha256_not_embedding_cache_sha1(self):
         self.catalog["photos"][self.photo_id] = {

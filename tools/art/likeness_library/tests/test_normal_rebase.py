@@ -113,156 +113,41 @@ class TrustedReclaimTests(unittest.TestCase):
         self.assertIn("protected", result["held"][0]["reason"])
 
 
-class ReleasedPhotoBindingsTests(unittest.TestCase):
+class ReleasedCandidateRolesTests(unittest.TestCase):
     def setUp(self):
         self.a = "a" * 64
         self.b = "b" * 64
         self.c = "c" * 64
-        self.reports = [
-            {"moves": [
-                {"photoId": "photo:a", "source": "Sisters/A/gallery/a.jpg",
-                 "destination": "Various/review/a.jpg", "sha256": self.a},
-                {"photoId": "photo:b", "source": "Models/B/gallery/b.jpg",
-                 "destination": "Angels/C/review/b.jpg", "sha256": self.b},
-            ]},
-            {"moves": [
-                {"photoId": "photo:a", "source": "Various/review/a.jpg",
-                 "destination": "Potentials/D/gallery/a.jpg", "sha256": self.a},
-                {"photoId": "photo:c", "source": "Models/E/gallery/c.jpg",
-                 "destination": "Various/review/c.jpg", "sha256": self.c},
-            ]},
+        self.bindings = [
+            {"photoId": "photo:a", "currentPath": "Potentials/D/gallery/a.jpg", "sha256": self.a},
+            {"photoId": "photo:b", "currentPath": "Angels/C/review/b.jpg", "sha256": self.b},
+            {"photoId": "photo:c", "currentPath": "Various/review/c.jpg", "sha256": self.c},
         ]
         self.inventory = [
             {"photoId": "photo:c", "source": "Various/review/c.jpg", "sourceHash": self.c},
             {"photoId": "photo:a", "source": "Potentials/D/gallery/a.jpg", "sourceHash": self.a},
             {"photoId": "photo:b", "source": "Angels/C/review/b.jpg", "sourceHash": self.b},
-            {"photoId": "photo:other", "source": "Various/gallery/other.jpg", "sourceHash": self.a},
         ]
-
-    def bindings(self, reports=None, inventory=None):
-        return normal_rebase._released_photo_bindings(
-            self.reports if reports is None else reports,
-            self.inventory if inventory is None else inventory,
-        )
-
-    def test_conserves_distinct_ids_and_latest_named_and_various_locations(self):
-        expected = [
-            {"photoId": "photo:a", "currentPath": "Potentials/D/gallery/a.jpg", "sha256": self.a},
-            {"photoId": "photo:b", "currentPath": "Angels/C/review/b.jpg", "sha256": self.b},
-            {"photoId": "photo:c", "currentPath": "Various/review/c.jpg", "sha256": self.c},
-        ]
-        before = copy.deepcopy((self.reports, self.inventory))
-        self.assertEqual(self.bindings(), expected)
-        self.assertEqual(self.bindings(inventory=list(reversed(self.inventory))), expected)
-        self.assertEqual((self.reports, self.inventory), before)
 
     def test_release_roles_preserve_nonvoting_duplicates(self):
-        bindings = self.bindings()
         active = [{**row, "sourceStatus": "eligible"} for row in self.inventory[1:3]]
         held = [{**self.inventory[0], "sourceStatus": "same-content-nonvoting"}]
-        self.assertEqual(normal_rebase._released_candidate_roles(bindings, active, held), {
+        self.assertEqual(normal_rebase._released_candidate_roles(self.bindings, active, held), {
             "photo:a": "candidate",
             "photo:b": "candidate",
             "photo:c": "nonvoting-candidate",
         })
 
     def test_release_roles_refuse_missing_conflicting_or_blocked_rows(self):
-        bindings = self.bindings()
         active = [{**row, "sourceStatus": "eligible"} for row in self.inventory[:3]]
         with self.assertRaisesRegex(ValueError, "missing"):
-            normal_rebase._released_candidate_roles(bindings, active[:-1], [])
+            normal_rebase._released_candidate_roles(self.bindings, active[:-1], [])
         with self.assertRaisesRegex(ValueError, "ambiguous"):
-            normal_rebase._released_candidate_roles(bindings, active, [active[0]])
+            normal_rebase._released_candidate_roles(self.bindings, active, [active[0]])
         blocked = copy.deepcopy(active)
         blocked[0]["sourceStatus"] = "held"
         with self.assertRaisesRegex(ValueError, "unresolved"):
-            normal_rebase._released_candidate_roles(bindings, blocked, [])
-
-    def test_rejects_discontinuous_or_changed_later_move(self):
-        for field, value in (("source", "Various/review/wrong.jpg"), ("sha256", self.b)):
-            reports = copy.deepcopy(self.reports)
-            reports[1]["moves"][0][field] = value
-            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "discontinuous"):
-                self.bindings(reports=reports)
-
-    def test_five_reports_can_return_to_a_former_location(self):
-        reports = copy.deepcopy(self.reports) + [
-            {"moves": []},
-            {"moves": [{"photoId": "photo:a", "source": "Potentials/D/gallery/a.jpg",
-                        "destination": "Sisters/A/gallery/a.jpg", "sha256": self.a}]},
-            {"moves": []},
-        ]
-        inventory = copy.deepcopy(self.inventory)
-        inventory[1]["source"] = "Sisters/A/gallery/a.jpg"
-        result = self.bindings(reports=reports, inventory=inventory)
-        self.assertEqual(len(result), 3)
-        self.assertEqual(result[0]["currentPath"], "Sisters/A/gallery/a.jpg")
-
-    def test_larger_five_report_cohort_retains_every_distinct_id(self):
-        reports = [{"moves": []} for _ in range(5)]
-        inventory = []
-        for index in range(37):
-            photo_id = f"photo:{index:03d}"
-            checksum = hashlib.sha256(photo_id.encode()).hexdigest()
-            source = f"Models/Former/gallery/{index}.jpg"
-            destination = (f"Various/review/{index}.jpg" if index % 2
-                           else f"Potentials/Target/gallery/{index}.jpg")
-            reports[index % 3]["moves"].append({
-                "photoId": photo_id, "source": source, "destination": destination, "sha256": checksum,
-            })
-            if index % 3 == 0:
-                final = f"Angels/Target/review/{index}.jpg"
-                reports[4]["moves"].append({
-                    "photoId": photo_id, "source": destination, "destination": final, "sha256": checksum,
-                })
-                destination = final
-            inventory.append({"photoId": photo_id, "source": destination, "sourceHash": checksum})
-        result = self.bindings(reports=reports, inventory=inventory)
-        self.assertEqual(len(result), len(inventory))
-        self.assertEqual({row["photoId"] for row in result}, {row["photoId"] for row in inventory})
-
-    def test_rejects_missing_stale_or_ambiguous_inventory(self):
-        for replacement in (None, {"photoId": "photo:a", "source": "wrong/a.jpg", "sourceHash": self.a},
-                            {"photoId": "photo:a", "source": "Potentials/D/gallery/a.jpg", "sourceHash": self.b},
-                            {"photoId": "photo:a", "source": "potentials/d/gallery/a.jpg", "sourceHash": self.a},
-                            {"photoId": None, "source": "Potentials/D/gallery/a.jpg", "sourceHash": self.a}):
-            inventory = [row for row in self.inventory if row["photoId"] != "photo:a"]
-            if replacement is not None:
-                inventory.append(replacement)
-            with self.subTest(replacement=replacement), self.assertRaises(ValueError):
-                self.bindings(inventory=inventory)
-        for duplicate in (
-            self.inventory[1],
-            {"photoId": "photo:a", "source": "Various/gallery/another.jpg", "sourceHash": self.a},
-            {"photoId": "photo:other", "source": "potentials/d/gallery/a.jpg", "sourceHash": self.a},
-        ):
-            with self.subTest(duplicate=duplicate), self.assertRaisesRegex(ValueError, "ambiguous"):
-                self.bindings(inventory=[*self.inventory, duplicate])
-
-    def test_rejects_duplicate_and_conflicting_moves(self):
-        reports = copy.deepcopy(self.reports)
-        reports[0]["moves"].append(copy.deepcopy(reports[0]["moves"][0]))
-        with self.assertRaisesRegex(ValueError, "ambiguous"):
-            self.bindings(reports=reports)
-        reports = copy.deepcopy(self.reports)
-        reports[1]["moves"][1]["destination"] = "Angels/C/review/b.jpg"
-        with self.assertRaisesRegex(ValueError, "ambiguous"):
-            self.bindings(reports=reports)
-        reports = copy.deepcopy(self.reports)
-        reports[1]["moves"][1]["source"] = "Angels/C/review/b.jpg"
-        with self.assertRaisesRegex(ValueError, "ambiguous"):
-            self.bindings(reports=reports)
-
-    def test_rejects_incomplete_or_unsafe_evidence(self):
-        for reports in ([], [{}], [{"moves": []}], [{"moves": [{}]}]):
-            with self.subTest(reports=reports), self.assertRaises(ValueError):
-                self.bindings(reports=reports)
-        for field, value in (("photoId", ""), ("sha256", "z" * 64),
-                             ("source", "../escape.jpg"), ("destination", "Various\\review\\a.jpg")):
-            reports = copy.deepcopy(self.reports)
-            reports[0]["moves"][0][field] = value
-            with self.subTest(field=field), self.assertRaises(ValueError):
-                self.bindings(reports=reports)
+            normal_rebase._released_candidate_roles(self.bindings, blocked, [])
 
 
 class NormalRebaseTests(unittest.TestCase):
@@ -2910,136 +2795,6 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         script = runpy.run_path(str(ROOT / "tools" / "art" / "likeness_library" / "normal_rebase.py"))
         self.assertEqual(script["_retained_duplicate_sources"](self.root, {}), {})
 
-    def test_red_hold_lean_stages_verified_retained_lineage(self):
-        from tools.art.likeness_library import derivatives, normal_transaction, retained_preparation
-        from tools.art.likeness_library.policy import load_policy
-
-        payload = io.BytesIO()
-        Image.new("RGB", (800, 1100), (20, 40, 60)).save(payload, format="JPEG")
-        source = self.photo("Sisters/Owner/gallery/owner_image_901.jpg", payload.getvalue())
-        self.retain_original(source, b"preserved raw source")
-        box = [.35, .2, .25, .25]
-        _, diagnostics = derivatives.maintain(source, box, 200, apply=True, faces=1)
-        self.assertFalse([row for row in diagnostics if not row.startswith("INFO:")])
-        old_products = {
-            path.relative_to(self.root).as_posix(): path.read_bytes()
-            for kind in ("padded", "head", "chest")
-            for path, _ in [derivatives.verified(source, kind, box)]
-        }
-        old_manifest = derivatives.manifest_path(source.parent.parent).read_bytes()
-        photo_id = "photo:image_901"
-        checksum = metadata.content_sha256(source)
-        person_id = "person_" + "a" * 32
-        catalog = {
-            "schemaVersion": 1, "actions": [],
-            "people": {person_id: {
-                "id": person_id, "displayName": "Owner", "folder": "Sisters/Owner",
-                "folderHistory": [], "identityAnchors": [photo_id],
-            }},
-            "photos": {photo_id: {"contentSha256": checksum, "protected": True}},
-        }
-        catalog_path = self.root / ".likeness-library.json"
-        metadata.save_catalog(catalog, catalog_path)
-        before_catalog = catalog_path.read_bytes()
-        move = {
-            "photoId": photo_id, "source": source.relative_to(self.root).as_posix(),
-            "destination": "Various/review/owner_image_901.jpg", "sha256": checksum, "reason": "red hold",
-        }
-        snapshot = [{
-            "photoId": photo_id, "owner": "Sisters/Owner", "bucket": "gallery",
-            "currentPath": move["source"], "nativeSha256": checksum, "score": .1,
-        }]
-        photo = SimpleNamespace(name=source.name, box=box, px=200, faces=1)
-        stage = self.root / "_reports" / "runs" / "red-fixture" / "publication"
-        published, updated, removed = normal_products.stage(
-            self.root, stage, [move], None, profile="lean", photos=[photo], cfg={},
-            catalog=catalog, policy=load_policy(), red_snapshot_candidates=snapshot,
-        )
-        self.assertEqual(published[0]["sha256"], checksum)
-        self.assertEqual(updated["people"][person_id]["identityAnchors"], [])
-        self.assertEqual(set(removed), set(old_products))
-        self.assertIsNotNone(retained_preparation.verify_link(stage, move["destination"], photo_id))
-        journal = self.root / "_reports" / "runs" / "red-fixture" / "journal.json"
-        normal_transaction.publish(
-            self.root, stage, [move["source"], *removed], journal=journal, bindings={}, profile="lean",
-            run_id="red-fixture", expected_sources={
-                move["source"]: checksum, ".likeness-library.json": hashlib.sha256(before_catalog).hexdigest(),
-                **removed,
-            }, exclusive_targets=[move["destination"]],
-        )
-        normal_transaction.verify(self.root, journal)
-        self.assertIsNotNone(retained_preparation.verify_link(self.root, move["destination"], photo_id))
-        derivatives.verified(self.root / move["destination"], "padded", box)
-        for kind in ("head", "chest"):  # a red hold lands in Review: its head/chest are made on acceptance
-            self.assertEqual(published[0]["framing"][kind], "unavailable: " + derivatives.REVIEW_REASON)
-            with self.assertRaisesRegex(ValueError, "Missing maintained"):
-                derivatives.verified(self.root / move["destination"], kind, box)
-        self.assertTrue(all(not (self.root / relative).exists() for relative in old_products))
-        normal_transaction.recover(self.root, journal, apply=True)
-        self.assertEqual(source.read_bytes(), payload.getvalue())
-        self.assertEqual(catalog_path.read_bytes(), before_catalog)
-        self.assertIsNotNone(retained_preparation.verify_link(self.root, move["source"], photo_id))
-        self.assertEqual(derivatives.manifest_path(source.parent.parent).read_bytes(), old_manifest)
-        for relative, content in old_products.items():
-            self.assertEqual((self.root / relative).read_bytes(), content)
-        self.assertFalse((self.root / move["destination"]).exists())
-
-    def test_red_routed_lean_preserves_lineage_and_destination_derivatives(self):
-        from tools.art.likeness_library import derivatives, retained_preparation
-        from tools.art.likeness_library.policy import load_policy
-
-        payload = io.BytesIO()
-        Image.new("RGB", (800, 1100), (20, 40, 60)).save(payload, format="JPEG")
-        source = self.photo("Sisters/Owner/gallery/owner_image_901.jpg", payload.getvalue())
-        existing = self.photo("Angels/Target/gallery/target_image_902.jpg", payload.getvalue())
-        self.retain_original(source, b"preserved raw source")
-        box = [.35, .2, .25, .25]
-        for path in (source, existing):
-            _, diagnostics = derivatives.maintain(path, box, 200, apply=True, faces=1)
-            self.assertFalse([row for row in diagnostics if not row.startswith("INFO:")])
-        target_entries = derivatives.load(existing.parent.parent)["entries"]
-        owner_id, target_id = "person_" + "a" * 32, "person_" + "b" * 32
-        photo_id = "photo:image_901"
-        checksum = metadata.content_sha256(source)
-        catalog = {
-            "schemaVersion": 1, "actions": [],
-            "people": {
-                owner_id: {"id": owner_id, "displayName": "Owner", "folder": "Sisters/Owner",
-                           "folderHistory": [], "identityAnchors": [photo_id]},
-                target_id: {"id": target_id, "displayName": "Target", "folder": "Angels/Target",
-                            "folderHistory": [], "identityAnchors": []},
-            },
-            "photos": {photo_id: {"contentSha256": checksum, "protected": True}},
-        }
-        metadata.save_catalog(catalog, self.root / ".likeness-library.json")
-        move = {"photoId": photo_id, "source": source.relative_to(self.root).as_posix(),
-                "destination": "Angels/Target/gallery/owner_image_901.jpg", "sha256": checksum,
-                "reason": "qualified"}
-        snapshot = [{"photoId": photo_id, "owner": "Sisters/Owner", "bucket": "gallery",
-                     "currentPath": move["source"], "nativeSha256": checksum, "score": .1}]
-        plan = {"assignments": [{"photoId": photo_id, "sourceFolder": "Sisters/Owner",
-                                 "sourceBucket": "Gallery", "destination": "Angels/Target",
-                                 "reason": "qualified", "referenceEligible": True}],
-                "held": [], "referenceVersion": "5" * 64, "planningOnly": True,
-                "candidateCount": 1, "retiredReferenceIds": [photo_id],
-                "retiredReferenceSHA256": [checksum]}
-        stage = self.root / "_reports" / "runs" / "red-routed" / "publication"
-        _, updated, removed = normal_products.stage(
-            self.root, stage, [move], None, profile="lean",
-            photos=[SimpleNamespace(name=source.name, box=box, px=200, faces=1)], cfg={},
-            catalog=catalog, policy=load_policy(), red_snapshot_candidates=snapshot, red_routing_plan=plan,
-        )
-        self.assertIsNotNone(retained_preparation.verify_link(stage, move["destination"], photo_id))
-        for kind in ("padded", "head", "chest"):
-            derivatives.verified(stage / move["destination"], kind, box)
-        staged_entries = derivatives.load(stage / "Angels" / "Target")["entries"]
-        for key, entry in target_entries.items():
-            self.assertEqual(staged_entries[key], entry)
-        self.assertEqual(updated["photos"][photo_id]["membership"]["personId"], target_id)
-        self.assertTrue(removed)
-        self.assertEqual(source.read_bytes(), payload.getvalue())
-        self.assertEqual(derivatives.load(existing.parent.parent)["entries"], target_entries)
-
     def test_retained_original_duplicate_respects_distinct_ids_and_provenance(self):
         keeper = self.photo("Angels/Ava/review/ava_image_901.jpg", b"prepared")
         proof = self.retain_original(keeper, b"raw")
@@ -3397,7 +3152,6 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
             ([{**move, "sha256": "f" * 64}], retired, {}, "stale"),
             ([move], catalog, {}, "does not match"),
             ([move], altered, {}, "does not match"),
-            ([move], retired, {"red_snapshot_candidates": []}, "cannot be combined"),
         )
         for index, (moves, staging_catalog, options, message) in enumerate(invalid):
             with self.subTest(index=index):

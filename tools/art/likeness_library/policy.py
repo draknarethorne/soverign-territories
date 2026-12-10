@@ -903,31 +903,6 @@ def evaluate_identity_action(
     }
 
 
-def evaluate_cast_admission(category, *, score, margin, independent_support,
-                            quality_eligible, rejection_history=False, metadata_stale=False,
-                            protected=False, policy=None):
-    """The staged cast Gallery gate is separate from slot/identity protection."""
-    config = policy or default_policy()
-    rules = config["categoryPolicies"].get(category, {})
-    if score is not None:
-        _number(score, "cast admission score")
-    _number(margin, "cast admission margin", 0, 2)
-    if isinstance(independent_support, bool) or not isinstance(independent_support, int) or independent_support < 0:
-        raise ValueError("cast admission independent support must be a nonnegative integer")
-    reason = (
-        "cast Gallery admission is not approved" if not rules.get("galleryAdmissionEnabled") else
-        "quality or stale-byte gate" if not quality_eligible or metadata_stale else
-        "manual protection or rejection evidence requires review" if protected or rejection_history else
-        "own-core similarity or all-category rival margin below admission minimum"
-        if score is None or score < rules.get("galleryAdmissionMinimumSimilarity", rules["photoRouteMinimum"])
-        or margin < rules["photoRouteMargin"] else
-        "insufficient independent frozen destination-core support"
-        if independent_support < config["protection"]["automatic"]["minimumIndependentReferences"] else None
-    )
-    return {"decision": "hold" if reason else "admit", "reason": reason or
-            f"approved {category} Gallery admission against one frozen all-category reference set"}
-
-
 LOWER_CATEGORIES = frozenset(("Models", "Prospects", "Potentials"))
 
 

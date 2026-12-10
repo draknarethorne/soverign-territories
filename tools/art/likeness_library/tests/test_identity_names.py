@@ -9,7 +9,7 @@ import unittest
 import numpy as np
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
-from likeness_library import identity_families, identity_names, maintenance, metadata, protection  # noqa: E402
+from likeness_library import identity_families, identity_names, maintenance, metadata  # noqa: E402
 from likeness_library.policy import default_policy  # noqa: E402
 
 
@@ -32,47 +32,9 @@ class IdentityNameTests(unittest.TestCase):
         self.assertEqual(names["originalSource"], "unavailable")
         self.assertEqual(names["currentName"], "New Person")
 
-    def test_rebase_name_requires_two_tokens_and_prefers_recorded_display_name(self):
+    def test_full_person_name_requires_two_tokens(self):
         self.assertTrue(identity_names.is_full_person_name("Camaris Bloom"))
         self.assertFalse(identity_names.is_full_person_name("Camaris"))
-        (self.folder / "gallery" / "z_camaris.txt").write_text(
-            "name: Camaris Bloom\n2026-10-19 returned to Potentials\n", encoding="utf-8",
-        )
-        person = {"displayName": "Camaris", "folder": "Potentials/Camaris"}
-        self.assertEqual(
-            identity_names.rebase_snapshot(person, self.folder)["currentName"], "Camaris Bloom",
-        )
-
-    def test_rebase_name_flags_source_and_catalogue_name_conflict(self):
-        (self.folder / "gallery" / "z_recorded_person.txt").write_text(
-            "name: Recorded Person\n", encoding="utf-8",
-        )
-        person = {
-            "displayName": "Catalogue Person", "folder": "Prospects/Catalogue Person",
-            "names": {
-                "originalName": "Catalogue Person", "currentName": "Catalogue Person",
-                "originalSource": "recorded-history",
-            },
-        }
-        names = identity_names.rebase_snapshot(person, self.folder)
-        self.assertEqual(names["currentName"], "Recorded Person")
-        self.assertEqual(names["sourceNameConflict"], {
-            "catalogueName": "Catalogue Person", "recordedName": "Recorded Person",
-        })
-
-    def test_original_age_uses_recorded_creation_event_not_file_timestamp(self):
-        history = self.folder / "gallery" / "z_first_person.txt"
-        history.write_text(
-            "name: First Person\n2026-10-01 +5 from Various: one new person (5 photos)\n",
-            encoding="utf-8",
-        )
-        result = identity_names.original_age("person-a", self.person, self.folder)
-        self.assertEqual(result["status"], "verified")
-        self.assertEqual(result["date"], "2026-10-01")
-        history.write_text("name: First Person\n2026-10-03 renamed from Old Person (Prospects/Old Person)\n",
-                          encoding="utf-8")
-        result = identity_names.original_age("person-a", self.person, self.folder)
-        self.assertEqual(result["status"], "missing")
 
     def test_earliest_explicit_rename_history_survives_subsequent_rename(self):
         (self.folder / "gallery" / "z_new_person.txt").write_text(
@@ -157,32 +119,6 @@ class FamilyProposalTests(unittest.TestCase):
         self.assertEqual(metadata.validation_errors(self.catalog), [])
         repeated, _ = identity_families.plan(self.space, self.cores, self.catalog, self.policy, self.root)
         self.assertEqual(repeated, [])
-
-    def test_combined_protection_family_metadata_apply_and_exact_undo(self):
-        for person in self.catalog["people"].values():
-            person["protected"] = False
-        self.policy["status"] = "approved"
-        before = copy.deepcopy(self.catalog)
-        for legacy in (True, False):
-            with self.subTest(groupCastReviewEnabled=legacy):
-                self.policy["groupCastReviewEnabled"] = legacy
-                locks, _ = protection.plan_protection(self.space, self.cores, self.catalog, self.policy, root=self.root)
-                combined, diagnostics = identity_families.augment_actions(
-                    locks, self.space, self.cores, self.catalog, self.policy, self.root,
-                )
-                self.assertEqual(len([row for row in combined if "personId" in row]), 2, diagnostics)
-                self.assertTrue(all("family" in row["after"] for row in combined if "personId" in row))
-                local = self.root / ".likeness-library.json"
-                metadata.save_catalog(self.catalog, local)
-                journal = maintenance.apply_moves(
-                    self.root, [], self.policy, {}, metadata_actions=combined, backup_fn=lambda *_: "verified",
-                )
-                applied = metadata.load_catalog(local)
-                self.assertTrue(all(person["protected"] == legacy for person in applied["people"].values()))
-                self.assertTrue(all(photo["protected"] == legacy for photo in applied["photos"].values()))
-                self.assertEqual(len({person["family"]["id"] for person in applied["people"].values()}), 1)
-                maintenance.undo_moves(self.root, journal, {}, apply=True, backup_fn=lambda *_: "verified")
-                self.assertEqual(metadata.load_catalog(local), before)
 
     def test_family_metadata_rechecks_history_after_backup(self):
         self.policy["status"] = "approved"
