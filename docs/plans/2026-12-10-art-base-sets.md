@@ -6,7 +6,7 @@ transfer from the
 archived on December 10 once its open items were transferred here or to
 the holding [art open topics](2026-12-10-art-open-topics.md))
 
-**Queue focus:** BS0, BS1a
+**Queue focus:** BS0, BS1a, BS1c
 
 **Stream:** the workflow stream (Beacon leads).
 
@@ -66,6 +66,11 @@ hero with one refresh, and scaffolds stop copying recipes per hero.
 - [ ] **P1 you** BS1a Review the Sovereign Test output, including Sarazin's
   replace and extends tests, and confirm the mechanism before any existing
   set migrates.
+- [ ] **P1 you** BS1c Review the proposed unified recipe model (sex
+  sections, cascading defaults, pose catalog, item lists, kits as hero
+  values) in the [design](../design/art-base-sets.md#proposed-unified-recipe-model-review-draft-december-10)
+  and answer its questions before BS2 or any migration. Rule 2 (eligibility)
+  would also settle BS1b.
 - [ ] **P2 either** BS1b Decide exclusion (how a set or hero declines a base
   recipe) and add a test.
 

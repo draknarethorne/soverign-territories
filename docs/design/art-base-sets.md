@@ -282,6 +282,138 @@ Scaffolds that scan `_sets/<group>` (for example `scaffold_angel_library.py`
 and `scaffold_alpha_poses.py`) do not skip set files yet; handle them before
 a set with scaffolds migrates.
 
+## Proposed unified recipe model (review draft, December 10)
+
+**Status:** proposal for the user's review. It is not implemented, and it
+needs approval before any data or schema changes. The prototype is
+read-only scratch: `tmp\base_model\model.py` builds and resolves a factored
+tree under `tmp\base_model\out\`.
+
+### Why male and female duplicate today
+
+The prototype put a recipe in `human` only when the female and male copies
+were byte-identical. As a result, `human` follows the catalog rotation
+rather than the design. Its hairstyles lean female because male Angels
+Verael and Vexiel happened to rotate female framing styles.
+
+Of the 55 paired recipes:
+- 13 differ only in key order.
+- Most of the rest differ only by sex values: `ownBust`/`chest`, string or
+  trunks, bikini or brief, and the pose template.
+- A few add female-only slots, such as heels or a makeup policy.
+- Only 5 are real style splits: ordered Prime ×4 and `enhance-pose`.
+
+Simulating sex values makes 39 of the 55 identical. The 707 female-only
+outfits are gendered mainly through their `bust` and `makeup` slots.
+
+### Rules
+
+1. **One recipe, sex sections.** A recipe or folder file has shared fields
+   plus optional `female` and `male` sections, and each section overrides
+   the shared fields. A section can hold any recipe field, components
+   included. A per-hero values file uses the same mechanism.
+2. **Eligibility.** The nearest level with any sex section decides. A sex
+   without a section is excluded. If no level has a section, the recipe
+   applies to both sexes.
+3. **Cascading folder defaults.** `_defaults.json` files apply from the
+   root down to the recipe's folder, then the recipe itself; a later level
+   wins. Components keep their first-declared position and a new slot is
+   appended. `null` removes a slot or field after merging, which keeps
+   prompt order stable.
+4. **Pose catalog.** One global `poses.json` defines named poses, each with
+   a suffix plus the fields and components it changes. A recipe or folder
+   lists `"poses": ["a", "3qg", "3qr", "crouch"]`, and generation emits each
+   pose with its stable name (for example `-3qg`) and `poseSource`. Adding a
+   pose to `4_Outfits/_defaults.json` cascades it to every outfit.
+5. **Names stay stable,** so generated artIds and workflow paths do not
+   change.
+
+Example: the whole robe recipe needs only this:
+`{"label": "Ceremonial court robe", "components": {"wearing": "…/ceremonial-court-robe.json"}}`.
+The robes `_defaults.json` holds the frame and the poses.
+
+### Measured (phases 0 to 3, prototype bases)
+
+| | Before | After |
+|---|---|---|
+| Files | 1,091 | 549, including 49 `_defaults.json`, plus `poses.json` |
+| Lines | 25,793 | 5,812 |
+| Resolved parity | | female 1,019/1,019, male 163/163, slot order included; 0 mismatches |
+
+Recipe sections in the result:
+- 389 recipes have no section and apply to both sexes.
+- 39 have both sections.
+- 62 are female-only and 10 are male-only.
+
+There are 46 pose variants that do not fold yet:
+- 41 add a studio frame (background, camera, lighting, sometimes
+  photo_style) or change footwear. They sit in Prime, Bare and Footwear,
+  where the primary uses a different frame than its studio variants.
+- 8 Bare figure variants differ only in component order.
+- 1 outfit (silk) has its own `poseSource`.
+
+Proposed fix: the frame belongs to the folder (`_defaults.json`), and a
+pose carries only view, label and pose-specific slots. Not yet prototyped.
+
+### Later phases (survey)
+
+- `4_Outfits` in `_sets` holds 2,421 files. 1,844 of them are `-3qg`,
+  `-3qr`, `-crouch` or `-a` copies that differ by view; the pose catalog
+  removes them.
+- `4_Wardrobe` (2,128) and `5_Scenes` (1,308) pick from `motion/*`
+  components (`pose`, `expression`) rather than studio views. A single
+  catalog therefore needs two kinds of entry: studio views (Alpha) and
+  motion poses (wardrobe and scenes). Fixed inline poses stay only for
+  unique scene shots; 296 scene files use inline pose text today.
+- 4_Wardrobe cards pick per-hero garments (for example, Drakness's
+  battle gear), which is the hero data the kits hold today.
+
+### Catalog item lists (next prototype step)
+
+An outfit folder could generate one recipe per wardrobe item, for example
+`"items": "wardrobe/clothing/robes/*"`, labelled with the item's `name`:
+- 148 of 175 outfit recipes follow `{category}/{item}/alpha-outfit-{item}.json`.
+- 158 of 175 labels equal the garment's name.
+- Costumes, dresses, robes, one-piece, tops and backless are fully covered.
+  Sets (27/48) and athletic (5/12) are partly covered.
+- Footwear defaults by category.
+- About 21 exceptions (9 runway-figure pins and about 12 unique poses) stay
+  as small recipe files.
+
+Audience could come from the item tags. Wardrobe has 177 items tagged
+`female`, 47 `male`, 63 `unisex` and 337 untagged, so audience is only
+partly recorded today.
+
+### Kits fold into hero values (direction selected)
+
+Kit rotation lists retire. Real hero data moves into one hero values file
+that later phases read:
+- signature armor, weapon, gown and circlet
+- heels
+- scene and showcase compositions
+
+The roughly 3,500 kit-scaffolded files in phases 4 to 6 then become
+catalog recipes plus hero values.
+
+### Questions for review
+
+1. Approve rules 1 to 5 as the direction for BS2 and the migration.
+2. Frame from the folder, pose limited to view and label: yes or no?
+3. One catalog with two entry kinds (studio views, motion poses), or two
+   catalogs?
+4. Item lists: should glob-generated outfits keep per-garment folders?
+   Should untagged items count as both sexes, and should they be tagged
+   first?
+5. Should male custom edits get a `Chest` key, so the 6 custom-edit pairs
+   converge?
+6. Should ordered Prime and `enhance-pose` converge to one style, or keep a
+   sex split?
+7. Do the experiment variants (`-denoise`, `-preserve`, `-routing`,
+   `-visibility`) stay in a base?
+8. What generic hero name replaces "female" and "male" for the
+   sovereign-females and sovereign-males sets?
+9. Should Elder Dragons get a non-human base now, or later?
+
 ## Open design questions
 
 - **Retiring per-hero copies.** Selected December 10: per-hero copies that
