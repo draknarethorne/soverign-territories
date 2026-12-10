@@ -6,6 +6,11 @@ been decided, what is open, and what is next. Rules live in the canonical docs l
 
 ## Current checkpoint
 
+**Dec 9 refresh fix:** `bin\refresh.cmd` now deploys per hero to a home
+that holds only some heroes of a group (Drakness), instead of failing with
+"neither home for nor accepts". A full costume refresh then applied in place
+with picks kept and all five active workspaces checked clean.
+
 **Dec 9 WFP4 closed:** source-derived placement is fixture-proven with
 synthetic structural tests, none tied to card data or template wording. The
 final fixtures cover a move then rename across two homes (picks kept,

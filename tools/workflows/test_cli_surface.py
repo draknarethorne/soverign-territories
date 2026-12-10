@@ -226,6 +226,20 @@ class CoordinatedWorkflowTests(unittest.TestCase):
         self.assertEqual(run_phase.call_count, 1)
         self.assertIn("prompts all", run_phase.call_args.args[1])
 
+    def test_refresh_deploys_a_hero_only_home_hero_by_hero(self):
+        with World() as w, mock.patch.object(cw, "hero_groups", lambda: {**World.HEROES, "Zed": "set-a"}):
+            args = refresh_workflows.parse_args(["--group", "set-a"])
+            by_workspace, _groups = refresh_workflows.target_workspaces(w.cfg, args)
+            scopes = refresh_workflows.deploy_scopes(w.cfg, args, by_workspace)
+            self.assertIn(("A-Home", "set-a", None), scopes)
+            self.assertIn(("Alice-Own", "set-a", "Alice"), scopes)
+            self.assertNotIn(("Alice-Own", "set-a", None), scopes)
+            self.assertNotIn(("Alice-Own", "set-a", "Zed"), scopes)
+            for ws, group, hero in scopes:
+                out, code = w.run("deploy", "--workspace", ws, "--group", group, "--preview",
+                                  *(("--hero", hero) if hero else ()))
+                self.assertIsNone(code, f"{ws}/{group}/{hero}: {out}")
+
     def test_refresh_reports_each_phase_and_the_whole_run_with_elapsed_time(self):
         out = io.StringIO()
         with mock.patch.object(refresh_workflows.cw, "load_cfg", return_value={}), \

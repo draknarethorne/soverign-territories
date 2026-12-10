@@ -100,6 +100,23 @@ def target_workspaces(cfg, args):
     return by_workspace, groups
 
 
+def deploy_scopes(cfg, args, by_workspace):
+    """(workspace, group, hero) deploy targets. A workspace that is home to only some heroes of a group, such as a sister's own
+    workspace, is deployed hero by hero, because deploy refuses a whole group the workspace does not hold."""
+    route = cw.route_stage(types.SimpleNamespace(stage=args.stage))
+    heroes = cw.hero_groups()
+    scopes = []
+    for ws, ws_groups in sorted(by_workspace.items()):
+        for group in sorted(ws_groups):
+            members = sorted(hero for hero, g in heroes.items() if g == group)
+            held = [hero for hero in members if cw.holds(cfg, ws, group, hero, route)]
+            if args.hero or held == members:
+                scopes.append((ws, group, args.hero))
+            else:
+                scopes.extend((ws, group, hero) for hero in held)
+    return scopes
+
+
 def matches_scope(name, args, groups=None):
     hero = cw.hero_of(name)
     group = cw.hero_groups().get(hero)
@@ -220,42 +237,41 @@ def main(argv=None):
         )
     else:
         engine_filters = (args.engine,)
-    deploy_scopes = [(ws, group) for ws, ws_groups in sorted(by_workspace.items())
-                     for group in sorted(ws_groups)]
-    for ws, group in deploy_scopes:
+    scopes = deploy_scopes(cfg, args, by_workspace)
+    for ws, group, hero in scopes:
         for engine in engine_filters:
             command = [sys.executable, str(make_script), "deploy", "--workspace-backups",
                        "--workspace", ws, "--group", group, "--engine", engine]
-            if args.hero:
-                command.extend(("--hero", args.hero))
+            if hero:
+                command.extend(("--hero", hero))
             if args.stage:
                 command.extend(("--stage", args.stage))
             if args.root:
                 command.extend(("--root", args.root))
             command.append("--dry-run" if args.dry_run else "--apply")
-            if run_phase(run_id, f"deploy {ws}/{group} {engine}", command):
+            if run_phase(run_id, f"deploy {ws}/{hero or group} {engine}", command):
                 print("refresh stopped after workspace-deployment failure; inspect prior phases and rerun after resolving it.")
                 return 1
 
     if not args.dry_run:
-        for ws, group in deploy_scopes:
+        for ws, group, hero in scopes:
             for engine in engine_filters:
                 command = [sys.executable, str(make_script), "status", "--check",
                            "--workspace", ws, "--group", group, "--engine", engine]
-                if args.hero:
-                    command.extend(("--hero", args.hero))
+                if hero:
+                    command.extend(("--hero", hero))
                 if args.stage:
                     command.extend(("--stage", args.stage))
                 if args.root:
                     command.extend(("--root", args.root))
-                if run_phase(run_id, f"check {ws}/{group} {engine}", command):
+                if run_phase(run_id, f"check {ws}/{hero or group} {engine}", command):
                     print("refresh completed with a failed post-check.")
                     return 1
     else:
         print("post-check skipped: preview mode does not change workspace state.")
 
     elapsed = max(0.0, time.perf_counter() - started)
-    print(f"refresh complete: {len(deploy_scopes)} workspace/group scope(s), elapsed={elapsed:.3f}s"
+    print(f"refresh complete: {len(scopes)} workspace/group scope(s), elapsed={elapsed:.3f}s"
           + (" (dry run; no writes)" if args.dry_run else ""))
     return 0
 
