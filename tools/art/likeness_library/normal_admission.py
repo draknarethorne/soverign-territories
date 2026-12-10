@@ -1152,7 +1152,7 @@ def reconsider_nonvoting_holds(api, candidates, cores, references, settings, pol
         comparisons = row.get("comparisons", [])
         cast_match = locked and any(
             item["folder"].split("/", 1)[0] in CAST
-            and item["score"] >= policy["highCastSimilarityMinimum"]
+            and item["score"] >= policy["scoreBands"]["green"]["minimum"]
             for item in comparisons
         )
         lower_matches = sorted(

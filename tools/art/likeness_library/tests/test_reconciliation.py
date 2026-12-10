@@ -3471,11 +3471,6 @@ class ReconciliationTests(unittest.TestCase):
         reverse = plan_reconciliation(list(reversed(rows)), cores, policy=policy, name_factory=stable_name)
         self.assertEqual(result["assignments"], reverse["assignments"])
         self.assertEqual(result["clusters"], reverse["clusters"])
-        policy["groupCastReviewEnabled"] = True
-        legacy = plan_reconciliation(rows, cores, policy=policy, name_factory=stable_name)
-        self.assertEqual(legacy["assignedCount"], 0)
-        self.assertTrue(all(row["reviewDestination"] == "Angels/Angelica/review"
-                            and row["automaticReviewAssociation"] for row in legacy["held"]))
 
     def test_individually_yellow_cast_matches_use_photo_count_ladder(self):
         from tools.art.likeness_library.policy import load_policy
@@ -3603,17 +3598,6 @@ class ReconciliationTests(unittest.TestCase):
         self.assertEqual(result["assignedCount"], 4)
         self.assertEqual(result["heldCount"], 0)
         self.assertTrue(result["clusters"][0]["destination"].startswith("Potentials/"))
-        legacy_policy = load_policy()
-        legacy_policy["groupCastReviewEnabled"] = True
-        result = plan_reconciliation(rows, cores, policy=legacy_policy, name_factory=stable_name)
-        self.assertEqual(result["heldCount"], 4)
-        self.assertEqual(
-            {row["reviewDestination"] for row in result["held"]},
-            {"Angels/angelica/review"},
-        )
-        self.assertTrue(
-            all(row["bestMatch"] == "Angels/angelica" for row in result["held"])
-        )
 
     def test_draft_proposal_reports_qualified_destination_without_authorizing_apply(self):
         from tools.art.likeness_library.policy import load_policy

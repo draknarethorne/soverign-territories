@@ -12,9 +12,7 @@
     "categoryOrder",
     "scoreBands",
     "categoryAssignmentRules",
-    "highCastSimilarityMinimum",
     "castReviewMinimum",
-    "smallGroupCastReviewMinimum",
     "photoRouting",
     "identityActions",
     "lookalikeGroups",
@@ -49,52 +47,6 @@
         }
       }
     },
-    "groupCastReviewEnabled": {
-      "type": "boolean",
-      "default": true,
-      "description": "Legacy whole-group cast Review routing and retention mode. False keeps unconfirmed non-cast identities provisional, avoids automatic candidate-group locks and uses individual membership/admission gates; missing retains historical behavior."
-    },
-    "familyNaming": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["enabled"],
-      "description": "Numeric family links independent of score colours: shared surnames are presentation only, never matching evidence.",
-      "properties": {
-        "enabled": {"type": "boolean"},
-        "directCastMinimumSimilarity": {
-          "type": "number", "minimum": 0, "maximum": 1, "default": 0.4,
-          "description": "Inclusive minimum for a direct identity-to-Angel/Sister link."
-        },
-        "secondaryMinimumSimilarityExclusive": {
-          "type": "number", "minimum": 0, "maximum": 1, "default": 0.35,
-          "description": "Exclusive minimum for every secondary identity-to-identity link; chains are allowed."
-        },
-        "secondarySurnameLinksEnabled": {
-          "type": "boolean", "default": true,
-          "description": "False permits only direct cast resemblance links to confer surname membership."
-        },
-        "castSurnameOverrides": {
-          "type": "object",
-          "description": "User-decided family surnames for fixed Angels/Sisters slots, keyed by slot folder.",
-          "propertyNames": {"pattern": "^(Angels|Sisters)/[^/]+$"},
-          "additionalProperties": {"type": "string", "pattern": "^[^\\W\\d_][\\w'-]*$"}
-        }
-      }
-    },
-    "rebaseProtection": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["enabled", "minimumOwnCoreSimilarities"],
-      "properties": {
-        "enabled": {"type": "boolean"},
-        "minimumOwnCoreSimilarities": {
-          "type": "object",
-          "additionalProperties": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
-          "minProperties": 1
-        }
-      }
-    },
-    "smallGroupMaximumUsablePhotos": {"type": "integer", "minimum": 1},
     "runtimeSettings": {
       "type": "object",
       "additionalProperties": false,
@@ -194,13 +146,7 @@
         "$ref": "#/definitions/categoryAssignmentRule"
       }
     },
-    "highCastSimilarityMinimum": {
-      "$ref": "#/definitions/score"
-    },
     "castReviewMinimum": {
-      "$ref": "#/definitions/score"
-    },
-    "smallGroupCastReviewMinimum": {
       "$ref": "#/definitions/score"
     },
     "photoRouting": {
@@ -355,19 +301,6 @@
         "protectedPhotoMayBeExcludedFromCore"
       ],
       "properties": {
-        "automatic": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["enabled", "recipeVersion", "minimumOwnCoreSimilarity", "minimumRivalMargin", "minimumIndependentReferences", "minimumEstablishedPhotos"],
-          "properties": {
-            "enabled": {"type": "boolean"},
-            "recipeVersion": {"const": "independent-gallery-loo-v1"},
-            "minimumOwnCoreSimilarity": {"type": "number", "minimum": 0, "maximum": 1},
-            "minimumRivalMargin": {"type": "number", "minimum": 0, "maximum": 2},
-            "minimumIndependentReferences": {"type": "integer", "minimum": 2},
-            "minimumEstablishedPhotos": {"type": "integer", "minimum": 3}
-          }
-        },
         "identityBlocksAutomaticMoves": {
           "const": true
         },
@@ -383,26 +316,6 @@
       }
     }
   },
-  "allOf": [
-    {
-      "if": {
-        "required": ["rebaseProtection"],
-        "properties": {
-          "rebaseProtection": {"properties": {"enabled": {"const": true}}}
-        }
-      },
-      "then": {
-        "properties": {
-          "protection": {
-            "required": ["automatic"],
-            "properties": {
-              "automatic": {"properties": {"enabled": {"const": true}}}
-            }
-          }
-        }
-      }
-    }
-  ],
   "definitions": {
     "pathPatterns": {
       "type": "array", "minItems": 1,
