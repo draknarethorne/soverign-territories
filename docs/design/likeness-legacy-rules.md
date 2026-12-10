@@ -202,6 +202,35 @@ For retirement (L2), all decided Dec 9 by the user:
    measurements with named identities weighted equally and unassigned usable
    faces as one capped group; tracked data, rebuilt only deliberately as a
    new version, with a drift warning in the run report.
+   Refined Dec 9 after measurement: one reference per population, not one
+   for everything. Adding People to the women's reference raised green
+   rivals in the combined run from 4 to 48; People's own reference sits 0.51
+   from the women's (Duvals' broken run mean sat 0.43). The repository keeps
+   a registry of named, versioned references (`females-v1` first, from the
+   kept non-People Universes). Each Universe pins one at creation (required
+   choice): a registry name, or `self`, where the first run builds the
+   reference from its own population (at least 20 named identities with 5+
+   usable photos each; measured within about 0.10 of the full reference)
+   and adds it to the registry. Narrower runs must pin a registry entry; no
+   blending (for Duvals, more fallback weight was always better). The pin
+   stays as a library grows: freezing at 29 identities and adding the
+   Females moved the reference 0.097 and changed 12 of 3,466 photos at the
+   voting edge. Each run reports drift and identity growth and notes when
+   drift passes 0.10 or identities double; rebuilding is a previewed,
+   approved new version. Test Universes normally pin `females-v1` so
+   comparisons isolate rule and input changes. The user approved this as
+   the way forward while remaining unsure about the long term; revisit at
+   L5 with the library-organization decisions.
+   Implemented Dec 9 (L2): `females-v1` written from
+   angels, combined, both duvals, female, both mw and sisters (83 named
+   identities with 5+ photos, 123 unassigned). `universe-sandbox` requires
+   `--centering-reference NAME|self` and pins it; `normal-rebase` in a
+   Universe stops without a pin, checks the reference's face model and
+   records `centeringReference` (version, hash, drift, identity growth,
+   notices) in its receipt. A `self` reference is stored with its library
+   (`_likeness\centering-reference.json`) after the first successful apply;
+   copying one into the registry is a deliberate manual step for now, not
+   automatic. Rebuilds use `bin\centering-reference.cmd` (preview first).
 
 For daily intake (L4): replace `mergeMinimum`, `reviewRouteMinimum`, the
 automatic merge/split flags, `autoMerge*` and the cast gates with a simpler

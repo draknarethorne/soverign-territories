@@ -79,6 +79,11 @@ echo                                    empty ready-to-intake universe; DIR top-
 echo                                    --source-various: DIR\gallery and direct images/gallery under DIR\Various combine in Various\gallery; other DIR\Name folders stay named; combined filename collisions stop
 echo                                    --disposable-no-backup on preview/apply skips Universe-Source; reset-only; check after moves requires separate rebase verification
 echo                                    then normal-rebase.cmd --root UNIVERSE_WORKING --cache UNIVERSE_WORKING\_likeness\general\cache.json --profile lean
+echo                                    every universe-sandbox preview/apply needs --centering-reference NAME^|self; apply pins it in _likeness\centering-pin.json
+echo                                    and normal-rebase in that Universe uses it (self: first run builds it; needs 20+ named identities with 5+ usable photos)
+echo    centering-reference.cmd --version NAME-vN --universe ID [--universe ID ...] [--write]
+echo                                    read-only preview (seconds) of a fixed likeness centering reference built from kept Universes, with per-Universe
+echo                                    band, orange/red and A15 change counts; --write creates data\art\likeness-centering\NAME-vN.json, never overwrites
 echo    intake-preflight.cmd --source DIR [--source DIR ...] [--json TMP-FILE]
 echo                                    read-only, seconds: same bytes/ID under different people (exit 1, the rebase would stop) and images preparation
 echo                                    refuses (the rebase holds them in place); run before universe-sandbox --mode empty on a staged intake

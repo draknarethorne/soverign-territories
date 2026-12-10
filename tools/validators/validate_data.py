@@ -15,6 +15,7 @@ separate schemas; they meet ONLY at the cardId link and the card's art asset ref
 Usage:  python tools/validators/validate_data.py        # exit 1 on any error
 """
 import collections
+import hashlib
 import json
 import pathlib
 import re
@@ -78,7 +79,7 @@ def art_piece_files():
             continue  # operational identity metadata, validated with its own schema below
         if parts == ("likeness-engine-policy.json",):
             continue  # shared likeness engine policy, validated with its own schema below
-        if parts[0] in ("_schema", "_sets", "_kits", "_settings"):
+        if parts[0] in ("_schema", "_sets", "_kits", "_settings", "likeness-centering"):
             continue
         if parts[0] == "heroes" and (len(parts) == 3 or (len(parts) == 4 and parts[2] in art_layout.divisions(parts[1]))):
             continue  # identity, not a piece
@@ -179,6 +180,27 @@ def check_likeness_library_references(report):
         return  # The schema error is reported by check_instances.
     for error in likeness_metadata.validation_errors(data):
         report.error(rel(path), error)
+
+
+def check_likeness_centering(report):
+    """Each fixed centering reference must match its file name, shape and recorded vectorSha256."""
+    for path in rglob("data/art/likeness-centering/*.json"):
+        try:
+            data = load(path)
+        except (OSError, ValueError) as exc:
+            report.error(rel(path), f"unreadable centering reference: {exc}")
+            continue
+        vector = data.get("vector")
+        if data.get("schemaVersion") != 1 or data.get("version") != path.stem or not data.get("modelId"):
+            report.error(rel(path), "centering reference needs schemaVersion 1, a modelId and a version matching its file name")
+        elif not isinstance(vector, list) or len(vector) != data.get("dimensions") or not all(
+            isinstance(value, (int, float)) and not isinstance(value, bool) for value in vector
+        ):
+            report.error(rel(path), "centering reference vector must be a numeric list of length dimensions")
+        elif hashlib.sha256(
+            json.dumps([float(value) for value in vector], separators=(",", ":")).encode("utf-8")
+        ).hexdigest() != data.get("vectorSha256"):
+            report.error(rel(path), "centering reference vectorSha256 does not match its vector (references are never edited)")
 
 
 def check_card_art_links(report):
@@ -678,6 +700,7 @@ def main():
     check_schemas_valid(report)
     check_instances(report, counts)
     check_likeness_library_references(report)
+    check_likeness_centering(report)
     cards, identity_of = check_card_art_links(report)
     check_art_cards(report)
     check_source_names(report)

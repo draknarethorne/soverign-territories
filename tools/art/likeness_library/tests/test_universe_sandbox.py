@@ -424,6 +424,8 @@ class FileTests(unittest.TestCase):
         self.assertEqual(us.Originals(output, {}, by_hash, []).find(photo), (None, None))
 
     def run_main(self, *argv):
+        if "--check" not in argv and "--centering-reference" not in argv:
+            argv = (*argv, "--centering-reference", "self")
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
             code = us.main(list(argv))

@@ -15,7 +15,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from tools.art import originals
 from tools.art.likeness_library import (
-    cast_workflow, empty_retirement, face_quality, maintenance, metadata, named_intake, normal_finish, normal_import,
+    cast_workflow, centering_reference, empty_retirement, face_quality, maintenance, metadata, named_intake, normal_finish, normal_import,
     normal_products, normal_transaction, normal_recap, reconciliation, rejections, normal_admission,
     seeded_folders, source_cleanup,
     verification_reads,
@@ -413,6 +413,32 @@ def _single_vote_per_content(inputs, *, trusted_sources=None):
             "paths": [inputs[index]["currentPath"] for index in members],
         })
     return sorted(records, key=lambda row: row["paths"][0].casefold())
+
+
+def _fixed_centering(root, centering, usable_rows, raw_photos, embedder):
+    """Return the pinned (or newly self-built) centering mean and its run receipt."""
+    import cv2
+
+    _model, model_id = embedder._model_identity(cv2)
+    groups = centering_reference.group_vectors(
+        (row["sourceHash"],
+         row["owner"] if row["owner"] != "Various" and row.get("bucket") == "gallery" else None,
+         raw_photos[row["source"]].raw)
+        for row in usable_rows
+    )
+    record = centering.get("record")
+    built = record is None
+    if built:
+        record = centering_reference.build_self(groups, centering_reference.library_name(root), model_id)
+    if record["modelId"] != model_id:
+        raise ValueError(
+            f"centering reference {record['version']} was built with face model {record['modelId']}, "
+            f"not the current {model_id}; build a new reference version"
+        )
+    receipt = centering_reference.run_record(centering, record, groups, built_now=built)
+    if built:
+        receipt["record"] = record
+    return np.asarray(record["vector"], float), receipt
 
 
 def _fresh_measurement_proof(root, measured_rows, raw_data, native_paths, embedder, mean):
@@ -2456,7 +2482,7 @@ def _automatic_cast_names(root, rows, bindings, choices, catalog):
 
 def _assess_automatic_cast(root, rows, incoming, bindings, choices, catalog, decision_catalog,
                            cfg, settings, policy, *, api, cache, embedder, locked=False,
-                           allow_inference=True, refreshed_sources=None):
+                           allow_inference=True, refreshed_sources=None, fixed_mean=None):
     """Assess unresolved names against old Gallery evidence before duplicate classification."""
     names = _automatic_cast_names(root, rows, bindings, choices, catalog)
     if not names:
@@ -2513,7 +2539,10 @@ def _assess_automatic_cast(root, rows, incoming, bindings, choices, catalog, dec
     finally:
         api.domains.CURRENT.reset(token)
     old_photos = [photos[row["source"]] for row in old]
-    saved_mean = cache.centering_mean if cache.centering_domain == "general" else None
+    if fixed_mean is not None:
+        saved_mean = fixed_mean
+    else:
+        saved_mean = cache.centering_mean if cache.centering_domain == "general" else None
     mean = api.Space(old_photos, settings, mean=saved_mean).mean
     assessment = named_intake.assess_independent_prebinding(
         root, api, rows, incoming, photos, measurements, catalog, decision_catalog, cfg,
@@ -2669,11 +2698,12 @@ def _plan_once(
     release_named_categories=(),
     released_bindings=None, reconsider_holds=False, fresh_source_release=False,
     trusted_named_intake=False, disposable_no_backup=False, cast_choices=(), review_choices=(),
-    _formation_overrides=None,
+    centering=None, _formation_overrides=None,
 ):
     from tools.workflows import comfy_workflows as cw
 
     root = pathlib.Path(root).resolve()
+    centering_receipt = None
     parsed_choices = _cast_slot_choices(cast_choices)
     if parsed_choices and not trusted_named_intake:
         raise ValueError("cast slot choices require trusted named intake")
@@ -2826,6 +2856,7 @@ def _plan_once(
                 root, rows, incoming_rows, target_bindings, cast_choices, catalog, old_catalog,
                 selection_cfg, settings, policy, api=api, cache=cache, embedder=embedder,
                 locked=lock_cast_admission,
+                fixed_mean=centering.get("vector") if centering else None,
             )
             if automatic_cast and automatic_cast["choices"]:
                 effective = {name: folder for name, folder in _cast_slot_choices(cast_choices).values()}
@@ -3122,9 +3153,11 @@ def _plan_once(
             active = [row for row in active if row["source"] not in junk]
         if reuse_plan is not None and junk != reuse_plan.get("junkDispositions", {}):
             raise ValueError("confirmed no-face dispositions changed since preview")
-        usable_raw = [raw_photos[row["source"]].raw for row in active
-                      if raw_photos[row["source"]].usable(settings["minFace"])]
-        mean = np.mean(usable_raw, axis=0) if usable_raw else None
+        usable_active = [row for row in active if raw_photos[row["source"]].usable(settings["minFace"])]
+        if centering is None:
+            mean = np.mean([raw_photos[row["source"]].raw for row in usable_active], axis=0) if usable_active else None
+        else:
+            mean, centering_receipt = _fixed_centering(root, centering, usable_active, raw_photos, embedder)
         cache.centering_mean = mean.tolist() if mean is not None else None
         cache.centering_domain = "general"
         raw_space = api.Space([raw_photos[row["source"]] for row in active], settings, mean=mean)
@@ -4106,6 +4139,8 @@ def _plan_once(
         # Stable rebase never performs an identity auto-merge. Keep any planner
         # merge-like diagnostic as a hold rather than granting an implicit action.
         report["identityActions"] = []
+        if centering is not None:
+            report["centeringReference"] = centering_receipt
         report.update({
             "kind": "normal-rebase-plan",
             "schemaVersion": 1,
@@ -4787,6 +4822,7 @@ def _plan(
     release_named_categories=(),
     released_bindings=None, reconsider_holds=False, fresh_source_release=False,
     trusted_named_intake=False, disposable_no_backup=False, cast_choices=(), review_choices=(),
+    centering=None,
 ):
     options = dict(
         api=api, cache_path=cache_path, policy_path=policy_path, for_apply=for_apply,
@@ -4796,6 +4832,7 @@ def _plan(
         released_bindings=released_bindings, reconsider_holds=reconsider_holds,
         fresh_source_release=fresh_source_release, trusted_named_intake=trusted_named_intake,
         disposable_no_backup=disposable_no_backup, cast_choices=cast_choices, review_choices=review_choices,
+        centering=centering,
     )
     if not trusted_named_intake:
         return _plan_once(root, profile, run_id, **options)
@@ -4940,6 +4977,10 @@ def _parser():
     parser.add_argument(
         "--trusted-review", action="append", default=[], metavar="PHOTO_ID=TARGET_NAME=SOURCE_SHA256",
         help="explicit nonvoting Review choice for a trusted voter; repeat on preview and apply",
+    )
+    parser.add_argument(
+        "--centering-reference", metavar="NAME|self",
+        help="fixed centering reference; must match the Universe pin (Universes require a pin or this option)",
     )
     parser.add_argument(
         "--named-folder", action="append", default=[],
@@ -5284,6 +5325,7 @@ def main(argv=None):
             )
         if preview_plan is not None and preview_plan.get("releaseLineage") != release_evidence:
             raise ValueError("released lineage differs from preview")
+        centering = centering_reference.resolve(root, args.centering_reference)
         report, photos, space, catalog, cfg, policy, cache, prepared, run, rows = _plan(
             root, args.profile, run_id, api=api, cache_path=args.cache, policy_path=args.policy,
             for_apply=args.apply, reuse_plan=preview_plan,
@@ -5299,7 +5341,13 @@ def main(argv=None):
             disposable_no_backup=args.disposable_no_backup,
             cast_choices=args.cast_slot,
             review_choices=_trusted_review_choices(args.trusted_review),
+            centering=centering,
         )
+        if preview_plan is not None and (
+            (preview_plan.get("centeringReference") or {}).get("vectorSha256")
+            != (report.get("centeringReference") or {}).get("vectorSha256")
+        ):
+            raise ValueError("centering reference differs from preview")
         if args.fresh_source_release:
             release_bindings = report.get("releasedPhotoBindings")
         if release_evidence is not None:
@@ -5494,6 +5542,10 @@ def main(argv=None):
             }
             normal_import._write_receipt(receipt_path, receipt)
             saved_status = "applied"
+            built_reference = (report.get("centeringReference") or {}).get("record")
+            if built_reference and (report["centeringReference"] or {}).get("builtThisRun"):
+                centering_reference.write_new(centering["selfPath"], built_reference)
+                print(f"centering reference built from this library: {centering['selfPath']}")
             normal_recap.publish(receipt_path, apply=True)
             print(f"normal rebase applied: {len(moves)} move(s), {len(report.get('duplicateArchives', {}))} "
                   f"duplicate archive(s), {len(report.get('junkDispositions', {}))} junk disposition(s), "

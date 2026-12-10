@@ -66,7 +66,7 @@ for _path in (ROOT, ROOT / "tools" / "art", ROOT / "tools" / "workflows"):
 if not __package__:
     __package__ = "tools.art.likeness_library"
 
-from tools.art.likeness_library import engine, metadata, sandbox  # noqa: E402
+from tools.art.likeness_library import centering_reference, engine, metadata, sandbox  # noqa: E402
 from tools.art.likeness_library.policy import effective_settings, load_policy  # noqa: E402
 from tools.art.likeness_library.scoring import nz  # noqa: E402
 from tools.workflows import comfy_workflows as cw  # noqa: E402
@@ -78,6 +78,10 @@ NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 BANDS = ("green", "yellow", "orange")
 LOWER_BAND = {"green": "yellow", "yellow": "orange", "orange": None}
 SOURCE_STATUSES = ("eligible", "same-content-nonvoting", "confirmed-no-face-junk", "duplicate-archive")
+# Universe-local centering state is written after creation and never copied from a source.
+CENTERING_STATE = (
+    f"_likeness/{centering_reference.PIN_FILE}", f"_likeness/{centering_reference.SELF_FILE}",
+)
 STAGING_SUFFIX = ".universe-staging"
 IMAGE_EXTENSIONS = frozenset({".jpg", ".jpeg", ".png", ".webp", ".bmp"})
 PRISTINE = "Universe-Source"
@@ -1645,7 +1649,7 @@ def _build_current_snapshot(args, cfg, policy, out_root, staging, paths, *, appl
     for relative in ("_origins.json", "_cleanup_hold.json"):
         if (source / relative).is_file():
             roots.append(relative)
-    source_inventory = _current_inventory(source, roots)
+    source_inventory = _current_inventory(source, roots, excluded=CENTERING_STATE)
     source_files = source_inventory["files"]
     if selection_path is not None and selection_relative not in source_files:
         raise UniverseError("local workflow-selection file is not in the current inventory")
@@ -1771,7 +1775,7 @@ def _build_current_snapshot(args, cfg, policy, out_root, staging, paths, *, appl
             if target.stat().st_size != expected["bytes"] or _sha256(target) != expected["sha256"]:
                 raise UniverseError(f"current snapshot copy verification failed: {relative}")
             entries.append({"kind": "snapshot-file", "path": f"Working/{relative}", **expected})
-        if (_current_inventory(source, roots) != source_inventory
+        if (_current_inventory(source, roots, excluded=CENTERING_STATE) != source_inventory
                 or _sha256(local_catalog) != evidence["catalogue"]["sha256"]
                 or _sha256(cache_path) != evidence["cache"]["sha256"]
                 or _sha256(review_path) != evidence["currentReview"]["sha256"]
@@ -2350,7 +2354,7 @@ def check(args, cfg):
             )
             reports_relative = cw.storage_root(cfg, "reports", root=out_root).relative_to(out_root)
             actual_inventory = _current_inventory(
-                out_root, roots, excluded=[(reports_relative / "library").as_posix()],
+                out_root, roots, excluded=[(reports_relative / "library").as_posix(), *CENTERING_STATE],
             )
             if actual_inventory != inventory:
                 results["snapshot-inventory:FAILED"] += 1
@@ -2450,6 +2454,8 @@ def _parser():
                                                  "Various -> Various/gallery, other <Name> -> Various/<Name>/gallery")
     parser.add_argument("--disposable-no-backup", action="store_true",
                         help="preview/apply: do not copy Universe-Source; reset-only")
+    parser.add_argument("--centering-reference", metavar="NAME|self",
+                        help="required for preview/apply: registry centering reference to pin, or self")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", help="preview only (the default)")
     mode.add_argument("--apply", action="store_true", help="build the universe Sandbox")
@@ -2504,6 +2510,9 @@ def main(argv=None):
         parser.error("use either --source-folder or --source-various")
     if args.disposable_no_backup and args.check:
         parser.error("--disposable-no-backup is only for preview or apply")
+    if not args.check and not args.centering_reference:
+        parser.error("--centering-reference NAME|self is required: pin a registry reference "
+                     f"({', '.join(centering_reference.registry_names()) or 'none yet'}) or self")
     if args.max_photos < 1:
         parser.error("--max-photos must be positive")
     if args.preparation_sha256 is None:
@@ -2519,7 +2528,13 @@ def main(argv=None):
         if args.check:
             return check(args, cfg)
         policy = load_policy(args.policy)
-        return build(args, cfg, policy, paths, apply=args.apply)
+        if args.centering_reference != centering_reference.SELF:
+            centering_reference.load_registry(args.centering_reference)
+        result = build(args, cfg, policy, paths, apply=args.apply)
+        if result == 0 and args.apply:
+            pin = centering_reference.write_pin(pathlib.Path(args.out_root), args.centering_reference)
+            print(f"centering reference pinned: {args.centering_reference} ({pin})")
+        return result
     except (OSError, ValueError, KeyError) as exc:
         print(f"universe sandbox stopped safely: {exc}", file=sys.stderr)
         return 1
