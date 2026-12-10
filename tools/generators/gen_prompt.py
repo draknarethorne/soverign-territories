@@ -9,7 +9,6 @@ any ComfyUI workflow.
 
 Usage:
     python tools/generators/gen_prompt.py                                   # everything
-    python tools/generators/gen_prompt.py <card.json>                       # one exact file
     python tools/generators/gen_prompt.py --group drakn-sisters             # one group
     python tools/generators/gen_prompt.py --group drakn-sisters --slug drakness
     python tools/generators/gen_prompt.py --group drakn-sisters --slug drakness --stage hair
@@ -340,16 +339,28 @@ def face_style(female, eyeshadow, blush, brow=None):
 # A card picks its own with "keyDetails"; a template without a card choice uses its default here (none = no block).
 # "bust" is the shared enlarging line (phrases.json bustKey); "ownBust" is the hero's own physique bust line.
 KEY_LABELS = {"hair": "Hair", "bust": "Bust", "ownBust": "Bust", "chest": "Chest", "eyes": "Eyes", "skin": "Skin", "legs": "Legs"}
-DENOISE_HINT_DEFAULTS = {
-    "data/art/_templates/heroes/2_Studies/pose-view-human.txt": "~0.8-0.9",
-    "data/art/_templates/heroes/2_Studies/hair-human.txt": "~0.7-0.8",
-    "data/art/_templates/heroes/2_Studies/head-human.txt": "~0.7-0.8",
-    "data/art/_templates/heroes/4_Wardrobe/armor-human.txt": "~0.8-0.9",
-    "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt": "~0.8-0.9",
-    "data/art/_templates/heroes/5_Scenes/scene-glamour-human.txt": "~0.8-0.9",
-    "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt": "~0.8-0.9",
-    "data/art/_templates/heroes/2_Studies/motion-human.txt": "~0.85-0.95",
-}
+DENOISE_RANGE = re.compile(r"~?(\d(?:\.\d+)?)(?:-(\d(?:\.\d+)?))?")
+DENOISE_LINE = re.compile(r"Denoise (~?\d(?:\.\d+)?(?:-\d(?:\.\d+)?)?)\.")
+
+
+def apply_denoise(template, card, card_path):
+    """The template header's 'Denoise ~lo-hi.' line is the stage default; a card's "denoise" replaces it.
+    Return the template and the denoise it now states (None when it states none)."""
+    head, sep, body = template.partition("\nprompt:")
+    line = DENOISE_LINE.search(head)
+    if "denoise_hint" in card:
+        sys.exit(f"ERROR: {card_path}: denoise_hint is retired; a card's \"denoise\" alone overrides its template's default")
+    value = card.get("denoise")
+    if value is None:
+        return template, line.group(1) if line else None
+    rng = DENOISE_RANGE.fullmatch(value) if isinstance(value, str) else None
+    if not rng or not 0 <= float(rng.group(1)) <= float(rng.group(2) or rng.group(1)) <= 1:
+        sys.exit(f"ERROR: {card_path}: denoise must be a range such as ~0.5-0.7 from 0 to 1, not {value!r}")
+    if not line:
+        sys.exit(f"ERROR: {card_path}: denoise has no effect because {card['template']} states no 'Denoise ~...' line; remove it")
+    return head[:line.start(1)] + value + head[line.end(1):] + sep + body, value
+
+
 TEMPLATE_KEY_DEFAULTS = {
     "pose-female-human.txt": ["hair", "bust", "eyes", "skin", "legs"],
     "bare-human.txt": ["hair", "ownBust", "eyes", "skin"],  # the Bare step re-asserts the likeness; the rest of the build is the Body line
@@ -827,6 +838,7 @@ def generate(card_path, tokens_only=False, dry_run=False):
             hero["art"][section].update(overrides[section])
     template = (ROOT / card["template"]).read_text(encoding="utf-8")
     template = attach_custom_policy_lines(template, card, card_path)
+    template, denoise = apply_denoise(template, card, card_path)
     contour = card.get("components", {}).get("body_contour")
     default_contour = studio_defaults().get("bodyContour", "off")
     if isinstance(default_contour, dict):  # per-stage defaults with a "default" fallback
@@ -949,14 +961,8 @@ def generate(card_path, tokens_only=False, dry_run=False):
         toks["HAIR_POLICY_NEG"] = "{{HAIRSTYLE_NEG}}"
     if "{{ORDERED_KEY_BLOCK}}" in template:
         toks["ORDERED_KEY_BLOCK"] = toks.get("KEY_BEFORE_BUST", "") if split_key_details else toks.get("KEY_BLOCK", "")
-    toks["DENOISE"] = card["denoise"]
-    if "denoise_hint" in card:
-        hint = re.fullmatch(r"~?(\d(?:\.\d+)?)(?:-(\d(?:\.\d+)?))?", card["denoise"])
-        if (card["template"] not in DENOISE_HINT_DEFAULTS or card["denoise_hint"] != "{{DENOISE}}"
-                or not hint or not 0 <= float(hint.group(1)) <= float(hint.group(2) or hint.group(1)) <= 1):
-            sys.exit(f"ERROR: {card_path}: denoise_hint requires a supported template and a valid denoise range from 0 to 1")
-    if card["template"] in DENOISE_HINT_DEFAULTS:
-        toks["DENOISE_HINT"] = DENOISE_HINT_DEFAULTS[card["template"]]
+    if denoise is not None:
+        toks["DENOISE"] = denoise
     for neg_token in ("FOOTWEAR_NEG", "UNDERLAYER_NEG", "WEARING_NEG", "EXPRESSION_NEG", "BASE_LAYER_NEG", "BARE_BASE_NEG"):
         if "{{" + neg_token + "}}" in template:
             toks.setdefault(neg_token, "")  # only a piece that carries negatives (barefoot, bareskin) fills it
@@ -968,7 +974,7 @@ def generate(card_path, tokens_only=False, dry_run=False):
     # Literal, per-card one-off strings that aren't reusable pieces on their own
     # (e.g. this specific composed outfit's display "name" or "aesthetic" line).
     _CARD_META_KEYS = {"artId", "kind", "stage", "heroArt", "component", "components", "customAnchors", "poseSource",
-                        "template", "output", "denoise", "overrides", "notes", "hairFrom", "keyDetails", "figureProfile"}
+                        "template", "output", "workflowMode", "denoise", "overrides", "notes", "hairFrom", "keyDetails", "figureProfile"}
     # hairFrom: "incoming" makes a complete scene take hair from the incoming image instead of the hero's description.
     if card.get("hairFrom") == "incoming" and "HAIR" in toks:
         toks["HAIR"] = phrases()["hairFromIncoming"]
@@ -1143,14 +1149,21 @@ def iter_card_paths(group="*", slug="*", stage="*", family=None):
         def hero_folder(p):
             parts = p.relative_to(base).parts
             return parts[2] if len(parts) > 2 and parts[1] in art_layout.divisions(parts[0]) else parts[1]
-        paths = [p for p in paths if hero_folder(p) == slug]
+        paths = [p for p in paths if hero_folder(p).casefold() == slug.casefold()
+                 or art_layout.pascal(hero_folder(p)).casefold() == slug.casefold()]
     if stage == "*" and not family:
         return paths
     keep = []
+    stage_classes = json.loads((ROOT / "data/art/_schema/stages.json").read_text(encoding="utf-8"))["classes"]
     for p in paths:
         card = json.loads(p.read_text(encoding="utf-8"))
-        if stage != "*" and stage not in (card.get("stage"), art_layout.stage_folder(card.get("stage", ""))):
-            continue
+        if stage != "*":
+            folder = art_layout.stage_folder(card.get("stage", ""))
+            if stage in stage_classes:
+                if folder not in stage_classes[stage]:
+                    continue
+            elif stage not in (card.get("stage"), folder):
+                continue
         if family and family not in art_layout.parse_dirs(list(source_naming.parse(p).dirs))[1]:
             continue
         keep.append(p)
@@ -1159,7 +1172,6 @@ def iter_card_paths(group="*", slug="*", stage="*", family=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("card", nargs="?", help="Path to one exact card JSON (back-compat).")
     parser.add_argument("--group", default="*", help="e.g. drakn-sisters, angel-primes")
     parser.add_argument("--slug", default="*", help="a hero/entity slug within the group")
     parser.add_argument("--stage", default="*", help="e.g. pose, head, hair, motion")
@@ -1175,10 +1187,6 @@ def main():
                         help="Render every selected prompt but write nothing; list prompts that would be created or "
                              "updated. Cleanup, if requested, only previews.")
     args = parser.parse_args()
-
-    if args.card:
-        generate(args.card, dry_run=args.dry_run)
-        return
 
     paths = iter_card_paths(args.group, args.slug, args.stage, args.family)
     if not paths:

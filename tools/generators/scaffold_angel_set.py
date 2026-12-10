@@ -51,7 +51,7 @@ def build_older(slug):
     card = card_factory(ident)
     short = pathlib.Path(underlayer).stem
     art_id = f"{slug}-layer-{short}"
-    wr.write("pose", art_id, card(art_id, "pose", f"pose-{sex}-human.txt", {"underlayer": underlayer}, denoise="~1.0",
+    wr.write("pose", art_id, card(art_id, "pose", f"pose-{sex}-human.txt", {"underlayer": underlayer},
              note="UNDERLAYER TEST: fed the Bare image; only the underlayer piece differs. This is the look of her Prime A-pose."))
     alpha_chain(wr, card, slug, hero, female, OLDER_HEELS)
     ang = library.Angel.older(slug, hero, ident, sex, division, wr, underlayer)
@@ -75,7 +75,7 @@ def build(slug):
     alpha_chain(wr, card, slug, hero, female, kit["heels"])
 
     # Studies
-    wr.write("head", f"{slug}-head", card(f"{slug}-head", "head", "head-human.txt", denoise="~0.4-0.6",
+    wr.write("head", f"{slug}-head", card(f"{slug}-head", "head", "head-human.txt",
              note=f"{hero} head, the golden head."))
     # (the face close-up, views and expressions come from the studio library in scaffold_angel_library.py)
 
@@ -84,7 +84,7 @@ def build(slug):
         path = norm(path)
         short = pathlib.Path(path).stem
         art_id = f"{slug}-layer-{short}"
-        wr.write("pose", art_id, card(art_id, "pose", f"pose-{sex}-human.txt", {"underlayer": path}, denoise="~1.0",
+        wr.write("pose", art_id, card(art_id, "pose", f"pose-{sex}-human.txt", {"underlayer": path},
                  note="UNDERLAYER TEST: fed the Bare image; only the underlayer piece differs."))
 
     # Wardrobe
@@ -104,7 +104,7 @@ def build(slug):
         fam, short = pathlib.Path(path).parent.name, pathlib.Path(path).stem
         art_id = f"{slug}-motion-{short}"
         wr.write("/".join(art_layout.dirs_for("motion", [fam])), art_id, card(art_id, "motion",
-                 "motion-human.txt", denoise="~0.4-0.6", component=path))
+                 "motion-human.txt", component=path))
 
     # Signature scene: wings, element effect and the bonded pet
     sc = kit["scene"]

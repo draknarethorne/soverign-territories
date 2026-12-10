@@ -38,7 +38,7 @@ def build_generic(slug, dry_run=True):
     card = card_factory(ident)
     swim = lambda name: f"data/art/wardrobe/swimwear/{name if '/' in name else ('bikini/' if female else 'trunks/') + name}.json"
     alpha_chain(wr, card, slug, hero, female, DEFAULT_HEELS)
-    wr.write("head", f"{slug}-head", card(f"{slug}-head", "head", "head-human.txt", denoise="~0.4-0.6", note=f"{hero} head, the golden head."))
+    wr.write("head", f"{slug}-head", card(f"{slug}-head", "head", "head-human.txt", note=f"{hero} head, the golden head."))
     under = "data/art/wardrobe/swimwear/bikini/triangle-bikini.json" if female else library.BRIEF
     args = types.SimpleNamespace(group=group, slug=slug, hero=hero, identity=ident,
                                  division="", underlayer=under, small=True)
@@ -49,7 +49,7 @@ def build_generic(slug, dry_run=True):
         path = swim(name)
         short = pathlib.Path(path).stem
         art_id = f"{slug}-layer-{short}"
-        wr.write("pose", art_id, card(art_id, "pose", f"pose-{slug}-human.txt", {"underlayer": path}, denoise="~1.0",
+        wr.write("pose", art_id, card(art_id, "pose", f"pose-{slug}-human.txt", {"underlayer": path},
                  note="UNDERLAYER TEST: fed the Bare image; only the underlayer piece differs."))
     studio = dict(STUDIO)
     studio["jewelry"] = library.NECKLACE if female else library.CHAIN
@@ -71,7 +71,7 @@ def build_generic(slug, dry_run=True):
         fam, short = pathlib.Path(path).parent.name, pathlib.Path(path).stem
         art_id = f"{slug}-motion-{short}"
         wr.write("/".join(art_layout.dirs_for("motion", [fam])), art_id, card(art_id, "motion",
-                 "motion-human.txt", denoise="~0.4-0.6", component=path))
+                 "motion-human.txt", component=path))
     print(f"{group}/{slug}: {wr.made} {'would be created' if dry_run else 'created'}, {wr.skipped} already exist")
     return wr
 

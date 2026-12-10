@@ -21,6 +21,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 THEMES = {p.parent.name for p in (ROOT / "data/art/themes").rglob("theme.json")}
 LAYOUT_STAGES = {"edit", "scene", "pose", "head", "clothing", "armor", "showcase", "brand", "card", "alpha", "polish", "final"}
 STAGE_FOLDER = {"pose": "poses"}
+# Alpha 3_Footwear studies: <slug>-alpha-<kind>[-prime] files under 3_Footwear/<kind>.
+FOOTWEAR_KINDS = ("barefoot", "heels", "boots", "flats", "sandals")
 BRAND_FAMILIES = {"key-art": "key-art", "title": "title", "plate": "plate", "logo": "logo", "icon": "icon", "harmonize": "edit"}
 # Sister scenes are grouped into a few broad buckets. A folder only exists to hold closely related cards: a shiny or
 # holo edition sits beside its signature card, and one-card groups stay flat in the stage folder.
@@ -204,9 +206,9 @@ def family(card, group, root=None):
                 art_id = art_id.removesuffix(suffix)
                 break
         # First-shot base variants retain their photo input even under 2_Bare.
-        if art_id.endswith(("-alpha-barefoot", "-alpha-heels",
-                            "-alpha-barefoot-prime", "-alpha-heels-prime")):
-            return ["footwear", "barefoot" if "-alpha-barefoot" in art_id else "heels"]
+        for kind in FOOTWEAR_KINDS:
+            if art_id.endswith((f"-alpha-{kind}", f"-alpha-{kind}-prime")):
+                return ["footwear", kind]
         if "-alpha-prime-ordered" in art_id:
             return ["prime", "ordered"]
         if "-alpha-outfit-" in art_id:

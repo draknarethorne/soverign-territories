@@ -10,6 +10,7 @@ that tools/workflows/comfy_workflows.py turns into a MiniMax workflow. Where the
     python tools/generators/gen_animation.py                  # every card
     python tools/generators/gen_animation.py <card.json> ...  # specific cards
 """
+import argparse
 import json
 import pathlib
 import re
@@ -58,10 +59,19 @@ def seconds_label(n):
     return f"{n:g}s"
 
 
-def hero_tokens(card):
+def art_source_paths():
+    return source_naming.art_source_paths(source_naming.scan(ROOT, ("art",)))
+
+
+def hero_tokens(card, art_sources):
     hero = gen_prompt.load_identity(card["heroArt"])
-    art = card.get("source", {}).get("artCard")
-    art_toks = gen_prompt.generate(art, tokens_only=True) if art else {}
+    source = card.get("source", {})
+    art_toks = {}
+    if "artCard" in source:
+        if art_sources is None:
+            art_sources = art_source_paths()
+        art = source_naming.resolve_art_source(source["artCard"], art_sources)
+        art_toks = gen_prompt.generate(art, tokens_only=True)
     if hero.get("kind") == "brand":  # key art and title have no single hero; the cards write their own subject and beats
         return {"HERO": hero["brand"]["name"], **PRONOUNS["female"]}, art_toks
     toks = gen_prompt.tokens_for(hero)
@@ -178,9 +188,12 @@ def world_text(card, toks, art_toks):
     return fill(DEFAULT_WORLD + extra, toks)
 
 
-def generate(card_path, dry_run=False):
+def generate(card_path, dry_run=False, *, art_sources=None):
     card = load(card_path)
-    toks, art_toks = hero_tokens(card)
+    try:
+        toks, art_toks = hero_tokens(card, art_sources)
+    except ValueError as error:
+        sys.exit(f"ERROR {card_path}: {error}")
     prompt = output_path(ROOT / card_path)
     look = load(card["look"])
     tl, total, motion_audio = timeline(card, toks)
@@ -219,14 +232,41 @@ def generate(card_path, dry_run=False):
     return prompt
 
 
+def iter_card_paths(group="*", slug="*", stage="*", family=None):
+    paths = sorted(CARDS.glob("**/*.json"))
+    selected = []
+    for path in paths:
+        source = source_naming.parse(path)
+        if group != "*" and source.group != group:
+            continue
+        if slug != "*" and slug.casefold() not in (source.folder.casefold(), source.hero.casefold()):
+            continue
+        if stage != "*" and stage not in ("scene", "video"):
+            continue
+        if family and family not in source.dirs:
+            continue
+        selected.append(str(path.relative_to(ROOT)).replace("\\", "/"))
+    return selected
+
+
 def main(argv):
-    dry_run = "--dry-run" in argv
-    argv = [a for a in argv if a != "--dry-run"]
-    paths = argv or [str(p.relative_to(ROOT)).replace("\\", "/") for p in sorted(CARDS.glob("**/*.json"))]
-    for p in paths:
-        generate(p, dry_run)
-    if dry_run:
-        print("video prompts (dry run): " + gen_prompt.change_summary())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("cards", nargs="*", help="specific animation card paths")
+    parser.add_argument("--group", default="*")
+    parser.add_argument("--slug", default="*")
+    parser.add_argument("--stage", default="*")
+    parser.add_argument("--family")
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args(argv)
+    if args.cards and (args.group != "*" or args.slug != "*" or args.stage != "*" or args.family):
+        parser.error("specific card paths cannot be combined with source filters")
+    paths = args.cards or iter_card_paths(args.group, args.slug, args.stage, args.family)
+    if not paths:
+        parser.error("No animation cards matched the given filters.")
+    art_sources = art_source_paths()
+    for path in paths:
+        generate(path, args.dry_run, art_sources=art_sources)
+    print("video prompts: " + gen_prompt.change_summary() + (" (dry run)" if args.dry_run else ""))
 
 
 if __name__ == "__main__":

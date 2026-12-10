@@ -44,6 +44,14 @@ only after their 102 masters are accounted for. The
 [workflow runbook](../../workflows/README.md#custom-workflows-every-zz_-folder)
 owns supported commands; the plan records applied evidence separately.
 
+Generated denoise follows the same source-driven rule (selected December
+9): the template header's `Denoise` line is the stage default, a card's
+optional `denoise` overrides it, a missing line means 0.9, and `make` and
+`deploy` set the generated value on existing generated workflows. Prime
+cards override to `~1.0`. The retired `golden` rule, hint table and
+create-only default no longer apply; the
+[runbook](../../workflows/README.md#denoise-defaults) owns the details.
+
 ## Selected decisions (December 6, 2026)
 
 These selections supersede the earlier alternatives below. The
@@ -179,7 +187,12 @@ and zero duplicate source stems across both trees.
    animation `source.artCard`: 956) name the target source stem. Existing
    source scans resolve it, so folder moves do not require edits. Renaming a
    file changes its identity, so the same change rewrites references to it;
-   the validator rejects dangling references. The `output` field is removed
+   missing or duplicate targets are errors. `poseSource` records which
+   assembly the pose variant was scaffolded from; its own components still
+   supply its pose. `source.artCard` takes description tokens from an art
+   assembly under the same hero, not a rendered image. Other references
+   (including components, identities and prompt templates) keep their paths.
+   The `output` field is removed
    from sources and the schema (approved December 6): a filename plus folder
    decide name and location with no manual declaration. Animation `source.image`
    (a guessed render filename) is also removed; no source field pre-selects a
@@ -208,14 +221,23 @@ and zero duplicate source stems across both trees.
      (`Female_Alpha_3_Barefoot_Prime_A`).
    - Engine availability uses derived workflow-stage IDs in each engine's
      `phases` list. Qwen is used for its listed stages, excluding `final`;
-     MiniMax is used for `7_Video`. FireRed is used for `alpha`, `scene`,
-     `final`, `brand` and `card`. Each of those
-     phases already has full FireRed coverage: Alpha 1,423/1,423, scenes
-     1,278/1,278, brand 16/16 and cards 174/174.
+     MiniMax is used for `7_Video`. FireRed is used for `alpha`, `scene`
+     and `final`, with full coverage of those phases. Selected December 9:
+     FireRed `brand` and `card` were retired (190 graphs, built from the
+     image-edit template for text-to-image prompts, never rendered), and
+     `fx` applies to every FireRed scene without a per-scene list.
      File existence no longer grants eligibility. Selected December 6: the
      other 132 FireRed test workflows (`2_Studies` 94, `3_Layers` 34,
      `4_Wardrobe` 4) are cutover removals; a phase can be added later by
      configuration.
+   - A source may opt into Qwen text-to-image generation with
+     `"workflowMode": "text-to-image"`. When absent, image workflows keep
+     their ordinary input rules; `brand/edit` therefore still uses the
+     configured collage. This replaces `textGroups`, not the template
+     configuration. The source's `template` selects prompt text; Qwen graph
+     masters for new workflows use the text opt-in, the existing stage-ID
+     overrides, then the first-shot or ordinary edit default. Refresh
+     patches existing graphs rather than replacing them with a master.
 
 Name-predicate consumers that WFP4 must move to these rules:
 - `engine_prompt`, `takes_photo`/`PHOTO_STEMS`/`FIRST_SHOT_PHOTO_STEMS`, the
@@ -320,7 +342,7 @@ sources. Existing rendered images and videos are not moved or deleted.
 | Output prefixes | Art and animation derive logical output paths through different code; animation may infer a video family from its referenced art output. | Apply one shared prefix/subsection rule to both; preview differences and preserve existing rendered outputs. |
 | Workspace routing | `homes` already selects groups and optional heroes, exclusions or stage classes; `accepts` supports copies on request. It is not a per-workflow list. | Select source subtrees per workspace; discover all eligible workflows under them without per-workflow workspace configuration. Review on-request copies and existing exceptions before retiring routes. |
 | Workspace folder | New deploys and `tidy` derive it from image prefix; existing deploys patch in place, and single-hero and stage-first layouts can differ. | Done December 7: source folders only, never a render subsection (rule 6, two separate paths). Existing files are patched in place and, since R2, deploy moves a misplaced one to its source folder. |
-| Automation | Separate prompt, Qwen, FireRed and video launchers; prompt generation in some previews writes. | One coordinated, genuinely read-only preview and repeat-safe apply; an enabled watcher or equivalent trigger supplies no-command operation and catches up after downtime. |
+| Automation | Updated December 9: one manual `refresh` coordinates prompt/workflow generation and deployment; `prompts` generates art and video prompts; `status` includes workspace inventory, role-aware duplicate reporting, checks and backup verification. No watcher runs. | Keep the coordinated, genuinely read-only preview and repeat-safe apply. A watcher or equivalent trigger remains a separate future opt-in with its own enablement and recovery gate; it is not part of WFP5. |
 | Reconciliation | Status compares by filename and selected graph values; name absence is not proof of ownership. Backup receipts are not an inventory of deployments. | Record successfully deployed ownership, compare every physical copy and show placements, collisions, edits and unresolved stale candidates. Reconcile proven managed predecessors; do not infer ownership of unknown files. |
 
 Flat prompt storage is the selected target, **not an approved immediate
@@ -479,8 +501,8 @@ an inferred `7_Video` mapping is a separate placement authority. Video
 records still need their own animation identity, declared dependencies and
 media-specific generation details; these do not change the common rules.
 
-**Important:** physical flat prompt storage cannot simply replace nested
-paths in current code. `prompt_index` reads stage and family from those
+**Pre-cutover findings (December 3):** physical flat prompt storage could not
+simply replace nested paths. At the time, `prompt_index` read stage and family from those
 folders, excludes some shared reference prompts and builds the image prefix;
 `is_text_item` also inspects physical prompt path components. The subsection
 algorithm groups by logical output directory and uses family directories for
@@ -633,20 +655,11 @@ Measure scan cost before optimizing; if incremental tracking is later added,
 unknown dependency changes must force a safe full rescan rather than being
 silently missed.
 
-Existing path references are the main limit on a fully automatic source move:
-`poseSource` and `source.artCard` can still point to the old path even when
-the moved assembly keeps its filename. The selected standard makes assembly
-references name the target source stem, resolved from the current source scan
-([rule 7](#naming-and-identity-standard-december-6)). The cutover rewrites
-existing assembly path references once; no permanent legacy format remains. Shared component/template paths have a different semantic
-purpose and are not all converted merely because assembly references change.
-Historical path aliases and fuzzy/Git-history
-association are not selected. This changes the reference contract and is not
-implemented; schema/validator work remains separately gated. Until resolved
-by an ID reference or explicit path repair, a moved referenced
-assembly is held with a specific error, not represented as fully automatic.
-The existing `art_refs.py` can inform a reviewed reference migration; exact
-metadata/reference edits still require approval and preserve creative content.
+The source scan resolves `poseSource` and `source.artCard` by stem
+([rule 7](#naming-and-identity-standard-december-6)). The one-time cutover
+rewrote these fields without legacy aliases. Shared component and template
+references still name paths. Missing dependencies fail validation rather
+than being guessed from Git history or silently repaired.
 
 One supported coordinator should expose preview, apply and check; a watcher
 or scheduled equivalent may call the same reconciliation after a scope is
@@ -731,11 +744,10 @@ placement table.
 | Changed shared piece, identity or template | Regenerate affected assemblies and eligible graphs. | Discover dependents, preserve ordering and hand-curated sources, report missing/ambiguous references. |
 | Removed source | Reconcile obsolete owned generated outputs after a complete valid source-scope scan; report installed retirement candidates. | Generated-set cleanup is distinct from deployed ownership; a missing source does not approve deleting manual or unexplained installed files. |
 
-Some source references use physical paths, including `poseSource` and video
-`source.artCard`. A move/rename must not pretend those references automatically
-resolve: a reviewed safe reference-update mechanism or explicit unresolved
-error is needed. The standard makes them stem references rewritten with any
-rename; do not build Git-history or fuzzy rename machinery.
+`poseSource` and video `source.artCard` are stem references. A folder-only
+move keeps them valid; a rename must update them in the same change. Paths
+used by other consumers are still paths and must be reviewed separately.
+Do not build Git-history or fuzzy rename machinery.
 There is no reliable universal inference from two unrelated names alone.
 Failure to match a predecessor must not prevent a nonconflicting valid new
 workflow from being generated, but it must not delete an old candidate.

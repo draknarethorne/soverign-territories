@@ -1,6 +1,7 @@
 """The source naming standard: a source path alone decides prompt, workflow, installed folder and render prefix."""
 import pathlib
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -59,14 +60,37 @@ class ScanTests(unittest.TestCase):
         self.assertTrue(any(name.kind == "animation" for name in found.values()))
 
     def test_a_case_insensitive_prompt_collision_raises(self):
-        import tempfile
         with tempfile.TemporaryDirectory() as tmp:
-            for rel in ("data/art/_sets/g/hero/a/hero-x-pose.json", "data/art/_sets/g/hero/b/hero-X-pose.json"):
+            for rel in ("data/art/_sets/g/hero/a/hero-x-pose.json", "data/art/_sets/g/he-ro/b/he-ro-x-pose.json"):
                 path = pathlib.Path(tmp, rel)
                 path.parent.mkdir(parents=True)
                 path.write_text("{}", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "Hero_X_Pose"):
                 sn.scan(tmp, kinds=("art",))
+
+    def test_art_reference_survives_a_folder_move_but_rejects_missing_or_ambiguous_stems(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            path = root / ART / "g/hero/1_Alpha/1_Prime/hero-alpha-base.json"
+            path.parent.mkdir(parents=True)
+            path.write_text("{}", encoding="utf-8")
+            original = sn.parse(path)
+            moved = path.parent / "ordered" / path.name
+            moved.parent.mkdir()
+            path.rename(moved)
+            sources = sn.art_source_paths(sn.scan(root))
+            resolved = sn.resolve_art_source(original.stem, sources)
+            self.assertEqual(root / resolved, moved)
+            self.assertEqual(sn.parse(resolved).prompt_path, original.prompt_path)
+            with self.assertRaisesRegex(ValueError, "does not exist"):
+                sn.resolve_art_source("hero-alpha-missing", sources)
+            with self.assertRaisesRegex(ValueError, "expected an art source filename stem"):
+                sn.resolve_art_source(resolved, sources)
+            duplicate = root / ART / "g/hero/1_Alpha/2_Bare" / path.name
+            duplicate.parent.mkdir()
+            duplicate.write_text("{}", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "both use source stem hero-alpha-base"):
+                sn.scan(root)
 
     def test_siblings_get_subsections_and_a_base_keeps_the_folder(self):
         scenes = ART + "drakn-sisters/drakness/5_Scenes/glamour/"

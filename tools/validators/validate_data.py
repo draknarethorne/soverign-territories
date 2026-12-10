@@ -240,7 +240,7 @@ def looks_like_path(value):
     return value.startswith("data/art/") or value.lower().endswith(".json")
 
 
-def check_art_cards(report):
+def check_art_cards(report, art_sources):
     stages = load(ART_SCHEMAS / "stages.json")
     known_folders = {f for fs in stages["classes"].values() for f in fs}
     for f in rglob("data/art/_sets/**/*.json"):
@@ -254,6 +254,13 @@ def check_art_cards(report):
             report.error(where, f"group {group} files its cards below a division folder ({', '.join(art_layout.divisions(group))}), see _settings/groups.json")
         if "output" in d:
             report.error(where, "art cards have no 'output': the folder and file name decide the prompt")
+        if d.get("artId") != f.stem:
+            report.error(where, f"artId must equal the file name ({f.stem})")
+        if "poseSource" in d and art_sources is not None:
+            try:
+                source_naming.resolve_art_source(d["poseSource"], art_sources)
+            except ValueError as error:
+                report.error(where, f"poseSource: {error}")
         for key in ("heroArt", "template"):
             if key in d and not (ROOT / d[key]).exists():
                 report.error(where, f"{key} {d[key]} does not exist")
@@ -286,8 +293,6 @@ def check_art_cards(report):
         # so in its name (and use the staged template); every other scene must be complete from the A-pose.
         if d["stage"] == "scene":
             slug = set_parts[lead - 1]
-            if f.stem != d["artId"]:
-                report.error(where, f"scene file name must equal its artId ({d['artId']}.json)")
             if not (d["artId"].startswith(slug + "-") and "-scene-" in d["artId"]):
                 report.error(where, f"scene artId must look like '<hero-folder>-scene-<name>' (got {d['artId']})")
             is_staged_tpl = pathlib.PurePosixPath(d["template"]).name.startswith("scene-staged-")
@@ -309,11 +314,31 @@ def check_art_cards(report):
 
 
 def check_source_names(report):
-    """Every art and animation source parses to a name, and no two share a prompt name (or take a reference prompt's)."""
+    """Validate source identity and return the art stem lookup for reference checks."""
     try:
-        source_naming.scan(ROOT)
+        return source_naming.art_source_paths(source_naming.scan(ROOT))
     except ValueError as error:
-        report.error("data/art/_sets", str(error))
+        report.error("source names", str(error))
+        return None
+
+
+ALPHA_POSE_SUFFIX = re.compile(r"-(3qg|3qr|ar|a|crouch)$")
+
+
+def check_alpha_groups(report):
+    """Each 1_Alpha folder holds one pose group: a source and its pose variants (poseSource), so every
+    outfit or study gets its own workspace folder. A source equal to another's pose (silk-crouch of silk) joins it."""
+    folders = collections.defaultdict(lambda: collections.defaultdict(list))
+    for f in rglob("data/art/_sets/**/1_Alpha/**/*.json"):
+        folders[f.parent][load(f).get("poseSource") or f.stem].append(f.stem)
+    for folder, groups in sorted(folders.items()):
+        for base in list(groups):
+            parent = ALPHA_POSE_SUFFIX.sub("", base)
+            if parent != base and parent in groups:
+                groups[parent].extend(groups.pop(base))
+        if len(groups) > 1:
+            report.error(rel(folder), f"holds {len(groups)} pose groups ({', '.join(sorted(groups))}); "
+                                      "give each source and its pose variants their own subfolder")
 
 
 def check_variants(report, cards):
@@ -393,7 +418,7 @@ def check_pets(report):
             report.error(rel(f), f"profile.pet {pet} does not exist")
 
 
-def check_animation_cards(report):
+def check_animation_cards(report, art_sources):
     """data/animation/_sets cards: every file they name exists, and every action and transition is usable."""
     def exists(where, what, path):
         if not (ROOT / path).exists():
@@ -434,14 +459,19 @@ def check_animation_cards(report):
         group, division, slug, dirs, _file = art_layout.split_under(f.relative_to(ROOT / "data/animation/_sets").parts)
         if dirs[:1] != ["7_Video"] or not f.stem.startswith(slug + "-video-"):
             report.error(where, f"animation card must sit at <slug>/7_Video/<family>/{slug}-video-<name>.json")
-        art_card = d.get("source", {}).get("artCard", "")
-        if art_card.startswith("data/art/_sets/") and art_layout.split_under(pathlib.PurePosixPath(art_card).parts[3:])[:3] != (group, division, slug):
-            report.error(where, f"source.artCard {art_card} belongs to another hero folder than {group}/{slug}")
+        source = d.get("source", {})
+        if "artCard" in source and art_sources is not None:
+            try:
+                art_card = source_naming.resolve_art_source(source["artCard"], art_sources)
+            except ValueError as error:
+                report.error(where, f"source.artCard: {error}")
+            else:
+                target = source_naming.parse(art_card)
+                if (target.group, target.division, target.folder) != (group, division, slug):
+                    report.error(where, f"source.artCard {source['artCard']} belongs to another hero folder than {group}/{slug}")
         for key in ("heroArt", "look", "template"):
             if key in d:
                 exists(where, key, d[key])
-        if d.get("source", {}).get("artCard"):
-            exists(where, "source.artCard", d["source"]["artCard"])
         if str(d.get("camera", "")).endswith(".json"):
             exists(where, "camera", d["camera"])
         policies = d.get("customPolicies", {})
@@ -679,14 +709,15 @@ def main():
     check_instances(report, counts)
     check_likeness_library_references(report)
     cards, identity_of = check_card_art_links(report)
-    check_art_cards(report)
-    check_source_names(report)
+    art_sources = check_source_names(report)
+    check_art_cards(report, art_sources)
+    check_alpha_groups(report)
     check_variants(report, cards)
     check_kits(report)
     check_pets(report)
     check_piece_refs(report)
     check_scene_recipes(report)
-    check_animation_cards(report)
+    check_animation_cards(report, art_sources)
     coverage(report, counts, cards, identity_of)
     if report.errors:
         print(f"\nFAILED: {len(report.errors)} problem(s)")

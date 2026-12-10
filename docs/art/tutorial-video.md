@@ -29,12 +29,14 @@ tool puts that prompt (and the length) into one of the two `ST6_MiniMax_*` templ
 
 ## The loop
 
-```bash
-bin\videoprompts.cmd                                                                # cards -> generated video prompts
-bin\animate.cmd Drakness                                                           # prompts -> MiniMax workflows -> home workspace
+```text
+bin\refresh.cmd Drakness --stage video --engine minimax --dry-run
+bin\refresh.cmd Drakness --stage video --engine minimax
 ```
 
-`bin\animate.cmd Drakness` runs the video prompt, workflow, and deployment steps. In ComfyUI: open the workflow, check the image in the loader (it must exist in the
+The first command previews the complete video prompt, workflow, and deployment
+pipeline without writes; omit `--dry-run` only when ready to regenerate and
+deploy. In ComfyUI: open the workflow, check the image in the loader (it must exist in the
 shared `input` folder, so copy the render there from `output` if needed), and run it.
 
 ## What the prompt looks like
@@ -101,7 +103,7 @@ and adds the magic the still left out:
   "name": "Awakening",
   "heroArt": "data/art/heroes/drakn-sisters/drakness-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/drakness/5_Scenes/glamour/drakness-scene-staged-enchanted-evening.json"
+    "artCard": "drakness-scene-staged-enchanted-evening"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "audio": "a low, rising shimmer, a soft swell of energy, then a gentle chime; no speech",
@@ -116,7 +118,8 @@ and adds the magic the still left out:
 }
 ```
 
-- **`source.artCard`** points at the art card the image came from. The generator reads it and writes the short "Scene:"
+- **`source.artCard`** is the filename stem of the art assembly under the same hero, without its folders or `.json`.
+  Moving that assembly to another valid folder keeps the link; renaming it requires updating the stem. The generator reads it and writes the short "Scene:"
   summary (outfit, setting, companion) from what we asked for, so you never retype it. The card never names the image to
   animate: you choose it in the workflow, and the prompt says so. The validator rejects `source.image`.
 - **Where the card sits names everything.** File it beside the art it animates: the same hero folder, then `7_Video/` and the
@@ -223,7 +226,8 @@ Rules: never edit prompts/ (generated). Reuse motions and transitions from data/
 only for an action we will reuse. Beats are one or two sentences, state where the action ends, and never change the camera.
 Use {{MAGIC}}-style tokens and {{she}}/{{her}} pronoun tokens, not names or fixed colours. Copy the shape of an existing card.
 Task: <e.g. "animate Draknora's Signature scene: she raises the sword, the flame wraps the blade, she looks to camera and smiles; 8 seconds">.
-Then run bin\validate.cmd and bin\videoprompts.cmd and show me the generated prompt.
+Then run `bin\validate.cmd --scope data --check` and
+`bin\prompts.cmd --slug drakness --video-only`; show me the generated prompt.
 ```
 
 Check the generated timeline reads in the order you want, that each action ends where the next begins, and that the intro line matches the image.
@@ -241,6 +245,6 @@ Check the generated timeline reads in the order you want, that each action ends 
 ## Checklist before you commit
 
 - [ ] `bin\validate.cmd` passes (it checks every file the card names and every transition).
-- [ ] `bin\videoprompts.cmd` ran and you read the generated prompt.
+- [ ] `bin\prompts.cmd --slug drakness --video-only` ran and you read the generated prompt.
 - [ ] The image you will animate is in the ComfyUI `input` folder.
-- [ ] Workflows refreshed with `bin\animate.cmd` and committed; generated workflows are tracked in git.
+- [ ] Workflows refreshed with `bin\refresh.cmd Drakness --stage video --engine minimax` and committed; generated workflows are tracked in git.

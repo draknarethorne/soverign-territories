@@ -56,7 +56,7 @@ def build(slug, index):
     def card(art, title, comps, note, template="scene-with-outfit-human.txt"):
         comps = {k: v for k, v in comps.items() if v}
         body = {"artId": f"{slug}-scene-{art}", "kind": "base-set", "stage": "scene", "heroArt": ident, "name": title, "components": comps, "template": template_path(template),
-                "denoise": "~0.5-0.7", "notes": note}
+                "notes": note}
         wr.write("scene", f"{slug}-scene-{art}", body)
 
     def piece(kind, name):

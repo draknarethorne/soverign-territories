@@ -1,10 +1,87 @@
 # Project Status
 
-**Updated:** 2026-12-08 · This is the one working document: where the project is, what has
+**Updated:** 2026-12-09 · This is the one working document: where the project is, what has
 been decided, what is open, and what is next. Rules live in the canonical docs listed in
 [README.md](README.md); this file only tracks state and decisions.
 
 ## Current checkpoint
+
+**Dec 9 WFP4 closed:** source-derived placement is fixture-proven with
+synthetic structural tests, none tied to card data or template wording. The
+final fixtures cover a move then rename across two homes (picks kept,
+backup, idle rerun), a shared-piece text change patched into an existing
+graph, and refresh phase timings. gen_prompt's unused positional card form
+was removed. Workflow tests 131/131, CLI surface tests 21/21 and
+`bin\check.cmd` pass. Queue focus is now WFP6, the workspace migration
+review, which needs approval; WFP7 acceptance follows. See the WFP4 task in
+the [pipeline plan](plans/2026-12-03-source-driven-art-pipeline.md).
+
+**Dec 9 1_Alpha library outfit catalog:** Female, Drakness and Angelica
+gained 437 outfit studies covering every unused female library piece, with
+default footwear by family, plus boots, flats and sandals footwear studies.
+That is 1,738 cards with pose variants and 3,496 workflows, now deployed and
+aligned; nothing was rendered. See the
+[catalog record](plans/2026-12-03-source-driven-art-pipeline.md#1_alpha-library-outfit-catalog-december-9).
+
+**Dec 9 1_Alpha pose-group folders:** each 1_Alpha folder now holds one
+pose group (a source and its `-a`/`-3qr`/`-3qg`/`-crouch` variants), with
+the primary group allowed at the phase root. 302 Female, Drakness and
+Angelica sources moved. Names are unchanged, and 814 installed copies moved
+to the new folders; all workspaces are aligned. A validator guard enforces
+the rule. See the
+[regroup record](plans/2026-12-03-source-driven-art-pipeline.md#1_alpha-pose-group-folders-december-9).
+
+**Dec 9 template-driven denoise:** a template's `Denoise ~lo-hi.` line sets
+the stage default and a card's optional `denoise` overrides it. A missing
+line means 0.9, and the workflow uses the high end of the range. `make` and
+deploy now carry it into existing graphs and workspace copies. `golden` and
+`denoise_hint` are retired, about 7,400 stale card values were removed, and
+Prime cards say `~1.0`. The change was applied and deployed. A slot-order
+defect that damaged 17 Sovereign Females copies was fixed, and the copies
+were repaired; a rerun reports everything aligned. A second regression,
+the brand Harmonize edit dropping to 0.9, was fixed with `Denoise ~1.0.`
+in the brand templates. Nothing was rendered or
+committed. See the
+[denoise record](plans/2026-12-03-source-driven-art-pipeline.md#template-driven-denoise-december-9).
+
+**Dec 9 WFP4 outfit proof:** Drakness and Angelica each gained 29 Alpha
+outfit sources with scaffolded poses (242 files across the two heroes), in
+new family folders such as `bikini`, `lingerie` and `one-piece`. They
+generated 105 prompts and 105 Qwen graphs per hero. Prefixes and placements
+follow the folder, and no mapping or config changed. A new fixture covers an
+unconfigured hero, a new family and a move. Checks passed. A finding was
+recorded: pose-only pieces that embed `{{FOOTWEAR}}`/`{{SHEEN}}` fail on Alpha
+templates (template/tag debt). The proof is now deployed (105 new per hero;
+the rerun reported no changes). Nothing was rendered. FireRed was simplified
+per aspect: Alpha, scenes, `envFirst` and Final are kept, `fxScenes` is
+dropped, and card/brand (190 graphs plus 16 installed, backed up) and
+`ST0_FireRed_Text` are retired. See the
+[outfit proof](plans/2026-12-03-source-driven-art-pipeline.md#wfp4-outfit-proof-without-mapping-december-9)
+and the [FireRed simplification](plans/2026-12-03-source-driven-art-pipeline.md#firered-simplification-december-9).
+
+**Dec 9 WFP3 contract closeout:** the validator and generators now use
+source stems for pose provenance and animation art links. Qwen text-to-image
+intent is declared by the source instead of `textGroups`; existing graph
+inputs and stage template choices are preserved. The workflow suite passed,
+and read-only previews found no changes to the tested prompts and graphs.
+No deployment, render or publication was performed. Queue focus is WFP4
+(add/move/rename and scaffolder fixtures); WFP6 migration review and WFP7
+installed/human acceptance remain open. See the [WFP3 closeout](plans/2026-12-03-source-driven-art-pipeline.md#wfp3-source-contract-closeout-december-9).
+
+**Dec 9 WFP5 Slice 6 implementation:** the old refresh/video-prompt/workspace
+forwarders are consolidated into one coordinated `refresh`, one combined
+`prompts` command, and a `status` overview/check surface. Status reports
+generated-role duplicates separately from custom `zz_` same-basename files;
+the coordinator previews every phase read-only, times phases, stops after
+failure, deploys with existing workspace backups, then checks the result.
+The workflow/CLI/generator focused suites passed (125/18/189 tests). The
+supported workflow selector passed all ten modules (396 tests). The actual
+refresh launcher also completed a dry-run against two isolated fake homes
+with no files or Git-status changes. No prompt or workflow generation, real
+workspace deployment, render or human acceptance was performed. WFP5
+implementation is closed at fixture/CLI validation; WFP7
+installed and human acceptance remains open. See the [Slice 6
+closeout](plans/2026-12-03-source-driven-art-pipeline.md#slice-6-implementation-closeout-december-9).
 
 **Dec 8 WFP2 closure and custom workflows (Slice 5):** the source/reference,
 path, collision, consumer and workspace inventory is complete. Custom pull

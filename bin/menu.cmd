@@ -3,20 +3,18 @@ rem Double-click menu for the common operations. Each choice runs one of the scr
 :menu
 echo.
 echo  Sovereign Territories
-echo   1  Refresh a hero (prompts, workflows, deploy to her home workspace)
-echo   2  Refresh a whole set (angel-primes, sovereign-dawn ...)
-echo   3  Reconcile a whole workspace (its sets, templates, curated, shots; removes leftovers)
+echo   1  Refresh all active homes, or a selected hero/set (prompts, workflows, deploy)
+echo   2  Refresh a selected set (optional preset for the same refresh command)
+echo   3  Reconcile a whole workspace (its sets, templates and zz_ customs; removes leftovers)
 echo   SG Preview generic Female/Male scaffolding (no writes)
 echo   SE Preview Edit recipe scaffolding (no writes)
 echo   4  Publish a temporary copy to another workspace
-echo   6  Status
-echo   7  Workspaces
+echo   6  Status overview and generated-workflow drift
+echo   7  Check selected generated workflows (nonzero on drift)
 echo   8  Preview tests for changed work (HEAD; bin\validate.cmd --changed HEAD --check executes)
 echo   Y  Isolated quick mutation validation (safe beside intake)
 echo   Z  Routine commit checks (use bin\check.cmd --deep for explicit test hooks)
 echo   0  Deep quality checks (explicit unit and mutation hooks; slower)
-echo   9  Refresh FireRed for a hero
-echo   A  Animate a hero (video prompts, workflows, deploy)
 echo   L  Normal photo intake: bounded FULL/LEAN/FAST pipeline verified; current-library, fresh-baseline and human review remain gated
 echo   LM Preview full-rebase manifest (source checks only; no reset, matching, or library writes)
 echo   SB Preview clean Sandbox baseline (Production to Source to Working; no changes)
@@ -83,28 +81,34 @@ if "%CH%"=="2" goto group
 if "%CH%"=="3" goto setup
 if "%CH%"=="4" goto publish
 if "%CH%"=="6" call "%~dp0status.cmd" & pause & goto menu
-if "%CH%"=="7" call "%~dp0workspaces.cmd" & pause & goto menu
+if "%CH%"=="7" call "%~dp0status.cmd" --check & pause & goto menu
 if "%CH%"=="8" call "%~dp0validate.cmd" --changed HEAD --dry-run & pause & goto menu
 if /i "%CH%"=="Y" call "%~dp0validate.cmd" --isolated --quick & pause & goto menu
 if /i "%CH%"=="Z" call "%~dp0check.cmd" & pause & goto menu
 if "%CH%"=="0" call "%~dp0check.cmd" --deep & pause & goto menu
 set "SCRIPT="
 if "%CH%"=="1" set "SCRIPT=refresh.cmd"
-if "%CH%"=="9" set "SCRIPT=refresh-firered.cmd"
-if /i "%CH%"=="A" set "SCRIPT=animate.cmd"
 if not defined SCRIPT goto menu
-set "HERO="
+set "TARGET="
 set "STG="
-set /p "HERO=Hero (for example Draknara): "
-set /p "STG=Stage (poses, head, scene, hair, motion, armor, clothing, studio; blank for all): "
+set /p "TARGET=Hero or set (blank for every active home): "
+set /p "STG=Stage (poses, head, scene, video, hair, motion, armor, clothing, studio; blank for all): "
 set "DRY="
 set /p "DRY=Dry run first? (y/n): "
 set "FLAG="
 if /i "%DRY%"=="y" set "FLAG=--dry-run"
-if "%STG%"=="" (
-  call "%~dp0%SCRIPT%" "%HERO%" "" %FLAG%
+if "%TARGET%"=="" (
+  if "%STG%"=="" (
+    call "%~dp0%SCRIPT%" %FLAG%
+  ) else (
+    call "%~dp0%SCRIPT%" --stage "%STG%" %FLAG%
+  )
 ) else (
-  call "%~dp0%SCRIPT%" "%HERO%" "%STG%" %FLAG%
+  if "%STG%"=="" (
+    call "%~dp0%SCRIPT%" "%TARGET%" %FLAG%
+  ) else (
+    call "%~dp0%SCRIPT%" "%TARGET%" --stage "%STG%" %FLAG%
+  )
 )
 pause
 goto menu
@@ -321,7 +325,7 @@ set /p "GRP=Set (angel-primes, sovereign-dawn, sovereign-territories, drakn-sist
 set /p "DRY=Dry run first? (y/n): "
 set "FLAG="
 if /i "%DRY%"=="y" set "FLAG=--dry-run"
-call "%~dp0refresh-group.cmd" "%GRP%" %FLAG%
+call "%~dp0refresh.cmd" --group "%GRP%" %FLAG%
 pause
 goto menu
 :setup

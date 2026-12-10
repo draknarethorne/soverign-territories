@@ -41,9 +41,10 @@ The full-body prefix no longer requires standing, so it does not contradict a
 selected crouch. The ordered Alpha shell also allows an optional final
 `face_policy` anchor when an assembly deliberately selects one.
 
-Edit the file to tune it, then `bin\refresh-firered.cmd HERO alpha` (or
-`make --engine firered --match Alpha_1_Prime` and deploy for all). Remove
-`primeFace` from the settings to switch it off.
+Edit the file to tune it, then preview and run
+`bin\refresh.cmd HERO --engine firered --stage alpha --dry-run` and
+`bin\refresh.cmd HERO --engine firered --stage alpha`. Remove `primeFace`
+from the settings to switch it off.
 
 ## Comparing Prime renders
 

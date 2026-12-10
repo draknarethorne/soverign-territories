@@ -471,7 +471,7 @@ stage folder. A card's `stage` field still names its kind of work (`edit`, `pose
 | --- | --- | --- |
 | edit | `cleanup`, `background`, `enhance`, `full` (family derived from the `edit_task` piece's tags) | Optional task-based source editing. Generic Female Cleanup, Background, Enhance and Full include ordered, component-selected adaptations; Deluxe remains a separately gated pilot. Workflow regeneration, rendering and visual acceptance are separate gates. |
 | scene (sisters) | `signature` (signature, shiny, holo, lineup), `glamour` (glamour, test, elegant casting, evening, robe), `story` (dawn, battle, bond), `themes` | A shiny or holo card sits beside its signature card. Other groups keep scenes flat. |
-| alpha | `[]` (`1_Prime`), `prime/ordered`, `bare`, `base` and `neutral` (`2_Bare`), `footwear/<type>` (`3_Footwear`), `outfits` (`4_Outfits`, with wardrobe families) | First-shot and ordered Prime variants use the original photo. Bare Base and Bare Neutral use `2_Bare/base` and `2_Bare/neutral`, with matching `bare-base` and `bare-neutral` source IDs and `BareBase` and `BareNeutral` prompt basenames; Bare preservation lives in `2_Bare/preserve`. Footwear uses `3_Footwear/barefoot` or `heels`. Celestial outfits group under `celestial/core`, `plate`, `platefitted`, `suit` or `covered`. `Alpha_4_Outfits_Celestial<Name>` edits retain Prime input; generic outfit adaptations use photo input. Legacy Prime outfit prompts and reference bindings remain at their existing paths pending a coordinated transition. |
+| alpha | `[]` (`1_Prime`), `prime/ordered`, `bare`, `base` and `neutral` (`2_Bare`), `footwear/<type>` (`3_Footwear`), `outfits` (`4_Outfits`, with wardrobe families) | First-shot and ordered Prime variants use the original photo. Bare Base and Bare Neutral use `2_Bare/base` and `2_Bare/neutral`, with matching `bare-base` and `bare-neutral` source IDs and `BareBase` and `BareNeutral` prompt basenames; Bare preservation lives in `2_Bare/preserve`. Footwear uses `3_Footwear/<kind>`, one of `barefoot`, `heels`, `boots`, `flats` or `sandals` (`art_layout.FOOTWEAR_KINDS`). Celestial outfits group under `celestial/core`, `plate`, `platefitted`, `suit` or `covered`. `Alpha_4_Outfits_Celestial<Name>` edits retain Prime input; generic outfit adaptations use photo input. Legacy Prime outfit prompts and reference bindings remain at their existing paths pending a coordinated transition. |
 | poses | views; underlayer tests by piece type: `base` (neutral skin-tone layer), `backless`, `lingerie`, `athletic`, `one-piece`, `bikini`, `swimwear` | Fed the Bare image, never the photo. The type is read from the underlayer piece's tags. Dragons, bound heroes and the Angel Primes keep their X Pose at the root until they get an Alpha chain. |
 | head | golden head at the root; `views`; `closeups` (framing and expressions) | |
 | clothing | `dresses`, `gowns`, `sets` for library pieces; a sister's own pieces stay in the stage folder | |
@@ -931,7 +931,6 @@ verified byte-identical generated output except the one `Holding:` line.
 
 ```bash
 python tools/generators/gen_prompt.py                                     # everything
-python tools/generators/gen_prompt.py <card.json>                         # one exact file
 python tools/generators/gen_prompt.py --group drakn-sisters               # one group
 python tools/generators/gen_prompt.py --group drakn-sisters --slug drakness
 python tools/generators/gen_prompt.py --group drakn-sisters --slug drakness --stage hair
@@ -1042,12 +1041,20 @@ suffix without `pose`: `-a`, `-3qr` (relaxed three-quarter), `-3qg` (grounded
 three-quarter) or `-crouch`. Prompt and workflow stems use `_A`, `_3QR`,
 `_3QG` and `_Crouch`. The grounded studio selection allows the footwear's
 natural heel position rather than requiring both soles flat. `notes` explains
-the recipe and `poseSource` records its source assembly; both are metadata,
+the recipe and `poseSource` records its source assembly's filename stem; both are metadata,
 not prompt text. The scaffolder reports a missing source as an error. An
 existing equivalent recipe is retained rather than
-overwritten. Established `audition` names still require a separate
-consumer-aware naming review; the organized Alpha families above now have
-their matching assembly, prompt and generated-graph paths.
+overwritten. Moving the source without changing its filename leaves the link intact.
+
+Each 1_Alpha folder holds one pose group: a source plus its `-a`, `-3qr`,
+`-3qg` and `-crouch` variants. A phase's primary group may sit at the phase
+root (for example `1_Prime` or `2_Bare`); every additional group gets its own
+subfolder named for the outfit or variant, such as
+`4_Outfits/dresses/halter`, `4_Outfits/source/apose` or
+`1_Prime/custom`, below the family folder the layout requires. The folder
+sets only the workspace install folder and render output prefix; prompt and
+workflow names are unchanged. `validate_data.py` reports a folder mixing
+several groups. Scaffolded variants land beside their source.
 
 The generic Female outfit studies include reusable silk robe, yoga and
 western pieces in `robes`, `sets` and `costumes`. Each has an A-pose baseline
@@ -1151,14 +1158,13 @@ Enhance can instead select identity hair, eye and skin values. The ordered
 `edit-reference-human.txt` remains available for compatibility.
 Each component supplies positive text and its own negative tokens. Component
 tags support classification/search; tags themselves are never prompt text.
-`{{DENOISE}}` exposes the assembly's existing `denoise` metadata to a template.
-The Studies body, hair, head and motion templates and selected Wardrobe and
-Scene templates use `{{DENOISE_HINT}}` instead to preserve their historical
-header ranges by default. A separate assembly
-can opt in to its own range with `"denoise_hint": "{{DENOISE}}"`; the workflow
-generator reads the rendered header. The range must be ordered within 0–1;
-unsupported templates, values or malformed ranges fail generation. This is
-a hint, not a visually validated setting or a change to existing workflows.
+The template header's `Denoise ~lo-hi.` line is the stage default. An assembly's
+optional `denoise` (for example `"~1.0"` on every Prime card) replaces it in
+that card's prompt; omit it to use the template's value. The range must be
+ordered within 0–1; a malformed range, a `denoise` on a template with no
+Denoise line, or the retired `denoise_hint` field fails generation. The
+workflow generator reads the rendered header; see
+[Denoise defaults](../../workflows/README.md#denoise-defaults).
 The `wearing` slot selects the same preservation, adaptation or target-outfit
 pieces used elsewhere; Cleanup can deliberately repeat a selected outfit in
 its separate result slot. For a template requiring `WEARING`, a card without

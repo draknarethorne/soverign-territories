@@ -30,15 +30,17 @@ BAREFOOT_FLEXIBLE = "data/art/wardrobe/footwear/barefoot/barefoot-flexible.json"
 SUFFIXES = ("-pose-a", "-pose-3q", "-pose-relaxed", "-studio-a-pose", "-studio-three-quarter")
 
 
-def source_cards(root, groups):
+def source_cards(root, groups, art_sources):
     for group in groups:
         for path in sorted((root / "data/art/_sets" / group).rglob("*.json")):
             if "_archive" in path.parts or "1_Alpha" not in path.parts:
                 continue
             card = json.loads(path.read_text(encoding="utf-8"))
-            if card.get("poseSource"):
-                if not (root / card["poseSource"]).is_file():
-                    raise FileNotFoundError(f"Pose source does not exist: {card['poseSource']} ({path})")
+            if "poseSource" in card:
+                try:
+                    source_naming.resolve_art_source(card["poseSource"], art_sources)
+                except ValueError as error:
+                    raise ValueError(f"{path}: poseSource: {error}") from error
                 continue
             if card.get("stage") == "alpha" and not card["artId"].endswith(SUFFIXES):
                 yield group, path, card
@@ -84,7 +86,7 @@ def variant(root, group, path, source, pose):
              ". The selected view requests this pose from the incoming image.")
     card.pop("notes", None)
     card = {"artId": card.pop("artId"), "notes": notes,
-            "poseSource": path.relative_to(root).as_posix(), **card}
+            "poseSource": path.stem, **card}
     expected = art_layout.card_dirs(card, group, root)
     source_phase = list(path.parts[path.parts.index("1_Alpha"): -1])
     if source_phase[:len(expected)] != expected:
@@ -96,7 +98,9 @@ def plan(root, groups):
     proposed = []
     paths = {}
     prompts = {}
-    for group, source_path, source in source_cards(root, groups):
+    sources = source_naming.scan(root, ("art",))
+    art_sources = source_naming.art_source_paths(sources)
+    for group, source_path, source in source_cards(root, groups, art_sources):
         for pose in variants_for(source):
             target, card = variant(root, group, source_path, source, pose)
             for value, seen in ((target, paths), (source_naming.parse(target).prompt.casefold(), prompts)):
@@ -104,7 +108,7 @@ def plan(root, groups):
                     raise ValueError(f"Variant collision: {source_path} and {seen[value]} -> {value}")
                 seen[value] = source_path
             proposed.append((source_path, target, card))
-    owners = {name.prompt.casefold(): root / rel for rel, name in source_naming.scan(root, ("art",)).items()}
+    owners = {name.prompt.casefold(): root / rel for rel, name in sources.items()}
     for _, target, _ in proposed:
         prompt = source_naming.parse(target).prompt
         owner = owners.get(prompt.casefold())
@@ -135,7 +139,8 @@ def main(argv=None):
     mode.add_argument("--check", action="store_true", help="fail if any planned variant is missing")
     args = parser.parse_args(argv)
     planned = plan(ROOT, args.group or GROUPS)
-    for _, source, card in source_cards(ROOT, args.group or GROUPS):
+    art_sources = source_naming.art_source_paths(source_naming.scan(ROOT, ("art",)))
+    for _, source, card in source_cards(ROOT, args.group or GROUPS, art_sources):
         if not variants_for(card):
             print(f"review gesture: {source.relative_to(ROOT)}")
     missing = 0

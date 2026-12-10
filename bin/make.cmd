@@ -16,7 +16,7 @@ shift
 set "ARG=%~1"
 if "%ARG%"=="" goto run
 if "%ARG:~0,1%"=="-" goto collect
-if /i "%ARG%"=="studio" (set "ARGS=%ARGS% --class studio") else (set "ARGS=%ARGS% --stage %1")
+if /i "%ARG%"=="studio" (set "ARGS=%ARGS% --stage studio") else (set "ARGS=%ARGS% --stage %1")
 shift
 :collect
 if "%~1"=="" goto run

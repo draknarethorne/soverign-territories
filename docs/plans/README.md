@@ -43,7 +43,7 @@ Where to look: **what needs you, by priority, is [../todo.md](../todo.md)** (gen
 | --- | --- | --- |
 | Now | [M1 / current Queue focus](2026-11-05-priority-reset.md#execution-spine) | Harbor leads likeness, Gallery, studio, intake and processing through existing owners; Beacon assists those only when directly requested. Human acceptance and recovery gates remain open. Preserve run15, run13 and frozen Source. |
 | Next | [M2-M6](2026-11-05-priority-reset.md#execution-spine) | Trusted cast -> selections -> source fidelity -> generic female pilot -> character art/video; advance only at entry gates |
-| Workflow stream | [Source-driven art pipeline plan](2026-12-03-source-driven-art-pipeline.md), Queue focus WFP5 | Beacon leads. WFP0/WFP1 and WFP2 inventory are closed. WFP5 owns the approved custom-mirror and command-simplification increments; WFP3/WFP4 contract/source obligations and WFP7 acceptance remain open. Earlier plans retain their transfer ledger. Spelling/new-PC track stays with the spine. |
+| Workflow stream | [Source-driven art pipeline plan](2026-12-03-source-driven-art-pipeline.md), Queue focus WFP4 | Beacon leads. WFP0-WFP3 are closed; WFP5 custom-mirror and command-simplification implementation is closed at fixture/CLI validation. WFP4 owns remaining source/scaffolder fixtures; WFP6 migration review and WFP7 installed/human acceptance remain open. Earlier plans retain their transfer ledger. Spelling/new-PC track stays with the spine. |
 | Holding | Remaining open domain tasks in the [inventory](#plans) | Deferred, not completed; select/transfer only needed tasks at a milestone gate |
 
 The spine is the active plan for the library stream and the source-driven

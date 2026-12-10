@@ -724,9 +724,12 @@ class FirstShotTests(unittest.TestCase):
             ("angelica-alpha-bare-preserve-a", ["bare", "preserve"], "placeholder"),
             ("female-alpha-barefoot-3qr", ["footwear", "barefoot"], "placeholder"),
             ("female-alpha-heels-crouch", ["footwear", "heels"], "placeholder"),
+            ("female-alpha-boots-3qg", ["footwear", "boots"], "placeholder"),
+            ("drakness-alpha-flats", ["footwear", "flats"], "placeholder"),
+            ("angelica-alpha-sandals-crouch", ["footwear", "sandals"], "placeholder"),
             ("angelica-alpha-outfit-celestial-plate-fitted-a", ["outfits", "celestial", "platefitted"], "placeholder"),
         ):
-            card = {"stage": "alpha", "artId": art_id, "poseSource": "data/art/_sets/source.json"}
+            card = {"stage": "alpha", "artId": art_id, "poseSource": "source"}
             with self.subTest(art_id=art_id):
                 self.assertEqual(lay.family(card, "angel-primes"), family)
                 self.assertEqual(lay.parse_dirs(lay.dirs_for("alpha", family)), ("alpha", family))
@@ -817,6 +820,39 @@ class FirstShotTests(unittest.TestCase):
             self.assertEqual(cw.workspace_subdir("Drakness", "Drakness_Qwen_Scene_Glamour_Kiss.json"), family)
         self.assertEqual(cw.source_sub("Drakness_Qwen_Scene_Glamour_Kiss"), family)
 
+    def test_a_new_hero_and_outfit_family_need_no_config_and_a_move_changes_only_placement(self):
+        cfg = cw.load_cfg()
+        outfits = "drakn-sisters/drakova/1_Alpha/4_Outfits"
+        sarong = f"{outfits}/bikini/drakova-alpha-outfit-sarong-bikini.json"
+        root = source_world(self, [sarong, f"{outfits}/bikini/drakova-alpha-outfit-triangle-bikini.json",
+                                   "drakn-sisters/drakova/1_Alpha/2_Bare/drakova-alpha-bare-figure.json"])
+        name = "Drakova_Qwen_Alpha_4_Outfit_Sarong_Bikini"
+
+        def indexed():
+            cw._SOURCE_INDEX.clear()  # each CLI run is a fresh process; the fixture moves a file mid-process
+            item = {i["name"]: i for i in cw.prompt_index(cfg)}[name]
+            with mock.patch.object(cw, "load_cfg", return_value=cfg):
+                return item, cw.workspace_subdir("Drakn Sisters", f"{name}.json")
+
+        item, placement = indexed()
+        self.assertNotIn("Drakova", json.dumps(cfg))
+        self.assertEqual(item["family"], ["outfits", "bikini"])
+        self.assertEqual(item["prefix"], f"{outfits}/bikini/Sarong-Bikini/{name}")
+        self.assertEqual(placement, pathlib.Path("drakova", "1_Alpha", "4_Outfits", "bikini"))
+        self.assertEqual(cw.input_role(cfg, "Drakova", "alpha", item["family"]), "placeholder")
+        self.assertEqual(cw.default_input(cfg, "Drakova", "alpha", item["family"], {"Drakova"}),
+                         "Drakova_Qwen_Alpha_2_Bare_00001_.png")
+        prompt = item["path"]
+
+        source = root / "data/art/_sets" / sarong
+        moved = source.parent.parent / "one-piece" / source.name
+        moved.parent.mkdir()
+        source.rename(moved)
+        item, placement = indexed()
+        self.assertEqual(item["path"], prompt)
+        self.assertEqual(item["prefix"], f"{outfits}/one-piece/{name}")
+        self.assertEqual(placement, pathlib.Path("drakova", "1_Alpha", "4_Outfits", "one-piece"))
+
     def test_0_edit_card_routes_to_studio_edit_workflow_and_uses_placeholder_input(self):
         lay = cw.art_layout
         card = {
@@ -861,11 +897,26 @@ class FirstShotTests(unittest.TestCase):
         self.assertEqual(cw.default_input(cfg, "Alice", "head", ["hair"], set()),
                          "Alice_Qwen_Alpha_1_Prime_00001_.png")
 
-    def test_downstream_placeholder_uses_golden_denoise_but_first_shot_photo_does_not(self):
-        cfg = {"denoise": {"golden": 0.7, "pick": "high"}}
-        prompt = "Denoise ~1.0.\n\nprompt:"
-        self.assertEqual(cw.denoise_for(cfg, prompt, "photo"), 1.0)
-        self.assertEqual(cw.denoise_for(cfg, prompt, "placeholder"), 0.7)
+    def test_workflow_denoise_is_the_header_high_end_or_the_configured_default(self):
+        cfg = {"denoise": {"default": 0.9, "pick": "high"}}
+        self.assertEqual(cw.denoise_for(cfg, "Denoise ~1.0.\n\nprompt:"), 1.0)
+        self.assertEqual(cw.denoise_for(cfg, "Denoise ~0.7-0.8.\n\nprompt:\nDenoise ~0.2."), 0.8)
+        self.assertEqual(cw.denoise_for(cfg, "No range.\n\nprompt:"), 0.9)
+        self.assertIsNone(cw.denoise_for({}, "Denoise ~0.7-0.8.\n\nprompt:"))
+
+    def test_denoise_lands_in_its_own_slot_when_saved_names_are_sorted(self):
+        # A workspace copy saved with alphabetical widgets_values_named must not get denoise in the negative-prompt slot.
+        node = {"type": "subgraph", "widgets_values": ["pos", "neg", 7, 0.8],
+                "widgets_values_named": {"denoise": 0.8, "prompt": "pos", "prompt_1": "neg", "seed": 7}}
+        wf = {"nodes": [node]}
+        with mock.patch.object(cw, "prompt_node", return_value=node):
+            self.assertTrue(cw.set_denoise(wf, 0.9))
+        self.assertEqual(node["widgets_values"], ["pos", "neg", 7, 0.9])
+        self.assertEqual(node["widgets_values_named"]["denoise"], 0.9)
+        node["widgets_values"][2] = 0.9  # ambiguous: two numeric slots hold the denoise value
+        with mock.patch.object(cw, "prompt_node", return_value=node):
+            self.assertFalse(cw.set_denoise(wf, 0.7))
+        self.assertEqual(node["widgets_values"][1], "neg")
 
     def test_make_uses_one_bare_placeholder_for_new_downstream_workflows(self):
         cfg = {"photos": {"Alice": "alice_photo.png"}, "inputs": {},
@@ -889,8 +940,10 @@ class FirstShotTests(unittest.TestCase):
             ]
             for item in items:
                 item["path"].write_text(PROMPT_TEXT, encoding="utf-8")
+                item["source"] = item["path"].with_suffix(".json")
+                item["source"].write_text("{}", encoding="utf-8")
             output = root / "workflows"
-            args = types.SimpleNamespace(engine="qwen", group=None, hero=None, stage=None, cls=None,
+            args = types.SimpleNamespace(engine="qwen", group=None, hero=None, stage=None,
                                          match=None, create=True, dry_run=False, verbose=False, input=None)
             with mock.patch.object(cw, "load_cfg", return_value=cfg), \
                     mock.patch.object(cw, "prompt_index", return_value=items), \
@@ -912,6 +965,84 @@ class FirstShotTests(unittest.TestCase):
         self.assertEqual(cw.default_input(cfg, "SovereignTerritories", "brand", [], set()), collage)
         self.assertIsNone(cw.input_role(cfg, "SovereignTerritories", "brand", []))
         self.assertFalse(cw.PLACEHOLDER_WORKFLOW_INPUT.search(collage))
+
+    def test_make_uses_source_text_mode_without_rebuilding_existing_graphs(self):
+        base = "sovereign-territories/brand/"
+        slug = "brand/"
+        icon = f"{base}{slug}icon/brand-brand-icon-example.json"
+        edit = f"{base}{slug}edit/brand-brand-harmonize.json"
+        root = source_world(self, [icon, edit])
+        source = root / "data/art/_sets" / icon
+        source.write_text('{"workflowMode": "text-to-image"}', encoding="utf-8")
+        templates = {}
+        image_nodes = [{"type": "LoadImage", "widgets_values": ["template.png", "image"]}]
+        for key, nodes in (("text", []), ("default", image_nodes), ("brand", image_nodes)):
+            master = root / f"{key}.json"
+            graph = {
+                "extra": {"fixtureMaster": key},
+                "definitions": {"subgraphs": [{"id": "prompt"}]},
+                "nodes": [*nodes, {"type": "prompt", "widgets_values": ["", ""]},
+                          {"type": "SaveImage", "widgets_values": [""]}],
+            }
+            master.write_text(json.dumps(graph), encoding="utf-8")
+            templates[key] = str(master)
+        templates["byStage"] = {"brand": templates.pop("brand")}
+        cfg = {"templates": templates, "inputs": {"Brand": "collage.png"}}
+        output = root / "workflows"
+        args = types.SimpleNamespace(engine="qwen", group=None, hero=None, stage=None,
+                                     match=None, create=True, dry_run=False, verbose=False, input=None)
+        with mock.patch.object(cw, "load_cfg", return_value=cfg), \
+                mock.patch.object(cw, "WF", output), contextlib.redirect_stdout(io.StringIO()):
+            cw.cmd_make(args)
+            targets = output / "sovereign-territories" / "Brand"
+            self.assertIsNone(cw.input_image(cw.read_wf(targets / "Brand_Qwen_Brand_Icon_Example.json")))
+            edit_path = targets / "Brand_Qwen_Brand_Harmonize.json"
+            graph = cw.read_wf(edit_path)
+            self.assertEqual(graph["extra"]["fixtureMaster"], "brand")
+            self.assertEqual(cw.input_image(graph), "collage.png")
+            graph["nodes"][0]["widgets_values"][0] = "my-selection.png"
+            cw.write_wf(edit_path, graph)
+            cw.cmd_make(args)
+            self.assertEqual(cw.input_image(cw.read_wf(edit_path)), "my-selection.png")
+            source.write_text('{"workflowMode": "invalid"}', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "unsupported workflowMode"):
+                cw.cmd_make(args)
+
+    def test_make_moves_existing_workflow_denoise_with_the_template_and_keeps_the_input(self):
+        rel = "set-a/alice/5_Scenes/glamour/alice-scene-glamour.json"
+        root = source_world(self, [rel])
+        prompt = root / cw.source_naming.parse(root / "data/art/_sets" / rel).prompt_path
+        master = root / "master.json"
+        master.write_text(json.dumps({
+            "definitions": {"subgraphs": [{"id": "prompt"}]},
+            "nodes": [{"type": "LoadImage", "widgets_values": ["template.png", "image"]},
+                      {"type": "prompt", "widgets_values": ["", "", 1.0],
+                       "widgets_values_named": {"positive": "", "negative": "", "denoise": 1.0}},
+                      {"type": "SaveImage", "widgets_values": [""]}]}), encoding="utf-8")
+        cfg = {"templates": {"default": str(master)}, "denoise": {"pick": "high", "default": 0.9}}
+        output = root / "workflows"
+        args = types.SimpleNamespace(engine="qwen", group=None, hero=None, stage=None,
+                                     match=None, create=True, dry_run=False, verbose=False, input=None)
+        with mock.patch.object(cw, "load_cfg", return_value=cfg), \
+                mock.patch.object(cw, "WF", output), contextlib.redirect_stdout(io.StringIO()):
+            prompt.write_text("=== x ===\nDenoise ~0.7-0.8.\n\nprompt:\n\nhello\n\n----------\nnegative prompt:\n\nbad\n", encoding="utf-8")
+            cw.cmd_make(args)
+            path = next(output.rglob("*.json"))
+            graph = cw.read_wf(path)
+            self.assertEqual(cw.get_denoise(graph), 0.8)
+            graph["nodes"][0]["widgets_values"][0] = "my-selection.png"
+            identity = graph.get("id")
+            cw.write_wf(path, graph)
+            # A shared piece edit or template change reaches the graph only as new prompt text and header.
+            prompt.write_text("=== x ===\nDenoise ~0.85-0.95.\n\nprompt:\n\nhello again\n\n----------\nnegative prompt:\n\nbad\n", encoding="utf-8")
+            cw.cmd_make(args)
+        graph = cw.read_wf(path)
+        self.assertEqual(cw.get_denoise(graph), 0.95)
+        self.assertEqual(graph["nodes"][1]["widgets_values"][2], 0.95)
+        self.assertIn("hello again", graph["nodes"][1]["widgets_values"][0])
+        self.assertEqual(cw.input_image(graph), "my-selection.png")
+        self.assertEqual(graph.get("id"), identity)
+        self.assertEqual(list(output.rglob("*.json")), [path], "a text change never renames or relocates the graph")
 
     def test_input_sync_recognizes_workflow_placeholders_but_not_the_collage(self):
         self.assertTrue(sync_inputs.is_placeholder("Alice_Qwen_Alpha_2_Bare_00000.png"))
@@ -989,6 +1120,42 @@ class SeedTests(unittest.TestCase):
             self.assertFalse(cw.randomize_seed(cw.read_wf(p)), f"{p.name} has a fixed seed control")
 
 
+class DuplicateStatusTests(unittest.TestCase):
+    def test_status_reports_generated_duplicates_and_keeps_custom_role_distinct(self):
+        with World() as w:
+            name = "Alice_Qwen_Alpha_1_Prime.json"
+            w.master(name, MASTER)
+            w.put("A-Home", name, MASTER)
+            w.put("A-Home", f"legacy/copy/{name}", MASTER)
+            w.put("A-Home", f"zz_Shots/{name}", {"nodes": [], "id": "custom"})
+            duplicate_repo = w.repo / "another-set" / "Alice" / name
+            cw.write_wf(duplicate_repo, MASTER)
+
+            out, code = w.run("status", "-w", "A-Home")
+
+            self.assertIsNone(code)
+            self.assertIn("repository generated-name duplicates:", out)
+            self.assertIn(f"another-set/Alice/{name}", out)
+            self.assertIn(f"duplicate-generated ({name})", out)
+            self.assertIn(f"legacy/copy/{name}", out)
+            self.assertIn(f"same basename, distinct roles ({name})", out)
+            self.assertIn(f"custom zz_ [zz_Shots/{name}]", out)
+            checked, code = w.run("status", "--workspace", "A-Home", "--check")
+            self.assertIn(f"duplicate-generated ({name})", checked)
+            self.assertIn("status check failed", code)
+
+
+class StageClassTests(unittest.TestCase):
+    def test_stage_classes_filter_folder_and_video_as_scene(self):
+        studio = types.SimpleNamespace(stage="studio", engine=None)
+        scene = types.SimpleNamespace(stage="scene", engine=None)
+        self.assertTrue(cw.stage_ok(studio, "Alice_Qwen_Alpha_1_Prime.json"))
+        self.assertFalse(cw.stage_ok(studio, "Alice_Qwen_Scene_Glamour.json"))
+        self.assertTrue(cw.stage_ok(scene, "Alice_MiniMax_Video_Staged.json"))
+        self.assertEqual(cw.route_stage(studio), "poses")
+        self.assertEqual(cw.route_stage(scene), "scene")
+
+
 class RoutingTests(unittest.TestCase):
     def test_generic_heroes_are_not_angel_primes_sources(self):
         angel_heroes = {name.hero for name in cw.source_prompts() if name.group == "angel-primes"}
@@ -1024,6 +1191,48 @@ class RoutingTests(unittest.TestCase):
             self.assertEqual(w.names("Alice-Own"), ["Alice_Qwen_Scene_One.json"])
             for other in ("Series", "Brand", "Guest"):
                 self.assertEqual(w.names(other), [], other)
+
+    def test_a_source_move_then_rename_reaches_every_home_at_the_same_relative_path(self):
+        def graph(folder, stem):
+            return {"nodes": [{"type": "LoadImage", "widgets_values": ["placeholder.png", "image"]},
+                              {"type": "SaveImage", "widgets_values": [f"set-a/Alice/1_Alpha/4_Outfits/{folder}/{stem}"]}]}
+
+        def copies(name):
+            return {ws: [p.relative_to(w.dir(ws)) for p in w.dir(ws).rglob(name)] for ws in homes}
+
+        homes = ("A-Home", "Alice-Own")
+        old, new = "Alice_Qwen_Alpha_4_Outfit_Halter.json", "Alice_Qwen_Alpha_4_Outfit_Halter_Dress.json"
+        with World() as w:
+            w.master(old, graph("dresses", old[:-5]))
+            w.run("deploy", "--hero", "Alice")
+            for ws, paths in copies(old).items():
+                self.assertEqual(paths, [cw.workspace_subdir(ws, old) / old], ws)
+                self.assertEqual(paths[0].parent.parts[-3:], ("1_Alpha", "4_Outfits", "dresses"), ws)
+                installed = cw.read_wf(w.dir(ws) / paths[0])
+                installed["nodes"][0]["widgets_values"][0] = f"pick-{ws}.png"
+                cw.write_wf(w.dir(ws) / paths[0], installed)
+
+            w.master(old, graph("dresses/halter", old[:-5]))
+            out, _ = w.run("deploy", "--hero", "Alice", "--preview")
+            self.assertEqual(out.count("move "), len(homes))
+            self.assertNotIn("remove ", out)
+            w.run("deploy", "--hero", "Alice")
+            for ws, paths in copies(old).items():
+                self.assertEqual(len(paths), 1, ws)
+                self.assertEqual(paths[0].parent.parts[-2:], ("dresses", "halter"), ws)
+                self.assertEqual(cw.input_image(cw.read_wf(w.dir(ws) / paths[0])), f"pick-{ws}.png")
+
+            del w.masters[old], w.sources[old[:-5]]
+            w.master(new, graph("dresses/halter", new[:-5]))
+            w.run("deploy", "--hero", "Alice")
+            self.assertEqual(copies(old), {ws: [] for ws in homes}, "a rename retires the old name in every home")
+            for ws, paths in copies(new).items():
+                self.assertEqual(paths, [cw.workspace_subdir(ws, new) / new], ws)
+            self.assertEqual(len(list(cw.storage_root(w.cfg, "backup").rglob(old))), len(homes))
+
+            out, _ = w.run("deploy", "--hero", "Alice", "--preview")
+            for action in ("new ", "move ", "remove ", "prompt "):
+                self.assertNotIn(action, out, "a rerun has nothing left to do")
 
     def test_explicit_workspace_that_accepts_the_set(self):
         with World() as w:
@@ -1113,6 +1322,30 @@ class RoutingTests(unittest.TestCase):
             self.assertEqual(w.names("Brand"), ["ST1_Test.json"])
             self.assertEqual(w.names("A-Home"), [])
 
+    def test_deploy_carries_the_generated_denoise_and_keeps_the_chosen_input(self):
+        def graph(text, denoise, image="template.png"):
+            return {"id": "g", "definitions": {"subgraphs": [{"id": "sg"}]}, "nodes": [
+                {"type": "LoadImage", "widgets_values": [image, "image"]},
+                {"type": "sg", "widgets_values": [text, "bad", denoise],
+                 "widgets_values_named": {"positive": text, "negative": "bad", "denoise": denoise}},
+                {"type": "SaveImage", "widgets_values": [""]}]}
+
+        with World() as w:
+            name = "Alice_Qwen_Scene_One.json"
+            w.master(name, graph("hello", 0.9))
+            w.run("deploy", "--hero", "Alice", "-w", "A-Home")
+            copy = next(w.dir("A-Home").rglob(name))
+            cw.write_wf(copy, graph("hello", 0.6, "my-selection.png"))
+            out, code = w.run("deploy", "--hero", "Alice", "-w", "A-Home")
+            self.assertIsNone(code)
+            self.assertIn("denoise set to the generated value", out)
+            self.assertEqual(cw.get_denoise(cw.read_wf(copy)), 0.9)
+            w.master(name, graph("changed", 0.95))
+            w.run("deploy", "--hero", "Alice", "-w", "A-Home")
+            deployed = cw.read_wf(copy)
+            self.assertEqual((cw.get_values(deployed)[0], cw.get_denoise(deployed)), ("changed", 0.95))
+            self.assertEqual(cw.input_image(deployed), "my-selection.png")
+
 
 class HandMadeGuardTests(unittest.TestCase):
     def test_reference_jobs_do_not_shadow_or_get_patched_by_deployment(self):
@@ -1172,7 +1405,7 @@ class HandMadeGuardTests(unittest.TestCase):
                 self.assertEqual(saved[0].read_bytes(), before)
                 receipt = json.loads(next(root.rglob("storage-configuration-receipt.json")).read_text())
                 self.assertEqual(receipt["backups"][0]["backupPath"], str(saved[0].resolve()))
-                out, code = w.run("backup-check", ws, next(root.iterdir()).name)
+                out, code = w.run("status", "--workspace", ws, "--backup", next(root.iterdir()).name)
                 self.assertIsNone(code)
                 self.assertIn("verified 1 workspace backup", out)
             self.assertFalse((w.tmp / "production").exists())
@@ -1189,11 +1422,11 @@ class HandMadeGuardTests(unittest.TestCase):
             receipt_path.write_text(json.dumps(receipt), encoding="utf-8")
             run = next(root.iterdir()).name
             with self.assertRaisesRegex(ValueError, "source does not match"):
-                w.run("backup-check", "A-Home", run)
+                w.run("status", "--workspace", "A-Home", "--backup", run)
             receipt_path.write_bytes(original_receipt)
             saved.write_bytes(b"tampered")
             with self.assertRaisesRegex(ValueError, "hash mismatch"):
-                w.run("backup-check", "A-Home", run)
+                w.run("status", "--workspace", "A-Home", "--backup", run)
 
     def test_receipt_replace_retries_a_briefly_locked_file(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1350,7 +1583,7 @@ class HandMadeGuardTests(unittest.TestCase):
             before = stale.read_bytes()
             top_level = w.put("A-Home", "Alice_Qwen_Scene_TopLevel.json")
             hand = w.put("A-Home", "zz_Curated/Alice/Alice_Qwen_Scene_Mine.json")
-            other_stage = w.put("A-Home", "video/Alice_MiniMax_Video_Old.json")
+            other_stage = w.put("A-Home", "alpha/Alice_Qwen_Alpha_1_Prime.json")
             out, _ = w.run("deploy", "--hero", "Alice", "--stage", "scene", "-w", "A-Home", "--preview")
             self.assertIn("remove   A-Home/scene/gone/Alice_Qwen_Scene_Old.json  (no source defines it any more", out)
             self.assertTrue(stale.exists())
@@ -1372,7 +1605,7 @@ class HandMadeGuardTests(unittest.TestCase):
             backup_root = w.tmp / "installs" / "A-Home" / ".sovereign" / "workflow-backups"
             saved = list(backup_root.rglob(video.name))
             self.assertEqual([s.read_bytes() for s in saved], [before])
-            out, code = w.run("backup-check", "A-Home", next(backup_root.iterdir()).name)
+            out, code = w.run("status", "--workspace", "A-Home", "--backup", next(backup_root.iterdir()).name)
             self.assertIsNone(code)
             self.assertIn("verified", out)
 
@@ -1459,7 +1692,7 @@ class CustomWorkflowTests(unittest.TestCase):
             backup = cw.workspace_backup_root(w.cfg, "A-Home")
             self.assertEqual([p.read_bytes() for p in backup.rglob(source.name)], [before])
             run = next(backup.iterdir()).name
-            checked, code = w.run("backup-check", "A-Home", run)
+            checked, code = w.run("status", "--workspace", "A-Home", "--backup", run)
             self.assertIsNone(code, checked)
             self.assertIn("verified 1", checked)
             saved = sorted(p.relative_to(w.tmp) for p in w.tmp.rglob("*"))
@@ -1976,9 +2209,6 @@ class TemplateRangeTests(unittest.TestCase):
         import re
         path = next(self.tpl.rglob(name))
         header = path.read_text(encoding="utf-8").split("\nprompt:", 1)[0]
-        if "{{DENOISE_HINT}}" in header:
-            relative = path.relative_to(pathlib.Path(cw.__file__).resolve().parents[2]).as_posix()
-            header = header.replace("{{DENOISE_HINT}}", self.gp.DENOISE_HINT_DEFAULTS[relative])
         m = re.search(r"Denoise ~(\d(?:\.\d+)?)(?:-(\d(?:\.\d+)?))?", header)
         return float(m.group(2) or m.group(1))
 
@@ -1993,8 +2223,8 @@ class TemplateRangeTests(unittest.TestCase):
     def test_every_edit_template_with_a_key_block_slot_switches_it_on(self):
         for p in sorted(self.tpl.rglob("*.txt")):
             text = p.read_text(encoding="utf-8")
-            if "{{DENOISE}}" in text.split("\nprompt:", 1)[0]:
-                continue  # These templates select denoise and key details per card.
+            if p.parent.name == "0_Edit" or p.name.endswith("-reference-human.txt"):
+                continue  # Reference edits select key details per card.
             if "{{KEY_BLOCK}}" in text and self.high(p.name) >= 0.7 and p.name not in ("pose-female-human.txt", "pose-male-human.txt"):
                 self.assertTrue(self.gp.TEMPLATE_KEY_DEFAULTS.get(p.name), f"{p.name} runs at a high denoise but states no Critical details")
 

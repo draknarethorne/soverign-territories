@@ -3,7 +3,7 @@
 **Status:** active (sole plan for workflow, template, prompt generation,
 deployment and on-demand rendering work)
 
-**Queue focus:** WFP5
+**Queue focus:** WFP6
 
 **Stream:** the workflow stream. Library, likeness, Gallery and intake work
 belong to the library stream's own active plan. This plan replaced the
@@ -197,11 +197,272 @@ every prompt/workflow unchanged or aligned; zero of 10,000 prompt files
 changed write time. The three emptied, untracked legacy store folders
 (`_curated`, `_test`, `_shots`, zero files) were removed from disk. The
 generator suite passed 188 tests including a new no-write regression.
-Remaining Slice 6: role-aware duplicate/status reporting, one prompts entry,
-one no-argument incremental refresh with phase timings and failure
-propagation.
+At the start of the final Slice 6 increment, remaining items were
+role-aware duplicate/status reporting, one prompts entry, one no-argument
+incremental refresh, phase timings and failure propagation.
 
-## Ordered work
+### Slice 6 implementation closeout (December 9)
+
+The selected command surface is implemented: one combined `prompts` command;
+one `refresh` coordinator with no-argument active-home coverage and optional
+hero/group, engine, stage and workspace filters; `--dry-run` previews every
+phase without writing; and `status` includes the former workspace/home
+inventory, generated-workflow drift, role-aware duplicate reporting,
+`--check` and backup-receipt verification. `--class` is retired in favor of
+`--stage studio|scene`; the obsolete refresh, video-prompt, workspace-list
+and backup-check launchers are removed. The coordinator reports per-phase
+elapsed time and stops before later phases on failure. Workspace deployments
+use existing backup receipts and are checked after apply.
+
+**Validation:** the focused workflow, CLI and generator suites passed:
+125 workflow tests, 18 CLI tests and 189 prompt-generation tests. The actual
+`bin\refresh.cmd Drakness --stage studio --dry-run` launcher also completed
+against two isolated fake active homes: prompt generation and Qwen/FireRed
+make/deploy preview phases all exited 0, and the fixture roots and Git status
+remained unchanged. This verifies CLI wiring, not an installed workspace.
+The supported `cmd /c bin\validate.cmd --scope workflow --check` selector
+passed all ten selected modules (396 tests total). No prompt generation,
+workflow application, real workspace deployment, render or human acceptance
+was performed in this increment.
+The final preflight check also covers active homes that have not been
+installed: the default selection reports and skips them, but explicitly
+targeting an uninstalled workspace still fails. WFP5 implementation is
+closed at the fixture/CLI gate. Installed behavior and visual/operational
+acceptance remain WFP7.
+
+### WFP3 source contract closeout (December 9)
+
+The [naming and identity standard](../design/art-workflow-generation.md#naming-and-identity-standard-december-6)
+is implemented. The source scan rejects invalid or duplicate stems, and the
+validator rejects mismatched art IDs and invalid references. `poseSource`
+records scaffolding provenance; animation `source.artCard` resolves art
+description tokens under the same hero. Folder-only moves preserve these
+references; a renamed stem must be updated in its consumers.
+
+The reviewed migration converted 1,104 pose references and 956 animation
+art references to stems, and put the 189 existing Qwen text selections on
+their source assemblies instead of in `textGroups`. All 2,249 touched
+assemblies matched the reviewed post-edit hashes; no creative content or
+source paths changed. `templates.byStage` retains its workflow-stage keys
+and existing template choices. Existing graphs are patched in place, not
+rebuilt from a master.
+
+The workflow selector passed all 10 modules (399 tests). Isolated validation
+rejected missing references, a cross-hero video reference, a mismatched
+art ID and an invalid mode. Read-only previews found all 956 video prompts,
+190 brand/card art prompts and 190 matching Qwen graphs unchanged. The Earth
+icon still has no image input, and Harmonize Ten Sisters still uses the
+collage. Alpha pose scaffolding reported 1,102 planned and zero missing.
+No generated outputs, installed workspaces or parallel Studies edits were
+changed in this increment.
+
+WFP4 is next: prove add/move/rename, source-aware scaffolders and preserved
+inputs in disposable fixtures, without introducing a new routing table.
+WFP6 migration review and WFP7 installed/human acceptance remain separate.
+
+### WFP4 outfit proof without mapping (December 9)
+
+User-selected proof (WFC3 first slice): add `1_Alpha/4_Outfits` variety
+for Drakness and Angelica only, then review before expanding to the other
+heroes. The outfits follow the Sovereign Females pattern
+(`alpha-reference-human`). Each hero gets copies of the 17 non-celestial
+Female base sources, including the source-preserving variants, plus new
+wardrobe outfits: yoga set, silk robe, evening gown, slip dress,
+leather-pants-and-corset top, Grecian gown, triangle and sarong bikinis,
+silk-slip lingerie, a one-piece and a second-skin bodysuit. Pose variants
+are scaffolded. The only per-hero change is `body: {{FIGURE_FRAME}}`,
+which each hero's own Prime source already uses, in place of the Female
+test-bed's generic `runway-lean` figure.
+
+- Data: 58 base sources plus 184 scaffolded pose variants, split evenly
+  between the two heroes. They use new family folders (`bikini`,
+  `lingerie`, `one-piece`, `gowns`, `sets`, `robes`, `dresses`,
+  `costumes`). No config, mapping or `workspaces.json` entry was added.
+- Generation: `bin\prompts.cmd --art-only --stage alpha` created 105 prompts
+  per hero and changed no existing prompts. `bin\make.cmd --create --apply`
+  created 105 Qwen graphs per hero and left 20 unchanged. The graphs load
+  `<Hero>_Qwen_Alpha_2_Bare_00001_.png`. Their SaveImage prefixes and
+  workspace placements follow the family folder, for example
+  `drakn-sisters/drakness/1_Alpha/4_Outfits/bikini/Sarong-Bikini-Crouch/...`.
+  The deploy preview (`--dry-run`, not applied) showed 105 new and 40
+  aligned per hero. Alpha pose scaffolding `--check` reported 1,264 planned
+  and zero missing.
+- Fixtures: a new test,
+  `test_a_new_hero_and_outfit_family_need_no_config_and_a_move_changes_only_placement`,
+  covers an unconfigured hero with a new family folder and a sibling
+  subsection. It then moves the source to another family and checks that
+  the prompt path stays the same while the prefix and placement follow the
+  new folder. The Alpha pose scaffold test now asserts that variants stay
+  in the source's family folder. `bin\validate.cmd --scope workflow --check`,
+  `bin\check.cmd` and `git diff --check` passed.
+- Finding (template/tag rationalization debt): pose-only pieces that embed
+  `{{FOOTWEAR}}` or `{{SHEEN}}` fail on Alpha templates. These include most
+  lingerie sets, `halter-bikini`, `triangle-bikini` and
+  `one-piece-swimsuit`. The reason is that `gen_prompt.py` fills those
+  slots only when the template has an underlayer or base-layer slot. The
+  generator refuses the unresolved tokens visibly, so the proof uses
+  token-free pieces instead. Generic fix candidate: resolve embedded slot
+  tokens from the selected pieces. Owner: template/tag rationalization.
+- Open follow-ups: reconcile the celestial pattern (Female uses
+  `alpha-reference-human`, the sisters use `bare-human`) and the makeup
+  delta (Female `soft-natural`, hero Prime `dewy-skin-no-makeup`). Expanding
+  to the other 19 heroes and adding male Angel Prime outfits waits for
+  review.
+- Not deployed, rendered or committed.
+  Later on December 9 the user approved deployment. Drakness's outfits went
+  to both of her homes (`Drakness` and `Drakn Sisters`) and Angelica's to
+  `Angel Primes`: 105 new per hero, placed in family folders such as
+  `1_Alpha\4_Outfits\bikini\`. An immediate rerun reported 145 aligned and no
+  changes. Nothing was rendered.
+
+### FireRed simplification (December 9)
+
+User direction: "I do want FireRed in the early phases, but there were
+some variant FireRed things that were tests in later phases ... check on
+each different aspect for FireRed and try to simplify where and when it's
+necessary to keep." Also: "FireRed was producing better scenes."
+
+Evidence: there were 2,990 repo FireRed graphs (Alpha 1,454, scene 1,302,
+card 174, final 35, brand 16) and about 2,800 installed. Only 12 FireRed
+renders were retained, all Angel Primes Alpha. A plain `refresh` makes
+FireRed twins for every eligible Qwen prompt.
+
+| Aspect | Decision |
+| --- | --- |
+| Alpha, with the Prime face-lock text | Keep |
+| Scenes, with the `fx` paragraph | Keep. The `fxScenes` knob is removed, so `fx` always applies (all 1,342 FireRed scene graphs unchanged). |
+| `envFirst` (Signature) | Keep |
+| Final Look (36 simple sources, Polish input) | Keep; not a variant |
+| Card and brand | Retired. The 190 graphs were built from the image-edit template for text-to-image prompts and never rendered. The phases were removed from config. |
+| `ST0_FireRed_Text` | Retired (no consumer) |
+| Female Denoise/Routing/Replace scene sources | Keep. They are part of the Female test-bed variant pattern (34 sources) and fixtures for the scene-replace tests, not FireRed one-offs. |
+
+Applied with approval: the config and code change; `git rm` of the 190
+graphs and the template; and a workspace deploy that removed the 16
+installed brand copies from `Sovereign Territories`, with a backup at
+`.sovereign\workflow-backups\20261209-125642-573838`. A rerun preview was
+empty. The workflow selector passed. FireRed make previews created nothing
+for card or brand. The 12 renders are untouched; the user will review them
+separately.
+
+### Template-driven denoise (December 9)
+
+User question: how does a card's `"denoise": "~0.5-0.7"` become the
+workflow value? Hair showed 0.80 in ComfyUI and `~0.5-0.7` showed 0.90.
+Old values had been written when workflows were created, and a hidden
+`golden` rule supplied others, so editing a card changed nothing.
+
+Selected rule, now in the
+[workflow runbook](../../workflows/README.md#denoise-defaults):
+
+- The template's `Denoise ~lo-hi.` line is the stage default.
+- A card's optional `denoise` overrides it.
+- A missing line means 0.9 (`workspaces.json` `denoise.default`).
+- The workflow value is the high end of the range.
+- `make` and deploy carry the value into existing graphs and workspace
+  copies. Inputs and `zz_` customs are kept.
+- Prime cards carry `~1.0`. Edit stays at 1.0, the dragon templates
+  (text-to-image intent) say `~1.0`, and footwear is `~0.7-0.9`.
+- `golden` and `denoise_hint` are retired. About 7,400 stale card values were
+  removed; 801 real overrides and 287 Prime `~1.0` overrides remain.
+
+Evidence:
+
+- 1,044 prompts were regenerated, with Denoise header changes only.
+- Repo graphs had 224 denoise changes (diff against `HEAD`). The approval
+  preview named only the 136 Alpha Outfits (68 Qwen, 68 FireRed; 1.0 to
+  0.9). It missed 87 graphs whose old value already differed from the
+  selection: 67 Edit graphs (66 Deluxe Seated/Side plus Female Enhance
+  Basic; 0.9 to 1.0, matching edit=1.0) and 20 Barefoot/Heels (0.7 to
+  0.9, matching footwear=0.9). The remaining one was unapproved: the card cleanup
+  removed `"denoise": "1.0"` from all 16 brand cards. The brand templates
+  had no Denoise line, so the image-edit Harmonize Ten Sisters fell to
+  the 0.9 default; the 15 text-to-image brand graphs stayed at 1. Fixed by
+  adding `Denoise ~1.0.` to the six brand templates and regenerating:
+  repo and installed Harmonize are back at 1.0, the rerun preview is
+  aligned. Make created 210 FireRed outfit graphs and updated 757.
+- Deploy created 105 new per outfit home and changed denoise on 244 copies,
+  plus the installed Harmonize copy in the brand fix above.
+- Focused suites passed (325 tests) and `check.cmd` passed.
+- Defect found and fixed: 17 Sovereign Females copies store
+  `widgets_values_named` in alphabetical order, so deploy wrote denoise into
+  the negative-prompt or flag slot. `set_denoise` now finds the slot only
+  when names and values agree, or by a unique matching value. The 17 copies
+  were rebuilt from their named values in repo slot order; a rerun of
+  `deploy --all` reports everything aligned. A regression test covers it.
+- Deploy overwrote hand-tuned denoise in generated copies, as approved.
+  Drakness's Bare Figure went from 0.8 to 0.9; set a card override if 0.8
+  was intended.
+- Debt: `scaffold_hero_core.alpha_chain` still creates Barefoot/Heels cards
+  with `pose-female-human.txt`, whereas the repo uses
+  `footwear-preserve-reference-human.txt`. Owner: template/tag
+  rationalization.
+
+### 1_Alpha pose-group folders (December 9)
+
+User direction: like `celestial/core` and `celestial/plate`, each 1_Alpha
+outfit or variant gets its own folder. A phase's primary group may stay at
+the phase root. Applied with the user's approved defaults.
+
+- An audit found 21 mixed folders, all in Sovereign Females (Female),
+  Drakness and Angelica; the other 21 angels already conformed. 302 source
+  files moved: `1_Prime/custom`, `2_Bare/covered-figure`,
+  `3_Footwear/{barefoot,heels}/prime`,
+  `4_Outfits/source/{apose,three-quarter,grounded,relaxed}`, one folder per
+  outfit under each family, and `celestial/covered/hair-touch`. Variants of
+  a variant (for example `source-fabric-and-colors`) get sibling folders.
+- `silk-crouch` stays with silk in `sets/silk`: the scaffolder reuses it as
+  silk's crouch. Its `silk-crouch-{3qg,3qr,a}` cards duplicate
+  `silk-{3qg,3qr,a}` (same components and template); deleting those 9 cards
+  awaits a user decision.
+- Prompt names, prompt files and workflow names are unchanged (prompt
+  regeneration reported 0 updates). `make` updated only the output prefix of
+  614 graphs; `deploy --all --apply` moved 814 installed copies into the new
+  folders, keeping input selections, with 0 removed. A rerun reports every
+  workspace aligned.
+- Guard: `validate_data.check_alpha_groups` rejects a 1_Alpha folder that
+  holds several pose groups, with an isolated mutation case. Generator tests
+  now locate Female Alpha fixtures by filename instead of hard-coded
+  folders. The rule is recorded in the
+  [art-data reference](../../data/art/README.md).
+- Rollout note: when outfits roll out to other heroes, the outfit scaffold
+  must write per-outfit folders. The user may add several outfits per family
+  in 1_Alpha to see outfits in several poses early.
+
+### 1_Alpha library outfit catalog (December 9)
+
+User selections: test heroes only (Female, Drakness, Angelica), every unused
+female library piece, full pose variants, default footwear by family, and
+new boots, flats and sandals footwear studies. The user copies and adjusts
+cards from here; the batch is a starting catalog, not a curated set.
+
+- 437 base outfit cards were cloned from each hero's own `outfit-yoga` card,
+  with only `wearing`, `legs_feet`, `artId` and `notes` changed. They come
+  from `wardrobe/{clothing,swimwear}`, excluding `trunks`, `base`,
+  male-tagged pieces and pieces the hero already wears, with one folder per
+  outfit. The scaffolder added the `-3qr`, `-3qg` and `-crouch` variants:
+  1,738 new cards in total.
+- Footwear defaults: heels (`simple-stiletto`) for gowns, dresses, sets and
+  tops; barefoot for robes, lingerie, bikini, one-piece and backless; flats
+  (`canvas-sneakers`) for athletic; boots (`ankle-boots`) for costumes.
+- New `3_Footwear/{boots,flats,sandals}` studies copy each hero's heels
+  study with `knee-high-boots`, `ballet-flats` or `strappy-flat-sandals`.
+  `art_layout.FOOTWEAR_KINDS` now covers all five kinds.
+- Name rules: a stem shared by two library pieces gets its family prefix
+  (`sets-` and `athletic-leggings-and-crop-top`). The library
+  `triangle-bikini` becomes `string-bikini` because Drakness and Angelica
+  already have a `triangle-bikini` card.
+- 23 pose-only swimwear pieces embed `{{FOOTWEAR}}` and `{{SHEEN}}`, which
+  the generator fills only at the pose stage. Their 276 cards now name
+  `components.footwear` (the same shoe as `legs_feet`) and
+  `components.sheen` (`finishes/satin`), so the shoe appears in both the
+  Wearing and Footwear lines. Changing the generator to resolve these at
+  alpha remains an open option.
+- Results: prompt generation created 1,747 prompts over two runs and updated
+  none; no prompt has an unresolved token. `make --create` built 3,496 workflows
+  and `deploy --all --apply` installed them; a rerun reports every workspace
+  aligned. The validator, `check.cmd`, workflow tests (130) and generator
+  tests (200) pass. Nothing was rendered.
 
 - [x] **P1 either** WFP0 Organize animation source assemblies before the
   unified pipeline implementation. Inventory every source, its intended
@@ -299,11 +560,11 @@ propagation.
     [the launcher and consumer review](#wfp2l1-launcher-and-consumer-simplification-review-december-7);
     it also carries WFP3.C1 and the WFP5 command folds. Approved removals are
     implemented by WFP3/WFP4/WFP5, not by this inventory.
-  - **WFP2.L2 implementation transfer to WFP5 (not completed):** Implement the approved WFP2.L1 retirements in small,
+  - **WFP2.L2 implementation transfer to WFP5 (complete December 9):** Implement the approved WFP2.L1 retirements in small,
     separately tested commits (each needs implementation approval):
     R1 pure removals with no behavior change for kept commands: `finals`,
-    the reference pilot, `inputs`/`denoise`/`sync_inputs`, `backdrop`, the two
-    generator migrations, launcher forwarders (refresh family excepted),
+    the reference pilot, `inputs`/`denoise`/`sync_inputs`, `backdrop`,     the two
+    generator migrations, obsolete launcher forwarders (one `refresh` remains),
     audit forwarders, `stageFolders` and the dead `layouts` branch, updating
     menu, help, `test_cli_surface.py`, runbooks and skills together;
     R2 fold tidy/cleanup/setup into `deploy` reconciliation and `list` into
@@ -374,7 +635,8 @@ propagation.
     `tidy.cmd`, `cleanup.cmd`, their commands and the migration flags
     `--loose`, `--prefix-map`, `--retire-planned-home` and `--orphans`; menu 3
     is now whole-workspace reconcile. `comfy_workflows.py` 2,891 -> 2,678
-    lines. Remaining in R2: fold `list` into `status`. The December 8
+    lines. R2's `list`/`workspaces` information is folded into `status`,
+    with duplicate-role reporting and `--check`. The December 8
     naming decision expanded the earlier 137-source suffix cleanup to all
     217 marked sources; the repository renames and direct-reference rewrites
     are applied, with regeneration and whole-workspace reconciliation still
@@ -393,7 +655,7 @@ propagation.
     a repo test now fails on any case-only mismatch. `write_wf` takes the
     new case, and deploy moves an old-case copy to its source folder and
     name while keeping its contents (679 root files across four workspaces).
-  - **WFP2.L3 implementation transfer to WFP5 (not completed):** Implement the [December 8 step-back
+  - **WFP2.L3 implementation transfer to WFP5 (step 6 complete December 9):** Implement the [December 8 step-back
     decisions](#december-8-step-back-review) in small, separately tested
     and pushed commits; any workspace write is previewed and approved
     first. Order: (1) housekeeping (`.sync`, docstring, staged wording,
@@ -401,13 +663,14 @@ propagation.
         then reverted and deferred; see F); (3) FireRed into the set folders; (4) C
     config retirements and naming rules, then D `inputs set` reduction;
     (5) A+B custom class, pull and `zz_` migration; (6) E `status`
-    folds, one `prompts`, single `refresh` (R3), `--stage`; (7) close the
+    folds, one `prompts`, single `refresh` (R3), `--stage` (complete; see
+    Slice 6); (7) close the
     217-source name reset with regenerated outputs and reviewed
     whole-workspace reconciliation; (8) WFP3 contract text,
     then WFP7 acceptance. Goal check before each slice: it must remove a
     mapping, kind or special case from source -> prompt -> workflow ->
     deploy/pull, or it goes to its owning plan or a handoff instead.
-- [ ] **P1 ai** WFP3 After design approval, specify the source/path and
+- [x] **P1 ai** WFP3 After design approval, specify the source/path and
   identity contract and update schema/validation before code. Establish
   canonical source/generated names, reference checks and semantic stage/input
   rules; preserving historical names is not required. Remove
@@ -418,8 +681,10 @@ propagation.
   availability; retained subsection prefixes). Require card-derived
   phase/family directories as a path prefix while allowing extra literal
   source directories below them. Confirm its listed defaults, then test
-  normalized and new families without per-file mapping changes.
-- [ ] **P1 ai** WFP4 Implement and fixture-test source-derived placement and
+  normalized and new families without per-file mapping changes. Contract
+  and reference cutover complete; see the [closeout](#wfp3-source-contract-closeout-december-9).
+  Additional add/move/rename and scaffolder fixtures remain in WFP4.
+- [x] **P1 ai** WFP4 Implement and fixture-test source-derived placement and
   flat generation, including add, move, proven and ambiguous rename, shared
   component changes, collision/refusal, stable generated paths and preservation
   of graph input behavior and the common image/video prefix rules. Implement
@@ -437,7 +702,31 @@ propagation.
   December 8 re-scope (user-selected): no separate transaction, ownership
   or locking system; rely on deploy's preview, backup-before-change and
   idempotent rerun, and keep the fixtures listed above.
-- [ ] **P1 ai** WFP5 Implement the approved manual coordinated
+  December 9 progress: real outfit additions and the new-hero and move
+  fixtures are verified; see the
+  [outfit proof](#wfp4-outfit-proof-without-mapping-december-9). The
+  scaffolder now preserves source family folders.
+  December 9 closeout: every listed case maps to a synthetic structural
+  fixture in `tools/workflows/test_comfy_workflows.py`,
+  `test_cli_surface.py` or `tools/generators/test_source_naming.py`. These
+  cover add, new hero, move, stale-name retirement with backup, case-only
+  rename, unknown or ambiguous sources, collisions, stable paths, kept
+  inputs, MiniMax, alternate flows and home routing. New fixtures close the
+  remaining gaps:
+  `test_a_source_move_then_rename_reaches_every_home_at_the_same_relative_path`
+  (two homes, kept picks, a rename is retire plus create with a backup, then
+  an idle rerun); the `make` denoise test now also proves that a
+  shared-piece text change patches the existing graph in place while
+  keeping its input and identity; and
+  `test_refresh_reports_each_phase_and_the_whole_run_with_elapsed_time`.
+  The tests assert structure, not data or template wording. WFP2.L1
+  leftovers: gen_prompt's unused positional single-card form is removed.
+  The `--stage` folder alias stays, because `stages.json` classes are
+  listed by folder name. The `pose-*-human` default view is live: 611
+  cards rely on it, so it moves to template/tag rationalization.
+  Workflow tests passed 131/131, CLI surface tests 21/21, and
+  `bin\check.cmd` passed.
+- [x] **P1 ai** WFP5 Implement the approved manual coordinated
   preview/apply/check, visible failures, incomplete-write refusal and safe
   backup/rerun recovery. No watcher, restart catch-up, locking or ownership
   database is in this closeout (December 8 re-scope). No additional per-file
@@ -459,6 +748,9 @@ propagation.
   coordinator plus the obsolete-item removals; the opt-in watcher chosen
   at WFP1 as the final target becomes a holding item needing separate
   enablement, with no restart catch-up or locking work until then.
+  Complete December 9 at the fixture/CLI gate; no workspace apply or
+  installed/human acceptance is implied. Remaining acceptance belongs to
+  WFP7.
 - [ ] **P1 either** WFP6 Review the one-time prompt-storage migration and
   exact workspace reconciliation, bootstrap adoption evidence, collisions,
   source references, backup receipts and rollback. Inventory Angel Primes
@@ -528,7 +820,9 @@ propagation.
   Sisters and Angel Primes (20 sources per hero vs 79 for Sovereign
   Females) to apply at the Prime phase. New content, not pipeline
   simplification. Source: December 8 chat. **Gate:** source-driven closeout
-  handoff; not Queue focus.
+  handoff; not Queue focus. December 9: the Drakness and Angelica proof is
+  generated (see the [outfit proof](#wfp4-outfit-proof-without-mapping-december-9));
+  the other heroes wait for the user's review.
 
 **Dependencies:** WFP0 -> WFP1 -> WFP2 -> WFP3 -> WFP4 -> WFP5 -> WFP6 -> WFP7
 -> WFI1 (WFP8 moved to the execution plan).
@@ -721,7 +1015,7 @@ simpler; no preset may carry its own logic.
 | `tidy` | Move loose workspace files into generated/curated/test folders | deploy | **Fold into deploy reconciliation**; WFP5 previously proposed folding finals sort/reclassify into it (see G3). |
 | `cleanup` | Back up redundant/non-home/orphan copies | deploy | **Fold `--orphans` and stale-copy backup into deploy; retire** `--prefix-map`, `--retire-planned-home`, `--loose` and deploy `--mode patch` (migration modes). |
 | `fork` | Copy a generated workflow to `workflows/_curated` (42 files) for hand edits | capture | **Keep** as the manual escape hatch, unless the user retires curated workflows. |
-| `status`, `workspaces` (=`list`), `workspace-backup-check` | Repo/workspace comparison; inventory; backup receipt check | diagnostic | **Keep `status`; fold `list` and the `workspaces` launcher into it; keep backup-check** while workspace backups exist. Fix the `install_files` same-name blind spot (role-aware) in WFP4. |
+| `status`, `workspaces` (=`list`), `workspace-backup-check` | Repo/workspace comparison; inventory; backup receipt check | diagnostic | **Final: keep `status`; fold inventory and backup verification into it; retire the other launchers.** Role-aware duplicate reporting is implemented in WFP5/Slice 6. |
 
 **G2 Capture and protected stores** — selected December 7: keep `_shots`,
 `_curated` and `_test` (and their `zz_` workspace folders) as protected
@@ -933,7 +1227,7 @@ Sovereign Territories collage.
 - `referenceWorkspace`: retired in C1 after the workspace-name dependency was
   removed; the top-level `Reference/` path remains excluded in every workspace.
 - `textGroups`: move text-to-image into the sources in WFP3.
-- Keep `templates` (rekey by phase in WFP3), `denoise`, `standardSize`,
+- Keep `templates` (including the existing workflow-stage keys), `denoise`, `standardSize`,
   `stageTemplates` and roots; `photos`, `likeness`, `storageRoots` and
   workspace `output` stay with the library and execution plans.
 
@@ -951,12 +1245,12 @@ execution plan.
 
 **E. Command end state (decided).** Daily use is `refresh`, `status` and
 `pull`. `refresh [HERO|GROUP] [--engine qwen|firered|minimax|all]
-[--dry-run]` replaces `refresh`, `refresh-group`, `refresh-firered` and
-`animate` (G1, R3; no-argument run covers active workspaces incrementally,
-stops on conflicts, `--dry-run` writes nothing). New selections:
+[--stage S] [--workspace WS] [--dry-run]` replaces `refresh`,
+`refresh-group`, `refresh-firered` and `animate` (G1, R3; no-argument run
+covers active homes, stops on conflicts, `--dry-run` writes nothing). New selections:
 `videoprompts` merges into one `prompts` launcher running both generators,
 and `workspace-backup-check`/`backup-check` folds into
-`status --backup RUN`. Already decided: `list`/`workspaces` into `status`
+`status --workspace WS --backup RUN`. Already decided: `list`/`workspaces` into `status`
 (R2), `fork` retired (A+B), `--class` becomes `--stage`, `inputs` reduced
 (D), `make`/`deploy` kept as low-level steps, scaffolders kept (G5).
 
@@ -1198,8 +1492,8 @@ migration event with legacy compatibility.
 
 1. **Schema:** remove `output` from `art-card.schema.json` and every source.
    Identity is the filename stem, case-insensitively unique per kind.
-2. **Links without image guesses:** `poseSource` (copies another source's
-   pose text) and `source.artCard` (borrows an art card's description for a
+2. **Links without image guesses:** `poseSource` (records which assembly
+   the pose was scaffolded from) and `source.artCard` (borrows an art card's description for a
    video's first frame) are text links between sources; they name the target
    stem and the validator rejects dangling links. Remove animation
    `source.image` (956 guessed `..._00001_.png` filenames shown only as a

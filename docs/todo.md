@@ -6,7 +6,13 @@
 
 ## Open work, by priority
 
-### For the assistant, when you say go (6)
+### Either of us (1)
+
+**P1 (blocks other work, or cheap and valuable)**
+
+- [ ] WFP6 Review the one-time prompt-storage migration and exact workspace reconciliation, bootstrap adoption evidence, collisions, source references, backup receipts and rollback. Inventory Angel Primes first, then each additional ... ([source driven art pipeline](plans/2026-12-03-source-driven-art-pipeline.md))
+
+### For the assistant, when you say go (5)
 
 **P1 (blocks other work, or cheap and valuable)**
 
@@ -15,7 +21,6 @@
 - [ ] IU12 Taking `Various/<Name>` photos as native named rebase inputs without a separate seed step, using the shared decision engine and preserving trusted names, protection and source history. ([priority reset](plans/2026-11-05-priority-reset.md))
 - [ ] IU14 Verifying eligible stronger-rival placement and Review outcomes during initial matching, and nonmoving audit flags afterward. A raw higher score alone is not permission to move a protected photo. ([priority reset](plans/2026-11-05-priority-reset.md))
 - [ ] RA2o Reconciling plans, feedback and navigation with the likeness milestones and current design at each step-back, preserving unfinished independent work, historical evidence and explicit task owners. **Historical Nov21 ... ([priority reset](plans/2026-11-05-priority-reset.md))
-- [ ] WFP5 Implement the approved manual coordinated preview/apply/check, visible failures, incomplete-write refusal and safe backup/rerun recovery. No watcher, restart catch-up, locking or ownership database is in this closeout ... ([source driven art pipeline](plans/2026-12-03-source-driven-art-pipeline.md))
 
 <details>
 <summary>Deferred work by owning plan</summary>
@@ -45,7 +50,7 @@ Open tasks remain in their owning plans; holding is not completion. Use [Now / n
 | [2026-11-05-priority-reset.md](plans/2026-11-05-priority-reset.md) | active | 31 |
 | [2026-11-09-likeness-process-reassessment.md](plans/2026-11-09-likeness-process-reassessment.md) | holding | 6 |
 | [2026-11-22-identity-universe-sandbox.md](plans/2026-11-22-identity-universe-sandbox.md) | holding | 4 |
-| [2026-12-03-source-driven-art-pipeline.md](plans/2026-12-03-source-driven-art-pipeline.md) | active | 8 |
+| [2026-12-03-source-driven-art-pipeline.md](plans/2026-12-03-source-driven-art-pipeline.md) | active | 5 |
 | [2026-12-07-comfyui-execution.md](plans/2026-12-07-comfyui-execution.md) | holding | 1 |
 
 </details>

@@ -8,17 +8,15 @@ echo    validate.cmd --scope workflow --check  explicit subsystem: workflow, int
 echo    validate.cmd --full   explicit full offline regressions and isolated mutations; routine CI uses fast guards, full only on dispatch
 echo    validate.cmd --quick  isolated mutation smoke suite ONLY; all test launchers use ignored repo tmp
 echo    validate.cmd --isolated [--quick]  mutation validation on ONE disposable data/tools copy; private recovery journal, live repository read-only
-echo  HERO is a hero name such as Draknara. STAGE is optional: poses, head, scene, hair, motion, armor, clothing, video, or "studio" for every studio stage.
-echo  A set is deployed to its HOME workspace (see workspaces.cmd). The scripts that change files do it for real; the underlying tool previews unless you give it --apply, so add --dry-run as the last argument to preview a script.
-echo  refresh, refresh-group, refresh-firered and animate with --dry-run list prompt changes without writing; their workflow/deploy previews use prompts already on disk.
+echo  HERO is a name such as Draknara; GROUP is a source group such as drakn-sisters. STAGE may be a prompt folder or "studio"/"scene".
+echo  refresh.cmd with no arguments processes every source and deploys eligible workflows to active homes; --dry-run previews the entire pipeline without writes.
 echo  Named recovery measurement, resume and bind write run evidence without --apply; their named apply and recover-apply modes explicitly publish or roll back.
 echo.
 echo  THE USUAL LOOP
 echo    scaffold-alpha-poses.cmd [--group GROUP] [--check ^| --apply]  preview, check or add Alpha pose variants without overwriting existing cards
-echo    refresh.cmd HERO [STAGE]        prompts, workflows and deploy for one hero (to her home workspace^(s^))
-echo    refresh-group.cmd GROUP         the same for a whole set: angel-primes, sovereign-dawn, sovereign-territories, drakn-sisters
-echo    refresh-firered.cmd HERO [STAGE]  the loop for FireRed workflows
-echo    animate.cmd HERO                video prompts, MiniMax workflows, deploy
+echo    refresh.cmd [HERO^|GROUP] [--stage S] [--engine E] [--workspace WS] [--dry-run]
+echo                                  coordinate prompts, workflows, deployment and a post-check; E is all, qwen, firered or minimax
+echo    refresh.cmd --dry-run          preview all sources and eligible active homes; no prompt, workflow, workspace or receipt writes
 echo    pull.cmd [-w "WS"]              mirror every custom zz_ folder to its workspace's repository store; --dry-run previews
 echo.
 echo  PHOTO LIBRARY: THE ROUTINE (drop new photos in Various\gallery, then)
@@ -235,9 +233,8 @@ echo    originals.cmd --check           are the scaled copies and headshots in s
 echo.
 echo  WORKSPACES
 echo    deploy.cmd --all -w "WS" [--dry-run]   reconcile home sets and templates, restore missing customs; preserve local custom edits
-echo    status.cmd [filters]            repo against every workspace
-echo    workspaces.cmd                  workspaces, homes, what each accepts and what the repo holds
-echo    workspace-backup-check.cmd "WS" RUN  verify one workspace-local deploy backup receipt and hashes, read-only
+echo    status.cmd [filters] [--check]  workspace/home overview plus repo-vs-workspace comparison; --check exits nonzero on generated drift
+echo    status.cmd --workspace "WS" --backup RUN  verify a workspace-local backup receipt and hashes, read-only
 echo.
 echo  DEPLOY AND PULL, FINER CONTROL
 echo    deploy.cmd HERO [STAGE] [options]   repo to the hero's home workspace(s); applies unless --dry-run. Within its filters it also moves
@@ -261,8 +258,7 @@ echo    likeness.cmd rebaseline              read-only category, routing, and ca
 echo    sync-inputs.cmd   copy the images deployed workflows load into each workspace's input folder (preview; --apply copies)
 echo.
 echo  ART DATA
-echo    prompts.cmd [filters]           regenerate prompts from data\art (all, or gen_prompt.py filters such as --group G --slug S)
-echo    videoprompts.cmd [card.json]    regenerate video prompts from data\animation cards
+echo    prompts.cmd [filters] [--dry-run]  regenerate art and video prompts; filters include --group, --slug, --stage, --family, --art-only, --video-only
 echo    scaffold-angels.cmd [SLUG]  write the standard card set for the named angels; --coverage reports library use
 echo    scaffold-generic.cmd [female^|male^|all] [--check^|--apply]  preview missing generic cards; --check verifies coverage, --apply adds only missing cards
 echo    scaffold-edit.cmd [--group GROUP] [--summary] [--check ^| --apply]  preview, check or add missing Edit recipes and custom policies without overwriting existing files

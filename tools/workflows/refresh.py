@@ -1,0 +1,264 @@
+#!/usr/bin/env python3
+"""Coordinate source-driven prompt generation, workflow creation and workspace deployment."""
+import argparse
+import datetime
+import pathlib
+import subprocess
+import sys
+import time
+import types
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools" / "workflows"))
+import comfy_workflows as cw  # noqa: E402
+
+
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("target", nargs="?", help="hero or source group; omit to refresh all active homes")
+    parser.add_argument("--hero")
+    parser.add_argument("--group")
+    parser.add_argument("--workspace", action="append", help="limit to one or more eligible workspaces")
+    parser.add_argument("--stage", help="prompt folder or stage class: studio, scene")
+    parser.add_argument("--engine", choices=("all", "qwen", "firered", "minimax"), default="all")
+    parser.add_argument("--dry-run", action="store_true", help="preview every phase without writing")
+    parser.add_argument("--root", help="override installs root for isolated tests")
+    args = parser.parse_args(argv)
+    if args.target and (args.hero or args.group):
+        parser.error("use either the optional target or --hero/--group, not both")
+    if args.hero and args.group:
+        parser.error("--hero and --group are mutually exclusive")
+    if args.target:
+        groups = set(cw.hero_groups().values())
+        heroes = cw.hero_groups()
+        if args.target.casefold() in {group.casefold() for group in groups}:
+            args.group = next(group for group in groups if group.casefold() == args.target.casefold())
+        else:
+            hero = next((name for name in heroes if name.casefold() == args.target.casefold()), None)
+            if hero is None:
+                parser.error(f"unknown hero or group: {args.target}")
+            args.hero = hero
+    elif args.hero:
+        hero = next((name for name in cw.hero_groups() if name.casefold() == args.hero.casefold()), None)
+        if hero is None:
+            parser.error(f"unknown hero: {args.hero}")
+        args.hero = hero
+    elif args.group:
+        group = next((value for value in set(cw.hero_groups().values())
+                      if value.casefold() == args.group.casefold()), None)
+        if group is None:
+            parser.error(f"unknown group: {args.group}")
+        args.group = group
+    if args.engine == "minimax" and args.stage and args.stage not in ("scene", "video"):
+        parser.error("MiniMax refresh requires --stage scene or video when a stage is specified")
+    if args.engine in ("qwen", "firered") and args.stage == "video":
+        parser.error("Qwen and FireRed do not generate video workflows")
+    return args
+
+
+def target_workspaces(cfg, args):
+    heroes = cw.hero_groups()
+    selected = [(hero, group) for hero, group in heroes.items()
+                if (not args.hero or hero == args.hero) and (not args.group or group == args.group)]
+    if not selected:
+        raise ValueError("no source heroes matched the selected target")
+    probe_args = types.SimpleNamespace(stage=args.stage)
+    route = cw.route_stage(probe_args)
+    groups = sorted({group for _hero, group in selected})
+    missing_home = cw.groups_without_home(cfg, args.hero, args.group, route)
+    if missing_home:
+        raise ValueError("no home is configured for source groups: " + ", ".join(missing_home))
+
+    by_workspace = {}
+    skipped = set()
+    for hero, group in selected:
+        if args.workspace:
+            workspaces = args.workspace
+            for ws in workspaces:
+                if not cw.holds(cfg, ws, group, hero, route):
+                    raise ValueError(f"{ws} is neither home for nor configured to accept {group}/{hero}")
+        else:
+            workspaces = cw.home_workspaces(cfg, group, hero, route)
+        for ws in workspaces:
+            info = cfg["workspaces"].get(ws)
+            if not info or info.get("status") != "active":
+                skipped.add((group, ws, "not active"))
+                continue
+            ready, reason = cw.workspace_ready(cfg, ws, args.root)
+            if not ready:
+                if args.workspace:
+                    raise ValueError(f"active workspace {ws} is unavailable: {reason}")
+                skipped.add((group, ws, reason))
+                continue
+            by_workspace.setdefault(ws, set()).add(group)
+    for group, ws, reason in sorted(skipped):
+        print(f"skip {group}: {ws} ({reason})")
+    if not by_workspace:
+        if args.workspace:
+            raise ValueError("no active eligible workspace matched the selected target")
+        print("No selected source has an active installed home; prompts and repository workflows can still be refreshed.")
+    return by_workspace, groups
+
+
+def matches_scope(name, args, groups=None):
+    hero = cw.hero_of(name)
+    group = cw.hero_groups().get(hero)
+    if args.hero and (not hero or hero.casefold() != args.hero.casefold()):
+        return False
+    if args.group and group != args.group:
+        return False
+    if groups and group not in groups:
+        return False
+    if args.engine != "all" and cw.engine_of(name) != args.engine:
+        return False
+    return cw.stage_ok(types.SimpleNamespace(stage=args.stage, engine=None), name)
+
+
+def preflight_duplicates(cfg, args, by_workspace, groups):
+    issues = []
+    for name, paths in cw.repo_duplicate_paths().items():
+        if matches_scope(name, args, groups):
+            issues.append("repository generated basename collision " + name + ": "
+                          + ", ".join(path.relative_to(cw.WF).as_posix() for path in paths))
+    for ws in by_workspace:
+        for name, paths in cw.install_duplicate_paths(cfg, ws, args.root).items():
+            if matches_scope(name, args, groups):
+                root = cw.install_dir(cfg, ws, args.root)
+                issues.append(f"{ws} has duplicate generated basename {name}: "
+                              + ", ".join(path.relative_to(root).as_posix() for path in paths))
+    if issues:
+        raise ValueError("resolve generated-role duplicates before refresh:\n  " + "\n  ".join(issues))
+
+
+def run_phase(run_id, label, command):
+    print(f"== [{run_id}] {label}")
+    started = time.perf_counter()
+    try:
+        result = subprocess.run(command, cwd=ROOT, check=False)
+        code = result.returncode
+    except OSError as error:
+        print(f"ERROR: could not start phase: {error}")
+        code = 127
+    elapsed = max(0.0, time.perf_counter() - started)
+    print(f"phase {label}: exit={code}, elapsed={elapsed:.3f}s")
+    return code
+
+
+def prompt_args(args, group=None, hero=None):
+    result = []
+    if hero:
+        result.extend(("--slug", hero))
+    if group:
+        result.extend(("--group", group))
+    if args.stage:
+        result.extend(("--stage", args.stage))
+    if args.dry_run:
+        result.append("--dry-run")
+    return result
+
+
+def workflow_args(args, group=None, hero=None):
+    result = []
+    if hero:
+        result.extend(("--hero", hero))
+    if group:
+        result.extend(("--group", group))
+    if args.stage:
+        result.extend(("--stage", args.stage))
+    return result
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    cfg = cw.load_cfg()
+    run_id = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    started = time.perf_counter()
+    print(f"refresh run: {run_id}; engine={args.engine}; mode={'preview' if args.dry_run else 'apply'}")
+    try:
+        by_workspace, groups = target_workspaces(cfg, args)
+        preflight_duplicates(cfg, args, by_workspace, groups)
+    except ValueError as error:
+        print(f"preflight failed: {error}")
+        return 2
+    print(f"preflight: {len(groups)} source group(s), {len(by_workspace)} active installed workspace(s)")
+
+    generator_groups = groups if args.workspace and not (args.hero or args.group) else None
+    scopes = [(group, None) for group in generator_groups] if generator_groups else [(args.group, args.hero)]
+    prompt_script = ROOT / "tools" / "generators" / "generate_prompts.py"
+    for group, hero in scopes:
+        command = [sys.executable, str(prompt_script), *prompt_args(args, group, hero)]
+        if args.engine in ("qwen", "firered"):
+            command.append("--art-only")
+        elif args.engine == "minimax":
+            command.append("--video-only")
+            command.extend(("--stage", args.stage or "video"))
+        if run_phase(run_id, f"prompts {group or hero or 'all'}", command):
+            print("refresh stopped after prompt failure; no workflow or workspace phase was run.")
+            return 1
+
+    if args.engine == "all":
+        workflow_engines = ("minimax",) if args.stage == "video" else (
+            ("both",) if args.stage and args.stage not in ("scene",) else ("both", "minimax")
+        )
+    else:
+        workflow_engines = (args.engine,)
+    make_script = ROOT / "tools" / "workflows" / "comfy_workflows.py"
+    for group, hero in scopes:
+        for engine in workflow_engines:
+            command = [sys.executable, str(make_script), "make", "--create", "--engine", engine]
+            command.extend(workflow_args(args, group, hero))
+            if args.root:
+                command.extend(("--root", args.root))
+            command.append("--dry-run" if args.dry_run else "--apply")
+            if run_phase(run_id, f"make {engine} {group or hero or 'all'}", command):
+                print("refresh stopped after workflow-generation failure; no workspace phase was run.")
+                return 1
+
+    if args.engine == "all":
+        engine_filters = ("minimax",) if args.stage == "video" else (
+            ("qwen", "firered") if args.stage and args.stage not in ("scene",) else ("qwen", "firered", "minimax")
+        )
+    else:
+        engine_filters = (args.engine,)
+    deploy_scopes = [(ws, group) for ws, ws_groups in sorted(by_workspace.items())
+                     for group in sorted(ws_groups)]
+    for ws, group in deploy_scopes:
+        for engine in engine_filters:
+            command = [sys.executable, str(make_script), "deploy", "--workspace-backups",
+                       "--workspace", ws, "--group", group, "--engine", engine]
+            if args.hero:
+                command.extend(("--hero", args.hero))
+            if args.stage:
+                command.extend(("--stage", args.stage))
+            if args.root:
+                command.extend(("--root", args.root))
+            command.append("--dry-run" if args.dry_run else "--apply")
+            if run_phase(run_id, f"deploy {ws}/{group} {engine}", command):
+                print("refresh stopped after workspace-deployment failure; inspect prior phases and rerun after resolving it.")
+                return 1
+
+    if not args.dry_run:
+        for ws, group in deploy_scopes:
+            for engine in engine_filters:
+                command = [sys.executable, str(make_script), "status", "--check",
+                           "--workspace", ws, "--group", group, "--engine", engine]
+                if args.hero:
+                    command.extend(("--hero", args.hero))
+                if args.stage:
+                    command.extend(("--stage", args.stage))
+                if args.root:
+                    command.extend(("--root", args.root))
+                if run_phase(run_id, f"check {ws}/{group} {engine}", command):
+                    print("refresh completed with a failed post-check.")
+                    return 1
+    else:
+        print("post-check skipped: preview mode does not change workspace state.")
+
+    elapsed = max(0.0, time.perf_counter() - started)
+    print(f"refresh complete: {len(deploy_scopes)} workspace/group scope(s), elapsed={elapsed:.3f}s"
+          + (" (dry run; no writes)" if args.dry_run else ""))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

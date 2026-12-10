@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Tests for the command-line surface of comfy_workflows.py: every command that changes files previews unless --apply, the readable options (--include, --mode, --only, inputs actions) map onto what the commands read, the old switches are gone
 and all zz_ stores share one custom lifecycle. Run: python tools/workflows/test_cli_surface.py"""
+import contextlib
+import io
 import os
 import pathlib
+import re
 import subprocess
 import sys
 import types
@@ -12,6 +15,8 @@ from unittest import mock
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import comfy_workflows as cw  # noqa: E402
 from test_comfy_workflows import SUBPATH, World, setUpModule  # noqa: E402,F401
+import refresh as refresh_workflows  # noqa: E402
+import generate_prompts  # noqa: E402
 
 PRIME = {"nodes": [{"type": "SaveImage", "widgets_values": ["set-a/Alice/1_Alpha/1_Prime/Alice_Qwen_Alpha_1_Prime"]}], "id": "master"}
 
@@ -24,6 +29,17 @@ def deploy_args(**kw):
 
 
 class PreviewByDefaultTests(unittest.TestCase):
+    def test_status_includes_workspace_and_set_overview(self):
+        with World() as w:
+            w.master("Alice_Qwen_Alpha_1_Prime.json")
+            out, code = w.run("status", "--workspace", "A-Home")
+            self.assertIsNone(code)
+            self.assertIn("workspaces:", out)
+            self.assertIn("A-Home", out)
+            self.assertIn("accepts:", out)
+            self.assertIn("sets (repo):", out)
+            self.assertIn("set-a/Alice", out)
+
     def test_deploy_launcher_to_another_workspace_previews_workspace_backup_option(self):
         with World() as w:
             target = w.tmp / "installs" / "Sovereign Females" / "ComfyUI" / "user" / "default" / "workflows"
@@ -43,7 +59,7 @@ class PreviewByDefaultTests(unittest.TestCase):
                     self.assertIn("(dry run)", result.stdout)
             self.assertFalse((w.tmp / "installs" / "Sovereign Females" / ".sovereign").exists())
 
-    def test_workspace_backup_check_launcher_verifies_fixture(self):
+    def test_status_backup_option_verifies_fixture(self):
         with World() as w:
             ws = "Sovereign Females"
             w.cfg["workspaces"][ws] = {"status": "active", "role": "x"}
@@ -54,7 +70,7 @@ class PreviewByDefaultTests(unittest.TestCase):
             env = os.environ.copy()
             env["SOVEREIGN_TERRITORIES_INSTALLS_ROOT"] = str(w.tmp / "installs")
             result = subprocess.run(
-                ["cmd", "/c", "bin\\workspace-backup-check.cmd", ws, run],
+                ["cmd", "/c", "bin\\status.cmd", "--workspace", ws, "--backup", run],
                 cwd=cw.ROOT, env=env, capture_output=True, text=True,
             )
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -138,7 +154,8 @@ class SimplerOptionsTests(unittest.TestCase):
             for argv in (("deploy", "--hero", "Alice", "--curated"), ("deploy", "--hero", "Alice", "--overwrite"),
                          ("fork", "anything", "--as", "Hand"), ("pull", "--shots"), ("pull", "--only", "shots"),
                          ("pull", "--prune"), ("pull", "--hero", "Alice"),
-                         ("inputs", "--reset"), ("inputs", "pull"), ("inputs", "status"), ("denoise", "--reset")):
+                         ("inputs", "--reset"), ("inputs", "pull"), ("inputs", "status"), ("denoise", "--reset"),
+                         ("make", "--class", "studio")):
                 out, code = w.run(*argv)
                 self.assertEqual(code, 2, argv)
 
@@ -181,6 +198,60 @@ class SimplerOptionsTests(unittest.TestCase):
             out, code = w.run("pull", "-w", "A-Home", "--force")
             self.assertIn("never overwrites generated", code)
             self.assertEqual(cw.read_wf(w.masters["Alice_Qwen_Alpha_1_Prime.json"][2]), PRIME)
+
+
+class CoordinatedWorkflowTests(unittest.TestCase):
+    def test_refresh_skips_uninstalled_home_unless_explicitly_requested(self):
+        with World() as world, mock.patch.object(cw, "hero_groups", return_value={"Alice": "set-a", "Eve": "set-ghost"}):
+            scopes, groups = refresh_workflows.target_workspaces(world.cfg, refresh_workflows.parse_args([]))
+            self.assertEqual(scopes, {"A-Home": {"set-a"}, "Alice-Own": {"set-a"}})
+            self.assertEqual(groups, ["set-a", "set-ghost"])
+            args = refresh_workflows.parse_args(["Eve", "--workspace", "Ghost"])
+            with self.assertRaisesRegex(ValueError, "Ghost is unavailable"):
+                refresh_workflows.target_workspaces(world.cfg, args)
+
+    def test_workflow_scope_uses_make_cli_arguments_not_prompt_arguments(self):
+        args = types.SimpleNamespace(stage="studio", dry_run=True)
+        self.assertEqual(refresh_workflows.prompt_args(args, "set-a", "Alice"),
+                         ["--slug", "Alice", "--group", "set-a", "--stage", "studio", "--dry-run"])
+        self.assertEqual(refresh_workflows.workflow_args(args, "set-a", "Alice"),
+                         ["--hero", "Alice", "--group", "set-a", "--stage", "studio"])
+
+    def test_refresh_stops_after_prompt_failure(self):
+        with mock.patch.object(refresh_workflows.cw, "load_cfg", return_value={}), \
+                mock.patch.object(refresh_workflows, "target_workspaces", return_value=({"A-Home": {"set-a"}}, ["set-a"])), \
+                mock.patch.object(refresh_workflows, "preflight_duplicates"), \
+                mock.patch.object(refresh_workflows, "run_phase", return_value=1) as run_phase:
+            self.assertEqual(refresh_workflows.main([]), 1)
+        self.assertEqual(run_phase.call_count, 1)
+        self.assertIn("prompts all", run_phase.call_args.args[1])
+
+    def test_refresh_reports_each_phase_and_the_whole_run_with_elapsed_time(self):
+        out = io.StringIO()
+        with mock.patch.object(refresh_workflows.cw, "load_cfg", return_value={}), \
+                mock.patch.object(refresh_workflows, "target_workspaces", return_value=({"A-Home": {"set-a"}}, ["set-a"])), \
+                mock.patch.object(refresh_workflows, "preflight_duplicates"), \
+                mock.patch.object(refresh_workflows.subprocess, "run", return_value=types.SimpleNamespace(returncode=0)), \
+                contextlib.redirect_stdout(out):
+            self.assertEqual(refresh_workflows.main(["--engine", "qwen"]), 0)
+        text = out.getvalue()
+        phases = re.findall(r"^phase (\w+) .*: exit=0, elapsed=\d+\.\d{3}s$", text, re.M)
+        self.assertEqual(phases, ["prompts", "make", "deploy", "check"])
+        self.assertIn("deploy A-Home/set-a qwen", text)
+        self.assertRegex(text, r"(?m)^refresh complete: 1 workspace/group scope\(s\), elapsed=\d+\.\d{3}s$")
+
+    def test_combined_prompt_command_runs_both_generators_in_preview_mode(self):
+        with mock.patch.object(generate_prompts.gen_prompt, "iter_card_paths",
+                          return_value=[generate_prompts.ROOT / "art-card"]) as art_paths, \
+                mock.patch.object(generate_prompts.gen_animation, "iter_card_paths", return_value=["video-card"]) as video_paths, \
+                mock.patch.object(generate_prompts.gen_animation, "art_source_paths", return_value={"art": "art-card"}), \
+                mock.patch.object(generate_prompts.gen_prompt, "generate", return_value="art-output") as art_generate, \
+                mock.patch.object(generate_prompts.gen_animation, "generate", return_value="video-output") as video_generate:
+            generate_prompts.main(["--group", "set-a", "--slug", "Alice", "--stage", "studio", "--dry-run"])
+        art_paths.assert_called_once_with("set-a", "Alice", "studio", None)
+        video_paths.assert_called_once_with("set-a", "Alice", "studio", None)
+        art_generate.assert_called_once_with("art-card", dry_run=True)
+        video_generate.assert_called_once_with("video-card", dry_run=True, art_sources={"art": "art-card"})
 
 
 if __name__ == "__main__":

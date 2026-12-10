@@ -79,7 +79,7 @@
   ],
   "stageTemplates": "ST?_*.json",
   "standardSize": [944, 1104],
-  "denoise": {"pick": "high", "golden": 0.9},
+  "denoise": {"pick": "high", "default": 0.9},
   "inputs": {"SovereignTerritories": "SovereignTerritories_Collage_00001_.png"},
   "photos": {
     "Drakness": "drakness_image_7500527121164427158_944x1104.png",
@@ -128,15 +128,13 @@
     "firered": {
       "template": "workflows/_templates/ST3_FireRed_Final.json",
       "turbo": true,
-      "phases": ["alpha", "scene", "final", "brand", "card"],
+      "phases": ["alpha", "scene", "final"],
       "primeFace": "data/art/_templates/heroes/1_Alpha/firered-prime-face-lock.txt",
-      "fxScenes": "*",
       "envFirst": ["Signature"],
       "fx": "Magic and spell effects: first render every physical effect realistically, with real-world behaviour and texture - real fire, real smoke, real sparks, dust, spray and mist - then layer the magic on top of it: the same smoke, flames and particles also glow from within with luminous light in the colour of her magic, with bright cores, arcs of energy, glowing runes, strong bloom and a subtle lens flare. A spell forming in her hand is a real, tangible presence (swirling, dense, physical) that is also radiantly lit and vivid, like the visual effects of a big-budget fantasy film. The magic light must visibly illuminate and colour her skin, gown, hair and the surroundings. Keep the person, clothing, skin and environment photographic and lifelike."
     },
     "minimax": {"templates": {"reel": "workflows/_templates/ST6_MiniMax_Reel.json", "match": "workflows/_templates/ST6_MiniMax_Match.json"}, "format": "reel", "turbo": true}
   },
-  "textGroups": {"sovereign-territories": ["key-art", "plate", "title", "logo", "icon"], "sovereign-dawn": ["card"]},
   "likeness": {
     "anchors": {"Angelica": ["7508202904299473073", "7513772657979194544", "7513772789697085962"]},
     "keepPhoto": ["Drakness", "Angelica", "Drakneta"]
