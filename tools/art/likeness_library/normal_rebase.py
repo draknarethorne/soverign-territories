@@ -2696,7 +2696,7 @@ def _plan_once(
     for_apply=False, reuse_plan=None, reuse_preparation=None,
     reuse_preparation_sha256=None, lock_cast_admission=False, preparation_workers=None,
     release_named_categories=(),
-    released_bindings=None, reconsider_holds=False, fresh_source_release=False,
+    reconsider_holds=False, fresh_source_release=False,
     trusted_named_intake=False, disposable_no_backup=False, cast_choices=(), review_choices=(),
     centering=None, _formation_overrides=None,
 ):
@@ -2738,8 +2738,6 @@ def _plan_once(
     if fresh_source_release:
         if not is_sandbox_working_path(root):
             raise ValueError("fresh source release requires Sandbox Working")
-        if released_bindings is not None:
-            raise ValueError("fresh source release cannot replay release lineage")
         if "castAdmission" not in policy:
             raise ValueError("fresh source release requires normal two-round admission")
         if for_apply and reuse_plan is None:
@@ -2747,23 +2745,10 @@ def _plan_once(
         reconsider_holds = True
     if reuse_plan is not None and bool(reuse_plan.get("freshSourceRelease")) != fresh_source_release:
         raise ValueError("fresh source release selection differs from preview")
-    if released_bindings is not None:
-        if not isinstance(released_bindings, list) or not released_bindings:
-            raise ValueError("released cohort requires nonempty verified bindings")
-        if any(
-            not isinstance(row, dict) or set(row) != {"photoId", "currentPath", "sha256"}
-            or not isinstance(row["photoId"], str) or not row["photoId"]
-            or not isinstance(row["currentPath"], str) or not row["currentPath"]
-            or not isinstance(row["sha256"], str) or not re.fullmatch(r"[0-9a-f]{64}", row["sha256"])
-            for row in released_bindings
-        ):
-            raise ValueError("released cohort has malformed verified bindings")
-        if "castAdmission" not in policy:
-            raise ValueError("released cohort requires normal two-round admission")
-        if for_apply and reuse_plan is None:
-            raise ValueError("released cohort apply requires its bound preview plan")
-        released_bindings = sorted(released_bindings, key=lambda row: row["photoId"])
-    if reuse_plan is not None and not fresh_source_release and reuse_plan.get("releasedPhotoBindings") != released_bindings:
+    # Only the fresh source release path binds released photos (assigned below);
+    # every other preview must carry no released bindings.
+    released_bindings = None
+    if reuse_plan is not None and not fresh_source_release and reuse_plan.get("releasedPhotoBindings") is not None:
         raise ValueError("released cohort bindings differ from preview")
     if reuse_plan is not None and bool(reuse_plan.get("lockCastAdmission")) != lock_cast_admission:
         raise ValueError("cast receiving lock differs from preview")
@@ -2889,19 +2874,6 @@ def _plan_once(
     formation = {}
     inventory_seconds = time.perf_counter() - phase_started
     phase_started = time.perf_counter()
-    if released_bindings is not None:
-        for binding in released_bindings:
-            by_id = [row for row in rows if row.get("photoId") == binding["photoId"]]
-            by_path = [
-                row for row in rows
-                if row["source"].casefold() == binding["currentPath"].casefold()
-            ]
-            if (
-                len(by_id) != 1 or len(by_path) != 1 or by_id[0] is not by_path[0]
-                or (by_id[0]["source"], by_id[0]["sourceHash"])
-                != (binding["currentPath"], binding["sha256"])
-            ):
-                raise ValueError(f"{binding['photoId']}: released binding is stale or ambiguous in frozen inventory")
     if reuse_plan is not None:
         current_hashes = {row["source"]: row["sourceHash"] for row in rows}
         if current_hashes != reuse_plan.get("sourceHashes"):
@@ -2940,10 +2912,6 @@ def _plan_once(
     release_roles = {}
     retirement = None
     archived_rows = [row for row in rows if row.get("sourceStatus") == "duplicate-archive"]
-    if released_bindings is not None:
-        release_roles = _released_candidate_roles(released_bindings, active, held, archived_rows)
-        retirement = normal_admission.retire_released_catalog(decision_catalog, released_bindings)
-        decision_catalog = retirement["catalog"]
     release_ids = {photo_id for photo_id, role in release_roles.items() if role != "archived-duplicate"}
     released_nonvoting = [row for row in held if release_roles.get(row.get("photoId")) == "nonvoting-candidate"]
     reconsidered_nonvoting = [
@@ -4850,7 +4818,7 @@ def _plan(
     for_apply=False, reuse_plan=None, reuse_preparation=None,
     reuse_preparation_sha256=None, lock_cast_admission=False, preparation_workers=None,
     release_named_categories=(),
-    released_bindings=None, reconsider_holds=False, fresh_source_release=False,
+    reconsider_holds=False, fresh_source_release=False,
     trusted_named_intake=False, disposable_no_backup=False, cast_choices=(), review_choices=(),
     centering=None,
 ):
@@ -4859,7 +4827,7 @@ def _plan(
         reuse_plan=reuse_plan, reuse_preparation=reuse_preparation,
         reuse_preparation_sha256=reuse_preparation_sha256, lock_cast_admission=lock_cast_admission,
         preparation_workers=preparation_workers, release_named_categories=release_named_categories,
-        released_bindings=released_bindings, reconsider_holds=reconsider_holds,
+        reconsider_holds=reconsider_holds,
         fresh_source_release=fresh_source_release, trusted_named_intake=trusted_named_intake,
         disposable_no_backup=disposable_no_backup, cast_choices=cast_choices, review_choices=review_choices,
         centering=centering,
@@ -4987,11 +4955,6 @@ def _parser():
     parser.add_argument("--run-id", help="stable receipt/run directory identifier")
     parser.add_argument("--receipt", help="receipt path; defaults to the configured reports root under runs/")
     parser.add_argument("--preview-receipt", help="custom preview receipt path to reuse during --apply")
-    parser.add_argument("--release-receipt", help="original applied rebase receipt for a verified release cohort")
-    parser.add_argument("--release-audit", help="hash-bound original release audit snapshot")
-    parser.add_argument("--release-review", help="checked final Review directory following the releases")
-    parser.add_argument("--release-run", action="append", default=[],
-                        help="release run ID in chronological order; repeat for each release")
     parser.add_argument(
         "--fresh-source-release", action="store_true",
         help="Sandbox-only initial Gallery release assessment before identity formation; repeat on apply",
@@ -5143,38 +5106,6 @@ def _preview_for_apply(root, path, run_id, profile, bindings, cfg=None):
     return plan
 
 
-def _verified_released_lineage(root, cfg, receipt, audit, review, runs):
-    from tools.art.likeness_library import movement_history, sandbox_red_release
-    from tools.workflows import comfy_workflows as cw
-
-    if not is_sandbox_working_path(root):
-        raise ValueError("released cohort rebase requires Sandbox Working")
-    reports = cw.storage_root(cfg, "reports", root=root).relative_to(root).as_posix()
-    _, records, hashes, successor, inputs = movement_history.collect(
-        root, receipt, audit, review, runs, reports,
-    )
-    if successor is not None:
-        raise ValueError("released cohort must start from the current verified release state")
-    bindings = sorted(
-        ({"photoId": row["photoId"], "currentPath": final, "sha256": row["preparedSHA256"]}
-         for row, history, final, active in records if active and history),
-        key=lambda row: row["photoId"],
-    )
-    if not bindings or len({row["photoId"] for row in bindings}) != len(bindings):
-        raise ValueError("released cohort is empty or ambiguous")
-    evidence = {
-        "receipt": str(pathlib.Path(receipt).absolute()),
-        "audit": str(pathlib.Path(audit).absolute()),
-        "review": str(pathlib.Path(review).absolute()),
-        "runs": list(runs), "journalSHA256": hashes, "inputs": inputs,
-        "producers": {
-            module.__name__: metadata.content_sha256(pathlib.Path(module.__file__))
-            for module in (movement_history, sandbox_red_release, normal_recap)
-        },
-    }
-    return bindings, evidence
-
-
 def main(argv=None):
     parser = _parser()
     args = parser.parse_args(argv)
@@ -5212,7 +5143,6 @@ def main(argv=None):
             parser.error("--named-intake-preview requires an explicit Sandbox Working root")
         if (args.cache or args.policy or args.reuse_preparation or args.preparation_workers is not None
                 or args.release_named_category or args.run_id or args.receipt or args.preview_receipt
-                or args.release_receipt or args.release_audit or args.release_review or args.release_run
                 or args.fresh_source_release or args.trusted_named_intake
                 or args.disposable_no_backup
                 or args.sandbox_apply_draft or args.lock_cast_admission
@@ -5231,15 +5161,6 @@ def main(argv=None):
         parser.error("--apply requires the exact --run-id used for preview")
     if args.preview_receipt and not args.apply:
         parser.error("--preview-receipt is only valid with --apply")
-    release_options = (args.release_receipt, args.release_audit, args.release_review, args.release_run)
-    if any(release_options) and not all(release_options):
-        parser.error("--release-receipt, --release-audit, --release-review and --release-run are required together")
-    if any(release_options) and (args.check or args.repeat or args.recover or args.recover_apply):
-        parser.error("release lineage options are only valid for a preview or apply")
-    if any(release_options) and not is_sandbox_working_path(root):
-        parser.error("release lineage requires Sandbox Working")
-    if args.fresh_source_release and any(release_options):
-        parser.error("--fresh-source-release cannot be combined with release lineage")
     if args.fresh_source_release and not is_sandbox_working_path(root):
         parser.error("--fresh-source-release requires Sandbox Working")
     if args.fresh_source_release and (args.check or args.repeat or args.recover or args.recover_apply):
@@ -5348,13 +5269,7 @@ def main(argv=None):
                 argparse.Namespace(cache=None), root,
             )
             cache_binding = _rebase_cache_binding(root, cache_location)
-        release_bindings, release_evidence = (None, None)
-        if all(release_options):
-            release_bindings, release_evidence = _verified_released_lineage(
-                root, cfg, args.release_receipt, args.release_audit, args.release_review, args.release_run,
-            )
-        if preview_plan is not None and preview_plan.get("releaseLineage") != release_evidence:
-            raise ValueError("released lineage differs from preview")
+        release_bindings = None
         centering = centering_reference.resolve(root, args.centering_reference)
         report, photos, space, catalog, cfg, policy, cache, prepared, run, rows = _plan(
             root, args.profile, run_id, api=api, cache_path=args.cache, policy_path=args.policy,
@@ -5364,7 +5279,6 @@ def main(argv=None):
             lock_cast_admission=args.lock_cast_admission,
             preparation_workers=args.preparation_workers,
             release_named_categories=args.release_named_category,
-            released_bindings=release_bindings,
             reconsider_holds=args.reconsider_holds,
             fresh_source_release=args.fresh_source_release,
             trusted_named_intake=args.trusted_named_intake,
@@ -5380,8 +5294,6 @@ def main(argv=None):
             raise ValueError("centering reference differs from preview")
         if args.fresh_source_release:
             release_bindings = report.get("releasedPhotoBindings")
-        if release_evidence is not None:
-            report["releaseLineage"] = release_evidence
         if args.apply:
             publication_started = time.perf_counter()
             publication_steps = []

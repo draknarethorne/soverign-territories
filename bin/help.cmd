@@ -113,10 +113,8 @@ echo                                    recoverable image errors produce an inco
 echo                                    stable IDs disclose original + existing standard_name normalization; verified retained versions preserve lineage and are not extra voters
 echo                                    --check rehashes source bytes and report bindings; actual reference/candidate IDs require human review
 echo                                    --lock-cast-admission locks Sisters/Angels receiving only; repeat on preview/apply/check; cast rivals stay visible
-echo                                    Sandbox release replay: supply --release-receipt FILE --release-audit FILE --release-review DIR and chronological --release-run ID for every release on preview AND apply
-echo                                    verified released photos enter matching before identity formation; apply remains bound to the exact preview and lineage
 echo                                    --reconsider-holds re-evaluates prior Review holds in Sandbox; repeat on preview/apply, accepted matches, history and safeguards remain
-echo                                    --fresh-source-release selects red/orange/unscored initial Gallery members before core formation and reconsiders holds; repeat on preview/apply; Sandbox only, not with release replay
+echo                                    --fresh-source-release selects red/orange/unscored initial Gallery members before core formation and reconsiders holds; repeat on preview/apply; Sandbox only
 echo                                    --trusted-named-intake with --fresh-source-release: experimental Sandbox-only named-source plan; exact preview binding required for apply
 echo                                    --cast-slot "NAME=Sisters/CHARACTER" or "NAME=Angels/CHARACTER": explicit choice; repeat on preview/apply, omit for check/recovery
 echo                                    --cast-slot "NAME=NEW": explicit new-person decision; normal photo holds and conflicting exact cast copies still apply
@@ -129,19 +127,6 @@ echo                                    after the photos move; --check verifies 
 echo    retire-empty.cmd --root ABS_SANDBOX_WORKING --receipt APPLIED-SIMPLE-RECEIPT --run-id ID [--dry-run ^| --apply ^| --check ^| --recover ^| --recover-apply] [--folder CATEGORY/Name ...]
 echo                                    manual catch-up for folders emptied by an older rebase; recoverable, journalled; preview saves a new plan+digest, apply needs that exact unstale plan
 echo                                    an emptied Sisters/Angels folder stops with a report ^(never retired here^); existing plan/journal never overwritten; pruning _retired stays manual
-echo    red-release-diagnostic.cmd --root WORKING --receipt RECEIPT --report SNAPSHOT.html --cache CACHE [--check] [--inspect-consumers] [--simulate-routes [--simulate-core-refresh [--simulate-destination-scores]]]
-echo                                    read-only diagnostic; consumer scan includes discovered local installs; hypothetical routing never resolves gaps or applies a release
-echo                                    --workflow-configuration FILE must match the report-bound selection configuration; saved-run centering retains its original configuration
-echo    sandbox-red-release.cmd --root WORKING --run-id ID --receipt RECEIPT --report SNAPSHOT.html --cache CACHE [--dry-run ^| --apply]
-echo                                    Sandbox-only experiment; records moves and proposed replacements but never modifies shared workflows or Production
-echo    sandbox-red-release.cmd --root WORKING --run-id ID --current-review DIR --cache CACHE --release-band red --release-band orange --dry-run
-echo                                    read-only current Review census; verifies saved policy, sources and scores; does not route or release photos
-echo    sandbox-red-release.cmd --root WORKING --run-id ID --current-review DIR --cache CACHE --release-band red --release-band orange --receipt RECEIPT --report AUDIT.html --prior-run ID --dry-run
-echo                                    current Sandbox routed preview; --apply additionally requires --expected-plan-sha256 from this exact preview
-echo                                    --include-unscored also selects unavailable own-core scores and reports independently scored rivals
-echo                                    repeat --continuation-run ID in chronological order for later journalled releases
-echo                                    does not update workflows; exposes selected photos, empty former cores and unresolved consumer coverage
-echo    sandbox-red-release.cmd --root WORKING --run-id ID [--check ^| --recover ^| --recover-apply]  verify or recover its journalled Sandbox experiment
 echo    library-legacy.cmd              former whole-library originals/duplicates/crop routine (reconciliation retired); not the normal default
 echo    library-backup.cmd [--apply ^| --full ^| --verify SNAPSHOT]  preview, create, or verify a dated snapshot (^--full keeps generated browser files; proven derivatives omitted)
 echo    library-backup.cmd --restore SNAPSHOT --destination NEW_DIR [--apply]  preview/materialize exact recovery with regenerated derivatives; never overwrites a live tree
@@ -214,8 +199,6 @@ echo                                    --preserve-legacy-derivatives explicitly
 echo                                    no matcher-only legacy preview can be installed
 echo    rebase-recap.cmd "RUN-DIR" [--dry-run ^| --check] [--out FILE] [--expectations FILE]  per-run HTML of every move, rename, Review hold, cast gain/loss, new identity, other-run differences
 echo    rebase-recap.cmd "SIMPLE-RECEIPT.json" [--dry-run ^| --apply ^| --check] [--compare OTHER.json] [--bind-red-natives]  saved-run audit; optionally hash and bind red/native core evidence; no scoring or membership changes
-echo    movement-history.cmd --root WORKING --receipt RECEIPT --audit AUDIT.html --current-review DIR --report-id ID --release FIRST [--release NEXT ...] [--corrected-receipt RECEIPT] [--expected-cohort COUNT] [--dry-run ^| --apply ^| --check]  ordered Sandbox history; report only
-echo                                    optional --retirement-journal WORKING_RELATIVE --retirement-digest PREVIEW_SHA256 verifies a bound retirement after the corrected rebase; fixture-tested, not installed-verified
 echo                                    --inspect-workflow-selections binds current base/flow configuration only, not live workspace consumers; repeat flag on --check
 echo                                    --workflow-configuration FILE inspects an alternate configuration with that flag; this does not isolate or modify workflows
 echo                                    automatic after every sandbox-rebase preview/replan/apply/check/undo; Working\_reports\library\rebase-recap\RUN.html + index.html

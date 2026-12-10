@@ -4499,7 +4499,8 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         self.assertTrue(decision["reviewDestination"].endswith("/review"))
         self.assertFalse(decision.get("referenceEligible", False))
         self.assertIn("match-only dominant-face", decision["reason"])
-        with self.assertRaisesRegex(ValueError, "cannot replay release lineage"):
+        # External release-lineage replay was retired (C16 I3): _plan no longer accepts bindings.
+        with self.assertRaisesRegex(TypeError, "released_bindings"):
             self.plan(released_bindings=[{"photoId": "x"}])
         with mock.patch.object(normal_rebase, "is_sandbox_working_path", return_value=False):
             with self.assertRaisesRegex(ValueError, "requires Sandbox"):
@@ -4540,12 +4541,15 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "current source/model provenance"):
                 self.plan()
 
-    def test_cli_refuses_lineage_mix_and_non_sandbox(self):
+    def test_cli_refuses_retired_release_lineage_options_and_non_sandbox(self):
+        # The external release-lineage replay options were retired (C16 I3); argparse rejects them.
         lineage = ["--release-receipt", "receipt", "--release-audit", "audit",
                    "--release-review", "review", "--release-run", "run"]
-        with contextlib.redirect_stderr(io.StringIO()):
+        errors = io.StringIO()
+        with contextlib.redirect_stderr(errors):
             with self.assertRaises(SystemExit):
                 normal_rebase.main(["--root", str(self.fixture.root), "--fresh-source-release", *lineage])
+            self.assertIn("unrecognized arguments: --release-receipt", errors.getvalue())
             with mock.patch.object(normal_rebase, "is_sandbox_working_path", return_value=False):
                 with self.assertRaises(SystemExit):
                     normal_rebase.main(["--root", str(self.fixture.root), "--fresh-source-release"])
