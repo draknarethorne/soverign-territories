@@ -1,6 +1,7 @@
 === Sovereign Territories · Landscape Plate — Text-to-Image ===
 Generate entirely from this description - no incoming reference image. An empty three-terrace ridge under the dawn sky: the plate that the ten sisters are composited onto before the harmonize pass.
 Size: 1024x1280
+Denoise ~1.0.
 
 ----------------------------------------------------------------
 prompt:

@@ -6,13 +6,14 @@ prompt:
 
 Pose: Preserve the incoming pose and framing.
 
+Hair falls in soft, tousled beach waves, loosely tumbling past the shoulders with a relaxed, lived-in texture.
+
 Background and lighting: Preserve the incoming setting and lighting.
 
 Edit the incoming image: Change the hairstyle while keeping the incoming hair color and highlights.
 
 Light breeze drifting over her shoulders.
 
-Hair falls in soft, tousled beach waves, loosely tumbling past the shoulders with a relaxed, lived-in texture.
 
 
 Result: Preserve the subject's recognizable face, eye color, skin tone, makeup, figure, expression and outfit. Keep the same pose and framing.

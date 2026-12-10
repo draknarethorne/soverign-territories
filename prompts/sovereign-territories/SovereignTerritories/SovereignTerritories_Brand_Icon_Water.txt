@@ -1,6 +1,7 @@
 === Sovereign Territories · Element Icon: Water — Text-to-Image ===
 Generate entirely from this description - no incoming reference image. One of the ten element icons used on cards, the map and the deck builder.
 Size: 1024x1024
+Denoise ~1.0.
 
 ----------------------------------------------------------------
 prompt:

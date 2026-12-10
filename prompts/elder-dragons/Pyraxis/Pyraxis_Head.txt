@@ -1,5 +1,6 @@
 === Pyraxis · Head (group: Head) — Text-to-Image ===
 Generate entirely from this description — no incoming reference image to edit.
+Denoise ~1.0.
 
 ----------------------------------------------------------------
 prompt:

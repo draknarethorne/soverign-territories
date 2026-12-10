@@ -1,0 +1,49 @@
+=== Angelica Prime - 1_Alpha - Diner Waitress Uniform ===
+Incoming image: the user-selected source photo or selected generated image.
+Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Pose: Standing A-pose, upright with feet apart and arms relaxed slightly away from the sides, open hands, level head facing the camera squarely and relaxed square shoulders; replace the incoming pose.
+
+Edit the incoming image: Remove logos, icons and overlays. Remove props and accessories, including purses, cups, glasses and items held in the hands. Remove jewelry. Crop top and bottom borders that are not part of the background; extend the selected background as needed. Replace the incoming outfit with the selected outfit; do not retain its garments.
+
+Result:
+Hands free of held items; the person is free of purses, accessories and jewelry.
+
+Critical details - these must be clearly visible:
+Hair: soft champagne-blonde hair with warm honey lights, silky and luminous.
+Bust: full and enlarged voluptuous breasts, heavy natural volume, hard nipples, aroused, deep cleavage, soft curve, prominent silhouette, full and heavy profile, detailed anatomy
+Eyes: clear light-grey irises with radiating soft-gold striations and a pale champagne limbal ring.
+Skin: fair warm-neutral complexion with a soft undertone, evenly toned and luminous.
+Body: medium height, balanced, well-proportioned build; a natural, approachable presence; natural, softly defined waist with a flat, faintly toned midriff; graceful arms with soft, gentle tone; softly rounded, balanced hips; pelvic area has proper shadowing and shading, detailed anatomy; legs of medium length in easy proportion, softly toned thighs
+
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
+Wearing: a retro 1950s Soft Pearl White diner waitress dress, fitted with a button front, short puff sleeves and a white collar, cinched at the waist with a short frilled white apron, a blank name badge
+Footwear: Soft Pearl White leather ankle boots with a block heel, gold buckles and a pointed toe
+Hair: Wear the hair down, retaining its natural texture and keeping the face clear. Keep the incoming hair length. Let longer hair fall forward over the shoulders, with the ends visible. Sweep the front sections slightly back, leaving the eyes, brows and temples clear.
+Makeup: soft, natural makeup and natural-looking lips.
+Eyes: Both eyes matched, level and symmetrical, wide open with crisp catchlights and natural lashes.
+Gaze: eyes to camera.
+Expression: a relaxed, warm, softly alluring smile - lips gently parted with at most a hint of the upper teeth, the corners of the mouth lifted just enough to show soft smile creases and faint dimples, cheeks only slightly raised and the eyes kept wide open, chin very slightly lowered, brows relaxed, eyes warm and engaged with the camera (replace the source photo's expression entirely)
+
+Background: a plain neutral light-grey seamless studio backdrop
+Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+Camera: Pull the camera back to reveal the complete figure and show the feet. Include the surrounding scene and extend it seamlessly as needed. Frame the surrounding scene as a wide environmental film still.
+
+----------------------------------------------------------------
+negative prompt:
+
+seated pose, cropped feet,
+colored studio backdrop, busy background,
+new or substituted props, cropped body, blurred, source outfit remnants, extra clothing layers,
+changed identity, altered facial features,
+wide smile, broad grin, toothy smile, showing all teeth, laughing, cheeks pushed high, squinting smile, closed neutral mouth, flat expression, resting face, pout,
+black hair, brown hair, red hair, grey hair, uniform flat one-tone hair,
+blue eyes, green eyes, brown eyes, hazel eyes, amber eyes, red eyes, violet eyes,
+tanned skin, bronze skin, sun-weathered skin, ruddy skin,
+extra people, extra limbs, extra fingers, deformed hands, text, watermark,
+logo, illustration, painting, drawing, CGI, cartoon.

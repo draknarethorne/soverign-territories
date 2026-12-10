@@ -1,6 +1,7 @@
 === Sovereign Territories · Key Art Poster — Text-to-Image ===
 Generate entirely from this description - no incoming reference image. The ten sisters, standing together on the ridge, for the poster and the title screen.
 Size: 1024x1280
+Denoise ~1.0.
 
 ----------------------------------------------------------------
 prompt:

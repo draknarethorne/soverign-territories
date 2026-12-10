@@ -1,0 +1,31 @@
+=== Angelica Prime - 1_Alpha / 3_Footwear ===
+Incoming image: a selected source photo or generated image. Denoise ~0.7-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Edit the incoming image: Replace only the footwear with the selected result.
+Footwear: supple Soft Pearl White leather knee-high boots with gold buckles and a low heel
+
+Pose: Preserve the incoming full-figure pose and framing, adjusting the feet
+only as needed for the selected footwear.
+
+Critical details - these must be clearly visible:
+Hair: soft champagne-blonde hair with warm honey lights, silky and luminous.
+Bust: very large, full and naturally rounded bust, softly enhanced - breasts lifted and centred with a gentle push-up-bra style contour, forming a narrow décolletage; soft, naturally rounded shape throughout; hard nipples, realistic skin texture and natural, anatomically accurate detail.
+Eyes: clear light-grey irises with radiating soft-gold striations and a pale champagne limbal ring.
+Skin: fair warm-neutral complexion with a soft undertone, evenly toned and luminous.
+Legs: legs of medium length in easy proportion, softly toned thighs.
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
+Background and lighting: Preserve the incoming setting and lighting.
+
+Result: Preserve the person's recognizable face, body proportions, hair, eye
+and skin colors, expression, makeup, clothing and accessories. Keep the
+same setting and pose except for the required foot adjustment.
+
+----------------------------------------------------------------
+negative prompt:
+
+changed identity, changed outfit, changed hairstyle, extra people, extra
+limbs, extra feet, duplicate footwear, deformed hands, text, watermark, logo.
