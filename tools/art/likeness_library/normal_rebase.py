@@ -3222,17 +3222,47 @@ def _plan_once(
                 row for row in trusted_candidates if row["photoId"] not in approved_ids
             ]
             assessment_trace = []
-            print(f"Assessing {len(assessment_candidates)} trusted source(s) once each.", flush=True)
-            trusted_assessment = named_intake.assess_trusted_sources(
+            assessment_kwargs = {
+                "locked": lock_cast_admission, "protect_initial_core": True, "band_only": True,
+            }
+            print(f"Trusted placement pass 1: {len(assessment_candidates)} source(s) against their folders.",
+                  flush=True)
+            first_pass = named_intake.assess_trusted_sources(
                 api, assessment_candidates, review_cores, review_rows, settings, policy,
-                {name for _group, name, _folder in folders}, locked=lock_cast_admission,
-                assessment_trace=assessment_trace, protect_initial_core=True,
+                {name for _group, name, _folder in folders}, **assessment_kwargs,
                 progress=lambda count: print(
-                    f"Trusted source assessment: starting comparison {count} of {len(assessment_candidates)}.",
+                    f"Trusted placement pass 1: comparison {count} of {len(assessment_candidates)}.",
+                    flush=True,
+                ),
+            )
+            # Dec 9 item 6: pass 2 places every photo against the pass-1 voters only.
+            band_sources = named_intake.band_reference_sources(
+                trusted_sources, first_pass, assessment_candidates, review_cores, policy,
+            )
+            band_cores, _, _ = reconciliation.frozen_identity_cores(
+                initial_space, decision_catalog, photo_id_fn=metadata.photo_id_from_name,
+                content_sha256_fn=metadata.content_sha256, policy=policy, require_single_face=True,
+                trusted_sources=band_sources,
+                measurement_sha256_fn=lambda path: metadata.content_sha256(
+                    native_paths.get(path.relative_to(root).as_posix(), path)),
+                workflow_ids=workflow_ids,
+            )
+            band_rows = normal_admission.reference_rows(initial_space, band_cores, decision_catalog)
+            band_cores = {**{folder: core for folder, core in review_cores.items() if folder not in band_cores},
+                          **band_cores}
+            band_rows = {**{folder: rows for folder, rows in review_rows.items() if folder not in band_rows},
+                         **band_rows}
+            print("Trusted placement pass 2: placing against the pass-1 voters.", flush=True)
+            trusted_assessment = named_intake.assess_trusted_sources(
+                api, assessment_candidates, band_cores, band_rows, settings, policy,
+                {name for _group, name, _folder in folders}, **assessment_kwargs,
+                assessment_trace=assessment_trace,
+                progress=lambda count: print(
+                    f"Trusted placement pass 2: comparison {count} of {len(assessment_candidates)}.",
                     flush=True,
                 ),
             ) + approved_review
-            print("Initial trusted source assessment complete.", flush=True)
+            print("Trusted placement complete.", flush=True)
             trusted_assessment.sort(key=lambda row: row["photoId"])
             for assessment in trusted_assessment:
                 assessment["source"] = trusted_by_id[assessment["photoId"]]
@@ -3247,7 +3277,7 @@ def _plan_once(
                 trusted_sources, trusted_assessment, trusted_candidates,
             )
             initial_continuity = named_intake.initial_trusted_core_continuity(
-                assessment_trace, trusted_assessment, initial_cores, candidates=trusted_candidates, policy=policy,
+                assessment_trace, trusted_assessment, band_cores, candidates=trusted_candidates, policy=policy,
             )
             assessment_blocked = assessment_blocked or bool(
                 initial_continuity["lostPhotoIds"]

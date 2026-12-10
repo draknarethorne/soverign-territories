@@ -1260,7 +1260,61 @@ class NormalAdmissionTests(unittest.TestCase):
         self.assertFalse(updated["photos"][kept["photoId"]]["membership"]["coreUse"])
         self.assertIn("trustedRivalFlag", updated["photos"][kept["photoId"]]["membership"]["assignmentEvidence"])
 
-    def test_trusted_protection_keeps_close_rival_core_stable_without_lower_policy(self):
+    def test_band_only_trusted_placement_uses_own_band_and_skips_routing(self):
+        from unittest import mock
+        from tools.art.likeness_library import named_intake, normal_admission
+
+        self.cores.clear()
+        self.references.clear()
+        owner, rival = "Potentials/Home", "Models/Rival"
+        self.identity(owner, self.axes[5], self.axes[6])
+        self.identity(rival, self.axes[3], self.axes[6])
+
+        def place(own, other, photo_id):
+            rest = np.sqrt(1 - own ** 2 - other ** 2)
+            row = candidate(
+                photo_id, own * self.axes[5] + other * self.axes[3] + rest * self.axes[4],
+                folder=owner, bucket="Gallery", qualityEligible=True, referenceQualityEligible=True,
+                sha256=hashlib.sha256(photo_id.encode()).hexdigest(),
+                measurementSha256=hashlib.sha256(photo_id.encode()).hexdigest(),
+            )
+            with mock.patch.object(normal_admission, "two_round_plan", side_effect=AssertionError("routed")):
+                return named_intake.assess_trusted_sources(
+                    self.api, [row], self.cores, self.references, self.settings, self.policy, set(),
+                    protect_initial_core=True, band_only=True,
+                )[0]
+
+        # Orange votes even with a higher yellow rival; the rival is evidence, not a routing conflict.
+        orange = place(.20, .40, "photo:image_401")
+        self.assertEqual(orange["status"], "supported")
+        self.assertEqual(orange["trustedInitialProtection"]["band"], "orange")
+        self.assertNotIn("intakeCoreProtectionConflict", orange)
+        self.assertRegex(orange["decision"]["referenceVersion"], "^[0-9a-f]{64}$")
+        red = place(.10, .20, "photo:image_402")
+        self.assertEqual(red["status"], "hold")
+        self.assertTrue(red["namedGalleryNonvotingEligible"])
+        purple = place(.02, .10, "photo:image_403")
+        self.assertEqual(purple["status"], "hold")
+        self.assertNotIn("namedGalleryNonvotingEligible", purple)
+        self.assertNotIn("namedReviewEligible", purple)
+        self.assertNotEqual(orange["decision"]["referenceVersion"], red["decision"]["referenceVersion"])
+
+    def test_band_reference_sources_keeps_orange_unmoved_voters_with_folder_fallback(self):
+        from tools.art.likeness_library import named_intake
+
+        trusted = {"Models/A": {"a1": "1" * 64, "a2": "2" * 64, "a3": "3" * 64},
+                   "Models/B": {"b1": "4" * 64}, "Models/C": {"c1": "5" * 64}}
+        assessments = [
+            {"photoId": "a1", "status": "supported", "scores": {"Models/A": .40}},
+            {"photoId": "a2", "status": "moved", "scores": {"Models/A": .20}},
+            {"photoId": "a3", "status": "hold", "scores": {"Models/A": .10}},
+            {"photoId": "b1", "status": "hold", "scores": {"Models/B": .01}},
+        ]
+        candidates = [{"photoId": row["photoId"]} for row in assessments]
+        self.assertEqual(
+            named_intake.band_reference_sources(trusted, assessments, candidates, {}, self.policy),
+            {"Models/A": {"a1": "1" * 64}, "Models/B": {"b1": "4" * 64}},
+        )
         from tools.art.likeness_library import named_intake
         from tools.art.likeness_library.scoring import nz
 

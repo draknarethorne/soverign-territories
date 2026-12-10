@@ -192,6 +192,19 @@ For retirement (L2), all decided Dec 9 by the user:
    (orange or better and not moved by A15) and places against that. This
    matches the final voting reference, so placement and Review page scores
    agree. Still to settle: whether purple photos stay home as nonvoting.
+   Implemented Dec 9 (L2), fresh rebase only: `assess_trusted_sources`
+   gains `band_only`, used by `normal_rebase` in two passes
+   (`band_reference_sources` selects the pass-2 reference). Models,
+   Prospects and Potentials photos skip `two_round_plan`, the route floor and
+   margins: orange or better votes, red stays nonvoting at home, A15 moves
+   and B2 flags as before, and purple keeps the current release (or stays
+   home under a B2 flag) until the purple question is settled. The
+   `intakeCoreProtectionConflict` "close rival" evidence is no longer
+   produced on this path; B2 is the review flag. Correction: the trusted
+   pass-1 core already kept every anchor (`anchors_only` skips the
+   core-minimum filter), so the missing piece was pass 2, not a reduced
+   core. Sisters/Angels keep the earlier route until the L3 cast rules;
+   `normal_named_import` keeps the old assessment until C16 decides it.
 7. Decided Dec 9: replace per-run centering (the mean of every usable photo
    in the run, `engine.Space`) with one fixed, versioned reference mean
    (`general-v1`). The per-run mean came from the old whole-library engine,
