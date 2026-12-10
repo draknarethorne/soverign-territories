@@ -24,6 +24,7 @@ from jsonschema import Draft7Validator, validators
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "tools" / "generators"))
 import art_layout  # noqa: E402
+import base_sets  # noqa: E402
 import gen_prompt  # noqa: E402
 import source_naming  # noqa: E402
 
@@ -40,8 +41,10 @@ _TEXT = {}
 
 def load(path):
     """Parsed JSON of a file. The text is cached by (volume, file id, mtime, size), so a file read twice, or hard-linked into the self-test's copies, is read from disk once;
-    parsing stays per call, so a caller may modify what it gets."""
+    parsing stays per call, so a caller may modify what it gets. A source path a base set expands (tools/generators/base_sets.py) reads that card."""
     p = pathlib.Path(path)
+    if not p.exists() and p.is_absolute() and p.is_relative_to(ROOT):
+        return base_sets.read(ROOT, p)
     st = p.stat()
     key = (st.st_dev, st.st_ino, st.st_mtime_ns, st.st_size) if st.st_ino else None
     text = _TEXT.get(key) if key else None
@@ -57,7 +60,19 @@ def rel(path):
 
 
 def rglob(pattern):
-    return sorted(ROOT.glob(pattern))
+    """Files matching a glob below ROOT; a data/art/_sets pattern also matches the cards base sets expand."""
+    found = set(ROOT.glob(pattern))
+    if pattern.startswith("data/art/_sets/"):
+        found.update(p for p in base_sets.paths(ROOT) if glob_match(rel(p), pattern))
+    return sorted(found)
+
+
+def glob_match(path, pattern):
+    """A posix path against a glob with ** (any folders, or none), * and ?."""
+    regex = ""
+    for part in re.split(r"(\*\*/|\*|\?)", pattern):
+        regex += {"**/": "(?:[^/]+/)*", "*": "[^/]*", "?": "[^/]"}.get(part, re.escape(part))
+    return re.fullmatch(regex, path) is not None
 
 
 # -- registry: (label, files, schema) -----------------------------------------------
@@ -78,7 +93,7 @@ def art_piece_files():
             continue  # operational identity metadata, validated with its own schema below
         if parts == ("likeness-engine-policy.json",):
             continue  # shared likeness engine policy, validated with its own schema below
-        if parts[0] in ("_schema", "_sets", "_kits", "_settings"):
+        if parts[0] in ("_schema", "_sets", "_base_sets", "_kits", "_settings"):
             continue
         if parts[0] == "heroes" and (len(parts) == 3 or (len(parts) == 4 and parts[2] in art_layout.divisions(parts[1]))):
             continue  # identity, not a piece
@@ -702,6 +717,34 @@ def check_scene_recipes(report):
                 report.error(where, f"{x.get('id') or x.get('element') or x.get('class')}: background folder {folder!r} does not exist")
 
 
+def check_base_sets(report):
+    """data/art/_base_sets: sets.json names real bases and hero identities, and a base recipe leaves artId and heroArt to expansion."""
+    where = "data/art/_base_sets/sets.json"
+    try:
+        sets = base_sets.config(ROOT)
+    except (OSError, ValueError) as error:
+        report.error(where, str(error))
+        return
+    for group, entry in sets.items():
+        divisions = art_layout.divisions(group)
+        for hero_dir, hero_art in entry.get("heroes", {}).items():
+            if not (ROOT / hero_art).is_file():
+                report.error(where, f"{group}: hero {hero_dir} names {hero_art}, which does not exist")
+                continue
+            if (len(hero_dir.split("/")) == 2) != bool(divisions) or (divisions and hero_dir.split("/")[0] not in divisions):
+                report.error(where, f"{group}: hero folder {hero_dir} must be <division>/<hero> exactly when the group has divisions")
+            if base_sets.sex_of(ROOT, hero_art) is None:
+                report.error(where, f"{group}: {hero_art} has no physique bust or chest, so its female or male base is unknown")
+            for base in base_sets.bases_for(ROOT, entry, hero_art):
+                if not (ROOT / "data/art/_base_sets" / base).is_dir():
+                    report.error(where, f"{group}: base set {base} does not exist")
+    for f in rglob("data/art/_base_sets/*/**/*.json"):
+        d = load(f)
+        for key in ("artId", "heroArt"):
+            if key in d:
+                report.error(rel(f), f"a base recipe has no {key}; expansion sets it for each hero")
+
+
 def main():
     report = Report()
     counts = {}
@@ -709,6 +752,7 @@ def main():
     check_instances(report, counts)
     check_likeness_library_references(report)
     cards, identity_of = check_card_art_links(report)
+    check_base_sets(report)
     art_sources = check_source_names(report)
     check_art_cards(report, art_sources)
     check_alpha_groups(report)

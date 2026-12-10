@@ -1,0 +1,10 @@
+{
+  "kind": "base-set",
+  "stage": "pose",
+  "name": "Back Glance",
+  "components": {
+    "view": "data/art/studio/views/body/back-glance.json",
+    "underlayer": "data/art/wardrobe/swimwear/bikini/metallic-triangle-bikini.json"
+  },
+  "template": "data/art/_templates/heroes/2_Studies/pose-view-human.txt"
+}

@@ -1,0 +1,9 @@
+{
+  "kind": "base-set",
+  "stage": "alpha",
+  "template": "data/art/_templates/heroes/1_Alpha/footwear-preserve-reference-human.txt",
+  "edit_name": "Barefoot Prime-input",
+  "components": {
+    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot-a-pose.json"
+  }
+}

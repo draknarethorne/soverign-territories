@@ -1,0 +1,14 @@
+{
+  "poseSource": "{hero}-alpha-prime",
+  "kind": "base-set",
+  "stage": "alpha",
+  "template": "data/art/_templates/heroes/1_Alpha/pose-male-human.txt",
+  "denoise": "~1.0",
+  "figureProfile": "standard",
+  "components": {
+    "view": "data/art/studio/views/body/crouched-forward-camera.json",
+    "background": "data/art/backgrounds/studio/light-grey-seamless.json",
+    "lighting": "data/art/studio/lighting/neutral-frontal.json",
+    "camera": "data/art/edits/policies/framing-full-length.json"
+  }
+}

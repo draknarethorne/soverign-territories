@@ -19,6 +19,7 @@ import pathlib
 import re
 
 import art_layout
+import base_sets
 
 SETS = {"art": ("data", "art", "_sets"), "animation": ("data", "animation", "_sets")}
 ENGINES = {"qwen": "Qwen", "firered": "FireRed", "minimax": "MiniMax"}
@@ -117,7 +118,10 @@ def scan(root, kinds=("art", "animation")):
     found, prompts, stems = {}, {}, {}
     for kind in kinds:
         base = pathlib.Path(root, *SETS[kind])
-        for path in sorted(base.rglob("*.json")):
+        found_paths = set(base.rglob("*.json"))
+        if kind == "art":
+            found_paths.update(base_sets.paths(root))
+        for path in sorted(found_paths):
             rel = path.relative_to(root).as_posix()
             name = parse(rel)
             key = (kind, name.prompt.casefold())

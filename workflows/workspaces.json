@@ -8,7 +8,7 @@
     "modelCacheRoot": "%LOCALAPPDATA%/sovereign-territories",
     "inputsRoot": "B:/Comfy-Desktop/ComfyUI-Inputs",
     "outputRoot": "B:/Comfy-Desktop/ComfyUI-Outputs",
-    "outputFolders": {"drakn-sisters": "Sovereign Territories", "drakn-bound": "Sovereign Territories", "elder-dragons": "Sovereign Territories", "sovereign-territories": "Sovereign Territories", "angel-primes": "Angel Primes", "sovereign-females": "Sovereign Females", "sovereign-males": "Sovereign Males", "sovereign-dawn": "Sovereign Dawn Series"}
+    "outputFolders": {"drakn-sisters": "Sovereign Territories", "drakn-bound": "Sovereign Territories", "elder-dragons": "Sovereign Territories", "sovereign-territories": "Sovereign Territories", "angel-primes": "Angel Primes", "sovereign-females": "Sovereign Females", "sovereign-males": "Sovereign Males", "sovereign-test": "Sovereign Test", "sovereign-dawn": "Sovereign Dawn Series"}
   },
   "storageRoots": {
     "backup": "_backup",
@@ -52,6 +52,7 @@
       "status": "planned",
       "role": "HOME (planned): the generic Male workflow set; no workspace installation exists yet."
     },
+    "Sovereign Test": {"output": "Sovereign Test", "status": "planned", "role": "HOME (planned): the sovereign-test set (Sarazin and Nizaras) that proves data/art/_base_sets expansion; no workspace installation exists yet. Skipped by every command until its status is active."},
     "Drakn Sisters": {
       "output": "Sovereign Territories",
       "status": "active",
@@ -72,6 +73,7 @@
     {"groups": ["angel-primes"], "workspace": "Angel Primes"},
     {"groups": ["sovereign-females"], "workspace": "Sovereign Females"},
     {"groups": ["sovereign-males"], "workspace": "Sovereign Males"},
+    {"groups": ["sovereign-test"], "workspace": "Sovereign Test"},
     {"groups": ["drakn-bound"], "workspace": "Drakn Bound"},
     {"groups": ["elder-dragons"], "workspace": "Elder Dragons"},
     {"groups": ["drakn-sisters"], "workspace": "Drakn Sisters"},

@@ -1,0 +1,15 @@
+{
+  "poseSource": "{hero}-alpha-bare-preserve",
+  "kind": "base-set",
+  "stage": "alpha",
+  "template": "data/art/_templates/heroes/1_Alpha/bare-preserve-prime-human.txt",
+  "components": {
+    "wearing": "data/art/wardrobe/swimwear/base/edit/bare-skin-study-prime-match.json",
+    "view": "data/art/studio/views/body/three-quarter-studio.json",
+    "background": "data/art/backgrounds/studio/light-grey-seamless.json",
+    "lighting": "data/art/studio/lighting/neutral-frontal.json",
+    "camera": "data/art/edits/policies/framing-full-length.json",
+    "photo_style": "data/art/studio/photography/beauty-85mm.json"
+  },
+  "name": "Bare edit: preserve Prime face and skin"
+}

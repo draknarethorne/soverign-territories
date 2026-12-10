@@ -1,0 +1,13 @@
+{
+  "id": "edit-custom-background-wearing-basic",
+  "kind": "custom-policy",
+  "name": "Background Custom Basic: wearing",
+  "target": "wearing",
+  "mode": "replace",
+  "compatibleStages": [
+    "edit"
+  ],
+  "extends": "data/art/wardrobe/swimwear/base/edit/bare-contoured.json",
+  "description": "{{BASE}}",
+  "negatives": []
+}

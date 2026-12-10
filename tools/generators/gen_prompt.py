@@ -23,6 +23,7 @@ does not run if generation fails. Successful writes before an error remain in pl
 """
 import argparse
 import collections
+import fnmatch
 import json
 import pathlib
 import re
@@ -30,6 +31,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import art_layout  # noqa: E402
+import base_sets  # noqa: E402
 import source_naming  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -37,6 +39,12 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 def load_json(path):
     return json.loads(pathlib.Path(path).read_text(encoding="utf-8-sig"))
+
+
+def load_card(card_path):
+    """A source card: its file, or the base-set recipe expanded at that path when the hero has no file of its own."""
+    path = ROOT / card_path
+    return load_json(path) if path.exists() else base_sets.read(ROOT, path)
 
 
 _SLOT = re.compile(r"\[\[([A-Za-z0-9_]+)\]\]")
@@ -827,7 +835,7 @@ def apply_custom_replacements(toks, template, card):
 
 
 def generate(card_path, tokens_only=False, dry_run=False):
-    card = load_json(ROOT / card_path)
+    card = load_card(card_path)
     hero = load_identity(card["heroArt"])
     if "art" in hero:
         apply_figure_profile(hero, card.get("figureProfile", "individual"))
@@ -1144,7 +1152,9 @@ def iter_card_paths(group="*", slug="*", stage="*", family=None):
     """Every card under data/art/_sets/<group>/<slug>/ (the folders below the slug are the pipeline phase and family), narrowed by the
     card's own stage (as written in the card or as its prompt folder, e.g. pose or poses) and by a family folder of its source path."""
     base = ROOT / "data/art/_sets"
-    paths = sorted(base.glob(f"{group}/**/*.json"))
+    paths = set(base.glob(f"{group}/**/*.json"))
+    paths.update(p for p in base_sets.paths(ROOT) if fnmatch.fnmatchcase(p.relative_to(base).parts[0], group))
+    paths = sorted(paths)
     if slug != "*":  # the slug folder follows the group, or the group's division folder; a division named like the slug (female, male) is not a hero
         def hero_folder(p):
             parts = p.relative_to(base).parts
@@ -1156,7 +1166,7 @@ def iter_card_paths(group="*", slug="*", stage="*", family=None):
     keep = []
     stage_classes = json.loads((ROOT / "data/art/_schema/stages.json").read_text(encoding="utf-8"))["classes"]
     for p in paths:
-        card = json.loads(p.read_text(encoding="utf-8"))
+        card = load_card(p)
         if stage != "*":
             folder = art_layout.stage_folder(card.get("stage", ""))
             if stage in stage_classes:

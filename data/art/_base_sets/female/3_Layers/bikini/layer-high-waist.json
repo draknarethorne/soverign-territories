@@ -1,0 +1,9 @@
+{
+  "kind": "base-set",
+  "stage": "pose",
+  "name": "High-Waist Bikini",
+  "components": {
+    "underlayer": "data/art/wardrobe/swimwear/bikini/high-waist-bikini.json"
+  },
+  "template": "data/art/_templates/heroes/1_Alpha/pose-female-human.txt"
+}

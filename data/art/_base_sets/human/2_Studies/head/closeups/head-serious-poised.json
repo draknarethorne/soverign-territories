@@ -1,0 +1,9 @@
+{
+  "kind": "base-set",
+  "stage": "head",
+  "name": "Serious",
+  "components": {
+    "expression": "data/art/motion/expressions/composed/serious-poised.json"
+  },
+  "template": "data/art/_templates/heroes/2_Studies/head-human.txt"
+}

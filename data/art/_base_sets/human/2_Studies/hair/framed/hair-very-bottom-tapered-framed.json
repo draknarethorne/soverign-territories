@@ -1,0 +1,6 @@
+{
+  "kind": "base-set",
+  "stage": "hair",
+  "component": "data/art/races/human/cosmetics/hair/framed/very-bottom-tapered-framed.json",
+  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt"
+}

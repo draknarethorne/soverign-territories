@@ -1,0 +1,9 @@
+{
+  "kind": "base-set",
+  "stage": "alpha",
+  "template": "data/art/_templates/heroes/1_Alpha/experiments/bare-neutral-human.txt",
+  "figureProfile": "standard",
+  "components": {
+    "view": "data/art/studio/views/body/standing-a-pose-legacy-female.json"
+  }
+}

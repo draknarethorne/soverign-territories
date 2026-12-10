@@ -1,0 +1,9 @@
+{
+  "kind": "base-set",
+  "stage": "head",
+  "name": "Looking Down",
+  "components": {
+    "view": "data/art/studio/views/head/looking-down.json"
+  },
+  "template": "data/art/_templates/heroes/2_Studies/head-human.txt"
+}

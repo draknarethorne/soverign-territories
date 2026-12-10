@@ -62,6 +62,7 @@ from jsonschema import Draft7Validator
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "generators"))
 import art_layout  # noqa: E402  (phase_path: the pipeline folders of a workflow and its output)
+import base_sets  # noqa: E402  (shared base recipes expanded per hero)
 import source_naming  # noqa: E402  (the one naming rule: names, prefixes, subsections)
 sys.path.insert(0, str(ROOT / "tools" / "art"))
 import temporary_storage  # noqa: E402
@@ -1933,7 +1934,7 @@ def cmd_pull(args):
 def is_text_item(item):
     if item["engine"] != "qwen":
         return False
-    source = read_wf(item["source"])
+    source = base_sets.read(SOURCES, item["source"])
     if "workflowMode" not in source:
         return False
     if source["workflowMode"] != "text-to-image":

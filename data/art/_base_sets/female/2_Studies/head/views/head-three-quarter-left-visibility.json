@@ -1,0 +1,12 @@
+{
+  "kind": "base-set",
+  "stage": "head",
+  "name": "Three-quarter left visibility",
+  "keyDetails": [
+    "hair"
+  ],
+  "components": {
+    "view": "data/art/studio/views/head/three-quarter-left.json"
+  },
+  "template": "data/art/_templates/heroes/2_Studies/head-direction-reference-human.txt"
+}

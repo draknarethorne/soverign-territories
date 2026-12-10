@@ -15,6 +15,16 @@ sys.path.insert(0, str(ROOT / "tools" / "workflows"))
 import comfy_workflows as cw  # noqa: E402
 
 
+def source_groups():
+    """Groups with prompts, source folders or a base-set composition, so a new set can be refreshed before its first prompt."""
+    groups = set(cw.hero_groups().values())
+    sets = ROOT / "data" / "art" / "_sets"
+    if sets.is_dir():
+        groups.update(p.name for p in sets.iterdir() if p.is_dir() and not p.name.startswith(("_", ".")))
+    groups.update(cw.base_sets.config(ROOT))
+    return groups
+
+
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("target", nargs="?", help="hero or source group; omit to refresh all active homes")
@@ -31,7 +41,7 @@ def parse_args(argv=None):
     if args.hero and args.group:
         parser.error("--hero and --group are mutually exclusive")
     if args.target:
-        groups = set(cw.hero_groups().values())
+        groups = source_groups()
         heroes = cw.hero_groups()
         if args.target.casefold() in {group.casefold() for group in groups}:
             args.group = next(group for group in groups if group.casefold() == args.target.casefold())
@@ -46,7 +56,7 @@ def parse_args(argv=None):
             parser.error(f"unknown hero: {args.hero}")
         args.hero = hero
     elif args.group:
-        group = next((value for value in set(cw.hero_groups().values())
+        group = next((value for value in source_groups()
                       if value.casefold() == args.group.casefold()), None)
         if group is None:
             parser.error(f"unknown group: {args.group}")
@@ -62,6 +72,10 @@ def target_workspaces(cfg, args):
     heroes = cw.hero_groups()
     selected = [(hero, group) for hero, group in heroes.items()
                 if (not args.hero or hero == args.hero) and (not args.group or group == args.group)]
+    if not selected and args.group:
+        # A new set or hero has sources but no prompts yet; its heroes come from the source scan.
+        new = {name.hero: name.group for name in cw.source_naming.scan(cw.SOURCES).values() if name.group == args.group}
+        selected = sorted(new.items())
     if not selected:
         raise ValueError("no source heroes matched the selected target")
     probe_args = types.SimpleNamespace(stage=args.stage)

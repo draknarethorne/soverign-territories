@@ -210,6 +210,17 @@ class CoordinatedWorkflowTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Ghost is unavailable"):
                 refresh_workflows.target_workspaces(world.cfg, args)
 
+    def test_refresh_finds_heroes_of_a_new_set_from_sources_before_its_first_prompt(self):
+        names = {"a.json": types.SimpleNamespace(hero="Alice", group="set-a"),
+                 "b.json": types.SimpleNamespace(hero="Bob", group="set-b")}
+        with World() as world, mock.patch.object(cw, "hero_groups", return_value={}), \
+                mock.patch.object(cw.source_naming, "scan", return_value=names):
+            args = refresh_workflows.parse_args([])
+            args.group = "set-a"
+            scopes, groups = refresh_workflows.target_workspaces(world.cfg, args)
+            self.assertEqual(groups, ["set-a"])
+            self.assertIn("A-Home", scopes)
+
     def test_workflow_scope_uses_make_cli_arguments_not_prompt_arguments(self):
         args = types.SimpleNamespace(stage="studio", dry_run=True)
         self.assertEqual(refresh_workflows.prompt_args(args, "set-a", "Alice"),

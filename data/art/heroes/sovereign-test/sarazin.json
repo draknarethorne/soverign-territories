@@ -1,0 +1,41 @@
+{
+  "testBed": true,
+  "name": "Sarazin",
+  "art": {
+    "palette": {
+      "primaryColor": "Soft Pearl White",
+      "accentColors": [
+        "Warm Champagne Gold",
+        "Dove Grey"
+      ],
+      "eyeColor": "the reference image's own eye colour, unchanged, in clear irises with crisp definition",
+      "eyeColorGlamour": "the reference image's own eye colour, unchanged, in clear irises with crisp definition",
+      "hairColor": "the exact hair colour of the reference image, unchanged, with natural shine",
+      "skinTone": "natural skin tone exactly as in the reference image, evenly toned",
+      "eyeColorNegatives": [
+        "changed eye colour",
+        "recoloured eyes"
+      ],
+      "skinColorNegatives": [],
+      "hairStyleComponent": "data/art/races/human/cosmetics/hair/down/center-part-natural.json",
+      "lashColor": "natural",
+      "eyeshadowColor": "neutral",
+      "hairColorNegatives": [
+        "recoloured hair",
+        "dyed hair",
+        "changed hair colour",
+        "added highlights"
+      ]
+    },
+    "physique": {
+      "build": "Lithe, slender, well-proportioned build",
+      "torso": "Slim waist",
+      "bust": "enlarged voluptuous breasts, heavy natural volume, hard nipples, aroused, deep cleavage, soft curve, prominent silhouette, full and heavy profile, detailed anatomy",
+      "hips": "Shapely feminine hips, gently curved; pelvic area has proper shadowing and shading, detailed anatomy",
+      "legs": "Long, slender legs with slim, tapering thighs",
+      "distinguishingMarks": [],
+      "raceAlignment": "Human — standard human presentation"
+    }
+  },
+  "notes": "Sovereign Test female identity (test bed, not a character): a copy of the generic female identity used to prove data/art/_base_sets expansion. Its phase 0-3 cards come only from the human and female base sets; see docs/design/art-base-sets.md."
+}

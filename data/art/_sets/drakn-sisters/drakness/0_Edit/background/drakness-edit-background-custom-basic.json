@@ -24,7 +24,7 @@
     "custom_background": "data/art/policies/custom/edit-custom-background-background.json",
     "custom_edit_task": "data/art/policies/custom/edit-custom-background-edit-task.json",
     "custom_result": "data/art/policies/custom/edit-custom-background-result.json",
-    "custom_wearing": "data/art/policies/custom/edit-custom-background-wearing.json"
+    "custom_wearing": "data/art/policies/custom/edit-custom-background-wearing-basic.json"
   },
   "notes": "Character-specific Background Custom Basic selects hair, bust, eyes and skin from Drakness's identity without applying the broader frame. The output is synthetic, not identity evidence."
 }
