@@ -285,9 +285,10 @@ a set with scaffolds migrates.
 ## Proposed unified recipe model (review draft, December 10)
 
 **Status:** proposal for the user's review. It is not implemented, and it
-needs approval before any data or schema changes. The prototype is
+needs approval before any data or schema changes. The prototypes are
 read-only scratch: `tmp\base_model\model.py` builds and resolves a factored
-tree under `tmp\base_model\out\`.
+tree under `tmp\base_model\out\`, and `tmp\base_model\items.py` adds item
+lists under `tmp\base_model\out_items\`.
 
 ### Why male and female duplicate today
 
@@ -368,21 +369,74 @@ pose carries only view, label and pose-specific slots. Not yet prototyped.
 - 4_Wardrobe cards pick per-hero garments (for example, Drakness's
   battle gear), which is the hero data the kits hold today.
 
-### Catalog item lists (next prototype step)
+### Catalog item lists (prototyped)
 
-An outfit folder could generate one recipe per wardrobe item, for example
-`"items": "wardrobe/clothing/robes/*"`, labelled with the item's `name`:
-- 148 of 175 outfit recipes follow `{category}/{item}/alpha-outfit-{item}.json`.
-- 158 of 175 labels equal the garment's name.
-- Costumes, dresses, robes, one-piece, tops and backless are fully covered.
-  Sets (27/48) and athletic (5/12) are partly covered.
-- Footwear defaults by category.
-- About 21 exceptions (9 runway-figure pins and about 12 unique poses) stay
-  as small recipe files.
+`tmp\base_model\items.py` adds item lists on top of the rules above and
+resolves every recipe back to today's output with 0 mismatches: female
+1,019/1,019 and male 163/163, slot order included.
 
-Audience could come from the item tags. Wardrobe has 177 items tagged
-`female`, 47 `male`, 63 `unisex` and 337 untagged, so audience is only
-partly recorded today.
+Rules added:
+6. **Item lists.** A folder `_defaults.json` can say
+   `"items": "wardrobe/clothing/robes/*"`, with an optional
+   `"exclude": [stems]`. Each wardrobe item becomes a recipe with `wearing`
+   set to that item. `items` applies only to its own folder; it does not
+   cascade.
+7. **Item recipe name.** `"itemRecipe": "alpha-outfit-{item}"` is declared
+   once in `4_Outfits/_defaults.json` and cascades. Generated recipes keep
+   today's path, `{category}/{item}/alpha-outfit-{item}`, so artIds do not
+   change.
+8. **Refine or stand alone.** A file at a generated recipe's path refines
+   it, for example by adding `sheen`. A file at any other path is a
+   standalone recipe.
+9. **Label default.** Under an item folder, `edit_name` defaults to the
+   item's `name`. A pose label overrides it. The default does not apply
+   outside item folders, because Bare cards label from their own `name`.
+10. **Clean start.** `"inherit": false` ignores folder defaults. Only the
+    two source-pose recipes (`source/grounded` and `source/relaxed`) need
+    it, because they use a different slot order.
+
+Slot order is declared once in `4_Outfits/_defaults.json`, with `null`
+placeholders for the optional slots (`gesture`, `expression`, `footwear`,
+`sheen`). Folder defaults are set only when a strict majority of a
+folder's recipes agree; a plain most-common rule produced arbitrary labels.
+
+Example: the whole robes folder is one file:
+`{"items": "…/wardrobe/clothing/robes/*", "exclude": ["silk-robe"], "components": {"legs_feet": "…/barefoot-flexible.json"}}`.
+Dresses and gowns need only their `items` line.
+
+| `_base_sets` 4_Outfits | Today | Rules 1-5 | With item lists |
+|---|---|---|---|
+| Files | 707 | 187 | 62 (13 `_defaults.json`, 48 recipes, `poses.json`) |
+| Lines | 21,081 | 2,457 | 558 |
+
+The whole tree (phases 0 to 3) falls to 425 files and 3,913 lines, from
+1,091 files and 25,793 lines today.
+
+The 48 remaining outfit recipe files:
+
+| Kind | Files | Possible removal |
+|---|---|---|
+| Source-color or own-frame cards (`reference/wardrobe`, celestial, source) | 15 | None; these are unique cards |
+| Name aliases: the folder name differs from the item stem (`robe` → `silk-robe`) | 14 | Rename the folder, which changes the artId; 11 are second cards for a garment that already has its own |
+| `runway-lean` figure pins | 8 | Converge them to the folder figure (changes the prompt) |
+| `sheen` added | 6 | None; small refinements |
+| Footwear slot name only (`footwear: null`) | 5 | Unify the `footwear` and `legs_feet` slot names |
+
+Audience: most excludes encode audience rather than choice. In `sets`, 22
+of the 24 excluded items are male-tagged. With a sex filter on items, the
+excludes reduce to real exceptions, and turning the full catalog on would
+add:
+- athletic: 7 male, 1 female
+- sets: 22 male, 2 female
+- costumes: 1 female
+- one-piece: 1 male, 1 untagged
+- robes: 1 untagged
+
+Wardrobe has 624 items: 177 tagged `female`, 47 `male`, 63 `unisex` and
+337 untagged. Untagged garments include all 16 robes, 4 tops, 2 gowns and
+2 sets; the rest are capes, jewellery, weapons and similar families. Garment
+audience therefore needs a rule (untagged counts as both sexes) or tagging
+first.
 
 ### Kits fold into hero values (direction selected)
 
@@ -401,9 +455,11 @@ catalog recipes plus hero values.
 2. Frame from the folder, pose limited to view and label: yes or no?
 3. One catalog with two entry kinds (studio views, motion poses), or two
    catalogs?
-4. Item lists: should glob-generated outfits keep per-garment folders?
-   Should untagged items count as both sexes, and should they be tagged
-   first?
+4. Item lists: approve rules 6 to 10. Should items filter by the hero's
+   sex from their tags? Should untagged garments count as both sexes, or be
+   tagged first? Should the 14 alias folders be renamed (artIds change) or
+   stay as standalone files? Should `runway-lean` pins converge, and should
+   `footwear` and `legs_feet` become one slot?
 5. Should male custom edits get a `Chest` key, so the 6 custom-edit pairs
    converge?
 6. Should ordered Prime and `enhance-pose` converge to one style, or keep a
