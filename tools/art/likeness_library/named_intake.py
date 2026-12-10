@@ -30,6 +30,17 @@ MANUAL_DECISION_KEYS = (
     "protected", "workflowSelected", "identityProtected", "manualIdentityProtected",
     "explicitReviewPlacement", "rejectionMetadataStale",
 )
+ENTRY_ORIGINS = ("trustedFolder", "trustedRival", "nonTrusted")
+
+
+def slot_protected_by_default(folder, policy):
+    """Category-default identity protection (the Sisters/Angels slot).
+
+    It blocks identity changes (merge, split, rename, retirement), not band placement of photos
+    (Dec 10: Sisters/Angels photos follow the Models band rules).
+    """
+    rules = policy["categoryPolicies"].get(folder.split("/", 1)[0], {})
+    return bool(rules.get("identityProtectedByDefault"))
 
 
 def catalogue_path(root):
@@ -1007,8 +1018,8 @@ def assess_trusted_sources(api, candidates, cores, references, settings, policy,
                            protect_initial_core=False, progress=None, band_only=False):
     """Assess supplied voters without allowing their own ID or bytes to support them.
 
-    ``band_only`` places Models/Prospects/Potentials photos by the score bands and A15/B2 alone
-    (Dec 9 item 6); Sisters/Angels keep the earlier route until the L3 cast rules.
+    ``band_only`` places every trusted person photo, Sisters/Angels included, by the score bands
+    and A15/B2 alone (Dec 9 item 6; Dec 10 one rule set). The other route is legacy, test-only.
     """
     from . import normal_admission, rejections
     from .policy import lower_decisive_lead, lower_photo_route
@@ -1076,10 +1087,11 @@ def assess_trusted_sources(api, candidates, cores, references, settings, policy,
             retire_measurement_sha256=[candidate["measurementSha256"]],
         )
         lost = (set(cores) - same_source - set(frozen)) | set(unavailable_cores)
+        legacy_cast = not band_only and (
+            source.split("/", 1)[0] in CAST or any(folder.split("/", 1)[0] in CAST for folder in lost))
         if (source not in frozen or lost and (
-                source.split("/", 1)[0] in CAST
-                or any(folder.split("/", 1)[0] in CAST or not rival_cores[folder].get("trustedSourceHashes")
-                       for folder in lost))):
+                legacy_cast
+                or any(not rival_cores[folder].get("trustedSourceHashes") for folder in lost))):
             return {**base, "status": "hold", "unavailableRivals": sorted(lost),
                     "reason": "candidate-independent reference is unavailable"}
         if not candidate.get("qualityEligible", False):
@@ -1115,7 +1127,7 @@ def assess_trusted_sources(api, candidates, cores, references, settings, policy,
             for folder, core in frozen.items()
         }
         source_category = source.split("/", 1)[0]
-        if band_only and source_category in FORCEABLE:
+        if band_only and source_category in PERSON_ROOTS:
             # The leave-one-out reference is identified by the shared version plus the retired photo.
             version = hashlib.sha256(f"{band_version}:leave-out:{photo_id}".encode()).hexdigest()
             return _band_placement(
@@ -1308,7 +1320,7 @@ def initial_photo_protection(source, scores, policy):
 
 
 def _band_placement(candidate, base, evidence, scores, cores, frozen, bounds, lost, policy, version, *, protect):
-    """Place one trusted Models/Prospects/Potentials photo by its own band and the A15/B2 rule.
+    """Place one trusted person photo (Sisters/Angels as Models) by its own band and the A15/B2 rule.
 
     Orange or better votes; red and purple stay nonvoting in their supplied identity (Dec 10).
     Rivals are evidence only unless A15 moves the photo.
@@ -1319,11 +1331,11 @@ def _band_placement(candidate, base, evidence, scores, cores, frozen, bounds, lo
     source = candidate["sourceFolder"]
     record = {**base, **evidence, "scores": scores,
               "decision": {"photoId": base["photoId"], "referenceVersion": version, "placement": "trusted-bands"}}
-    move = _trusted_rival_move(candidate, scores, cores, frozen, bounds, lost, policy)
+    move = _trusted_rival_move(candidate, scores, cores, frozen, bounds, lost, policy, roots=PERSON_ROOTS)
     if move is not None:
         return {**record, "status": "moved", "destination": move["destination"], "trustedRivalMove": move,
                 "reason": "green rival leads the supplied identity decisively; moved to the rival's Gallery"}
-    flag = _trusted_rival_flag(source, scores, policy)
+    flag = _trusted_rival_flag(source, scores, policy, roots=PERSON_ROOTS)
     flagged = {"trustedRivalFlag": flag} if flag is not None else {}
     if source in rejections.excluded_folders([candidate], frozen):
         return {**record, **flagged, "status": "hold",
@@ -1340,8 +1352,8 @@ def _band_placement(candidate, base, evidence, scores, cores, frozen, bounds, lo
                 ))):
             supported["trustedInitialProtection"] = initial_photo_protection(source, scores, policy)
         return supported
-    if flag is not None and flag["rivalFolder"].split("/", 1)[0] not in CAST:
-        home = _trusted_rival_home(candidate, flag, frozen)
+    if flag is not None:
+        home = _trusted_rival_home(candidate, flag, frozen, roots=PERSON_ROOTS)
         if home is not None:
             return {**record, **home}
     if not any(candidate.get(key) for key in (
@@ -1355,13 +1367,13 @@ def _band_placement(candidate, base, evidence, scores, cores, frozen, bounds, lo
             "reason": "trusted source did not reach a voting band for its asserted identity"}
 
 
-def _trusted_rival_move(candidate, scores, cores, frozen, bounds, lost, policy):
+def _trusted_rival_move(candidate, scores, cores, frozen, bounds, lost, policy, *, roots=FORCEABLE):
     """Return move evidence when a green rival leads a trusted photo by the Dec 9 lead."""
     from . import normal_admission, rejections
 
     source = candidate["sourceFolder"]
     others = {folder: score for folder, score in scores.items() if folder != source}
-    if (source.split("/", 1)[0] not in FORCEABLE or source not in scores or not others
+    if (source.split("/", 1)[0] not in roots or source not in scores or not others
             or bounds or lost
             or not normal_admission.reference_quality(candidate)
             or candidate.get("automaticProtectionOverride") == "disabled"
@@ -1370,9 +1382,10 @@ def _trusted_rival_move(candidate, scores, cores, frozen, bounds, lost, policy):
     destination = max(sorted(others), key=others.get)
     own, rival = scores[source], others[destination]
     margin = policy["photoRouting"]["minimumMargin"]
-    if (destination.split("/", 1)[0] not in FORCEABLE
+    if (destination.split("/", 1)[0] not in roots
             or not cores.get(destination, {}).get("trustedSourceHashes")
-            or cores[destination].get("identityProtected")
+            or (cores[destination].get("identityProtected")
+                and not slot_protected_by_default(destination, policy))
             or rival < policy["scoreBands"]["green"]["minimum"]
             or rival - own < TRUSTED_RIVAL_MOVE_LEAD
             or any(rival < score + margin for folder, score in others.items() if folder != destination)
@@ -1385,12 +1398,12 @@ def _trusted_rival_move(candidate, scores, cores, frozen, bounds, lost, policy):
     }
 
 
-def _trusted_rival_flag(source, scores, policy):
+def _trusted_rival_flag(source, scores, policy, *, roots=FORCEABLE):
     """Return review-flag evidence when the best rival is two or more display bands higher."""
     from .policy import display_band
 
     others = {folder: score for folder, score in scores.items() if folder != source}
-    if source.split("/", 1)[0] not in FORCEABLE or source not in scores or not others:
+    if source.split("/", 1)[0] not in roots or source not in scores or not others:
         return None
     rival = max(sorted(others), key=others.get)
     own_band, rival_band = display_band(scores[source], policy), display_band(others[rival], policy)
@@ -1403,12 +1416,12 @@ def _trusted_rival_flag(source, scores, policy):
     }
 
 
-def _trusted_rival_home(candidate, flag, cores):
+def _trusted_rival_home(candidate, flag, cores, *, roots=FORCEABLE):
     """Keep a two-band-flagged trusted rival case nonvoting in its supplied identity (Dec 9 rule)."""
     from . import rejections
 
     source = candidate["sourceFolder"]
-    if (source.split("/", 1)[0] not in FORCEABLE or not candidate.get("qualityEligible")
+    if (source.split("/", 1)[0] not in roots or not candidate.get("qualityEligible")
             or any(candidate.get(key) for key in (
                 "protected", "workflowSelected", "identityProtected", "explicitReviewPlacement",
                 "rejectionMetadataStale",
@@ -1624,7 +1637,7 @@ def bind_trusted_review_choices(choices, candidates, cores, references):
         source = candidate["sourceFolder"]
         core = cores.get(source, {})
         measurement = candidate.get("measurementSha256")
-        if (source.split("/", 1)[0] not in FORCEABLE
+        if (source.split("/", 1)[0] not in PERSON_ROOTS
                 or candidate.get("sha256") != digest
                 or not isinstance(measurement, str)
                 or not re.fullmatch(r"[0-9a-f]{64}", measurement)
@@ -1651,7 +1664,7 @@ def bind_trusted_review_choices(choices, candidates, cores, references):
             raise ValueError(f"{photo_id}: Review choice has ambiguous source or measurement content")
         targets = [
             folder for folder in cores
-            if folder.split("/", 1)[0] in FORCEABLE
+            if folder.split("/", 1)[0] in PERSON_ROOTS
             and folder.split("/", 1)[1].casefold() == target_name.strip().casefold()
         ]
         if len(targets) != 1 or targets[0] in rejections.excluded_folders([candidate], cores):
@@ -1871,7 +1884,7 @@ def trusted_source_moves(
             or rival_move.get("sourceFolder") != row["owner"]
             or rival_move.get("destination") != assessment.get("destination")
             or rival_move["destination"] not in cores
-            or rival_move["destination"].split("/", 1)[0] not in FORCEABLE
+            or rival_move["destination"].split("/", 1)[0] not in PERSON_ROOTS
             or row["bucket"] != "gallery"
             or assessment.get("scores", {}).get(rival_move["destination"]) != rival_move.get("rivalScore")
             or not rival_move["rivalScore"] >= policy["scoreBands"]["green"]["minimum"]
@@ -1930,8 +1943,9 @@ def trusted_source_moves(
             )
             destination = (pathlib.PurePosixPath(target) / bucket / name).as_posix()
         move_reference_version = reference_version
+        band_decision = decision.get("placement") == "trusted-bands"
         cast_supported = (
-            status == "supported" and not blocked
+            status == "supported" and not blocked and not band_decision
             and row["owner"].split("/", 1)[0] in CAST and row["bucket"] == "gallery"
         )
         if status == "rival" or cast_supported or review_target:
@@ -1963,6 +1977,14 @@ def trusted_source_moves(
         }
         if seeded_folders.is_direct_named_source(row["source"]):
             move["directNamedIntakeSource"] = True
+        # Dec 10 provenance: how the photo entered; evidence only, never a rule input.
+        landed = pathlib.PurePosixPath(destination).parent.parent.as_posix()
+        move["entryProvenance"] = {
+            "origin": "trustedRival" if landed not in (row["owner"], "Various") else "trustedFolder",
+            "suppliedFolder": row["owner"], "sourcePath": row["source"],
+            **({"runId": run_id} if run_id is not None else {}),
+            **({"rule": "green-rival-lead"} if rival_move else {}),
+        }
         if not blocked:
             for key, evidence in (("trustedRivalMove", rival_move),
                                   ("trustedRivalFlag", assessment.get("trustedRivalFlag"))):
@@ -1971,7 +1993,7 @@ def trusted_source_moves(
         if status == "supported" or gallery_nonvoting or rival_move:
             move["trustedNamedIntake"] = True
             if (not blocked and move["referenceEligible"]
-                    and home.split("/", 1)[0] not in CAST):
+                    and (band_decision or home.split("/", 1)[0] not in CAST)):
                 source_bindings = cores[home].get("trustedSourceHashes", {})
                 measurement_bindings = cores[home].get("trustedMeasurementHashes", {})
                 measured = measurement_bindings.get(row["photoId"])

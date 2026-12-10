@@ -84,10 +84,10 @@ These likeness milestones L1-L5 make up spine milestone M1.
 | Milestone | Scope | Owners | Exit |
 | --- | --- | --- | --- |
 | **L1 Trusted rebase correct** | C6 durable protection (fixture-tested; installed acceptance remains); C7 per the [contract](../art/likeness-processing-contract.md): references once, score/place once, no movement-capable settlement, one affected-identity refresh, nonmoving audit; candidate issues warn when a safe per-photo outcome exists (rejection/cast/core/protection and transaction-integrity safeguards remain); unformed-folder photos join another Gallery only by recorded ordinary admission (Katia); remove only affected empty `Various\<Name>` folders after publication; conflict notices show the top five scores plus a lower-ranked supplied identity | IU16, IU19, IU12, IU14 | Fresh Most Wanted Universe from `B:\Sovereign Territories Intake\Most Wanted 2026-12-08`: protection survives in the catalogue, every cross-identity Gallery placement has a recorded rule, candidate issues appear in the final audit without blocking safe publication, no empty leftovers, checks pass |
-| **L2 Clean-out** | C16 retire the old whole-library engine and everything that depends only on it, so it cannot conflict with the current process (old rules kept as a [reference](../design/likeness-legacy-rules.md)); C4 category re-plan loop to one relabel; C8 family surnames, appearance groups and their viewers (move rival and conflict evidence onto the photo record first) and automatic group merging; C18 keep `lean` only; C19 routine defaults and the release options moved out; C20 unused policy keys; leftovers from C17; reconcile the [processing contract](../art/likeness-processing-contract.md) to current rules, marking retired sections | RA2j, RA2o | Same L1 inputs give the same placements with a shorter command and less code; the run report compares them |
-| **L3 Cast** | [Cast slices 1-3](../design/likeness-cast-and-rebuild.md): read `x_`/`z_` markers and stop on duplicates, place `Angels\|Sisters\<Character>` and record the character, person-prefixed photo names; C14 Universes test cast | IU22 | From-scratch Universe of Most Wanted, Angels and Sisters with correct cast folders and names; full-size timing recorded |
+| **L2 Clean-out** | C16 retire the old whole-library engine and everything that depends only on it, so it cannot conflict with the current process (old rules kept as a [reference](../design/likeness-legacy-rules.md)); C4 category re-plan loop to one relabel; C8 family surnames, appearance groups and their viewers (move rival and conflict evidence onto the photo record first) and automatic group merging; C18 keep `fast`, `lean` and `full` selectable with `lean` as the routine CLI default; C19 routine defaults and the release options moved out; C20 unused policy keys; leftovers from C17; reconcile the [processing contract](../art/likeness-processing-contract.md) to current rules, marking retired sections | RA2j, RA2o | Same L1 inputs give the same placements with a shorter command and less code; the run report compares them |
+| **L3 Cast** | Reconcile [cast slices 1-3](../design/likeness-cast-and-rebuild.md) against the current future state and contract before implementing. Specify fresh-build `x_` handling to form new cast identities separately from clone-rebase handling when Sisters/Angels already exist; then implement approved marker, placement and naming slices and test cast in Universes (C14) | IU22 | From-scratch Universe of Most Wanted, Angels and Sisters with correct cast folders and names; full-size timing recorded |
 | **L4 Daily intake** | C13 trace daily intake and converge on one shared engine, up-front reference build and affected-identity final refresh; the Angels equivalence test in the [future state](../design/likeness-processing-future-state.md#order-of-work-trusted-named-folders-first) | IU19, IU12 | Daily intake into the finished L3-style library equals the single-rebase result; report full wall time, worker count, timestamped phase durations and long-loop totals for preparation, reference build, scoring/placement, moves, affected refresh, final audit, publication and receipts; no iterative placement loop or whole-library rescore |
-| **L5 Rebuild root** | Confirm the target root and categories; allow a from-scratch run at an empty new root behind a guard, or promote a Universe; C10 duplicated apply work if timing needs it | IU23, RA2j, T29, T30 | The user decides rebuild in place or promote, with measured time |
+| **L5 Rebuild root** | Confirm the exact root and acceptance transition for the fresh Universe intended to become the first official Production library; define safeguards and future clone/rebase lifecycle | IU23, RA2j, T29, T30 | Accepted first library has the chosen root and operating integrations; future candidate promotion/replacement remains isolated and reversible |
 
 After L5, or when the user chooses: the untrusted-photo flow
 (`Various/gallery` arrivals and unprotected photos, settlement, nonmoving
@@ -161,6 +161,63 @@ step-back and then assigned, dropped or kept here.
 | Dec 10 | Optimize performance before or after the L3 Sisters/Angels rules | User direction: finish L2, rerun several intakes, then debate the order at the L2 step-back. Question: can performance be optimized well before the Sisters/Angels logic is done, or does the remaining cast code make optimizing now wasteful? If treating them as Models proves low risk, L3 may go first. Inputs: the Dec 8 timing rows above and the [Dec 10 reruns](../analysis/likeness-runs/2026-12-10-l2-reruns.md) |
 | Dec 10 | C4 category re-plan: one relabel, then warn | Decided Dec 10 by the user: plan at most once more with the category the final count requires; if it still differs, flag it with feedback and publish rather than block, since a later run corrects drift like a defragmentation. Warnings over blocks unless an issue is critical. Done Dec 10 on both trusted paths, fixture-tested ([C4](../design/likeness-processing.md)) |
 | Dec 10 | Rename steps, keys and GUI wording tied to the old engine | User direction: names chosen now in code, steps, processes and especially the GUI should fit the current rules; rename terms inherited from the old engine. C4 renamed its keys (`categoryRelabel`, `finalNamedFormationMismatches`, `categoryMismatchWarnings`). The rest belongs with the contract reconciliation and the after-L2 "sandbox" wording retirement: inventory GUI labels, phase names and receipt keys, then rename in one pass with old-receipt reading kept |
+| Dec 10 | Processing scenario boundary before C19-C20 | Reconcile fresh build, cloned-library rebase and daily intake; C19/C20 remain paused. The new-process first official library is a fresh trusted-named Universe; clone-rebase and fresh-build marker handling differ. See the scenario review below. |
+### Dec 10 processing scenario review
+
+- **Fresh build:** No clone; start the new Universe from trusted named
+  folders. This is intended to become the first official Production library
+  after acceptance. The legacy/current Production library is not its source
+  or a compatibility requirement; its eventual abandonment is intent, not
+  authorization for physical changes. Confirm the new root and transition
+  under L5.
+- **Clone-based rebase:** Copy a verified existing library, including its
+  Sisters/Angels identities and state, to an isolated candidate. Keep the
+  source unchanged during processing. After acceptance, explicitly replace
+  the source, retain the candidate independently, or discard it as a test.
+  This clone-to-candidate lifecycle is not implemented.
+- **Daily intake:** `normal_import` processes selected arrivals into an
+  existing target; it is distinct from a whole-library rebase.
+- **Cast markers:** Fresh-build `x_` handling forms new cast identities.
+  Clone-based rebase starts with existing Sisters/Angels; how new `x_`
+  markers apply to those identities requires separate rules. Shared trusted
+  scoring does not establish identical processing or marker behavior.
+- **Current implementation:** `normal_rebase` publishes into its selected
+  `--root`; the snapshot builder accepts `production` or legacy `working`,
+  not an arbitrary named Universe. The cast/rebuild draft is stale and must
+  be reconciled, not followed, before L3.
+- **Active cast intersection:** `normal_rebase` requires the `castAdmission`
+  policy for fresh-source release; `normal_import` and
+  `named_intake.assess_prebinding_cast_slots` still use cast-specific
+  routing. Policy validation retains Sisters/Angels Gallery gates. A
+  Dec 10 search found no `x_*.txt` reader under `tools/art`; the selected
+  marker-based fresh-build behavior is not implemented. Do not treat
+  existing castAdmission behavior as the approved L3 rule or remove it
+  before its replacement is agreed.
+- **Non-regression boundary:** Explain the purpose and callers of
+  `castAdmission` before discussion; do not alter the already-built fresh
+  Universe, trusted named-folder, band, protection or publication behavior
+  while the L3 replacement is still under discussion.
+- **Purpose review (agreed direction, Dec 10):** One color-banded rule set
+  for every identity and scenario; A15-admitted photos vote and are
+  protected; provenance is recorded. See the
+  [one admission rule set](../design/likeness-processing-future-state.md#one-admission-rule-set-selected-dec-10)
+  and its legacy purpose review. A15 moves were already protected (Dec 9);
+  the GUI text now names the A15 reason. Selected: retire old
+  `castAdmission` rules for Sisters/Angels and process them as Models
+  (proven by Universe runs); record entry provenance for the GUI.
+- **Cast-as-Models trusted path and entry provenance (implemented Dec 10,
+  fixture-tested, uncommitted, no Universe rerun):** trusted Sisters/Angels
+  photos now follow the Models band, A15/B2, voting and protection rules;
+  slot protection stays identity-level; `assignmentEvidence.entry` records
+  every membership's origin and the Review/People pages show it. Updated
+  legacy expectations: the native cast profile tests and the close cast
+  rival test (now evidence, not a block). Next gate: a fresh Universe run
+  including Sisters/Angels to verify. Still staged: the `castAdmission`
+  engine-switch name, non-trusted `cast_route` and pre-binding cast
+  conflict (untrusted intake), cast seed/core release, and manually
+  protected Models identities refusing A15 arrivals. See the
+  [code-gap table](../design/likeness-processing-future-state.md#one-admission-rule-set-selected-dec-10).
+
 ## Step-back log
 
 | Date | Milestone | Result | Decision |
@@ -585,4 +642,123 @@ list for the L2 step-back.
 `````text
 I think we can do them all in sequence and run a few intakes again and then discuss the performance optimizations before Sisters/Angels - why, because I want to make sure we get things solid and performance is good before we start on Sisters/Angels (unless after the simplification of what they should be treated as Models - we see it as lower risk to do next).  So, I'd like to have that debate and discussion about the right path to take - get all the logic done, knowing things are slow or speed it up and then work on remaining logic.  It all hinges on whether or not we can optimize performance without the sisters/angels logic being done or if that existing code still makes it less optimal to optimize performance - but we can discuss that later, let's just get L2 done first.
 `````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 10 processing profiles: original user words
+
+Source: Harbor conversation, during L2 C18 discussion. The decision keeps all
+three profiles available and uses `lean` as the routine default.
+
+<!-- markdownlint-disable MD013 -->
+``````text
+Let's discuss the pros/cons of each - some of them were done while proofing image processing and the fast allows for pre-cleaned images without the extra and full was mainly for more diagnostics. I might want them available still - but want to default to lean as a proven middle path.
+``````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 10 processing scenarios: original user words
+
+Source: Harbor conversation, while reviewing the scope of C19. Captured for
+the scenario review above; no new runtime behavior is selected by this note.
+
+<!-- markdownlint-disable MD013 -->
+``````text
+This is where the work on trusted-named needs to be for production and not just sandbox work and we've essentially now eliminated a "sandbox" concept in the work we're doing here, so we need to understand how things work if we are building a new library from scratch (like we have been doing in these runs) or a rebase taking an existing library and pulling it back for reprocessing along with new inputs in various as well. So we may need to take a step back here to make sure older documentation and existing processing and plans for how things will work in the future are properly handled. As I discussed yesterday - the Universe is forming into what could end up being a production run from scratch, but in the future we may need to pull a Production library back for reprocessing as well as normal daily intake of incremental various shots. So whether we "clone" an existing library (where we need to discuss the rules of trusted identities more broadly - not just sisters/angels and the "hacks" that were in place - we need to ensure we don't get confused on how the scenarios will work.
+``````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 10 existing-library rebase lifecycle: original user words
+
+Source: Harbor conversation, clarifying that a rebase candidate must not
+change its source library during processing. Promotion, independent-library
+retention, and test discard still need a lifecycle decision.
+
+<!-- markdownlint-disable MD013 -->
+``````text
+So, if I think about it logically in a future state - if I have a library and I want to rebase it for any reason - the intent is that once a rebase is done and I would accept it - that the results of the rebase run would "replace" the library that I was rebasing.  But in another scenario, I might rebase into a new library and it could be an independent library after there results OR I was rebasing into a library just to "test" things and then dicard it.  But during the rebase processing the existing library would remain unchanged.  I don't know how that translates into an answer here specifically, but that's what we need to iron out.  Because what we're doing today is a rebase without a source library and just a source intake of trusted named folders (which is the most simple rebase case).
+``````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 10 first official library: original user words
+
+Source: Harbor conversation, clarifying the intended first production outcome
+and the separation from future clone-based rebase support.
+
+<!-- markdownlint-disable MD013 -->
+``````text
+Yes, that's the working prinicple with one clarification.  The intent of our work now is a current fresh universe build without a clone and only trusted named folders IS intended to become the "first official production" library from the new process we're building.  The existing production will library will be abandoned/discarded for many reasons.  So, we are building the production library from the ground up, but these processes we're building need to support those future rebase needs - especially if I wanted to test out things without impacting production.  That's where cleaning up the old "mess" of how things worked needs to constantly be re-evaluated against the new goals and the future-state docs did not cover all the future usages.  It was focused just on getting a new and solid single engine and new ruleset process.
+``````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 10 cast/rebuild documentation warning: original user words
+
+Source: Harbor conversation, warning not to treat stale cast/rebuild material
+as current direction.
+
+<!-- markdownlint-disable MD013 -->
+``````text
+Much of the older likeness cast and rebuild docs are probably out of date - so make sure we don't get confused with older documentation we need to fix instead of follow.
+``````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 10 fresh-build versus clone-rebase cast handling: original user words
+
+Source: Harbor conversation, clarifying that cast markers and processing
+must be reviewed separately for fresh creation and cloned existing cast.
+
+<!-- markdownlint-disable MD013 -->
+``````text
+Much of it is in alignment - but as we have worked on all these pieces - it may or may not be right, so constant re-review and discussion will help ensure that we remain focused and don't make assumptions that are mistaken as we go.  The way we handle the x_ files and other processing for a fresh rebuild will be different than when the sisters and angels actually exist and we do want clone them into a universe for a rebase.
+``````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 10 unfinished cast behavior: original user words
+
+Source: Harbor conversation, noting that the new Sisters/Angels logic is
+future work and its intersections with existing paths need discussion.
+
+<!-- markdownlint-disable MD013 -->
+``````text
+We haven't implemented the "new" logic for sisters and angels - that is still coming, so as we're doing this work now - we're stumbling on things in the flow that "intersect" or were put in place in the past based on trying to fix the corrupted production library.  So it's not always easy to say how it "should" work without stepping back and discussing work we have yet to complete while trying to clean things up.
+``````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 10 castAdmission purpose and non-regression request: original user words
+
+Source: Harbor conversation, request to explain the current cast path without
+changing the fresh trusted-named behavior.
+
+<!-- markdownlint-disable MD013 -->
+``````text
+Ok - so, let's step back and define the purpose of castAdmission and where it's used and most importantly - I want to make sure we're not changing how the fresh universe, trusted named folders, banded ranges, protection and anything else we just got done building correctly is working.  Once you answer this - then we can discuss.
+``````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 10 one admission rule set and legacy purpose review: original user words
+
+Source: Harbor conversation following the castAdmission explanation.
+
+<!-- markdownlint-disable MD013 -->
+``````text
+This is where I think the older scenarios are conflicting and driving confusion with the newer vision and that when it comes to allowing images to enter a trusted identity (not just a sister or angel) that if it's coming in from it's own trusted named folder the current rules we have set apply and the rules we set with rival and color bands would apply.   In the future, if it comes in from a non-trusted folder (which is essentially the same as a rival coming from another trusted folders in the runs we're doing) then the same rules apply for whether we allow it in and whether it becomes trusted or not.  So, I think all the older castadmission is going to get totally re-worked as part of the work we need to continue to do here.   Does that make sense?  We need to ask - why existing pieces are there, what purpose did they serve and do we need them anymore given the new approach OR is there a scenario where the "reason" still exists but the solution is totally different than the previous engine approach.  I hope this make sense.
+``````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 10 A15 admission, provenance and single rule set: original user words
+
+Source: Harbor conversation, answer on whether A15-admitted photos vote.
+
+<!-- markdownlint-disable MD013 -->
+``````text
+Yes, if something is addmitted under the A15 rule it's part of core and should be protected, just like another.  The key is that meta-data should be retaining if it was from trusted folder or a trusted rival or a non-trusted identity.  But the band rule is what governs the admission, protection, etc... and right now - that is the only rule that we allow entry from "outside" it's own trusted folder (at least to my knowledge).  There used to be other rules, gates and complex checks -- which is what we're trying to eliminate with a single color banded set of rules across all identities consistently.  I agree with all your assertions - with the exception that it's possible in the future that an assigned character does get additional scope on it A15 rule different than a Model does - but that's something we will need to determine as we go.  But the point is we're trying to FIX all those old reasons logic existed and get to a single and consistent way to process images - regardless of rebase, intake and whether it's fresh or a cloned universe.
+``````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 10 A15 protection, Sisters/Angels as Models and provenance: original user words
+
+Source: Harbor conversation, answers on the three traced code gaps.
+
+<!-- markdownlint-disable MD013 -->
+``````text
+1.  We should have protected them based on A15, that was a miss.  We also need to ensure the sub-meta-data is there so we understand protection reason.  2.  That's because we haven't refactored Sisters/Angels yet and all my existing sisters and angels are just processed as Models to prove the admission rules work - that's why I keep asserting we can treat them as we treat models because it's working!  Hence the reason we can kill the old castadmission rules for them.  3. We did discuss that as the "provinence" or however we were supposed to keep track of that.  Basically, we need to store enough information about an image and how it enters a gallery and why it is the way it is - so that the GUI can display that.  But from a protection flag, it's the same as others in terms of the rules and it's allowed into the core the same as other images.  In the future, if we do re-adjust the rules for photos that came from trusted rivals or non-trusted locations - we'd have enough data about the image to support those rules.  That would only happen if for some reason, I start to see massive fragmentation and pollution happen --- but this time, with the new approach to using the universe to clone, run, approve, etc... that allows me to run either a rebase or intake in a "safe place" and avoid the results of the past.
+``````
 <!-- markdownlint-enable MD013 -->

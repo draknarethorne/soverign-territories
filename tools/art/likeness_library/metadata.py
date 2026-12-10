@@ -133,6 +133,14 @@ def validation_errors(data):
         admission = membership.get("assignmentEvidence", {}).get("castAdmission", {})
         trusted_vote = membership.get("assignmentEvidence", {}).get("trustedSourceVote")
         trusted_conflict = membership.get("assignmentEvidence", {}).get("trustedCoreConflict")
+        entry = membership.get("assignmentEvidence", {}).get("entry")
+        if entry is not None and (
+            not isinstance(entry, dict)
+            or entry.get("origin") not in ("trustedFolder", "trustedRival", "nonTrusted")
+            or not isinstance(entry.get("sourcePath"), str)
+            or (entry["origin"] != "nonTrusted") != isinstance(entry.get("suppliedFolder"), str)
+        ):
+            errors.append(f"photos/{photo_id}/membership: entry provenance is invalid")
         if trusted_conflict is not None and (
             trusted_vote is None or trusted_conflict["homeFolder"] not in trusted_conflict["scores"]
         ):
@@ -153,7 +161,8 @@ def validation_errors(data):
             or trusted_vote["measurementSha256"] != photo["contentSha256"]
             or trusted_vote["referenceVersion"] != membership["referenceVersion"]
             or person_id not in people
-            or people[person_id]["folder"].split("/", 1)[0] not in ("Models", "Prospects", "Potentials")
+            or people[person_id]["folder"].split("/", 1)[0] not in (
+                "Models", "Prospects", "Potentials", "Sisters", "Angels")
         ):
             errors.append(f"photos/{photo_id}/membership: trusted source vote lacks current supported binding")
         if admission.get("mode") == "optimistic-gallery" and (

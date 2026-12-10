@@ -1167,6 +1167,96 @@ class NormalAdmissionTests(unittest.TestCase):
         self.assertFalse(updated["photos"][kept["photoId"]]["membership"]["coreUse"])
         self.assertIn("trustedRivalFlag", updated["photos"][kept["photoId"]]["membership"]["assignmentEvidence"])
 
+    def test_cast_identities_follow_the_models_band_rules_and_record_entry(self):
+        from tools.art.likeness_library import maintenance, metadata, named_intake
+
+        self.cores.clear()
+        self.references.clear()
+        cast, model, angel = "Sisters/Home", "Models/Rival", "Angels/Slot"
+        self.identity(cast, self.axes[5], self.axes[6])
+        self.identity(model, self.axes[3], self.axes[6])
+        self.identity(angel, self.axes[2], self.axes[6])
+        for folder in (model, angel):
+            self.cores[folder]["trustedSourceHashes"] = {
+                row["photoId"]: row["sha256"] for row in self.references[folder]}
+
+        def supplied(owner, own_axis, own, other_axis, other, photo_id):
+            rest = np.sqrt(1 - own ** 2 - other ** 2)
+            return candidate(
+                photo_id, own * self.axes[own_axis] + other * self.axes[other_axis] + rest * self.axes[4],
+                folder=owner, bucket="Gallery", qualityEligible=True, referenceQualityEligible=True,
+                sha256="c" * 64, measurementSha256="d" * 64,
+            )
+
+        def assess(row):
+            return named_intake.assess_trusted_sources(
+                self.api, [row], self.cores, self.references, self.settings, self.policy, set(),
+                protect_initial_core=True, band_only=True,
+            )[0]
+
+        home = assess(supplied(cast, 5, .70, 3, .10, "photo:image_501"))
+        self.assertEqual(home["status"], "supported")
+        self.assertEqual(home["trustedInitialProtection"]["band"], "green")
+        out_of_cast = assess(supplied(cast, 5, .20, 3, .80, "photo:image_502"))
+        self.assertEqual((out_of_cast["status"], out_of_cast["destination"]), ("moved", model))
+        into_cast = assess(supplied(model, 3, .20, 2, .80, "photo:image_503"))
+        self.assertEqual((into_cast["status"], into_cast["destination"]), ("moved", angel))
+        # Slot protection is identity-level; a manually protected supplied photo still cannot leave.
+        self.assertNotEqual(assess({**supplied(cast, 5, .20, 3, .80, "photo:image_504"),
+                                    "manualIdentityProtected": True})["status"], "moved")
+
+        version = "e" * 64
+        for row in (home, out_of_cast, into_cast):
+            row["decision"]["referenceVersion"] = version
+        cores = {
+            cast: {"corePhotoIds": [home["photoId"]], "trustedSourceHashes": {home["photoId"]: "c" * 64},
+                   "trustedMeasurementHashes": {home["photoId"]: "d" * 64}},
+            model: {"corePhotoIds": [out_of_cast["photoId"]],
+                    "trustedSourceHashes": {out_of_cast["photoId"]: "c" * 64},
+                    "trustedMeasurementHashes": {out_of_cast["photoId"]: "d" * 64}},
+            angel: {"corePhotoIds": [into_cast["photoId"]], "trustedSourceHashes": {into_cast["photoId"]: "c" * 64},
+                    "trustedMeasurementHashes": {into_cast["photoId"]: "d" * 64}},
+        }
+        rows = [{
+            "trustedSource": True, "photoId": photo_id, "owner": owner, "bucket": "gallery",
+            "standardName": f"home_image_{photo_id[-3:]}.jpg", "sourceHash": "c" * 64,
+            "source": f"Various/{owner.split('/')[1]}/gallery/home_image_{photo_id[-3:]}.jpg",
+        } for photo_id, owner in ((home["photoId"], cast), (out_of_cast["photoId"], cast),
+                                  (into_cast["photoId"], model))]
+        moves = named_intake.trusted_source_moves(
+            rows, [home, out_of_cast, into_cast], cores, version, set(), lambda _: "abc",
+            policy=self.policy, run_id="test-run",
+        )
+        by_id = {move["photoId"]: move for move in moves}
+        self.assertTrue(by_id[home["photoId"]]["destination"].startswith(cast + "/gallery/"))
+        self.assertIn("trustedSourceVote", by_id[home["photoId"]])
+        self.assertNotIn("castAdmission", by_id[home["photoId"]])
+        self.assertEqual(by_id[home["photoId"]]["entryProvenance"]["origin"], "trustedFolder")
+        self.assertEqual(by_id[out_of_cast["photoId"]]["entryProvenance"]["origin"], "trustedRival")
+        self.assertEqual(by_id[into_cast["photoId"]]["entryProvenance"],
+                         {"origin": "trustedRival", "suppliedFolder": model, "sourcePath": rows[2]["source"],
+                          "runId": "test-run", "rule": "green-rival-lead"})
+
+        catalog = {"schemaVersion": 1, "people": {}, "photos": {}, "photoGroups": {}, "actions": []}
+        for folder in (cast, model, angel):
+            person_id = metadata.new_person_id()
+            catalog["people"][person_id] = {
+                "id": person_id, "folder": folder, "displayName": folder.split("/")[1],
+                "folderHistory": [], "identityAnchors": [], "protected": folder != model,
+            }
+        published = [{**move, "sha256": "d" * 64} for move in moves]
+        updated = maintenance._updated_catalog(catalog, published, self.policy)
+        for move in moves:
+            record = updated["photos"][move["photoId"]]
+            self.assertTrue(record["protected"])
+            self.assertTrue(record["membership"]["coreUse"])
+            self.assertEqual(record["membership"]["assignmentEvidence"]["entry"], move["entryProvenance"])
+        # Without band provenance a cast voter is still the legacy path and is refused.
+        legacy = {**published[0]}
+        legacy.pop("entryProvenance")
+        with self.assertRaisesRegex(ValueError, "invalid trusted"):
+            maintenance._updated_catalog(catalog, [legacy], self.policy)
+
     def test_band_only_trusted_placement_uses_own_band_and_skips_routing(self):
         from unittest import mock
         from tools.art.likeness_library import named_intake, normal_admission

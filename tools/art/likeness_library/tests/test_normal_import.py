@@ -2218,6 +2218,12 @@ normal_transaction.publish(
         self.assertIn("--check", help_text)
         self.assertIn("--cast-slot", help_text)
 
+    def test_routine_processing_commands_default_to_lean(self):
+        from tools.art.likeness_library import normal_rebase
+
+        self.assertEqual(normal_import._parser().parse_args([]).profile, "lean")
+        self.assertEqual(normal_rebase._parser().parse_args([]).profile, "lean")
+
     def test_selected_named_preview_requires_scope_and_cannot_apply(self):
         from tools.art import likeness
         from tools.art.likeness_library import normal_named_import, sandbox

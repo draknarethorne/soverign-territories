@@ -1,73 +1,51 @@
 # Likeness: cast markers, photo names and the from-scratch rebuild
 
-**Status:** design for discussion, Dec 8 2026. Decisions 1-4 below are the
-user's; the slices are proposed and **not implemented**. The
-[current state](likeness-processing.md) describes what runs today, the
-[future state](likeness-processing-future-state.md) the overall direction,
-and the [processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
-the selected rules. Production is separately gated.
+**Status:** stale design draft, last reviewed Dec 8 2026. Do not use its
+older rebuild path, root options or unverified implementation snapshot as
+current instructions. Reconcile cast details against the
+[future state](likeness-processing-future-state.md#library-lifecycle-scenarios-dec-10-direction),
+[current state](likeness-processing.md) and
+[processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
+before L3 implementation. The active plan tracks that reconciliation.
 
-## Goal: rebuild the library from scratch
+## New-library lifecycle
 
-Production (`B:\Sovereign Territories`) is kept **only as a reference**.
-Earlier bugs and complexity corrupted it, and it will be discarded once a
-complete from-scratch rebase works in a Universe. The rebuilt library
-starts from the user's organized source folders. Most Wanted, Sisters and
-Angels come first; more Prospects and Potentials will be added later.
+The current fresh Universe build, without a clone and using trusted named
+folders, is intended to become the first official Production library from
+the new process once accepted. The legacy/current Production library
+(`B:\Sovereign Territories`) is not its source or a compatibility
+requirement; the user intends it to be abandoned/discarded. No physical
+change to that library is authorized here.
 
-The Universe run is the rehearsal. The real build either promotes a
-finished Universe or, preferably, reruns the same from-scratch rebase at the
-new location so that every path and record is current, provided the run
-takes hours rather than days.
+The official library's exact root and whether the accepted Universe remains
+there or is transferred elsewhere remain open under L5. Future
+existing-library rebases use a verified clone and a separate candidate;
+processing leaves the source unchanged. After acceptance, the candidate may
+replace the source, remain independent, or be discarded as a test. This is
+future design, not an implemented workflow. The
+[future-state design](likeness-processing-future-state.md#library-lifecycle-scenarios-dec-10-direction)
+owns these scenarios.
 
-Consequences for this design:
+The older proposal for `B:\Sovereign Territories\Females` is not a current
+root selection. Categories and where male Angels would go are also unresolved.
 
-- No migration of Production names, folders or `944x1104` layouts is
-  planned. Each change only has to work for a fresh build and for daily
-  intake into that build.
-- Production stays readable for comparison until it is replaced.
+## Current command boundary (not a target limitation)
 
-### Target location (to confirm)
-
-The user expects the rebuild under `B:\Sovereign Territories\Females`. The
-[library layout plan](../plans/2026-11-02-library-layout.md#nov-21-multiple-studios-and-transition-proposal)
-discusses Females, Males and Creatures subject roots, each with three tiers.
-It shows `<library>\Females\<tier>\...` only as an **example**: the tier
-names, the folder shape and where Angels and Sisters sit are not approved.
-The plan also notes that Angel Primes include male characters.
-
-Before the real build, confirm:
-
-1. the root, for example `B:\Sovereign Territories\Females`;
-2. the categories under it, which today are top-level children of the
-   library root: `Angels`, `Sisters`, `Models`, `Prospects`, `Potentials`,
-   `Various`;
-3. where male Angels would go.
-
-### Can the flow run outside a Universe?
-
-Not yet, as it is used today. Evidence:
+Current command guards still carry Sandbox-era concepts:
 
 - The from-scratch options (`--fresh-source-release`,
   `--disposable-no-backup`, `--reconsider-holds` and Sandbox apply drafts)
-  are allowed only when `--root` ends in
-  `Sovereign Territories Sandbox\Working`
-  ([is_sandbox_working_path](../../tools/art/likeness_library/sandbox.py)).
-  The checks are in `normal_rebase.py` around lines 2721-2748 and
-  5200-5218. A Universe passes because its Working folder has that name.
-- The rest of the toolchain finds the library through `productionRoot`
-  (`B:/Sovereign Territories`) in `workflows/workspaces.json`. That includes
-  the ComfyUI photo and headshot libraries and `reconcile_photos`.
-- The library code takes the root as a parameter and expects the
-  categories directly beneath it, so a root such as
-  `B:\Sovereign Territories\Females` fits structurally.
+  are guarded by `is_sandbox_working_path`
+  ([sandbox.py](../../tools/art/likeness_library/sandbox.py)), which accepts
+  both the legacy Sandbox Working root and flat Universe roots. The routine
+  `normal_rebase` parser still describes `--root` as a Production-derived
+  Working root.
+- The snapshot builder currently accepts only `production` and legacy
+  `working` source types, not an arbitrary named Universe root. A
+  clone-to-candidate workflow is not implemented.
 
-Two ways to get there. Choose once a full-size rehearsal has been timed.
-
-| Option | What changes | Risk |
-| --- | --- | --- |
-| A. Rebuild in place (preferred) | Replace the folder-name check with an explicit "fresh build into a new, empty root" mode; point `productionRoot` at the new root after the build passes its checks | Needs its own guard so it can never run against a populated library |
-| B. Promote a Universe | Copy or move a finished Universe `Working` into the new root, then repoint `productionRoot` | Receipts and reports record absolute roots; a relocation check is needed, and the evidence copy is about 8.5 GB per run |
+These are implementation facts to reconcile with the future-state target,
+not reasons to restrict the new library to Sandbox/Working paths.
 
 Timing evidence so far, Harbor, LEAN, default settings:
 
@@ -75,12 +53,15 @@ Timing evidence so far, Harbor, LEAN, default settings:
 | --- | ---: | ---: | ---: |
 | `mw-20261208-01` | 243 | 490 s | 381 s |
 
-The Most Wanted plus Angels plus Sisters rehearsal gives the first
-full-size time.
+This is a historical timing baseline, not a required rehearsal or a
+production-promotion gate.
 
 ## Cast characters
 
-### How it works today
+### Historical implementation notes (verify before relying on them)
+
+The following inventory was captured Dec 8 and may not describe the current
+code:
 
 | | Production | Organized sources |
 | --- | --- | --- |
@@ -102,16 +83,24 @@ full-size time.
 - `workspaces.json` stores each character's chosen photo by file name.
   `reconcile_photos` already finds a renamed photo again by the id in its
   name (`photo_key`) and repoints the workflows.
-- The older cast admission caution (`castAdmission`, cast
-  `galleryAdmissionEnabled`, the close-pair exception) still runs on the
-  current path. Its purpose and the questions for the cast rules are in the
-  [legacy rules reference](likeness-legacy-rules.md).
+- The Dec 8 inventory listed the older cast admission caution
+  (`castAdmission`, cast `galleryAdmissionEnabled`, the close-pair
+  exception). Do not assume it still runs; see the current-state inventory
+  and the [legacy rules reference](likeness-legacy-rules.md).
 
-### Decisions (Dec 8)
+### Prior marker proposal (Dec 8; re-review before use)
 
-1. **The `x_<character>.txt` file is the trusted signal.** In a person-named
-   source folder, it re-establishes that person as the character on a
-   rebase. Daily intake uses the same rule.
+This proposal was written for a fresh rebuild and predates the confirmed
+distinction between forming new cast identities and rebasing a clone where
+Sisters/Angels already exist. Do not carry its marker behavior into the clone
+scenario without the separate rules recorded in the
+[future-state design](likeness-processing-future-state.md#library-lifecycle-scenarios-dec-10-direction).
+
+1. **Fresh-build marker handling needs validation.** The `x_<character>.txt`
+   file was proposed as the trusted signal to form a new cast identity from
+   an organized person-named source folder. How that marker is handled when
+   rebasing a clone that already contains Sisters/Angels identities is a
+   separate, open contract; do not assume the fresh-build behavior applies.
 2. **Duplicates stop the preview.** The preview stops before anything
    moves when:
    - two folders in one run carry the same `x_` character; or
@@ -130,6 +119,9 @@ full-size time.
 
 ### Decisions (Dec 9)
 
+These are selected target directions, not completed implementation; the
+fresh-build versus clone-rebase marker contract remains open.
+
 5. **Trusted cast works like trusted Models.** A trusted Sisters or Angels
    folder uses the same bands, the A15/B2 rival rule and trusted photo
    protection as a trusted Model; the character slot is the only
@@ -142,10 +134,12 @@ full-size time.
    that something special is needed. The
    [legacy rules reference](likeness-legacy-rules.md) is input, not a rule.
 
-### Proposed slices
+### Proposed fresh-build slices (not clone-rebase instructions)
 
-Each slice is small and tested, and is verified on a fresh Universe before
-the next one starts.
+These proposals need reconciliation with the current future state and
+contract before L3 implementation. They describe fresh-build work only;
+clone-based rebase behavior for existing cast identities is not specified
+here.
 
 1. **Read markers and stop on problems (preview only).**
    - Read `x_*.txt` in each trusted named source folder.
@@ -160,8 +154,11 @@ the next one starts.
 2. **Place marked folders as cast.**
    - A marked folder publishes as `<Angels|Sisters>\<Character>`.
    - It contains `z_<person>.txt` and the `x_` marker.
-   - Existing cast protections apply: higher admission bar, retained cast,
-     rejection records.
+   - **Selected direction, not implemented:** trusted cast uses the same
+     bands, A15/B2 rival handling and photo protection as trusted Models;
+     the character slot is the distinction. Preserve rejection and
+     transaction-integrity safeguards, not the retired cast-specific
+     admission bar. Marker behavior remains scenario-specific.
    - The assignment is recorded on the catalogue person: character,
      marker hash and run id.
    - Daily intake into an existing cast folder needs no marker.

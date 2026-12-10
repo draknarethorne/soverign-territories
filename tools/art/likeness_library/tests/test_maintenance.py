@@ -47,6 +47,20 @@ class MaintenanceTests(unittest.TestCase):
         self.assertEqual(metadata.content_sha256(self.root / row["source"]), row["sha256"])
         self.assertEqual(json.loads(journal.read_text())["status"], "undone")
 
+    def test_trusted_band_arrival_may_enter_a_cast_gallery_only_with_entry_provenance(self):
+        row = self.move()
+        row["destination"] = "Sisters/Slot/gallery/" + pathlib.PurePosixPath(row["source"]).name
+        row.update({"normalAdmission": True, "trustedNamedIntake": True})
+        with self.assertRaisesRegex(ValueError, "protected Gallery cannot change membership"):
+            maintenance._validate_permissions(self.root, [row], self.policy, {})
+        row["entryProvenance"] = {"origin": "trustedFolder", "suppliedFolder": "Sisters/Slot",
+                                  "sourcePath": row["source"]}
+        maintenance._validate_permissions(self.root, [row], self.policy, {})
+        with self.assertRaisesRegex(ValueError, "protected Gallery cannot change membership"):
+            maintenance._validate_permissions(
+                self.root, [{**row, "entryProvenance": {**row["entryProvenance"], "origin": "nonTrusted"}}],
+                self.policy, {})
+
     def test_trusted_named_protection_is_saved_with_its_rule_provenance(self):
         row = self.move()
         row.update({

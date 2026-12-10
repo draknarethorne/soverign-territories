@@ -371,6 +371,20 @@ class ReviewGalleryTests(unittest.TestCase):
         self.assertIn('detail.textContent="Appearance group (within identity): "+parts.join', review_gallery.SCRIPT)
         self.assertIn("textContent", review_gallery.SCRIPT)
 
+    def test_entry_provenance_is_explained_as_evidence(self):
+        def text(entry):
+            return review_gallery.group_views.entry_text({"assignmentEvidence": {"entry": entry}})
+
+        self.assertEqual(text({"origin": "trustedFolder", "suppliedFolder": "Sisters/Slot",
+                               "sourcePath": "Various/Slot/gallery/a.jpg"}),
+                         "Entry: own trusted folder Sisters/Slot · source Various/Slot/gallery/a.jpg")
+        self.assertTrue(text({"origin": "trustedRival", "suppliedFolder": "Models/Molly", "sourcePath": "x",
+                              "rule": "green-rival-lead", "runId": "r1"})
+                        .startswith("Entry: trusted rival from Models/Molly · A15 green-rival move"))
+        self.assertTrue(text({"origin": "nonTrusted", "sourcePath": "x"}).startswith("Entry: non-trusted source"))
+        self.assertIsNone(review_gallery.group_views.entry_text({"assignmentEvidence": {}}))
+        self.assertIn("r.photoEntryInfo", review_gallery.SCRIPT)
+
     def test_report_output_is_validated_before_catalog_or_collection(self):
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory) / "library"

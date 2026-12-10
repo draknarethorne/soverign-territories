@@ -476,7 +476,11 @@ def collect(cfg, st, work, space, groups, rend=None, catalog=None, policy=None):
                     "Protection ignored · ambiguous photo ID" if photo_id in ambiguous_ids else
                     protection_info
                 ),
+                "photoEntryInfo": group_views.entry_text(photo_record.get("membership")),
                 "photoProtectionLabel": (
+                    "Protected · A15 rival move · " + str(protection_band)
+                    if photo_is_protected and protection_rule == "trustedNamedIntake"
+                    and provenance.get("movedFromFolder") else
                     "Protected · trusted named intake · " + str(protection_band)
                     if photo_is_protected and protection_rule == "trustedNamedIntake" else
                     "Protected" if photo_is_protected else
@@ -789,9 +793,11 @@ def render_html(rows, stamp, counts, pairing_report_href="../comparisons/pairing
             protection_badge = ""
             if photo.get("photoProtectionInfo"):
                 protection_class = "protected" if photo.get("photoProtected") else "unprotected"
+                protection_title = " · ".join(
+                    part for part in (photo["photoProtectionInfo"], photo.get("photoEntryInfo")) if part)
                 protection_badge = (
                     f'<span class="photo-protection-badge {protection_class}" '
-                    f'title="{html.escape(photo["photoProtectionInfo"], quote=True)}">'
+                    f'title="{html.escape(protection_title, quote=True)}">'
                     f'{html.escape(photo.get("photoProtectionLabel", "Unprotected"))}</span>'
                 )
             if workflow_class:

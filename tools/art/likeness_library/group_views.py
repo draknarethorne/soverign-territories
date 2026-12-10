@@ -38,6 +38,29 @@ def describe(catalog, photo_id):
     return {"membership": membership, "group": group, "label": label}
 
 
+def entry_text(membership):
+    """One line explaining how a photo entered (Dec 10 provenance); evidence, not a rule."""
+    entry = ((membership or {}).get("assignmentEvidence") or {}).get("entry")
+    if not isinstance(entry, dict):
+        return None
+    origin, supplied = entry.get("origin"), entry.get("suppliedFolder")
+    if origin == "trustedFolder":
+        text = f"Entry: own trusted folder {supplied}"
+    elif origin == "trustedRival" and entry.get("rule") == "green-rival-lead":
+        text = f"Entry: trusted rival from {supplied} · A15 green-rival move"
+    elif origin == "trustedRival":
+        text = f"Entry: trusted rival from {supplied} · rival match, nonvoting"
+    elif origin == "nonTrusted":
+        text = "Entry: non-trusted source"
+    else:
+        return None
+    if entry.get("sourcePath"):
+        text += f" · source {entry['sourcePath']}"
+    if entry.get("runId"):
+        text += f" · run {entry['runId']}"
+    return text
+
+
 def parent_label(catalog, person_id):
     person = catalog.get("people", {}).get(person_id) or {}
     display_name = person.get("displayName") or "Parent name unavailable"

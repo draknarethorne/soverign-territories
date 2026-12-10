@@ -165,6 +165,13 @@ def _backup(root, cfg):
     )
 
 
+def _trusted_band_arrival(row):
+    """A trusted named-folder band publication (Dec 10: Sisters/Angels photos follow the Models rules)."""
+    return (row.get("trustedNamedIntake") is True and row.get("normalAdmission") is True
+            and not row.get("castAdmission")
+            and (row.get("entryProvenance") or {}).get("origin") in ("trustedFolder", "trustedRival"))
+
+
 def _validate_permissions(root, moves, policy, cfg, identity_actions=(), *, released_bindings=(),
                           workflow_selections_movable=False):
     """``workflow_selections_movable``: SIMPLE rebases (IU7) move selections and only propose replacements."""
@@ -215,9 +222,9 @@ def _validate_permissions(root, moves, policy, cfg, identity_actions=(), *, rele
         for receiving, parts in ((False, source), (True, destination)):
             rules = policy["categoryPolicies"].get(parts[0], {})
             folder = "/".join(parts[:-2])
-            cast_receiving = (
-                receiving and parts[0] in ("Sisters", "Angels")
-                and rules.get("galleryAdmissionEnabled") and row.get("castAdmission")
+            cast_receiving = receiving and parts[0] in ("Sisters", "Angels") and (
+                rules.get("galleryAdmissionEnabled") and row.get("castAdmission")
+                or _trusted_band_arrival(row)
             )
             if parts[-2] == "gallery" and not cast_receiving and not (override and not receiving) and (
                 rules.get("identityProtectedByDefault") or folder in protected_folders
@@ -233,9 +240,10 @@ def _validate_permissions(root, moves, policy, cfg, identity_actions=(), *, rele
             raise ValueError(f"automatic Gallery removal is disabled: {row['source']}")
         if destination[-2] == "gallery" and destination[0] != "Various" and not (
             policy["categoryPolicies"][destination[0]]["automaticPhotoRoutingEnabled"]
-            or destination[0] in ("Sisters", "Angels")
-            and policy["categoryPolicies"][destination[0]].get("galleryAdmissionEnabled")
-            and row.get("castAdmission")
+            or destination[0] in ("Sisters", "Angels") and (
+                policy["categoryPolicies"][destination[0]].get("galleryAdmissionEnabled")
+                and row.get("castAdmission") or _trusted_band_arrival(row)
+            )
         ):
             raise ValueError(f"automatic Gallery admission is disabled: {row['destination']}")
         if row.get("castAdmission"):
@@ -380,6 +388,7 @@ def _updated_catalog(catalog, moves, policy, identity_actions=()):
             if (
                 not row.get("trustedNamedIntake") or not row.get("normalAdmission")
                 or parts[0] not in ("Models", "Prospects", "Potentials")
+                and not (parts[0] in ("Sisters", "Angels") and _trusted_band_arrival(row))
                 or parts[-2] != "gallery"
                 or protection_provenance.get("rule") != "trustedNamedIntake"
                 or protection_provenance.get("homeFolder") != "/".join(parts[:-2])
@@ -426,7 +435,9 @@ def _updated_catalog(catalog, moves, policy, identity_actions=()):
                 or not row.get("referenceEligible") or tentative
                 or len(pathlib.PurePosixPath(row["source"]).parts) not in (3, 4)
                 or pathlib.PurePosixPath(row["source"]).parts[0] != "Various"
-                or person is None or parts[0] not in ("Models", "Prospects", "Potentials")
+                or person is None
+                or parts[0] not in ("Models", "Prospects", "Potentials")
+                and not (parts[0] in ("Sisters", "Angels") and _trusted_band_arrival(row))
                 or trusted_vote.get("measurementSha256") != row["sha256"]
                 or trusted_vote.get("referenceVersion") != row["referenceVersion"]
             ):
@@ -443,7 +454,20 @@ def _updated_catalog(catalog, moves, policy, identity_actions=()):
                 or row.get("trustedNamedIntake") is not True
             ):
                 raise ValueError(f'{row["photoId"]}: trusted rival flag is not in its supplied identity')
+            entry = row.get("entryProvenance")
+            if entry is not None:
+                if (not isinstance(entry, dict) or entry.get("origin") not in ("trustedFolder", "trustedRival")
+                        or not isinstance(entry.get("suppliedFolder"), str)
+                        or entry.get("sourcePath") != row["source"]
+                        or (entry["origin"] == "trustedRival") != (folder not in (entry["suppliedFolder"], "Various"))):
+                    raise ValueError(f'{row["photoId"]}: entry provenance does not match its publication')
+            elif (person and old.get("personId") == person["id"] and previous_checksum == row["sha256"]
+                    and isinstance(old.get("assignmentEvidence", {}).get("entry"), dict)):
+                entry = old["assignmentEvidence"]["entry"]
+            else:
+                entry = {"origin": "nonTrusted", "sourcePath": row["source"]}
             evidence = {
+                "entry": entry,
                 **({"castAdmission": admission} if admission else {}),
                 **({"trustedSourceVote": trusted_vote} if trusted_vote else {}),
                 **({"trustedCoreConflict": trusted_conflict} if trusted_conflict is not None else {}),

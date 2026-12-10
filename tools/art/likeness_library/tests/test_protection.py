@@ -34,6 +34,20 @@ class ProtectionTests(unittest.TestCase):
             "Protected · trusted named intake · Potentials/A · yellow (0.410) · run l1-test",
         )
 
+    def test_a15_moved_photo_protection_names_its_entry_reason(self):
+        record = {
+            "protected": True,
+            "protectionProvenance": {
+                "rule": "trustedNamedIntake", "runId": "l1-test", "homeFolder": "Models/B",
+                "band": "green", "ownScore": 0.62, "movedFromFolder": "Models/A",
+            },
+        }
+
+        self.assertEqual(
+            protection.describe(record),
+            "Protected · A15 green-rival move from Models/A · Models/B · green (0.620) · run l1-test",
+        )
+
     def test_person_unprotect_persists_override_and_protect_reenables(self):
         for action_type in ("person-unprotected", "person-protected"):
             person_actions.apply_action(

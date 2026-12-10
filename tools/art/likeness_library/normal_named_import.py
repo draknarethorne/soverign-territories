@@ -486,7 +486,8 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
         candidate = named_intake.recovery_candidate(
             row, raw[row["source"]], catalog, decision_catalog, settings, locked, workflow_ids, protected, explicit,
         )
-        candidate["manualIdentityProtected"] = row["owner"] in protected
+        candidate["manualIdentityProtected"] = (
+            row["owner"] in protected and not named_intake.slot_protected_by_default(row["owner"], policy))
         candidate["identityProtected"] = False
         candidate["measurementSha256"] = native_hashes[row["source"]]
         trusted_candidates.append(candidate)

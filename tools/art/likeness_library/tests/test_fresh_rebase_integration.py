@@ -998,7 +998,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         self.assertEqual(catalogue.read_bytes(), before)
         self.assertFalse((self.fixture.root / "Prospects" / "Trusted").exists())
 
-    def test_explicit_cast_choice_does_not_override_close_cast_rival(self):
+    def test_explicit_cast_choice_with_close_cast_rival_follows_band_rules(self):
         from tools.art.likeness_library import normal_named_import, sandbox
 
         _person_id, history = self._differently_named_cast_fixture()
@@ -1030,15 +1030,17 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             _, selected = normal_named_import.bind_preview(
                 self.fixture.root, ["Trusted"], "rival-choice", api=self.api, cast_choices=choice,
             )
-            self.assertTrue(selected["trustedSourceAssessmentPublicationBlocked"])
-            with self.assertRaisesRegex(ValueError, "trusted source assessment"):
-                normal_named_import.apply(
-                    self.fixture.root, ["Trusted"], "rival-choice", api=self.api, cast_choices=choice,
-                )
             rebase = self.plan(trusted_named_intake=True, cast_choices=choice)
-            self.assertTrue(rebase["trustedSourceAssessmentPublicationBlocked"])
-            with self.assertRaisesRegex(ValueError, "trusted|cast"):
-                self.plan(trusted_named_intake=True, cast_choices=choice, for_apply=True, reuse_plan=rebase)
+        # Dec 10: a close (non-A15) rival is evidence, not a cast block; the slot binding holds.
+        for plan, moves in ((selected, selected["proposedMoves"]), (rebase, rebase["moves"])):
+            self.assertFalse(plan["trustedSourceAssessmentPublicationBlocked"])
+            supplied = [row for row in moves if row.get("trustedNamedIntake")]
+            self.assertTrue(supplied)
+            for row in supplied:
+                self.assertNotIn("castAdmission", row)
+                self.assertTrue(row["destination"].startswith("Sisters/Slot/"), row["destination"])
+                self.assertEqual(row["entryProvenance"]["origin"], "trustedFolder")
+        self.assertEqual(selected["bindings"]["Trusted"], "Sisters/Slot")
         self.assertEqual((history.read_bytes(), catalogue.read_bytes()), before)
 
     def test_explicit_cast_choice_survives_measurement_checkpoint_and_check(self):

@@ -2034,9 +2034,11 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                         supplied = [row for row in moves if row.get("trustedNamedIntake")]
                         self.assertEqual(len(supplied), 4)
                         for row in supplied:
-                            self.assertEqual(row["castAdmission"]["mode"], "supported-gallery")
-                            self.assertNotIn(row["photoId"], row["supportPhotoIds"])
-                            self.assertGreaterEqual(len(set(row["supportPhotoIds"])), 2)
+                            # Dec 10: cast slots follow the Models band rules, not the retired castAdmission engine.
+                            self.assertNotIn("castAdmission", row)
+                            self.assertTrue(row["destination"].startswith("Sisters/Slot/gallery/"))
+                            self.assertEqual(row["entryProvenance"]["origin"], "trustedFolder")
+                            self.assertEqual(row["entryProvenance"]["suppliedFolder"], "Sisters/Slot")
                         cache_before_apply = cache.read_bytes()
                         self.assertEqual(action(planned + apply), 0, errors.getvalue())
                         if entry == "rebase" and profile == "lean":

@@ -10,8 +10,12 @@ def describe(record):
     provenance = record.get("protectionProvenance")
     if provenance and record.get("protected"):
         if provenance.get("rule") == "trustedNamedIntake":
+            entry = (
+                f"A15 green-rival move from {provenance['movedFromFolder']}"
+                if provenance.get("movedFromFolder") else "trusted named intake"
+            )
             return (
-                f"Protected · trusted named intake · {provenance['homeFolder']} · "
+                f"Protected · {entry} · {provenance['homeFolder']} · "
                 f"{provenance['band']} ({provenance['ownScore']:.3f}) · run {provenance['runId']}"
             )
         return (

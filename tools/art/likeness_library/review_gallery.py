@@ -306,6 +306,10 @@ function card(r, readOnly=false) {
     const note=document.createElement("p");note.className="detail protection-info";
     note.textContent=r.photoProtectionInfo;article.append(note);
   }
+  if(r.photoEntryInfo){
+    const note=document.createElement("p");note.className="detail entry-info";
+    note.textContent=r.photoEntryInfo;article.append(note);
+  }
   const name=document.createElement("div"); name.className="name";
   name.textContent=readOnly?r.name:r.folder.split("/").slice(1).join("/");
   article.append(name);
@@ -1751,6 +1755,7 @@ def collect_items(
                 "identityNames": identity_names.presentation(person, folder, catalog=catalog),
                 "identityProtectionInfo": protection.describe(person),
                 "photoProtectionInfo": protection.describe(catalog["photos"].get(photo_id)),
+                "photoEntryInfo": group_views.entry_text((catalog["photos"].get(photo_id) or {}).get("membership")),
                 "personRenameReason": rename_reason,
                 "workflowSelected": photo_id in selected_ids,
                 "identityAnchor": bool(
@@ -1855,6 +1860,7 @@ def collect_items(
                 "identityNames": identity_names.presentation(person, folder, catalog=catalog),
                 "identityProtectionInfo": protection.describe(person),
                 "photoProtectionInfo": protection.describe(catalog["photos"].get(photo_id)),
+                "photoEntryInfo": group_views.entry_text((catalog["photos"].get(photo_id) or {}).get("membership")),
                 "personRenameReason": rename_reason,
                 "workflowSelected": photo_id in selected_ids,
                 "identityAnchor": bool(

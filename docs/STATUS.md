@@ -88,9 +88,21 @@ intake, rebuild root), each closed by a fresh Universe run and a step-back.
 Trusted-folder protection works within a run; saving it in the catalogue
 (C6b) is implemented and fixture-tested. L1 remains open for C7, the
 remaining trusted-placement and empty-folder cases, and installed/Universe
-acceptance. The target is a clean-start rebuild:
-Production and retired runs are not compatibility constraints, and no
-Production changes are authorized. C7 now targets an upfront reference build,
+acceptance. The target is a clean-start rebuild: Production and retired runs are not
+compatibility constraints, and no Production changes are authorized. Dec 10
+clarified that the current fresh Universe build (no clone, trusted named
+folders) is intended to become the first official Production library from
+the new process after acceptance; the legacy/current Production library is
+not its source and is intended to be abandoned/discarded, without authorizing
+physical changes now. Future library rebases must use an isolated candidate
+and leave the source unchanged during processing; after acceptance, replace,
+retain independently or discard as a test. This clone-based workflow is not
+implemented, and the new library's exact root/official transition remains
+open. Fresh-build `x_` handling for creating cast identities must be
+specified separately from cloned-rebase handling of existing Sisters/Angels;
+older cast/rebuild drafts are not current instructions. The current path
+still uses cast-specific `castAdmission` in fresh-source release and intake;
+the new L3 cast logic is not implemented. C7 now targets an upfront reference build,
 one placement pass, a single affected-identity score refresh and a nonmoving
 final audit; candidate-level issues warn when safe outcomes can publish.
 Rejection, cast, core, photo-protection and transaction-integrity safeguards

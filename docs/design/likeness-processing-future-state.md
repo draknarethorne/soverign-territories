@@ -1,7 +1,7 @@
 # Likeness processing: future state
 
-**Status:** draft for discussion, updated Dec 6 2026 with the selected
-trusted-protection trigger. This is the target that guides
+**Status:** draft for discussion, updated Dec 10 2026 with library lifecycle
+scenarios and the selected trusted-protection trigger. This is the target that guides
 the work; it is **not implemented**. The
 [current state](likeness-processing.md) describes what runs today and is
 updated as each increment lands. The
@@ -16,10 +16,29 @@ folders or allowing lookalikes to contaminate their references. Preserve
 source photos, names, human decisions and the ability to explain every
 placement. A similarity score is evidence, not proof of identity.
 
-There are two processing types: **daily intake** and **rebase**. They select
-different starting populations and then use the same decision rules. Image
-preparation, durable storage, transactions and viewers are supporting
+There are two processing types: **daily intake** and **rebase**. Rebase has
+two distinct starting scenarios: a fresh build with no library clone, and a
+rebase from an isolated copy of an existing library. Selected trusted-photo
+rules apply where their preconditions hold, but identity formation,
+`x_`-marker handling and preservation of existing cast identities are
+scenario-specific; do not assume workflow parity from shared scoring rules.
+Image preparation, durable storage, transactions and viewers are supporting
 infrastructure, not additional matching engines.
+
+## Library lifecycle scenarios (Dec 10 direction)
+
+| Scenario | Starting state | Result and lifecycle |
+| --- | --- | --- |
+| Fresh library build | No clone; build a new Universe from selected trusted named folders | The current fresh Universe build is intended to become the first official Production library from the new process after acceptance. The legacy/current Production library is not its source or a compatibility requirement. Fresh-build `x_` handling is a proposed L3 task to establish new cast identities; detailed rules and implementation are not done. |
+| Existing-library rebase | Copy a verified existing library, including its current Sisters/Angels identities and state, to a separate candidate root; add only selected new inputs | Processing leaves the source library unchanged. After acceptance, the candidate may replace the source, remain an independent library, or be discarded as a test. How incoming `x_` markers apply to already-existing cast identities is a separate open L3 behavior; do not replay fresh-build formation assumptions automatically. Acceptance, promotion, retention and discard are distinct lifecycle actions, not part of rebase processing. |
+| Daily `Various` intake | Existing target library plus selected arrivals | Update the target incrementally; this is not a whole-library rebase or a clone. |
+
+The user intends to abandon/discard the legacy/current Production library once
+the new-process library is accepted. This direction does not authorize a
+physical change to that library. The exact root and how the first accepted
+Universe becomes the official library remain open under L5. A general
+clone-to-candidate rebase and its explicit outcome actions are future
+capabilities, not current implementation.
 
 ```text
 intake inputs --+
@@ -27,6 +46,54 @@ intake inputs --+
 rebase inputs --+                                  --> nonmoving audit
                    --> transaction and visible results
 ```
+
+## One admission rule set (selected Dec 10)
+
+One color-banded rule set governs admission, voting and protection for
+**every** identity, regardless of scenario (fresh build, clone rebase or
+daily intake). Sisters/Angels are Models with an assigned character slot.
+The goal is to replace the older gates and complex checks, not port them.
+
+- **Own trusted folder:** current trusted band assessment applies.
+- **From outside its own folder** (another trusted folder now; non-trusted
+  intake later): only the A15 rival rule admits it today (green rival with
+  a lead of at least 0.15). B2 flags without moving.
+- **Admitted by A15:** becomes a core voter and is photo-protected, the
+  same as a photo from the identity's own trusted folder.
+- **Provenance:** every admitted photo durably records how it entered:
+  own trusted folder, trusted rival (A15 from another trusted folder) or
+  non-trusted source. Provenance is evidence only; the band rule, not
+  provenance, governs admission and protection.
+- **Open:** an assigned character may later need a different A15 scope
+  than a Model. Decide from run evidence; do not add it in advance.
+
+**Current code versus direction (traced Dec 10):**
+
+| Agreed direction | Current behavior |
+| --- | --- |
+| A15-admitted photo votes and is protected | Done since Dec 9 (L1): it votes in the destination core and is protected with `protectionProvenance.movedFromFolder`; verified in the `mw-20261209-01` (3) and `combined-20261210-01` (1) catalogs. Dec 10: the GUI protection text now names the A15 move and its source folder. |
+| Same rules for Sisters/Angels (selected Dec 10) | Sisters/Angels test photos were processed as Models in the Universe runs to prove the band rules; the user selected treating them as Models and retiring the old `castAdmission` rules for them. **Implemented Dec 10 (fixture-tested, not yet run in a Universe):** trusted cast photos take the same band placement, A15/B2 rival rules, core voting and photo protection as Models; A15 works into and out of a slot; publication and catalog validation accept a cast band arrival only with trusted entry provenance, so a legacy cast arrival without `castAdmission` is still refused. A close non-A15 cast rival is now evidence, not a publication block. Slot protection stays identity-level (no automatic merge, split, rename or folder retirement), and slot-default protection is no longer mistaken for manual identity protection. |
+| Provenance for every admission (selected Dec 10) | **Implemented Dec 10:** every published membership records `assignmentEvidence.entry` with `origin` (`trustedFolder`, `trustedRival` or `nonTrusted`), the supplied folder for trusted origins, the source path and, for trusted moves, the run ID and `rule: green-rival-lead` for A15. Unchanged republications carry the old entry forward. The Review and People pages show it as an "Entry:" line. Existing detail stays in `trustedSourceVote`, `protectionProvenance` and `trustedRivalMove`. Provenance is not a rule input; it keeps future rule changes possible if fragmentation or pollution reappears, with clone-run-approve Universes as the safe test place. |
+| Still staged | The `castAdmission` engine-switch name, non-trusted `cast_route` and the pre-binding cast conflict check (tied to untrusted intake), cast seed/core release, and manually protected Models identities still refusing A15 arrivals. |
+
+### Legacy purpose review
+
+Every older piece is reviewed by asking why it exists, whether that reason
+survives this rule set and, if it does, what the new solution is. Agreed
+Dec 10 as direction; the trusted-path rows marked done are implemented and
+fixture-tested, the rest are not. Inventory callers, receipt readers
+and tests before removing anything.
+
+| Existing piece | Original reason | Reason survives? | New-approach answer |
+| --- | --- | --- | --- |
+| `castAdmission` key as engine switch | Enabled the newer admission engine | No | Normal admission always on; drop the cast name; no behavior change |
+| `cast_route` (Prospects to Sisters/Angels gates) | Kept polluted-library lookalikes out of slots | No | Shared rival/band rule; independence already enforced |
+| Approved close pair | Two cast members are legitimately alike | Yes | Lookalike fact plus B2 GUI flag, not an admission gate (trusted path: done Dec 10) |
+| Pre-binding cast conflict check | Prevent duplicate identities (fragmentation) | Yes | One rival check of any new identity against all identities |
+| Cast seed/core release | Shrink polluted Production cast cores | No | Retire with the reduced frozen core |
+| Sisters/Angels category gates | Extra caution for slots | Partly | Model rules for photos (trusted path: done Dec 10); keep identity-level slot protection |
+| Cast receiving lock | Freeze cast during runs | Likely no | Covered by trust and protection; confirm in L3 |
+| Workflow-selected photo protection | Art workflows bind photos | Yes | Keep as shared photo protection |
 
 ## Direction: simplify the existing path
 
@@ -81,17 +148,25 @@ folder. The result should match a single rebase of
 backups are organized consistently. This follows the trusted-folder rebase
 work and the daily-intake trace (C13).
 
-**Goal and cast characters (Dec 8).** The goal is a from-scratch rebuild of
-the library; today's Production is kept only as a reference until then. Cast
-characters are re-established from `x_<character>.txt` markers in trusted
-named folders, and photo names carry the person rather than the character.
-See [cast markers and rebuild](likeness-cast-and-rebuild.md).
+**Goal and cast characters (Dec 8; lifecycle clarified Dec 10).** The
+fresh-build goal is defined in the lifecycle scenarios above. The L3 target
+is to use `x_<character>.txt` markers to establish new cast identities in
+trusted named folders; this is not implemented, and its detailed rules
+remain open. Photo names are intended to carry the person rather than the
+character. See [cast markers and rebuild](likeness-cast-and-rebuild.md) as a
+stale draft pending reconciliation, not current implementation guidance.
 
 **Deferred: untrusted photos.** These still need a defined flow, using the
 same single shared scoring:
 
 - loose arrivals from `Various/gallery`;
 - photos the user unprotects and wants the system to reassign.
+
+**Open: scenario-specific cast markers.** Define the `x_` contract for a
+fresh build that creates cast identities separately from a clone-based
+rebase where Sisters/Angels identities already exist. Specify how marker
+validation and conflicts work in each scenario before implementing L3; the
+shared trusted-photo scoring rules do not settle this lifecycle behavior.
 
 This untrusted-photo work will likely become its own plan, handed off to a
 separate chat, once the trusted-folder flow works for rebase and daily intake.

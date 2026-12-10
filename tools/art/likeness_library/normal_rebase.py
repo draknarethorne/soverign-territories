@@ -3096,7 +3096,9 @@ def _plan_once(
                     row, raw_photos[row["source"]], catalog, decision_catalog, settings, initial_locked,
                     workflow_ids, protected_folders, explicit_reviews,
                 )
-                candidate["manualIdentityProtected"] = row["owner"] in protected_folders
+                candidate["manualIdentityProtected"] = (
+                    row["owner"] in protected_folders
+                    and not named_intake.slot_protected_by_default(row["owner"], policy))
                 candidate["identityProtected"] = False
                 candidate["measurementSha256"] = metadata.content_sha256(
                     native_paths.get(row["source"], root / pathlib.PurePosixPath(row["source"]))
