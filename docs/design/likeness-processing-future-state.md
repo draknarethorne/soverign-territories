@@ -90,7 +90,10 @@ and tests before removing anything.
 | `cast_route` (Prospects to Sisters/Angels gates) | Kept polluted-library lookalikes out of slots | No | Shared rival/band rule; independence already enforced |
 | Approved close pair | Two cast members are legitimately alike | Yes | Lookalike fact plus B2 GUI flag, not an admission gate (trusted path: done Dec 10) |
 | Pre-binding cast conflict check | Prevent duplicate identities (fragmentation) | Yes | One rival check of any new identity against all identities |
-| Cast seed/core release | Shrink polluted Production cast cores | No | Retire with the reduced frozen core |
+| Cast seed/core release | Shrink polluted Production cast cores | No | Remove (selected Dec 10); retire the old releasing with the reduced frozen core |
+| Manually protected identity refuses A15 arrivals | Freeze a hand-curated identity | Partly | Likely legacy (Dec 10); decide under the band rules |
+| Per-category merge, split, Review and routing thresholds | Patches for pollution and fragmentation | No, per Dec 10 direction | Retire or express as band rules; inventory before removal |
+| Non-trusted routing and clustering into new identities | Daily intake | Yes | Not the future design; redesign incrementally with the band rules; discuss new-identity formation first |
 | Sisters/Angels category gates | Extra caution for slots | Partly | Model rules for photos (trusted path: done Dec 10); keep identity-level slot protection |
 | Cast receiving lock | Freeze cast during runs | Likely no | Covered by trust and protection; confirm in L3 |
 | Workflow-selected photo protection | Art workflows bind photos | Yes | Keep as shared photo protection |

@@ -217,6 +217,23 @@ step-back and then assigned, dropped or kept here.
   conflict (untrusted intake), cast seed/core release, and manually
   protected Models identities refusing A15 arrivals. See the
   [code-gap table](../design/likeness-processing-future-state.md#one-admission-rule-set-selected-dec-10).
+- **Dec 10 user answers on the unsettled points** (verbatim at the end):
+  - *Gate first:* rerun a fresh Universe and confirm it behaves as before
+    commit `78c7d8cab7`; on any regression, stop and reassess before
+    further change.
+  - *Non-trusted intake (L4):* existing non-trusted routing is not the
+    future design; design it incrementally, as for trusted folders.
+  - *New identities from non-trusted clusters (L4):* discuss before
+    building; past clustering without auto-protection caused the
+    Production fragmentation.
+  - *Cast seed/core release:* selected for removal (retire the old
+    releasing).
+  - *Manually protected Models refusing A15 arrivals:* likely legacy; fix
+    under the band rules.
+  - *Older merge, split, Review and per-category paths:* retire or move
+    onto the band rules; they were patches for what bands now solve.
+  - *GUI wording:* fix obvious issues as testing finds them; a final GUI
+    pass comes when the rules settle (L5).
 
 ## Step-back log
 
@@ -760,5 +777,15 @@ Source: Harbor conversation, answers on the three traced code gaps.
 <!-- markdownlint-disable MD013 -->
 ``````text
 1.  We should have protected them based on A15, that was a miss.  We also need to ensure the sub-meta-data is there so we understand protection reason.  2.  That's because we haven't refactored Sisters/Angels yet and all my existing sisters and angels are just processed as Models to prove the admission rules work - that's why I keep asserting we can treat them as we treat models because it's working!  Hence the reason we can kill the old castadmission rules for them.  3. We did discuss that as the "provinence" or however we were supposed to keep track of that.  Basically, we need to store enough information about an image and how it enters a gallery and why it is the way it is - so that the GUI can display that.  But from a protection flag, it's the same as others in terms of the rules and it's allowed into the core the same as other images.  In the future, if we do re-adjust the rules for photos that came from trusted rivals or non-trusted locations - we'd have enough data about the image to support those rules.  That would only happen if for some reason, I start to see massive fragmentation and pollution happen --- but this time, with the new approach to using the universe to clone, run, approve, etc... that allows me to run either a rebase or intake in a "safe place" and avoid the results of the past.
+``````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 10 confidence gaps and legacy retirement direction: original user words
+
+Source: Harbor conversation, answers to the six unsettled points after commit `78c7d8cab7`.
+
+<!-- markdownlint-disable MD013 -->
+``````text
+I'll respond to your points - just so we can capture my responses.  If any change your immediate next step, that's fine - but I agree that we need to continue to make sure the fresh universe still works the same way it was prior to last round of updates.  If we find issues, we need to stop and re-asses what we broke.  Otherwise, keep moving forward and as we uncover things - the discussion helps make sure we make right decisions as we rebuild this system entirely.  So here's my repsonses to your "not yet settled" 1.  This was supposed to be fleshed out in detail at a later phase, but if we need to discuss and design that more we can do that - but just like how we build the trusted folders, it's likely to change as we work on it incrementally.  I just want you to make sure we understand some of what exists is not the way it should be in the future.  2.  That's something that will happen when we get to running non-trusted images, but that is something I do want to discuss how it should work - althought that clustering and the poor rules in the past without auto-protection is what caused the previous corruption and fragmentation of the production system.  3.  We should remove this and retire the old releasing.  4.  Probably legacy thing to fix as well with new rules.  5.  Those old paths and merging, reviews, etc... those are likely things that we also need to retire or put onto the new banded rules as it was all patch-work to try to fix issues that we're now solving with the banded rules.  6.  We need to fix things we see that make sense when we see them in testing but also need a later final pass on the GUI as there are all sorts of GUI changes likely to be made when we finalize things.
 ``````
 <!-- markdownlint-enable MD013 -->
