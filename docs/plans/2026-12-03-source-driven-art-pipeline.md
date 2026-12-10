@@ -464,6 +464,37 @@ cards from here; the batch is a starting catalog, not a curated set.
   aligned. The validator, `check.cmd`, workflow tests (130) and generator
   tests (200) pass. Nothing was rendered.
 
+### Refresh speed (December 9)
+
+Measured on full `bin\refresh.cmd` runs on this machine. Before: 24.5
+minutes, of which 15.4 were post-checks, including scopes deploy had not
+touched. Each workflow command also rescanned every source 4 times and rebuilt
+the hero list about 1,860 times. Two fixes (commit `351ac917ed`): refresh
+skips the post-check of any workspace/engine scope whose deploy reported
+`deploy changes: 0` (an unknown report still checks), and each
+`comfy_workflows.py` command caches its source scan and hero list. A
+no-change refresh now takes 8.6 minutes: prompts 3.0, make 0.9, deploy 4.4,
+checks 0. One check went from about 46 to 13 seconds.
+
+Open options, measured cost first; none is scheduled:
+
+- **Prompts (3 minutes).** Every card is re-rendered to find the few that
+  changed. Skipping unchanged sources needs per-prompt dependency records
+  (the source, assemblies, templates and settings actually read), so that
+  moves and re-references stay correct. Defaults built into code are the
+  stale-hit risk. Medium effort; build only if 3 minutes is a real burden.
+- **Deploy in large workspaces (about 1 minute for Angel Primes, Qwen).**
+  It reads and compares all 5,700+ installed files. Comparing only files
+  whose repo graph changed in this run, or file size and modification time
+  first, would cut most of that. Medium effort.
+- **One deploy per workspace.** Refresh runs deploy three times per scope,
+  one per engine, and each run repeats the install scan. Running one
+  deploy for all engines would save the repeated scans. Small-to-medium
+  effort; per-engine labels and timings must be kept.
+- **Already available:** `bin\refresh.cmd HERO|GROUP`, `--stage` and
+  `--engine` narrow every phase. `bin\refresh.cmd Drakness --stage alpha`
+  takes about 1.4 minutes (preview measured).
+
 - [x] **P1 either** WFP0 Organize animation source assemblies before the
   unified pipeline implementation. Inventory every source, its intended
   phase/family, current outputs, explicit references, scaffold/test consumers

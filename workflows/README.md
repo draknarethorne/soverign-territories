@@ -430,7 +430,7 @@ python tools/workflows/comfy_workflows.py deploy --all -w "Sovereign Territories
 
 ## The loop
 
-1. `bin\refresh.cmd [HERO|GROUP] [--stage S] [--engine E]` regenerates changed prompts, creates or refreshes repo workflows and deploys them to selected active homes. With no target it refreshes every source and active home.
+1. `bin\refresh.cmd [HERO|GROUP] [--stage S] [--engine E]` regenerates changed prompts, creates or refreshes repo workflows and deploys them to selected active homes. With no target it refreshes every source and active home (about 9 minutes when little changed). It re-checks only the workspace/engine scopes its deploy changed. When you know what you edited, a target, `--stage` or `--engine` narrows every phase and is much faster, for example `bin\refresh.cmd Drakness --stage alpha` (about 1.5 minutes).
 2. Run and refine there. Change the input image, seed or prompts as needed. Save a render-specific tuning under `zz_Shots/` or a hand-written one under `zz_Curated/`; both are guarded.
 3. `bin\pull.cmd -w "Workspace"` mirrors all its custom `zz_` paths without renaming them. Fix the art JSON, regenerate and redeploy: generated workflows follow
    the new prompts, and the hand-made ones stay as they are.
