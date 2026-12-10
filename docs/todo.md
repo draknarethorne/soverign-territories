@@ -6,17 +6,12 @@
 
 ## Open work, by priority
 
-### Your queue: needs your hands or a decision (1)
-
-**P1 (blocks other work, or cheap and valuable)**
-
-- [ ] BS1c Review the proposed unified recipe model (sex sections, cascading defaults, pose catalog, item lists, kits as hero values) in the [design](../design/art-base-sets.md#proposed-unified-recipe-model-review-draft-december-10) ... ([art base sets](plans/2026-12-10-art-base-sets.md))
-
-### Either of us (1)
+### Either of us (2)
 
 **P1 (blocks other work, or cheap and valuable)**
 
 - [ ] BS0 Workspace acceptance, transferred unchanged from WFP7 on December 10: verify actual physical paths, graph inputs, image prefixes, backups and idempotent rerun in each selected workspace; the user then inspects and tests ... ([art base sets](plans/2026-12-10-art-base-sets.md))
+- [ ] BS1d Implement the unified model in the generator, limited to Sovereign Test and fixtures, with no set migrations. Steps: ([art base sets](plans/2026-12-10-art-base-sets.md))
 
 ### For the assistant, when you say go (5)
 

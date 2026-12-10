@@ -531,17 +531,23 @@ defaults, sex sections, hero `extends`, poses and pieces all use it:
   - The one combined piece, `wardrobe/footwear/hosiery/thigh-high-stockings`
     (stockings over heels, 2 uses), is reviewed on its own.
 
-### Questions for review
+**Remaining sex splits converge.** Of the 55 female and male pairs, only
+sex values remain different:
+- A `chest` key detail is added as the male counterpart of `ownBust`. The
+  6 custom-edit pairs then become one recipe each.
+- The male ordered Prime (×4) and `enhance-pose` copies move to the
+  `keyDetails` mechanism and the female eye-detail piece. These were drift:
+  the male copies were not updated when female moved on.
 
-1. Should male custom edits get a `Chest` key, so the 6 custom-edit pairs
-   converge?
-2. Should ordered Prime and `enhance-pose` converge to one style, or keep a
-   sex split?
-3. Do the experiment variants (`-denoise`, `-preserve`, `-routing`,
-   `-visibility`) stay in a base?
-4. What generic hero name replaces "female" and "male" for the
-   sovereign-females and sovereign-males sets?
-5. Should Elder Dragons get a non-human base now, or later?
+**Other decisions.**
+- **Experiment variants retire.** The 32 `-denoise`, `-preserve`,
+  `-routing` and `-visibility` tuning variants in 2_Studies retire; the
+  tuning is done. Deleting them is part of the migration and is previewed.
+- **Generic heroes.** The hero folders in sovereign-females and
+  sovereign-males are renamed from `female` and `male` to **Evette** and
+  **Kris**, so the folder names no longer clash with sex section keys.
+- **Elder Dragons wait.** Their base comes after the human base is migrated
+  and working.
 
 ## Open design questions
 

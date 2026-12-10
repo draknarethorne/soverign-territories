@@ -6,7 +6,7 @@ transfer from the
 archived on December 10 once its open items were transferred here or to
 the holding [art open topics](2026-12-10-art-open-topics.md))
 
-**Queue focus:** BS0, BS1c
+**Queue focus:** BS0, BS1d
 
 **Stream:** the workflow stream (Beacon leads).
 
@@ -66,11 +66,23 @@ hero with one refresh, and scaffolds stop copying recipes per hero.
 - [x] **P1 you** BS1a Review the Sovereign Test output, including Sarazin's
   replace and extends tests, and confirm the mechanism before any existing
   set migrates. Confirmed December 10 as the hero-level override.
-- [ ] **P1 you** BS1c Review the proposed unified recipe model (sex
+- [x] **P1 you** BS1c Review the proposed unified recipe model (sex
   sections, cascading defaults, pose catalog, item lists, kits as hero
   values) in the [design](../design/art-base-sets.md#proposed-unified-recipe-model-review-draft-december-10)
   and answer its questions before BS2 or any migration. Rule 2 (eligibility)
-  would also settle BS1b.
+  would also settle BS1b. Answered December 10; see the
+  [review decisions](../design/art-base-sets.md#review-decisions-qa-december-10).
+- [ ] **P1 either** BS1d Implement the unified model in the generator,
+  limited to Sovereign Test and fixtures, with no set migrations. Steps:
+  - One shared merge for pieces and recipes.
+  - Sex sections and eligibility.
+  - Cascading `_defaults.json`.
+  - The pose catalog.
+  - Item lists with audience filtering.
+  - A parity check: the prompts resolved from a factored tree must match
+    today's.
+
+  Any schema change needs the user's approval first.
 - [ ] **P2 either** BS1b Decide exclusion (how a set or hero declines a base
   recipe) and add a test.
 
@@ -120,6 +132,10 @@ hero with one refresh, and scaffolds stop copying recipes per hero.
     frame-changing pose variants.
   - Review, one at a time, any pose or garment text that carries details
     needed to drive the render.
+  - Add the `chest` key detail. Converge the 6 custom-edit pairs, the male
+    ordered Prime and `enhance-pose` onto shared recipes.
+  - Retire the 32 experiment variants in 2_Studies (previewed deletion).
+  - Rename the generic heroes from `female` and `male` to Evette and Kris.
 
 ### BS3 Bindings in the set file
 
