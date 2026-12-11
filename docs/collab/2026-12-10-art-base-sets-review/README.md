@@ -11,12 +11,15 @@ advice, not approval.
 ## Current state
 
 Reviewed input revision: `707b6c0ebf`, plus the December 11 compatibility
-amendment delivered with this index update. Current review target is the
-governing principle and trait-driven design, not historical subscription
-lists. The local scratch payload has not been transferred.
+amendment and the later December 11 standardisation prototype amendment
+delivered with this index update. Current review target is the governing
+principle, trait-driven design and the standardisation prototype, not
+historical subscription lists. The prototype code is tracked in
+[prototypes/art-workflow-sources](../../../prototypes/art-workflow-sources/README.md);
+reviewers run it locally, and its scratch output is never transferred.
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
-| [Review brief](messages/20261211T044420Z-agent-988b0aa1a698-review-brief.md) | Q-988b0aa1a698-1 to Q-988b0aa1a698-7 | Independent reviewer (Harbor or a fresh Beacon, chosen by the user) |
+| [Review brief](messages/20261211T044420Z-agent-988b0aa1a698-review-brief.md) | Q-988b0aa1a698-1 to Q-988b0aa1a698-8 | Independent reviewer (Harbor or a fresh Beacon, chosen by the user) |
 
 Unconfirmed: no reviewer assigned or confirmed receipt yet.

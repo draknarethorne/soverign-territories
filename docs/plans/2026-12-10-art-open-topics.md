@@ -72,6 +72,37 @@ open-issues-question-topics.md to hold those things".
   since December 7; roster and card facts still fail. Deferred to a future
   plan. Evidence: the archived plan's WFP5 R1a-R1c progress.
 
+## Standardisation follow-ups (December 11)
+
+Found during the
+[standardisation prototype](../design/art-base-sets.md#standardisation-prototype-v2-december-11);
+no base-sets exit criterion depends on them. Evidence comes from the
+[prototype](../../prototypes/art-workflow-sources/README.md) drift inventory
+and naming check (local scratch).
+
+- [ ] **P3 you** AT10 Angel "WARDROBE TEST" cards: 690 of the 1,299 Angel
+  Primes `4_Wardrobe` cards carry "WARDROBE TEST" notes. Commit
+  `dca010c18d` (October 8) spread wardrobe pieces across Angel cards to fill
+  audit gaps ("same hero, only the piece differs"). Decide whether they
+  become trait-selected base wardrobe or retire, rather than per-Angel
+  copies. The 10 class-armour cards among them are already settled.
+- [ ] **P3 you** AT11 Angel intent per character. Angels have an element
+  but no class; earlier class armour on Angels was experimentation. Review
+  what each Angel was meant to be (Seraphine had both paladin plate and
+  necromancer vestments) before adding any Angel trait. Source:
+  "we need to think about the intent I had at the time and what truly makes
+  sense for those characers."
+- [ ] **P3 either** AT12 Generic-hero test content: `sovereign-females/female`
+  holds 76 scenes and 74 videos, 65 and 63 of them found nowhere else.
+  Sovereign Test is now the permanent test workspace and the generic
+  heroes become Evette and Kris (BS2e). For each item, move it to Sovereign
+  Test, retire it or keep it as generic-hero content.
+- [ ] **P3 you** AT13 Re-decide output subsections (finding D) once the
+  first standardised renders exist. Today a new sibling workflow in an
+  output folder moves an existing workflow's renders into a subsection
+  folder; the user kept that rule for now ("keeping that until I start to
+  see some of the final results and then may re-decide").
+
 ## Not carried
 
 - WFC3 outfit rollout per hero is superseded by base-set full catalogs (BS2a

@@ -3,7 +3,8 @@
 **Status:** draft design, updated December 11, 2026. The implemented
 prototype covers phases 0 to 3 in the `sovereign-test` set only; the newer
 trait-driven experiment covers phases 0 to 7 in ignored scratch, not the
-production generator. No existing set has migrated. The
+production generator. Its code is in the tracked
+[prototype folder](../../prototypes/art-workflow-sources/README.md). No existing set has migrated. The
 [art base sets plan](../plans/2026-12-10-art-base-sets.md) is the workflow
 stream's active plan and orders the work; this design is not approval to
 migrate a set. The [art-data reference](../../data/art/README.md) and
@@ -1149,10 +1150,109 @@ do not manufacture per-character traits merely to encode old include lists.
 
 `--check` reproduced all 46,353 selection manifests and their warnings and
 errors read-only. Source/old-prototype JSON fingerprints stayed unchanged.
-The scripts and generated tree are local ignored scratch and are **not
-transferred by Git**; the independent reviewer uses this documented
-evidence or requests the payload separately. No production generator,
+The scripts and generated tree were local ignored scratch at the time; the
+December 11 prototype below moved the scripts into the tracked
+[prototype folder](../../prototypes/art-workflow-sources/README.md).
+No production generator,
 schema, workspace, source card or hand-curated identity changed.
+
+### Standardisation prototype v2 (December 11)
+
+**Where:** [prototypes/art-workflow-sources](../../prototypes/art-workflow-sources/README.md)
+holds the code, tracked but not tooling. It reads `data/` read-only and
+writes only ignored scratch (`tmp\base_model` by default, or
+`ART_PROTOTYPE_SCRATCH`). `pipeline_model.py` builds the v2 tree. The other
+scripts are the earlier parity prototypes it builds on, plus two
+production checks: `naming_check.py` and `drift_inventory.py`. The user
+asked to keep the code because the same logic will drive the one-time
+`data/art` and `data/animation` upgrade and the generator changes.
+
+**User framing (selected December 11).** Names may change. All ComfyUI
+output so far is prototyping, and the library is being rebuilt, so
+production names are evidence, not a target. Drifted per-character copies
+are inspected and either standardised on a shared definition or retired.
+Poorly named or too-general workflows may be renamed or re-foldered where
+it makes sense.
+
+**Model additions proven in v2.** These are proposals for BS1d, not schema
+approval.
+
+- **Character folders.** A character directory carries `_hero.json` (its
+  identity link and any sharing). Set files list bases only. A set file
+  may still declare heroes, which is how Sovereign Test's Sarazin and
+  Nizaras are found.
+- **Named sharing.** A borrowed workflow keeps the recipient's prefix and
+  gains an `-as-<owner>` suffix, for example
+  `Nyxene_Qwen_Scene_Signature_As_Drakness`. Hyphens never create
+  directories. Where siblings share an output folder, the production
+  subsection rule gives it a flat sibling folder such as
+  `Signature-As-Drakness/`, not `/as/drakness`. Owner slugs must not collide
+  with style words. The user preferred this form: "I'm actually a fan of
+  -as-drakness".
+- **Fallback list.** A component whose value is a list takes the first
+  piece that exists for the character. For example, celestial armour uses
+  the Sister's own `{HERO_DIR}` piece and otherwise the shared angelic
+  piece. If none exists, the output is flagged `missingPiece`. No
+  production component is a list today. This answers the user's point
+  that a base piece should not need a second `_defaults.json` to reach
+  well-known characters.
+- **Fill.** A shared item may declare the fields that every character
+  supplies (`fill`). A character without them gets a `missingFill`
+  warning. The user will re-review this rule.
+- **Poses.** `poses: "all"` expands every catalog pose; `posed` holds what
+  every re-posed variant changes. `inherit: false` stops folder defaults
+  leaking into a standalone card.
+- **Video scope.** A video keeps its explicit source scene. If the scene
+  exists but is unavailable to that character, the video is skipped with
+  an info diagnostic. If the scene exists nowhere, it is an error.
+- **Subjects.** A non-character subject has `_subject.json` instead of
+  `_hero.json`, with no traits and no base set. The brand is the first
+  subject (below).
+
+**Standardisation decisions (user, December 11).**
+
+| Area | Decision | Prototype rule |
+| --- | --- | --- |
+| Finished experiments | Retire | `ponytail-test` and the 2_Studies tuning variants retire; Angelica's celestial experiment template retires |
+| Celestial armour | One shared workflow per item, keeping each character's own pieces | Base `1_Alpha/4_Outfits/celestial/{core,plate,platefitted,suit}` with a fallback list: the Sister's own piece, else the shared angelic piece |
+| Heels | Name after the art | Bare-fed `3_Footwear/heels/signature` (her signature heels, else stiletto pumps) and Prime-fed `heels/simple` |
+| Barefoot | Same as heels | `barefoot/prime` becomes `barefoot/simple` |
+| Sister wardrobe pieces | Link to the element trait | 41 single-Sister pieces move to the human base with `when: {element, sex: female}`, which reaches each element-twin Angel |
+| Class-flavoured pieces | Gate by class | 9 pieces get `when: {class, sex: female}`; Drakness's necromancer harness skips her twin Nyxene |
+| Pieces every Sister has | Stay local | 5 per-Sister slots (battle gear, celestial armour, dawn regalia, casting gown, signature robe) |
+| Angel class armour | Settle; the class owns the piece | The 10 paladin-plate and necromancer-vestment Angel cards (October wardrobe tests) retire. Paladin plate moves to the human base with `when: {class: [Paladin]}`; necromancer vestments were already class-gated. Angels have no class trait (AT11 reviews intent) |
+| Brand | Its own subject | `_subject.json` with no traits or base; its 18 workflows (16 art, two video) are its own |
+| Test material | Sovereign Test is the permanent test workspace | The custom-policy Primes and the `video-prime-custom` move from the generic female to Sarazin; Evette and Kris become real generic heroes (AT12) |
+| Pastel test layers | Generalised | Angelica's and Angelo's test-bed underlayers became catalog `studio-pastel-*` pieces |
+| Output subsections (finding D) | Keep the production rule for now | A new sibling moves an existing workflow's renders into a subsection; re-decide after real renders (AT13) |
+
+**Measured (post-merge clean run, December 11).** The full chain ran in a
+fresh scratch folder in 6.8 minutes, and every step exited 0. An earlier
+clean run before the merge produced the same results.
+
+| Check | Result |
+| --- | --- |
+| Acceptance and standardisation proofs | 21 pass (sharing, video scope, celestial, gating, heels, Sovereign Test, class armour, brand, barefoot, retirements, fill) |
+| Early-phase parity with the earlier prototype | Female 1,019 and male 163, none missing or different; 31 female retired |
+| Retained later cards rendered through the production prompt generator | 4,013 identical, 436 content differs, 10 class-settled, 1 moved to test; none silently lost |
+| Celestial prompts | 81 identical; 4 differ only because Angelica's experiment template retires |
+| Production naming, 57 characters | 12,839 production outputs and 49,139 v2 outputs. 12,652 names unchanged; 109 render prefixes and 13 install folders change. No naming errors |
+| Production outputs removed | 187, each with a reason: 108 renamed, 62 retired, 10 class-settled, 5 moved to test, 2 generalised |
+| Source tree | 3,648 source JSON files; 72 characters and subjects (15 are proposal-only lesser heroes); 53,524 selections; 5,519 advisory warnings; 0 errors |
+| Read-only `--check` | Reproduced all selections; inputs unchanged |
+
+The 436 content differences are cases where a shared item replaced a
+character's own detail. They need a "pick the standard" review with the
+fill re-review before migration (BS1e). The added outputs come from broad
+trait selection, mostly base catalog items (33,115), and are coverage to
+review, not approved workflows. Selection counts are not generated or
+render-ready ComfyUI workflows.
+
+**Debt.** `pipeline_model.py` is about 79 KB and mixes discovery,
+resolution, standardisation and analysis. It also depends on the v1
+helpers' scratch output. Split it into cohesive, tested modules, and keep
+one-time migration logic separate from generator behaviour, before any of
+it becomes tooling (BS1d).
 
 ## Open design questions
 
@@ -1191,7 +1291,9 @@ schema, workspace, source card or hand-curated identity changed.
 - **Non-human sets.** Selected (round 10): Elder Dragons get a `dragon`
   base driven by the element table; Sovereign Dawn card art becomes
   card-driven expansion; Drakn Bound join the human base with a light
-  profile. Sovereign Territories (brand) still needs a role.
+  profile. Selected December 11: the Sovereign Territories brand is its own
+  subject, independent of characters and classes (see the
+  [standardisation prototype](#standardisation-prototype-v2-december-11)).
 - **Tooling impact.** Identify everything that reads per-hero files today:
   the validator, `source_naming`, `art_layout`, prompt generation, refresh
   scope (`--hero`, `--group`), workflow status, audits, scaffolds and tests.

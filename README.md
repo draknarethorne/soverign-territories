@@ -188,6 +188,7 @@ caches live outside it. Set up a new Windows machine in this order:
 - `data/art/`, `data/animation/` — art and video source JSON; `prompts/` and `workflows/` are generated from them.
 - `docs/` — vision, MVP plan, design rules, governance, and historical records.
 - `scripts/` and `tools/` — validation, generation, workflow sync and maintenance utilities; `bin/` has the quick launchers.
+- `prototypes/` — design prototypes kept for review and future migration work; not tooling, and they write only to ignored `tmp\` (see `prototypes/README.md`).
 - `src/` — reserved for the future Unity client and server modules.
 
 ## Intended technology direction

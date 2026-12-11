@@ -129,17 +129,34 @@ advisory and cannot veto an eligible workflow.
     scenarios passed; read-only recheck reproduced 46,353 candidates.
     [Measured findings](../design/art-base-sets.md#scratch-trial-and-findings-december-11)
     are not production prompt/workflow parity or migration approval.
-  - [ ] Before BS1d, prove scene-linked video inherits source-scene scope
-    without subscription lists; missing references still error.
-  - [ ] Before migration, resolve the later-phase order gap: 2,989 retained
-    payloads differ only in component order and 440 have field differences.
-    Old dictionary-equality parity did not prove prompt-order parity.
-  - [ ] Before BS1d, prove
+  - [x] Before BS1d, prove scene-linked video scope without subscription
+    lists; missing references still error. Done in the December 11
+    [standardisation prototype](../design/art-base-sets.md#standardisation-prototype-v2-december-11):
+    a video keeps its explicit source scene; a scene unavailable to that
+    character skips the video with an info diagnostic, and a scene that
+    exists nowhere is an error.
+  - [ ] Before migration, resolve the later-phase order gap. Narrowed
+    December 11: v2 rendered the retained later cards through the
+    production prompt generator, and 4,013 prompts are byte-identical. The
+    436 that differ need a "pick the standard" review (a shared item
+    overwrote a character's detail), together with the user's re-review of
+    the `fill` rule.
+  - [x] Before BS1d, prove
     [named sharing](../design/art-base-sets.md#character-owned-sources-and-named-sharing)
     in scratch: declared at `_hero.json`, phase, subfolder and workflow
     levels with nearest-wins and `character: self` narrowing (selected
     December 11); a rival receives later owner additions, `{HERO_DIR}`
-    resolves to the owner and recipient-local recipes win.
+    resolves to the owner and recipient-local recipes win. Proven
+    December 11, with the borrowed `-as-<owner>` name.
+  - [x] Standardisation prototype v2 (December 11): renames,
+    retirements, shared celestial and heels, element and class gating, the
+    Angel class settlement, the brand subject and Sovereign Test as the
+    test workspace, with naming and prompt checks against production. The
+    code now lives in the tracked
+    [prototype folder](../../prototypes/art-workflow-sources/README.md);
+    output stays in ignored scratch. Findings are in the design; follow-ups
+    no exit criterion needs are AT10 to AT13 in the
+    [open topics](2026-12-10-art-open-topics.md).
 
 ### BS2 Remaining analysis
 
@@ -192,6 +209,12 @@ advisory and cannot veto an eligible workflow.
     pairs, the male ordered Prime and `enhance-pose` onto shared recipes.
   - Retire the 32 experiment variants in 2_Studies (previewed deletion).
   - Rename the generic heroes from `female` and `male` to Evette and Kris.
+  - Apply the December 11 standardisation (see the
+    [design](../design/art-base-sets.md#standardisation-prototype-v2-december-11)):
+    retire `ponytail-test` and the Angel class-armour wardrobe tests; share
+    celestial and heels; rename heels and barefoot placeholders after their
+    art; gate the Sister pieces by element or class; move test material to
+    Sovereign Test.
 - [ ] **P2 either** BS2f Later-phase rollout after each set migrates, one
   family at a time. For each family:
   - curate its base by character type
@@ -269,6 +292,10 @@ changes need the user's approval.
   At least three are creatures (Leviathan, Granite, Stone Sentinel; Titan
   unclear) and need the text-to-image route instead (self-review O1).
 - [ ] **P3 either** BS6g Give the Sovereign Territories brand set a role.
+  Selected December 11: the brand is its own subject, independent of
+  characters and classes ("It is it's own thing independent of characters,
+  classes and other things"). The prototype gives it `_subject.json`, no
+  traits and no base set; schema and migration remain.
 
 ## Transfers in (December 10)
 
@@ -374,4 +401,44 @@ I would also assert that if a workflow is in a character directly that implies w
 
 ```text
 I think it could be declared within a _set and at any level within the characters folder structure.  So if defined in the _hero.json (after we revamp it) that would mean everything for that character in the set is available to the rival or other named charracters.  If put in 4_Wardrobe .json file it would  mean all wardrobes, if out in 4_Wardrobe/clothing all clothing or if it's in a specific .json for a workflow - basically I think every level in the hierarchy and we could also have "charcter: self" in specific areas that restricts a specific piece or some concept to allow a broad list shared to another character, but exclude specific items.  I know that complex, but it's also simple as a standard if we can sort that out.
+```
+
+## User source (verbatim, December 11: standardisation)
+
+Coverage: the [standardisation prototype](../design/art-base-sets.md#standardisation-prototype-v2-december-11)
+records every decision below and its measured result; open items are in
+BS1e and the [art open topics](2026-12-10-art-open-topics.md) (AT10 to
+AT13). The ask_user form answer is preserved as returned by the tool.
+No production implementation or migration is authorized here.
+
+```text
+I'm actually a fan of -as-drakness, but we do need to see how the generator parses that and what directories it created for the workflows and if it nests it in /as/drakness or /as-drakness as the output locaiton for images.  Ultimately that understanding will help make a decision
+```
+
+```text
+That's actually a good gut-check on the entire output when we're close to settled to make sure we understand what both the generated workflow structure is and what the saveimage prefix ends up being.  
+```
+
+```text
+So, it will be ok during this process if some names do change as we define the standard _base_set items that were copied and pasted and somewhat slightlly altered on a per-character or per-set instance.  This process is addressing that drift to standardize those things and I accept things being renamed as we're basically starting the process over from scratch for generating art - since Harbor is completely rebuilding the library, everything we have done in ComfyUI up to this point is all just prototyping and learning.  So given that, how does that change your view of the findings.
+```
+
+```text
+Where we see any character specific items that have drifted, we probably need to inspect what they did or are doing and then we can standardize.  There were past experiements happening in different characters and some of those workflows might actually even be able to be retired and we now follow the _base_set instead.  So one last re-check on the findings with that in mind.
+```
+
+```text
+1.  I agree that we should restore and share them assuming we can incorporate any unique pieces for the character so they aren't always unique - since the celestial armor is common, but some of the details include specific class or character details.  2.  I agree.  3.  I agree this is good for the element trait linkage.  4.  The "female" in sovereign-females should probably be defined as a unique name to make it less confusing and I thought we had thought of a name for that - or maybe it's the names we use in sovereign-test ... because it was a "generic" place to test workflows and stop "testing" so much in a named character like when I used Angelica or Drakness so much.   5.  Yes, we can retire ponytail-test (and any other things that are obviously things testing and we're done with that now)
+```
+
+```text
+User responded: classFlavoured=class, angelClass=I think some of this was experimentation as well - so we need to think about the intent I had at the time and what truly makes sense for those characers., genericNames=evette-kris, fixD=I think I like the existing rule, based on how the art images are generated - so keeping that until I start to see some of the final results and then may re-decide., primeCustom=I feel like it's local to the test hero's so I have a skeleton of how to handle all the custom policies work in that workspace - otherwise, we keep the sovereign-test as a permanent location and they move to there.  I feel like sovereign-test could become a permanent "testing" workspace and that I even move away from using sovereign-females and sovereign-males as "test" locations., notes=Comments back to your 5 points you raised - 1.  Is there an approach that if I defined a piece in the _base_set we can eliminate the need for creating the _defaults.json since we know this is available to Sisters or Angels (or maybe female Hero's)?  Remember the guiding principle is if I put it in the base set, ideally I don't need to also create another .json file to make it available to a well know character, element, class, etc...   2.  I think that's good - but I need to re-review.   3.  I like that and it should be easy for me to adjust in the _base_set and then automatically it shows up for the proper characters by those attributes.  4. It's great to do the clean-up as I had a lot of old stuff we don't need.  5.  Solid improvements, although I don't know why we have heels-prime, so we can discuss maybe I mis-answered something there.  
+```
+
+```text
+As we do this - if a workflow isn't named properly or stored in a folder that is too general, we can adjust those as part of this rebuild approach - so some liberty is ok where it makes sense.  Heels is a good place where it was just a "concept" and probably could have been fleshed out more to use proper names of what the art will be.  Heels can mean many things and it was just a "get something in place quickly" name at the time.
+```
+
+```text
+1.  Yes, make it simple instead of prime.  2.  Yes, we can settle those cards.  3.  It is it's own thing independent of characters, classes and other things.  4.  should we be keeping all this code for the prototyping in another location within the repo instead of tmp?  Maybe a top level for them?  Just needs to be clear it's prototype code and not actually tooling.  It's a highly useful set of code and will be necessary to build for the one-time upgrade of the data/art and data/animation along with updates to the generator to support the new structures and schema we'll require.  I'd like to get things completed to the point where we can do the hand-off for independent review - but it'll happen locally since the output is in tmp and we don't need that in the repo - unless we let Harbor run the script locally and have him evaluate the entire scope of work.
 ```

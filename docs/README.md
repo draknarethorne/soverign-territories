@@ -130,6 +130,7 @@ requires an archive to recover a current rule.
 - Art-direction source + pipeline: `../data/art/` (see `../data/art/README.md`); generated prompts in `../prompts/`
 - Animation (video) source: `../data/animation/` (see `art/tutorial-video.md`); generated ComfyUI workflows in `../workflows/`
 - Validation, generation and workflow utilities: `../tools/` (validators, generators, `workflows/comfy_workflows.py`); quick launchers in `../bin/`
+- Design prototypes (not tooling; scratch output only): [`../prototypes/`](../prototypes/README.md), such as the [art workflow-source prototype](../prototypes/art-workflow-sources/README.md)
 
 When a game rule changes, follow: design rule → schema → validator/tooling → implementation
 → tests → high-level reference. Do not implement numeric behavior from the game bible.
