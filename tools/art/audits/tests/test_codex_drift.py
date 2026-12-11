@@ -38,6 +38,10 @@ class CodexDriftTests(unittest.TestCase):
         with altered("angel_primes_physique.md", "Petite, short, compact build", "Giant build"):
             self.assertTrue(any("Haniya" in p for p in cd.check_angels()))
 
+    def test_a_changed_angel_class_is_caught(self):
+        with altered("angel_primes_codex.md", "| Exorcist |", "| Wizard |"):
+            self.assertIn("angel_primes_codex.md: Nyxene's class differs from the identity JSON", cd.check_angels())
+
     def test_art_identity_drift_is_informational_but_roster_drift_fails_check(self):
         argv = ["codex_drift.py", "--check"]
         with altered("drakn_sisters_physique.md", "Very long, lean athletic legs", "Short legs"), \

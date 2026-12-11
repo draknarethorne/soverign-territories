@@ -80,18 +80,12 @@ no base-sets exit criterion depends on them. Evidence comes from the
 [prototype](../../prototypes/art-workflow-sources/README.md) drift inventory
 and naming check (local scratch).
 
-- [ ] **P3 you** AT10 Angel "WARDROBE TEST" cards: 690 of the 1,299 Angel
-  Primes `4_Wardrobe` cards carry "WARDROBE TEST" notes. Commit
-  `dca010c18d` (October 8) spread wardrobe pieces across Angel cards to fill
-  audit gaps ("same hero, only the piece differs"). Decide whether they
-  become trait-selected base wardrobe or retire, rather than per-Angel
-  copies. The 10 class-armour cards among them are already settled.
-- [ ] **P3 you** AT11 Angel intent per character. Angels have an element
-  but no class; earlier class armour on Angels was experimentation. Review
-  what each Angel was meant to be (Seraphine had both paladin plate and
-  necromancer vestments) before adding any Angel trait. Source:
-  "we need to think about the intent I had at the time and what truly makes
-  sense for those characers."
+- AT10 Angel "WARDROBE TEST" cards: transferred December 11 to BS1e in
+  the [art base sets plan](2026-12-10-art-base-sets.md), because the
+  decision changes coverage and gating.
+- AT11 Angel intent per character: transferred and resolved December 11
+  in BS1e; each Angel counters her or his same-element rival's class, as
+  recorded in the [Angel codex](../codex/heroes/angel_primes_codex.md#classes).
 - [ ] **P3 either** AT12 Generic-hero test content: `sovereign-females/female`
   holds 76 scenes and 74 videos, 65 and 63 of them found nowhere else.
   Sovereign Test is now the permanent test workspace and the generic

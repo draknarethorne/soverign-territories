@@ -871,7 +871,8 @@ def place_brand(chars):
 
 
 def settle_angel_class_armor():
-    """Angel class armour was a wardrobe test (no Angel has a class): retire the copies; the class owns the piece."""
+    """Angel class armour was a wardrobe test: retire the copies; the class owns the piece, so an Angel whose
+    proposed class matches (Seraphine, Paladin) receives it through the class rule."""
     angels = OUT / "art/_sets/angel-primes"
     plate = angels / "4_Wardrobe/armor/wardrobe/armor-paladin-holy-plate.json"
     dest = HUMAN / "4_Wardrobe/armor/wardrobe/armor-paladin-holy-plate.json"
@@ -1083,9 +1084,12 @@ def standardisation_proofs(chars, sources, man):
     plate = "art/4_Wardrobe/armor/wardrobe/armor-paladin-holy-plate.json"
     paladins = [k for k, h in chars.items() if h["traits"].get("class") == "Paladin" and not h.get("proposalOnly")]
     assert paladins and all(plate in man[k] for k in paladins)
-    assert not any(plate in man[k] or o.endswith("necromancer-vestments.json")
+    assert "angel-primes/female/seraphine" in paladins
+    necro = [k for k, h in chars.items() if h["traits"].get("class") == "Necromancer"]
+    assert not any((plate in man[k] and k not in paladins)
+                   or (o.endswith("necromancer-vestments.json") and k not in necro)
                    for k in man if k.startswith("angel-primes/") for o in man[k])
-    out.append("class armour belongs to the class: Paladins get holy plate, no classless Angel gets class armour")
+    out.append("class armour belongs to the class: Paladins (incl. Seraphine) get holy plate; other Angels get none")
     brand = man[BRAND_KEY]
     assert len(brand) == LOG["brand"]["workflows"] if LOG.get("brand") else brand, \
         (len(brand), collections.Counter(v["origin"] for v in brand.values()), sorted(brand)[:8])
@@ -1235,14 +1239,20 @@ def prompt_parity(cards, manifest):
             orig = {k: v for k, v in c["orig"].items() if k not in {"heroArt", "artId", "animId"}}
             fields = sorted(k for k in orig.keys() | got["card"].keys() if orig.get(k) != got["card"].get(k))
             first = next((i for i, (x, y) in enumerate(zip(a.splitlines(), b.splitlines())) if x != y), None)
+            la, lb = set(a.splitlines()), set(b.splitlines())
             samples[kind].append({"card": path, "fields": fields,
                                   "componentOrderChanged": m.order_of(orig) != m.order_of(got["card"]),
                                   "firstDiff": None if first is None else
-                                  [a.splitlines()[first][:200], b.splitlines()[first][:200]]})
+                                  [a.splitlines()[first][:200], b.splitlines()[first][:200]],
+                                  "removed": sorted(x[:200] for x in la - lb),
+                                  "added": sorted(x[:200] for x in lb - la)})
     finally:
         gen_prompt.load_card, gen_prompt.write_prompt, gen_animation.load = saved
-    return {"counts": dict(counts), "samples": {k: v[:40] for k, v in samples.items()},
-            "sampleTotals": {k: len(v) for k, v in samples.items()}}
+    return {"counts": dict(counts),
+            "samples": {k: [{x: y for x, y in s.items() if x not in {"removed", "added"}}
+                            if isinstance(s, dict) else s for s in v[:40]] for k, v in samples.items()},
+            "sampleTotals": {k: len(v) for k, v in samples.items()},
+            "all": {k: v for k, v in samples.items() if k in {"contentDiffers", "lineOrderOnly"}}}
 
 
 # ---------- simulations ----------

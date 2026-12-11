@@ -264,10 +264,11 @@ def build_later(cards, chars):
         delta = lm.diff(c["flat"], parent)
         if not delta:
             continue
+        # A character's own library picks are curated variety (Dec 11): keep them as a small overlay.
+        # A newly added shared item has no overlay, so every character gets its defaults until one is curated.
         kinds = {lm.classify(k, v) for k, v in delta.items()}
         if kinds <= {"library pick", "removal"}:
-            dropped.append({"source": str(dest.relative_to(OUT)), "reason": "proposed rotation convergence"})
-            continue
+            dropped.append({"source": str(dest.relative_to(OUT)), "reason": "kept: character's own choices"})
         write(dest, {"extends": str(ref), **lm.unflatten(delta)})
     for area in ("art", "animation"):
         for base in ("human", "dragon", "brand"):

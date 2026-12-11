@@ -11,7 +11,8 @@ advice, not approval.
 ## Current state
 
 Reviewed input revision: `707b6c0ebf`, plus the December 11 compatibility
-amendment and the later December 11 standardisation prototype amendment
+amendment and the later December 11 standardisation prototype amendment,
+plus the December 11 evening Angel classes and wardrobe choices amendment,
 delivered with this index update. Current review target is the governing
 principle, trait-driven design and the standardisation prototype, not
 historical subscription lists. The prototype code is tracked in

@@ -31,35 +31,35 @@ and skin colours are fixed like the other angels (the colours were free to follo
 
 ### Angel women (AP-001 to AP-011)
 
-| AP | Angel | Element | Alignment (rank) | Archetype | Pair |
-| --- | --- | --- | --- | --- | --- |
-| AP-001 | Angelica | Neutral | Balanced (neutral good) (5) | The first herald, carrying word between every element and every side | Angelo (AP-012) |
-| AP-002 | Seraphine | Light | Radiant (pure good) (1) | Seraph of the dawn | Auriel (AP-013) |
-| AP-003 | Ravaelle | Water | Merciful (good) (2) | Healer of the tides | Zadriel (AP-014) |
-| AP-004 | Haniya | Grass | Gentle (good) (3) | Grace of the grove | Verael (AP-015) |
-| AP-005 | Gavrielle | Wind | Free-spirited (good) (4) | Herald of the winds | Elarion (AP-016) |
-| AP-006 | Sandalyn | Earth | Steadfast (lawful good) (5) | Keeper of the mountain prayers | Baracel (AP-017) |
-| AP-007 | Remiah | Lightning | Stern (lawful neutral) (6) | Thunder judge | Judiel (AP-018) |
-| AP-008 | Azaline | Ice | Cold (true neutral) (7) | Impartial bringer of the last hour | Metrael (AP-019) |
-| AP-009 | Camaris | Fire | Zealous (chaotic neutral) (8) | Wrathful zealot | Urael (AP-020) |
-| AP-010 | Sammara | Poison | Corrupt (chaotic evil) (9) | Tempter and accuser | Vexiel (AP-021) |
-| AP-011 | Nyxene | Darkness | Fallen (evil) (10) | Fallen bearer of the morning star | Luzariel (AP-022) |
+| AP | Angel | Element | Alignment (rank) | Archetype | Class (proposed) | Rival (class) | Pair |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AP-001 | Angelica | Neutral | Balanced (neutral good) (5) | The first herald, carrying word between every element and every side | Herald | none | Angelo (AP-012) |
+| AP-002 | Seraphine | Light | Radiant (pure good) (1) | Seraph of the dawn | Paladin | Drakniss (Cleric) | Auriel (AP-013) |
+| AP-003 | Ravaelle | Water | Merciful (good) (2) | Healer of the tides | Oracle | Draknisa (Enchanter) | Zadriel (AP-014) |
+| AP-004 | Haniya | Grass | Gentle (good) (3) | Grace of the grove | Warden | Drakniya (Druid) | Verael (AP-015) |
+| AP-005 | Gavrielle | Wind | Free-spirited (good) (4) | Herald of the winds | Ranger | Draknava (Bard) | Elarion (AP-016) |
+| AP-006 | Sandalyn | Earth | Steadfast (lawful good) (5) | Keeper of the mountain prayers | Guardian | Draknara (Shaman) | Baracel (AP-017) |
+| AP-007 | Remiah | Lightning | Stern (lawful neutral) (6) | Thunder judge | Spellbreaker | Drakneta (Summoner) | Judiel (AP-018) |
+| AP-008 | Azaline | Ice | Cold (true neutral) (7) | Impartial bringer of the last hour | Sorcerer | Draknira (Wizard) | Metrael (AP-019) |
+| AP-009 | Camaris | Fire | Zealous (chaotic neutral) (8) | Wrathful zealot | Templar | Draknora (Magician) | Urael (AP-020) |
+| AP-010 | Sammara | Poison | Corrupt (chaotic evil) (9) | Tempter and accuser | Plague Warden | Draknoxa (Alchemist) | Vexiel (AP-021) |
+| AP-011 | Nyxene | Darkness | Fallen (evil) (10) | Fallen bearer of the morning star | Exorcist | Drakness (Necromancer) | Luzariel (AP-022) |
 
 ### Angel men (AP-012 to AP-022)
 
-| AP | Angel | Element | Alignment (rank) | Archetype | Pair |
-| --- | --- | --- | --- | --- | --- |
-| AP-012 | Angelo | Neutral | Balanced (neutral good) (5) | The first sentinel, keeping the road open between every element and every side | Angelica (AP-001) |
-| AP-013 | Auriel | Light | Radiant (pure good) (1) | Captain of the dawn host | Seraphine (AP-002) |
-| AP-014 | Zadriel | Water | Merciful (good) (2) | Keeper of mercy | Ravaelle (AP-003) |
-| AP-015 | Verael | Grass | Gentle (good) (3) | Guardian of the wild | Haniya (AP-004) |
-| AP-016 | Elarion | Wind | Free-spirited (good) (4) | Herald of storms | Gavrielle (AP-005) |
-| AP-017 | Baracel | Earth | Steadfast (lawful good) (5) | Bearer of the mountain's blessings | Sandalyn (AP-006) |
-| AP-018 | Judiel | Lightning | Stern (lawful neutral) (6) | Lightning judge | Remiah (AP-007) |
-| AP-019 | Metrael | Ice | Cold (true neutral) (7) | Cold scribe of the record | Azaline (AP-008) |
-| AP-020 | Urael | Fire | Zealous (chaotic neutral) (8) | Flame of wrath | Camaris (AP-009) |
-| AP-021 | Vexiel | Poison | Corrupt (chaotic evil) (9) | Poisoner and deceiver | Sammara (AP-010) |
-| AP-022 | Luzariel | Darkness | Fallen (evil) (10) | The fallen morning star | Nyxene (AP-011) |
+| AP | Angel | Element | Alignment (rank) | Archetype | Class (proposed) | Rival (class) | Pair |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AP-012 | Angelo | Neutral | Balanced (neutral good) (5) | The first sentinel, keeping the road open between every element and every side | Herald | none | Angelica (AP-001) |
+| AP-013 | Auriel | Light | Radiant (pure good) (1) | Captain of the dawn host | Inquisitor | Hauk (Paladin) | Seraphine (AP-002) |
+| AP-014 | Zadriel | Water | Merciful (good) (2) | Keeper of mercy | Hunter | Corin (Beast Lord) | Ravaelle (AP-003) |
+| AP-015 | Verael | Grass | Gentle (good) (3) | Guardian of the wild | Sentinel | Nizaras (Rogue) | Haniya (AP-004) |
+| AP-016 | Elarion | Wind | Free-spirited (good) (4) | Herald of storms | Duelist | Zephyr (Warrior) | Gavrielle (AP-005) |
+| AP-017 | Baracel | Earth | Steadfast (lawful good) (5) | Bearer of the mountain's blessings | Vanguard | Torvald (Berserker) | Sandalyn (AP-006) |
+| AP-018 | Judiel | Lightning | Stern (lawful neutral) (6) | Lightning judge | Battlemage | Dorian (Monk) | Remiah (AP-007) |
+| AP-019 | Metrael | Ice | Cold (true neutral) (7) | Cold scribe of the record | Lancer | Lyran (Knight) | Azaline (AP-008) |
+| AP-020 | Urael | Fire | Zealous (chaotic neutral) (8) | Flame of wrath | Crusader | Ignis (Warrior) | Camaris (AP-009) |
+| AP-021 | Vexiel | Poison | Corrupt (chaotic evil) (9) | Poisoner and deceiver | Trickster | Malakor (Assassin) | Sammara (AP-010) |
+| AP-022 | Luzariel | Darkness | Fallen (evil) (10) | The fallen morning star | Warlock | Draknare (Shadow Knight) | Nyxene (AP-011) |
 
 Ranks run from 1 (radiant, pure good) through 5 (balanced) to 10 (fallen, evil). The two Neutral herald angels sit at 5 and
 belong to no element and no side. The ladder is a story and art rule, not a gameplay stat.
@@ -81,8 +81,32 @@ belong to no element and no side. The ladder is a story and art rule, not a game
 | Darkness | Nyxene (AP-011) | Luzariel (AP-022) | 10 | Drakness (and Draknare of the Drakn Bound) |
 
 How this relates to the heroes: the Drakn sisters (SD-001 to SD-010) and the angels share one element list, so each angel pair has
-a natural sister counterpart. Whether an angel is her ally, her mirror or her rival is a story decision that is not made yet; the
-alignment ladder is only the starting material (for example, Nyxene at rank 10 is the natural opposite of Seraphine at rank 1).
+a natural sister counterpart. The story link is **rivalry** (decided December 11): each angel woman is the rival of the Drakn sister
+of her element, and each angel man the rival of the Drakn Bound man of his element. The alignment ladder still sets the mood (for
+example, Nyxene at rank 10 is the natural opposite of Seraphine at rank 1).
+
+## Classes
+
+Each angel's class counters the class of her or his rival (decided December 11; the class names are a starting proposal and may
+still be renamed). The Neutral herald pair has no rival and shares the class Herald. The classes are recorded here and in each
+angel's art identity `profile.class` until the gameplay cards exist; the card's `class` then becomes the source.
+
+| Element | Woman: class | Counters (sister, class) | Man: class | Counters (Drakn Bound, class) |
+| --- | --- | --- | --- | --- |
+| Neutral | Angelica: Herald | none | Angelo: Herald | none |
+| Light | Seraphine: Paladin | Drakniss, Cleric | Auriel: Inquisitor | Hauk, Paladin |
+| Water | Ravaelle: Oracle | Draknisa, Enchanter | Zadriel: Hunter | Corin, Beast Lord |
+| Grass | Haniya: Warden | Drakniya, Druid | Verael: Sentinel | Nizaras, Rogue |
+| Wind | Gavrielle: Ranger | Draknava, Bard | Elarion: Duelist | Zephyr, Warrior |
+| Earth | Sandalyn: Guardian | Draknara, Shaman | Baracel: Vanguard | Torvald, Berserker |
+| Lightning | Remiah: Spellbreaker | Drakneta, Summoner | Judiel: Battlemage | Dorian, Monk |
+| Ice | Azaline: Sorcerer | Draknira, Wizard | Metrael: Lancer | Lyran, Knight |
+| Fire | Camaris: Templar | Draknora, Magician | Urael: Crusader | Ignis, Warrior |
+| Poison | Sammara: Plague Warden | Draknoxa, Alchemist | Vexiel: Trickster | Malakor, Assassin |
+| Darkness | Nyxene: Exorcist | Drakness, Necromancer | Luzariel: Warlock | Draknare, Shadow Knight |
+
+Classes also drive which shared art reaches an angel (for example, Paladin holy plate reaches Seraphine through her class);
+see [art base sets](../../design/art-base-sets.md).
 
 ## Colours
 
@@ -156,6 +180,6 @@ before it becomes an angel. They carry the whole suite in both Qwen and FireRed 
 | Neutral deck rule | Neutral cards (Angelica, Angelo, tactics, items, utility) are meant to be playable in any deck; the rule is not yet in the deck or combat docs |
 | Spells and abilities | Not defined. The nearest art-side hooks are each angel's signature weapon and the element's magic colour |
 | Gameplay cards | None yet; only art identities and prompts exist |
-| Story link to the Drakn sisters | Not decided (ally, mirror or rival) |
-| Archetype for each element's class | Each angel has a story archetype; a gameplay class is still to be chosen |
+| Story link to the Drakn sisters | Rival (decided December 11); see Pairs and Classes |
+| Archetype for each element's class | Classes proposed December 11 (see Classes); gameplay cards will carry them |
 | Art status | Not tracked here; see `photos` and `inputs` in `workflows/workspaces.json` |

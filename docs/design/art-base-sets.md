@@ -657,6 +657,11 @@ common hero-normalized content.
    theme picks, the base value wins. This changes renders, so it is applied
    per family with a dry-run diff and approval. Signature recipes,
    hero-only recipes and her own pieces are never touched.
+   **Revised December 11:** character picks stay as small curatable
+   overlays and converge only when the user curates one; a newly added
+   shared item gives every character its defaults until an override
+   exists. Picks may be steered by palette and traits. The user is
+   "mixed" on variety: it also exercises more art.
 7. **Traits come from the hero.** Scenes do not embed traits. A scene may
    still force specific wording when the image needs it (prompt-intent
    protection).
@@ -696,7 +701,8 @@ It expands that tree back independently, and all 4,460 cards match exactly
 
 - **What the extends files hold.**
   - **Wardrobe.** Mostly library picks. 456 of 907 files hold only picks
-    or removals, so they disappear if rotation converges.
+    or removals, so they disappear if rotation converges (not selected;
+    see decision 6).
   - **Scenes.** Mostly her element flavour: inline `effects` text in 572
     files, plus companion, expressions and her own pieces. Only 134 of 937
     files are picks alone.
@@ -716,7 +722,8 @@ It expands that tree back independently, and all 4,460 cards match exactly
   intended. Wardrobe selection is mostly hand rotation.
 - **Trait source.** Only 20 of 55 heroes have a hero card. Angels carry
   `element`, `alignmentRank` and `archetype` in their art identity
-  `profile`, and archetypes are unique per angel. Filters therefore need
+  `profile`, and archetypes are unique per angel (December 11: and a
+  proposed `class`). Filters therefore need
   hero card traits, falling back to the identity profile.
 - **A `{class}` text token** (names such as "Alchemist's Guild
   Necromancer") saved only 2 files. Not proposed.
@@ -810,7 +817,7 @@ files and rules each one needs, and check the decisions against data
 
 | Case | What it needs today under the model | Verdict |
 |---|---|---|
-| Angel (Angelica) | Set line, identity (hand-curated), `_hero.json` with 51 include entries, extends files for her signature and element flavour | Works. Include lists are 35 to 41 entries per Angel or Sister; they shrink only as rotation converges (decision 6). Traits: sex from physique, element from `profile`, no class or race. |
+| Angel (Angelica) | Set line, identity (hand-curated), `_hero.json` with 51 include entries, extends files for her signature and element flavour | Works. Include lists are 35 to 41 entries per Angel or Sister; they shrink only as rotation converges (decision 6). Traits: sex from physique, element from `profile`, no class or race (December 11: Angels now have a class in `profile`). |
 | Drakn Bound (Corin) | Set line, identity, the light profile, a per-hero `figureProfile` | Works, but it conflicts with direction 9 (see S3) and has no home for `figureProfile` (S5). |
 | Elder Dragon (Pyraxis) | Set line, identity in `data/art/dragons/` (no physique, so no sex), the `dragon` base, the element table, its own pose and effects values | Works once the element table exists. Its "dragon values" have no home (S5). |
 | New gameplay unit card | Nothing under the model: card-driven expansion picks it up | Works, but card-driven expansion is a new expansion kind (S4). |
@@ -1076,6 +1083,9 @@ the 15 lesser heroes have explicit provenance in
 `_analysis\characters.json`; no canonical identity/card was edited.
 The 15 still lack identities and other traits, and are not ready to render.
 Angels are not assigned invented combat classes from their names.
+(Superseded later on December 11: the user approved Angel classes that
+counter each same-element rival; see the
+[Angel codex](../codex/heroes/angel_primes_codex.md#classes).)
 
 **Keep it small:** only three existing named wardrobe workflows received
 provisional class rules: Necromancer Vestments, Paladin Holy Plate and
@@ -1116,7 +1126,8 @@ generation were not run. The eight removals are existing Angel wardrobe
 roles affected by the provisional class rules and missing Angel classes;
 they are reported, not approved deletions. The existing per-character
 signature content stays local. Of the old library-pick-only adaptations,
-445 are proposed for rotation convergence in this disposable tree.
+445 are proposed for rotation convergence in this disposable tree (not
+selected: v2 keeps them, see decision 6).
 
 The trial reduces definition duplication but expands workflow coverage.
 Broad compatibility cannot also preserve today's arbitrary sparse rotation
@@ -1220,7 +1231,8 @@ approval.
 | Sister wardrobe pieces | Link to the element trait | 41 single-Sister pieces move to the human base with `when: {element, sex: female}`, which reaches each element-twin Angel |
 | Class-flavoured pieces | Gate by class | 9 pieces get `when: {class, sex: female}`; Drakness's necromancer harness skips her twin Nyxene |
 | Pieces every Sister has | Stay local | 5 per-Sister slots (battle gear, celestial armour, dawn regalia, casting gown, signature robe) |
-| Angel class armour | Settle; the class owns the piece | The 10 paladin-plate and necromancer-vestment Angel cards (October wardrobe tests) retire. Paladin plate moves to the human base with `when: {class: [Paladin]}`; necromancer vestments were already class-gated. Angels have no class trait (AT11 reviews intent) |
+| Angel class armour | Settle; the class owns the piece | The paladin-plate and necromancer-vestment Angel cards (October wardrobe tests) retire. Paladin plate moves to the human base with `when: {class: [Paladin]}`; necromancer vestments were already class-gated. Angels now have classes (each counters the same-element rival's class), so Seraphine, a Paladin, gets paladin plate by class and the other 9 cards settle |
+| Character wardrobe choices | Keep them | Overlays that only pick or remove library pieces stay as small curatable character files; a new shared item gives defaults until the user curates an override |
 | Brand | Its own subject | `_subject.json` with no traits or base; its 18 workflows (16 art, two video) are its own |
 | Test material | Sovereign Test is the permanent test workspace | The custom-policy Primes and the `video-prime-custom` move from the generic female to Sarazin; Evette and Kris become real generic heroes (AT12) |
 | Pastel test layers | Generalised | Angelica's and Angelo's test-bed underlayers became catalog `studio-pastel-*` pieces |
@@ -1228,24 +1240,29 @@ approval.
 
 **Measured (post-merge clean run, December 11).** The full chain ran in a
 fresh scratch folder in 6.8 minutes, and every step exited 0. An earlier
-clean run before the merge produced the same results.
+clean run before the merge produced the same results. A later rebuild
+(about 6.1 minutes, every step exiting 0) after the Angel classes and
+kept character choices changed the rows marked "updated".
 
 | Check | Result |
 | --- | --- |
-| Acceptance and standardisation proofs | 21 pass (sharing, video scope, celestial, gating, heels, Sovereign Test, class armour, brand, barefoot, retirements, fill) |
+| Acceptance and standardisation proofs | 21 pass (sharing, video scope, celestial, gating, heels, Sovereign Test, class armour, brand, barefoot, retirements, fill); the class-armour proof now requires every Paladin, Seraphine included, to get holy plate |
 | Early-phase parity with the earlier prototype | Female 1,019 and male 163, none missing or different; 31 female retired |
-| Retained later cards rendered through the production prompt generator | 4,013 identical, 436 content differs, 10 class-settled, 1 moved to test; none silently lost |
+| Retained later cards rendered through the production prompt generator (updated) | 4,450 identical, 0 content differs, 9 class-settled, 1 moved to test; none silently lost |
 | Celestial prompts | 81 identical; 4 differ only because Angelica's experiment template retires |
-| Production naming, 57 characters | 12,839 production outputs and 49,139 v2 outputs. 12,652 names unchanged; 109 render prefixes and 13 install folders change. No naming errors |
-| Production outputs removed | 187, each with a reason: 108 renamed, 62 retired, 10 class-settled, 5 moved to test, 2 generalised |
-| Source tree | 3,648 source JSON files; 72 characters and subjects (15 are proposal-only lesser heroes); 53,524 selections; 5,519 advisory warnings; 0 errors |
+| Production naming, 57 characters (updated) | 12,839 production outputs and 49,140 v2 outputs. 12,653 names unchanged; 109 render prefixes and 13 install folders change. No naming errors |
+| Production outputs removed (updated) | 186, each with a reason: 108 renamed, 62 retired, 9 class-settled, 5 moved to test, 2 generalised |
+| Source tree (updated) | 4,087 source JSON files, including 1,509 in 4_Wardrobe with the kept character overlays; 72 characters and subjects (15 are proposal-only lesser heroes); 53,525 selections; 5,417 advisory warnings; 0 errors |
 | Read-only `--check` | Reproduced all selections; inputs unchanged |
 
-The 436 content differences are cases where a shared item replaced a
-character's own detail. They need a "pick the standard" review with the
-fill re-review before migration (BS1e). The added outputs come from broad
-trait selection, mostly base catalog items (33,115), and are coverage to
-review, not approved workflows. Selection counts are not generated or
+The first run's 436 content differences all came from one prototype rule
+that deleted 445 character overlays holding only library picks (for
+example, Angelica's own gown, jewelry and makeup on a showcase card). The
+user chose to keep those choices (decision 6, revised), so the rebuild keeps
+the overlays and every retained prompt matches production. Angel classes
+are read from each identity's `profile.class`. The added outputs come from
+broad trait selection, mostly base catalog items (33,115), and are coverage
+to review, not approved workflows. Selection counts are not generated or
 render-ready ComfyUI workflows.
 
 **Debt.** `pipeline_model.py` is about 79 KB and mixes discovery,
@@ -1269,7 +1286,8 @@ it becomes tooling (BS1d).
   plus character-local sources, without recipe subscription lists; see
   [trait-driven selection](#trait-driven-selection-december-11).
 - **Per-hero values.** Selected (round 8): signature content stays with the
-  hero, and rotation picks converge per family with approval.
+  hero. Revised December 11: rotation picks stay as curatable character
+  overlays and converge only where the user curates (decision 6).
 - **Sex-specific templates.** `template` differs in 1,051 files. Decide
   whether female and male bases select different templates or templates
   branch on tokens. Proposed for closure: a sex section overrides

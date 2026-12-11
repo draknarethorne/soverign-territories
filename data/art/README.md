@@ -492,6 +492,8 @@ Twenty angels (ten female, ten male, all human, no gameplay card, `testBed: true
 creatures, clothing, weapons, motions. Only what works is pulled into the Drakn workspaces, so those stay small and Drakness stops being the test-everything hero. No historical
 angel is used by name; each character echoes a tradition (`profile.inspiredBy`). They sit on a good-to-evil spectrum (`profile.alignmentRank`, 1 purest good, 10 fully fallen), one
 female and one male per element in each of ten pairs, and each has a bonded pet that is never a dragon (`data/art/pets/angel-primes/`, schema `pet-identity.schema.json`).
+Each angel's `profile.class` (optional in the schema) records a proposed class that counters the class of the same-element rival; the
+[Angel codex](../../docs/codex/heroes/angel_primes_codex.md#classes) holds the table, and `audit codex` checks the two agree.
 
 | Rank | Element | Family | Alignment | Female (pet) | Male (pet) |
 | --- | --- | --- | --- | --- | --- |

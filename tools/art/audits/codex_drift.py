@@ -123,6 +123,8 @@ def check_angels():
         row = re.search(r"^\| AP-\d+ \| " + name + r" \| (.*)$", codex, re.M)
         if not row or prof["element"] not in row.group(1) or f"({prof['alignmentRank']})" not in row.group(1):
             problems.append(f"angel_primes_codex.md: {name}'s element or alignment rank differs from the identity JSON")
+        elif f"| {prof.get('class')} |" not in row.group(1):
+            problems.append(f"angel_primes_codex.md: {name}'s class differs from the identity JSON")
     return problems
 
 

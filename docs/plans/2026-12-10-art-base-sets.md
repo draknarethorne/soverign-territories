@@ -135,12 +135,32 @@ advisory and cannot veto an eligible workflow.
     a video keeps its explicit source scene; a scene unavailable to that
     character skips the video with an info diagnostic, and a scene that
     exists nowhere is an error.
-  - [ ] Before migration, resolve the later-phase order gap. Narrowed
-    December 11: v2 rendered the retained later cards through the
-    production prompt generator, and 4,013 prompts are byte-identical. The
-    436 that differ need a "pick the standard" review (a shared item
-    overwrote a character's detail), together with the user's re-review of
-    the `fill` rule.
+  - [x] Before migration, resolve the later-phase order gap. v2 renders
+    the retained later cards through the production prompt generator.
+    The 436 that differed (December 11) all came from one prototype rule,
+    "rotation convergence", which dropped 445 character overlays whose
+    changes were only library picks (for example Angelica's own gown,
+    jewelry and makeup on a showcase card). The user chose to keep
+    character choices; with the overlays kept, all 4,450 retained prompts
+    are byte-identical.
+  - [ ] The user's re-review of the `fill` rule (shared items that declare
+    the values each character fills).
+  - [x] Angel classes (transferred from open topic AT11, December 11).
+    Each Angel counters the class of the same-element rival (women: the
+    Drakn Sisters; men: the Drakn Bound); the Neutral pair are Heralds.
+    Recorded in the
+    [Angel codex](../codex/heroes/angel_primes_codex.md#classes) and each
+    Angel identity's `profile.class` (an optional schema key the user
+    approved December 11); `audit codex` checks they agree.
+    The class names are a starting proposal and may still be renamed.
+    Seraphine (Paladin) now receives paladin holy plate through her class.
+  - [ ] **P2 you** Angel "WARDROBE TEST" cards (transferred from open
+    topic AT10, December 11): 690 of the 1,299 Angel Primes `4_Wardrobe`
+    cards carry "WARDROBE TEST" notes. Commit `dca010c18d` (October 8)
+    spread wardrobe pieces across Angel cards to fill audit gaps. With
+    classes in place, decide per family whether they become
+    trait-selected base wardrobe, stay as kept character choices, or
+    retire. The 10 class-armour cards among them are already settled.
   - [x] Before BS1d, prove
     [named sharing](../design/art-base-sets.md#character-owned-sources-and-named-sharing)
     in scratch: declared at `_hero.json`, phase, subfolder and workflow
@@ -155,8 +175,9 @@ advisory and cannot veto an eligible workflow.
     code now lives in the tracked
     [prototype folder](../../prototypes/art-workflow-sources/README.md);
     output stays in ignored scratch. Findings are in the design; follow-ups
-    no exit criterion needs are AT10 to AT13 in the
-    [open topics](2026-12-10-art-open-topics.md).
+    no exit criterion needs are AT12 and AT13 in the
+    [open topics](2026-12-10-art-open-topics.md) (AT10 and AT11 moved
+    here).
 
 ### BS2 Remaining analysis
 
@@ -220,7 +241,10 @@ advisory and cannot veto an eligible workflow.
   - curate its base by character type
   - declare intentional workflow/folder `when` conditions without
     introducing per-hero subscription lists
-  - converge rotation picks onto the base
+  - keep each character's own choices (gown, jewelry, makeup picks) as
+    small character overlays; converge one only when the user curates it
+    (December 11). A newly added shared item has no overlay, so every
+    character gets its defaults until an override is curated
 
   Each step shows a dry-run diff and a count of added and removed
   workflows for the user's approval. Signature recipes and her own pieces
@@ -441,4 +465,31 @@ As we do this - if a workflow isn't named properly or stored in a folder that is
 
 ```text
 1.  Yes, make it simple instead of prime.  2.  Yes, we can settle those cards.  3.  It is it's own thing independent of characters, classes and other things.  4.  should we be keeping all this code for the prototyping in another location within the repo instead of tmp?  Maybe a top level for them?  Just needs to be clear it's prototype code and not actually tooling.  It's a highly useful set of code and will be necessary to build for the one-time upgrade of the data/art and data/animation along with updates to the generator to support the new structures and schema we'll require.  I'd like to get things completed to the point where we can do the hand-off for independent review - but it'll happen locally since the output is in tmp and we don't need that in the repo - unless we let Harbor run the script locally and have him evaluate the entire scope of work.
+```
+
+## User source (verbatim, December 11: Angel classes and wardrobe choices)
+
+Coverage: BS1e records the Angel classes, the kept character wardrobe
+choices and the transferred "WARDROBE TEST" decision; the design's
+decision 6 and standardisation table record the rules; open-topic
+placement follows the first message's point 3. The two ask_user form
+answers from this exchange could not be recovered byte-exact from the
+session log; their summary below is Beacon's, not the user's words:
+use the proposed classes (male Angels counter their Drakn Bound rivals,
+the Neutral pair are Heralds) and add them to the codex; keep each
+character's choices where they matter, with small curatable character
+files; a newly added item gives everyone defaults until curated; "mixed"
+on variety because it exercises more art; steer picks by palette and
+traits; the review is "pretty close" to ready.
+
+```text
+1) The fact angels are missing a class is something we should fix as part of this as each element was supposed to have a class for them that represents their counter to their rival sister.  2) We should discuss the shared item replacements and what that means as it sounds not right.  3) If an open topic has a dramatic impact on this work it should be in the plan, if it's cursory or truly can be handled later it can be left in open topics - I think that was the guidance, but if I'm wrong that's fine - we just need to review them before we close the work on the plan - which is still design and prototyping only at this point.  4) Are we at a point where we can do the independent review or need to settle on these first?  
+```
+
+```text
+At one point we did align the Angels to Sisters in some concept, but we had not created the official deck yet as it was  a follow-on deck, but if we need that card or character definition we need to figure that out since I had assumed that even without a full deck defined that the class was also provided somewhere in some documentation.  But that might have all just been in transient docs and possibly removed or exists just in a .md file somewhere.
+```
+
+```text
+Do the angel classes make it into the codex and official records as well?  Where ever they need so we don't just have them down in the art only ?
 ```
