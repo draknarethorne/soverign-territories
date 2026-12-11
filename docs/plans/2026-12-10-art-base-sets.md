@@ -100,6 +100,17 @@ hero with one refresh, and scaffolds stop copying recipes per hero.
   [landscape review](../design/art-base-sets.md#landscape-review-round-10-december-10)
   decisions, for over-complication or over-simplification. Source: "we just
   need to do a second re-review before we move ahead."
+  - [x] Beacon's first pass (December 10). It found seven simplifications
+    (S1 to S7) and four over-simplifications (O1 to O4); see the
+    [self-review](../design/art-base-sets.md#bs1e-self-review-first-pass-december-10).
+  - [ ] An independent review by an agent without this session's context,
+    following the
+    [review brief](../collab/2026-12-10-art-base-sets-review/README.md).
+    The user picks the reviewer (Harbor or a fresh Beacon).
+  - [ ] The user decides S1 to S7 and O1 to O4, plus the Bound 0_Edit
+    timing (S3) and the creature split among the 15 heroes (O1).
+  - [ ] Write a one-page authoring reference (every key, its level and its
+    merge rule) for the agreed model before BS1d starts.
 
 ### BS2 Remaining analysis
 
@@ -224,6 +235,8 @@ changes need the user's approval.
   and dragon identities, and art links for the 10 pet unit cards.
 - [ ] **P3 you** BS6f The 15 Epic and Legendary heroes: art identities and
   card traits (sex, race, class) so they join as photo-likeness heroes.
+  At least three are creatures (Leviathan, Granite, Stone Sentinel; Titan
+  unclear) and need the text-to-image route instead (self-review O1).
 - [ ] **P3 either** BS6g Give the Sovereign Territories brand set a role.
 
 ## Transfers in (December 10)

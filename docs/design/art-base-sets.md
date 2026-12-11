@@ -773,6 +773,115 @@ but we just need to do a second re-review before we move ahead. Always a
 double check on what we're doing to make sure we did't over-complication
 or oversimplify things as we go."
 
+### BS1e self-review, first pass (December 10)
+
+**Status:** Beacon's own first pass, run at the user's request. These are
+proposals for the user, not decisions. An
+[independent review](../collab/2026-12-10-art-base-sets-review/README.md)
+by an agent without this conversation's context follows, then the user
+decides. Method: walk five cases through the whole model, counting the
+files and rules each one needs, and check the decisions against data
+(cards, identities, `tmp\base_model\out_later\`).
+
+**Cases walked:**
+
+| Case | What it needs today under the model | Verdict |
+|---|---|---|
+| Angel (Angelica) | Set line, identity (hand-curated), `_hero.json` with 51 include entries, extends files for her signature and element flavour | Works. Include lists are 35 to 41 entries per Angel or Sister; they shrink only as rotation converges (decision 6). Traits: sex from physique, element from `profile`, no class or race. |
+| Drakn Bound (Corin) | Set line, identity, the light profile, a per-hero `figureProfile` | Works, but it conflicts with direction 9 (see S3) and has no home for `figureProfile` (S5). |
+| Elder Dragon (Pyraxis) | Set line, identity in `data/art/dragons/` (no physique, so no sex), the `dragon` base, the element table, its own pose and effects values | Works once the element table exists. Its "dragon values" have no home (S5). |
+| New gameplay unit card | Nothing under the model: card-driven expansion picks it up | Works, but card-driven expansion is a new expansion kind (S4). |
+| New Epic hero (Leviathan) | Under round-10 decision 5: a photo-likeness identity and card traits | **Over-simplified** (O1). |
+
+**Simplifications proposed (the model has more rules than it needs):**
+
+- **S1. One way to say who a recipe is for.** Eligibility is expressed
+  three ways: an empty `"female": {}` marker (rule 2), `when` filters
+  (round 9) and the set profile (round 10). Rule 2 also has a hidden
+  hazard: adding a male override to a folder's `_defaults` silently makes
+  that folder's recipes apply to males. Proposal: eligibility is only
+  `when` (`"when": {"sex": ["female"]}`). Sex sections only override fields
+  and never decide eligibility. The 87 empty markers become `when` lines.
+- **S2. The set profile is a set-level `include`.** Proposal: use the same
+  key at both levels. The set file's `include` lists the default families
+  (folder globs). A hero's `include` and `exclude` are deltas to it. The
+  migration derives the set's `include` from the folders all of its heroes
+  share, so hero lists hold only real differences.
+- **S3. One selection rule for every phase.** Phases 0 to 3 give every
+  hero the full catalog (directions 7 and 9). Phases 4 to 7 select through
+  the profile. Round-10 decision 6 ("Bound stays light") contradicts
+  direction 9 ("Drakn Bound gain 0_Edit and other early phases"). Proposal:
+  phases 0 to 3 are just families in the profile (`0_Edit/*` and so on).
+  Sisters, Angels and the generic sets list them all. Bound lists today's
+  set plus the alpha chain, and gaining 0_Edit becomes a later profile
+  change. *User decision needed:* does Bound get 0_Edit now or later?
+- **S4. Card art reuses item lists.** `items` already expands one recipe
+  over a glob of files (wardrobe pieces). Card art expands over a glob of
+  cards. Proposal: allow `items` to name card files and filter them with
+  `when` on card fields (category, element), so no third expansion kind is
+  needed. Poses stay separate because they overlay a recipe rather than
+  list files.
+- **S5. One home for hero data, and the identity stays hand-curated.**
+  Hero values (signature armor, heels, `figureProfile`, dragon pose and
+  effects flavour) are said to go in "one hero values file". Identities are
+  hand-curated character descriptions, which the build reads but does not
+  edit. Proposal: `_hero.json` is that file. It holds the `include` and
+  `exclude` deltas plus hero values, and is optional when a hero has
+  neither. Its `card` field is dropped: the identity already carries
+  `cardId` for Sisters, Bound and dragons. Angels and generic heroes have
+  no card, so they fall back to the identity `profile`.
+- **S6. Two different `exclude` keys.** Item lists exclude item stems,
+  while selection excludes recipe paths. Proposal: keep both, but nest the
+  item one (`"items": {"from": "…/robes/*", "exclude": [...]}`) so the
+  top-level `exclude` always means selection.
+- **S7. Close "sex-specific templates".** `template` is an ordinary field,
+  so a sex section can override it (rule 1). The open question can close
+  unless the review finds a template that must branch within a sex.
+
+**Over-simplifications found (the model flattens a real difference):**
+
+- **O1. Not all 15 Epic and Legendary heroes are human.** Their cards
+  describe Leviathan as an "ancient sea monster" and Granite as "hewn from
+  living rock". Stone Sentinel is "carved from living mountain stone", and
+  Titan is an "ancient guardian of the mountain peaks", which is ambiguous.
+  The others (sage, knight, rider, mage, witch, berserker and so on) read
+  as humanoid. Proposal: decision 5 applies only to the humanoid ones. The
+  creatures go text-to-image like the dragons, on a small `creature` base
+  or as their own recipes. *User decision needed:* the split, and whether a
+  `creature` base is worth it for 3 or 4 heroes.
+- **O2. "Human" means humanoid.** Hero cards use the races Human, Dark Elf,
+  Wood Elf, High Elf, Celestial, Barbarian and Orc (Malakor). All of them
+  sit on the `human` base, and their race comes from the identity text.
+  That works, but the base name misleads. Proposal: keep `human` and write
+  down that it means humanoid. Race is a trait for filters, not a base.
+- **O3. Some video sources are not derived.** 30 of 956 videos do not
+  follow the `-video-` to `-scene-` rule. Proposal: write "derived unless
+  stated", so those 30 keep an explicit `source.artCard`. This is already
+  implied; record it as a rule.
+- **O4. A missing sex is valid.** Dragons have no physique, so
+  `base_sets.sex_of` returns no sex. A `when` that names `sex` therefore
+  never matches a dragon, which is correct. The validator must not treat a
+  missing sex as an error for non-humanoid sets.
+
+**Checked and kept as designed:** the three layers (base, set, hero), with
+the set layer earning its place in 422 files. Also kept:
+- cascading `_defaults` and `null` removal
+- the pose catalog
+- item lists with audience tags
+- the one merge rule
+- prompt-intent protection
+- derived ids and `heroArt`
+- the element table
+- video staying in `data/animation`
+- converging rotation per family with a dry run
+
+**Process gap.** The phase 0 to 3 prototype (`out_items`) and the phase 4
+to 7 prototype (`out_later`) use different layouts, and neither applies S1
+to S6. Before BS1d, write one short authoring reference that lists every
+key, its level and its merge rule. If it does not fit on one page, the
+model is still too big. That page is also the easiest thing for the
+independent reviewer to check.
+
 ## Open design questions
 
 - **Retiring per-hero copies.** Selected December 10: per-hero copies that
@@ -790,7 +899,8 @@ or oversimplify things as we go."
   hero, and rotation picks converge per family with approval.
 - **Sex-specific templates.** `template` differs in 1,051 files. Decide
   whether female and male bases select different templates or templates
-  branch on tokens.
+  branch on tokens. Proposed for closure: a sex section overrides
+  `template` (self-review S7).
 - **Catalog recipes.** Selected: full catalogs by sex (direction 7) for
   phases 0 to 3. Phases 4 to 7 use curated bases with trait filters (later
   phases, above).

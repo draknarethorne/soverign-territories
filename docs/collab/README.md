@@ -128,6 +128,7 @@ here, with links to the handoff; an ignored payload is not transferred by Git.
 
 - [New-PC rehearsal and other-machine handoff](2026-11-21-new-pc-rehearsal/README.md)
 - [Workflow plan consolidation (Dec 3)](2026-12-03-workflow-plan-consolidation/README.md)
+- [Art base sets independent review (Dec 10)](2026-12-10-art-base-sets-review/README.md)
 
 Use the [on-demand procedure](../../.github/skills/ai-collaboration/SKILL.md)
 when writing or answering a message.
