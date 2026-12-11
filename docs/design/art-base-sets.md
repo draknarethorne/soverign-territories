@@ -19,7 +19,8 @@ system, not only base sets:
 > Add a workflow source once. Generation discovers it and produces
 > workflows for every matching character, without editing per-character
 > or per-set recipe subscription lists. A source inside a character's own
-> directory belongs only to that character.
+> directory belongs to that character; it reaches another character only
+> when the source or its folder names that character explicitly.
 
 Source-driven generation solved discovery and naming. Base sets must
 remove duplicated source definitions without losing that property.
@@ -977,6 +978,42 @@ cards; do not introduce a parallel `gender` field.
 - Keep art type catalogs and equipment slots out of the initial selection
   engine. Existing pieces already have `kind` and `tags`; their optional
   compatibility can be audited without building an equipment system.
+
+### Character-owned sources and named sharing
+
+**Selected December 11:** a source's location in a character directory is
+its ownership; it needs no `when` or character metadata. A character's
+recipes can also serve other named characters, such as a rival Angel or a
+special-edition card, without moving them out of that directory into
+`_base_sets`. This must hold as more Sister/Angel sets and series such as
+a Rival series arrive. **Proposed mechanics** (not schema approval):
+
+- An owner's workflow or folder `_defaults.json` may list `sharedWith`
+  (name to be approved) with exact identity IDs. A folder declaration
+  covers sources added there later, so a new Drakness signature scene
+  reaches her named rival without another edit (add once still holds).
+- Listing a name is explicit placement, like a local source: trait rules
+  are not consulted for eligibility; mismatches only warn.
+- The recipient supplies identity: likeness, name, traits and sex
+  sections. The owner supplies components: `{HERO_DIR}` in an owned source
+  resolves to the owner's directory, so a rival using Drakness's
+  `{HERO_DIR}/weapons/reaper-scythe.json` mimics her scythe rather than
+  failing on a nonexistent file in the rival's directory.
+- Precedence for one family: recipient's own local recipe, then named
+  sharing, then set, then base. Two owners sharing the same family to one
+  recipient is an error to resolve, not a silent pick.
+- Sharing names identities only, never trait conditions, and is not
+  transitive. A character directory must not become a hidden base: if a
+  recipe should reach characters by trait, move it to a set or base.
+- A relationship token such as `rival` needs a canonical relationship
+  field in identity data; none exists today. Explicit identity IDs work
+  until that is approved.
+- Workflow names keep the recipient's prefix and record the owner as
+  provenance; exact naming is decided with BS1d.
+
+Open: whether a series set may instead declare its members' mirrors
+(`{"identity": ..., "mirrors": "drakness"}`) so a new series touches no
+owner folder. One mechanism should be selected, not both.
 
 ### Expansion without accidental combinations
 

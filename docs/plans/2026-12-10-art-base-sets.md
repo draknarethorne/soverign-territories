@@ -134,6 +134,12 @@ advisory and cannot veto an eligible workflow.
   - [ ] Before migration, resolve the later-phase order gap: 2,989 retained
     payloads differ only in component order and 440 have field differences.
     Old dictionary-equality parity did not prove prompt-order parity.
+  - [ ] Before BS1d, select where
+    [named sharing](../design/art-base-sets.md#character-owned-sources-and-named-sharing)
+    is declared (owner folder/workflow `sharedWith`, or series-set
+    mirrors) and prove in scratch that a rival receives later owner
+    additions, `{HERO_DIR}` resolves to the owner and recipient-local
+    recipes win.
 
 ### BS2 Remaining analysis
 
@@ -356,4 +362,12 @@ I have a thought - how about each piece of art defines what type of art it is - 
 
 ```text
 Please capture that guidinig princiiple somewhere so we can continue to anchor to it for the entire workflow management system we're building.  We've gotten one aspect sorted out and now this is the next aspect.  So let's see if we can't sketch out a system that works and also doesn't end up being overly complex mapping itself.  The race, class, sex, element and body type might solve nearly most of the situations and the other levels can be looser and maybe it's less about the art-pieces and more the workflow to character traits ... but let's look at all the data we mapped out and develop a SIMPLE yet effective system that can reduce some of the sprawl of workflows, but also allowing me to easily add workflows to characters *by still defining a workflow directly in a character directory that makes it for that character only - which will be signature and other items we do not want to show up anywhere else, classes, etc... Once we figure that out we can see.  So maybe we first just start with character traits as attributes to control the mapping.  What I don't want have happen is that a scene is setup for a necromancer to use a piece of armor and somehow that armor "voids" the scene for the necromancer - I'd prefer more of a warning in that case as the scene for the necromancers should take prioirty and even if somehow the clothing or armor was not right - we'd still generate the workflow, but would either warn or just audit that so we know there maybe be some incompatible sub-items in the workflow, but since the main workflow was set to a human, necromancer that it is use for Drakness anyway.  Make sense to try to do the deep analysis and how we'd update all the tmp output for the new approach?  You can do all the analysis, use some logical mappings of your knowledge to insert classes, etc... and make sure that it makes sense to who can see what - and things like halloween and other themes should be all classes, all races, etc... unless somehow the workflow itself is very unique to a class etc....
+```
+
+Coverage: directory ownership and named sharing are recorded in the
+canonical design; the declaration-site decision and scratch proof are open
+under BS1e above.
+
+```text
+I would also assert that if a workflow is in a character directly that implies which character it belongs to specifically and we don't need other meta-data to override (the only exception could be that if we also wanted to add another character to use the same - like maybe their rival sister, we could specify that as another character specfic attribute in the folder or specific workflows).  Say that I wanted the rival angel for Drakness to use the same - we could specify either "character: Rival" or even "character: Angelica, Nyxene" these are illustrative, but give me a way to define some items for a character and then have other cards "mimic" that Rival in special edition of cards without having to move the Drakness files out of Drakness and into _base_set ... if that makes sense.  Over time we'll have more _sets for the Sisters, Angels and I just want to ensure our principle will hold when we do more of these advanced series.  Especillay if I want to put out a new _Rival series of cards for them.
 ```
