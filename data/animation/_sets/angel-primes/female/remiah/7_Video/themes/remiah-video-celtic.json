@@ -4,7 +4,7 @@
   "name": "CelticMotion",
   "heroArt": "data/art/heroes/angel-primes/female/remiah.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/remiah/5_Scenes/themes/remiah-scene-celtic.json"
+    "artCard": "remiah-scene-celtic"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

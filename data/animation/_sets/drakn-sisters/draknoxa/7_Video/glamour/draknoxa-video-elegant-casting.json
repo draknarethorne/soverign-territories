@@ -4,7 +4,7 @@
   "name": "CastingFlourish",
   "heroArt": "data/art/heroes/drakn-sisters/draknoxa-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/draknoxa/5_Scenes/glamour/draknoxa-scene-elegant-casting.json"
+    "artCard": "draknoxa-scene-elegant-casting"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

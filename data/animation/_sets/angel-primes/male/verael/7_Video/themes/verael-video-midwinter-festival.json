@@ -4,7 +4,7 @@
   "name": "MidwinterFestivalMotion",
   "heroArt": "data/art/heroes/angel-primes/male/verael.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/verael/5_Scenes/themes/verael-scene-midwinter-festival.json"
+    "artCard": "verael-scene-midwinter-festival"
   },
   "look": "data/animation/looks/card-art.json",
   "world": "The setting is alive around {{him}}: light shifts through the air and {{her}} hair and clothing move with every gesture.",

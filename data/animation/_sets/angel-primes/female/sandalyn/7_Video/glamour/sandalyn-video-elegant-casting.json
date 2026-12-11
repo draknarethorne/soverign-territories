@@ -4,7 +4,7 @@
   "name": "CastingFlourish",
   "heroArt": "data/art/heroes/angel-primes/female/sandalyn.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/sandalyn/5_Scenes/glamour/sandalyn-scene-elegant-casting.json"
+    "artCard": "sandalyn-scene-elegant-casting"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

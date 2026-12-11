@@ -1,0 +1,7 @@
+{
+  "kind": "base-set",
+  "stage": "hair",
+  "name": "Beach waves preservation",
+  "component": "data/art/races/human/cosmetics/hair/down/beach-waves.json",
+  "template": "data/art/_templates/heroes/2_Studies/hair-preserve-reference-human.txt"
+}

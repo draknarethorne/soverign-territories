@@ -266,9 +266,9 @@ class Angel:
 
     # ----- plumbing
 
-    def card(self, art_id, stage, template, comps=None, denoise="~0.5-0.7", note=None, **extra):
+    def card(self, art_id, stage, template, comps=None, note=None, **extra):
         body = {"artId": art_id, "kind": "base-set", "stage": stage, "heroArt": self.ident, "template": template_path(template),
-                "denoise": denoise, **extra}
+                **extra}
         if comps:
             body["components"] = comps
         if note:
@@ -361,7 +361,7 @@ class Angel:
             fam, stem = pathlib.Path(path).parent.name, pathlib.Path(path).stem
             self.write("/".join(art_layout.dirs_for("hair", [fam])), f"{self.slug}-hair-{stem}", {
                 "artId": f"{self.slug}-hair-{stem}", "kind": "base-set", "stage": "hair", "heroArt": self.ident, "component": path,
-                "template": template_path("hair-human.txt"), "denoise": "~0.4-0.6"})
+                "template": template_path("hair-human.txt")})
 
     def layers(self):
         sex = self.sex
@@ -377,7 +377,7 @@ class Angel:
             path = norm(path)
             short = pathlib.Path(path).stem
             art_id = f"{self.slug}-layer-{short}"
-            self.write("pose", art_id, self.card(art_id, "pose", tpl, {"underlayer": path}, denoise="~1.0",
+            self.write("pose", art_id, self.card(art_id, "pose", tpl, {"underlayer": path},
                        note="UNDERLAYER TEST: fed the Bare image; only the underlayer piece differs."))
 
     def wardrobe_card(self, stage, path, art_id, name, subject=None):
@@ -436,7 +436,7 @@ class Angel:
             if t["hair"]:
                 self.write("/".join(art_layout.dirs_for("hair", ["themes"])), f"{self.slug}-hair-{pack}", {
                     "artId": f"{self.slug}-hair-{pack}", "kind": "base-set", "stage": "hair", "heroArt": self.ident, "component": one("hair"),
-                    "template": template_path("hair-human.txt"), "denoise": "~0.4-0.6", "notes": f"{title} theme hairstyle."})
+                    "template": template_path("hair-human.txt"), "notes": f"{title} theme hairstyle."})
 
     def male_showcases(self):
         """Four studio showcases for a male angel from his own signature pieces (the sisters' showcase cards are written for women and cannot be cloned)."""
@@ -668,11 +668,11 @@ class Angel:
                        {k: v for k, v in comps.items() if v}, name=r["name"], note=f"REALM SERIES: {r['name']} in her {self.element.lower()} homeland ({r['role']}); realistic."))
 
     def finish(self):
-        for stage, name, tpl, denoise, note in (
-                ("polish", "Detail", "polish-human.txt", "~0.2-0.4", "SKELETON: a detail-only pass on her chosen finished image (input role scene); tune the wording once there are scenes to polish."),
-                ("final", "Look", "final-human.txt", "~0.6-0.8", "SKELETON: the terminal look on her polished image (input role polish, FireRed); tune the wording once there are polished images.")):
+        for stage, name, tpl, note in (
+                ("polish", "Detail", "polish-human.txt", "SKELETON: a detail-only pass on her chosen finished image (input role scene); tune the wording once there are scenes to polish."),
+                ("final", "Look", "final-human.txt", "SKELETON: the terminal look on her polished image (input role polish, FireRed); tune the wording once there are polished images.")):
             art_id = f"{self.slug}-{stage}-{name.lower()}"
-            self.write(stage, art_id, self.card(art_id, stage, tpl, denoise=denoise, name={"polish": "Detail pass", "final": "Final look"}[stage], note=note))
+            self.write(stage, art_id, self.card(art_id, stage, tpl, name={"polish": "Detail pass", "final": "Final look"}[stage], note=note))
 
     def motions(self):
         fams = ("standing", "dynamic", "walking", "romantic", "action") if self.female else ("standing", "walking", "action")
@@ -682,7 +682,7 @@ class Angel:
             fam, short = pathlib.Path(path).parent.name, pathlib.Path(path).stem
             art_id = f"{self.slug}-motion-{short}"
             self.write("/".join(art_layout.dirs_for("motion", [fam])), art_id, self.card(art_id, "motion",
-                       "motion-human.txt", denoise="~0.4-0.6", component=path))
+                       "motion-human.txt", component=path))
 
     def video(self):
         """7_Video: animation cards (data/animation/_sets/angel-primes/<division>/<slug>/7_Video/<family>/, mirroring the scene they animate)
@@ -706,13 +706,13 @@ class Angel:
             if art is None:
                 return
             art_rel = path.relative_to(ROOT).as_posix()
-            if any(json.loads(p.read_text(encoding="utf-8")).get("source", {}).get("artCard") == art_rel for p in base.rglob("*.json")):
+            if any(json.loads(p.read_text(encoding="utf-8")).get("source", {}).get("artCard") == path.stem for p in base.rglob("*.json")):
                 return  # this scene already has a video, however it was since named or filed
             target = ROOT / art_layout.video_card(art_rel)
             if target.exists():
                 return
             card = {"animId": target.stem, "kind": "animation", "name": name, "heroArt": self.ident,
-                    "source": {"artCard": art_rel}, **cfg,
+                    "source": {"artCard": path.stem}, **cfg,
                     "template": "data/animation/_templates/video-minimax.txt"}
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(json.dumps(card, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

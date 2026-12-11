@@ -4,7 +4,7 @@
   "name": "FrontierMotion",
   "heroArt": "data/art/heroes/angel-primes/female/azaline.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/azaline/5_Scenes/themes/azaline-scene-frontier.json"
+    "artCard": "azaline-scene-frontier"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

@@ -4,7 +4,6 @@
   "stage": "alpha",
   "heroArt": "data/art/heroes/drakn-sisters/draknoxa-thorne.json",
   "template": "data/art/_templates/heroes/1_Alpha/experiments/bare-base-human.txt",
-  "denoise": "~1.0",
   "notes": "Alpha Bare Base (experiment P3): the first shot as a bare figure, her own build from the art data. It is the body master; no Bare Figure step after it.",
   "components": {
     "view": "data/art/studio/views/body/standing-a-pose-legacy-female.json"

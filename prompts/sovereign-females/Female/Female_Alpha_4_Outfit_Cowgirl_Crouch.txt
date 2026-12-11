@@ -1,6 +1,6 @@
 === Alpha Female - 1_Alpha - Studio crouch ===
 Incoming image: the user-selected source photo or selected generated image.
-Denoise ~1.0.
+Denoise ~0.8-0.9.
 
 ----------------------------------------------------------------
 prompt:
@@ -21,7 +21,7 @@ Body: A slender frame, angular shoulders and long, slender limbs with runway mod
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
-Wearing: a fitted Soft Pearl White western shirt with pearl snaps tucked into high-waisted jeans, a tooled leather belt with a gold buckle and a suede fringe jacket
+Wearing: a fitted Soft Pearl White western shirt with pearl snaps tucked into high-waisted jeans, shirt unbuttoned down to the last button the front to show cleavage of bust, a tooled leather belt with a gold buckle and a suede fringe jacket hanging on her arm
 Footwear: tall polished Soft Pearl White riding boots with a smooth shaft to the knee, a low heel and gold spurs
 Hair: Wear the hair down, retaining its natural texture and keeping the face clear. Keep the incoming hair length. Let longer hair fall forward over the shoulders, with the ends visible. Sweep the front sections slightly back, leaving the eyes, brows and temples clear.
 Makeup: soft, natural makeup and natural-looking lips.

@@ -1,0 +1,33 @@
+{
+  "artId": "drakness-alpha-outfit-ragged-funeral-robe-3qg",
+  "notes": "Grounded three-quarter variant of data/art/_sets/drakn-sisters/drakness/1_Alpha/4_Outfits/robes/ragged-funeral-robe/drakness-alpha-outfit-ragged-funeral-robe.json. The selected view requests this pose from the incoming image.",
+  "poseSource": "drakness-alpha-outfit-ragged-funeral-robe",
+  "kind": "base-set",
+  "stage": "alpha",
+  "heroArt": "data/art/heroes/drakn-sisters/drakness-thorne.json",
+  "template": "data/art/_templates/heroes/1_Alpha/alpha-reference-human.txt",
+  "edit_name": "Studio grounded three-quarter",
+  "keyDetails": [
+    "hair",
+    "eyes",
+    "skin"
+  ],
+  "components": {
+    "view": "data/art/studio/views/body/three-quarter-studio.json",
+    "background": "data/art/backgrounds/studio/light-grey-seamless.json",
+    "lighting": "data/art/studio/lighting/neutral-frontal.json",
+    "photo_style": "data/art/studio/photography/beauty-85mm.json",
+    "camera": "data/art/studio/framing/pullback-full-environment-film-still.json",
+    "edit_task": "data/art/edits/alpha/replace-outfit-clear-props.json",
+    "result": "data/art/edits/policies/result-clear-props-and-jewelry.json",
+    "bust": "data/art/studio/figure/full-bust-natural.json",
+    "body": "{{FIGURE_FRAME}}",
+    "likeness": "data/art/reference/appearance/preserve-face-shape.json",
+    "wearing": "data/art/wardrobe/clothing/robes/ragged-funeral-robe.json",
+    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot-flexible.json",
+    "hair_policy": "data/art/reference/appearance/hair-down-swept-reference.json",
+    "makeup": "data/art/cosmetics/makeup/natural/soft-natural.json",
+    "gaze": "data/art/motion/gaze/eyes-to-camera.json",
+    "eye_detail": "data/art/studio/photography/eye-definition-wide.json"
+  }
+}

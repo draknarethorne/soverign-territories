@@ -6,7 +6,20 @@
 
 ## Open work, by priority
 
-### For the assistant, when you say go (6)
+### Your queue: needs your hands or a decision (1)
+
+**P1 (blocks other work, or cheap and valuable)**
+
+- [ ] BS1e Second design re-review before BS1d: check the whole model, including the [landscape review](../design/art-base-sets.md#landscape-review-round-10-december-10) decisions, for over-complication or over-simplification. ... ([art base sets](plans/2026-12-10-art-base-sets.md))
+
+### Either of us (2)
+
+**P1 (blocks other work, or cheap and valuable)**
+
+- [ ] BS0 Workspace acceptance, transferred unchanged from WFP7 on December 10: verify actual physical paths, graph inputs, image prefixes, backups and idempotent rerun in each selected workspace; the user then inspects and tests ... ([art base sets](plans/2026-12-10-art-base-sets.md))
+- [ ] BS1d Implement the unified model in the generator, limited to Sovereign Test and fixtures, with no set migrations. Steps: ([art base sets](plans/2026-12-10-art-base-sets.md))
+
+### For the assistant, when you say go (5)
 
 **P1 (blocks other work, or cheap and valuable)**
 
@@ -15,7 +28,6 @@
 - [ ] IU12 Taking `Various/<Name>` photos as native named rebase inputs without a separate seed step, using the shared decision engine and preserving trusted names, protection and source history. ([priority reset](plans/2026-11-05-priority-reset.md))
 - [ ] IU14 Verifying eligible stronger-rival placement and Review outcomes during initial matching, and nonmoving audit flags afterward. A raw higher score alone is not permission to move a protected photo. ([priority reset](plans/2026-11-05-priority-reset.md))
 - [ ] RA2o Reconciling plans, feedback and navigation with the likeness milestones and current design at each step-back, preserving unfinished independent work, historical evidence and explicit task owners. **Historical Nov21 ... ([priority reset](plans/2026-11-05-priority-reset.md))
-- [ ] WFP5 Implement the approved manual coordinated preview/apply/check, visible failures, incomplete-write refusal and safe backup/rerun recovery. No watcher, restart catch-up, locking or ownership database is in this closeout ... ([source driven art pipeline](plans/2026-12-03-source-driven-art-pipeline.md))
 
 <details>
 <summary>Deferred work by owning plan</summary>
@@ -45,13 +57,14 @@ Open tasks remain in their owning plans; holding is not completion. Use [Now / n
 | [2026-11-05-priority-reset.md](plans/2026-11-05-priority-reset.md) | active | 31 |
 | [2026-11-09-likeness-process-reassessment.md](plans/2026-11-09-likeness-process-reassessment.md) | holding | 6 |
 | [2026-11-22-identity-universe-sandbox.md](plans/2026-11-22-identity-universe-sandbox.md) | holding | 4 |
-| [2026-12-03-source-driven-art-pipeline.md](plans/2026-12-03-source-driven-art-pipeline.md) | active | 8 |
 | [2026-12-07-comfyui-execution.md](plans/2026-12-07-comfyui-execution.md) | holding | 1 |
+| [2026-12-10-art-base-sets.md](plans/2026-12-10-art-base-sets.md) | active | 26 |
+| [2026-12-10-art-open-topics.md](plans/2026-12-10-art-open-topics.md) | holding | 9 |
 
 </details>
 
 <details>
-<summary>Archived plans (18 historical records, not all completed)</summary>
+<summary>Archived plans (19 historical records, not all completed)</summary>
 
 ### Archived plans
 
@@ -60,6 +73,7 @@ Use the [archive guide](guidelines/ARCHIVE-GUIDE.md) for topic navigation. `drop
 - **done**: [Plan: names that follow the photos, the new Various batch, headshots, look-alike guard](plans/_archive/completed/2026-10-10-names-ingest-headshots.md)
 - **done**: [2026-10-22: manual prompt migration into reusable art data](plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md)
 - **done**: [2026-10-22: preservation-first plan reconciliation](plans/_archive/completed/2026-10-22-plan-reconciliation.md)
+- **done**: [2026-12-03: source-driven art and animation pipeline](plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md)
 - **dropped**: [Plan: tidy the library, junk and screenshots, organise people for the lower tiers](plans/_archive/superseded-library/2026-10-11-tidy-junk-organise.md)
 - **dropped**: [2026-10-19: library management rebaseline](plans/_archive/superseded-library/2026-10-19-library-management-rebaseline.md)
 - **dropped**: [2026-10-19: library rebaseline, frame retirement and Angel Primes shots](plans/_archive/superseded-library/2026-10-19-library-rebaseline-and-frame-retirement.md)

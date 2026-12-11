@@ -4,7 +4,7 @@
   "name": "RomanMotion",
   "heroArt": "data/art/heroes/drakn-sisters/draknora-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/draknora/5_Scenes/themes/draknora-scene-roman.json"
+    "artCard": "draknora-scene-roman"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

@@ -4,7 +4,7 @@
   "name": "CandidMoment",
   "heroArt": "data/art/heroes/angel-primes/female/sandalyn.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/sandalyn/5_Scenes/backstage/sandalyn-scene-backstage-between-takes.json"
+    "artCard": "sandalyn-scene-backstage-between-takes"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

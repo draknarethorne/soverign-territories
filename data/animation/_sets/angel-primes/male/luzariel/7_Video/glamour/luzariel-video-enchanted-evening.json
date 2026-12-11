@@ -4,7 +4,7 @@
   "name": "EveningSway",
   "heroArt": "data/art/heroes/angel-primes/male/luzariel.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/luzariel/5_Scenes/glamour/luzariel-scene-enchanted-evening.json"
+    "artCard": "luzariel-scene-enchanted-evening"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

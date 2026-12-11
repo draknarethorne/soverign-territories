@@ -4,7 +4,6 @@
   "stage": "pose",
   "heroArt": "data/art/heroes/angel-primes/male/vexiel.json",
   "template": "data/art/_templates/heroes/1_Alpha/pose-male-human.txt",
-  "denoise": "~1.0",
   "components": {
     "underlayer": "data/art/wardrobe/swimwear/athletic/compression-shorts.json"
   },

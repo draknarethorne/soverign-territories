@@ -119,14 +119,15 @@ def run_validation(mutate):
         counts = {}
         vd.check_instances(report, counts)
         cards, identity_of = vd.check_card_art_links(report)
-        vd.check_art_cards(report)
-        vd.check_source_names(report)
+        art_sources = vd.check_source_names(report)
+        vd.check_art_cards(report, art_sources)
+        vd.check_alpha_groups(report)
         vd.check_variants(report, cards)
         vd.check_kits(report)
         vd.check_pets(report)
         vd.check_piece_refs(report)
         vd.check_scene_recipes(report)
-        vd.check_animation_cards(report)
+        vd.check_animation_cards(report, art_sources)
         return report.errors
     finally:
         undo_all()
@@ -136,7 +137,9 @@ CARD = "data/cards/sovereign-dawn/heroes/hero-drakness-thorne.json"
 IDENT = "data/art/heroes/drakn-sisters/drakness-thorne.json"
 SCENE = "data/art/_sets/drakn-sisters/drakness/5_Scenes/signature/drakness-scene-signature.json"
 ANIM = "data/animation/_sets/drakn-sisters/drakness/7_Video/poses/drakness-video-prime-kiss-toss-laugh.json"
-SIB_SCENE = "data/art/_sets/drakn-sisters/draknora/5_Scenes/signature/draknora-scene-signature.json"
+POSE = "data/art/_sets/drakn-sisters/drakness/1_Alpha/1_Prime/drakness-alpha-prime-3qg.json"
+HALTER = "data/art/_sets/drakn-sisters/drakness/1_Alpha/4_Outfits/dresses/halter/drakness-alpha-outfit-halter.json"
+SIB_SCENE = "draknora-scene-signature"
 CELESTIAL = "data/art/heroes/drakn-sisters/draknava/armor/celestial-plate-armor.json"
 HOLO_SCENE = "data/art/_sets/drakn-sisters/drakness/5_Scenes/signature/drakness-scene-signature-holo.json"
 
@@ -156,6 +159,16 @@ CASES = [
      lambda r: move(r / ANIM, r / "data/animation/_sets/drakn-sisters/drakness" / pathlib.Path(ANIM).name), "must sit at"),
     ("animation card animating another hero's picture",
      lambda r: edit(r / ANIM, lambda d: d["source"].update({"artCard": SIB_SCENE})), "another hero folder"),
+    ("animation card naming a missing art source stem",
+     lambda r: edit(r / ANIM, lambda d: d["source"].update({"artCard": "drakness-alpha-missing"})), "source.artCard: art source stem"),
+    ("pose variant naming a missing art source stem",
+     lambda r: edit(r / POSE, lambda d: d.update({"poseSource": "drakness-alpha-missing"})), "poseSource: art source stem"),
+    ("second Alpha outfit filed in another outfit's folder",
+     lambda r: move(r / HALTER, r / pathlib.Path(HALTER).parent.parent / "slip-dress" / pathlib.Path(HALTER).name), "pose groups"),
+    ("art card with a valid but mismatched ID",
+     lambda r: edit(r / POSE, lambda d: d.update({"artId": "drakness-alpha-prime-other"})), "artId must equal the file name"),
+    ("art card with an unknown workflow mode",
+     lambda r: edit(r / SCENE, lambda d: d.update({"workflowMode": "invalid"})), "workflowMode"),
     ("art direction creeping back onto a gameplay card",
      lambda r: edit(r / CARD, lambda d: d["art"].update({"palette": {"primaryColor": "Red"}})), "palette"),
     ("card art.artIdentity pointing at the wrong file",
@@ -236,7 +249,7 @@ CASES = [
     ("realm series asking for a role no homeland background has",
      lambda r: edit(r / "data/art/_settings/scene-recipes.json", lambda d: d["realm"][0].update({"role": "no-such-role"})), "has no background for the role"),
     ("scene file name no longer matching its artId",
-     lambda r: move(r / SCENE, (r / SCENE).with_name("signature.json")), "scene file name must equal"),
+     lambda r: move(r / SCENE, (r / SCENE).with_name("signature.json")), "artId must equal the file name"),
     ("theme folder without a theme.json manifest",
      lambda r: make_dir(r / "data/art/themes/seasonal/stray"), "no theme.json"),
     ("variant art card that does not carry its finish",
@@ -274,6 +287,8 @@ CASES = [
 
 # One case per kind of check, for --quick.
 QUICK = {"baseline is clean", "animation action pointing at a motion piece that does not exist", "art direction creeping back onto a gameplay card",
+          "animation card animating another hero's picture", "animation card naming a missing art source stem",
+          "pose variant naming a missing art source stem", "art card with a valid but mismatched ID", "art card with an unknown workflow mode",
          "animation card presetting which image to animate", "art card pinning its prompt path instead of following its folder",
          "typo'd piece path would silently render as prompt text", "unknown field on a reusable piece", "piece extending a base that does not exist",
          "pieces extending each other in a cycle", "piece extending a frame without filling its slots", "two sources naming the same prompt", "studio kit naming a piece that does not exist",

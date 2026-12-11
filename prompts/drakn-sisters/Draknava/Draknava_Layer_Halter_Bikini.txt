@@ -1,6 +1,6 @@
 === Draknava Thorne · Studio Base (group: Alpha) — Build (img2img) ===
 Incoming image: a real/AI source photo of the subject. Build a clean full-body base in the selected pose. The Critical details are set here; downstream stages assume them and do not repeat them.
-Denoise ~1.0.
+Denoise ~0.8-0.9.
 
 ----------------------------------------------------------------
 prompt:

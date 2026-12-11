@@ -4,7 +4,7 @@ This is the working structure for source-bound art prompt migration. It
 guides new and revised templates; it does not assert that every existing
 template has been migrated. The [art data reference](../../data/art/README.md)
 owns the data layout and generator contract. The
-[source-driven art pipeline plan](../plans/2026-12-03-source-driven-art-pipeline.md)
+[art base sets plan](../plans/2026-12-10-art-base-sets.md)
 owns pending changes and acceptance gates; earlier source comparisons are in
 the archived [manual migration plan](../plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md).
 

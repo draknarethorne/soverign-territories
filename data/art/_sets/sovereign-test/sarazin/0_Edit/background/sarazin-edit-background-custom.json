@@ -1,0 +1,9 @@
+{
+  "extends": "data/art/_base_sets/female/0_Edit/background/edit-background-custom.json",
+  "denoise": "~0.85",
+  "components": {
+    "likeness": "data/art/reference/appearance/preserve-face-shape.json",
+    "hair_policy": null
+  },
+  "notes": "Set test (extends): the female base's Background Custom with a lower denoise, face-shape likeness in the same slot and no hair policy. artId and heroArt come from the set file."
+}

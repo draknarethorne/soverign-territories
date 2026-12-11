@@ -4,7 +4,7 @@
   "name": "GreekMotion",
   "heroArt": "data/art/heroes/drakn-sisters/drakneta-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/drakneta/5_Scenes/themes/drakneta-scene-greek.json"
+    "artCard": "drakneta-scene-greek"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

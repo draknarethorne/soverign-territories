@@ -4,7 +4,7 @@
   "name": "SamuraiMotion",
   "heroArt": "data/art/heroes/drakn-sisters/drakneta-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/drakneta/5_Scenes/themes/drakneta-scene-samurai.json"
+    "artCard": "drakneta-scene-samurai"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

@@ -4,7 +4,7 @@
   "name": "EveningSway",
   "heroArt": "data/art/heroes/angel-primes/female/nyxene.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/nyxene/5_Scenes/glamour/nyxene-scene-enchanted-evening.json"
+    "artCard": "nyxene-scene-enchanted-evening"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

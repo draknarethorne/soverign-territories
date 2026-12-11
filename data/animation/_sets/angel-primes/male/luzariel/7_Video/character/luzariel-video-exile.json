@@ -4,7 +4,7 @@
   "name": "ExileMotion",
   "heroArt": "data/art/heroes/angel-primes/male/luzariel.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/luzariel/5_Scenes/character/luzariel-scene-exile.json"
+    "artCard": "luzariel-scene-exile"
   },
   "look": "data/animation/looks/card-art.json",
   "world": "The setting is alive around {{him}}: light shifts through the air and {{her}} hair and clothing move with every gesture.",

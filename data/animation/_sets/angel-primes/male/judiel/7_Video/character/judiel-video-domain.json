@@ -4,7 +4,7 @@
   "name": "DomainMotion",
   "heroArt": "data/art/heroes/angel-primes/male/judiel.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/judiel/5_Scenes/character/judiel-scene-domain.json"
+    "artCard": "judiel-scene-domain"
   },
   "look": "data/animation/looks/card-art.json",
   "world": "The setting is alive around {{him}}: light shifts through the air and {{her}} hair and clothing move with every gesture.",

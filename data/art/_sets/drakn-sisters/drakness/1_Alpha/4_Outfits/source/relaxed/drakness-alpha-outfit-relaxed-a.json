@@ -1,0 +1,25 @@
+{
+  "artId": "drakness-alpha-outfit-relaxed-a",
+  "notes": "A-pose variant of data/art/_sets/drakn-sisters/drakness/1_Alpha/4_Outfits/drakness-alpha-outfit-relaxed.json. The selected view requests this pose from the incoming image.",
+  "poseSource": "drakness-alpha-outfit-relaxed",
+  "kind": "base-set",
+  "stage": "alpha",
+  "heroArt": "data/art/heroes/drakn-sisters/drakness-thorne.json",
+  "template": "data/art/_templates/heroes/1_Alpha/alpha-reference-human.txt",
+  "denoise": "~0.9-1.0",
+  "edit_name": "Studio A-pose",
+  "components": {
+    "edit_task": "data/art/edits/pose/pose-audition.json",
+    "likeness": "data/art/edits/policies/face-preserve.json",
+    "hair_policy": "data/art/edits/policies/hair-preserve.json",
+    "expression": "data/art/motion/expressions/studio/preserve-source.json",
+    "body": "data/art/edits/policies/body-preserve.json",
+    "wearing": "data/art/edits/policies/clothing-preserve.json",
+    "view": "data/art/studio/views/body/standing-a-pose.json",
+    "camera": "data/art/edits/policies/framing-full-length.json",
+    "background": "data/art/backgrounds/studio/light-grey-seamless.json",
+    "lighting": "data/art/studio/lighting/neutral-frontal.json",
+    "photo_style": "data/art/studio/photography/beauty-85mm.json",
+    "result": "data/art/edits/policies/result-reference-audition.json"
+  }
+}

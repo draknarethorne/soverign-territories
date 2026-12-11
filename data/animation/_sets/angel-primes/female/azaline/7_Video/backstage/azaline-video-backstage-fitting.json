@@ -4,7 +4,7 @@
   "name": "CandidMoment",
   "heroArt": "data/art/heroes/angel-primes/female/azaline.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/azaline/5_Scenes/backstage/azaline-scene-backstage-fitting.json"
+    "artCard": "azaline-scene-backstage-fitting"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

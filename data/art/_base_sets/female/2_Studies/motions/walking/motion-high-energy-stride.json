@@ -1,0 +1,6 @@
+{
+  "kind": "base-set",
+  "stage": "motion",
+  "component": "data/art/motion/walking/high-energy-stride.json",
+  "template": "data/art/_templates/heroes/2_Studies/motion-human.txt"
+}

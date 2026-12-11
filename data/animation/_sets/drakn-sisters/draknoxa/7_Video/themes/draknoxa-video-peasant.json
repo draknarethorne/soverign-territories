@@ -4,7 +4,7 @@
   "name": "PeasantMotion",
   "heroArt": "data/art/heroes/drakn-sisters/draknoxa-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/draknoxa/5_Scenes/themes/draknoxa-scene-peasant.json"
+    "artCard": "draknoxa-scene-peasant"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

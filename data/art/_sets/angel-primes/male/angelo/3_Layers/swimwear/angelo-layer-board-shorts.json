@@ -8,6 +8,5 @@
     "underlayer": "data/art/wardrobe/swimwear/trunks/board-shorts.json"
   },
   "template": "data/art/_templates/heroes/1_Alpha/pose-male-human.txt",
-  "denoise": "~1.0",
   "notes": "Swimwear library test (male)."
 }

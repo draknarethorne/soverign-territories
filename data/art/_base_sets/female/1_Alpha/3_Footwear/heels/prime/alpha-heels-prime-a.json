@@ -1,0 +1,15 @@
+{
+  "poseSource": "{hero}-alpha-heels-prime",
+  "kind": "base-set",
+  "stage": "alpha",
+  "template": "data/art/_templates/heroes/1_Alpha/footwear-preserve-reference-human.txt",
+  "edit_name": "Heels Prime-input - A-pose",
+  "components": {
+    "legs_feet": "data/art/wardrobe/footwear/heels/simple-high-heels.json",
+    "view": "data/art/studio/views/body/standing-a-pose.json",
+    "background": "data/art/backgrounds/studio/light-grey-seamless.json",
+    "lighting": "data/art/studio/lighting/neutral-frontal.json",
+    "camera": "data/art/edits/policies/framing-full-length.json",
+    "photo_style": "data/art/studio/photography/beauty-85mm.json"
+  }
+}

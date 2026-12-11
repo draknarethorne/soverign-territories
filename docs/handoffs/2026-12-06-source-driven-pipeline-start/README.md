@@ -10,7 +10,7 @@
 ## Work
 
 The active owner is the
-[source-driven art pipeline plan](../../plans/2026-12-03-source-driven-art-pipeline.md),
+[source-driven art pipeline plan](../../plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md),
 Queue focus **WFP0, WFP1**. Target behavior, open decisions and acceptance
 gates live in the
 [art workflow generation design](../../design/art-workflow-generation.md).

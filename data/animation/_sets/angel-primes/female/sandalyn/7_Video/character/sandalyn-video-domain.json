@@ -4,7 +4,7 @@
   "name": "DomainMotion",
   "heroArt": "data/art/heroes/angel-primes/female/sandalyn.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/sandalyn/5_Scenes/character/sandalyn-scene-domain.json"
+    "artCard": "sandalyn-scene-domain"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

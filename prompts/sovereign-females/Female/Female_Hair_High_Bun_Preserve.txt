@@ -6,13 +6,14 @@ prompt:
 
 Pose: Preserve the incoming pose and framing.
 
+Hair is swept up into a sleek high bun at the crown, smooth and polished.
+
 Background and lighting: Preserve the incoming setting and lighting.
 
 Edit the incoming image: Change the hairstyle while keeping the incoming hair color and highlights.
 
 Still air.
 
-Hair is swept up into a sleek high bun at the crown, smooth and polished.
 
 
 Result: Preserve the subject's recognizable face, eye color, skin tone, makeup, figure, expression and outfit. Keep the same pose and framing.

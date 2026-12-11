@@ -4,7 +4,7 @@
   "name": "HomelandMotion",
   "heroArt": "data/art/heroes/drakn-sisters/drakness-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/drakness/5_Scenes/realm/drakness-scene-homeland.json"
+    "artCard": "drakness-scene-homeland"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

@@ -4,7 +4,7 @@
   "name": "Rising",
   "heroArt": "data/art/heroes/angel-primes/male/elarion.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/elarion/5_Scenes/story/elarion-scene-the-dawn.json"
+    "artCard": "elarion-scene-the-dawn"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/orbit-reveal.json",

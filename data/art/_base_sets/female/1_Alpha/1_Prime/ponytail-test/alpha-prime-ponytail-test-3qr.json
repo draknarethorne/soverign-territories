@@ -1,0 +1,19 @@
+{
+  "poseSource": "{hero}-alpha-prime-ponytail-test",
+  "kind": "base-set",
+  "stage": "alpha",
+  "template": "data/art/_templates/heroes/1_Alpha/pose-female-human.txt",
+  "denoise": "~1.0",
+  "figureProfile": "standard",
+  "overrides": {
+    "palette": {
+      "hairStyleComponent": "data/art/races/human/cosmetics/hair/updo/pony-tail.json"
+    }
+  },
+  "components": {
+    "view": "data/art/studio/views/body/relaxed-three-quarter.json",
+    "background": "data/art/backgrounds/studio/light-grey-seamless.json",
+    "lighting": "data/art/studio/lighting/neutral-frontal.json",
+    "camera": "data/art/edits/policies/framing-full-length.json"
+  }
+}

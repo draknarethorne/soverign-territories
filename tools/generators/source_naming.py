@@ -19,11 +19,13 @@ import pathlib
 import re
 
 import art_layout
+import base_sets
 
 SETS = {"art": ("data", "art", "_sets"), "animation": ("data", "animation", "_sets")}
 ENGINES = {"qwen": "Qwen", "firered": "FireRed", "minimax": "MiniMax"}
 SUB_PHASE = re.compile(r"^(\d+[a-z]?)_")
 PHASE = re.compile(r"^\d+_")
+STEM = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 
 def word(text):
@@ -73,6 +75,10 @@ class SourceName:
     def prompt_path(self):
         return "/".join(["prompts", self.group, *([self.division] if self.division else []), self.hero, self.prompt + ".txt"])
 
+    @property
+    def source_path(self):
+        return "/".join([*SETS[self.kind], self.output_dir, self.stem + ".json"])
+
     def workflow(self, engine, flow=None):
         return "_".join([self.hero, ENGINES[engine], *self.words, *([flow_suffix(flow)] if flow else [])])
 
@@ -101,25 +107,46 @@ def parse(path):
         stem = file[:-len(".json")]
         if not stem.startswith(folder + "-") or len(stem) == len(folder) + 1:
             raise ValueError(f"source {stem!r} must be named <{folder}>-<words>.json: {path}")
+        if not STEM.fullmatch(stem):
+            raise ValueError(f"source stem must be lowercase kebab case: {path}")
         return SourceName(kind, group, division, folder, tuple(dirs), stem)
     raise ValueError(f"not under data/art/_sets or data/animation/_sets: {path}")
 
 
 def scan(root, kinds=("art", "animation")):
-    """{repository-relative source path: SourceName} for every source of the given kinds under root. Prompt names must be unique
-    per kind, case-insensitively; a collision raises."""
-    found, seen = {}, {}
+    """Discover sources, rejecting ambiguous case-insensitive prompt names and stems per kind."""
+    found, prompts, stems = {}, {}, {}
     for kind in kinds:
         base = pathlib.Path(root, *SETS[kind])
-        for path in sorted(base.rglob("*.json")):
+        found_paths = {p for p in base.rglob("*.json") if not base_sets.is_set_file(p)}
+        if kind == "art":
+            found_paths.update(base_sets.paths(root))
+        for path in sorted(found_paths):
             rel = path.relative_to(root).as_posix()
             name = parse(rel)
             key = (kind, name.prompt.casefold())
-            if key in seen:
-                raise ValueError(f"{rel} and {seen[key]} both name {name.prompt}")
-            seen[key] = rel
+            if key in prompts:
+                raise ValueError(f"{rel} and {prompts[key]} both name {name.prompt}")
+            prompts[key] = rel
+            key = (kind, name.stem.casefold())
+            if key in stems:
+                raise ValueError(f"{rel} and {stems[key]} both use source stem {name.stem}")
+            stems[key] = rel
             found[rel] = name
     return found
+
+
+def art_source_paths(sources: dict[str, SourceName]) -> dict[str, str]:
+    """Resolve art stems from a collision-checked source scan."""
+    return {source.stem: path for path, source in sources.items() if source.kind == "art"}
+
+
+def resolve_art_source(stem: object, art_sources: dict[str, str]) -> str:
+    if not isinstance(stem, str) or not STEM.fullmatch(stem):
+        raise ValueError(f"expected an art source filename stem, got {stem!r}")
+    if stem not in art_sources:
+        raise ValueError(f"art source stem {stem!r} does not exist")
+    return art_sources[stem]
 
 
 def render_prefixes(variants, engine):

@@ -9,9 +9,9 @@ DEFAULT_HEELS = "data/art/wardrobe/footwear/heels/matching-open-toed-heels.json"
 def card_factory(ident):
     """A base-set card for this hero: card(art_id, stage, template, comps, ...) with the hero's identity filled in. The file path the card
     is written to names its prompt (source_naming.py)."""
-    def card(art_id, stage, template, comps=None, denoise="~0.5-0.7", note=None, **extra):
+    def card(art_id, stage, template, comps=None, note=None, **extra):
         body = {"artId": art_id, "kind": "base-set", "stage": stage, "heroArt": ident, "template": template_path(template),
-                "denoise": denoise, **extra}
+                **extra}
         if comps:
             body["components"] = comps
         if note:
@@ -24,8 +24,8 @@ def alpha_chain(wr, card, slug, hero, female, heels):
     """1_Alpha, the creation chain every angel has: Prime (A-pose from the photo), Bare (the figure), and for women the Footwear step
     (Barefoot and Heels A-poses fed the Bare image). Men stay barefoot in every A-pose, so they have no footwear step."""
     sex = "female" if female else "male"
-    wr.write("alpha", f"{slug}-alpha-prime", card(f"{slug}-alpha-prime", "alpha", f"pose-{sex}-human.txt", denoise="~1.0",
-             note=f"{hero} Prime A-pose, built from the original photo.", figureProfile="standard"))
+    wr.write("alpha", f"{slug}-alpha-prime", card(f"{slug}-alpha-prime", "alpha", f"pose-{sex}-human.txt",
+             note=f"{hero} Prime A-pose, built from the original photo.", figureProfile="standard", denoise="~1.0"))
     bare_tpl = "bare-human.txt" if female else "bare-male-human.txt"
     study = "bare-skin-study" if female else "bare-skin-study-male"
     wr.write("alpha", f"{slug}-alpha-bare-figure", card(f"{slug}-alpha-bare-figure", "alpha", bare_tpl,

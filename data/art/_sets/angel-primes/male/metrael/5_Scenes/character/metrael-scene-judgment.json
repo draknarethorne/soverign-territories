@@ -4,7 +4,6 @@
   "stage": "scene",
   "heroArt": "data/art/heroes/angel-primes/male/metrael.json",
   "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
-  "denoise": "~0.5-0.7",
   "name": "Judgment",
   "components": {
     "pose": "She stands on broad stone steps with her weapon held low in one hand, its point near the ground, the other hand raised flat as if halting someone below, wings arched back, an unyielding, level gaze to the camera; full figure visible.",

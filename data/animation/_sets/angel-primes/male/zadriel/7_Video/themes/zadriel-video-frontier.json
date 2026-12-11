@@ -4,7 +4,7 @@
   "name": "FrontierMotion",
   "heroArt": "data/art/heroes/angel-primes/male/zadriel.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/zadriel/5_Scenes/themes/zadriel-scene-frontier.json"
+    "artCard": "zadriel-scene-frontier"
   },
   "look": "data/animation/looks/card-art.json",
   "world": "The setting is alive around {{him}}: light shifts through the air and {{her}} hair and clothing move with every gesture.",

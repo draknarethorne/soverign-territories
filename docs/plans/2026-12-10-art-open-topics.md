@@ -1,0 +1,81 @@
+# 2026-12-10: art open topics
+
+**Status:** holding (workflow stream backlog; none of these items is Queue
+focus. Select or transfer an item into the
+[art base sets plan](2026-12-10-art-base-sets.md) at a workflow-stream gate.)
+
+**Stream:** the workflow stream (Beacon leads). This file holds open art and
+workflow questions, debt and later ideas that are not part of the base-sets
+mechanism. It is a backlog, not a second active plan; base-set work stays in
+the base sets plan.
+
+**Origin:** the December 10 closeout of the archived
+[source-driven art pipeline plan](_archive/completed/2026-12-03-source-driven-art-pipeline.md).
+Each item names the section there that holds its evidence. The user asked
+for this home: "we could create another art related
+open-issues-question-topics.md to hold those things".
+
+## Template and tag rationalization
+
+- [ ] **P2 either** AT1 Resolve embedded `{{FOOTWEAR}}` and `{{SHEEN}}`
+  tokens in pose-only pieces at Alpha. `gen_prompt.py` fills those slots
+  only when the template has an underlayer or base-layer slot, so pieces
+  such as most lingerie sets, `halter-bikini` and `one-piece-swimsuit` fail
+  visibly at Alpha. 276 catalog cards work around it by naming
+  `components.footwear` and `components.sheen`. Generic fix candidate:
+  resolve embedded slot tokens from the selected pieces, then drop the
+  workaround components. Evidence: the archived plan's WFP4 outfit proof
+  and library outfit catalog (December 9). **Gate:** before base-set
+  wardrobe recipes (BS2a) settle, so bases do not inherit the workaround.
+- [ ] **P3 either** AT2 Decide the `pose-*-human` default template view.
+  611 cards rely on it. Keep it as a documented default, or name the
+  template in each recipe once base sets hold those recipes. Evidence: the
+  archived plan's WFP5 progress (December 9).
+
+## Data decisions
+
+- [ ] **P3 you** AT3 Delete or keep the 9 `silk-crouch-{3qg,3qr,a}` cards,
+  which duplicate `silk-{3qg,3qr,a}` (same components and template).
+  Evidence: the archived plan's 1_Alpha pose-group folders (December 9).
+  With base sets this becomes one decision per base recipe, not per hero.
+- [ ] **P3 you** AT4 Drakness Bare Figure denoise: the December 9 deploy
+  moved her hand-tuned 0.8 to the 0.9 default. Add a card override if 0.8
+  was intended. Evidence: the archived plan's template-driven denoise
+  section.
+
+## Review of existing output
+
+- [ ] **P3 you** AT5 Review the 12 retained Angel Primes FireRed Alpha
+  renders and the 73 untouched Angel Primes `zz_Candidates`; say what to
+  keep. Nothing indexes or removes them. Evidence: the archived plan's
+  FireRed simplification and WFP5 R1d-finals progress.
+
+## Later capabilities
+
+- [ ] **P3 either** AT6 Schema-aware editor for art and animation JSON
+  (`extends`, custom policies, assemblies, base-set replace and extend), so
+  other contributors can edit data without hand-checking the schema. Was
+  WFC2. **Gate:** base-set migration (BS5) settles the data shape.
+- [ ] **P3 either** AT7 Generated workflows leave git. Deferred December 8
+  (decision "F"): untracking made the other machine's pull delete its
+  generated workflows until someone ran `make` by hand. Revisit only with a
+  process that needs no manual step on another machine. Base sets raise the
+  stakes: full catalogs multiply generated files about 3.9 times. Evidence:
+  the archived plan's December 8 step-back decision F.
+- [ ] **P3 either** AT8 Opt-in watcher. WFP1 chose a watcher as the final
+  target; the December 8 re-scope made the manual `refresh` the delivery
+  and left the watcher as a holding item. No restart catch-up, locking or
+  ownership database until it is separately enabled. Evidence: the
+  archived plan's WFP5 record.
+- [ ] **P3 either** AT9 Sync the codex pages with identity data.
+  `audit codex --check` reports copied art-identity text as informational
+  since December 7; roster and card facts still fail. Deferred to a future
+  plan. Evidence: the archived plan's WFP5 R1a-R1c progress.
+
+## Not carried
+
+- WFC3 outfit rollout per hero is superseded by base-set full catalogs (BS2a
+  and BS5a): outfits come from shared recipes instead of per-hero copies.
+- The December 8 footwear template "not yet deployed" note is resolved:
+  later full refreshes deployed every workspace.
+- Refresh-speed options moved to BS4a in the base sets plan.

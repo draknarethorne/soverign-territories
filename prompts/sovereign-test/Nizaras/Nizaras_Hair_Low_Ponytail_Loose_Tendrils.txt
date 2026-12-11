@@ -1,0 +1,28 @@
+=== Nizaras · Hairstyle (group: Hair) — Edit (img2img) ===
+Incoming image: an A-pose of Nizaras. Change ONLY the hairstyle; keep face, body, and outfit from the incoming image. Denoise ~0.7-0.8.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Hair is swept back into a sleek, low ponytail gathered at the nape of the neck, with a few long tendrils deliberately left loose to frame the temples and cheekbones, seductive and exotic.
+
+Background: a plain neutral light-grey seamless studio backdrop with even, soft, neutral frontal studio lighting - a flat, clean key light.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure and proportions, all exactly as shown; keep the hair colour and highlights.
+
+Critical details - these must be clearly visible:
+Eyes: the reference image's own eye colour, unchanged, in clear irises with crisp definition.
+Skin: natural skin tone exactly as in the reference image, evenly toned.
+
+Maintain existing outfit expressly.
+
+Light breeze.
+
+
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, crowns, head gear, pauldrons, shoulder armor, recolored eyes, glowing eyes, changed eye colour, recoloured eyes, text, wording, watermark, logo.

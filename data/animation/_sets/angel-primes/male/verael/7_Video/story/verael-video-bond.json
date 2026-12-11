@@ -4,7 +4,7 @@
   "name": "BondMoment",
   "heroArt": "data/art/heroes/angel-primes/male/verael.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/verael/5_Scenes/story/verael-scene-bond.json"
+    "artCard": "verael-scene-bond"
   },
   "look": "data/animation/looks/card-art.json",
   "world": "The setting is alive around {{him}}: light shifts through the air and {{her}} hair and clothing move with every gesture.",

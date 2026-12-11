@@ -4,7 +4,7 @@
   "name": "CandidMoment",
   "heroArt": "data/art/heroes/drakn-sisters/draknara-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/draknara/5_Scenes/backstage/draknara-scene-backstage-makeup-chair.json"
+    "artCard": "draknara-scene-backstage-makeup-chair"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

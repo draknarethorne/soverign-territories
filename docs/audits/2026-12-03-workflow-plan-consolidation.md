@@ -2,8 +2,8 @@
 
 **Date:** 2026-12-03. **Status:** applied 2026-12-03 after the user's Q&A
 approval. The successor is
-[the source-driven art pipeline plan](../plans/2026-12-03-source-driven-art-pipeline.md);
-its [transfer ledger](../plans/2026-12-03-source-driven-art-pipeline.md#transfer-ledger-2026-12-03)
+[the source-driven art pipeline plan](../plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md);
+its [transfer ledger](../plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md#transfer-ledger-2026-12-03)
 is the authoritative disposition record. The tables below are the original
 proposal, kept for comparison.
 

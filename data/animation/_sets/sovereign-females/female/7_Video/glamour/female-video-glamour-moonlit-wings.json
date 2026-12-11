@@ -4,7 +4,7 @@
   "name": "MoonlitWings",
   "heroArt": "data/art/heroes/sovereign-females/female.json",
   "source": {
-    "artCard": "data/art/_sets/sovereign-females/female/5_Scenes/glamour/female-scene-glamour.json"
+    "artCard": "female-scene-glamour"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/orbit-reveal.json",

@@ -4,7 +4,7 @@
   "name": "KissTossLaugh",
   "heroArt": "data/art/heroes/angel-primes/female/camaris.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/camaris/5_Scenes/glamour/camaris-scene-glamour.json"
+    "artCard": "camaris-scene-glamour"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "actions": [

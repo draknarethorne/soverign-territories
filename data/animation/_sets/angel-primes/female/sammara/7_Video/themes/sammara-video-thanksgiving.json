@@ -4,7 +4,7 @@
   "name": "ThanksgivingMotion",
   "heroArt": "data/art/heroes/angel-primes/female/sammara.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/sammara/5_Scenes/themes/sammara-scene-thanksgiving.json"
+    "artCard": "sammara-scene-thanksgiving"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

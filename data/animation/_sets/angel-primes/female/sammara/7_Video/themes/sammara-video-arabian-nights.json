@@ -4,7 +4,7 @@
   "name": "ArabianNightsMotion",
   "heroArt": "data/art/heroes/angel-primes/female/sammara.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/sammara/5_Scenes/themes/sammara-scene-arabian-nights.json"
+    "artCard": "sammara-scene-arabian-nights"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

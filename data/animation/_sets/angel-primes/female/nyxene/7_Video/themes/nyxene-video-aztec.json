@@ -4,7 +4,7 @@
   "name": "AztecMotion",
   "heroArt": "data/art/heroes/angel-primes/female/nyxene.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/nyxene/5_Scenes/themes/nyxene-scene-aztec.json"
+    "artCard": "nyxene-scene-aztec"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

@@ -8,7 +8,7 @@
     "modelCacheRoot": "%LOCALAPPDATA%/sovereign-territories",
     "inputsRoot": "B:/Comfy-Desktop/ComfyUI-Inputs",
     "outputRoot": "B:/Comfy-Desktop/ComfyUI-Outputs",
-    "outputFolders": {"drakn-sisters": "Sovereign Territories", "drakn-bound": "Sovereign Territories", "elder-dragons": "Sovereign Territories", "sovereign-territories": "Sovereign Territories", "angel-primes": "Angel Primes", "sovereign-females": "Sovereign Females", "sovereign-males": "Sovereign Males", "sovereign-dawn": "Sovereign Dawn Series"}
+    "outputFolders": {"drakn-sisters": "Sovereign Territories", "drakn-bound": "Sovereign Territories", "elder-dragons": "Sovereign Territories", "sovereign-territories": "Sovereign Territories", "angel-primes": "Angel Primes", "sovereign-females": "Sovereign Females", "sovereign-males": "Sovereign Males", "sovereign-test": "Sovereign Test", "sovereign-dawn": "Sovereign Dawn Series"}
   },
   "storageRoots": {
     "backup": "_backup",
@@ -52,6 +52,7 @@
       "status": "planned",
       "role": "HOME (planned): the generic Male workflow set; no workspace installation exists yet."
     },
+    "Sovereign Test": {"output": "Sovereign Test", "status": "planned", "role": "HOME (planned): the sovereign-test set (Sarazin and Nizaras) that proves data/art/_base_sets expansion; no workspace installation exists yet. Skipped by every command until its status is active."},
     "Drakn Sisters": {
       "output": "Sovereign Territories",
       "status": "active",
@@ -72,6 +73,7 @@
     {"groups": ["angel-primes"], "workspace": "Angel Primes"},
     {"groups": ["sovereign-females"], "workspace": "Sovereign Females"},
     {"groups": ["sovereign-males"], "workspace": "Sovereign Males"},
+    {"groups": ["sovereign-test"], "workspace": "Sovereign Test"},
     {"groups": ["drakn-bound"], "workspace": "Drakn Bound"},
     {"groups": ["elder-dragons"], "workspace": "Elder Dragons"},
     {"groups": ["drakn-sisters"], "workspace": "Drakn Sisters"},
@@ -79,7 +81,7 @@
   ],
   "stageTemplates": "ST?_*.json",
   "standardSize": [944, 1104],
-  "denoise": {"pick": "high", "golden": 0.9},
+  "denoise": {"pick": "high", "default": 0.9},
   "inputs": {"SovereignTerritories": "SovereignTerritories_Collage_00001_.png"},
   "photos": {
     "Drakness": "drakness_image_7500527121164427158_944x1104.png",
@@ -128,15 +130,13 @@
     "firered": {
       "template": "workflows/_templates/ST3_FireRed_Final.json",
       "turbo": true,
-      "phases": ["alpha", "scene", "final", "brand", "card"],
+      "phases": ["alpha", "scene", "final"],
       "primeFace": "data/art/_templates/heroes/1_Alpha/firered-prime-face-lock.txt",
-      "fxScenes": "*",
       "envFirst": ["Signature"],
       "fx": "Magic and spell effects: first render every physical effect realistically, with real-world behaviour and texture - real fire, real smoke, real sparks, dust, spray and mist - then layer the magic on top of it: the same smoke, flames and particles also glow from within with luminous light in the colour of her magic, with bright cores, arcs of energy, glowing runes, strong bloom and a subtle lens flare. A spell forming in her hand is a real, tangible presence (swirling, dense, physical) that is also radiantly lit and vivid, like the visual effects of a big-budget fantasy film. The magic light must visibly illuminate and colour her skin, gown, hair and the surroundings. Keep the person, clothing, skin and environment photographic and lifelike."
     },
     "minimax": {"templates": {"reel": "workflows/_templates/ST6_MiniMax_Reel.json", "match": "workflows/_templates/ST6_MiniMax_Match.json"}, "format": "reel", "turbo": true}
   },
-  "textGroups": {"sovereign-territories": ["key-art", "plate", "title", "logo", "icon"], "sovereign-dawn": ["card"]},
   "likeness": {
     "anchors": {"Angelica": ["7508202904299473073", "7513772657979194544", "7513772789697085962"]},
     "keepPhoto": ["Drakness", "Angelica", "Drakneta"]

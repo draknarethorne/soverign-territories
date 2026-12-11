@@ -4,7 +4,7 @@
   "name": "RomanMotion",
   "heroArt": "data/art/heroes/angel-primes/male/elarion.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/elarion/5_Scenes/themes/elarion-scene-roman.json"
+    "artCard": "elarion-scene-roman"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

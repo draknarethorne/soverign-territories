@@ -12,6 +12,5 @@
   },
   "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
   "aesthetic": "warm, elegant, fire-toned evening look",
-  "denoise": "~0.5-0.7",
   "notes": "Same three wardrobe pieces as Drakness's clothing/gown-wearing.json counterpart (via the shared ethereal-sheer-gown/silver-gem-set/glowing-strap-heels pieces) — renders in Draknora's own Flame Red/gold palette. Gives her a real clothing-stage image to feed the two-stage Enchanted Evening scene."
 }

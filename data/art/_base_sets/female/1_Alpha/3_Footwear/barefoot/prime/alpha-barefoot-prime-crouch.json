@@ -1,0 +1,15 @@
+{
+  "poseSource": "{hero}-alpha-barefoot-prime",
+  "kind": "base-set",
+  "stage": "alpha",
+  "template": "data/art/_templates/heroes/1_Alpha/footwear-preserve-reference-human.txt",
+  "edit_name": "Barefoot Prime-input - crouch",
+  "components": {
+    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot-flexible.json",
+    "view": "data/art/studio/views/body/crouched-forward-camera.json",
+    "background": "data/art/backgrounds/studio/light-grey-seamless.json",
+    "lighting": "data/art/studio/lighting/neutral-frontal.json",
+    "camera": "data/art/edits/policies/framing-full-length.json",
+    "photo_style": "data/art/studio/photography/beauty-85mm.json"
+  }
+}

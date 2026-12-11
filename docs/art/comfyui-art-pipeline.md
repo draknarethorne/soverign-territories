@@ -8,7 +8,7 @@ stage descriptions, paths, commands, and open questions are not authoritative in
 For the current art data model and card workflow, use [`data/art/README.md`](../../data/art/README.md)
 and [`tutorial-art.md`](tutorial-art.md). For current workflow generation, deployment, inputs,
 and stage templates, use [`workflows/README.md`](../../workflows/README.md). Workflow generation
-and deployment work is governed by the [source-driven art pipeline plan](../plans/2026-12-03-source-driven-art-pipeline.md);
+and deployment work is governed by the [art base sets plan](../plans/2026-12-10-art-base-sets.md);
 the [manual migration plan](../plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md) is archived history.
 The `edit` stage and one data-driven generic Female cleanup pilot are implemented; the remaining
 manual edit variants and revised Prime/Bare approaches are not. Do not use this historical document
@@ -138,23 +138,24 @@ model comparisons are available.
 
 ### Denoise is the key lever
 
-Denoise is set by automation, so a workflow no longer opens at 1.0 by accident. The range lives in each **stage template** (`data/art/_templates/heroes/<stage>/*.txt`, printed in
-the prompt header as `Denoise ~0.8-0.9.`; the card's own `denoise` field is only a note); the workflow tool starts every generated workflow at the **high end** of that range
-(`denoise.pick` in `workflows/workspaces.json`: `high`, `mid` or `low`), because the stages that follow a golden image should bring real change and not be a blind copy.
-Tune it per render from there.
+Denoise is set by automation from the template, so a workflow no longer opens at 1.0 by accident. The range lives in each **stage template** (`data/art/_templates/**/*.txt`, printed in
+the prompt header as `Denoise ~0.8-0.9.`); a card's optional `denoise` replaces it for that card. The workflow tool sets every generated workflow to the **high end** of the
+header range (`denoise.pick` in `workflows/workspaces.json`), or to `denoise.default` (0.9) when the header states none, because the stages that follow the Prime should bring
+real change and not be a blind copy. The operating rule is in [`workflows/README.md`](../../workflows/README.md#denoise-defaults).
 
 **Why the edits run at 0.8 to 0.95 (Oct 2026).** At 0.7 an edit holds the person and also the pose, so a Bare, outfit or motion edit barely moves; in hand-made tests the armor edits ran
 at 0.9 and the Bare edits at 0.8. A higher denoise also lets the likeness drift, so the edit stages state it in the prompt: the **Critical details** block (hair, eyes, skin and the hero's own bust line,
 from the same hero data as the Prime) is switched on for every edit stage (`TEMPLATE_KEY_DEFAULTS` in `gen_prompt.py`), not only for the Prime and Bare steps.
 
-| Stage (incoming image) | Template range | Starts at |
+| Stage (incoming image) | Template range | Workflow value |
 | --- | --- | --- |
-| Prime (A-pose from the original photo) | ~1.0 | **1.0** (a full generation) |
-| Bare, outfit, armor and clothing, scenes, showcases, body views (bare or A-pose in) | ~0.8-0.9 | **0.9** |
+| Prime (A-pose from the original photo): the Prime cards override `~1.0` | ~1.0 | **1.0** (a full generation) |
+| Dragon text-to-image cards and the Edit stages | ~1.0 | **1.0** |
+| Bare, footwear, layers, outfits, armor and clothing, scenes, showcases, body views (bare or A-pose in) | ~0.8-0.9 or ~0.7-0.9 | **0.9** |
 | Motion (A-pose in): only the pose changes, and it must really change | ~0.85-0.95 | **0.95** |
 | Head views and close-ups, hair (A-pose in) | ~0.7-0.8 | **0.8** |
 | Staged scenes (the outfit is already in the incoming image) | ~0.7-0.8 | **0.8** |
-| Any ~1.0 template fed a golden image (`denoise.golden`): Barefoot, Heels, layer tests | ~1.0 | **0.9**: a full redraw would throw the golden image away |
+| Templates without a Denoise line (for example the brand harmonize edit) | none | **0.9** (`denoise.default`) |
 | Final look | ~0.6-0.8 | **0.8** |
 | Polish (detail only) | ~0.2-0.4 | **0.4**, unchanged: nothing in the picture should change |
 
@@ -164,9 +165,8 @@ eyes or body drift, lower it, or sharpen the likeness lines of the hero (her `pa
 The bulk `denoise` launcher was retired in Dec 2026; the current behavior is in
 [`workflows/README.md`](../../workflows/README.md#denoise-defaults).
 
-`make --create` sets the value on every new workflow; `make` without `--create` and a prompt-only `deploy` leave a workflow's denoise alone, so values you tune
-by hand survive. To change a default, edit the `Denoise ~lo-hi` line of the stage template or
-`denoise` in `workspaces.json` (`golden`, `pick`), and regenerate the prompts; the new default reaches workflows created after it, and an existing workflow's denoise is adjusted in ComfyUI.
+`make` and `deploy` set the generated value on existing generated workflows and their workspace copies, so a value tuned by hand in ComfyUI lasts only until
+the next refresh; keep it in a `zz_` custom workflow, or move it into the template line or the card's `denoise` and regenerate.
 
 The exposure details in this paragraph were a point-in-time observation. Current denoise controls,
 engine support, and templates built by `make` are documented in
@@ -353,7 +353,7 @@ description of the Alpha pipeline.
 
 The checklist below is retained for its rationale only. Current decisions and unfinished
 work are tracked in [`docs/STATUS.md`](../STATUS.md) and the
-[source-driven art pipeline plan](../plans/2026-12-03-source-driven-art-pipeline.md).
+[art base sets plan](../plans/2026-12-10-art-base-sets.md).
 
 - ✅ Drakness has extensive experiments across pose, hair, armor, clothing, and motion.
 - The historical model benchmark harness described above is not a current status claim.

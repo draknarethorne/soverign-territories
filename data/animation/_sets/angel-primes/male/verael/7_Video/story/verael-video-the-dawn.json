@@ -4,7 +4,7 @@
   "name": "Rising",
   "heroArt": "data/art/heroes/angel-primes/male/verael.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/verael/5_Scenes/story/verael-scene-the-dawn.json"
+    "artCard": "verael-scene-the-dawn"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/orbit-reveal.json",

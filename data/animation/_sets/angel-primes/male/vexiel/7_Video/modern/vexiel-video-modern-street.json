@@ -4,7 +4,7 @@
   "name": "CandidMoment",
   "heroArt": "data/art/heroes/angel-primes/male/vexiel.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/vexiel/5_Scenes/modern/vexiel-scene-modern-street.json"
+    "artCard": "vexiel-scene-modern-street"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

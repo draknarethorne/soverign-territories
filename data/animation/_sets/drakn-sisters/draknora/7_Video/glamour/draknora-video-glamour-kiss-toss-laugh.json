@@ -4,7 +4,7 @@
   "name": "KissTossLaugh",
   "heroArt": "data/art/heroes/drakn-sisters/draknora-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/draknora/5_Scenes/glamour/draknora-scene-glamour.json"
+    "artCard": "draknora-scene-glamour"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "actions": [

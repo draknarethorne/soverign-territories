@@ -4,7 +4,7 @@
   "name": "JudgmentMotion",
   "heroArt": "data/art/heroes/angel-primes/female/azaline.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/azaline/5_Scenes/character/azaline-scene-judgment.json"
+    "artCard": "azaline-scene-judgment"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

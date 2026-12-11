@@ -3,8 +3,8 @@
   "kind": "base-set",
   "stage": "brand",
   "heroArt": "data/art/brand/sovereign-territories.json",
+  "workflowMode": "text-to-image",
   "template": "data/art/_templates/brand/emblem-logo.txt",
-  "denoise": "1.0",
   "size": "1024x1024",
   "notes": "Round emblem: shattered obsidian crown ringed by the ten element gems."
 }

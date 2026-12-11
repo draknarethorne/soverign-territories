@@ -34,7 +34,7 @@ Commands
   inputs  set|reset|photos             the input image each hero's workflows read
 
 targets:  (none) = home   |   -w <Workspace> (repeatable; must be home for the set or accept it)
-filters:  --hero H  --group G  --stage S  --class studio|scene  --match TEXT   (stage = prompt folder: poses, head, scene, hair, motion, armor, clothing)
+filters:  --hero H  --group G  --stage S  --match TEXT   (stage may be a prompt folder or the studio|scene class)
           deploy needs at least one filter, or --all.
 
 The four values that always agree for a prompt Hero_Stage_Name.txt:
@@ -62,6 +62,7 @@ from jsonschema import Draft7Validator
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "generators"))
 import art_layout  # noqa: E402  (phase_path: the pipeline folders of a workflow and its output)
+import base_sets  # noqa: E402  (shared base recipes expanded per hero)
 import source_naming  # noqa: E402  (the one naming rule: names, prefixes, subsections)
 sys.path.insert(0, str(ROOT / "tools" / "art"))
 import temporary_storage  # noqa: E402
@@ -551,16 +552,18 @@ CLASS_PROBE = ("poses", "scene")  # one stage folder of each class, for routes t
 
 
 def stage_ok(args, name_or_stage, is_stage=False):
-    """True when a file (or stage folder) passes the --stage and --class filters."""
+    """True when a file (or stage folder) passes its stage-folder or stage-class filter."""
     stage = name_or_stage if is_stage else stage_of(name_or_stage)
     if not is_stage and getattr(args, "engine", None) in ENGINES and engine_of(name_or_stage) != args.engine:
         return False
-    return (not args.stage or stage == args.stage) and (not args.cls or class_of(stage) == args.cls)
+    if not args.stage:
+        return True
+    return class_of(stage) == args.stage if args.stage in ("studio", "scene") else stage == args.stage
 
 
 def route_stage(args):
-    """The stage to route by: the explicit one, else a probe of the chosen class, else None (all)."""
-    return args.stage or (dict(zip(("studio", "scene"), CLASS_PROBE))[args.cls] if args.cls else None)
+    """The stage to route by, using a representative folder for a stage-class filter."""
+    return dict(zip(("studio", "scene"), CLASS_PROBE)).get(args.stage, args.stage)
 
 
 def home_workspaces(cfg, group, hero, stage=None):
@@ -630,8 +633,25 @@ def hero_groups():
     return {hero: group for hero, (group, _division) in hero_homes().items()}
 
 
+# Memo for one CLI command (see main): the source and prompt trees do not change while a command runs, but status and deploy
+# would otherwise rescan them thousands of times. Direct callers (tests) get no memo and always read fresh.
+_run_memo = None
+
+
+def _memo(key, build):
+    if _run_memo is None:
+        return build()
+    if key not in _run_memo:
+        _run_memo[key] = build()
+    return dict(_run_memo[key])
+
+
 def hero_homes():
     """{hero: (group, division or None)} from prompts/<group>/[<division>/]<Hero>/; a division folder is one listed in data/art/_settings/groups.json."""
+    return _memo(("hero_homes", PROMPTS), _scan_hero_homes)
+
+
+def _scan_hero_homes():
     out = {}
     for g in sorted(PROMPTS.iterdir()):
         if g.is_dir() and not g.name.startswith(("_", ".")):
@@ -724,6 +744,31 @@ def repo_files(cfg):
     return out
 
 
+def duplicate_paths(paths):
+    """Return all case-insensitive same-name physical copies without collapsing their roles or locations."""
+    grouped = collections.defaultdict(list)
+    for path in paths:
+        grouped[path.name.casefold()].append(path)
+    return {
+        group[0].name: sorted(group)
+        for group in grouped.values()
+        if len(group) > 1
+    }
+
+
+def repo_duplicate_paths():
+    """Physical duplicate basenames among generated repository workflows."""
+    paths = []
+    if WF.is_dir():
+        for group in sorted(WF.iterdir()):
+            if not group.is_dir() or group.name.startswith(("_", ".")):
+                continue
+            for hero in sorted(group.iterdir()):
+                if hero.is_dir():
+                    paths.extend(hero.glob("*.json"))
+    return duplicate_paths(paths)
+
+
 def hero_files(hero):
     g = hero_groups().get(hero)
     return sorted((WF / g / hero).glob("*.json")) if g else []
@@ -741,6 +786,11 @@ def iter_install_files(cfg, ws, root=None):
                     or CAPTURED_NAME.search(p.name)):
                 continue
             yield p
+
+
+def install_duplicate_paths(cfg, ws, root=None):
+    """Physical duplicate basenames among generated workspace workflows; zz_ customs remain a separate role."""
+    return duplicate_paths(iter_install_files(cfg, ws, root))
 
 
 def install_files(cfg, ws, root=None):
@@ -990,7 +1040,7 @@ _FACE_LOCK = {}
 def engine_prompt(cfg, item, pos):
     """The positive prompt an engine should get. FireRed puts an identity-lock paragraph (engines.firered.primeFace, a template file) in front of the Prime, because it tends to invent a face when the
     head in the photo is turned; it can pull the Environment up beside the fidelity paragraph and tell the model to replace the studio backdrop (envFirst), and adds a magic-effects instruction (fx)
-    on the scenes listed in fxScenes."""
+        to every scene."""
     fr = cfg.get("engines", {}).get("firered", {})
     if item.get("engine") == "firered" and fr.get("primeFace") and is_prime(item):
         path = ROOT / fr["primeFace"]
@@ -1009,7 +1059,7 @@ def engine_prompt(cfg, item, pos):
             if anchor:
                 block = "Background: replace the plain studio backdrop of the incoming image completely with this environment: " + env.group(1) + "\n\n"
                 pos = rest[:anchor.end()] + block + rest[anchor.end():]
-    if fr.get("fx") and (fr.get("fxScenes") == "*" or scene in fr.get("fxScenes", [])):
+    if fr.get("fx"):
         pos = pos + "\n\n" + fr["fx"]
     return pos
 
@@ -1038,6 +1088,10 @@ _add_output_subsections = source_naming.add_output_subsections
 
 def source_prompts():
     """{SourceName: prompt file} for every source under SOURCES."""
+    return _memo(("source_prompts", SOURCES, PROMPTS), _scan_source_prompts)
+
+
+def _scan_source_prompts():
     return {name: PROMPTS.joinpath(*pathlib.PurePosixPath(name.prompt_path).parts[1:]) for name in source_naming.scan(SOURCES).values()}
 
 
@@ -1053,7 +1107,8 @@ def prompt_index(cfg, engine="qwen"):
             continue
         workflow = name.workflow(engine)
         out.append({"path": path, "group": name.group, "hero": name.hero, "stage": stagedir, "family": family, "dirs": dirs,
-                    "stem": name.prompt, "name": workflow, "prefix": f"{name.output_dir}/{workflow}"})
+                    "stem": name.prompt, "name": workflow, "prefix": f"{name.output_dir}/{workflow}",
+                    "source": SOURCES / name.source_path})
     # a flow is a second way to run the Prime: the same prompt, another incoming image (workspaces.json flows). Its workflow sits beside the normal one and carries the flow's name
     for flow in cfg.get("flows", {}):
         suffix = flow_suffix(flow)
@@ -1098,32 +1153,57 @@ def default_input(cfg, hero, stage, family, bare_heroes=None):
     return placeholder_input(hero, bare_heroes)
 
 
-def denoise_for(cfg, prompt_text, role):
-    """The denoise a new workflow starts at: the card's hint (the 'Denoise ~0.5-0.7.' line in the prompt header) at the end cfg denoise.pick
-    names (high by default). A full-generation hint (~1.0) stays 1.0 for a first-shot photo and uses denoise.golden for downstream workflows,
-    which will receive an image chosen by the operator. None when there is no rule or hint."""
+def denoise_for(cfg, prompt_text):
+    """The generated workflow's denoise: the prompt header's 'Denoise ~0.5-0.7.' line (template default or card override) at the end cfg
+    denoise.pick names (high by default), or cfg denoise.default when the header states none. None when cfg sets no denoise rule."""
     rule = cfg.get("denoise")
-    m = re.search(r"Denoise ~?(\d(?:\.\d+)?)(?:-(\d(?:\.\d+)?))?", prompt_text.split("\nprompt:", 1)[0]) if rule else None
-    if not m:
+    if not rule:
         return None
+    m = re.search(r"Denoise ~?(\d(?:\.\d+)?)(?:-(\d(?:\.\d+)?))?", prompt_text.split("\nprompt:", 1)[0])
+    if not m:
+        return rule.get("default")
     lo = float(m.group(1))
     hi = float(m.group(2) or lo)
-    if lo >= 1.0:
-        return float(rule.get("golden", 0.7)) if role == "placeholder" else 1.0
     return {"low": lo, "mid": round((lo + hi) / 2, 2)}.get(rule.get("pick", "high"), hi)
+
+
+def denoise_index(node):
+    """Position of the denoise value in the node's widgets_values. widgets_values_named may be stored in a different key order (for example
+    sorted), so use its order only when it agrees with the values; otherwise the single numeric value equal to the named denoise. None if unsure."""
+    named = node.get("widgets_values_named")
+    values = node.get("widgets_values")
+    if not isinstance(named, dict) or "denoise" not in named or not isinstance(values, list):
+        return None
+    keys = list(named)
+    if len(keys) == len(values) and all(values[i] == named[k] for i, k in enumerate(keys)):
+        return keys.index("denoise")
+    hits = [i for i, v in enumerate(values) if isinstance(v, (int, float)) and not isinstance(v, bool) and v == named["denoise"]]
+    return hits[0] if len(hits) == 1 else None
 
 
 def set_denoise(wf, value):
     """Set the denoise widget the template exposes on the outer subgraph node; return True if it changed."""
     n = prompt_node(wf)
-    named = n.get("widgets_values_named") if n else None
-    if not isinstance(named, dict) or "denoise" not in named:
+    idx = denoise_index(n) if n else None
+    if idx is None:
         return False
-    idx = list(named).index("denoise")
+    named = n["widgets_values_named"]
     if named["denoise"] == value and n["widgets_values"][idx] == value:
         return False
     named["denoise"] = n["widgets_values"][idx] = value
     return True
+
+
+def get_denoise(wf):
+    n = prompt_node(wf)
+    named = n.get("widgets_values_named") if n else None
+    return named.get("denoise") if isinstance(named, dict) else None
+
+
+def carry_denoise(wf, source):
+    """Give a workspace copy the generated workflow's denoise; return True if it changed."""
+    value = get_denoise(source)
+    return value is not None and set_denoise(wf, value)
 
 
 def input_index(cfg):
@@ -1204,28 +1284,6 @@ def classify(repo_p, inst_p):
 
 # ---------- commands ----------
 
-def cmd_list(args):
-    cfg = load_cfg()
-    repo = repo_files(cfg)
-    print(f"installs root: {cfg['installsRoot']}")
-    print(f"stage templates workspace(s): {', '.join(template_workspaces(cfg)) or '-'}")
-    print("workspaces:")
-    for ws, info in cfg["workspaces"].items():
-        found = "found" if install_exists(cfg, ws, args.root) else "MISSING"
-        flags = ",".join(k for k in ("templates",) if info.get(k))
-        home = sum(1 for n, (g, h, _p) in repo.items() if is_home(cfg, ws, g, h, stage_of(n)))
-        acc = info.get("accepts", [])
-        takes = "any set" if "*" in acc else ", ".join(acc) if acc else "-"
-        print(f"  {ws:22} {info['status']:9} install={found:7} home for {home:4} workflows  accepts: {takes:40} {flags:16} {info['role']}")
-    print("sets (repo):")
-    for g in sorted({g for g, _, _ in repo.values()}):
-        for h in sorted({h for gg, h, _ in repo.values() if gg == g}):
-            stages = collections.Counter(stage_of(n) for n, (gg, hh, _) in repo.items() if hh == h)
-            studio, scene = home_workspaces(cfg, g, h, "poses"), home_workspaces(cfg, g, h, "scene")
-            home = (",".join(studio) or "-") if studio == scene else f"studio {','.join(studio) or '-'} / scene {','.join(scene) or '-'}"
-            print(f"  {g}/{h:12} {sum(stages.values()):3}  home: {home}   " + ", ".join(f"{s} {c}" for s, c in sorted(stages.items())))
-
-
 def same_workflow(a, b):
     """Same graph, whatever the formatting: ComfyUI re-saves files with its own spacing."""
     return read_wf(a) == read_wf(b)
@@ -1261,16 +1319,74 @@ def lint(cfg, repo):
     return out
 
 
+def status_overview(cfg, args, repo):
+    print(f"installs root: {args.root or cfg['installsRoot']}")
+    print(f"stage templates workspace(s): {', '.join(template_workspaces(cfg)) or '-'}")
+    print("workspaces:")
+    selected_workspaces = set(args.workspace or cfg["workspaces"])
+    for ws, info in cfg["workspaces"].items():
+        if ws not in selected_workspaces:
+            continue
+        found = "found" if install_exists(cfg, ws, args.root) else "MISSING"
+        flags = ",".join(k for k in ("templates",) if info.get(k))
+        home = sum(1 for n, (g, h, _p) in repo.items()
+                   if is_home(cfg, ws, g, h, stage_of(n)))
+        accepted = info.get("accepts", [])
+        takes = "any set" if "*" in accepted else ", ".join(accepted) if accepted else "-"
+        print(f"  {ws:22} {info['status']:9} install={found:7} home for {home:4} workflows  "
+              f"accepts: {takes:40} {flags:16} {info['role']}")
+    print("sets (repo):")
+    groups = sorted({group for group, _hero, _path in repo.values()})
+    for group in groups:
+        if args.group and group != args.group:
+            continue
+        for hero in sorted({h for g, h, _p in repo.values() if g == group}):
+            if args.hero and hero.lower() != args.hero.lower():
+                continue
+            stages = collections.Counter(
+                stage_of(name) for name, (g, h, _p) in repo.items()
+                if g == group and h == hero and stage_ok(args, name)
+            )
+            if not stages:
+                continue
+            studio = home_workspaces(cfg, group, hero, "poses")
+            scene = home_workspaces(cfg, group, hero, "scene")
+            home = (",".join(studio) or "-") if studio == scene else (
+                f"studio {','.join(studio) or '-'} / scene {','.join(scene) or '-'}"
+            )
+            print(f"  {group}/{hero:12} {sum(stages.values()):3}  home: {home}   "
+                  + ", ".join(f"{stage} {count}" for stage, count in sorted(stages.items())))
+
+
 def cmd_status(args):
+    if args.backup:
+        if not args.workspace or len(args.workspace) != 1:
+            sys.exit("status --backup RUN requires exactly one --workspace.")
+        return cmd_backup_check(argparse.Namespace(
+            workspace=args.workspace[0], run=args.backup, root=args.root
+        ))
     cfg = load_cfg()
     repo = repo_files(cfg)
+    status_overview(cfg, args, repo)
+    repo_duplicates = repo_duplicate_paths()
+    check_failed = False
+    if repo_duplicates:
+        print("repository generated-name duplicates:")
+        for name, paths in sorted(repo_duplicates.items(), key=lambda item: item[0].casefold()):
+            print(f"  {name}: " + ", ".join(p.relative_to(WF).as_posix() for p in paths))
+            found = repo.get(name)
+            if args.check and found and (not args.hero or found[1].lower() == args.hero.lower()) \
+                    and (not args.group or found[0] == args.group) and stage_ok(args, name):
+                check_failed = True
     groups = hero_groups()
     for ws in pick_targets(cfg, args, "all"):
         if not install_exists(cfg, ws, args.root):
             print(f"{ws}: workspace not found under {args.root or cfg['installsRoot']}")
+            check_failed = check_failed or args.check
             continue
         info = cfg["workspaces"][ws]
         inst = install_files(cfg, ws, args.root)
+        duplicate_installs = install_duplicate_paths(cfg, ws, args.root)
         rows = collections.defaultdict(list)
         for name, (g, h, p) in selected(cfg, ws, args, repo, home_only=True).items():
             if name not in inst:
@@ -1291,13 +1407,33 @@ def cmd_status(args):
         workflow_root = install_dir(cfg, ws, args.root)
         have = custom_workflows.files(workflow_root)
         saved = custom_workflows.files(custom_store(ws))
+        custom_basenames = collections.defaultdict(list)
         for rel, path in have.items():
             state = "custom-new" if rel not in saved else "custom" if same_workflow(saved[rel], path) else "custom-changed"
             rows[state].append(rel)
+            custom_basenames[path.name.casefold()].append(rel)
         for rel in saved.keys() - have.keys():
             rows["custom-repo-only"].append(rel)
+        for name, paths in duplicate_installs.items():
+            if args.hero and (hero_of(name) or "").lower() != args.hero.lower():
+                continue
+            if args.group and (groups.get(hero_of(name)) != args.group):
+                continue
+            if not stage_ok(args, name):
+                continue
+            rows["duplicate-generated"].append(name)
+        for name, (group, hero, _path) in repo.items():
+            if args.hero and hero.lower() != args.hero.lower():
+                continue
+            if args.group and group != args.group:
+                continue
+            if not stage_ok(args, name):
+                continue
+            if name.casefold() in custom_basenames:
+                rows["same-basename-different-role"].append(name)
         kinds = ("aligned", "stale", "missing", "install-only", "published", "unrouted", "custom",
-                 "custom-new", "custom-changed", "custom-repo-only", "staged", "unreadable")
+                 "custom-new", "custom-changed", "custom-repo-only", "staged", "unreadable",
+                 "duplicate-generated", "same-basename-different-role")
         counts = ", ".join(f"{len(rows[k])} {k}" for k in kinds
                            if rows[k] or k in ("aligned", "stale", "missing", "install-only"))
         print(f"{ws} [{info['status']}]: {counts}")
@@ -1311,8 +1447,27 @@ def cmd_status(args):
             "custom-repo-only": "deploy --include custom restores; pull mirrors the workspace deletion",
         }
         for kind, names in rows.items():
+            if kind == "duplicate-generated":
+                for name in sorted(set(names), key=str.casefold):
+                    paths = duplicate_installs[name]
+                    print(f"    duplicate-generated ({name}): "
+                          + ", ".join(p.relative_to(workflow_root).as_posix() for p in paths))
+                continue
+            if kind == "same-basename-different-role":
+                for name in sorted(set(names), key=str.casefold):
+                    generated = sorted(
+                        p.relative_to(workflow_root).as_posix()
+                        for p in iter_install_files(cfg, ws, args.root)
+                        if p.name.casefold() == name.casefold()
+                    )
+                    customs = sorted(custom_basenames[name.casefold()])
+                    print(f"    same basename, distinct roles ({name}): generated [{', '.join(generated) or 'not installed'}]; "
+                          f"custom zz_ [{', '.join(customs)}]")
+                continue
             if kind in hints and names and (args.verbose or len(names) <= 5):
                 print(f"    {kind} ({hints[kind]}): " + ", ".join(sorted(names)))
+        if args.check and any(rows[k] for k in ("stale", "missing", "unreadable", "duplicate-generated")):
+            check_failed = True
         flagged = [c for c in input_choices(cfg, [ws], args.root, args.hero) if c["state"] != "same"]
         if flagged:
             print("    inputs-changed (photo settings or workspace-local choices): "
@@ -1323,8 +1478,13 @@ def cmd_status(args):
             extra = [n for n in itpl if n not in tpl]
             print(f"    stage templates: {st['aligned']} aligned, {st['differs']} differ, {st['missing']} missing, {len(extra)} only in workspace")
     if args.lint:
-        for line in lint(cfg, repo):
+        lint_lines = lint(cfg, repo)
+        for line in lint_lines:
             print("    lint: " + line)
+        if args.check and lint_lines:
+            check_failed = True
+    if check_failed:
+        sys.exit("status check failed: inspect the reported missing, stale, unreadable, duplicate or linted workflows.")
 
 
 def record_backup_receipt(cfg, stamp, src, destination, backup_root=None, sha256=None):
@@ -1486,7 +1646,7 @@ def cmd_backup_check(args):
 
 
 def in_scope(args, name, group, hero):
-    """True when a workspace file falls inside the deploy filters (--hero, --group, --stage, --class, --engine, --match)."""
+    """True when a workspace file falls inside the deploy filters."""
     return ((not args.hero or hero.lower() == args.hero.lower()) and (not args.group or group == args.group)
             and stage_ok(args, name) and (not args.match or name_matches(args.match, name)))
 
@@ -1569,15 +1729,16 @@ def prune_left_behind(d, sources, destinations, apply, everything):
 def cmd_deploy(args):
     cfg = load_cfg()
     repo = repo_files(cfg)
-    if not args.templates and not (args.hero or args.group or args.stage or args.cls or args.match or args.all):
-        sys.exit("Deploy needs a filter (--hero, --group, --stage, --class, --match) or --all, so a whole playground is never pushed by accident.")
+    if not args.templates and not (args.hero or args.group or args.stage or args.match or args.all):
+        sys.exit("Deploy needs a filter (--hero, --group, --stage, --match) or --all, so a whole playground is never pushed by accident.")
     # --all includes missing customs and templates as well as generated home sets.
-    whole = args.all and not args.templates and not (args.hero or args.group or args.stage or args.cls or args.engine or args.match)
+    whole = args.all and not args.templates and not (args.hero or args.group or args.stage or args.engine or args.match)
     workspace_backups = getattr(args, "workspace_backups", False)
     stamp = datetime.datetime.now().strftime(
         "%Y%m%d-%H%M%S-%f" if workspace_backups else "%Y%m%d-%H%M%S"
     )
     targets = pick_targets(cfg, args, "home")
+    changes = 0
     if args.workspace and not args.templates and not whole:
         for ws in targets:
             refused = refused_groups(cfg, ws, args.hero, args.group, route_stage(args))
@@ -1646,6 +1807,7 @@ def cmd_deploy(args):
                     print(f"  SKIP     {ws}/{name} differs from the repo template; use --overwrite")
                     tt["skipped"] += 1
             print(f"{ws} templates: " + ", ".join(f"{v} {k}" for k, v in tt.items()) + (" (dry run)" if args.dry_run else ""))
+            changes += tt["new"] + tt["updated"]
             if args.templates:
                 continue
         for name, (g, h, p) in selected(cfg, ws, args, repo, home_only=whole).items():
@@ -1677,16 +1839,16 @@ def cmd_deploy(args):
                 probe = read_wf(inst[name])
                 stale_size = align_size(probe, cfg)
                 stale_seed = randomize_seed(probe)
-                if not (stale_size or stale_seed):
+                stale_denoise = carry_denoise(probe, read_wf(p))
+                if not (stale_size or stale_seed or stale_denoise):
                     tally["aligned"] += 1
                     continue
-                print(f"  {'size' if stale_size else 'seed'}     {ws}/{name}  ({'total pixels set to the standard size' if stale_size else 'seed set to randomize'}; prompt, seed value and input untouched)")
+                what = ("denoise", "denoise set to the generated value") if stale_denoise else \
+                    ("size", "total pixels set to the standard size") if stale_size else ("seed", "seed set to randomize")
+                print(f"  {what[0]:<8} {ws}/{name}  ({what[1]}; prompt, seed value and input untouched)")
                 if not args.dry_run:
                     backup_before_change(inst[name])
-                    swf = read_wf(inst[name])
-                    align_size(swf, cfg)
-                    randomize_seed(swf)
-                    write_wf(inst[name], swf)
+                    write_wf(inst[name], probe)
                 tally["updated"] += 1
                 continue
             if state == "unreadable" and not replace:
@@ -1700,15 +1862,20 @@ def cmd_deploy(args):
                     write_wf(inst[name], read_wf(p))
                 else:
                     wf = read_wf(inst[name])
-                    patch_wf(wf, *get_values(read_wf(p)))
+                    source = read_wf(p)
+                    patch_wf(wf, *get_values(source))
                     align_size(wf, cfg)
                     randomize_seed(wf)
+                    carry_denoise(wf, source)
                     write_wf(inst[name], wf)
             tally["updated"] += 1
         if whole or args.custom:
             tally.update(custom_workflows.deploy(
                 ws, dest, custom_store(ws), custom_filter(args), args.dry_run, write_custom))
         print(f"{ws}: " + ", ".join(f"{v} {k}" for k, v in tally.items()) + (" (dry run)" if args.dry_run else ""))
+        changes += sum(tally[k] for k in ("moved", "removed", "new", "updated"))
+    if not args.dry_run:
+        print(f"deploy changes: {changes}")  # refresh reads this to skip post-checks of scopes deploy left untouched
     print("Restart the ComfyUI workspace (or reload the workflow list) to see changes.")
 
 
@@ -1764,10 +1931,28 @@ def cmd_pull(args):
               + (" (dry run)" if args.dry_run else ""))
 
 
-def is_text_item(cfg, item):
-    """A prompt whose family is listed under textGroups for its group is text-to-image (no incoming picture): the brand set."""
-    wanted = cfg.get("textGroups", {}).get(item["group"], [])
-    return item.get("engine") == "qwen" and any(folder in wanted for folder in item["dirs"][:2])
+def is_text_item(item):
+    if item["engine"] != "qwen":
+        return False
+    source = base_sets.read(SOURCES, item["source"])
+    if "workflowMode" not in source:
+        return False
+    if source["workflowMode"] != "text-to-image":
+        raise ValueError(f"{item['source']}: unsupported workflowMode {source['workflowMode']!r}")
+    return True
+
+
+def workflow_template(cfg, item, prompt_text, is_text):
+    engine = item["engine"]
+    if engine == "minimax":
+        return video_template(cfg, prompt_text)
+    if engine == "firered":
+        return cfg["engines"][engine]["template"]
+    templates = cfg["templates"]
+    if is_text:
+        return templates["text"]
+    stage_template = templates.get("byStage", {}).get(item["stage"])
+    return stage_template or templates["poses" if takes_photo(item) else "default"]
 
 
 def cmd_make(args):
@@ -1791,21 +1976,24 @@ def cmd_make(args):
         items = [i for i in items if i["group"] == args.group]
     if args.hero:
         items = [i for i in items if i["hero"].lower() == args.hero.lower()]
-    if args.stage or args.cls:
+    if args.stage:
         items = [i for i in items if stage_ok(args, i["stage"], True)]
     if args.match:
         items = [i for i in items if name_matches(args.match, i["stem"])]
     tally = {"created": 0, "updated": 0, "unchanged": 0, "missing": 0}
     for it in items:
         target = WF / it["group"] / it["hero"] / f"{it['name']}.json"
-        pos, neg = split_prompt(it["path"].read_text(encoding="utf-8"))
+        prompt_text = it["path"].read_text(encoding="utf-8")
+        pos, neg = split_prompt(prompt_text)
         pos = engine_prompt(cfg, it, pos)
+        is_text = is_text_item(it)
+        dn = None if is_text else denoise_for(cfg, prompt_text)
         if target.exists():
             wf = read_wf(target)
-            resized = is_text_item(cfg, it) and set_size(wf, it["path"].read_text(encoding="utf-8"))
+            resized = set_size(wf, prompt_text) if is_text else align_size(wf, cfg)
             reseeded = randomize_seed(wf)
-            resized = (not is_text_item(cfg, it) and align_size(wf, cfg)) or resized
-            if patch_wf(wf, pos, neg, it["prefix"]) or resized or reseeded:
+            redenoised = dn is not None and set_denoise(wf, dn)
+            if patch_wf(wf, pos, neg, it["prefix"]) or resized or reseeded or redenoised:
                 if not args.dry_run:
                     write_wf(target, wf)
                 tally["updated"] += 1
@@ -1818,27 +2006,22 @@ def cmd_make(args):
             if args.verbose:
                 print(f"  missing  {it['group']}/{it['hero']}/{target.name}")
             continue
-        first_shot = takes_photo(it)
-        is_text = is_text_item(cfg, it)
-        master = ROOT / (video_template(cfg, it["path"].read_text(encoding="utf-8")) if it["engine"] == "minimax"
-                         else cfg["engines"][it["engine"]]["template"] if it["engine"] == "firered"
-                         else cfg["templates"].get("byStage", {}).get(it["stage"]) or cfg["templates"]["text" if is_text else "poses" if first_shot else "default"])
+        master = ROOT / workflow_template(cfg, it, prompt_text, is_text)
         if not master.exists():
             sys.exit(f"Master template not found: {master}")
         wf = read_wf(master)
         patch_wf(wf, pos, neg, it["prefix"])
         if is_text:
-            set_size(wf, it["path"].read_text(encoding="utf-8"))
+            set_size(wf, prompt_text)
         if it["engine"] == "firered":
             set_turbo(wf, cfg["engines"]["firered"].get("turbo", True))
         if not is_text:
-            dn = denoise_for(cfg, it["path"].read_text(encoding="utf-8"), input_role(cfg, it["hero"], it["stage"], it["family"]))
             if dn is not None:
                 set_denoise(wf, dn)
         if not is_text:
             align_size(wf, cfg)
         randomize_seed(wf)
-        video = set_video(wf, it["path"].read_text(encoding="utf-8"), cfg["engines"]["minimax"]) if it["engine"] == "minimax" else None
+        video = set_video(wf, prompt_text, cfg["engines"]["minimax"]) if it["engine"] == "minimax" else None
         wf["id"] = str(uuid.uuid4())
         ln = node_of(wf, "LoadImage")
         want = args.input or video or (flow_photo(cfg, it["flow"], it["hero"]) if it.get("flow") else None) \
@@ -2339,16 +2522,16 @@ def main(argv=None):
         if filters:
             p.add_argument("--hero")
             p.add_argument("--group", help="prompt group, e.g. drakn-sisters, angel-primes")
-            p.add_argument("--stage", help="prompt folder: poses, head, scene, hair, motion, armor, clothing")
-            p.add_argument("--class", dest="cls", choices=["studio", "scene"], help="every stage of one class (scene, or all studio stages)")
+            p.add_argument("--stage", help="prompt folder, or stage class: studio or scene")
             p.add_argument("--engine", choices=["qwen", "firered", "minimax", "both"], help="restrict to one engine's workflows (make: which to build; default qwen)")
             p.add_argument("--match", help="substring of the file name")
 
-    common(sub.add_parser("list"))
     s = sub.add_parser("status")
     common(s, True, True)
     s.add_argument("--lint", action="store_true")
     s.add_argument("--templates", action="store_true", help="also compare the ST?_ stage templates")
+    s.add_argument("--check", action="store_true", help="exit nonzero if selected generated workflows are missing, stale, unreadable or duplicated")
+    s.add_argument("--backup", metavar="RUN", help="verify this workspace-local backup run; requires exactly one --workspace")
     s.add_argument("-v", "--verbose", action="store_true")
     s = sub.add_parser("deploy")
     common(s, True, True)
@@ -2361,10 +2544,6 @@ def main(argv=None):
                    help="back up deploy updates inside each workspace installation, outside its workflow tree")
     s.add_argument("--apply", action="store_true", help="really do it (default: preview only)")
     s.set_defaults(custom=False, staged=False, existing=False, new_only=False, overwrite=False)
-    s = sub.add_parser("backup-check", help="verify one workspace-local deploy backup run")
-    s.add_argument("--root", help="override installsRoot (testing)")
-    s.add_argument("workspace")
-    s.add_argument("run", help="backup run identifier")
     s = sub.add_parser("pull")
     common(s, True)
     s.add_argument("--match", help="case-insensitive substring or anchored regex of the workspace-relative path")
@@ -2394,7 +2573,12 @@ def main(argv=None):
     sub.choices["inputs"].set_defaults(reset=False, set=None, photos=False)
     args = ap.parse_args(argv)
     previewed = normalise(args)
-    {"list": cmd_list, "status": cmd_status, "deploy": cmd_deploy, "backup-check": cmd_backup_check, "pull": cmd_pull, "make": cmd_make, "inputs": cmd_inputs}[args.cmd](args)
+    global _run_memo
+    _run_memo = {}
+    try:
+        {"status": cmd_status, "deploy": cmd_deploy, "pull": cmd_pull, "make": cmd_make, "inputs": cmd_inputs}[args.cmd](args)
+    finally:
+        _run_memo = None
     if previewed:
         print("Preview only: add --apply to do it.")
 

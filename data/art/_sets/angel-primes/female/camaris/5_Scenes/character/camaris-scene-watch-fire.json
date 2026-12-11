@@ -4,7 +4,6 @@
   "stage": "scene",
   "heroArt": "data/art/heroes/angel-primes/female/camaris.json",
   "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
-  "denoise": "~0.5-0.7",
   "name": "Watch Fire",
   "components": {
     "pose": "She sits on a rock beside a low camp fire at night with her weapon across her knees and her wings wrapped around her shoulders, staring into the flames and then toward the camera; full figure visible.",

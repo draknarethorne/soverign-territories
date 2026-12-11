@@ -1,0 +1,17 @@
+{
+  "artId": "angelica-alpha-flats-crouch",
+  "notes": "Crouch variant of data/art/_sets/angel-primes/female/angelica/1_Alpha/3_Footwear/flats/angelica-alpha-flats.json. The selected view requests this pose from the incoming image.",
+  "poseSource": "angelica-alpha-flats",
+  "kind": "base-set",
+  "stage": "alpha",
+  "heroArt": "data/art/heroes/angel-primes/female/angelica.json",
+  "template": "data/art/_templates/heroes/1_Alpha/footwear-preserve-reference-human.txt",
+  "components": {
+    "footwear": "data/art/wardrobe/footwear/flats/ballet-flats.json",
+    "view": "data/art/studio/views/body/crouched-forward-camera.json",
+    "background": "data/art/backgrounds/studio/light-grey-seamless.json",
+    "lighting": "data/art/studio/lighting/neutral-frontal.json",
+    "camera": "data/art/edits/policies/framing-full-length.json",
+    "photo_style": "data/art/studio/photography/beauty-85mm.json"
+  }
+}

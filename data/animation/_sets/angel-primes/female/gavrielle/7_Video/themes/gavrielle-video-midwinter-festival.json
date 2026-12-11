@@ -4,7 +4,7 @@
   "name": "MidwinterFestivalMotion",
   "heroArt": "data/art/heroes/angel-primes/female/gavrielle.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/gavrielle/5_Scenes/themes/gavrielle-scene-midwinter-festival.json"
+    "artCard": "gavrielle-scene-midwinter-festival"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

@@ -1,12 +1,11 @@
 {
   "artId": "draknisa-alpha-bare-neutral-3qg",
   "notes": "Grounded three-quarter variant of data/art/_sets/drakn-sisters/draknisa/1_Alpha/2_Bare/neutral/draknisa-alpha-bare-neutral.json.",
-  "poseSource": "data/art/_sets/drakn-sisters/draknisa/1_Alpha/2_Bare/neutral/draknisa-alpha-bare-neutral.json",
+  "poseSource": "draknisa-alpha-bare-neutral",
   "kind": "base-set",
   "stage": "alpha",
   "heroArt": "data/art/heroes/drakn-sisters/draknisa-thorne.json",
   "template": "data/art/_templates/heroes/1_Alpha/experiments/bare-neutral-human.txt",
-  "denoise": "~1.0",
   "figureProfile": "standard",
   "components": {
     "view": "data/art/studio/views/body/three-quarter-studio.json",

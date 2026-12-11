@@ -47,7 +47,7 @@ class DeluxeReferenceTests(unittest.TestCase):
                 template = (ROOT / card["template"]).read_text(encoding="utf-8")
                 required = set(re.findall(r"{{(\w+)}}", gp.apply_optional_lines(template, tokens)))
                 self.assertEqual(required - tokens.keys(), set())
-                self.assertEqual(tokens["DENOISE"], card["denoise"])
+                self.assertEqual(tokens["DENOISE"], card.get("denoise", gp.DENOISE_LINE.search(template).group(1)))
                 self.assertTrue(tokens["VIEW"])
 
                 with mock.patch.object(pathlib.Path, "mkdir"), \

@@ -1,0 +1,12 @@
+{
+  "kind": "base-set",
+  "stage": "pose",
+  "name": "Profile left visibility",
+  "keyDetails": [
+    "hair"
+  ],
+  "components": {
+    "view": "data/art/studio/views/body/profile-left.json"
+  },
+  "template": "data/art/_templates/heroes/2_Studies/pose-direction-reference-human.txt"
+}

@@ -4,7 +4,7 @@
   "name": "PirateMotion",
   "heroArt": "data/art/heroes/angel-primes/female/haniya.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/haniya/5_Scenes/themes/haniya-scene-pirate.json"
+    "artCard": "haniya-scene-pirate"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

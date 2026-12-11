@@ -4,7 +4,7 @@
   "name": "Ascension",
   "heroArt": "data/art/heroes/angel-primes/female/ravaelle.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/ravaelle/5_Scenes/signature/ravaelle-scene-signature.json"
+    "artCard": "ravaelle-scene-signature"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/crane-rise.json",

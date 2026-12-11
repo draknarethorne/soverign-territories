@@ -7,7 +7,7 @@ scaled to 944x1104 and stored in `workspaces.json` under `photos`.
 **Oct 22 review:** this guide describes installed paths. The archived
 [manual migration plan](../plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md)
 delivered `0_Edit`; remaining work is in the
-[source-driven art pipeline plan](../plans/2026-12-03-source-driven-art-pipeline.md).
+[art base sets plan](../plans/2026-12-10-art-base-sets.md).
 `1b_Experiments` has since been retired; `2b` is unchanged.
 
 ## Current Prime path
@@ -41,9 +41,10 @@ The full-body prefix no longer requires standing, so it does not contradict a
 selected crouch. The ordered Alpha shell also allows an optional final
 `face_policy` anchor when an assembly deliberately selects one.
 
-Edit the file to tune it, then `bin\refresh-firered.cmd HERO alpha` (or
-`make --engine firered --match Alpha_1_Prime` and deploy for all). Remove
-`primeFace` from the settings to switch it off.
+Edit the file to tune it, then preview and run
+`bin\refresh.cmd HERO --engine firered --stage alpha --dry-run` and
+`bin\refresh.cmd HERO --engine firered --stage alpha`. Remove `primeFace`
+from the settings to switch it off.
 
 ## Comparing Prime renders
 

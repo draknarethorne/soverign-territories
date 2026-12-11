@@ -56,6 +56,6 @@ documentation findings and launcher verification transfer to
 [audit](../audits/2026-10-12-docs-audit.md) retained as dated evidence.
 These transfers do not select a render, migration or documentation lane.
 
-Reel/video templates are delivered; their render check (finals 8.5) was dropped by user decision on 2026-12-03, and size or crop problems found later are treated as bugs in the [source-driven art pipeline plan](2026-12-03-source-driven-art-pipeline.md).
+Reel/video templates are delivered; their render check (finals 8.5) was dropped by user decision on 2026-12-03, and size or crop problems found later are treated as bugs in the workflow stream's [art base sets plan](2026-12-10-art-base-sets.md).
 
 - [ ] **P3 you** R16 Later (backlog): game animation and animated cards. A different approach from the reels: PNG sequences that Unity plays, not MiniMax clips. Listed in STATUS Deferred. Transferred 2026-12-03 from finals and MVP (8.7).

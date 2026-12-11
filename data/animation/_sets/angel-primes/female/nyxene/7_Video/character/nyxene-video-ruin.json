@@ -4,7 +4,7 @@
   "name": "RuinMotion",
   "heroArt": "data/art/heroes/angel-primes/female/nyxene.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/nyxene/5_Scenes/character/nyxene-scene-ruin.json"
+    "artCard": "nyxene-scene-ruin"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

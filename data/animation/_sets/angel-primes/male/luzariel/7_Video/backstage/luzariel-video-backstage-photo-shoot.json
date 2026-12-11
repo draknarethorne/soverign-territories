@@ -4,7 +4,7 @@
   "name": "CandidMoment",
   "heroArt": "data/art/heroes/angel-primes/male/luzariel.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/luzariel/5_Scenes/backstage/luzariel-scene-backstage-photo-shoot.json"
+    "artCard": "luzariel-scene-backstage-photo-shoot"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

@@ -4,7 +4,7 @@
   "name": "HalloweenMotion",
   "heroArt": "data/art/heroes/angel-primes/female/haniya.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/haniya/5_Scenes/themes/haniya-scene-halloween.json"
+    "artCard": "haniya-scene-halloween"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

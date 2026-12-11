@@ -1,12 +1,11 @@
 {
   "artId": "draknira-alpha-bare-base-3qr",
   "notes": "Relaxed three-quarter variant of data/art/_sets/drakn-sisters/draknira/1_Alpha/2_Bare/base/draknira-alpha-bare-base.json.",
-  "poseSource": "data/art/_sets/drakn-sisters/draknira/1_Alpha/2_Bare/base/draknira-alpha-bare-base.json",
+  "poseSource": "draknira-alpha-bare-base",
   "kind": "base-set",
   "stage": "alpha",
   "heroArt": "data/art/heroes/drakn-sisters/draknira-thorne.json",
   "template": "data/art/_templates/heroes/1_Alpha/experiments/bare-base-human.txt",
-  "denoise": "~1.0",
   "components": {
     "view": "data/art/studio/views/body/relaxed-three-quarter.json",
     "background": "data/art/backgrounds/studio/light-grey-seamless.json",

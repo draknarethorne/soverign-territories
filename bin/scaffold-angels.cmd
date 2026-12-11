@@ -18,5 +18,5 @@ if errorlevel 1 (
   exit /b 1
 )
 echo.
-echo Next: refresh-group angel-primes   ^(prompts, workflows, deploy^)
+echo Next: refresh.cmd --group angel-primes   ^(prompts, workflows, deploy^)
 call "%~dp0_end.cmd" 0

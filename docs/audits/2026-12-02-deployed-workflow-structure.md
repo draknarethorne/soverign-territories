@@ -39,7 +39,7 @@ The desired normal flow handles new, moved and renamed valid assemblies
 dynamically, without per-file mapping or extra steps, and simplifies or removes
 obsolete parts of the process where safe. The
 [internal design proposal](../design/art-workflow-generation.md) and
-[source-driven art pipeline plan](../plans/2026-12-03-source-driven-art-pipeline.md)
+[source-driven art pipeline plan](../plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md)
 develop that preference for review; neither authorizes code or workspace
 changes. The user's original wording is preserved in the owning plan.
 

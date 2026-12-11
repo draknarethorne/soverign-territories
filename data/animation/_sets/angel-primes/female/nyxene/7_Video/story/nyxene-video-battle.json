@@ -4,7 +4,7 @@
   "name": "BattleSurge",
   "heroArt": "data/art/heroes/angel-primes/female/nyxene.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/nyxene/5_Scenes/story/nyxene-scene-battle.json"
+    "artCard": "nyxene-scene-battle"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

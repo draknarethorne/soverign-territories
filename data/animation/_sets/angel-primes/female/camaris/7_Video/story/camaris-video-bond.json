@@ -4,7 +4,7 @@
   "name": "BondMoment",
   "heroArt": "data/art/heroes/angel-primes/female/camaris.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/camaris/5_Scenes/story/camaris-scene-bond.json"
+    "artCard": "camaris-scene-bond"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

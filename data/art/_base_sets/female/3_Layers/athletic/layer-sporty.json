@@ -1,0 +1,9 @@
+{
+  "kind": "base-set",
+  "stage": "pose",
+  "name": "Sporty Bikini",
+  "components": {
+    "underlayer": "data/art/wardrobe/swimwear/athletic/sporty-bikini.json"
+  },
+  "template": "data/art/_templates/heroes/1_Alpha/pose-female-human.txt"
+}

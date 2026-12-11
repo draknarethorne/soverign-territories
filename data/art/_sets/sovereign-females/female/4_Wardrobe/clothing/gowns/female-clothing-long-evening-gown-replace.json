@@ -4,7 +4,6 @@
   "stage": "clothing",
   "heroArt": "data/art/heroes/sovereign-females/female.json",
   "template": "data/art/_templates/heroes/4_Wardrobe/outfit-replace-reference-human.txt",
-  "denoise": "~0.5-0.7",
   "name": "Evening gown replacement",
   "aesthetic": "a clean studio presentation of the long evening gown",
   "keyDetails": ["hair", "eyes", "skin"],

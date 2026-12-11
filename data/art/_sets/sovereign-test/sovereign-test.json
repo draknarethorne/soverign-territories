@@ -1,0 +1,10 @@
+{
+  "kind": "set",
+  "bases": [
+    "human"
+  ],
+  "heroes": {
+    "sarazin": "data/art/heroes/sovereign-test/sarazin.json",
+    "nizaras": "data/art/heroes/sovereign-test/nizaras.json"
+  }
+}

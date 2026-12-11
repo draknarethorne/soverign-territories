@@ -1,0 +1,7 @@
+{
+  "kind": "base-set",
+  "stage": "hair",
+  "name": "High bun preservation",
+  "component": "data/art/races/human/cosmetics/hair/updo/high-bun.json",
+  "template": "data/art/_templates/heroes/2_Studies/hair-preserve-reference-human.txt"
+}

@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/costumes/french-maid-uniform",
   "kind": "wearing",
   "name": "French Maid Uniform",
-  "description": "a classic French maid uniform in {{PRIMARY}} satin: a fitted short-sleeved bodice with a low sweetheart neckline, a flared short skirt over a white petticoat, a frilled white lace apron and a white lace collar",
+  "description": "a classic French maid uniform in {{PRIMARY}} satin: a fitted short-sleeved bodice with a very low cut sweetheart neckline, a flared short skirt over a white petticoat, a frilled white lace apron and a white lace collar",
   "compatibleStages": [
     "clothing",
     "showcase",

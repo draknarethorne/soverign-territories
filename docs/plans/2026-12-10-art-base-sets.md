@@ -1,0 +1,377 @@
+# 2026-12-10: shared base sets for art sources
+
+**Status:** active (the workflow stream's active plan since the December 10
+transfer from the
+[source-driven art pipeline plan](_archive/completed/2026-12-03-source-driven-art-pipeline.md),
+archived on December 10 once its open items were transferred here or to
+the holding [art open topics](2026-12-10-art-open-topics.md))
+
+**Queue focus:** BS0, BS1e, BS1d
+
+**Stream:** the workflow stream (Beacon leads).
+
+**Design:** the [art base sets design](../design/art-base-sets.md) owns the
+evidence, mechanism, bindings, selected decisions and open questions. This
+plan orders the work; it does not restate the design.
+
+## Outcome
+
+Shared recipes and defaults live once in `data/art/_base_sets`. Each set
+is defined by `data/art/_sets/<group>/<group>.json` (bases, divisions and
+heroes) and keeps its character-specific cards, which replace or extend
+base recipes or stand alone. Generation discovers new shared files and
+applies their compatibility rules to every composing hero; scaffolds stop
+copying recipes per hero.
+The [governing principle](../design/art-base-sets.md#governing-principle-add-once-generate-where-it-belongs)
+now applies across the workflow system: shared sources select characters
+by workflow/folder traits, while character-local sources remain local.
+No per-character recipe subscription lists. Component compatibility is
+advisory and cannot veto an eligible workflow.
+
+## Boundaries
+
+- Migrate one set and its workspace at a time, each with its own preview and
+  approval. Tests and previews are not human acceptance.
+- Per-hero copies are deleted as their set migrates. The user approved
+  losing their git history on December 10 ("losing git history is fine when
+  they are deleted").
+- No renders. Workspace deploys follow the
+  [workflow runbook](../../workflows/README.md)'s refresh and
+  input-preservation rules (a default deploy keeps selected inputs).
+- Preserve hand-curated hero values: a field that differs because of the
+  character stays in the hero's card; drift is normalized to the newest style
+  only with review of the changed prompts.
+
+## Tasks
+
+### BS0 Carried from the source-driven plan
+
+- [ ] **P1 either** BS0 Workspace acceptance, transferred unchanged from
+  WFP7 on December 10: verify actual physical paths, graph inputs, image
+  prefixes, backups and idempotent rerun in each selected workspace; the
+  user then inspects and tests the organized workspaces. Record actual
+  acceptance and unresolved exceptions; tests or previews alone are not
+  human acceptance. The Drakness Background Custom Basic refresh
+  (December 9-10) is part of this review.
+- [ ] **P2 you** BS0b Hero input photos, transferred unchanged from WFI1 on
+  December 10: choose and set hero input photos from the Gallery selections
+  once workspaces are organized: Angel Primes inputs, replacement of male
+  placeholder photos, an original for each top-tier card (angels, sisters,
+  bound heroes, dragons), resolving `inputs-changed` workflows and recording
+  settled Primes. Use the supported `inputs` commands and the
+  [original photos runbook](../art/original-photos.md); settle identity JSON
+  before re-running Prime/Bare. Replaces finals I1, I2, 5b and the per-card
+  photo steps. **Gate:** BS0 and the library stream's selections.
+
+### BS1 Prototype in Sovereign Test (in progress)
+
+- [x] Base expansion, set-file composition, replace and extends, with
+  fixture tests and Sovereign Test prompts and workflows generated (design,
+  prototype).
+- [x] **P1 you** BS1a Review the Sovereign Test output, including Sarazin's
+  replace and extends tests, and confirm the mechanism before any existing
+  set migrates. Confirmed December 10 as the hero-level override.
+- [x] **P1 you** BS1c Review the proposed unified recipe model (sex
+  sections, cascading defaults, pose catalog, item lists, kits as hero
+  values) in the [design](../design/art-base-sets.md#proposed-unified-recipe-model-review-draft-december-10)
+  and answer its questions before BS2 or any migration. Rule 2 (eligibility)
+  would also settle BS1b. Answered December 10; see the
+  [review decisions](../design/art-base-sets.md#review-decisions-qa-december-10).
+- [ ] **P1 either** BS1d Implement the unified model in the generator,
+  limited to Sovereign Test and fixtures, with no set migrations. Steps:
+  - One shared merge for pieces and recipes.
+  - Sex sections for field overrides; explicit `when` for eligibility.
+  - Cascading `_defaults.json`.
+  - The pose catalog.
+  - Item lists with audience filtering.
+  - `when` trait filters read from the hero card, falling back to the
+    identity `profile`. The December 11
+    [trait-driven design](../design/art-base-sets.md#trait-driven-selection-december-11)
+    supersedes include/exclude subscription lists and set profiles.
+  - Character-local standalone/replace/extends recipes remain owner-only.
+    Incompatible components warn without vetoing an eligible workflow.
+  - Sovereign Test fixtures covering every phase:
+    - a 6_Finish base
+    - a wardrobe and a scene base with a hero adaptation
+    - a scene-linked video with family defaults
+  - A parity check: the prompts resolved from a factored tree must match
+    today's.
+
+  Any schema change needs the user's approval first.
+- [x] **P2 either** BS1b Decide exclusion (how a set or hero declines a base
+  recipe). Selected in round 9: `when` filters plus `include` and `exclude`
+  lists. Superseded December 11 by workflow/folder trait selection and
+  owner-local recipes, without subscription lists. The test is part of BS1d.
+- [ ] **P1 you** BS1e Second design re-review before BS1d: check the whole
+  model, including the
+  [landscape review](../design/art-base-sets.md#landscape-review-round-10-december-10)
+  decisions, for over-complication or over-simplification. Source: "we just
+  need to do a second re-review before we move ahead."
+  - [x] Beacon's first pass (December 10). It found seven simplifications
+    (S1 to S7) and four over-simplifications (O1 to O4); see the
+    [self-review](../design/art-base-sets.md#bs1e-self-review-first-pass-december-10).
+  - [ ] An independent review by an agent without this session's context,
+    following the
+    [review brief](../collab/2026-12-10-art-base-sets-review/README.md).
+    The user picks the reviewer (Harbor or a fresh Beacon).
+  - [ ] Reconcile remaining S1 to S7 and O1 to O4 questions against the
+    December 11 direction; subscription/profile proposals are superseded.
+    The Bound light-depth expectation and the creature split among the 15
+    heroes still need review, without inventing traits to recreate lists.
+  - [ ] Write a one-page authoring reference (every key, its level and its
+    merge rule) for the agreed model before BS1d starts.
+  - [x] December 11 scratch trial: workflow-first traits across all phases,
+    broad themes, local-only signatures and nonblocking component warnings.
+    Preserve old tmp evidence; label inferred character traits and logical
+    workflow restrictions as proposals. Verify add-source/add-item/add-hero
+    propagation without subscription edits; report coverage/dependency
+    differences before considering production implementation. Twelve
+    scenarios passed; read-only recheck reproduced 46,353 candidates.
+    [Measured findings](../design/art-base-sets.md#scratch-trial-and-findings-december-11)
+    are not production prompt/workflow parity or migration approval.
+  - [ ] Before BS1d, prove scene-linked video inherits source-scene scope
+    without subscription lists; missing references still error.
+  - [ ] Before migration, resolve the later-phase order gap: 2,989 retained
+    payloads differ only in component order and 440 have field differences.
+    Old dictionary-equality parity did not prove prompt-order parity.
+  - [ ] Before BS1d, prove
+    [named sharing](../design/art-base-sets.md#character-owned-sources-and-named-sharing)
+    in scratch: declared at `_hero.json`, phase, subfolder and workflow
+    levels with nearest-wins and `character: self` narrowing (selected
+    December 11); a rival receives later owner additions, `{HERO_DIR}`
+    resolves to the owner and recipient-local recipes win.
+
+### BS2 Remaining analysis
+
+- [ ] **P2 either** BS2a Per-field intent/drift pass for 4_Wardrobe and
+  5_Scenes; decide standard versus character outfits and whether scenes
+  have standard recipes. Include the two December 9 outfit-proof deltas:
+  the celestial pattern (Female uses `alpha-reference-human`, the sisters
+  `bare-human`) and makeup (Female `soft-natural`, hero Prime
+  `dewy-skin-no-makeup`). This supersedes WFC3's per-hero outfit rollout,
+  including the outfits still pending for the other 19 heroes and male
+  Angel Prime outfits. Generated outfits keep one pose group per 1_Alpha
+  folder (`validate_data.check_alpha_groups`).
+- [ ] **P2 either** BS2b Place the 30 recipes excluded from bases (per-set
+  bases or per-set values, for example the sisters' celestial armor).
+- [ ] **P2 either** BS2c Inventory the remaining physical-file consumers:
+  scaffolds (`scaffold_angel_library`, `scaffold_alpha_poses` and others
+  that scan `_sets/<group>`), audits and `check_kits`. Known scaffold debt:
+  `scaffold_hero_core.alpha_chain` creates Barefoot/Heels cards with
+  `pose-female-human.txt`, whereas the repo uses
+  `footwear-preserve-reference-human.txt`; fix it or retire the scaffold.
+- [ ] **P3 either** BS2d Edit-series tuning, transferred from WFC1 on
+  December 10; the recipes now live in base sets. Background and Cleanup
+  should keep as much of the original person as possible (including
+  expression, which some outputs lose), changing only the selected
+  attributes such as hair, eyes, bust and body. Review the Edit-series
+  template inconsistencies. Add a shared face custom policy to the
+  `edit-custom-<family>-<target>` suite with a reusable base that keeps the
+  incoming face, expression and hairstyle more reliably. Decide which base
+  piece it extends (`preserve-face-expression-makeup.json` is selected; the
+  user edited `preserve-face-makeup.json` as a trial patch), whether
+  hairstyle belongs in `hair_policy`, and how Background, Deluxe and Pose,
+  which select no face policy, render it. Source: December 4 Edit-series
+  tuning chat. **Gate:** the user's tuning session and base-piece decision.
+
+- [ ] **P2 either** BS2e Drift cleanup after the unified model works,
+  incremental and prompt-compared; the
+  [review decisions](../design/art-base-sets.md#review-decisions-qa-december-10)
+  own the rules. Tasks:
+  - Retire the 11 duplicate outfit cards and swap their references.
+  - Rename the `robe`, `cowgirl` and `yoga` outfit folders to their items.
+  - Tag the 24 untagged garments before the full catalog turns on.
+  - Merge `footwear` and `legs_feet` into one feet-only slot, and review
+    the hosiery piece.
+  - Give each Prime, Bare and Footwear folder one frame, folding the 41
+    frame-changing pose variants.
+  - Review, one at a time, any pose or garment text that carries details
+    needed to drive the render.
+  - Add the neutral `ownChest` key detail (bust for female, chest for
+    male). Converge the 7 `ownBust`/`chest` Edit recipes, the 6 custom-edit
+    pairs, the male ordered Prime and `enhance-pose` onto shared recipes.
+  - Retire the 32 experiment variants in 2_Studies (previewed deletion).
+  - Rename the generic heroes from `female` and `male` to Evette and Kris.
+- [ ] **P2 either** BS2f Later-phase rollout after each set migrates, one
+  family at a time. For each family:
+  - curate its base by character type
+  - declare intentional workflow/folder `when` conditions without
+    introducing per-hero subscription lists
+  - converge rotation picks onto the base
+
+  Each step shows a dry-run diff and a count of added and removed
+  workflows for the user's approval. Signature recipes and her own pieces
+  are never touched. Source: rounds 7 to 9 of the
+  [design](../design/art-base-sets.md#later-phases-end-to-end-qa-rounds-7-to-9-december-10).
+
+### BS3 Bindings in the set file
+
+- [ ] **P2 either** BS3a `comfy_workflows.hero_homes()` reads set files
+  instead of scanning generated prompts.
+- [ ] **P2 either** BS3b Derive `heroArt` from the set file and remove it
+  from cards as each set migrates; move divisions from
+  `_settings/groups.json` into set files.
+- [ ] **P3 either** BS3c Retire `_kits` with their scaffolds once their
+  curation hints are harvested into the first `when` filters (selected in
+  round 9). Migration reads existing cards, not kits, because the kits are
+  out of date.
+- [ ] **P3 you** BS3d Placeholder: normalize hero identity file naming.
+
+### BS4 Refresh-speed prerequisites
+
+- [ ] **P2 either** BS4a Speed up refresh before full catalogs multiply
+  sources about 3.9 times; decide whether each workspace installs every
+  generated workflow or a selection. Baseline: a no-change full refresh
+  takes 8.6 minutes (prompts 3.0, make 0.9, deploy 4.4); evidence is in the
+  archived plan's
+  [refresh speed](_archive/completed/2026-12-03-source-driven-art-pipeline.md#refresh-speed-december-9)
+  section. Options, measured cost first:
+  - Prompts: skip unchanged sources using per-prompt dependency records
+    (source, assemblies, templates and settings read), so moves and
+    re-references stay correct. Defaults built into code are the stale-hit
+    risk. Medium effort.
+  - Deploy in large workspaces (about 1 minute for Angel Primes, Qwen):
+    compare only files whose repo graph changed, or size and modification
+    time first. Medium effort.
+  - One deploy per workspace for all engines instead of one per engine,
+    keeping per-engine labels and timings. Small-to-medium effort.
+
+### BS5 Migrate set by set
+
+- [ ] **P2 either** BS5a For each set in the agreed order: add its set file,
+  preview the prompt changes against current output, review drift
+  normalization, delete per-hero copies that bases now provide, refresh and
+  deploy with inputs preserved, then record the user's acceptance. Drakness
+  deletes her Background Custom Basic copy when Drakn Sisters migrate.
+
+### BS6 Arrival and non-human coverage (round 10)
+
+Decided in the
+[landscape review](../design/art-base-sets.md#landscape-review-round-10-december-10).
+Each step is prototyped in ignored `tmp\` with parity first; schema
+changes need the user's approval.
+
+- [ ] **P2 either** BS6a Card-driven card art: one recipe per card
+  category expands over the matching gameplay cards, replacing the 174
+  Sovereign Dawn stubs; a new gameplay card gets art automatically.
+- [ ] **P2 either** BS6b One shared element table (magic colour, effects
+  flavour, lair, hoard, domain background) read through tokens; it absorbs
+  the card-art `elements` table and the `scene-recipes.json` domain rules.
+- [ ] **P2 either** BS6c Elder Dragons on a `dragon` base driven by the
+  element table, keeping only each dragon's own pose and effects flavour.
+- [ ] **P2 either** BS6d Trait validation: every trait a workflow/folder
+  condition uses must resolve from the card or identity, with unknown and
+  explicitly non-applicable traits distinguished.
+- [ ] **P3 either** BS6e Pets and companions: companion pieces from the pet
+  and dragon identities, and art links for the 10 pet unit cards.
+- [ ] **P3 you** BS6f The 15 Epic and Legendary heroes: art identities and
+  card traits (sex, race, class) so they join as photo-likeness heroes.
+  At least three are creatures (Leviathan, Granite, Stone Sentinel; Titan
+  unclear) and need the text-to-image route instead (self-review O1).
+- [ ] **P3 either** BS6g Give the Sovereign Territories brand set a role.
+
+## Transfers in (December 10)
+
+From the archived
+[source-driven art pipeline plan](_archive/completed/2026-12-03-source-driven-art-pipeline.md),
+which keeps the original records:
+
+| Source | Destination | Note |
+| --- | --- | --- |
+| WFP7 workspace acceptance | BS0 | Unchanged |
+| WFI1 hero input photos | BS0b | Unchanged; gate now BS0 |
+| WFC1 Edit-series tuning | BS2d | Recipes now live in base sets |
+| WFC2 JSON editor | [AT6](2026-12-10-art-open-topics.md) | Backlog |
+| WFC3 per-hero outfit rollout | BS2a, BS5a | Superseded by base-set catalogs |
+| Refresh-speed options | BS4a | Options copied with baseline |
+| Celestial and makeup drift | BS2a | From the WFP4 outfit proof |
+| `scaffold_hero_core` footwear template | BS2c | Scaffold debt |
+| Other follow-ups | [AT1-AT9](2026-12-10-art-open-topics.md) | Tokens, silk-crouch, denoise, reviews, git, watcher, codex |
+
+## User source (verbatim, December 10)
+
+```text
+So - it's a larger problem and tbh - you've filled the gap for me when you
+generate the files that are essentially duplicated in all phases across all
+_sets, either with scaffolding or some other approach.  We've got an
+inheritance model that uses extends for places to re-use art, but what we
+didn't do is setup something like a central _set that basically every hero
+would get during generation phase, in addition to any "character specific"
+.json files in a _set ... so let's step back and think about what if we have
+the concept of _base_sets/human-set (where all the standard human .json
+files would go that show up in all human workspaces) _base_set/female-set
+which added the (female .json files we currently duplicate, but not always
+consistently across all female set), _base_set/male-set (for males ones
+where we do have some) and for a workspace _set you could specify one or
+more _base_sets to inherit from as well as adding in custom ones for each
+character that were unique.  We have the concept of _kits (which I don't
+even know how they are used but are a little overly complicated) ... but
+instead of the scaffolding creating all the duplicative items somewhat
+inconsistently - we'd have a few _base_sets where if I put in items, the
+generation would populate them across all the _sets that are composed of
+those _base_sets along with their custom ones ... that would have solve the
+Outfits problem where we need to create duplicate copies of all the .json
+files and it's only a few things within the .json files that change and all
+of that could be handled during generation and things would be much more
+consistent across angel-primes, drakn-sisters, sovereign-females ... now
+that might be complicated with angel-primes which has males and females ...
+so we'd need to understand whether a character is a male or female in terms
+of which _base workflows to generate ... but then, if I added the new
+custom-basic.json into the _base_set/human-set or female-set it would show
+up everywhere through generation.  Just a thought ... this would need to be
+a new plan and not part of this plan or work ... but we could ideate on it
+here and start to form up a new plan which I think could dramatically
+simplify things - while then allowing a _set to really define the character
+specific .json items to include and for things like 0_Edit, 1_Alpha,
+2_Studies and 3_Layers they would likely be common across everyone and we'd
+still have some standard 4_Wardrobe, 5_Scenes and 6_Finish that were also
+common across all - but in 4 and 5 is where I think most of the character
+specific .json file would live.
+
+So - my first feedback is that for a new _set ... I'd still like to see it
+defined in the _sets directory - like _sets/sovereign-test and in that
+directory the .json would exist under that name sovereign-test.json and
+that's where you'd define the bases and heroes within that set or we'd allow
+the directory names underneath to do what they do today.  Reason is that if
+I did want to add in custom ones - like we will with others ... and we
+should for sovereign-test to verify how a _set specific .json file works
+alongside a _base_set version and how replacing or extending a specific
+workflow in a _base_set is working (before we migrate any existing _sets). 
+To start, we won't have any _set specifics for sovereign-test and just the
+.json file.  But this raises a few other questions about where a workspace
+is defined, how it's tied to a set and how characters in existing _set are
+linked to their "art"?  I like what you've done in terms of the binding
+things but want to make sure that other bindings and such are duplicated in
+workspaces or how things work today and we can clean-up as we do this
+refactoring.
+```
+
+## User source (verbatim, December 11)
+
+<!-- markdownlint-disable MD013 -->
+
+Coverage: the governing principle and workflow-first compatibility are in
+the canonical design; the completed BS1e scratch trial covers prototype
+analysis, inferred traits, broad themes, local-only recipes and advisory
+sub-item conflicts. Its remaining video-scope and prompt-order gates are
+open above. No production implementation or migration is authorized here.
+
+```text
+I have a thought - how about each piece of art defines what type of art it is - clothing, weapon, armor, etc... (we'll have to make a catalog of art types and curate it) as well as what type of race, class, gender, etc... within the art file itself or in the folder it resides or parent folder we then match that up against traits of the character.  Some things can be all for races, classes, etc... it would be like a traditional MMORPG or ARPG game where you collect pieces of armor, clothing, bags, etc... and you have slots those things can fit into hence we can use those as compatibility rules instead of having a specific table for a hero of what to include or exclude for workflows.  Basically the same data-driven concept of ensuring each hero has proper traits and then the workflows bind to that hero at runtime base on those rules - not separate mapping file.    The reason is that I don't like the _hero.json where after you add a new item you have to go to each hero and add the entry to make it show up as a workflow.  The entire point of the previous source-driven workflow was that if I added a new .json files and ran the generator, the file would show up without anything other configs and uses rules for how to name things.  But I didn't realize how many copies of the .json file I would need to put out there to make a new item usable for all hero's and hence this _base_set work ... but the #1 principle needs to be if I add a workflow into andy phase 1_Alpha through 7_Video I can then run generation and it will show up everywhere it's supposed to based on compatibility rules (which these rules will help with the explosion of workflows or enable the explosion if I want that in early 4_Outfits)  The compatibility issue solves for gender, race, class, and really could be any trait or attribute that comes standard on all our characters.  I know this is a lot to think about - but I much prefer this approach as it's also proven in the industry for games like EverQuest
+```
+
+```text
+Please capture that guidinig princiiple somewhere so we can continue to anchor to it for the entire workflow management system we're building.  We've gotten one aspect sorted out and now this is the next aspect.  So let's see if we can't sketch out a system that works and also doesn't end up being overly complex mapping itself.  The race, class, sex, element and body type might solve nearly most of the situations and the other levels can be looser and maybe it's less about the art-pieces and more the workflow to character traits ... but let's look at all the data we mapped out and develop a SIMPLE yet effective system that can reduce some of the sprawl of workflows, but also allowing me to easily add workflows to characters *by still defining a workflow directly in a character directory that makes it for that character only - which will be signature and other items we do not want to show up anywhere else, classes, etc... Once we figure that out we can see.  So maybe we first just start with character traits as attributes to control the mapping.  What I don't want have happen is that a scene is setup for a necromancer to use a piece of armor and somehow that armor "voids" the scene for the necromancer - I'd prefer more of a warning in that case as the scene for the necromancers should take prioirty and even if somehow the clothing or armor was not right - we'd still generate the workflow, but would either warn or just audit that so we know there maybe be some incompatible sub-items in the workflow, but since the main workflow was set to a human, necromancer that it is use for Drakness anyway.  Make sense to try to do the deep analysis and how we'd update all the tmp output for the new approach?  You can do all the analysis, use some logical mappings of your knowledge to insert classes, etc... and make sure that it makes sense to who can see what - and things like halloween and other themes should be all classes, all races, etc... unless somehow the workflow itself is very unique to a class etc....
+```
+
+Coverage: directory ownership and named sharing are recorded in the
+canonical design; the declaration-site decision and scratch proof are open
+under BS1e above.
+
+```text
+I would also assert that if a workflow is in a character directly that implies which character it belongs to specifically and we don't need other meta-data to override (the only exception could be that if we also wanted to add another character to use the same - like maybe their rival sister, we could specify that as another character specfic attribute in the folder or specific workflows).  Say that I wanted the rival angel for Drakness to use the same - we could specify either "character: Rival" or even "character: Angelica, Nyxene" these are illustrative, but give me a way to define some items for a character and then have other cards "mimic" that Rival in special edition of cards without having to move the Drakness files out of Drakness and into _base_set ... if that makes sense.  Over time we'll have more _sets for the Sisters, Angels and I just want to ensure our principle will hold when we do more of these advanced series.  Especillay if I want to put out a new _Rival series of cards for them.
+```
+
+```text
+I think it could be declared within a _set and at any level within the characters folder structure.  So if defined in the _hero.json (after we revamp it) that would mean everything for that character in the set is available to the rival or other named charracters.  If put in 4_Wardrobe .json file it would  mean all wardrobes, if out in 4_Wardrobe/clothing all clothing or if it's in a specific .json for a workflow - basically I think every level in the hierarchy and we could also have "charcter: self" in specific areas that restricts a specific piece or some concept to allow a broad list shared to another character, but exclude specific items.  I know that complex, but it's also simple as a standard if we can sort that out.
+```

@@ -4,7 +4,7 @@
   "name": "BlessingMotion",
   "heroArt": "data/art/heroes/angel-primes/female/angelica.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/angelica/5_Scenes/character/angelica-scene-blessing.json"
+    "artCard": "angelica-scene-blessing"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

@@ -2,11 +2,12 @@
 
 **Status:** holding (analysis only; no tasks are active)
 
-**Stream:** a future execution stream, separate from the
-[source-driven art pipeline](2026-12-03-source-driven-art-pipeline.md).
-That plan generates prompts and workflows and deploys them to workspaces.
-This plan owns running the deployed workflows in ComfyUI and bringing the
-chosen results back. It replaces WFP8 there. The target shape and open decisions are sketched in
+**Stream:** a future execution stream, separate from the workflow
+stream's [art base sets plan](2026-12-10-art-base-sets.md), which generates
+prompts and workflows and deploys them to workspaces. This plan owns running
+the deployed workflows in ComfyUI and bringing the chosen results back. It
+took over WFP8 from the archived
+[source-driven art pipeline plan](_archive/completed/2026-12-03-source-driven-art-pipeline.md). The target shape and open decisions are sketched in
 the [workflow runner design skeleton](../design/comfyui-workflow-runner.md).
 
 ## Why a separate plan
@@ -162,7 +163,8 @@ avoids.
   deployment manifest, so there is one naming system and one ownership
   record. Existing pilot outputs, receipts and legacy `reference/<person>/...`
   and `person-first-v2` paths stay readable and are never renamed.
-  **Gate:** source-driven WFP7 and the user's execution contract decision.
+  **Gate:** BS0 workspace acceptance (was WFP7) and the user's execution
+  contract decision.
   Requirements carried from reference rendering:
   - R44: route by verified category/person from request context, never by
     parsing display names; define loose Various placement and a stable

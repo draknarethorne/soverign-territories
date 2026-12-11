@@ -4,7 +4,7 @@
   "name": "AutumnMotion",
   "heroArt": "data/art/heroes/angel-primes/female/sandalyn.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/sandalyn/5_Scenes/themes/sandalyn-scene-autumn.json"
+    "artCard": "sandalyn-scene-autumn"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

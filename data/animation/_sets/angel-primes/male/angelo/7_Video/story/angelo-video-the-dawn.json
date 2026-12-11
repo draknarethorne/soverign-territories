@@ -4,7 +4,7 @@
   "name": "Rising",
   "heroArt": "data/art/heroes/angel-primes/male/angelo.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/angelo/5_Scenes/story/angelo-scene-the-dawn.json"
+    "artCard": "angelo-scene-the-dawn"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/orbit-reveal.json",

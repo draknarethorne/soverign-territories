@@ -4,7 +4,7 @@
   "name": "HauntMotion",
   "heroArt": "data/art/heroes/drakn-sisters/drakness-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/drakness/5_Scenes/realm/drakness-scene-haunt.json"
+    "artCard": "drakness-scene-haunt"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

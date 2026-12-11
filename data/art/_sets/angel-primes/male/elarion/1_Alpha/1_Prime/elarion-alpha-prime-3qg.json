@@ -1,7 +1,7 @@
 {
   "artId": "elarion-alpha-prime-3qg",
   "notes": "Grounded three-quarter variant of data/art/_sets/angel-primes/male/elarion/1_Alpha/1_Prime/elarion-alpha-prime.json.",
-  "poseSource": "data/art/_sets/angel-primes/male/elarion/1_Alpha/1_Prime/elarion-alpha-prime.json",
+  "poseSource": "elarion-alpha-prime",
   "kind": "base-set",
   "stage": "alpha",
   "heroArt": "data/art/heroes/angel-primes/male/elarion.json",

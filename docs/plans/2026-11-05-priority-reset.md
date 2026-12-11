@@ -412,8 +412,10 @@ it is not their completion or authorization to mutate Production. Harbor
 remains responsible for selecting holding tasks through this spine.
 
 **Dec 3 workflow consolidation:** Beacon's workflow stream now has its own
-active plan, the [source-driven art pipeline plan](2026-12-03-source-driven-art-pipeline.md),
-with its own Queue focus; the WF tasks below are records only. This spine
+active plan, the [source-driven art pipeline plan](_archive/completed/2026-12-03-source-driven-art-pipeline.md)
+(archived December 10; its successor is the
+[art base sets plan](2026-12-10-art-base-sets.md)), with its own Queue
+focus; the WF tasks below are records only. This spine
 keeps the library stream.
 
 Beacon's bounded companion is **workflow integration**, not a second library
@@ -1359,7 +1361,7 @@ unresolved human identity acceptance remains open.
   outcomes during initial matching, and nonmoving audit flags afterward.
   A raw higher score alone is not permission to move a protected photo.
 - [ ] **P2 either** IU15 Designing a Sandbox-local workflow selection store
-  (coordinated with Beacon; workflow selection follows the [source-driven plan's WFP4/WFP5](2026-12-03-source-driven-art-pipeline.md#ordered-work)) per the [named-core fix contract](2026-11-22-identity-universe-sandbox.md#nov-23-named-core-fix-contract).
+  (coordinated with Beacon; workflow selection follows the [source-driven plan's WFP4/WFP5](_archive/completed/2026-12-03-source-driven-art-pipeline.md#implementation-phases-and-gates)) per the [named-core fix contract](2026-11-22-identity-universe-sandbox.md#nov-23-named-core-fix-contract).
 - [ ] **P1 ai** IU16 Retaining user-named identities, valid cores and
   protected members across rebases, with durable identity and source history.
   **Dec 8:** likeness milestone L1 owns concern C6 (durable protection;

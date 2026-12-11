@@ -4,7 +4,7 @@
   "name": "NorseMotion",
   "heroArt": "data/art/heroes/angel-primes/female/haniya.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/haniya/5_Scenes/themes/haniya-scene-norse.json"
+    "artCard": "haniya-scene-norse"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

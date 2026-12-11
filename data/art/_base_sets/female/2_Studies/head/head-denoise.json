@@ -1,0 +1,6 @@
+{
+  "kind": "base-set",
+  "stage": "head",
+  "template": "data/art/_templates/heroes/2_Studies/head-human.txt",
+  "denoise": "~0.4-0.6"
+}

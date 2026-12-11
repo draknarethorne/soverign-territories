@@ -1,6 +1,7 @@
 === Sovereign Territories · Emblem Logo — Text-to-Image ===
 Generate entirely from this description - no incoming reference image. The round emblem and the app icon.
 Size: 1024x1024
+Denoise ~1.0.
 
 ----------------------------------------------------------------
 prompt:

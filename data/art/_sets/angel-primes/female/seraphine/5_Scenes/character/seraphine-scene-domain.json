@@ -4,7 +4,6 @@
   "stage": "scene",
   "heroArt": "data/art/heroes/angel-primes/female/seraphine.json",
   "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
-  "denoise": "~0.5-0.7",
   "name": "Domain",
   "components": {
     "pose": "She stands on a high ledge with her arms swept wide and her head back, wings spread, as a burst of brightness pours out from her; her eyes find the camera; full figure visible.",

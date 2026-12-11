@@ -4,7 +4,7 @@
   "name": "EveningSway",
   "heroArt": "data/art/heroes/drakn-sisters/draknoxa-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/draknoxa/5_Scenes/glamour/draknoxa-scene-enchanted-evening.json"
+    "artCard": "draknoxa-scene-enchanted-evening"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

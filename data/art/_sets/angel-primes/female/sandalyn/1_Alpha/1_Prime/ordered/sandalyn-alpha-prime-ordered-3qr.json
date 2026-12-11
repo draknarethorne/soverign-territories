@@ -1,7 +1,7 @@
 {
   "artId": "sandalyn-alpha-prime-ordered-3qr",
   "notes": "Relaxed three-quarter variant of data/art/_sets/angel-primes/female/sandalyn/1_Alpha/1_Prime/ordered/sandalyn-alpha-prime-ordered.json.",
-  "poseSource": "data/art/_sets/angel-primes/female/sandalyn/1_Alpha/1_Prime/ordered/sandalyn-alpha-prime-ordered.json",
+  "poseSource": "sandalyn-alpha-prime-ordered",
   "kind": "base-set",
   "stage": "alpha",
   "heroArt": "data/art/heroes/angel-primes/female/sandalyn.json",

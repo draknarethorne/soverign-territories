@@ -4,7 +4,6 @@
   "stage": "brand",
   "heroArt": "data/art/brand/sovereign-territories.json",
   "template": "data/art/_templates/brand/harmonize.txt",
-  "denoise": "1.0",
   "size": "1024x1280",
   "notes": "Edit pass on the composite of the ten sisters over the plate; input is the collage image."
 }

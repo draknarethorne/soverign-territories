@@ -4,7 +4,7 @@
   "name": "CandidLaugh",
   "heroArt": "data/art/heroes/angel-primes/male/luzariel.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/luzariel/5_Scenes/glamour/luzariel-scene-glamour.json"
+    "artCard": "luzariel-scene-glamour"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

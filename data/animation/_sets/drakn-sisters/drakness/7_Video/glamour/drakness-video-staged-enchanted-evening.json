@@ -4,7 +4,7 @@
   "name": "Awakening",
   "heroArt": "data/art/heroes/drakn-sisters/drakness-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/drakness/5_Scenes/glamour/drakness-scene-staged-enchanted-evening.json"
+    "artCard": "drakness-scene-staged-enchanted-evening"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "audio": "a low, rising shimmer, a whispering chorus and a deep resonant swell, distant wingbeats, then a soft hush as the smoke settles; no speech",

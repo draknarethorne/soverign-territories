@@ -12,6 +12,5 @@
     "expression": "data/art/heroes/drakn-sisters/draknara/expressions/grounded-intense-stare-the-weight-of-2.json"
   },
   "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "denoise": "~0.5-0.7",
   "notes": "STAGED path: feed the draknara-armor-roman studio render; only the scene, effects and pose are added."
 }

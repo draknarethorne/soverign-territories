@@ -39,5 +39,5 @@ if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1
 )
-%PY% -m unittest tools.generators.test_gen_prompt_extends tools.generators.test_deluxe_reference tools.generators.test_source_naming
+%PY% -m unittest tools.generators.test_gen_prompt_extends tools.generators.test_deluxe_reference tools.generators.test_source_naming tools.generators.test_base_sets
 call "%~dp0_end.cmd" %errorlevel%

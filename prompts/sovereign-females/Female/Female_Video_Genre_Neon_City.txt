@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Alpha Female, wearing a cropped iridescent Hot Pink techwear jacket with glowing piping over a fitted black bodysuit, in a rain-slick city street at night under stacked neon signs and holographic advertisements in pink and teal.
+Scene: The first frame shows Alpha Female, wearing a cropped iridescent Hot Pink techwear jacket with glowing piping over a fitted black bodysuit with neckline, in a rain-slick city street at night under stacked neon signs and holographic advertisements in pink and teal.
 
 Timeline:
 [0s-3s] Motion: She walks toward the camera with a confident runway stride, hips swaying and shoulders loose, then stops and holds a pose with a slight turn of the head; at the same time, rain begins to fall in fine silver lines, rippling puddles and beading on every surface while the light dims and glistens.

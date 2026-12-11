@@ -11,6 +11,5 @@
     "effects": "A few drifting leaves and soft motes of pollen glow in the sunbeams - understated."
   },
   "template": "data/art/_templates/dragons/scene-lair-dragon.txt",
-  "denoise": "n/a — full text-to-image, no incoming reference",
   "notes": "Daily-post lair shot: the dragon at rest on the kind of hoard its element would collect."
 }

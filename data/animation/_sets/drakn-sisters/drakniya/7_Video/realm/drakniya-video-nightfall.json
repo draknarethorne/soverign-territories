@@ -4,7 +4,7 @@
   "name": "NightfallMotion",
   "heroArt": "data/art/heroes/drakn-sisters/drakniya-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/drakniya/5_Scenes/realm/drakniya-scene-nightfall.json"
+    "artCard": "drakniya-scene-nightfall"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

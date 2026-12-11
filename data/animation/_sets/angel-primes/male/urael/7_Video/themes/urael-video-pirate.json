@@ -4,7 +4,7 @@
   "name": "PirateMotion",
   "heroArt": "data/art/heroes/angel-primes/male/urael.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/urael/5_Scenes/themes/urael-scene-pirate.json"
+    "artCard": "urael-scene-pirate"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

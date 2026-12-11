@@ -4,7 +4,7 @@
   "name": "CandidMoment",
   "heroArt": "data/art/heroes/angel-primes/male/zadriel.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/zadriel/5_Scenes/backstage/zadriel-scene-backstage-photo-shoot.json"
+    "artCard": "zadriel-scene-backstage-photo-shoot"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

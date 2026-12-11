@@ -4,7 +4,7 @@
   "name": "StudyMotion",
   "heroArt": "data/art/heroes/angel-primes/female/remiah.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/remiah/5_Scenes/character/remiah-scene-study.json"
+    "artCard": "remiah-scene-study"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

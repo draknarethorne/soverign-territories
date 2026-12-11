@@ -10,8 +10,8 @@ A kit lists what to try for ONE hero, chosen to suit her class and element:
   library      true = also the body views, head views, framings and expressions (scaffold_studio_library.py)
 Studio work (everything here) deploys to the sister's own workspace; her scenes stay in the shared one.
 
-Then:  gen_prompt.py --group G --slug S ; comfy_workflows.py make --hero H --class studio --create ;
-       comfy_workflows.py deploy --hero H --class studio
+Then:  gen_prompt.py --group G --slug S ; comfy_workflows.py make --hero H --stage studio --create ;
+       comfy_workflows.py deploy --hero H --stage studio
 
 Example:  python tools/generators/scaffold_sister_studio.py --slug draknara
           python tools/generators/scaffold_sister_studio.py --slug drakness --celestial-only
@@ -93,7 +93,7 @@ def main():
         art_id = f"{slug}-{stage}-{short}"
         wr.write(stage, art_id, {"artId": art_id, "kind": "base-set", "stage": stage, "heroArt": ident, "name": piece["name"],
                 "aesthetic": f"a clean studio presentation of the {piece['name'].lower()}", "components": comps,
-                "template": template_path(f"{stage}-human.txt"), "denoise": "~0.5-0.7", "notes": note})
+                "template": template_path(f"{stage}-human.txt"), "notes": note})
 
     celestial = f"data/art/heroes/{group}/{slug}/armor/celestial-armor.json"
     if args.celestial_only:
@@ -105,7 +105,7 @@ def main():
         art_id = f"{slug}-layer-{short}"
         wr.write("pose", art_id, {"artId": art_id, "kind": "base-set", "stage": "pose", "heroArt": ident,
                  "template": template_path(f"pose-{sex}-human.txt"),
-                 "denoise": "~1.0", "components": {"underlayer": path},
+                 "components": {"underlayer": path},
                  "notes": "UNDERLAYER TEST. Same original photo as the base A-pose; only the underlayer piece differs."})
     for path in kit.get("clothing", []):
         clothing_card("clothing", norm(path), "WARDROBE TEST: same hero, only the outfit differs.")
@@ -121,7 +121,7 @@ def main():
         fam, short = pathlib.Path(path).parent.name, pathlib.Path(path).stem
         art_id = f"{slug}-motion-{short}"
         wr.write("/".join(art_layout.dirs_for("motion", [fam])), art_id, {"artId": art_id, "kind": "base-set", "stage": "motion", "heroArt": ident,
-                 "component": path, "template": template_path("motion-human.txt"), "denoise": "~0.4-0.6"})
+                 "component": path, "template": template_path("motion-human.txt")})
 
     for s in kit.get("showcase", []):
         comps = {**DEFAULT_SHOWCASE, **{k: (norm(v) if str(v).startswith(("wardrobe/", "heroes/", "backgrounds/", "motion/", "data/art/")) else v)
@@ -129,7 +129,7 @@ def main():
         short = re.sub(r"[^a-z0-9]+", "-", s["name"].lower()).strip("-")
         art_id = f"{slug}-showcase-{short}"
         wr.write("showcase", art_id, {"artId": art_id, "kind": "base-set", "stage": "showcase", "heroArt": ident, "name": s["name"],
-                 "components": comps, "template": template_path("showcase-human.txt"), "denoise": "~0.5-0.7",
+                 "components": comps, "template": template_path("showcase-human.txt"),
                  "notes": s.get("notes", "SHOWCASE: a studio shot on a coloured backdrop with magic and flair, before it becomes a scene.")})
 
     if kit.get("library"):

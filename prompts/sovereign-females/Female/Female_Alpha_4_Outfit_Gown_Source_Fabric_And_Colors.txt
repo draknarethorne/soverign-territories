@@ -1,6 +1,6 @@
 === Alpha Female - 1_Alpha - Source-fabric and color gown ===
 Incoming image: the user-selected source photo or selected generated image.
-Denoise ~1.0.
+Denoise ~0.8-0.9.
 
 ----------------------------------------------------------------
 prompt:

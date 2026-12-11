@@ -4,7 +4,7 @@
   "name": "PirateMotion",
   "heroArt": "data/art/heroes/angel-primes/female/camaris.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/camaris/5_Scenes/themes/camaris-scene-pirate.json"
+    "artCard": "camaris-scene-pirate"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

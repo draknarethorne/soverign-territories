@@ -4,7 +4,7 @@
   "name": "CandidMoment",
   "heroArt": "data/art/heroes/angel-primes/male/urael.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/urael/5_Scenes/backstage/urael-scene-backstage-green-screen.json"
+    "artCard": "urael-scene-backstage-green-screen"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "camera": "data/animation/cameras/follow-pan.json",

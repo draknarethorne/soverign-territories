@@ -3,8 +3,8 @@
   "kind": "base-set",
   "stage": "brand",
   "heroArt": "data/art/brand/sovereign-territories.json",
+  "workflowMode": "text-to-image",
   "template": "data/art/_templates/brand/plate.txt",
-  "denoise": "1.0",
   "size": "1024x1280",
   "notes": "Empty three-terrace ridge: the background the ten sisters are composited onto."
 }

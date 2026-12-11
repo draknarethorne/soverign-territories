@@ -4,7 +4,7 @@
   "name": "CoronationMotion",
   "heroArt": "data/art/heroes/angel-primes/female/angelica.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/angelica/5_Scenes/themes/angelica-scene-coronation.json"
+    "artCard": "angelica-scene-coronation"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

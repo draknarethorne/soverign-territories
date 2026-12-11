@@ -4,7 +4,7 @@
   "name": "SavannaKingdomsMotion",
   "heroArt": "data/art/heroes/angel-primes/female/camaris.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/female/camaris/5_Scenes/themes/camaris-scene-savanna-kingdoms.json"
+    "artCard": "camaris-scene-savanna-kingdoms"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

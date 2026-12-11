@@ -1,0 +1,25 @@
+{
+  "artId": "angelica-alpha-outfit-grounded-3qr",
+  "notes": "Relaxed three-quarter variant of data/art/_sets/angel-primes/female/angelica/1_Alpha/4_Outfits/angelica-alpha-outfit-grounded.json. The selected view requests this pose from the incoming image.",
+  "poseSource": "angelica-alpha-outfit-grounded",
+  "kind": "base-set",
+  "stage": "alpha",
+  "heroArt": "data/art/heroes/angel-primes/female/angelica.json",
+  "template": "data/art/_templates/heroes/1_Alpha/alpha-reference-human.txt",
+  "denoise": "~0.9-1.0",
+  "edit_name": "Studio relaxed three-quarter",
+  "components": {
+    "edit_task": "data/art/edits/pose/pose-audition.json",
+    "likeness": "data/art/edits/policies/face-preserve.json",
+    "hair_policy": "data/art/edits/policies/hair-preserve.json",
+    "expression": "data/art/motion/expressions/studio/preserve-source.json",
+    "body": "data/art/edits/policies/body-preserve.json",
+    "wearing": "data/art/edits/policies/clothing-preserve.json",
+    "view": "data/art/studio/views/body/relaxed-three-quarter.json",
+    "camera": "data/art/edits/policies/framing-full-length.json",
+    "background": "data/art/backgrounds/studio/light-grey-seamless.json",
+    "lighting": "data/art/studio/lighting/neutral-frontal.json",
+    "photo_style": "data/art/studio/photography/beauty-85mm.json",
+    "result": "data/art/edits/policies/result-reference-audition.json"
+  }
+}

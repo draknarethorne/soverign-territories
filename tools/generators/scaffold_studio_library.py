@@ -82,10 +82,10 @@ def cards(args):
     base = ROOT / "data/art/_sets" / args.group / args.division / args.slug
     PV, HV, HC = ("/".join(art_layout.dirs_for(s, [f])) for s, f in (("poses", "views"), ("head", "views"), ("head", "closeups")))
 
-    def card(art_id, stage, name, template, denoise, components, note):
+    def card(art_id, stage, name, template, components, note):
         return {
             "artId": art_id, "kind": "base-set", "stage": stage, "heroArt": identity, "name": name,
-            "components": components, "template": template, "denoise": denoise,
+            "components": components, "template": template,
             "notes": note,
         }
 
@@ -97,28 +97,28 @@ def cards(args):
             comps["underlayer"] = args.underlayer
         yield base / PV / f"{args.slug}-view-{slug}.json", card(
             f"{args.slug}-view-{slug}", "pose", name, POSE_VIEW_TEMPLATE,
-            "~0.5-0.7", comps, "Reference-library body view, edited from the front A-pose. Scaffolded.")
+            comps, "Reference-library body view, edited from the front A-pose. Scaffolded.")
 
     for slug, name, piece in HEAD_VIEWS:
         if not keep("head", slug):
             continue
         yield base / HV / f"{args.slug}-head-{slug}.json", card(
             f"{args.slug}-head-{slug}", "head", name, HEAD_TEMPLATE,
-            "~0.4-0.6", {"view": piece}, "Reference-library head view, zoomed from the A-pose. Scaffolded.")
+            {"view": piece}, "Reference-library head view, zoomed from the A-pose. Scaffolded.")
 
     for slug, name, piece in HEAD_FRAMING:
         if not keep("framing", slug):
             continue
         yield base / HC / f"{args.slug}-head-{slug}.json", card(
             f"{args.slug}-head-{slug}", "head", name, HEAD_TEMPLATE,
-            "~0.4-0.6", {"framing": piece}, "Reference-library head framing (front view). Scaffolded.")
+            {"framing": piece}, "Reference-library head framing (front view). Scaffolded.")
 
     for slug, name, piece in HEAD_EXPRESSIONS:
         if not keep("expression", slug):
             continue
         yield base / HC / f"{args.slug}-head-{slug}.json", card(
             f"{args.slug}-head-{slug}", "head", name, HEAD_TEMPLATE,
-            "~0.4-0.6", {"expression": piece}, "Reference-library head expression (front view). Scaffolded.")
+            {"expression": piece}, "Reference-library head expression (front view). Scaffolded.")
 
 
 def main():

@@ -1,6 +1,7 @@
 === Sovereign Territories · Harmonize Composite — Edit (img2img) ===
 Incoming image: a composite of the ten sisters cut out and placed on the landscape plate. Blend it into one photograph without changing any woman.
 Size: 1024x1280
+Denoise ~1.0.
 
 ----------------------------------------------------------------
 prompt:

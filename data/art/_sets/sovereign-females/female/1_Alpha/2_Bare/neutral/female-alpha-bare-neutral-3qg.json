@@ -1,12 +1,11 @@
 {
   "artId": "female-alpha-bare-neutral-3qg",
   "notes": "Grounded three-quarter variant of data/art/_sets/sovereign-females/female/1_Alpha/2_Bare/neutral/female-alpha-bare-neutral.json.",
-  "poseSource": "data/art/_sets/sovereign-females/female/1_Alpha/2_Bare/neutral/female-alpha-bare-neutral.json",
+  "poseSource": "female-alpha-bare-neutral",
   "kind": "base-set",
   "stage": "alpha",
   "heroArt": "data/art/heroes/sovereign-females/female.json",
   "template": "data/art/_templates/heroes/1_Alpha/experiments/bare-neutral-human.txt",
-  "denoise": "~1.0",
   "figureProfile": "standard",
   "components": {
     "view": "data/art/studio/views/body/three-quarter-studio.json",

@@ -22,27 +22,26 @@ workflows/
 The options were simplified at the same time and the old switches are gone:
 `deploy --include custom,staged` and `--mode new|existing|overwrite` select extra kinds and generated update behavior. Custom restore never overwrites workspace edits. `pull --only templates` handles ST templates separately; ordinary `pull` mirrors every `zz_` folder. Hero/stage pull filters, `fork`, shot-only pull and the curated/test/shot store split are retired. `inputs set HERO|reset|photos` replaces `inputs --set|--reset`.
 
-Run the scripts from a terminal or double-click `bin\menu.cmd` (`bin\help.cmd` lists everything). Add `--dry-run` as the
-last argument to preview without writing. `refresh.cmd`, `refresh-group.cmd`, `refresh-firered.cmd` and `animate.cmd` then
-list prompts that would be created or updated; their workflow/deploy previews compare against prompts already on disk, so a
-pending prompt change shows up only in the prompt step until you run without `--dry-run`. STAGE is optional: `poses`, `head`, `scene`, `hair`, `motion`, `armor`, `clothing`, `video`, or `studio` for every
-studio stage.
+Run the scripts from a terminal or double-click `bin\menu.cmd` (`bin\help.cmd` lists everything). `refresh.cmd` applies by
+default; add `--dry-run` to preview all phases without writing. The prompt step lists changed prompts, while workflow and
+deploy previews compare against prompts already on disk, so pending prompt changes appear only in the prompt list until an
+apply run. STAGE is optional: `poses`, `head`, `scene`, `hair`, `motion`, `armor`, `clothing`, `video`, `studio`, or the
+`scene` class.
 
 | I want to | Run |
 | --- | --- |
 | Check the data is valid | `bin\validate.cmd` |
 | Regenerate art prompts from the JSON | `bin\prompts.cmd` |
-| Build and push a hero's Qwen workflows to her home workspace | `bin\refresh.cmd Draknora scene` |
-| The same for FireRed (local test copies) | `bin\refresh-firered.cmd Draknora scene` |
-| Animate: video prompts, workflows, deploy | `bin\animate.cmd Drakness` |
-| Regenerate only the video prompts | `bin\videoprompts.cmd` |
-| See what is where | `bin\status.cmd --hero Drakness`, `bin\workspaces.cmd` |
+| Refresh all active homes, or one hero/set | `bin\refresh.cmd` or `bin\refresh.cmd Drakness --dry-run` |
+| Limit refresh to one engine or stage | `bin\refresh.cmd --engine firered --stage studio --dry-run` |
+| Generate art and video prompts together | `bin\prompts.cmd --group drakn-sisters --dry-run` |
+| See workspace placement and generated-workflow drift | `bin\status.cmd`, `bin\status.cmd --check` |
 | Deploy a set to its home workspace | `python tools\workflows\comfy_workflows.py deploy --group sovereign-dawn` (goes to Sovereign Dawn Series; nothing else needed) |
 | Deploy a sister to Drakn Sisters and to Drakness | `python tools\workflows\comfy_workflows.py deploy --hero Drakness` (every home workspace gets everything; add `--mode new` to protect work in progress) |
 | Put a temporary copy of a set in another workspace (reels, feeds, a scene next to the art) | `bin\deploy.cmd Drakness -w "Sovereign Territories" --dry-run`, or `bin\deploy.cmd --group drakn-sisters -w "Sovereign Territories" --dry-run` |
 | Keep a workflow for hand-editing | Save it in any workspace `zz_` folder in ComfyUI; any filename is valid |
 | Keep custom workflows from one workspace (or all active installs without `-w`) | `bin\pull.cmd -w "Drakness" --dry-run`, then without `--dry-run` |
-| Add the staged scenes (held back by default) | `python tools\workflows\comfy_workflows.py deploy --group drakn-sisters --class scene --include staged` |
+| Add the staged scenes (held back by default) | `python tools\workflows\comfy_workflows.py deploy --group drakn-sisters --stage scene --include staged` |
 | Put the ST templates in the templates workspace | `bin\deploy.cmd --templates` |
 | Reconcile home sets and templates, restore missing customs, remove finished temporary generated copies | `bin\deploy.cmd --all -w "Angel Primes" --dry-run`, then without `--dry-run` |
 | Write or extend an angel's card set (and her signature items) | `bin\scaffold-angels.cmd [slug]`, `--coverage` for library use |
@@ -62,7 +61,7 @@ missing custom workflows, and copies of sets it is not home for (clone
 leftovers, finished temporary copies) removed once every home holds an
 identical copy. A duplicate already in place is reported and left alone. With
 `--workspace-backups` removals are verified into the workspace-local backup;
-check the run with `bin\workspace-backup-check.cmd`. The former `setup`,
+check the run with `bin\status.cmd --workspace "Workspace" --backup RUN`. The former `setup`,
 `tidy` and `cleanup` commands and their migration options were retired.
 
 ## Workspaces: one home per set
@@ -143,32 +142,38 @@ All workspaces that share an output project folder (see Where files live) write 
 
 | Template | Stage | Used by `make --create` |
 | --- | --- | --- |
-| `ST0_Qwen_Text` | text to image, no reference image (4:5 portrait) | `templates.text` (title and key art; not yet automated) |
-| `ST0_FireRed_Text` | the same with FireRed (more photoreal) | none yet |
+| `ST0_Qwen_Text` | text to image, no reference image (4:5 portrait) | `templates.text` when the source declares `"workflowMode": "text-to-image"` |
 | `ST1_Qwen_A_Pose` | A-pose from the source photo | `templates.poses` |
 | `ST1_Qwen_B_Pose` | A-pose, Qwen 2.1 variant | none |
 | `ST2_Qwen_Edit` | every edit after the A-pose: hair, motion, armor, scenes | `templates.default` |
 | `ST2_MageFlow_Edit` | edit with Mage-Flow Turbo | none |
 | `ST3_FireRed_Final` | FireRed final (the FireRed test engine) | `engines.firered.template` |
 | `ST3_Flux_Final` | Flux final | none |
-| `ST4_Qwen_Polish` | Qwen polish (int8) | none |
+| `ST4_Qwen_Polish` | Qwen polish (int8) | `templates.byStage.polish` |
 | `ST4_Flux_Polish` | Flux polish | none |
 | `ST6_MiniMax_Reel` | MiniMax H3 image to video, 9:16 for Facebook reels (640x1152, still cover-cropped, 8 s, turbo) | `engines.minimax.templates.reel` (the default format) |
 | `ST6_MiniMax_Match` | the same, the video keeps the still's shape (944x1104 gives 928x1088) | `engines.minimax.templates.match` |
 
+The source card's `template` selects the prompt text template, not the ComfyUI
+graph. For new Qwen graphs, source text mode takes priority, then
+`templates.byStage` (keyed by workflow stage ID), then the first-shot or
+ordinary edit default. Existing graphs are patched in place, not rebuilt
+from a master; their selected input image is preserved.
+
 ### FireRed engine
 
 FireRed is built for the workflow phases listed in `engines.firered.phases`
-(`alpha`, `scene`, `final`, `brand` and `card`), for every hero in every
-set, so images can be compared engine against engine. `polish` remains Qwen
-only; the `6_Finish` source folder contains both `polish` and `final`.
+(`alpha`, `scene` and `final`), for every hero in every set, so images can
+be compared engine against engine. `polish`, `brand` and `card` are Qwen
+only (FireRed card and brand graphs were retired December 9; FireRed has no
+text-to-image graph). The `6_Finish` source folder contains both `polish` and `final`.
 Other phases get no FireRed workflow, whether or not one exists. They are
 generated next to the Qwen ones in `workflows/<set>/<Hero>/`
 (tracked in git since December 8, 2026; they were in an ignored `.test/firered` folder before), named `<Hero>_FireRed_<Stage>_<Name>.json`, from the template in `workspaces.json` under `engines`. They carry the
 positive prompt only and read the same input images as their Qwen twins (so a FireRed Bare reads the Qwen Prime, until you pick another image in ComfyUI), and they deploy next to the Qwen ones by the same
 routing. `--engine qwen|firered` limits any command to one engine. FireRed workflows default to **turbo** (`engines.firered.turbo`;
 untick the switch on one workflow for a slow run) and the engine adds a real-then-magic effects instruction to the prompt
-(`engines.firered.fx`, for the scenes in `fxScenes`, `"*"` meaning all).
+(`engines.firered.fx`, added to every FireRed scene).
 
 ```bash
 python tools/workflows/comfy_workflows.py make --group drakn-sisters --engine firered --create --apply
@@ -267,7 +272,8 @@ folder when missing.
 Alpha pose variants request their selected view rather than requiring the
 input to have that pose. Choose a suitable source photo or earlier image in
 the Load Image node. Defaults do not guarantee identity, pose or result.
-Rendering and denoise adjustment remain operator choices. See
+Rendering remains an operator choice; denoise comes from the template or
+card ([Denoise defaults](#denoise-defaults)). See
 [Alpha studio pose options](../data/art/README.md#alpha-studio-pose-options).
 
 ```bash
@@ -341,9 +347,14 @@ Stills keep the standard size (`standardSize` in `workspaces.json`, 944x1104) un
 
 ### Denoise defaults
 
-New generated workflows start at the high end of the range in their stage template (`Denoise ~0.8-0.9.` in `data/art/_templates/heroes/<stage>/*.txt`; 1.0 only for folder-defined first shots taking the original photo), not at 1.0. Since Oct 2026 the edit stages run at 0.8 to 0.95
-(0.7 held the pose too tight) and state the likeness in a Critical details block. `make --create` sets it on each new workflow; after that a workflow's denoise is yours to tune (the bulk `denoise --reset` command was retired in Dec 2026). A changed template range reaches workflows created after it; adjust an existing workflow's denoise in ComfyUI.
-The table and the tuning rules are in [docs/art/comfyui-art-pipeline.md](../docs/art/comfyui-art-pipeline.md#denoise-is-the-key-lever).
+A generated workflow's denoise is the high end of the `Denoise ~lo-hi.` line in its prompt header (`denoise.pick` in `workspaces.json`). That line is the stage
+template's default (`data/art/_templates/**/*.txt`); a card's optional `"denoise": "~lo-hi"` replaces it for that card only, and a template without a line gets
+`denoise.default` (0.9). Prime cards override to `~1.0` (a full generation from the original photo); everything after Prime defaults to 0.9 unless its template says
+otherwise. To change a whole stage, edit the template's one line; to change one workflow family, set the card's `denoise`. Then regenerate the prompts and run `make`
+and `deploy` (for example `bin\refresh.cmd` then `bin\deploy.cmd`): both set the generated value on existing workflows and workspace copies, leaving their prompt
+inputs, seeds and chosen images alone. A value tuned in ComfyUI on a generated workflow is overwritten on the next refresh; keep hand-tuned work in a `zz_` custom
+workflow, which deployment never touches. Since Dec 2026 this replaces the create-only default, the `golden` rule and the `{{DENOISE_HINT}}` table.
+The tuning rules are in [docs/art/comfyui-art-pipeline.md](../docs/art/comfyui-art-pipeline.md#denoise-is-the-key-lever).
 
 ### Custom workflows (every zz_ folder)
 
@@ -404,14 +415,14 @@ A card sits beside the art it animates, exactly as art cards do: the same hero f
 
 ### Working on one sister: Drakness beside Drakn Sisters
 
-Generated-workflow commands take `--class studio|scene`, `--stage`, `--match`
-and `--dry-run`. Custom pull uses workspace/path filters, not hero/stage
+Generated-workflow commands take `--stage` (a prompt folder or `studio`/`scene`
+class), `--match` and `--dry-run`. Custom pull uses workspace/path filters, not hero/stage
 inference. `deploy` copies to every home workspace of the hero, or the
 workspace named with `-w`.
 
 ```bash
 # put one sister's scenes in her workspaces (Drakn Sisters and, for Drakness, her own), keeping what is there
-python tools/workflows/comfy_workflows.py deploy --hero Drakness --class scene --mode new --dry-run
+python tools/workflows/comfy_workflows.py deploy --hero Drakness --stage scene --mode new --dry-run
 # put a temporary copy of her videos where promotional media is kept, then remove it when done
 python tools/workflows/comfy_workflows.py deploy --hero Drakness --stage video -w "Sovereign Territories" --dry-run
 python tools/workflows/comfy_workflows.py deploy --all -w "Sovereign Territories" --dry-run
@@ -419,7 +430,7 @@ python tools/workflows/comfy_workflows.py deploy --all -w "Sovereign Territories
 
 ## The loop
 
-1. `bin\refresh.cmd HERO [STAGE]` regenerates prompts, creates or refreshes the repo workflows and deploys them to the hero's home workspace(s).
+1. `bin\refresh.cmd [HERO|GROUP] [--stage S] [--engine E]` regenerates changed prompts, creates or refreshes repo workflows and deploys them to selected active homes. With no target it refreshes every source and active home (about 9 minutes when little changed). It re-checks only the workspace/engine scopes its deploy changed. When you know what you edited, a target, `--stage` or `--engine` narrows every phase and is much faster, for example `bin\refresh.cmd Drakness --stage alpha` (about 1.5 minutes).
 2. Run and refine there. Change the input image, seed or prompts as needed. Save a render-specific tuning under `zz_Shots/` or a hand-written one under `zz_Curated/`; both are guarded.
 3. `bin\pull.cmd -w "Workspace"` mirrors all its custom `zz_` paths without renaming them. Fix the art JSON, regenerate and redeploy: generated workflows follow
    the new prompts, and the hand-made ones stay as they are.
@@ -432,18 +443,18 @@ If a destination workspace is not active or its install does not exist, the work
 Run these from a terminal, or double-click `bin\menu.cmd`. `bin\help.cmd` lists them all.
 
 ```text
-bin\refresh.cmd Draknara scene           prompts + workflows + deploy to the home workspace
-bin\refresh-firered.cmd Draknora scene       the same for FireRed (local test workflows)
-bin\animate.cmd Drakness                     video prompts + MiniMax workflows + deploy to the home workspace
+bin\refresh.cmd                             all sources and eligible active homes
+bin\refresh.cmd Drakness --dry-run          selected hero, preview only
+bin\refresh.cmd --group drakn-sisters       selected set, all engines
 bin\deploy.cmd HERO [STAGE]              deploy to the hero's home workspace(s)
 bin\deploy.cmd HERO [STAGE] -w "Workspace"  a temporary copy in a workspace that accepts the set
 bin\deploy.cmd --all -w "Workspace"       home sets, templates, missing customs; generated leftovers removed
 bin\pull.cmd [-w "Workspace"]            mirror custom zz_ paths; --dry-run previews
-bin\status.cmd | workspaces.cmd | inputs.cmd
-bin\prompts.cmd | videoprompts.cmd | validate.cmd | check.cmd | audit.cmd | extract-literals.cmd
+bin\status.cmd [--check] [--backup RUN --workspace "Workspace"] | inputs.cmd
+bin\prompts.cmd [--group G] [--slug H] [--stage S] [--dry-run] | validate.cmd | check.cmd | audit.cmd | extract-literals.cmd
 ```
 
-Add `--dry-run` as the last argument to preview. The tool behind them is `tools/workflows/comfy_workflows.py`; its tests (`python tools/workflows/test_comfy_workflows.py`) run in pre-commit and pin the homes, the `accepts` rule and the `zz_` guards.
+Add `--dry-run` to preview. The tool behind the lower-level workflow commands is `tools/workflows/comfy_workflows.py`; its tests (`python tools/workflows/test_comfy_workflows.py`) pin the homes, the `accepts` rule and the `zz_` guards.
 
 ## Rules worth knowing
 
@@ -458,11 +469,13 @@ Add `--dry-run` as the last argument to preview. The tool behind them is `tools/
   active workflow tree, with source paths and SHA-256 hashes in a receipt.
   The run path is printed in the preview and apply; apply has its own run ID.
   Unchanged overwrite targets are not copied again. No older backups are
-  pruned automatically.
+  pruned automatically; `bin\prune-backups.cmd` previews deleting whole runs
+  older than 7 days (always keeping each workspace's newest run, and only
+  workspace-local backups), and `--apply` deletes them.
 - Preview the selected workspace backup destination and workflow changes
   with `bin\deploy.cmd HERO -w "Workspace" --workspace-backups --dry-run`.
   After an authorized apply that updates files, verify its printed run ID with
-  `bin\workspace-backup-check.cmd "Workspace" RUN`. The check is read-only;
+  `bin\status.cmd --workspace "Workspace" --backup RUN`. The check is read-only;
   it verifies receipt paths and backup hashes, not a restore or visual result.
   Without the option, deploy updates and removals go to the Production
   backup root. Preview and review exact changes before applying; publication authorization does not

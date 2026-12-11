@@ -4,7 +4,7 @@
   "name": "EgyptianMotion",
   "heroArt": "data/art/heroes/angel-primes/male/angelo.json",
   "source": {
-    "artCard": "data/art/_sets/angel-primes/male/angelo/5_Scenes/themes/angelo-scene-egyptian.json"
+    "artCard": "angelo-scene-egyptian"
   },
   "look": "data/animation/looks/card-art.json",
   "actions": [

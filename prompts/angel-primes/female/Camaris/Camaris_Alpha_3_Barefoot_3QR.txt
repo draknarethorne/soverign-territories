@@ -1,5 +1,5 @@
 === Camaris Cinderfane - 1_Alpha / 3_Footwear ===
-Incoming image: a selected source photo or generated image. Denoise ~0.5-0.7.
+Incoming image: a selected source photo or generated image. Denoise ~0.7-0.9.
 
 ----------------------------------------------------------------
 prompt:

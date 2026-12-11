@@ -91,8 +91,9 @@ read a pushed revision.
 
 | Handoff | State |
 | --- | --- |
+| [Base sets: start BS0 and BS1a](2026-12-10-base-sets/README.md) | Beacon same-machine continuation after the source-driven closeout; starts BS0/BS1a and asks for a documentation validation pass. Not yet acknowledged. |
 | [Likeness L1: trusted rebase correct](2026-12-08-likeness-l1-trusted-rebase/README.md) | Harbor same-machine continuation after the Dec 8 step-back; starts likeness milestone L1 (IU16, IU19, IU12, IU14). Not yet acknowledged. |
-| [Source-driven pipeline: start WFP1](2026-12-06-source-driven-pipeline-start/README.md) | Beacon same-machine continuation for WFP1 decisions and WFP2 inventory; not yet acknowledged. |
+| [Source-driven pipeline: start WFP1](2026-12-06-source-driven-pipeline-start/README.md) | Beacon same-machine continuation for WFP1 decisions and WFP2 inventory; completed (the plan closed December 10). Superseded by the base sets handoff. |
 | [Likeness current-state analysis](2026-12-05-likeness-current-state-analysis/README.md) | Completed on Harbor Dec 6-8: trusted protection, C1-C3, C5, C17, rival-review placement and layout A. Superseded by the L1 handoff. Run evidence is in [likeness runs](../analysis/likeness-runs/README.md). |
 | [Pull, reconcile and push](2026-12-04-pull-reconcile-push/README.md) | Local Harbor continuation; merge of Beacon's 16 commits pending, push needs user confirmation. |
 | [Beacon art and workflow continuation](2026-11-23-beacon-workflow-continuation/README.md) | Same-machine successor acknowledged; source-first workflow work is waiting for the user's curated files. |

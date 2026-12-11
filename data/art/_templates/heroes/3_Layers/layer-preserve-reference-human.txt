@@ -1,5 +1,5 @@
 === {{HERO}} - Layers: {{NAME}} - Edit (img2img) ===
-Incoming image: a selected reference image of {{HERO}}. Change the outfit while preserving the incoming person and pose. Denoise {{DENOISE}}.
+Incoming image: a selected reference image of {{HERO}}. Change the outfit while preserving the incoming person and pose. Denoise ~0.5-0.7.
 
 ----------------------------------------------------------------
 prompt:
