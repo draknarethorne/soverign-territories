@@ -23,4 +23,5 @@ reviewers run it locally, and its scratch output is never transferred.
 | --- | --- | --- |
 | [Review brief](messages/20261211T044420Z-agent-988b0aa1a698-review-brief.md) | Q-988b0aa1a698-1 to Q-988b0aa1a698-8 | Independent reviewer (Harbor or a fresh Beacon, chosen by the user) |
 
-Unconfirmed: no reviewer assigned or confirmed receipt yet.
+Unconfirmed: no reviewer assigned or confirmed receipt yet. Start from the
+[review handoff](../../handoffs/2026-12-11-base-sets-review/README.md).
