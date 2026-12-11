@@ -698,6 +698,81 @@ It expands that tree back independently, and all 4,460 cards match exactly
 - **A `{class}` text token** (names such as "Alchemist's Guild
   Necromancer") saved only 2 files. Not proposed.
 
+### Landscape review (round 10, December 10)
+
+A read-only review of the whole pipeline, upstream and downstream, beyond
+the human sets the prototypes measured.
+
+**Coverage today:**
+
+| Group | Characters | Source files | State |
+|---|---|---|---|
+| Angel Primes | 22 (11 female, 11 male) | about 5,800 | full chains, kit-scaffolded later phases |
+| Drakn Sisters | 10 | about 3,700 | full chains |
+| Sovereign Females and Males | 1 generic each | about 1,066 | model and outfit test harness |
+| Drakn Bound | 10 | 50 (5 each) | Prime, head, default armor, glamour, signature |
+| Elder Dragons | 10 | 30 (3 each) | text-to-image Prime, head, lair |
+| Sovereign Dawn card art | 174 gameplay cards | 174 stubs | mechanical prompts from the card |
+| Epic and Legendary heroes | 15 | none | no art identity; cards lack sex, race and class |
+
+**Found:**
+
+- **No arrival path.** A new hero needs an identity plus one of six
+  scaffold launchers. The scaffolds hold recipe choices in Python (for
+  example `PLAN` and the studio pieces in `scaffold_generic_set.py`). The
+  model had include lists but no default for a new hero, so scaffolds would
+  have survived as include-list writers.
+- **Card art is already card-driven.** All 174 stubs have one shape and are
+  fully derivable from their card (category folder and `cardId`). Their
+  generator, `scaffold_card_art.py`, was retired on December 7, so a new
+  gameplay card gets no art.
+- **Traits are lookup keys, not only filters.** A dragon lair uses
+  `<element>-hoard` and one lair background per element. The same
+  per-element flavour sits in the card-art `elements` table, the
+  `scene-recipes.json` domain rules and 572 hero scene `effects` lines.
+- **Traits live in three places.** Sisters, Bound and dragons have card
+  traits. Angels use the identity `profile`. Generic heroes and the 15
+  lesser heroes have none.
+- **Bound depth.** Bound has 5 files per hero against about 370 per sister;
+  full human catalogs would multiply its workflows.
+- **Pets.** 22 angel pet identities (`data/art/pets/angel-primes`) are
+  referenced by no recipe (companions are copied text), and the 10 pet unit
+  cards have no art link.
+
+**Decisions (round 10):**
+
+1. **Set profiles.** A set file names the recipe families a new hero gets
+   by default. A new hero is then a card, an identity and one line in the
+   set file; `include` and `exclude` record only deviations. Scaffolds
+   retire as each set migrates.
+2. **Card-driven expansion for card art.** One recipe per card category
+   expands over every matching gameplay card, with no per-card stubs (174
+   files become about 6). A new gameplay card gets art automatically.
+3. **One shared element table.** Per-element values (magic colour, effects
+   flavour, lair, hoard, domain background) that recipes read through
+   tokens. It serves dragons, card art, scene domains and hero effects, and
+   replaces the separate element lists. With it, the Elder Dragons become a
+   `dragon` base with no per-dragon recipe files except their own
+   pose and effects flavour, held as dragon values.
+4. **Trait source.** Hero card first, then the identity `profile`
+   (angels, generic heroes). The validator requires every trait that a
+   set's filters and profile use.
+5. **The 15 Epic and Legendary heroes** become photo-likeness heroes like
+   the sisters and Bound. Each needs an art identity and card traits (sex,
+   race, class) before joining a set.
+6. **Bound stays light.** Its profile is today's set plus the alpha chain;
+   expanding it is a later, approved profile change.
+7. **Pets and companions are in this design.** Companion pieces come from
+   the pet and dragon identities (as R8 step 4 did for the sisters'
+   dragons), and pet unit cards link to art.
+8. The set-level recipe layer and text in folder `_defaults` (notes,
+   world) are approved as prototyped.
+
+User guidance: "I think this is a good apprach and helps simplify things,
+but we just need to do a second re-review before we move ahead. Always a
+double check on what we're doing to make sure we did't over-complication
+or oversimplify things as we go."
+
 ## Open design questions
 
 - **Retiring per-hero copies.** Selected December 10: per-hero copies that
@@ -729,9 +804,10 @@ It expands that tree back independently, and all 4,460 cards match exactly
 - **Low-fit phases.** Selected (round 8): 5_Scenes becomes base recipes
   plus hero adaptations and signature recipes; 1_Alpha is settled by the
   pose catalog.
-- **Non-human sets.** Elder Dragons need their own base (for example
-  `dragon`) or stay hero-owned. Sovereign Dawn and Sovereign Territories
-  need a role. Drakn Bound are human males and join the `male` base.
+- **Non-human sets.** Selected (round 10): Elder Dragons get a `dragon`
+  base driven by the element table; Sovereign Dawn card art becomes
+  card-driven expansion; Drakn Bound join the human base with a light
+  profile. Sovereign Territories (brand) still needs a role.
 - **Tooling impact.** Identify everything that reads per-hero files today:
   the validator, `source_naming`, `art_layout`, prompt generation, refresh
   scope (`--hero`, `--group`), workflow status, audits, scaffolds and tests.

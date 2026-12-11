@@ -6,7 +6,7 @@ transfer from the
 archived on December 10 once its open items were transferred here or to
 the holding [art open topics](2026-12-10-art-open-topics.md))
 
-**Queue focus:** BS0, BS1d
+**Queue focus:** BS0, BS1e, BS1d
 
 **Stream:** the workflow stream (Beacon leads).
 
@@ -79,9 +79,11 @@ hero with one refresh, and scaffolds stop copying recipes per hero.
   - Cascading `_defaults.json`.
   - The pose catalog.
   - Item lists with audience filtering.
-  - `when` trait filters read from the hero card, plus per-hero `include`
-    and `exclude` lists
+  - `when` trait filters read from the hero card, falling back to the
+    identity `profile`, plus per-hero `include` and `exclude` lists
     ([later phases](../design/art-base-sets.md#later-phases-end-to-end-qa-rounds-7-to-9-december-10)).
+  - Set profiles: the default recipe families a new hero gets
+    ([round 10](../design/art-base-sets.md#landscape-review-round-10-december-10)).
   - Sovereign Test fixtures covering every phase:
     - a 6_Finish base
     - a wardrobe and a scene base with a hero adaptation
@@ -93,6 +95,11 @@ hero with one refresh, and scaffolds stop copying recipes per hero.
 - [x] **P2 either** BS1b Decide exclusion (how a set or hero declines a base
   recipe). Selected in round 9: `when` filters plus `include` and `exclude`
   lists. The test is part of BS1d.
+- [ ] **P1 you** BS1e Second design re-review before BS1d: check the whole
+  model, including the
+  [landscape review](../design/art-base-sets.md#landscape-review-round-10-december-10)
+  decisions, for over-complication or over-simplification. Source: "we just
+  need to do a second re-review before we move ahead."
 
 ### BS2 Remaining analysis
 
@@ -195,6 +202,29 @@ hero with one refresh, and scaffolds stop copying recipes per hero.
   normalization, delete per-hero copies that bases now provide, refresh and
   deploy with inputs preserved, then record the user's acceptance. Drakness
   deletes her Background Custom Basic copy when Drakn Sisters migrate.
+
+### BS6 Arrival and non-human coverage (round 10)
+
+Decided in the
+[landscape review](../design/art-base-sets.md#landscape-review-round-10-december-10).
+Each step is prototyped in ignored `tmp\` with parity first; schema
+changes need the user's approval.
+
+- [ ] **P2 either** BS6a Card-driven card art: one recipe per card
+  category expands over the matching gameplay cards, replacing the 174
+  Sovereign Dawn stubs; a new gameplay card gets art automatically.
+- [ ] **P2 either** BS6b One shared element table (magic colour, effects
+  flavour, lair, hoard, domain background) read through tokens; it absorbs
+  the card-art `elements` table and the `scene-recipes.json` domain rules.
+- [ ] **P2 either** BS6c Elder Dragons on a `dragon` base driven by the
+  element table, keeping only each dragon's own pose and effects flavour.
+- [ ] **P2 either** BS6d Trait validation: every trait a set's filters or
+  profile use must resolve from the card or the identity `profile`.
+- [ ] **P3 either** BS6e Pets and companions: companion pieces from the pet
+  and dragon identities, and art links for the 10 pet unit cards.
+- [ ] **P3 you** BS6f The 15 Epic and Legendary heroes: art identities and
+  card traits (sex, race, class) so they join as photo-likeness heroes.
+- [ ] **P3 either** BS6g Give the Sovereign Territories brand set a role.
 
 ## Transfers in (December 10)
 

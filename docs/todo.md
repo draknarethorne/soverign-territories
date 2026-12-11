@@ -6,6 +6,12 @@
 
 ## Open work, by priority
 
+### Your queue: needs your hands or a decision (1)
+
+**P1 (blocks other work, or cheap and valuable)**
+
+- [ ] BS1e Second design re-review before BS1d: check the whole model, including the [landscape review](../design/art-base-sets.md#landscape-review-round-10-december-10) decisions, for over-complication or over-simplification. ... ([art base sets](plans/2026-12-10-art-base-sets.md))
+
 ### Either of us (2)
 
 **P1 (blocks other work, or cheap and valuable)**
@@ -52,7 +58,7 @@ Open tasks remain in their owning plans; holding is not completion. Use [Now / n
 | [2026-11-09-likeness-process-reassessment.md](plans/2026-11-09-likeness-process-reassessment.md) | holding | 6 |
 | [2026-11-22-identity-universe-sandbox.md](plans/2026-11-22-identity-universe-sandbox.md) | holding | 4 |
 | [2026-12-07-comfyui-execution.md](plans/2026-12-07-comfyui-execution.md) | holding | 1 |
-| [2026-12-10-art-base-sets.md](plans/2026-12-10-art-base-sets.md) | active | 13 |
+| [2026-12-10-art-base-sets.md](plans/2026-12-10-art-base-sets.md) | active | 20 |
 | [2026-12-10-art-open-topics.md](plans/2026-12-10-art-open-topics.md) | holding | 9 |
 
 </details>
