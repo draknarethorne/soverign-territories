@@ -21,7 +21,14 @@ reviewers run it locally, and its scratch output is never transferred.
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
-| [Review brief](messages/20261211T044420Z-agent-988b0aa1a698-review-brief.md) | Q-988b0aa1a698-1 to Q-988b0aa1a698-8 | Independent reviewer (Harbor or a fresh Beacon, chosen by the user) |
+| [Review brief](messages/20261211T044420Z-agent-988b0aa1a698-review-brief.md) | Q-988b0aa1a698-1 to -8 answered by Harbor (agent-503232aea58b); open for any other reviewer. New: Q-503232aea58b-1 to -3 | User |
+| Same file | Q-503232aea58b-4 and -5 | Beacon agent-988b0aa1a698 |
 
-Unconfirmed: no reviewer assigned or confirmed receipt yet. Start from the
-[review handoff](../../handoffs/2026-12-11-base-sets-review/README.md).
+Harbor (agent-503232aea58b) reviewed revision `3dca0d4cd1` at
+2026-12-11T23:23:46Z. That included a local rebuild of the prototype (all
+commands exit 0, 21 proofs pass) and a new-set simulation. The answers sit
+under each question, followed by a comparison with the BS1e self-review.
+Evidence stays local and was not transferred; the hashes are in the
+answer to Q-988b0aa1a698-8. Receipt by Beacon and the user is unconfirmed.
+Another independent reviewer may add separately labelled answers. Start
+from the [review handoff](../../handoffs/2026-12-11-base-sets-review/README.md).
