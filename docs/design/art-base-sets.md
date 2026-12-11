@@ -1016,9 +1016,10 @@ a Rival series arrive. **Proposed mechanics** (not schema approval):
   `{HERO_DIR}/weapons/reaper-scythe.json` mimics her scythe rather than
   failing on a nonexistent file in the rival's directory.
 - Precedence for one family: recipient's own local recipe, then named
-  sharing, then set, then base. Two owners sharing the same family to one
-  recipient is an error to resolve, not a silent pick (superseded
-  December 11: `-as-<owner>` names make them two distinct outputs).
+  sharing, then set, then base. Two owners may share the same family to
+  one recipient: `-as-<owner>` names make them two distinct outputs, and
+  neither is an error (user decision, December 11). The earlier draft
+  treated this case as an error to resolve.
 - Sharing names identities only, never trait conditions, and is not
   transitive. A character directory must not become a hidden base: if a
   recipe should reach characters by trait, move it to a set or base.
