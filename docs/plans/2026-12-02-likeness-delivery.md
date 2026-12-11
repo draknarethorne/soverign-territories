@@ -206,7 +206,7 @@ step-back and then assigned, dropped or kept here.
   `castAdmission` rules for Sisters/Angels and process them as Models
   (proven by Universe runs); record entry provenance for the GUI.
 - **Cast-as-Models trusted path and entry provenance (implemented Dec 10,
-  fixture-tested, uncommitted, no Universe rerun):** trusted Sisters/Angels
+  fixture-tested, committed `78c7d8cab7`; Universe gate passed, see below):** trusted Sisters/Angels
   photos now follow the Models band, A15/B2, voting and protection rules;
   slot protection stays identity-level; `assignmentEvidence.entry` records
   every membership's origin and the Review/People pages show it. Updated
@@ -234,6 +234,27 @@ step-back and then assigned, dropped or kept here.
     onto the band rules; they were patches for what bands now solve.
   - *GUI wording:* fix obvious issues as testing finds them; a final GUI
     pass comes when the rules settle (L5).
+- **Gate result (Dec 10,
+  [verification reruns](../analysis/likeness-runs/2026-12-10-verification-reruns.md)):**
+  passed. Duvals is identical to its baseline. Combined differs only by
+  the two expected purples kept home. Female (against its Dec 8 baseline)
+  changes only by band rules: 13 green A15 moves, the old rival Review
+  route kept home, and 4 red or B2 photos now nonvoting. Every catalogued
+  photo has an entry record. All checks pass.
+- **Open decision: unformed folders still use the old matcher.** Folders
+  too small to form an identity (Katia Duvanti, 3 photos; Alex Mira, 2)
+  still spread into other identities through "qualified photo match
+  against frozen identity core" or "close identity rivals need review".
+  This is unchanged from earlier runs, but it is a path outside the band
+  rule. Decide whether such photos stay in `Various` (or a holding area)
+  or follow the band rule as non-trusted arrivals (L4).
+- **Blocked: the `Sovereign Females 2026-12-09` superset run.** On Dec 10
+  the preview stopped at preflight: 44 photos are byte-identical across
+  two identity folders. 33 are shared by Adrianna Cruz and Isabel Garcia,
+  7 by Maisie Savannah and Sofia Varela, and 4 by Anya Sloane and Lara
+  Aria. The user curates the intake (move one copy of each to
+  `_duplicates`), then reruns as `sovereign-females-20261210-01` or a new
+  run ID.
 
 ## Step-back log
 
