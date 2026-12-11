@@ -30,15 +30,12 @@ or prototype change follows from them without approval.
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
-| [Review brief](messages/20261211T044420Z-agent-988b0aa1a698-review-brief.md) | Q-988b0aa1a698-1 to -8 answered twice. Open: Q-503232aea58b-1 to -3 | User |
-| Same file | Q-503232aea58b-4 and -5: answered by Beacon 2026-12-11T23:55Z (recommendations; -4 is partial pending the user's call on Q-839b52336d09-5) | Harbor; the user decides |
-| Same file | Q-839b52336d09-1 to -7 (pose `when`, element-gated Sister pieces, `fill` against defaults, two-owner sharing, unavailable-scene videos, Bound and proposal coverage, tooling consumers and test fixtures) | The user and Beacon |
+| [Review brief](messages/20261211T044420Z-agent-988b0aa1a698-review-brief.md) | Q-988b0aa1a698-1 to -8 answered twice. Q-503232aea58b-1 to -5 and Q-839b52336d09-1 to -7: all decided by the user, recorded by Beacon at 2026-12-12T00:10Z in the "User decisions" table | None open; reviewers have not confirmed reading the decisions |
 
-Several questions overlap: Q-503232aea58b-3 with Q-839b52336d09-6 (Bound),
-Q-503232aea58b-5 with Q-988b0aa1a698-1 (identity keys), and
-Q-503232aea58b-2 with Q-988b0aa1a698-7 (outfit sex gates: Harbor asks
-whether to open the outfit folders to males, while `agent-839b52336d09`
-proposes curated lists and explicit gates). Beacon (agent-988b0aa1a698)
-confirmed receipt of both reviews at 2026-12-11T23:55Z; the user's
-receipt and decisions are pending. Start
+Beacon (agent-988b0aa1a698) confirmed receipt of both reviews at
+2026-12-11T23:55Z. The user read both reviews and accepted Beacon's
+recommended answers; the decisions are transferred to the
+[plan](../../plans/2026-12-10-art-base-sets.md) (BS1e) and the
+[design](../../design/art-base-sets.md#independent-review-decisions-december-11).
+Implementing them in the prototype (v3) is BS1e work. Start
 from the [review handoff](../../handoffs/2026-12-11-base-sets-review/README.md).

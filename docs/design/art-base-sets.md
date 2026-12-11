@@ -791,7 +791,8 @@ the human sets the prototypes measured.
    the sisters and Bound. Each needs an art identity and card traits (sex,
    race, class) before joining a set.
 6. **Bound stays light.** Its profile is today's set plus the alpha chain;
-   expanding it is a later, approved profile change.
+   expanding it is a later, approved profile change. (Superseded
+   December 11: the Bound take the base under trait rules.)
 7. **Pets and companions are in this design.** Companion pieces come from
    the pet and dragon identities (as R8 step 4 did for the sisters'
    dragons), and pet unit cards link to art.
@@ -1016,7 +1017,8 @@ a Rival series arrive. **Proposed mechanics** (not schema approval):
   failing on a nonexistent file in the rival's directory.
 - Precedence for one family: recipient's own local recipe, then named
   sharing, then set, then base. Two owners sharing the same family to one
-  recipient is an error to resolve, not a silent pick.
+  recipient is an error to resolve, not a silent pick (superseded
+  December 11: `-as-<owner>` names make them two distinct outputs).
 - Sharing names identities only, never trait conditions, and is not
   transitive. A character directory must not become a hidden base: if a
   recipe should reach characters by trait, move it to a set or base.
@@ -1137,7 +1139,8 @@ belong in previews; an intentional new restrictive trait remains a user
 decision.
 
 The earlier "Bound stays light" profile decision is consequently an open
-coverage conflict, not a feature this trial secretly preserves. The trial
+coverage conflict (decided December 11: the Bound take the base; see
+[independent review decisions](#independent-review-decisions-december-11)), not a feature this trial secretly preserves. The trial
 lets Bound receive matching humanoid recipes, with the increase visible.
 If limited depth is still required, decide that explicitly before migration;
 do not manufacture per-character traits merely to encode old include lists.
@@ -1216,6 +1219,9 @@ approval.
 - **Video scope.** A video keeps its explicit source scene. If the scene
   exists but is unavailable to that character, the video is skipped with
   an info diagnostic. If the scene exists nowhere, it is an error.
+  (Revised December 11: the video follows its scene, including borrowed
+  scenes, and non-applicable characters are counted once; see the
+  independent review decisions.)
 - **Subjects.** A non-character subject has `_subject.json` instead of
   `_hero.json`, with no traits and no base set. The brand is the first
   subject (below).
@@ -1270,6 +1276,29 @@ resolution, standardisation and analysis. It also depends on the v1
 helpers' scratch output. Split it into cohesive, tested modules, and keep
 one-time migration logic separate from generator behaviour, before any of
 it becomes tooling (BS1d).
+
+### Independent review decisions (December 11)
+
+Two independent reviewers (Harbor and agent-839b52336d09) rebuilt v2,
+reproduced its totals and simulated a new set; their findings and
+questions are in the
+[review brief](../collab/2026-12-10-art-base-sets-review/messages/20261211T044420Z-agent-988b0aa1a698-review-brief.md).
+The user then decided the following; they supersede the earlier text they
+contradict. The prototype has not yet applied them (BS1e v3 task).
+
+| Area | Decision |
+| --- | --- |
+| Missing traits | A character missing a gating trait gets one warning listing the families it skipped; `--check` fails for cast sets. A `when` value outside the known vocabulary is an error |
+| Outfit audience | No folder-wide sex gates on `4_Outfits`; only truly sex-specific items carry `sex`; untagged items reach both sexes |
+| Drakn Bound | They take the base under trait rules, superseding round-10 decision 6. Base wardrobe defaults are split by sex first, so female jewelry and bare feet never reach men; volume is a per-workspace selection concern |
+| Pose `when` | An explicit `when` on a pose selects; a pose without one reaches everyone and warns on a misfit |
+| Element-gated Sister pieces | Reviewed one by one: generic element garments become element-gated library items; truly personal pieces stay local and reach the Angel twin by named sharing |
+| `fill` | Keeps the shared default and flags the character "should curate"; never strips the default |
+| Video scope | A video goes wherever its scene goes, including borrowed `-as-` scenes; characters without it are counted once as not applicable; a scene that exists nowhere is an error |
+| Two owners, one recipient | Gives two `-as-` outputs; no longer an error |
+| Proposal-only heroes | 0 selections until they have an identity |
+| Identity keys | Tooling keys on the identity; the validator enforces globally unique slugs, since names are built from them |
+| Sovereign Test tuning variants | The 27 retire |
 
 ## Open design questions
 

@@ -110,14 +110,46 @@ advisory and cannot veto an eligible workflow.
   - [x] Beacon's first pass (December 10). It found seven simplifications
     (S1 to S7) and four over-simplifications (O1 to O4); see the
     [self-review](../design/art-base-sets.md#bs1e-self-review-first-pass-december-10).
-  - [ ] An independent review by an agent without this session's context,
+  - [x] An independent review by an agent without this session's context,
     following the
     [review brief](../collab/2026-12-10-art-base-sets-review/README.md).
-    The user picks the reviewer (Harbor or a fresh Beacon).
+    Two reviewers answered on December 11 (Harbor agent-503232aea58b and
+    agent-839b52336d09) against `3dca0d4cd1`; both rebuilt the prototype
+    and reproduced its totals, and both simulated a new set.
+  - [x] The user decided the reviewers' questions (December 11): missing
+    traits warn per character and fail `--check` for cast sets; unknown
+    `when` values are errors; outfit folders lose their female gates and
+    only truly sex-specific items carry `sex`; the Bound take the base
+    (superseding "Bound stays light") after base wardrobe defaults split
+    by sex; an explicit pose `when` selects; `fill` keeps the default and
+    flags "should curate"; videos follow their scene, including borrowed
+    scenes; two owners sharing to one character give two outputs;
+    proposal-only heroes get 0 selections; Sovereign Test's 27 tuning
+    variants retire; tooling keys on identity with globally unique slugs.
+    Recorded in the
+    [brief](../collab/2026-12-10-art-base-sets-review/messages/20261211T044420Z-agent-988b0aa1a698-review-brief.md#user-decisions-on-the-reviewer-questions-relayed-by-beacon-agent-988b0aa1a698-2026-12-12t001000z)
+    and the design.
+  - [ ] **P1 either** Apply those decisions in the prototype (v3) and
+    rebuild: the per-piece review of the 41 element-gated Sister pieces
+    (with the user), sex-split base wardrobe defaults, binding pose
+    `when`, video-follows-scene with shares, identity keys and slug
+    uniqueness, vocabulary errors, a misspelt character piece or fallback
+    entry as an error rather than a silent fallback, non-applicable
+    reporting and 0
+    selections for proposals. Then refresh the design's measured results.
+  - [ ] **P1 either** Turn the reviewers' "before tooling" lists into the
+    BS1d entry checklist: one reviewed migration-decision file the
+    generator never reads; split `pipeline_model.py`; an error/warning/info
+    specification; a deploy rename map for the 186 removed or renamed and
+    109 moved outputs; per-workspace selection before migration (scale:
+    12,839 to 49,140 outputs); the arrival path for a new character
+    (identity, traits, photos, groups, workspace); and the set-name
+    consumers (`identity_audit.py`, `codex_drift.py`, `people_gallery.py`,
+    `likeness_library/rendering.py`, `dragon_companions.py`).
   - [ ] Reconcile remaining S1 to S7 and O1 to O4 questions against the
     December 11 direction; subscription/profile proposals are superseded.
-    The Bound light-depth expectation and the creature split among the 15
-    heroes still need review, without inventing traits to recreate lists.
+    The Bound depth is decided (above); the creature split among the 15
+    heroes still needs review, without inventing traits to recreate lists.
   - [ ] Write a one-page authoring reference (every key, its level and its
     merge rule) for the agreed model before BS1d starts.
   - [x] December 11 scratch trial: workflow-first traits across all phases,
@@ -492,4 +524,49 @@ At one point we did align the Angels to Sisters in some concept, but we had not 
 
 ```text
 Do the angel classes make it into the codex and official records as well?  Where ever they need so we don't just have them down in the art only ?
+```
+
+### December 11: independent reviews and the user's decisions
+
+Coverage: BS1e records both reviews and the user's decisions, and adds the
+v3 prototype and BS1d entry-checklist tasks; the design's "Independent
+review decisions" table holds the rules; the review brief records each
+answer. The user's decision form was accepted with every recommended
+default and no notes; the summary is Beacon's, not the user's words (see
+the plan's BS1e entry).
+
+````text
+Here's one from Harbor - and he might have questions for me - but I have not answered them - "My review answers are pushed as commit `8ab1f0f4a0` on `work/sandbox-rebase-acceptance`. No other reviewer's answers had arrived when I fetched, so the merge had no conflicts. The commit contains only my answers and the thread README's current state; the pre-commit checks, including markdownlint, passed.
+
+**What I reviewed:** revision `3dca0d4cd1`. I rebuilt the prototype into `tmp\prototype-review-503232aea58b`. All 7 handoff commands succeeded in 279 s, quicker than the 6 to 9 minutes in the handoff, and my numbers match it: 21 proofs pass, retained prompts are byte-identical to production, and there are no errors. I wrote my own findings before reading the earlier self-review. My reviewer ID is agent-503232aea58b.
+
+**Main findings**, all measured unless marked:
+
+- **Missing traits are dropped silently.** A character without an element or class quietly loses those workflows; they show up only as a total count. Sovereign Test can't exercise element or class gates for this reason.
+- **Typos in `when` values aren't caught.** A misspelt class ("Paladn") reached nobody and produced no error.
+- **Male outfits are blocked.** Every outfit folder is limited to females, so a new untagged robe reached 24 females and 0 males. That contradicts the decision that untagged items are for both sexes. Male heroes get 14 to 15 Alpha workflows against 1,361 for a female.
+- **Drakn Bound would wear Angel defaults.** The Bound heroes now get about 418 workflows each, which quietly overrides "Bound stays light". The base wardrobe defaults were set by majority from Angel cards, so Hauk-hammerfell (one of the Bound heroes) gets a necklace, earrings and bare feet under plate armour, with no warning.
+- **Videos don't follow shared art.** A set video was skipped for a character who had received the scene it uses through sharing. Three base videos also only work when a character happens to have a scene with the same name.
+- **Duplicate character names go undetected.** Sharing is keyed on folder names, not identity IDs. A second character named `nyxene` produced 1,824 workflow IDs identical to the Angel Nyxene's, with no error.
+- **"Signature heels" is misleading.** Only the 10 Drakn Sisters have their own; every other female silently gets generic stiletto pumps.
+- **Scale:** outputs go from 12,839 to 49,140, and one new pose adds about 5,457. Refresh time would grow to roughly 25+ minutes, but that is my inference, not a measurement. Per-workspace selection should come before the migration, not after it.
+- **Rotation:** I recommend against a declared rotation, because adding an item would reshuffle existing prompts. Keep the per-character choices as explicit files. Folding repeated choices into character defaults is optional and would remove only about 93 files.
+- **Before this becomes tooling,** I list 13 changes in priority order. They include a rename map so deploy can relocate the 186 removed or renamed outputs and 109 moved ones in Production workspaces. I also list what a new character needs beyond the model: an identity, traits, photos, and the groups and workspace entries.
+**Simulated new set:** I added two characters, a shared scene, a new pose, a robe and deliberate typos; the results above are what they exposed. One thing I only read in the code rather than ran: a misspelt character-specific piece silently falls back to the shared one.
+
+**Self-review:** I agree with most of it, including one way to say who a recipe is for and splitting off the creature Epic heroes. I disagree with keeping the rotation mechanism. It misses most of the findings above.
+
+I added five questions of my own: three for you (missing traits, male outfits, how much the Bound get) and two for Beacon (videos and sharing, identity keys). The thread README now records the revision, me as reviewer, the open questions, and that nobody has confirmed reading the answers yet. The scratch output and simulation stay local and weren't committed; their file hashes are in the Q8 answer."
+````
+
+```text
+There is another review as wel - from another agener Beacon
+```
+
+```text
+It's just two - sorry - didn't realize you saw both
+```
+
+```text
+IF you want to attempt answers he had for me that's also fine
 ```
