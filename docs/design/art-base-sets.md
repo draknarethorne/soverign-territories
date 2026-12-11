@@ -988,10 +988,17 @@ special-edition card, without moving them out of that directory into
 `_base_sets`. This must hold as more Sister/Angel sets and series such as
 a Rival series arrive. **Proposed mechanics** (not schema approval):
 
-- An owner's workflow or folder `_defaults.json` may list `sharedWith`
-  (name to be approved) with exact identity IDs. A folder declaration
-  covers sources added there later, so a new Drakness signature scene
-  reaches her named rival without another edit (add once still holds).
+- Sharing is declared at any level of the owner's tree, using a key
+  such as `character` (name to be approved) with exact identity IDs:
+  the revamped `_hero.json` (everything for that character in the set),
+  a phase folder `_defaults.json` such as `4_Wardrobe` (all wardrobe), a
+  subfolder such as `4_Wardrobe/clothing`, or one workflow. A folder
+  declaration covers sources added there later, so a new Drakness
+  signature scene reaches her named rival without another edit.
+- The nearest declaration wins and replaces, rather than adds to, any
+  above it. `character: self` restores owner-only for a branch or one
+  workflow, so a broad share can exclude specific items. This differs
+  deliberately from `when`, where parent and child conditions both apply.
 - Listing a name is explicit placement, like a local source: trait rules
   are not consulted for eligibility; mismatches only warn.
 - The recipient supplies identity: likeness, name, traits and sex
@@ -1011,9 +1018,9 @@ a Rival series arrive. **Proposed mechanics** (not schema approval):
 - Workflow names keep the recipient's prefix and record the owner as
   provenance; exact naming is decided with BS1d.
 
-Open: whether a series set may instead declare its members' mirrors
-(`{"identity": ..., "mirrors": "drakness"}`) so a new series touches no
-owner folder. One mechanism should be selected, not both.
+Selected (user answer): declare at every level of the character hierarchy
+within the set, not a separate series mirror list. Open: whether the set
+composition file itself may also declare sharing, and the final key name.
 
 ### Expansion without accidental combinations
 

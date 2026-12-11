@@ -134,12 +134,12 @@ advisory and cannot veto an eligible workflow.
   - [ ] Before migration, resolve the later-phase order gap: 2,989 retained
     payloads differ only in component order and 440 have field differences.
     Old dictionary-equality parity did not prove prompt-order parity.
-  - [ ] Before BS1d, select where
+  - [ ] Before BS1d, prove
     [named sharing](../design/art-base-sets.md#character-owned-sources-and-named-sharing)
-    is declared (owner folder/workflow `sharedWith`, or series-set
-    mirrors) and prove in scratch that a rival receives later owner
-    additions, `{HERO_DIR}` resolves to the owner and recipient-local
-    recipes win.
+    in scratch: declared at `_hero.json`, phase, subfolder and workflow
+    levels with nearest-wins and `character: self` narrowing (selected
+    December 11); a rival receives later owner additions, `{HERO_DIR}`
+    resolves to the owner and recipient-local recipes win.
 
 ### BS2 Remaining analysis
 
@@ -370,4 +370,8 @@ under BS1e above.
 
 ```text
 I would also assert that if a workflow is in a character directly that implies which character it belongs to specifically and we don't need other meta-data to override (the only exception could be that if we also wanted to add another character to use the same - like maybe their rival sister, we could specify that as another character specfic attribute in the folder or specific workflows).  Say that I wanted the rival angel for Drakness to use the same - we could specify either "character: Rival" or even "character: Angelica, Nyxene" these are illustrative, but give me a way to define some items for a character and then have other cards "mimic" that Rival in special edition of cards without having to move the Drakness files out of Drakness and into _base_set ... if that makes sense.  Over time we'll have more _sets for the Sisters, Angels and I just want to ensure our principle will hold when we do more of these advanced series.  Especillay if I want to put out a new _Rival series of cards for them.
+```
+
+```text
+I think it could be declared within a _set and at any level within the characters folder structure.  So if defined in the _hero.json (after we revamp it) that would mean everything for that character in the set is available to the rival or other named charracters.  If put in 4_Wardrobe .json file it would  mean all wardrobes, if out in 4_Wardrobe/clothing all clothing or if it's in a specific .json for a workflow - basically I think every level in the hierarchy and we could also have "charcter: self" in specific areas that restricts a specific piece or some concept to allow a broad list shared to another character, but exclude specific items.  I know that complex, but it's also simple as a standard if we can sort that out.
 ```
