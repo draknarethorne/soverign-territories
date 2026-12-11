@@ -10,10 +10,13 @@ advice, not approval.
 
 ## Current state
 
-Reviewed: 2026-12-11T04:44:20Z, at the commit that adds this thread.
+Reviewed input revision: `707b6c0ebf`, plus the December 11 compatibility
+amendment delivered with this index update. Current review target is the
+governing principle and trait-driven design, not historical subscription
+lists. The local scratch payload has not been transferred.
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
-| [Review brief](messages/20261211T044420Z-agent-988b0aa1a698-review-brief.md) | Q-988b0aa1a698-1 to Q-988b0aa1a698-6 | Independent reviewer (Harbor or a fresh Beacon, chosen by the user) |
+| [Review brief](messages/20261211T044420Z-agent-988b0aa1a698-review-brief.md) | Q-988b0aa1a698-1 to Q-988b0aa1a698-7 | Independent reviewer (Harbor or a fresh Beacon, chosen by the user) |
 
 Unconfirmed: no reviewer assigned or confirmed receipt yet.

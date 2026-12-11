@@ -1,10 +1,23 @@
 # Project Status
 
-**Updated:** 2026-12-10 · This is the one working document: where the project is, what has
+**Updated:** 2026-12-11 · This is the one working document: where the project is, what has
 been decided, what is open, and what is next. Rules live in the canonical docs listed in
 [README.md](README.md); this file only tracks state and decisions.
 
 ## Current checkpoint
+
+**Dec 11 workflow design refinement:** the
+[base sets design](design/art-base-sets.md#governing-principle-add-once-generate-where-it-belongs)
+now anchors workflow management to add-once discovery and trait-driven
+selection, without per-character recipe subscription lists. Local recipes
+stay local; incompatible components warn rather than vetoing an eligible
+workflow. BS1e scratch analysis covers phases 0 to 7, with broad Halloween
+coverage proved for all 44 current humanoids. Video-source scope and
+later-phase prompt/component order remain gates; this is not production
+implementation, render-ready workflow parity or migration approval.
+The [active plan](plans/2026-12-10-art-base-sets.md) owns the next steps;
+Queue focus remains BS0, BS1e, BS1d. Independent review is prepared but has
+not been assigned or acknowledged.
 
 **Dec 10 workflow stream moved to base sets:** at the user's request the
 [art base sets plan](plans/2026-12-10-art-base-sets.md) is now the

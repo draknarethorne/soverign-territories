@@ -1,14 +1,35 @@
 # Shared base sets for art sources: design draft
 
-**Status:** draft design with a working prototype (December 9-10, 2026).
-The prototype covers phases 0 to 3 in the `sovereign-test` set only, and
-no existing set has migrated. The
+**Status:** draft design, updated December 11, 2026. The implemented
+prototype covers phases 0 to 3 in the `sovereign-test` set only; the newer
+trait-driven experiment covers phases 0 to 7 in ignored scratch, not the
+production generator. No existing set has migrated. The
 [art base sets plan](../plans/2026-12-10-art-base-sets.md) is the workflow
 stream's active plan and orders the work; this design is not approval to
 migrate a set. The [art-data reference](../../data/art/README.md) and
 [workflow runbook](../../workflows/README.md) describe current behavior. The
 archived [source-driven art pipeline plan](../plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md)
 holds the history this design builds on.
+
+## Governing principle: add once, generate where it belongs
+
+**Selected December 11.** This anchors the entire workflow management
+system, not only base sets:
+
+> Add a workflow source once. Generation discovers it and produces
+> workflows for every matching character, without editing per-character
+> or per-set recipe subscription lists. A source inside a character's own
+> directory belongs only to that character.
+
+Source-driven generation solved discovery and naming. Base sets must
+remove duplicated source definitions without losing that property.
+Requiring a new item in every `_hero.json` would fail this principle.
+
+**Current direction:** the [trait-driven design](#trait-driven-selection-december-11)
+below supersedes the earlier include-list/profile selection proposals and
+the self-review's S2, S3 and selection portion of S5/S6. Those sections
+remain historical review evidence, not the current selection contract.
+Production generators and schemas have not changed.
 
 ## Problem
 
@@ -882,6 +903,213 @@ key, its level and its merge rule. If it does not fit on one page, the
 model is still too big. That page is also the easiest thing for the
 independent reviewer to check.
 
+## Trait-driven selection (December 11)
+
+**Selected requirements:** workflow-to-character compatibility controls
+generation; component compatibility is advisory; character-local sources
+remain local. **Proposed mechanics:** the small rule syntax and scratch
+classifications below are reviewable, not production schema approval.
+
+### One selection mechanism
+
+1. A shared workflow recipe or ancestor `_defaults.json` may carry `when`.
+   Start with `race`, `class`, `sex`, `element` and `bodyType`. The last
+   means structural anatomy (humanoid, dragon, creature), not figure text
+   such as slim or muscular. Exact vocabulary remains to be approved.
+2. Omitted traits impose no restriction. Values within one trait are OR;
+   different traits are AND. Parent and child conditions both apply, so a
+   child cannot accidentally erase a parent's restriction. No expression
+   language, exclusion lists or named profiles are needed initially.
+3. Sex sections override prompt fields only; they no longer determine
+   eligibility. An empty sex marker in the old prototype becomes an
+   explicit `when` condition.
+4. Sets still bind character directories to identities and shared bases.
+   They do not enumerate recipe families. New matching recipes in an
+   already composed base automatically reach its characters. A newly
+   introduced base still requires an explicit composition decision.
+5. A character-local recipe is selected by its directory, never broadcast.
+   It may replace/extend the corresponding shared recipe, or stand alone.
+   Its explicit placement is authoritative even when inherited
+   compatibility disagrees: report that disagreement rather than silently
+   losing the author's local workflow.
+6. After selecting a workflow, compose its components and audit their
+   compatibility. A race/class/sex mismatch in an armor or clothing piece
+   **does not veto** the workflow. A Necromancer scene still generates for
+   a matching Necromancer, with an actionable warning naming the component
+   and conflicting trait.
+7. Malformed JSON, missing referenced files, broken inheritance and invalid
+   rule syntax are errors, not compatibility warnings. Missing character
+   traits needed for selection are unresolved and reported, never treated
+   as a wildcard. An explicitly non-applicable trait is different from an
+   unknown one; production validation must distinguish these.
+
+Illustrative syntax (not an implemented schema):
+
+```json
+{
+  "when": {
+    "bodyType": ["humanoid"],
+    "class": ["Necromancer"]
+  },
+  "edit_name": "Necromancer ritual",
+  "components": {
+    "wearing": "data/art/wardrobe/armor/bone/bone-plate-cuirass.json"
+  }
+}
+```
+
+The cuirass can issue an advisory warning but cannot overrule this
+workflow's character selection. Keep the existing `sex` spelling used by
+cards; do not introduce a parallel `gender` field.
+
+### Broad by default, specific only when intentional
+
+- Halloween, Christmas, cultural/adventure themes, generic studios,
+  wardrobe catalogs and ordinary scenes do not imply a class, race or
+  element restriction. An Alchemist's Guild costume scene need not require
+  the Alchemist class; an ice-palace location need not require Ice.
+- Anatomy and explicit presentation restrictions remain meaningful:
+  a humanoid outfit frame is not automatically suitable for a dragon.
+  "All races/classes" does not erase the workflow's supported anatomy.
+- A deliberately class-specific Necromancer workflow can name that class.
+  Logical class/element assignments made during this analysis are scratch
+  proposals with provenance, not canonical character or gameplay changes.
+- Keep art type catalogs and equipment slots out of the initial selection
+  engine. Existing pieces already have `kind` and `tags`; their optional
+  compatibility can be audited without building an equipment system.
+
+### Expansion without accidental combinations
+
+The workflow recipe declares expansion: item catalogs and pose lists.
+Adding a matching item reaches every workflow family that discovers that
+item; it does not multiply every unrelated scene by every garment, weapon
+and background. Item metadata supplies advisory diagnostics, not a second
+hidden selection engine. An author wanting a restricted generated catalog
+declares that restriction on the workflow/folder.
+
+Use the same selection mechanism from 0_Edit through 7_Video. Video still
+lives in `data/animation`; a character match does not prove its source scene
+exists. Report a missing source as a dependency error. Do not silently drop
+the video or invent an input image. Source availability and compatibility
+are separate checks.
+
+### Acceptance and migration boundary
+
+The scratch trial must show:
+
+- adding one shared recipe reaches every matching character;
+- adding a catalog item reaches its declared families without hero edits;
+- adding one character automatically picks up existing matching recipes;
+- a character-local recipe appears only for its owner;
+- a conflicting sub-item warns while the eligible workflow remains;
+- broad themes are not accidentally class/race/element restricted;
+- rules with missing traits and broken dependencies are reported;
+- added/removed selections and prompt differences are visible.
+
+No exact count or timing for production workflows follows from a source
+selection count: poses, engines and dependency availability still matter.
+The older parity prototypes preserve today's intent for comparison.
+Replacing their historical catalog rotations with trait selection
+intentionally changes coverage; preview and approval still precede any
+real migration. Independent BS1e review and schema approval remain gates.
+
+### Scratch trial and findings (December 11)
+
+**Review entry:** `tmp\base_model\out_compatibility\README.md`.
+`tmp\base_model\traits_model.py` builds the new source tree and selection
+manifests. The old `out`, `out_items` and `out_later` trees are unchanged;
+intermediate `out_traits*` experiments are superseded, not review targets.
+The new output has no `_hero.json` or recipe subscription lists. Set files
+retain only identity membership and base composition.
+
+The trial combines the phase 0 to 3 item/pose prototype with later-phase
+base/set recipes and owner-local adaptations. Dragon Prime/head sources,
+absent from the human prototype, are included locally. Metadata is read
+from cards (including dragon unit cards by identity `cardId`), then identity
+profiles/physique. Proposed anatomy/race interpretations and classes for
+the 15 lesser heroes have explicit provenance in
+`_analysis\characters.json`; no canonical identity/card was edited.
+The 15 still lack identities and other traits, and are not ready to render.
+Angels are not assigned invented combat classes from their names.
+
+**Keep it small:** only three existing named wardrobe workflows received
+provisional class rules: Necromancer Vestments, Paladin Holy Plate and
+Tempest Summoner Vestments. These are review assumptions, not equipment
+restrictions or proof that a costume cannot be shared. Existing single-sex
+coverage supplied provisional audience conditions, recorded for review;
+absence from the old male catalog is not proof of female-only intent.
+No class/race/element gate was inferred merely from historical membership.
+
+**Signature boundary:** signature-directory recipes stay local. For other
+shared families, use an existing generic library component rather than
+broadcasting an owner's signature armor. Where every current variant uses
+an owner-specific accent (effects, jewelry, weapon, companion), the generic
+candidate omits that accent and local adaptations retain it. These are
+explicit composition proposals, not automatic production normalization;
+310 field-level proposals are listed in
+`_analysis\generic-composition-proposals.json`. A required component with
+no generic value keeps the recipe local. This lets a generic Halloween
+scene reach everyone without lending Drakness's scythe to every character.
+
+**Measured results:**
+
+| Check | Result |
+| --- | --- |
+| Add-source/add-character/add-item, local-only placement, advisory conflict, inheritance and video dependency scenarios | 12 acceptance scenarios passed during construction |
+| Early resolved fields and component order versus `out_items` | 1,019 female and 163 male, none missing or different (source metadata excluded) |
+| Generic Halloween scene | Selected for all 44 current humanoids, regardless of class/race/element; local adaptations still win |
+| Source JSON in the new art/animation tree | 3,598, including set files and one synthetic local acceptance source |
+| Current characters | 55; 42,272 selected art/animation candidates across phases 0 to 7 |
+| Proposed lesser heroes | 15; 4,081 provisional candidates, with missing identity/trait diagnostics |
+| Later phases versus 4,460 existing cards | 13,080 candidates: 8,628 additions, 8 removals |
+| Advisory component conflicts, current characters | 4,618 selected candidates warn; they are not vetoed |
+| Missing upstream scene, current characters | 197 selected video candidates have dependency errors |
+
+These are **selection candidates, not generated ComfyUI workflows**.
+Engine multiplication, source-image availability and actual prompt
+generation were not run. The eight removals are existing Angel wardrobe
+roles affected by the provisional class rules and missing Angel classes;
+they are reported, not approved deletions. The existing per-character
+signature content stays local. Of the old library-pick-only adaptations,
+445 are proposed for rotation convergence in this disposable tree.
+
+The trial reduces definition duplication but expands workflow coverage.
+Broad compatibility cannot also preserve today's arbitrary sparse rotation
+without another selection policy. Do not hide a whitelist inside a trait
+or invent class restrictions just to hit a smaller count. Output summaries
+belong in previews; an intentional new restrictive trait remains a user
+decision.
+
+The earlier "Bound stays light" profile decision is consequently an open
+coverage conflict, not a feature this trial secretly preserves. The trial
+lets Bound receive matching humanoid recipes, with the increase visible.
+If limited depth is still required, decide that explicitly before migration;
+do not manufacture per-character traits merely to encode old include lists.
+
+**Two implementation gates exposed by the analysis:**
+
+1. **Video follows its source scene's scope.** Some broadly shared videos
+   currently point at character-local scenes. The trial reports missing
+   source dependencies rather than silently dropping the video. Recommended
+   next refinement: scene-linked video expansion follows eligible source
+   scenes and can further restrict them, without new character lists.
+   Dangling or misspelled references must still error. This rule needs its
+   own scratch proof before implementation.
+2. **Later prompt order is not proven.** Comparing full resolved fields
+   and component order, 1,023 of 4,452 retained later cards are unchanged;
+   2,989 differ only in order and 440 have field differences (many also
+   differ in order). The earlier later-phase prototype compared dictionary
+   equality, which does not establish component-order parity. Its "exact"
+   result above must not be read as prompt-byte parity. Restore intentional
+   ordering or review each intended change before any migration.
+
+`--check` reproduced all 46,353 selection manifests and their warnings and
+errors read-only. Source/old-prototype JSON fingerprints stayed unchanged.
+The scripts and generated tree are local ignored scratch and are **not
+transferred by Git**; the independent reviewer uses this documented
+evidence or requests the payload separately. No production generator,
+schema, workspace, source card or hand-curated identity changed.
+
 ## Open design questions
 
 - **Retiring per-hero copies.** Selected December 10: per-hero copies that
@@ -893,17 +1121,19 @@ independent reviewer to check.
   (above), so set-specific recipes sit beside the set's definition.
 - **Expansion identity.** Prototype answer: above; it agrees with
   `source_naming` and nested outfit folders.
-- **Exclusion.** Selected (round 9): `when` trait filters plus per-hero
-  `exclude` and `include` lists (later phases, above).
+- **Selection.** Superseded December 11: workflow/folder `when` conditions
+  plus character-local sources, without recipe subscription lists; see
+  [trait-driven selection](#trait-driven-selection-december-11).
 - **Per-hero values.** Selected (round 8): signature content stays with the
   hero, and rotation picks converge per family with approval.
 - **Sex-specific templates.** `template` differs in 1,051 files. Decide
   whether female and male bases select different templates or templates
   branch on tokens. Proposed for closure: a sex section overrides
   `template` (self-review S7).
-- **Catalog recipes.** Selected: full catalogs by sex (direction 7) for
-  phases 0 to 3. Phases 4 to 7 use curated bases with trait filters (later
-  phases, above).
+- **Catalog recipes.** Current selection uses workflow/folder traits for
+  every phase, with explicit item and pose expansion. Historical full
+  catalogs and later-phase rotations remain comparison evidence, not
+  per-character subscription rules.
 - **Scale.** Full catalogs take sources from about 10,655 to about 41,668,
   roughly 3.9 times (the analysis table above), with workflows growing
   similarly. A full refresh already takes 8.6 minutes for 16,538
