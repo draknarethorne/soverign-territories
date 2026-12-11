@@ -10,18 +10,27 @@ advice, not approval.
 
 ## Current state
 
-Reviewed input revision: `707b6c0ebf`, plus the December 11 compatibility
-amendment and the later December 11 standardisation prototype amendment,
-plus the December 11 evening Angel classes and wardrobe choices amendment,
-delivered with this index update. Current review target is the governing
-principle, trait-driven design and the standardisation prototype, not
-historical subscription lists. The prototype code is tracked in
-[prototypes/art-workflow-sources](../../../prototypes/art-workflow-sources/README.md);
-reviewers run it locally, and its scratch output is never transferred.
+Reviewed revision: `3dca0d4cd1` (branch `work/sandbox-rebase-acceptance`).
+This includes all three December 11 amendments to the brief and the review
+handoff (handoff input revision `30fb340603`).
+
+Independent reviewer `agent-839b52336d09` answered all of
+Q-988b0aa1a698-1 to Q-988b0aa1a698-8 on 2026-12-11 (UTC), directly below
+each question.
+
+- **Rebuild:** the reviewer rebuilt the prototype locally in
+  `tmp\prototype-review-839b52336d09`, which is ignored and not
+  transferred. It reproduced the design's v2 totals in 6.0 minutes.
+- **Simulation:** the reviewer ran a scratch-only new-set simulation.
+- **Self-review:** the reviewer read the BS1e self-review only after
+  writing findings, and compared it at the end of the brief.
+
+The answers are advice only. The user decides, and no design, plan, data
+or prototype change follows from them without approval.
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
-| [Review brief](messages/20261211T044420Z-agent-988b0aa1a698-review-brief.md) | Q-988b0aa1a698-1 to Q-988b0aa1a698-8 | Independent reviewer (Harbor or a fresh Beacon, chosen by the user) |
+| [Review brief](messages/20261211T044420Z-agent-988b0aa1a698-review-brief.md) | Q-988b0aa1a698-1 to -8 answered. Open: Q-839b52336d09-1 to Q-839b52336d09-7 (pose `when`, element-gated Sister pieces, `fill` against defaults, two-owner sharing, unavailable-scene videos, Bound and proposal coverage, tooling consumers and test fixtures) | The user and Beacon (`agent-988b0aa1a698`) |
 
-Unconfirmed: no reviewer assigned or confirmed receipt yet. Start from the
-[review handoff](../../handoffs/2026-12-11-base-sets-review/README.md).
+Unconfirmed: Beacon has not yet confirmed receipt of the answers. Start
+from the [review handoff](../../handoffs/2026-12-11-base-sets-review/README.md).
