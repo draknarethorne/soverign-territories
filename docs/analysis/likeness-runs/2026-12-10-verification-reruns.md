@@ -109,10 +109,76 @@ then stopped safely in 27 s, before any processing:
 | Maisie Savannah and Sofia Varela | 7 |
 | Anya Sloane and Lara Aria | 4 |
 
-This is the intended cross-identity duplicate guard. The input needs
-curation, which is the user's choice: move one copy of each pair to
-`_duplicates`, as for the earlier intakes. The log is in
+This is the intended cross-identity duplicate guard. The log is in
 `tmp\sovereign-females-20261210-01\preview.log`.
+
+The user then fixed the superset input only. These pairs were fragments of
+one person from past runs, so each was merged into one folder: Isabel
+Garcia into Adrianna Cruz, Sofia Varela into Maisie Savannah, and Lara
+Aria into Anya Sloane. The subset inputs were left unchanged on purpose,
+so their scores stay comparable.
+
+## Sovereign Females superset: completed
+
+`sovereign-females-20261210-02` used the curated input (3,733 files, 83
+folders, down from 86). Same flags and steps as above, code `2faa6b7d81`
+(no engine change since `78c7d8cab7`). Every step exited 0, and
+publication was not blocked. The Universe is about 45.5 GB.
+
+| Step | Wall seconds |
+| --- | ---: |
+| Universe | 15 |
+| Preview | 5,914 |
+| Apply | 6,170 |
+| Receipt check | 158 |
+| Gallery check | 521 |
+
+ComfyUI (about 11.6 GB) was running from about 22:27, during the apply.
+The apply time is therefore not a clean measurement.
+
+| Measure | Value |
+| --- | ---: |
+| Identities (cores) | 81 |
+| Catalogued photos | 3,686 |
+| Supported / provisional | 3,571 / 115 |
+| Unassigned | 114 |
+| Protected, core and voting | 3,434 each |
+| Assessment: supported / hold / moved | 3,462 / 205 / 14 |
+| Hold reasons: face quality / red / B2 | 114 / 44 / 47 |
+| Assessment warnings | 219 |
+| Preview: blocking collisions / held rows | 0 / 1 |
+
+| Entry origin | Photos |
+| --- | ---: |
+| `trustedFolder` | 3,667 |
+| `trustedRival` (A15) | 14 |
+| `nonTrusted` | 5 |
+
+**A15 moves (14), all green:**
+
+| From | To | Photos | Rival score | Own score |
+| --- | --- | ---: | --- | --- |
+| Paola Salozar | Daniela Miranda | 4 | 0.81-0.86 | 0.42-0.55 |
+| Nova Lane | Coralie Quinn | 4 | 0.55-0.65 | 0.02-0.21 |
+| Anya Sloane | Natalie Mira | 3 | 0.56-0.67 | 0.23-0.44 |
+| Gylain Welmont | Nova Lane | 2 | 0.58-0.79 | 0.41-0.58 |
+| Angelica Vale | Fia Hadley | 1 | 0.64 | 0.04 |
+
+These match the Female run, except that the Lara Aria moves now come from
+Anya Sloane (Lara Aria was merged into her) and Angelica Vale to Fia Hadley
+is new to this input.
+
+**Within-identity duplicates are expected nonvoters.** The merges left
+both byte copies of a pair inside the same folder: 45 pairs (Adrianna Cruz
+33, Maisie Savannah 7, Anya Sloane 4, Brielle Carter 1). In each pair
+exactly one copy votes, or neither when the photo is held (3 pairs). That
+accounts for the 42 supported photos that do not vote. This is the
+duplicate safeguard working. Moving the extra copies to `_duplicates` in
+the intake would tidy the Gallery. That is optional curation by the user.
+
+**Unformed folders, same finding as above:** Alex Mira's photos went to
+Daniela Miranda and Valentina Rivers. Katia Duvanti's went to Ela Model,
+Natalie Mira (Review) and Lora Cross.
 
 ## Not measured
 

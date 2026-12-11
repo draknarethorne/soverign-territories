@@ -248,13 +248,14 @@ step-back and then assigned, dropped or kept here.
   This is unchanged from earlier runs, but it is a path outside the band
   rule. Decide whether such photos stay in `Various` (or a holding area)
   or follow the band rule as non-trusted arrivals (L4).
-- **Blocked: the `Sovereign Females 2026-12-09` superset run.** On Dec 10
-  the preview stopped at preflight: 44 photos are byte-identical across
-  two identity folders. 33 are shared by Adrianna Cruz and Isabel Garcia,
-  7 by Maisie Savannah and Sofia Varela, and 4 by Anya Sloane and Lara
-  Aria. The user curates the intake (move one copy of each to
-  `_duplicates`), then reruns as `sovereign-females-20261210-01` or a new
-  run ID.
+- **Done: the `Sovereign Females 2026-12-09` superset run.** The first
+  attempt stopped at preflight on 44 cross-identity duplicates. The user
+  merged the fragmented identities in the superset input. Then
+  `sovereign-females-20261210-02` completed with every step at exit 0:
+  81 identities, 3,686 photos, 14 green A15 moves, and 5 `nonTrusted`
+  photos from unformed folders (the open decision above). Results are in
+  the [verification reruns](../analysis/likeness-runs/2026-12-10-verification-reruns.md).
+  Browser acceptance is the user's step.
 
 ## Step-back log
 
