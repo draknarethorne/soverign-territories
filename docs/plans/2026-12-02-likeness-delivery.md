@@ -20,6 +20,10 @@ and cast characters, and runs in a practical time. Daily intake of a trusted
 folder into a finished library gives the same result as a single rebase of
 the combined sources. Then the user decides how to rebuild the library at
 its new root; see [cast markers and rebuild](../design/likeness-cast-and-rebuild.md).
+The final acceptance step is to rationalize the
+[likeness open topics](2026-12-11-likeness-open-topics.md) and the older
+likeness plans: close each one, update it with its remaining work, or
+archive it as no longer needed.
 
 ## How we work
 
@@ -30,7 +34,9 @@ its new root; see [cast markers and rebuild](../design/likeness-cast-and-rebuild
   milestone starts.
 - **No mid-milestone goal changes.** New ideas and findings go to the
   [parking list](#parking-list) with the user's words preserved in the spine.
-  The user and assistant review the parking list at each step-back.
+  The user and assistant review the parking list at each step-back. Items
+  no L1-L5 exit depends on move to the
+  [likeness open topics](2026-12-11-likeness-open-topics.md).
 - **Small slices.** Every code change is a bounded slice with focused
   tests and `bin\check.cmd`; nothing big-bang. Retire excess loops and
   features rather than adding exceptions around them.
@@ -96,9 +102,10 @@ These likeness milestones L1-L5 make up spine milestone M1.
 
 After L5, or when the user chooses: the untrusted-photo flow
 (`Various/gallery` arrivals and unprotected photos, settlement, nonmoving
-audit, grouping thresholds C9) becomes its own plan and handoff. Selecting
+audit, grouping thresholds C9) becomes its own plan and handoff
+([open topics](2026-12-11-likeness-open-topics.md) LT1). Selecting
 workflow photos by image id (cast slice 4, IU15) waits for coordination with
-Beacon.
+Beacon (LT3).
 
 ## Concern and task map
 
@@ -110,7 +117,7 @@ Beacon.
 | C14 | L3 |
 | C13 | L4 |
 | C10 | L5 |
-| C9 | Untrusted-photo plan, with IU10 |
+| C9 | Untrusted-photo plan, with IU10 ([open topics](2026-12-11-likeness-open-topics.md) LT1) |
 | C11 | Ongoing: add timers when a slice touches a phase |
 | C12 | Split into C16-C20 |
 | C15 | Ongoing: extract when a slice touches `_plan_once` or `normal_rebase.py` |
@@ -120,8 +127,8 @@ Beacon.
 | IU22 (new) | L3 cast markers |
 | IU23 (new) | L5 rebuild root |
 | T29, T30 | L5, only if the full-size timing needs them |
-| RA2d, IU10 | Untrusted-photo plan |
-| IU15 | After cast, coordinated with Beacon |
+| RA2d, IU10 | Untrusted-photo plan (open topics LT1) |
+| IU15 | After cast, coordinated with Beacon (open topics LT3) |
 | IU3, IU4, IU5, IU11, IU18, IU20, IU21 | Holding in the [Universe plan](2026-11-22-identity-universe-sandbox.md); reconsider at a step-back, not activated |
 | RA2b, RA2c, RA2l, RA2m | Holding; earlier-path evidence and human gates. Reconsider after L3 |
 | Spine task C7 (user acceptance of Sister/Angel Gallery and Review; not concern C7) | Spine milestone M2, after L3 |
@@ -138,11 +145,8 @@ step-back and then assigned, dropped or kept here.
 | Dec 8 | Trusted reference build and assessment grows faster than the photo count: 3.3 s (134 photos), 77.5 s (742), 259 s (1058) | From the four Dec 8 L1 runs. Measure before the L3 combined Universe; candidate C11/C15 timing work |
 | Dec 8 | Publication staging is 70-74% of apply publication (Sisters 1278 of 1719 s) | From the four Dec 8 L1 runs; relates to the head/chest-versions row above and to C10 |
 | Dec 8 | The machine default of 4 preparation workers needs 11 GiB; every Dec 8 L1 run used 2 because less memory was free | Per-run exception; the machine configuration was not changed. Decide before L3 full-size timing |
-| Dec 8 | More Prospects and Potentials sources | After L3 |
-| Dec 8 | Auto-protect a photo that lands in a Gallery, or moves to a rival, with a green score | Second rule on the single photo `protected` flag with its own provenance; amends the Dec 2 "a loose arrival does not gain protection by joining" sentence when adopted. Parked during L1 C6 |
 | Dec 8 | Move C16 (remove the old whole-library engine) from L5 into L2 | Adopted Dec 8 by user direction: L2 now owns C16 |
 | Dec 8 | When a milestone touches a field or viewer shared with the old engine, switch it to the current meaning then, rather than leaving it for C16 | Process lesson from C6: the old engine's protection meaning lingered in shared readers |
-| Dec 8 | User source curation: Duvals, Angels and Sisters may have cross-identity mix-ups like Most Wanted | User-owned; after Most Wanted is clean. Corrections are made in the source and checked by a fresh Universe run, not by GUI moves or automated settlement. The Most Wanted intake folder changed after `mw-20261208-01`, so that baseline does not describe the current source |
 | Dec 8 | Two tests also failed at clean `17102a608`: `NormalRebaseTests.test_selected_recovery_preview_reads_library_without_publishing` and `FreshRebaseIntegrationTests.test_scored_protected_conflict_is_published_as_bound_gallery_evidence` | Resolved Dec 8 in L1 (C6 fallout). Trusted auto-protection no longer protects a same-content non-voting copy. The second test's repeated move no longer carries first-run protection provenance |
 | Dec 8 | Selected named import (`normal_named_import`) still blocks publication on trusted holds/rivals and staged unformed photos | L1 warning gates changed only the fresh rebase path the acceptance run uses. Decide at the L2 step-back whether selected import is part of C16 retirement or adopts the same warnings. Dec 11: staged unformed photos now warn on selected import too (`unformedNamedSourceWarnings`) |
 | Dec 8 | L1 single-pass admission applies only to trusted fresh rebase; selected import and daily intake still run two rounds, so an unformed pair can reach an identity in selected import while only its individually qualifying photo does in rebase (`test_new_named_pair_routes_individually_to_clear_existing_identity`) | Parity owned by C13/L4; decide with the selected-import question above. Unformed-pair part superseded Dec 11: neither path matches unformed photos any more (`test_unformed_named_pair_stays_in_place_without_the_photo_matcher_in_both_paths`) |

@@ -31,6 +31,8 @@ description: "Use when preparing or resuming an agent, session, machine or miles
 - Close a task only when its exact output/threshold/shape is verified.
   Distinguish implemented, fixture-tested, installed-verified and human-accepted.
   Put residuals under explicit owners; holding is not completion.
+  Non-essential residuals go to the stream's open-topics plan; list it in
+  the handoff.
 
 ## Package an agent handoff
 

@@ -15,6 +15,8 @@ Unity, PvP, alliances, territory maps, AFK systems and Nakama are future scope.
 - Keep each fact in its canonical home. Plans select work; they do not replace
   design/data contracts. Follow [guidelines](../docs/guidelines/README.md)
   for cross-cutting policy and quality gates.
+- Items no exit criterion depends on go to the stream's holding open-topics
+  plan, not the delivery plan (see the planning agreement).
 
 ## Working boundaries
 

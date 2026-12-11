@@ -16,6 +16,7 @@ description: "Incorporate chat or raw feedback into Sovereign Territories plans 
 3. Split requests into decisions, implementation, acceptance and deferred work.
    Reuse existing task IDs/contracts where equivalent. Do not mark code done
    because the note has been captured. Identify uncovered requests explicitly.
+   Route items no exit criterion needs to the stream's open-topics plan.
 4. If a necessary major/behavioral decision exceeds delegated authority, stop
    that slice and use the question tool, one decision at a time. While the
    user is away, proceed with reversible authorized choices; record assumptions

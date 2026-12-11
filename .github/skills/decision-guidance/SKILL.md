@@ -41,4 +41,6 @@ human acceptance or permission to modify Production.
 
 When blocked, preserve state, explain the evidence and stop only the affected
 action. Continue independent authorized work without widening scope. Do not
-duplicate a fact already owned by a canonical domain document.
+duplicate a fact already owned by a canonical domain document. Record a
+mid-task discovery no exit criterion needs in the stream's open-topics plan
+rather than fixing it now.
