@@ -161,6 +161,10 @@ step-back and then assigned, dropped or kept here.
 | Dec 10 | Optimize performance before or after the L3 Sisters/Angels rules | User direction: finish L2, rerun several intakes, then debate the order at the L2 step-back. Question: can performance be optimized well before the Sisters/Angels logic is done, or does the remaining cast code make optimizing now wasteful? If treating them as Models proves low risk, L3 may go first. Inputs: the Dec 8 timing rows above and the [Dec 10 reruns](../analysis/likeness-runs/2026-12-10-l2-reruns.md) |
 | Dec 10 | C4 category re-plan: one relabel, then warn | Decided Dec 10 by the user: plan at most once more with the category the final count requires; if it still differs, flag it with feedback and publish rather than block, since a later run corrects drift like a defragmentation. Warnings over blocks unless an issue is critical. Done Dec 10 on both trusted paths, fixture-tested ([C4](../design/likeness-processing.md)) |
 | Dec 10 | Rename steps, keys and GUI wording tied to the old engine | User direction: names chosen now in code, steps, processes and especially the GUI should fit the current rules; rename terms inherited from the old engine. C4 renamed its keys (`categoryRelabel`, `finalNamedFormationMismatches`, `categoryMismatchWarnings`). The rest belongs with the contract reconciliation and the after-L2 "sandbox" wording retirement: inventory GUI labels, phase names and receipt keys, then rename in one pass with old-receipt reading kept |
+| Dec 11 | Unformed named folders: no old matcher | Decided Dec 11 by the user after the superset run: a folder too small to use the bands never goes through the old "qualified photo match" or "close identity rivals" paths; that flow is being removed. Destination still open: hold back to `Various`, or (named folder) carry forward as a Potential or lower category so the 944x1104 versions exist and stay usable, nonvoting with purple-only scores, the main image outlined in a thick red Gallery border. Long-term handling is re-thought with the untrusted-photo plan |
+| Dec 11 | A15 move when the photo's own score is also green | Superset: Gylain Welmont to Nova Lane moved 2 photos scoring 0.41-0.58 own and 0.58-0.79 rival. Image inspection Dec 11: both are from the same shoots as Gylain's own core (wrong moves); Paola Salozar to Daniela Miranda (own 0.42-0.55) also doubtful; every good move had an own score under 0.30. Decided Dec 11 by the user: A15 also needs the own band two or more below green (orange or lower), mirroring B2; otherwise the photo stays home. Done Dec 11 in `named_intake._trusted_rival_move` and the apply check, fixture-tested; on the superset it would keep 8 of 14 home. Angelica Vale to Fia Hadley (1, own 0.04) is a sister look-alike, like the Duvals, and still moves |
+| Dec 11 | Performance before L3 Sisters/Angels | Decided Dec 11 by the user: speed work comes before L3, so large Universe tests are optimized before more complexity is added. Answers the Dec 10 ordering row above |
+| Dec 11 | How Sisters/Angels come into being | User direction: they stay Models until the Model rules are accepted. A character is then made either by `x_` markers during a rebase or by the promote, demote and swap-to-character features. Those features must be re-checked and rebuilt wherever old engine or rules remain (L3 scope) |
 | Dec 10 | Processing scenario boundary before C19-C20 | Reconcile fresh build, cloned-library rebase and daily intake; C19/C20 remain paused. The new-process first official library is a fresh trusted-named Universe; clone-rebase and fresh-build marker handling differ. See the scenario review below. |
 ### Dec 10 processing scenario review
 
@@ -246,8 +250,8 @@ step-back and then assigned, dropped or kept here.
   still spread into other identities through "qualified photo match
   against frozen identity core" or "close identity rivals need review".
   This is unchanged from earlier runs, but it is a path outside the band
-  rule. Decide whether such photos stay in `Various` (or a holding area)
-  or follow the band rule as non-trusted arrivals (L4).
+  rule. Decided Dec 11: no old matcher; the destination (hold to
+  `Various` or a low marked category) is in the parking list.
 - **Done: the `Sovereign Females 2026-12-09` superset run.** The first
   attempt stopped at preflight on 44 cross-identity duplicates. The user
   merged the fragmented identities in the superset input. Then
@@ -809,5 +813,26 @@ Source: Harbor conversation, answers to the six unsettled points after commit `7
 <!-- markdownlint-disable MD013 -->
 ``````text
 I'll respond to your points - just so we can capture my responses.  If any change your immediate next step, that's fine - but I agree that we need to continue to make sure the fresh universe still works the same way it was prior to last round of updates.  If we find issues, we need to stop and re-asses what we broke.  Otherwise, keep moving forward and as we uncover things - the discussion helps make sure we make right decisions as we rebuild this system entirely.  So here's my repsonses to your "not yet settled" 1.  This was supposed to be fleshed out in detail at a later phase, but if we need to discuss and design that more we can do that - but just like how we build the trusted folders, it's likely to change as we work on it incrementally.  I just want you to make sure we understand some of what exists is not the way it should be in the future.  2.  That's something that will happen when we get to running non-trusted images, but that is something I do want to discuss how it should work - althought that clustering and the poor rules in the past without auto-protection is what caused the previous corruption and fragmentation of the production system.  3.  We should remove this and retire the old releasing.  4.  Probably legacy thing to fix as well with new rules.  5.  Those old paths and merging, reviews, etc... those are likely things that we also need to retire or put onto the new banded rules as it was all patch-work to try to fix issues that we're now solving with the banded rules.  6.  We need to fix things we see that make sense when we see them in testing but also need a later final pass on the GUI as there are all sorts of GUI changes likely to be made when we finalize things.
+``````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 11 superset follow-up: original user words
+
+Source: Harbor conversation, answers after the `sovereign-females-20261210-02` review.
+
+<!-- markdownlint-disable MD013 -->
+``````text
+1.  I agree on the tiny folders at this point that if we can't use the bands they hold back to various and do not use the old matcher - since we will be removing that flow and we'll be re-thinking about how that works long term - the other option is that if it's a named folder, we just move them forward as Potentials or an even lower category so that we do generate the 944x1104 versions of the full images and I can still use them - just having either all purple scores against each other and somehow outline that main image in the gallery in a thick red border.  2.  For Gylain - I can take a look and that's where maybe our rule is tightened up on that one.  Might be same for Angelica, but I am less concerned about her as Angelica and Fia are sisters - like the Duvals, so the are very much look alikes in certain poses.  3.  I will be looking things over and I think you can also do your own image inspection and come to a conclusion youself.  4.  We need to address the speed and we do have some of that and maybe it's important to do that ahead of Sisters/Angels so when we're testing a large universe we get it optimize before adding more complexity.  5. That's fine - we will get to that once we're happy with how things work as Models - because the typical approach would be that I "promoted" a Model to a character using the promotion process (once we ensure it's rebuilt as well) ... so for sisters and angels it can be either during a rebase with the x_ files to automatically do it -- or I could use the features for promoting, demoting, swapping identities to characters (but all that has to be re-looked at and rebuilt if old engine or rules are in place).
+``````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 11 A15 two-band tightening: original user selection
+
+Source: Harbor conversation, choice after the Dec 11 image inspection of the superset A15 moves.
+
+<!-- markdownlint-disable MD013 -->
+``````text
+a15=two-band (Move only when the rival is green AND own score is orange or lower (<0.30), mirroring B2; otherwise stay home)
+notes=I like that tightening of the rule as it's what I expected we'd do when we found true use cases that would warrant that type of change and addition.  It's well scoped change and should only impact the ones that are questionable.
 ``````
 <!-- markdownlint-enable MD013 -->

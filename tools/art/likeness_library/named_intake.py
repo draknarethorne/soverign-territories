@@ -1388,14 +1388,26 @@ def _trusted_rival_move(candidate, scores, cores, frozen, bounds, lost, policy, 
                 and not slot_protected_by_default(destination, policy))
             or rival < policy["scoreBands"]["green"]["minimum"]
             or rival - own < TRUSTED_RIVAL_MOVE_LEAD
+            or not _own_band_two_below_green(own, policy)
             or any(rival < score + margin for folder, score in others.items() if folder != destination)
             or destination in rejections.excluded_folders([candidate], frozen)):
         return None
     return {
         "sourceFolder": source, "destination": destination, "ownScore": float(own),
         "rivalScore": float(rival), "lead": float(rival - own),
-        "minimumLead": TRUSTED_RIVAL_MOVE_LEAD, "rule": "green-rival-lead",
+        "minimumLead": TRUSTED_RIVAL_MOVE_LEAD, "minimumBands": TRUSTED_RIVAL_FLAG_BANDS,
+        "rule": "green-rival-lead",
     }
+
+
+def _own_band_two_below_green(own, policy):
+    """A15 moves only a photo whose own band is at least two bands below green (Dec 11).
+
+    A photo that still fits its own folder at yellow or better stays home, like the B2 band gap.
+    """
+    from .policy import display_band
+
+    return BAND_ORDER.index("green") - BAND_ORDER.index(display_band(own, policy)) >= TRUSTED_RIVAL_FLAG_BANDS
 
 
 def _trusted_rival_flag(source, scores, policy, *, roots=FORCEABLE):
@@ -1889,6 +1901,7 @@ def trusted_source_moves(
             or assessment.get("scores", {}).get(rival_move["destination"]) != rival_move.get("rivalScore")
             or not rival_move["rivalScore"] >= policy["scoreBands"]["green"]["minimum"]
             or not rival_move["rivalScore"] - rival_move["ownScore"] >= TRUSTED_RIVAL_MOVE_LEAD
+            or not _own_band_two_below_green(rival_move["ownScore"], policy)
         ):
             raise ValueError(f'{row["photoId"]}: trusted rival move lacks its decisive green evidence')
         home = rival_move["destination"] if rival_move else row["owner"]

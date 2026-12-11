@@ -1116,6 +1116,10 @@ class NormalAdmissionTests(unittest.TestCase):
         moved = assess(supplied(.20, .80, "photo:image_301"))
         self.assertEqual((moved["status"], moved["destination"]), ("moved", rival))
         self.assertGreaterEqual(moved["trustedRivalMove"]["lead"], named_intake.TRUSTED_RIVAL_MOVE_LEAD)
+        # Dec 11: a photo still yellow at home stays and votes there despite a decisive green rival.
+        fits_home = assess(supplied(.42, .82, "photo:image_305"))
+        self.assertEqual(fits_home["status"], "supported")
+        self.assertNotIn("trustedRivalMove", fits_home)
         flagged = assess(supplied(.02, .40, "photo:image_302"))
         self.assertEqual(flagged["status"], "hold")
         self.assertTrue(flagged["namedGalleryNonvotingEligible"])

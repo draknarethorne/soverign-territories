@@ -57,7 +57,8 @@ The goal is to replace the older gates and complex checks, not port them.
 - **Own trusted folder:** current trusted band assessment applies.
 - **From outside its own folder** (another trusted folder now; non-trusted
   intake later): only the A15 rival rule admits it today (green rival with
-  a lead of at least 0.15). B2 flags without moving.
+  a lead of at least 0.15, and since Dec 11 an own score at least two
+  bands below green). B2 flags without moving.
 - **Admitted by A15:** becomes a core voter and is photo-protected, the
   same as a photo from the identity's own trusted folder.
 - **Provenance:** every admitted photo durably records how it entered:

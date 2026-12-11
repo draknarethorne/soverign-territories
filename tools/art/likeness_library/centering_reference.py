@@ -288,7 +288,7 @@ def _scores(rows, mean):
             own = float(vector @ _normalized(sums[key] - vector))
             rival = max((float(vector @ _normalized(total)) for other, total in sums.items()
                          if other != key and len(grouped[other]) >= 3), default=-1.0)
-            result[sha] = (own, rival >= 0.55 and rival - own >= 0.15)
+            result[sha] = (own, rival >= 0.55 and rival - own >= 0.15 and own < 0.30)
     return result
 
 

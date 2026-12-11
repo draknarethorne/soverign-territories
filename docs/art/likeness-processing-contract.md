@@ -183,7 +183,12 @@ which list the retired concepts not to reintroduce.
   - **Move (A15):** the best rival is green (0.55 or more), leads the
     supplied identity by at least 0.15, beats every other identity by the
     routing margin, and is itself a trusted named folder with a trusted core
-    in the same run (not a protected or rejected identity). The photo moves
+    in the same run (not a protected or rejected identity). Since Dec 11 the
+    photo's own band must also be at least two bands below green (orange or
+    lower, under 0.30), mirroring the B2 gap; a photo still yellow or better
+    at home stays and votes there. The superset run showed yellow-at-home
+    moves taking same-shoot photos to look-alikes (Gylain Welmont to Nova
+    Lane). The photo moves
     to that identity's Gallery, votes there and is protected with
     `trustedNamedIntake` provenance naming the rival as home and recording
     `movedFromFolder`; this overrides initial home protection. A rival that
