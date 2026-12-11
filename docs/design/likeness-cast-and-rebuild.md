@@ -193,5 +193,8 @@ here.
   admitted to Lora Cross's **Gallery**, one went to Freya Hadley's Review
   and one to `Various\review`. Admitting a trusted-folder photo into another
   identity's Gallery needs a decision; the rival rule sends rivals of formed
-  identities to Review.
+  identities to Review. (Superseded Dec 11: unformed named folders no longer
+  go through any matcher; their photos stay in place until they are carried
+  forward as their own marked identity. See the
+  [delivery plan](../plans/2026-12-02-likeness-delivery.md#parking-list).)
 - The rebase left 11 empty `Various\<Name>` source folders behind.

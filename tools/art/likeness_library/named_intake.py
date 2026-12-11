@@ -263,6 +263,44 @@ def record_category_relabel(report, relabel):
     ]
 
 
+def unformed_named_holds(candidates, owners, unformed, policy):
+    """Leave every photo of an unformed named folder in place with one explicit reason (Dec 11).
+
+    A folder below the formation minimum cannot use the bands, so its photos never go through the
+    old photo matcher. The Dec 11 decision keeps them staged until the L5 bottom category exists.
+    """
+    if not candidates:
+        return []
+    minimum = min(rule["minimumUsablePhotos"] for rule in policy["categoryAssignmentRules"])
+    names = {item["folder"]: (name, item["usablePhotos"]) for name, item in unformed.items()}
+    holds = []
+    for candidate in candidates:
+        folder = owners[candidate["photoId"]]
+        name, usable = names[folder]
+        holds.append({
+            "photoId": candidate["photoId"], "sourceFolder": candidate["sourceFolder"],
+            "sourceBucket": candidate["sourceBucket"], "preserveStaged": True,
+            "unformedNamedFolder": folder,
+            "reason": (f"unformed named folder {name}: {usable} usable photo(s), a named identity needs "
+                       f"{minimum}; left in place"),
+        })
+    return holds
+
+
+def require_no_unformed_duplicate_keepers(archives, unformed_sources):
+    """Fail closed when a held unformed photo is the keeper of a duplicate archive.
+
+    The keeper stays in place, so archiving its other copy would remove that copy from its
+    Gallery without the keeper taking its place.
+    """
+    kept = sorted(
+        f'{row["source"]} (kept by {row["selectedSource"]})' for row in archives.values()
+        if row["selectedSource"] in unformed_sources
+    )
+    if kept:
+        raise ValueError("unformed named folder keeps a duplicate that would be archived: " + ", ".join(kept))
+
+
 def unresolved_unformed_sources(candidates, decisions):
     """Keep protected or otherwise unresolved unformed sources publication-blocking."""
     blocked = []

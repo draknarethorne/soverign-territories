@@ -2970,7 +2970,7 @@ def _plan_once(
             raw_data[row["source"]] = (digest, data)
             if index % 100 == 0 or index == len(measured_rows):
                 print(f"Measured {index}/{len(measured_rows)} selected source(s).", flush=True)
-        unformed = {}
+        unformed, unformed_owners = {}, {}
         cast_conflict_rows = [dict(row) for row in rows] if trusted_named_intake else []
         cast_conflict_incoming = [dict(row) for row in incoming_rows] if trusted_named_intake else []
         if trusted_named_intake:
@@ -3023,6 +3023,7 @@ def _plan_once(
             for row in active:
                 if row.get("trustedSource") and row["owner"] in unformed_folders:
                     trusted_claims.pop(row["photoId"])
+                    unformed_owners[row["photoId"]] = row["owner"]
                     row.update({
                         "trustedSource": False, "unformedNamedSource": True,
                         "owner": "Various", "group": "Various", "folderName": "Various", "bucket": "gallery",
@@ -3031,6 +3032,9 @@ def _plan_once(
                     raw_photos[row["source"]] = _as_photo(
                         api, row, root / pathlib.PurePosixPath(row["source"]), data, digest,
                     )
+            named_intake.require_no_unformed_duplicate_keepers(
+                archives, {row["source"] for row in active if row.get("unformedNamedSource")},
+            )
         junk_prefix = cw.storage_root(cfg, "junk", root=root).relative_to(root).as_posix()
         junk = _no_face_dispositions(
             root, [row for row in active if row["photoId"] not in release_ids
@@ -3527,7 +3531,8 @@ def _plan_once(
                  **({"redRelease": True, "detachedOutlier": True}
                     if candidate["photoId"] in detached_cast_ids else {})}
                 if candidate["photoId"] in release_ids else candidate
-                for candidate in candidates if candidate["photoId"] not in recovery_ids
+                for candidate in candidates
+                if candidate["photoId"] not in recovery_ids and candidate["photoId"] not in unformed_owners
             ]
             admission_clock.start("two-round admission")
             report = normal_admission.two_round_plan(
@@ -3542,6 +3547,10 @@ def _plan_once(
                 ]} if released_bindings is not None else {}),
             )
             report["namedIntakeIdentities"] = sorted(named & set(cores))
+            report["held"].extend(named_intake.unformed_named_holds(
+                [candidate for candidate in candidates if candidate["photoId"] in unformed_owners],
+                unformed_owners, unformed, policy,
+            ))
             if trusted_assessment is not None:
                 report["trustedSourceAssessment"] = trusted_assessment
                 report["initialTrustedCoreContinuity"] = initial_continuity
@@ -3557,8 +3566,13 @@ def _plan_once(
                 report["trustedRecovery"] = trusted_recovery
         else:
             report = normal_import._route_plan(
-                api, candidates, cores, settings, policy, all_names,
+                api, [candidate for candidate in candidates if candidate["photoId"] not in unformed_owners],
+                cores, settings, policy, all_names,
             )
+            report["held"].extend(named_intake.unformed_named_holds(
+                [candidate for candidate in candidates if candidate["photoId"] in unformed_owners],
+                unformed_owners, unformed, policy,
+            ))
         admission_clock.start("non-voting duplicates and held reconsideration")
         if released_nonvoting:
             snapshot = normal_admission.final_reference_round(report)[0]

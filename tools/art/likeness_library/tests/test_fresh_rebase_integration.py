@@ -209,88 +209,49 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         self.paths.append(extra)
         return extra
 
-    def test_new_named_pair_routes_individually_to_clear_existing_identity(self):
-        from tools.art.likeness_library import (
-            maintenance, normal_finish, normal_named_import, normal_products, normal_transaction, sandbox,
-        )
+    def test_unformed_named_pair_stays_in_place_without_the_photo_matcher_in_both_paths(self):
+        # Dec 11: a folder below the formation minimum cannot use the bands, so its photos stay
+        # staged with one explicit reason instead of being spread into rival identities.
+        from tools.art.likeness_library import maintenance, normal_finish, normal_named_import, sandbox
 
         self._selected_disposable_fixture()
         direct = self.fixture.root / "Various" / "Trusted" / "facebook_1_301.jpg"
         (direct.parent / "gallery" / direct.name).rename(direct)
+        pair = {"photo:image_301", "photo:image_302"}
         with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True), \
                 mock.patch.object(maintenance, "require_authorization"), \
                 mock.patch.object(normal_finish, "viewers", return_value=[]):
             selected = normal_named_import.preview(self.fixture.root, ["Trusted"], api=self.api)
             normal_named_import.bind_preview(self.fixture.root, ["Trusted"], "unformed-pair", api=self.api)
             normal_named_import.apply(self.fixture.root, ["Trusted"], "unformed-pair", api=self.api)
+            normal_named_import.check_or_recover(self.fixture.root, "unformed-pair", api=self.api)
             catalog = metadata.load_catalog(self.fixture.root / ".likeness-library.json")
-            owner_id = next(pid for pid, person in catalog["people"].items()
-                            if person["folder"] == "Prospects/Owner")
-            selected_moves = {
-                move["photoId"]: move for move in selected["proposedMoves"]
-                if move["photoId"] in ("photo:image_301", "photo:image_302")
-            }
-            for photo_id in ("photo:image_301", "photo:image_302"):
-                membership = catalog["photos"][photo_id]["membership"]
-                self.assertEqual(membership["personId"], owner_id)
-                self.assertNotIn("manualIntakeOnly", membership)
-                self.assertEqual(membership["coreUse"], selected_moves[photo_id]["referenceEligible"])
-            normal_named_import.check_or_recover(
-                self.fixture.root, "unformed-pair", api=self.api, recover=True, recover_apply=True,
-            )
-        self.assertEqual(direct.read_bytes(), b"trusted one")
+            self.assertFalse(any(person["folder"].endswith("/Trusted") for person in catalog["people"].values()))
+            for photo_id in pair:
+                self.assertIsNone(catalog["photos"].get(photo_id, {}).get("membership", {}).get("personId"))
+            self.assertEqual(direct.read_bytes(), b"trusted one")
+            self.assertTrue((direct.parent / "gallery" / "facebook_1_302.jpg").is_file())
         rebase = self.plan(trusted_named_intake=True)
-        selected_pair = [move for move in selected["proposedMoves"] if move["photoId"] in {
-            "photo:image_301", "photo:image_302",
-        }]
-        self.assertEqual(len(selected_pair), 2)
-        self.assertTrue(all(move["destination"].startswith("Prospects/Owner/gallery/") for move in selected_pair))
-        self.assertTrue(all(move.get("normalAdmission") for move in selected_pair))
-        self.assertFalse(selected["trustedSourceAssessmentPublicationBlocked"])
-        # L1 single pass: only the photo that qualifies against the frozen core
-        # joins; the other no longer rides on its newly admitted sibling.
-        rebase_pair = {move["photoId"]: move for move in rebase["moves"] if move["photoId"] in {
-            "photo:image_301", "photo:image_302",
-        }}
-        self.assertTrue(rebase_pair["photo:image_302"]["destination"].startswith("Prospects/Owner/gallery/"))
-        self.assertTrue(rebase_pair["photo:image_302"].get("normalAdmission"))
-        self.assertTrue(rebase_pair["photo:image_301"]["destination"].startswith("Various/review/"))
-        self.assertTrue(rebase_pair["photo:image_301"].get("manualIntakeOnly"))
-        self.assertFalse(rebase["trustedSourceAssessmentPublicationBlocked"])
-        report, photos, _space, catalog, cfg, policy, _cache, prepared, run, _rows = normal_rebase._plan(
-            self.fixture.root, "fast", "fresh-fixture", api=self.api, fresh_source_release=True,
-            trusted_named_intake=True, for_apply=True, reuse_plan=rebase,
-        )
-        stage = run / "unformed-pair-publication"
-        published, updated, removed = normal_products.stage(
-            self.fixture.root, stage, report["moves"], prepared, profile="fast", photos=photos, cfg=cfg,
-            catalog=catalog, policy=policy, archives=report["duplicateArchives"],
-            trusted_named_bindings=report["trustedNamedBindings"],
-            trusted_complete_reclaims=report["trustedCompleteReclaims"]["complete"],
-        )
-        rebase_owner_id = next(pid for pid, person in updated["people"].items()
-                               if person["folder"] == "Prospects/Owner")
-        membership = updated["photos"]["photo:image_302"]["membership"]
-        self.assertEqual(membership["personId"], rebase_owner_id)
-        self.assertNotIn("manualIntakeOnly", membership)
-        self.assertNotEqual(updated["photos"]["photo:image_301"]["membership"].get("personId"), rebase_owner_id)
-        journal = run / "unformed-pair-journal.json"
-        sources = {move["source"] for move in report["moves"]} | set(removed) | set(report["duplicateArchives"])
-        from tools.art import library_backup
-
-        create_backup = library_backup.create_backup
-        with mock.patch.object(
-            library_backup, "create_backup",
-            side_effect=lambda *args, **kwargs: create_backup(*args, stamp="unformed-pair-rebase", **kwargs),
-        ):
-            normal_transaction.publish(
-                self.fixture.root, stage, sorted(sources), journal=journal,
-                bindings=report["bindings"], profile="fast", run_id="unformed-pair",
-                expected_sources={**report["sourceHashes"], **removed},
-                expected_staged={row["native"]: row["sha256"] for row in published},
-                retire_folders=report["emptiedIdentityRetirement"]["folders"],
-            )
-        normal_transaction.recover(self.fixture.root, journal, apply=True)
+        replay = self.plan(trusted_named_intake=True, for_apply=True, reuse_plan=rebase)
+        self.assertFalse({move["photoId"] for move in selected["proposedMoves"]} & pair)
+        for report in (rebase, replay):
+            # Only the in-place stable-ID filename normalization may touch a held photo.
+            for move in (row for row in report["moves"] if row["photoId"] in pair):
+                self.assertTrue(move.get("normalizationOnly"))
+                self.assertEqual(pathlib.PurePosixPath(move["destination"]).parent,
+                                 pathlib.PurePosixPath(move["source"]).parent)
+        for report, holds in ((selected, selected["unformedNamedHolds"]), (rebase, rebase["held"])):
+            held = {row["photoId"]: row for row in holds if row["photoId"] in pair}
+            self.assertEqual(set(held), pair)
+            for row in held.values():
+                self.assertTrue(row["preserveStaged"])
+                self.assertIsNone(row.get("destination"))
+                self.assertIsNone(row.get("reviewDestination"))
+                self.assertEqual(row["unformedNamedFolder"], report["unformedNamedSources"]["Trusted"]["folder"])
+                self.assertIn("unformed named folder Trusted: 2 usable photo(s)", row["reason"])
+            self.assertEqual(report["unformedNamedSourceBlockers"], [])
+            self.assertEqual(sorted(report["unformedNamedSourceWarnings"]), sorted(pair))
+            self.assertFalse(report["trustedSourceAssessmentPublicationBlocked"])
         self.assertEqual(direct.read_bytes(), b"trusted one")
 
     def test_new_named_ten_usable_photos_form_model_in_both_paths(self):
@@ -3005,6 +2966,16 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         link = retained_preparation.verify_link(self.fixture.root, self.paths[0], "photo:image_101")
         self.assertIsNotNone(link)
         self.assertEqual(link["sourceSha256"], metadata.content_sha256(first))
+        # With two photos Trusted is unformed and held in place, so it must not archive the owner copy.
+        with self.assertRaisesRegex(ValueError, "unformed named folder keeps a duplicate"):
+            normal_named_import.preview(self.fixture.root, ["Trusted"], api=self.api)
+        with self.assertRaisesRegex(ValueError, "unformed named folder keeps a duplicate"):
+            self.plan(trusted_named_intake=True)
+        self.assertEqual(self.paths[0].read_bytes(), b"owner one")
+        third = self.fixture.photo("Various/Trusted/gallery/facebook_1_113.jpg", b"trusted three")
+        self.vectors["trusted three"] = [0., .2, np.sqrt(.96)]
+        _digest, measurement = self.infer(None, None, None, third)
+        cache.emb[cache.sha(third)] = measurement
         selected = normal_named_import.preview(self.fixture.root, ["Trusted"], api=self.api)
         rebase = self.plan(trusted_named_intake=True)
         source = self.paths[0].relative_to(self.fixture.root).as_posix()
@@ -4192,8 +4163,10 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         remaining = self.fixture.photo("Prospects/Former/gallery/former_image_303.jpg", b"remaining")
         self.fixture.photo("Various/Trusted/gallery/facebook_1_301.jpg", b"trusted one")
         self.fixture.photo("Various/Trusted/gallery/facebook_1_302.jpg", b"trusted two")
+        self.fixture.photo("Various/Trusted/gallery/facebook_1_304.jpg", b"trusted three")
         self.vectors.update({
-            "trusted one": [1., 0., 0.], "trusted two": [.8, .6, 0.], "remaining": [0., 0., 1.],
+            "trusted one": [1., 0., 0.], "trusted two": [.8, .6, 0.], "trusted three": [.9, .3, np.sqrt(.1)],
+            "remaining": [0., 0., 1.],
         })
         catalog = self.fixture.empty_catalog()
         catalog["people"][old_id] = {

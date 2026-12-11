@@ -614,7 +614,7 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
         {"assignments": result["proposals"], "held": []},
         [raw[row["source"]] for row in active if not row.get("trustedSource")], root,
     )
-    unformed_candidates = []
+    unformed_candidates, unformed_owners = [], {}
     for row in active:
         if not row.get("trustedSource") or row["owner"] not in unformed_folders:
             continue
@@ -628,11 +628,15 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
             **face_quality.candidate_fields(candidate_quality(raw[row["source"]], row["source"])),
         })
         unformed_candidates.append(candidate)
-    unformed_plan = normal_admission.two_round_plan(
-        api, unformed_candidates, cores, reference_rows, settings, policy,
-        {name for _group, name, _folder in folders}, named_folders=named_intake.named_folders(catalog),
-    ) if unformed_candidates else {"assignments": [], "held": [], "clusters": []}
-    unformed_blockers = named_intake.unresolved_unformed_sources(
+        unformed_owners[candidate["photoId"]] = row["owner"]
+    named_intake.require_no_unformed_duplicate_keepers(
+        archives, {row["source"] for row in active if row.get("trustedSource") and row["owner"] in unformed_folders},
+    )
+    unformed_plan = {
+        "assignments": [], "clusters": [],
+        "held": named_intake.unformed_named_holds(unformed_candidates, unformed_owners, unformed, policy),
+    }
+    unformed_blockers, unformed_warnings = named_intake.classify_unformed_sources(
         unformed_candidates, unformed_plan["assignments"] + unformed_plan["held"],
     )
     assessment_blocked = assessment_blocked or bool(unformed_blockers)
@@ -722,6 +726,8 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
         "selectedNames": sorted(input_bindings), "bindings": bindings,
         "inputBindings": input_bindings, "unformedNamedSources": unformed,
         "unformedNamedSourceBlockers": unformed_blockers,
+        "unformedNamedSourceWarnings": unformed_warnings,
+        "unformedNamedHolds": unformed_plan["held"],
         "finalNamedFormation": final_formation, "finalNamedFormationMismatches": formation_mismatches,
         "finalNamedFormationReviewNames": sorted(
             name for name, evidence in final_formation.items()

@@ -215,6 +215,21 @@ which list the retired concepts not to reintroduce.
   selected intake and rebase), the rebase core build, recovery, staging,
   catalogue validation, schema and both viewers. Universe verification
   remains open.
+- Dec 11 selects **unformed named folders stay in place**: a trusted named
+  folder with fewer usable photos than the smallest category rule (3) cannot
+  use the bands, so its photos no longer go through the old photo matcher
+  ("qualified photo match against frozen identity core"), which spread them
+  into other identities. Each photo stays staged in `Various/<Name>` with
+  `unformedNamedFolder` and a reason naming the usable count, and is listed
+  in `unformedNamedSourceWarnings`; this does not block publication. Only
+  the in-place stable-ID filename normalization may touch it. The user's
+  direction is to carry such folders forward as their own lowest-category
+  identity (Potentials now, the L5 bottom category later) with a visible
+  border; until that lands they wait in place. If a held photo would be the
+  keeper of a duplicate archive, the run stops ("unformed named folder keeps
+  a duplicate that would be archived"), because archiving the other copy
+  would remove it from its Gallery while the keeper stays staged. Implemented and
+  fixture-tested Dec 11 in both rebase and selected named import.
 - Dec 7 selects **trusted rival matches wait in Review** (Dec 9 replaces it
   for the green-lead move and two-band flag in non-cast folders; see above): a photo supplied
   in a trusted named folder that independently matches another identity

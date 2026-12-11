@@ -1540,9 +1540,10 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                              nadia_photos)
             self.assertFalse(any(person["displayName"] == "Bob" for person in after_bob["people"].values()))
             bob_sources = {path.relative_to(self.root).as_posix() for path in bob}
-            bob_moves = [move for move in bob_plan["proposedMoves"] if move["source"] in bob_sources]
-            self.assertEqual(len(bob_moves), 2)
-            self.assertTrue(all(not move["referenceEligible"] for move in bob_moves))
+            # Dec 11: an unformed folder is held in place, never matched into another identity.
+            self.assertFalse([move for move in bob_plan["proposedMoves"] if move["source"] in bob_sources])
+            self.assertEqual(len([row for row in bob_plan["unformedNamedHolds"]
+                                  if row["unformedNamedFolder"].endswith("/Bob")]), 2)
             normal_named_import.check_or_recover(self.root, "batch-two", api=api, recover=True, recover_apply=True)
             normal_named_import.check_or_recover(self.root, "batch-one", api=api, recover=True, recover_apply=True)
             self.assertTrue(all(path.is_file() for path in [first, second, same_id, same_content, *bob]))
