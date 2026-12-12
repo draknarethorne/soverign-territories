@@ -91,11 +91,10 @@ and naming check (local scratch).
   Sovereign Test is now the permanent test workspace and the generic
   heroes become Evette and Kris (BS2e). For each item, move it to Sovereign
   Test, retire it or keep it as generic-hero content.
-- [ ] **P3 you** AT13 Re-decide output subsections (finding D) once the
-  first standardised renders exist. Today a new sibling workflow in an
-  output folder moves an existing workflow's renders into a subsection
-  folder; the user kept that rule for now ("keeping that until I start to
-  see some of the final results and then may re-decide").
+- AT13 output subsections moved to BS1e in the
+  [base sets plan](2026-12-10-art-base-sets.md) on December 12: Harbor
+  showed that 83 outputs re-file only because a base sibling appeared, so
+  the rule must be decided before migration.
 
 ## Not carried
 

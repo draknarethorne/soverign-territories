@@ -17,7 +17,7 @@
 **P1 (blocks other work, or cheap and valuable)**
 
 - [ ] BS0 Workspace acceptance, transferred unchanged from WFP7 on December 10: verify actual physical paths, graph inputs, image prefixes, backups and idempotent rerun in each selected workspace; the user then inspects and tests ... ([art base sets](plans/2026-12-10-art-base-sets.md))
-- [ ] BS1d Implement the unified model in the generator, limited to Sovereign Test and fixtures, with no set migrations. Steps: ([art base sets](plans/2026-12-10-art-base-sets.md))
+- [ ] BS1d Implement the unified model in the generator, limited to Sovereign Test and fixtures, with no set migrations. The changes are specified as G1 to G15 in the ... ([art base sets](plans/2026-12-10-art-base-sets.md))
 
 ### For the assistant, when you say go (5)
 
@@ -58,8 +58,8 @@ Open tasks remain in their owning plans; holding is not completion. Use [Now / n
 | [2026-11-09-likeness-process-reassessment.md](plans/2026-11-09-likeness-process-reassessment.md) | holding | 6 |
 | [2026-11-22-identity-universe-sandbox.md](plans/2026-11-22-identity-universe-sandbox.md) | holding | 4 |
 | [2026-12-07-comfyui-execution.md](plans/2026-12-07-comfyui-execution.md) | holding | 1 |
-| [2026-12-10-art-base-sets.md](plans/2026-12-10-art-base-sets.md) | active | 26 |
-| [2026-12-10-art-open-topics.md](plans/2026-12-10-art-open-topics.md) | holding | 11 |
+| [2026-12-10-art-base-sets.md](plans/2026-12-10-art-base-sets.md) | active | 28 |
+| [2026-12-10-art-open-topics.md](plans/2026-12-10-art-open-topics.md) | holding | 10 |
 | [2026-12-11-likeness-open-topics.md](plans/2026-12-11-likeness-open-topics.md) | holding | 6 |
 
 </details>

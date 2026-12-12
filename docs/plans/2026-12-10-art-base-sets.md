@@ -78,7 +78,11 @@ advisory and cannot veto an eligible workflow.
   would also settle BS1b. Answered December 10; see the
   [review decisions](../design/art-base-sets.md#review-decisions-qa-december-10).
 - [ ] **P1 either** BS1d Implement the unified model in the generator,
-  limited to Sovereign Test and fixtures, with no set migrations. Steps:
+  limited to Sovereign Test and fixtures, with no set migrations. The
+  changes are specified as G1 to G15 in the
+  [design](../design/art-base-sets.md#generator-changes-required-before-migration-december-12)
+  (schema, validator, generator and proof per attribute); that table
+  supersedes the older step list below where they differ. Steps:
   - One shared merge for pieces and recipes.
   - Sex sections for field overrides; explicit `when` for eligibility.
   - Cascading `_defaults.json`.
@@ -133,15 +137,22 @@ advisory and cannot veto an eligible workflow.
     rebuild: the per-piece review of the 41 element-gated Sister pieces
     (with the user), sex-split base wardrobe defaults, binding pose
     `when`, video-follows-scene with shares, identity keys and slug
-    uniqueness, vocabulary errors, a misspelt character piece or fallback
-    entry as an error rather than a silent fallback, non-applicable
+    uniqueness, vocabulary errors, orphan-piece warnings and one
+    "uses the shared X" note per character for an absent own file
+    (December 12, superseding "misspelt piece is an error"), required
+    traits declared per base and set (Sarazin and Nizaras get an element
+    and a class), honest fallback names (split `heels/signature` from
+    generic `heels/stiletto-pumps`), warnings grouped by cause,
+    `traits_model.py` in the command chain, non-applicable
     reporting and 0
     selections for proposals. Also the Angel set defaults for wings and
-    elemental drift, and remove `simulatedTraits` (simulated characters
+    elemental drift with element-keyed shared fallbacks, and remove
+    `simulatedTraits` (simulated characters
     use labelled identities). Add the
     [goal #1 acceptance](../design/art-base-sets.md#independent-review-decisions-december-11)
     proofs (base item to both sexes, a new character with only its
-    identity and one `_hero.json`, new pose, local override, named share),
+    identity and one `_hero.json`, on a generic set and on `angel-primes`,
+    new pose, local override, named share),
     each counting the character files it touched.
     Then refresh the design's measured results.
   - [ ] **P1 either** Turn the reviewers' "before tooling" lists into the
@@ -163,6 +174,18 @@ advisory and cannot veto an eligible workflow.
     merge rule) for the agreed model before BS1d starts. Include the
     new-character arrival path and the rule that character files are
     optional (only for unique, extended or adapted pieces).
+  - [ ] Review the
+    [generator changes G1 to G15](../design/art-base-sets.md#generator-changes-required-before-migration-december-12)
+    with the user before BS1d: which schema keys (`when`,
+    `requiredTraits`, defaults, pose catalogue, `shareWith`) are approved,
+    and the order. Source (December 12): "what changes are needed to the
+    generator to enforce the new attributes".
+  - [ ] **P1 you** Decide output subsections (transferred from open topic
+    AT13, December 12, on Harbor's note): 83 outputs keep their name but
+    move into a subsection only because a base sibling appeared, and 26
+    move folders. Decide before any set migrates so renders are not
+    re-filed. The user had kept today's rule "until I start to see some of
+    the final results"; the v3 output is the evidence to decide from.
   - [x] December 11 scratch trial: workflow-first traits across all phases,
     broad themes, local-only signatures and nonblocking component warnings.
     Preserve old tmp evidence; label inferred character traits and logical
@@ -592,4 +615,32 @@ defaults first, then build v3; make Angel wings and drift set defaults.
 
 ```text
 So where are we at and let's review everything to make sure that what we all decided does align to our #1 goal with how we can define new workflows in the _baset_set and not require all the additional files to be created for characters unless they want to extend/change or adapt an item in the base set.  Following the basic pattern of adding new charcters, new art and new things without scaffolding or having to create all the character art until we know we need to create their own unique pieces and workflows.
+```
+
+### December 12: Harbor follow-up (Q-503232aea58b-6 and -7)
+
+Coverage: the design's "Independent review decisions" table records the
+missing-own-piece, required-traits, honest-names and housekeeping rows;
+the new "Generator changes required before migration" section answers the
+generator question; BS1e carries the v3 work, the G1 to G15 review and
+the AT13 decision. The form choices below are Beacon's summary, not the
+user's words: Q6 Harbor's proposal (fallback with a note, orphan warnings,
+element-keyed Angel fallbacks, proof 2 on `angel-primes`); Q7 Harbor's
+proposal with Sarazin and Nizaras given an element and a class; heels
+split into an honest generic name; accept the other three notes.
+
+```text
+Harbor has responded to the first updates - but we also need to discuss your questions
+```
+
+```text
+The questions are local now ... from HArbor
+```
+
+```text
+I pullled them down
+```
+
+```text
+Just want to make sure we're still focused on the design and the plan for how we'll move ahead and one additional thing is what changes are needed to the generator to enforce the new attributes in the .json files as e are focusedon the data/art but the work also need to incorporate the coding changes in generator before we ever move to implemenntation
 ```

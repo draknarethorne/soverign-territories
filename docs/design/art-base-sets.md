@@ -1301,6 +1301,10 @@ contradict. The prototype has not yet applied them (BS1e v3 task).
 | Identity keys | Tooling keys on the identity; the validator enforces globally unique slugs, since names are built from them |
 | Sovereign Test tuning variants | The 27 retire |
 | Angel set defaults (December 12) | `angel-primes` declares its wings (`back`) and elemental drift (`effects`) once as templated set defaults (`{HERO_DIR}/wings/{hero}-wings.json`, `{HERO_DIR}/effects/{hero}-elemental-drift.json`). Each Angel still resolves her own files, and a scene can still override them. In v2, 255 Angel scene files repeat these templates: 26 would disappear and 76 would keep only a pose pick |
+| Missing own piece (December 12, Harbor Q-503232aea58b-6) | An absent character file is allowed: the recipe uses its shared fallback, and the preview reports it once per character ("uses the shared X"). A typo is caught from the other side: a file in a character folder that no recipe, fallback or template references is an orphan-piece warning. The Angel wings and drift defaults get element-keyed shared fallbacks, so a new Angel needs no files; goal #1 proof 2 runs against `angel-primes` as well as a generic set. Supersedes "a misspelt character piece or fallback entry is an error" (a fallback entry naming a shared piece that does not exist is still an error) |
+| Required traits (December 12, Harbor Q-503232aea58b-7) | Each base declares the traits its characters must carry (`human`: sex, plus race once filled), and a set may add more (`angel-primes` and `drakn-sisters`: element and class). Only a required trait that is missing warns (and fails `--check` for cast sets); a trait that is neither required nor present is not applicable and stays quiet, so sexless dragons and the brand subject never warn. Sovereign Test's Sarazin and Nizaras get an element and a class so the test set exercises those gates |
+| Honest fallback names (December 12) | When a fallback gives most characters something generic, the outputs say so: the shared version gets its own honest name (for example `heels/stiletto-pumps`), and only characters with their own piece get the personal name (`heels/signature` for the 10 Drakn Sisters). One recipe whose output name hides a generic fallback is not allowed |
+| v3 housekeeping (December 12, Harbor notes) | Output subsections (AT13) are decided before any set migrates, so renders are not re-filed afterwards; previews group warnings by cause; the prototype chain includes `traits_model.py` |
 
 **Goal #1 acceptance (December 12).** The add-once principle is accepted
 only if these zero-character-file cases work:
@@ -1326,6 +1330,60 @@ art scaffolding.
 | Render | Reference photos | More source files |
 | Deploy | Today, group and workspace entries; BS1d should derive these from the set where it can | More source files |
 | Make it the character's own | A local file per unique, extended or adapted piece, added only when wanted | — |
+
+### Generator changes required before migration (December 12)
+
+The prototype proves the model in scratch; the production generator still
+works the old way. The user asked that these code changes be specified
+before any implementation, because the new `data/art` attributes mean
+nothing until the generator and validator enforce them. The order follows
+the game-data rule: approved rule, schema, validator, generator, tests,
+and only then migration. Nothing here is approved for implementation yet
+(BS1d), and every schema change needs the user's approval when it is made.
+
+Production code today (read-only survey, December 12):
+
+| Module | Role today |
+| --- | --- |
+| `tools/generators/base_sets.py` (179 lines) | Expands `_base_sets/<base>/` into per-hero cards in memory; picks bases by sex (`sex_of`, `bases_for`); `resolve` merges `extends` |
+| `tools/generators/gen_prompt.py` (1,238 lines) | Loads cards and pieces (`_load_chain`, `load_piece`, `load_identity`), resolves tokens and components, writes prompts, prunes orphans |
+| `tools/generators/gen_animation.py` (273 lines) | Builds video prompts from art cards via `art_source_paths` |
+| `tools/generators/source_naming.py`, `art_layout.py` | Output names, render prefixes, subsections and stage/family folders |
+| `tools/workflows/comfy_workflows.py` (2,587 lines) | Builds and places workflows; `hero_homes` scans hero folders; workspace homes come from configuration |
+| `tools/workflows/custom_workflows.py`, `refresh.py` | Deploy and refresh scopes |
+| `tools/validators/validate_data.py` | Schema and data checks, including `check_base_sets` |
+| `tools/generators/scaffold_*.py` (9 scripts) | Copy per-hero files; this is the scaffolding goal #1 removes |
+| `data/art/_schema/*.json` | `art-card`, `art-piece`, `hero-identity`, `field-vocabulary` and others |
+
+Changes, grouped by the attribute or behaviour they enforce:
+
+| # | Attribute or behaviour | Schema and validator | Generator | Proof |
+| --- | --- | --- | --- | --- |
+| G1 | `when` trait selection (race, class, sex, element, bodyType) on workflows, folder `_defaults.json`, items and poses | `when` key in the card, piece and defaults schemas; values checked against `field-vocabulary.json`; an unknown value is an error | Replace sex-only base selection in `base_sets.py` with one trait resolver (card first, then identity `profile`); binding pose `when` | Fixture per trait; the "Paladn" typo fails |
+| G2 | Required traits per base and set | `requiredTraits` in the base and set files | Missing required trait: one warning per character listing skipped families; `--check` fails for cast sets; otherwise not applicable and quiet | Dragon, brand and generic heroes stay quiet |
+| G3 | Cascading `_defaults.json` and sex sections | Defaults schema (poses, wardrobe defaults, `female`/`male` sections) | One shared merge for pieces and recipes, nearest wins, in place of separate chains in `base_sets.resolve` and `gen_prompt._load_chain` | Parity: factored tree prompts match today's |
+| G4 | Pose catalogue and `poses: "all"` | Pose catalogue schema; pose names validated | Expand one recipe into its pose variants at generation; variant names through `source_naming` | Goal #1 proof 3: a new pose reaches every matching workflow with 0 character files |
+| G5 | Character-local standalone, replace and extends | Existing keys; an orphan local piece is a warning | Owner-only resolution; absent own file uses the shared fallback with one info line per character | Goal #1 proof 4 |
+| G6 | Named sharing and `-as-<owner>` | `shareWith` at `_hero.json`, phase, subfolder and workflow levels | Recipient resolution with `{HERO_DIR}` bound to the owner; `-as-<owner>` names and save prefixes; two owners give two outputs | Goal #1 proof 5 |
+| G7 | Set defaults with templates (Angel wings and drift) | Set-file defaults; element-keyed shared fallbacks | Template substitution per character, with fallback | Proof 2 on `angel-primes` |
+| G8 | Honest fallback names | — | Shared fallback output gets its own name; the personal name only when the character has its own piece | `heels` split |
+| G9 | Videos follow their scene, including borrowed scenes | — | `gen_animation.py` takes its scope from resolved scene selections, not from file presence | Borrowed scene gets its video |
+| G10 | `fill` flags "should curate" | — | Keep the default; info diagnostic | Fixture |
+| G11 | Identity keys and global slug uniqueness | Validator rejects duplicate slugs across sets | Tooling keys on identity; set-name consumers (`identity_audit.py`, `codex_drift.py`, `people_gallery.py`, `likeness_library/rendering.py`, `dragon_companions.py`) move off folder names | Second `nyxene` is rejected |
+| G12 | Diagnostics | Error, warning and info specification | Preview and `--check` group by cause | Warning totals per cause |
+| G13 | Output layout and deploy | — | AT13 subsection rule fixed first; a reviewed rename map lets deploy relocate removed, renamed and moved outputs in workspaces | Dry-run deploy lists every move |
+| G14 | Scale | — | Per-workspace selection before migration; `hero_homes` and workspace entries derived from set files (BS3a) | Output counts per workspace |
+| G15 | Retire scaffolding | — | `scaffold_*.py` retire as their sets migrate; nothing creates per-character files | A new character needs only identity and `_hero.json` |
+
+Code organisation: the prototype's `pipeline_model.py` is not production
+code and is not copied in. The trait resolver, merge and naming land as
+small modules beside `base_sets.py`; `gen_prompt.py` and
+`comfy_workflows.py` are already large, so new responsibilities go into
+extracted modules rather than into them.
+
+The one-page authoring reference (BS1e) is the contract these changes
+implement; the reviewed migration-decision file is input to the one-time
+upgrade only and is never read by the generator.
 
 ## Open design questions
 
