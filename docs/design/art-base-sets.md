@@ -1300,6 +1300,20 @@ contradict. The prototype has not yet applied them (BS1e v3 task).
 | Proposal-only heroes | 0 selections until they have an identity |
 | Identity keys | Tooling keys on the identity; the validator enforces globally unique slugs, since names are built from them |
 | Sovereign Test tuning variants | The 27 retire |
+| Angel set defaults (December 12) | `angel-primes` declares its wings (`back`) and elemental drift (`effects`) once as templated set defaults (`{HERO_DIR}/wings/{hero}-wings.json`, `{HERO_DIR}/effects/{hero}-elemental-drift.json`). Each Angel still resolves her own files, and a scene can still override them. In v2, 255 Angel scene files repeat these templates: 26 would disappear and 76 would keep only a pose pick |
+
+**Goal #1 acceptance (December 12).** The add-once principle is accepted
+only if these zero-character-file cases work:
+
+1. A new base item reaches both sexes.
+2. A new character added with only an identity, traits and a set entry gets
+   the full catalogue with no overlays.
+3. A new pose reaches every matching workflow.
+4. A character's local file overrides the shared one.
+5. A share reaches only the recipient it names.
+
+Each case counts the files it touched. Kept per-character picks are the
+user's curation choice; they are not required for a character to work.
 
 ## Open design questions
 

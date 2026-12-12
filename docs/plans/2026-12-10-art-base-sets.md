@@ -136,7 +136,13 @@ advisory and cannot veto an eligible workflow.
     uniqueness, vocabulary errors, a misspelt character piece or fallback
     entry as an error rather than a silent fallback, non-applicable
     reporting and 0
-    selections for proposals. Then refresh the design's measured results.
+    selections for proposals. Also the Angel set defaults for wings and
+    elemental drift, and remove `simulatedTraits` (simulated characters
+    use labelled identities). Add the
+    [goal #1 acceptance](../design/art-base-sets.md#independent-review-decisions-december-11)
+    proofs (base item to both sexes, bare new character, new pose, local
+    override, named share), each counting the character files it touched.
+    Then refresh the design's measured results.
   - [ ] **P1 either** Turn the reviewers' "before tooling" lists into the
     BS1d entry checklist: one reviewed migration-decision file the
     generator never reads; split `pipeline_model.py`; an error/warning/info
@@ -151,7 +157,9 @@ advisory and cannot veto an eligible workflow.
     The Bound depth is decided (above); the creature split among the 15
     heroes still needs review, without inventing traits to recreate lists.
   - [ ] Write a one-page authoring reference (every key, its level and its
-    merge rule) for the agreed model before BS1d starts.
+    merge rule) for the agreed model before BS1d starts. Include the
+    new-character arrival path and the rule that character files are
+    optional (only for unique, extended or adapted pieces).
   - [x] December 11 scratch trial: workflow-first traits across all phases,
     broad themes, local-only signatures and nonblocking component warnings.
     Preserve old tmp evidence; label inferred character traits and logical
@@ -569,4 +577,16 @@ It's just two - sorry - didn't realize you saw both
 
 ```text
 IF you want to attempt answers he had for me that's also fine
+```
+
+### December 12: goal #1 alignment review
+
+Coverage: the design's "Independent review decisions" table records the
+Angel set defaults and the goal #1 acceptance proofs. BS1e's v3 task and
+the authoring reference carry the work. The summary of the user's form
+choices is Beacon's, not the user's words: record the proofs and the Angel
+defaults first, then build v3; make Angel wings and drift set defaults.
+
+```text
+So where are we at and let's review everything to make sure that what we all decided does align to our #1 goal with how we can define new workflows in the _baset_set and not require all the additional files to be created for characters unless they want to extend/change or adapt an item in the base set.  Following the basic pattern of adding new charcters, new art and new things without scaffolding or having to create all the character art until we know we need to create their own unique pieces and workflows.
 ```
