@@ -20,13 +20,25 @@ Shared recipes and defaults live once in `data/art/_base_sets`. Each set
 is defined by `data/art/_sets/<group>/<group>.json` (bases, divisions and
 heroes) and keeps its character-specific cards, which replace or extend
 base recipes or stand alone. Generation discovers new shared files and
-applies their compatibility rules to every composing hero; scaffolds stop
-copying recipes per hero.
+applies their compatibility rules to every composing hero; scaffolds are
+retired in Phase 1.
 The [governing principle](../design/art-base-sets.md#governing-principle-add-once-generate-where-it-belongs)
 now applies across the workflow system: shared sources select characters
 by workflow/folder traits, while character-local sources remain local.
 No per-character recipe subscription lists. Component compatibility is
 advisory and cannot veto an eligible workflow.
+
+The work runs in [two phases](../design/art-base-sets.md#two-phases-december-12)
+(December 12):
+
+- **Phase 1** (BS1e v3 through BS1d, BS2c, BS3c and the migration part of
+  BS2f) changes the mechanism, not the content. It converts, gets
+  generation, deploy and publish working, and retires all scaffolding.
+- **Phase 2** (BS7) changes content deliberately: layer ownership, names
+  and tags, and named character looks.
+
+Phase 1 is not closed until every family has migrated and no scaffolding
+remains.
 
 ## Boundaries
 
@@ -79,10 +91,33 @@ advisory and cannot veto an eligible workflow.
   [review decisions](../design/art-base-sets.md#review-decisions-qa-december-10).
 - [ ] **P1 either** BS1d Implement the unified model in the generator,
   limited to Sovereign Test and fixtures, with no set migrations. The
-  changes are specified as G1 to G15 in the
+  changes are specified as G1 to G17 in the
   [design](../design/art-base-sets.md#generator-changes-required-before-migration-december-12)
   (schema, validator, generator and proof per attribute); that table
-  supersedes the older step list below where they differ. Steps:
+  supersedes the older step list below where they differ. As Phase 1
+  (December 12), BS1d continues past the fixtures through Harbor's steps:
+  - 1c: G1 to G17 in small modules, with the provenance line and the
+    identity-fallback proof;
+  - 1d: parity on the whole tree;
+  - 1e: migrate, then deploy and publish every family after the entry
+    checklist;
+  - 1f: retire all scaffolding (G15);
+  - 1g: a short bug burn-down and the Phase 2 candidate report.
+
+  Each migration is still previewed and approved per set. Phase 1 exit
+  criteria:
+  - parity on every set with no unsettled difference;
+  - a reviewed deploy dry run, then deploy, refresh and publish for all
+    families;
+  - scaffolding, launchers, help and menu entries, scaffold tests,
+    `check_kits` and `_kits` removed;
+  - the new-character, new-recipe and new-pose proofs pass with zero
+    character files;
+  - a provenance line in every output's log, and the identity-fallback
+    proof passes;
+  - the Phase 2 candidate report produced.
+
+  Steps:
   - One shared merge for pieces and recipes.
   - Sex sections for field overrides; explicit `when` for eligibility.
   - Cascading `_defaults.json`.
@@ -154,7 +189,27 @@ advisory and cannot veto an eligible workflow.
     identity and one `_hero.json`, on a generic set and on `angel-primes`,
     new pose, local override, named share),
     each counting the character files it touched.
-    Then refresh the design's measured results.
+    Then refresh the design's measured results. Phase 1 only (December
+    12); also:
+    - **Table-driven scenes (G16, Harbor's step 1b).** The 85 character
+      scene files made from `_settings/scene-recipes.json` (domain 32,
+      duty 22, quiet 21, craft 10) become base or set scene recipes. They
+      look up their fields by element, class and identity
+      `profile.alignmentRank` at generation, and they keep today's reach
+      per set. Prove byte-identical regeneration, then delete the files.
+      Report the one Angel without a quiet scene, and say for each of
+      `celebration`, `realm` and `haunt` whether it gets a recipe or is
+      recorded as unused.
+    - **Retirement checks.** Account for every `_kits` value (in the
+      identity, in the converted tree, or listed as stale). List the
+      custom policy pieces that no converted recipe references.
+    - **Absorbing repetition (bounded, last).** Only after parity passes,
+      absorb the about 545 repeat-only character files into set or
+      element-keyed set defaults. This covers exactly identical values
+      only, keeps prompts byte-identical and lists every absorbed file.
+      Anything needing judgment goes to the Phase 2 report, and the step
+      stops if it threatens the scope. Report its overlap with the 85
+      scene files.
   - [ ] **P1 either** Turn the reviewers' "before tooling" lists into the
     BS1d entry checklist: one reviewed migration-decision file the
     generator never reads; split `pipeline_model.py`; an error/warning/info
@@ -175,7 +230,7 @@ advisory and cannot veto an eligible workflow.
     new-character arrival path and the rule that character files are
     optional (only for unique, extended or adapted pieces).
   - [ ] Review the
-    [generator changes G1 to G15](../design/art-base-sets.md#generator-changes-required-before-migration-december-12)
+    [generator changes G1 to G17](../design/art-base-sets.md#generator-changes-required-before-migration-december-12)
     with the user before BS1d: which schema keys (`when`,
     `requiredTraits`, defaults, pose catalogue, `shareWith`) are approved,
     and the order. Source (December 12): "what changes are needed to the
@@ -258,12 +313,15 @@ advisory and cannot veto an eligible workflow.
   folder (`validate_data.check_alpha_groups`).
 - [ ] **P2 either** BS2b Place the 30 recipes excluded from bases (per-set
   bases or per-set values, for example the sisters' celestial armor).
-- [ ] **P2 either** BS2c Inventory the remaining physical-file consumers:
+- [ ] **P1 either** BS2c Inventory the remaining physical-file consumers:
   scaffolds (`scaffold_angel_library`, `scaffold_alpha_poses` and others
   that scan `_sets/<group>`), audits and `check_kits`. Known scaffold debt:
   `scaffold_hero_core.alpha_chain` creates Barefoot/Heels cards with
   `pose-female-human.txt`, whereas the repo uses
-  `footwear-preserve-reference-human.txt`; fix it or retire the scaffold.
+  `footwear-preserve-reference-human.txt`. December 12: retire, do not fix.
+  Every scaffold is removed in Phase 1 (design G15, Harbor's step 1f), so
+  this debt goes with `scaffold_hero_core.py`. Audits and other consumers
+  move to set files and identity keys (G11).
 - [ ] **P3 either** BS2d Edit-series tuning, transferred from WFC1 on
   December 10; the recipes now live in base sets. Background and Cleanup
   should keep as much of the original person as possible (including
@@ -303,7 +361,10 @@ advisory and cannot veto an eligible workflow.
     art; gate the Sister pieces by element or class; move test material to
     Sovereign Test.
 - [ ] **P2 either** BS2f Later-phase rollout after each set migrates, one
-  family at a time. For each family:
+  family at a time. December 12 split: migrating each family is Phase 1
+  (BS1d step 1e), with prompts matching the settled outputs. The
+  per-family curation below is Phase 2 content work (BS7) and starts
+  only after Phase 1 closes. For each family:
   - curate its base by character type
   - declare intentional workflow/folder `when` conditions without
     introducing per-hero subscription lists
@@ -324,10 +385,13 @@ advisory and cannot veto an eligible workflow.
 - [ ] **P2 either** BS3b Derive `heroArt` from the set file and remove it
   from cards as each set migrates; move divisions from
   `_settings/groups.json` into set files.
-- [ ] **P3 either** BS3c Retire `_kits` with their scaffolds once their
-  curation hints are harvested into the first `when` filters (selected in
-  round 9). Migration reads existing cards, not kits, because the kits are
-  out of date.
+- [ ] **P1 either** BS3c Retire `_kits` with their scaffolds in Phase 1
+  step 1f. The user decided on December 12 to delete all 32 kit files,
+  after BS1e v3 shows every kit value is in the identity or the converted
+  tree, or is listed as stale. Git history keeps them for Phase 2
+  harvesting. Migration reads existing cards, not kits, because the kits
+  are out of date. Alignment rank is read from the identity
+  `profile.alignmentRank`, not from the kit.
 - [ ] **P3 you** BS3d Placeholder: normalize hero identity file naming.
 
 ### BS4 Refresh-speed prerequisites
@@ -387,6 +451,44 @@ changes need the user's approval.
   classes and other things"). The prototype gives it `_subject.json`, no
   traits and no base set; schema and migration remain.
 
+### BS7 Phase 2: optimize, standardize and reduce (after Phase 1 closes)
+
+Held until every Phase 1 exit criterion in BS1d is met. Prompts change on
+purpose here. Each step shows a prompt diff and the affected outputs,
+and the user approves content changes per family. Source: Harbor's
+two-phase plan in the
+[review brief](../collab/2026-12-10-art-base-sets-review/messages/20261211T044420Z-agent-988b0aa1a698-review-brief.md)
+and the user's December 12 direction; see the
+[design](../design/art-base-sets.md#two-phases-december-12).
+
+- [ ] **P2 you** BS7a Decide which layer owns which default (base set,
+  set, folder `_defaults.json`, character, recipe). Also decide where the
+  scene table lives, and whether looks live in the identity
+  (`art.looks`) or a sibling file. Record the answers in the design.
+- [ ] **P2 either** BS7b Make names and tags consistent, including the key
+  merges M1 to M5 (Q-503232aea58b-8), before anything references looks.
+- [ ] **P2 either** BS7c Add named character looks (`default`, `robe`,
+  `battle`, `lineup`, `signature`, including a signature pose). Fold the
+  `art.default*` identity fields into `default`, keeping them as aliases
+  for one release.
+- [ ] **P2 you** BS7d Tooling proposes looks from the Phase 1 candidate
+  report; the user approves each before any recipe uses it.
+- [ ] **P2 either** BS7e Rewrite recipes to name looks, one family at a
+  time, including the per-family curation from BS2f.
+- [ ] **P3 either** BS7f Push the remaining repetition up into set and
+  folder defaults, including whatever v3 did not absorb.
+- [ ] **P3 either** BS7g Give every character signature looks and poses,
+  remove the aliases, and remove overlays that only repeat a look.
+
+Phase 2 exit criteria:
+
+- the layer-ownership rules are in the design and the validator enforces
+  them;
+- names and tags are consistent;
+- every character has `default` and `signature` looks;
+- repeated picks have fallen to a level the user accepts;
+- a new scene can be written with look names only.
+
 ## Transfers in (December 10)
 
 From the archived
@@ -402,7 +504,7 @@ which keeps the original records:
 | WFC3 per-hero outfit rollout | BS2a, BS5a | Superseded by base-set catalogs |
 | Refresh-speed options | BS4a | Options copied with baseline |
 | Celestial and makeup drift | BS2a | From the WFP4 outfit proof |
-| `scaffold_hero_core` footwear template | BS2c | Scaffold debt |
+| `scaffold_hero_core` footwear template | BS2c | Retires with the scaffold (December 12) |
 | Other follow-ups | [AT1-AT9](2026-12-10-art-open-topics.md) | Tokens, silk-crouch, denoise, reviews, git, watcher, codex |
 
 ## User source (verbatim, December 10)
@@ -643,4 +745,74 @@ I pullled them down
 
 ```text
 Just want to make sure we're still focused on the design and the plan for how we'll move ahead and one additional thing is what changes are needed to the generator to enforce the new attributes in the .json files as e are focusedon the data/art but the work also need to incorporate the coding changes in generator before we ever move to implemenntation
+```
+
+## User source (verbatim, December 12: two phases)
+
+Coverage: two phases and Phase 1 exit (Outcome, BS1d, BS7); scaffolding
+retirement (design direction 6, G15, BS2c, BS3c); step 1b table-driven
+scenes and alignment rank (G16, BS1e v3); `scaffold_edit` custom policies
+(BS1e v3 retirement checks; they are family-level shared pieces that
+stay); identity `default*` fields kept exactly (G17); looks in Phase 2
+(BS7). The `_kits` deletion and the approval of the amendments were
+chosen in a form. "Delete `_kits` in step 1f" and "approve the
+amendments" are Beacon's summaries of those choices, not the user's
+words. The freeform answers are quoted below.
+
+```text
+Beacon, fetch and merge work/sandbox-rebase-acceptance (Harbor's latest is
+3dfbc2e6ff), then read the review thread docs/collab/2026-12-10-art-base-sets-review/.
+In the review brief, read Harbor's sections from "Harbor: scoping note against the
+base-set goals" to the end, in order, and answer Q-503232aea58b-9, -10 and -11
+directly below each question.
+
+Context from my discussion with Harbor:
+
+1. Purpose of this work. _base_sets exist to remove the duplication and drift in
+   today's data/art. Dropping a new .json into a base set must reach the right
+   characters, classes and elements automatically, and set-specific workflows must
+   still be possible. The prototype is a one-time converter, so judge the
+   converted JSON and future authoring, not the converter code. JSON format and
+   tag simplification is not part of the conversion.
+
+2. We are doing this in two phases, in this order:
+   - Phase 1: convert to _base_sets, get generation, deploy and publish working,
+     fix bugs, and retire ALL scaffolding (scaffold_*.py, bin\scaffold-*.cmd, the
+     help and menu entries, the scaffold tests, check_kits). Phase 1 changes the
+     mechanism, not the content: prompts must match the settled outputs. Anything
+     that improves content goes on a Phase 2 list, not into Phase 1.
+   - Phase 2: decide which layer owns which default (base set, set, folder
+     _defaults.json, character, recipe), make names and tags consistent, then add
+     named character looks (default, robe, battle, lineup, signature, including a
+     signature pose). The existing art.default* identity fields fold into the
+     default look. Tooling proposes looks; I approve them before any recipe uses
+     them. Every step is previewed by prompt diff and the list of affected
+     outputs.
+
+3. Changes I want reflected in the plan and design:
+   - Retiring all scaffolding is a Phase 1 exit criterion. Amend design
+     direction 6 ("Kits and scaffolds wait"), G15 ("retire as their sets
+     migrate"), BS2c and BS3c accordingly.
+   - Add Harbor's step 1b to BS1e v3: the 85 character scene files generated from
+     scene-recipes.json (domain, duty, quiet, craft) must become base-set
+     recipes that look those values up at generation, keyed by element, class
+     and alignment rank. Otherwise a new character silently gets none of these
+     scenes. Decide how alignment rank is handled, since G1 does not list it.
+   - Check whether scaffold_edit.py writes per-character custom policy files
+     that need a home before it retires.
+   - Character art data (looks, signature items) is Phase 2. In Phase 1, the six
+     identity default* fields must keep exactly today's behavior in gen_prompt.py.
+
+Please propose the plan and design amendments for my approval before editing
+them; I'll decide the _kits question (Harbor recommends deleting the 32 files
+in Phase 1). Keep v3 focused on Phase 1. When you reply in the thread, update
+its README current-state table and record the revision you read.
+```
+
+```text
+I think the other 545 could be during conversion, but we need to make sure it doesn't blow up scope - so we just need to be careful about how we do the work.
+```
+
+```text
+It's great we did the independent review with Harbor and the other Beacon instance ... good to step back and make sure we are on the right track.
 ```

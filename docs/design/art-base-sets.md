@@ -165,6 +165,11 @@ These are user selections for the draft. The design is not approved.
 6. **Kits and scaffolds wait.** First settle base sets. Then re-analyze what
    `_kits` and the scaffolds are still for, since source-driven generation
    already solved part of the problem they were written for.
+   *Superseded December 12:* scaffolding retires in Phase 1 (see
+   [two phases](#two-phases-december-12)). Every `scaffold_*.py`, every
+   `bin\scaffold-*.cmd`, their help and menu entries, the scaffold tests,
+   `check_kits` and the 32 `_kits` files are removed before Phase 1 closes;
+   `_settings/scene-recipes.json` stays as generator input.
 7. **Full catalogs by sex.** Phases 0 through 3 (including Alpha outfits)
    are the same for every hero of a sex, and standard wardrobe outfits are
    available to every character. Catalog rotation was a stop-gap. The
@@ -1373,7 +1378,9 @@ Changes, grouped by the attribute or behaviour they enforce:
 | G12 | Diagnostics | Error, warning and info specification | Preview and `--check` group by cause | Warning totals per cause |
 | G13 | Output layout and deploy | — | AT13 subsection rule fixed first; a reviewed rename map lets deploy relocate removed, renamed and moved outputs in workspaces | Dry-run deploy lists every move |
 | G14 | Scale | — | Per-workspace selection before migration; `hero_homes` and workspace entries derived from set files (BS3a) | Output counts per workspace |
-| G15 | Retire scaffolding | — | `scaffold_*.py` retire as their sets migrate; nothing creates per-character files | A new character needs only identity and `_hero.json` |
+| G15 | Retire scaffolding | — | All scaffolding retires before Phase 1 closes (December 12), not set by set: the 9 `scaffold_*.py` scripts, the 6 `bin\scaffold-*.cmd` launchers and their help and menu entries, the scaffold tests (replaced by the goal #1 proofs), `check_kits` and the 32 `_kits` files, after a check that every kit value is in the identity or the converted tree or is listed as stale | No `scaffold` reference left in `tools`, `bin` or `.github`; new characters in `angel-primes`, `drakn-sisters` and a generic set get their full chain, scenes and videos from identity and set membership alone |
+| G16 | Table-driven character scenes | Scene recipes declare their lookup keys | Base or set scene recipes (domain, duty, quiet, craft; `celebration`, `realm` and `haunt` checked too) look up their rule-driven fields in `_settings/scene-recipes.json` at generation. Keys: `element` (domain), `class` (craft), identity `profile.alignmentRank` (duty, quiet). Rank is a lookup key, not a G1 selection trait. A missing key warns like a missing required trait. Phase 1 keeps today's reach by placing each recipe in the sets that have it today (`angel-primes`: domain, duty, quiet; `drakn-sisters`: domain, craft) | The 85 scaffold-made scene files regenerate byte-identically and are then deleted; the one Angel without a quiet scene is reported for a decision |
+| G17 | Provenance and identity fallback | — | Each output's info log names where each slot came from (recipe, folder `_defaults.json`, set, identity `default*`, base set or scene table). The six identity `default*` fields keep exactly today's behaviour and the whole precedence chain in `gen_prompt.py` (stage and sex default, `realmByGroup`, identity field, `aPoseFootwear` switch, recipe wins) | Identity-fallback proof: the same slots resolve to the same values as the current generator |
 
 Code organisation: the prototype's `pipeline_model.py` is not production
 code and is not copied in. The trait resolver, merge and naming land as
@@ -1384,6 +1391,74 @@ extracted modules rather than into them.
 The one-page authoring reference (BS1e) is the contract these changes
 implement; the reviewed migration-decision file is input to the one-time
 upgrade only and is never read by the generator.
+
+### Two phases (December 12)
+
+The user split the work after Harbor's scoping review (the
+[review brief](../collab/2026-12-10-art-base-sets-review/messages/20261211T044420Z-agent-988b0aa1a698-review-brief.md),
+Q-503232aea58b-9 to -11). `_base_sets` exist to remove the duplication
+and drift in today's `data/art`. A new `.json` dropped into a base set
+must reach the right characters, classes and elements automatically, and
+set-specific workflows must stay possible. The prototype is a one-time
+converter: judge the converted JSON and future authoring, not the
+converter code. Revamping JSON formats and simplifying tags are not part
+of the conversion.
+
+**Phase 1 changes the mechanism, not the content.**
+
+- Convert to `_base_sets`, get generation, deploy and publish working,
+  and fix bugs. Prompts must match the settled outputs: the
+  byte-identical prompts plus the reasoned removals, renames and decided
+  additions. Any difference is either already settled or a Phase 1 bug.
+- Retire all scaffolding (G15). This includes making character scenes
+  table-driven (G16), so nothing depends on a retired scaffolder.
+- Keep the identity `default*` fallback exactly as today, and add the
+  provenance line (G17).
+- **Absorbing repeated character files (Q-503232aea58b-9).** The about
+  545 character files that only repeat a value identical across a set,
+  or across same-element characters, may be absorbed during conversion,
+  bounded so it cannot widen the scope:
+  - It is a separate, last converter step, run only after parity passes
+    without it.
+  - It absorbs only exactly identical values, into the two layers Phase 1
+    already has: set defaults, and element-keyed set defaults.
+  - Every absorbed file is listed in the preview, and prompts stay
+    byte-identical.
+  - Any cluster that needs a new mechanism, a judgment about the owning
+    layer, or a prompt change goes to the Phase 2 list instead.
+  - If the step threatens the Phase 1 schedule, it stops and the
+    remainder moves to Phase 2.
+- Folder `_defaults.json` written from repeated slot picks is Phase 2.
+- Anything that improves content goes on the Phase 2 candidate list, not
+  into Phase 1, even when it is easy. Phase 1 ends with a read-only
+  candidate report covering:
+  - repeated slot picks;
+  - unabsorbed repetition;
+  - names and tags used inconsistently;
+  - `{HERO_DIR}` items that form a look;
+  - defaults wrong for their context, such as heels with armour;
+  - custom policy pieces no converted recipe references.
+
+**Phase 2 changes the content, deliberately.** Each step is previewed by
+prompt diff and by the list of affected outputs, and the user approves
+content changes per family. In order:
+
+1. Decide which layer owns which default: base set, set, folder
+   `_defaults.json`, character or recipe. Also decide where the scene
+   table lives, and whether looks extend the identity (`art.looks`) or
+   sit in a sibling file.
+2. Make names and tags consistent, including the key merges M1 to M5
+   (Q-503232aea58b-8).
+3. Add named character looks: `default`, `robe`, `battle`, `lineup` and
+   `signature`, with a signature pose.
+   - The existing `art.default*` identity fields fold into the `default`
+     look.
+   - An inherited look acts as one unit, so armour boots never mix with
+     signature heels.
+4. Tooling proposes looks; the user approves them before any recipe uses
+   them. Character JSON stays hand-maintained.
+5. Push the remaining repetition up, add signature looks and poses, then
+   remove the old aliases.
 
 ## Open design questions
 
