@@ -238,6 +238,21 @@ remains.
       pieces each element and each character receives, for the per-piece
       review of the 41 element-gated Sister pieces. That review is now a
       separate item after v3, under the variety-first rule.
+    - **v3a built (December 12, scratch `tmp\prototype-v3a`).** All 16
+      v3a items are applied. The chain exits 0 (695 s), all proofs hold
+      and `--check` reproduces 54,355 selections with no errors.
+      - 4,188 prompts are byte-identical; 262 differ, each with a cause
+        (247 men getting a proposed combat-boots default, 15 Kris
+        outputs with the rename and the boots).
+      - Celestial: 40 wrappers become 4 shared frames, with Sister
+        prompts unchanged.
+      - Rename map: 291 entries, with 0 broken identity or hero-piece
+        references.
+      - User decisions pending before v3b: the male footwear default,
+        sex tags for 73 untagged female-looking outfit items, the Sarazin
+        and Nizaras placeholder traits, wing and drift fallbacks, which
+        sets count as cast sets, the Bound piece folder names, and the 3
+        base videos.
   - [ ] **P1 either** Turn the reviewers' "before tooling" lists into the
     BS1d entry checklist: one reviewed migration-decision file the
     generator never reads; split `pipeline_model.py`; an error/warning/info

@@ -31,13 +31,15 @@ output folder:
 
 ## Run
 
-Run the full chain from the repository root. It takes about nine minutes:
+Run the full chain from the repository root. It takes about eleven minutes,
+most of it in `pipeline_model.py`:
 
 ```powershell
-$env:ART_PROTOTYPE_SCRATCH = "$PWD\tmp\prototype-review"   # optional
+$env:ART_PROTOTYPE_SCRATCH = "$PWD\tmp\prototype-v3a"   # optional
 python prototypes\art-workflow-sources\model.py
 python prototypes\art-workflow-sources\items.py
 python prototypes\art-workflow-sources\later_model.py
+python prototypes\art-workflow-sources\traits_model.py
 python prototypes\art-workflow-sources\pipeline_model.py
 python prototypes\art-workflow-sources\pipeline_model.py --check
 python prototypes\art-workflow-sources\naming_check.py
@@ -46,7 +48,9 @@ python prototypes\art-workflow-sources\drift_inventory.py
 
 `pipeline_model.py` refuses to overwrite an existing `out_pipeline` folder.
 Delete that folder, or choose a new scratch folder, before rebuilding it.
-`--check` re-expands the written tree and verifies it without writing.
+`--check` re-expands the written tree and verifies it without writing. It
+also fails on any diagnostic ERROR or on a cast-set character that is missing
+a required trait.
 Every step exits 0 when its proofs hold.
 
 | Script | Role |
@@ -54,11 +58,39 @@ Every step exits 0 when its proofs hold.
 | `model.py` | Factors phases 0 to 3 into one human base with sex sections, folder defaults and a pose catalog; proves parity (`out`) |
 | `items.py` | Replaces per-garment outfit files with wardrobe item lists (`out_items`) |
 | `later_model.py` | Factors phases 4 to 7 (wardrobe, scenes, finish, video) into base, set and hero layers; proves parity (`out_later`) |
-| `traits_model.py` | v1 trait selection (`out_compatibility`); `pipeline_model.py` imports its resolver. Running it is optional and only fills the v1 column of the comparison |
-| `pipeline_model.py` | v2 model: character folders, named sharing, catalog families, brand subject, standardisation, proofs and analysis (`out_pipeline`) |
-| `naming_check.py` | Applies the production naming rule to every production source and every v2 output |
+| `traits_model.py` | v1 trait selection (`out_compatibility`); `pipeline_model.py` imports its resolver and compares against its output. Required in the chain |
+| `pipeline_model.py` | v2/v3a model: character folders, named sharing, catalog families, brand subject, standardisation, proofs and analysis (`out_pipeline`) |
+| `v3_rules.py` | v3a selection and diagnostic rules: sex-split defaults, outfit audience, video scope, trait vocabulary, required traits, honest names, diagnostics by cause and the `--check` gate |
+| `v3_heroes.py` | v3a hero and identity rules: labelled overlay identities, Evette/Kris rename, celestial frame reduction, heels split, Angel set defaults, slug checks, orphan pieces, rename map, element variety |
+| `v3_proofs.py` | v3a goal #1 acceptance proofs and rule proofs. Each counts the character files it touched; fixtures are temporary |
+| `naming_check.py` | Applies the production naming rule to every production source and every output (maps the female/male to Evette/Kris rename first) |
 | `drift_inventory.py` | Groups production sources by normalised item and lists drifted copies and retire candidates |
 | `later.py`, `e2e.py` | Early read-only surveys of phases 4 to 7, kept for reference |
+
+## v3a decisions applied
+
+The December 12 review decisions are applied in the converted tree only:
+
+- Base wardrobe defaults are split by sex: female-coded jewelry, bare feet
+  and gowns sit in the `female` section and never reach males.
+- Outfits carry no folder-wide sex gate; only sex-specific items carry `sex`.
+- An explicit pose `when` is binding; a pose without one reaches everyone.
+- A video goes wherever its scene goes, including borrowed `-as-<owner>`
+  scenes. Elsewhere it is not applicable (info). A scene that exists nowhere
+  is an error.
+- Each base and set declares its required traits (`requiredTraits`). Only a
+  missing required trait warns.
+- Sovereign Test's Sarazin and Nizaras get an element and a class through
+  labelled overlay identities in `out_pipeline\_identities\`. The production
+  identity files are not edited, and `simulatedTraits` is gone.
+- `heels/signature` is kept only for the Drakn Sisters who own signature
+  heels. Everyone else gets `heels/stiletto-pumps`.
+- `angel-primes` declares wings and elemental drift once, as templated set
+  defaults with element-keyed shared fallbacks.
+- The 40 per-Sister celestial wrappers become 4 shared frames that read
+  `{HERO_DIR}/armor/celestial-design.json`.
+- The generic heroes `female` and `male` become `evette` and `kris`. Hero
+  pieces stay in `data\art\heroes`.
 
 ## Outputs to review
 
@@ -77,7 +109,21 @@ All outputs are in `SCRATCH\out_pipeline`:
 - `_analysis\naming\summary.json` lists naming changes and removals by
   reason, and must have no unexplained removals.
 - `_analysis\drift-inventory\` lists the drifted copies.
-- `_analysis\selections\` gives each character's selected workflows.
+- `_analysis\selections\` gives each character's selected workflows, its
+  not-applicable videos and its diagnostics by cause.
+- `_analysis\diagnostics.json` groups every ERROR, WARNING and info by cause,
+  and adds required-trait gaps, vocabulary, slug and orphan checks.
+- `_analysis\v3a-proofs.json` holds the goal #1 and rule proofs, each with
+  the number of character files it touched.
+- `_analysis\v3a-summary.json` is the v3a headline: diagnostics by severity,
+  proofs, outfit audience before and after, orphans, the Nizaras slug check,
+  rename-map impact and the celestial reduction.
+- `_analysis\rename-map.json` lists every rename or move, old path to new
+  path, and the identity or hero-piece references each one would break.
+- `_analysis\element-variety.json` lists the pieces received per element and
+  per character.
+- `_analysis\video-scope.json` and `_analysis\outfit-audience.json` cover
+  video scope and the per-sex Alpha/outfit counts.
 
 ## Known debt
 

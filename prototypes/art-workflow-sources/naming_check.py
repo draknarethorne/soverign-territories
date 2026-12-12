@@ -42,7 +42,21 @@ def production():
     entries = []
     for rel, name in sn.scan(ROOT).items():
         entries.append(("/".join([name.group, *([name.division] if name.division else []), name.folder]), name))
-    return names_for(entries)
+    names, errors = names_for(entries)
+    return {renamed(k): v for k, v in names.items()}, errors
+
+
+# v3a: the decided generic-hero rename. Production keys/stems are mapped before comparing; the resulting path changes
+# are counted as "changedByRename" instead of unexplained changes.
+GENERIC_RENAME = {"sovereign-females/female": "sovereign-females/evette", "sovereign-males/male": "sovereign-males/kris"}
+
+
+def renamed(key):
+    owner, kind, stem = key
+    if owner not in GENERIC_RENAME:
+        return key
+    old, new = owner.rsplit("/", 1)[1], GENERIC_RENAME[owner].rsplit("/", 1)[1]
+    return GENERIC_RENAME[owner], kind, re.sub(rf"^{old}-", f"{new}-", stem)
 
 
 def candidate():
@@ -75,13 +89,14 @@ def candidate():
     return names, errors + problems, origins
 
 
-REMOVAL_REASONS = (  # every production output v2 no longer emits must have a recorded decision
-    ("renamed: placeholder named after its art (heels -> signature/simple, barefoot/prime -> simple)",
+REMOVAL_REASONS = (  # every production output v3a no longer emits must have a recorded decision
+    ("renamed: placeholder named after its art (heels -> signature for Sisters' own heels / stiletto-pumps generic; "
+     "barefoot/prime -> simple)",
      lambda c, s: "-alpha-heels" in s or "-alpha-barefoot-prime" in s),
     ("retired: finished experiment", lambda c, s: "ponytail-test" in s or bool(RETIRED.search(s))),
     ("settled: Angel class-armour wardrobe test (the class owns the piece)",
      lambda c, s: c.startswith("angel-primes/") and bool(CLASS_ARMOR.search(s))),
-    ("moved: test material now lives in sovereign-test", lambda c, s: c == "sovereign-females/female" and "prime-custom" in s),
+    ("moved: test material now lives in sovereign-test", lambda c, s: c == "sovereign-females/evette" and "prime-custom" in s),
     ("generalised: test-bed underlayer became the catalog studio-pastel piece", lambda c, s: "-layer-angelic-pastel-" in s),
 )
 RETIRED = re.compile(r"-(denoise|preserve|visibility|routing)$")
@@ -97,10 +112,14 @@ def main():
     cand, cand_errors, origins = candidate()
     chars = {k[0] for k in cand}
     prod = {k: v for k, v in prod.items() if k[0] in chars}
-    changed = collections.defaultdict(list)
+    changed, by_rename = collections.defaultdict(list), collections.Counter()
+    renamed_owners = set(GENERIC_RENAME.values())
     for k in sorted(prod.keys() & cand.keys()):
         for field in ("prompt", "workflow", "install", "prefix"):
             if prod[k][field] != cand[k][field]:
+                if k[0] in renamed_owners:
+                    by_rename[field] += 1
+                    continue
                 changed[field].append({"character": k[0], "kind": k[1], "stem": k[2],
                                        "production": prod[k][field], "v2": cand[k][field]})
     added = sorted(cand.keys() - prod.keys())
@@ -109,7 +128,8 @@ def main():
     summary = {
         "charactersCompared": len(chars),
         "productionOutputs": len(prod), "v2Outputs": len(cand), "unchangedNames": len(prod.keys() & cand.keys()),
-        "changed": {f: len(v) for f, v in changed.items()},
+        "changed": {f: len(v) for f, v in changed.items()}, "changedByRename": dict(by_rename),
+        "genericRename": GENERIC_RENAME,
         "addedByOrigin": dict(by_origin), "removed": len(removed),
         "removedByReason": dict(collections.Counter(removal_reason(k[0], k[2]) for k in removed)),
         "productionErrors": prod_errors, "v2Errors": cand_errors,

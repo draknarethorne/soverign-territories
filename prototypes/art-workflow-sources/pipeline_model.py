@@ -13,6 +13,12 @@ Differences from traits_model.py (v1, out_compatibility):
 - Components and catalog entries that do not fit a character warn; they never veto.
 - Prompt parity is measured by rendering with production gen_prompt/gen_animation in memory (no writes).
 
+v3a (December 12 decisions; logic in v3_rules.py, v3_heroes.py, v3_proofs.py): sex-split defaults, outfit
+audience from piece tags, binding pose `when`, videos follow their scene (borrowed too), required traits,
+trait vocabulary errors, slug checks, orphan pieces, honest fallback names, Angel set defaults, celestial
+frame reduction, Evette/Kris rename, labelled overlay identities, diagnostics by cause and goal #1 proofs.
+--check fails on any ERROR or a cast-set character missing a required trait.
+
 Run once:          python prototypes\\art-workflow-sources\\pipeline_model.py
 Read-only recheck: python prototypes\\art-workflow-sources\\pipeline_model.py --check
 """
@@ -32,15 +38,19 @@ import model as m
 
 lm.derived_art_card = lambda stem: None  # v2: keep every video's scene reference explicit
 import traits_model as tm  # noqa: E402
+import v3_heroes as v3h  # noqa: E402  (v3a: identities, hero pieces, celestial reduction, set defaults)
+import v3_rules as v3r  # noqa: E402  (v3a: selection and diagnostic rules)
 
 ROOT = m.ROOT
 OUT = SCRATCH / "out_pipeline"
 tm.OUT = OUT
+v3h.install_hero_dirs()  # labelled overlay identities keep their production hero directory
 OLD_ITEMS = SCRATCH / "out_items"
 HUMAN = OUT / "art" / "_base_sets" / "human"
 SEXES = tm.SEXES
 ABSENT = "<absent>"
-SPECIAL = {"when", "kind", "items", "itemRecipe", "itemSlot", "itemLabel", "itemAudience", "extends", "inherit", "character", "fill"}
+SPECIAL = {"when", "kind", "items", "itemRecipe", "itemSlot", "itemLabel", "itemAudience", "extends", "inherit", "character",
+           "fill", "requiredTraits"}
 FAMILIES = {"3_Layers": "underlayer", "2_Studies/head/views": "view", "2_Studies/head/closeups": "expression"}
 DEMO_SHARE = {"owner": "drakn-sisters/drakness", "folder": "5_Scenes/signature", "recipient": "nyxene",
               "selfOnly": "drakness-scene-signature-holo.json"}
@@ -470,6 +480,8 @@ def collect_shares(chars, root=None):
         for area in ("art", "animation"):
             for path in local_files(root, area, owner):
                 targets, where = declared_sharing(owner, area, path, root)
+                if area == "animation" and where is None:  # v3a: a video goes wherever its scene goes
+                    targets, where = v3r.video_scene_targets(sys.modules[__name__], owner, path, root)
                 for name in targets:
                     keys = by_slug.get(name, [])
                     if len(keys) != 1:
@@ -483,6 +495,8 @@ def collect_shares(chars, root=None):
 def expand_character(h, sources_by_base, shares=None, chars=None, root=None):
     root = root or OUT
     key, traits = h["directory"], h["traits"]
+    if h.get("proposalOnly"):  # v3a: no identity, no selections
+        return {}, collections.Counter(), [{"info": "proposal only (no identity): 0 selections"}]
     sex = str(traits.get("sex") or "").lower()
     base = "human" if traits.get("bodyType") == "humanoid" else traits.get("bodyType")
     slug = key.rsplit("/", 1)[-1]
@@ -528,6 +542,7 @@ def expand_character(h, sources_by_base, shares=None, chars=None, root=None):
             ok, reasons = tm.selected(tm.conditions(levels), traits, local)
             if not ok:
                 excluded.update(x["status"] for x in reasons)
+                excluded.update("unresolved:" + x["trait"] for x in reasons if x["status"] == "unresolved")
                 continue
             card = merge(levels, sex)
             fills = sorted({f for lv in levels for f in lv.get("fill", [])})
@@ -546,9 +561,14 @@ def expand_character(h, sources_by_base, shares=None, chars=None, root=None):
                 body = copy.deepcopy(body)
                 pose_when = body.pop("__poseWhen", None)
                 misfit = tm.mismatches([pose_when], traits) if pose_when else []
+                if misfit:  # v3a: an explicit pose `when` is binding; a pose without one reaches everyone
+                    excluded["pose when"] += 1
+                    continue
+                filled = v3h.fill_set_defaults(root, key, variant, body, traits) if origin != "shared" else []
                 hero_dir = lm.hero_dir_of(owner_h["identity"], oslug) if owner_h.get("identity") else "{HERO_DIR}"
                 body = lm.denorm(body, slug, hero_dir, {})
-                body, fell_back = prefer_own(body)
+                body, fell_back = prefer_own(body, hero_dir)
+                variant, body = v3h.apply_fallback_output(variant, body, fell_back)
                 stem = pathlib.PurePosixPath(variant).stem
                 artid = stem if stem.startswith(slug + "-") else slug + "-" + stem
                 warnings, errors = tm.dependency_audit(body, traits) if h.get("identity") else ([], [])
@@ -558,8 +578,9 @@ def expand_character(h, sources_by_base, shares=None, chars=None, root=None):
                 outputs[outkey] = {
                     "id": artid, "recipe": posix(path.relative_to(ROOT)), "origin": origin,
                     "local": local, "card": body, "warnings": warnings, "errors": errors,
+                    **({"heroDir": hero_dir} if h.get("identity") else {}),
                     **({"sharedFrom": owner} if owner else {}),
-                    **({"catalogMisfit": misfit} if misfit else {}),
+                    **({"setDefaultFilled": filled} if filled else {}),
                     **({"localCompatibilityWarning": reasons} if reasons else {}),
                     **({"unresolvedIdentity": True} if not h.get("identity") else {}),
                     **({"missingFill": missing_fill} if missing_fill else {}),
@@ -568,40 +589,23 @@ def expand_character(h, sources_by_base, shares=None, chars=None, root=None):
     return outputs, excluded, info
 
 
-def prefer_own(card):
-    """A component listing several pieces takes the first this character has: own piece first, shared last."""
+def prefer_own(card, hero_dir="{HERO_DIR}"):
+    """A component listing several pieces takes the first this character has: own piece first, shared last.
+
+    v3a: `fell_back` lists the slots whose own (first) entry was absent, so the preview can say once per character
+    that it uses the shared piece; a templated frame counts as present only where its design file exists."""
     comps, fell_back = card.get("components") or {}, []
     for k, v in comps.items():
         if isinstance(v, list):
-            have = [p for p in v if "{" not in p and (ROOT / p).exists()]
+            have = [p for p in v if v3h.piece_available(p, hero_dir)]
             comps[k] = have[0] if have else v[-1]
-            if not have:
+            if not have or have[0] != v[0]:
                 fell_back.append(k)
     return card, fell_back
 
 
 def classify_videos(manifest, chars):
-    generic = set()
-    for key, outs in manifest.items():
-        slug = key.rsplit("/", 1)[-1]
-        generic |= {re.sub(rf"^{re.escape(slug)}-", "", v["id"]) for k, v in outs.items() if k.startswith("art/")}
-    unavailable = collections.defaultdict(list)
-    for key, outs in manifest.items():
-        slug = key.rsplit("/", 1)[-1]
-        own = {v["id"] for k, v in outs.items() if k.startswith("art/")}
-        for k in [k for k in outs if k.startswith("animation/")]:
-            v = outs[k]
-            ref = v["card"].get("source", {}).get("artCard")
-            if not ref:
-                v["selfContained"] = True
-            elif ref in own:
-                continue
-            elif re.sub(rf"^{re.escape(slug)}-", "", ref) in generic:
-                unavailable[key].append({"output": k, "artCard": ref})
-                del outs[k]
-            else:
-                v["errors"].append({"error": "referenced scene exists nowhere", "artCard": ref})
-    return unavailable
+    return v3r.classify_videos(manifest, chars)
 
 
 # ---------- build ----------
@@ -635,8 +639,26 @@ def build_tree(cards):
     restructure_sets(chars)
     demo_sharing()
     standardize(chars)
+    v3_transforms()
     tm.resolve_file.cache_clear()
-    return chars, nonhuman
+    v3h.set_defaults_of.cache_clear()
+    found = discover()  # v3a: characters come from _hero.json (overlay identities, Evette/Kris rename)
+    found.update({k: v for k, v in chars.items() if v.get("proposalOnly")})
+    return found, nonhuman
+
+
+def v3_transforms():
+    """December 12 decisions applied to the converted tree (v3a)."""
+    LOG["celestialReduction"] = {}
+    v3h.celestial_reduction(OUT, LOG["celestialReduction"])
+    v3r.split_sex_defaults(OUT, LOG["sexSplitDefaults"])
+    LOG["outfitAudience"] = {}
+    v3r.ungate_outfits(OUT, LOG["outfitAudience"])
+    v3h.heels_split(HUMAN, LOG["heelsSplit"])
+    v3h.declare_angel_set_defaults(OUT, LOG["setDefaults"])
+    v3r.declare_required_traits(OUT, LOG["requiredTraits"])
+    v3h.rename_generic_heroes(OUT, LOG["genericRename"])
+    v3h.apply_identity_overlays(OUT, LOG["identityOverlays"])
 
 
 # ---------- standardisation decisions (user Q&A, December 11) ----------
@@ -900,26 +922,27 @@ def standardize(chars):
 
 
 def discover(root=None):
-    """Characters come from _hero.json files in the tree; no set-level hero map."""
+    """Characters come from _hero.json files in the tree; no set-level hero map.
+
+    v3a: no simulatedTraits; a simulated or test character's traits come from a labelled overlay identity."""
     root = root or OUT
     found = []
-    sims = {}
     for hp in sorted((root / "art/_sets").rglob("_hero.json")):
         key = hp.parent.relative_to(root / "art/_sets").as_posix()
         group = key.split("/")[0]
         base = jload(root / "art/_sets" / group / f"{group}.json")["bases"][0]
         h = jload(hp)
         found.append({"hrel": key, "heroart": h["identity"], "base": base})
-        if h.get("simulatedTraits"):
-            sims[key] = h["simulatedTraits"]
     chars = tm.characters(found)
+    chars = {k: v for k, v in chars.items() if not v.get("proposalOnly")}
     for sp in sorted((root / "art/_sets").rglob("_subject.json")):
         key = sp.parent.relative_to(root / "art/_sets").as_posix()
         chars[key] = subject_entry(key, jload(sp))
-    for key, traits in sims.items():
-        chars[key]["traits"].update(traits)
-        chars[key]["provenance"].update({k: "simulation stand-in" for k in traits})
-        chars[key]["simulation"] = True
+    for key, h in chars.items():
+        if h.get("identity") and "/" + v3h.IDENTITY_DIR + "/" in h["identity"]:
+            h["overlay"] = tm.read(ROOT / h["identity"]).get("prototypeOverlay", {}).get("label")
+            h["provenance"].update({k: "labelled prototype overlay identity" for k in
+                                    tm.read(ROOT / h["identity"]).get("prototypeOverlay", {}).get("addedProfile", [])})
     return chars
 
 
@@ -928,9 +951,9 @@ def build_manifest(chars, sources, root=None):
     manifest, skipped, info = {}, {}, {}
     for key, h in sorted(chars.items()):
         manifest[key], skipped[key], info[key] = expand_character(h, sources, shares, chars, root)
-    unavailable = classify_videos(manifest, chars)
-    return {"manifest": manifest, "skipped": skipped, "info": info, "unavailable": unavailable,
-            "shareErrors": share_errors}
+    not_applicable = classify_videos(manifest, chars)
+    return {"manifest": manifest, "skipped": skipped, "info": info, "unavailable": not_applicable,
+            "notApplicable": not_applicable, "shareErrors": share_errors}
 
 
 class TempFiles:
@@ -971,7 +994,7 @@ def acceptance(chars, sources, built):
     drak, nyx = "drakn-sisters/drakness", "angel-primes/female/nyxene"
     assert drak in chars and nyx in chars
     owner_root = OUT / "art/_sets" / drak
-    shared = [v for v in man[nyx].values() if v.get("sharedFrom") == drak]
+    shared = [v for k, v in man[nyx].items() if v.get("sharedFrom") == drak and k.startswith("art/")]
     sig = sorted(p for p in (owner_root / DEMO_SHARE["folder"]).glob("*.json") if not p.name.startswith("_"))
     own_sig = {re.sub(r"^nyxene-", "", p.stem) for p in
                (OUT / "art/_sets" / nyx / DEMO_SHARE["folder"]).glob("*.json")}
@@ -1050,18 +1073,27 @@ def standardisation_proofs(chars, sources, man):
     out = []
     core = "art/1_Alpha/4_Outfits/celestial/core/alpha-outfit-celestial-core.json"
     sis, ang = "drakn-sisters/draknora", "angel-primes/female/azaline"
-    assert man[sis][core]["card"]["components"]["wearing"] == \
-        lm.hero_dir_of(chars[sis]["identity"], "draknora") + "/armor/celestial-skin-armor.json"
+    frames = LOG["celestialReduction"]["frames"]
+    assert man[sis][core]["card"]["components"]["wearing"] == frames["skin-armor"]  # v3a: one shared frame
     assert man[ang][core]["card"]["components"]["wearing"] == "data/art/wardrobe/armor/celestial/angelic-skin-armor.json"
     assert not any("celestial-experiment" in json.dumps(v["card"]) for k in man for v in man[k].values())
+
+    def as_wrapper(card, hero_dir):  # the shared frame read with this Sister's design file = her old wrapper
+        text = json.dumps(card)
+        for piece, ref in frames.items():
+            text = text.replace(ref, f"{hero_dir}/armor/celestial-{piece}.json")
+        return json.loads(text)
     for key in (sis, ang):
         slug = key.rsplit("/", 1)[-1]
+        hero_dir = lm.hero_dir_of(chars[key]["identity"], slug)
         for item, (stem, _, _) in CELESTIAL.items():
             for pose in ("", "-a", "-3qg", "-3qr", "-crouch"):
                 prod = jload(ROOT / f"data/art/_sets/{key}/1_Alpha/4_Outfits/celestial/{item}/{slug}-alpha-outfit-{stem}{pose}.json")
-                v2 = man[key][f"art/1_Alpha/4_Outfits/celestial/{item}/alpha-outfit-{stem}{pose}.json"]["card"]
+                v2 = as_wrapper(man[key][f"art/1_Alpha/4_Outfits/celestial/{item}/alpha-outfit-{stem}{pose}.json"]["card"],
+                                hero_dir)
                 assert (prod["components"], prod["template"]) == (v2["components"], v2["template"]), (key, item, pose)
-    out.append("one shared celestial workflow; its fallback list picks each Sister's own piece, else the shared angelic one")
+    out.append("one shared celestial workflow; a Sister with a design file gets the shared frame read with her design, "
+               "others the shared angelic piece")
     ember = "art/4_Wardrobe/armor/armor-ember-scale-halter.json"
     assert man[sis][ember]["origin"] == "base" and ember not in man["drakn-sisters/draknira"]
     gear = [man[k]["art/4_Wardrobe/armor/armor-battle-gear.json"] for k in (sis, "drakn-sisters/draknira")]
@@ -1071,14 +1103,20 @@ def standardisation_proofs(chars, sources, man):
     assert grave in man["drakn-sisters/drakness"] and grave not in man["angel-primes/female/nyxene"]
     out.append("class-flavoured Sister pieces follow class: Drakness's necromancer harness skips her element twin Nyxene")
     sig = "art/1_Alpha/3_Footwear/heels/signature/alpha-heels-signature.json"
+    pumps = "art/1_Alpha/3_Footwear/heels/stiletto-pumps/alpha-heels-stiletto-pumps.json"
     assert man[sis][sig]["card"]["components"]["footwear"].endswith("draknora/footwear/signature-heels.json")
-    assert man[ang][sig]["card"]["components"]["footwear"] == "data/art/wardrobe/footwear/heels/stiletto-pumps.json"
+    assert sig not in man[ang] and pumps not in man[sis]
+    assert man[ang][pumps]["card"]["components"]["footwear"] == "data/art/wardrobe/footwear/heels/stiletto-pumps.json"
     assert man[sis][sig]["id"] == "draknora-alpha-heels-signature"
+    assert man[ang][pumps]["id"] == "azaline-alpha-heels-stiletto-pumps"
+    owners = sorted(k for k in man if sig in man[k])
+    assert len(owners) == 10 and all(k.startswith("drakn-sisters/") for k in owners), owners
     assert "art/1_Alpha/3_Footwear/heels/simple/alpha-heels-simple.json" in man[ang]
-    out.append("one signature-heels workflow: her own heels when she has them, stiletto pumps otherwise")
+    out.append("heels: signature only for the 10 Sisters who own signature heels; everyone else gets "
+               "heels/stiletto-pumps (no name hides a generic fallback)")
     test = [k for k in man if k.startswith("sovereign-test/")]
     assert len(test) == 2 and any("1_Prime/custom/" in o for k in test for o in man[k])
-    assert not any("1_Prime/custom/" in o for o in man["sovereign-females/female"])
+    assert not any("1_Prime/custom/" in o for o in man["sovereign-females/evette"])
     out.append("Sovereign Test (Sarazin, Nizaras) is discovered from its set file and owns the test experiments")
     assert "animation/7_Video/poses/video-prime-custom.json" in man["sovereign-test/sarazin"]
     plate = "art/4_Wardrobe/armor/wardrobe/armor-paladin-holy-plate.json"
@@ -1172,14 +1210,14 @@ def prompt_parity(cards, manifest):
     settled = set(LOG.get("classSettled") or jload(OUT / "_analysis/transforms.json").get("classSettled", []))
     for c in cards:
         rid = c["area"] + "/" + c["folder"] + "/" + lm.base_stem(c["stem"]) + ".json"
-        got = manifest.get(c["hrel"], {}).get(rid)
+        got = manifest.get(v3h.GENERIC_RENAME.get(c["hrel"], c["hrel"]), {}).get(rid)
         path = f"data/{c['area']}/_sets/{c['hrel']}/{c['folder']}/{c['file']}"
         if got is not None:
             idk = "artId" if c["area"] == "art" else "animId"
             v2[path] = {idk: c["orig"][idk], "heroArt": c["heroart"], **copy.deepcopy(got["card"])}
         rows.append((c, path, got))
-    captured, mode = {}, {"v2": False}
-    saved = (gen_prompt.load_card, gen_prompt.write_prompt, gen_animation.load)
+    captured, mode = {}, {"v2": False, "frame": None}
+    saved = (gen_prompt.load_card, gen_prompt.write_prompt, gen_animation.load, gen_prompt.load_json)
 
     def load_card(p):
         k = posix(p)
@@ -1193,8 +1231,21 @@ def prompt_parity(cards, manifest):
         k = posix(p)
         return copy.deepcopy(v2[k]) if mode["v2"] and k in v2 else saved[2](p)
 
+    def load_json(p):  # v3a: the shared celestial frame read for the hero being rendered
+        if mode["frame"] and "/hero-frame/" in posix(p):
+            return v3h.frame_text(p, *mode["frame"])
+        return saved[3](p)
+
     gen_prompt.load_card, gen_prompt.write_prompt, gen_animation.load = load_card, write_prompt, anim_load
+    gen_prompt.load_json = load_json
     art_sources = gen_animation.art_source_paths()
+    # v3a rename: the candidate's evette-/kris- artCard stems name the same production art as female-/male- (harness
+    # alias in memory; production paths are unchanged, so the rendered video prompt is comparable).
+    for old_key, new_key in v3h.GENERIC_RENAME.items():
+        old_slug, new_slug = old_key.rsplit("/", 1)[1], new_key.rsplit("/", 1)[1]
+        for stem, path in list(art_sources.items()):
+            if stem.startswith(old_slug + "-") and f"/_sets/{old_key}/" in str(path).replace("\\", "/"):
+                art_sources.setdefault(new_slug + stem[len(old_slug):], path)
 
     def render(c, path):
         captured.clear()
@@ -1207,7 +1258,7 @@ def prompt_parity(cards, manifest):
         except SystemExit as e:
             return f"ERROR {e}"
 
-    counts, samples = collections.Counter(), collections.defaultdict(list)
+    counts, samples, causes = collections.Counter(), collections.defaultdict(list), collections.Counter()
     try:
         for c, path, got in rows:
             if got is None and path in settled:
@@ -1222,9 +1273,10 @@ def prompt_parity(cards, manifest):
                 counts["notSelected"] += 1
                 samples["notSelected"].append(path)
                 continue
-            mode["v2"] = False
+            mode["v2"], mode["frame"] = False, None
             a = render(c, path)
             mode["v2"] = True
+            mode["frame"] = (got.get("heroDir", "{HERO_DIR}"), got.get("heroDir", "{hero}").rsplit("/", 1)[-1])
             b = render(c, path)
             if a == b:
                 counts["identical"] += 1
@@ -1240,19 +1292,22 @@ def prompt_parity(cards, manifest):
             fields = sorted(k for k in orig.keys() | got["card"].keys() if orig.get(k) != got["card"].get(k))
             first = next((i for i, (x, y) in enumerate(zip(a.splitlines(), b.splitlines())) if x != y), None)
             la, lb = set(a.splitlines()), set(b.splitlines())
-            samples[kind].append({"card": path, "fields": fields,
+            cause = v3r.parity_cause(c, orig, got, v3h.GENERIC_RENAME, LOG)
+            causes[cause] += 1
+            samples[kind].append({"card": path, "fields": fields, "cause": cause,
                                   "componentOrderChanged": m.order_of(orig) != m.order_of(got["card"]),
                                   "firstDiff": None if first is None else
                                   [a.splitlines()[first][:200], b.splitlines()[first][:200]],
                                   "removed": sorted(x[:200] for x in la - lb),
                                   "added": sorted(x[:200] for x in lb - la)})
     finally:
-        gen_prompt.load_card, gen_prompt.write_prompt, gen_animation.load = saved
-    return {"counts": dict(counts),
+        gen_prompt.load_card, gen_prompt.write_prompt, gen_animation.load = saved[:3]
+        gen_prompt.load_json = saved[3]
+    return {"counts": dict(counts), "differenceCauses": dict(causes),
             "samples": {k: [{x: y for x, y in s.items() if x not in {"removed", "added"}}
                             if isinstance(s, dict) else s for s in v[:40]] for k, v in samples.items()},
             "sampleTotals": {k: len(v) for k, v in samples.items()},
-            "all": {k: v for k, v in samples.items() if k in {"contentDiffers", "lineOrderOnly"}}}
+            "all": {k: v for k, v in samples.items() if k in {"contentDiffers", "lineOrderOnly", "candidateError"}}}
 
 
 # ---------- simulations ----------
@@ -1269,7 +1324,7 @@ def simulations(chars, sources, base_built):
     sims = {}
     before = totals(base_built)
     humanoids = [k for k, h in chars.items() if h["traits"].get("bodyType") == "humanoid" and not h.get("proposalOnly")]
-    # 1. One new pose catalog entry; a female-only entry shows warn-not-veto for males.
+    # 1. One new pose catalog entry; v3a: its explicit when is binding (the female-only entry skips males).
     CATALOG_OVERLAY["kneel"] = {"suffix": "-kneel", "components": {"view": "data/art/studio/views/body/standing-a-pose.json"},
                                 "fields": {"edit_name": "Studio kneel (simulated)"}, "when": {"sex": ["female"]}}
     try:
@@ -1277,13 +1332,15 @@ def simulations(chars, sources, base_built):
     finally:
         CATALOG_OVERLAY.clear()
     gained = {k: after_n - before[k] for k, after_n in totals(after).items() if after_n != before[k]}
-    misfits = sum(1 for outs in after["manifest"].values() for v in outs.values() if v.get("catalogMisfit"))
+    by_sex = collections.Counter(str(chars[k]["traits"].get("sex")).lower() for k in gained)
+    males = [k for k in humanoids if str(chars[k]["traits"].get("sex")).lower() == "male"]
     sims["addPose"] = {"editsNeeded": 1, "edit": "one entry in art/_base_sets/human/poses.json",
                        "charactersGaining": len(gained), "humanoids": len(humanoids),
                        "newWorkflowsTotal": sum(gained.values()),
-                       "perCharacter": sorted(set(gained.values())),
-                       "maleMisfitsGeneratedWithInfo": misfits,
-                       "note": "Every 'poses': 'all' primary gains the pose; misfits generate with an info diagnostic."}
+                       "perCharacter": sorted(set(gained.values())), "gainingBySex": dict(by_sex),
+                       "malesSkippedByBindingWhen": sum(1 for k in males if k not in gained),
+                       "note": "Every 'poses': 'all' primary gains the pose where its when fits; a pose without "
+                               "when reaches everyone (misfits warn through the piece audit)."}
     # 2. Background: no family selects backgrounds; adding one reaches nothing until a workflow names it.
     pinned = collections.Counter()
     for area in ("art", "animation"):
@@ -1314,14 +1371,18 @@ def simulations(chars, sources, base_built):
                   and k.startswith("sovereign-females"))
     male = next(k for k in humanoids if chars[k]["traits"].get("sex", "").lower() == "male"
                 and k.startswith("drakn-bound"))
+    vaela, vaela_ident = v3h.overlay_identity(OUT, f"{group}/female/vaela", chars[female]["identity"],
+                                              {"race": "Human", "class": "Paladin", "sex": "Female"},
+                                              "simulated character (no card)")
+    morvith, morvith_ident = v3h.overlay_identity(OUT, f"{group}/male/morvith", chars[male]["identity"],
+                                                  {"race": "Dark Elf", "class": "Necromancer", "sex": "Male"},
+                                                  "simulated character (no card)")
     files = {
         f"art/_sets/{group}/{group}.json": {"kind": "set", "bases": ["human"]},
-        f"art/_sets/{group}/female/vaela/_hero.json": {
-            "identity": chars[female]["identity"],
-            "simulatedTraits": {"race": "Human", "class": "Paladin", "sex": "Female"}},
-        f"art/_sets/{group}/male/morvith/_hero.json": {
-            "identity": chars[male]["identity"],
-            "simulatedTraits": {"race": "Dark Elf", "class": "Necromancer", "sex": "Male"}},
+        posix(vaela.relative_to(OUT)): vaela_ident,
+        posix(morvith.relative_to(OUT)): morvith_ident,
+        f"art/_sets/{group}/female/vaela/_hero.json": {"identity": posix(vaela.relative_to(ROOT))},
+        f"art/_sets/{group}/male/morvith/_hero.json": {"identity": posix(morvith.relative_to(ROOT))},
         f"art/_sets/{group}/5_Scenes/rivals/scene-rival-standoff.json": {
             "name": "Rival standoff",
             "components": {"background": "data/art/backgrounds/studio/light-grey-seamless.json"}},
@@ -1351,7 +1412,7 @@ def simulations(chars, sources, base_built):
         unchanged = all(len(built["manifest"][k]) == before[k] for k in before)
     sims["newSet"] = {"filesAdded": len(files), "files": list(files), "characters": report,
                       "existingCharactersUnchanged": unchanged,
-                      "note": "Identities are labeled stand-ins; simulatedTraits stands in for new cards."}
+                      "note": "Traits come from labelled scratch overlay identities (no simulatedTraits)."}
     return sims
 
 
@@ -1443,12 +1504,15 @@ def evaluate(chars, cards, nonhuman):
     parity = early_parity(sources)
     for sex, r in parity.items():
         assert not r["missing"] and not r["different"], {sex: {k: r[k][:5] for k in ("missing", "different")}}
+    print("v3a: diagnostics, orphan scan and proofs...")
+    v3 = v3_reports(chars, sources, built)
     report = []
     for key, h in sorted(chars.items()):
         outs = man[key]
         write(OUT / "_analysis/selections" / (key + ".json"), {
             "character": h, "excludedReasons": dict(built["skipped"][key]), "info": built["info"][key],
-            "unavailableVideos": built["unavailable"].get(key, []),
+            "notApplicableVideos": built["notApplicable"].get(key, []),
+            "diagnosticsByCause": v3["diagnostics"]["perCharacter"].get(key, {}),
             "selected": [{"output": k, **{a: b for a, b in v.items() if a != "card"}} for k, v in outs.items()]})
         report.append({"character": key, "proposalOnly": h.get("proposalOnly", False), "phases": phase_counts(outs),
                        "selected": len(outs), "local": sum(v["origin"] == "local" for v in outs.values()),
@@ -1456,7 +1520,14 @@ def evaluate(chars, cards, nonhuman):
                        "selfContainedVideos": sum(bool(v.get("selfContained")) for v in outs.values()),
                        "warnings": sum(bool(v["warnings"]) for v in outs.values()),
                        "errors": sum(bool(v["errors"]) for v in outs.values())})
-    old = {(c["hrel"], c["area"], c["folder"], c["file"][:-5]) for c in cards}
+    def renamed(c):  # v3a generic-hero rename: production female/male keys and stems map to evette/kris
+        key, stem = c["hrel"], c["file"][:-5]
+        if key in v3h.GENERIC_RENAME:
+            old_slug, new_key = key.rsplit("/", 1)[1], v3h.GENERIC_RENAME[key]
+            key, stem = new_key, re.sub(rf"^{old_slug}-", new_key.rsplit("/", 1)[1] + "-", stem)
+        return key, c["area"], c["folder"], stem
+
+    old = {renamed(c) for c in cards}
     new = {(key, rid.split("/", 1)[0], rid.split("/", 1)[1].rsplit("/", 1)[0], v["id"])
            for key, outs in man.items() if not key.startswith("proposed/") for rid, v in outs.items()
            if v["origin"] != "shared" and rid.split("/")[1] in lm.PHASES}
@@ -1477,15 +1548,93 @@ def evaluate(chars, cards, nonhuman):
     write(OUT / "_analysis/transforms.json", LOG)
     result = {"acceptance": tests, "earlyParity": {s: {k: (v if not isinstance(v, list) else len(v))
                                                        for k, v in r.items()} for s, r in parity.items()},
-              "promptParity": prompts["counts"], "coverage": {"baseline": len(old), "candidate": len(new),
-                                                              "added": len(new - old), "removed": len(old - new)},
+              "promptParity": prompts["counts"], "promptDifferenceCauses": prompts["differenceCauses"],
+              "celestialParity": celestial["counts"], "celestialDifferenceCauses": celestial["differenceCauses"],
+              "coverage": {"baseline": len(old), "candidate": len(new),
+                           "added": len(new - old), "removed": len(old - new)},
               "shareErrors": built["shareErrors"], "nonhumanEarlyLocal": nonhuman,
+              "v3a": v3["summary"],
               "selected": sum(r["selected"] for r in report), "characters": report,
               "sourceFiles": comp["sourceFilesByPhase"]["pipelineV2"]}
     write(OUT / "_analysis/report.json", result)
     write(OUT / "_analysis/early-parity.json", parity)
-    print(json.dumps({k: v for k, v in result.items() if k != "characters"}, indent=1)[:6000])
+    print(json.dumps({k: v for k, v in result.items() if k != "characters"}, indent=1)[:9000])
+    failed = [p["proof"] for p in v3["proofs"] if not p["holds"]]
+    assert not failed, f"v3a proofs failed: {failed}"
+    assert not v3["diagnostics"]["checkProblems"], v3["diagnostics"]["checkProblems"]
+    assert not prompts["counts"].get("candidateError"), f"{prompts['counts']['candidateError']} candidate prompts fail to render"
     return result
+
+
+def outfit_item_review(manifest, chars):
+    """Outfit items by audience after the folder gates went: which reach males and which no longer reach females.
+    The audience follows piece tags, so an untagged female-looking item reaching males is a data-tagging review item."""
+    by_sex = collections.defaultdict(set)
+    for key, outs in manifest.items():
+        sex = str(chars[key]["traits"].get("sex") or "").lower()
+        if sex in SEXES:
+            by_sex[sex] |= {k.split("/")[4] for k in outs if k.startswith("art/1_Alpha/4_Outfits/") and k.count("/") >= 5}
+    v2 = SCRATCH.parent / "prototype-final/out_pipeline/_analysis/selections"
+    v2_female = set()
+    for path in (v2.rglob("*.json") if v2.is_dir() else []):
+        d = jload(path)
+        if str(d["character"]["traits"].get("sex") or "").lower() == "female":
+            v2_female |= {s["output"].split("/")[4] for s in d["selected"]
+                          if s["output"].startswith("art/1_Alpha/4_Outfits/") and s["output"].count("/") >= 5}
+    pieces = {p.stem: p for p in (ROOT / "data/art/wardrobe").rglob("*.json")}
+    tags = lambda name: sorted(v3r.piece_tags(v3h.rel_root(pieces[name]))) if name in pieces else None  # noqa: E731
+    return {"outfitItemsReachingMales": {n: tags(n) for n in sorted(by_sex["male"])},
+            "outfitItemsNoLongerReachingFemales": {n: tags(n) for n in sorted(v2_female - by_sex["female"])}}
+
+
+def v3_reports(chars, sources, built):
+    """v3a reports written to _analysis: diagnostics by cause, proofs, rename map, orphans, element variety."""
+    import v3_proofs
+    retired = LOG["celestialReduction"]["retired"]
+    diagnostics = v3r.diagnose(OUT, chars, built, retired)
+    write(OUT / "_analysis/diagnostics.json", diagnostics)
+    proofs = v3_proofs.run(sys.modules[__name__], chars, sources, built)
+    proofs += v3_proofs.rules(sys.modules[__name__], chars, sources, built)
+    write(OUT / "_analysis/v3a-proofs.json", proofs)
+    rows = v3h.rename_map(LOG, OUT)
+    renames = {"map": rows, **v3h.apply_rename_map(rows)}
+    write(OUT / "_analysis/rename-map.json", renames)
+    write(OUT / "_analysis/element-variety.json", v3h.element_variety(built, chars, LOG["traitGated"]))
+    write(OUT / "_analysis/video-scope.json", {
+        "notApplicableByCharacter": {k: len(v) for k, v in built["notApplicable"].items() if v},
+        "notApplicableTotal": sum(len(v) for v in built["notApplicable"].values()),
+        "baseVideosRelyingOnLocalScenes": v3r.scene_local_base_videos(built["manifest"], built["notApplicable"]),
+        "borrowedVideos": sum(1 for outs in built["manifest"].values() for v in outs.values()
+                              if v.get("followsScene") == "borrowed"),
+        "scenesThatExistNowhere": sum(1 for outs in built["manifest"].values() for v in outs.values()
+                                      for e in v["errors"] if e["error"] == "referenced scene exists nowhere")})
+    before = v3r.alpha_outfit_counts(SCRATCH.parent / "prototype-final/out_pipeline/_analysis/selections") \
+        if (SCRATCH.parent / "prototype-final/out_pipeline/_analysis/selections").is_dir() else {}
+    after = collections.defaultdict(lambda: {"characters": 0, "alpha": 0, "outfits": 0})
+    for key, outs in built["manifest"].items():
+        h = chars[key]
+        sex = str(h["traits"].get("sex") or "").lower()
+        if sex in SEXES and h["traits"].get("bodyType") == "humanoid" and not h.get("proposalOnly"):
+            after[sex]["characters"] += 1
+            after[sex]["alpha"] += sum(k.startswith("art/1_Alpha/") for k in outs)
+            after[sex]["outfits"] += sum(k.startswith("art/1_Alpha/4_Outfits/") for k in outs)
+    audience = {"v2(prototype-final)": before, "v3a": dict(after), "transform": LOG["outfitAudience"],
+                **outfit_item_review(built["manifest"], chars)}
+    write(OUT / "_analysis/outfit-audience.json", audience)
+    summary = {
+        "diagnostics": diagnostics["bySeverity"],
+        "proofs": {p["proof"]: {"holds": p["holds"], "characterFiles": p["filesTouched"]["characterFiles"]}
+                   for p in proofs},
+        "outfitAudience": {"v2": before, "v3a": dict(after)},
+        "orphans": {k: v for k, v in diagnostics["orphans"].items() if not isinstance(v, list)},
+        "nizaras": diagnostics["slugs"]["nizaras"],
+        "renameMap": {k: v for k, v in renames.items() if k != "map"},
+        "celestialReduction": {k: v for k, v in LOG["celestialReduction"].items() if k != "retired"},
+        "setDefaultRepetition": v3h.set_default_repetition(OUT),
+        "checkProblems": diagnostics["checkProblems"],
+    }
+    write(OUT / "_analysis/v3a-summary.json", summary)
+    return {"diagnostics": diagnostics, "proofs": proofs, "summary": summary}
 
 
 def check():
@@ -1504,8 +1653,16 @@ def check():
         total += len(outs)
     parity = early_parity(sources)
     assert all(not r["missing"] and not r["different"] for r in parity.values())
+    retired = jload(OUT / "_analysis/transforms.json")["celestialReduction"]["retired"]
+    diagnostics = v3r.diagnose(OUT, chars, built, retired)
+    saved_causes = {(c["severity"], c["cause"]): c["count"] for c in jload(OUT / "_analysis/diagnostics.json")["causes"]}
+    now_causes = {(c["severity"], c["cause"]): c["count"] for c in diagnostics["causes"]}
+    assert saved_causes == now_causes, "diagnostics differ from the preserved build"
     assert tm.fingerprint() == before
-    print(f"Read-only check passed: {total} selections reproduced; early parity holds; inputs unchanged.")
+    if diagnostics["checkProblems"]:
+        raise SystemExit("Check failed: " + "; ".join(diagnostics["checkProblems"]))
+    print(f"Read-only check passed: {total} selections reproduced; early parity holds; inputs unchanged; "
+          f"diagnostics reproduced ({diagnostics['bySeverity'].get('ERROR', {}) or 'no'} errors).")
 
 
 def main():
