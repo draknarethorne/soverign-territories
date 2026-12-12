@@ -140,8 +140,9 @@ advisory and cannot veto an eligible workflow.
     elemental drift, and remove `simulatedTraits` (simulated characters
     use labelled identities). Add the
     [goal #1 acceptance](../design/art-base-sets.md#independent-review-decisions-december-11)
-    proofs (base item to both sexes, bare new character, new pose, local
-    override, named share), each counting the character files it touched.
+    proofs (base item to both sexes, a new character with only its
+    identity and one `_hero.json`, new pose, local override, named share),
+    each counting the character files it touched.
     Then refresh the design's measured results.
   - [ ] **P1 either** Turn the reviewers' "before tooling" lists into the
     BS1d entry checklist: one reviewed migration-decision file the
@@ -149,7 +150,9 @@ advisory and cannot veto an eligible workflow.
     specification; a deploy rename map for the 186 removed or renamed and
     109 moved outputs; per-workspace selection before migration (scale:
     12,839 to 49,140 outputs); the arrival path for a new character
-    (identity, traits, photos, groups, workspace); and the set-name
+    (workflows need only the identity with traits and one `_hero.json`;
+    photos are for rendering; group and workspace entries are for deploy
+    and should be derived from the set where possible); and the set-name
     consumers (`identity_audit.py`, `codex_drift.py`, `people_gallery.py`,
     `likeness_library/rendering.py`, `dragon_companions.py`).
   - [ ] Reconcile remaining S1 to S7 and O1 to O4 questions against the

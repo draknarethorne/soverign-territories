@@ -1306,14 +1306,26 @@ contradict. The prototype has not yet applied them (BS1e v3 task).
 only if these zero-character-file cases work:
 
 1. A new base item reaches both sexes.
-2. A new character added with only an identity, traits and a set entry gets
-   the full catalogue with no overlays.
+2. A new character added with only its identity (carrying its traits) and
+   one `_hero.json` that links that identity into a set gets the full
+   catalogue, with no art, overlay or workflow files.
 3. A new pose reaches every matching workflow.
 4. A character's local file overrides the shared one.
 5. A share reaches only the recipient it names.
 
 Each case counts the files it touched. Kept per-character picks are the
 user's curation choice; they are not required for a character to work.
+
+**New-character arrival, by stage.** Only the first stage belongs to the
+art model; the later ones are pipeline prerequisites, and none of them is
+art scaffolding.
+
+| Stage | Needs | Not needed |
+| --- | --- | --- |
+| Get workflows | The identity, with its traits (or a card that carries them), and one `_hero.json` linking it into a set | Any art, overlay or workflow file in the character folder |
+| Render | Reference photos | More source files |
+| Deploy | Today, group and workspace entries; BS1d should derive these from the set where it can | More source files |
+| Make it the character's own | A local file per unique, extended or adapted piece, added only when wanted | — |
 
 ## Open design questions
 
