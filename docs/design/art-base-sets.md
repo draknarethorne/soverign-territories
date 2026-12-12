@@ -1298,7 +1298,7 @@ contradict. The prototype has not yet applied them (BS1e v3 task).
 | Outfit audience | No folder-wide sex gates on `4_Outfits`; only truly sex-specific items carry `sex`; untagged items reach both sexes |
 | Drakn Bound | They take the base under trait rules, superseding round-10 decision 6. Base wardrobe defaults are split by sex first, so female jewelry and bare feet never reach men; volume is a per-workspace selection concern |
 | Pose `when` | An explicit `when` on a pose selects; a pose without one reaches everyone and warns on a misfit |
-| Element-gated Sister pieces | Reviewed one by one: generic element garments become element-gated library items; truly personal pieces stay local and reach the Angel twin by named sharing |
+| Element-gated Sister pieces | Reviewed one by one: generic element garments become element-gated library items; truly personal pieces stay local and reach the Angel twin by named sharing. December 12: the review comes after v3, as the work moves along. The rule is variety first. A piece is gated only when it is truly element-, character- or set-specific and unique; otherwise it reaches everyone it suits, so restrictions do not starve characters of choices. v3 keeps v2's gating and reports per-element variety (how many pieces each element and each character receives) as evidence for the review |
 | `fill` | Keeps the shared default and flags the character "should curate"; never strips the default |
 | Video scope | A video goes wherever its scene goes, including borrowed `-as-` scenes; characters without it are counted once as not applicable; a scene that exists nowhere is an error |
 | Two owners, one recipient | Gives two `-as-` outputs; no longer an error |
@@ -1410,6 +1410,20 @@ of the conversion.
   and fix bugs. Prompts must match the settled outputs: the
   byte-identical prompts plus the reasoned removals, renames and decided
   additions. Any difference is either already settled or a Phase 1 bug.
+  The user clarified on December 12 that expected changes are not
+  pre-listed one by one. Not every prompt needs to match, but every
+  difference must be accurate and understood. The parity report
+  therefore sorts each changed, added, removed or moved output by cause,
+  such as a rename, a share, new reach through a trait, or a retirement.
+  It gives counts and samples for each cause. Any output whose change
+  has no known cause is a bug to fix before Phase 1 closes.
+- **Character pieces stay in `data/art/heroes`** (user, December 12).
+  The identity file and the character's own pieces under
+  `data/art/heroes/<group>/…/<hero>/` are reusable pieces, not
+  workflows. `_sets` holds set-specific workflows and pieces only.
+  Conversion does not move hero pieces into `_sets`, and retiring the
+  scaffolds does not delete the pieces they wrote; they are data.
+  Renames apply to identity and hero-piece references too.
 - Retire all scaffolding (G15). This includes making character scenes
   table-driven (G16), so nothing depends on a retired scaffolder.
 - Keep the identity `default*` fallback exactly as today, and add the

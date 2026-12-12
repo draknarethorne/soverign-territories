@@ -169,8 +169,7 @@ remains.
     [brief](../collab/2026-12-10-art-base-sets-review/messages/20261211T044420Z-agent-988b0aa1a698-review-brief.md#user-decisions-on-the-reviewer-questions-relayed-by-beacon-agent-988b0aa1a698-2026-12-12t001000z)
     and the design.
   - [ ] **P1 either** Apply those decisions in the prototype (v3) and
-    rebuild: the per-piece review of the 41 element-gated Sister pieces
-    (with the user), sex-split base wardrobe defaults, binding pose
+    rebuild: sex-split base wardrobe defaults, binding pose
     `when`, video-follows-scene with shares, identity keys and slug
     uniqueness, vocabulary errors, orphan-piece warnings and one
     "uses the shared X" note per character for an absent own file
@@ -210,6 +209,34 @@ remains.
       Anything needing judgment goes to the Phase 2 report, and the step
       stops if it threatens the scope. Report its overlap with the 85
       scene files.
+    - **Explained parity (December 12).** Expected changes are not
+      pre-listed. The parity report sorts every changed, added, removed
+      or moved output by cause, with counts and samples, and an
+      unexplained change is a bug.
+    - **Hero pieces and identities (December 12).** Gaps found in v2,
+      which reads `data/art/heroes` but never checks or rewrites it:
+      - apply the rename map to identity files and hero-piece references
+        too;
+      - run the orphan-piece warning over the 717 hero pieces (19 are
+        unreferenced today: 11 Angel `elemental-aura.json` and 8 weapons);
+      - apply the decided Evette and Kris rename of the generic `female`
+        and `male` heroes, which v2 left out (the identities are
+        `heroes/sovereign-females/female.json` and
+        `heroes/sovereign-males/male.json`, with 1,147 references today);
+      - check that Sovereign Test `nizaras` and Drakn Bound
+        `nizaras-featherstone` meet the slug-uniqueness rule;
+      - in the G15 accounting, show that the hero pieces the scaffolds
+        wrote stay as data.
+
+      The 30 Sister celestial wrappers are identical except for their own
+      `varsFrom` design file. Folding them into one shared frame that
+      reads `{HERO_DIR}/armor/celestial-design.json` is absorbed only if
+      prompts stay byte-identical; otherwise it goes to the Phase 2
+      report.
+    - **Element variety evidence.** Keep v2's gating, and report how many
+      pieces each element and each character receives, for the per-piece
+      review of the 41 element-gated Sister pieces. That review is now a
+      separate item after v3, under the variety-first rule.
   - [ ] **P1 either** Turn the reviewers' "before tooling" lists into the
     BS1d entry checklist: one reviewed migration-decision file the
     generator never reads; split `pipeline_model.py`; an error/warning/info
@@ -221,6 +248,11 @@ remains.
     and should be derived from the set where possible); and the set-name
     consumers (`identity_audit.py`, `codex_drift.py`, `people_gallery.py`,
     `likeness_library/rendering.py`, `dragon_companions.py`).
+  - [ ] **P2 you** After v3, review the 41 element-gated Sister pieces one
+    by one using v3's variety report. Rule (December 12): variety first.
+    Gate a piece only when it is truly element-, character- or
+    set-specific and unique, so restrictions do not starve characters of
+    choices.
   - [ ] Reconcile remaining S1 to S7 and O1 to O4 questions against the
     December 11 direction; subscription/profile proposals are superseded.
     The Bound depth is decided (above); the creature split among the 15
@@ -815,4 +847,16 @@ I think the other 545 could be during conversion, but we need to make sure it do
 
 ```text
 It's great we did the independent review with Harbor and the other Beacon instance ... good to step back and make sure we are on the right track.
+```
+
+## User source (verbatim, December 12: readiness for v3)
+
+Coverage: point 1 becomes the explained-parity report (design, "Two
+phases"; BS1e v3). Point 2 becomes the rule that hero pieces stay in
+`data/art/heroes` (design) and the v3 hero-piece and identity gap checks.
+Point 3 moves the per-piece review after v3, under the variety-first rule
+(design decisions table; BS1e).
+
+```text
+1. We don't need to flag all intentional changes that we expect, I don't expect all prompts to match, but we need to make sure what we're doing is accurate and we understand the expected changes to the output.  2.  We need to address the gaps, but also the identitiy files are supposed to be re-usable pieces within data/art/heros and not _sets the set if only for _set specific pieces.  So want to make sure we don't have an issue that we overlooked in the prototype.  3.  Let's figure this out after we move along, I need to make sure that we have enough varierty in the element based items as we go along and we aren't overly restrictive on who can wear what unless it's truly an element, character or _set specific unique piece.
 ```
