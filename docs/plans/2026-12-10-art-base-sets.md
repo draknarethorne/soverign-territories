@@ -229,9 +229,10 @@ remains.
         wrote stay as data.
 
       The 30 Sister celestial wrappers are identical except for their own
-      `varsFrom` design file. Folding them into one shared frame that
-      reads `{HERO_DIR}/armor/celestial-design.json` is absorbed only if
-      prompts stay byte-identical; otherwise it goes to the Phase 2
+      `varsFrom` design file. Approved for v3 (December 12): fold them
+      into one shared frame that reads
+      `{HERO_DIR}/armor/celestial-design.json`, keeping each Sister's
+      design file. Any prompt change is reported by cause in the parity
       report.
     - **Element variety evidence.** Keep v2's gating, and report how many
       pieces each element and each character receives, for the per-piece
