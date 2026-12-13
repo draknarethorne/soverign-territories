@@ -6,6 +6,12 @@ been decided, what is open, and what is next. Rules live in the canonical docs l
 
 ## Current checkpoint
 
+**Dec 13 workflow prototype v3d:** a read-only HTML audit
+(`_analysis\audit\index.html` in the scratch chain) now explains every
+output delta and gives a reason for each production source file. It is
+awaiting the user's review; see the
+[prototype README](../prototypes/art-workflow-sources/README.md#v3d-audit).
+
 **Dec 12 workflow prototype v3c:** the fresh scratch chain passes with
 zero unexplained parity changes; the read-only check reproduces 51,927
 selections without errors. All 92 celebration, realm and haunt scene outputs

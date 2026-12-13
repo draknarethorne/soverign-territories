@@ -400,6 +400,12 @@ def convert(pm, chars, log):
         if remaining:
             raise AssertionError(f"v3c scene restoration failed: {remaining[:5]}")
 
+    mismatched_keys = {(m["character"], m["output"]) for m in mismatched}
+    log["files"] = [{"character": c["key"], "section": c["section"], "row": c["row"]["id"], "output": c["rid"],
+                     "removedFile": v3b_rel(c["path"], out), "recipe": v3h.rel_root(c["recipe"]),
+                     "pick": c.get("pick") or {}, "before": json.loads(c["text"].lstrip("\ufeff")),
+                     "regenerated": "restored" if (c["key"], c["rid"]) in mismatched_keys else "identical"}
+                    for c in candidates]
     log.update({
         "filesFound": len(candidates),
         "bySection": dict(collections.Counter(c["section"] for c in candidates)),
@@ -515,6 +521,7 @@ def run(pm, chars, log):
     log["angelSceneFallbacks"] = enable_angel_scene_fallbacks(out)
     conversion = {}
     convert(pm, chars, conversion)
+    tm.write(out / "_analysis/v3c-scene-conversions.json", conversion.pop("files"))
     log["sceneConversion"] = conversion
     overlaps = pick_overlap_report(out, chars)
     fallback = new_angel_fallback_proof(pm, chars, out)

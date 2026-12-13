@@ -117,6 +117,8 @@ def report(cards, manifest, chars, prompts, log, settled, moved_to_test, absorbe
     out["unexplained"] = unexplained
     out["unexplainedSamples"] = {kind: causes[UNEXPLAINED][:20] for kind, causes in by_cause.items()
                                  if causes.get(UNEXPLAINED)}
+    # Every row, for the v3d audit; the caller writes it to its own file.
+    out["rows"] = {kind: {cause: list(v) for cause, v in causes.items()} for kind, causes in by_cause.items()}
     return out
 
 

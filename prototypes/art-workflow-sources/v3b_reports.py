@@ -53,6 +53,7 @@ def run(pm, chars, cards, built, prompts, diagnostics):
     tagged = [r["item"] for r in female["items"] if r["decision"].startswith("tagged")]
     explained["sinceV3a"] = v3b_parity.delta_v3a(man, chars, pm.ROOT / "tmp/prototype-v3a/out_pipeline/_analysis/selections",
                                                  tagged, v3bd.RETIRED_BASE_VIDEOS)
+    write(a / "explained-parity-rows.json", explained.pop("rows"))
     write(a / "explained-parity.json", explained)
     phase2 = v3b_phase2.report(out, chars, man, log, retire)
     write(a / "phase2-candidates.json", phase2)

@@ -308,6 +308,21 @@ remains.
       The [prototype README](../../prototypes/art-workflow-sources/README.md#v3c-decisions-applied)
       and [design result](../design/art-base-sets.md#v3c-prototype-result-december-12)
       record the implementation detail and evidence.
+  - [x] **P1 either** v3d (prototype only, scratch): add a read-only
+    HTML audit so the user can review the conversion and inspect files by
+    hand. It must show output deltas, fixes, misalignment kept for Phase 2,
+    and a reason for every production source file.
+    - **Verified December 13** in fresh scratch `tmp\prototype-v3d`: the
+      chain passed (1,161 s), with 0 unexplained parity changes and 51,927
+      selections reproduced by `--check`. `v3d_audit.py` wrote
+      `_analysis\audit\index.html` and 72 character pages from complete
+      delta rows. All 13,814 file rows have a reason; one, the male
+      `alpha-prime-ordered-crouch.json` dropping `eye_neg` and `skin_neg`,
+      is flagged for prompt review. Browser check: the index, the Drakness
+      page, lazy tables, filters, links and JSON diffs rendered.
+    - Human review of the audit is pending: the
+      [prototype README](../../prototypes/art-workflow-sources/README.md#v3d-audit)
+      lists the sections.
   - [ ] **P1 either** Turn the reviewers' "before tooling" lists into the
     BS1d entry checklist: one reviewed migration-decision file the
     generator never reads; split `pipeline_model.py`; an error/warning/info

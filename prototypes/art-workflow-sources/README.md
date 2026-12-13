@@ -31,7 +31,7 @@ output folder:
 
 ## Run
 
-Run the full chain from the repository root. It takes about twelve minutes,
+Run the full chain from the repository root. It takes about twenty minutes,
 most of it in `pipeline_model.py`:
 
 ```powershell
@@ -44,6 +44,7 @@ python prototypes\art-workflow-sources\pipeline_model.py
 python prototypes\art-workflow-sources\pipeline_model.py --check
 python prototypes\art-workflow-sources\naming_check.py
 python prototypes\art-workflow-sources\drift_inventory.py
+python prototypes\art-workflow-sources\v3d_audit.py
 ```
 
 To show that parity holds without absorbing repetition (v3b), run the same
@@ -79,6 +80,7 @@ the accepted v3a build, has no known cause.
 | `v3b_reports.py` | Writes the v3b reports and fails the build on any unexplained output |
 | `naming_check.py` | Applies the production naming rule to every production source and every output (maps the female/male to Evette/Kris rename first) |
 | `drift_inventory.py` | Groups production sources by normalised item and lists drifted copies and retire candidates |
+| `v3d_audit.py` | v3d read-only HTML audit of a finished chain: deltas, fixes, misalignment, scene conversions and a file-by-file review with reasons and JSON diffs |
 | `later.py`, `e2e.py` | Early read-only surveys of phases 4 to 7, kept for reference |
 
 ## v3a decisions applied
@@ -154,6 +156,28 @@ The v3a follow-up decisions, again in the converted tree only:
   rejected after 22 output differences and `themes` after 1,084; both remain
   outside Phase 1.
 
+## v3d audit
+
+`v3d_audit.py` runs last and only reads `_analysis`, the scratch tree and
+`data\`. It writes `_analysis\audit\index.html`, one page per character
+under `_analysis\audit\characters\` and `audit-summary.json`. To support it,
+`v3b_reports.py` also writes every delta row to `explained-parity-rows.json`,
+and `v3c_scenes.py` writes each converted scene's original JSON and picks
+to `v3c-scene-conversions.json`.
+
+The index explains each output delta by cause and shows prompt diffs, the
+applied fixes, the misalignment kept for Phase 2 and the rename map. It also
+gives every production source file a status with a reason, links and a JSON
+diff: kept, edited, merged into `human`, renamed, converted to a table,
+shared, removed, added or out of scope. For an edit, the reason names the
+parent file that now supplies each removed key, such as an `extends` chain,
+folder `_defaults.json`, set `setDefaults`, sex section or item family.
+
+In `tmp\prototype-v3d` (full chain 1,161 s, audit about 20 s), every file has
+a specific reason except one, which is flagged for prompt review: the male
+`alpha-prime-ordered-crouch.json` drops `eye_neg` and `skin_neg`. The index
+is about 19 MB; tables render when opened.
+
 ## Outputs to review
 
 All outputs are in `SCRATCH\out_pipeline`:
@@ -202,6 +226,8 @@ All outputs are in `SCRATCH\out_pipeline`:
 - v3c: `_analysis\v3c-summary.json` records fallback behavior, wing-default
   scope, scene-conversion parity and newcomer proof; `v3c-scene-pick-overlaps.json`
   records identity-default and scene-table overlap checks.
+- v3d: `_analysis\audit\index.html` is the human review page; start with
+  Overview, Fixes and File review.
 
 ## Known debt
 

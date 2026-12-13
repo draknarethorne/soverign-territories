@@ -1330,6 +1330,11 @@ did not, so they remain outside Phase 1. This is prototype evidence only:
 production data, schemas, generator, workspaces, renders and migrations were
 not changed.
 
+A v3d read-only audit page (December 13) explains the same conversion for
+human review. It covers each output delta by cause, every production source
+file's fate, and the parent file that now supplies each removed value. See
+the [prototype README](../../prototypes/art-workflow-sources/README.md#v3d-audit).
+
 **Goal #1 acceptance (December 12).** The add-once principle is accepted
 only if these zero-character-file cases work:
 
