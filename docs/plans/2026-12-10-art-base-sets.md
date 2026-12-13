@@ -275,13 +275,23 @@ remains.
         went to the Phase 2 candidates.
       - Only 17 of the 73 items were tagged `female` (30 were already
         male; 24 stay neutral).
-      - Decisions pending:
-        - table scenes for new Angels;
-        - the 24 neutral items;
-        - celebration, realm and haunt;
-        - wider Angel wing defaults;
-        - female-looking pieces reaching men;
-        - `scenePicks` in `_hero.json`.
+      - Decided (December 12; design table, "v3b follow-ups"); the work
+        is in v3c below.
+  - [ ] **P1 either** v3c (prototype only, scratch): apply the v3b
+    follow-ups. Explained parity and `--check` must still pass.
+    - Add shared fallbacks so a new Angel without signature pieces still
+      gets the blessing, domain and garden table scenes. Existing Angels'
+      prompts must stay identical; for a new Angel, prove reach with a
+      simulated character.
+    - Convert celebration (32 files), realm (50) and haunt (10) to table
+      recipes by the G16 mechanism. Every converted card must regenerate
+      byte-identically; restore and report any that do not.
+    - Extend the Angel wings default to showcase, glamour and themes, only
+      where the prompts stay identical (352 repeats). Leave any that would
+      change for Phase 2.
+    - Keep `scenePicks` as the only home for each character's scene picks.
+      Prove that no pick duplicates an identity `default*` field or a
+      scene-table value; report any overlap instead of copying it.
   - [ ] **P1 either** Turn the reviewers' "before tooling" lists into the
     BS1d entry checklist: one reviewed migration-decision file the
     generator never reads; split `pipeline_model.py`; an error/warning/info
@@ -544,10 +554,14 @@ and the user's December 12 direction; see the
   (`art.looks`) or a sibling file. Record the answers in the design.
 - [ ] **P2 either** BS7b Make names and tags consistent, including the key
   merges M1 to M5 (Q-503232aea58b-8), before anything references looks.
+  Include the sex-tagging pass for female-looking pieces that reach men
+  (v3b: 1,844 warnings, 308 heels selections; the warnings stay visible
+  until then).
 - [ ] **P2 either** BS7c Add named character looks (`default`, `robe`,
   `battle`, `lineup`, `signature`, including a signature pose). Fold the
   `art.default*` identity fields into `default`, keeping them as aliases
-  for one release.
+  for one release. Absorb each character's `scenePicks` into its looks
+  rather than keeping a second copy.
 - [ ] **P2 you** BS7d Tooling proposes looks from the Phase 1 candidate
   report; the user approves each before any recipe uses it.
 - [ ] **P2 either** BS7e Rewrite recipes to name looks, one family at a
@@ -918,4 +932,19 @@ stay a warning; the base videos retire.
 
 ```text
 We can address the celestial issue and reduce dupdlication there in v3 and I think we're ready for what makes sense to do now
+```
+
+## User source (verbatim, December 12: v3b decisions)
+
+Coverage: form choices recorded in the design table ("v3b follow-ups") and
+built as BS1e v3c. The answers chosen were: shared fallbacks for new
+Angels; the 24 untagged items stay neutral; celebration, realm and haunt
+become table recipes in Phase 1; wider Angel wings in Phase 1 only where
+prompts stay identical; female-looking pieces reaching men go to the
+Phase 2 tagging pass (BS7b); `scenePicks` approved. The only free text,
+on `scenePicks`, is quoted below; it becomes the single-home rule (design)
+and the BS7c absorption.
+
+```text
+Yes. assuming that doesn't create yet another dual-maintenance scenarios
 ```
