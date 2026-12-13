@@ -248,11 +248,18 @@ remains.
         prompts unchanged.
       - Rename map: 291 entries, with 0 broken identity or hero-piece
         references.
-      - User decisions pending before v3b: the male footwear default,
-        sex tags for 73 untagged female-looking outfit items, the Sarazin
-        and Nizaras placeholder traits, wing and drift fallbacks, which
-        sets count as cast sets, the Bound piece folder names, and the 3
-        base videos.
+      - User decisions (December 12, recorded in the design's decisions
+        table, "v3a follow-ups"):
+        - combat boots are the male default;
+        - the 73 untagged items are tagged `female` in v3b;
+        - the Sovereign Test traits are accepted;
+        - the wing and drift fallbacks stand as proposals;
+        - the `sovereign-*` sets are not cast sets;
+        - the Bound piece folders are renamed to their slugs;
+        - the 3 base videos retire.
+
+        v3b applies the tagging, the folder renames and the video
+        retirement.
   - [ ] **P1 either** Turn the reviewers' "before tooling" lists into the
     BS1d entry checklist: one reviewed migration-decision file the
     generator never reads; split `pipeline_model.py`; an error/warning/info
@@ -875,4 +882,18 @@ Point 3 moves the per-piece review after v3, under the variety-first rule
 
 ```text
 1. We don't need to flag all intentional changes that we expect, I don't expect all prompts to match, but we need to make sure what we're doing is accurate and we understand the expected changes to the output.  2.  We need to address the gaps, but also the identitiy files are supposed to be re-usable pieces within data/art/heros and not _sets the set if only for _set specific pieces.  So want to make sure we don't have an issue that we overlooked in the prototype.  3.  Let's figure this out after we move along, I need to make sure that we have enough varierty in the element based items as we go along and we aren't overly restrictive on who can wear what unless it's truly an element, character or _set specific unique piece.
+```
+
+## User source (verbatim, December 12: v3 go-ahead and v3a decisions)
+
+Coverage: the celestial reduction and the v3a build (BS1e v3). The v3a
+decisions were form choices. The design's "v3a follow-ups" row is Beacon's
+summary, not the user's words: male footwear = combat boots; the 73
+untagged items are tagged female in v3b; the test traits are accepted;
+the wing and drift fallbacks stand as proposals; the `sovereign-*` sets
+are workspaces; the Bound folders are renamed to slugs and reused names
+stay a warning; the base videos retire.
+
+```text
+We can address the celestial issue and reduce dupdlication there in v3 and I think we're ready for what makes sense to do now
 ```
