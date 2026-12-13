@@ -32,6 +32,7 @@ OVERLAYS = {  # character -> (production identity, added profile traits, reason)
                                "test set exercises element and class gates (values are a prototype choice)"),
 }
 GENERIC_RENAME = {"sovereign-females/female": "sovereign-females/evette", "sovereign-males/male": "sovereign-males/kris"}
+PENDING_DIR_RENAMES = {}  # v3b: hero piece folder -> its decided slug folder (scratch view; data not moved yet)
 CELESTIAL_PIECES = ("skin-armor", "skin-suit", "plate-armor", "plate-fitted")
 WRAPPER = re.compile(r"(\{HERO_DIR\}|data/art/heroes/drakn-sisters/[a-z-]+)/armor/celestial-("
                      + "|".join(CELESTIAL_PIECES) + r")\.json")
@@ -321,6 +322,8 @@ def slug_checks(chars):
         for p in group.iterdir():
             subs = [p] if group.name != "angel-primes" else (list(p.iterdir()) if p.is_dir() else [p])
             for q in subs:
+                if q.is_dir() and rel_root(q) in PENDING_DIR_RENAMES:
+                    continue  # v3b: the decided rename merges it into the slug folder (post-rename view)
                 folders[q.stem if q.is_file() else q.name].add(group.name)
                 if q.is_dir():
                     piece_dirs.append((group.name, q))
@@ -347,6 +350,7 @@ def slug_checks(chars):
         "bound": "drakn-bound/nizaras-featherstone" if "drakn-bound/nizaras-featherstone" in chars else None,
         "slugsEqual": False, "duplicateSlugError": any(e.get("slug") == "nizaras" for e in errors),
         "boundShortPieceFolder": (heroes / "drakn-bound/nizaras").is_dir(),
+        "boundShortPieceFolderPendingRename": PENDING_DIR_RENAMES.get("data/art/heroes/drakn-bound/nizaras"),
         "boundShortPieceFolderFiles": sorted(rel_root(p) for p in (heroes / "drakn-bound/nizaras").rglob("*.json")),
         "testSlugIsPrefixOfBoundSlug": "nizaras-featherstone".startswith("nizaras-"),
     }

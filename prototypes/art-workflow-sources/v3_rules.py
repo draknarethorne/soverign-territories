@@ -446,6 +446,8 @@ def output_diagnostics(diag, built, chars):
         diag.add("INFO", "video not applicable: its scene is not this character's", key, n=len(nas))
     for key, msgs in built["info"].items():
         for msg in msgs:
+            if msg.get("warning"):
+                continue  # v3b table-lookup warnings arrive grouped through `extra`
             diag.add("INFO" if msg.get("info") else "ERROR", msg.get("info") or msg.get("error"), key, msg)
     for e in built["shareErrors"]:
         diag.add("ERROR", f"share: {e['error']}", None, e)
@@ -483,11 +485,13 @@ def parity_cause(c, orig, got, renames, log):
     return " + ".join(causes) or "unexplained"
 
 
-def diagnose(out, chars, built, retired):
-    """All v3a diagnostics grouped by cause, plus the reports they come from."""
+def diagnose(out, chars, built, retired, extra=()):
+    """All v3a diagnostics grouped by cause, plus the reports they come from (v3b: `extra` rows by cause)."""
     import v3_heroes as v3h
     diag = Diagnostics()
     per_char = output_diagnostics(diag, built, chars)
+    for severity, cause, key, detail in extra:
+        diag.add(severity, cause, key, detail)
     vocab = trait_vocabulary(chars)
     vocab_errors = vocabulary_errors(out, vocab)
     for e in vocab_errors:

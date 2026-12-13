@@ -260,6 +260,28 @@ remains.
 
         v3b applies the tagging, the folder renames and the video
         retirement.
+    - **v3b built (December 12, scratch `tmp\prototype-v3b`).** The chain
+      exits 0, `--check` reproduces 51,927 selections with no errors, all
+      15 proofs hold and 0 differences from production are unexplained.
+      - The table-driven scenes (G16) cover 86 files (quiet is 22, not
+        21; no Angel lacks a quiet scene), and all 86 regenerate
+        byte-identically.
+      - Of 1,609 kit values, 1,554 are found and 55 are listed as stale.
+      - 38 of the 69 custom policies are unreferenced.
+      - The scaffolding inventory has 37 files.
+      - Absorption removed 476 repeats (410 wings and drift entries, plus
+        66 removed with the scene files), against Harbor's estimate of
+        about 545. 352 Angel wing repeats outside the default folders
+        went to the Phase 2 candidates.
+      - Only 17 of the 73 items were tagged `female` (30 were already
+        male; 24 stay neutral).
+      - Decisions pending:
+        - table scenes for new Angels;
+        - the 24 neutral items;
+        - celebration, realm and haunt;
+        - wider Angel wing defaults;
+        - female-looking pieces reaching men;
+        - `scenePicks` in `_hero.json`.
   - [ ] **P1 either** Turn the reviewers' "before tooling" lists into the
     BS1d entry checklist: one reviewed migration-decision file the
     generator never reads; split `pipeline_model.py`; an error/warning/info

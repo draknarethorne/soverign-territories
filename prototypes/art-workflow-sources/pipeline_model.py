@@ -25,6 +25,7 @@ Read-only recheck: python prototypes\\art-workflow-sources\\pipeline_model.py --
 import collections
 import copy
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -40,17 +41,21 @@ lm.derived_art_card = lambda stem: None  # v2: keep every video's scene referenc
 import traits_model as tm  # noqa: E402
 import v3_heroes as v3h  # noqa: E402  (v3a: identities, hero pieces, celestial reduction, set defaults)
 import v3_rules as v3r  # noqa: E402  (v3a: selection and diagnostic rules)
+import v3b_decisions as v3bd  # noqa: E402  (v3b: v3a follow-up decisions)
+import v3b_scenes as v3bs  # noqa: E402  (v3b: table-driven scenes, G16)
+import v3b_reports  # noqa: E402  (v3b: reports, explained parity, retirement checks, Phase 2 candidates)
 
 ROOT = m.ROOT
 OUT = SCRATCH / "out_pipeline"
 tm.OUT = OUT
 v3h.install_hero_dirs()  # labelled overlay identities keep their production hero directory
+v3bd.install(OUT)  # v3b: scratch tag overlay and pending Bound folder renames (persisted for --check)
 OLD_ITEMS = SCRATCH / "out_items"
 HUMAN = OUT / "art" / "_base_sets" / "human"
 SEXES = tm.SEXES
 ABSENT = "<absent>"
 SPECIAL = {"when", "kind", "items", "itemRecipe", "itemSlot", "itemLabel", "itemAudience", "extends", "inherit", "character",
-           "fill", "requiredTraits"}
+           "fill", "requiredTraits", "tableRecipe"}
 FAMILIES = {"3_Layers": "underlayer", "2_Studies/head/views": "view", "2_Studies/head/closeups": "expression"}
 DEMO_SHARE = {"owner": "drakn-sisters/drakness", "folder": "5_Scenes/signature", "recipient": "nyxene",
               "selfOnly": "drakness-scene-signature-holo.json"}
@@ -553,6 +558,9 @@ def expand_character(h, sources_by_base, shares=None, chars=None, root=None):
             if labeled and "edit_name" not in card and isinstance(wearing, str) and wearing.startswith("data/art/"):
                 card["edit_name"] = items.item_name(wearing)
             variants = expand_poses(rid, card, poses, sex) if card.get("poses") else {rid: card}
+            if v3bs.table_spec(levels):  # v3b G16: the table supplies the fields at generation
+                variants, table_info = v3bs.table_variants(root, key, h, rid, levels, merge, sex)
+                info += table_info
             owner_h = (chars or {}).get(owner, h) if origin == "shared" else h
             oslug = owner.rsplit("/", 1)[-1] if origin == "shared" else slug
             for variant, body in variants.items():
@@ -567,6 +575,7 @@ def expand_character(h, sources_by_base, shares=None, chars=None, root=None):
                 filled = v3h.fill_set_defaults(root, key, variant, body, traits) if origin != "shared" else []
                 hero_dir = lm.hero_dir_of(owner_h["identity"], oslug) if owner_h.get("identity") else "{HERO_DIR}"
                 body = lm.denorm(body, slug, hero_dir, {})
+                body = v3bd.pending_alias(body)  # v3b: decided Bound folder rename, not yet made in data
                 body, fell_back = prefer_own(body, hero_dir)
                 variant, body = v3h.apply_fallback_output(variant, body, fell_back)
                 stem = pathlib.PurePosixPath(variant).stem
@@ -640,11 +649,27 @@ def build_tree(cards):
     demo_sharing()
     standardize(chars)
     v3_transforms()
+    LOG["v3b"] = {}
+    v3bd.apply(OUT, list(chars), LOG["v3b"], merge)  # v3b: female tags, Bound folder renames, base videos, notes
     tm.resolve_file.cache_clear()
     v3h.set_defaults_of.cache_clear()
     found = discover()  # v3a: characters come from _hero.json (overlay identities, Evette/Kris rename)
     found.update({k: v for k, v in chars.items() if v.get("proposalOnly")})
+    v3b_tree_steps(found)
     return found, nonhuman
+
+
+def v3b_tree_steps(found):
+    """v3b G16 table-driven scenes, then (last) absorbing exact repetition; each proved by regeneration."""
+    LOG["v3b"]["tableScenes"] = {}
+    v3bs.convert(sys.modules[__name__], found, LOG["v3b"]["tableScenes"])
+    tm.resolve_file.cache_clear()
+    if os.environ.get("V3B_ABSORB", "1") != "0":
+        import v3b_absorb
+        LOG["v3b"]["absorption"] = {}
+        v3b_absorb.absorb(sys.modules[__name__], found, LOG["v3b"]["absorption"])
+        tm.resolve_file.cache_clear()
+        v3h.set_defaults_of.cache_clear()
 
 
 def v3_transforms():
@@ -1540,6 +1565,8 @@ def evaluate(chars, cards, nonhuman):
     celestial = celestial_parity(man)
     write(OUT / "_analysis/celestial-parity.json", celestial)
     print("celestial parity:", celestial["counts"])
+    print("v3b: reports and explained parity...")
+    v3b = v3b_reports.run(sys.modules[__name__], chars, cards, built, prompts, v3["diagnostics"])
     sims = simulations(chars, sources, built)
     write(OUT / "_analysis/simulations.json", sims)
     write(OUT / "_analysis/drift.json", drift_report())
@@ -1553,7 +1580,7 @@ def evaluate(chars, cards, nonhuman):
               "coverage": {"baseline": len(old), "candidate": len(new),
                            "added": len(new - old), "removed": len(old - new)},
               "shareErrors": built["shareErrors"], "nonhumanEarlyLocal": nonhuman,
-              "v3a": v3["summary"],
+              "v3a": v3["summary"], "v3b": v3b,
               "selected": sum(r["selected"] for r in report), "characters": report,
               "sourceFiles": comp["sourceFilesByPhase"]["pipelineV2"]}
     write(OUT / "_analysis/report.json", result)
@@ -1591,12 +1618,12 @@ def v3_reports(chars, sources, built):
     """v3a reports written to _analysis: diagnostics by cause, proofs, rename map, orphans, element variety."""
     import v3_proofs
     retired = LOG["celestialReduction"]["retired"]
-    diagnostics = v3r.diagnose(OUT, chars, built, retired)
+    diagnostics = v3r.diagnose(OUT, chars, built, retired, v3b_reports.extra_diagnostics(built))
     write(OUT / "_analysis/diagnostics.json", diagnostics)
     proofs = v3_proofs.run(sys.modules[__name__], chars, sources, built)
     proofs += v3_proofs.rules(sys.modules[__name__], chars, sources, built)
     write(OUT / "_analysis/v3a-proofs.json", proofs)
-    rows = v3h.rename_map(LOG, OUT)
+    rows = v3h.rename_map(LOG, OUT) + LOG["v3b"]["boundRenames"]["files"]  # v3b: Bound folders -> slugs
     renames = {"map": rows, **v3h.apply_rename_map(rows)}
     write(OUT / "_analysis/rename-map.json", renames)
     write(OUT / "_analysis/element-variety.json", v3h.element_variety(built, chars, LOG["traitGated"]))
@@ -1654,7 +1681,7 @@ def check():
     parity = early_parity(sources)
     assert all(not r["missing"] and not r["different"] for r in parity.values())
     retired = jload(OUT / "_analysis/transforms.json")["celestialReduction"]["retired"]
-    diagnostics = v3r.diagnose(OUT, chars, built, retired)
+    diagnostics = v3r.diagnose(OUT, chars, built, retired, v3b_reports.extra_diagnostics(built))
     saved_causes = {(c["severity"], c["cause"]): c["count"] for c in jload(OUT / "_analysis/diagnostics.json")["causes"]}
     now_causes = {(c["severity"], c["cause"]): c["count"] for c in diagnostics["causes"]}
     assert saved_causes == now_causes, "diagnostics differ from the preserved build"

@@ -91,6 +91,9 @@ def run(pm, chars, sources, built):
             built_new = pm.build_manifest({**chars, new_key: new}, sources)
             outs = built_new["manifest"][new_key]
             not_applicable = {e["output"] for e in built_new["notApplicable"].get(new_key, [])}
+            table_na = {e["output"] for e in built_new["info"].get(new_key, [])  # v3b: table scene needing own pieces
+                        if isinstance(e, dict) and e.get("notApplicable")}
+            not_applicable |= table_na
             heels_from, heels_to = v3h.HEELS_FROM.rsplit("/", 1)[0], v3h.HEELS_TO.rsplit("/", 1)[0]
             reference = {(k.replace(heels_from, heels_to).replace("heels-signature", "heels-stiletto-pumps")
                           if heels_from in k and k.replace(heels_from, heels_to).replace(
@@ -113,6 +116,7 @@ def run(pm, chars, sources, built):
                              notApplicableVideos={"note": "the reference owns these scenes locally; a video goes "
                                                           "only where its scene goes (info)",
                                                   "outputs": explained},
+                             notApplicableTableScenes=sorted(table_na),
                              errors=errors, setDefaultFilled=set_filled,
                              usesShared=[f"{s}: {p}" for s, p in uses_shared]))
         pm.tm.read.cache_clear()
@@ -172,6 +176,8 @@ def rules(pm, chars, sources, built):
             seen.add(recipe)
             obj = pm.tm.read(recipe)
             if (obj.get("components") or {}).get(slot) == ref:
+                return True
+            if "tableRecipe" in obj:  # v3b G16: the scene table rule names the piece, as the generated file did
                 return True
             parent = obj.get("extends")
             if not isinstance(parent, str):

@@ -31,11 +31,11 @@ output folder:
 
 ## Run
 
-Run the full chain from the repository root. It takes about eleven minutes,
+Run the full chain from the repository root. It takes about twelve minutes,
 most of it in `pipeline_model.py`:
 
 ```powershell
-$env:ART_PROTOTYPE_SCRATCH = "$PWD\tmp\prototype-v3a"   # optional
+$env:ART_PROTOTYPE_SCRATCH = "$PWD\tmp\prototype-v3b"   # optional
 python prototypes\art-workflow-sources\model.py
 python prototypes\art-workflow-sources\items.py
 python prototypes\art-workflow-sources\later_model.py
@@ -46,12 +46,18 @@ python prototypes\art-workflow-sources\naming_check.py
 python prototypes\art-workflow-sources\drift_inventory.py
 ```
 
+To show that parity holds without absorbing repetition (v3b), run the same
+chain again into another scratch folder with `$env:V3B_ABSORB = "0"`. Absorption
+is the last tree step, so everything else is the same.
+
 `pipeline_model.py` refuses to overwrite an existing `out_pipeline` folder.
 Delete that folder, or choose a new scratch folder, before rebuilding it.
 `--check` re-expands the written tree and verifies it without writing. It
 also fails on any diagnostic ERROR or on a cast-set character that is missing
 a required trait.
-Every step exits 0 when its proofs hold.
+Every step exits 0 when its proofs hold. `pipeline_model.py` also fails if
+any output that differs from production, or any selection that changed since
+the accepted v3a build, has no known cause.
 
 | Script | Role |
 | --- | --- |
@@ -63,6 +69,13 @@ Every step exits 0 when its proofs hold.
 | `v3_rules.py` | v3a selection and diagnostic rules: sex-split defaults, outfit audience, video scope, trait vocabulary, required traits, honest names, diagnostics by cause and the `--check` gate |
 | `v3_heroes.py` | v3a hero and identity rules: labelled overlay identities, Evette/Kris rename, celestial frame reduction, heels split, Angel set defaults, slug checks, orphan pieces, rename map, element variety |
 | `v3_proofs.py` | v3a goal #1 acceptance proofs and rule proofs. Each counts the character files it touched; fixtures are temporary |
+| `v3b_decisions.py` | v3b follow-up decisions: female tags (scratch tag overlay), Drakn Bound folder renames (pending-rename overlay), base video retirement, celestial notes |
+| `v3b_scenes.py` | v3b G16 table-driven character scenes: set recipes look up `scene-recipes.json` by element, class or alignment rank, with a regeneration proof |
+| `v3b_absorb.py` | v3b absorption of exact repeats of the Angel set defaults (the last tree step), with a regeneration proof |
+| `v3b_retire.py` | v3b G15 retirement checks: kit values, unused custom policies, scaffold-written hero pieces, scaffold reference inventory |
+| `v3b_parity.py` | v3b explained parity: every changed, added, removed or moved output by cause, and selections changed since v3a |
+| `v3b_phase2.py` | v3b Phase 2 candidate report (read-only) |
+| `v3b_reports.py` | Writes the v3b reports and fails the build on any unexplained output |
 | `naming_check.py` | Applies the production naming rule to every production source and every output (maps the female/male to Evette/Kris rename first) |
 | `drift_inventory.py` | Groups production sources by normalised item and lists drifted copies and retire candidates |
 | `later.py`, `e2e.py` | Early read-only surveys of phases 4 to 7, kept for reference |
@@ -91,6 +104,36 @@ The December 12 review decisions are applied in the converted tree only:
   `{HERO_DIR}/armor/celestial-design.json`.
 - The generic heroes `female` and `male` become `evette` and `kris`. Hero
   pieces stay in `data\art\heroes`.
+
+## v3b decisions applied
+
+The v3a follow-up decisions, again in the converted tree only:
+
+- Female-looking outfit items with no sex tag are tagged `female` through a
+  scratch tag overlay (`out_pipeline\_overlays\item-tags.json`). Their
+  explicit outfit recipes get a `female` gate. Robes and other unisex items
+  stay untagged and are listed for review.
+- The 10 short Drakn Bound piece folders are renamed to their slug folders
+  in the rename map. Recipes reach the pieces through `{HERO_DIR}`. Until data
+  moves, a pending-rename overlay maps the new paths back to production paths
+  for rendering.
+- The base videos `domain`, `elegant-casting` and `battle` are retired. The
+  set videos that used them as a frame keep the same content inline.
+- The plate-armor notes dropped from the celestial frame are proposed in each
+  Sister's `celestial-design.json` copy under `out_pipeline\_hero-piece-edits\`.
+- G16: the character scenes generated from `scene-recipes.json` become set
+  recipes (`tableRecipe`). Angel recipes cover domain, duty and quiet. Sister
+  recipes cover domain and craft. Each recipe looks up its fields at generation:
+  domain by element, craft by class, and duty and quiet by the identity's
+  `profile.alignmentRank`. The scaffold's per-character picks (background and
+  a few boots or robes) sit once in `_hero.json` as `scenePicks`. Every scene
+  card is regenerated identically before the files go. A character without
+  the hero pieces a row names, such as a new Angel without signature armour
+  or circlet, gets that scene as not applicable (INFO). No shared fallback
+  exists for those pieces.
+- Absorption, the last step: character files that repeat the Angel wings or
+  drift set default exactly lose that entry. A file left with only `extends`
+  is removed. Every character is regenerated identically.
 
 ## Outputs to review
 
@@ -124,6 +167,19 @@ All outputs are in `SCRATCH\out_pipeline`:
   per character.
 - `_analysis\video-scope.json` and `_analysis\outfit-audience.json` cover
   video scope and the per-sex Alpha/outfit counts.
+- v3b: `_analysis\v3b-summary.json` is the headline. The detail is in these
+  files:
+  - `female-tag-preview.json`
+  - `bound-renames.json`, including broken references
+  - `base-video-retirement.json`
+  - `celestial-notes.json`
+  - `scene-table.json`: the G16 proof, picks, and the celebration, realm and
+    haunt usage
+  - `absorption-preview.json`
+  - `retirement-checks.json`
+  - `explained-parity.json`: by cause vs production and since v3a;
+    `unexplained` must be 0
+  - `phase2-candidates.json`
 
 ## Known debt
 
