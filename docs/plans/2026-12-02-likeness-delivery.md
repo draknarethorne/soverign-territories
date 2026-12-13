@@ -273,6 +273,22 @@ step-back and then assigned, dropped or kept here.
   Browser/human acceptance and unformed step 2 remain open; review the
   evidence with the user before selecting the next slice. This series
   does not activate cast work or tooling open topics.
+- **Performance slice 1, Dec 12: config and storage-root reuse
+  ([report](../analysis/likeness-runs/2026-12-12-performance-config-reuse.md)):**
+  publication no longer reloads the config and re-resolves storage roots
+  about 127 times per photo. Observed apply time is 24-28% lower on Duvals,
+  Most Wanted, People, Female and Combined, and 34% lower on the superset
+  (6,220 to 4,109 seconds). All six image/placement comparisons match
+  after normalizing run-ID-derived evidence names. All run checks,
+  186 focused tests and `bin\check.cmd` pass; the broader selected suite
+  has one documented pre-existing import failure. Preview is essentially
+  unchanged on the five
+  timed baselines; preparation overlay cleanup remains the main preview
+  cost in shared
+  image-preparation code. Next slice, pending the user's choice and
+  Beacon's review: overlay cleanup or staging read sessions. Committed with
+  the user's Dec 13 approval; Beacon's post-commit review of the shared
+  caching remains open.
 - **Done: the `Sovereign Females 2026-12-09` superset run.** The first
   attempt stopped at preflight on 44 cross-identity duplicates. The user
   merged the fragmented identities in the superset input. Then
@@ -879,5 +895,20 @@ Source: Harbor conversation, during the tiny-folder step 1 change.
 <!-- markdownlint-disable MD013 -->
 ``````text
 As we do this, let's make sure we always re-assess older decisions we might have made prior to all the new knowledge we have gained and if those decisions still are solid or conflict with things we know now we did not konw at the time.  Sometimes put think in a future phase with a decision or direction, but with what we know now - each time we should stop and re-assess older decisions, espceially ones we document and are now stale and don't use them if they are not aligned any more.  Make sense?
+``````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 12 performance-first authorization: original user words
+
+Source: Harbor conversation after the six-Universe verification series.
+Disposition: bounded performance work without changing the rules; prepare
+Beacon's review of shared code. Remaining L2 and human gates stay open.
+Commit and push still require confirmation.
+
+<!-- markdownlint-disable MD013 -->
+``````text
+So what does all this say about next steps and what we shoudl do after we commit and push these changes? I am ok with starting on performance as a next step if we think we're good for rules for now and all the legacy engines pieces are not in play now.
+
+I have to step away so if the next step is to make performance improvements so that when I come back we can see the changes and also now we can compare to a larger set of runs, that's perfect.  Please make the right choices to work on the performance if we need to ask Beacon to review anything, we can do that as handoff when ready.
 ``````
 <!-- markdownlint-enable MD013 -->

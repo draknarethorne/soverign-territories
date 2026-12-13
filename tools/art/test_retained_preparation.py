@@ -1185,6 +1185,43 @@ class RetainedPreparationTests(unittest.TestCase):
         self.assertEqual(data["original"], self.destination)
         self.assertEqual(data["artifactMap"][self.row["variants"]["composition"]["path"]], self.destination)
 
+    def test_config_scope_resolves_storage_once_with_unscoped_results(self):
+        unscoped = retained._storage_prefix(self.root, "processing")
+        load = mock.Mock(wraps=retained.cw.load_cfg)
+        resolve = mock.Mock(wraps=retained.cw.storage_root)
+        with mock.patch.object(retained.cw, "load_cfg", load), mock.patch.object(retained.cw, "storage_root", resolve):
+            retained._storage_prefix(self.root, "processing")
+            retained._storage_prefix(self.root, "processing")
+            # load_cfg validates by resolving storage roots itself: one extra call per load.
+            self.assertEqual((load.call_count, resolve.call_count), (2, 4))
+            load.reset_mock()
+            resolve.reset_mock()
+            with retained.config_scope():
+                with retained.config_scope():
+                    scoped = [retained._storage_prefix(self.root, "processing") for _ in range(3)]
+                retained._storage_prefix(self.root, "reports")
+            self.assertEqual(scoped, [unscoped] * 3)
+            self.assertEqual((load.call_count, resolve.call_count), (1, 3))
+            load.reset_mock()
+            retained._storage_prefix(self.root, "processing")
+            self.assertEqual(load.call_count, 1)
+
+    def test_config_scope_bypasses_explicit_config_and_replays_memoized_refusal(self):
+        with retained.config_scope():
+            scoped = retained._config()
+            explicit = copy.deepcopy(scoped)
+            resolve = mock.Mock(wraps=retained.cw.storage_root)
+            with mock.patch.object(retained.cw, "storage_root", resolve):
+                retained._storage_prefix(self.root, "processing", cfg=explicit)
+                retained._storage_prefix(self.root, "processing", cfg=explicit)
+                self.assertEqual(resolve.call_count, 2)
+            failing = mock.Mock(side_effect=ValueError("storageRoots.processing cannot cross a junction"))
+            with mock.patch.object(retained.cw, "storage_root", failing):
+                for _ in range(2):
+                    with self.assertRaisesRegex(ValueError, "cannot cross a junction"):
+                        retained._storage_prefix(self.root, "processing")
+            self.assertEqual(failing.call_count, 1)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -28,6 +28,7 @@ for each source is kept for comparison.
 
 | Run | Input | Code | Outcome |
 | --- | --- | --- | --- |
+| [Performance slice 1, Dec 12: config reuse](2026-12-12-performance-config-reuse.md) | Same six inputs as the Dec 12 series | `7506381ea7` + worktree | Observed apply 24-34% lower (superset 6,220 to 4,109 s); six-run image/placement parity verified; all run checks and 186 focused tests pass; broader selection has one pre-existing import failure |
 | [Verification series, Dec 12](2026-12-12-verification-series.md) | Superset 3,641; People 944; Most Wanted 243; Duvals 134; Female 1,722; Combined 1,964 | `3dfbc2e6ff` | All six preview/apply/receipt/Gallery checks pass. Superset A15 moves 14 -> 6; unformed photos stay staged. Duvals catalogue parity holds; Combined differs only by Katia's 3 staged photos. Browser/human acceptance remains |
 | [Timing baseline, Dec 4](2026-12-04-timing-most-wanted.md) | `B:\Most Wanted`, 248 photos | `779820d98` | Passed; 758 s preview, 510 s apply |
 | [Universe series, Dec 4-6](2026-12-05-universe-series.md) | Angels, Sisters, MW Angels, MW Sisters | `51e69dd21` | Three passed; MW Angels blocked; MW Sisters stopped |

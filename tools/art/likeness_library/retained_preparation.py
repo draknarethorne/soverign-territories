@@ -1,4 +1,5 @@
 """Bounded, destination-owned preparation evidence; never infer continuity by name."""
+import contextvars
 import hashlib
 import html
 import json
@@ -7,6 +8,7 @@ import pathlib
 import re
 import stat
 import sys
+from contextlib import contextmanager
 from urllib.parse import quote
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
@@ -22,6 +24,50 @@ MAX_SETS = 5000
 MANIFEST = "manifest.json"
 FULL_VERSION, LEAN_VERSION = 3, 4
 LEGACY_FOLDERS = ("gallery_intake", "gallery_org")
+_CONFIG_SCOPE = contextvars.ContextVar("retained_preparation_config_scope", default=None)
+
+
+@contextmanager
+def config_scope():
+    """Load the configuration and resolve each storage root once per command, not per photo.
+
+    Outside a scope every call reloads and revalidates as before. Paths built from the
+    reused prefixes still pass ``_safe``'s per-path link and reparse-point checks.
+    """
+    if _CONFIG_SCOPE.get() is not None:
+        yield
+        return
+    token = _CONFIG_SCOPE.set({})
+    try:
+        yield
+    finally:
+        _CONFIG_SCOPE.reset(token)
+
+
+def _config():
+    scope = _CONFIG_SCOPE.get()
+    if scope is None:
+        return cw.load_cfg()
+    if "config" not in scope:
+        scope["config"] = cw.load_cfg()
+    return scope["config"]
+
+
+def _storage_root(config, name, root):
+    scope = _CONFIG_SCOPE.get()
+    if scope is None or "config" not in scope or config is not scope["config"]:
+        return cw.storage_root(config, name, root=root)
+    roots = scope.setdefault("storageRoots", {})
+    key = (name, pathlib.Path(root))
+    if key not in roots:
+        try:
+            roots[key] = (cw.storage_root(config, name, root=root), None)
+        except ValueError as exc:
+            roots[key] = (None, str(exc))
+    value, error = roots[key]
+    if error is not None:
+        raise ValueError(error)
+    return value
 
 
 def _processing_prefix(root, cfg=None):
@@ -99,9 +145,9 @@ def _digest(path):
 
 
 def _storage_prefix(root, name, cfg=None):
-    config = cfg if cfg is not None else cw.load_cfg()
+    config = cfg if cfg is not None else _config()
     root = pathlib.Path(root).resolve()
-    return cw.storage_root(config, name, root=root).relative_to(root).parts
+    return _storage_root(config, name, root).relative_to(root).parts
 
 
 def _domain(relative, root=None, cfg=None):
@@ -115,7 +161,7 @@ def _domain(relative, root=None, cfg=None):
         parts = parts[3:]
     # Configured operational roots cannot overlap a native photo category.
     if not parts or parts[0] not in categories:
-        config = cfg if cfg is not None else cw.load_cfg()
+        config = cfg if cfg is not None else _config()
         root = pathlib.Path(root) if root is not None else cw.work_root(config)
         junk = _storage_prefix(root, "junk", config)
         retired = _storage_prefix(root, "retired", config)
@@ -184,7 +230,7 @@ def _detail_navigation(root, current, detail, domain, *, photo_id=None, include_
     from . import derivatives
 
     root = pathlib.Path(root).absolute()
-    reports = cw.storage_root(cw.load_cfg(), "reports", root=root)
+    reports = _storage_root(_config(), "reports", root)
     photo = _safe(root, current)
     target = _safe(root, detail)
     report_area = "artists" if domain.startswith("Artists/") else "library"
@@ -633,10 +679,10 @@ def _source_is_prepared(native):
 
 def _library_root(native):
     """Nearest ancestor whose configured processing store exists and owns this photo path."""
-    config = cw.load_cfg()
+    config = _config()
     for candidate in native.parent.parent.parents:
         try:
-            store = cw.storage_root(config, "processing", root=candidate)
+            store = _storage_root(config, "processing", candidate)
         except ValueError:
             continue
         if store.is_dir():

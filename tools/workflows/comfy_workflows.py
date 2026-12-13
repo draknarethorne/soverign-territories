@@ -45,6 +45,7 @@ import argparse
 import collections
 import datetime
 import fnmatch
+import functools
 import hashlib
 import json
 import os
@@ -155,10 +156,16 @@ def storage_configuration_receipt(cfg, root, additional_paths=None):
     return configuration_receipt(cfg, resolved_paths)
 
 
+@functools.lru_cache(maxsize=4)
+def _schema_validator(path, size, modified_ns):
+    # Keyed by the schema file's size and mtime so an edited schema is reloaded.
+    return Draft7Validator(json.loads(pathlib.Path(path).read_text(encoding="utf-8")))
+
+
 def validate_config(cfg):
-    schema = json.loads(CFG_SCHEMA_PATH.read_text(encoding="utf-8"))
+    info = CFG_SCHEMA_PATH.stat()
     errors = sorted(
-        Draft7Validator(schema).iter_errors(cfg),
+        _schema_validator(str(CFG_SCHEMA_PATH), info.st_size, info.st_mtime_ns).iter_errors(cfg),
         key=lambda error: tuple(str(part) for part in error.absolute_path),
     )
     if errors:
@@ -335,18 +342,9 @@ def is_reparse_point(path):
     )
 
 
-def _resolve_storage_root(base, name, value):
-    if not isinstance(value, str) or not value.strip():
-        raise ValueError(f"storageRoots.{name} must be a non-empty path")
-    base = pathlib.Path(base).expanduser()
-    if not base.is_absolute():
-        raise ValueError(f"working root must be absolute: {base}")
-    if is_reparse_point(base):
-        raise ValueError(f"working root cannot be a junction or reparse point: {base}")
-    resolved_base = base.resolve()
-    path = pathlib.Path(value).expanduser()
-    raw_candidate = path if path.is_absolute() else base / path
-    candidate = raw_candidate.resolve()
+@functools.lru_cache(maxsize=4096)
+def _check_storage_geometry(name, resolved_base, candidate):
+    """Pure path-geometry checks on already-resolved paths; memoized because they touch no filesystem."""
     if candidate == resolved_base:
         raise ValueError(f"storageRoots.{name} cannot be the working root itself")
     try:
@@ -368,6 +366,36 @@ def _resolve_storage_root(base, name, value):
     archive = resolved_base / "_archive"
     if candidate == archive or candidate in archive.parents or archive in candidate.parents:
         raise ValueError(f"storageRoots.{name} cannot overlap reserved photo archive {archive}")
+
+
+@functools.lru_cache(maxsize=1024)
+def _check_storage_overlaps(roots):
+    """Pairwise overlap of resolved storage roots, given as a tuple of (name, path) pairs."""
+    for index, (first, first_path) in enumerate(roots):
+        for second, second_path in roots[index + 1:]:
+            if (
+                first_path == second_path
+                or first_path in second_path.parents
+                or second_path in first_path.parents
+            ):
+                raise ValueError(
+                    f"storageRoots.{first} and storageRoots.{second} overlap"
+                )
+
+
+def _resolve_storage_root(base, name, value):
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"storageRoots.{name} must be a non-empty path")
+    base = pathlib.Path(base).expanduser()
+    if not base.is_absolute():
+        raise ValueError(f"working root must be absolute: {base}")
+    if is_reparse_point(base):
+        raise ValueError(f"working root cannot be a junction or reparse point: {base}")
+    resolved_base = base.resolve()
+    path = pathlib.Path(value).expanduser()
+    raw_candidate = path if path.is_absolute() else base / path
+    candidate = raw_candidate.resolve()
+    _check_storage_geometry(name, resolved_base, candidate)
     try:
         relative = raw_candidate.relative_to(base)
     except ValueError:
@@ -403,18 +431,7 @@ def storage_root(cfg, name, root=None):
         )
         for storage_name, default in STORAGE_ROOT_DEFAULTS.items()
     }
-    names = list(roots)
-    for index, first in enumerate(names):
-        for second in names[index + 1:]:
-            first_path, second_path = roots[first], roots[second]
-            if (
-                first_path == second_path
-                or first_path in second_path.parents
-                or second_path in first_path.parents
-            ):
-                raise ValueError(
-                    f"storageRoots.{first} and storageRoots.{second} overlap"
-                )
+    _check_storage_overlaps(tuple(roots.items()))
     return roots[name]
 
 

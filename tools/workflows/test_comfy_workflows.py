@@ -561,9 +561,12 @@ class StorageRootTests(unittest.TestCase):
                     os.symlink(target, junction, target_is_directory=True)
                 except (OSError, NotImplementedError) as exc:
                     self.skipTest(f"directory symlinks are unavailable: {exc}")
+            # The direct path shares the junction's resolved geometry; that cached pass must not skip link checks.
+            cw.storage_root({"storageRoots": {"reports": "target/reports"}}, "reports", root=root)
             cfg = {"storageRoots": {"reports": "alias/reports"}}
-            with self.assertRaisesRegex(ValueError, "junction or reparse point"):
-                cw.storage_root(cfg, "reports", root=root)
+            for _ in range(2):
+                with self.assertRaisesRegex(ValueError, "junction or reparse point"):
+                    cw.storage_root(cfg, "reports", root=root)
 
 
 class EnginePhaseTests(unittest.TestCase):

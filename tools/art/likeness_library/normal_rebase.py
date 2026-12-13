@@ -5471,4 +5471,7 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from tools.art.likeness_library import retained_preparation
+
+    with retained_preparation.config_scope():
+        raise SystemExit(main())
