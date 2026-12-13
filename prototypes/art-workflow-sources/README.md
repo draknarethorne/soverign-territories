@@ -70,8 +70,9 @@ the accepted v3a build, has no known cause.
 | `v3_heroes.py` | v3a hero and identity rules: labelled overlay identities, Evette/Kris rename, celestial frame reduction, heels split, Angel set defaults, slug checks, orphan pieces, rename map, element variety |
 | `v3_proofs.py` | v3a goal #1 acceptance proofs and rule proofs. Each counts the character files it touched; fixtures are temporary |
 | `v3b_decisions.py` | v3b follow-up decisions: female tags (scratch tag overlay), Drakn Bound folder renames (pending-rename overlay), base video retirement, celestial notes |
-| `v3b_scenes.py` | v3b G16 table-driven character scenes: set recipes look up `scene-recipes.json` by element, class or alignment rank, with a regeneration proof |
+| `v3b_scenes.py` | v3b G16 scenes and v3c shared table lookups: set recipes look up scene data by element, class or alignment rank |
 | `v3b_absorb.py` | v3b absorption of exact repeats of the Angel set defaults (the last tree step), with a regeneration proof |
+| `v3c_scenes.py` | v3c Angel fallbacks, celebration/realm/haunt table conversion, scene picks and overlap/regeneration proofs |
 | `v3b_retire.py` | v3b G15 retirement checks: kit values, unused custom policies, scaffold-written hero pieces, scaffold reference inventory |
 | `v3b_parity.py` | v3b explained parity: every changed, added, removed or moved output by cause, and selections changed since v3a |
 | `v3b_phase2.py` | v3b Phase 2 candidate report (read-only) |
@@ -129,11 +130,29 @@ The v3a follow-up decisions, again in the converted tree only:
   a few boots or robes) sit once in `_hero.json` as `scenePicks`. Every scene
   card is regenerated identically before the files go. A character without
   the hero pieces a row names, such as a new Angel without signature armour
-  or circlet, gets that scene as not applicable (INFO). No shared fallback
-  exists for those pieces.
+  or circlet, gets that scene as not applicable (INFO) in v3b.
 - Absorption, the last step: character files that repeat the Angel wings or
   drift set default exactly lose that entry. A file left with only `extends`
   is removed. Every character is regenerated identically.
+
+## v3c decisions applied
+
+- An identity-only new Angel gets the blessing, domain and garden scenes.
+  Missing hero-only wearing, headwear and jewelry slots are omitted; shared
+  defaults, including white wings, still apply. The newcomer gets no
+  character `scenePicks`.
+- Celebration (32), realm (50) and haunt (10) character scenes become four
+  group table recipes. Celebration rows use the existing set-specific scene
+  when present, otherwise the human-base scene; per-character differences
+  live once in `_hero.json` as `scenePicks`.
+- In `tmp\prototype-v3c-accepted`, all 92 converted output IDs and card
+  payloads regenerated identically, with no restored files or added outputs.
+  The overlap proof found zero duplicates with identity `default*` fields or
+  scene-table values. The full chain reported zero unexplained parity changes;
+  `--check` reproduced 51,927 selections with no errors.
+- The Angel wing default safely extended to `showcase` only. `glamour` was
+  rejected after 22 output differences and `themes` after 1,084; both remain
+  outside Phase 1.
 
 ## Outputs to review
 
@@ -180,6 +199,9 @@ All outputs are in `SCRATCH\out_pipeline`:
   - `explained-parity.json`: by cause vs production and since v3a;
     `unexplained` must be 0
   - `phase2-candidates.json`
+- v3c: `_analysis\v3c-summary.json` records fallback behavior, wing-default
+  scope, scene-conversion parity and newcomer proof; `v3c-scene-pick-overlaps.json`
+  records identity-default and scene-table overlap checks.
 
 ## Known debt
 

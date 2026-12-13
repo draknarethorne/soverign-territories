@@ -44,6 +44,7 @@ import v3_rules as v3r  # noqa: E402  (v3a: selection and diagnostic rules)
 import v3b_decisions as v3bd  # noqa: E402  (v3b: v3a follow-up decisions)
 import v3b_scenes as v3bs  # noqa: E402  (v3b: table-driven scenes, G16)
 import v3b_reports  # noqa: E402  (v3b: reports, explained parity, retirement checks, Phase 2 candidates)
+import v3c_scenes  # noqa: E402  (v3c: shared fallbacks, table-driven scenes and scene picks)
 
 ROOT = m.ROOT
 OUT = SCRATCH / "out_pipeline"
@@ -542,6 +543,11 @@ def expand_character(h, sources_by_base, shares=None, chars=None, root=None):
         # An explicit file wins over a same-named expansion only where it is itself selected.
         explicit = {rid for rid, (lv, _, _, origin, _) in effective.items()
                     if tm.selected(tm.conditions(lv), traits, origin in ("local", "shared"))[0]}
+        base_outputs = {rid for rid, (lv, _, _, origin, _) in effective.items()
+                        if origin == "base" and tm.selected(tm.conditions(lv), traits, False)[0]}
+        set_outputs = {rid for rid, (lv, _, _, origin, _) in effective.items()
+                       if origin == "set" and tm.selected(tm.conditions(lv), traits, False)[0]}
+        table_outputs = set()
         for rid, (levels, item, path, origin, owner) in sorted(effective.items()):
             local = origin in ("local", "shared")
             ok, reasons = tm.selected(tm.conditions(levels), traits, local)
@@ -558,14 +564,19 @@ def expand_character(h, sources_by_base, shares=None, chars=None, root=None):
             if labeled and "edit_name" not in card and isinstance(wearing, str) and wearing.startswith("data/art/"):
                 card["edit_name"] = items.item_name(wearing)
             variants = expand_poses(rid, card, poses, sex) if card.get("poses") else {rid: card}
-            if v3bs.table_spec(levels):  # v3b G16: the table supplies the fields at generation
+            table_recipe = v3bs.table_spec(levels) is not None
+            if table_recipe:  # v3b G16: the table supplies the fields at generation
                 variants, table_info = v3bs.table_variants(root, key, h, rid, levels, merge, sex)
                 info += table_info
             owner_h = (chars or {}).get(owner, h) if origin == "shared" else h
             oslug = owner.rsplit("/", 1)[-1] if origin == "shared" else slug
             for variant, body in variants.items():
                 if variant != rid and variant in explicit:
-                    continue  # an explicit file with this name wins over the expansion
+                    outkey = area + "/" + variant
+                    table_replaces_existing = (table_recipe and origin == "set" and
+                                               variant in base_outputs | set_outputs)
+                    if not table_replaces_existing:
+                        continue  # an explicit file with this name wins over the expansion
                 body = copy.deepcopy(body)
                 pose_when = body.pop("__poseWhen", None)
                 misfit = tm.mismatches([pose_when], traits) if pose_when else []
@@ -583,7 +594,15 @@ def expand_character(h, sources_by_base, shares=None, chars=None, root=None):
                 warnings, errors = tm.dependency_audit(body, traits) if h.get("identity") else ([], [])
                 outkey = area + "/" + variant
                 if outkey in outputs:
-                    raise ValueError(f"Duplicate output: {key}: {outkey}")
+                    if origin in ("base", "set") and not table_recipe and outkey in table_outputs:
+                        continue
+                    if (origin == "set" and table_recipe and outkey not in table_outputs and
+                            outputs[outkey]["origin"] in ("base", "set")):
+                        del outputs[outkey]
+                    else:
+                        raise ValueError(f"Duplicate output: {key}: {outkey}")
+                if origin == "set" and table_recipe:
+                    table_outputs.add(outkey)
                 outputs[outkey] = {
                     "id": artid, "recipe": posix(path.relative_to(ROOT)), "origin": origin,
                     "local": local, "card": body, "warnings": warnings, "errors": errors,
@@ -660,7 +679,7 @@ def build_tree(cards):
 
 
 def v3b_tree_steps(found):
-    """v3b G16 table-driven scenes, then (last) absorbing exact repetition; each proved by regeneration."""
+    """Apply the proved v3b and v3c scratch-only scene transformations."""
     LOG["v3b"]["tableScenes"] = {}
     v3bs.convert(sys.modules[__name__], found, LOG["v3b"]["tableScenes"])
     tm.resolve_file.cache_clear()
@@ -670,6 +689,10 @@ def v3b_tree_steps(found):
         v3b_absorb.absorb(sys.modules[__name__], found, LOG["v3b"]["absorption"])
         tm.resolve_file.cache_clear()
         v3h.set_defaults_of.cache_clear()
+    if os.environ.get("V3C", "1") != "0":
+        LOG["v3c"], LOG["v3cSummary"] = v3c_scenes.run(sys.modules[__name__], found, {})
+    else:
+        LOG["v3c"] = {}
 
 
 def v3_transforms():

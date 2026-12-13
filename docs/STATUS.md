@@ -1,10 +1,20 @@
 # Project Status
 
-**Updated:** 2026-12-11 · This is the one working document: where the project is, what has
+**Updated:** 2026-12-12 · This is the one working document: where the project is, what has
 been decided, what is open, and what is next. Rules live in the canonical docs listed in
 [README.md](README.md); this file only tracks state and decisions.
 
 ## Current checkpoint
+
+**Dec 12 workflow prototype v3c:** the fresh scratch chain passes with
+zero unexplained parity changes; the read-only check reproduces 51,927
+selections without errors. All 92 celebration, realm and haunt scene outputs
+retain their IDs and card payloads, and the identity-only Angel fallback and
+scene-pick overlap proofs hold. The wing default extends to `showcase` only;
+`glamour` and `themes` remain outside Phase 1. This is prototype evidence,
+not production implementation or migration; see the
+[active plan](plans/2026-12-10-art-base-sets.md) and
+[design result](design/art-base-sets.md#v3c-prototype-result-december-12).
 
 **Dec 11 workflow design refinement:** the
 [base sets design](design/art-base-sets.md#governing-principle-add-once-generate-where-it-belongs)

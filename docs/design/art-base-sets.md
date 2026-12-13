@@ -1290,7 +1290,9 @@ reproduced its totals and simulated a new set; their findings and
 questions are in the
 [review brief](../collab/2026-12-10-art-base-sets-review/messages/20261211T044420Z-agent-988b0aa1a698-review-brief.md).
 The user then decided the following; they supersede the earlier text they
-contradict. The prototype has not yet applied them (BS1e v3 task).
+contradict. The v3 prototype now exercises these decisions in scratch; the
+remaining Phase 1 work and production implementation/migration stay open under
+BS1e and BS1d.
 
 | Area | Decision |
 | --- | --- |
@@ -1312,6 +1314,21 @@ contradict. The prototype has not yet applied them (BS1e v3 task).
 | v3 housekeeping (December 12, Harbor notes) | Output subsections (AT13) are decided before any set migrates, so renders are not re-filed afterwards; previews group warnings by cause; the prototype chain includes `traits_model.py` |
 | v3a follow-ups (December 12, user) | Men get `combat-boots` where a female default (bare feet, anklets) no longer applies; 247 prompts change for this reason. The 73 untagged female-looking outfit items are tagged `female` in v3b (a data change previewed, and checked with `bin\check.cmd` at migration). Sovereign Test traits: Sarazin Fire/Paladin, Nizaras Water/Necromancer. The Angel wing (`white-angel-wings`) and drift-by-element fallbacks stand as proposals. The `sovereign-*` sets are workspaces, not cast sets, so a missing trait there does not fail `--check`. The Drakn Bound piece folders are renamed to their slugs through the rename map; a reused folder name stays a warning. The 3 base videos (domain, elegant-casting, battle) retire, because every owner of those scenes has its own video |
 | v3b follow-ups (December 12, user) | A new Angel without signature pieces gets the blessing, domain and garden table scenes through shared fallbacks; existing Angels' prompts stay identical. The 24 untagged items (15 robes, 5 unisex garments, 4 keep-current-outfit) stay sex-neutral. Celebration, realm and haunt become table recipes in Phase 1 by the G16 mechanism. The Angel wings default extends to showcase, glamour and themes in Phase 1 only where prompts stay identical. Female-looking pieces reaching men (1,844 warnings, 308 heels selections) wait for a Phase 2 tagging pass, and the warnings stay visible. `scenePicks` in `_hero.json` is approved as the single home for a character's own scene picks, with no second copy in identities or scene files; Phase 2 looks must absorb these picks, not duplicate them |
+
+### v3c prototype result (December 12)
+
+The scratch-only v3c run uses an existing set-specific scene as the
+celebration row baseline, falling back to the human-base scene where the set
+has none. Character-specific deviations are stored once in `_hero.json`
+`scenePicks`; group table rows keep the shared set behavior while making the
+scene available through trait lookup. All 92 converted output IDs and card
+payloads matched, with no additional outputs or restored files. The identity-
+only Angel proof passed for the blessing, domain and garden scenes; no pick
+overlaps an identity `default*` field or a scene-table value. Only the
+`showcase` wing default passed the unchanged-card gate; `glamour` and `themes`
+did not, so they remain outside Phase 1. This is prototype evidence only:
+production data, schemas, generator, workspaces, renders and migrations were
+not changed.
 
 **Goal #1 acceptance (December 12).** The add-once principle is accepted
 only if these zero-character-file cases work:

@@ -27,6 +27,10 @@ def run(pm, chars, cards, built, prompts, diagnostics):
     write(a / "base-video-retirement.json", {"retired": retired, "notApplicableAfter": dict(not_applicable)})
     scenes = log["tableScenes"]
     scenes["otherSections"] = v3b_scenes.other_sections_usage()
+    v3c = pm.LOG.get("v3c", {})
+    if v3c.get("sceneConversion"):
+        for section in scenes["otherSections"].values():
+            section["decision"] = "converted to table recipes in v3c; original character files regenerate identically"
     write(a / "scene-table.json", scenes)
     absorption = log.get("absorption") or {"skipped": "V3B_ABSORB=0 (pre-absorb parity run)"}
     if log.get("absorption"):
@@ -40,8 +44,10 @@ def run(pm, chars, cards, built, prompts, diagnostics):
     retire = v3b_retire.report(out, chars, man)
     write(a / "retirement-checks.json", retire)
     absorbed_files = [r["file"] for r in (log.get("absorption") or {}).get("absorbed", [])]
+    absorbed_files += [r["file"] for r in v3c.get("wingAbsorption", {}).get("absorbed", [])]
     table_recipes = {v3h.rel_root(v3b_scenes.recipe_file(out, g, s))
                      for g, ss in v3b_scenes.SECTIONS.items() for s in ss}
+    table_recipes.update(v3c.get("sceneConversion", {}).get("recipes", []))
     explained = v3b_parity.report(cards, man, chars, prompts, pm.LOG, set(pm.LOG.get("classSettled", [])),
                                   {m["from"] for m in pm.LOG.get("movedToTest", [])}, absorbed_files, table_recipes)
     tagged = [r["item"] for r in female["items"] if r["decision"].startswith("tagged")]
@@ -76,6 +82,7 @@ def run(pm, chars, cards, built, prompts, diagnostics):
                             "unexplained": explained["unexplained"],
                             "sinceV3aUnexplained": explained["sinceV3a"].get("unexplained")},
         "diagnostics": diagnostics["bySeverity"],
+        "v3c": pm.LOG.get("v3cSummary", {}),
     }
     write(a / "v3b-summary.json", summary)
     assert explained["unexplained"] == 0, f"unexplained outputs: {explained['unexplainedSamples']}"

@@ -277,7 +277,7 @@ remains.
         male; 24 stay neutral).
       - Decided (December 12; design table, "v3b follow-ups"); the work
         is in v3c below.
-  - [ ] **P1 either** v3c (prototype only, scratch): apply the v3b
+  - [x] **P1 either** v3c (prototype only, scratch): apply the v3b
     follow-ups. Explained parity and `--check` must still pass.
     - Add shared fallbacks so a new Angel without signature pieces still
       gets the blessing, domain and garden table scenes. Existing Angels'
@@ -292,6 +292,22 @@ remains.
     - Keep `scenePicks` as the only home for each character's scene picks.
       Prove that no pick duplicates an identity `default*` field or a
       scene-table value; report any overlap instead of copying it.
+    - **Verified December 12** in fresh scratch
+      `tmp\prototype-v3c-accepted`: the documented chain passed, explained
+      parity had 0 unexplained changes, `--check` reproduced 51,927
+      selections with no errors, and naming and drift checks passed.
+      All 92 converted outputs (32 celebration, 50 realm, 10 haunt) retained
+      their IDs and card payloads; there were 0 mismatches, restorations or
+      added outputs. Scene picks hold 136 celebration, 100 realm and 20 haunt
+      values, with 0 identity-default or table-value overlaps.
+    - The identity-only Angel proof gets all three fallback scenes with
+      shared white wings and no character scene picks; absent hero-only
+      wearing, headwear and jewelry are omitted. Only the `showcase` wing
+      default passed the unchanged-card test; `glamour` (22 differences) and
+      `themes` (1,084) were rejected and remain outside Phase 1.
+      The [prototype README](../../prototypes/art-workflow-sources/README.md#v3c-decisions-applied)
+      and [design result](../design/art-base-sets.md#v3c-prototype-result-december-12)
+      record the implementation detail and evidence.
   - [ ] **P1 either** Turn the reviewers' "before tooling" lists into the
     BS1d entry checklist: one reviewed migration-decision file the
     generator never reads; split `pipeline_model.py`; an error/warning/info

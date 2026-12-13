@@ -27,8 +27,10 @@ TABLE = "art/_settings/scene-recipes.json"          # converted-tree copy of the
 MATERIALS = "art/_settings/element-materials.json"  # the scaffold's ELEMENT_MAT, now data
 SOURCE_NOTE = "data/art/_settings/scene-recipes.json"
 SECTIONS = {"angel-primes": ("domain", "duty", "quiet"), "drakn-sisters": ("domain", "craft")}
-LOOKUP = {"domain": "element", "craft": "class", "duty": "alignmentRank", "quiet": "alignmentRank"}
+LOOKUP = {"domain": "element", "craft": "class", "duty": "alignmentRank", "quiet": "alignmentRank",
+          "celebration": "element", "realm": "element", "haunt": "class"}
 FOLDER = "5_Scenes/character"
+SECTION_FOLDERS = {"celebration": "5_Scenes/themes", "realm": "5_Scenes/realm", "haunt": "5_Scenes/realm"}
 HD = "{HERO_DIR}/"
 EYES = "data/art/wardrobe/effects/eyes/"
 ANKLETS = "data/art/wardrobe/footwear/studio/barefoot-fine-anklets.json"
@@ -91,7 +93,41 @@ def lookup(out, section, h):
 
 
 def output_rid(section, row):
+    if section in SECTION_FOLDERS:
+        stem = row.get("id") if section != "haunt" else "haunt"
+        return f"{SECTION_FOLDERS[section]}/scene-{stem}.json"
     return f"{FOLDER}/scene-{row['id']}.json" if section in ("duty", "quiet") else f"{FOLDER}/scene-{section}.json"
+
+
+def lookup_rows(out, section, h):
+    table = tm.read(out / TABLE)
+    if section == "realm":
+        value = h["traits"].get("element")
+        if value in (None, ""):
+            return None, {"warning": "table-driven scene: lookup key missing", "section": section, "key": "element"}
+        if str(value) not in tm.read(out / MATERIALS)["materials"]:
+            return None, {"warning": "table-driven scene: lookup key missing", "section": section, "key": "element"}
+        return [("element", value, row) for row in table[section]], None
+    if section == "celebration":
+        value = h["traits"].get("element")
+        theme = table[section].get(str(value))
+        if not theme:
+            return None, {"warning": "table-driven scene: no table row for the key value", "section": section,
+                          "key": "element", "value": value}
+        group = h["directory"].split("/", 1)[0]
+        row = table.get("celebrationScenesByGroup", {}).get(group, {}).get(theme)
+        if row is None:
+            row = table.get("celebrationScenes", {}).get(theme)
+        if row is None:
+            raise ValueError(f"celebration table has no scene content for {theme}")
+        return [("element", value, {"id": theme, **row})], None
+    if section == "haunt":
+        value = h["traits"].get("class")
+        if value in (None, ""):
+            return None, {"warning": "table-driven scene: lookup key missing", "section": section, "key": "class"}
+        return [("class", value, table[section])], None
+    found, warning = lookup(out, section, h)
+    return ([found] if found else None), warning
 
 
 def angel_level(section, row, h, mat, rank):
@@ -151,16 +187,31 @@ def sister_level(section, row, h, mat, hero_dir):
     if row.get("eyes"):
         c["eye_effect"] = EYES + row["eyes"] + ".json"
     element, klass = h["traits"].get("element"), h["traits"].get("class")
-    if section == "craft" and (ROOT / f"data/art/realms/{str(element).lower()}-lands.json").exists():
+    if section in ("craft", "realm", "haunt") and \
+            (ROOT / f"data/art/realms/{str(element).lower()}-lands.json").exists():
         c["realm"] = f"data/art/realms/{str(element).lower()}-lands.json"
     if section == "domain":
         return {"name": "Domain", "components": c,
                 "notes": f"DOMAIN: her {element} element at work in her homeland; from {SOURCE_NOTE}."}
-    return {"name": "Craft", "components": c,
-            "notes": f"CRAFT: what a {klass} does, in her class's own place and her element's realm; from {SOURCE_NOTE}."}
+    if section == "craft":
+        return {"name": "Craft", "components": c,
+                "notes": f"CRAFT: what a {klass} does, in her class's own place and her element's realm; "
+                         f"from {SOURCE_NOTE}."}
+    if section == "realm":
+        return {"name": row["name"], "components": c,
+                "notes": f"REALM SERIES: {row['name']} in her {str(element).lower()} homeland ({row['role']}); "
+                         f"from {SOURCE_NOTE}."}
+    return {"name": row["name"], "components": c,
+            "notes": f"HAUNT: the place a {klass} spends her time, in her element's realm; from {SOURCE_NOTE}."}
+
+
+def celebration_level(out, row):
+    return {"name": row["name"], "components": copy.deepcopy(row["components"]), "notes": row["notes"]}
 
 
 def rule_level(out, key, h, section, row, value):
+    if section == "celebration":
+        return celebration_level(out, row)
     mat = tm.read(out / MATERIALS)["materials"][h["traits"]["element"]]
     slug = key.rsplit("/", 1)[1]
     if key.startswith("angel-primes/"):
@@ -188,25 +239,39 @@ def table_variants(root, key, h, rid, levels, merge, sex):
     """The expansion of one table recipe for one character: {output rid: card} and info entries."""
     spec = table_spec(levels)
     section = spec["section"]
-    found, warning = lookup(root, section, h)
+    found, warning = lookup_rows(root, section, h)
     if warning:
         return {}, [{**warning, "recipe": rid}]
-    _, value, row = found
-    level = with_picks(rule_level(root, key, h, section, row, value), hero_picks(root, key).get(section, {}))
-    # A row that names the hero's own pieces (Angel signature armour, gown, circlet, jewelry) has no shared
-    # fallback. Without them the scene is not applicable (info), as in production, where only a scaffolded
-    # character had these scenes. The Sister rule already leaves out pieces a Sister lacks.
     slug = key.rsplit("/", 1)[-1]
     hero_dir = lm.hero_dir_of(h["identity"], slug) if h.get("identity") else None
-    absent = sorted(v for v in level["components"].values() if hero_dir and isinstance(v, str)
-                    and v.startswith(HD) and not (ROOT / v.replace("{HERO_DIR}", hero_dir)
-                                                  .replace("{hero}", slug)).is_file())
-    if absent:
-        return {}, [{"info": "table-driven scene: not applicable, own hero pieces absent (no shared fallback)",
-                     "notApplicable": True, "section": section, "recipe": rid,
-                     "output": "art/" + output_rid(section, row), "absentPieces": absent}]
     base = [lv for lv in levels if "tableRecipe" not in lv]
-    return {output_rid(section, row): merge(base + [level], sex)}, []
+    variants, info = {}, []
+    for _, value, row in found:
+        pick_key = row.get("id")
+        picks = hero_picks(root, key).get(section, {})
+        if spec.get("pickByRow"):
+            picks = picks.get(pick_key, {})
+        level = with_picks(rule_level(root, key, h, section, row, value), picks)
+        absent = sorted((slot, value) for slot, value in level["components"].items()
+                        if hero_dir and isinstance(value, str) and value.startswith(HD)
+                        and not (ROOT / value.replace("{HERO_DIR}", hero_dir).replace("{hero}", slug)).is_file())
+        fallback_ids = spec.get("fallbackMissingHeroPieces", [])
+        if absent and section in ("domain", "duty", "quiet") and (
+                section == "domain" or row.get("id") in fallback_ids):
+            removed_slots = sorted({slot for slot, _ in absent})
+            for slot in removed_slots:
+                level["components"].pop(slot, None)
+            info.append({"info": "table-driven scene: missing hero-only pieces omitted; shared defaults remain",
+                         "section": section, "row": row.get("id"), "recipe": rid,
+                         "omittedSlots": removed_slots})
+        elif absent:
+            info.append({"info": "table-driven scene: not applicable, own hero pieces absent",
+                         "notApplicable": True, "section": section, "recipe": rid,
+                         "output": "art/" + output_rid(section, row),
+                         "absentPieces": [value for _, value in absent]})
+            continue
+        variants[output_rid(section, row)] = merge(base + [level], sex)
+    return variants, info
 
 
 # ---------- conversion with a regeneration proof ----------
