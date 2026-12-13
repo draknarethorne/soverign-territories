@@ -263,6 +263,16 @@ step-back and then assigned, dropped or kept here.
   rule. Decided Dec 11: no old matcher. Step 1 (hold in place with a
   reason, both paths) is done; step 2 puts them in Potentials, marked
   (see the parking list).
+- **Dec 12 verification gate
+  ([six-run report](../analysis/likeness-runs/2026-12-12-verification-series.md)):**
+  fresh superset, People, Most Wanted, Duvals, Female and Combined all
+  passed preview, apply, receipt and Gallery checks at `3dfbc2e6ff`.
+  Superset A15 moves fell from 14 to 6; unformed folders stayed staged.
+  Duvals catalogue parity holds; Combined differs only by Katia's 3
+  staged photos. Publication remains about 91-93% of apply wall time.
+  Browser/human acceptance and unformed step 2 remain open; review the
+  evidence with the user before selecting the next slice. This series
+  does not activate cast work or tooling open topics.
 - **Done: the `Sovereign Females 2026-12-09` superset run.** The first
   attempt stopped at preflight on 44 cross-identity duplicates. The user
   merged the fragmented identities in the superset input. Then
