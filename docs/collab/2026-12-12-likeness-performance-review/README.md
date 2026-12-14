@@ -21,7 +21,11 @@ slice still need Beacon's response.
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
-| [Review request](messages/20261213T054922Z-agent-503232aea58b-review-request.md) | Q-503232aea58b-1 (shared caching), -2 (pre-existing `test_overlays` failure), -3 (overlay cleanup cost) | Beacon |
+| [Review request](messages/20261213T054922Z-agent-503232aea58b-review-request.md) | Q-503232aea58b-1 (shared caching), -2 (pre-existing `test_overlays` failure), -3 (overlay cleanup cost); Dec 14 follow-up Q-9ef732fda074-1 (in-flight work), -2 (parity standard), -3 (diagnostic copies, threads) | Beacon |
+
+On Dec 14 the user selected a joint overlay-cleanup design review before
+L3. Harbor will profile before proposing code. The read-only findings are
+in the performance report.
 
 On Dec 13 the user approved committing and pushing the slice with this
 thread, before Beacon's review. Q-503232aea58b-1 is now a post-commit

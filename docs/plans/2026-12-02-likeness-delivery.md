@@ -284,11 +284,35 @@ step-back and then assigned, dropped or kept here.
   has one documented pre-existing import failure. Preview is essentially
   unchanged on the five
   timed baselines; preparation overlay cleanup remains the main preview
-  cost in shared
-  image-preparation code. Next slice, pending the user's choice and
-  Beacon's review: overlay cleanup or staging read sessions. Committed with
-  the user's Dec 13 approval; Beacon's post-commit review of the shared
-  caching remains open.
+  cost in shared image-preparation code. Committed with the user's Dec 13
+  approval; Beacon's post-commit review of the shared caching remains open.
+- **Performance slice 2, Dec 13: derivative-manifest batching and one
+  source hash per photo (code, tests and initial two-input measurement):**
+  `normal_products.stage` now reuses each derivative manifest in memory and
+  flushes it once per staging operation, including on an exception, while
+  preserving cache-aware existence checks. Each staged photo's source hash
+  and prepared state are computed once (`derivatives.SourceFacts`) and
+  shared by `maintain` and the three framing checks, instead of up to six
+  times. Both parts were timed together by user choice. Duvals and Most
+  Wanted fresh-Universe runs and image-parity checks passed; observed apply
+  times were 16% and 8% lower than their Dec 12 baselines, respectively.
+  These single observations, with different available-memory conditions,
+  do not prove causality or a series-wide speedup. People, Female, Combined,
+  the superset and a repeat remain. Evidence and the run protocol are in the
+  [performance report](../analysis/likeness-runs/2026-12-12-performance-config-reuse.md#dec-14-initial-measurement-manifest-batching-and-source-facts).
+  The broader staging read-session proposal remains deferred because its
+  cache must track intentional directory mutations safely.
+- **Dec 14 close-out decisions (user):** finish slice 2's full timing
+  series (Most Wanted repeat, People, Female, Combined, superset; running
+  Dec 14); retire superseded Universes with the new tested
+  `bin\universe-retire.cmd` (17 retired, about 194 GiB; receipts kept and
+  verified, see the [runs index](../analysis/likeness-runs/README.md)); and
+  start the preparation overlay-cleanup design review with Beacon before L3
+  ([findings](../analysis/likeness-runs/2026-12-12-performance-config-reuse.md#preparation-overlay-cleanup-design-review-dec-14-in-progress)).
+  Profiling comes first; no preparation code has changed. After slice 2 is
+  measured and browser acceptance is done, the duplicate Dec 12 series and
+  baseline Universes become Tier 2 retirement candidates (about 200 GiB),
+  keeping the newest set.
 - **Done: the `Sovereign Females 2026-12-09` superset run.** The first
   attempt stopped at preflight on 44 cross-identity duplicates. The user
   merged the fragmented identities in the superset input. Then
@@ -910,5 +934,18 @@ Commit and push still require confirmation.
 So what does all this say about next steps and what we shoudl do after we commit and push these changes? I am ok with starting on performance as a next step if we think we're good for rules for now and all the legacy engines pieces are not in play now.
 
 I have to step away so if the next step is to make performance improvements so that when I come back we can see the changes and also now we can compare to a larger set of runs, that's perfect.  Please make the right choices to work on the performance if we need to ask Beacon to review anything, we can do that as handoff when ready.
+``````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 14 performance close-out and Universe clean-up: original user words
+
+Source: Harbor conversation after the first slice 2 measurements. User
+selections in the same exchange: run the full slice 2 timing series, retire
+the Tier 1 Universes now, and review overlay cleanup with Beacon before L3.
+Disposition: the Dec 14 close-out decisions entry above.
+
+<!-- markdownlint-disable MD013 -->
+``````text
+What remains with respect to performance and are there universes that we could free up that we do not need for comparisons or do we still have more work we need to do and then clean-up?  I do have plenty of free space for time being - just noticed we have a lot of clutter from past runs and testing.  Keep what we need.   Help me figure out what to run, change or do next.  We're close to being able to start on the next section of work - but I want to close this all out entirely before we move onto sisters/angels work.
 ``````
 <!-- markdownlint-enable MD013 -->

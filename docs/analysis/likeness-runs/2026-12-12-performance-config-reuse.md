@@ -121,7 +121,7 @@ pair of roots (same input, Dec 12 versus now):
   callee records 1,200 calls from it). Use profiles for cumulative time
   only; prove behavior by parity.
 
-## Candidates (not started)
+## Follow-up candidates
 
 In expected value order; each needs its own measured slice and parity:
 
@@ -133,9 +133,129 @@ In expected value order; each needs its own measured slice and parity:
    scans and derivative hashes). Staging creates entries in scanned folders
    and copies files without write invalidation, so the session's exit
    validation needs a deliberate design first.
-3. Per-folder derivative-manifest reuse during staging (currently loaded and
-   saved per photo) and the triple `verified()` re-reads.
+3. Per-folder derivative-manifest reuse during staging (previously loaded
+   and saved per photo) and the triple `verified()` re-reads. Both are
+   implemented in the Dec 13 working slice: manifests are reused in memory
+   and flushed once per staging operation, including when staging raises,
+   and each photo's source hash and prepared state are computed once for
+   `maintain` and all three framing checks. The Dec 14 Duvals and Most
+   Wanted comparisons and image-parity checks are recorded below. Larger
+   inputs and a repeat are still pending; these two single runs do not
+   establish a causal or series-wide speedup.
 4. Parallel derivative rendering with byte parity.
+
+## Preparation overlay cleanup: design review (Dec 14, in progress)
+
+The user selected this candidate for review with Beacon before L3. No code
+has changed. Read-only findings from `tools/art/image_preparation.py`
+(`render_photo`), `intake_library/pipeline.py` and
+`intake_library/reconstruction.py`:
+
+- **The stage labels above are boundaries, not costs.** Each variant's
+  `seconds` runs from the previous variant's save to this variant's PNG
+  and thumbnail save. So "eraser mask" also includes person segmentation,
+  the six overlay-pattern detectors (`overlay_proposals`), screenshot
+  layout and clutter detection. "Head-overlay mask" includes pill, glyph
+  and icon detection on the full image. "Eraser" and "head-overlay
+  reconstruction" include a LaMa fill plus encoding.
+- The LaMa and person models are loaded once per worker
+  (`functools.lru_cache`), so model reuse is not a lever.
+- Every variant, including the three diagnostic masks, is written as a
+  full PNG, a JPEG thumbnail and a padded 944x1104 PNG. Validation
+  (`image_preparation.py`, `validate`) requires the padded copy for every
+  variant, so skipping mask copies would be a schema/validator change,
+  not a pure speed-up.
+- `save_image` encodes to a temporary file and then re-reads it to hash
+  it, and an alias hit re-hashes the existing file. Hashing the encoded
+  bytes in memory would give identical files with fewer reads.
+- Four workers at eight threads each run 32 compute threads on this
+  machine's 24 logical processors (Ryzen 9 9900X). Whether LaMa output is
+  identical across thread counts is unknown; the machine default stays
+  unless a measured, parity-checked experiment justifies a change.
+
+Proposed order, each a separate measured slice with exact parity:
+
+1. Measure first: profile one preparation worker on a bounded Most Wanted
+   sample in ignored `tmp` with cumulative timing per function (detectors,
+   segmentation, LaMa, PNG encode, hashing). No code or output change. Run
+   only when no timing series is active.
+2. Byte-identical refactors chosen from that profile, for example
+   in-memory hashing or reuse of identical detector results on identical
+   pixels.
+3. Anything that changes stored artifacts (fewer diagnostic copies, a
+   different compression level, thread counts) needs the user's approval
+   and Beacon's review first, because it changes the retained-set contract
+   or may change pixels.
+
+Questions are in the
+[Beacon review thread](../../collab/2026-12-12-likeness-performance-review/README.md).
+
+## Timing-run protocol
+
+For each later performance slice, so results stay comparable with the
+tables above:
+
+- Use `bin\likeness-perf.cmd run --name <input>-perf-<date>-NN --source
+  "B:\Sovereign Territories Intake\<Input>"`; preview first, then add
+  `--apply`. It uses a fresh empty Universe (never an earlier one), the
+  same LEAN flags and `females-v1` centering as above, and pins four
+  preparation workers, so it stops rather than silently using fewer when
+  memory is short (four need 11 GiB available). Close ComfyUI and run no
+  other heavy work; record free memory at the start (the run writes it to
+  `perf-run.json` with the revision and a hash of any uncommitted diff).
+- Run inputs one at a time, smallest first: Duvals, Most Wanted, People,
+  Female, Combined, then the superset. Stop at the first failure or parity
+  difference. Duvals and Most Wanted are enough for a first read; run the
+  larger inputs before claiming a whole-series change.
+- Baselines are the slice 1 runs (`*-perf-20261212-*` above). Compare
+  with `bin\likeness-perf.cmd steps <new>` and `bin\likeness-perf.cmd
+  compare <baseline> <new>`; the superset baseline's run ID equals its
+  Universe name. Re-run Most Wanted once when a change is under about 5%.
+- `steps` and `compare` reproduce this report's method: staging/viewer
+  times from `plan.phaseLog`, and Duvals `duvals-20261212-01` versus
+  `duvals-perf-20261212-03` reports identical placement, bytes and sets.
+  Logs stay in ignored `tmp\likeness-perf\<name>` and are copied without
+  overwriting into `<root>\_reports\runs\console-perf`.
+
+## Dec 14 initial measurement: manifest batching and source facts
+
+The first two inputs were run sequentially after ComfyUI was closed. Each
+used a fresh empty LEAN Universe, `females-v1`, `--fresh-source-release
+--trusted-named-intake --reconsider-holds --disposable-no-backup`, four
+preparation workers and eight threads per worker. No prior Universe
+metadata or cache was reused. The input folders match the slice 1 runs.
+Available memory was 21.3 GiB before Duvals and 20.8 GiB before Most
+Wanted; the four workers require 11 GiB. The Dec 12 runs recorded 15.8-17.6
+GiB free. Cache warmth and ambient load were not controlled, and peak
+memory/I/O were not measured.
+
+| Input (photos) | Preview Dec 12 / Dec 14 | Apply Dec 12 / Dec 14 | Staging Dec 12 / Dec 14 | Viewer Dec 12 / Dec 14 | Observed apply delta |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Duvals (134) | 118.6 / 117.82 s | 123.2 / 103.52 s | 74 / 56 s | 29 / 26 s | -16.0% |
+| Most Wanted (243) | 451.9 / 451.28 s | 267.7 / 246.91 s | 151 / 125 s | 63 / 66 s | -7.8% |
+
+These are elapsed observations, not proof that this slice caused the
+difference. In particular, Most Wanted viewer finalization was 3 seconds
+slower; preview times were essentially unchanged. Run `mw-perf-20261214-01`
+completed in 12 minutes and should be repeated when evaluating a small
+change. Run `duvals-perf-20261214-01` completed in 4 minutes.
+
+Both `bin\likeness-perf.cmd` checks returned exit 0:
+
+| Baseline -> new run | Library images | Report images | Retained-set groups | Result |
+| --- | ---: | ---: | ---: | --- |
+| `duvals-perf-20261212-03` -> `duvals-perf-20261214-01` | 665 each | 1,742 each | 3 each | Zero placement, library-byte, report-path or report-byte differences; retained sets equal |
+| `mw-perf-20261212-01` -> `mw-perf-20261214-01` | 1,207 each | 4,656 each | 11 each | Zero placement, library-byte, report-path or report-byte differences; retained sets equal |
+
+The timing records and copied console logs are in each new Universe's
+`_reports\runs\console-perf`; receipt phase durations remain under
+`_reports\runs`. Both `perf-run.json` records bind revision
+`749abfe8bd2f43e5bfdd15c2f7a85bcc881668e5` and tracked worktree-diff
+SHA-256 `01a0b799057465869c43ee22e96562f0c8fb70067376ce8e42d99ab3812c704c`.
+The runner used was `tools/art/likeness_library/perf_run.py`, SHA-256
+`4bc35c32262a6040c544712b945e5776c7a403f77e2cb0153f0602574bd398fe`.
+This is preliminary two-input evidence; People, Female, Combined and the
+superset still need runs before judging the larger workload.
 
 ## Evidence
 
@@ -166,4 +286,11 @@ In expected value order; each needs its own measured slice and parity:
   and the other remaining L2 obligations are not declared complete.
 - Browser and human identity/crop acceptance remain open. This performance
   slice does not close L1/L2 or authorize L3.
-- No further optimization or dependency adoption was performed.
+- No preview cleanup, staging read-session or parallel-render optimization,
+  and no dependency adoption, was performed in this measured slice.
+- The Dec 13 slice 2 (manifest batching and one source hash per photo) is
+  uncommitted. Initial Dec 14 timings and exact image-parity checks for
+  Duvals and Most Wanted are above. The observed apply times were lower,
+  but one run per input under different free-memory conditions does not
+  establish causality. People, Female, Combined, the superset and a repeat
+  remain before a broad performance conclusion.

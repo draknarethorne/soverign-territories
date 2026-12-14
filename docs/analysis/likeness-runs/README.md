@@ -26,6 +26,23 @@ console logs and catalogue were copied, hash-verified, to
 `B:\Sovereign Territories Universes\_retired-receipts\<id>`. The latest run
 for each source is kept for comparison.
 
+Universes retired Dec 14 with `bin\universe-retire.cmd` (superseded by later
+runs of the same input; about 194 GiB): `mw-20261208-02`,
+`mw-20261209-01`, `mw-perf-20261212-02`, `duvals-20261208-02`,
+`duvals-20261209-01`, `duvals-20261210-01`, `duvals-20261210-02`,
+`duvals-perf-20261212-01`, `duvals-perf-20261212-02`,
+`combined-20261209-01`, `combined-20261210-01`, `combined-20261210-02`,
+`female-20261208-01`, `female-20261210-01`, `people-20261208-01`,
+`sovereign-females-20261210-01` and `sovereign-females-20261210-02`.
+Their run receipts, console logs, catalogue, centering pin and Universe
+manifest are kept, SHA-256 verified with relative paths, in
+`_retired-receipts\<id>` with a `retire-receipt.json`; `--check`
+re-verifies them. Their GUI links no longer open. The `females-v1`
+centering reference is stored in the repository registry and does not
+depend on them. Kept: the Dec 12 verification series and performance
+baselines, `angels-20261208-01` and `sisters-20261208-01` (the only runs of
+those inputs, for L3), and the Dec 14 performance runs.
+
 | Run | Input | Code | Outcome |
 | --- | --- | --- | --- |
 | [Performance slice 1, Dec 12: config reuse](2026-12-12-performance-config-reuse.md) | Same six inputs as the Dec 12 series | `7506381ea7` + worktree | Observed apply 24-34% lower (superset 6,220 to 4,109 s); six-run image/placement parity verified; all run checks and 186 focused tests pass; broader selection has one pre-existing import failure |
