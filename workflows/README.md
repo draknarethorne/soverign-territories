@@ -140,6 +140,14 @@ All workspaces that share an output project folder (see Where files live) write 
 
 ### Stage templates
 
+A standalone filename-naming POC,
+[ST0_Qwen_Image.json](_templates/ST0_Qwen_Image.json), is available for manual
+image-edit workflows in a test installation. It needs the
+[prototype custom-node package](../prototypes/comfy-filename-naming/README.md);
+the generator does not select it. Existing templates and character workflows
+are unchanged. Explicit stage-template deployment can include it because its
+filename matches the normal `ST` template glob.
+
 | Template | Stage | Used by `make --create` |
 | --- | --- | --- |
 | `ST0_Qwen_Text` | text to image, no reference image (4:5 portrait) | `templates.text` when the source declares `"workflowMode": "text-to-image"` |
