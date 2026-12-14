@@ -106,7 +106,8 @@ The December 12 review decisions are applied in the converted tree only:
 - The 40 per-Sister celestial wrappers become 4 shared frames that read
   `{HERO_DIR}/armor/celestial-design.json`.
 - The generic heroes `female` and `male` become `evette` and `kris`. Hero
-  pieces stay in `data\art\heroes`.
+  pieces stay in `data\art\heroes`. (Reversed December 14: the generic
+  heroes keep `female` and `male`; the next revision drops this rename.)
 
 ## v3b decisions applied
 

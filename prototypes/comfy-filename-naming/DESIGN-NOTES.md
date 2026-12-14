@@ -49,9 +49,10 @@ word. Points to settle before it becomes official:
 - **Official location.** Converted workflows stay in `zz_Workflows` until the
   generator can emit them. A parallel top-level folder per phase is one
   option after that.
-- **Generic hero.** The base-set plan renames the generic `Female` hero;
-  keeping a generic Female workspace for converted workflows should be raised
-  with that work rather than changed here.
+- **Generic hero.** Decided December 14: the generic `female` and `male`
+  heroes keep their names, and dynamic naming supplies the person at run
+  time. Workflow V2 is now plan item BS8 in the
+  [base sets plan](../../docs/plans/2026-12-10-art-base-sets.md).
 
 ## Why this matters
 
@@ -249,8 +250,8 @@ Workflow generation would then have two modes side by side:
   `comfy_workflows.py` and the prefix layout code that Phase 1 is also
   changing.
 - To avoid churn, the generator change should wait until Phase 1 parity is
-  accepted, or be scheduled with the Phase 2 naming work (BS7), as a set-level
-  opt-in starting with `sovereign-females`. Trials before then use hand-made
+  accepted, as part of Workflow V2 (BS8), as a set-level opt-in starting
+  with `sovereign-females`. Trials before then use hand-made
   copies in a test install, not managed workflows, because the generator
   patches managed workflows in place.
 

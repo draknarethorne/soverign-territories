@@ -586,9 +586,15 @@ sex values remain different:
 - **Experiment variants retire.** The 32 `-denoise`, `-preserve`,
   `-routing` and `-visibility` tuning variants in 2_Studies retire; the
   tuning is done. Deleting them is part of the migration and is previewed.
-- **Generic heroes.** The hero folders in sovereign-females and
+- **Generic heroes.** ~~The hero folders in sovereign-females and
   sovereign-males are renamed from `female` and `male` to **Evette** and
-  **Kris**, so the folder names no longer clash with sex section keys.
+  **Kris**, so the folder names no longer clash with sex section keys.~~
+  Reversed December 14: the generic `female` and `male` heroes keep their
+  names. A hero folder is never a recipe key, so the clash is cosmetic, and
+  Workflow V2 replaces the generic name with the loaded person at run time
+  (see [Workflow V2 groundwork](#workflow-v2-groundwork-december-14)).
+  Renaming now would rename about 1,876 workflows and their output folders
+  twice.
 - **Elder Dragons wait.** Their base comes after the human base is migrated
   and working.
 
@@ -1246,7 +1252,7 @@ approval.
 | Angel class armour | Settle; the class owns the piece | The paladin-plate and necromancer-vestment Angel cards (October wardrobe tests) retire. Paladin plate moves to the human base with `when: {class: [Paladin]}`; necromancer vestments were already class-gated. Angels now have classes (each counters the same-element rival's class), so Seraphine, a Paladin, gets paladin plate by class and the other 9 cards settle |
 | Character wardrobe choices | Keep them | Overlays that only pick or remove library pieces stay as small curatable character files; a new shared item gives defaults until the user curates an override |
 | Brand | Its own subject | `_subject.json` with no traits or base; its 18 workflows (16 art, two video) are its own |
-| Test material | Sovereign Test is the permanent test workspace | The custom-policy Primes and the `video-prime-custom` move from the generic female to Sarazin; Evette and Kris become real generic heroes (AT12) |
+| Test material | Sovereign Test is the permanent test workspace | The custom-policy Primes and the `video-prime-custom` move from the generic female to Sarazin; the generic heroes stay real generic heroes (AT12), named `female` and `male` (December 14; the Evette and Kris rename is reversed) |
 | Pastel test layers | Generalised | Angelica's and Angelo's test-bed underlayers became catalog `studio-pastel-*` pieces |
 | Output subsections (finding D) | Keep the production rule for now | A new sibling moves an existing workflow's renders into a subsection; re-decide after real renders (AT13) |
 
@@ -1497,6 +1503,73 @@ content changes per family. In order:
    them. Character JSON stays hand-maintained.
 5. Push the remaining repetition up, add signature looks and poses, then
    remove the old aliases.
+
+## Workflow V2 groundwork (December 14)
+
+A side-bar Beacon prototype,
+[comfy-filename-naming](../../prototypes/comfy-filename-naming/README.md),
+showed that ComfyUI custom nodes can supply at run time what the
+generator writes into every workflow today. A loader node passes on the
+input image's filename, and a naming node builds the save path from it,
+so one workflow files each output under the loaded person and source ID.
+Its [design notes](../../prototypes/comfy-filename-naming/DESIGN-NOTES.md)
+also propose dropdown nodes that pick a pose, garment, background or size
+when a job is queued, instead of the generator writing one file per
+choice. Early trials with hand-converted Sovereign Females workflows were
+useful, and the user intends to pursue it after the base-set work.
+
+**Direction (user, December 14).** The generator will read the same art
+JSON to produce two kinds of workflow:
+
+- **Static workflows**, as today and as Phase 1 delivers them: every
+  choice expanded into its own file.
+- **Workflow V2** (working name): runtime-choice workflows whose dropdowns
+  cover the common choices, such as poses. Choosing a pose still files the
+  output in its own subdirectory and changes the output filename, as the
+  pose subsections do today. V2 will not pre-generate pose variants.
+
+V2 is designed after the base-set work (plan BS8). Phase 1 does not build
+it, but what Phase 1 delivers must support it or adapt to it easily.
+
+**Decisions (December 14).**
+
+- The generic heroes keep `female` and `male` (above). V2 replaces the
+  generic name with the loaded person (`{name}`).
+- The output subsection rule (AT13) stays as today. A subsection depends
+  on which siblings exist, which a runtime choice cannot know. That only
+  matters for static outputs; the V2 design decides how its per-choice
+  paths line up with static ones.
+- V2's name, templates, nodes and workspace opt-in are V2 design work.
+
+**Phase 1 groundwork.** These are constraints on how Phase 1 is built, not
+features. Each is checked as a BS1d entry item.
+
+1. **Choices stay declared data.** Poses (the catalogue and `poses`
+   lists), item lists, engines and frames stay declared in data, with one
+   stable name token and label per choice. Phase 1 never adds a source
+   file per choice. A V2 export can then list the choices from the same
+   data.
+2. **One assembler.** A single side-effect-free function takes a recipe,
+   a character and the chosen values, and returns the ordered prompt
+   sections, the provenance (G17) and the output name parts. Static
+   generation loops over the choices and writes files; a V2 export or
+   node calls the same function. Prompt order and deliberate repeated
+   anchors therefore come from one place (the prototype's "one prompt
+   assembler" rule).
+3. **Naming is a function of the choices.** `source_naming` derives the
+   name and prefix from the recipe path plus the choice tokens. The
+   sibling subsection step stays a separate pass over the finished list,
+   so V2 can skip or replace it without touching the base naming.
+4. **Slots stay identifiable.** Component slots keep stable names and
+   positions after merging (G3), so a runtime choice can swap one section,
+   such as the pose, without re-deriving the prompt.
+5. **Templates are chosen in one place.** Template selection stays a
+   single mapping, so a V2 twin template can be added per set later as an
+   opt-in.
+
+Not in Phase 1: the custom nodes, V2 templates in the generator, choice
+export, the embedded identity record (a proposal for the likeness lane)
+and any workspace opt-in.
 
 ## Open design questions
 

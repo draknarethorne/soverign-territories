@@ -88,13 +88,34 @@ and naming check (local scratch).
   recorded in the [Angel codex](../codex/heroes/angel_primes_codex.md#classes).
 - [ ] **P3 either** AT12 Generic-hero test content: `sovereign-females/female`
   holds 76 scenes and 74 videos, 65 and 63 of them found nowhere else.
-  Sovereign Test is now the permanent test workspace and the generic
-  heroes become Evette and Kris (BS2e). For each item, move it to Sovereign
+  Sovereign Test is now the permanent test workspace; the generic heroes
+  keep `female` and `male` (December 14, reversing the Evette and Kris
+  rename). For each item, move it to Sovereign
   Test, retire it or keep it as generic-hero content.
 - AT13 output subsections moved to BS1e in the
   [base sets plan](2026-12-10-art-base-sets.md) on December 12: Harbor
   showed that 83 outputs re-file only because a base sibling appeared, so
   the rule must be decided before migration.
+
+## Workflow V2 follow-ups (December 14)
+
+Placeholders from the
+[comfy-filename-naming prototype](../../prototypes/comfy-filename-naming/DESIGN-NOTES.md)
+that Workflow V2 (BS8 in the
+[base sets plan](2026-12-10-art-base-sets.md)) does not need first. They
+keep the off-topic ideas visible without pulling them into Phase 1.
+
+- [ ] **P3 either** AT14 Embedded identity record (`st_identity` in each
+  PNG): raise it with the likeness owner (Harbor's lane) through a
+  collaboration note once the new likeness naming settles. It covers the
+  lookup order for source and generated images and whether to re-tag
+  images whose metadata was stripped.
+- [ ] **P3 either** AT15 Workflow-path placeholders (`{workflow}`,
+  `{workflow_dir}`, `{engine}`) for hand-made test workflows: check what
+  the installed ComfyUI frontend exposes before relying on it.
+- [ ] **P3 either** AT16 Other node ideas: an identity-aware loader that
+  lists a person's prepared photos, and a review preset node for batch,
+  seed and size.
 
 ## Not carried
 

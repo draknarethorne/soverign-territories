@@ -36,6 +36,10 @@ The work runs in [two phases](../design/art-base-sets.md#two-phases-december-12)
   generation, deploy and publish working, and retires all scaffolding.
 - **Phase 2** (BS7) changes content deliberately: layer ownership, names
   and tags, and named character looks.
+- **Workflow V2** (BS8, after the base-set work) adds runtime-choice
+  workflows generated from the same art data. Phase 1 lays its
+  [groundwork](../design/art-base-sets.md#workflow-v2-groundwork-december-14)
+  but does not build it.
 
 Phase 1 is not closed until every family has migrated and no scaffolding
 remains.
@@ -219,8 +223,10 @@ remains.
         too;
       - run the orphan-piece warning over the 717 hero pieces (19 are
         unreferenced today: 11 Angel `elemental-aura.json` and 8 weapons);
-      - apply the decided Evette and Kris rename of the generic `female`
-        and `male` heroes, which v2 left out (the identities are
+      - ~~apply the decided Evette and Kris rename of the generic `female`
+        and `male` heroes, which v2 left out~~ (reversed December 14: the
+        generic heroes keep `female` and `male`; the next prototype
+        revision drops the v3 rename. The identities are
         `heroes/sovereign-females/female.json` and
         `heroes/sovereign-males/male.json`, with 1,147 references today);
       - check that Sovereign Test `nizaras` and Drakn Bound
@@ -334,6 +340,14 @@ remains.
     and should be derived from the set where possible); and the set-name
     consumers (`identity_audit.py`, `codex_drift.py`, `people_gallery.py`,
     `likeness_library/rendering.py`, `dragon_companions.py`).
+  - [ ] **P1 either** Add the five
+    [Workflow V2 groundwork](../design/art-base-sets.md#workflow-v2-groundwork-december-14)
+    constraints to the BS1d entry checklist (December 14): choices stay
+    declared data, one side-effect-free assembler, naming as a function of
+    the choices with the sibling subsection step as a separate pass, stable
+    slot names, and template selection in one place. They shape how
+    Phase 1 is built and add no V2 feature. Also drop the v3 Evette and
+    Kris rename from the next prototype revision.
   - [ ] **P2 you** After v3, review the 41 element-gated Sister pieces one
     by one using v3's variety report. Rule (December 12): variety first.
     Gate a piece only when it is truly element-, character- or
@@ -471,7 +485,8 @@ remains.
     male). Converge the 7 `ownBust`/`chest` Edit recipes, the 6 custom-edit
     pairs, the male ordered Prime and `enhance-pose` onto shared recipes.
   - Retire the 32 experiment variants in 2_Studies (previewed deletion).
-  - Rename the generic heroes from `female` and `male` to Evette and Kris.
+  - ~~Rename the generic heroes from `female` and `male` to Evette and
+    Kris.~~ Reversed December 14: the generic heroes keep their names.
   - Apply the December 11 standardisation (see the
     [design](../design/art-base-sets.md#standardisation-prototype-v2-december-11)):
     retire `ponytail-test` and the Angel class-armour wardrobe tests; share
@@ -610,6 +625,35 @@ Phase 2 exit criteria:
 - every character has `default` and `signature` looks;
 - repeated picks have fallen to a level the user accepts;
 - a new scene can be written with look names only.
+
+### BS8 Workflow V2: runtime choices (holding, after the base-set work)
+
+Held: nothing here is active, and no exit criterion of this plan depends
+on it. The name "V2" is a working name. Source: the user's December 14
+direction and the side-bar
+[comfy-filename-naming prototype](../../prototypes/comfy-filename-naming/README.md);
+see the
+[design](../design/art-base-sets.md#workflow-v2-groundwork-december-14).
+Phase 1 only carries the groundwork constraints (BS1e, BS1d entry).
+
+- [ ] **P3 you** BS8a Design Workflow V2 once the base-set work is done:
+  its name; the parallel V2 `ST` templates; the dropdown nodes for the
+  common choices (poses first, then garments, backgrounds, lighting and
+  size); how a choice sets the output subdirectory and filename, and how
+  those paths line up with static outputs under the sibling subsection
+  rule; the "freeze" option that writes a static workflow from a chosen
+  combination; and the per-set opt-in.
+- [ ] **P3 either** BS8b Generator support: emit static or V2 workflows per
+  set from the same art data, export each choice list from data rather
+  than retyping it in ComfyUI, and reuse the Phase 1 assembler.
+- [ ] **P3 either** BS8c Dynamic naming for the generic workspaces first
+  (`sovereign-females`, `sovereign-males`): the person-neutral workflows
+  file each output under the loaded person (`{name}`) and source ID. The
+  hand-converted `zz_Workflows` pilot copies are frozen and are replaced
+  once the generator emits V2.
+- [ ] **P3 either** BS8d Later and optional: add only the source ID to
+  assigned-character workspaces, once the identity record exists
+  ([AT14](2026-12-10-art-open-topics.md)).
 
 ## Transfers in (December 10)
 
@@ -978,4 +1022,25 @@ and the BS7c absorption.
 
 ```text
 Yes. assuming that doesn't create yet another dual-maintenance scenarios
+```
+
+## User source (verbatim, December 14: Workflow V2 direction)
+
+Coverage: the two-output direction and the Phase 1 groundwork (design,
+"Workflow V2 groundwork"; Outcome; BS1e checklist item), BS8 and the open
+topics AT14 to AT16. The form choices were: keep the generic `female` and
+`male` heroes (reversing Evette and Kris); record V2 as BS8 with the
+groundwork in the BS1d entry checklist. The subsection and notes answers
+are quoted below.
+
+```text
+Let's revisit the decisions based on what the prototype is suggesting - like leaving sovereign-females/female "as-is" or changing to a more generic name (or just accept female) and assume we'll support the custom workflow will address the name of "female" (or whatever we choose).  Let's make sure the work we are doing with poses and other things that cause "sprawl" will align to the concepts of the future custom-nodes with drop-downs for the "common things" we'd want to change and how those might also change the directory of the output (similar to how we do that today) so that choosing a new pose will output the file into a subdirectory and change the name of the output file.  This is just foundational work and we now know we'll consume the art .json files in the generator who can generate all the static versions like we will with the base_set work as well as the V2 versions (or whatever we will name them) that allow for those drop-downs at "runtime" rather than pre-generated.  What else do we need to incorporate back into our plans so it's more clear that we know there's a V2 of the workflow processing to come.  The design details of that will happen after the base_set work is done - but we're laying foundational work to support it since we now know it's possible.
+```
+
+```text
+I think the sibling rule can stay for now since the logic for the subsection portion of the image prefix does nest the output in sub-directories today and in the future, we won't generate those pose variants statically and every V2 prompt will support poses (and whatever else we add) more dynamically.  Unless you feel strongly about this decision.
+```
+
+```text
+I agree that what we'll be doing is folding in the prototype learnings into a future phase of the work on art and workflows - we'll figure out that name, but that's where the off topic items can be the placeholders to make that align so we keep focus on deliverying phase 1, but make sure whatever we deliver in phase 1 support the future phases or is an easy adaptation to what we are doing.
 ```

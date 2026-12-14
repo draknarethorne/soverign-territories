@@ -6,6 +6,15 @@ been decided, what is open, and what is next. Rules live in the canonical docs l
 
 ## Current checkpoint
 
+**Dec 14 Workflow V2 direction:** the generator will later emit both
+static workflows and runtime-choice "V2" workflows from the same art data,
+building on the side-bar
+[comfy-filename-naming prototype](../prototypes/comfy-filename-naming/README.md).
+V2 is held as BS8 until the base-set work is done; Phase 1 carries five
+[groundwork constraints](design/art-base-sets.md#workflow-v2-groundwork-december-14).
+The generic `female` and `male` heroes keep their names (the Evette and
+Kris rename is reversed).
+
 **Dec 13 workflow prototype v3d:** a read-only HTML audit
 (`_analysis\audit\index.html` in the scratch chain) now explains every
 output delta and gives a reason for each production source file. It is
