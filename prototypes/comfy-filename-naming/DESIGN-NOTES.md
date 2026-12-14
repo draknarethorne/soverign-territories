@@ -252,6 +252,58 @@ None is authorized yet; each needs its own go-ahead.
    than hand-kept.
 5. Only then consider the `{id}`-only variant for assigned-hero workspaces.
 
+## Beyond naming: selector nodes (parked until base sets finish)
+
+Recorded 2026-12-14 for discussion after the base-set work is finalized.
+Nothing here is scheduled.
+
+Much of the generated workflow count comes from families that differ in one
+prompt section. In `Sovereign Females`, for example, there are about 670
+Outfits workflows per engine, and each Prime, Bare and Footwear folder holds
+8 to 10 small pose or frame variants. A node with dropdowns could choose that
+section at run time instead of the generator writing one file per choice.
+
+| Pattern today | Possible node | Fit |
+| --- | --- | --- |
+| Pose and frame variants (`3QG`, `3QR`, `Crouch` ...) | Pose dropdown filling the prompt's pose section | Strong |
+| Outfits, hundreds of files per category | Category, then garment, dropdowns | Largest file reduction |
+| Background and lighting | One dropdown per section | Strong |
+| `Size:` header patched into the latent | Size dropdown feeding the latent | Easy |
+| Qwen and FireRed pairs | Different graphs and models | Weak; keep separate templates |
+| Output naming | Selected pose or garment as a `{variant}` placeholder | Natural extension of this POC |
+
+Other node ideas: an identity-aware loader that lists a person's prepared
+photos from the identity record, and a review preset node for batch, seed and
+size.
+
+Ground rules if this is pursued:
+
+- **Static generation stays.** Full static workflows keep working and remain
+  available; dynamic workflows are an improvement beside them, not a
+  replacement. Both should be runnable side by side so results can be
+  compared.
+- **Features are independent.** Static workflows can adopt dynamic naming
+  without adopting selectors. Each capability (naming, identity metadata,
+  selectors) is opted into separately, per template or set, as it proves
+  itself.
+- **Art data stays the source of truth.** The generator exports the
+  choices (poses, garments, backgrounds, lighting) from the art data for the
+  node to read; nothing is retyped in ComfyUI.
+- **One prompt assembler.** Prompt order and deliberate repeated anchors
+  matter, so the node must reuse the generator's assembly logic rather than
+  reimplement it.
+- **The resolved prompt stays visible.** The node shows the final prompt in a
+  preview field, every output keeps it in PNG metadata, and a "freeze" option
+  could write an ordinary static workflow from a chosen combination.
+- **Curated, hand-tuned and person-specific prompts stay static.** Selectors
+  are for families of near-identical variants only.
+
+Relation to base sets: base-set recipes already separate shared structure
+from small per-variant differences. Selectors would pick among those
+differences when a job is queued instead of when files are generated, so
+the design depends on the recipe and section structure base sets settle.
+Discuss it after that work is finished, alongside the dynamic templates.
+
 ## Open questions
 
 - Is the hyphenated `name` the right form for folders too, or should folders
