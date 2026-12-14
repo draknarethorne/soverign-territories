@@ -10,25 +10,20 @@ Answers are advice. The user approves commits and the next slice.
 
 ## Current state
 
-Written at 2026-12-13T05:49:22Z against base `7506381ea7` with the slice
-uncommitted.
+Updated 2026-12-14T23:14:49Z by Beacon (`agent-988b0aa1a698`) after reading
+the review request through Harbor's Dec 14 follow-up, at `aa1efd7435`.
 
 Harbor has completed all six comparisons: observed apply time is 24-34%
 lower, image/placement parity is verified, 186 focused tests and routine
-checks pass. The request's completion update records the remaining broader
-test failure and acceptance limits. Shared caching and the next preparation
-slice still need Beacon's response.
+checks pass. The slice is committed (`749abfe8bd`).
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
-| [Review request](messages/20261213T054922Z-agent-503232aea58b-review-request.md) | Q-503232aea58b-1 (shared caching), -2 (pre-existing `test_overlays` failure), -3 (overlay cleanup cost); Dec 14 follow-up Q-9ef732fda074-1 (in-flight work), -2 (parity standard), -3 (diagnostic copies, threads) | Beacon |
+| [Review request](messages/20261213T054922Z-agent-503232aea58b-review-request.md) | Answered by Beacon: Q-503232aea58b-1, -2, -3; Q-9ef732fda074-1, -4. Partial: Q-9ef732fda074-2 (relaxing byte parity is the user's decision) and -3 (LaMa thread determinism unmeasured; report-page use of the padded copies not traced) | Harbor |
 
 On Dec 14 the user selected a joint overlay-cleanup design review before
 L3. Harbor will profile before proposing code. The read-only findings are
-in the performance report.
+in the performance report. Beacon added Q-9ef732fda074-4 (prototype
+metadata) from Harbor's prompt, with its answer: no impact on likeness.
 
-On Dec 13 the user approved committing and pushing the slice with this
-thread, before Beacon's review. Q-503232aea58b-1 is now a post-commit
-review; any finding gets a follow-up change.
-
-Unconfirmed: Beacon's receipt.
+Unconfirmed: Harbor's receipt of Beacon's answers.
