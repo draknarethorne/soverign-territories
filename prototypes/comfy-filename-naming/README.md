@@ -2,7 +2,7 @@
 
 A standalone custom-node POC, not repository tooling or generator integration.
 The matching workflow is
-[ST0_Qwen_Image.json](../../workflows/_templates/ST0_Qwen_Image.json).
+[ST2_Qwen_Edit_V2.json](../../workflows/_templates/ST2_Qwen_Edit_V2.json).
 It is based on the existing Qwen image-edit graph, not text-to-image; model,
 prompt, sampler and resize settings are preserved from
 [ST2_Qwen_Edit.json](../../workflows/_templates/ST2_Qwen_Edit.json).
@@ -16,7 +16,7 @@ No installation or rendering is performed by this repository prototype.
 3. Copy [__init__.py](__init__.py) and [naming.py](naming.py) into that folder.
    Keep both files together; no extra packages are required beyond ComfyUI.
 4. Restart that installation and open
-   [ST0_Qwen_Image.json](../../workflows/_templates/ST0_Qwen_Image.json).
+   [ST2_Qwen_Edit_V2.json](../../workflows/_templates/ST2_Qwen_Edit_V2.json).
 5. Select your own image in __ST POC Load Image + Filename__. The inherited
    template image is only a placeholder, not a supplied test asset.
 6. Choose a layout in __ST POC Filename Prefix__. When ready, manually queue
@@ -62,7 +62,8 @@ before SaveImage adds its counter and extension.
 - Missing IDs use editable `fallback_id`, or `file-` plus twelve hex characters
   of a filename SHA-256. This is a stable filename-derived label, __not__
   a catalog photo ID, content hash or guaranteed globally unique identifier.
-- Generated Qwen outputs use `_Qwen_` (case-insensitive) to mark the end of
+- Generated Qwen and FireRed outputs use `_Qwen_` or `_FireRed_`
+  (case-insensitive) to mark the end of
   the name, so multi-part names can keep their underscores. With the standard
   SaveImage counter present, the parser accepts a numeric ID of at least ten
   digits or a `file-` fallback label before the counter or, for older POC
@@ -110,7 +111,7 @@ Everything the trials needed is in the repository:
 | Piece | Repository source | Where it goes |
 | --- | --- | --- |
 | Node package | [__init__.py](__init__.py) and [naming.py](naming.py) | `ComfyUI\custom_nodes\st_filename_naming_poc` in each install that uses it (Drakness and Sovereign Females so far) |
-| POC template | [ST0_Qwen_Image.json](../../workflows/_templates/ST0_Qwen_Image.json) | Workspace root via a template deploy |
+| POC template | [ST2_Qwen_Edit_V2.json](../../workflows/_templates/ST2_Qwen_Edit_V2.json) | Workspace root via a template deploy |
 | Sovereign Females pilot | [zz_Workflows](<../../workflows/_custom/Sovereign Females/zz_Workflows>) | `zz_Workflows` in that workspace |
 
 1. With each target install stopped, copy the two node files as in
@@ -136,6 +137,46 @@ Prompts and other settings are unchanged. `bin\pull.cmd` rewrote the unused
 controls saving. These copies are frozen and do not follow later prompt
 changes to the generated set.
 
+## Converting existing workflows
+
+[convert.py](convert.py) makes the same change automatically. It previews by
+default and writes only with `--apply`:
+
+```text
+python -B prototypes\comfy-filename-naming\convert.py copy SRC DEST [--match GLOB] [--hero NAME] [--verbose]
+python -B prototypes\comfy-filename-naming\convert.py inplace ROOT --backup-dir DIR [--match GLOB] [--hero NAME] [--verbose]
+```
+
+- Only graphs with exactly one top-level `LoadImage` and one `SaveImage`
+  convert. Video saves, multiple loaders or savers, `ST*` stage templates and
+  already-converted graphs are skipped (`--verbose` lists the reasons), so
+  reruns are safe.
+- The template is the existing prefix with the hero folder and filename
+  prefix replaced by `{name}`, plus `_{id}`. The hero is `--hero`, or else the
+  workflow filename's first part when the prefix also uses it. Without a
+  match, `{name}/` and `{name}_` are added in front instead. A
+  `%date%`-style prefix gets a warning, because linked prefixes are not
+  expanded by the frontend.
+- `copy` mirrors SRC's folder tree under DEST and keeps any existing target.
+  The Sovereign Females `zz_Workflows\0_Edit` series (44 workflows) was made
+  this way from `Female\0_Edit`, keeping the four hand-made pilot files.
+  `zz_Workflows\1_Alpha` adds the Qwen Prime, Bare and Footwear workflows
+  (61, `--match '[123]_*_qwen_*'`) and a wardrobe sample of 104: the
+  alphabetically first outfit in each of the 13 `4_Outfits` categories, with
+  its 8 standard variants (Qwen and FireRed, each base, `3QG`, `3QR` and
+  `Crouch`). It was made with `--match '4_Outfits/<category>/<outfit>/*'`,
+  one run per outfit. Because `--match` uses `fnmatch`, whose `*` also matches
+  `/`, that run also picked up the nested `celestial/covered/hair-touch`
+  outfit and the extra `_A` framing of `celestial/covered`; those 12 were
+  removed afterwards.
+- `inplace` is for hand-made workflows. With `--apply`, it needs a backup
+  folder outside ROOT and copies each file into a timestamped subfolder
+  before rewriting it. Generator-managed workflows converted in place are
+  overwritten by the next refresh, so convert copies of those instead.
+
+Restart is not needed after converting, but the install must already have the
+node package. Refresh the ComfyUI workflow list to see new copies.
+
 ## Validation
 
 Run the independent tests from the repository root:
@@ -145,7 +186,8 @@ python -B -m unittest discover -s prototypes\comfy-filename-naming\tests -v
 ```
 
 Tests cover parsing, independent fallbacks, custom layouts, invalid paths,
-core-loader delegation and template wiring/settings preservation. They mock
+core-loader delegation, template wiring/settings preservation and converter
+wiring, skips, backups and repeat safety. They mock
 ComfyUI's loader and do not establish installed upload behavior, rendering,
 frontend compatibility or actual saved outputs. The prototype tests are not
 part of normal repository tooling or CI.

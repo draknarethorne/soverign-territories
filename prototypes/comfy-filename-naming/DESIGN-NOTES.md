@@ -30,6 +30,29 @@ is not yet scheduled in any plan.
 - Nothing about this route is decided; the details are to be worked out when
   the topic is picked back up.
 
+## Naming the variant (open)
+
+"Dynamic" suggests the edit itself changes; only the identity handling does.
+The POC template is therefore now `ST2_Qwen_Edit_V2.json`: same stage number
+as the static `ST2_Qwen_Edit`, with a version suffix rather than a behavior
+word. Points to settle before it becomes official:
+
+- **Keep the word out of outputs.** Output paths come from the loaded person
+  (`{name}`), the workflow's own label and `{id}`, so the template's name never
+  needs to appear in generated filenames.
+- **Workflow files.** The `zz_Workflows` copies keep the generated names and
+  are told apart only by folder. ComfyUI tabs show only the filename, so a
+  suffix (for example `_V2`) may help when static and converted versions are
+  open side by side.
+- **Word choice.** Candidates are `V2`, `Named`, `Person` or `General`. `V2`
+  ages badly if a V3 follows; `Named` or `Person` describe the change.
+- **Official location.** Converted workflows stay in `zz_Workflows` until the
+  generator can emit them. A parallel top-level folder per phase is one
+  option after that.
+- **Generic hero.** The base-set plan renames the generic `Female` hero;
+  keeping a generic Female workspace for converted workflows should be raised
+  with that work rather than changed here.
+
 ## Why this matters
 
 Today every hero gets static workflows: the generator writes the prompt, the

@@ -16,7 +16,7 @@ GENERIC_NAMES = {
     "photo", "shot", "unknown", "various",
 }
 MARKER = re.compile(r"^(.*?)_(?:image|shot|photo)(?:_(.*))?$", re.IGNORECASE)
-QWEN_OUTPUT = re.compile(r"^(.+?)_qwen_(.+)_[0-9]{5,}_$", re.IGNORECASE)
+QWEN_OUTPUT = re.compile(r"^(.+?)_(?:qwen|firered)_(.+)_[0-9]{5,}_$", re.IGNORECASE)
 OUTPUT_ID = re.compile(r"[0-9]{10,}|file-[0-9a-f]{12}", re.IGNORECASE)
 RESERVED = re.compile(r"^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)", re.IGNORECASE)
 INVALID_COMPONENT = re.compile(r'[<>:"/\\|?*\x00-\x1f]')

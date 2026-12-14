@@ -141,7 +141,7 @@ All workspaces that share an output project folder (see Where files live) write 
 ### Stage templates
 
 A standalone filename-naming POC,
-[ST0_Qwen_Image.json](_templates/ST0_Qwen_Image.json), is available for manual
+[ST2_Qwen_Edit_V2.json](_templates/ST2_Qwen_Edit_V2.json), is available for manual
 image-edit workflows in a test installation. It needs the
 [prototype custom-node package](../prototypes/comfy-filename-naming/README.md);
 the generator does not select it. Existing templates and character workflows

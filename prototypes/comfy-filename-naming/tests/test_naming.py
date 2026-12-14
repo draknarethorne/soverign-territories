@@ -1,9 +1,12 @@
 """Run from the repository root; ComfyUI and model dependencies are not required."""
 
+from contextlib import redirect_stdout
 import importlib.util
+import io
 import json
 from pathlib import Path
 import sys
+import tempfile
 import types
 import unittest
 from unittest.mock import patch
@@ -12,6 +15,7 @@ from unittest.mock import patch
 PACKAGE = Path(__file__).resolve().parents[1]
 ROOT = PACKAGE.parents[1]
 sys.path.insert(0, str(PACKAGE))
+import convert  # noqa: E402
 from naming import DEFAULT_TEMPLATE, build_prefix, parse_identity  # noqa: E402
 
 
@@ -45,6 +49,7 @@ class FilenameNamingTests(unittest.TestCase):
             ("Jane_Doe_7500527121164427158_Qwen_Image_00001_.png", "7500527121164427158"),
             ("Jane_Doe_qwen_Edit_file-0123456789ab_00001_.png", "file-0123456789ab"),
             ("Jane_Doe_Qwen_Alpha_1_00001_.png", "missing-id"),
+            ("Jane_Doe_FireRed_Alpha_2_Bare_Base_20260922113957_00001_.png", "20260922113957"),
         ):
             with self.subTest(filename=filename):
                 identity = parse_identity(filename, fallback_id="missing-id")
@@ -158,30 +163,90 @@ class NodeIntegrationTests(unittest.TestCase):
                 self.module.STPOCLoadImage().load_with_filename("missing.png")
 
     def test_workflow_wires_filename_to_prefix_and_prefix_to_standard_saver(self):
-        workflow = json.loads((ROOT / "workflows" / "_templates" / "ST0_Qwen_Image.json").read_text(encoding="utf-8"))
-        nodes = {node["id"]: node for node in workflow["nodes"]}
-        loader = next(node for node in nodes.values() if node["type"] == "STPOCLoadImage")
-        prefix = next(node for node in nodes.values() if node["type"] == "STPOCFilenamePrefix")
-        saver = next(node for node in nodes.values() if node["type"] == "SaveImage")
-        links = {link[0]: link for link in workflow["links"]}
-        for destination, input_name, source, output_slot, kind in (
-            (prefix, "filename", loader, 2, "STRING"),
-            (saver, "filename_prefix", prefix, 0, "STRING"),
-        ):
-            slot = next(i for i, item in enumerate(destination["inputs"]) if item["name"] == input_name)
-            link_id = destination["inputs"][slot]["link"]
-            self.assertEqual(links[link_id], [link_id, source["id"], output_slot, destination["id"], slot, kind])
-            self.assertIn(link_id, source["outputs"][output_slot]["links"])
+        workflow = json.loads((ROOT / "workflows" / "_templates" / "ST2_Qwen_Edit_V2.json").read_text(encoding="utf-8"))
+        prefix = assert_wired(self, workflow)
         self.assertEqual(prefix["widgets_values"], ["Prime study", DEFAULT_TEMPLATE, "Unknown", ""])
-        for link_id, source_id, output_slot, target_id, input_slot, kind in workflow["links"]:
-            self.assertIn(link_id, nodes[source_id]["outputs"][output_slot]["links"])
-            self.assertEqual(nodes[target_id]["inputs"][input_slot]["link"], link_id)
-            self.assertEqual(nodes[source_id]["outputs"][output_slot]["type"], kind)
-            self.assertEqual(nodes[target_id]["inputs"][input_slot]["type"], kind)
-        self.assertGreaterEqual(workflow["last_node_id"], max(nodes))
-        self.assertGreaterEqual(workflow["last_link_id"], max(links))
         original = json.loads((ROOT / "workflows" / "_templates" / "ST2_Qwen_Edit.json").read_text(encoding="utf-8"))
         self.assertEqual(workflow["definitions"], original["definitions"])
+
+
+def assert_wired(test, workflow):
+    nodes = {node["id"]: node for node in workflow["nodes"]}
+    loader = next(node for node in nodes.values() if node["type"] == "STPOCLoadImage")
+    prefix = next(node for node in nodes.values() if node["type"] == "STPOCFilenamePrefix")
+    saver = next(node for node in nodes.values() if node["type"] == "SaveImage")
+    links = {link[0]: link for link in workflow["links"]}
+    for destination, input_name, source, output_slot, kind in (
+        (prefix, "filename", loader, 2, "STRING"),
+        (saver, "filename_prefix", prefix, 0, "STRING"),
+    ):
+        slot = next(i for i, item in enumerate(destination["inputs"]) if item["name"] == input_name)
+        link_id = destination["inputs"][slot]["link"]
+        test.assertEqual(links[link_id], [link_id, source["id"], output_slot, destination["id"], slot, kind])
+        test.assertIn(link_id, source["outputs"][output_slot]["links"])
+    for link_id, source_id, output_slot, target_id, input_slot, kind in workflow["links"]:
+        test.assertIn(link_id, nodes[source_id]["outputs"][output_slot]["links"])
+        test.assertEqual(nodes[target_id]["inputs"][input_slot]["link"], link_id)
+        test.assertEqual(nodes[source_id]["outputs"][output_slot]["type"], kind)
+        test.assertEqual(nodes[target_id]["inputs"][input_slot]["type"], kind)
+    test.assertGreaterEqual(workflow["last_node_id"], max(nodes))
+    test.assertGreaterEqual(workflow["last_link_id"], max(links))
+    return prefix
+
+
+class ConvertTests(unittest.TestCase):
+    def static(self, prefix="sovereign-females/female/0_Edit/background/Female_Qwen_Edit_Background"):
+        workflow = json.loads((ROOT / "workflows" / "_templates" / "ST2_Qwen_Edit.json").read_text(encoding="utf-8"))
+        save = next(node for node in workflow["nodes"] if node["type"] == "SaveImage")
+        save["widgets_values"][0] = prefix
+        return workflow
+
+    def test_conversion_matches_template_wiring_and_changes_nothing_else(self):
+        original = self.static()
+        converted, template, warnings = convert.convert(original, stem="Female_Qwen_Edit_Background")
+        self.assertEqual(template, "sovereign-females/{name}/0_Edit/background/{name}_Qwen_Edit_Background_{id}")
+        self.assertEqual(warnings, [])
+        prefix = assert_wired(self, converted)
+        self.assertEqual(prefix["widgets_values"], ["Custom", template, "Unknown", ""])
+        self.assertEqual(converted["definitions"], original["definitions"])
+        before = {node["id"]: node for node in original["nodes"]}
+        for node in converted["nodes"]:
+            if node["id"] in before and node["type"] not in ("STPOCLoadImage", "SaveImage"):
+                self.assertEqual(node, before[node["id"]])
+        with self.assertRaisesRegex(convert.Skip, "already converted"):
+            convert.convert(converted)
+
+    def test_template_from_hand_made_and_explicit_hero_prefixes(self):
+        self.assertEqual(convert.name_template("Drakness/0_Edit/Drakness_Edit_Bg", "Drakness"),
+                         "{name}/0_Edit/{name}_Edit_Bg_{id}")
+        self.assertEqual(convert.guess_hero("0a_Action_Bikini_Pool", "POC/0_Test/Qwen_Bikini_Pool"), "")
+        self.assertEqual(convert.name_template("POC/0_Test/Qwen_Bikini_Pool", ""),
+                         "{name}/POC/0_Test/{name}_Qwen_Bikini_Pool_{id}")
+
+    def test_ineligible_graphs_are_skipped(self):
+        workflow = self.static()
+        workflow["nodes"].append(dict(next(n for n in workflow["nodes"] if n["type"] == "LoadImage"), id=9999))
+        with self.assertRaisesRegex(convert.Skip, "found 2 and 1"):
+            convert.convert(workflow)
+
+    def test_in_place_backs_up_first_and_is_repeat_safe(self):
+        (ROOT / "tmp").mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as scratch:
+            root, backups = Path(scratch, "workflows"), Path(scratch, "backups")
+            source = root / "0_Edit" / "Drakness_Edit_Bg.json"
+            source.parent.mkdir(parents=True)
+            original = json.dumps(self.static("Drakness/0_Edit/Drakness_Edit_Bg"))
+            source.write_text(original, encoding="utf-8")
+            with redirect_stdout(io.StringIO()):
+                with self.assertRaises(SystemExit):
+                    convert.main(["inplace", str(root), "--apply"])
+                convert.main(["inplace", str(root), "--backup-dir", str(backups), "--apply"])
+                first = source.read_text(encoding="utf-8")
+                convert.main(["inplace", str(root), "--backup-dir", str(backups), "--apply"])
+            self.assertEqual(source.read_text(encoding="utf-8"), first)
+            saved = list(backups.rglob("Drakness_Edit_Bg.json"))
+            self.assertEqual([path.read_text(encoding="utf-8") for path in saved], [original])
+            assert_wired(self, json.loads(first))
 
 
 if __name__ == "__main__":
