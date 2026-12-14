@@ -3,7 +3,7 @@ import json
 import pathlib
 import shutil
 
-from . import metadata, retained_preparation
+from . import derivatives, metadata, retained_preparation
 
 
 def _tuning():
@@ -236,6 +236,7 @@ def _released_source_lineage(catalog, source_catalog, moves):
     return lineage
 
 
+@derivatives.manifest_batch()
 def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, policy, archives=None, junk=None,
           released_source_catalog=None,
           trusted_named_bindings=None, trusted_complete_reclaims=None, trusted_remainder_splits=(),
@@ -421,7 +422,7 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
         elif not stage_retained(move) and profile != "fast":
             raise ValueError(f"selected native has neither new preparation nor verified retained lineage: {move['source']}")
         old_folder = (pathlib.Path(root) / move["destination"]).parent.parent
-        if not derivatives.manifest_path(target.parent.parent).exists():
+        if not derivatives.has_manifest(target.parent.parent):
             prior = derivatives.load(old_folder)
             if prior["entries"]:
                 derivatives.save(target.parent.parent, prior)
@@ -435,12 +436,13 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
                     raise ValueError(f"old selected FAST product is edited/missing: {asset}")
                 removed[asset.relative_to(root).as_posix()] = entry["sha256"]
                 del prior["entries"][key]
-            if derivatives.manifest_path(target.parent.parent).exists():
+            if derivatives.has_manifest(target.parent.parent):
                 derivatives.save(target.parent.parent, prior)
         elif profile != "fast":
             photo = measured[move["photoId"]]
+            facts = derivatives.SourceFacts(target)
             _changes, diagnostics = derivatives.maintain(
-                target, photo.box, photo.px, apply=True, faces=photo.faces,
+                target, photo.box, photo.px, apply=True, faces=photo.faces, facts=facts,
             )
             errors = [row for row in diagnostics if not row.startswith("INFO:")]
             if errors:
@@ -448,7 +450,7 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
             framing = {}
             for kind in ("padded", "head", "chest"):
                 try:
-                    derivative, _record = derivatives.verified(target, kind, photo.box)
+                    derivative, _record = derivatives.verified(target, kind, photo.box, facts)
                     framing[kind] = derivative.relative_to(stage_root).as_posix()
                 except ValueError:
                     reason = derivatives.expected_unavailability(target, kind, photo.box, photo.px, photo.faces)

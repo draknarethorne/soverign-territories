@@ -86,6 +86,14 @@ echo                                    band, orange/red and A15 change counts; 
 echo    intake-preflight.cmd --source DIR [--source DIR ...] [--json TMP-FILE]
 echo                                    read-only, seconds: same bytes/ID under different people (exit 1, the rebase would stop) and images preparation
 echo                                    refuses (the rebase holds them in place); run before universe-sandbox --mode empty on a staged intake
+echo    likeness-perf.cmd run --name ID --source DIR [--workers 4] [--centering-reference females-v1] [--apply]
+echo                                    comparable timing run in a NEW Universe: empty staging, LEAN preview/apply, receipt and Gallery checks; preview by
+echo                                    default; pinned workers stop if memory is short; logs copied without overwrite into runs\console-perf
+echo    likeness-perf.cmd steps ID [ID ...]  ^|  likeness-perf.cmd compare BASE_ID NEW_ID
+echo                                    read-only: apply staging/viewer step times; library placement/bytes, report images and retained sets (exit 1 if different)
+echo    universe-retire.cmd --name ID [--name ID ...] [--apply ^| --check]
+echo                                    preview by default: receipts kept and bytes freed; --apply copies run receipts/console logs/catalogue, hash-verified
+echo                                    and never overwritten, to Universes\_retired-receipts\ID, then deletes the Universe; --check re-hashes kept receipts
 echo    universe-sandbox.cmd --name ID --mode snapshot --snapshot-source production^|working --disposable-no-backup [--dry-run ^| --apply --snapshot-sha256 HASH]
 echo                                    full-library reset-only clone from Production or main Working; preview binds sources, code and config; apply uses the printed HASH
 echo                                    no backup/archive/report history; proven 944 derivatives regenerated in Working, unproven originals retained; rebuild viewers

@@ -5866,5 +5866,58 @@ class StepClockTests(unittest.TestCase):
         self.assertEqual(lines[-1], "[12:00:00] Admission: settle finished in 6.0s.")
 
 
+class DerivativeManifestBatchTests(unittest.TestCase):
+    def test_batch_reuses_load_and_flushes_one_manifest_on_failure(self):
+        from tools.art.likeness_library import derivatives
+
+        with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as temporary:
+            folder = pathlib.Path(temporary)
+            path = derivatives.manifest_path(folder)
+            original_write = derivatives._write_manifest
+            with mock.patch.object(derivatives, "_write_manifest", wraps=original_write) as write:
+                with self.assertRaisesRegex(RuntimeError, "staging interrupted"):
+                    with derivatives.manifest_batch():
+                        data = derivatives.load(folder)
+                        data["entries"]["first"] = {"sha256": "a" * 64}
+                        derivatives.save(folder, data)
+                        self.assertTrue(derivatives.has_manifest(folder))
+                        self.assertIs(derivatives.load(folder), data)
+                        data["entries"]["second"] = {"sha256": "b" * 64}
+                        derivatives.save(folder, data)
+                        self.assertFalse(path.exists())
+                        raise RuntimeError("staging interrupted")
+
+            write.assert_called_once()
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8")), {
+                "entries": {
+                    "first": {"sha256": "a" * 64},
+                    "second": {"sha256": "b" * 64},
+                },
+            })
+
+    def test_source_facts_hash_the_source_once_across_maintain_and_verify(self):
+        from PIL import Image
+
+        from tools.art.likeness_library import derivatives, verification_reads
+
+        with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as temporary:
+            source = pathlib.Path(temporary) / "Person" / "gallery" / "photo.jpg"
+            source.parent.mkdir(parents=True)
+            Image.new("RGB", (400, 500), (120, 90, 60)).save(source)
+            original_sha = verification_reads.sha256
+            with mock.patch.object(verification_reads, "sha256", wraps=original_sha) as sha:
+                facts = derivatives.SourceFacts(source)
+                derivatives.maintain(source, None, 0, apply=True, facts=facts)
+                derivatives.verified(source, "padded", None, facts)
+                source_reads = [call for call in sha.call_args_list if pathlib.Path(call.args[0]) == source]
+            self.assertEqual(len(source_reads), 1)
+
+            Image.new("RGB", (400, 500), (10, 200, 30)).save(source)
+            with self.assertRaisesRegex(ValueError, "Stale or edited"):
+                derivatives.verified(source, "padded", None, derivatives.SourceFacts(source))
+            with self.assertRaisesRegex(ValueError, "source facts belong to"):
+                derivatives.verified(source, "padded", None, derivatives.SourceFacts(source.with_name("other.jpg")))
+
+
 if __name__ == "__main__":
     unittest.main()

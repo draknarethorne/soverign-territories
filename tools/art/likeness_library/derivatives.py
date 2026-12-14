@@ -1,4 +1,5 @@
 """Owned, content-verified standard photo derivatives; never infer ownership by suffix."""
+import contextvars
 import hashlib
 import io
 import json
@@ -7,6 +8,7 @@ import os
 import pathlib
 import shutil
 import time
+from contextlib import contextmanager
 
 from PIL import Image, ImageOps
 
@@ -18,10 +20,54 @@ SIZE = (944, 1104)
 RECIPE = "standard-padded-head-chest-v1"
 MANIFEST = ".photo-derivatives.json"
 KINDS = {"padded": "full", "head": "head", "chest": "chest"}
+_MANIFEST_BATCH = contextvars.ContextVar("derivative_manifest_batch", default=None)
+
+
+@contextmanager
+def manifest_batch():
+    """Reuse and persist derivative manifests once across a publication staging operation."""
+    current = _MANIFEST_BATCH.get()
+    if current is not None:
+        yield current
+        return
+    batch = {"documents": {}, "dirty": set()}
+    token = _MANIFEST_BATCH.set(batch)
+    try:
+        yield batch
+    finally:
+        try:
+            for path in sorted(batch["dirty"], key=os.fspath):
+                _write_manifest(path, batch["documents"][path])
+        finally:
+            _MANIFEST_BATCH.reset(token)
 
 
 def digest(path):
     return verification_reads.sha256(path)
+
+
+class SourceFacts:
+    """Lazily computed source hash and prepared state, shared across one photo's framings.
+
+    Only valid while the source file is unchanged; create one per photo per operation.
+    """
+
+    def __init__(self, source):
+        self.source = pathlib.Path(source)
+        self._sha256 = None
+        self._prepared = None
+
+    @property
+    def sha256(self):
+        if self._sha256 is None:
+            self._sha256 = digest(self.source)
+        return self._sha256
+
+    @property
+    def prepared(self):
+        if self._prepared is None:
+            self._prepared = retained_preparation.source_is_prepared(self.source)
+        return self._prepared
 
 
 def manifest_path(folder):
@@ -38,14 +84,36 @@ def manifest_owner(manifest):
 
 def load(folder):
     path = manifest_path(folder)
+    batch = _MANIFEST_BATCH.get()
+    if batch is not None and path in batch["documents"]:
+        return batch["documents"][path]
     reads = verification_reads.active()
     if reads is not None and path.exists():
-        return reads.document(path, 64 * 1024 * 1024)
-    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"entries": {}}
+        data = reads.document(path, 64 * 1024 * 1024)
+    else:
+        data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"entries": {}}
+    if batch is not None:
+        batch["documents"][path] = data
+    return data
 
 
 def save(folder, data):
     path = manifest_path(folder)
+    batch = _MANIFEST_BATCH.get()
+    if batch is not None:
+        batch["documents"][path] = data
+        batch["dirty"].add(path)
+        return
+    _write_manifest(path, data)
+
+
+def has_manifest(folder):
+    path = manifest_path(folder)
+    batch = _MANIFEST_BATCH.get()
+    return path.exists() or (batch is not None and path in batch["dirty"])
+
+
+def _write_manifest(path, data):
     verification_reads.before_write(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     stage = path.with_suffix(".json.pending")
@@ -93,13 +161,14 @@ def review_source(source):
     return pathlib.PurePath(source).parent.name == "review"
 
 
-def verified(source, framing, box=None):
+def verified(source, framing, box=None, facts=None):
     source = pathlib.Path(source)
-    return _verified(source, framing, box, load(source.parent.parent))
+    return _verified(source, framing, box, load(source.parent.parent), facts)
 
 
-def _verified(source, framing, box, data):
+def _verified(source, framing, box, data, facts=None):
     source = pathlib.Path(source)
+    facts = _facts_for(source, facts)
     folder = source.parent.parent
     key = relative_target(source, framing).as_posix()
     record = data["entries"].get(key)
@@ -109,11 +178,19 @@ def _verified(source, framing, box, data):
     if framing != "padded" and box is None:
         raise ValueError(f"Unavailable {framing}: {source}; no usable cached face")
     if (record.get("recipe") != RECIPE or record.get("source") != source.relative_to(folder).as_posix()
-            or record.get("sourceSha256") != digest(source) or record.get("sha256") != digest(target)
-            or record.get("sourcePrepared", False) != retained_preparation.source_is_prepared(source)
+            or record.get("sourceSha256") != facts.sha256 or record.get("sha256") != digest(target)
+            or record.get("sourcePrepared", False) != facts.prepared
             or (framing != "padded" and box is not None and record.get("box") != list(box))):
         raise ValueError(f"Stale or edited maintained {framing}: {target}; run maintenance")
     return target, record
+
+
+def _facts_for(source, facts):
+    if facts is None:
+        return SourceFacts(source)
+    if facts.source != pathlib.Path(source):
+        raise ValueError(f"source facts belong to {facts.source}, not {source}")
+    return facts
 
 
 def plan_remainder_split(root, split):
@@ -274,24 +351,25 @@ def _has_owned_framing(source, framing, data):
     return (relative.as_posix() in data["entries"] or (pathlib.Path(source).parent.parent / relative).exists())
 
 
-def maintain(source, box, px, *, apply=False, faces=None):
+def maintain(source, box, px, *, apply=False, faces=None, facts=None):
     from . import fast_preparation
 
     source = pathlib.Path(source)
     if fast_preparation.deferred(source):
         return [], [f"INFO: FAST original; image editing and 944x1104 outputs deferred: {source}"]
+    facts = _facts_for(source, facts)
     folder = source.parent.parent
     data = load(folder)
     changes, diagnostics = [], []
     try:
-        return _maintain(source, box, px, apply, faces, data, changes, diagnostics)
+        return _maintain(source, box, px, apply, faces, data, changes, diagnostics, facts)
     finally:
         # Completed framings remain recoverable even if a later render fails.
         if apply and changes:
             save(folder, data)
 
 
-def _maintain(source, box, px, apply, faces, data, changes, diagnostics):
+def _maintain(source, box, px, apply, faces, data, changes, diagnostics, facts):
     folder = source.parent.parent
     review_skipped = False
     for framing in ("padded", "head", "chest"):
@@ -301,7 +379,7 @@ def _maintain(source, box, px, apply, faces, data, changes, diagnostics):
             # Intentional: a Review photo gets only its full version; an existing verified head/chest is left alone.
             if _has_owned_framing(source, framing, data):
                 try:
-                    _verified(source, framing, box, data)
+                    _verified(source, framing, box, data, facts)
                 except ValueError:
                     diagnostics.append(f"Stale or edited maintained {framing} remains for a Review photo: {target}")
                 continue
@@ -318,7 +396,7 @@ def _maintain(source, box, px, apply, faces, data, changes, diagnostics):
                     diagnostics.append(f"{source}: {framing} unavailable (no usable cached face)")
             continue
         try:
-            _verified(source, framing, box, data)
+            _verified(source, framing, box, data, facts)
             continue
         except ValueError:
             pass
@@ -348,9 +426,9 @@ def _maintain(source, box, px, apply, faces, data, changes, diagnostics):
                 stage.write_bytes(payload)
                 os.replace(stage, target)
             data["entries"][relative.as_posix()] = {
-                "source": source.relative_to(folder).as_posix(), "sourceSha256": digest(source),
+                "source": source.relative_to(folder).as_posix(), "sourceSha256": facts.sha256,
                 "sha256": digest(target), "box": list(box) if box else None, "recipe": RECIPE,
-                "sourcePrepared": retained_preparation.source_is_prepared(source),
+                "sourcePrepared": facts.prepared,
             }
             changes.append(str(target))
         finally:
