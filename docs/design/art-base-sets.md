@@ -1535,10 +1535,14 @@ it, but what Phase 1 delivers must support it or adapt to it easily.
 
 - The generic heroes keep `female` and `male` (above). V2 replaces the
   generic name with the loaded person (`{name}`).
-- The output subsection rule (AT13) stays as today. A subsection depends
-  on which siblings exist, which a runtime choice cannot know. That only
-  matters for static outputs; the V2 design decides how its per-choice
-  paths line up with static ones.
+- The output subsection rule (AT13) stays as today: siblings in one
+  output folder each get a subdirectory and a name token, and the base
+  keeps the folder. The rule depends only on the set of names sharing the
+  folder, and that set comes from declared data (groundwork 1). A V2
+  choice is therefore placed against the same declared set the static
+  generator expands, so a chosen pose lands in the same subdirectory with
+  the same filename as its static twin. V2 does not skip or reimplement
+  the rule.
 - V2's name, templates, nodes and workspace opt-in are V2 design work.
 
 **Phase 1 groundwork.** These are constraints on how Phase 1 is built, not
@@ -1549,17 +1553,25 @@ features. Each is checked as a BS1d entry item.
    stable name token and label per choice. Phase 1 never adds a source
    file per choice. A V2 export can then list the choices from the same
    data.
-2. **One assembler.** A single side-effect-free function takes a recipe,
-   a character and the chosen values, and returns the ordered prompt
-   sections, the provenance (G17) and the output name parts. Static
-   generation loops over the choices and writes files; a V2 export or
-   node calls the same function. Prompt order and deliberate repeated
-   anchors therefore come from one place (the prototype's "one prompt
-   assembler" rule).
-3. **Naming is a function of the choices.** `source_naming` derives the
-   name and prefix from the recipe path plus the choice tokens. The
-   sibling subsection step stays a separate pass over the finished list,
-   so V2 can skip or replace it without touching the base naming.
+2. **One assembler for prompt and output path.** A single
+   side-effect-free function takes a recipe, a character and the chosen
+   values, and returns the ordered prompt sections, the provenance (G17)
+   and the full output path: the output directory, including any
+   choice subdirectory, and the output filename. Static generation loops
+   over the choices and writes files; a V2 export or dropdown node calls
+   the same function with one chosen combination. Prompt order,
+   deliberate repeated anchors and output placement therefore come from
+   one place (the prototype's "one prompt assembler" rule).
+3. **Output paths are a function of declared choices.** `source_naming`
+   derives the name and prefix from the recipe path plus the choice
+   tokens, and the sibling subsection rule (`add_output_subsections`)
+   places each choice from the declared sibling set for its folder, not
+   from whichever files a run happened to write. The assembler applies
+   that rule, so choosing a pose at run time yields the same subdirectory
+   and filename token as the static workflow for that pose. Today the
+   rule runs as a batch pass over generated variants; Phase 1 keeps its
+   results unchanged while making it callable for one choice against the
+   declared set.
 4. **Slots stay identifiable.** Component slots keep stable names and
    positions after merging (G3), so a runtime choice can swap one section,
    such as the pose, without re-deriving the prompt.

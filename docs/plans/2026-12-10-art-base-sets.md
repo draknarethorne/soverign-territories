@@ -343,9 +343,12 @@ remains.
   - [ ] **P1 either** Add the five
     [Workflow V2 groundwork](../design/art-base-sets.md#workflow-v2-groundwork-december-14)
     constraints to the BS1d entry checklist (December 14): choices stay
-    declared data, one side-effect-free assembler, naming as a function of
-    the choices with the sibling subsection step as a separate pass, stable
-    slot names, and template selection in one place. They shape how
+    declared data; one side-effect-free assembler returning the prompt
+    and the full output path (directory, choice subdirectory and
+    filename); output paths derived from the declared choices, with the
+    sibling subsection rule applied against the declared sibling set so a
+    runtime choice matches its static twin; stable slot names; and
+    template selection in one place. They shape how
     Phase 1 is built and add no V2 feature. Also drop the v3 Evette and
     Kris rename from the next prototype revision.
   - [ ] **P2 you** After v3, review the 41 element-gated Sister pieces one
@@ -639,9 +642,9 @@ Phase 1 only carries the groundwork constraints (BS1e, BS1d entry).
 - [ ] **P3 you** BS8a Design Workflow V2 once the base-set work is done:
   its name; the parallel V2 `ST` templates; the dropdown nodes for the
   common choices (poses first, then garments, backgrounds, lighting and
-  size); how a choice sets the output subdirectory and filename, and how
-  those paths line up with static outputs under the sibling subsection
-  rule; the "freeze" option that writes a static workflow from a chosen
+  size); how the node calls the Phase 1 assembler so each choice sets the
+  output subdirectory and filename exactly as its static twin does; the
+  "freeze" option that writes a static workflow from a chosen
   combination; and the per-set opt-in.
 - [ ] **P3 either** BS8b Generator support: emit static or V2 workflows per
   set from the same art data, export each choice list from data rather
