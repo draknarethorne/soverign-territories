@@ -86,7 +86,8 @@ remains.
       showcases. Adopted shared Edit and Prime variants and identity-driven
       outfit frames. Sovereign Test accepts Female for verification; the
       initial deploy preserved all 2,013 non-Female files by SHA-256.
-      Verify the restored showcases here before realigning the home workspace.
+      The restored showcases were later aligned in Sovereign Test before the
+      home-workspace deployment.
     - Male: 42 equivalent cards removed, 30 later-stage cards kept. The
       121 additional prompts exposed sex-specific wording. Corrected 11 hair,
       14 head and two Custom Edit recipes in the male base for Male and
@@ -97,6 +98,22 @@ remains.
       the shared text directly. All six male Custom recipes keep the input
       outfit. Only Female and Sarazin Edit Custom updates are selected for
       Sovereign Test; no home workspace changes or renders.
+  - December 15 baseline deployment: the user deployed Female, Angel Primes
+    and Drakn Sisters to their home workspaces after reviewing the previews.
+    Fresh dry runs report Sovereign Females 2,091 aligned, Angel Primes 8,459
+    aligned, Drakn Sisters 5,673 aligned, and Drakness 1,849 aligned. The
+    expected staged scenes remain excluded (92 Angel, 20 Sisters, 2
+    Drakness); no workflows were pending. These are installed-structure
+    checks, not render or human visual acceptance.
+    - Angel Primes and Drakn Sisters negative-list updates were generated and
+      deployed (286 and 200 prompt updates respectively; Drakness had 20
+      prompt updates). Sovereign Test Female/Sarazin updates were also
+      deployed and reconciled.
+    - The 45 changed Sovereign Females `zz_` workflows were pulled into the
+      repository custom mirror. The pull normalized Save prefixes, backed up
+      the two affected workspace workflows, and a fresh pull dry run reported
+      210 custom workflows aligned. The 209-file `zz_Workflows` pilot has not
+      yet been regenerated with the filename-naming prototype.
 - [ ] **P2 you** BS0b Hero input photos, transferred unchanged from WFI1 on
   December 10: choose and set hero input photos from the Gallery selections
   once workspaces are organized: Angel Primes inputs, replacement of male
