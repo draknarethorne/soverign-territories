@@ -328,16 +328,38 @@ remains.
       page, lazy tables, filters, links and JSON diffs rendered.
     - Human review of the audit is pending: the
       [prototype README](../../prototypes/art-workflow-sources/README.md#v3d-audit)
-      lists the sections.
+      lists the sections. Method (December 14): the user reviews every
+      flagged item plus representative samples per disposition; the
+      other rows are accepted on their stated reasons. It may be done on
+      the refreshed v3e audit instead.
+  - [ ] **P1 either** v3e (prototype only, scratch): the last prototype
+    pass before BS1d, applying the
+    [Phase 1 decisions](../design/art-base-sets.md#phase-1-decisions-december-14).
+    - Drop the Evette and Kris rename; stop the converter rewriting free
+      text in `notes` to `prompts/_archive/...` paths.
+    - Negative lists use the list rule, with `"{{BASE}}"` written where
+      today's append is relied on, so settled prompts stay identical;
+      apply only the approved male crouch removal. Report other
+      negative-prompt candidates (exact source, affected outputs,
+      before/after) for case-by-case review; apply none.
+    - Prove that a new recipe, a new character (identity plus one-line
+      `_hero.json`) and a new pose each propagate with zero character
+      files, and that one choice resolved alone gets the same prompt and
+      full output path as the static batch (declared sibling set).
+    - Confirm the kit-value and scaffold accounting from v3b still holds.
+    - Refresh explained parity and the audit; 0 unexplained deltas and
+      `--check` must still pass.
   - [ ] **P1 either** Turn the reviewers' "before tooling" lists into the
     BS1d entry checklist: one reviewed migration-decision file the
     generator never reads; split `pipeline_model.py`; an error/warning/info
     specification; a deploy rename map for the 186 removed or renamed and
-    109 moved outputs; per-workspace selection before migration (scale:
-    12,839 to 49,140 outputs); the arrival path for a new character
-    (workflows need only the identity with traits and one `_hero.json`;
-    photos are for rendering; group and workspace entries are for deploy
-    and should be derived from the set where possible); and the set-name
+    109 moved outputs; record output counts per workspace (December 14:
+    each workspace gets the full eligible static catalogue, no allowlist
+    or cap; scale 12,839 to 49,140 outputs); the arrival path for a new
+    character (workflows need only the identity with traits and one
+    one-line `_hero.json` holding its identity link; photos are for
+    rendering; group and workspace entries are for deploy and should be
+    derived from the set where possible); and the set-name
     consumers (`identity_audit.py`, `codex_drift.py`, `people_gallery.py`,
     `likeness_library/rendering.py`, `dragon_companions.py`).
   - [ ] **P1 either** Add the five
@@ -358,24 +380,31 @@ remains.
     choices.
   - [ ] Reconcile remaining S1 to S7 and O1 to O4 questions against the
     December 11 direction; subscription/profile proposals are superseded.
-    The Bound depth is decided (above); the creature split among the 15
-    heroes still needs review, without inventing traits to recreate lists.
-  - [ ] Write a one-page authoring reference (every key, its level and its
-    merge rule) for the agreed model before BS1d starts. Include the
-    new-character arrival path and the rule that character files are
-    optional (only for unique, extended or adapted pieces).
-  - [ ] Review the
+    The Bound depth is decided (above). December 14: a shared `creature`
+    base is the future home of Leviathan, Granite and Stone Sentinel;
+    Titan stays open with BS6f. Remaining edge cases follow the design's
+    [decide when a set needs it](../design/art-base-sets.md#decide-when-a-set-needs-it)
+    rule rather than up-front design.
+  - [ ] **P1 either** Write a one-page authoring reference (every key, its
+    single owner and spelling, its legal levels and its merge rule) for
+    the agreed model. A hard BS1d entry gate (December 14). Include the
+    new-character arrival path (identity plus one-line `_hero.json`) and
+    the rule that other character files are optional (only for unique,
+    extended or adapted pieces). A real conflict it finds goes to the
+    user as one concrete question.
+  - [x] Review the
     [generator changes G1 to G17](../design/art-base-sets.md#generator-changes-required-before-migration-december-12)
-    with the user before BS1d: which schema keys (`when`,
-    `requiredTraits`, defaults, pose catalogue, `shareWith`) are approved,
-    and the order. Source (December 12): "what changes are needed to the
-    generator to enforce the new attributes".
-  - [ ] **P1 you** Decide output subsections (transferred from open topic
+    with the user before BS1d. Source (December 12): "what changes are
+    needed to the generator to enforce the new attributes". Approved
+    December 14 with the refinements in the
+    [Phase 1 decisions](../design/art-base-sets.md#phase-1-decisions-december-14);
+    each schema key is still approved when it is added.
+  - [x] **P1 you** Decide output subsections (transferred from open topic
     AT13, December 12, on Harbor's note): 83 outputs keep their name but
     move into a subsection only because a base sibling appeared, and 26
-    move folders. Decide before any set migrates so renders are not
-    re-filed. The user had kept today's rule "until I start to see some of
-    the final results"; the v3 output is the evidence to decide from.
+    move folders. Decided December 14: keep today's rule, applied against
+    the full declared sibling set; these moves are explained deltas in
+    each set's migration preview.
   - [x] December 11 scratch trial: workflow-first traits across all phases,
     broad themes, local-only signatures and nonblocking component warnings.
     Preserve old tmp evidence; label inferred character traits and logical
@@ -533,8 +562,9 @@ remains.
 ### BS4 Refresh-speed prerequisites
 
 - [ ] **P2 either** BS4a Speed up refresh before full catalogs multiply
-  sources about 3.9 times; decide whether each workspace installs every
-  generated workflow or a selection. Baseline: a no-change full refresh
+  sources about 3.9 times. Decided December 14: each workspace installs
+  the full eligible static catalogue (no allowlist or cap), so refresh
+  speed carries the growth until V2. Baseline: a no-change full refresh
   takes 8.6 minutes (prompts 3.0, make 0.9, deploy 4.4); evidence is in the
   archived plan's
   [refresh speed](_archive/completed/2026-12-03-source-driven-art-pipeline.md#refresh-speed-december-9)

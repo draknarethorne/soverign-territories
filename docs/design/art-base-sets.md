@@ -1,6 +1,8 @@
 # Shared base sets for art sources: design draft
 
-**Status:** draft design, updated December 11, 2026. The implemented
+**Status:** draft design, updated December 14, 2026 (the
+[Phase 1 decisions](#phase-1-decisions-december-14) supersede earlier
+text they contradict). The implemented
 prototype covers phases 0 to 3 in the `sovereign-test` set only; the newer
 trait-driven experiment covers phases 0 to 7 in ignored scratch, not the
 production generator. Its code is in the tracked
@@ -524,7 +526,10 @@ defaults, sex sections, hero `extends`, poses and pieces all use it:
 - Lists: a plain list replaces the inherited one. `"{{BASE}}"` inside a
   list inserts the inherited items. To remove an item, write the full list.
 - Components: merge by slot and keep their order; `null` removes a slot.
-- `negatives`: always appended.
+- `negatives`: ~~always appended~~. Revised December 14: negative lists
+  follow the list rule (absent inherits, a plain list replaces, `[]`
+  clears, `"{{BASE}}"` splices); see the
+  [Phase 1 decisions](#phase-1-decisions-december-14).
 
 **Prompt intent is protected.**
 - A migration never rewrites piece text. It is checked by comparing
@@ -1041,8 +1046,9 @@ a Rival series arrive. **Proposed mechanics** (not schema approval):
   provenance; exact naming is decided with BS1d.
 
 Selected (user answer): declare at every level of the character hierarchy
-within the set, not a separate series mirror list. Open: whether the set
-composition file itself may also declare sharing, and the final key name.
+within the set, not a separate series mirror list. Selected December 14:
+the key is `shareWith`, and the set composition file does not declare
+sharing.
 
 ### Expansion without accidental combinations
 
@@ -1399,7 +1405,7 @@ Changes, grouped by the attribute or behaviour they enforce:
 | G3 | Cascading `_defaults.json` and sex sections | Defaults schema (poses, wardrobe defaults, `female`/`male` sections) | One shared merge for pieces and recipes, nearest wins, in place of separate chains in `base_sets.resolve` and `gen_prompt._load_chain` | Parity: factored tree prompts match today's |
 | G4 | Pose catalogue and `poses: "all"` | Pose catalogue schema; pose names validated | Expand one recipe into its pose variants at generation; variant names through `source_naming` | Goal #1 proof 3: a new pose reaches every matching workflow with 0 character files |
 | G5 | Character-local standalone, replace and extends | Existing keys; an orphan local piece is a warning | Owner-only resolution; absent own file uses the shared fallback with one info line per character | Goal #1 proof 4 |
-| G6 | Named sharing and `-as-<owner>` | `shareWith` at `_hero.json`, phase, subfolder and workflow levels | Recipient resolution with `{HERO_DIR}` bound to the owner; `-as-<owner>` names and save prefixes; two owners give two outputs | Goal #1 proof 5 |
+| G6 | Named sharing and `-as-<owner>` | `shareWith` with exact identity IDs at `_hero.json`, phase, subfolder and workflow levels of the owner's tree only (not the set file); nearest declaration wins, `self` narrows, never transitive | Recipient resolution with `{HERO_DIR}` bound to the owner; `-as-<owner>` names and save prefixes; two owners give two outputs | Goal #1 proof 5 |
 | G7 | Set defaults with templates (Angel wings and drift) | Set-file defaults; element-keyed shared fallbacks | Template substitution per character, with fallback | Proof 2 on `angel-primes` |
 | G8 | Honest fallback names | — | Shared fallback output gets its own name; the personal name only when the character has its own piece | `heels` split |
 | G9 | Videos follow their scene, including borrowed scenes | — | `gen_animation.py` takes its scope from resolved scene selections, not from file presence | Borrowed scene gets its video |
@@ -1407,7 +1413,7 @@ Changes, grouped by the attribute or behaviour they enforce:
 | G11 | Identity keys and global slug uniqueness | Validator rejects duplicate slugs across sets | Tooling keys on identity; set-name consumers (`identity_audit.py`, `codex_drift.py`, `people_gallery.py`, `likeness_library/rendering.py`, `dragon_companions.py`) move off folder names | Second `nyxene` is rejected |
 | G12 | Diagnostics | Error, warning and info specification | Preview and `--check` group by cause | Warning totals per cause |
 | G13 | Output layout and deploy | — | AT13 subsection rule fixed first; a reviewed rename map lets deploy relocate removed, renamed and moved outputs in workspaces | Dry-run deploy lists every move |
-| G14 | Scale | — | Per-workspace selection before migration; `hero_homes` and workspace entries derived from set files (BS3a) | Output counts per workspace |
+| G14 | Scale | — | Each workspace gets the full eligible static catalogue, with no per-workspace allowlist or cap (December 14, superseding "per-workspace selection before migration"); `hero_homes` and workspace entries derived from set files (BS3a) | Output counts per workspace recorded; refresh time and storage recorded when measured |
 | G15 | Retire scaffolding | — | All scaffolding retires before Phase 1 closes (December 12), not set by set: the 9 `scaffold_*.py` scripts, the 6 `bin\scaffold-*.cmd` launchers and their help and menu entries, the scaffold tests (replaced by the goal #1 proofs), `check_kits` and the 32 `_kits` files, after a check that every kit value is in the identity or the converted tree or is listed as stale | No `scaffold` reference left in `tools`, `bin` or `.github`; new characters in `angel-primes`, `drakn-sisters` and a generic set get their full chain, scenes and videos from identity and set membership alone |
 | G16 | Table-driven character scenes | Scene recipes declare their lookup keys | Base or set scene recipes (domain, duty, quiet, craft; `celebration`, `realm` and `haunt` checked too) look up their rule-driven fields in `_settings/scene-recipes.json` at generation. Keys: `element` (domain), `class` (craft), identity `profile.alignmentRank` (duty, quiet). Rank is a lookup key, not a G1 selection trait. A missing key warns like a missing required trait. Phase 1 keeps today's reach by placing each recipe in the sets that have it today (`angel-primes`: domain, duty, quiet; `drakn-sisters`: domain, craft) | The 85 scaffold-made scene files regenerate byte-identically and are then deleted; the one Angel without a quiet scene is reported for a decision |
 | G17 | Provenance and identity fallback | — | Each output's info log names where each slot came from (recipe, folder `_defaults.json`, set, identity `default*`, base set or scene table). The six identity `default*` fields keep exactly today's behaviour and the whole precedence chain in `gen_prompt.py` (stage and sex default, `realmByGroup`, identity field, `aPoseFootwear` switch, recipe wins) | Identity-fallback proof: the same slots resolve to the same values as the current generator |
@@ -1583,6 +1589,51 @@ Not in Phase 1: the custom nodes, V2 templates in the generator, choice
 export, the embedded identity record (a proposal for the likeness lane)
 and any workspace opt-in.
 
+A first draft of that identity record (`st_identity`) and the order of
+work after Phase 1 went to Harbor on December 14 as a working alignment
+draft, not a final design; see the
+[identity record draft](../collab/2026-12-10-art-base-sets-review/messages/20261215T035500Z-agent-988b0aa1a698-identity-record-draft.md).
+
+## Phase 1 decisions (December 14)
+
+The user worked through the remaining Phase 1 questions one at a time.
+These decisions supersede earlier text they contradict; historical
+sections above stay as evidence. They approve direction, not schema
+edits: each schema change is still approved when it is made.
+
+| Area | Decision |
+| --- | --- |
+| Generator changes | G1 to G17 are the Phase 1 change list, with the refinements in this table |
+| Selection | `when` selects broadly by default. Values within one trait are OR; different traits, and parent and child conditions, are AND. Traits are race, class, sex, element and structural `bodyType` (`humanoid`, `dragon`, `creature`), read from the card first, then the identity. `human` keeps its name and means humanoid |
+| Sex sections | Override fields, `template` included; they never gate eligibility |
+| Set membership | A character joins a set through a one-line `_hero.json` in its set folder holding its `identity` link (the v3 shape). Everything else in it (`scenePicks`, `shareWith`, necessary local deltas) is optional. It never lists recipes or copies identity or profile facts, so adding a recipe never edits it. Character pieces stay in `data/art/heroes` |
+| Named sharing | See G6: `shareWith`, exact identity IDs, owner tree only, nearest wins, `self` narrows, not transitive, no set-file declaration |
+| Static scope | Every workspace gets the full eligible static catalogue; no per-workspace allowlist or cap. Record actual output counts, and refresh time and storage when measured. Growth shows which choices V2 should make dynamic first; it is not promised that V2 already solves scale |
+| Output paths | The AT13 subsection rule stays, applied against the full declared sibling set for each folder, so a single choice and the static batch get the same subdirectory and filename (V2 groundwork 3). Outputs that move because a declared sibling exists are explained deltas in each set's migration preview |
+| Negative prompts | Lists, not always-append: absent inherits, a plain list replaces, `[]` clears, `"{{BASE}}"` splices the inherited list in place. Conversion writes `"{{BASE}}"` wherever today's append is relied on, so settled prompts do not change. Dropping `eye_neg` and `skin_neg` from the male `alpha-prime-ordered-crouch` is approved. Any other cleanup goes through a review pass that lists exact sources, affected outputs and before/after diffs, approved case by case; no blanket removal |
+| Drakn Bound | Receive every eligible early-phase workflow, `0_Edit` included |
+| Non-human bodies | A shared `creature` base is the future home of Leviathan, Granite and Stone Sentinel; Titan stays open with BS6f. Neither is part of the first implementation slice |
+| Kits | Inventory every kit value as an aid for preparing new art (not a generator input), then delete all 32 `_kits` with the scaffolds at Phase 1 exit |
+| Audit review | The user reviews every flagged audit item plus representative samples per disposition; the remaining rows are accepted on the report's stated reasons |
+| Authoring reference | A hard BS1d entry gate: one page giving each field one owner, spelling, legal levels and merge rule. A real conflict it finds is raised as one concrete question, not resolved by inventing a field or a second selection system |
+
+### Decide when a set needs it
+
+Phase 1 stays lean. The rules above are enough to build Sovereign Test
+and migrate the first sets; other edge cases are not designed up front.
+Build only what current data needs. When a migrating set meets a case the
+rules do not cover, that set stops and the case comes back as one concrete
+question with the real files in front of the user. Deferred this way:
+
+- sharing cases beyond the G6 rule (relationship tokens such as `rival`
+  need an approved identity field first);
+- the creature base and Titan (BS6f);
+- negative-prompt cleanup beyond the approved crouch fix;
+- tuning warning tiers and orphan-piece noise (plain warnings until they
+  prove noisy);
+- card-driven art expansion (BS6a);
+- Workflow V2, its identity record and dropdowns (BS8).
+
 ## Open design questions
 
 - **Retiring per-hero copies.** Selected December 10: per-hero copies that
@@ -1600,10 +1651,9 @@ and any workspace opt-in.
 - **Per-hero values.** Selected (round 8): signature content stays with the
   hero. Revised December 11: rotation picks stay as curatable character
   overlays and converge only where the user curates (decision 6).
-- **Sex-specific templates.** `template` differs in 1,051 files. Decide
-  whether female and male bases select different templates or templates
-  branch on tokens. Proposed for closure: a sex section overrides
-  `template` (self-review S7).
+- **Sex-specific templates.** `template` differs in 1,051 files. Selected
+  December 14: a sex section overrides fields, `template` included, and
+  never gates eligibility (self-review S7).
 - **Catalog recipes.** Current selection uses workflow/folder traits for
   every phase, with explicit item and pose expansion. Historical full
   catalogs and later-phase rotations remain comparison evidence, not
@@ -1613,8 +1663,9 @@ and any workspace opt-in.
   similarly. A full refresh already takes 8.6 minutes for 16,538
   workflows, so the refresh-speed options in the plan's BS4a
   (prompt dependency tracking, faster deploy comparison) become
-  prerequisites. Decide whether each workspace installs every generated
-  workflow or a selection.
+  prerequisites. Selected December 14: each workspace installs the full
+  eligible static catalogue, with no per-workspace allowlist or cap; the
+  measured growth points V2 at the choices to make dynamic first.
 - **Low-fit phases.** Selected (round 8): 5_Scenes becomes base recipes
   plus hero adaptations and signature recipes; 1_Alpha is settled by the
   pose catalog.
