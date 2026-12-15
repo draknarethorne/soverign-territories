@@ -257,6 +257,62 @@ The runner used was `tools/art/likeness_library/perf_run.py`, SHA-256
 This is preliminary two-input evidence; People, Female, Combined and the
 superset still need runs before judging the larger workload.
 
+## Dec 14 full series: manifest batching and source facts
+
+The series ran sequentially from 16:53 to 22:12 local
+(`tmp\likeness-perf\series-20261214*.ps1`), under the same protocol as the
+initial measurement. Available memory at each start was 16.2-17.8 GiB.
+
+**Code revisions recorded.** The Most Wanted repeat and People recorded
+revision `749abfe8bd` plus an uncommitted diff. Female, Combined and the
+superset recorded `ddfb0168da`, which contains the same slice 2 code
+(commit `4a870b74bc`). Between those runs only documentation and the
+help text changed.
+
+**Disturbances.** Commit checks and focused tests ran during the first
+minutes of People. The superset's first attempt (`-01`) copied all 3,641
+originals, then failed to rename its staging folder to the Universe
+(`WinError 5 Access is denied`). No likeness step had started. The
+partial staging was removed, the failed attempt's log was kept in
+`tmp\likeness-perf\sovereign-females-perf-20261214-01`, and the retry
+(`-02`) was set up without error.
+
+| Input (photos) | Preview Dec 12 / Dec 14 | Apply Dec 12 / Dec 14 | Apply delta | Staging Dec 12 / Dec 14 | Viewer Dec 12 / Dec 14 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Most Wanted repeat (243) | 451.9 / 499.39 s | 267.7 / 262.08 s | -2.1% (first run -7.8%) | 151 / 132 s | 63 / 73 s |
+| People | 937 / 1,012.5 s | 816.3 / 802.25 s | -1.7% | 431 / 391 s | 226 / 246 s |
+| Female | 1,747 / 1,778.64 s | 1,632.2 / 1,477.2 s | -9.5% | 925 / 758 s | 406 / 420 s |
+| Combined | 1,983 / 1,995.95 s | 2,083.6 / 1,843.1 s | -11.5% | 1,334 / 1,041 s | 422 / 466 s |
+| Superset (3,641) | 3,797 / 3,835.1 s | 4,108.5 / 3,538.56 s | -13.9% | 2,389 / 1,879 s | 984 / 933 s |
+
+Every `bin\likeness-perf.cmd compare` returned exit 0, with zero placement,
+library-byte, report-path or report-byte differences and equal retained
+sets:
+
+| Baseline -> new run | Library images | Report images | Retained-set groups |
+| --- | ---: | ---: | ---: |
+| `mw-perf-20261212-01` -> `mw-perf-20261214-02` | 1,207 | 4,656 | 11 |
+| `people-perf-20261212-01` -> `people-perf-20261214-01` | 4,506 | 12,435 | 39 |
+| `female-perf-20261212-01` -> `female-perf-20261214-01` | 8,430 | 22,463 | 50 |
+| `combined-perf-20261212-01` -> `combined-perf-20261214-01` | 9,638 | 26,729 | 30 |
+| `sovereign-females-perf-20261212-01` -> `sovereign-females-perf-20261214-02` | 17,845 | 48,604 | 75 |
+
+**Reading.**
+
+- **Staging gains grow with library size.** Product and workflow staging,
+  the step slice 2 targets, fell 9-22% (People 9%, Most Wanted 13%, Female
+  18%, Combined 22%, superset 21%).
+- **Noise is about 6%.** The two Most Wanted runs differed by about 6%
+  in apply time, so whole-run apply deltas under roughly 6% (Most Wanted
+  and People) are within run-to-run noise.
+- **Larger inputs gained 10-14%.** Female, Combined and the superset show
+  apply reductions above that noise.
+- **Preview and viewer moved within noise.** Slice 2 does not change
+  either. Preview was 1-10% slower and viewer finalization moved from -5%
+  to +10%.
+- **Not measured.** Peak memory and I/O were not measured, and cache warmth
+  and ambient load were not controlled.
+
 ## Evidence
 
 - Step logs and receipts stay in each Universe's
@@ -279,8 +335,10 @@ superset still need runs before judging the larger workload.
 
 - The user approved committing this slice on Dec 13 ahead of the
   [Beacon review request](../../collab/2026-12-12-likeness-performance-review/README.md),
-  which is pushed with it. Beacon's review of the shared config caching
-  remains open; a finding there gets its own follow-up change.
+  which is pushed with it. Beacon reviewed the shared config caching on
+  Dec 14 and found no staleness risk for current callers. His one
+  suggestion, a comment on `_check_storage_geometry` about clearing its
+  cache when `PROTECTED_LIBRARY_CATEGORIES` is patched, is added.
 - No admission, protection, rejection or cast policy changed. The old
   whole-library engine is not used; C8 family/appearance-group retirement
   and the other remaining L2 obligations are not declared complete.
@@ -288,9 +346,9 @@ superset still need runs before judging the larger workload.
   slice does not close L1/L2 or authorize L3.
 - No preview cleanup, staging read-session or parallel-render optimization,
   and no dependency adoption, was performed in this measured slice.
-- The Dec 13 slice 2 (manifest batching and one source hash per photo) is
-  uncommitted. Initial Dec 14 timings and exact image-parity checks for
-  Duvals and Most Wanted are above. The observed apply times were lower,
-  but one run per input under different free-memory conditions does not
-  establish causality. People, Female, Combined, the superset and a repeat
-  remain before a broad performance conclusion.
+- Slice 2 (manifest batching and one source hash per photo) is committed
+  as `4a870b74bc` and measured on every input; see the Dec 14 full series
+  above. Exact parity held everywhere. Remaining performance work is the
+  preparation overlay cleanup review, which starts with profiling.
+- The `tools.art.test_overlays` module-order failure is fixed in its test
+  (Beacon's diagnosis): the test now adds `tools\workflows` to `sys.path`.

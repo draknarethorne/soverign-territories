@@ -313,6 +313,27 @@ step-back and then assigned, dropped or kept here.
   measured and browser acceptance is done, the duplicate Dec 12 series and
   baseline Universes become Tier 2 retirement candidates (about 200 GiB),
   keeping the newest set.
+- **Dec 14 slice 2 series done; follow-up decisions (user):**
+  - **Committed and measured.** Slice 2 is committed as `4a870b74bc` and
+    measured on all five inputs with exact parity everywhere.
+  - **Gains.** Staging was 9-22% faster, growing with library size. Apply
+    was 10-14% faster on Female, Combined and the superset. Most Wanted and
+    People are within the roughly 6% noise seen between the two Most Wanted
+    runs
+    ([series](../analysis/likeness-runs/2026-12-12-performance-config-reuse.md#dec-14-full-series-manifest-batching-and-source-facts)).
+  - **Beacon's answers.** No in-flight preparation changes on his side.
+    Byte identity is the default; pixel identity is possible only as
+    named, user-approved exceptions for diagnostic masks and thumbnails.
+    LaMa output across thread counts must be tested before any thread
+    change. `test_overlays` is fixed.
+  - **Next steps, in order.** Tier 2 retirement (approved), browser
+    acceptance next session, then preparation profiling and byte-identical
+    overlay work.
+  - **Future-state alignment.** The identity record for the generator
+    (`st_identity`) is LT7 in the
+    [likeness open topics](2026-12-11-likeness-open-topics.md). It is
+    written at derivative publication and never into originals, so
+    preparation speed work must keep the padded 944x1104 prepared image.
 - **Done: the `Sovereign Females 2026-12-09` superset run.** The first
   attempt stopped at preflight on 44 cross-identity duplicates. The user
   merged the fragmented identities in the superset input. Then
@@ -947,5 +968,25 @@ Disposition: the Dec 14 close-out decisions entry above.
 <!-- markdownlint-disable MD013 -->
 ``````text
 What remains with respect to performance and are there universes that we could free up that we do not need for comparisons or do we still have more work we need to do and then clean-up?  I do have plenty of free space for time being - just noticed we have a lot of clutter from past runs and testing.  Keep what we need.   Help me figure out what to run, change or do next.  We're close to being able to start on the next section of work - but I want to close this all out entirely before we move onto sisters/angels work.
+``````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 14 next steps and image-preparation direction: original user words
+
+Source: Harbor conversation after the slice 2 series. Selections in the
+same exchange: retire Tier 2 after the slice 2 commit; browser acceptance
+next session; the identity record goes to likeness open topics, written at
+publication; the rules are no metadata in originals, a deterministic
+record, identity only and keeping the padded image; and add the metadata
+questions to the Beacon thread. Disposition: the Dec 14 slice 2 series
+entry above and LT7 in the likeness open topics.
+
+<!-- markdownlint-disable MD013 -->
+``````text
+What's the Q&A we need to move forward with our next steps  and where it makes sense incorporate the long term vision of meta-data stored on the .png files for what the generator will need
+``````
+
+``````text
+Ideally we can start to address the remaining performance bottleneck in the image prep and overlay issues and make sure we can optimize and align with our future state vision that Beaon is building for end-to-end image processing and workflow execution.
 ``````
 <!-- markdownlint-enable MD013 -->

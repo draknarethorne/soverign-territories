@@ -43,6 +43,29 @@ it, transfer it with its remaining work, or archive it as no longer needed.
 - [ ] **P3 either** LT3 Select workflow photos by image id (cast slice 4,
   IU15). **Gate:** after L3 cast, coordinated with Beacon. Evidence:
   [cast markers and rebuild](../design/likeness-cast-and-rebuild.md).
+- [ ] **P3 either** LT7 Embedded identity record for the generator
+  (`st_identity` PNG text chunk; Beacon's AT14 in the
+  [art open topics](2026-12-10-art-open-topics.md) and the
+  [naming prototype notes](../../prototypes/comfy-filename-naming/DESIGN-NOTES.md)).
+  User decisions Dec 14:
+  - Likeness writes the record when it publishes or stages prepared
+    derivatives, where the person or character is settled, not during
+    preparation (which runs before placement). A reassignment re-publishes
+    the derivative.
+  - Never embed anything in original source photos: photo protection and
+    one source hash per photo depend on unchanged originals.
+  - The record is deterministic (no timestamps, stable key order), so
+    byte-identical parity checks still hold within one record version.
+  - Identity and lineage only: no likeness scores or bands in images.
+  - Preparation speed work must keep the padded 944x1104 prepared image,
+    which workflows load as input.
+
+  **Gate:** design jointly with Beacon after L3 naming settles; not an L3
+  blocker. Beacon's working draft and Harbor's partial answers:
+  [identity record draft](../collab/2026-12-10-art-base-sets-review/messages/20261215T035500Z-agent-988b0aa1a698-identity-record-draft.md)
+  (Q-988b0aa1a698-9 to -12). Known follow-ups: identity must enter the
+  derivative verification key, and `sync_inputs` must refresh changed
+  ComfyUI input copies.
 
 ## Source curation
 
