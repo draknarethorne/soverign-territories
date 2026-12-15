@@ -342,6 +342,7 @@ def is_reparse_point(path):
     )
 
 
+# Reads PROTECTED_LIBRARY_CATEGORIES; a test that patches it must call _check_storage_geometry.cache_clear().
 @functools.lru_cache(maxsize=4096)
 def _check_storage_geometry(name, resolved_base, candidate):
     """Pure path-geometry checks on already-resolved paths; memoized because they touch no filesystem."""

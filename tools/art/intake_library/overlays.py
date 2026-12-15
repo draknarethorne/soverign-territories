@@ -889,18 +889,21 @@ def colour_masks(array, badge):
 
 
 ANGLES = np.linspace(0, 2 * np.pi, 96, endpoint=False)
+RING_SCALES = np.linspace(.88, 1.08, 6)
+# Scalar np.cos/np.sin per angle, as the original loop computed them, so ring samples stay bit-identical.
+RING_COS = np.array([np.cos(angle) for angle in ANGLES])[:, None]
+RING_SIN = np.array([np.sin(angle) for angle in ANGLES])[:, None]
 
 
 def score_circle(magenta, silver, cx, cy, radius, badge):
     """Structure evidence for one circle: ring coverage, isolation, and silver lettering in a central band."""
     height, width = magenta.shape
-    hits = 0
-    for angle in ANGLES:
-        for scale in np.linspace(.88, 1.08, 6):
-            x, y = int(cx + scale * radius * np.cos(angle)), int(cy + scale * radius * np.sin(angle))
-            if 0 <= x < width and 0 <= y < height and magenta[y, x]:
-                hits += 1
-                break
+    reach_scale = RING_SCALES[None, :] * radius
+    xs = (cx + reach_scale * RING_COS).astype(np.int64)
+    ys = (cy + reach_scale * RING_SIN).astype(np.int64)
+    inside = (xs >= 0) & (xs < width) & (ys >= 0) & (ys < height)
+    ring = inside & (magenta[np.clip(ys, 0, height - 1), np.clip(xs, 0, width - 1)] != 0)
+    hits = int(ring.any(axis=1).sum())
     reach = 1.5 * radius
     x0, y0 = max(0, int(cx - reach)), max(0, int(cy - reach))
     x1, y1 = min(width, int(cx + reach) + 1), min(height, int(cy + reach) + 1)

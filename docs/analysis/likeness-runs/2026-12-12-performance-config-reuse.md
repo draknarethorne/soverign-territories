@@ -1,4 +1,4 @@
-# Dec 12 performance slice 1: config and storage-root reuse
+﻿# Dec 12 performance slice 1: config and storage-root reuse
 
 The first measured performance change from the Dec 11 "performance before
 L3" decision in the [delivery plan](../../plans/2026-12-02-likeness-delivery.md).
@@ -144,51 +144,105 @@ In expected value order; each needs its own measured slice and parity:
    establish a causal or series-wide speedup.
 4. Parallel derivative rendering with byte parity.
 
-## Preparation overlay cleanup: design review (Dec 14, in progress)
+## Preparation and overlay cleanup (Dec 14-15)
 
-The user selected this candidate for review with Beacon before L3. No code
-has changed. Read-only findings from `tools/art/image_preparation.py`
-(`render_photo`), `intake_library/pipeline.py` and
-`intake_library/reconstruction.py`:
+The user selected this for review with Beacon before L3, with the
+condition that intake must not change in a major way and the cleanup of
+icons, text, badges and overlays must keep its quality (FAST, LEAN and FULL
+remain the profiles, C18). Beacon's review answers: byte parity is the
+default, pixel-only changes need a named user-approved exception.
 
-- **The stage labels above are boundaries, not costs.** Each variant's
-  `seconds` runs from the previous variant's save to this variant's PNG
-  and thumbnail save. So "eraser mask" also includes person segmentation,
-  the six overlay-pattern detectors (`overlay_proposals`), screenshot
-  layout and clutter detection. "Head-overlay mask" includes pill, glyph
-  and icon detection on the full image. "Eraser" and "head-overlay
-  reconstruction" include a LaMa fill plus encoding.
-- The LaMa and person models are loaded once per worker
-  (`functools.lru_cache`), so model reuse is not a lever.
-- Every variant, including the three diagnostic masks, is written as a
-  full PNG, a JPEG thumbnail and a padded 944x1104 PNG. Validation
-  (`image_preparation.py`, `validate`) requires the padded copy for every
-  variant, so skipping mask copies would be a schema/validator change,
-  not a pure speed-up.
-- `save_image` encodes to a temporary file and then re-reads it to hash
-  it, and an alias hit re-hashes the existing file. Hashing the encoded
-  bytes in memory would give identical files with fewer reads.
-- Four workers at eight threads each run 32 compute threads on this
-  machine's 24 logical processors (Ryzen 9 9900X). Whether LaMa output is
-  identical across thread counts is unknown; the machine default stays
-  unless a measured, parity-checked experiment justifies a change.
+### Setup
 
-Proposed order, each a separate measured slice with exact parity:
+`tmp\prep-profile\profile_prep.py` (ignored scratch) mirrors a sample of
+the preserved `mw-perf-20261214-02` preview `preparation\inputs` into `tmp` and runs the
+real `image_preparation.publish(..., storage_mode="lean")`. `compare_runs.py`
+compares every image byte and every report row, ignoring only the detail
+HTML hash (timings and root paths). Machine default: 4 workers, 8 torch
+threads per worker. Most Wanted context: preparation was 464 s of the
+499 s preview (243 photos, 1.5 GB written).
 
-1. Measure first: profile one preparation worker on a bounded Most Wanted
-   sample in ignored `tmp` with cumulative timing per function (detectors,
-   segmentation, LaMa, PNG encode, hashing). No code or output change. Run
-   only when no timing series is active.
-2. Byte-identical refactors chosen from that profile, for example
-   in-memory hashing or reuse of identical detector results on identical
-   pixels.
-3. Anything that changes stored artifacts (fewer diagnostic copies, a
-   different compression level, thread counts) needs the user's approval
-   and Beacon's review first, because it changes the retained-set contract
-   or may change pixels.
+### Where preparation time goes
 
-Questions are in the
-[Beacon review thread](../../collab/2026-12-12-likeness-performance-review/README.md).
+cProfile, 1 worker, 8 threads, 30 images (`run-01`, committed `fc74f5d5fc`):
+
+| Component | Seconds | Share |
+| --- | ---: | ---: |
+| Person segmentation (Mask R-CNN, `subject.detect`) | 28.8 | 27% |
+| LaMa fill (39 calls) | 28.6 | 27% |
+| Overlay proposals (badges 11.1, score circle 5.8, references 4.0) | 15.6 | 15% |
+| Clutter detection (glyphs 2.9) | 9.0 | 8% |
+| Image saves (PNG encode 6.4) | 8.3 | 8% |
+| Hashing (`sha_file`, 1,946 calls) | 3.5 | 3% |
+| Copies into the stage | 1.9 | 2% |
+| Total | 106.6 | |
+
+Corrections to the Dec 14 read-only review: in the current v23 sequence
+only the selected output gets a padded copy (30 for 30 images), not every
+variant; LEAN keeps masks, thumbnails, chain outputs and the final padding
+and drops only non-chain alternatives, the `control` PNG and non-final
+paddings (about 2% of the time). Both models already run once per worker
+under `no_grad`.
+
+### Thread and worker series (no code change)
+
+| Run | Workers x threads | Images | Seconds | Bytes vs baseline |
+| --- | --- | ---: | ---: | --- |
+| `t8` | 1 x 8 | 30 | 109.7 | identical (326/326) |
+| `t4` | 1 x 4 | 30 | 121.2 | 6 differ, all LaMa outputs |
+| `t2` | 1 x 2 | 30 | 163.6 | not compared |
+| `w3` | 3 x 8 | 60 | 124.6 | identical to `w4` |
+| `w4` | 4 x 8 | 60 | 117.2 | baseline |
+| `w5` | 5 x 8 | 60 | 118.4 | identical to `w4` |
+
+LaMa output depends on the torch thread count, not on the worker count, so
+changing threads changes pixels. Four workers is already the plateau on
+this machine; neither lever is a byte-safe speed-up.
+
+### Byte-identical changes (Dec 15)
+
+- `save_image` hashes the encoded bytes while Pillow streams them to disk
+  (`_HashingWriter`) instead of re-reading the file; output still streams
+  to disk because of the earlier `MemoryError`.
+- `copy_new_file` accepts the expected source hash, hashes while copying,
+  removes the target and stops on a mismatch, and still verifies the
+  target. `render_photo` and `publish` pass the hash they already hold, so
+  the separate source pre-hash is gone. The final `verify` pass is
+  unchanged.
+- `overlays.score_circle` samples all ring points at once with NumPy.
+  Checked identical to the committed loop on 4,000 random in-image cases.
+- `clutter.glyphs` builds its small-component mask from a per-label lookup
+  instead of one full-image comparison per component.
+
+Results on the same inputs:
+
+| Run | Workers x threads | Images | Seconds | Bytes and rows vs |
+| --- | --- | ---: | ---: | --- |
+| `run-02` (profiled) | 1 x 8 | 30 | 98.6 (was 106.6) | identical to `run-01` (326/326, 30/30) |
+| `w4b` | 4 x 8 | 60 | 117.5 (was 117.2) | identical to `w4` (650/650, 60/60) |
+
+One worker is 7.5% faster (score circle 5.8 to 3.7 s, glyphs 2.9 to 1.9 s,
+saves 8.3 to 6.9 s, hashing 1,946 to 870 calls). At the machine default the
+wall time is unchanged: the two models' 8-thread torch work saturates the
+CPU, so the saved Python time does not shorten the run. Focused tests pass
+(`test_overlays`, `test_image_preparation`, `test_intake_sequence`,
+`test_clean_preparation`, `test_eraser_benchmark`: 199 tests).
+
+### What is left needs a decision
+
+About 54% of preparation is the two models, and every remaining lever
+changes pixels or the retained-set contract:
+
+1. Torch threads per worker (for example 6 workers x 4 threads): different
+   LaMa pixels, untested throughput.
+2. Smaller segmentation input (`subject.DETECT_SIZE` 800) or LaMa patch
+   (768): quality change to masks and fills.
+3. Skip rendering artifacts LEAN discards: about 2%, changes the manifest.
+4. GPU inference: the processing environment has CPU-only torch
+   (`2.10.0+cpu`); a GPU build is a dependency decision.
+
+Older-engine remnants found in preparation are on the delivery plan's
+parking list for a separate decision; they cost no time in LEAN v23.
 
 ## Timing-run protocol
 
@@ -257,6 +311,62 @@ The runner used was `tools/art/likeness_library/perf_run.py`, SHA-256
 This is preliminary two-input evidence; People, Female, Combined and the
 superset still need runs before judging the larger workload.
 
+## Dec 14 full series: manifest batching and source facts
+
+The series ran sequentially from 16:53 to 22:12 local
+(`tmp\likeness-perf\series-20261214*.ps1`), under the same protocol as the
+initial measurement. Available memory at each start was 16.2-17.8 GiB.
+
+**Code revisions recorded.** The Most Wanted repeat and People recorded
+revision `749abfe8bd` plus an uncommitted diff. Female, Combined and the
+superset recorded `ddfb0168da`, which contains the same slice 2 code
+(commit `4a870b74bc`). Between those runs only documentation and the
+help text changed.
+
+**Disturbances.** Commit checks and focused tests ran during the first
+minutes of People. The superset's first attempt (`-01`) copied all 3,641
+originals, then failed to rename its staging folder to the Universe
+(`WinError 5 Access is denied`). No likeness step had started. The
+partial staging was removed, the failed attempt's log was kept in
+`tmp\likeness-perf\sovereign-females-perf-20261214-01`, and the retry
+(`-02`) was set up without error.
+
+| Input (photos) | Preview Dec 12 / Dec 14 | Apply Dec 12 / Dec 14 | Apply delta | Staging Dec 12 / Dec 14 | Viewer Dec 12 / Dec 14 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Most Wanted repeat (243) | 451.9 / 499.39 s | 267.7 / 262.08 s | -2.1% (first run -7.8%) | 151 / 132 s | 63 / 73 s |
+| People | 937 / 1,012.5 s | 816.3 / 802.25 s | -1.7% | 431 / 391 s | 226 / 246 s |
+| Female | 1,747 / 1,778.64 s | 1,632.2 / 1,477.2 s | -9.5% | 925 / 758 s | 406 / 420 s |
+| Combined | 1,983 / 1,995.95 s | 2,083.6 / 1,843.1 s | -11.5% | 1,334 / 1,041 s | 422 / 466 s |
+| Superset (3,641) | 3,797 / 3,835.1 s | 4,108.5 / 3,538.56 s | -13.9% | 2,389 / 1,879 s | 984 / 933 s |
+
+Every `bin\likeness-perf.cmd compare` returned exit 0, with zero placement,
+library-byte, report-path or report-byte differences and equal retained
+sets:
+
+| Baseline -> new run | Library images | Report images | Retained-set groups |
+| --- | ---: | ---: | ---: |
+| `mw-perf-20261212-01` -> `mw-perf-20261214-02` | 1,207 | 4,656 | 11 |
+| `people-perf-20261212-01` -> `people-perf-20261214-01` | 4,506 | 12,435 | 39 |
+| `female-perf-20261212-01` -> `female-perf-20261214-01` | 8,430 | 22,463 | 50 |
+| `combined-perf-20261212-01` -> `combined-perf-20261214-01` | 9,638 | 26,729 | 30 |
+| `sovereign-females-perf-20261212-01` -> `sovereign-females-perf-20261214-02` | 17,845 | 48,604 | 75 |
+
+**Reading.**
+
+- **Staging gains grow with library size.** Product and workflow staging,
+  the step slice 2 targets, fell 9-22% (People 9%, Most Wanted 13%, Female
+  18%, Combined 22%, superset 21%).
+- **Noise is about 6%.** The two Most Wanted runs differed by about 6%
+  in apply time, so whole-run apply deltas under roughly 6% (Most Wanted
+  and People) are within run-to-run noise.
+- **Larger inputs gained 10-14%.** Female, Combined and the superset show
+  apply reductions above that noise.
+- **Preview and viewer moved within noise.** Slice 2 does not change
+  either. Preview was 1-10% slower and viewer finalization moved from -5%
+  to +10%.
+- **Not measured.** Peak memory and I/O were not measured, and cache warmth
+  and ambient load were not controlled.
+
 ## Evidence
 
 - Step logs and receipts stay in each Universe's
@@ -279,8 +389,10 @@ superset still need runs before judging the larger workload.
 
 - The user approved committing this slice on Dec 13 ahead of the
   [Beacon review request](../../collab/2026-12-12-likeness-performance-review/README.md),
-  which is pushed with it. Beacon's review of the shared config caching
-  remains open; a finding there gets its own follow-up change.
+  which is pushed with it. Beacon reviewed the shared config caching on
+  Dec 14 and found no staleness risk for current callers. His one
+  suggestion, a comment on `_check_storage_geometry` about clearing its
+  cache when `PROTECTED_LIBRARY_CATEGORIES` is patched, is added.
 - No admission, protection, rejection or cast policy changed. The old
   whole-library engine is not used; C8 family/appearance-group retirement
   and the other remaining L2 obligations are not declared complete.
@@ -288,9 +400,9 @@ superset still need runs before judging the larger workload.
   slice does not close L1/L2 or authorize L3.
 - No preview cleanup, staging read-session or parallel-render optimization,
   and no dependency adoption, was performed in this measured slice.
-- The Dec 13 slice 2 (manifest batching and one source hash per photo) is
-  uncommitted. Initial Dec 14 timings and exact image-parity checks for
-  Duvals and Most Wanted are above. The observed apply times were lower,
-  but one run per input under different free-memory conditions does not
-  establish causality. People, Female, Combined, the superset and a repeat
-  remain before a broad performance conclusion.
+- Slice 2 (manifest batching and one source hash per photo) is committed
+  as `4a870b74bc` and measured on every input; see the Dec 14 full series
+  above. Exact parity held everywhere. Remaining performance work is the
+  preparation overlay cleanup review, which starts with profiling.
+- The `tools.art.test_overlays` module-order failure is fixed in its test
+  (Beacon's diagnosis): the test now adds `tools\workflows` to `sys.path`.

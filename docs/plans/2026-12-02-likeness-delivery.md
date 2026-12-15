@@ -175,6 +175,7 @@ step-back and then assigned, dropped or kept here.
 | Dec 11 | A15 move when the photo's own score is also green | Superset: Gylain Welmont to Nova Lane moved 2 photos scoring 0.41-0.58 own and 0.58-0.79 rival. Image inspection Dec 11: both are from the same shoots as Gylain's own core (wrong moves); Paola Salozar to Daniela Miranda (own 0.42-0.55) also doubtful; every good move had an own score under 0.30. Decided Dec 11 by the user: A15 also needs the own band two or more below green (orange or lower), mirroring B2; otherwise the photo stays home. Done Dec 11 in `named_intake._trusted_rival_move` and the apply check, fixture-tested; on the superset it would keep 8 of 14 home. Angelica Vale to Fia Hadley (1, own 0.04) is a sister look-alike, like the Duvals, and still moves |
 | Dec 11 | Performance before L3 Sisters/Angels | Decided Dec 11 by the user: speed work comes before L3, so large Universe tests are optimized before more complexity is added. Answers the Dec 10 ordering row above |
 | Dec 11 | How Sisters/Angels come into being | User direction: they stay Models until the Model rules are accepted. A character is then made either by `x_` markers during a rebase or by the promote, demote and swap-to-character features. Those features must be re-checked and rebuilt wherever old engine or rules remain (L3 scope) |
+| Dec 15 | Older-engine remnants in image preparation | User direction: discuss, and do not carry forward what does not support the new approach. Found while profiling (no time cost in LEAN v23, so not removed): branches for preparation sequences before `preparation-comparison-v23`; `legacy` folder-key lookups; FULL-only denoise/tone comparisons; `experimental_candidates`, which is the current v23 sequence despite its name. Decide with the user, then remove or rename in one tested pass. Measurements: [preparation and overlay cleanup](../analysis/likeness-runs/2026-12-12-performance-config-reuse.md#preparation-and-overlay-cleanup-dec-14-15) |
 | Dec 10 | Processing scenario boundary before C19-C20 | Reconcile fresh build, cloned-library rebase and daily intake; C19/C20 remain paused. The new-process first official library is a fresh trusted-named Universe; clone-rebase and fresh-build marker handling differ. See the scenario review below. |
 ### Dec 10 processing scenario review
 
@@ -313,6 +314,27 @@ step-back and then assigned, dropped or kept here.
   measured and browser acceptance is done, the duplicate Dec 12 series and
   baseline Universes become Tier 2 retirement candidates (about 200 GiB),
   keeping the newest set.
+- **Dec 14 slice 2 series done; follow-up decisions (user):**
+  - **Committed and measured.** Slice 2 is committed as `4a870b74bc` and
+    measured on all five inputs with exact parity everywhere.
+  - **Gains.** Staging was 9-22% faster, growing with library size. Apply
+    was 10-14% faster on Female, Combined and the superset. Most Wanted and
+    People are within the roughly 6% noise seen between the two Most Wanted
+    runs
+    ([series](../analysis/likeness-runs/2026-12-12-performance-config-reuse.md#dec-14-full-series-manifest-batching-and-source-facts)).
+  - **Beacon's answers.** No in-flight preparation changes on his side.
+    Byte identity is the default; pixel identity is possible only as
+    named, user-approved exceptions for diagnostic masks and thumbnails.
+    LaMa output across thread counts must be tested before any thread
+    change. `test_overlays` is fixed.
+  - **Next steps, in order.** Tier 2 retirement (approved), browser
+    acceptance next session, then preparation profiling and byte-identical
+    overlay work.
+  - **Future-state alignment.** The identity record for the generator
+    (`st_identity`) is LT7 in the
+    [likeness open topics](2026-12-11-likeness-open-topics.md). It is
+    written at derivative publication and never into originals, so
+    preparation speed work must keep the padded 944x1104 prepared image.
 - **Done: the `Sovereign Females 2026-12-09` superset run.** The first
   attempt stopped at preflight on 44 cross-identity duplicates. The user
   merged the fragmented identities in the superset input. Then
@@ -947,5 +969,43 @@ Disposition: the Dec 14 close-out decisions entry above.
 <!-- markdownlint-disable MD013 -->
 ``````text
 What remains with respect to performance and are there universes that we could free up that we do not need for comparisons or do we still have more work we need to do and then clean-up?  I do have plenty of free space for time being - just noticed we have a lot of clutter from past runs and testing.  Keep what we need.   Help me figure out what to run, change or do next.  We're close to being able to start on the next section of work - but I want to close this all out entirely before we move onto sisters/angels work.
+``````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 14 next steps and image-preparation direction: original user words
+
+Source: Harbor conversation after the slice 2 series. Selections in the
+same exchange: retire Tier 2 after the slice 2 commit; browser acceptance
+next session; the identity record goes to likeness open topics, written at
+publication; the rules are no metadata in originals, a deterministic
+record, identity only and keeping the padded image; and add the metadata
+questions to the Beacon thread. Disposition: the Dec 14 slice 2 series
+entry above and LT7 in the likeness open topics.
+
+<!-- markdownlint-disable MD013 -->
+``````text
+What's the Q&A we need to move forward with our next steps  and where it makes sense incorporate the long term vision of meta-data stored on the .png files for what the generator will need
+``````
+
+``````text
+Ideally we can start to address the remaining performance bottleneck in the image prep and overlay issues and make sure we can optimize and align with our future state vision that Beaon is building for end-to-end image processing and workflow execution.
+``````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 15 preparation optimization boundaries: original user words
+
+Source: Harbor conversation during the preparation profiling. Disposition:
+the Dec 15 older-engine remnants parking row and the
+[preparation and overlay cleanup](../analysis/likeness-runs/2026-12-12-performance-config-reuse.md#preparation-and-overlay-cleanup-dec-14-15)
+results (byte-identical changes only; pixel-changing options await a
+decision).
+
+<!-- markdownlint-disable MD013 -->
+``````text
+If you find things added due to the older engine we should discuss and not carry them forward if they don't support the new approach.
+``````
+
+``````text
+I do want to make sure that whatever we're doing isn't a major change to intake and the work we did to clean-up necessary files and incoming icons, text, overlays doesn't get lost - but if we can omtimize based on FAST, LEAN and FULL approaches and we have new and faster apporaches we do that to speed things up and balance the quality of clean-up
 ``````
 <!-- markdownlint-enable MD013 -->
