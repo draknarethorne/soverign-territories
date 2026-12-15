@@ -165,7 +165,7 @@ def main():
         sys.exit("give --slug or --all")
     for slug in slugs:
         if slug in ("female", "male"):
-            sys.exit("Generic sets use bin\\scaffold-generic.cmd, not the Angel scaffolder.")
+            sys.exit("Generic heroes use base sets, not the Angel scaffolder.")
         elif slug in OLDER and slug not in kits:
             build_older(slug)
         else:

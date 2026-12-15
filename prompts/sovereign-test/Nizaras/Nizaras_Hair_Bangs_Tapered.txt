@@ -6,7 +6,7 @@ prompt:
 
 Photo-realistic full-body shot, 85mm portrait photography, razor-sharp focus, soft depth of field.
 
-Hairstyle is sleek and semi-straight, hair length to very bottom of breasts, bangs cut tapered at cheeks with tendrils framing his face, hair contours his body.
+Hairstyle is sleek and semi-straight, hair length to the lower chest, bangs cut tapered at cheeks with tendrils framing his face, hair contours his body.
 
 Background: a plain neutral light-grey seamless studio backdrop with even, soft, neutral frontal studio lighting - a flat, clean key light.
 
@@ -20,7 +20,7 @@ Maintain existing outfit expressly.
 
 Very slight breeze flowing at him.
 
-Bold décolletage.
+
 
 ----------------------------------------------------------------
 negative prompt:

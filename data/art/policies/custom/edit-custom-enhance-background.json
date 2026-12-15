@@ -8,6 +8,6 @@
     "edit"
   ],
   "extends": "data/art/reference/background/preserve-scenery.json",
-  "description": "{{BASE}} Add a few green potted plants that suit the setting.",
+  "description": "{{BASE}} Add a few green potted plants far in the background that suit the setting.",
   "negatives": []
 }

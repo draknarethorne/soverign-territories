@@ -3,7 +3,8 @@
   "kind": "custom-policy",
   "name": "Pose Custom: edit task",
   "target": "edit_task",
-  "mode": "append",
+  "mode": "replace",
   "compatibleStages": ["edit"],
-  "description": "Keep the selected pose comfortable and naturally balanced."
+  "extends": "data/art/policies/custom/edit-custom-pose-edit-task.json",
+  "description": "{{BASE}} Keep the selected pose naturally balanced."
 }

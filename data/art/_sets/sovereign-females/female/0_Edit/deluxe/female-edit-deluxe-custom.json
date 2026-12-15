@@ -7,7 +7,7 @@
   "edit_name": "Deluxe Custom: seated upright",
   "keyDetails": ["eyes", "skin", "ownBust"],
   "components": {
-    "edit_task": "data/art/edits/deluxe/task-custom.json",
+    "edit_task": "data/art/edits/deluxe/task-seated.json",
     "custom_edit_task": "data/art/policies/custom/female-edit-custom-deluxe-edit-task.json",
     "likeness": "data/art/reference/appearance/preserve-face-shape.json",
     "hair_policy": "data/art/edits/policies/hair-preserve.json",
@@ -27,5 +27,5 @@
     "result": "data/art/edits/deluxe/result-seated.json",
     "custom_result": "data/art/policies/custom/female-edit-custom-deluxe-result.json"
   },
-  "notes": "Illustrative Deluxe Seated transformation: replaces the bedroom with a hotel suite and the hair styling, adds lamp light, crossed ankles with knees toward the camera, and a satin wrap dress, and reuses the shared body example. Input is a selected original or chosen render; output is synthetic and never identity-core evidence."
+  "notes": "Illustrative Deluxe example with shared task, result and wardrobe policies plus Female-specific refinements. Output is synthetic, never identity evidence."
 }

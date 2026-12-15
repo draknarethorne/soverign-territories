@@ -4,6 +4,7 @@
   "name": "Deluxe Custom: wearing",
   "target": "wearing",
   "compatibleStages": ["edit"],
-  "description": "Dress her in a knee-length deep-emerald satin wrap dress.",
-  "negatives": ["casual t-shirt"]
+  "mode": "replace",
+  "extends": "data/art/policies/custom/edit-custom-deluxe-wearing.json",
+  "description": "{{BASE}} Let the fabric drape naturally over the seat."
 }

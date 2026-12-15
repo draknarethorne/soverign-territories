@@ -3,7 +3,8 @@
   "kind": "custom-policy",
   "name": "Background Custom: wearing",
   "target": "wearing",
-  "compatibleStages": ["edit", "alpha", "pose", "head", "hair", "motion", "armor", "clothing", "showcase", "scene", "polish", "final"],
-  "description": "Use matte fabric with a clean, tailored silhouette and no visible logos.",
-  "negatives": ["visible logos"]
+  "compatibleStages": ["edit"],
+  "mode": "replace",
+  "extends": "data/art/policies/custom/edit-custom-background-wearing.json",
+  "description": "{{BASE}} Match the lighting to the new backdrop."
 }

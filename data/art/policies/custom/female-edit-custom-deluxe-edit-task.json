@@ -3,7 +3,8 @@
   "kind": "custom-policy",
   "name": "Deluxe Custom: edit task",
   "target": "edit_task",
-  "mode": "append",
+  "mode": "replace",
   "compatibleStages": ["edit"],
-  "description": "Use the incoming scene's visible light and color as cues for the selected room."
+  "extends": "data/art/policies/custom/edit-custom-deluxe-edit-task.json",
+  "description": "{{BASE}} Use the incoming light as a cue for the room."
 }

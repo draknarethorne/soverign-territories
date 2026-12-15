@@ -7,7 +7,7 @@
   "compatibleStages": [
     "edit"
   ],
-  "extends": "data/art/edits/enhance/source-outfit.json",
+  "extends": "data/art/edits/policies/clear-props-and-extras.json",
   "description": "{{BASE}}",
   "negatives": []
 }

@@ -7,7 +7,7 @@
   "compatibleStages": [
     "edit"
   ],
-  "extends": "data/art/edits/variants/adapted-source-fabric.json",
+  "extends": "data/art/wardrobe/swimwear/base/edit/bare-skin-study.json",
   "description": "{{BASE}}",
   "negatives": []
 }

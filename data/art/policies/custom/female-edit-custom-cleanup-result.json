@@ -4,6 +4,7 @@
   "name": "Cleanup Custom: result",
   "target": "result",
   "compatibleStages": ["edit"],
-  "description": "Also remove sunglasses, handbags, phones and drinks; keep earrings and a single necklace.",
-  "negatives": ["sunglasses", "drinks"]
+  "mode": "replace",
+  "extends": "data/art/policies/custom/edit-custom-cleanup-result.json",
+  "description": "{{BASE}} Blend repaired areas into the surrounding scene."
 }

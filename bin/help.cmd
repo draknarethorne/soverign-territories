@@ -220,9 +220,6 @@ echo.
 echo  ART DATA
 echo    prompts.cmd [filters] [--dry-run]  regenerate art and video prompts; filters include --group, --slug, --stage, --family, --art-only, --video-only
 echo    scaffold-angels.cmd [SLUG]  write the standard card set for the named angels; --coverage reports library use
-echo    scaffold-generic.cmd [female^|male^|all] [--check^|--apply]  preview missing generic cards; --check verifies coverage, --apply adds only missing cards
-echo    scaffold-edit.cmd [--group GROUP] [--summary] [--check ^| --apply]  preview, check or add missing Edit recipes and custom policies without overwriting existing files
-echo    scaffold-edit.cmd --align [--group GROUP] [--summary] [--check ^| --apply]  preview, check or align standard existing recipes; preserves curated custom examples and legacy alternatives
 echo    scaffold-sister.cmd SLUG        write a sister's studio kit cards
 echo    scaffold-characters.cmd         write the character scenes (angels: Lineup, duty, quiet, domain, celebration; sisters: domain, craft, celebration) from scene-recipes.json
 echo    art-refs.cmd where-used^|move^|regroup   find or safely move an art piece and every reference to it

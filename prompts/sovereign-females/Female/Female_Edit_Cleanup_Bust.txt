@@ -5,6 +5,8 @@ Denoise ~0.9.
 ----------------------------------------------------------------
 prompt:
 
+Keep the original face, expression and makeup.
+
 Pose: Keep the same overall pose, body position and angle of the incoming image; adapt any visible hands as needed to remove held objects.
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure; preserve expression and eye color.
@@ -18,7 +20,7 @@ Edit the incoming image: Remove logos, icons and overlays. Remove props and non-
 Result:
 Hands free of held items; the person is free of purses and non-jewelry accessories. Retain existing jewelry.
 
-Wearing: Keep the existing outfit with a fitted silhouette and its existing coverage.
+Wearing: Keep the existing outfit, preserving its fabric, colors and coverage.
 
 Critical details - these must be clearly visible:
 Bust: enlarged voluptuous breasts, heavy natural volume, hard nipples, aroused, deep cleavage, soft curve, prominent silhouette, full and heavy profile, detailed anatomy.
@@ -32,6 +34,7 @@ negative prompt:
 changed background,
 new or substituted props, cropped body, cropped feet, blurred,
 changed identity, changed eye color,
+changed clothing,
 changed hair,
 extra people, extra limbs, extra digits, deformed hands, text, watermark,
 logo.

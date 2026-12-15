@@ -25,6 +25,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import art_layout  # noqa: E402
+import base_sets  # noqa: E402
 import source_naming  # noqa: E402
 from template_paths import template_path  # noqa: E402
 
@@ -56,6 +57,9 @@ class Writer:
         # A source's path names its prompt (source_naming.py). Hand-made cards use their own file names, so also skip a card
         # whose prompt name an existing (or already planned) source takes.
         self.prompts = {source_naming.parse(p).prompt.casefold() for p in base.rglob("*.json")} if base.exists() else set()
+        # A hero of a set file already gets every base recipe at generation; scaffolding a copy would duplicate it.
+        self.prompts.update(source_naming.parse(p).prompt.casefold()
+                            for p in base_sets.paths(ROOT) if pathlib.Path(base).resolve() in p.resolve().parents)
 
     def write(self, folder, art_id, card):
         """File the card below the hero where its phase and family put it; a hair or motion card has no family rule and goes to `folder`."""

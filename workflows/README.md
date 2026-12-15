@@ -45,7 +45,6 @@ apply run. STAGE is optional: `poses`, `head`, `scene`, `hair`, `motion`, `armor
 | Put the ST templates in the templates workspace | `bin\deploy.cmd --templates` |
 | Reconcile home sets and templates, restore missing customs, remove finished temporary generated copies | `bin\deploy.cmd --all -w "Angel Primes" --dry-run`, then without `--dry-run` |
 | Write or extend an angel's card set (and her signature items) | `bin\scaffold-angels.cmd [slug]`, `--coverage` for library use |
-| Preview or add missing generic Female and Male baseline cards | `bin\scaffold-generic.cmd` (preview), `--check`, or `--apply` |
 | Find or safely move an art piece and every reference to it (including `extends`) | `bin\art-refs.cmd where-used PATH` |
 | Find art wording that leans illustrated (realism audit) | `bin\audit.cmd style` (`--prompts` counts it in the generated prompts) |
 | Turn text pasted into several cards into reusable pieces | `bin\extract-literals.cmd` (preview), add `--apply` |
@@ -113,11 +112,13 @@ There is no catch-all workspace and no fallback: a set with no home stops the co
 | `Sovereign Territories` | the art and brand set (`sovereign-territories`: title, logo, icons, key art, plates) and the `ST?_` stage templates | **any set**: promotional videos for reels and feeds, a scene kept next to the art, media for posts |
 | `Angel Primes` | the angel test bed (`angel-primes`); it never produces final artwork | |
 | `Sovereign Females` | the generic Female set for prospect and potential image preparation | |
-| `Sovereign Test` | the `sovereign-test` set; Sarazin is the first deployed hero | |
+| `Sovereign Test` | the `sovereign-test` set; Sarazin is the first deployed hero | `sovereign-females` for migration checks |
 | `Drakn Bound`, `Elder Dragons` | their own sets; generated in the repo, but `planned` workspaces are skipped by deploy, pull and input reset until the install exists and the status is `active` | |
 
-Sovereign Test is active. Its existing Female and custom workflows remain
-in place; only Sarazin was deployed initially. Until Nizaras is approved,
+Sovereign Test is active. Use `-w "Sovereign Test" --group sovereign-females`
+to verify Female there without changing its home workspace. Avoid `--all`:
+it can remove accepted non-home copies. Preserve `zz_` work.
+Until Nizaras is approved,
 use `--group sovereign-test --hero Sarazin` for a targeted deployment:
 an unfiltered refresh or deployment can include Nizaras because the set is
 the workspace's home.

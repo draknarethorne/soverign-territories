@@ -20,7 +20,7 @@ Maintain existing outfit expressly.
 
 Still air.
 
-Bold décolletage.
+
 
 ----------------------------------------------------------------
 negative prompt:

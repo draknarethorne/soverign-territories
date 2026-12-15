@@ -6,8 +6,6 @@ echo  Sovereign Territories
 echo   1  Refresh all active homes, or a selected hero/set (prompts, workflows, deploy)
 echo   2  Refresh a selected set (optional preset for the same refresh command)
 echo   3  Reconcile a whole workspace (its sets, templates and zz_ customs; removes leftovers)
-echo   SG Preview generic Female/Male scaffolding (no writes)
-echo   SE Preview Edit recipe scaffolding (no writes)
 echo   4  Publish a temporary copy to another workspace
 echo   6  Status overview and generated-workflow drift
 echo   7  Check selected generated workflows (nonzero on drift)
@@ -42,8 +40,6 @@ echo   Q  Quit
 set "CH="
 set /p "CH=Choice: "
 if /i "%CH%"=="Q" exit /b 0
-if /i "%CH%"=="SG" call "%~dp0scaffold-generic.cmd" & pause & goto menu
-if /i "%CH%"=="SE" call "%~dp0scaffold-edit.cmd" --summary & pause & goto menu
 if /i "%CH%"=="RR" goto simplerecap
 if /i "%CH%"=="RE" goto retireempty
 if /i "%CH%"=="H" call "%~dp0help.cmd" & pause & goto menu

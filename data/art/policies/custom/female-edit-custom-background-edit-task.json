@@ -3,7 +3,8 @@
   "kind": "custom-policy",
   "name": "Background Custom: edit task",
   "target": "edit_task",
-  "mode": "append",
+  "mode": "replace",
   "compatibleStages": ["edit"],
-  "description": "Keep the edges around the person clean against the selected backdrop."
+  "extends": "data/art/policies/custom/edit-custom-background-edit-task.json",
+  "description": "{{BASE}} Keep the outline clean against the new backdrop."
 }

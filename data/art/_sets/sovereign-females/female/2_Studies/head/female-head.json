@@ -1,8 +1,0 @@
-{
-  "artId": "female-head",
-  "kind": "base-set",
-  "stage": "head",
-  "heroArt": "data/art/heroes/sovereign-females/female.json",
-  "template": "data/art/_templates/heroes/2_Studies/head-human.txt",
-  "notes": "Female head, the golden head."
-}

@@ -7,7 +7,7 @@
   "compatibleStages": [
     "edit"
   ],
-  "extends": "data/art/edits/deluxe/outfit-seated.json",
+  "extends": "data/art/wardrobe/swimwear/base/edit/bare-skin-study.json",
   "description": "{{BASE}}",
   "negatives": []
 }

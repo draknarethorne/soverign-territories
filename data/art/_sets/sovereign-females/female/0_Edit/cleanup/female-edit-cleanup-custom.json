@@ -20,12 +20,12 @@
     "skin_edit": "data/art/reference/appearance/skin-slightly-warmer-even.json",
     "custom_skin_edit": "data/art/policies/custom/female-edit-custom-cleanup-skin-edit.json",
     "likeness": "data/art/reference/appearance/preserve-features.json",
-    "wearing": "data/art/reference/wardrobe/existing-fitted.json",
+    "wearing": "data/art/reference/wardrobe/existing-outfit.json",
     "custom_wearing": "data/art/policies/custom/female-edit-custom-cleanup-wearing.json",
     "hair_policy": "data/art/edits/policies/hair-preserve.json",
     "custom_eye_detail": "data/art/policies/custom/female-edit-custom-background-eye-detail.json"
   },
-  "notes": "Illustrative Cleanup with append-only custom policies: extra props, background people and outfit blemishes are cleared, skin is softened, and the shared eyeliner example is reused. The source scenery, outfit and identity remain preserved. Input is a selected photo or generated image; output is synthetic.",
+  "notes": "Illustrative Cleanup example with shared task, result and wardrobe policies plus Female-specific refinements. Output is synthetic, never identity evidence.",
   "keyDetails": [
     "ownBust"
   ]

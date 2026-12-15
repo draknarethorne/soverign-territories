@@ -1,9 +1,0 @@
-{
-  "artId": "female-motion-twirl-spin-routing",
-  "kind": "base-set",
-  "stage": "motion",
-  "heroArt": "data/art/heroes/sovereign-females/female.json",
-  "template": "data/art/_templates/heroes/2_Studies/motion-human.txt",
-  "component": "data/art/motion/dynamic/twirl-spin.json",
-  "notes": "Non-removing routing audition; prompt and legacy denoise header are unchanged. Visual acceptance remains open."
-}

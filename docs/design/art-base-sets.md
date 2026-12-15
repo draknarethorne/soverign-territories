@@ -75,7 +75,7 @@ indicative. The planned analysis must re-measure them with a tested script.
 - Nine `tools/generators/scaffold_*.py` scripts (about 2,000 lines) create
   these copies. `data/art/_kits/*.json` are per-hero wardrobe choice lists
   that only scaffolds and audits read.
-- Hero identity files do not state sex. `scaffold_edit.character_sources`
+- Hero identity files do not state sex. `base_sets.sex_of`
   infers it: `art.physique.bust` means female, `chest` means male.
 - The prompt generator already resolves `extends` with `{{BASE}}` and fills
   `{{TOKEN}}` slots from the hero.
@@ -763,9 +763,9 @@ the human sets the prototypes measured.
 
 **Found:**
 
-- **No arrival path.** A new hero needs an identity plus one of six
-  scaffold launchers. The scaffolds hold recipe choices in Python (for
-  example `PLAN` and the studio pieces in `scaffold_generic_set.py`). The
+- **No arrival path (original analysis).** A new hero needed an identity plus one of six
+  scaffold launchers. The scaffolds held recipe choices in Python (for
+  example `PLAN` in the now retired generic scaffolder). The
   model had include lists but no default for a new hero, so scaffolds would
   have survived as include-list writers.
 - **Card art is already card-driven.** All 174 stubs have one shape and are

@@ -6,7 +6,7 @@ prompt:
 
 Photo-realistic full-body shot, 85mm portrait photography, razor-sharp focus, soft depth of field.
 
-Hair is nearly-straight, hanging beside breasts, same length.
+Hair is nearly-straight, hanging along the chest, same length.
 
 Background: a plain neutral light-grey seamless studio backdrop with even, soft, neutral frontal studio lighting - a flat, clean key light.
 
@@ -20,7 +20,7 @@ Maintain existing outfit expressly.
 
 Still air.
 
-Bold décolletage.
+
 
 ----------------------------------------------------------------
 negative prompt:

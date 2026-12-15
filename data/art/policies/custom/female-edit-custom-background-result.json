@@ -3,7 +3,8 @@
   "kind": "custom-policy",
   "name": "Background Custom: result",
   "target": "result",
-  "compatibleStages": ["edit", "alpha", "pose", "head", "hair", "motion", "armor", "clothing", "showcase", "scene", "polish", "final"],
-  "description": "Let the notebook rest naturally at waist height with both hands visible.",
-  "negatives": ["visible food", "hats"]
+  "compatibleStages": ["edit"],
+  "mode": "replace",
+  "extends": "data/art/policies/custom/edit-custom-background-result.json",
+  "description": "{{BASE}} Keep both hands relaxed and visible."
 }

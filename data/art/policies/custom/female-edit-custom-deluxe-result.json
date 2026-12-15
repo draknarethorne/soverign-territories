@@ -3,7 +3,8 @@
   "kind": "custom-policy",
   "name": "Deluxe Custom: result",
   "target": "result",
-  "mode": "append",
+  "mode": "replace",
   "compatibleStages": ["edit"],
-  "description": "Keep the person and room naturally integrated in the selected pose."
+  "extends": "data/art/policies/custom/edit-custom-deluxe-result.json",
+  "description": "{{BASE}} Keep contact shadows consistent with the seated pose."
 }

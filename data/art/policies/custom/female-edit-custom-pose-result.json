@@ -4,6 +4,7 @@
   "name": "Pose Custom: result",
   "target": "result",
   "compatibleStages": ["edit"],
-  "description": "Keep the hand on her hip relaxed, fingers together and the thumb resting behind the waist.",
-  "negatives": ["clawed fingers"]
+  "mode": "replace",
+  "extends": "data/art/policies/custom/edit-custom-pose-result.json",
+  "description": "{{BASE}} Relax the fingers of the hand on the hip."
 }

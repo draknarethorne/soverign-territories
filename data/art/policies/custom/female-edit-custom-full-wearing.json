@@ -4,6 +4,7 @@
   "name": "Full Custom: wearing",
   "target": "wearing",
   "compatibleStages": ["edit"],
-  "description": "Extend the outfit with matching tailored trousers and pointed flats in the same color family.",
-  "negatives": ["mismatched lower garment"]
+  "mode": "replace",
+  "extends": "data/art/policies/custom/edit-custom-full-wearing.json",
+  "description": "{{BASE}} Keep the lighting continuous across the original crop."
 }

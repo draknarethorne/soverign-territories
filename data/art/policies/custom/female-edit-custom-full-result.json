@@ -3,7 +3,8 @@
   "kind": "custom-policy",
   "name": "Full Custom: result",
   "target": "result",
-  "mode": "append",
+  "mode": "replace",
   "compatibleStages": ["edit"],
-  "description": "Keep the extended image coherent from the original crop to the newly visible edges."
+  "extends": "data/art/policies/custom/edit-custom-full-result.json",
+  "description": "{{BASE}} Keep perspective consistent across the frame."
 }

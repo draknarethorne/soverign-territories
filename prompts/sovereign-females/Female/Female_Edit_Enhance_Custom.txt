@@ -18,15 +18,12 @@ Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of fie
 
 Camera: Pull the camera back to reveal the complete figure, retaining the same pose and extending the legs to show the feet. Frame the surrounding scene as a wide environmental film still.
 
-Edit the incoming image: Extend the incoming image and scenery as needed while continuing the visible pose and camera angle. Adapt the outfit using the selected wardrobe direction.
-Bring out the existing garment's fabric detail with natural contrast.
+Edit the incoming image: Remove all clothing, swimwear and jackets from the subject. Remove logos, icons and overlays. Remove props and non-jewelry accessories, including purses, cups, glasses and items held in the hands. Retain existing jewelry. Crop top and bottom borders that are not part of the background; extend the selected background as needed. Keep fine details crisp without sharpening halos.
 
 Result:
-A complete photographic view of the same person, with visible details and surroundings continued naturally into the extended image.
-Leave both hands relaxed and fully visible, with neatly manicured nails in a soft nude polish.
+The subject is wearing nothing but bare skin with natural, realistic, detailed anatomy; nipples firm, perky and aroused; body rendered naturally as a real body would look; completely bare natural skin. Hands free of held items; the person is free of purses and non-jewelry accessories. Retain existing jewelry. Keep the hands relaxed with neatly manicured nails.
 
-Wearing: Adapt the incoming outfit to a contoured, fitted silhouette. Preserve the incoming outfit's fabric or material as well. Use its visible colors, pattern, texture and trim as if tailoring from the original garment. If only a little fabric is visible, use its color as a cue; if none is visible, choose a suitable fabric and color.
-Keep the garment's visible color and texture consistent across the figure.
+Wearing: nothing but bare skin from head to toe, with natural, realistic, detailed anatomy; nipples firm, perky and aroused; body rendered naturally as a real body would look; completely bare natural skin;, keeping her natural skin tone, including the shoulders, arms, back, stomach, hips, thighs, legs and bare feet; the natural shape, fullness and cleavage of the bust stay clearly visible; natural shape of her pelvis with low placed lips visible (Mons Pubis, Labia Majora lips slit), proper shadowing and shading  Add open toe stiletto high heels with simple straps in color of incoming outfit. Keep highlights consistent with the golden-hour light.
 
 Critical details - these must be clearly visible:
 Hair: the exact hair colour of the reference image, unchanged, with natural shine.
@@ -44,9 +41,10 @@ negative prompt:
 changed pose, changed camera angle,
 changed background,
 flat lighting,
-chipped nail polish,
+new or substituted props, cropped body, cropped feet, blurred,
 exaggerated musculature,
 changed identity, altered facial features,
+bikini, black bikini, swimsuit, bra, panties, thong, straps, strings, ties, waistband, lingerie, lace, fabric, chains, jewelry, shoes, pasties, stickers, body paint, painted body, white spots, polka dots, dark clothing, headshot, close-up, censored, mosaic,
 heavy eyeliner,
 extra people, extra limbs, extra digits, deformed hands, text, watermark,
 logo.

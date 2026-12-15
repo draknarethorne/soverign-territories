@@ -3,7 +3,8 @@
   "kind": "custom-policy",
   "name": "Cleanup Custom: edit task",
   "target": "edit_task",
-  "mode": "append",
+  "mode": "replace",
   "compatibleStages": ["edit"],
-  "description": "Keep the preserved scenery coherent where distractions are cleaned away."
+  "extends": "data/art/policies/custom/edit-custom-cleanup-edit-task.json",
+  "description": "{{BASE}} Keep the remaining scenery intact."
 }

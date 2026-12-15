@@ -8,6 +8,6 @@
     "edit"
   ],
   "extends": "data/art/backgrounds/modern/bedroom-source-informed.json",
-  "description": "{{BASE}} Add a lit bedside lamp with a warm glow and a small potted plant on the nightstand.",
+  "description": "{{BASE}} Using the existing background colors and lighting, add a lit bedside lamp with a warm glow and a small potted plant on the nightstand.",
   "negatives": []
 }

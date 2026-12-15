@@ -3,7 +3,8 @@
   "kind": "custom-policy",
   "name": "Pose Custom: wearing",
   "target": "wearing",
-  "mode": "append",
+  "mode": "replace",
   "compatibleStages": ["edit"],
-  "description": "Let the existing garment fit naturally around the selected pose."
+  "extends": "data/art/policies/custom/edit-custom-pose-wearing.json",
+  "description": "{{BASE}} Match the terrace lighting across the figure."
 }

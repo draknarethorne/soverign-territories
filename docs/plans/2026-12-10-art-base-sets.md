@@ -78,6 +78,25 @@ remains.
     photo selection and a render remain open. No Nizaras deployment or human
     acceptance is claimed. The workspace is home to the whole test set, so
     unfiltered refresh/deploy can include Nizaras; target Sarazin explicitly.
+  - December 15, current generator (not v3): compare before removing
+    per-hero cards, review changed prompts and custom policies, preserve
+    exceptions, then check generated output. Repeat for the remaining sets
+    one at a time with approval, not a blanket migration.
+    - Female: removed 838 covered cards; retained 156 including six Edit
+      showcases. Adopted shared Edit and Prime variants and identity-driven
+      outfit frames. Sovereign Test accepts Female for verification; the
+      initial deploy preserved all 2,013 non-Female files by SHA-256.
+      Verify the restored showcases here before realigning the home workspace.
+    - Male: 42 equivalent cards removed, 30 later-stage cards kept. The
+      121 additional prompts exposed sex-specific wording. Corrected 11 hair,
+      14 head and two Custom Edit recipes in the male base for Male and
+      Nizaras. Female's 1,165 prompts were unchanged by these corrections.
+      Repository generation only for Male and Nizaras; not visual acceptance.
+    - Subsequent Edit tuning: the six local Female showcases extend the
+      shared task, result and wearing policies (18 suffixes). Sarazin uses
+      the shared text directly. All six male Custom recipes keep the input
+      outfit. Only Female and Sarazin Edit Custom updates are selected for
+      Sovereign Test; no home workspace changes or renders.
 - [ ] **P2 you** BS0b Hero input photos, transferred unchanged from WFI1 on
   December 10: choose and set hero input photos from the Gallery selections
   once workspaces are organized: Angel Primes inputs, replacement of male
@@ -510,6 +529,14 @@ remains.
   Every scaffold is removed in Phase 1 (design G15, Harbor's step 1f), so
   this debt goes with `scaffold_hero_core.py`. Audits and other consumers
   move to set files and identity keys (G11).
+  - December 15: retired generic and Edit scaffolders, including alignment,
+    commands, menu and scaffold-only tests. No alignment applied to other
+    sets. All 70 custom policies have recipe references. Keep Alpha pose
+    scaffolding until pose lists replace it. In the next migration, Beacon
+    should move remaining logic permutations to synthetic fixtures, keeping
+    representative generator integrations and full output comparison at
+    migration time. Fold the 25 male study overrides into shared component
+    selection when v3 supports it; preserve both heroes' corrected text.
 - [ ] **P3 either** BS2d Edit-series tuning, transferred from WFC1 on
   December 10; the recipes now live in base sets. Background and Cleanup
   should keep as much of the original person as possible (including
@@ -545,7 +572,9 @@ remains.
     Kris.~~ Reversed December 14: the generic heroes keep their names.
   - Apply the December 11 standardisation (see the
     [design](../design/art-base-sets.md#standardisation-prototype-v2-december-11)):
-    retire `ponytail-test` and the Angel class-armour wardrobe tests; share
+    retire `ponytail-test` (removed from the female base and Sarazin repo
+    output December 15; Drakness and installed copies remain) and the Angel
+    class-armour wardrobe tests; share
     celestial and heels; rename heels and barefoot placeholders after their
     art; gate the Sister pieces by element or class; move test material to
     Sovereign Test.

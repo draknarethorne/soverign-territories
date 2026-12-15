@@ -1,0 +1,9 @@
+{
+  "kind": "base-set",
+  "stage": "head",
+  "name": "Chest and Hair",
+  "components": {
+    "framing": "Medium close-up from the top of the head to mid-chest, showing the face, shoulders, hair length, highlights and ends"
+  },
+  "template": "data/art/_templates/heroes/2_Studies/head-human.txt"
+}

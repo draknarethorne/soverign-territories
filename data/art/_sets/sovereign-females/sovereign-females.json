@@ -1,0 +1,9 @@
+{
+  "kind": "set",
+  "bases": [
+    "human"
+  ],
+  "heroes": {
+    "female": "data/art/heroes/sovereign-females/female.json"
+  }
+}

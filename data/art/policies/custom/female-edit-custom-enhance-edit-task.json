@@ -3,7 +3,8 @@
   "kind": "custom-policy",
   "name": "Enhance Custom: edit task",
   "target": "edit_task",
-  "mode": "append",
+  "mode": "replace",
   "compatibleStages": ["edit"],
-  "description": "Bring out the existing garment's fabric detail with natural contrast."
+  "extends": "data/art/policies/custom/edit-custom-enhance-edit-task.json",
+  "description": "{{BASE}} Keep fine details crisp without sharpening halos."
 }

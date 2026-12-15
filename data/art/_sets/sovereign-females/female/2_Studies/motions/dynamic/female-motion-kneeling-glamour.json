@@ -1,8 +1,0 @@
-{
-  "artId": "female-motion-kneeling-glamour",
-  "kind": "base-set",
-  "stage": "motion",
-  "heroArt": "data/art/heroes/sovereign-females/female.json",
-  "template": "data/art/_templates/heroes/2_Studies/motion-human.txt",
-  "component": "data/art/motion/dynamic/kneeling-glamour.json"
-}

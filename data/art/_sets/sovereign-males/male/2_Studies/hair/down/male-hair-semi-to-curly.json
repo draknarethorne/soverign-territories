@@ -1,8 +1,0 @@
-{
-  "artId": "male-hair-semi-to-curly",
-  "kind": "base-set",
-  "stage": "hair",
-  "heroArt": "data/art/heroes/sovereign-males/male.json",
-  "component": "data/art/races/human/cosmetics/hair/down/semi-to-curly.json",
-  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt"
-}

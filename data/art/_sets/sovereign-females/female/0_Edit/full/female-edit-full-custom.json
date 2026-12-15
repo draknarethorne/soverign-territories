@@ -15,9 +15,9 @@
     "photo_style": "data/art/studio/photography/beauty-85mm.json",
     "camera": "data/art/studio/framing/pullback-full-film-still.json",
     "custom_camera": "data/art/policies/custom/female-edit-custom-full-camera.json",
-    "edit_task": "data/art/edits/full/extension-selected-pose.json",
+    "edit_task": "data/art/edits/full/source-extension.json",
     "custom_edit_task": "data/art/policies/custom/female-edit-custom-full-edit-task.json",
-    "result": "data/art/edits/policies/result-clear-props-and-jewelry.json",
+    "result": "data/art/edits/full/source-result.json",
     "custom_result": "data/art/policies/custom/female-edit-custom-full-result.json",
     "key_block": "{{KEY_BEFORE_BUST}}\nHair: {{HAIR}}",
     "key_after_bust": "Eyes: {{EYE}}\nSkin: {{SKIN}}",
@@ -26,14 +26,14 @@
     "skin": "data/art/reference/appearance/preserve-skin-tone.json",
     "body": "data/art/edits/policies/body-preserve.json",
     "likeness": "data/art/reference/appearance/preserve-features.json",
-    "wearing": "data/art/reference/wardrobe/existing-outfit.json",
+    "wearing": "data/art/edits/variants/outfit-continuation.json",
     "custom_wearing": "data/art/policies/custom/female-edit-custom-full-wearing.json",
     "eye_detail": "data/art/studio/photography/eye-definition-wide-open.json",
     "custom_eye_detail": "data/art/policies/custom/female-edit-custom-background-eye-detail.json",
     "gaze": "data/art/motion/gaze/eyes-to-camera.json",
     "face_policy": "Keep the original face and expression; makeup may be refined."
   },
-  "notes": "Illustrative Full extension with append-only policies that direct the newly visible area: stance, floor continuation, matched shadows, framing and lower outfit, plus the shared eyeliner example. Hair, eyes and skin stay preserved. Newly visible areas are synthetic, never identity evidence.",
+  "notes": "Illustrative Full example with shared task, result and wardrobe policies plus Female-specific refinements. Output is synthetic, never identity evidence.",
   "keyDetails": [
     "ownBust"
   ]
