@@ -2,11 +2,11 @@
 
 **Created:** December 15, 2026  
 **Recipient:** the user's next Beacon session  
-**State:** repository handoff; no separate private payload  
+**State:** published repository handoff; no separate private payload  
 **Branch:** `work/sandbox-rebase-acceptance`  
-**Last published source baseline:** `56527fc071` (Angel Primes and Drakn
-Sisters prompts/workflows). The pending closeout commit adds the captured
-Female custom workflows and this handoff.
+**Initial publication:** `770990824c` includes this handoff, captured Female
+custom workflows and the deployment-baseline updates. Its generated source
+baseline is `56527fc071` (Angel Primes and Drakn Sisters prompts/workflows).
 
 ## Work and verified baseline
 
