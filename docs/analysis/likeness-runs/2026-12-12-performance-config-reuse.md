@@ -1,4 +1,4 @@
-# Dec 12 performance slice 1: config and storage-root reuse
+﻿# Dec 12 performance slice 1: config and storage-root reuse
 
 The first measured performance change from the Dec 11 "performance before
 L3" decision in the [delivery plan](../../plans/2026-12-02-likeness-delivery.md).
@@ -144,51 +144,105 @@ In expected value order; each needs its own measured slice and parity:
    establish a causal or series-wide speedup.
 4. Parallel derivative rendering with byte parity.
 
-## Preparation overlay cleanup: design review (Dec 14, in progress)
+## Preparation and overlay cleanup (Dec 14-15)
 
-The user selected this candidate for review with Beacon before L3. No code
-has changed. Read-only findings from `tools/art/image_preparation.py`
-(`render_photo`), `intake_library/pipeline.py` and
-`intake_library/reconstruction.py`:
+The user selected this for review with Beacon before L3, with the
+condition that intake must not change in a major way and the cleanup of
+icons, text, badges and overlays must keep its quality (FAST, LEAN and FULL
+remain the profiles, C18). Beacon's review answers: byte parity is the
+default, pixel-only changes need a named user-approved exception.
 
-- **The stage labels above are boundaries, not costs.** Each variant's
-  `seconds` runs from the previous variant's save to this variant's PNG
-  and thumbnail save. So "eraser mask" also includes person segmentation,
-  the six overlay-pattern detectors (`overlay_proposals`), screenshot
-  layout and clutter detection. "Head-overlay mask" includes pill, glyph
-  and icon detection on the full image. "Eraser" and "head-overlay
-  reconstruction" include a LaMa fill plus encoding.
-- The LaMa and person models are loaded once per worker
-  (`functools.lru_cache`), so model reuse is not a lever.
-- Every variant, including the three diagnostic masks, is written as a
-  full PNG, a JPEG thumbnail and a padded 944x1104 PNG. Validation
-  (`image_preparation.py`, `validate`) requires the padded copy for every
-  variant, so skipping mask copies would be a schema/validator change,
-  not a pure speed-up.
-- `save_image` encodes to a temporary file and then re-reads it to hash
-  it, and an alias hit re-hashes the existing file. Hashing the encoded
-  bytes in memory would give identical files with fewer reads.
-- Four workers at eight threads each run 32 compute threads on this
-  machine's 24 logical processors (Ryzen 9 9900X). Whether LaMa output is
-  identical across thread counts is unknown; the machine default stays
-  unless a measured, parity-checked experiment justifies a change.
+### Setup
 
-Proposed order, each a separate measured slice with exact parity:
+`tmp\prep-profile\profile_prep.py` (ignored scratch) mirrors a sample of
+the preserved `mw-perf-20261214-02` preview `preparation\inputs` into `tmp` and runs the
+real `image_preparation.publish(..., storage_mode="lean")`. `compare_runs.py`
+compares every image byte and every report row, ignoring only the detail
+HTML hash (timings and root paths). Machine default: 4 workers, 8 torch
+threads per worker. Most Wanted context: preparation was 464 s of the
+499 s preview (243 photos, 1.5 GB written).
 
-1. Measure first: profile one preparation worker on a bounded Most Wanted
-   sample in ignored `tmp` with cumulative timing per function (detectors,
-   segmentation, LaMa, PNG encode, hashing). No code or output change. Run
-   only when no timing series is active.
-2. Byte-identical refactors chosen from that profile, for example
-   in-memory hashing or reuse of identical detector results on identical
-   pixels.
-3. Anything that changes stored artifacts (fewer diagnostic copies, a
-   different compression level, thread counts) needs the user's approval
-   and Beacon's review first, because it changes the retained-set contract
-   or may change pixels.
+### Where preparation time goes
 
-Questions are in the
-[Beacon review thread](../../collab/2026-12-12-likeness-performance-review/README.md).
+cProfile, 1 worker, 8 threads, 30 images (`run-01`, committed `fc74f5d5fc`):
+
+| Component | Seconds | Share |
+| --- | ---: | ---: |
+| Person segmentation (Mask R-CNN, `subject.detect`) | 28.8 | 27% |
+| LaMa fill (39 calls) | 28.6 | 27% |
+| Overlay proposals (badges 11.1, score circle 5.8, references 4.0) | 15.6 | 15% |
+| Clutter detection (glyphs 2.9) | 9.0 | 8% |
+| Image saves (PNG encode 6.4) | 8.3 | 8% |
+| Hashing (`sha_file`, 1,946 calls) | 3.5 | 3% |
+| Copies into the stage | 1.9 | 2% |
+| Total | 106.6 | |
+
+Corrections to the Dec 14 read-only review: in the current v23 sequence
+only the selected output gets a padded copy (30 for 30 images), not every
+variant; LEAN keeps masks, thumbnails, chain outputs and the final padding
+and drops only non-chain alternatives, the `control` PNG and non-final
+paddings (about 2% of the time). Both models already run once per worker
+under `no_grad`.
+
+### Thread and worker series (no code change)
+
+| Run | Workers x threads | Images | Seconds | Bytes vs baseline |
+| --- | --- | ---: | ---: | --- |
+| `t8` | 1 x 8 | 30 | 109.7 | identical (326/326) |
+| `t4` | 1 x 4 | 30 | 121.2 | 6 differ, all LaMa outputs |
+| `t2` | 1 x 2 | 30 | 163.6 | not compared |
+| `w3` | 3 x 8 | 60 | 124.6 | identical to `w4` |
+| `w4` | 4 x 8 | 60 | 117.2 | baseline |
+| `w5` | 5 x 8 | 60 | 118.4 | identical to `w4` |
+
+LaMa output depends on the torch thread count, not on the worker count, so
+changing threads changes pixels. Four workers is already the plateau on
+this machine; neither lever is a byte-safe speed-up.
+
+### Byte-identical changes (Dec 15)
+
+- `save_image` hashes the encoded bytes while Pillow streams them to disk
+  (`_HashingWriter`) instead of re-reading the file; output still streams
+  to disk because of the earlier `MemoryError`.
+- `copy_new_file` accepts the expected source hash, hashes while copying,
+  removes the target and stops on a mismatch, and still verifies the
+  target. `render_photo` and `publish` pass the hash they already hold, so
+  the separate source pre-hash is gone. The final `verify` pass is
+  unchanged.
+- `overlays.score_circle` samples all ring points at once with NumPy.
+  Checked identical to the committed loop on 4,000 random in-image cases.
+- `clutter.glyphs` builds its small-component mask from a per-label lookup
+  instead of one full-image comparison per component.
+
+Results on the same inputs:
+
+| Run | Workers x threads | Images | Seconds | Bytes and rows vs |
+| --- | --- | ---: | ---: | --- |
+| `run-02` (profiled) | 1 x 8 | 30 | 98.6 (was 106.6) | identical to `run-01` (326/326, 30/30) |
+| `w4b` | 4 x 8 | 60 | 117.5 (was 117.2) | identical to `w4` (650/650, 60/60) |
+
+One worker is 7.5% faster (score circle 5.8 to 3.7 s, glyphs 2.9 to 1.9 s,
+saves 8.3 to 6.9 s, hashing 1,946 to 870 calls). At the machine default the
+wall time is unchanged: the two models' 8-thread torch work saturates the
+CPU, so the saved Python time does not shorten the run. Focused tests pass
+(`test_overlays`, `test_image_preparation`, `test_intake_sequence`,
+`test_clean_preparation`, `test_eraser_benchmark`: 199 tests).
+
+### What is left needs a decision
+
+About 54% of preparation is the two models, and every remaining lever
+changes pixels or the retained-set contract:
+
+1. Torch threads per worker (for example 6 workers x 4 threads): different
+   LaMa pixels, untested throughput.
+2. Smaller segmentation input (`subject.DETECT_SIZE` 800) or LaMa patch
+   (768): quality change to masks and fills.
+3. Skip rendering artifacts LEAN discards: about 2%, changes the manifest.
+4. GPU inference: the processing environment has CPU-only torch
+   (`2.10.0+cpu`); a GPU build is a dependency decision.
+
+Older-engine remnants found in preparation are on the delivery plan's
+parking list for a separate decision; they cost no time in LEAN v23.
 
 ## Timing-run protocol
 

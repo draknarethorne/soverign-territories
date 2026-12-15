@@ -175,6 +175,7 @@ step-back and then assigned, dropped or kept here.
 | Dec 11 | A15 move when the photo's own score is also green | Superset: Gylain Welmont to Nova Lane moved 2 photos scoring 0.41-0.58 own and 0.58-0.79 rival. Image inspection Dec 11: both are from the same shoots as Gylain's own core (wrong moves); Paola Salozar to Daniela Miranda (own 0.42-0.55) also doubtful; every good move had an own score under 0.30. Decided Dec 11 by the user: A15 also needs the own band two or more below green (orange or lower), mirroring B2; otherwise the photo stays home. Done Dec 11 in `named_intake._trusted_rival_move` and the apply check, fixture-tested; on the superset it would keep 8 of 14 home. Angelica Vale to Fia Hadley (1, own 0.04) is a sister look-alike, like the Duvals, and still moves |
 | Dec 11 | Performance before L3 Sisters/Angels | Decided Dec 11 by the user: speed work comes before L3, so large Universe tests are optimized before more complexity is added. Answers the Dec 10 ordering row above |
 | Dec 11 | How Sisters/Angels come into being | User direction: they stay Models until the Model rules are accepted. A character is then made either by `x_` markers during a rebase or by the promote, demote and swap-to-character features. Those features must be re-checked and rebuilt wherever old engine or rules remain (L3 scope) |
+| Dec 15 | Older-engine remnants in image preparation | User direction: discuss, and do not carry forward what does not support the new approach. Found while profiling (no time cost in LEAN v23, so not removed): branches for preparation sequences before `preparation-comparison-v23`; `legacy` folder-key lookups; FULL-only denoise/tone comparisons; `experimental_candidates`, which is the current v23 sequence despite its name. Decide with the user, then remove or rename in one tested pass. Measurements: [preparation and overlay cleanup](../analysis/likeness-runs/2026-12-12-performance-config-reuse.md#preparation-and-overlay-cleanup-dec-14-15) |
 | Dec 10 | Processing scenario boundary before C19-C20 | Reconcile fresh build, cloned-library rebase and daily intake; C19/C20 remain paused. The new-process first official library is a fresh trusted-named Universe; clone-rebase and fresh-build marker handling differ. See the scenario review below. |
 ### Dec 10 processing scenario review
 
@@ -988,5 +989,23 @@ What's the Q&A we need to move forward with our next steps  and where it makes s
 
 ``````text
 Ideally we can start to address the remaining performance bottleneck in the image prep and overlay issues and make sure we can optimize and align with our future state vision that Beaon is building for end-to-end image processing and workflow execution.
+``````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 15 preparation optimization boundaries: original user words
+
+Source: Harbor conversation during the preparation profiling. Disposition:
+the Dec 15 older-engine remnants parking row and the
+[preparation and overlay cleanup](../analysis/likeness-runs/2026-12-12-performance-config-reuse.md#preparation-and-overlay-cleanup-dec-14-15)
+results (byte-identical changes only; pixel-changing options await a
+decision).
+
+<!-- markdownlint-disable MD013 -->
+``````text
+If you find things added due to the older engine we should discuss and not carry them forward if they don't support the new approach.
+``````
+
+``````text
+I do want to make sure that whatever we're doing isn't a major change to intake and the work we did to clean-up necessary files and incoming icons, text, overlays doesn't get lost - but if we can omtimize based on FAST, LEAN and FULL approaches and we have new and faster apporaches we do that to speed things up and balance the quality of clean-up
 ``````
 <!-- markdownlint-enable MD013 -->
