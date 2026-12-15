@@ -201,8 +201,8 @@ class PreparationTests(unittest.TestCase):
         original_copy = preparation.copy_new_file
         copied = []
 
-        def stop_after_copy(path, source):
-            result = original_copy(path, source)
+        def stop_after_copy(path, source, source_hash=None):
+            result = original_copy(path, source, source_hash)
             path = pathlib.Path(path)
             if "publish" in path.parts:
                 copied.append(path)
@@ -547,8 +547,26 @@ class PreparationTests(unittest.TestCase):
         with mock.patch.object(preparation.io, "BytesIO",
                                side_effect=AssertionError("image output must stream to disk")):
             output_hash = preparation.save_image(output, image, "PNG")
+            jpeg = self.root / "streamed.jpg"
+            jpeg_hash = preparation.save_image(jpeg, image, "JPEG", quality=88)
         self.assertEqual(output_hash, preparation.sha_file(output))
         self.assertEqual(output_hash, preparation.sha(output.read_bytes()))
+        self.assertEqual(jpeg_hash, preparation.sha_file(jpeg))
+        for name, saved, kind, options in (("direct.png", output, "PNG", {"compress_level": 3}),
+                                           ("direct.jpg", jpeg, "JPEG", {"quality": 88})):
+            direct = self.root / name
+            image.save(direct, format=kind, **options)
+            self.assertEqual(saved.read_bytes(), direct.read_bytes())
+
+    def test_copy_with_stale_expected_hash_leaves_no_target(self):
+        source = self.root / "source.bin"
+        source.write_bytes(b"current bytes")
+        target = self.root / "copied" / "target.bin"
+        with self.assertRaisesRegex(ValueError, "source changed before copy"):
+            preparation.copy_new_file(target, source, preparation.sha(b"older bytes"))
+        self.assertFalse(target.exists())
+        self.assertEqual(preparation.copy_new_file(target, source, preparation.sha(b"current bytes")),
+                         preparation.sha_file(target))
 
     def test_pixel_change_metric_is_chunked_and_channel_averaged(self):
         control = Image.new("RGB", (2, 2), (0, 0, 0))

@@ -61,11 +61,12 @@ def glyphs(array, subject, *, screenshot=False):
     contrast = cv2.dilate((gray < 110).astype(np.uint8), np.ones((7, 7), np.uint8)) > 0
     strokes = (white & contrast & edge_region(height, width)).astype(np.uint8)
     count, labels, stats, _ = cv2.connectedComponentsWithStats(strokes)
-    small = np.zeros_like(strokes)
+    keep = np.zeros(count, dtype=strokes.dtype)
     for label in range(1, count):
         x, y, w, h, area = map(int, stats[label])
         if 3 <= area <= width * height * .004 and w < width * .15 and h < height * .08:
-            small[labels == label] = 1
+            keep[label] = 1
+    small = keep[labels]
     join = max(5, round(min(width, height) * .018)) | 1
     grouped = cv2.morphologyEx(small, cv2.MORPH_CLOSE, np.ones((join, join), np.uint8))
     small_mask = small > 0

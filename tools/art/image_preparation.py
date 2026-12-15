@@ -275,19 +275,47 @@ def write_new(path, payload):
         raise OSError(f"pilot artifact verification failed: {path}")
 
 
-def copy_new_file(path, source):
+def copy_new_file(path, source, source_hash=None):
+    """Copy to a new path and verify the written bytes. A caller-verified `source_hash` is checked
+    against the bytes as they are copied instead of re-reading the source first."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    source_hash = sha_file(source)
     if path.exists():
+        source_hash = source_hash or sha_file(source)
         if sha_file(path) != source_hash:
             raise ValueError(f"refusing to overwrite different pilot artifact: {path}")
-    else:
-        with pathlib.Path(source).open("rb") as incoming, path.open("xb") as outgoing:
-            for chunk in iter(lambda: incoming.read(1024 * 1024), b""):
-                outgoing.write(chunk)
-        if sha_file(path) != source_hash:
-            raise OSError(f"pilot artifact verification failed: {path}")
+        return source_hash
+    copied = hashlib.sha256()
+    with pathlib.Path(source).open("rb") as incoming, path.open("xb") as outgoing:
+        for chunk in iter(lambda: incoming.read(1024 * 1024), b""):
+            copied.update(chunk)
+            outgoing.write(chunk)
+    if source_hash is not None and copied.hexdigest() != source_hash:
+        path.unlink()
+        raise ValueError(f"source changed before copy: {source}")
+    source_hash = copied.hexdigest()
+    if sha_file(path) != source_hash:
+        raise OSError(f"pilot artifact verification failed: {path}")
     return source_hash
+
+
+class _HashingWriter:
+    """Write-through stream that hashes what Pillow writes, so saves need no read-back."""
+
+    def __init__(self, stream):
+        self._stream = stream
+        self._position = 0
+        self.digest = hashlib.sha256()
+
+    def write(self, data):
+        self.digest.update(data)
+        self._position += len(data)
+        return self._stream.write(data)
+
+    def tell(self):
+        return self._position
+
+    def flush(self):
+        self._stream.flush()
 
 
 def save_image(path, image, image_format, *, aliases=None, **options):
@@ -299,8 +327,10 @@ def save_image(path, image, image_format, *, aliases=None, **options):
             if image_format == "PNG":
                 # Level 3 encodes ~33% faster than Pillow's 6 for ~4% larger files; pixels are identical.
                 options.setdefault("compress_level", 3)
-            image.save(stream, format=image_format, **options)
-        candidate_hash = sha_file(temporary)
+            # Streams to disk (a BytesIO encode once hit MemoryError) and hashes the same bytes.
+            writer = _HashingWriter(stream)
+            image.save(writer, format=image_format, **options)
+        candidate_hash = writer.digest.hexdigest()
         if aliases is not None and candidate_hash in aliases:
             if sha_file(aliases[candidate_hash]) != candidate_hash:
                 raise ValueError(f"shared preparation artifact changed: {aliases[candidate_hash]}")
@@ -380,7 +410,7 @@ def prepared_candidates(image, row, *, comparisons=True):
 def render_photo(root, stage, source, *, storage_mode="full"):
     digest = sha_file(source)
     retained = f"originals/{digest}{source.suffix.lower()}"
-    copy_new_file(stage / retained, source)
+    copy_new_file(stage / retained, source, digest)
     aliases = {digest: stage / retained} if storage_mode == "lean" else None
     row = {
         "source": source.relative_to(root).as_posix(),
@@ -1596,13 +1626,15 @@ def publish(root, output, selected, *, limit=0, source_folder=None, counts=None,
             for relative, expected_hash in row_artifact_hashes(row).items():
                 target_artifact = safe_path(stage, stage / relative)
                 source_artifact = safe_path(worker_dir, worker_dir / relative)
-                if source_artifact.is_file() and sha_file(source_artifact) != expected_hash:
-                    raise ValueError(f"preparation checkpoint artifact changed before publish: {source_artifact}")
                 if target_artifact.exists():
                     if sha_file(target_artifact) != expected_hash:
                         raise ValueError(f"preparation checkpoint artifact changed before publish: {target_artifact}")
                 elif source_artifact.is_file():
-                    copy_new_file(target_artifact, source_artifact)
+                    try:
+                        copy_new_file(target_artifact, source_artifact, expected_hash)
+                    except ValueError as exc:
+                        raise ValueError(
+                            f"preparation checkpoint artifact changed before publish: {source_artifact}") from exc
                 else:
                     raise ValueError(f"preparation checkpoint artifact is missing: {relative}")
             remove_worker_directory(root, worker_dir)
