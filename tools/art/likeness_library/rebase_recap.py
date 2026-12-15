@@ -201,23 +201,6 @@ def _person_link(person, data, out_dir, *, bucket=None):
     return f'<a href="{html.escape(href, quote=True)}" target="_blank" rel="noopener noreferrer">{label}</a>'
 
 
-def _file_verification(target, expected, data):
-    """Cached SHA-256 check. SIMPLE pages deliberately never call it (photos are labelled "not rehashed");
-    test_normal_recap patches it to fail loudly as a guard against reintroducing a native hash campaign."""
-    if not expected:
-        return "unverified"
-    target = pathlib.Path(target)
-    cache = data.setdefault("_sha256_cache", {})
-    key = str(target.resolve())
-    if key not in cache:
-        try:
-            cache[key] = hashlib.sha256(target.read_bytes()).hexdigest() if target.is_file() else None
-        except OSError:
-            cache[key] = None
-    actual = cache[key]
-    return "missing" if actual is None else "verified" if actual == expected else "mismatch"
-
-
 def _destination_links(row, data, out_dir):
     if data.get("normalReport"):
         if data["status"] != "applied":

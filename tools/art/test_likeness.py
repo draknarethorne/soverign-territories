@@ -9,7 +9,6 @@ import shutil
 import sys
 import tempfile
 import unittest
-import types
 import zlib
 from unittest import mock
 
@@ -57,35 +56,21 @@ CFG = {"standardSize": [94, 110], "photos": {}, "workspaces": {}}
 class LikenessTests(unittest.TestCase):
     def test_domain_state_path_defaults_to_configured_likeness_root(self):
         config = {**self.cfg, "storageRoots": {**self.cfg["storageRoots"], "likeness": "_embeddings"}}
-        with mock.patch.object(L.domains.cw, "load_cfg", return_value=config), L.domains.activate("artists"):
+        with mock.patch.object(L.domains.cw, "load_cfg", return_value=config), L.domains.activate("general"):
             path = L.domains.state_path(self.lib, "cache.json")
-        self.assertEqual(path, self.lib / "_embeddings" / "artists" / "cache.json")
+        self.assertEqual(path, self.lib / "_embeddings" / "general" / "cache.json")
 
     def test_cli_is_the_general_domain_and_excludes_artists(self):
         self.add("Prospects", "General Person", "g", 3)
         self.add("Artists/Painter", "Artist Person", "a", 3)
-        general = self.run_tool("names")
-        self.assertIn("Prospects/General Person", general)
-        self.assertNotIn("Artists/Painter", general)
+        self.run_tool("scan")
+        self.assertEqual(self.fake.calls, 3, "Artists is never read")
+        general = self.run_tool("who")
+        self.assertIn("General Person", general)
+        self.assertNotIn("Painter", general)
         self.assertTrue((self.lib / "_likeness/general/cache.json").is_file())
         self.assertFalse((self.lib / "_likeness/artists").exists())
         self.assertIsNone(L.domains.CURRENT.get(), "domain never leaks into subsequent tools/tests")
-
-    def test_artist_centering_is_independent_of_general_population_and_old_cache_mean(self):
-        self.add("Artists/Painter", "One", "one", 3)
-        self.add("Artists/Painter", "Two", "two", 3)
-        args = types.SimpleNamespace(root=str(self.lib), cache=None, policy=None, embedder=self.fake)
-        with L.domains.activate("artists"):
-            cfg, _, _, _, first = L.build(args)
-            self.add("Sisters", "Unrelated", "different", 12)
-            _, _, _, _, second = L.build(args)
-            np.testing.assert_array_equal(first.mean, second.mean)
-            self.assertEqual(cfg["paths"]["photoRoots"], ["Artists"])
-            cache_path = self.lib / "stale.json"
-            cache_path.write_text(json.dumps({"centeringMean": [999] * DIM, "centeringDomain": "general"}))
-            args.cache = str(cache_path)
-            _, _, _, _, third = L.build(args)
-            np.testing.assert_array_equal(first.mean, third.mean)
 
     def test_domain_configuration_does_not_mutate_workspace_configuration(self):
         original = {"paths": {"photoRoots": ["Sisters", "Artists", "Various"]}, "photos": {"Example": "chosen.png"}}
@@ -101,28 +86,6 @@ class LikenessTests(unittest.TestCase):
                 for prefix in ("", "_junk/", "_archive/", "_retired/", "_retired/photos/"):
                     self.assertEqual(L.domains.includes(prefix + "Artists/Painter/Person"), domain == "artists")
                     self.assertEqual(L.domains.includes(prefix + "Prospects/Person"), domain == "general")
-
-    def test_force_does_not_bypass_domain_write_guard(self):
-        self.add("Artists/Painter", "Artist", "a")
-        source = next((self.lib / "Artists/Painter/Artist/gallery").glob("*.jpg"))
-        photo = L.Photo(source, "Artists", "Painter/Artist", "sha", {})
-        cache = L.Cache(self.tmp / "cache.json")
-        with L.domains.activate("general"):
-            with self.assertRaisesRegex(ValueError, "general likeness cannot access"):
-                L.execute([L.Move(photo, "Prospects/General", "forced", force=True)], self.lib, True, cache)
-        with L.domains.activate("artists"):
-            with self.assertRaisesRegex(ValueError, "artists likeness cannot access"):
-                L.execute([L.Move(photo, "Prospects/General", "forced", force=True)], self.lib, True, cache)
-        self.assertTrue(source.exists())
-        self.assertFalse((self.lib / "Prospects").exists())
-
-    def test_scoped_originals_refresh_does_not_retarget_or_include_other_domain(self):
-        args = types.SimpleNamespace(root=str(self.lib), no_originals=False)
-        with L.domains.activate("artists"), mock.patch.object(L.originals, "main") as refresh:
-            L.after_moves(args, True)
-        argv = refresh.call_args.args[0]
-        self.assertIn("--no-repoint", argv)
-        self.assertEqual(refresh.call_args.kwargs["configuration"]["paths"]["photoRoots"], ["Artists"])
 
     def test_index_accepts_saved_policy(self):
         with mock.patch.object(L, "cmd_index") as index:
@@ -215,7 +178,7 @@ class LikenessTests(unittest.TestCase):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             try:
-                L.main(["--no-originals", "--root", str(self.lib), *args, *(["--apply"] if apply else [])],
+                L.main(["--root", str(self.lib), *args, *(["--apply"] if apply else [])],
                        embedder=self.fake)
             except SystemExit as e:
                 out.write(f"EXIT {e.code}")
@@ -250,8 +213,6 @@ class LikenessTests(unittest.TestCase):
         self.assertEqual(self.fake.calls, first, "a moved or renamed file costs nothing: the cache is keyed by its content")
 
     def test_prospects_and_artists_are_never_mixed(self):
-        self.assertEqual(L.new_home("Artists/Pierre/Elise", "Zoe Cole"), "Artists/Pierre/Zoe Cole", "a new person split from an artist's person stays with the artist")
-        self.assertEqual(L.new_home("Sisters/Draknara", "Zoe Cole"), "Potentials/Zoe Cole")
         self.assertTrue(L.apart("Various", "Artists/Pierre/Elise") and not L.apart("Angels/Angelica", "Artists/Pierre/Elise"))
 
     def test_index_profile_who_and_the_spreadsheet_round_trip(self):
@@ -296,11 +257,6 @@ class LikenessTests(unittest.TestCase):
         self.assertIn("the same person", self.run_tool("compare", "Angelica", "Twin"))
         self.assertIn("different people", self.run_tool("compare", "Angelica", "Draknara"))
 
-    def test_names_lists_the_person_folders(self):
-        self.standard_library()
-        out = self.run_tool("names")
-        self.assertIn("Angels/Azaline", out)
-
     def test_sisters_is_a_sisters_root(self):
         self.assertTrue(L.is_sister("Sisters/Draknara") and not L.is_sister("Models/Draknara") and not L.is_sister("Angels/Angelica"))
 
@@ -321,15 +277,6 @@ class LikenessTests(unittest.TestCase):
         balanced = L.pairing_candidate_score(0.22, 20, 0.28, 0.15, 0.40)
         self.assertAlmostEqual(balanced["cost"], score_9["cost"],
                                msg="20 photos can offset a modest 0.06 likeness-fit difference")
-
-    def test_loosen_reports_without_moving_anything(self):
-        self.add("Sisters", "Draknara", "dee", 4)
-        self.add("Angels", "Angelica", "ann", 4)
-        self.add("", "Various", "ann", 2)
-        out = self.run_tool("loosen")
-        self.assertIn("Various photos that get a home", out)
-        self.assertEqual(len(self.names("", "Various")), 2)
-
 
 
 if __name__ == "__main__":

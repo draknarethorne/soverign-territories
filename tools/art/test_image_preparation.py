@@ -1429,7 +1429,7 @@ class PreparationTests(unittest.TestCase):
     def test_junk_registered_cast_and_catalogue_decisions_remain_guarded(self):
         self.loose_junk_run()
         incoming_catalog = preparation.metadata.load_catalog(self.root / ".likeness-library.json")
-        incoming_catalog["people"] = {"test-person": {"folder": "Various", "identityAnchors": []}}
+        incoming_catalog["people"] = {"test-person": {"folder": "Various"}}
         # This guard is independent of catalogue schema rules for eligible identity categories.
         reason = preparation_junk.protected(self.root, self.photo, incoming_catalog, {})
         self.assertIn("Registered", reason)

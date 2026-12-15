@@ -196,7 +196,7 @@ class SelectionTests(unittest.TestCase):
         folders = ["Prospects/A", "Potentials/B"]
         people = {
             pid: {"id": pid, "folder": folder, "displayName": folder.split("/")[1],
-                  "folderHistory": [], "identityAnchors": [], "protected": False}
+                  "folderHistory": [], "protected": False}
             for pid, folder in zip(ids, folders)
         }
         photos = {"photo:image_1": {"contentSha256": "1" * 64, "protected": False}}
@@ -213,7 +213,7 @@ class SelectionTests(unittest.TestCase):
         folders = ["Prospects/A", "Potentials/B", "Potentials/C"]
         people = {
             pid: {"id": pid, "folder": folder, "displayName": folder.split("/")[1],
-                  "folderHistory": [], "identityAnchors": [], "protected": False}
+                  "folderHistory": [], "protected": False}
             for pid, folder in zip(ids, folders)
         }
         photos = {
@@ -485,7 +485,7 @@ class FileTests(unittest.TestCase):
             digest = us._sha256(path)
             people[person_id] = {
                 "id": person_id, "folder": folder, "displayName": hero,
-                "folderHistory": [], "identityAnchors": [], "protected": False,
+                "folderHistory": [], "protected": False,
             }
             photos[photo_id] = {"contentSha256": digest, "protected": False}
             records.append({"photoId": photo_id, "folder": folder, "bucket": "Gallery", "name": filename})

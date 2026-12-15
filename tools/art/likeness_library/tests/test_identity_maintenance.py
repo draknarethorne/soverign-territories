@@ -26,7 +26,7 @@ class IdentityMaintenanceTests(unittest.TestCase):
             "schemaVersion": 1, "photos": {}, "actions": [],
             "people": {self.person_id: {
                 "id": self.person_id, "folder": self.folder, "displayName": "Test Person",
-                "folderHistory": [], "identityAnchors": [], "protected": False,
+                "folderHistory": [], "protected": False,
             }},
         }
         metadata.save_catalog(self.catalog, self.root / ".likeness-library.json")
@@ -330,7 +330,7 @@ class IdentityMaintenanceTests(unittest.TestCase):
         }
         self.catalog["people"][target_id] = {
             "id": target_id, "folder": target, "displayName": "Other",
-            "folderHistory": [], "identityAnchors": [], "protected": False,
+            "folderHistory": [], "protected": False,
         }
         metadata.save_catalog(self.catalog, self.root / ".likeness-library.json")
         return photos, space, cores, target, target_id

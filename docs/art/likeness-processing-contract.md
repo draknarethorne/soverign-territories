@@ -310,8 +310,8 @@ which list the retired concepts not to reintroduce.
   remains a possibility, not selected work or permission to move photos.
   Rebase remains available, but the desired steady state is reliable daily
   intake without needing routine rebases. This target supersedes older
-  automatic-settlement descriptions. Dec 8: rebase settlement is now this
-  nonmoving audit. It flags red/orange Gallery members with their best rival
+  automatic-settlement descriptions. Dec 8: rebase settlement became this
+  nonmoving final audit (`finalAudit` in plans and receipts). It flags red/orange Gallery members with their best rival
   and never changes a decision, cluster or release binding. This is fixture-tested,
   not installed or accepted. The user corrects an identity by editing the trusted
   source and rerunning a fresh Universe. `identityActions.finalAuditEnabled`

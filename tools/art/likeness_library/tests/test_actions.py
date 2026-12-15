@@ -74,7 +74,7 @@ class LikenessActionTests(unittest.TestCase):
         person_id = "person_" + "a" * 32
         self.catalog["people"][person_id] = {
             "id": person_id, "folder": "Prospects/Sophie", "displayName": "Sophie",
-            "folderHistory": [], "identityAnchors": [],
+            "folderHistory": [],
         }
         membership = {
             "personId": person_id, "status": "supported", "coreUse": True,
@@ -108,7 +108,7 @@ class LikenessActionTests(unittest.TestCase):
 
     def test_every_nonworkflow_photo_option_round_trips_through_json_apply_and_undo(self):
         action_types = {
-            "anchor-added", "anchor-removed", "photo-protected", "photo-unprotected",
+            "photo-protected", "photo-unprotected",
             "sent-to-review", "rejected-to-various", "match-rejected",
             "review-approved", "photo-retired", "photo-junked", "match-accepted",
         }
@@ -137,9 +137,6 @@ class LikenessActionTests(unittest.TestCase):
                         key: {
                             "id": key, "folder": folder, "displayName": folder.split("/")[-1],
                             "folderHistory": [],
-                            "identityAnchors": [self.photo_id] if (
-                                key == person_id and action_type == "anchor-removed"
-                            ) else [],
                         }
                         for key, folder in ((person_id, "Prospects/Example"), (target_id, "Prospects/Other"))
                     },
@@ -176,10 +173,6 @@ class LikenessActionTests(unittest.TestCase):
                 if plans[0]["destination"] is not None:
                     self.assertFalse(source.exists())
                     self.assertEqual(plans[0]["destination"].read_bytes(), b"round-trip original")
-                if action_type == "anchor-added":
-                    self.assertIn(self.photo_id, catalog["people"][person_id]["identityAnchors"])
-                if action_type == "anchor-removed":
-                    self.assertEqual(catalog["people"][person_id]["identityAnchors"], [])
                 if action_type in ("photo-protected", "photo-unprotected"):
                     self.assertEqual(catalog["photos"][self.photo_id]["protected"], action_type == "photo-protected")
                 if action_type == "match-rejected":
@@ -209,7 +202,7 @@ class LikenessActionTests(unittest.TestCase):
                 history.write_text("name: Original Vale\n", encoding="utf-8")
                 person = {
                     "id": person_id, "folder": folder, "displayName": "Fixed",
-                    "folderHistory": [], "identityAnchors": [], "protected": True,
+                    "folderHistory": [], "protected": True,
                     "names": {"originalName": "Original Vale", "currentName": "Current Vale",
                               "originalSource": "recorded-history"},
                 }
@@ -482,7 +475,7 @@ class LikenessActionTests(unittest.TestCase):
         person_id = "person_" + "9" * 32
         self.catalog["people"][person_id] = {
             "id": person_id, "folder": "Angels/Angelica", "displayName": "Angelica",
-            "folderHistory": [], "identityAnchors": [], "protected": True,
+            "folderHistory": [], "protected": True,
         }
         return {"destinationFolder": "Angels/Angelica", "destinationPersonId": person_id}
 
@@ -540,24 +533,11 @@ class LikenessActionTests(unittest.TestCase):
         errors, _plans = self.inspect(manifest)
         self.assertTrue(any("pool is not a person identity folder" in error for error in errors))
 
-    def test_conflicting_moves_and_anchor_changes_are_rejected(self):
+    def test_conflicting_moves_are_rejected(self):
         conflict = copy.deepcopy(self.manifest)
         conflict["actions"].append(self.action("rejected-to-various"))
         errors, _plans = self.inspect(conflict)
         self.assertTrue(any("conflicts with actions/0" in error for error in errors))
-
-        person_id = "person_" + "1" * 32
-        self.catalog["people"][person_id] = {
-            "id": person_id,
-            "displayName": "Sophie",
-            "folder": "Prospects/Sophie",
-            "folderHistory": [],
-            "identityAnchors": [self.photo_id],
-        }
-        anchor_move = copy.deepcopy(self.manifest)
-        anchor_move["actions"].insert(0, self.action("anchor-removed"))
-        errors, _plans = self.inspect(anchor_move)
-        self.assertTrue(any("identity anchor state" in error and "move" in error for error in errors))
 
     def test_catalogue_person_mismatch_and_redundant_decisions_fail(self):
         person_id = "person_" + "1" * 32
@@ -566,7 +546,6 @@ class LikenessActionTests(unittest.TestCase):
             "displayName": "Sophie",
             "folder": "Prospects/Sophie",
             "folderHistory": [],
-            "identityAnchors": [],
         }
         wrong_person = copy.deepcopy(self.manifest)
         wrong_person["actions"][0]["personId"] = "person_" + "2" * 32
@@ -582,19 +561,15 @@ class LikenessActionTests(unittest.TestCase):
         errors, _plans = self.inspect(protect)
         self.assertTrue(any("already protected" in error for error in errors))
 
-    def test_anchor_cannot_be_reassigned_from_another_person(self):
-        other_id = "person_" + "2" * 32
-        self.catalog["people"][other_id] = {
-            "id": other_id,
-            "displayName": "Other person",
-            "folder": "Potentials/Other",
-            "folderHistory": [],
-            "identityAnchors": [self.photo_id],
-        }
-        add_anchor = copy.deepcopy(self.manifest)
-        add_anchor["actions"][0] = self.action("anchor-added")
-        errors, _plans = self.inspect(add_anchor)
-        self.assertTrue(any("already anchored to another person" in error for error in errors))
+    def test_retired_anchor_action_types_are_rejected_by_the_manifest_schema(self):
+        for action_type in ("anchor-added", "anchor-removed"):
+            with self.subTest(action=action_type), tempfile.TemporaryDirectory() as tmp:
+                document = copy.deepcopy(self.manifest)
+                document["actions"][0] = self.action(action_type)
+                path = pathlib.Path(tmp) / "actions.json"
+                path.write_text(json.dumps(document), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "invalid likeness action manifest"):
+                    actions.load_manifest(path)
 
     def test_load_manifest_enforces_schema_and_preview_destination_is_configurable(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -815,7 +790,7 @@ class LikenessActionTests(unittest.TestCase):
         self.assertTrue(undo_batch.startswith("batch_"))
         self.assertTrue(self.photo.is_file())
         self.assertFalse(review_path.exists())
-        self.assertEqual(self.catalog["people"][self.catalog["actions"][0]["personId"]]["identityAnchors"], [])
+        self.assertNotIn("identityAnchors", self.catalog["people"][self.catalog["actions"][0]["personId"]])
         self.assertEqual(self.catalog["photos"][self.photo_id]["protected"], False)
         self.assertEqual(self.catalog["actions"][-1]["type"], "action-undone")
         self.assertEqual(metadata.validation_errors(self.catalog), [])
@@ -824,14 +799,13 @@ class LikenessActionTests(unittest.TestCase):
         self.assertIsNone(batch)
         self.assertEqual(plans, [])
 
-    def test_explicit_review_removes_anchor_once_and_undo_restores_anchor_and_protection(self):
+    def test_explicit_review_keeps_photo_protection_through_apply_and_undo(self):
         person_id = "person_" + "1" * 32
         self.catalog["people"][person_id] = {
             "id": person_id,
             "displayName": "Sophie",
             "folder": "Prospects/Sophie",
             "folderHistory": [],
-            "identityAnchors": [self.photo_id],
         }
         self.catalog["photos"][self.photo_id] = {
             "contentSha256": self.photo_hash,
@@ -849,14 +823,14 @@ class LikenessActionTests(unittest.TestCase):
             self.manifest, self.root, self.catalog, {}, "Prospects/Various",
             backup_fn=backup, save_fn=save_catalog,
         )
-        self.assertEqual(self.catalog["people"][person_id]["identityAnchors"], [])
+        self.assertEqual(self.catalog["actions"][-1]["type"], "sent-to-review")
         self.assertTrue(self.catalog["photos"][self.photo_id]["protected"])
 
         actions.undo_actions(
             self.catalog, self.root, {}, "Prospects/Various", batch_id=batch_id,
             backup_fn=backup, save_fn=save_catalog,
         )
-        self.assertEqual(self.catalog["people"][person_id]["identityAnchors"], [self.photo_id])
+        self.assertEqual(self.catalog["people"][person_id]["folder"], "Prospects/Sophie")
         self.assertTrue(self.catalog["photos"][self.photo_id]["protected"])
 
     def test_metadata_only_protection_action_can_be_applied_and_undone(self):
@@ -993,7 +967,7 @@ class PersonProtectionTests(unittest.TestCase):
             "schemaVersion": 1, "photos": {}, "actions": [],
             "people": {self.person_id: {
                 "id": self.person_id, "folder": "Models/Example", "displayName": "Example Name",
-                "folderHistory": ["Prospects/Example"], "identityAnchors": [],
+                "folderHistory": ["Prospects/Example"],
             }},
         }
         self.path = self.root / ".likeness-library.json"

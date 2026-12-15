@@ -20,7 +20,7 @@ class CastWorkflowTests(unittest.TestCase):
         self.entries = [(self.relative, self.photo, "gallery", "a" * 64)]
         self.catalog = {
             "photos": {self.photo_id: {"protected": False}},
-            "people": {"nyx": {"identityAnchors": [self.photo_id]}},
+            "people": {"nyx": {}},
         }
         self.cfg = {"photos": {"Nyx": self.name}, "flows": {
             "portrait": {"photos": {"Nyx": self.name}},

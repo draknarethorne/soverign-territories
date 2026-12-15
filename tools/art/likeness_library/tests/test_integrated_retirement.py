@@ -418,9 +418,9 @@ class IntakeRetirementTests(unittest.TestCase):
             "schemaVersion": 1, "actions": [],
             "people": {
                 lone_person: {"id": lone_person, "displayName": "Lone", "folder": "Potentials/Lone",
-                              "folderHistory": [], "identityAnchors": []},
+                              "folderHistory": []},
                 alpha_person: {"id": alpha_person, "displayName": "Alpha", "folder": "Models/Alpha",
-                               "folderHistory": [], "identityAnchors": []},
+                               "folderHistory": []},
             },
             "photos": {lone_id: {"contentSha256": metadata.content_sha256(lone), "protected": False, "membership": {
                 "personId": lone_person, "status": "supported", "coreUse": True,

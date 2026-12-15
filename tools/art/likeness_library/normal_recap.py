@@ -256,12 +256,12 @@ def collect(receipt_path, *, read_bytes=None):
             "freshUnavailableCount", "freshNonVotingCount",
             "freshCastSeedIdentityCount", "freshCastSeedKeptCount", "freshCastSeedReleaseCount",
             "freshCastSeedReturnedCount", "freshCastWorkflowReplacementCount",
-            "settlePassCount", "settleReleasedCount", "settleMovedCount", "settleDidNotSettleCount",
+            "finalAuditPassCount", "finalAuditFlaggedCount",
         ) if key in plan},
         "freshCastSeed": plan.get("freshCastSeed"),
         "retiredIdentityFolders": _retired_identity_folders(receipt, plan),
-        "settle": plan.get("settle"),
-        "settleLostCoreWarnings": plan.get("settleLostCoreWarnings", []),
+        "finalAudit": plan.get("finalAudit"),
+        "finalAuditLostCoreWarnings": plan.get("finalAuditLostCoreWarnings", []),
         "phaseMoves": len(moves), "phaseArchives": len(archives), "phaseJunk": len(junk),
         "phaseViewers": len(viewers) if receipt["status"] == "applied" else None,
         "preparationReusedFromPreview": plan.get("preparationReusedFromPreview"),
@@ -427,7 +427,7 @@ def _attach_review(data, *, read_bytes=None):
             flags.append("higher rival (diagnostic, not move permission)")
         if record.get("workflowSelected") and not context.get("coreMember"):
             flags.append("workflow reference outside active core")
-        if (record.get("identityProtected") or record.get("identityAnchor") or record.get("workflowSelected")) and higher:
+        if (record.get("identityProtected") or record.get("workflowSelected")) and higher:
             flags.append("protected/reference photo with higher rival")
         if score is None and context.get("singlePhoto"):
             flags.append(SINGLE_PHOTO_LABEL)
@@ -557,7 +557,6 @@ def _red_candidate_evidence(data):
             "reviewCore": sorted(members, key=lambda member: member["path"]),
             "identityProtected": record.get("identityProtected"),
             "photoProtectionInfo": record.get("photoProtectionInfo"),
-            "identityAnchor": record.get("identityAnchor"),
             "workflowSelected": record.get("workflowSelected"),
             "workflowReplacementCandidates": [
                 {"photoId": other["record"]["photoId"],
@@ -731,7 +730,6 @@ def _audit(data, out):
             + "</td><td>" + html.escape(
                 f'Identity protected: {record.get("identityProtected")}; '
                 f'photo protection: {record.get("photoProtectionInfo", "not recorded")}; '
-                f'anchor: {record.get("identityAnchor")}; '
                 f'workflow selected: {record.get("workflowSelected")}; '
                 f'core: {(record.get("scoreContext") or {}).get("coreMember", "not recorded")}'
             ) + "</td><td>" + html.escape("; ".join(item["flags"]) or "no selected diagnostic flags")
@@ -810,7 +808,7 @@ def _phase_sections(data):
             timing = "duration unavailable"
         title = html.escape(name)
         purpose, keys = _PHASE_DETAILS.get(name, ("Purpose not recorded.", ()))
-        audit_phase = name == "final-audit" or name.startswith("settle-pass-")
+        audit_phase = name == "final-audit"
         if audit_phase:
             purpose = ("Nonmoving final audit: rescore planned Gallery members leave-one-out against their "
                        "identity's voters and flag red/orange members with their best rival. Photos are never "
@@ -820,8 +818,7 @@ def _phase_sections(data):
                       for key in keys]
         elif audit_phase:
             values = [f"{key}: {phase[key]}" for key in (
-                "releasedCount", "movedCount", "remainingFlaggedCount", "retainedUnderMinimumCount",
-                "newIdentityCount",
+                "remainingFlaggedCount", "retainedUnderMinimumCount",
             ) if key in phase]
         else:
             values = [f"{key}: {counts[key]}" for key in keys if key in counts]
@@ -856,7 +853,7 @@ def _phase_sections(data):
             and math.isfinite(step["durationSeconds"])
         ]
         if steps:
-            extra += " Sub-steps (settle included): " + "; ".join(steps) + "."
+            extra += " Sub-steps (final audit included): " + "; ".join(steps) + "."
         details.append(
             f'<li id="step-{number}"><b>{title}</b> — {html.escape(purpose)} '
             f'Status: {html.escape(status)}; {timing}.{html.escape(extra)} '
@@ -1019,7 +1016,7 @@ def render(data, out, *, audit=False, others=()):
             _content_archive_section(data, out.parent),
             _retirement_section(data, out.parent),
             _cast_seed_section(data, out.parent),
-            _settle_section(data, out.parent),
+            _final_audit_section(data, out.parent),
             _face_quality_section(data),
             _identity_rivals(data, out.parent),
             "<section>" + _audit_summary(data) + "</section>",
@@ -1271,17 +1268,17 @@ def _cast_seed_section(data, out_dir):
     return "".join(parts)
 
 
-def _settle_section(data, out_dir):
-    """Final audit: counts and timing, flagged members and the did-not-settle list (older receipts may show moves)."""
-    settle = data.get("settle")
-    if not isinstance(settle, dict):
+def _final_audit_section(data, out_dir):
+    """Final audit: counts and timing, under-minimum identities and the flagged-member list."""
+    final_audit = data.get("finalAudit")
+    if not isinstance(final_audit, dict):
         return ""
     rows_by_id = {}
     for row in data["rows"]:
         rows_by_id.setdefault(row.get("photoId"), row)
     timings = {
-        phase.get("settlePass"): phase.get("durationSeconds")
-        for phase in data.get("phaseLog", []) if isinstance(phase, dict) and phase.get("settlePass")
+        phase.get("finalAuditPass"): phase.get("durationSeconds")
+        for phase in data.get("phaseLog", []) if isinstance(phase, dict) and phase.get("finalAuditPass")
     }
 
     def photo(photo_id):
@@ -1295,84 +1292,57 @@ def _settle_section(data, out_dir):
             return f"{value:.3f} s"
         return "unavailable"
 
-    passes = settle.get("passes", [])
-    moved = any(item.get("movedCount") or item.get("releasedCount") for item in passes)
+    passes = final_audit.get("passes", [])
     parts = [
-        '<h2 id="settle">Final audit</h2>',
+        '<h2 id="final-audit">Final audit</h2>',
         '<p>Before publication, each identity was rebuilt from its final planned members (match-only '
         'dominant-face photos, non-voters and Review placements never vote; one vote per content), and each '
         'planned Gallery member was rescored leave-one-out. The audit flags red and orange members with their '
         'best rival; it does not move photos. Provisional identities below the minimum usable size are '
         'reported, not dissolved. '
         + (f'{len(passes)} audit pass ran.' if passes else 'The final audit was switched off for this run.')
-        + (' This older run recorded moves under the retired settlement rule.' if moved else '') + '</p>',
-        '<table><tr><th>Pass</th><th>Time</th><th>Flagged</th><th>Released</th><th>Moved</th>'
-        '<th>Under-minimum identities</th>'
-        '<th>Still flagged after</th><th>New identities</th></tr>',
+        + '</p>',
+        '<table><tr><th>Pass</th><th>Time</th><th>Flagged</th>'
+        '<th>Under-minimum identities</th><th>Still flagged after</th></tr>',
     ]
     for item in passes:
         parts.append(
             f'<tr><td>{item["pass"]}</td><td>{timing(item["pass"])}</td><td>{item["flaggedCount"]}</td>'
-            f'<td>{item["releasedCount"]}</td><td>{item["movedCount"]}</td>'
             f'<td>{len(item.get("retainedUnderMinimum", []))}</td>'
-            f'<td>{item["remainingFlaggedCount"]}</td><td>{len(item.get("newIdentities", []))}</td></tr>'
+            f'<td>{item["remainingFlaggedCount"]}</td></tr>'
         )
     parts.append("</table>")
-    lost_cores = data.get("settleLostCoreWarnings") or []
+    lost_cores = data.get("finalAuditLostCoreWarnings") or []
     if lost_cores:
         parts.append(
-            f'<h3 id="settle-lost-cores">Warning: folders without a qualifying core after settlement '
+            f'<h3 id="final-audit-lost-cores">Warning: folders without a qualifying core after the final audit '
             f'({len(lost_cores)})</h3><p>Published anyway; review these folders.</p><ul>'
             + "".join(f"<li>{html.escape(folder)}</li>" for folder in lost_cores) + "</ul>"
         )
     for item in passes:
-        if (not item.get("released") and not item.get("singlePhotoReductions")
-                and not item.get("retainedUnderMinimum")):
-            continue
-        parts.append(f'<h3 id="settle-pass-{item["pass"]}">Pass {item["pass"]}</h3>')
-        if item.get("released"):
-            parts.append('<table><tr><th>Photo</th><th>Released from</th><th>Score</th><th>Outcome</th></tr>')
-            for released in item["released"]:
-                outcome = html.escape(released["outcome"])
-                if not released.get("moved"):
-                    outcome += "<br><span class=muted>returned to the same place</span>"
-                parts.append(
-                    f'<tr><td>{photo(released["photoId"])}</td>'
-                    f'<td>{rebase_recap._person_link(released["identity"], data, out_dir, bucket="gallery")}</td>'
-                    f'<td>{rebase_recap._score_text(released.get("score"))} '
-                    f'{html.escape(str(released.get("band") or ""))}</td><td>{outcome}</td></tr>'
-                )
-            parts.append("</table>")
-        for reduction in item.get("singlePhotoReductions", []):
-            gate = reduction.get("singlePhotoGate") or {}
-            parts.append(
-                f'<p>Reduced to one photo: {html.escape(reduction["identity"])} '
-                f'({html.escape(reduction["photoId"])}) → {html.escape(reduction["outcome"])}; best rival '
-                f'{html.escape(str(gate.get("bestRival")))} {rebase_recap._score_text(gate.get("bestRivalScore"))}.</p>'
-            )
         under_minimum = item.get("retainedUnderMinimum", [])
-        if under_minimum:
-            parts.append('<h4>Provisional identities retained below minimum</h4><ul>')
-            for group in under_minimum:
-                photos = ", ".join(html.escape(photo_id) for photo_id in group.get("photoIds", []))
-                parts.append(
-                    f'<li>{html.escape(group["identity"])}: {len(group.get("photoIds", []))} photo(s) '
-                    f'({photos}); minimum {group.get("minimumUsablePhotos", "not recorded")}</li>'
-                )
-            parts.append("</ul>")
-    unsettled = settle.get("didNotSettle", [])
-    parts.append(f'<h3 id="did-not-settle">Did not settle ({len(unsettled)})</h3>')
-    if not unsettled:
-        parts.append("<p class=muted>None: no planned Gallery member is still red or orange.</p>")
+        if not under_minimum:
+            continue
+        parts.append(f'<h3 id="final-audit-pass-{item["pass"]}">Pass {item["pass"]}</h3>')
+        parts.append('<h4>Provisional identities retained below minimum</h4><ul>')
+        for group in under_minimum:
+            photos = ", ".join(html.escape(photo_id) for photo_id in group.get("photoIds", []))
+            parts.append(
+                f'<li>{html.escape(group["identity"])}: {len(group.get("photoIds", []))} photo(s) '
+                f'({photos}); minimum {group.get("minimumUsablePhotos", "not recorded")}</li>'
+            )
+        parts.append("</ul>")
+    flagged = final_audit.get("flaggedMembers", [])
+    parts.append(f'<h3 id="flagged-members">Flagged members ({len(flagged)})</h3>')
+    if not flagged:
+        parts.append("<p class=muted>None: no planned Gallery member is red or orange.</p>")
         return "".join(parts)
-    parts.append("<p>Planned Gallery members still red or orange after the last pass. Reported only; "
-                 "they are not looped further.</p>"
+    parts.append("<p>Planned Gallery members scored red or orange by the final audit. Reported only; "
+                 "they stay where they were planned.</p>"
                  '<table><tr><th>Photo</th><th>Identity</th><th>Score</th><th>Reason</th>'
                  '<th>Best rival</th><th>Rival score</th><th>Rival lead</th></tr>')
-    for row in unsettled:
-        released_in = row.get("releasedInPasses") or []
-        reason = html.escape(row["reason"]) + (
-            f'<br><span class=muted>released in pass {", ".join(map(str, released_in))}</span>' if released_in else "")
+    for row in flagged:
+        reason = html.escape(row["reason"])
         best_rival = row.get("bestRival")
         best_rival_text = (
             html.escape(best_rival) if isinstance(best_rival, str) else

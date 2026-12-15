@@ -632,7 +632,7 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
     for move in recovery_moves + unformed_moves:
         source_row = by_source[move["source"]]
         destination = pathlib.PurePosixPath(move["destination"])
-        prefix = originals.prefix_of(destination.parent.parent.name)
+        prefix = originals.person_prefix(pathlib.Path(root) / destination.parent.parent)
         name = originals.standard_name(
             source_row["standardName"], prefix, known=prefixes,
             digest=normal_rebase._naming_digest(move["photoId"]),
@@ -641,7 +641,7 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
     trusted_moves = named_intake.trusted_source_moves(
         [row for row in measured if row["owner"] not in unformed_folders],
         trusted_assessment, cores, reference_version, prefixes, normal_rebase._naming_digest,
-        policy=policy, run_id=archive_run_id, blocked=assessment_blocked,
+        policy=policy, run_id=archive_run_id, blocked=assessment_blocked, root=root,
     )
     moves = sorted(recovery_moves + trusted_moves + unformed_moves, key=lambda row: (row["photoId"], row["source"]))
     final_formation = named_intake.final_formation_evidence(

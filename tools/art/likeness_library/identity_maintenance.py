@@ -56,7 +56,7 @@ def merge_actions(space, cores, catalog, locked_ids, selected_ids, policy, root,
         if (
             core["side"] == "Artists" or core["identityProtected"]
             or rules["identityProtectedByDefault"] or not rules["automaticMergeEnabled"]
-            or len(records) != 1 or records[0][1]["identityAnchors"] or folder in changed
+            or len(records) != 1 or folder in changed
         ):
             continue
         photos = space.by_key[folder]
@@ -359,12 +359,12 @@ def category_transitions(space, cores, report, catalog, locked_ids, selected_ids
         if len(records) != 1:
             evidence.append({**record, "decision": "hold", "reason": "category transition requires one stable catalogue identity"})
             continue
-        person_id, person = records[0]
+        person_id = records[0][0]
         folder_ids = {
             metadata.photo_id_from_name(photo.name) for photo in space.by_key[folder]
         }
-        if folder_ids & (set(locked_ids) | set(selected_ids)) or person["identityAnchors"]:
-            evidence.append({**record, "decision": "hold", "reason": "protected, anchored or workflow photo blocks folder transition"})
+        if folder_ids & (set(locked_ids) | set(selected_ids)):
+            evidence.append({**record, "decision": "hold", "reason": "protected or workflow photo blocks folder transition"})
             continue
         if (
             record["destinationFolder"] in by_folder

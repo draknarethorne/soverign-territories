@@ -179,9 +179,9 @@ separate chat, once the trusted-folder flow works for rebase and daily intake.
 Reassessment may still be needed for these. Since Dec 7 (C2) the
 [post-settle reassessment](likeness-processing.md#areas-of-concern) is
 removed: every trusted photo keeps its first-pass row as the score of
-record, and a folder that settlement leaves without a core is a warning,
-not a publication block. Since Dec 8 settlement is a nonmoving audit; it no
-longer moves untrusted photos.
+record, and a folder left without a core after the final audit is a warning,
+not a publication block. Since Dec 8 the former settlement is a nonmoving
+final audit (`finalAudit`); it flags but never moves untrusted photos.
 The behavior targets below describe loose arrivals in outline only; how
 untrusted photos are matched, re-scored and reassigned will be decided
 when that work starts.

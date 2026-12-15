@@ -110,7 +110,7 @@ class NormalFinishTests(unittest.TestCase):
             person_id = "person_" + str(index) * 32
             catalog["people"][person_id] = {
                 "id": person_id, "folder": f"Prospects/{name}", "displayName": name,
-                "folderHistory": [], "identityAnchors": [],
+                "folderHistory": [],
             }
         folder = self.root / "Prospects" / scoped_names[1] / "gallery"
         folder.mkdir(parents=True)

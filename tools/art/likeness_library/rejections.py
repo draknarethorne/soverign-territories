@@ -66,17 +66,3 @@ def folder_conflict(root, folder, catalog, target_id):
             except ValueError as exc:
                 return str(exc)
     return None
-
-
-def require_legacy_moves(root, moves):
-    """Old CLI matchers must not bypass decisions they do not understand."""
-    from . import metadata
-
-    catalog = metadata.load_catalog(metadata.path_for_root(root))
-    for move in moves:
-        photo_id = metadata.photo_id_from_name(move.photo.name)
-        if catalog["photos"].get(photo_id, {}).get("rejectedPersonIds"):
-            raise ValueError(
-                f"{photo_id}: legacy likeness moves cannot process persistent identity rejections; "
-                "use policy-driven reconcile or staged actions"
-            )

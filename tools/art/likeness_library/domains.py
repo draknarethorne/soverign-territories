@@ -77,14 +77,6 @@ def require_path(work, path):
             break
 
 
-def require_moves(work, moves):
-    if CURRENT.get() is None:
-        return
-    for move in moves:
-        require_path(work, move.photo.path)
-        require_path(work, pathlib.Path(work) / move.to / move.bucket / move.photo.name)
-
-
 def state_path(work, name, storage_root=None):
     if CURRENT.get() is None:
         return None

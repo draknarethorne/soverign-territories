@@ -237,6 +237,33 @@ def _released_source_lineage(catalog, source_catalog, moves):
 
 
 @derivatives.manifest_batch()
+def stage_missing_person_files(root, stage_root, moves):
+    """Stage z_<person>.txt for each destination identity folder that has none.
+
+    Without a z_ file the folder name is taken as the person's original name once; from then on the z_ file, not the
+    folder name, says who the person is (photo names, history), so a later folder rename or cast slot keeps the person."""
+    import people
+    from .normal_import import IDENTITY_ROOTS
+    from .normal_transaction import safe
+
+    written = []
+    folders = {pathlib.PurePosixPath(move["destination"]).parent.parent for move in moves}
+    for folder in sorted(folders, key=lambda item: item.as_posix().casefold()):
+        if len(folder.parts) != 2 or folder.parts[0] not in IDENTITY_ROOTS:
+            continue
+        if people.find(safe(root, folder.as_posix())) is not None:
+            continue
+        gallery = safe(stage_root, (folder / "gallery").as_posix())
+        if gallery.is_dir() and any(people.Z_FILE.match(path.name) for path in gallery.iterdir()):
+            continue
+        relative = (folder / "gallery" / f"z_{people.slug(folder.name)}.txt").as_posix()
+        target = safe(stage_root, relative)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(f"name: {folder.name}\n".encode("utf-8"))
+        written.append(relative)
+    return written
+
+
 def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, policy, archives=None, junk=None,
           released_source_catalog=None,
           trusted_named_bindings=None, trusted_complete_reclaims=None, trusted_remainder_splits=(),
@@ -461,6 +488,7 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
             "photoId": move["photoId"], "native": move["destination"], "sha256": checksum,
             "framing": framing,
         })
+    stage_missing_person_files(root, stage_root, moves)
     updated = maintenance._updated_catalog(
         split_catalog if split_catalog is not None else catalog, updated_moves, policy,
     )
@@ -494,8 +522,6 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
         if row.get("selectedPhotoId") in (None, photo_id):
             continue
         # A cross-ID identical copy leaves its owner; only its keeper keeps membership.
-        if any(photo_id in person["identityAnchors"] for person in updated["people"].values()):
-            raise ValueError(f"{photo_id}: anchored identical copy cannot be archived")
         record = updated["photos"].get(photo_id)
         if record is not None and record.pop("membership", None) is not None:
             archived_retirement = True

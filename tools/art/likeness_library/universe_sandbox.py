@@ -554,7 +554,6 @@ def current_catalogue_subset(catalog, records, folders):
             person = people[pid]
             if person.get("mergedInto"):
                 selected_people.add(person["mergedInto"])
-            selected_photos.update(person["identityAnchors"])
         for photo_id in list(selected_photos):
             matches = by_id.get(photo_id, ())
             folders_for_photo = {row[0] for row in matches}

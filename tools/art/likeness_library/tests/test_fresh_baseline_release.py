@@ -26,7 +26,7 @@ def row(number, vector, *, owner="Sisters/Example", reference=False, **changes):
         "vector": vector,
         "qualityEligible": vector is not None,
         "referenceEligible": reference,
-        "identityAnchor": False,
+        "trustedSource": False,
         "identityAmbiguous": False,
         "sourceAmbiguous": False,
         "rejectionMetadataStale": False,
@@ -40,6 +40,15 @@ def row(number, vector, *, owner="Sisters/Example", reference=False, **changes):
 
 def angle(score):
     return [score, math.sqrt(1 - score * score)]
+
+
+def trusted_inventory(rows):
+    """Trusted-source folder bindings for rows marked ``trustedSource``."""
+    sources = {}
+    for item in rows:
+        if item["trustedSource"]:
+            sources.setdefault(item["owner"], {})[item["photoId"]] = item["sha256"]
+    return sources
 
 
 class FreshBaselineReleaseTests(unittest.TestCase):
@@ -98,19 +107,31 @@ class FreshBaselineReleaseTests(unittest.TestCase):
         self.assertEqual([ref["photoId"] for ref in target["comparisonReferences"]],
                          ["photo:image_2", "photo:image_3"])
 
-    def test_explicit_eligible_anchor_shapes_the_independent_core(self):
+    def test_trusted_source_shapes_the_independent_core(self):
         rows = [row(1, [1., 0.]),
-                row(2, [1., 0.], reference=True, identityAnchor=True),
+                row(2, [1., 0.], reference=True, trustedSource=True),
                 row(3, [0., 1.], reference=True),
                 row(4, [0., 1.], reference=True)]
-        target = self.assess(rows)["assessment"][0]
+        result = normal_admission.fresh_baseline_release_candidates(
+            rows, self.policy, trusted_sources=trusted_inventory(rows),
+        )
+        target = result["assessment"][0]
         self.assertEqual(target["comparisonCoreMode"], "trusted")
         self.assertEqual(target["score"], 1.)
         self.assertEqual([ref["photoId"] for ref in target["comparisonReferences"]], ["photo:image_2"])
 
+    def test_trusted_source_status_must_match_the_trusted_inventory(self):
+        rows = [row(1, [1., 0.], reference=True), row(2, [1., 0.], reference=True)]
+        bindings = {"Sisters/Example": {rows[0]["photoId"]: rows[0]["sha256"]}}
+        with self.assertRaisesRegex(ValueError, "trusted-source status disagrees"):
+            normal_admission.fresh_baseline_release_candidates(rows, self.policy, trusted_sources=bindings)
+        rows[1]["trustedSource"] = True
+        with self.assertRaisesRegex(ValueError, "trusted-source status disagrees"):
+            normal_admission.fresh_baseline_release_candidates(rows, self.policy)
+
     def test_trusted_sources_remain_and_old_gallery_cannot_vote_for_itself(self):
         owner = "Potentials/Trusted"
-        trusted = row(1, [1., 0.], owner=owner, reference=True)
+        trusted = row(1, [1., 0.], owner=owner, reference=True, trustedSource=True)
         trusted["currentPath"] = "Various/Trusted/gallery/facebook_1_1.jpg"
         old = row(2, [0., 1.], owner=owner, reference=True)
         candidate = row(3, [0., 1.], owner=owner)
@@ -218,19 +239,21 @@ class CastSeedSelectionTests(unittest.TestCase):
         self.policy = load_policy()
 
     def rows(self, owner):
-        # Only the anchors vote, so every other member's own score is exact.
-        anchors = [row(i, [1., 0.], owner=owner, reference=True, identityAnchor=True) for i in (1, 2)]
-        return anchors + [row(i, angle(score), owner=owner) for i, score in self.SCORES.items()]
+        # Only the trusted sources vote, so every other member's own score is exact.
+        sources = [row(i, [1., 0.], owner=owner, reference=True, trustedSource=True) for i in (1, 2)]
+        return sources + [row(i, angle(score), owner=owner) for i, score in self.SCORES.items()]
 
     def assess(self, rows, top, below):
         self.policy["castAdmission"].update(seedEnabled=True, seedTopCount=top, seedReleaseBelow=below)
-        return normal_admission.fresh_baseline_release_candidates(rows, self.policy)
+        return normal_admission.fresh_baseline_release_candidates(
+            rows, self.policy, trusted_sources=trusted_inventory(rows),
+        )
 
     def test_confirmed_trusted_cast_sources_remain_even_when_below_seed(self):
         owner = "Sisters/Example"
-        rows = [row(1, [1., 0.], owner=owner, reference=True),
-                row(2, [-1., 0.], owner=owner, reference=True),
-                row(3, None, owner=owner)]
+        rows = [row(1, [1., 0.], owner=owner, reference=True, trustedSource=True),
+                row(2, [-1., 0.], owner=owner, reference=True, trustedSource=True),
+                row(3, None, owner=owner, trustedSource=True)]
         for item in rows:
             item["currentPath"] = item["currentPath"].replace(owner, "Various/Trusted")
         trusted = {owner: {item["photoId"]: item["sha256"] for item in rows}}
@@ -303,7 +326,10 @@ class CastSeedSelectionTests(unittest.TestCase):
                 self.assertTrue(all(item["castSeed"] is None for item in result["assessment"]))
                 self.assertEqual(result["castSeed"]["identities"], {})
         self.policy = load_policy()
-        result = normal_admission.fresh_baseline_release_candidates(self.rows("Sisters/Example"), self.policy)
+        rows = self.rows("Sisters/Example")
+        result = normal_admission.fresh_baseline_release_candidates(
+            rows, self.policy, trusted_sources=trusted_inventory(rows),
+        )
         # Seeding is off by default: cast members use only red/orange/unscored release.
         self.assertIsNone(result["castSeed"])
         self.assertEqual(self.selected(result), {"7"})
@@ -312,7 +338,9 @@ class CastSeedSelectionTests(unittest.TestCase):
         self.assertEqual(self.assess(list(reversed(rows)), 2, .6), self.assess(rows, 2, .6))
         self.policy["castAdmission"]["seedTopCount"] = 0
         with self.assertRaisesRegex(ValueError, "seedTopCount"):
-            normal_admission.fresh_baseline_release_candidates(rows, self.policy)
+            normal_admission.fresh_baseline_release_candidates(
+                rows, self.policy, trusted_sources=trusted_inventory(rows),
+            )
 
 
 class FreshCastCoreReleaseTests(unittest.TestCase):

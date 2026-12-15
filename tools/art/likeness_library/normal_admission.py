@@ -34,7 +34,7 @@ def fresh_baseline_release_candidates(rows, policy, named_folders=(), *, trusted
     independent comparison are retained and flagged for review.
     The caller must bind each centered vector to its prepared measurement hash
     and the listed source bytes, establish quality/reference eligibility,
-    effective trusted-anchor status and ambiguity from the initial source
+    effective trusted-source status and ambiguity from the initial source
     assessment, and supply *all* named
     Gallery rows, including non-voters and unavailable measurements. This
     function does no I/O, verifies none of those attestations, and authorizes
@@ -103,10 +103,12 @@ def fresh_baseline_release_candidates(rows, policy, named_folders=(), *, trusted
             raise ValueError("fresh baseline inventory has ambiguous IDs or paths")
         ids.add(photo_id)
         paths.add(path.casefold())
-        for key in ("qualityEligible", "referenceEligible", "identityAnchor", "identityAmbiguous",
+        for key in ("qualityEligible", "referenceEligible", "trustedSource", "identityAmbiguous",
                     "sourceAmbiguous", "rejectionMetadataStale"):
             if type(row.get(key)) is not bool:
                 raise ValueError(f"{photo_id}: missing explicit {key}")
+        if row["trustedSource"] != trusted:
+            raise ValueError(f"{photo_id}: trusted-source status disagrees with the trusted source inventory")
         for key in ("ownerPersonIds", "rejectedPersonIds"):
             value = row.get(key)
             if (not isinstance(value, list) or any(not isinstance(item, str) or not item for item in value)
@@ -162,7 +164,6 @@ def fresh_baseline_release_candidates(rows, policy, named_folders=(), *, trusted
         evidence = {
             **binding, "owner": owner, "measurementSha256": row["measurementSha256"],
             "qualityEligible": row["qualityEligible"], "referenceEligible": row["referenceEligible"],
-            "identityAnchor": row["identityAnchor"],
             "sourceStatus": row["sourceStatus"], "sourceAmbiguous": row["sourceAmbiguous"],
             "identityAmbiguous": row["identityAmbiguous"],
             "ownerPersonIds": sorted(row["ownerPersonIds"]),
@@ -201,12 +202,11 @@ def fresh_baseline_release_candidates(rows, policy, named_folders=(), *, trusted
                 audit = audit_person(
                     [ref_vector for _, ref_vector in refs],
                     [ref["photoId"] for ref, _ in refs],
-                    anchor_ids=[ref["photoId"] for ref, _ in refs
-                                if ref["identityAnchor"] or owner in trusted_sources],
+                    trusted_ids=[ref["photoId"] for ref, _ in refs if ref["trustedSource"]],
                     minimum_core=rules["minimumUsablePhotosForOutlierActions"],
                     core_minimum=rules["identityCoreMinimumSimilarity"],
                     seed_floor=rules["identityCoreMinimumSimilarity"],
-                    anchors_only=owner in trusted_sources,
+                    trusted_only=owner in trusted_sources,
                 )
                 chosen = [refs[index] for index in audit["core_indices"]]
                 evidence["comparisonCoreMode"] = audit["mode"]
@@ -1247,17 +1247,10 @@ def reconsider_nonvoting_holds(api, candidates, cores, references, settings, pol
     }
 
 
-def _retire_source_membership(updated, photo_id, owner, checksum, retired_anchors):
+def _retire_source_membership(updated, photo_id, owner, checksum):
     record = updated["photos"].get(photo_id)
     if record and record["contentSha256"] != checksum:
         raise ValueError(f"{photo_id}: release catalogue content is stale")
-    for person_id, person in updated["people"].items():
-        if photo_id not in person["identityAnchors"]:
-            continue
-        if person["folder"] != owner:
-            raise ValueError(f"{photo_id}: anchor belongs to another identity")
-        person["identityAnchors"].remove(photo_id)
-        retired_anchors.append({"photoId": photo_id, "personId": person_id})
     membership = (record or {}).get("membership", {})
     parent_id = membership.get("personId")
     if parent_id is not None and updated["people"][parent_id]["folder"] != owner:
@@ -1277,7 +1270,7 @@ def retire_released_catalog(catalog, bindings, standard_names=None):
     metadata.validate_catalog(catalog)
     standard_names = standard_names or {}
     updated = json.loads(json.dumps(catalog))
-    seen, retired_anchors = set(), []
+    seen = set()
     for row in bindings:
         photo_id, source, checksum = row["photoId"], row["currentPath"], row["sha256"]
         path = pathlib.PurePosixPath(source)
@@ -1292,9 +1285,9 @@ def retire_released_catalog(catalog, bindings, standard_names=None):
                 or not isinstance(checksum, str) or not re.fullmatch(r"[0-9a-f]{64}", checksum)):
             raise ValueError(f"{photo_id}: invalid released source binding")
         seen.add(photo_id)
-        _retire_source_membership(updated, photo_id, path.parent.parent.as_posix(), checksum, retired_anchors)
+        _retire_source_membership(updated, photo_id, path.parent.parent.as_posix(), checksum)
     metadata.validate_catalog(updated)
-    return {"catalog": updated, "retiredAnchors": retired_anchors}
+    return {"catalog": updated}
 
 
 def _released_bindings(candidates, bindings):
@@ -1771,12 +1764,12 @@ def validate_move(move, policy):
         raise ValueError("invalid provisional cast Review disposition")
 
 
-SETTLE_IDENTITY_CATEGORIES = frozenset(("Sisters", "Angels", "Models", "Prospects", "Potentials"))
-SETTLE_RELEASE_BANDS = ("red", "orange")
+FINAL_AUDIT_IDENTITY_CATEGORIES = frozenset(("Sisters", "Angels", "Models", "Prospects", "Potentials"))
+FINAL_AUDIT_FLAG_BANDS = ("red", "orange")
 
 
-def settle_location(entry, decision):
-    """Planned (folder, bucket) for one settle entry, mirroring ``maintenance.proposed_moves``."""
+def final_audit_location(entry, decision):
+    """Planned (folder, bucket) for one final-audit entry, mirroring ``maintenance.proposed_moves``."""
     if decision is None:
         return entry["sourceLocation"]
     if decision.get("destination"):
@@ -1791,16 +1784,16 @@ def settle_location(entry, decision):
     return entry["sourceLocation"]
 
 
-def _settle_members(entries, decisions):
+def _final_audit_members(entries, decisions):
     members = {}
     for entry in entries:
-        folder, bucket = settle_location(entry, decisions.get(entry["photoId"]))
-        if bucket == "gallery" and folder.split("/", 1)[0] in SETTLE_IDENTITY_CATEGORIES:
+        folder, bucket = final_audit_location(entry, decisions.get(entry["photoId"]))
+        if bucket == "gallery" and folder.split("/", 1)[0] in FINAL_AUDIT_IDENTITY_CATEGORIES:
             members.setdefault(folder, []).append(entry)
     return members
 
 
-def _settle_voters(members, decisions, released=(), *, identity_meta=None):
+def _final_audit_voters(members, decisions, *, identity_meta=None):
     """One reference vote per content among single-face, voting, non-optimistic members."""
     voters = {}
     for folder, rows in sorted(members.items()):
@@ -1815,12 +1808,12 @@ def _settle_voters(members, decisions, released=(), *, identity_meta=None):
                 if entry["photoId"] not in trusted:
                     continue
                 if trusted[entry["photoId"]] != entry["sha256"]:
-                    raise ValueError(f'{folder}: trusted source {entry["photoId"]} changed during settle')
+                    raise ValueError(f'{folder}: trusted source {entry["photoId"]} changed during final audit')
                 if measurements is not None and (
                     measurements.get(entry["photoId"]) != entry.get("measurementSha256")
                 ):
-                    raise ValueError(f'{folder}: trusted measurement {entry["photoId"]} changed during settle')
-            if (not entry["voter"] or entry["photoId"] in released
+                    raise ValueError(f'{folder}: trusted measurement {entry["photoId"]} changed during final audit')
+            if (not entry["voter"]
                     or allowed_voters is not None and entry["photoId"] not in allowed_voters
                     or (decision.get("castAdmission") or {}).get("mode") == "optimistic-gallery"
                     or entry["sha256"] in seen
@@ -1833,7 +1826,7 @@ def _settle_voters(members, decisions, released=(), *, identity_meta=None):
     return voters
 
 
-def _settle_scores(members, voters, policy):
+def _final_audit_scores(members, voters, policy):
     """Leave-one-out own score: each member against its identity's other voters (content excluded)."""
     scores = {}
     for folder, rows in sorted(members.items()):
@@ -1855,7 +1848,7 @@ def _settle_scores(members, voters, policy):
     return scores
 
 
-def _settle_cores(voters, identity_meta):
+def _final_audit_cores(voters, identity_meta):
     cores, refs = {}, {}
     for folder, rows in sorted(voters.items()):
         if not rows:
@@ -1880,7 +1873,7 @@ def _settle_cores(voters, identity_meta):
     return cores, refs
 
 
-def _settle_rivals(entry, cores, *, locked, exclude=()):
+def _final_audit_rivals(entry, cores, *, locked, exclude=()):
     blocked = set(rejections.excluded_folders([entry.get("candidateState", {})], cores)) | set(exclude)
     if locked:
         blocked.update(folder for folder in cores if folder.split("/", 1)[0] in CAST)
@@ -1891,8 +1884,8 @@ def _settle_rivals(entry, cores, *, locked, exclude=()):
     )
 
 
-def settle_passes(entries, decisions, clusters, identity_meta, policy, *, locked=False, max_passes=1, clock=None):
-    """Nonmoving audit of planned Gallery members; settlement no longer moves photos.
+def final_audit_passes(entries, decisions, clusters, identity_meta, policy, *, locked=False, max_passes=1, clock=None):
+    """Nonmoving final audit of planned Gallery members; it never moves photos.
 
     ``entries`` are every measured planned photo: ``photoId``, ``sha256``,
     centered ``vector``, ``sourceFolder``, ``sourceLocation`` (folder, bucket
@@ -1912,7 +1905,7 @@ def settle_passes(entries, decisions, clusters, identity_meta, policy, *, locked
     clock = clock or time.perf_counter
     by_id = {entry["photoId"]: entry for entry in entries}
     if len(by_id) != len(entries):
-        raise ValueError("settle entries have ambiguous photo IDs")
+        raise ValueError("final-audit entries have ambiguous photo IDs")
     entries = [by_id[photo_id] for photo_id in sorted(by_id)]
     core_photo_ids = set()
 
@@ -1932,13 +1925,13 @@ def settle_passes(entries, decisions, clusters, identity_meta, policy, *, locked
         if entry.get("exemptReason"):
             return entry["exemptReason"]
         if (entry.get("stayExemptReason")
-                and settle_location(entry, decisions.get(entry["photoId"])) == entry["sourceLocation"]):
+                and final_audit_location(entry, decisions.get(entry["photoId"])) == entry["sourceLocation"]):
             return entry["stayExemptReason"]
         return None
 
-    members = _settle_members(entries, decisions)
-    voters = _settle_voters(members, decisions, identity_meta=identity_meta)
-    scores = _settle_scores(members, voters, policy)
+    members = _final_audit_members(entries, decisions)
+    voters = _final_audit_voters(members, decisions, identity_meta=identity_meta)
+    scores = _final_audit_scores(members, voters, policy)
     core_photo_ids.update(row["photoId"] for voter_rows in voters.values() for row in voter_rows)
     core_photo_ids.update(photo_id for cluster in clusters for photo_id in cluster.get("corePhotoIds", ()))
     core_photo_ids.update(photo_id for photo_id, decision in decisions.items() if decision.get("referenceEligible"))
@@ -1949,12 +1942,11 @@ def settle_passes(entries, decisions, clusters, identity_meta, policy, *, locked
     passes, timings = [], []
     if max_passes:
         started = clock()
-        flagged = sorted(pid for pid, row in scores.items() if row["band"] in SETTLE_RELEASE_BANDS)
+        flagged = sorted(pid for pid, row in scores.items() if row["band"] in FINAL_AUDIT_FLAG_BANDS)
         passes.append({
             "pass": 1, "memberCount": len(scores),
             "scoredCount": sum(row["score"] is not None for row in scores.values()),
-            "flaggedCount": len(flagged), "releasedCount": 0, "released": [],
-            "newIdentities": [], "singlePhotoReductions": [],
+            "flaggedCount": len(flagged),
             "retainedUnderMinimum": [
                 {"identity": folder, "photoIds": sorted(entry["photoId"] for entry in rows),
                  "minimumUsablePhotos": minimum_identity_by_category[folder.split("/", 1)[0]]}
@@ -1962,25 +1954,25 @@ def settle_passes(entries, decisions, clusters, identity_meta, policy, *, locked
                 if folder in provisional and folder.split("/", 1)[0] in minimum_identity_by_category
                 and len(rows) < minimum_identity_by_category[folder.split("/", 1)[0]]
             ],
-            "movedCount": 0, "movedPhotoIds": [], "remainingFlaggedCount": len(flagged),
+            "remainingFlaggedCount": len(flagged),
         })
         timings.append(clock() - started)
-    final_cores, _final_refs = _settle_cores(voters, identity_meta)
-    did_not_settle = []
+    final_cores, _final_refs = _final_audit_cores(voters, identity_meta)
+    flagged_members = []
     for pid, row in sorted(scores.items()):
-        if row["band"] not in SETTLE_RELEASE_BANDS:
+        if row["band"] not in FINAL_AUDIT_FLAG_BANDS:
             continue
         entry = by_id[pid]
         reason = exempt(entry, row["identity"]) or (
             "score unavailable; retained for audit" if row["score"] is None
             else "nonmoving audit; correct the source and rerun if this is the wrong identity"
         )
-        rivals = (_settle_rivals(entry, final_cores, locked=locked, exclude={row["identity"]})
+        rivals = (_final_audit_rivals(entry, final_cores, locked=locked, exclude={row["identity"]})
                   if entry["vector"] is not None else [])
         best_rival = rivals[0] if rivals else None
-        did_not_settle.append({
+        flagged_members.append({
             "photoId": pid, "identity": row["identity"], "score": row["score"], "band": row["band"],
-            "reason": reason, "releasedInPasses": [],
+            "reason": reason,
             "bestRival": best_rival["folder"] if best_rival else None,
             "bestRivalScore": best_rival["score"] if best_rival else None,
             "rivalLead": (
@@ -1989,7 +1981,7 @@ def settle_passes(entries, decisions, clusters, identity_meta, policy, *, locked
             ),
         })
     return {
-        "maximumPasses": max_passes, "passCount": len(passes), "converged": True,
-        "passes": passes, "didNotSettle": did_not_settle, "releasedPhotoIds": [],
+        "maximumPasses": max_passes, "passCount": len(passes),
+        "passes": passes, "flaggedMembers": flagged_members,
         "finalScores": {pid: dict(row) for pid, row in sorted(scores.items())},
     }, timings

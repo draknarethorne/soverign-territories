@@ -714,7 +714,7 @@ class MaintenanceTests(unittest.TestCase):
         person_id = "person_" + "a" * 32
         self.catalog["people"][person_id] = {
             "id": person_id, "folder": "Angels/Fixed Slot", "displayName": "Fixed Slot",
-            "folderHistory": [], "identityAnchors": [], "protected": True,
+            "folderHistory": [], "protected": True,
         }
         path = self.root / ".likeness-library.json"
         path.write_text(json.dumps(self.catalog), encoding="utf-8")

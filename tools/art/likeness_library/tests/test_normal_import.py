@@ -1990,9 +1990,9 @@ normal_transaction.publish(
     def test_profiles_emit_distinct_evidence_products(self):
         cores = {
             "Prospects/person-1": {
-                "corePhotoIds": ["photo:anchor"],
+                "corePhotoIds": ["photo:core"],
                 "mode": "trusted",
-                "photoScores": {"photo:anchor": 0.91},
+                "photoScores": {"photo:core": 0.91},
             },
         }
         reports = {}
@@ -2002,7 +2002,7 @@ normal_transaction.publish(
         self.assertIn("fullEvidence", reports["full"])
         self.assertNotIn("evidenceProduct", reports["full"])
         self.assertEqual(
-            reports["full"]["fullEvidence"]["Prospects/person-1"]["photoScores"]["photo:anchor"],
+            reports["full"]["fullEvidence"]["Prospects/person-1"]["photoScores"]["photo:core"],
             0.91,
         )
         self.assertEqual(
@@ -2176,27 +2176,15 @@ normal_transaction.publish(
         self.assertIn("not migrated", diagnostic[0]["action"])
         self.assertEqual(repr(catalog), before)
 
-    def test_registered_anchor_without_membership_is_not_a_photo_hard_lock(self):
+    def test_photo_without_catalogue_evidence_has_no_membership_diagnostic(self):
         photo_id = "photo:image_123456"
         catalog = {"people": {
-            "person_0123456789abcdef0123456789abcdef": {
-                "identityAnchors": [photo_id],
-            },
+            "person_0123456789abcdef0123456789abcdef": {"folder": "Angels/Example"},
         }}
 
-        diagnostic = normal_import._membership_details(
+        self.assertIsNone(normal_import._membership_details(
             catalog, photo_id, "Angels/Example", {},
-        )
-
-        self.assertFalse(diagnostic["membershipHold"])
-        self.assertEqual(
-            diagnostic["action"],
-            "registered identity anchor; content-bound core audit decides eligibility; no blanket photo hard lock",
-        )
-        self.assertEqual(
-            diagnostic["provenanceClassification"],
-            "registered identity anchor; no membership provenance",
-        )
+        ))
 
     def test_normal_module_has_no_experimental_imports(self):
         source = (ROOT / "tools" / "art" / "likeness_library" / "normal_import.py").read_text(
@@ -2581,11 +2569,6 @@ class RetainedOriginalIntakeTests(unittest.TestCase):
         self.catalog["photos"][PHOTO_ID]["contentSha256"] = "stale"
         with self.assertRaisesRegex(ValueError, "stale content binding"):
             self.plan()
-        self.catalog["photos"][PHOTO_ID]["contentSha256"] = metadata.content_sha256(self.owner)
-        self.catalog["people"] = {"other": {"folder": "Prospects/Other", "identityAnchors": [PHOTO_ID]}}
-        report, *_ = self.plan()
-        self.assertEqual(report["retainedOriginalAliases"], [])
-        self.assertIn(PHOTO_ID, report["updateTargets"])
 
     def test_selection_revalidates_alias_hash_before_publication(self):
         selected, older, aliases, _owners = normal_import._intake_selection(

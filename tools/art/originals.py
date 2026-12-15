@@ -47,7 +47,9 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/workflows"))
+sys.path.insert(0, str(ROOT / "tools/art"))
 import comfy_workflows as cw  # noqa: E402
+import people  # noqa: E402
 import screens  # noqa: E402
 
 # Neutral light grey, the studio backdrop the 0_Edit renders and studio prompts use (was cream until Oct 26, 2026).
@@ -70,6 +72,24 @@ SLUG_MAX = 24
 
 def prefix_of(folder):
     return re.sub(r"\s+", "_", folder.lower().strip())
+
+
+def person_prefix(folder):
+    """The photo-name prefix of a library folder: the person in its z_ file, or the folder name when it has none.
+
+    Photos carry the person, never the character: Sisters/Draknoxa with z_zara_lane.txt names its photos zara_lane_image_<id>, so filling
+    or emptying a cast slot renames no photo. Without a z_ file the folder name is taken as the person's name."""
+    folder = pathlib.Path(folder)
+    return prefix_of(people.name_of(folder) or folder.name)
+
+
+def library_prefixes(folders):
+    """Every prefix a library photo may carry (each folder's name and its z_ person), longest first, for `standard_name`'s `known`."""
+    out = set()
+    for folder in folders:
+        folder = pathlib.Path(folder)
+        out |= {prefix_of(folder.name), person_prefix(folder)}
+    return sorted(out, key=lambda item: (-len(item), item))
 
 
 def content_id(path):
@@ -458,7 +478,7 @@ def current_copy(dest, folder, size):
 
 def process_folder(folder, label, size, args, tally):
     gallery, out_dir = folder / "gallery", cw.derivative_dir(folder, "full", size)
-    prefix = prefix_of(folder.name)
+    prefix = person_prefix(folder)
     print(f"----------------------------------------------------------\n>>> {label}   (prefix: {prefix})")
     scoped = bool(getattr(args, "photo_id", None))
     moved, conflicts = (0, []) if scoped else migrate_layout(folder, size, args.apply)
@@ -623,7 +643,7 @@ def main(argv=None, faces=None, *, configuration=None):
         if invalid:
             ap.error("selected framing needs exactly one Gallery source per photo ID: " + ", ".join(invalid))
     # every folder's prefix, longest first: an original that still carries another folder's prefix gets this folder's instead
-    args.known = sorted({prefix_of(d.name) for _, _, d in folders} | {"various"}, key=len, reverse=True)
+    args.known = sorted(set(library_prefixes(d for _, _, d in folders)) | {"various"}, key=len, reverse=True)
     tally = {"renamed": 0, "made": 0, "pruned": 0, "skipped": 0}
     for group, name, folder in folders:
         if args.only and not any(fnmatch.fnmatch(folder.name.lower(), pat.lower()) or fnmatch.fnmatch(name.lower(), pat.lower()) for pat in args.only):

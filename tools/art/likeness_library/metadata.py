@@ -63,7 +63,6 @@ def validation_errors(data):
     people = data["people"]
     photos = data["photos"]
     folder_owners = {}
-    anchor_owners = {}
     for person_id, person in people.items():
         names = person.get("names")
         if names and ((names["originalName"] is None) != (names["originalSource"] == "unavailable")):
@@ -79,15 +78,6 @@ def validation_errors(data):
             errors.append(f"people/{person_id}: folder {folder} is already assigned to {folder_owners[folder]}")
         else:
             folder_owners[folder] = person_id
-        for photo_id in person["identityAnchors"]:
-            if photo_id not in photos:
-                errors.append(f"people/{person_id}: identity anchor {photo_id} has no photo record")
-            if photo_id in anchor_owners:
-                errors.append(
-                    f"people/{person_id}: identity anchor {photo_id} is also assigned to {anchor_owners[photo_id]}"
-                )
-            else:
-                anchor_owners[photo_id] = person_id
 
     action_ids = set()
     for photo_id, photo in photos.items():
@@ -138,9 +128,9 @@ def validation_errors(data):
         if admission.get("mode") == "optimistic-gallery" and (
             membership["status"] != "tentative" or membership["coreUse"]
             or membership.get("assignmentDisposition") != "provisional"
-            or photo.get("protected") or photo_id in anchor_owners
+            or photo.get("protected")
         ):
-            errors.append(f"photos/{photo_id}/membership: unconfirmed Gallery cannot be core, protected or anchored")
+            errors.append(f"photos/{photo_id}/membership: unconfirmed Gallery cannot be core or protected")
         if person_id is not None and (person_id not in people or people[person_id].get("mergedInto")):
             errors.append(f"photos/{photo_id}/membership: unknown or merged current parent")
         if membership["status"] != "supported" and membership["coreUse"]:

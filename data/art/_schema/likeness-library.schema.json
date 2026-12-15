@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Likeness Library Metadata",
-  "description": "Git-tracked user decisions about person identity anchors, protected photos, and recoverable likeness actions. ComfyUI photo selection remains in workflows/workspaces.json.",
+  "description": "Git-tracked user decisions about person identities, protected photos, and recoverable likeness actions. ComfyUI photo selection remains in workflows/workspaces.json.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schemaVersion", "people", "photos", "actions"],
@@ -233,7 +233,7 @@
     "person": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "displayName", "folder", "folderHistory", "identityAnchors"],
+      "required": ["id", "displayName", "folder", "folderHistory"],
       "properties": {
         "id": {"type": "string", "pattern": "^person_[0-9a-f]{32}$"},
         "displayName": {"type": "string", "minLength": 1},
@@ -278,20 +278,15 @@
           "type": "array",
           "items": {"$ref": "#/definitions/personFolder"}
         },
-        "identityAnchors": {
-          "type": "array",
-          "uniqueItems": true,
-          "items": {"$ref": "#/definitions/photoId"}
-        },
         "protected": {"type": "boolean"},
         "identityStatus": {"enum": ["confirmed", "provisional"]},
         "automaticProtectionOverride": {"enum": ["disabled", "enabled"]},
         "protectionProvenance": {"$ref": "#/definitions/protectionProvenance"},
-        "settleWarning": {
+        "finalAuditWarning": {
           "type": "object",
           "additionalProperties": false,
           "required": ["runId", "reason"],
-          "description": "Set by the latest normal rebase when settlement left this folder without a qualifying core; replaced by each rebase. Review only; it never blocks publication.",
+          "description": "Set by the latest normal rebase when the final audit left this folder without a qualifying core; replaced by each rebase. Review only; it never blocks publication.",
           "properties": {
             "runId": {"type": "string", "minLength": 1},
             "reason": {"type": "string", "minLength": 1}
@@ -329,8 +324,6 @@
         "type": {
           "type": "string",
           "enum": [
-            "anchor-added",
-            "anchor-removed",
             "photo-protected",
             "photo-unprotected",
             "sent-to-review",

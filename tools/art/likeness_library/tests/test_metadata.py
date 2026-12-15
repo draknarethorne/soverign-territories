@@ -32,7 +32,7 @@ class LikenessMetadataTests(unittest.TestCase):
         photo_id = "photo:image_123456"
         self.valid["people"][person_id] = {
             "id": person_id, "folder": "Prospects/Sophie", "displayName": "Sophie",
-            "folderHistory": [], "identityAnchors": [],
+            "folderHistory": [],
         }
         self.valid["photos"][photo_id] = {
             "contentSha256": "a" * 64, "protected": False,
@@ -207,7 +207,6 @@ class LikenessMetadataTests(unittest.TestCase):
             "displayName": "Sophie Lloyd",
             "folder": "Prospects/Sophie Lloyd",
             "folderHistory": [],
-            "identityAnchors": [photo_id],
         }
         metadata.validate_catalog(self.valid)
 
@@ -236,14 +235,11 @@ class LikenessMetadataTests(unittest.TestCase):
             "displayName": "Sophie Lloyd",
             "folder": "Prospects/Sophie New",
             "folderHistory": ["Prospects/Sophie Lloyd"],
-            "identityAnchors": [],
         }
         metadata.validate_catalog(self.valid)
         self.assertIn(person_id, self.valid["people"])
 
-    def test_people_cannot_claim_the_same_folder_or_identity_anchor(self):
-        photo_id = "photo:image_123456"
-        self.valid["photos"][photo_id] = {"contentSha256": "a" * 64, "protected": False}
+    def test_people_cannot_claim_the_same_folder(self):
         for person_id, display_name in (
             ("person_0123456789abcdef0123456789abcdef", "Sophie Lloyd"),
             ("person_abcdef0123456789abcdef0123456789", "Another Person"),
@@ -253,22 +249,20 @@ class LikenessMetadataTests(unittest.TestCase):
                 "displayName": display_name,
                 "folder": "Prospects/Sophie Lloyd",
                 "folderHistory": [],
-                "identityAnchors": [photo_id],
             }
         errors = metadata.validation_errors(self.valid)
         self.assertTrue(any("folder Prospects/Sophie Lloyd is already assigned" in error for error in errors))
-        self.assertTrue(any(f"identity anchor {photo_id} is also assigned" in error for error in errors))
 
-    def test_anchor_must_resolve_to_registered_photo(self):
+    def test_retired_identity_anchors_field_is_rejected(self):
         person_id = "person_0123456789abcdef0123456789abcdef"
         self.valid["people"][person_id] = {
             "id": person_id,
             "displayName": "Sophie Lloyd",
             "folder": "Prospects/Sophie Lloyd",
             "folderHistory": [],
-            "identityAnchors": ["photo:image_123456"],
+            "identityAnchors": [],
         }
-        with self.assertRaisesRegex(ValueError, "has no photo record"):
+        with self.assertRaisesRegex(ValueError, "identityAnchors"):
             metadata.validate_catalog(self.valid)
 
     def test_action_must_resolve_photo_and_person_references(self):
@@ -335,7 +329,6 @@ class LikenessMetadataTests(unittest.TestCase):
             "displayName": "Sophie Lloyd",
             "folder": "Prospects/Sophie Lloyd",
             "folderHistory": [],
-            "identityAnchors": [],
         }
         metadata.validate_catalog(self.valid)
 
@@ -345,31 +338,31 @@ class LikenessMetadataTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "required property"):
             metadata.validate_catalog(broken)
 
-    def test_settle_warning_is_replaced_each_rebase_and_validated(self):
+    def test_final_audit_warning_is_replaced_each_rebase_and_validated(self):
         from tools.art.likeness_library import normal_finish
 
         def person(suffix, folder, **extra):
             person_id = "person_" + suffix * 32
             return person_id, {"id": person_id, "displayName": folder.split("/")[1], "folder": folder,
-                               "folderHistory": [], "identityAnchors": [], **extra}
+                               "folderHistory": [], **extra}
 
-        kept_id, kept = person("a", "Angels/Kept", settleWarning={"runId": "old", "reason": "stale"})
+        kept_id, kept = person("a", "Angels/Kept", finalAuditWarning={"runId": "old", "reason": "stale"})
         lost_id, lost = person("b", "Angels/Lost")
         merged_id, merged = person("c", "Angels/Merged", mergedInto=lost_id)
         self.valid["people"] = {kept_id: kept, lost_id: lost, merged_id: merged}
 
-        marked = normal_finish.mark_settle_warnings(
+        marked = normal_finish.mark_final_audit_warnings(
             self.valid, ["Angels/Lost", "Angels/Merged", "Angels/Missing"], "run-2",
         )
 
         self.assertEqual(marked, ["Angels/Lost"])
-        self.assertNotIn("settleWarning", kept)
-        self.assertNotIn("settleWarning", merged)
-        self.assertEqual(lost["settleWarning"], {"runId": "run-2", "reason": "no qualifying core after settlement"})
+        self.assertNotIn("finalAuditWarning", kept)
+        self.assertNotIn("finalAuditWarning", merged)
+        self.assertEqual(lost["finalAuditWarning"], {"runId": "run-2", "reason": "no qualifying core after the final audit"})
         self.assertEqual(metadata.validation_errors(self.valid), [])
-        lost["settleWarning"] = {"runId": "run-2", "reason": ""}
+        lost["finalAuditWarning"] = {"runId": "run-2", "reason": ""}
         self.assertTrue(metadata.validation_errors(self.valid))
-        lost["settleWarning"] = {"runId": "run-2", "reason": "x", "extra": True}
+        lost["finalAuditWarning"] = {"runId": "run-2", "reason": "x", "extra": True}
         self.assertTrue(metadata.validation_errors(self.valid))
 
 

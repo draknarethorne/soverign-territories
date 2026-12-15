@@ -23,22 +23,22 @@ def identity(space, cfg, rend, key):
         for character, name in cfg.get("photos", {}).items()
         if character.lower() == hero.lower() and cw.photo_key(name)
     }
-    anchors = [photo for photo in photos if cw.photo_key(photo.name) in chosen]
-    anchor = nz(np.mean([photo.vec for photo in anchors], axis=0)) if anchors else None
+    chosen_photos = [photo for photo in photos if cw.photo_key(photo.name) in chosen]
+    chosen_vector = nz(np.mean([photo.vec for photo in chosen_photos], axis=0)) if chosen_photos else None
     kind = kind_of(key)
     render = rend.centroid(hero, kind) if rend and kind else None
     render_vector = render[0] if render else None
     seeds, conflict = [], False
-    if anchor is not None:
-        seeds.append(anchor)
+    if chosen_vector is not None:
+        seeds.append(chosen_vector)
     if render_vector is not None:
-        if anchor is None or float(anchor @ render_vector) >= SAME_LOOK:
+        if chosen_vector is None or float(chosen_vector @ render_vector) >= SAME_LOOK:
             seeds.append(render_vector)
         else:
             conflict = True
     return {
-        "anchors": anchors,
-        "a": anchor,
+        "chosen": chosen_photos,
+        "c": chosen_vector,
         "r": render_vector,
         "nr": render[1] if render else 0,
         "seed": nz(np.sum(seeds, axis=0)) if seeds else None,

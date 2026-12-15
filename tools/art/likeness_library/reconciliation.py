@@ -91,7 +91,7 @@ def frozen_identity_cores(
         records_by_folder.setdefault(person["folder"], []).append((person_id, person))
 
     membership_exclusions = membership_excluded(catalog)
-    cores, diagnostics, effective_anchor_ids, voter_details, retained_details = {}, [], set(), {}, {}
+    cores, diagnostics, voter_details, retained_details = {}, [], {}, {}
     for folder in sorted(space.by_key):
         records = records_by_folder.get(folder, [])
         if len(records) > 1:
@@ -128,8 +128,7 @@ def frozen_identity_cores(
         if require_single_face and person and person.get("identityStatus") == "provisional":
             diagnostics.append(f"{folder}: provisional container has no reference authority; skipped")
             continue
-        stored_anchors = set(person["identityAnchors"]) if person else set()
-        anchor_ids = set(strict) if strict is not None else stored_anchors
+        trusted_ids = set(strict) if strict is not None else set()
         photo_ids = [photo_id_fn(photo.name) for photo in usable]
         category = folder.split("/", 1)[0]
         category_policy = (policy or {}).get("categoryPolicies", {}).get(category, {})
@@ -141,14 +140,11 @@ def frozen_identity_cores(
         ) if strict is None else set()
         if workflow_ids is not None:
             retained_ids -= set(workflow_ids)
-        effective_anchor_ids.update(
-            (stored_anchors & set(photo_ids)) - stale_ids - ambiguous_ids
-        )
         excluded = membership_exclusions.intersection(photo_ids)
         if strict is not None:
-            if anchor_ids & stale_ids:
+            if trusted_ids & stale_ids:
                 raise ValueError(f"{folder}: trusted source conflicts with stale catalogue decisions")
-            eligible = sorted((anchor_ids & set(photo_ids)) - excluded)
+            eligible = sorted((trusted_ids & set(photo_ids)) - excluded)
             parent = {photo_id: photo_id for photo_id in eligible}
 
             def find(photo_id):
@@ -171,7 +167,7 @@ def frozen_identity_cores(
         result = audit_person(
             np.asarray([photo.vec for photo in usable]),
             photo_ids,
-            anchor_ids=anchor_ids,
+            trusted_ids=trusted_ids,
             retained_ids=retained_ids,
             stale_ids=stale_ids,
             ambiguous_ids=ambiguous_ids,
@@ -179,11 +175,11 @@ def frozen_identity_cores(
             minimum_core=category_policy.get("minimumUsablePhotosForOutlierActions", 3),
             core_minimum=category_policy.get("identityCoreMinimumSimilarity", 0.3),
             seed_floor=category_policy.get("identityCoreMinimumSimilarity", 0.3),
-            anchors_only=strict is not None,
+            trusted_only=strict is not None,
         )
         if retained_ids:
             baseline = audit_person(
-                np.asarray([photo.vec for photo in usable]), photo_ids, anchor_ids=anchor_ids,
+                np.asarray([photo.vec for photo in usable]), photo_ids, trusted_ids=trusted_ids,
                 stale_ids=stale_ids, ambiguous_ids=ambiguous_ids, excluded_ids=excluded,
                 minimum_core=category_policy.get("minimumUsablePhotosForOutlierActions", 3),
                 core_minimum=category_policy.get("identityCoreMinimumSimilarity", 0.3),
@@ -256,7 +252,7 @@ def frozen_identity_cores(
                     f"{folder}: retained previously asserted voter {photo_id}; "
                     f"rebuilt home score {home_text}, best rival {rival_text}; "
                     + ("conflict requires review; " if conflict else "")
-                    + "retention does not establish identity or create a manual anchor"
+                    + "retention does not establish identity or trusted-source status"
                 )
     if workflow_ids is not None:
         from . import trusted_vote_continuity
@@ -294,7 +290,7 @@ def frozen_identity_cores(
             "Scores compare with the rebuilt core and do not by themselves explain earlier "
             "selection or exclusion; catalogue membership was not changed"
         )
-    return cores, protected_ids | ambiguous_ids | effective_anchor_ids, diagnostics
+    return cores, protected_ids | ambiguous_ids, diagnostics
 
 
 def fragment_proposals(cores, references, policy, *, blocked_ids=()):

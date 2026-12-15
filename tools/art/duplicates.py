@@ -103,7 +103,7 @@ def keeper(entries, chosen):
     """The copy to keep: chosen first, then gallery, then the folder rank, then a name that carries its folder's prefix, then the shorter name."""
     def order(e):
         path, group, folder, bucket = e
-        carries = path.name.lower().startswith(originals.prefix_of(folder.name) + "_")
+        carries = path.name.lower().startswith(originals.person_prefix(folder) + "_")
         return (path.stem.lower() not in chosen, bucket != "gallery", RANK.get(group.lower(), 9), not carries, len(path.name), str(path).lower())
     return sorted(entries, key=order)[0]
 

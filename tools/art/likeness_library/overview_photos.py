@@ -23,7 +23,7 @@ def top_gallery_photos(photos, scores, *, identity_scores=None, priorities=None,
     return sorted(
         photos,
         key=lambda photo: priorities.get(
-            photo.name, identity_order_key(False, False, None, photo.name),
+            photo.name, identity_order_key(False, None, photo.name),
         ),
     )[:MAX_PHOTOS]
 

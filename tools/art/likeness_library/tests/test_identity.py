@@ -20,7 +20,7 @@ from likeness_library.rendering import Renders
 
 
 class IdentityTests(unittest.TestCase):
-    def test_render_conflict_does_not_change_the_anchor_seed(self):
+    def test_render_conflict_does_not_change_the_chosen_photo_seed(self):
         photo = Photo(pathlib.Path("ari.jpg"), "Sisters", "Ari", "id", {"faces": 1})
         photo.vec = np.array([1.0, 0.0])
         space = types.SimpleNamespace(by_key={"Sisters/Ari": [photo]})

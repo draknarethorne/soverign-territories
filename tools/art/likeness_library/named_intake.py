@@ -810,34 +810,6 @@ def stage_cast_corrections(root, stage, catalog, cfg, corrections):
     return removed, exclusive
 
 
-def mark(root, plans, *, now=None):
-    """Mark seed destinations ``{"source": "Various/<Name>", "destination": "<Category>/<Name>"}``."""
-    stamp = (now or datetime.datetime.now().astimezone()).isoformat(timespec="seconds")
-    catalog = metadata.load_catalog(metadata.path_for_root(root))
-    by_folder = {person["folder"]: person for person in catalog["people"].values() if not person.get("mergedInto")}
-    marked = []
-    for plan in plans:
-        folder = plan["destination"]
-        if folder.split("/", 1)[0] in CAST:
-            continue
-        person = by_folder.get(folder)
-        if person is None:
-            name = pathlib.PurePosixPath(folder).name
-            person = {
-                "id": metadata.new_person_id(), "displayName": name, "folder": folder,
-                "folderHistory": [], "identityAnchors": [], "protected": False,
-                "names": {"originalName": name, "currentName": name, "originalSource": "catalogue-registration"},
-            }
-            catalog["people"][person["id"]] = person
-            by_folder[folder] = person
-        person.setdefault("namedIntake", {"recordedAt": stamp, "sourceFolder": plan["source"]})
-        marked.append(folder)
-    path = catalogue_path(root)
-    if marked:
-        metadata.save_catalog(catalog, path)
-    return path, marked
-
-
 def named_folders(catalog, release_categories=()):
     """Current folders of named people, minus categories whose release was forced."""
     return {
@@ -1907,12 +1879,17 @@ def assessed_trusted_sources(trusted, assessments, candidates):
 
 def trusted_source_moves(
     rows, assessments, cores, reference_version, prefixes, naming_digest, *,
-    policy, run_id=None, blocked=False,
+    policy, run_id=None, blocked=False, root=None,
 ):
-    """Resolve supplied photos to supported identity, or to nonvoting Review (rival or uncertain)."""
+    """Resolve supplied photos to supported identity, or to nonvoting Review (rival or uncertain).
+
+    `root` is the library root, used to name a moved photo after its destination's z_ person; without it the folder name is the person."""
     from tools.art import originals
     from . import seeded_folders
     from .policy import lower_photo_route
+
+    def destination_prefix(folder):
+        return originals.person_prefix(pathlib.Path(root) / folder) if root else originals.prefix_of(folder.split("/")[-1])
 
     by_id = {row["photoId"]: row for row in assessments}
     moves = []
@@ -1971,7 +1948,7 @@ def trusted_source_moves(
             destination = (pathlib.PurePosixPath(row["owner"]) / row["bucket"] / row["standardName"]).as_posix()
         elif rival_move:
             name = originals.standard_name(
-                row["standardName"], originals.prefix_of(home.split("/")[-1]), known=prefixes,
+                row["standardName"], destination_prefix(home), known=prefixes,
                 digest=naming_digest(row["photoId"]),
             )
             destination = (pathlib.PurePosixPath(home) / "gallery" / name).as_posix()
@@ -1990,7 +1967,7 @@ def trusted_source_moves(
             # decisive green-rival move above; any other rival match waits in Review as a nonvoter.
             bucket = "review"
             name = originals.standard_name(
-                row["standardName"], originals.prefix_of(target.split("/")[-1]), known=prefixes,
+                row["standardName"], destination_prefix(target), known=prefixes,
                 digest=naming_digest(row["photoId"]),
             )
             destination = (pathlib.PurePosixPath(target) / bucket / name).as_posix()
@@ -2144,8 +2121,6 @@ def exact_supported_nonvoting(rows, active, result, selected_folders, catalog):
         photo_id for action in catalog.get("actions", ())
         if action.get("actor") == "user" for photo_id in action.get("photoIds", ())
     }
-    anchors = {photo_id for person in catalog.get("people", {}).values()
-               for photo_id in person.get("identityAnchors", ())}
     for row in rows:
         sources = references.get((row["owner"], row["sourceHash"]), [])
         if row.get("trustedSource") or row["owner"] not in selected or row["bucket"] != "gallery" or not sources:
@@ -2154,7 +2129,6 @@ def exact_supported_nonvoting(rows, active, result, selected_folders, catalog):
         membership = record.get("membership", {})
         person = catalog.get("people", {}).get(membership.get("personId")) if membership else None
         if (record.get("protected") or record.get("rejectedPersonIds") or row["photoId"] in user_decisions
-                or row["photoId"] in anchors
                 or membership and (not person or person.get("folder") != row["owner"])):
             continue
         reference = min(sources, key=lambda source: (source["source"], source["photoId"]))
@@ -2446,8 +2420,8 @@ def stage_remainder_histories(root, stage, splits):
 
 def _reclaim_blocker(catalog, person_id, photo_ids):
     person = catalog["people"][person_id]
-    if person.get("protected") or person.get("identityAnchors"):
-        return "old identity is protected or has identity anchors"
+    if person.get("protected"):
+        return "old identity is protected"
     if any(other.get("mergedInto") == person_id for other in catalog["people"].values()):
         return "old identity has merged-identity dependencies"
     for photo_id, record in catalog["photos"].items():

@@ -15,6 +15,13 @@ from tools.art.likeness_library import (
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]
+_READ_BYTES = pathlib.Path.read_bytes
+
+
+def _no_photo_reads(path):
+    if path.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}:
+        raise AssertionError("no native hash campaign")
+    return _READ_BYTES(path)
 
 
 class NormalRecapTests(unittest.TestCase):
@@ -77,7 +84,7 @@ class NormalRecapTests(unittest.TestCase):
             "folder": person, "bucket": bucket.title(), "name": pathlib.PurePosixPath(path).name,
             "photoId": identifier, "contentSha256": checksum, "score": .1,
             "scoreContext": {"coreMember": False}, "identityProtected": True,
-            "workflowSelected": True, "identityAnchor": False, "reason": "saved explanation",
+            "workflowSelected": True, "reason": "saved explanation",
             "comparison": "saved own core", "closestMatches": [{"folder": "Sisters/Sia", "score": .7}],
             "thumbnail": "people_gallery_review_files/thumb.jpg",
         }
@@ -154,8 +161,7 @@ class NormalRecapTests(unittest.TestCase):
         self.save()
         data = normal_recap.collect(self.report)
         row = next(item for item in data["rows"] if item["source"] == self.b)
-        with mock.patch.object(rebase_recap, "_file_verification",
-                               side_effect=AssertionError("no native hash campaign")):
+        with mock.patch.object(pathlib.Path, "read_bytes", _no_photo_reads):
             thumb = rebase_recap._thumb(row, data, self.library)
             links = rebase_recap._destination_links(row, data, self.library)
             page = normal_recap.render(data, self.library / "preview.html")
@@ -308,7 +314,7 @@ class NormalRecapTests(unittest.TestCase):
         self.assertIn("preparationInputCount: 3", page)
         self.assertIn("published moves: 1", page)
         self.assertIn("excludes receipt and recap", page)
-        self.assertIn("Sub-steps (settle included): two-round admission 12.3s.", page)
+        self.assertIn("Sub-steps (final audit included): two-round admission 12.3s.", page)
         self.assertNotIn("malformed", page)
         self.assertIn("First pass: 506.5 seconds measured, not counted above.", page)
         self.assertIn('id="category-mismatch"', page)
@@ -422,75 +428,69 @@ class NormalRecapTests(unittest.TestCase):
         page = normal_recap.render(normal_recap.collect(self.report), self.library / "recap.html")
         self.assertNotIn('id="cast-seed"', page)
 
-    def test_settle_pass_section_lists_passes_timings_and_did_not_settle(self):
+    def test_final_audit_section_lists_pass_timing_and_flagged_members(self):
         plan = self.receipt["plan"]
         plan["phaseLog"] = [
             {"phase": "bounded-two-round-admission", "status": "complete", "durationSeconds": 1.},
-            {"phase": "settle-pass-1", "status": "complete", "durationSeconds": .25, "settlePass": 1,
-             "releasedCount": 1, "movedCount": 1, "remainingFlaggedCount": 2,
-             "retainedUnderMinimumCount": 1, "newIdentityCount": 0},
+            {"phase": "final-audit", "status": "complete", "durationSeconds": .25, "finalAuditPass": 1,
+             "remainingFlaggedCount": 2, "retainedUnderMinimumCount": 1},
             {"phase": "bound-admission-and-retained-member-check", "status": "complete", "durationSeconds": 1.},
         ]
-        plan.update(settlePassCount=1, settleReleasedCount=1, settleMovedCount=1, settleDidNotSettleCount=2)
-        plan["settle"] = {
-            "maximumPasses": 1, "passCount": 1, "converged": True,
+        plan.update(finalAuditPassCount=1, finalAuditFlaggedCount=2)
+        plan["finalAudit"] = {
+            "maximumPasses": 1, "passCount": 1,
             "passes": [
-                {"pass": 1, "memberCount": 9, "scoredCount": 9, "flaggedCount": 3, "releasedCount": 1,
-                 "movedCount": 1, "remainingFlaggedCount": 2, "movedPhotoIds": ["photo:image_9"],
-                 "released": [{"photoId": "photo:image_9", "identity": "Models/Mia", "score": .04,
-                               "band": "red", "outcome": "Prospects/Fixture/review", "moved": True}],
-                 "newIdentities": [], "singlePhotoReductions": [],
+                {"pass": 1, "memberCount": 9, "scoredCount": 9, "flaggedCount": 2, "remainingFlaggedCount": 2,
                  "retainedUnderMinimum": [{
                      "identity": "Potentials/Pair", "photoIds": ["photo:pair_1", "photo:pair_2"],
                      "minimumUsablePhotos": 3,
                  }]},
             ],
-            "didNotSettle": [
+            "flaggedMembers": [
                 {"photoId": "photo:image_3", "identity": "Models/Mia", "score": .04, "band": "red",
-                 "reason": "core reference member; audit flag only", "releasedInPasses": [],
+                 "reason": "core reference member; audit flag only",
                  "bestRival": "Potentials/Pair", "bestRivalScore": .38, "rivalLead": .34},
                 {"photoId": "photo:image_4", "identity": "Angels/Ava", "score": .2, "band": "orange",
-                 "reason": "core reference member; audit flag only", "releasedInPasses": [],
+                 "reason": "core reference member; audit flag only",
                  "bestRival": None, "bestRivalScore": None, "rivalLead": None},
             ],
         }
         self.save()
         page = normal_recap.render(normal_recap.collect(self.report), self.library / "recap.html")
         summary = page[page.index("Ordered processing summary"):page.index("Processing step details")]
-        self.assertLess(summary.index("bounded-two-round-admission"), summary.index("settle-pass-1"))
-        self.assertLess(summary.index("settle-pass-1"), summary.index("bound-admission-and-retained-member-check"))
-        self.assertIn(
-            "0.250 seconds measured; releasedCount: 1; movedCount: 1; remainingFlaggedCount: 2; "
-            "retainedUnderMinimumCount: 1",
-            summary,
-        )
+        self.assertLess(summary.index("bounded-two-round-admission"), summary.index("final-audit"))
+        self.assertLess(summary.index("final-audit"), summary.index("bound-admission-and-retained-member-check"))
+        self.assertIn("0.250 seconds measured; remainingFlaggedCount: 2; retainedUnderMinimumCount: 1", summary)
+        self.assertNotIn("releasedCount", page)
+        self.assertNotIn("movedCount", page)
         self.assertIn("it does not move photos", page)
-        self.assertIn("This older run recorded moves under the retired settlement rule.", page)
-        section = page[page.index('<h2 id="settle">'):]
+        self.assertNotIn("retired settlement rule", page)
+        section = page[page.index('<h2 id="final-audit">'):]
         section = section[:section.index("</section>")]
-        for text in ("1 audit pass ran", "0.250 s",
-                     "Prospects/Fixture/review", "0.040", "red",
+        for text in ("1 audit pass ran", "0.250 s", "0.040", "red",
                      "Provisional identities retained below minimum", "Potentials/Pair",
-                     "photo:pair_1, photo:pair_2", "minimum 3", "Did not settle (2)",
+                     "photo:pair_1, photo:pair_2", "minimum 3", "Flagged members (2)",
                      "core reference member; audit flag only", "Potentials/Pair",
                      "0.380", "0.340", "none found", "photo:image_4"):
             self.assertIn(text, section)
-        self.assertLess(section.index("Final audit"), section.index("Did not settle"))
-        self.assertNotIn("settle-lost-cores", section)
-        plan["settleLostCoreWarnings"] = ["Potentials/Pair"]
+        self.assertLess(section.index("Final audit"), section.index("Flagged members"))
+        self.assertNotIn("<th>Released</th>", section)
+        self.assertNotIn("<th>Moved</th>", section)
+        self.assertNotIn("final-audit-lost-cores", section)
+        plan["finalAuditLostCoreWarnings"] = ["Potentials/Pair"]
         self.save()
         page = normal_recap.render(normal_recap.collect(self.report), self.library / "recap.html")
-        self.assertIn('id="settle-lost-cores"', page)
+        self.assertIn('id="final-audit-lost-cores"', page)
         self.assertIn("<li>Potentials/Pair</li>", page)
-        plan["settle"]["didNotSettle"] = []
+        plan["finalAudit"]["flaggedMembers"] = []
         self.save()
         page = normal_recap.render(normal_recap.collect(self.report), self.library / "recap.html")
-        self.assertIn("Did not settle (0)", page)
-        self.assertIn("no planned Gallery member is still red or orange", page)
-        del plan["settle"]
+        self.assertIn("Flagged members (0)", page)
+        self.assertIn("no planned Gallery member is red or orange", page)
+        del plan["finalAudit"]
         self.save()
         page = normal_recap.render(normal_recap.collect(self.report), self.library / "recap.html")
-        self.assertNotIn('id="settle"', page)
+        self.assertNotIn('id="final-audit"', page)
 
     def test_red_candidates_use_snapshot_policy_and_unrounded_own_scores(self):
         bands = copy.deepcopy(policy.load_policy())
@@ -980,8 +980,7 @@ class NormalRecapTests(unittest.TestCase):
     def test_preview_apply_check_conserve_aliases_and_use_existing_navigation_without_hashing_photos(self):
         before = self.report.read_bytes()
         out = self.library / "rebase-recap" / "applied" / "run1.html"
-        with mock.patch.object(rebase_recap, "_file_verification",
-                               side_effect=AssertionError("no native hash campaign")):
+        with mock.patch.object(pathlib.Path, "read_bytes", _no_photo_reads):
             self.assertEqual(self.run_report("--dry-run"), 0)
             self.assertFalse(out.exists())
             self.assertEqual(self.run_report("--apply"), 0)

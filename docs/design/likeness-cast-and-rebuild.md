@@ -164,10 +164,36 @@ here.
    - Daily intake into an existing cast folder needs no marker.
 3. **Name photos after the person.**
    - Photos take their prefix from the folder's `z_` person name rather
-     than the folder name (one rule in `originals.py`, around line 461),
-     and the rebase uses the same rule when choosing destination names.
+     than the folder name, and the rebase uses the same rule when choosing
+     destination names.
    - A non-cast folder keeps today's behavior, because its folder name
      already is the person's name.
+   - **Implemented Dec 15 (user decision):** `originals.person_prefix`
+     reads the `z_` person and falls back to the folder name only when no
+     `z_` file exists. `originals.library_prefixes` makes both the folder
+     and person prefixes known, so a character-prefixed photo
+     (`draknoxa_image_<id>`) is renamed to the person
+     (`zara_lane_image_<id>`). The originals tool, Gallery maintenance,
+     duplicate keeper and every rebase/intake destination-naming site use
+     it. The `z_` file names the person and the `x_` file names the
+     character; the folder name is an assumption only when `z_` is
+     missing. Neither the Most Wanted intake nor its Universes carry
+     `z_` files today, so current runs are unchanged.
+   - **`z_` written at publication (Dec 15, user decision):** when an
+     apply places photos in an identity folder that has no `z_` file,
+     `normal_products.stage_missing_person_files` stages
+     `gallery/z_<folder>.txt` (`name: <Folder>`) in the same journalled
+     publication. The folder name is assumed to be the person only that
+     once; afterwards the `z_` file is relied on.
+   - **Names to honor (user direction, Dec 15; open for L3):** the `z_`
+     file keeps the person's original name and their history, even if the
+     folder is later renamed. The `x_` file says the person holds a
+     character slot. The catalogue person record (`names.originalName`,
+     `currentName`) and any manifest must agree with these files.
+     Promotion into a character slot, folder renames and `person_rename`
+     must keep the original `z_` name and append history rather than
+     replace it. Reconcile these rules before the L3 marker and
+     promotion slices.
 4. **Select workflow photos by id (later, coordinated with Beacon).**
    - Store or resolve `workspaces.json` selections by photo id instead of
      file name.

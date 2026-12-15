@@ -11,27 +11,23 @@ the model. Read a score as a ranking inside your own library, not as a yes/no:
     below 0.15          different people
 
 The library is <work root>/<Root>/<Name>/gallery. A folder of one person (Angels, Sisters, named Prospects) is a "person" folder;
-Artists/* and Various hold many people and are "mixed": they are never used to describe a person, and Various is the pool normal intake places
-(Various sits beside Angels; a Prospects/Various is still read). Sisters was called Models until Oct 10; both names work.
-Each person folder keeps a z_ file with her name and history (see people.py; `likeness names` lists them).
-Thresholds come from data/art/likeness-engine-policy.json; identity anchors and protection come from the library catalogue.
+Various holds many people and is "mixed": it never describes a person and is the pool normal intake places (Various sits beside
+Angels; a Prospects/Various is still read). Artists is a separate preparation-only domain (artists-gallery.cmd) and is never read here. Sisters was called Models until Oct 10; both names work.
+Each person folder keeps a z_ file with her name and history (see people.py; `likeness index` lists them).
+Thresholds come from data/art/likeness-engine-policy.json; photo protection comes from the library catalogue.
 
   likeness scan                       read every photo once (cached); lists photos with no usable face
   likeness calibrate                  how reliable the scores are on YOUR library (the thresholds in effect)
   likeness diagnostics                one-pass calibration and active-person folder reports (CSV + Markdown)
   likeness policy                     validate and show the shared, versioned likeness policy
-  likeness audit-core [NAMES]         read-only core and low-score report, with catalogue anchors/protection applied
+  likeness audit-core [NAMES]         read-only core and low-score report, with catalogue protection applied
   likeness compare Angelica azaline   how alike two folders are, and the photos that match best
   likeness like path\\to\\photo.jpg      which folders a new photo looks like
-  likeness crosscheck                 look-alikes across the lines kept apart (report only)
-  likeness loosen                     what would change at looser thresholds (report only)
-  likeness names                      who is in each folder (the z_ files); writes the missing ones with --apply
   likeness index | profile | who      the people table, profile edits and casting filters
   likeness promote PROSPECT HERO      swap a Prospect into an Angel folder (preview unless --apply)
-  likeness rename PROSPECT NEW_NAME   rename a Prospect or Potential folder (preview unless --apply)
 
-Commands that change files preview first; add --apply to do it. Library intake, cleanup and retirement belong to the
-normal engine (normal-rebase.cmd, retire-empty.cmd, likeness-actions.cmd).
+Commands that change files preview first; add --apply to do it. Library intake, cleanup, retirement and person
+renames belong to the normal engine (normal-rebase.cmd, retire-empty.cmd, likeness-actions.cmd and Review).
 """
 import argparse
 import collections
@@ -56,7 +52,6 @@ import comfy_workflows as cw  # noqa: E402
 import originals  # noqa: E402
 import screens  # noqa: E402
 import people  # noqa: E402
-import library_backup  # noqa: E402
 from likeness_library import domains, metadata, rejections  # noqa: E402
 from likeness_library.audit import audit_person, trusted_voter_ids  # noqa: E402
 from likeness_library.sandbox import (  # noqa: E402
@@ -69,14 +64,12 @@ from likeness_library.policy import effective_settings, load_policy  # noqa: E40
 from likeness_library.engine import (
     Cache,
     Photo,
-    SETTINGS,
     Space,
     apart,
     cluster,
     human_rows,
     is_sister,
     matches,
-    new_home,
     pool_home,
     read_library,
     settings,
@@ -87,7 +80,6 @@ from likeness_library.identity import (
     folder_core,
     identity,
     identity_vec,
-    kind_of,
 )
 from likeness_library.rendering import Renders  # noqa: E402
 
@@ -111,14 +103,6 @@ def cache_path(args, work):
         domains.state_path(work, "cache.json", _likeness_storage_root(work))
         or DATA / "likeness_cache.json"
     )
-
-
-def history_path(work, name, *, legacy=False):
-    path = (
-        domains.state_path(work, name, _likeness_storage_root(work))
-        or DATA / name
-    )
-    return DATA / name if legacy and not path.exists() else path
 
 
 class Embedder(_Embedder):
@@ -174,101 +158,11 @@ def invent_name(seed, taken):
     return f"Prospect {h % 10000}"
 
 
-# ---------- plans ----------
-
-class Move:
-    def __init__(self, photo, to, reason, score=None, bucket="gallery", force=False):
-        self.photo, self.to, self.reason, self.score, self.bucket, self.force = photo, to, reason, score, bucket, force  # force: a photo going home to its artist, which `apart` would otherwise stop
-
-    def as_dict(self):
-        return {"file": str(self.photo.path), "to": self.to, "bucket": self.bucket, "reason": self.reason, "score": None if self.score is None else round(self.score, 3)}
-
-
 def chosen_keys(cfg):
     selected = list(cfg.get("photos", {}).values())
     for flow in cfg.get("flows", {}).values():
         selected.extend(flow.get("photos", {}).values())
     return {photo_key for name in selected if (photo_key := cw.photo_key(name))}
-
-
-def configured_storage_path(cfg, name, work):
-    root = pathlib.Path(work).resolve()
-    return cw.storage_root(cfg, name, root=root)
-
-
-def record_history(done, work):
-    """done: [(Move, source folder)] that really moved. Each destination person folder gets one dated line per source (the pool, Various, keeps no file);
-    a new folder takes the name its source had when the whole source moved in, else the invented one it was given."""
-    groups = collections.OrderedDict()
-    for m, src in done:
-        groups.setdefault((m.to, m.bucket, str(src)), []).append(m)
-    junk_prefix = configured_storage_path(configuration(), "junk", work).relative_to(
-        pathlib.Path(work).resolve()
-    ).as_posix()
-    for (to, bucket, src), ms in groups.items():
-        if (
-            to.split("/")[-1].lower() == "various"
-            or to == junk_prefix
-            or to.startswith(junk_prefix + "/")
-            or (to.startswith("Artists/") and to.count("/") == 1)
-        ):
-            continue  # the pool, the junk and an artist's own gallery are not people: no z_ file
-        dst = pathlib.Path(work) / to
-        src = pathlib.Path(src)
-        whole = not any(originals.images(src / sub) for sub in ("gallery", "review"))  # only a folder that moved out entirely passes her name on; a few photos split off a sister are someone else
-        inherited = None if src.name.lower() == "various" or not whole else people.name_of(src)
-        where = src.relative_to(work).as_posix() if src.is_relative_to(work) else src.name
-        if inherited and inherited.lower() != src.name.lower():
-            where += f" ({inherited})"
-        review = " into review" if bucket == "review" else ""
-        people.note(dst, f"+{len(ms)}{review} from {where}: {ms[0].reason}", name=inherited or dst.name)
-
-
-def execute(moves, work, apply, cache, log=True):
-    """Move the files into <to>/<bucket> (gallery, or review for photos to look at; a duplicate of what is already there goes to the source folder's gallery_org in _archive, a different file with the same name is kept under a new one).
-    Each destination person folder records the move in its z_ file."""
-    domains.require_moves(work, moves)
-    rejections.require_legacy_moves(work, moves)
-    batch = {"id": datetime.datetime.now().strftime("%Y%m%d-%H%M%S"), "moves": []}
-    made, done = 0, []
-    for m in moves:
-        src = m.photo.path
-        if apart(m.photo.key, m.to) and not m.force:
-            print(f"  kept apart: {src.name} would go from {m.photo.key} to {m.to} (prospects and artists are never mixed); it stays")
-            continue
-        dest_dir = pathlib.Path(work) / m.to / m.bucket
-        dst = dest_dir / src.name
-        if dst == src:
-            continue
-        if apply:
-            dest_dir.mkdir(parents=True, exist_ok=True)
-            if dst.exists():
-                if cache.sha(dst) == m.photo.sha:
-                    keep = originals.archive_dir(src.parent.parent, work, "gallery_org")
-                    keep.mkdir(parents=True, exist_ok=True)
-                    shutil.move(str(src), str(keep / src.name))
-                    print(f"  duplicate already in {m.to}: {src.name} set aside in _archive")
-                    continue
-                dst = dest_dir / f"{src.stem}_{m.photo.sha[:6]}{src.suffix}"
-            shutil.move(str(src), str(dst))
-            batch["moves"].append({"from": str(src), "to": str(dst), "sha": m.photo.sha})
-            done.append((m, src.parent.parent))
-        made += 1
-    if apply:
-        record_history(done, work)
-    if apply and log and batch["moves"]:
-        path = history_path(work, "likeness_moves.json")
-        old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(old + [batch], indent=1), encoding="utf-8")
-    return made
-
-
-def after_moves(args, applied):
-    if applied and not args.no_originals:
-        print("\nrunning originals (rename, scale, prune, re-point) ...")
-        originals.main(["--apply", "--no-repoint"] + (["--root", args.root] if args.root else []),
-                       configuration=configuration())
 
 
 # ---------- sheet ----------
@@ -301,7 +195,7 @@ def make_sheet(rows, out, size=(112, 140)):
 
 # ---------- commands ----------
 
-def build(args, with_mixed=False):
+def build(args):
     cfg = configuration()
     st = effective_settings(cfg, load_policy(getattr(args, "policy", None)))
     work = pathlib.Path(args.root) if args.root else cw.work_root(cfg)
@@ -316,13 +210,8 @@ def build(args, with_mixed=False):
         cache.centering_mean = None
     cache.centering_domain = domains.CURRENT.get()
     embed = args.embedder or Embedder()
-    photos = read_library(cfg, work, cache, embed, st,
-                          with_mixed=with_mixed or domains.CURRENT.get() == "artists")
-    mean = cache.centering_mean
-    if domains.CURRENT.get() == "artists" and mean is None:
-        population = [photo.raw for photo in photos if photo.usable(st["minFace"])]
-        mean = np.mean(population, axis=0) if population else None
-    return cfg, st, work, cache, Space(photos, st, mean=mean)
+    photos = read_library(cfg, work, cache, embed, st)
+    return cfg, st, work, cache, Space(photos, st, mean=cache.centering_mean)
 
 
 def folder_key(space, name):
@@ -391,15 +280,11 @@ def cmd_audit_core(args):
         records = people_by_folder.get(key, [])
         folder_conflict = len(records) > 1
         person = records[0][1] if len(records) == 1 else None
-        anchor_ids = set(person["identityAnchors"]) if person else set()
-        usable_ids = {metadata.photo_id_from_name(photo.name) for photo in usable}
-        effective_anchors = (anchor_ids & usable_ids) - stale_ids - ambiguous_ids
 
         if folder_conflict:
-            print(f"\n{key}: catalogue conflict ({len(records)} people records); anchor decisions ignored")
+            print(f"\n{key}: catalogue conflict ({len(records)} people records); catalogue decisions ignored")
         else:
-            mode = "trusted anchors" if effective_anchors else "provisional"
-            print(f"\n{key}: {len(folder_photos)} photo(s), {len(usable)} usable; {mode} core")
+            print(f"\n{key}: {len(folder_photos)} photo(s), {len(usable)} usable; provisional core")
         if not records:
             print("  no catalogue person record; this is a provisional audit")
 
@@ -407,7 +292,6 @@ def cmd_audit_core(args):
         result = audit_person(
             np.array([photo.vec for photo in usable]),
             photo_ids,
-            anchor_ids=anchor_ids if not folder_conflict else (),
             retained_ids=trusted_voter_ids(
                 catalog, records[0][0] if person else None,
                 [metadata.photo_id_from_name(photo.name) for photo in usable
@@ -420,20 +304,12 @@ def cmd_audit_core(args):
             seed_floor=policy["categoryPolicies"][status_of(key)]["identityCoreMinimumSimilarity"],
             minimum_core=policy["categoryPolicies"][status_of(key)]["minimumUsablePhotosForOutlierActions"],
         )
-        present_ids = {metadata.photo_id_from_name(photo.name) for photo in folder_photos}
-        missing_anchors = sorted(anchor_ids - present_ids)
-        if missing_anchors:
-            print(f"  catalogue anchors not found in this folder: {', '.join(missing_anchors)}")
-        unusable_anchors = sorted((anchor_ids & present_ids) - set(photo_ids))
-        if unusable_anchors:
-            print(f"  catalogue anchors not usable for scoring: {', '.join(unusable_anchors)}")
         if result["mode"] == "none":
             print("  no eligible core; add usable photos or resolve stale/ambiguous metadata")
         else:
-            kind = "trusted" if result["mode"] == "trusted" else "provisional"
             core_names = [usable[i].name for i in result["core_indices"]]
             print(
-                f"  {kind} core: {len(core_names)} photo(s)"
+                f"  provisional core: {len(core_names)} photo(s)"
                 + ("" if result["sufficient"] else " (below the 3-photo audit minimum)")
             )
             if core_names:
@@ -448,13 +324,9 @@ def cmd_audit_core(args):
             score = score_by_photo.get(id(photo))
             index = index_by_photo.get(id(photo))
             if photo_id in stale_ids:
-                reason = "stale metadata; anchor/protection ignored"
+                reason = "stale metadata; protection ignored"
             elif photo_id in ambiguous_ids:
                 reason = "duplicate stable photo ID; excluded from core and catalogue decisions"
-            elif photo_id in anchor_ids and index is None:
-                reason = "anchor file not usable for scoring"
-            elif index is not None and index in result["anchor_indices"]:
-                reason = "trusted identity anchor"
             elif not photo.usable(st["minFace"]):
                 reason = "not usable for face scoring"
             elif score is None:
@@ -543,12 +415,11 @@ def cmd_diagnostics(args):
     )
     scored = time.perf_counter()
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-    report_kind = "artists-diagnostics" if domains.CURRENT.get() == "artists" else "diagnostics"
     reports_root = cw.storage_root(cfg, "reports", root=work)
     output_dir = (
         pathlib.Path(args.out)
         if args.out
-        else reports_root / "diagnostics" / f"{report_kind}-{stamp}"
+        else reports_root / "diagnostics" / f"diagnostics-{stamp}"
     )
     if not output_dir.is_absolute():
         output_dir = reports_root / output_dir
@@ -726,41 +597,6 @@ PAIRS = {"Seraphine": "Drakniss", "Ravaelle": "Draknisa", "Haniya": "Drakniya", 
          "Remiah": "Drakneta", "Azaline": "Draknira", "Camaris": "Draknora", "Sammara": "Draknoxa", "Nyxene": "Drakness"}
 
 
-def cmd_crosscheck(args):
-    """Who looks like whom across the lines that are kept apart: one artist's people against another artist's, and prospects against artists' people. Nothing is moved."""
-    cfg, st, work, cache, space = build(args)
-    thr = args.min if args.min is not None else st["alike"]
-    cents, pairs = space.pair_matrix()
-
-    def artist(k):
-        parts = k.split("/")
-        return parts[1] if parts[0] == "Artists" and len(parts) == 3 else None
-    rows = []
-    for (a, b), s in pairs.items():
-        if s < thr:
-            continue
-        aa, ab = artist(a), artist(b)
-        if aa and ab and aa != ab:
-            rows.append((s, "artist ~ artist", a, b))
-        elif (aa and b.startswith(("Prospects/", "Potentials/"))) or (ab and a.startswith(("Prospects/", "Potentials/"))):
-            rows.append((s, "prospect ~ artist", a, b))
-    rows.sort(reverse=True)
-    lines = [f"# Likeness across the lines that are kept apart ({datetime.date.today()})", "",
-             f"Pairs of people from different artists, or a prospect and an artist's person, scoring {thr:.2f} or more (0.55 is about the same person; 0.30 to 0.45 very alike). Nothing was moved.", "",
-             "| score | kind | one | other |", "| --- | --- | --- | --- |"]
-    for s, kind, a, b in rows:
-        lines.append(f"| {s:.2f} | {kind} | {a} ({len(space.by_key[a])}) | {b} ({len(space.by_key[b])}) |")
-        print(f"  {s:.2f}  {kind:18} {a}  ~  {b}")
-    out = (
-        pathlib.Path(args.out)
-        if args.out
-        else configured_storage_path(cfg, "reports", work) / "library" / "crosscheck.md"
-    )
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"{len(rows)} pair(s); written to {out}")
-
-
 def best_photo(space, key, c):
     """The photo of this person to start a render from: a clear single face that looks like her, large, portrait."""
     from PIL import Image
@@ -785,77 +621,6 @@ def cleanup_hold(work, add=()):
         held |= set(add)
         path.write_text(json.dumps(sorted(held)), encoding="utf-8")
     return held
-
-
-def load_review(cfg, work, space, cache, embed, st, wanted=(), include_empty=False):
-    """[(folder key, file, Photo or None)] for every file in a person folder's review folder; None when the file has no usable face. Photos held for a clean-up (see cleanup_hold) are not listed."""
-    out = []
-    held = cleanup_hold(work)
-    for group, name, folder in cw.photo_folders(cfg, work):
-        key = group if group == name else f"{group}/{name}"
-        if (key not in space.by_key and not include_empty) or (
-            wanted and name.split("/")[-1].lower() not in wanted
-        ):
-            continue
-        for f in originals.images(folder / "review"):
-            sha = cache.sha(f)
-            if sha in held:
-                continue
-            if sha not in cache.emb:
-                cache.emb[sha] = embed(f) or {"faces": -1}
-            ph = Photo(f, group, name, sha, cache.emb[sha])
-            if ph.usable(st["minFace"]):
-                ph.vec = nz(ph.raw - space.mean)
-            else:
-                ph = None
-            out.append((key, f, ph))
-    cache.save()
-    return out
-
-
-def cmd_loosen(args):
-    """What would change if the comparison were looser: counts and examples at lower thresholds, for the photos waiting for a home (Various and the review folders) and for prospects that might be one person. Nothing moves."""
-    cfg, st, work, cache, space = build(args)
-    embed = args.embedder or Embedder()
-    items = [(p.key, p, False) for p in space.photos if matches(p.key, st["pool"]) and p.usable(st["minFace"])]
-    items += [(key, ph, True) for key, f, ph in load_review(cfg, work, space, cache, embed, st) if ph]
-    info = []
-    for key, ph, rev in items:
-        rank = [r for r in space.ranking(ph.vec, source=key) if r[1] != key]
-        own = float(ph.vec @ space.centroid(key)) if rev and space.centroid(key) is not None else None
-        top = rank[0] if rank else (-1.0, "")
-        second = max(rank[1][0] if len(rank) > 1 else -1.0, own if own is not None else -1.0)
-        info.append({"rev": rev, "key": key, "ph": ph, "own": own, "top": top, "gap": top[0] - second})
-    steps = [0.0, 0.05, 0.10, 0.15]
-    pool, rev = [i for i in info if not i["rev"]], [i for i in info if i["rev"]]
-    print(f"photos waiting for a home: {len(pool)} in Various, {len(rev)} in review folders (with a face)\n")
-    print(f"{'setting':44}" + "".join(f"{'now' if s == 0 else '-%.2f' % s:>8}" for s in steps))
-    print(f"{'assign (a match must score at least):':44}" + "".join(f"{st['assign'] - s:8.2f}" for s in steps))
-
-    def placed(group, t):
-        return [i for i in group if i["top"][0] >= t and i["gap"] >= st["margin"]]
-
-    print(f"{'Various photos that get a home':44}" + "".join(f"{len(placed(pool, st['assign'] - s)):8}" for s in steps))
-    print(f"{'review photos sent to someone else':44}" + "".join(f"{len(placed(rev, st['assign'] - s)):8}" for s in steps))
-    print(f"{'review photos back to her (--back ' + str(0.20) + ')':44}" + "".join(f"{sum(1 for i in rev if i['own'] is not None and i['own'] >= 0.20 - s and i['own'] >= i['top'][0]):8}" for s in steps))
-    print(f"{'review photos clearly not her (--out, odd):':44}" + "".join(f"{sum(1 for i in rev if i['own'] is not None and i['own'] < st['odd'] - s and i['top'][0] < st['assign'] - s):8}" for s in steps))
-    now = {id(i) for i in placed(info, st["assign"])}
-    extra = [i for i in placed(info, st["assign"] - 0.10) if id(i) not in now]
-    print(f"\nat -0.10 these {len(extra)} more would move (the first 12, best match first):")
-    for i in sorted(extra, key=lambda i: -i["top"][0])[:12]:
-        print(f"  {i['top'][0]:.2f}  {i['key']}/{i['ph'].name[-34:]}  ->  {i['top'][1]}" + (f"   (her own folder {i['own']:.2f})" if i["own"] is not None else ""))
-    dest = collections.Counter(i["top"][1] for i in extra)
-    if dest:
-        print("  where they would go: " + ", ".join(f"{k} {v}" for k, v in dest.most_common(8)))
-    # people who may be one person under two folder names
-    persons = [k for k in space.keys if len(space.by_key[k]) >= 3 and not k.startswith("Angels/") and not is_sister(k)]
-    cents = {k: space.centroid(k) for k in space.keys if len(space.by_key[k]) >= 3}
-    pairs = sorted(((float(cents[a] @ cents[b]), a, b) for a, b in itertools.combinations(sorted(cents), 2) if a in persons or b in persons), reverse=True)
-    print(f"\nfolders that may be one person (centroid score; the same person is about 0.55 and up):")
-    for t in (0.55, 0.45, 0.40, 0.35):
-        print(f"  {t:.2f} and up: {sum(1 for s, _, _ in pairs if s >= t)} pair(s)")
-    for s, a, b in [p for p in pairs if p[0] >= 0.40][:15]:
-        print(f"  {s:.2f}  {a}  ~  {b}")
 
 
 def junk_reason(p, st, multi=True):
@@ -904,7 +669,7 @@ INDEX_COLUMNS = ["status", "folder", "name", "photos", "headshots", "review", "b
 
 
 def library_people(cfg, st, work):
-    """[(key, path)] of every person folder (angel, sister, prospect, an artist's person), not the pool or an artist's own mixed folder."""
+    """[(key, path)] of every person folder (angel, sister, prospect, potential), not the pool."""
     out = []
     for group, name, folder in cw.photo_folders(cfg, work):
         if domains.CURRENT.get():
@@ -922,7 +687,7 @@ def status_of(key):
 
 
 def cmd_index(args):
-    """The table to pick from: one row per person (angel, sister, prospect, an artist's person) with her name, photo counts, best Prime photo, who she looks like, whether she is reserved, and the profile you set
+    """The table to pick from: one row per person (angel, sister, prospect, potential) with her name, photo counts, best Prime photo, who she looks like, whether she is reserved, and the profile you set
     (sex, type, roles, elements, tier, tags). Written to <work>/people_index.csv (opens in a spreadsheet) and .md. Edit the profile columns in the spreadsheet and run `index --import people_index.csv --apply`
     to write them back into the z_ files; the z_ file keeps the why."""
     cfg, st, work, cache, space = build(args)
@@ -944,11 +709,10 @@ def cmd_index(args):
             "reserved": "yes" if people.reserved(folder) else "",
             **{k: "; ".join(pf.get(k, [])) for k in people.PROFILE_KEYS},
         })
-    order = {"Angels": 0, "Sisters": 1, "Prospects": 2, "Potentials": 3, "Artists": 4}
+    order = {"Angels": 0, "Sisters": 1, "Prospects": 2, "Potentials": 3}
     rows.sort(key=lambda r: (order.get(r["status"], 9), r["folder"].lower()))
     import csv
-    stem = "artists_index" if domains.CURRENT.get() == "artists" else "people_index"
-    csv_path, md_path = work / f"{stem}.csv", work / f"{stem}.md"
+    csv_path, md_path = work / "people_index.csv", work / "people_index.md"
     with open(csv_path, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, fieldnames=INDEX_COLUMNS)
         w.writeheader()
@@ -1010,7 +774,7 @@ def cmd_profile(args):
 
 
 def cmd_who(args):
-    """Who could play a part: filter the profile by sex, type, roles, elements, tier or tag (a word matches inside a value; every filter must match). Prospects and artists by default; --all adds angels and sisters.
+    """Who could play a part: filter the profile by sex, type, roles, elements, tier or tag (a word matches inside a value; every filter must match). Prospects by default; --all adds angels, sisters and potentials.
     Reserved people (they look like a top-tier angel or sister) are marked: keep them off cards below the top tier."""
     cfg = configuration()
     st = settings(cfg)
@@ -1018,7 +782,7 @@ def cmd_who(args):
     want = {k: getattr(args, k).lower() for k in people.PROFILE_KEYS if getattr(args, k)}
     shown = 0
     for key, folder in library_people(cfg, st, work):
-        if not args.all and status_of(key) not in ("Prospects", "Artists"):
+        if not args.all and status_of(key) != "Prospects":
             continue
         pf = people.profile(folder)
         if any(not any(w in v.lower() for v in pf.get(k, [])) for k, w in want.items()):
@@ -1031,121 +795,12 @@ def cmd_who(args):
     print(f"{shown} " + ("match" if want else "still to classify"))
 
 
-def cmd_names(args):
-    """Who is in each folder: the z_ file of every person folder. A folder without one gets it made from the move log (the name of the person most of its photos came from, else its own name)."""
-    cfg, st, work, cache, space = build(args)
-    log = history_path(work, "likeness_moves.json", legacy=True)
-    batches = json.loads(log.read_text(encoding="utf-8")) if log.exists() else []
-    came = collections.defaultdict(lambda: collections.defaultdict(int))  # folder -> (date, source folder) -> photos
-    for b in batches:
-        date = f"{b['id'][:4]}-{b['id'][4:6]}-{b['id'][6:8]}"
-        for mv in b["moves"]:
-            src, dst = pathlib.Path(mv["from"]), pathlib.Path(mv["to"])
-            if not (src.is_relative_to(work) and dst.is_relative_to(work)):
-                continue
-            s, d = src.parent.parent.relative_to(work).as_posix(), dst.parent.parent.relative_to(work).as_posix()
-            if s != d:
-                came[d][(date, s)] += 1
-    rows = []
-    for key in sorted(space.keys):
-        folder = work / key
-        got = people.read(folder)
-        if got:
-            rows.append((key, got[0], len(got[1]), "has z_ file"))
-            continue
-        srcs = collections.defaultdict(int)
-        for (date, s), n in came.get(key, {}).items():
-            srcs[s] += n
-        eligible = [s for s in srcs if not matches(s, st["pool"] + st["mixed"]) and s.split("/")[0] not in ("Angels", *cw.SISTER_ROOTS)]  # a person's name comes from a prospect or an artist's person, never from the pool or another angel
-        best = max(eligible, key=lambda s: srcs[s], default=None)
-        own = key.split("/")[-1]
-        name = (people.name_of(work / best) if best and (work / best).is_dir() else None) or (best.split("/")[-1] if best else own.title() if own.islower() else own)
-        hist = [f"{date} +{n} from {s}" for (date, s), n in sorted(came.get(key, {}).items())]
-        rows.append((key, name, len(hist), "new z_ file"))
-        if args.apply:
-            people.write(folder, name, hist)
-    print(f"{'folder':32} {'name':26} history  note")
-    for key, name, n, note in rows:
-        print(f"{key:32} {name:26} {n:7}  {note}")
-    made = sum(1 for r in rows if r[3] == "new z_ file")
-    print(f"\n{len(rows)} person folder(s); {made} without a z_ file" + ("; written" if args.apply and made else ("; add --apply to write them" if made else "")))
-
-
-def cmd_rename(args):
-    """Rename a Prospect or Potential folder and its recorded name, preserving history and updating photo names."""
-    cfg = configuration()
-    work = pathlib.Path(args.root) if args.root else cw.work_root(cfg)
-    requested = args.prospect.strip()
-    requested_root = next((root for root in ("Prospects", "Potentials")
-                           if requested.casefold().startswith(f"{root.casefold()}/")), None)
-    if requested_root:
-        requested = requested[len(requested_root) + 1:]
-    new_name = args.new_name.strip()
-    invalid = '<>:"/\\|?*'
-    if (not requested or not new_name or new_name != args.new_name
-            or any(ch in invalid or ord(ch) < 32 for ch in new_name)
-            or new_name.endswith((".", " "))):
-        sys.exit("use a non-empty folder name without Windows path or filename characters")
-    roots = [work / requested_root] if requested_root else [work / "Prospects", work / "Potentials"]
-    matches = [p for root in roots if root.is_dir() for p in root.iterdir()
-               if p.is_dir() and p.name.casefold() == requested.casefold()]
-    if len(matches) != 1 or matches[0].name.casefold() == "various":
-        sys.exit(f"not one Prospect or Potential person folder: {args.prospect}")
-    folder = matches[0]
-    root_name = folder.parent.name
-    destination = folder.with_name(new_name)
-    if destination != folder and destination.exists():
-        sys.exit(f"Prospect folder already exists: {destination.name}")
-    if destination == folder:
-        print(f"Prospect already has this folder name: {new_name}")
-        return
-    old_recorded_name = people.name_of(folder) or folder.name
-    print(f"{root_name}/{folder.name} -> {root_name}/{new_name}")
-    print(f"  recorded name: {old_recorded_name} -> {new_name}")
-    if not args.apply:
-        print("preview only; add --apply to create a full backup and rename the folder")
-        return
-
-    backup = library_backup.create_backup(
-        work,
-        cfg.get("paths", {}).get("inputsRoot"),
-        ROOT / "workflows" / "workspaces.json",
-        apply=True,
-    )
-    print(f"full pre-rename snapshot: {backup}")
-    old_record = people.find(folder)
-    old_record_bytes = old_record.read_bytes() if old_record else None
-    folder.rename(destination)
-    try:
-        people.adopt(destination, new_name, f"renamed prospect from {old_recorded_name}")
-        old_key, new_key = f"{root_name}/{folder.name}", f"{root_name}/{new_name}"
-        different = cfg.get("likeness", {}).get("different", [])
-        changed = False
-        for pair in different:
-            for index, value in enumerate(pair):
-                if value.casefold() == old_key.casefold():
-                    pair[index] = new_key
-                    changed = True
-        if changed:
-            cw.write_cfg(cfg)
-    except Exception:
-        destination.rename(folder)
-        for record in (folder / "gallery").glob("z_*.txt"):
-            if not old_record or record.name != old_record.name:
-                record.unlink()
-        if old_record_bytes is not None:
-            (folder / "gallery" / old_record.name).write_bytes(old_record_bytes)
-        raise
-    after_moves(args, True)
-
-
 def main(argv=None, embedder=None):
     ap = argparse.ArgumentParser(
         description="General library boundary (Artists excluded).\n" + __doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", help="the folder that holds Angels, Sisters, Prospects, Potentials, Artists and Various (default: workspaces.json paths.productionRoot)")
     ap.add_argument("--cache", help="embedding cache file; sandbox analysis must keep it inside Working")
-    ap.add_argument("--no-originals", action="store_true", help="after a rename, do not run the originals tool")
     ap.add_argument("--dry-run", action="store_true", help="preview only; cannot combine with --apply")
     ap.add_argument("--check", action="store_true", help="read-only scan alias; use without a subcommand")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1176,12 +831,6 @@ def main(argv=None, embedder=None):
     add("compare", cmd_compare, "a", "b", sheet=True)
     add("like", cmd_like).add_argument("paths", nargs="+")
     add("promote", cmd_promote, "prospect", "hero", apply=True)
-    add("rename", cmd_rename, "prospect", "new_name", apply=True)
-    s = add("crosscheck", cmd_crosscheck)
-    s.add_argument("--min", type=float, help="report pairs at or above this score (default: settings alike, 0.30)")
-    s.add_argument("--out", help="write the report here (default: configured reports root/library/crosscheck.md)")
-    add("loosen", cmd_loosen)
-    add("names", cmd_names, apply=True)
     s = add("index", cmd_index, apply=True)
     s.add_argument("--policy", help="versioned likeness policy JSON (use the saved run policy for sandbox reports)")
     s.add_argument("--import", dest="imp", help="read the profile columns of this CSV (as written by index) back into the z_ files")

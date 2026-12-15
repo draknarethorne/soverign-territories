@@ -147,7 +147,7 @@ a clear rival or hold an ambiguous photo outside the trusted core when each
 asserted identity retains a supported core and protections permit it.
 Publication remains blocked when that core is unavailable or a protected
 hold requires review; other decisions are provisional in the blocked case.
-Trusted rebase reassesses supplied photos and recovery proposals after settlement;
+Trusted rebase assesses supplied photos once and checks recovery proposals after the nonmoving final audit;
 it can route a clear rival or hold ambiguity outside the core when the final
 evidence and protections permit. Missing rival cores, lost source support or
 changed recovery destinations block publication. FAST fixtures cover this
@@ -1371,13 +1371,12 @@ early no-face quarantine above for loose incoming IDs that cannot be indexed.
 Use the bounded [post-action refresh](#post-action-gallery-maintenance-no-matching)
 afterward; do not run global ingest/matching merely to refresh pictures. Folders
 outside the catalogue's supported roots are view-only.
-The Angel card prints a preview command for the top candidate; browser pages cannot safely launch filesystem
-promotion commands, so run it in a terminal and review it before adding `--apply`. The Prime-start photo score describes
+The Angel card ranks pairing candidates; browser pages cannot safely launch filesystem promotion commands, so run
+`bin\likeness.cmd promote PROSPECT HERO` in a terminal and review its preview before adding `--apply`. The Prime-start photo score describes
 photo suitability, not identity confidence. Prospect cards also show the closest face-embedding matches among
 sisters and readiness evidence (usable faces, full-length framing, face size, review and unusable-photo counts).
 Those similarity values are candidates to inspect, not verified identities; framing counts do not measure pose
-variety. `<work>\_reports\library\crosscheck.md` shows who looks like whom across the lines that are kept
-apart; `bin\likeness.cmd names` and `index` list the people. A repeat can write
+variety. `bin\likeness.cmd who` and `index` list the people. A repeat can write
 reports or propose further maintenance; a successful first pass is not proof
 of no-op convergence. Preview and inspect the affected inventories first.
 Ordinary library runs keep Junk out: they no longer call `junk --recheck`.
@@ -1659,16 +1658,10 @@ for emptied-folder [catch-up](likeness.md#recoverable-retirement-of-emptied-iden
 
 **Prime partial-body frame flow retired (Oct 19).** See [Retired frame images](#retired-prime-partial-body-frames) for what changed and where the preserved files went. Maintained `944x1104\gallery\chest` viewer crops are separate from that retired flow; their visual acceptance remains open.
 
-The former `review`/`sort`/`singles`/`rematch` decision chain is no longer run
-automatically. Reconciliation now also proposes reciprocal whole-identity
-merges, qualified red-outlier splits and ID-preserving category transitions;
-see [established-identity maintenance](likeness.md#established-identity-maintenance)
-for policy controls, recovery and the bounded read-only final-core check.
-Those paths have synthetic apply/undo tests, not completed real-batch
-acceptance or demonstrated global convergence. A journal
-undo requires its recorded photos and catalogue to remain unchanged; after
-subsequent renaming or user decisions, use the verified snapshot/reviewed
-recovery path rather than forcing stale destinations.
+The former `review`/`sort`/`singles`/`rematch` decision chain is no longer run,
+and the legacy reconciliation controller that replaced it (merge, split and
+category-transition proposals) was also retired; see
+[legacy reconciliation](likeness.md#legacy-reconciliation-retired).
 
 **The rules the routine keeps.** An artist's photos never cross to another artist, even when two people look alike (that is only reported). Prospects and artists never mix (also only reported). Cast Gallery protection and incoming Review admission are separate; similarity never grants automatic cast Gallery membership. The `_origins.json` file in the work folder records which artist every photo came from (by its id, which survives a rename and a crop).
 

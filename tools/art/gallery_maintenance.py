@@ -202,13 +202,13 @@ def run(args, cfg):
             print("No photo renames, derivative maintenance, pruning, backups or reports written.")
         return 0
     protected_names = configured_names(cfg)
-    known = sorted({originals.prefix_of(p.name) for p in library}, key=len, reverse=True)
+    known = originals.library_prefixes(library)
     renames, sources, problems = [], [], []
     for folder in library:
         if folder in held_folders:
             problems.append(f"HELD action undo inventory unchanged: {folder}")
             continue
-        prefix = originals.prefix_of(folder.name)
+        prefix = originals.person_prefix(folder)
         for bucket in ("gallery", "review"):
             photos = originals.images(folder / bucket)
             prefixes = sorted(set(known) | originals.folder_prefixes([p.name for p in photos], prefix),

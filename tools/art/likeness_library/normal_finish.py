@@ -140,14 +140,14 @@ def projected(api, root, stage_root, space, cache, moves):
     return api.Space(photos, space.st, mean=space.mean)
 
 
-def mark_settle_warnings(catalog, folders, run_id):
-    """Replace every person's settle warning with this rebase's lost-core folders."""
+def mark_final_audit_warnings(catalog, folders, run_id):
+    """Replace every person's final-audit warning with this rebase's lost-core folders."""
     folders = set(folders)
     marked = []
     for person in catalog["people"].values():
-        person.pop("settleWarning", None)
+        person.pop("finalAuditWarning", None)
         if person["folder"] in folders and not person.get("mergedInto"):
-            person["settleWarning"] = {"runId": run_id, "reason": "no qualifying core after settlement"}
+            person["finalAuditWarning"] = {"runId": run_id, "reason": "no qualifying core after the final audit"}
             marked.append(person["folder"])
     return sorted(marked)
 

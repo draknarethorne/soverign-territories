@@ -358,6 +358,17 @@ class OriginalsTests(unittest.TestCase):
         self.assertEqual(n("eva_emily_pose_1.jpg"), "angelica_pose_1.jpg", "the longest known prefix wins")
         self.assertEqual(n("angelica_image_5.jpg"), "angelica_image_5.jpg", "already right")
 
+    def test_photos_carry_the_z_person_not_the_cast_folder_character(self):
+        cast = self.tmp / "Sisters" / "Draknoxa"
+        (cast / "gallery").mkdir(parents=True)
+        self.assertEqual(originals.person_prefix(cast), "draknoxa", "no z_ file: the folder name is the person")
+        (cast / "gallery" / "z_zara_lane.txt").write_text("name: Zara Lane\n", encoding="utf-8")
+        self.assertEqual(originals.person_prefix(cast), "zara_lane")
+        self.assertEqual(originals.library_prefixes([cast]), ["zara_lane", "draknoxa"])
+        known = originals.library_prefixes([cast])
+        self.assertEqual(originals.standard_name("draknoxa_image_123.jpg", originals.person_prefix(cast), known), "zara_lane_image_123.jpg")
+        self.assertEqual(originals.standard_name("draknoxa_photo_wings.jpg", originals.person_prefix(cast), known), "zara_lane_photo_wings.jpg")
+
     def test_a_download_with_no_id_gets_one_from_its_bytes_and_keeps_it_when_moved(self):
         self.assertEqual(originals.standard_name("images (3).jpeg", "angelica", [], "1234abcd"), "angelica_pic_1234abcd.jpg")
         self.assertEqual(originals.standard_name("angelica_pic_1234abcd.jpg", "azaline", ["angelica"], "other000"), "azaline_pic_1234abcd.jpg")

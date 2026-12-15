@@ -15,7 +15,7 @@ class IdentityNameTests(unittest.TestCase):
         self.root = pathlib.Path(self.temp.name)
         self.person = {
             "id": "person_" + "a" * 32, "displayName": "Draknara", "folder": "Sisters/Draknara",
-            "folderHistory": [], "identityAnchors": [],
+            "folderHistory": [],
         }
         self.folder = self.root / self.person["folder"]
         (self.folder / "gallery").mkdir(parents=True)

@@ -471,7 +471,7 @@ function mockSession() {
         scores = {photo.name: index / 10 for index, photo in enumerate(photos)}
         identity_scores = {photo.name: index / 20 for index, photo in enumerate(photos)}
         priorities = {
-            photo.name: gallery.identity_order_key(index < 2, 2 <= index < 5, identity_scores[photo.name], photo.name)
+            photo.name: gallery.identity_order_key(index < 5, identity_scores[photo.name], photo.name)
             for index, photo in enumerate(photos)
         }
         ranked = gallery.top_gallery_photos(
@@ -482,7 +482,7 @@ function mockSession() {
         )
         self.assertEqual(
             [photo.name for photo in ranked],
-            ["photo_01.jpg", "photo_00.jpg", "photo_04.jpg", "photo_03.jpg", "photo_02.jpg",
+            ["photo_04.jpg", "photo_03.jpg", "photo_02.jpg", "photo_01.jpg", "photo_00.jpg",
              "photo_11.jpg", "photo_10.jpg", "photo_09.jpg", "photo_08.jpg"],
         )
         self.assertEqual(
@@ -648,7 +648,7 @@ function mockSession() {
         visible_row = dict(row)
         visible_row["gallery_photos"] = [{
             "name": "nyxene.jpg", "path": source_path, "score": 0.8,
-            "identity_score": 0.4, "identity_priority": 1, "identity_anchor": False,
+            "identity_score": 0.4, "identity_priority": 1,
             "thumbnail": None, "thumbnail_head": None,
             "thumb": b"thumbnail", "thumb_head": b"thumbnail",
         }]
@@ -931,12 +931,12 @@ function mockSession() {
         self.assertIn("1 photo", output)
         self.assertIn('class="category-badge photo-count">1 photo</span>', output)
         self.assertIn('class="category-badge protected-badge">Protected identity</span>', output)
-        self.assertNotIn("settle-warning-badge\"", output)
-        row["settleWarning"] = {"runId": "run-<7>", "reason": "no qualifying core after settlement"}
+        self.assertNotIn("final-audit-warning-badge\"", output)
+        row["finalAuditWarning"] = {"runId": "run-<7>", "reason": "no qualifying core after the final audit"}
         warned = gallery.render_html([row], "now", {"Prospects": 1})
         self.assertIn(
-            '<span class="category-badge settle-warning-badge" '
-            'title="no qualifying core after settlement (run run-&lt;7&gt;)">Core warning</span>',
+            '<span class="category-badge final-audit-warning-badge" '
+            'title="no qualifying core after the final audit (run run-&lt;7&gt;)">Core warning</span>',
             warned,
         )
         self.assertIn('href="' + history.resolve().as_uri() + '"', output)

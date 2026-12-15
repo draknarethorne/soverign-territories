@@ -608,10 +608,8 @@ General state is library-local in the `general` folder of the configured
 likeness storage root. Explicit `--cache` overrides are supported; sandbox
 caches must remain under Working. Cache centering is domain-stamped: an
 unstamped or different-domain saved mean is diagnosed and recomputed, never
-silently borrowed. Existing content embeddings are still reusable. Read-only
-`crosscheck` can still compare artist people; no general command writes
-Artists, and the move executor checks a whole batch's boundary before moving
-anything.
+silently borrowed. Existing content embeddings are still reusable. No general
+command reads or writes Artists.
 
 ## Quick start
 
@@ -1448,7 +1446,7 @@ reviewing plausible or unavailable cast evidence, `--cast-slot "PERSON=NEW"`
 records an explicit new-person decision; it does not override photo or
 duplicate holds.
 
-#### Settle passes and intake small-Potential release
+#### Final audit and intake small-Potential release
 
 Every SIMPLE rebase with normal two-round admission then runs a nonmoving
 final audit before publication (`identityActions.finalAuditEnabled`, default
@@ -1461,24 +1459,28 @@ photos, non-voters, optimistic cast placements and Review placements never
 vote, and duplicate content gets one vote. Each planned Gallery member is
 rescored against its identity's other voters (leave-one-out).
 
-Red and orange members are listed as "did not settle", with their reason,
+Red and orange members are listed as flagged members (`flaggedMembers`), with their reason,
 the best rival, its score and its lead. Core status (current voting
 references, provisional cluster core IDs and explicitly reference-eligible
 decisions), protection, cast seeds, explicit Review placement, stale
 rejection and retained originals are reported as the reason. Other flagged
 photos carry the reason "nonmoving audit; correct the source and rerun if
 this is the wrong identity". Provisional identities below the minimum usable
-size are recorded as under-minimum evidence. The audit records a
-`final-audit` phase (`settle-pass-1` in receipts before L2) with its timing
-and flagged counts; its released and
-moved counts are always zero. The recap adds "Settle passes" and "Did not
-settle" sections. The settle evidence and decisions are fingerprinted, and
+size are recorded as under-minimum evidence. The plan records the evidence
+under `finalAudit` (one pass: `memberCount`, `scoredCount`, `flaggedCount`,
+`retainedUnderMinimum` and `remainingFlaggedCount`, plus `flaggedMembers`),
+a `final-audit` phase with its timing, `finalAuditPass`,
+`remainingFlaggedCount` and `retainedUnderMinimumCount`, and the
+`finalAuditPassCount` and `finalAuditFlaggedCount` totals. It records no
+released or moved counts because it releases and moves nothing. The recap
+adds a "Final audit" section with a "Flagged members" list. The audit
+evidence and decisions are fingerprinted (`finalAuditFingerprint`), and
 apply refuses a changed outcome.
 
 When the opt-in cast seed is enabled (`castAdmission.seedEnabled`, default
 false), its top-N seeds are reported as exempt. In a fresh Sandbox source
 release without trusted named arrivals and without the opt-in cast seed, the
-source assessment (not settlement) releases initial Sisters/Angels Gallery
+source assessment (not the final audit) releases initial Sisters/Angels Gallery
 members scoring below their category's independent-core minimum. The former
 cast slot is excluded when these released members are routed. A member
 without an independent comparison is retained and flagged for review, not
@@ -2373,8 +2375,8 @@ an explicit rename of a protected identity. It is not an automatic operation.
 Windows reserved/unsafe names,
 case-only changes, case-insensitive catalogue or filesystem collisions,
 ambiguous/multiple history records and linked folders are refused. Non-cast identities
-containing a workflow-selected photo or a folder-based workspace exclusion
-are refused until those references can be safely migrated; the heading explains
+containing a workflow-selected photo are refused until those references can be
+safely migrated; the heading explains
 that restriction. No shared workspace config is rewritten by this action.
 
 The exported decision includes the current slot/display name, recorded person name and complete folder
@@ -2461,8 +2463,6 @@ file-moving commands preview unless marked `--apply`.
 | `compare NAME_A NAME_B [--sheet FILE.png]` | Pair similarity and closest individual photo pairs. |
 | `like PATH` | Rank library folders against a new photo. |
 | `scan` | Scan the library and list photos without a usable face. |
-| `loosen` | Read-only estimate of the effect of more permissive assignment thresholds. |
-| `crosscheck [--min SCORE] [--out FILE]` | Report similarities across otherwise separate artist/prospect groups. |
 | `diagnostics [--out DIR] [--policy FILE]` | Calibration and per-folder consistency report bundle; see [diagnostics](#likeness-diagnostics-one-pass-report-bundle). |
 | `policy [--policy FILE]` | Validate and print the likeness policy. |
 
@@ -2557,7 +2557,7 @@ reassessment confirms every retained voter. If an asserted identity lacks
 supported sources or a protection blocks disposition, publication is blocked;
 other preview decisions remain provisional. Conflicting
 names, source versions, locks or uncertain prepared aliases stop the run.
-In a SIMPLE rebase, newly supported lower-category sources after settlement
+In a SIMPLE rebase, newly supported lower-category sources after the final audit
 remain nonvoting. With complete independent scores and no protection,
 rejection or unavailable-reference conflict, a highest score at or above
 orange goes to Gallery when its lead exceeds 0.01; otherwise it goes to
@@ -2579,9 +2579,9 @@ orange-or-better lower-category rivals within the Review lead. With complete
 evidence and no manual protection or rejection restriction, it goes to the
 highest rival's nonvoting Review, not Gallery. The continuity report records
 that Review release separately. A SIMPLE rebase must revalidate the same
-conditions after settlement; changed or unavailable evidence remains a
-publication blocker. This does not alter settlement's core protection or
-decide identity.
+conditions after the final audit; changed or unavailable evidence remains a
+publication blocker. This does not alter core protection or decide
+identity.
 For an unprotected trusted source independently matched to another
 lower-category identity, the orange floor and configured 0.01 close-rival
 lead determine Gallery versus Review; either placement is nonvoting.
@@ -2660,8 +2660,11 @@ image preparation is handled by `bin\prepare-images.cmd`.
 | Command | Purpose |
 | --- | --- |
 | `promote PROSPECT ANGEL` | Preview a Prospect-to-Angel swap; applying preserves both histories and updates photo/workflow inputs. |
-| `rename OLD_NAME NEW_NAME` | Preview a Prospect folder rename; apply creates a snapshot, preserves history, updates exclusions and repoints photo inputs. |
-| `names` | Audit folder names/history and preview missing `z_` files. |
+
+Retired Dec 2026 (debt Q6): `rename`, `names`, `crosscheck` and `loosen`.
+Rename a person through Review's person-rename action
+(`bin\likeness-actions.cmd`); publication writes a missing `z_` record from
+the folder name.
 
 Angel-to-Sister counterpart assignments are fixed by configuration. The
 People Gallery and pairing report provide recommendations only. Do not apply

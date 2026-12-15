@@ -184,9 +184,6 @@ def _validate_permissions(root, moves, policy, cfg, identity_actions=(), *, rele
     protected_ids = {
         photo_id for photo_id, record in catalog["photos"].items() if record["protected"]
     }
-    protected_ids.update(
-        photo_id for person in catalog["people"].values() for photo_id in person["identityAnchors"]
-    )
     selected_names = [] if workflow_selections_movable else list(cfg.get("photos", {}).values())
     for flow in ([] if workflow_selections_movable else cfg.get("flows", {}).values()):
         selected_names.extend(flow.get("photos", {}).values())
@@ -275,14 +272,13 @@ def _validate_permissions(root, moves, policy, cfg, identity_actions=(), *, rele
             if (
                 not rules.get("automaticPhotoRoutingEnabled")
                 or rules.get("identityProtectedByDefault") or person.get("protected")
-                or person["identityAnchors"]
             ):
-                raise ValueError("protected identity or anchors block automatic category transition")
+                raise ValueError("protected identity blocks automatic category transition")
         if action["type"] == "identity-merge":
             destination_person = catalog["people"].get(action["destinationPersonId"])
             if (
                 not destination_person or destination_person["folder"] != action["destinationFolder"]
-                or destination_person.get("protected") or destination_person["identityAnchors"]
+                or destination_person.get("protected")
                 or not policy["categoryPolicies"][person["folder"].split("/")[0]]["automaticMergeEnabled"]
                 or not policy["categoryPolicies"][destination_person["folder"].split("/")[0]]["automaticMergeEnabled"]
             ):
@@ -357,7 +353,7 @@ def _updated_catalog(catalog, moves, policy, identity_actions=()):
                 person_id = metadata.new_person_id()
                 person = {
                     "id": person_id, "folder": folder, "displayName": parts[-3],
-                    "folderHistory": [], "identityAnchors": [],
+                    "folderHistory": [],
                     "protected": policy["categoryPolicies"][parts[0]]["identityProtectedByDefault"],
                 }
                 if parts[0] not in ("Angels", "Sisters"):
