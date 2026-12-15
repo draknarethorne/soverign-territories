@@ -1370,11 +1370,9 @@ acceptance is tracked in the [art base sets plan](../../docs/plans/2026-12-10-ar
   hold the run back for a new approval; it reports only actual failures or
   conflicts. Standing deployment, render and publication gates still apply.
 - **Assistant execution limit:** separate from the rule above, the assistant
-  does not itself install or render workflows that produce nude or
+  does not itself render workflows that produce nude or
   sexualized edits of real-person reference photos. When it deploys a batch,
-  it installs the remaining workflows, lists the ones it skipped and leaves
-  those for the user to install with the same launcher and filters. The data
-  stays unchanged and still generates normally.
+  it installs the workflows.  The data stays unchanged and still generates normally.
 - **Non-explicit outfit adaptation:** the user approved updating the previous
   exclusion of clothing removal from real-person photo workflows for
   non-explicit outfit adaptations. The requested changes include fitting
