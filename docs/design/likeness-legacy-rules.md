@@ -120,12 +120,14 @@ removed policy keys (group cast Review, `highCastSimilarityMinimum`,
 `castReviewMinimum`, `familyNaming`, `protection.automatic`,
 `rebaseProtection`, runtime `singles`/`rematch`/`rematchCast`/`castMerge`/
 `different`). Still present:
-- `likeness seed`, used by `library-legacy`;
-- the runtime key `alike`, read by calibrate/compare/group/crosscheck;
+- `likeness seed`, used by `library-legacy` (both removed Dec 15, L2
+  old-engine cleanup);
+- the runtime key `alike`, read by calibrate/compare/crosscheck (and `group`
+  until Dec 15);
 - cast seeding in `normal_admission`, which L3 replaces with the
   Model rules;
 - `rebase_manifest`, `sandbox_baseline` and `rebase_recap`, which live code
-  uses (I6).
+  uses (I6); `rebase_manifest` was removed Dec 15.
 
 Dropping `different` removed the Brielle Carter / Draknara block; source
 curation now owns that pair.
@@ -145,7 +147,8 @@ launchers):
   `rematch`, `rematchCast`, `castMerge`, `singles`, `alike`.
 - Launchers (inference: they wrap old flows): `sandbox-rebase`,
   `lean-continue`, `rebase-flow`, `sandbox-red-release`,
-  `red-release-diagnostic`, `rebase-manifest`, `sandbox-baseline`.
+  `red-release-diagnostic`, `rebase-manifest`, `sandbox-baseline`
+  (`rebase-manifest` was removed Dec 15).
 - Tests: `test_cast_admission`, `test_clean_rebase`, `test_lean_continue`,
   `test_rebase_flow`, `test_saved_membership_evidence`, and the old-engine
   parts of `test_cast_workflow`, `test_rejections`, `test_clean_preparation`.

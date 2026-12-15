@@ -20,7 +20,7 @@ import eraser_benchmark as benchmark  # noqa: E402
 import image_preparation as preparation  # noqa: E402
 
 SCRATCH = ROOT / "tmp"
-PERSON = (0, 0, 400, 580)
+PERSON = (100, 20, 300, 580)
 
 
 def person(size, box):
@@ -61,12 +61,7 @@ class EraserBenchmarkTests(unittest.TestCase):
             path = root / relative
             path.parent.mkdir(parents=True, exist_ok=True)
             image.save(path)
-        with mock.patch.object(preparation, "CURRENT", "preparation-comparison-v16"), \
-                mock.patch.object(preparation, "STEPS", preparation.pipeline.STEPS), \
-                mock.patch.dict(preparation.RECIPE, {"id": "preparation-comparison-v16"}), \
-                mock.patch.object(preparation.pipeline, "recommended_candidates",
-                                  preparation.pipeline.processing_candidates), \
-                mock.patch.object(preparation.preparation_geometry, "detect_faces",
+        with mock.patch.object(preparation.preparation_geometry, "detect_faces",
                                return_value=([[140., 180., 60., 70.]], "One local test face")), \
                 mock.patch.object(preparation.pipeline.subjects, "detect",
                                   side_effect=lambda image: person(image.size, PERSON)), \
@@ -402,7 +397,8 @@ class EraserBenchmarkTests(unittest.TestCase):
         data = self.run_manifest()
         compared, skipped = data["rows"]
         self.assertEqual((compared["status"], skipped["status"]), ("compared", "skipped"))
-        self.assertIn("No clutter detected", skipped["reason"])
+        self.assertIn("eraser step skipped, no saved LaMa output", skipped["reason"])
+        self.assertIn("No accepted candidate", skipped["reason"])
         report_row = self.row(self.erased)
         step = next(s for s in report_row["processing"]["steps"] if s["name"] == "eraser")
         self.assertEqual(compared["inputs"]["input"]["variant"], step["input"])

@@ -117,22 +117,6 @@ class NormalRecapTests(unittest.TestCase):
         self.assertIn("Sisters/Sia", rivals)
         self.assertIn("0.543", rivals)
 
-    def test_historical_recap_keeps_rivals_and_phase_counts_without_family_output(self):
-        self.receipt["plan"].update(
-            finalComparisonAndFamily={
-                "finalRivals": {"Prospects/Bo": [{"folder": "Sisters/Sia", "score": .543}]},
-                "finalFamilyEvidence": {"surname": "Obsolete example"},
-            },
-            phaseLog=[{"phase": "final-rival-family-viewer-publication", "status": "complete",
-                       "durationSeconds": 1.3}],
-        )
-        self.save()
-        page = normal_recap.render(normal_recap.collect(self.report), self.library / "recap.html")
-        self.assertIn("0.543", page)
-        self.assertIn("1.300 seconds measured; published moves: 1", page)
-        self.assertNotIn("Obsolete example", page)
-        self.assertNotIn("final-rival-family-viewer-publication", page)
-
     def test_preview_displays_bound_core_conflicts_and_disconnected_components(self):
         self.receipt.update(kind="normal-rebase-preview", status="preview", publishedNative=[])
         plan = self.receipt["plan"]
@@ -226,28 +210,6 @@ class NormalRecapTests(unittest.TestCase):
         links = rebase_recap._destination_links(row, data, self.library)
         self.assertIn("Superseded", links)
         self.assertNotIn("<a ", links)
-
-    def test_older_preview_joint_evidence_is_noted_as_retired_not_rendered(self):
-        self.receipt.update(kind="normal-rebase-preview", status="preview", publishedNative=[])
-        self.receipt["plan"]["trustedSourceAssessmentPublicationBlocked"] = True
-        self.save()
-        page = normal_recap.render(normal_recap.collect(self.report), self.library / "preview.html")
-        self.assertNotIn("diagnostic retired", page)
-        self.receipt["plan"]["trustedJointGroupingDiagnostic"] = {"status": "deferred"}
-        self.receipt["plan"]["trustedJointGroupingEvidence"] = {
-            "stabilizedRegrouping": {"dispositions": {"decisions": [
-                {"photoId": "photo:image_1", "status": "hold", "reason": "old <evidence>"},
-                {"photoId": "photo:image_1", "status": "hold"},
-            ]}},
-        }
-        self.save()
-        data = normal_recap.collect(self.report)
-        page = normal_recap.render(data, self.library / "preview.html")
-        self.assertIn("Deep joint regrouping diagnostic retired", page)
-        self.assertIn("Provisional destination (publication blocked)", page)
-        self.assertNotIn("Joint diagnostic", page)
-        self.assertNotIn("old &lt;evidence&gt;", page)
-        self.assertFalse(hasattr(rebase_recap, "_joint_diagnostic_cell"))
 
     def test_preview_shows_receipt_bound_selected_preparation_and_original(self):
         source = self.root / pathlib.PurePosixPath(self.b)

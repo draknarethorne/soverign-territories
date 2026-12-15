@@ -2748,17 +2748,9 @@ def _plan_once(
             if len(incoming_rows) != len(incoming_paths):
                 raise ValueError("trusted named source inventory is incomplete or ambiguous")
             incoming_sources = {row["source"] for row in incoming_rows}
-            old_anchors = []
-            for row in rows:
-                if (row["source"] not in incoming_sources and row.get("photoId")
-                        and row.get("standardName") and row.get("group") in IDENTITY_ROOTS):
-                    photo = api.Photo(root / pathlib.PurePosixPath(row["source"]),
-                                      row["group"], row["folderName"], row["sourceHash"], {"faces": 0})
-                    photo.name = row["standardName"]
-                    old_anchors.append(photo)
-            old_catalog = metadata.with_configured_anchors(catalog, selection_cfg, old_anchors)
             automatic_cast = _assess_automatic_cast(
-                root, rows, incoming_rows, target_bindings, cast_choices, catalog, old_catalog,
+                root, rows, incoming_rows, target_bindings, cast_choices, catalog,
+                json.loads(json.dumps(catalog)),
                 selection_cfg, settings, policy, api=api, cache=cache, embedder=embedder,
                 locked=lock_cast_admission,
                 fixed_mean=centering.get("vector") if centering else None,
@@ -2800,20 +2792,7 @@ def _plan_once(
             raise ValueError("source rows changed since preview; create a new preview")
         if metadata.content_sha256(metadata.path_for_root(root)) != reuse_plan.get("catalogueSHA256"):
             raise ValueError("catalogue changed since preview; create a new preview")
-    anchor_photos = []
-    for row in rows:
-        if (
-            row.get("photoId") and row.get("standardName")
-            and row.get("group") in IDENTITY_ROOTS
-        ):
-            photo = api.Photo(
-                root / pathlib.PurePosixPath(row["source"]),
-                row["group"], row["folderName"], row["sourceHash"],
-                {"faces": 0},
-            )
-            photo.name = row["standardName"]
-            anchor_photos.append(photo)
-    decision_catalog = metadata.with_configured_anchors(catalog, selection_cfg, anchor_photos)
+    decision_catalog = json.loads(json.dumps(catalog))
     active, held, aliases, updates, workflow_ids = _classify_sources(
         root, rows, selection_cfg, decision_catalog, api, archive_collisions=admission_enabled,
         **({"trusted_claims": trusted_claims} if trusted_named_intake else {}),

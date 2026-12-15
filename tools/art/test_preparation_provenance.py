@@ -326,41 +326,10 @@ class PreparationProvenanceTests(unittest.TestCase):
                 "--root", str(self.root), "--out", str(second), "--apply",
             ])
         self.assertEqual(result, 0)
-        legacy_manifest = self.output / "manifest.json"
-        legacy = json.loads(legacy_manifest.read_text(encoding="utf-8"))
-        legacy["recipe"]["id"] = "preparation-comparison-v6"
-        legacy["storageMode"] = "full"
-        legacy.pop("statistics", None)
-        row = legacy["photos"][0]
-        row.pop("sourceScope", None)
-        row.pop("recommendedPadded", None)
-        for name, record in row["variants"].items():
-            if "padded" not in record:
-                relative = f"legacy/{name}-944x1104.png"
-                with Image.open(self.output / record["path"]) as opened:
-                    digest = image_preparation.save_padded(self.output, opened, relative)
-                record.update(padded=relative, paddedSha256=digest)
-        row["variants"]["geometry"] = dict(row["variants"]["control"])
-        processing = row["processing"]
-        current_steps = {step["name"]: step for step in processing["steps"]}
-        processing.pop("sequence", None)
-        processing["steps"] = [
-            current_steps["first-crop"],
-            current_steps["eraser"],
-            {"name": "second-crop", "status": "skipped", "input": "control",
-             "candidate": None, "selected": "control", "reason": "No crop was selected."},
-            current_steps["denoise"],
-            current_steps["tone"],
-        ]
-        legacy_manifest.write_text(json.dumps(legacy), encoding="utf-8")
         evidence = self.index().evidence(self.photo, self.photo_id)
         self.assertEqual(evidence["state"], "ambiguous")
         self.assertEqual(len(evidence["matches"]), 2)
         self.assertIn("without choosing a latest run", evidence["summary"])
-        self.assertTrue(any(
-            "derived from verified original path" in match["scope"]
-            for match in evidence["matches"]
-        ))
         rendered = preparation_provenance.render_evidence(evidence)
         self.assertIn("2 intake runs", rendered)
         self.assertIn("intake_runs.html?source=", rendered)

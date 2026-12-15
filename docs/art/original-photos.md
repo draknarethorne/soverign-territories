@@ -24,7 +24,6 @@ deletion or folder moves, when a photo has catalogue decisions or retained sets.
 | Rebuild only People viewers after exact recovery | `bin\people-gallery.cmd --reports-only` | Preview/check/apply; existing photos and maintained derivatives are not renamed, pruned or regenerated |
 | Change one photo or a recorded name deliberately | `bin\likeness-actions.cmd` | Validate/preview first; supported actions use backed-up transactions |
 | Ordinary incremental ingest | `bin\library.cmd` | FULL/LEAN/FAST with original-byte ID establishment, guarded genuine incoming replacements and recoverable prepared-claimant retirement. Updated ID/version behavior is fixture-tested; live proof/human review remain separate, and Production writes stay paused by draft policy |
-| Diagnose a combined Production/Working source inventory | `bin\rebase-manifest.cmd --run-id RUN --dry-run` | Existing hash-bound proposal diagnostic; combined rows are not the selected clean rebase input population. Does not refresh Source, reset, match or install |
 
 The [clean-start procedure](likeness.md#clean-production-source-refresh-and-working-reset)
 owns the selected Production -> verified Source -> clean Working boundary.
@@ -44,8 +43,8 @@ set may contain fresh files directly in `Various\<Name>`, in
 `Various\<Name>\gallery`, or in both; `review` remains supported. Direct
 files are fresh arrivals, not retained preparation. Existing-person prefixes
 in filenames do not establish identity: normalized IDs and exact bytes still
-undergo collision and source checks. The legacy `seed` command only reads
-the `gallery` and `review` subfolders.
+undergo collision and source checks. The legacy `likeness seed` command was
+retired Dec 15, 2026.
 
 For experimental selected recovery, inventory first where evidence permits, then use
 `bin\library.cmd --root WORKING --named-recovery-measure --named-folder NAME --run-id RUN`
@@ -183,32 +182,9 @@ retirement and rollback evidence still verifies. Other missing or ambiguous
 folders remain warnings; this does not repair the catalogue or rewrite
 existing receipts.
 
-`rebase-manifest.cmd --apply` writes only a new JSON/CSV review proposal under
-Sandbox Working `_reports\library\rebase-manifests\RUN`; it does not approve
-the proposed IDs or execute a rebase. Review the report and source/decision
-coverage before any later source, writer, or reset gate. The separately
-authorized `--measure-missing` pass uses existing local models in read-only mode
-and writes source-bound measurement evidence beside that proposal without
-changing the library cache or persisting alignment images. Cache evidence comes
-only from `tools.art.likeness.Cache` at Working's general-domain path (normally
-`Working\_likeness\general\cache.json`); an absent cache means no cached
-measurements, with no global-cache fallback. Working-catalogue anchors and
-action history are shown with their provenance and content bindings; affected
-rows remain held for review, and experimental membership flags are never seed
-authority. Recoverable per-image I/O/OpenCV/alignment failures remain in the
-measurement evidence; they mark the report and receipt incomplete, return a
-nonzero exit, and skip core qualification. Unexpected errors remain explicit.
-`--check` verifies report bindings and rehashes the original source bytes. The
-ordinary `library.cmd` incremental flow remains unchanged and bounded.
-The proposal records each original filename and the existing
-`originals.standard_name` normalization used to derive a supported stable photo
-ID; a valid embedded ID is retained, unsupported custom names remain unresolved,
-and no source is renamed. A Sandbox photo with different current bytes is
-classified as a retained/prepared version only when shared retained-preparation
-verification links its current hash and photo ID to the unique Production
-source hash. Its manifest, original, selected version and artifact bindings are
-shown in the proposal; missing, ambiguous, stale or mismatched lineage remains
-held and cannot become a new arrival or identity vote.
+The combined-inventory `rebase-manifest.cmd` diagnostic was retired Dec 15, 2026
+(L2 old-engine cleanup); saved `_reports\library\rebase-manifests` reports
+remain history.
 
 The [likeness guide](likeness.md#clean-production-source-refresh-and-working-reset)
 owns the selected clean-start sequence; its
@@ -557,13 +533,12 @@ over hair/body need different safeguards. Face boxes are not hair segmentation.
 
 **Still-installed paths to replace together, not abandon as legacy code:**
 
-- `library_sync.plan` currently runs `originals` before matching and invokes
-  `likeness crop`, which may replace working Gallery photos.
+- The legacy `library_sync.plan` route (`originals` before matching, then
+  `likeness crop`) was removed Dec 15, 2026.
 - Direct legacy `originals` calls still use `fit`/`headshot` screenshot cleanup
   by default. Do not use that route to regenerate prepared photos.
 - The prepared clean installer and maintained-derivative path already disable
-  screenshot stripping for verified prepared natives; `likeness crop` skips
-  those natives too. This does not complete the incremental `originals`/ingest
+  screenshot stripping for verified prepared natives. This does not complete the incremental `originals`/ingest
   cutover. Viewer framing inspection and selected-input integration still need
   U7 acceptance against the same prepared geometry.
 - `comfy_workflows.photo_library` enumerates full-photo scaled outputs;
@@ -1333,18 +1308,14 @@ for real gallery acceptance and remaining layout work.
    selected recovery or trusted SIMPLE rebase go directly into `Various\<Name>`
    or into `Various\<Name>\gallery`. Known Artist inputs belong to that artist's gallery,
    not the general pool. Do not infer Artist provenance from an unknown copy.
-2. `bin\library-preview.cmd` previews the installed incremental steps below;
-   it is not a simulation of the new prepared-source flow.
-3. A likeness-enabled `bin\library.cmd` currently refuses before housekeeping
-   because the policy is draft. Do not approve policy merely to bypass that
-   guard. After the separate acceptance/cutover gates, the run log would be
-   `<work>\_reports\runs\library_sync_<time>.log`.
+2. The legacy incremental runner (`library_sync.py`, last launched as
+   `bin\library-legacy.cmd`) was removed Dec 15, 2026 (L2 old-engine
+   cleanup). `bin\library.cmd` and `bin\library-preview.cmd` now run
+   [normal selected-photo intake](likeness.md#normal-selected-photo-intake).
 
 For today's preparation/likeness experiment, use the
 [prepared sandbox sequence](likeness.md#clean-sandbox-rebuild-versus-category-reclassification)
 instead. It preserves explicit Artist boundaries and retained photo lineage.
-
-The preview runs each step independently against the current folders; it does not simulate the earlier steps' proposed moves. A file may therefore appear in more than one step's preview even though the real run moves it in sequence. Treat preview counts as current-state counts and use the completed run log for final results.
 
 Then look at where everything landed: `bin\people-gallery.cmd --apply` maintains
 folder-prefixed original names and standard derivatives, then builds both
@@ -1405,17 +1376,15 @@ promotion commands, so run it in a terminal and review it before adding `--apply
 photo suitability, not identity confidence. Prospect cards also show the closest face-embedding matches among
 sisters and readiness evidence (usable faces, full-length framing, face size, review and unusable-photo counts).
 Those similarity values are candidates to inspect, not verified identities; framing counts do not measure pose
-variety. `<work>\_reports\library\crop_review.html` shows every cropped photo beside
-its uncropped original, and `<work>\_reports\library\crosscheck.md` who looks like whom across the lines that are kept
+variety. `<work>\_reports\library\crosscheck.md` shows who looks like whom across the lines that are kept
 apart; `bin\likeness.cmd names` and `index` list the people. A repeat can write
 reports or propose further maintenance; a successful first pass is not proof
 of no-op convergence. Preview and inspect the affected inventories first.
 Ordinary library runs keep Junk out: they no longer call `junk --recheck`.
 The later active-photo Junk test stays as a backstop for paths that did not
-run early preparation. Explicit `bin\library.cmd --retry-junk` retries only
-legacy flat per-category buckets (prospects to `Various`, artists back to their
-recorded artist); nested preparation/manual-action Junk is not swept into that
-retry. Use the owning disposition/action undo for a deliberate mistake recovery.
+run early preparation. The legacy `bin\library.cmd --retry-junk` and
+`likeness junk` were removed Dec 15, 2026. Use the owning disposition/action
+undo for a deliberate mistake recovery.
 Junk means unwanted/unusable, not a queue for routine repair/resubmission.
 Photo retirement is a separate recoverable `_retired/photos` state for images
 you might bring back; neither operation requests permanent deletion.
@@ -1676,31 +1645,17 @@ manifest-owned disposable thumbnail and remains in backups, including custom
 replacements. See the [shared theme guide](likeness.md#shared-gallery-theme-and-banner)
 for its source and replacement instructions.
 
-**The short way: `bin\library.cmd`** runs, in order:
+**The short way: `bin\library.cmd`** runs normal selected-photo intake
+(`tools\art\likeness_library\normal_import.py`): a preview by default, then
+`--apply`, `--check`, `--undo` and the explicit named-recovery modes. See
+[normal selected-photo intake](likeness.md#normal-selected-photo-intake) for
+its steps, gates and recovery; its apply also retires emptied identity folders.
 
-While the shared likeness policy is draft, a likeness-enabled real run refuses
-before backup, renaming, cropping or other housekeeping. Preview and check
-remain available. Do not approve production merely to bypass this gate:
-sandbox acceptance and the separate clean-full production rebuild are still
-required. Threshold changes belong in the versioned policy, not `--min`.
-
-| Step | What | Where the originals of a change are kept |
-| --- | --- | --- |
-| 0 `likeness seed` | every `Various\<Name>\gallery` (and `review`) folder joins the person called `<Name>`: an existing person of that name, else an identity its faces match by the merge rule, else a new Prospect (5+ photos) or Potential; an ambiguous name is held; photos rejected for that person stay. **Caution:** face-only matching can conflate look-alikes; see the [named-intake warning](likeness.md#sort-and-route-photos) before applying. | `z_<name>.txt` history; `likeness undo` |
-| 1 `originals` | names every original after its folder, makes the scaled copy and headshot | old scaled copies: `_archive\<folder>\gallery_944x1104_org`; old headshots: `_archive\<folder>\headshot_944x1104_org` |
-| 2 `duplicates` | the same picture twice (any folder, any name) | the extra copy: `_archive\<folder>\gallery_duplicates` |
-| 3 `likeness crop` | legacy face-guided app-bar/other-subject/background crop for unprepared photos; verified prepared natives skip it; it cannot guarantee limbs are kept | the uncropped photo: `_archive\<folder>\gallery_uncropped` (`likeness crop --undo` puts the last batch back) |
-| 3 `likeness junk` | a photo that cannot feed a Prime (no usable face, a second person that cannot be cut away, bars over her head) goes to `_junk`. A prospect's or hero's photo that only needs clean-up goes to her `review` folder instead | `_junk\<side>`, her `review` |
-| Retired: legacy reconciliation (`likeness reconcile`) | removed Dec 7, 2026 with the experimental likeness tools; see [Retired experimental likeness tools](likeness.md#retired-experimental-likeness-tools-dec-7-2026) | existing `_reports\runs\reconcile_*.json` receipts and snapshots remain as history |
-| 3 `likeness-artists crop`, `junk` | the same legacy crop and later Junk backstop, separately scoped to Artists; upstream preparation cutover remains pending | artist-local crop/move logs and retained uncropped originals |
-| 5 `likeness-artists group --singles` | the artists' own galleries are emptied the same way, never across artists: into one of that artist's people, or a folder of their own. Only photos with no usable face, a second person or the app's bars stay | `likeness-artists undo` |
-| 6 `likeness retire-empty` | prospect folders with no original photos in either `gallery` or `review` are moved intact to `_retired`; folders with review photos and the `Various` pool are left alone | `_retired` |
-| 7 `duplicates`, `originals` again | the moves create new names; `originals --check` must say IN SYNC | |
-| 8 `sync-inputs`, 9 `crosscheck`, `index` | workflow inputs; the look-alike report; the people index | |
-
-Legacy seed evaluates its match threshold and rival margin using unrounded
-scores; the console displays rounded scores. This does not resolve its
-face-only matching limitation.
+Retired Dec 15, 2026 (L2 old-engine cleanup): the former step sequence
+(`likeness seed`, `crop`, `junk` and `retire-empty`, and `likeness-artists`
+`crop`, `junk` and `group`) and its `library_sync.py` runner were removed. Use
+`bin\prepare-images.cmd` for preparation evidence and `bin\retire-empty.cmd`
+for emptied-folder [catch-up](likeness.md#recoverable-retirement-of-emptied-identity-folders).
 
 **Prime partial-body frame flow retired (Oct 19).** See [Retired frame images](#retired-prime-partial-body-frames) for what changed and where the preserved files went. Maintained `944x1104\gallery\chest` viewer crops are separate from that retired flow; their visual acceptance remains open.
 
@@ -1717,26 +1672,11 @@ recovery path rather than forcing stale destinations.
 
 **The rules the routine keeps.** An artist's photos never cross to another artist, even when two people look alike (that is only reported). Prospects and artists never mix (also only reported). Cast Gallery protection and incoming Review admission are separate; similarity never grants automatic cast Gallery membership. The `_origins.json` file in the work folder records which artist every photo came from (by its id, which survives a rename and a crop).
 
-The routine now invokes general and artist likeness through separate entry
-points. Source cleanup/Junk/grouping runs artist-only where appropriate;
-general reconciliation cannot see artist sources or destinations. Shared
-originals, duplicates, viewers and selected-input sync remain all-library
-housekeeping, not a second engine. The artist index is `artists_index.csv`/`.md`,
-separate from the general `people_index`; checks include an artist-only
-usable-face scan. State, legacy undo and deliberate cross-boundary transfer
-limits are defined once in the
+`bin\likeness.cmd` runs only the general domain; Artist sources stay outside
+general intake. See the
 [likeness entry-point contract](likeness.md#general-and-artist-entry-points).
 
-**Legacy reprocessing commands.** `likeness pullback NAME ...` (or `--small 2`,
-or `--all`) previews returning eligible Prospect photos to Various; selected
-photos and other active protection/exclusion/retained-set guards still apply.
-Do not use legacy `sort` threshold overrides as a policy-calibration shortcut.
-The Artist-only backup grouping entry point is
-`bin\likeness-artists.cmd artists --from <backup>\Artists`; preview and confirm
-its domain/recovery conditions before any apply. None is a substitute for the
-prepared sandbox clean-start run.
-
-**What `duplicates` does** (`bin\duplicates.cmd`, also step 2): the same picture can sit in two folders or twice in one under different ids (a download saved twice, a photo moved between prospects). It finds identical bytes in every `gallery` and `review` folder and keeps one copy.
+**What `duplicates` does** (`bin\duplicates.cmd`): the same picture can sit in two folders or twice in one under different ids (a download saved twice, a photo moved between prospects). It finds identical bytes in every `gallery` and `review` folder and keeps one copy.
 The kept copy is a chosen photo first, then a gallery photo over a review photo, then Angels, Sisters, Prospects,
 Artists, Various, then a name that already carries its folder's prefix. The others move to
 `_archive\<their folder>\gallery_duplicates` (`originals` then prunes their scaled copies). A standalone

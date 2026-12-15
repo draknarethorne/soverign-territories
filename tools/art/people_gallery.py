@@ -41,7 +41,7 @@ from likeness_library import domains, fictional_relationships, gallery_chrome, i
 from likeness_library.audit import audit_person, catalog_photo_flags, identity_order_key, membership_excluded, trusted_voter_ids  # noqa: E402
 from likeness_library.cross_reference import CATEGORY_ORDER, rank_identity_centroids, score_band  # noqa: E402
 from likeness_library.metadata import (  # noqa: E402
-    content_sha256, load_catalog, path_for_root, photo_id_from_name, with_configured_anchors,
+    content_sha256, load_catalog, path_for_root, photo_id_from_name,
 )
 from likeness_library.policy import (  # noqa: E402
     default_policy,
@@ -156,7 +156,7 @@ def angel_candidates(space, cfg, st, sister, limit=3, rend=None):
                        if likeness.is_sister(key) and key.split("/")[-1].casefold() == sister.casefold()), None)
     if sister_key is None:
         return []
-    sister_identity = likeness.identity(space, cfg, st, rend, sister_key)
+    sister_identity = likeness.identity(space, cfg, rend, sister_key)
     sister_core = likeness.identity_vec(likeness.folder_core(space, sister_key, sister_identity)[3], sister_identity)
     minimum = st.get("pairMinPhotos", 5)
     minimum_cohesion = st.get("pairMinCohesion", 0.45)
@@ -166,7 +166,7 @@ def angel_candidates(space, cfg, st, sister, limit=3, rend=None):
     for key in getattr(space, "keys", []):
         if not key.startswith("Prospects/") or likeness.candidate_photo_count(space, key, st) < minimum:
             continue
-        ident = likeness.identity(space, cfg, st, rend, key)
+        ident = likeness.identity(space, cfg, rend, key)
         photos, scores, _core, core = likeness.folder_core(space, key, ident)
         cohesion = float(sum(scores) / len(scores)) if len(photos) > 1 else 0.0
         if cohesion < minimum_cohesion:
@@ -255,10 +255,8 @@ def collect(cfg, st, work, space, groups, rend=None, catalog=None, policy=None):
         (category, "Artists' people" if category == "Artists" else category)
         for category in policy["categoryOrder"] if category != "Artists"
     ]
-    catalog = with_configured_anchors(
-        catalog if catalog is not None else load_catalog(path_for_root(work)),
-        cfg, getattr(space, "photos", []),
-    )
+    if catalog is None:
+        catalog = load_catalog(path_for_root(work))
     size = tuple(cfg.get("standardSize") or (944, 1104))
     chosen = likeness.chosen_keys(cfg)
     people_rows = []

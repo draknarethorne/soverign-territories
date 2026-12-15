@@ -12,11 +12,6 @@ from tools.workflows import comfy_workflows as cw  # noqa: E402
 
 CURRENT = ContextVar("likeness_domain", default=None)
 READ_ONLY = ContextVar("likeness_read_only", default=False)
-ARTIST_COMMANDS = frozenset({
-    "scan", "calibrate", "audit-core", "diagnostics", "policy", "compare",
-    "folder", "group", "artists", "crop", "crops", "junk", "undo", "names",
-    "index", "profile", "who",
-})
 
 
 @contextlib.contextmanager

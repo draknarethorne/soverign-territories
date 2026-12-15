@@ -161,16 +161,8 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
             api.cw.storage_root(cfg, "likeness", root=root) / "general" / "face-evidence",
             library_root=root,
         )
-        old_anchors = []
-        for row in rows:
-            if row["source"] not in incoming_sources and row.get("photoId") and row.get("standardName"):
-                photo = api.Photo(root / pathlib.PurePosixPath(row["source"]), row["group"],
-                                  row["folderName"], row["sourceHash"], {"faces": 0})
-                photo.name = row["standardName"]
-                old_anchors.append(photo)
-        old_catalog = metadata.with_configured_anchors(catalog, selection_cfg, old_anchors)
         automatic_cast = normal_rebase._assess_automatic_cast(
-            root, rows, incoming, bindings, cast_choices, catalog, old_catalog,
+            root, rows, incoming, bindings, cast_choices, catalog, json.loads(json.dumps(catalog)),
             selection_cfg, settings, policy, api=api, cache=cache, embedder=embedder,
             allow_inference=refresh_missing, refreshed_sources=auto_refreshed,
         )
@@ -195,14 +187,7 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
         incoming = [row for row in rows if row["source"] in incoming_sources]
     claims, trusted = normal_rebase._trusted_source_claims(incoming)
     normal_rebase._require_resolved_cast_duplicate_bindings(rows, incoming)
-    anchors = []
-    for row in rows:
-        if row.get("photoId") and row.get("standardName"):
-            photo = api.Photo(root / pathlib.PurePosixPath(row["source"]), row["group"],
-                              row["folderName"], row["sourceHash"], {"faces": 0})
-            photo.name = row["standardName"]
-            anchors.append(photo)
-    decision_catalog = metadata.with_configured_anchors(catalog, selection_cfg, anchors)
+    decision_catalog = json.loads(json.dumps(catalog))
     active, held, aliases, _updates, _workflow_ids = normal_rebase._classify_sources(
         root, rows, selection_cfg, decision_catalog, api, archive_collisions=True, trusted_claims=claims,
         allow_exact_trusted_membership=True, selected_trusted_archives_only=True,

@@ -1463,7 +1463,6 @@ def collect_items(
     policy = policy or default_policy()
     if retired_catalogue is None:
         retired_catalogue = recoverable_retired_catalogue(cfg, work, catalog)
-    catalog = metadata.with_configured_anchors(catalog, cfg, space.photos)
     category_order = (*(category for category in policy["categoryOrder"] if category != "Artists"), "Various")
     groups = set(category_order)
     group_order = {group: index for index, group in enumerate(category_order)}

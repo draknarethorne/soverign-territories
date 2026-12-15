@@ -178,10 +178,12 @@ metadata does not migrate or replace it.
   identity evidence and exclude it from matching. Restore is deliberate, not
   ordinary resubmission. It is not Review, Reject-to-Various, Junk, or deletion.
   This Oct 23 clarification supersedes treating Junk as repair/resubmit by default.
-- **Person retirement:** use the existing `likeness retire` operation to send
-  the person's photos to `Various` for normal reprocessing. Label the
-  destination in the preview. Keep `archive-list` whole-folder archival
-  distinct; it must not be presented as the same action.
+- **Person retirement:** the former `likeness retire` (photos back to
+  `Various`) and `archive-list` whole-folder archival commands were retired
+  Dec 15, 2026. Emptied identity folders are retired automatically by SIMPLE
+  rebase and normal intake, or with the journalled `bin\retire-empty.cmd`
+  catch-up ([details](likeness.md#recoverable-retirement-of-emptied-identity-folders)).
+  Keep whole-folder retirement distinct from photo retirement.
 - **Observed match and score:** a generated suggestion, never user-authored
   identity truth.
 - **Action history:** what was proposed, approved, applied, reversed, by which

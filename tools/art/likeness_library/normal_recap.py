@@ -226,7 +226,7 @@ def collect(receipt_path, *, read_bytes=None):
         )
     old_people = {row["oldPerson"] for row in rows}
     new_people = {row["newPerson"] for row in rows if not (row["duplicateArchive"] or row["junkDisposition"])}
-    comparison = plan["finalComparison"] if "finalComparison" in plan else plan.get("finalComparisonAndFamily", {})
+    comparison = plan.get("finalComparison", {})
     data = {
         "normalReport": True, "run": str(receipt_path), "runId": receipt["runId"],
         "workingRoot": str(root), "libraryRoot": str(library), "status": receipt["status"], "rows": rows,
@@ -286,10 +286,6 @@ def collect(receipt_path, *, read_bytes=None):
         data["preRegroupingTrustedAssessments"] = assessments
         data["initialTrustedCoreContinuity"] = plan.get("initialTrustedCoreContinuity")
         data["approvedTrustedReviewChoices"] = plan.get("approvedTrustedReviewChoices", [])
-        # Older previews may still carry retired deep joint regrouping evidence.
-        data["jointDiagnosticRetired"] = (
-            "trustedJointGroupingEvidence" in plan or "trustedJointGroupingDiagnostic" in plan
-        )
     return data
 
 
@@ -751,12 +747,6 @@ def _photo_link(row, data, out_dir):
     return f'<a href="{html.escape(href, quote=True)}" target="_blank" rel="noopener noreferrer">Review identity</a>'
 
 
-def _joint_diagnostic_retired_note(data):
-    if not data.get("jointDiagnosticRetired"):
-        return ""
-    return "<p class=muted>Deep joint regrouping diagnostic retired; saved evidence is not shown.</p>"
-
-
 _PHASE_DETAILS = {
     "source-inventory-and-sha256": ("Inventory and bind source bytes.", ("sourceRowCount",)),
     "stable-id-normalization-and-version-selection": (
@@ -811,8 +801,6 @@ def _phase_sections(data):
             details.append(f"<li>Step {number}: invalid phase record.</li>")
             continue
         name = str(phase.get("phase", "unknown"))
-        if name == "final-rival-family-viewer-publication":
-            name = "final-rival-viewer-publication"
         status = str(phase.get("status", "unknown"))
         duration = phase.get("durationSeconds")
         if (status == "complete" and isinstance(duration, (int, float))
@@ -1024,7 +1012,6 @@ def render(data, out, *, audit=False, others=()):
         body += [
             _approved_trusted_review_section(data, out.parent),
             _trusted_core_continuity_section(data, out.parent),
-            _joint_diagnostic_retired_note(data),
             _phase_sections(data),
             rebase_recap._flow_section(data, out.parent),
             rebase_recap._continuity_section(data, out.parent),

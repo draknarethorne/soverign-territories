@@ -108,11 +108,11 @@ class SequenceTests(unittest.TestCase):
         self.assertEqual(actual["denoise"].size, actual[final].size)
         self.row["variants"] = {name: {"size": list(image.size)} for name, image in actual.items()}
         self.row["recommendation"] = preparation.recommendation(self.row)
-        preparation.validate_processing(self.row, names=preparation.STEPS)
+        preparation.validate_processing(self.row)
         bad = copy.deepcopy(self.row)
         bad["processing"]["sequence"]["final"] = "control"
         with self.assertRaisesRegex(ValueError, "selection mismatch"):
-            preparation.validate_processing(bad, names=preparation.STEPS)
+            preparation.validate_processing(bad)
 
     def test_promoted_clean_control_is_pixel_identical_and_not_reconstructed(self):
         import image_preparation as preparation
@@ -225,18 +225,7 @@ class SequenceTests(unittest.TestCase):
         self.assertIn("eraser", images)
         self.filler.assert_called_once()
 
-    def test_published_v17_keeps_its_trace_order_after_recipe_upgrade(self):
-        import image_preparation as preparation
-
-        for published in ("preparation-comparison-v17", "preparation-comparison-v18", "preparation-comparison-v21"):
-            with self.subTest(published=published):
-                self.assertNotEqual(preparation.CURRENT, published)
-                self.assertEqual(preparation.step_names(published), list(pipeline.PREPARED_STEPS))
-                self.assertIn(published, preparation.legacy.TRACED)
-                self.assertIn(published, preparation.legacy.SCOPED)
-                self.assertIn(published, preparation.legacy.GEOMETRY)
-
-    def test_screenshot_preserves_legs_and_default_v16_stays_lossy(self):
+    def test_screenshot_preserves_legs_where_the_app_bar_crop_would_cut_the_body(self):
         bar = self.part("ui-card", [0, 700, 400, 780])
         faces = self.row["eligibility"]["faces"]
         default, _, notes = pipeline.second_crop(self.size, [bar], self.person, faces, (0, 0), screenshot=True)
@@ -248,12 +237,6 @@ class SequenceTests(unittest.TestCase):
         self.assertEqual(images[evidence["final"]].height, 800)
         self.assertFalse(self.filler.called)
         self.assertEqual(evidence["detections"][0]["parts"][0]["action"], "refused-body")
-        # Existing generator still crops first and uses the same exception.
-        baseline = copy.deepcopy(self.row)
-        baseline.pop("experiment")
-        outputs = dict(pipeline.processing_candidates(self.image, baseline))
-        self.assertEqual(outputs["second-crop"].size, (400, default[3]))
-        self.assertIn("app bar", baseline["processing"]["steps"][1]["reason"])
 
     def test_successful_fill_has_one_redetection_and_residual_lineage(self):
         icon = self.part("glyph", [360, 300, 390, 330])

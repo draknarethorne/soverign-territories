@@ -31,7 +31,6 @@ class IdentityTests(unittest.TestCase):
             result = identity(
                 space,
                 {"photos": {"Ari": "ari.jpg"}},
-                {},
                 renders,
                 "Sisters/Ari",
             )

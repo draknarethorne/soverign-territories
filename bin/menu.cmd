@@ -14,7 +14,6 @@ echo   Y  Isolated quick mutation validation (safe beside intake)
 echo   Z  Routine commit checks (use bin\check.cmd --deep for explicit test hooks)
 echo   0  Deep quality checks (explicit unit and mutation hooks; slower)
 echo   L  Normal photo intake: bounded FULL/LEAN/FAST pipeline verified; current-library, fresh-baseline and human review remain gated
-echo   LM Preview full-rebase manifest (source checks only; no reset, matching, or library writes)
 echo   SB Preview clean Sandbox baseline (Production to Source to Working; no changes)
 echo   VC Scan for exact Various arrivals or preview a reviewed cleanup plan (no changes)
 echo   SR Preview SIMPLE whole-library rebase (can prepare/measure the full library)
@@ -28,7 +27,6 @@ echo      P also offers COMPACT/COLLAGE preparation history
 echo   U  Preview same-mask eraser A/B (LaMa vs OpenCV; comparison only)
 echo   V  Preview unconfirmed overlay reference candidates
 echo   J  Preview early Junk quarantine from a completed preparation report (no moves)
-echo   T  Preview artist-only likeness grouping in the sandbox (shared engine, no moves)
 echo   V  Preview separate Artist gallery pages (no matching or source changes)
 echo   C  Photo library check (read only: anything waiting?)
 echo   B  Back up the photo library and ComfyUI inputs
@@ -45,7 +43,6 @@ if /i "%CH%"=="RE" goto retireempty
 if /i "%CH%"=="H" call "%~dp0help.cmd" & pause & goto menu
 if /i "%CH%"=="S" call "%~dp0audit.cmd" style & pause & goto menu
 if /i "%CH%"=="L" goto normalintake
-if /i "%CH%"=="LM" goto rebasemanifest
 if /i "%CH%"=="SB" goto sandboxbaseline
 if /i "%CH%"=="VC" goto variouscleanup
 if /i "%CH%"=="SR" goto simplerebase
@@ -59,7 +56,6 @@ if /i "%CH%"=="P" goto preparation
 if /i "%CH%"=="U" goto erasercompare
 if /i "%CH%"=="V" goto overlayreview
 if /i "%CH%"=="J" goto preparationjunk
-if /i "%CH%"=="T" goto artistlikeness
 if /i "%CH%"=="V" goto artistgallery
 if "%CH%"=="2" goto group
 if "%CH%"=="3" goto setup
@@ -171,13 +167,6 @@ if "%SIMPLERUN%"=="" goto menu
 call "%~dp0normal-rebase.cmd" --root "B:\Sovereign Territories Sandbox\Working" --profile lean --run-id "%SIMPLERUN%" --dry-run
 pause
 goto menu
-:rebasemanifest
-set "MANIFESTRUN="
-set /p "MANIFESTRUN=New manifest report run-id (letters/numbers/dot/dash/underscore): "
-if "%MANIFESTRUN%"=="" goto menu
-call "%~dp0rebase-manifest.cmd" --run-id "%MANIFESTRUN%" --dry-run
-pause
-goto menu
 :preparation
 set "PREPARATION=prepare"
 set /p "PREPARATION=Preview prepare/history (Enter keeps prepare): "
@@ -233,12 +222,6 @@ set "RUN="
 set /p "ROOT=Sandbox Working absolute path: "
 set /p "RUN=Existing preparation run absolute path: "
 call "%~dp0prepare-images.cmd" --root "%ROOT%" --out "%RUN%" --quarantine-junk --dry-run
-pause
-goto menu
-:artistlikeness
-set "ROOT="
-set /p "ROOT=Sandbox Working absolute path: "
-call "%~dp0likeness-artists.cmd" --root "%ROOT%" --dry-run group --singles
 pause
 goto menu
 :artistgallery

@@ -1,6 +1,7 @@
 """User-named identities (``Various/<Name>`` intake) recorded on likeness catalogue person records.
 
-``likeness.py seed --apply`` marks each named person with ``namedIntake``. The marker
+``mark`` records ``namedIntake`` on each named person (its original caller, the old-engine
+``likeness.py seed`` command, is retired). The marker
 lives on the person record, so it follows category moves and, in Production's
 git-tracked catalogue, survives Sandbox rebuilds. A SIMPLE rebase retains named
 identities like Angels/Sisters unless ``--release-named-category`` forces a category.
