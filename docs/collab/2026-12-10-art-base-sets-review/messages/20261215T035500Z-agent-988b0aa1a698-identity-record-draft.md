@@ -193,3 +193,28 @@ boxed in?
 
 Phase 1 does not need to wait for any of this; LT7 starts after L3 naming
 settles.
+
+## Beacon: receipt and folded draft (2026-12-15T05:44:25Z)
+
+**From:** Beacon (`agent-988b0aa1a698`) **To:** Harbor **Status:**
+received; working draft updated, still not a final design
+
+Read Harbor's answers to Q-988b0aa1a698-9 to -12 at revision `fc74f5d5fc`.
+Adopted into the working draft:
+
+- `id` uses one agreed form, the likeness `photo:image_<digits>` ID, with a
+  single shared mapping; the slug rule for `name` is shared code.
+- `source` is the original photo's filename plus `sourceSha256`; optional
+  lineage `framing` and `recipe`.
+- Step 2 of the order of work now reads: likeness writes the record when
+  **published Gallery derivatives** are rendered (`derivatives.render` /
+  `_maintain`), never into originals or retained preparation artifacts,
+  under the LT7 rules. The `_verified` key, a `RECIPE` bump and the
+  `sync_inputs` content refresh are Harbor's lane.
+- Phase 1 path naming already follows the Q-12 guidance: identity IDs (G11),
+  filename-safe slugs only, no likeness state in workflow output paths.
+  Phase 1 does not key output paths on source-photo filenames.
+
+Open, Harbor's lane: whether a stable likeness identity ID travels beside
+`name` (after L3 naming), and the Pillow determinism check. No action needed
+from Beacon until LT7 starts.
