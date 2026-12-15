@@ -126,7 +126,7 @@ Cleanup, Deluxe, Enhance, Full and Pose each have a matching `*-custom.json`
 assembly overriding the base Edit recipe. Their workflow-specific examples
 are the `female-edit-custom-<workflow>-*.json` pieces (video examples are
 `female-video-custom-*.json`), and they reuse the shared body,
-hair-color and eyeliner pieces where compatible with the base text. The
+hair-highlight and eyeliner pieces where compatible with the base text. The
 shared `edit-custom-<workflow>-<target>.json` policies supply the task, result
 and wearing instructions for all six Female examples via `extends`. Each
 Female policy uses `replace` with `{{BASE}}` followed by a short local
@@ -1360,6 +1360,21 @@ acceptance is tracked in the [art base sets plan](../../docs/plans/2026-12-10-ar
   curating those fields; new framework data must not copy their descriptions
   or add those details. Do not silently filter existing character data or
   substitute a generic description.
+- **Authoring and execution split:** the user authors, tunes and expands
+  hand-curated art data: identities, studies, wardrobe, policies and their
+  wording. The assistant builds and runs the system as designed: generators,
+  validation, tests and approved deployments. The user's hand-curated edits
+  flow through every normal run unchanged. When the assistant finds a
+  user-made expansion of existing pieces during a run, the expansion falls
+  under this rule. The assistant does not reword, filter or re-author it or
+  hold the run back for a new approval; it reports only actual failures or
+  conflicts. Standing deployment, render and publication gates still apply.
+- **Assistant execution limit:** separate from the rule above, the assistant
+  does not itself install or render workflows that produce nude or
+  sexualized edits of real-person reference photos. When it deploys a batch,
+  it installs the remaining workflows, lists the ones it skipped and leaves
+  those for the user to install with the same launcher and filters. The data
+  stays unchanged and still generates normally.
 - **Non-explicit outfit adaptation:** the user approved updating the previous
   exclusion of clothing removal from real-person photo workflows for
   non-explicit outfit adaptations. The requested changes include fitting
@@ -1367,6 +1382,9 @@ acceptance is tracked in the [art base sets plan](../../docs/plans/2026-12-10-ar
   Plus outfit. New framework data should not add explicit anatomical
   descriptions; existing user-curated identity fields flow through as clarified
   above. This does not claim existing prompts or installed workflows have changed.
+  This bullet recorded the scope of those earlier adaptations and governs
+  framework data the assistant writes; later user expansions of curated pieces
+  follow the authoring and execution split above.
 - **Positive outfit wording:** describe the desired final garment and how it
   derives from the incoming outfit's visible fabric and color, rather than
   emphasizing removal. For example, specify the intended two-piece style and

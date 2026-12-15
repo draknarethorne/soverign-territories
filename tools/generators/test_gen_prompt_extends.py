@@ -2288,6 +2288,14 @@ class ArtPromptIntegrationTests(unittest.TestCase):
 
     def test_edit_and_prime_examples_share_actual_transformations_without_preserve_conflicts(self):
         root = pathlib.Path(__file__).resolve().parents[2]
+        hair_policy = root / "data/art/policies/custom/female-edit-custom-background-hair-policy.json"
+        hair_marker = "Add warm highlights to the existing hair"
+        load_piece = gp.load_piece
+
+        def fixture_piece(path):
+            piece = load_piece(path)
+            return {**piece, "description": hair_marker} if path == hair_policy else piece
+
         cards = (
             "data/art/_sets/sovereign-females/female/0_Edit/background/female-edit-background-custom.json",
             "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/custom/female-alpha-prime-custom.json",
@@ -2295,13 +2303,12 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         for source in cards:
             with self.subTest(source=source), \
                  mock.patch.object(gp, "ROOT", root), \
-                 mock.patch.object(pathlib.Path, "mkdir"), \
-                 mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
-                 mock.patch("builtins.print"):
+                 mock.patch.object(gp, "load_piece", side_effect=fixture_piece), \
+                 mock.patch.object(gp, "write_prompt") as write:
                 gp.generate(source)
                 positive, negative = write.call_args.args[1].split("negative prompt:", 1)
                 for phrase in ("softly athletic silhouette", "warm-olive skin tone",
-                               "warm chestnut brown", "fine black eyeliner"):
+                               hair_marker, "fine black eyeliner"):
                     self.assertIn(phrase, positive)
                 for phrase in ("changed hair", "dyed hair", "added highlights", "changed clothing"):
                     self.assertNotIn(phrase, negative)
