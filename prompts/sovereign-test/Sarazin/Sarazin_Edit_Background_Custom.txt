@@ -30,6 +30,6 @@ changed pose, changed camera angle,
 colored studio backdrop, busy background,
 new or substituted props, cropped body, cropped feet, blurred,
 changed identity, altered facial features,
-bikini, black bikini, swimsuit, bra, panties, thong, straps, strings, ties, waistband, lingerie, lace, fabric, chains, jewelry, shoes, pasties, stickers, body paint, painted body, white spots, polka dots, dark clothing, headshot, close-up, censored, mosaic,
+censored, mosaic,
 extra people, extra limbs, extra digits, deformed hands, text, watermark,
 logo.

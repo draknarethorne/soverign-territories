@@ -29,7 +29,7 @@ Skin: natural skin tone exactly as in the reference image, evenly toned.
 Bust: enlarged voluptuous breasts, heavy natural volume, hard nipples, aroused, deep cleavage, soft curve, prominent silhouette, full and heavy profile, detailed anatomy.
 Body: lithe, slender, well-proportioned build; slim waist; shapely feminine hips, gently curved; pelvic area has proper shadowing and shading, detailed anatomy; long, slender legs with slim, tapering thighs
 
-Hair: Keep the incoming haircut and texture; change the hair color to warm chestnut brown with subtle caramel highlights.
+Hair: Keep the incoming haircut and texture; change the hair to have warm highlights.
 
 ----------------------------------------------------------------
 negative prompt:
@@ -40,7 +40,7 @@ busy crowd,
 studio flash look,
 high-angle shot,
 changed identity, altered facial features,
-bikini, black bikini, swimsuit, bra, panties, thong, straps, strings, ties, waistband, lingerie, lace, fabric, chains, jewelry, shoes, pasties, stickers, body paint, painted body, white spots, polka dots, dark clothing, headshot, close-up, cropped body, cropped feet, censored, blurred, mosaic,
+cropped body, cropped feet, censored, blurred, mosaic,
 unnatural hair color,
 extra people, extra limbs, extra digits, deformed hands, text, watermark,
 logo.

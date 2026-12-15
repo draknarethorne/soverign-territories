@@ -33,7 +33,7 @@ Eyes: the reference image's own eye colour, unchanged, in clear irises with cris
 Body: Use a softly athletic silhouette with gently defined shoulders and a balanced waist.
 Use a medium warm-olive skin tone with natural texture.
 
-Hair: Keep the incoming haircut and texture; change the hair color to warm chestnut brown with subtle caramel highlights.
+Hair: Keep the incoming haircut and texture; change the hair to have warm highlights.
 Add fine black eyeliner along the upper lids with a subtle wing.
 
 ----------------------------------------------------------------
@@ -47,7 +47,7 @@ hard cast shadows,
 new or substituted props, cropped body, cropped feet, blurred,
 exaggerated musculature,
 changed identity, changed eye color,
-bikini, black bikini, swimsuit, bra, panties, thong, straps, strings, ties, waistband, lingerie, lace, fabric, chains, jewelry, shoes, pasties, stickers, body paint, painted body, white spots, polka dots, dark clothing, headshot, close-up, censored, mosaic,
+censored, mosaic,
 unnatural hair color,
 heavy eyeliner,
 extra people, extra limbs, extra digits, deformed hands, text, watermark,
