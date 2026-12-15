@@ -69,6 +69,15 @@ remains.
   acceptance and unresolved exceptions; tests or previews alone are not
   human acceptance. The Drakness Background Custom Basic refresh
   (December 9-10) is part of this review.
+  - December 15: the user authorized activating Sovereign Test and adding
+    Sarazin while preserving existing workflows. A targeted add-new deploy
+    installed 1,791 workflows; all 2,098 pre-existing workspace files were
+    unchanged by SHA-256. Status reported 1,791 aligned and zero stale or
+    missing; an add-new rerun preview kept all 1,791. The workflows reference
+    `Sarazin_Qwen_Alpha_2_Bare_00001_.png`, absent from the workspace input;
+    photo selection and a render remain open. No Nizaras deployment or human
+    acceptance is claimed. The workspace is home to the whole test set, so
+    unfiltered refresh/deploy can include Nizaras; target Sarazin explicitly.
 - [ ] **P2 you** BS0b Hero input photos, transferred unchanged from WFI1 on
   December 10: choose and set hero input photos from the Gallery selections
   once workspaces are organized: Angel Primes inputs, replacement of male

@@ -52,7 +52,7 @@
       "status": "planned",
       "role": "HOME (planned): the generic Male workflow set; no workspace installation exists yet."
     },
-    "Sovereign Test": {"output": "Sovereign Test", "status": "planned", "role": "HOME (planned): the sovereign-test set (Sarazin and Nizaras) that proves data/art/_base_sets expansion; no workspace installation exists yet. Skipped by every command until its status is active."},
+    "Sovereign Test": {"output": "Sovereign Test", "status": "active", "role": "HOME: the sovereign-test set (Sarazin and Nizaras) for base-set testing. Sarazin is the first deployment; existing Sovereign Females workflows are preserved."},
     "Drakn Sisters": {
       "output": "Sovereign Territories",
       "status": "active",

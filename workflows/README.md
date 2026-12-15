@@ -113,7 +113,14 @@ There is no catch-all workspace and no fallback: a set with no home stops the co
 | `Sovereign Territories` | the art and brand set (`sovereign-territories`: title, logo, icons, key art, plates) and the `ST?_` stage templates | **any set**: promotional videos for reels and feeds, a scene kept next to the art, media for posts |
 | `Angel Primes` | the angel test bed (`angel-primes`); it never produces final artwork | |
 | `Sovereign Females` | the generic Female set for prospect and potential image preparation | |
+| `Sovereign Test` | the `sovereign-test` set; Sarazin is the first deployed hero | |
 | `Drakn Bound`, `Elder Dragons` | their own sets; generated in the repo, but `planned` workspaces are skipped by deploy, pull and input reset until the install exists and the status is `active` | |
+
+Sovereign Test is active. Its existing Female and custom workflows remain
+in place; only Sarazin was deployed initially. Until Nizaras is approved,
+use `--group sovereign-test --hero Sarazin` for a targeted deployment:
+an unfiltered refresh or deployment can include Nizaras because the set is
+the workspace's home.
 
 Home rules match on `groups` and/or `heroes`; `{hero}` stands for the hero's
 name. A top-level `Reference/` folder is excluded from workflow indexing in
