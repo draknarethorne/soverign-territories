@@ -1310,7 +1310,7 @@ def apply(root, names, run_id, *, api, cache_path=None, policy_path=None, sandbo
         trusted_cast_corrections=report["castNameCorrections"]["prepared"],
     )
     projected = normal_finish.projected(api, root, stage, runtime["space"], runtime["cache"], moves)
-    final = normal_finish.family_and_final(api, root, stage, projected, updated, runtime["policy"], moves)
+    final = normal_finish.finalize_catalog(api, root, stage, projected, updated, runtime["policy"], moves)
     move_sources = {row["source"] for row in moves} | set(report["duplicateArchives"])
     expected = {**report["sourceHashes"], **report["pendingSourceHashes"], ".likeness-library.json": report["catalogueSHA256"]}
     expected.update(removed)
@@ -1400,7 +1400,7 @@ def apply(root, names, run_id, *, api, cache_path=None, policy_path=None, sandbo
         "runId": run_id, "status": "applied", "journal": str(journal), "profile": profile,
         "disposableNoBackup": disposable_no_backup,
         "bindings": report["bindingsEvidence"], "plan": report, "publishedNative": published,
-        "finalComparisonAndFamily": final,
+        "finalComparison": final,
     })
     return receipt
 

@@ -588,7 +588,8 @@ class NormalImportTests(unittest.TestCase):
         original_hash = metadata.content_sha256
 
         receipt = {"profile": "lean", "selectedPhotoIds": [], "bindings": bindings}
-        for filename in ("library_backup.py", "trusted_vote_continuity.py", "likeness-library.schema.json"):
+        for filename in ("library_backup.py", "trusted_vote_continuity.py", "likeness-library.schema.json",
+                         "photo_membership.py"):
             with self.subTest(filename=filename):
                 def changed(path):
                     return "0" * 64 if pathlib.Path(path).name == filename else original_hash(path)
@@ -1686,7 +1687,7 @@ normal_transaction.publish(
                     mock.patch.object(maintenance, "_updated_catalog", return_value=catalog),
                     mock.patch.object(normal_finish, "check_batch", side_effect=lambda *args, **_kwargs: (args[4], {})),
                     mock.patch.object(normal_finish, "projected", return_value=SimpleNamespace()),
-                    mock.patch.object(normal_finish, "family_and_final", return_value={}),
+                    mock.patch.object(normal_finish, "finalize_catalog", return_value={}),
                     mock.patch.object(normal_finish, "viewers", return_value=[]),
                     mock.patch("tools.art.library_backup.create_backup", side_effect=backup_main),
                     contextlib.redirect_stdout(io.StringIO()),
@@ -1893,7 +1894,7 @@ normal_transaction.publish(
                 mock.patch.object(maintenance, "_validate_permissions"),
                 mock.patch.object(normal_finish, "check_batch", return_value=([], {})),
                 mock.patch.object(normal_finish, "projected", return_value=SimpleNamespace()),
-                mock.patch.object(normal_finish, "family_and_final", return_value={}),
+                mock.patch.object(normal_finish, "finalize_catalog", return_value={}),
                 mock.patch.object(normal_finish, "viewers", return_value=[]),
                 mock.patch("tools.art.library_backup.create_backup", side_effect=backup),
                 contextlib.redirect_stdout(io.StringIO()),
@@ -2644,7 +2645,7 @@ class RetainedOriginalIntakeTests(unittest.TestCase):
             mock.patch.object(normal_products, "stage", return_value=([], self.catalog, {})) as stage,
             mock.patch.object(normal_finish, "check_batch", side_effect=check_batch),
             mock.patch.object(normal_finish, "projected", return_value=SimpleNamespace()),
-            mock.patch.object(normal_finish, "family_and_final", return_value={}),
+            mock.patch.object(normal_finish, "finalize_catalog", return_value={}),
             mock.patch.object(normal_finish, "viewers", return_value=[]),
             mock.patch.object(normal_transaction, "publish", side_effect=publish),
             contextlib.redirect_stdout(io.StringIO()),

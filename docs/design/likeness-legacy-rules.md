@@ -43,8 +43,8 @@ tested when daily intake (L4) gets the same treatment.
     change, before the key is deleted.
   - `identityActions.settlePassMaximum` switched the nonmoving audit on.
     Replaced in L2 by the boolean `finalAuditEnabled`.
-  - `lookalikeGroups.automaticAssociationEnabled` still runs in
-    `normal_finish.family_and_final` (a C8 item).
+  - `lookalikeGroups.automaticAssociationEnabled` previously ran during
+    finalization; C8 removed this writer and policy.
   - `categoryPolicies.*.identityCoreMinimumSimilarity` decides which photos
     vote in every reference core, trusted ones included.
   - `identityProtectedByDefault` is what `planner` uses to decide "cast".
@@ -93,8 +93,8 @@ tested when daily intake (L4) gets the same treatment.
 | --- | --- | --- | --- | --- |
 | `photoRouting.lowerCategory` | orange floor; lead > 0.01 | Dec 1 routing down a category; never lowers cast gates | Yes | Current rule |
 | `photoRouting.reviewMinimum` / `automaticRouteMinimum` / `minimumMargin` / `minimumOwnCoreLead` / `namedReviewMinimum` | 0.30 / 0.40 / 0.10 / 0.10 / 0.25 | Ambiguous rivals | Yes, including the A15 next-rival margin | Current; overlaps bands |
-| `lookalikeGroups` | 0.30; 0.40 to <0.55; 5 photos; automatic on | Look-alikes recorded as families instead of merged | Yes: `normal_finish` | Silent dependency; decide with C8 |
-| `familyNaming` | on; 0.40; >0.35 | Cast-surname inheritance for Model look-alikes | No (old engine only) | Retire |
+| `lookalikeGroups` | 0.30; 0.40 to <0.55; 5 photos; automatic on | Look-alikes recorded as families instead of merged | No | Retired by C8 |
+| `familyNaming` | on; 0.40; >0.35 | Cast-surname inheritance for Model look-alikes | No | Retired by C8 |
 | `protection.automatic` | `independent-gallery-loo-v1` | Nov 3 automatic core protection during a rebase | No (only caller is `clean_rebase`) | Replaced by `initial_photo_protection`, which skips cast: decide for cast |
 | `protection.identityBlocksAutomaticMoves` and the photo-protection keys | all true | D15 protection meaning | Yes: `maintenance` | Current rule |
 | `rebaseProtection` (injected, not a policy key) | Nov 3 trial values | Core-only rebase protection | No | Retire with its validator |
@@ -197,7 +197,7 @@ For retirement (L2), all decided Dec 9 by the user:
 4. Decided Dec 9: drop the `different` list; source curation handles it.
    Implemented Dec 9.
 5. Decided Dec 9: retire automatic look-alike association together with C8
-   in L2, after rival and conflict evidence is on the photo record.
+   in L2. Removed Dec 15; per-photo rival/conflict evidence remains.
 6. Decided Dec 9: trusted placement uses only the score bands and A15/B2.
    Remove from the trusted path the reduced placement core
    (`identityCoreMinimumSimilarity` filtering in

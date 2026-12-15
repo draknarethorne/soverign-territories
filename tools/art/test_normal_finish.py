@@ -11,6 +11,7 @@ import time
 import unittest
 from unittest import mock
 
+import numpy as np
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -99,6 +100,39 @@ class NormalFinishTests(unittest.TestCase):
 
     def publish(self):
         return normal_finish.viewers(api, self.root, self.cfg, self.space, self.cache, [])
+
+    def test_final_comparison_preserves_name_history_without_naming_similar_identities(self):
+        from tools.art.likeness_library import metadata
+
+        catalog = metadata.load_catalog(metadata.path_for_root(self.root))
+        scoped_names = ("Alice Vale", "Beth Stone")
+        for index, name in enumerate((*scoped_names, "Outside Scope")):
+            person_id = "person_" + str(index) * 32
+            catalog["people"][person_id] = {
+                "id": person_id, "folder": f"Prospects/{name}", "displayName": name,
+                "folderHistory": [], "identityAnchors": [],
+            }
+        folder = self.root / "Prospects" / scoped_names[1] / "gallery"
+        folder.mkdir(parents=True)
+        (folder / "z_beth_stone.txt").write_text(
+            "name: Beth Stone\n2026-10-01 renamed from Beth Flint (Prospects/Beth Flint)\n", encoding="utf-8",
+        )
+        stage = self.base / "publish"
+        stage.mkdir()
+        cores = {
+            f"Prospects/{name}": {"vector": np.array(vector), "side": "Prospects"}
+            for name, vector in zip(scoped_names, ([1., 0.], [.4, np.sqrt(.84)]))
+        }
+        moves = [{"destination": f"Prospects/{name}/gallery/image_123.jpg"} for name in scoped_names]
+        with mock.patch.object(normal_finish, "cores", return_value=(cores, ["saved diagnostic"])):
+            report = normal_finish.finalize_catalog(api, self.root, stage, self.space, catalog, {}, moves)
+        saved = metadata.load_catalog(stage / ".likeness-library.json")
+        for index, name in enumerate(scoped_names):
+            self.assertEqual(saved["people"]["person_" + str(index) * 32]["names"]["currentName"], name)
+        self.assertEqual(saved["people"]["person_" + "1" * 32]["names"]["originalName"], "Beth Flint")
+        self.assertEqual(saved["people"]["person_" + "2" * 32], catalog["people"]["person_" + "2" * 32])
+        self.assertEqual(report["finalRivals"]["Prospects/Alice Vale"], [{"folder": "Prospects/Beth Stone", "score": .4}])
+        self.assertEqual(report["finalCoreDiagnostics"], ["saved diagnostic"])
 
     def test_qualified_entrypoint_shares_session_with_actual_nested_retained_reader(self):
         # Observe both import spellings so the old qualified FAST branch cannot hide.
@@ -195,6 +229,11 @@ class NormalFinishTests(unittest.TestCase):
         self.assertFalse(gallery_maintenance.reports_pending(
             self.root, library, self.cache.path, None, self.out,
         ))
+        self.assertFalse((self.out / "photo-groups").exists())
+        for name in ("people_gallery.html", "people_gallery_review.html"):
+            page = (self.out / name).read_text(encoding="utf-8")
+            self.assertNotIn("photo-groups/", page)
+            self.assertNotIn("Fictional family surname", page)
 
     def test_held_alias_keeps_diagnostic_and_does_not_inherit_prepared_pixels(self):
         alias = self.native.parent.parent / "review" / "incoming_copy_image_123.jpg"

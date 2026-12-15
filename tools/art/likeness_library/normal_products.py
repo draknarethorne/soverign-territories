@@ -499,11 +499,6 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
         record = updated["photos"].get(photo_id)
         if record is not None and record.pop("membership", None) is not None:
             archived_retirement = True
-        for group in updated.get("photoGroups", {}).values():
-            if photo_id in group["memberPhotoIds"] or photo_id in group["referencePhotoIds"]:
-                group["memberPhotoIds"] = [pid for pid in group["memberPhotoIds"] if pid != photo_id]
-                group["referencePhotoIds"] = [pid for pid in group["referencePhotoIds"] if pid != photo_id]
-                archived_retirement = True
     if archived_retirement:
         metadata.validate_catalog(updated)
     if released_lineage is not None:

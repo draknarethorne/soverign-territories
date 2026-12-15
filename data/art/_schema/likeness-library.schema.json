@@ -7,11 +7,6 @@
   "required": ["schemaVersion", "people", "photos", "actions"],
   "properties": {
     "schemaVersion": {"const": 1},
-    "photoGroups": {
-      "type": "object",
-      "propertyNames": {"pattern": "^group_[0-9a-f]{32}$"},
-      "additionalProperties": {"$ref": "#/definitions/photoGroup"}
-    },
     "people": {
       "type": "object",
       "propertyNames": {"pattern": "^person_[0-9a-f]{32}$"},
@@ -42,36 +37,11 @@
         "reason": {"type": "string", "minLength": 1}
       }
     },
-    "photoGroup": {
-      "type": "object", "additionalProperties": false,
-      "required": ["id", "personId", "name", "status", "memberPhotoIds", "referencePhotoIds", "sourcePersonIds", "history", "reason"],
-      "properties": {
-        "id": {"type": "string", "pattern": "^group_[0-9a-f]{32}$"},
-        "personId": {"type": "string", "pattern": "^person_[0-9a-f]{32}$"},
-        "name": {"type": "string", "minLength": 1},
-        "status": {"enum": ["supported", "tentative"]},
-        "memberPhotoIds": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/definitions/photoId"}},
-        "referencePhotoIds": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/definitions/photoId"}},
-        "sourcePersonIds": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^person_[0-9a-f]{32}$"}},
-        "history": {
-          "type": "array", "items": {
-            "type": "object", "additionalProperties": false, "required": ["timestamp", "runId", "reason"],
-            "properties": {
-              "timestamp": {"type": "string", "format": "date-time"},
-              "runId": {"type": "string", "minLength": 1},
-              "reason": {"type": "string", "minLength": 1}
-            }
-          }
-        },
-        "reason": {"type": "string", "minLength": 1}
-      }
-    },
     "membership": {
       "type": "object", "additionalProperties": false,
-      "required": ["personId", "groupId", "status", "coreUse", "reason", "referenceVersion"],
+      "required": ["personId", "status", "coreUse", "reason", "referenceVersion"],
       "properties": {
         "personId": {"type": ["string", "null"], "pattern": "^person_[0-9a-f]{32}$"},
-        "groupId": {"type": ["string", "null"], "pattern": "^group_[0-9a-f]{32}$"},
         "status": {"enum": ["supported", "tentative", "unresolved", "quality-hold"]},
         "coreUse": {"type": "boolean"},
         "manualIntakeOnly": {"const": true},
@@ -303,20 +273,6 @@
             }
           }
         },
-        "family": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["id", "referencePersonId", "surname", "score", "policyVersion", "previousPersonName", "reason"],
-          "properties": {
-            "id": {"type": "string", "pattern": "^family_[0-9a-f]{32}$"},
-            "referencePersonId": {"type": "string", "pattern": "^person_[0-9a-f]{32}$"},
-            "surname": {"type": "string", "minLength": 1},
-            "score": {"type": "number", "minimum": -1, "maximum": 1},
-            "policyVersion": {"type": "string", "minLength": 1},
-            "previousPersonName": {"type": "string", "minLength": 1},
-            "reason": {"type": "string", "minLength": 1}
-          }
-        },
         "folder": {"$ref": "#/definitions/personFolder"},
         "folderHistory": {
           "type": "array",
@@ -482,11 +438,6 @@
       "additionalProperties": false,
       "required": ["person", "photo"],
       "properties": {
-        "photoGroups": {
-          "type": "object",
-          "propertyNames": {"pattern": "^group_[0-9a-f]{32}$"},
-          "additionalProperties": {"$ref": "#/definitions/photoGroup"}
-        },
         "person": {
           "oneOf": [
             {"type": "null"},

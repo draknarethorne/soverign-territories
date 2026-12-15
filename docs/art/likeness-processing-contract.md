@@ -29,8 +29,20 @@ which list the retired concepts not to reintroduce.
   record (Dec 7, C1 and C2). Trusted rival matches follow the Dec 9
   green-rival-lead move and two-band flag rule; the Dec 7 rival Review now
   applies only to cast (Sisters/Angels) sources and destinations.
-- **Superseded older sections:** the family surname and look-alike rules in
-  D2, D3 and D6 are selected for retirement (C8). D10, D11, the "Clean
+- **Dec 15, C8:** No appearance subgroup records, family surnames, or
+  automatic look-alike associations. An individual photo's `membership`
+  owns its person assignment, voting eligibility, and `assignmentEvidence`,
+  including entry provenance, rival scores, and protected-core conflicts.
+  Remove subgroup navigation and generated reports; keep named identity
+  history, explicit photo actions, and the final rival/core diagnostics.
+  This does not retire candidate formation or manually authored fictional
+  relationships. Old catalogues and receipts are frozen evidence: new builds
+  use the current schema, and catalogues with retired fields fail validation
+  rather than being silently converted. The recap can still read final
+  rival scores and phase counts from the old receipt; it does not render
+  retired data. Use the recorded code revision to reproduce legacy output.
+- **Superseded older sections:** D2, D3, D6, and the family/group portions
+  of D1, D4, D8 and D12 are historical (C8). D10, D11, the "Clean
   sandbox rebase" mode row and the
   [Sandbox rebase operating model](#sandbox-rebase-operating-model) describe
   the old whole-library engine (C16). The "Incremental maintenance" row's
@@ -499,8 +511,8 @@ which list the retired concepts not to reintroduce.
   Preserve IDs, source history, protection and collision checks.
   Existing protected and named identities are not silently migrated.
   Named inputs assert parent association, but placement, voting and
-  protection remain separate. Do not promote an appearance subgroup from
-  that same source into an independent rival merely to displace the parent;
+  protection remain separate. Do not promote a candidate subset from
+  that same named source into an independent rival merely to displace the parent;
   retain independent external-rival, quality and red-release safeguards.
   These selected target rules supersede conflicting singleton-Potential
   and cast-resemblance classification descriptions below; implementation
@@ -598,15 +610,15 @@ which list the retired concepts not to reintroduce.
   The launchers use the modern CPU runtime documented in the
   [photo-library runtime guide](original-photos.md#python-runtime-and-dependencies);
   historical runtime assumptions are not current setup requirements.
-- Oct 25 autonomous implementation extends protection acquisition and virtual
+- Historical Oct 25 implementation extended protection acquisition and virtual
   family naming through the existing reconciliation transaction. The working
   policy remains draft: implementing configurable defaults is not production
   calibration or permission to apply them. Person/photo protection, own-core
   evidence and family resemblance remain separate concepts.
 - Preserve original/current person-name provenance independently of character
-  slots. Family surnames are catalogue presentation metadata, not face evidence
-  or a reason to rename fixed directories, workflow keys or source files.
-  Recorded family changes are reversible with the reconciliation journal.
+  slots. The historical family-surname overlay is retired (C8); recorded
+  names, fixed directories, workflow keys and source files are not changed
+  by resemblance.
 
 - Oct 23 foundation work is ordered in the
   [plan index](../plans/README.md#current-library-work-order-oct-23).
@@ -702,15 +714,15 @@ legacy Model inputs require the audited mapping already required by D7.
 5. **Plan tier-aware maintenance.** Evaluate affected identities for coherent
    merges, splits and outliers using both source and destination evidence,
    margins, core safeguards and protection. A low score alone is not a move.
-   Preserve multiple appearance-group evidence without treating every
-   expression group as a distinct person or merging lookalikes by one score.
+   Preserve individual photo evidence without treating every difference in
+   appearance as a distinct person or merging lookalikes by one score.
 6. **Classify planned identities.** Resolve plausible same-person/cast cases
    before classifying a distinct person as a Model. Count final eligible
    planned members, not only the seed cluster. Apply category rules after
    follow-up; Review photos never count as active core/Gallery members.
 7. **Name and produce one complete action plan.** Preserve source/name history
-   and stable identity continuity. Family links and names are outputs, never
-   matching inputs. Record proposed action, destination/state, supporting
+   and stable identity continuity. Display names do not establish matches.
+   Record proposed action, destination/state, supporting
    evidence, applicable rule and authorization separately.
 8. **Authorize, stage, apply and verify.** A preview computes the same proposed
    decisions as apply. Draft status prevents unapproved production execution;

@@ -2154,7 +2154,7 @@ def exact_supported_nonvoting(rows, active, result, selected_folders, catalog):
         person = catalog.get("people", {}).get(membership.get("personId")) if membership else None
         if (record.get("protected") or record.get("rejectedPersonIds") or row["photoId"] in user_decisions
                 or row["photoId"] in anchors
-                or membership.get("groupId") or membership and (not person or person.get("folder") != row["owner"])):
+                or membership and (not person or person.get("folder") != row["owner"])):
             continue
         reference = min(sources, key=lambda source: (source["source"], source["photoId"]))
         matches.append({
@@ -2447,14 +2447,8 @@ def _reclaim_blocker(catalog, person_id, photo_ids):
     person = catalog["people"][person_id]
     if person.get("protected") or person.get("identityAnchors"):
         return "old identity is protected or has identity anchors"
-    if person.get("family") or any(
-        other.get("family", {}).get("referencePersonId") == person_id
-        or other.get("mergedInto") == person_id
-        for other in catalog["people"].values()
-    ):
-        return "old identity has family or merged-identity dependencies"
-    if any(group["personId"] == person_id for group in catalog.get("photoGroups", {}).values()):
-        return "old identity has a photo group requiring separate reconciliation"
+    if any(other.get("mergedInto") == person_id for other in catalog["people"].values()):
+        return "old identity has merged-identity dependencies"
     for photo_id, record in catalog["photos"].items():
         if person_id in record.get("rejectedPersonIds", ()):
             return "old identity has recorded rejection decisions"

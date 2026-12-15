@@ -55,16 +55,13 @@ def _filter_core_by_leave_one_out(vectors, core_indices, anchor_indices, minimum
     return core
 
 
-def membership_excluded(catalog, photo_ids=(), *, require_record=True):
-    excluded = set()
-    for photo_id in set(catalog.get("photos", {})) | set(photo_ids):
-        state = catalog.get("photos", {}).get(photo_id, {}).get("membership")
-        if state is None:
-            if require_record and "photoGroups" in catalog:
-                excluded.add(photo_id)
-        elif state["status"] != "supported" or not state["coreUse"]:
-            excluded.add(photo_id)
-    return excluded
+def membership_excluded(catalog):
+    """Exclude explicit nonvoters; unrecorded photos still undergo the normal core checks."""
+    return {
+        photo_id for photo_id, photo in catalog.get("photos", {}).items()
+        if (state := photo.get("membership")) is not None
+        and (state["status"] != "supported" or not state["coreUse"])
+    }
 
 
 def trusted_voter_ids(catalog, person_id, photo_ids, *, stale_ids=(), ambiguous_ids=()):

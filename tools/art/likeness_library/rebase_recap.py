@@ -2,8 +2,8 @@
 
 Reads only RUN\\run.json, the intake manifest, sibling runs and the user's expectations file (beside Working, so a
 sandbox reset keeps it). It lists every photo that stayed, moved between people, moved between gallery and review,
-or was renamed; Angels/Sisters gains and losses; new identities grouped by family surname with their nearest cast
-member and the user's own "looks like" pick; score-band families with each member's link, score and path; review
+or was renamed; Angels/Sisters gains and losses; new identities with their nearest cast
+member and the user's own "looks like" pick; review
 holds; differences from other runs of the same inputs (for
 example all versus core cast seeds); and whether expected photo placements happened. No library file is changed.
 The legacy sandbox-rebase.cmd launcher that generated these runs was retired; rebase-recap.cmd renders saved runs.
@@ -227,7 +227,6 @@ def collect(run):
         "finalMembershipAudit": plan.get("finalMembershipAudit"),
         "membershipRefinement": plan.get("membershipRefinement"),
         "finalMembershipRefinement": plan.get("finalMembershipRefinement"),
-        "familyNaming": plan.get("familyNaming"),
         "retiredGrouping": bool(
             plan.get("groupLifecycle")
             or (isinstance(plan.get("directedReformation"), dict) and plan["directedReformation"].get("enabled"))
@@ -686,91 +685,61 @@ def _identity_section(data, out_dir):
     for row in rows:
         if not row["newPerson"].startswith((*CAST, "Various")) and row["newBucket"] == "gallery":
             members[row["newPerson"]].append(row)
-    families = collections.defaultdict(list)
-    family_members = _family_members(data)
-    for person in members:
-        family = family_members.get(person)
-        families[family["surname"] if family else person.rsplit("/", 1)[-1].rsplit(None, 1)[-1]].append(person)
-    new = set(data["newIdentities"])
     said = data.get("expectations", {}).get("identities", {})
     choices = ["", *data["cast"], NEW_PERSON, UNSURE]
-    policy_text = (
-        "Family surnames come from the score-band family tree (see <a href=\"#families\">Families</a>); they are "
-        "presentation only, never kinship or same-person evidence. "
-        if data.get("familyNaming") else
-        "This run records no family naming policy; groups are literal shared surnames and no rename is inferred. "
-    )
-    parts = ["<h2 id=identities>Other identities (grouped by family surname)</h2>",
+    parts = ["<h2 id=identities>Other identities</h2>",
              "<p class=muted>Nearest-cast values are saved per-photo similarities, not routing decisions. "
-             + policy_text +
              "Paired thumbnails are representative saved destinations, not visually verified identity evidence. "
              "Use <b>Looks like</b> "
              "to record your own judgement, then <b>Save my picks</b>; this preserves the existing expectations workflow.</p>",
-             "<table><tr><th>Current identity</th><th>Family naming</th><th>Photos</th><th>Came from</th>"
+             "<table><tr><th>Current identity</th><th>Photos</th><th>Came from</th>"
              "<th>Nearest cast and mean per-photo score</th><th>Paired saved images</th>"
              "<th>Looks like (yours)</th></tr>"]
     details = []
-    for surname, people in sorted(families.items(), key=lambda item: (-sum(len(members[p]) for p in item[1]), item[0])):
-        for person in sorted(people, key=lambda p: -len(members[p])):
-            group = members[person]
-            origins = collections.Counter(r["oldPerson"] for r in group)
-            nearest = collections.Counter(r["nearestCast"] for r in group if r["nearestCast"])
-            top, count = nearest.most_common(1)[0] if nearest else ("-", 0)
-            scores = [r["nearestCastScore"] for r in group if r["nearestCast"] == top and r["nearestCastScore"] is not None]
-            mean = statistics.fmean(scores) if scores else None
-            representative = min(group, key=lambda r: r["source"])
-            cast_rows = _core_reference_rows(data, top) if top != "-" else []
-            if not cast_rows:
-                cast_rows = [
-                row for row in rows if row["newPerson"] == top and row["newBucket"] == "gallery"
-                and row["castSeedCore"] is True
-                ] if top != "-" else []
-            if not cast_rows and top != "-":
-                cast_rows = [row for row in rows if row["newPerson"] == top and row["newBucket"] == "gallery"
-                             and row["retainedCast"] is True]
-            cast_representative = cast_rows[0] if cast_rows else None
-            anchor = _anchor("id", person)
-            mine = said.get(person, "")
-            options = "".join(
-                f'<option value="{html.escape(choice, quote=True)}"{" selected" if choice == mine else ""}>'
-                f"{html.escape(choice or '-')}</option>" for choice in choices + ([mine] if mine not in choices else []))
-            disagrees = mine.startswith(CAST)
-            member = family_members.get(person)
-            if member:
-                naming = (f"{html.escape(member['status'])}"
-                          + (f" (was {html.escape(member['previousName'])})" if member["status"].startswith("renamed") else "")
-                          + f"<br><span class=muted>via {_person_link(member.get('parentFolder') or 'root', data, out_dir)}"
-                          + (f" {_score(member['score'])} {html.escape(str(member['band']))}"
-                             if member.get("score") is not None else "") + "</span>")
-            else:
-                assessment = next((item for item in (data.get("familyNaming") or {}).get("ownerAssessment", [])
-                                   if item.get("folder") == person), None)
-                naming = '<span class=muted>' + html.escape(
-                    assessment["status"] if assessment else
-                    "Not in a family" if data.get("familyNaming") else "Not recorded"
-                ) + '</span>'
-            parts.append(
-                f'<tr><td>{_detail_link(anchor, person)}'
-                f'<br><span class=muted>family {html.escape(surname if len(people) > 1 or member else "not grouped")}</span></td>'
-                f'<td>{naming}</td>'
-                f'<td>{len(group)}</td><td>{", ".join(f"{_person_link(k, data, out_dir)} {v}" for k, v in origins.most_common(4))}</td>'
-                f'<td>{_person_link(top, data, out_dir)} ({count}/{len(group)}, '
-                f'<span class="score-badge {_score_class(mean, data)}">{_score_text(mean)}</span>'
-                f'<small>{html.escape(_score_band_label(mean, data))}</small>)</td>'
-                f'<td class=paired-images><div><b>Current identity</b>{_thumb(representative, data, out_dir)}'
-                f'<small>{html.escape(representative["destination"])}</small></div>'
-                + (f'<div><b>Nearest cast</b>{_thumb(cast_representative, data, out_dir)}'
-                   f'<small>{html.escape(cast_representative["destination"])}</small></div>'
-                   if cast_representative else
-                   '<div><b>Nearest cast</b><span class=muted>verified representative unavailable</span></div>')
-                + '</td>'
-                f'<td class="{"warn" if disagrees else ""}"><select class=pick data-identity="{html.escape(person, quote=True)}">'
-                f"{options}</select></td></tr>")
-            details.append(
-                f'<details id="{anchor}"><summary>{html.escape(person)}: {len(group)} photos</summary>'
-                f"<p>Full Photo review: {_person_link(person, data, out_dir)}</p>"
-                f"{_cards(group, data, out_dir, lambda r: f'from {_origin(r)}; nearest {r['nearestCast'] or '-'} {_score(r['nearestCastScore'])}')}"
-                "</details>")
+    for person in sorted(members, key=lambda key: (-len(members[key]), key)):
+        group = members[person]
+        origins = collections.Counter(r["oldPerson"] for r in group)
+        nearest = collections.Counter(r["nearestCast"] for r in group if r["nearestCast"])
+        top, count = nearest.most_common(1)[0] if nearest else ("-", 0)
+        scores = [r["nearestCastScore"] for r in group if r["nearestCast"] == top and r["nearestCastScore"] is not None]
+        mean = statistics.fmean(scores) if scores else None
+        representative = min(group, key=lambda r: r["source"])
+        cast_rows = _core_reference_rows(data, top) if top != "-" else []
+        if not cast_rows:
+            cast_rows = [
+            row for row in rows if row["newPerson"] == top and row["newBucket"] == "gallery"
+            and row["castSeedCore"] is True
+            ] if top != "-" else []
+        if not cast_rows and top != "-":
+            cast_rows = [row for row in rows if row["newPerson"] == top and row["newBucket"] == "gallery"
+                         and row["retainedCast"] is True]
+        cast_representative = cast_rows[0] if cast_rows else None
+        anchor = _anchor("id", person)
+        mine = said.get(person, "")
+        options = "".join(
+            f'<option value="{html.escape(choice, quote=True)}"{" selected" if choice == mine else ""}>'
+            f"{html.escape(choice or '-')}</option>" for choice in choices + ([mine] if mine not in choices else []))
+        disagrees = mine.startswith(CAST)
+        parts.append(
+            f'<tr><td>{_detail_link(anchor, person)}</td>'
+            f'<td>{len(group)}</td><td>{", ".join(f"{_person_link(k, data, out_dir)} {v}" for k, v in origins.most_common(4))}</td>'
+            f'<td>{_person_link(top, data, out_dir)} ({count}/{len(group)}, '
+            f'<span class="score-badge {_score_class(mean, data)}">{_score_text(mean)}</span>'
+            f'<small>{html.escape(_score_band_label(mean, data))}</small>)</td>'
+            f'<td class=paired-images><div><b>Current identity</b>{_thumb(representative, data, out_dir)}'
+            f'<small>{html.escape(representative["destination"])}</small></div>'
+            + (f'<div><b>Nearest cast</b>{_thumb(cast_representative, data, out_dir)}'
+               f'<small>{html.escape(cast_representative["destination"])}</small></div>'
+               if cast_representative else
+               '<div><b>Nearest cast</b><span class=muted>verified representative unavailable</span></div>')
+            + '</td>'
+            f'<td class="{"warn" if disagrees else ""}"><select class=pick data-identity="{html.escape(person, quote=True)}">'
+            f"{options}</select></td></tr>")
+        details.append(
+            f'<details id="{anchor}"><summary>{html.escape(person)}: {len(group)} photos</summary>'
+            f"<p>Full Photo review: {_person_link(person, data, out_dir)}</p>"
+            f"{_cards(group, data, out_dir, lambda r: f'from {_origin(r)}; nearest {r['nearestCast'] or '-'} {_score(r['nearestCastScore'])}')}"
+            "</details>")
     parts.append("</table><p><button id=save-picks>Save my picks</button> "
                  f"<span class=muted>Downloads {EXPECTATIONS_NAME}; put it at "
                  f"{html.escape(str(data.get('expectationsPath', '')))} (a sandbox reset keeps it).</span></p>")
@@ -1068,145 +1037,6 @@ def _refinement_section(data):
     return "".join(parts)
 
 
-def _family_members(data):
-    evidence = data.get("familyNaming")
-    lookup = {}
-    for family in (evidence or {}).get("families", []) if isinstance(evidence, dict) else []:
-        for member in family.get("members", []):
-            if member.get("folder"):
-                lookup[member["folder"]] = {**member, "surname": family.get("surname")}
-    return lookup
-
-
-def _family_reconciliation(data, evidence, out_dir):
-    rows = evidence.get("catalogueReconciliation")
-    if not isinstance(rows, list):
-        return ""
-    rows = [row for row in rows if isinstance(row, dict)]
-    decisions = collections.Counter(str(row.get("decision") or "unrecorded") for row in rows)
-    counts = ", ".join(f"{count} {html.escape(decision)}" for decision, count in sorted(decisions.items()))
-    parts = [
-        f"<p>Prior creative family records reconciled: {len(rows)} ({counts or 'none'}). "
-        "Refreshed records were recomputed from final qualified references; retired records are not current. "
-        "Both remain saved run history, not biology or proof of identity.</p>",
-        '<details><summary>Review prior and current creative family records</summary>',
-        '<table><thead><tr><th>Identity</th><th>Previous surname</th><th>Current surname</th>'
-        '<th>Decision</th><th>Reason</th></tr></thead><tbody>',
-    ]
-    for row in rows:
-        person_id = str(row.get("personId") or "not recorded")
-        previous = row.get("previousFamily") if isinstance(row.get("previousFamily"), dict) else {}
-        current = row.get("currentFamily") if isinstance(row.get("currentFamily"), dict) else {}
-        name = current.get("previousPersonName") or previous.get("previousPersonName")
-        identity = html.escape(str(name or "Name not recorded")) + "<br>" + html.escape(person_id)
-        parts.append(
-            f"<tr><td>{identity}</td><td>{html.escape(str(previous.get('surname') or 'not recorded'))}</td>"
-            f"<td>{html.escape(str(current.get('surname') or 'none (retired or not recorded)'))}</td>"
-            f"<td>{html.escape(str(row.get('decision') or 'not recorded'))}</td>"
-            f"<td>{html.escape(str(row.get('reason') or 'not recorded'))}</td></tr>"
-        )
-    parts.append("</tbody></table></details>")
-    if out_dir is not None and not data.get("historical"):
-        parts.append("<p>Exact prior family records and lineage: "
-                     + _safe_link(pathlib.Path(data["run"]) / "run.json", "saved run evidence", out_dir, new_tab=True)
-                     + ".</p>")
-    return "".join(parts)
-
-
-def _family_section(data, out_dir=None):
-    evidence = data.get("familyNaming")
-    parts = ["<h2 id=families>Fictional families (score-band creative naming)</h2>"
-             "<p>Creative labels for characters, not claims of biological kinship.</p>"]
-    if not isinstance(evidence, dict):
-        return "".join(parts + ["<p class=muted>Unavailable in this run: no familyNaming was saved; this run "
-                                "predates score-band family naming.</p>"])
-    esc = lambda value: html.escape(str(value))
-    if ("directCastMinimumSimilarity" in evidence
-            or "secondaryMinimumSimilarityExclusive" in evidence):
-        thresholds = (
-            "Direct-cast minimum similarity "
-            f"&ge; {_score(evidence.get('directCastMinimumSimilarity'))}; "
-            + ("secondary minimum similarity "
-               f"&gt; {_score(evidence.get('secondaryMinimumSimilarityExclusive'))}"
-               if evidence.get("secondarySurnameLinksEnabled", True)
-               else "secondary surname links disabled (direct cast only)")
-        )
-    else:
-        thresholds = (f"Link band <b>{esc(evidence.get('linkBand'))}</b> "
-                      f"(score at least {_score(evidence.get('linkMinimum'))})")
-    parts.append(
-        f"<p>{thresholds}; "
-        f"{len(evidence.get('families', []))} families, {esc(evidence.get('linkedIdentityCount'))} linked identities, "
-        f"{esc(evidence.get('renamedIdentityCount'))} surname change(s), "
-        f"{esc(evidence.get('displacedFamilyCount', 0))} given a fresh surname because theirs belongs to another family, "
-        f"{esc(evidence.get('unlinkedIdentityCount'))} unlinked. {esc(evidence.get('rule'))}</p>"
-    )
-    parts.append(_family_reconciliation(data, evidence, out_dir))
-    assessments = evidence.get("ownerAssessment")
-    if assessments is not None:
-        parts.append(
-            "<h3>All-category owner assessment</h3>"
-            "<p>Includes owners without photos or qualified references. Provisional containers are not "
-            "certified identities and supply no family-scoring authority.</p>"
-            "<table><tr><th>Owner/container</th><th>Identity status</th><th>Qualified references</th>"
-            "<th>Family assessment</th></tr>"
-            + "".join(
-                f"<tr><td>{esc(item['folder'])}</td><td>{esc(item['identityStatus'])}</td>"
-                f"<td>{esc(item['qualifiedReferenceCount'])}</td><td>{esc(item['status'])}</td></tr>"
-                for item in assessments
-            ) + "</table>"
-        )
-    for family in sorted(evidence.get("families", []),
-                         key=lambda item: (item.get("rootKind") != "cast", -len(item.get("members", [])),
-                                           str(item.get("rootFolder")))):
-        cast = (evidence.get("cast") or {}).get(family.get("root"), {})
-        person_link = lambda person: _person_link(person, data, out_dir) if out_dir is not None else esc(person)
-        heading = (f"{person_link(family.get('rootFolder'))}: {esc(family.get('surname'))}"
-                   f" <span class=muted>({esc(family.get('surnameSource'))}; "
-                   f"{len(family.get('members', []))} member(s))</span>")
-        parts.append(f"<h3>{heading}</h3>")
-        if family.get("displacedFrom"):
-            parts.append(f"<p>Surname {esc(family['displacedFrom'].get('surname'))} belongs to the family of "
-                         f"{person_link(family['displacedFrom'].get('owner'))}, so this unrelated identity gets "
-                         f"<b>{esc(family.get('surname'))}</b>.</p>")
-        if cast:
-            parts.append(f"<p>Cast person name: {esc(cast.get('recordedPersonName') or 'not recorded')} &rarr; "
-                         f"<b>{esc(cast.get('currentPersonName'))}</b></p>")
-        if family.get("members"):
-            parts.append(
-                "<table><tr><th>Identity</th><th>Status</th><th>Linked to</th><th>Score</th><th>Path to root</th></tr>"
-                + "".join(
-                    f"<tr><td>{person_link(member.get('folder'))}"
-                    + (f"<br><span class=muted>was {esc(member.get('previousName'))}</span>"
-                       if str(member.get("status", "")).startswith("renamed") else "")
-                    + f"</td><td>{esc(member.get('status'))}</td>"
-                    f"<td>{person_link(member.get('parentFolder') or 'root')} <span class=muted>{esc(member.get('tier'))}</span></td>"
-                    f"<td>{_score(member['score']) + ' ' + esc(member.get('band')) if member.get('score') is not None else '-'}</td>"
-                    f"<td>{' &rarr; '.join(person_link(step.get('toFolder')) + ' ' + _score(step.get('score')) for step in member.get('path', [])) or '-'}</td></tr>"
-                    for member in family["members"]
-                ) + "</table>"
-            )
-            if out_dir is not None and not data.get("historical"):
-                people = list(dict.fromkeys([family.get("rootFolder"),
-                                             *(m.get("folder") for m in family["members"])]))
-                parts.append('<details class=family-comparison><summary>Compare family members: up to five '
-                             'saved photos each</summary><p class=muted>Deterministic Gallery samples, '
-                             'then Review if no Gallery exists; not a measured core ranking or identity verdict.</p>'
-                             '<template class=family-samples>')
-                for person in people:
-                    if not person:
-                        continue
-                    members = [r for r in data["rows"] if r["newPerson"] == person]
-                    gallery = [r for r in members if r["newBucket"] == "gallery"]
-                    sample = sorted(gallery or members, key=lambda r: r["source"])[:5]
-                    parts.append(f"<div class=family-member><h4>{person_link(person)}</h4>"
-                                 + ('<div class=grid>' + "".join(_thumb(r, data, out_dir) for r in sample) + "</div>"
-                                    if sample else '<p class=muted>No saved member photos available.</p>')
-                                 + "</div>")
-                parts.append("</template></details>")
-    return "".join(parts)
-
-
 def _audit_section(data, out_dir):
     audit = data.get("finalMembershipAudit")
     parts = ["<h2 id=audit>Final own-versus-rival membership audit</h2>"]
@@ -1433,7 +1263,7 @@ font-size:13px;vertical-align:top;text-align:left}th{background:var(--st-accent-
 .muted{color:var(--st-muted)}.warn{background:#fde2e2}.grid{display:flex;flex-wrap:wrap;gap:8px}
 figure{margin:0;width:160px;font-size:12px;overflow-wrap:anywhere}figure img{width:150px;height:150px;
 object-fit:cover;border:1px solid var(--st-line);border-radius:6px}
-.family-member{margin:12px 0}.family-member img{width:110px;height:130px;object-fit:cover;border-radius:6px}
+.photo-comparison{margin:12px 0}.photo-comparison img{width:110px;height:130px;object-fit:cover;border-radius:6px}
 td.t img{width:80px;height:94px;object-fit:cover;border:1px solid var(--st-line)}
 .recap-content img.source-photo,.recap-content img.prepared-photo{object-fit:contain}
 details{margin:8px 0;padding:8px 12px;border:1px solid var(--st-line);border-radius:var(--st-radius);background:var(--st-card)}
@@ -1474,9 +1304,6 @@ if(id.startsWith('review-photo-'))for(const image of target.querySelectorAll('im
 requestAnimationFrame(()=>target.scrollIntoView({block:'start',behavior:'instant'}))}
 window.addEventListener('hashchange',openTarget);openTarget();
 window.addEventListener('load',openTarget,{once:true});
-for(const panel of document.querySelectorAll('details.family-comparison')){
-panel.addEventListener('toggle',()=>{const template=panel.querySelector('template.family-samples');
-if(panel.open&&template){panel.append(template.content.cloneNode(true));template.remove()}})}
 const saved=__EXPECTATIONS__;
 document.getElementById('save-picks').addEventListener('click',()=>{
 const identities={...(saved.identities||{})};
@@ -1570,7 +1397,7 @@ def render(data, out_path, others=()):
         '<section><h2>Recap sections</h2>'
         + gallery_chrome.navigation([
             ("Expectations", "#expected"), ("Where photos went", "#flows"), ("Identity continuity", "#continuity"),
-            ("Angels and Sisters", "#cast"), ("Other identities", "#identities"), ("Families", "#families"),
+            ("Angels and Sisters", "#cast"), ("Other identities", "#identities"),
             ("Review holds", "#review"),
             *([("Incoming aliases", "#aliases")] if data.get("incomingAliases") else []),
             ("Refinement", "#refinement"), ("Final audit", "#audit"), *(([("Other runs", "#compare")] if others else [])), ("Every photo", "#all"),
@@ -1581,7 +1408,6 @@ def render(data, out_path, others=()):
         f"<section>{_continuity_section(data, out_dir)}</section>",
         f"<section>{_cast_section(data, out_dir)}</section>",
         f"<section>{_identity_section(data, out_dir)}</section>",
-        f"<section>{_family_section(data, out_dir)}</section>",
         f"<section>{_review_section(data, out_dir)}</section>",
         f"<section>{_refinement_section(data)}</section>",
         f"<section>{_audit_section(data, out_dir)}</section>",

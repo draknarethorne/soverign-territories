@@ -198,84 +198,25 @@ function mockSession() {
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("execution passed", result.stdout)
 
-    def test_group_index_links_unique_originals_and_records_lineage(self):
-        original = self.root / "Models" / "A" / "gallery" / "image_a.jpg"
-        original.parent.mkdir(parents=True)
-        original.write_bytes(b"original")
-        group_id = "group_" + "a" * 32
-        member = {"personId": "person:a", "groupId": group_id, "status": "tentative",
-                  "coreUse": False, "reason": "<reason>", "referenceVersion": "v1"}
-        catalog = {"photos": {"photo:a": {"membership": member,
-                                          "contentSha256": hashlib.sha256(b"original").hexdigest()}},
-                   "photoGroups": {group_id: {"id": group_id, "personId": "person:a",
-                       "name": "<appearance>", "status": "tentative", "memberPhotoIds": ["photo:a"],
-                       "referencePhotoIds": [], "sourcePersonIds": ["person:old"],
-                       "history": [{"timestamp": "then", "runId": "run", "reason": "retained"}],
-                       "reason": "because"}}}
-        out = self.tmp / "reports"
-        generated = gallery.group_views.publish(catalog, [("photo:a", original)], out)
-        page = (out / "photo-groups" / group_id / "index.html").read_text(encoding="utf-8")
-        self.assertIn(original.resolve().as_uri(), page)
-        self.assertIn('<img loading="lazy"', page)
-        self.assertIn("image_a.jpg", page)
-        self.assertIn("Original path:", page)
-        self.assertIn("&lt;appearance&gt;", page)
-        self.assertIn("person:old", page)
-        self.assertIn("photo-groups/index.html", generated)
-        self.assertEqual(original.read_bytes(), b"original")
-        page_path = out / "photo-groups" / group_id / "index.html"
-        gallery.group_views.publish(catalog, [("photo:a", original), ("photo:a", original)], out)
-        self.assertIn("Missing, ambiguous", page_path.read_text(encoding="utf-8"))
-        generated = gallery.group_views.publish(catalog, [("photo:a", original)], out)
-        gallery.report_assets.record(out, generated)
-        self.assertTrue(gallery.group_views.reports_current(catalog, out))
-        page_path.write_text("changed", encoding="utf-8")
-        self.assertFalse(gallery.group_views.reports_current(catalog, out))
-        generated = gallery.group_views.publish(catalog, [("photo:a", original)], out)
-        gallery.report_assets.record(out, generated)
-        gallery.group_views.publish({"photos": {}, "photoGroups": {}}, [], out)
-        retired = page_path.read_text(encoding="utf-8")
-        self.assertIn("no longer in the current catalogue", retired)
-        self.assertNotIn(original.resolve().as_uri(), retired)
-
-    def test_primary_photo_label_is_shared_and_visible_in_overview(self):
-        group_id = "group_" + "a" * 32
-        memberships = {
-            "primary": {"personId": "person_a", "groupId": None, "status": "supported", "coreUse": True},
-            "primary_noncore": {"personId": "person_a", "groupId": None, "status": "supported", "coreUse": False},
-            "unresolved": {"personId": None, "groupId": None, "status": "unresolved", "coreUse": False},
-            "missing_parent": {"personId": None, "groupId": None, "status": "supported", "coreUse": True},
-            "tentative": {"personId": "person_a", "groupId": None, "status": "tentative", "coreUse": False},
-            "named": {"personId": "person_a", "groupId": group_id, "status": "supported", "coreUse": True},
-            "missing_group": {"personId": "person_a", "groupId": "missing", "status": "supported", "coreUse": True},
-        }
-        catalog = {"photos": {key: {"membership": member} for key, member in memberships.items()},
-                   "photoGroups": {group_id: {"name": "<Named>"}}}
-        descriptions = {key: gallery.group_views.describe(catalog, key) for key in memberships}
-        self.assertEqual(descriptions["primary"]["label"], "Primary photos")
-        self.assertEqual(descriptions["primary_noncore"]["label"], "Primary photos")
-        self.assertEqual(descriptions["unresolved"]["label"], "Unresolved")
-        self.assertEqual(descriptions["missing_parent"]["label"], "Appearance unassigned")
-        self.assertEqual(descriptions["tentative"]["label"], "Tentative; no reference authority")
-        self.assertEqual(descriptions["named"]["label"], "<Named>")
-        self.assertIn("name unrecorded", descriptions["missing_group"]["label"])
-        self.assertIsNone(gallery.group_views.describe(catalog, "unrecorded"))
+    def test_overview_shows_photo_assignment_without_retired_group_navigation(self):
         folder = self.root / "Angels" / "Draknara"
         row = {"status": "Angels", "folder": "Draknara", "key": "Angels/Draknara", "photos": 1,
                "review": 0, "chosen": False, "score": None, "source": "image_7500642296988890059.jpg",
                "tags": {}, "gallery_path": folder / "gallery", "z_path": None,
                "gallery_photos": [{"name": "image_7500642296988890059.jpg",
                                    "path": folder / "gallery" / "image_7500642296988890059.jpg",
-                                   "thumb": b"thumb", "appearance": descriptions["primary"]}]}
+                                   "thumb": b"thumb", "membership": {
+                                       "personId": "person_a", "status": "supported", "coreUse": False,
+                                   }}]}
         page = gallery.render_html([row], "now", {"Angels": 1})
-        self.assertIn("Primary photos · supported · core use True", page)
-        self.assertNotIn("unassigned · supported", page)
+        self.assertIn("Assigned to identity · supported · core use False", page)
+        self.assertNotIn("photo-groups/", page)
 
     def test_gallery_marks_provisional_cast_admissions_and_shows_rival_scores(self):
         catalog = {
             "photos": {
                 "photo:optimistic": {"membership": {
-                    "personId": "person_a", "groupId": None, "status": "tentative",
+                    "personId": "person_a", "status": "tentative",
                     "coreUse": False, "reason": "high rival",
                     "assignmentDisposition": "provisional",
                     "assignmentEvidence": {"castAdmission": {
@@ -286,7 +227,7 @@ function mockSession() {
                     }},
                 }},
                 "photo:ambiguous": {"membership": {
-                    "personId": "person_a", "groupId": None, "status": "tentative",
+                    "personId": "person_a", "status": "tentative",
                     "coreUse": False, "reason": "close cast tie",
                     "assignmentDisposition": "provisional",
                     "assignmentEvidence": {"castAdmission": {
@@ -297,7 +238,6 @@ function mockSession() {
                     }},
                 }},
             },
-            "photoGroups": {},
         }
         folder = self.root / "Angels" / "Primary"
         row = {
@@ -306,7 +246,7 @@ function mockSession() {
             "gallery_path": folder / "gallery", "z_path": None,
             "gallery_photos": [
                 {"name": photo_id + ".jpg", "path": folder / "gallery" / (photo_id + ".jpg"),
-                 "thumb": b"thumb", "appearance": gallery.group_views.describe(catalog, "photo:" + photo_id)}
+                 "thumb": b"thumb", "membership": catalog["photos"]["photo:" + photo_id]["membership"]}
                 for photo_id in ("optimistic", "ambiguous")
             ],
         }
@@ -337,8 +277,7 @@ function mockSession() {
                             {"name": f"image_{index}.jpg",
                              "path": folder / "gallery" / f"image_{index}.jpg",
                              "thumb": b"thumb", "processing_profile": profile,
-                             "appearance": {"label": "Named appearance",
-                                            "membership": {"status": "supported", "coreUse": True}}}
+                             "membership": {"personId": "person_a", "status": "supported", "coreUse": True}}
                             for index in range(9)
                         ],
                     }
@@ -352,37 +291,7 @@ function mockSession() {
                     self.assertNotIn("<span", grid)
                     self.assertEqual(grid.count('"></a>'), 9)
                     self.assertIn('data-photo-name="image_0.jpg"', grid)
-                    self.assertIn("Named appearance · supported", grid)
-
-    def test_group_index_disambiguates_same_named_parent_appearances(self):
-        first, second, missing = ("group_" + char * 32 for char in "abc")
-        catalog = {
-            "people": {
-                "person_1": {"displayName": "Draknara", "folder": "Sisters/Draknara"},
-                "person_2": {"displayName": "<Another>", "folder": "Models/Another"},
-            },
-            "photos": {},
-            "photoGroups": {
-                first: {"id": first, "personId": "person_1", "name": "Variation appearance",
-                        "status": "supported", "memberPhotoIds": []},
-                second: {"id": second, "personId": "person_2", "name": "Variation appearance",
-                         "status": "supported", "memberPhotoIds": []},
-                missing: {"id": missing, "personId": "person_unknown", "name": "Variation appearance",
-                          "status": "tentative", "memberPhotoIds": []},
-            },
-        }
-        out = self.tmp / "reports"
-        gallery.group_views.publish(catalog, [], out)
-        index = (out / "photo-groups" / "index.html").read_text(encoding="utf-8")
-        self.assertIn(f'href="{first}/index.html">Variation appearance</a> · supported · '
-                      f'Parent: Draknara (Sisters/Draknara; person_1) · Group ID: {first}', index)
-        self.assertIn(f'href="{second}/index.html">Variation appearance</a> · supported · '
-                      f'Parent: &lt;Another&gt; (Models/Another; person_2) · Group ID: {second}', index)
-        self.assertIn(f'Parent: Parent name unavailable (folder unavailable; person_unknown) · Group ID: {missing}', index)
-        detail = (out / "photo-groups" / second / "index.html").read_text(encoding="utf-8")
-        self.assertIn("Person: &lt;Another&gt; (Models/Another; person_2)", detail)
-        missing_detail = (out / "photo-groups" / missing / "index.html").read_text(encoding="utf-8")
-        self.assertIn("Person: Parent name unavailable (folder unavailable; person_unknown)", missing_detail)
+                    self.assertIn("Assigned to identity · supported", grid)
 
     def test_explicit_report_output_refuses_source_or_external_paths_before_collecting(self):
         cfg = {"storageRoots": {"reports": "operations/reports"}}

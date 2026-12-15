@@ -259,13 +259,13 @@ class NormalAdmissionTests(unittest.TestCase):
                 "id": person_id, "folder": owner, "displayName": "Nadia",
                 "folderHistory": [], "identityAnchors": [], "protected": False,
             }},
-            "photos": {}, "photoGroups": {}, "actions": [],
+            "photos": {}, "actions": [],
         }
         updated = maintenance._updated_catalog(catalog, [move], self.policy)
         membership = updated["photos"][source["photoId"]]["membership"]
         self.assertEqual(membership["personId"], person_id)
         self.assertFalse(membership["coreUse"])
-        self.assertIn(source["photoId"], audit.membership_excluded(updated, [source["photoId"]]))
+        self.assertIn(source["photoId"], audit.membership_excluded(updated))
 
     def test_same_source_singleton_rival_is_uncertain_not_an_automatic_split(self):
         from tools.art.likeness_library import named_intake
@@ -1156,7 +1156,7 @@ class NormalAdmissionTests(unittest.TestCase):
         self.assertNotIn("trustedSourceVote", kept)
         self.assertEqual(kept["trustedRivalFlag"]["homeFolder"], owner)
 
-        catalog = {"schemaVersion": 1, "people": {}, "photos": {}, "photoGroups": {}, "actions": []}
+        catalog = {"schemaVersion": 1, "people": {}, "photos": {}, "actions": []}
         for folder in (owner, rival):
             person_id = metadata.new_person_id()
             catalog["people"][person_id] = {
@@ -1241,7 +1241,7 @@ class NormalAdmissionTests(unittest.TestCase):
                          {"origin": "trustedRival", "suppliedFolder": model, "sourcePath": rows[2]["source"],
                           "runId": "test-run", "rule": "green-rival-lead"})
 
-        catalog = {"schemaVersion": 1, "people": {}, "photos": {}, "photoGroups": {}, "actions": []}
+        catalog = {"schemaVersion": 1, "people": {}, "photos": {}, "actions": []}
         for folder in (cast, model, angel):
             person_id = metadata.new_person_id()
             catalog["people"][person_id] = {
@@ -3200,7 +3200,6 @@ class NormalAdmissionTests(unittest.TestCase):
         self.paired()
         decision = self.route([self.photo(self.axes[0])])["assignments"][0]
         person_id, source_id = metadata.new_person_id(), metadata.new_person_id()
-        group_id = "group_" + "a" * 32
         photo_id = decision["photoId"]
         catalog = {
             "schemaVersion": 1, "people": {
@@ -3209,14 +3208,10 @@ class NormalAdmissionTests(unittest.TestCase):
                 for pid, folder in ((person_id, decision["destination"]), (source_id, "Models/Fragment"))
             },
             "photos": {photo_id: {"contentSha256": "a" * 64, "protected": False, "membership": {
-                "personId": source_id, "groupId": group_id, "status": "supported", "coreUse": True,
+                "personId": source_id, "status": "supported", "coreUse": True,
                 "reason": "old source reference", "referenceVersion": "a" * 64,
             }}},
-            "photoGroups": {group_id: {
-                "id": group_id, "personId": source_id, "name": "Original group", "status": "supported",
-                "memberPhotoIds": [photo_id], "referencePhotoIds": [photo_id],
-                "sourcePersonIds": [source_id], "history": [], "reason": "source history",
-            }}, "actions": [],
+            "actions": [],
         }
         move = {
             **decision, "source": "Models/Fragment/gallery/fragment_image_123.jpg",
@@ -3226,9 +3221,8 @@ class NormalAdmissionTests(unittest.TestCase):
         member = updated["photos"][photo_id]["membership"]
         self.assertEqual((member["personId"], member["status"], member["coreUse"]), (person_id, "tentative", False))
         self.assertFalse(updated["photos"][photo_id]["protected"])
-        self.assertEqual(updated["photoGroups"][group_id]["memberPhotoIds"], [])
-        self.assertEqual(updated["photoGroups"][group_id]["referencePhotoIds"], [])
-        self.assertIn(photo_id, audit.membership_excluded(updated, [photo_id]))
+        self.assertEqual(member["sourcePersonIds"], [source_id])
+        self.assertIn(photo_id, audit.membership_excluded(updated))
         for field in ("protected", "coreUse", "anchor"):
             broken = copy.deepcopy(updated)
             if field == "protected":

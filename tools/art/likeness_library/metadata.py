@@ -68,16 +68,6 @@ def validation_errors(data):
         names = person.get("names")
         if names and ((names["originalName"] is None) != (names["originalSource"] == "unavailable")):
             errors.append(f"people/{person_id}: unavailable original names require explicit unavailable provenance")
-        family = person.get("family")
-        if family:
-            reference = people.get(family["referencePersonId"])
-            if reference is None or reference.get("mergedInto"):
-                errors.append(f"people/{person_id}: family reference must be an active registered identity")
-            if "names" not in person:
-                errors.append(f"people/{person_id}: family membership requires name provenance")
-            reference_family = (reference or {}).get("family", {})
-            if reference_family.get("id") != family["id"] or reference_family.get("surname") != family["surname"]:
-                errors.append(f"people/{person_id}: family reference must belong to the same surname/group")
         if "mergedInto" in person:
             target = people.get(person["mergedInto"])
             if target is None or target["id"] == person_id or "mergedInto" in target:
@@ -100,33 +90,13 @@ def validation_errors(data):
                 anchor_owners[photo_id] = person_id
 
     action_ids = set()
-    group_owners = {}
-    for group_id, group in data.get("photoGroups", {}).items():
-        if group["id"] != group_id or group["personId"] not in people:
-            errors.append(f"photoGroups/{group_id}: invalid group key or parent identity")
-        elif people[group["personId"]].get("mergedInto"):
-            errors.append(f"photoGroups/{group_id}: current group parent is merged history")
-        if any(pid not in people for pid in group["sourcePersonIds"]):
-            errors.append(f"photoGroups/{group_id}: unknown source lineage identity")
-        if group["status"] == "tentative" and group["referencePhotoIds"]:
-            errors.append(f"photoGroups/{group_id}: tentative groups cannot contribute references")
-        if not set(group["referencePhotoIds"]) <= set(group["memberPhotoIds"]):
-            errors.append(f"photoGroups/{group_id}: references must be current group members")
-        for pid in group["referencePhotoIds"]:
-            membership = photos.get(pid, {}).get("membership", {})
-            if membership.get("status") != "supported" or not membership.get("coreUse"):
-                errors.append(f"photoGroups/{group_id}: reference {pid} lacks supported core membership")
-        for pid in group["memberPhotoIds"]:
-            if pid not in photos or pid in group_owners:
-                errors.append(f"photoGroups/{group_id}: missing or multiply owned photo {pid}")
-            group_owners[pid] = group_id
     for photo_id, photo in photos.items():
         membership = photo.get("membership")
         if not membership:
             continue
-        person_id, group_id = membership["personId"], membership["groupId"]
+        person_id = membership["personId"]
         if membership.get("manualIntakeOnly") and (
-            person_id is not None or group_id is not None
+            person_id is not None
             or membership["status"] != "tentative" or membership["coreUse"]
         ):
             errors.append(f"photos/{photo_id}/membership: manual intake waiting must be unassigned and nonvoting")
@@ -185,12 +155,6 @@ def validation_errors(data):
             errors.append(f"photos/{photo_id}/membership: unknown source lineage identity")
         if membership["status"] == "supported" and person_id is None:
             errors.append(f"photos/{photo_id}/membership: supported membership requires a canonical parent")
-        if group_id != group_owners.get(photo_id):
-            errors.append(f"photos/{photo_id}/membership: group membership is not bidirectionally consistent")
-        if group_id:
-            group = data.get("photoGroups", {}).get(group_id)
-            if group is None or group["personId"] != person_id or group["status"] != membership["status"]:
-                errors.append(f"photos/{photo_id}/membership: group parent/status differs")
     for photo_id, photo in photos.items():
         for person_id in photo.get("rejectedPersonIds", []):
             if person_id not in people:

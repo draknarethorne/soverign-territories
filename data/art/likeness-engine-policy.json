@@ -84,14 +84,6 @@
     "intakeReleasePotentialMaxPhotos": 1,
     "formationLinkage": "centroid"
   },
-  "lookalikeGroups": {
-    "suggestionMinimumSimilarity": 0.3,
-    "automaticAssociationEnabled": true,
-    "associationMinimumSimilarity": 0.4,
-    "associationMaximumSimilarityExclusive": 0.55,
-    "minimumIndependentPhotos": 5,
-    "minimumReferenceMargin": 0.05
-  },
   "categoryPolicies": {
     "Sisters": {
       "galleryAdmissionEnabled": true,

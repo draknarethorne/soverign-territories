@@ -2,8 +2,9 @@
 import copy
 import html
 import pathlib
+from collections import Counter
 
-from . import identity_families, metadata
+from . import identity_names, metadata
 from .policy import evaluate_photo_consistency, evaluate_photo_route
 from .reconciliation import frozen_identity_cores
 
@@ -151,39 +152,30 @@ def mark_settle_warnings(catalog, folders, run_id):
     return sorted(marked)
 
 
-def family_and_final(api, root, stage_root, projected_space, catalog, policy, moves):
+def finalize_catalog(api, root, stage_root, projected_space, catalog, policy, moves):
+    """Save scoped name provenance without using similarities as names."""
     final, diagnostics = cores(api, projected_space, catalog, policy)
-    actions, family_evidence = identity_families.plan(
-        projected_space, final, catalog, policy, root,
-    )
     affected = {pathlib.PurePosixPath(row["destination"]).parent.parent.as_posix() for row in moves}
-    allowed = {pid for pid, person in catalog["people"].items() if person["folder"] in affected}
-    family_members = {}
-    for action in actions:
-        family = action["after"].get("family")
-        if family:
-            family_members.setdefault(family["id"], set()).add(action["personId"])
     updated = copy.deepcopy(catalog)
-    applied = []
+    folder_counts = Counter(person["folder"].casefold() for person in catalog["people"].values())
     existing = metadata.load_catalog(metadata.path_for_root(root))["people"]
-    for action in actions:
-        family = action["after"].get("family")
-        if action["personId"] not in allowed or (
-            family and not family_members[family["id"]] <= allowed
-        ):
+    for pid, person in catalog["people"].items():
+        folder = person["folder"]
+        if (folder not in affected or folder.startswith("Artists/") or person.get("mergedInto")
+                or "names" in person or folder_counts[folder.casefold()] != 1):
             continue
-        prior = existing.get(action["personId"])
-        if prior and any(action["after"].get(field) != prior.get(field) for field in ("displayName", "folder", "folderHistory")):
+        prior = existing.get(pid)
+        if prior and any(person.get(field) != prior.get(field) for field in ("displayName", "folder", "folderHistory")):
             continue
-        updated["people"][action["personId"]] = action["after"]
-        applied.append(action)
-    metadata.validate_catalog(updated)
+        names = identity_names.snapshot(person, pathlib.Path(root) / folder, catalog=catalog)
+        if names:
+            updated["people"][pid]["names"] = names
     metadata.save_catalog(updated, pathlib.Path(stage_root) / ".likeness-library.json")
     return {
         "finalRivals": comparisons(final), "finalCoreDiagnostics": diagnostics,
-        "finalFamilyEvidence": family_evidence, "finalFamilyActions": applied,
         "unrelatedPeopleUnchanged": all(
-            updated["people"][pid] == person for pid, person in catalog["people"].items() if pid not in allowed
+            updated["people"][pid] == person for pid, person in catalog["people"].items()
+            if person["folder"] not in affected
         ),
     }
 

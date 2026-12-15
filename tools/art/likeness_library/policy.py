@@ -113,7 +113,6 @@ def validate_policy(policy):
         "categoryAssignmentRules",
         "photoRouting",
         "identityActions",
-        "lookalikeGroups",
         "categoryPolicies",
         "protection",
     }
@@ -341,31 +340,6 @@ def validate_policy(policy):
         raise ValueError("identity action thresholds conflict with the review threshold")
     settle_settings(policy)
 
-    lookalikes = policy["lookalikeGroups"]
-    if not {"suggestionMinimumSimilarity", "automaticAssociationEnabled"} <= set(lookalikes) or set(lookalikes) - {
-        "suggestionMinimumSimilarity", "automaticAssociationEnabled",
-        "associationMinimumSimilarity", "associationMaximumSimilarityExclusive", "minimumIndependentPhotos", "minimumReferenceMargin",
-    }:
-        raise ValueError("lookalikeGroups keys are incomplete or unsupported")
-    _number(lookalikes["suggestionMinimumSimilarity"], "lookalike suggestion minimum")
-    if not isinstance(lookalikes["automaticAssociationEnabled"], bool):
-        raise ValueError("lookalikeGroups automaticAssociationEnabled must be boolean")
-    if lookalikes["automaticAssociationEnabled"]:
-        if not {"associationMinimumSimilarity", "associationMaximumSimilarityExclusive", "minimumIndependentPhotos", "minimumReferenceMargin"} <= set(lookalikes):
-            raise ValueError("automatic lookalike association requires explicit evidence gates")
-    if "associationMaximumSimilarityExclusive" in lookalikes:
-        maximum = _number(lookalikes["associationMaximumSimilarityExclusive"], "lookalike association maximum")
-        minimum = _number(lookalikes.get("associationMinimumSimilarity", lookalikes["suggestionMinimumSimilarity"]), "lookalike association minimum")
-        if minimum < lookalikes["suggestionMinimumSimilarity"] or maximum <= minimum:
-            raise ValueError("lookalike association band must be nonempty")
-    if "minimumReferenceMargin" in lookalikes:
-        _number(lookalikes["minimumReferenceMargin"], "lookalike reference margin", 0, 1)
-    if "minimumIndependentPhotos" in lookalikes and (
-        isinstance(lookalikes["minimumIndependentPhotos"], bool)
-        or not isinstance(lookalikes["minimumIndependentPhotos"], int)
-        or lookalikes["minimumIndependentPhotos"] < 2
-    ):
-        raise ValueError("lookalike minimumIndependentPhotos must be an integer >= 2")
 
     photo_routing = policy["photoRouting"]
     if set(photo_routing) - {"namedReviewMinimum", "lowerCategory"} != {

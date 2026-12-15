@@ -1247,7 +1247,7 @@ def reconsider_nonvoting_holds(api, candidates, cores, references, settings, pol
     }
 
 
-def _retire_source_membership(updated, photo_id, owner, checksum, retired_anchors, retired_groups):
+def _retire_source_membership(updated, photo_id, owner, checksum, retired_anchors):
     record = updated["photos"].get(photo_id)
     if record and record["contentSha256"] != checksum:
         raise ValueError(f"{photo_id}: release catalogue content is stale")
@@ -1262,14 +1262,6 @@ def _retire_source_membership(updated, photo_id, owner, checksum, retired_anchor
     parent_id = membership.get("personId")
     if parent_id is not None and updated["people"][parent_id]["folder"] != owner:
         raise ValueError(f"{photo_id}: membership belongs to another identity")
-    for group_id, group in updated.get("photoGroups", {}).items():
-        if photo_id not in group["memberPhotoIds"] and photo_id not in group["referencePhotoIds"]:
-            continue
-        if membership.get("groupId") != group_id:
-            raise ValueError(f"{photo_id}: conflicting group membership")
-        group["memberPhotoIds"] = [pid for pid in group["memberPhotoIds"] if pid != photo_id]
-        group["referencePhotoIds"] = [pid for pid in group["referencePhotoIds"] if pid != photo_id]
-        retired_groups.append({"photoId": photo_id, "groupId": group_id})
     if record is None:
         record = {"contentSha256": checksum, "protected": False}
         updated["photos"][photo_id] = record
@@ -1285,7 +1277,7 @@ def retire_released_catalog(catalog, bindings, standard_names=None):
     metadata.validate_catalog(catalog)
     standard_names = standard_names or {}
     updated = json.loads(json.dumps(catalog))
-    seen, retired_anchors, retired_groups = set(), [], []
+    seen, retired_anchors = set(), []
     for row in bindings:
         photo_id, source, checksum = row["photoId"], row["currentPath"], row["sha256"]
         path = pathlib.PurePosixPath(source)
@@ -1300,10 +1292,9 @@ def retire_released_catalog(catalog, bindings, standard_names=None):
                 or not isinstance(checksum, str) or not re.fullmatch(r"[0-9a-f]{64}", checksum)):
             raise ValueError(f"{photo_id}: invalid released source binding")
         seen.add(photo_id)
-        _retire_source_membership(updated, photo_id, path.parent.parent.as_posix(), checksum,
-                                  retired_anchors, retired_groups)
+        _retire_source_membership(updated, photo_id, path.parent.parent.as_posix(), checksum, retired_anchors)
     metadata.validate_catalog(updated)
-    return {"catalog": updated, "retiredAnchors": retired_anchors, "retiredGroups": retired_groups}
+    return {"catalog": updated, "retiredAnchors": retired_anchors}
 
 
 def _released_bindings(candidates, bindings):

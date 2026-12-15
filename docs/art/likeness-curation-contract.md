@@ -27,10 +27,14 @@ automation and supersedes earlier audit-only lower-tier restrictions.
   is a separate content-bound identity exclusion honored by grouped matching
   and merged successors. Stale bytes/unsupported migration fail explicitly.
 - Individual photo retirement is delivered; whole-person retirement,
-  rejection, merge, swap and family actions have independent remaining gates.
+  rejection, merge and swap have independent remaining gates.
+- C8 retired family naming, automatic look-alike association and appearance
+  subgroups. The [processing contract](likeness-processing-contract.md#latest-precedence-and-ownership)
+  supersedes the older family/group proposals below; stable names and
+  per-photo assignment and action evidence remain.
 - Earlier numerical proposals are not approved automatic-action policy.
   Metadata/recovery safety does not substitute for labelled engine acceptance.
-- The Oct 25 retained-cast prepared flow implements checked one-to-one
+- The historical Oct 25 retained-cast prepared flow implemented checked one-to-one
   migration of identity/name/family/override decisions; ambiguous, missing,
   unknown or stale inputs hold. This is implementation, not acceptance of real
   curated-library migration. Direct legacy originals callers are not covered

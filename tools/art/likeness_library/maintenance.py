@@ -403,14 +403,6 @@ def _updated_catalog(catalog, moves, policy, identity_actions=()):
             photo_record["protectionProvenance"] = protection_provenance
         if row.get("castAdmission") or row.get("normalAdmission") or row.get("collisionRebind"):
             old = photo_record.get("membership", {})
-            old_group = updated.get("photoGroups", {}).get(old.get("groupId"))
-            if old_group:
-                old_group["memberPhotoIds"] = [
-                    pid for pid in old_group["memberPhotoIds"] if pid != row["photoId"]
-                ]
-                old_group["referencePhotoIds"] = [
-                    pid for pid in old_group["referencePhotoIds"] if pid != row["photoId"]
-                ]
             if not (row.get("castAdmission") or row.get("normalAdmission")):
                 photo_record.pop("membership", None)
                 continue
@@ -475,7 +467,7 @@ def _updated_catalog(catalog, moves, policy, identity_actions=()):
                 **({"trustedRivalFlag": rival_flag} if rival_flag is not None else {}),
             }
             photo_record["membership"] = {
-                "personId": person["id"] if person else None, "groupId": None,
+                "personId": person["id"] if person else None,
                 "status": "tentative" if tentative else "supported",
                 "coreUse": bool(not tentative and row.get("referenceEligible")),
                 "reason": row["reason"],

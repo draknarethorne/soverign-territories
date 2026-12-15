@@ -123,9 +123,10 @@ protection, workflow selections and other human decisions.
 
 The Dec 6 discussion emphasizes removing complexity as the existing
 path changes: inventory routines for safe archival, focused rewrite or
-removal rather than append more reassessment exceptions. Family surname
-naming and appearance groups were selected for retirement on Dec 7,
-including their viewers; see [proposed changes](#remove-or-move-out-of-the-routine-path). Preserve required consumers, human decisions and historical
+removal rather than append more reassessment exceptions. C8 removed family
+surname naming and appearance subgroups, including their viewers; see
+[changes to the routine path](#remove-or-move-out-of-the-routine-path).
+Preserve required consumers, human decisions and historical
 receipts; a rewrite of a cohesive slice is not a new parallel engine.
 Prioritize trusted-name continuity and the selected protected-photo rule.
 Purple release remains scoped to reliable, unprotected non-core inputs;
@@ -225,7 +226,7 @@ removing anything, inventory its callers, receipt readers and tests.
 | Movement-capable settlement | **Retired Dec 8 (L1)**: rebase settlement is a nonmoving audit that flags red/orange members with their best rival; fixture-tested, not yet installed-verified. |
 | Second, post-settle trusted reassessment | **Removed Dec 7 (C2)**, with the settled-core recovery re-plan, cast recovery recheck and red check. Settlement already exempts trusted photos, so the first-pass score is the one score of record for trusted photos. Lost cores after settlement are now a warning. |
 | Category re-plan loop | Redoes measurement, trusted assessment and admission (up to 8 passes) only to relabel a category that depends on photo count. **Reduced Dec 10 (C4)** to at most one relabel pass; a category that still differs is a warning, not a publication block. |
-| Family surname naming and appearance groups | **Selected for retirement Dec 7**, including their GUI viewers, as experimental features. Names must not decide identity. Preserve recorded names and history. Rival scores and protected-photo conflicts must stay visible: move that evidence off the appearance membership record onto the photo record first. |
+| Family surname naming and appearance subgroups | **Retired from active code Dec 15 (C8)**, including automatic look-alike association and report/UI surfaces. Keep recorded names and history; the individual photo's assignment evidence keeps rival scores and protected-photo conflicts visible. |
 | Rarely used and recovery options on routine commands | For example `--repeat`, `--release-*`, `--named-intake-preview` and twelve `--named-recovery-*` variants (`--skip-joint-diagnostic` goes with C3). Consolidate or move to separate commands. |
 | Obsolete trial/experiment launchers | Only after a caller and evidence inventory. |
 
@@ -459,12 +460,10 @@ These are not permission to invent default values or add ad hoc exceptions:
 5. Define measurable recovery, false-merge, reference-contamination and churn
    acceptance bounds using leakage-safe evidence. Audit scope and cost need
    measurement; scores and earlier placements are not human identity truth.
-6. Trusted appearance groups and family surname naming are selected for
-   retirement (Dec 7), including their viewers. Open: the caller and
-   receipt-reader inventory, how existing recorded names and history are
-   preserved, and moving rival and protected-conflict evidence onto the
-   photo record so the viewers keep showing rival scores. Do not invent
-   physical folders, duplicate originals or new naming thresholds.
+6. Confirm C8 at fresh-run acceptance: placement must hold without
+   appearance subgroups or family surnames, with names/history intact and
+   per-photo rival and protected-conflict evidence still visible. Do not
+   invent physical folders, duplicate originals or new naming thresholds.
 7. Later, discuss and test the user's **Extras** concept for large trusted
    folders (Drakness/Drakniss examples): many similar photos may dominate
    the reference and depress other angle/pose scores. Consider an Extras

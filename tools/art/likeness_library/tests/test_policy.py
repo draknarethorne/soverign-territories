@@ -48,6 +48,7 @@ class LikenessPolicyTests(unittest.TestCase):
             ("groupCastReviewEnabled", True), ("highCastSimilarityMinimum", .55),
             ("smallGroupMaximumUsablePhotos", 4), ("smallGroupCastReviewMinimum", .4),
             ("familyNaming", {"enabled": True}),
+            ("lookalikeGroups", {"automaticAssociationEnabled": True}),
             ("rebaseProtection", {"enabled": False, "minimumOwnCoreSimilarities": {"Models": .5}}),
         ):
             policy = copy.deepcopy(self.policy)
@@ -244,12 +245,6 @@ class LikenessPolicyTests(unittest.TestCase):
         self.assertEqual(result["reviewAlternatives"], [])
 
     def test_potential_similarity_at_yellow_prompts_visual_review(self):
-        self.assertEqual(
-            self.policy["lookalikeGroups"]["suggestionMinimumSimilarity"],
-            0.30,
-        )
-        self.assertTrue(self.policy["lookalikeGroups"]["automaticAssociationEnabled"])
-        self.assertEqual(self.policy["lookalikeGroups"]["minimumIndependentPhotos"], 5)
         # Legacy linkage key now equals the yellow band; SIMPLE formation reads scoreBands.
         self.assertEqual(
             self.policy["identityActions"]["identityClusterMinimumSimilarity"],

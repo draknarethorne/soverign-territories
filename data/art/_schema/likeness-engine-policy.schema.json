@@ -14,7 +14,6 @@
     "categoryAssignmentRules",
     "photoRouting",
     "identityActions",
-    "lookalikeGroups",
     "categoryPolicies",
     "protection"
   ],
@@ -241,26 +240,6 @@
         "formationLinkage": {
           "enum": ["average", "centroid"], "default": "average",
           "description": "New-identity formation merge rule at the yellow minimum: average pairwise similarity (default) or group-centroid similarity (IU10 trial)."
-        }
-      }
-    },
-    "lookalikeGroups": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "suggestionMinimumSimilarity",
-        "automaticAssociationEnabled"
-      ],
-      "properties": {
-        "associationMaximumSimilarityExclusive": {"$ref": "#/definitions/score"},
-        "associationMinimumSimilarity": {"$ref": "#/definitions/score"},
-        "minimumIndependentPhotos": {"type": "integer", "minimum": 2},
-        "minimumReferenceMargin": {"type": "number", "minimum": 0, "maximum": 1},
-        "suggestionMinimumSimilarity": {
-          "$ref": "#/definitions/score"
-        },
-        "automaticAssociationEnabled": {
-          "type": "boolean"
         }
       }
     },

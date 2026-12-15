@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tests for the tracked likeness metadata catalogue."""
 import copy
+import json
 import pathlib
 import sys
 import tempfile
@@ -25,6 +26,38 @@ class LikenessMetadataTests(unittest.TestCase):
         catalogue = metadata.load_catalog()
         self.assertEqual(catalogue["schemaVersion"], 1)
         self.assertEqual(catalogue["people"], {})
+
+    def test_active_catalogue_rejects_retired_state_without_rewriting_snapshot(self):
+        person_id = "person_" + "a" * 32
+        photo_id = "photo:image_123456"
+        self.valid["people"][person_id] = {
+            "id": person_id, "folder": "Prospects/Sophie", "displayName": "Sophie",
+            "folderHistory": [], "identityAnchors": [],
+        }
+        self.valid["photos"][photo_id] = {
+            "contentSha256": "a" * 64, "protected": False,
+            "membership": {
+                "personId": person_id, "status": "supported", "coreUse": True,
+                "reason": "qualified", "referenceVersion": "b" * 64,
+            },
+        }
+        metadata.validate_catalog(self.valid)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "catalogue.json"
+            for field in ("photoGroups", "groupId", "family"):
+                with self.subTest(field=field):
+                    old = copy.deepcopy(self.valid)
+                    if field == "photoGroups":
+                        old[field] = {}
+                    elif field == "groupId":
+                        old["photos"][photo_id]["membership"][field] = None
+                    else:
+                        old["people"][person_id][field] = {}
+                    payload = json.dumps(old).encode()
+                    path.write_bytes(payload)
+                    with self.assertRaisesRegex(ValueError, field):
+                        metadata.load_catalog(path)
+                    self.assertEqual(path.read_bytes(), payload)
 
     def test_trusted_named_protection_provenance_is_valid(self):
         catalog = copy.deepcopy(self.valid)
@@ -181,7 +214,7 @@ class LikenessMetadataTests(unittest.TestCase):
     def test_manual_waiting_is_unassigned_and_nonvoting(self):
         photo_id = "photo:image_123456"
         membership = {
-            "personId": None, "groupId": None, "status": "tentative", "coreUse": False,
+            "personId": None, "status": "tentative", "coreUse": False,
             "reason": "waiting", "referenceVersion": "b" * 64, "manualIntakeOnly": True,
         }
         self.valid["photos"][photo_id] = {

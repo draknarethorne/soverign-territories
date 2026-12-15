@@ -104,6 +104,35 @@ class NormalRecapTests(unittest.TestCase):
         self.assertNotIn("orange<1>", page)
         self.assertIn("not a change to catalogue membership", page)
 
+    def test_applied_recap_shows_saved_identity_core_rivals(self):
+        self.receipt["plan"]["finalComparison"] = {
+            "finalRivals": {"Prospects/Bo": [{"folder": "Sisters/Sia", "score": .543}]},
+        }
+        self.save()
+        data = normal_recap.collect(self.report)
+        page = normal_recap.render(data, self.library / "recap.html")
+        rivals = page.partition('id="identity-rivals"')[2].split("</table>", 1)[0]
+        self.assertIn("Saved final identity rivals", rivals)
+        self.assertIn("Prospects/Bo", rivals)
+        self.assertIn("Sisters/Sia", rivals)
+        self.assertIn("0.543", rivals)
+
+    def test_historical_recap_keeps_rivals_and_phase_counts_without_family_output(self):
+        self.receipt["plan"].update(
+            finalComparisonAndFamily={
+                "finalRivals": {"Prospects/Bo": [{"folder": "Sisters/Sia", "score": .543}]},
+                "finalFamilyEvidence": {"surname": "Obsolete example"},
+            },
+            phaseLog=[{"phase": "final-rival-family-viewer-publication", "status": "complete",
+                       "durationSeconds": 1.3}],
+        )
+        self.save()
+        page = normal_recap.render(normal_recap.collect(self.report), self.library / "recap.html")
+        self.assertIn("0.543", page)
+        self.assertIn("1.300 seconds measured; published moves: 1", page)
+        self.assertNotIn("Obsolete example", page)
+        self.assertNotIn("final-rival-family-viewer-publication", page)
+
     def test_preview_displays_bound_core_conflicts_and_disconnected_components(self):
         self.receipt.update(kind="normal-rebase-preview", status="preview", publishedNative=[])
         plan = self.receipt["plan"]
@@ -280,7 +309,7 @@ class NormalRecapTests(unittest.TestCase):
             "source-bound-measurement-and-frozen-cores",
             "bounded-two-round-admission",
             "bound-admission-and-retained-member-check",
-            "final-rival-family-viewer-publication",
+            "final-rival-viewer-publication",
         ]
         plan = self.receipt["plan"]
         plan["phaseLog"] = [
@@ -299,7 +328,7 @@ class NormalRecapTests(unittest.TestCase):
                     categoryRelabelPhaseLog=[
                         {"phase": "accepted-profile-preparation", "status": "complete", "durationSeconds": 500.0},
                         {"phase": "bounded-two-round-admission", "status": "complete", "durationSeconds": 6.5},
-                        {"phase": "final-rival-family-viewer-publication", "status": "apply-only"},
+                        {"phase": "final-rival-viewer-publication", "status": "apply-only"},
                     ],
                     categoryMismatchWarnings=[{
                         "name": "Fixture", "folder": "Potentials/Fixture", "usablePhotos": 9,
@@ -326,7 +355,7 @@ class NormalRecapTests(unittest.TestCase):
     def test_legacy_and_incomplete_steps_never_invent_duration_or_publication(self):
         self.receipt["plan"]["phaseLog"] = [
             {"phase": "accepted-profile-preparation", "status": "complete"},
-            {"phase": "final-rival-family-viewer-publication", "status": "apply-only",
+            {"phase": "final-rival-viewer-publication", "status": "apply-only",
              "durationSeconds": 123},
         ]
         self.save()

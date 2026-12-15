@@ -64,18 +64,12 @@ def presentation(person, folder=None, *, catalog=None):
     names = snapshot(person, folder, catalog=catalog)
     key = (person or {}).get("folder", "")
     category, _, slot = key.partition("/")
-    family = (person or {}).get("family") or {}
     character = slot if category in ("Angels", "Sisters") else None
-    if character and family.get("surname") and not character.casefold().endswith(" " + family["surname"].casefold()):
-        character += " " + family["surname"]
     return {
         "characterName": character,
         "currentPersonName": names["currentName"] if names else None,
         "originalPersonName": names["originalName"] if names else None,
         "originalNameSource": names["originalSource"] if names else "unavailable",
-        "familyId": family.get("id"),
-        "familySurname": family.get("surname"),
-        "familyReason": family.get("reason"),
     }
 
 

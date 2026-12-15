@@ -90,6 +90,7 @@ def frozen_identity_cores(
     for person_id, person in catalog.get("people", {}).items():
         records_by_folder.setdefault(person["folder"], []).append((person_id, person))
 
+    membership_exclusions = membership_excluded(catalog)
     cores, diagnostics, effective_anchor_ids, voter_details, retained_details = {}, [], set(), {}, {}
     for folder in sorted(space.by_key):
         records = records_by_folder.get(folder, [])
@@ -143,11 +144,10 @@ def frozen_identity_cores(
         effective_anchor_ids.update(
             (stored_anchors & set(photo_ids)) - stale_ids - ambiguous_ids
         )
-        excluded = membership_excluded(catalog, photo_ids, require_record=category != "Artists")
+        excluded = membership_exclusions.intersection(photo_ids)
         if strict is not None:
             if anchor_ids & stale_ids:
                 raise ValueError(f"{folder}: trusted source conflicts with stale catalogue decisions")
-            excluded -= {photo_id for photo_id in anchor_ids if photo_id not in catalog.get("photos", {})}
             eligible = sorted((anchor_ids & set(photo_ids)) - excluded)
             parent = {photo_id: photo_id for photo_id in eligible}
 

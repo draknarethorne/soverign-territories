@@ -226,6 +226,7 @@ def collect(receipt_path, *, read_bytes=None):
         )
     old_people = {row["oldPerson"] for row in rows}
     new_people = {row["newPerson"] for row in rows if not (row["duplicateArchive"] or row["junkDisposition"])}
+    comparison = plan["finalComparison"] if "finalComparison" in plan else plan.get("finalComparisonAndFamily", {})
     data = {
         "normalReport": True, "run": str(receipt_path), "runId": receipt["runId"],
         "workingRoot": str(root), "libraryRoot": str(library), "status": receipt["status"], "rows": rows,
@@ -265,7 +266,7 @@ def collect(receipt_path, *, read_bytes=None):
         "phaseViewers": len(viewers) if receipt["status"] == "applied" else None,
         "preparationReusedFromPreview": plan.get("preparationReusedFromPreview"),
         "referenceSnapshots": plan.get("referenceSnapshots", {}),
-        "groupRivals": plan.get("finalComparisonAndFamily", {}).get("finalRivals", {}),
+        "finalRivals": comparison.get("finalRivals", {}),
         "auditRecords": [], "snapshotDiagnostics": [], "snapshotMatched": 0, "snapshotIdUnavailable": 0,
         "redScoreCutoff": None, "redScoreCount": None, "unscoredCount": 0, "singlePhotoCount": 0,
         "inputs": {str(receipt_path): _sha(payload)},
@@ -792,8 +793,8 @@ _PHASE_DETAILS = {
         "Bind proposed moves and audit retained members.", ()),
     "single-frozen-low-member-audit": (
         "Bind proposed moves and audit low members against frozen cores.", ()),
-    "final-rival-family-viewer-publication": (
-        "Validate and stage publication, compare families, publish viewers and save cache.", ()),
+    "final-rival-viewer-publication": (
+        "Validate and stage publication, compare identity cores, publish viewers and save cache.", ()),
 }
 
 
@@ -810,6 +811,8 @@ def _phase_sections(data):
             details.append(f"<li>Step {number}: invalid phase record.</li>")
             continue
         name = str(phase.get("phase", "unknown"))
+        if name == "final-rival-family-viewer-publication":
+            name = "final-rival-viewer-publication"
         status = str(phase.get("status", "unknown"))
         duration = phase.get("durationSeconds")
         if (status == "complete" and isinstance(duration, (int, float))
@@ -839,7 +842,7 @@ def _phase_sections(data):
             audit = data.get("recordedAudit", {})
             if "passCount" in audit:
                 values.append(f'audit passes: {audit["passCount"]}')
-        if name == "final-rival-family-viewer-publication":
+        if name == "final-rival-viewer-publication":
             label = "published moves" if status == "complete" and data["status"] == "applied" else "proposed moves"
             values.extend((f'{label}: {data["phaseMoves"]}', f'archive dispositions: {data["phaseArchives"]}',
                            f'junk dispositions: {data["phaseJunk"]}'))
@@ -854,7 +857,7 @@ def _phase_sections(data):
         extra = f" Timing scope: {scope}." if isinstance(scope, str) and scope else ""
         if name == "accepted-profile-preparation" and data.get("preparationReusedFromPreview"):
             extra += " Historical preparation was reused; its duration is not measured by this run."
-        if (name == "final-rival-family-viewer-publication"
+        if (name == "final-rival-viewer-publication"
                 and status == "apply-only" and data["status"] == "applied"):
             extra += " The applied receipt records publication; this phase did not record its completion timing."
         steps = [
@@ -963,7 +966,7 @@ def _trusted_core_continuity_section(data, out_dir):
         )
         reason = conflict.get("reason") or "reason unavailable"
         parts.append(
-            '<div class="family-member">'
+            '<div class="photo-comparison">'
             f'<strong>{html.escape(photo_id)}</strong> — {html.escape(home or "home unavailable")}; '
             f'later home {home_score}, highest rival {rival_text}. {html.escape(reason)}'
             f'{photo(photo_id)}</div>'
@@ -1031,7 +1034,7 @@ def render(data, out, *, audit=False, others=()):
             _cast_seed_section(data, out.parent),
             _settle_section(data, out.parent),
             _face_quality_section(data),
-            _group_relationships(data, out.parent),
+            _identity_rivals(data, out.parent),
             "<section>" + _audit_summary(data) + "</section>",
             rebase_recap._comparison_section(data, list(others), out.parent) if others else "",
             rebase_recap._all_rows(data, out.parent),
@@ -1446,12 +1449,12 @@ def _face_quality_section(data):
     return "".join(parts)
 
 
-def _group_relationships(data, out_dir):
-    parts = ['<h2 id="groups">Saved final group relationships</h2><p>'
-             'These are group/core similarities, not individual-photo admission decisions. '
-             'Only recorded qualified groups are present; no missing relationship is inferred.</p>'
-             '<table><tr><th>Identity</th><th>Top recorded rival groups</th></tr>']
-    for folder, rivals in sorted(data["groupRivals"].items()):
+def _identity_rivals(data, out_dir):
+    parts = ['<h2 id="identity-rivals">Saved final identity rivals</h2><p>'
+             'These are similarities between identity cores, not individual-photo admission decisions. '
+             'Only recorded, qualified rivals are shown.</p>'
+             '<table><tr><th>Identity</th><th>Top recorded rivals</th></tr>']
+    for folder, rivals in sorted(data["finalRivals"].items()):
         parts.append("<tr><td>" + rebase_recap._person_link(folder, data, out_dir) + "</td><td>"
                      + ", ".join(rebase_recap._person_link(item["folder"], data, out_dir)
                                  + ": " + rebase_recap._score_text(item.get("score"))

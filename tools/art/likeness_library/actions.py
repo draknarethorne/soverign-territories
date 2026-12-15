@@ -594,37 +594,11 @@ def _ensure_person(catalog, action, root):
     return person_id, person
 
 
-def _catalog_state(catalog, person_id, photo_id, group_ids=()):
-    state = {
+def _catalog_state(catalog, person_id, photo_id):
+    return {
         "person": copy.deepcopy(catalog["people"].get(person_id)),
         "photo": copy.deepcopy(catalog["photos"].get(photo_id)),
     }
-    group_id = (state["photo"] or {}).get("membership", {}).get("groupId")
-    keys = set(group_ids) | ({group_id} if group_id else set())
-    if keys:
-        state["photoGroups"] = {key: copy.deepcopy(catalog["photoGroups"][key]) for key in sorted(keys)}
-    return state
-
-
-def _group_transitions(plans, catalog):
-    proposed = {
-        p["action"]["photoId"]: p for p in plans
-        if p["type"] in ("match-accepted", "review-approved", "sent-to-review")
-    }
-    result = {}
-    for group_id, group in catalog.get("photoGroups", {}).items():
-        members = group["memberPhotoIds"]
-        if not members or not all(pid in proposed for pid in members):
-            continue
-        destinations = {
-            (proposed[pid]["action"].get("destinationPersonId", group["personId"]),
-             "supported" if proposed[pid]["type"] == "review-approved" else "tentative")
-            for pid in members
-        }
-        if len(destinations) == 1:
-            person_id, status = next(iter(destinations))
-            result[group_id] = {"personId": person_id, "status": status}
-    return result
 
 
 def _relative_file(root, path):
@@ -634,7 +608,7 @@ def _relative_file(root, path):
         raise ValueError(f"path is outside the photo-library root: {path}") from exc
 
 
-def _apply_catalog_action(catalog, plan, root, batch_id, group_transitions=None):
+def _apply_catalog_action(catalog, plan, root, batch_id):
     action = plan["action"]
     photo_id = action["photoId"]
     source = plan["source"]
@@ -653,12 +627,6 @@ def _apply_catalog_action(catalog, plan, root, batch_id, group_transitions=None)
     )
     photo = copy.deepcopy(old_photo) if old_photo else {}
     photo.update({"contentSha256": actual_hash, "protected": protected})
-    if "photoGroups" in catalog and "membership" not in photo:
-        photo["membership"] = {
-            "personId": person_id, "groupId": None, "status": "tentative", "coreUse": False,
-            "reason": "new member requires explicit membership assessment; placement alone grants no reference authority",
-            "referenceVersion": hashlib.sha256(batch_id.encode()).hexdigest(),
-        }
 
     action_type = action["type"]
     if action_type == "anchor-added":
@@ -681,23 +649,7 @@ def _apply_catalog_action(catalog, plan, root, batch_id, group_transitions=None)
         photo["rejectedPersonIds"] = sorted(set(photo.get("rejectedPersonIds", [])) | {person_id})
     membership = photo.get("membership")
     if membership:
-        group_id = membership["groupId"]
-        group = catalog.get("photoGroups", {}).get(group_id)
         if action_type in MOVE_ACTIONS:
-            complete_group_target = (group_transitions or {}).get(group_id)
-            if group:
-                group["referencePhotoIds"] = [pid for pid in group["referencePhotoIds"] if pid != photo_id]
-                if complete_group_target:
-                    group["sourcePersonIds"] = sorted(set(group["sourcePersonIds"]) | {group["personId"]})
-                    group["personId"] = complete_group_target["personId"]
-                    group["status"], group["referencePhotoIds"] = complete_group_target["status"], []
-                else:
-                    group["memberPhotoIds"].remove(photo_id)
-                    membership["groupId"] = None
-                group["history"].append({
-                    "timestamp": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
-                    "runId": batch_id, "reason": f"{action_type}: explicit member/group action; no stale snapshot restoration",
-                })
             target_id = action.get("destinationPersonId", person_id)
             if action_type in ("rejected-to-various", "match-rejected", "photo-junked", "photo-retired"):
                 target_id = None
@@ -710,15 +662,10 @@ def _apply_catalog_action(catalog, plan, root, batch_id, group_transitions=None)
             if membership["status"] != "supported":
                 raise ValueError("approve membership before promoting an identity anchor")
             membership["coreUse"] = action_type == "anchor-added"
-            if group:
-                group["referencePhotoIds"] = sorted(
-                    (set(group["referencePhotoIds"]) - {photo_id})
-                    | ({photo_id} if membership["coreUse"] else set())
-                )
         if action_type in MOVE_ACTIONS or action_type in ANCHOR_ACTIONS:
             membership["referenceVersion"] = hashlib.sha256(batch_id.encode()).hexdigest()
     catalog["photos"][photo_id] = photo
-    after_state = _catalog_state(catalog, person_id, photo_id, before_state.get("photoGroups", {}))
+    after_state = _catalog_state(catalog, person_id, photo_id)
     source_relative = _relative_file(root, source)
     destination_relative = (
         _relative_file(root, plan["destination"]) if plan["destination"] is not None else source_relative
@@ -1032,7 +979,6 @@ def apply_actions(document, root, catalog, cfg, pool_folder, *, backup_fn=None, 
     transfers = _retained_plans(root, plans)
     batch_id = "batch_" + uuid.uuid4().hex
     updated = copy.deepcopy(catalog)
-    group_transitions = _group_transitions(plans, catalog)
     rename_record = None
     for plan in plans:
         if plan["type"] == person_rename.ACTION:
@@ -1042,7 +988,7 @@ def apply_actions(document, root, catalog, cfg, pool_folder, *, backup_fn=None, 
         elif plan.get("workflow"):
             _apply_workflow_action(updated, plan, root, batch_id)
         else:
-            _apply_catalog_action(updated, plan, root, batch_id, group_transitions)
+            _apply_catalog_action(updated, plan, root, batch_id)
     metadata.validate_catalog(updated)
 
     catalog_guard = _catalog_guard(root, catalog)
@@ -1213,7 +1159,7 @@ def plan_undo(catalog, root, batch_id=None, chosen_ids=(), cfg=None):
         photo_id = action["photoIds"][0]
         if action["source"] != action["destination"] and photo_id in chosen_ids:
             return [f"photo {photo_id} is selected by an active workflow and cannot be moved during undo"], None, []
-        current_state = _catalog_state(simulated, person_id, photo_id, action["afterState"].get("photoGroups", {}))
+        current_state = _catalog_state(simulated, person_id, photo_id)
         if current_state != action["afterState"]:
             return [f"catalogue state changed after action {action['id']}"], None, []
         source = _safe_relative_path(root, action["source"])
@@ -1261,8 +1207,6 @@ def plan_undo(catalog, root, batch_id=None, chosen_ids=(), cfg=None):
                 return [f"photo changed after action {action['id']}: {source}"], None, []
 
         before = action["beforeState"]
-        if "photoGroups" in before:
-            simulated["photoGroups"].update(copy.deepcopy(before["photoGroups"]))
         if action["type"] in WORKFLOW_ACTIONS:
             if before["photo"] is None:
                 simulated["photos"][photo_id] = {
@@ -1343,8 +1287,6 @@ def undo_actions(catalog, root, cfg, pool_folder, *, batch_id=None, backup_fn=No
             continue
         action = item["actionRecord"]
         before = item["beforeState"]
-        if "photoGroups" in before:
-            updated["photoGroups"].update(copy.deepcopy(before["photoGroups"]))
         person_id = action.get("personId")
         photo_id = action["photoIds"][0] if action["photoIds"] else None
         if action["type"] == person_rename.ACTION:

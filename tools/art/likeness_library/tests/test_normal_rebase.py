@@ -96,7 +96,7 @@ class TrustedReclaimTests(unittest.TestCase):
         for photo_id in ("photo:image_1", "photo:image_2"):
             self.catalog["photos"][photo_id] = {
                 "contentSha256": "a" * 64, "protected": False,
-                "membership": {"personId": self.target, "groupId": None, "status": "supported",
+                "membership": {"personId": self.target, "status": "supported",
                                "coreUse": False, "reason": "fixture", "referenceVersion": "1" * 64},
             }
         named_intake.apply_complete_reclaims(self.catalog, result)
@@ -820,7 +820,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
             catalog["photos"][photo_id] = {
                 "contentSha256": metadata.content_sha256(path), "protected": False,
                 "membership": {
-                    "personId": person_id, "groupId": None,
+                    "personId": person_id,
                     "status": "supported", "coreUse": True,
                     "reason": "fixture", "referenceVersion": "1" * 64,
                 },
@@ -1322,7 +1322,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         catalog["photos"][photo_id] = {
             "contentSha256": metadata.content_sha256(first), "protected": False,
             "membership": {
-                "personId": person_id, "groupId": None, "status": "supported", "coreUse": True,
+                "personId": person_id, "status": "supported", "coreUse": True,
                 "reason": "old identity", "referenceVersion": "1" * 64,
             },
         }
@@ -1418,7 +1418,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         catalog["photos"][cross_id] = {
             "contentSha256": metadata.content_sha256(cross), "protected": False,
             "membership": {
-                "personId": person_id, "groupId": None, "status": "supported", "coreUse": True,
+                "personId": person_id, "status": "supported", "coreUse": True,
                 "reason": "old identity", "referenceVersion": "1" * 64,
             },
         }
@@ -1455,7 +1455,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         catalog["photos"][second_id] = {
             "contentSha256": metadata.content_sha256(second_copy), "protected": False,
             "membership": {
-                "personId": person_id, "groupId": None, "status": "supported", "coreUse": True,
+                "personId": person_id, "status": "supported", "coreUse": True,
                 "reason": "old identity", "referenceVersion": "1" * 64,
             },
         }
@@ -1930,7 +1930,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
             if old_folder in path.parents:
                 catalog["photos"][metadata.photo_id_from_name(path.name)] = {
                     "contentSha256": metadata.content_sha256(path), "protected": False,
-                    "membership": {"personId": person_id, "groupId": None, "status": "supported",
+                    "membership": {"personId": person_id, "status": "supported",
                                    "coreUse": True, "reason": "fixture", "referenceVersion": "1" * 64},
                 }
         catalogue = self.root / ".likeness-library.json"
@@ -2162,7 +2162,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
             if "Rival" in path.parts:
                 catalog["photos"][metadata.photo_id_from_name(path.name)] = {
                     "contentSha256": metadata.content_sha256(path), "protected": False,
-                    "membership": {"personId": person_id, "groupId": None, "status": "supported",
+                    "membership": {"personId": person_id, "status": "supported",
                                    "coreUse": True, "reason": "fixture", "referenceVersion": "1" * 64},
                 }
         catalogue = self.root / ".likeness-library.json"
@@ -2324,7 +2324,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
             if old_folder in path.parents:
                 catalog["photos"][metadata.photo_id_from_name(path.name)] = {
                     "contentSha256": metadata.content_sha256(path), "protected": False,
-                    "membership": {"personId": person_id, "groupId": None, "status": "supported",
+                    "membership": {"personId": person_id, "status": "supported",
                                    "coreUse": True, "reason": "fixture", "referenceVersion": "1" * 64},
                 }
                 if path == old_version:
@@ -2623,7 +2623,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                     for path in (self.root / "Prospects" / "Old" / "gallery" / "old_image_101.jpg",
                                  self.root / "Prospects" / "Old" / "gallery" / "old_image_102.jpg"):
                         self.assertEqual(path.read_bytes(), originals_before[path])
-                    self.assertTrue(receipt["finalComparisonAndFamily"]["unrelatedPeopleUnchanged"])
+                    self.assertTrue(receipt["finalComparison"]["unrelatedPeopleUnchanged"])
                     for move in report["proposedMoves"]:
                         self.assertEqual(metadata.content_sha256(self.root / pathlib.PurePosixPath(move["destination"])),
                                          report["nativeMeasurementHashes"][move["source"]])
@@ -2740,7 +2740,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         catalog["photos"]["photo:image_401"] = {
             "contentSha256": metadata.content_sha256(waiting), "protected": False,
             "membership": {
-                "personId": None, "groupId": None, "status": "tentative", "coreUse": False,
+                "personId": None, "status": "tentative", "coreUse": False,
                 "reason": "waiting", "referenceVersion": "a" * 64, "manualIntakeOnly": True,
             },
         }
@@ -2759,7 +2759,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         catalog["photos"]["photo:image_401"] = {
             "contentSha256": metadata.content_sha256(waiting), "protected": False,
             "membership": {
-                "personId": None, "groupId": None, "status": "tentative", "coreUse": False,
+                "personId": None, "status": "tentative", "coreUse": False,
                 "reason": "waiting", "referenceVersion": "a" * 64, "manualIntakeOnly": True,
             },
         }
@@ -3057,7 +3057,6 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         photo_id = metadata.photo_id_from_name(source.name)
         checksum = metadata.content_sha256(source)
         owner, former, target = ("person_" + value * 32 for value in "abc")
-        group_id = "group_" + "d" * 32
         catalog = {
             "schemaVersion": 1, "actions": [],
             "people": {
@@ -3071,14 +3070,9 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
             "photos": {photo_id: {
                 "contentSha256": checksum, "protected": False,
                 "membership": {
-                    "personId": owner, "groupId": group_id, "status": "supported", "coreUse": True,
+                    "personId": owner, "status": "supported", "coreUse": True,
                     "reason": "fixture", "referenceVersion": "1" * 64, "sourcePersonIds": [former],
                 },
-            }},
-            "photoGroups": {group_id: {
-                "id": group_id, "personId": owner, "name": "core", "status": "supported",
-                "memberPhotoIds": [photo_id], "referencePhotoIds": [photo_id],
-                "sourcePersonIds": [], "history": [], "reason": "fixture",
             }},
         }
         relative = source.relative_to(self.root).as_posix()
@@ -3110,10 +3104,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                 self.assertEqual(member["sourcePersonIds"], sorted([owner, former]))
                 self.assertEqual((member["personId"], member["status"], member["coreUse"]),
                                  (person_id, status, False))
-                self.assertIsNone(member["groupId"])
                 self.assertNotIn(photo_id, updated["people"][owner]["identityAnchors"])
-                self.assertEqual(updated["photoGroups"][group_id]["memberPhotoIds"], [])
-                self.assertEqual(updated["photoGroups"][group_id]["referencePhotoIds"], [])
                 self.assertEqual(metadata.load_catalog(stage / ".likeness-library.json"), updated)
         self.assertEqual(catalog, original)
         self.assertEqual(retired, retired_before)
@@ -3134,7 +3125,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
             }},
             "photos": {photo_id: {
                 "contentSha256": checksum, "protected": False,
-                "membership": {"personId": owner, "groupId": None, "status": "supported",
+                "membership": {"personId": owner, "status": "supported",
                                "coreUse": True, "reason": "fixture", "referenceVersion": "1" * 64},
             }},
         }
@@ -3184,7 +3175,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                                "folderHistory": [], "identityAnchors": []}},
             "photos": {other_id: {
                 "contentSha256": metadata.content_sha256(other), "protected": False,
-                "membership": {"personId": owner, "groupId": None, "status": "supported", "coreUse": True,
+                "membership": {"personId": owner, "status": "supported", "coreUse": True,
                                "reason": "original", "referenceVersion": "1" * 64},
             }},
         }
@@ -3233,7 +3224,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                          "folderHistory": [], "identityAnchors": []},
             },
             "photos": {photo_id: {"contentSha256": checksum, "protected": False, "membership": {
-                "personId": owner, "groupId": None, "status": "supported", "coreUse": True,
+                "personId": owner, "status": "supported", "coreUse": True,
                 "reason": "original", "referenceVersion": "1" * 64, "sourcePersonIds": [former],
             }}},
         }
@@ -3284,7 +3275,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
             "people": {owner: {"id": owner, "displayName": "Owner", "folder": "Prospects/Owner",
                                "folderHistory": [], "identityAnchors": []}},
             "photos": {photo_id: {"contentSha256": checksum, "protected": False, "membership": {
-                "personId": owner, "groupId": None, "status": "supported", "coreUse": True,
+                "personId": owner, "status": "supported", "coreUse": True,
                 "reason": "original", "referenceVersion": "1" * 64,
             }}},
         }
@@ -4103,7 +4094,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         for path in (keeper, named_copy, review_copy):
             catalog["photos"][metadata.photo_id_from_name(path.name)] = {
                 "contentSha256": metadata.content_sha256(path), "protected": False,
-                **({"membership": {"personId": owner, "groupId": None, "status": "supported",
+                **({"membership": {"personId": owner, "status": "supported",
                                    "coreUse": True, "reason": "fixture", "referenceVersion": "1" * 64}}
                    if path is not review_copy else {}),
             }
@@ -4950,7 +4941,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                 }
                 report = {
                     "sourceRowCount": 1, "bindings": {}, "moves": [move],
-                    "phaseLog": [{"phase": "final-rival-family-viewer-publication", "status": "apply-only"}],
+                    "phaseLog": [{"phase": "final-rival-viewer-publication", "status": "apply-only"}],
                     "sourceHashes": {relative: move["sha256"]},
                     "incomingUpdates": {}, "exactAliasTargets": {},
                     "disposableNoBackup": disposable,
@@ -4990,7 +4981,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                     mock.patch.object(normal_rebase, "_preview_for_apply", return_value={}),
                     mock.patch.object(normal_rebase, "_plan", return_value=plan),
                     mock.patch.object(normal_rebase.normal_finish, "projected", return_value=None),
-                    mock.patch.object(normal_rebase.normal_finish, "family_and_final", return_value={}),
+                    mock.patch.object(normal_rebase.normal_finish, "finalize_catalog", return_value={}),
                     mock.patch.object(normal_rebase.normal_finish, "viewers", side_effect=viewers),
                     mock.patch.object(
                         normal_rebase.normal_recap, "publish",

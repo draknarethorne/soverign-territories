@@ -55,19 +55,6 @@ class RebaseRecapTests(unittest.TestCase):
         source.parent.mkdir(parents=True)
         source.write_bytes(b"source-a")
 
-    def test_family_coverage_and_provisional_authority_are_not_reported_as_confirmed_identity(self):
-        data = {"familyNaming": {
-            "families": [], "ownerAssessment": [{
-                "personId": "owner", "folder": "Potentials/Una Vale", "identityStatus": "provisional",
-                "qualifiedReferenceCount": 0, "status": "provisional-no-reference-authority",
-            }],
-        }}
-        page = rebase_recap._family_section(data)
-        self.assertIn("All-category owner assessment", page)
-        self.assertIn("Potentials/Una Vale", page)
-        self.assertIn("provisional-no-reference-authority", page)
-        self.assertIn("not certified identities", page)
-
     def test_retired_regroup_directed_receipt_renders_short_note_only(self):
         note = "Regroup/directed lifecycle evidence comes from a retired experimental mode and is not rendered."
         out = self.working / "report.html"
@@ -89,30 +76,6 @@ class RebaseRecapTests(unittest.TestCase):
                 self.assertNotIn("Directed decisions", page)
                 self.assertFalse((self.run / "group-lifecycle").exists())
                 self.assertEqual(rebase_recap.main([str(self.run), "--out", str(out), "--check"]), 0)
-
-    def test_family_reconciliation_keeps_history_and_status_distinct(self):
-        data = rebase_recap.collect(self.run)
-        data["familyNaming"] = {
-            "families": [], "linkBand": "test", "linkMinimum": 0.3,
-            "previousCatalogueFamilies": {"person_a": {"surname": "Old"}},
-            "catalogueReconciliation": [
-                {"personId": "person_a", "previousFamily": {"surname": "Old"},
-                 "currentFamily": {"surname": "<New>"}, "decision": "refreshed", "reason": "recomputed"},
-                {"personId": "person_b", "previousFamily": {"surname": "Former", "previousPersonName": "Prior Name"},
-                 "currentFamily": None, "decision": "retired", "reason": "<retired>"},
-            ],
-        }
-        out = self.working / "report.html"
-        page = rebase_recap.render(data, out)
-        self.assertIn("Prior creative family records reconciled: 2 (1 refreshed, 1 retired)", page)
-        self.assertIn("Name not recorded<br>person_a", page)
-        self.assertIn("Prior Name<br>person_b", page)
-        self.assertIn("&lt;New&gt;", page)
-        self.assertIn("&lt;retired&gt;", page)
-        self.assertNotIn("<retired>", page)
-        self.assertIn("none (retired or not recorded)", page)
-        self.assertIn("not claims of biological kinship", page)
-        self.assertIn("saved run evidence", page)
 
     def test_direct_script_entry_point_supports_launcher(self):
         result = subprocess.run(
@@ -325,69 +288,6 @@ console.log(JSON.stringify(['image_123','SAMMARA','no match',''].map(run)));
         data.pop("_sha256_cache", None)
         self.assertIn("expected SHA-256 not recorded", rebase_recap._thumb(row, data, self.working))
 
-    def test_direct_only_family_prose_does_not_claim_secondary_links_enabled(self):
-        data = rebase_recap.collect(self.run)
-        data["familyNaming"] = {
-            "families": [], "directCastMinimumSimilarity": .4,
-            "secondaryMinimumSimilarityExclusive": .35, "secondarySurnameLinksEnabled": False,
-        }
-        page = rebase_recap._family_section(data)
-        self.assertIn("secondary surname links disabled", page)
-        self.assertNotIn("secondary minimum similarity", page)
-        data["familyNaming"].pop("secondarySurnameLinksEnabled")
-        self.assertIn("secondary minimum similarity", rebase_recap._family_section(data))
-
-    def test_family_comparisons_are_collapsed_bounded_and_linked(self):
-        data = rebase_recap.collect(self.run)
-        row = next(r for r in data["rows"] if r["newPerson"] == "Models/Nia Vale")
-        data["rows"].extend({**row, "source": f"Various/gallery/sample_{i}.jpg",
-                             "destination": f"Models/Nia Vale/gallery/sample_{i}.png"} for i in range(7))
-        for item in data["rows"]:
-            if item["newPerson"] != "Models/Nia Vale":
-                continue
-            target = self.working / item["destination"]
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(b"fixture")
-            item["preparedSHA256"] = hashlib.sha256(b"fixture").hexdigest()
-        data["familyNaming"] = {"families": [{
-            "rootFolder": "Angels/Ava", "surname": "Hadley", "members": [
-                {"folder": "Angels/Ava", "status": "cast", "score": None, "path": []},
-                {"folder": "Models/Nia Vale", "status": "renamed", "previousName": "Nia Moss",
-                 "parentFolder": "Angels/Ava", "score": .41, "path": []},
-            ]}]}
-        out_dir = self.working / "_reports" / "library" / "rebase-recap"
-        out_dir.mkdir(parents=True)
-        (out_dir.parent / "people_gallery_review.html").write_text("review", encoding="utf-8")
-        page = rebase_recap._family_section(data, out_dir)
-
-        class Images(HTMLParser):
-            def __init__(self):
-                super().__init__()
-                self.images = []
-                self.comparisons = []
-
-            def handle_starttag(self, tag, attrs):
-                attrs = dict(attrs)
-                if tag == "img":
-                    self.images.append(attrs)
-                if tag == "details":
-                    self.comparisons.append(attrs)
-
-        parsed = Images()
-        parsed.feed(page)
-        self.assertEqual(len(parsed.images), 6)  # One root, at most five member samples.
-        self.assertTrue(all(i.get("loading") == "lazy" for i in parsed.images))
-        self.assertTrue(parsed.comparisons)
-        self.assertTrue(all("open" not in d for d in parsed.comparisons))
-        self.assertIn("up to five", page)
-        self.assertIn("<template class=family-samples>", page)
-        self.assertIn("?person=Models%2FNia%20Vale", page)
-        self.assertEqual(page, rebase_recap._family_section(data, out_dir))
-        data["historical"] = True
-        historical = rebase_recap._family_section(data, out_dir)
-        self.assertNotIn("<img", historical)
-        self.assertNotIn("people_gallery_review.html?person=", historical)
-
     def test_missing_supplementary_reports_are_not_dead_links(self):
         data = rebase_recap.collect(self.run)
         out = self.working / "report.html"
@@ -518,57 +418,6 @@ console.log(JSON.stringify(['image_123','SAMMARA','no match',''].map(run)));
         (self.run / "run.json").write_text(json.dumps(plan), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "overlay root"):
             rebase_recap.collect(self.run)
-
-    def test_family_section_shows_tree_links_and_renames(self):
-        plan = _plan(self.working)
-        plan["familyNaming"] = {
-            "enabled": True, "linkBand": "yellow", "linkMinimum": 0.3, "rule": "closest cast, then peer",
-            "linkedIdentityCount": 1, "renamedIdentityCount": 1, "unlinkedIdentityCount": 0,
-            "cast": {"Angels/Ava": {"recordedPersonName": "Ava Vale", "currentPersonName": "Ava Hadley",
-                                    "surname": "Hadley", "surnameSource": "configured"}},
-            "families": [{
-                "id": "family_" + "0" * 32, "root": "Angels/Ava", "rootFolder": "Angels/Ava", "rootKind": "cast",
-                "surname": "Hadley", "surnameSource": "configured",
-                "members": [{
-                    "identity": "Models/Generated", "folder": "Models/Nia Vale", "previousName": "Nia Moss",
-                    "name": "Nia Vale", "status": "renamed", "parent": "Angels/Ava", "parentFolder": "Angels/Ava",
-                    "tier": "cast", "score": 0.41, "band": "yellow",
-                    "path": [{"from": "Models/Generated", "to": "Angels/Ava", "toFolder": "Angels/Ava",
-                              "score": 0.41, "band": "yellow", "tier": "cast"}],
-                }],
-            }],
-        }
-        (self.run / "run.json").write_text(json.dumps(plan), encoding="utf-8")
-        out = self.working / "_reports" / "library" / "rebase-recap" / "run1.html"
-        self.assertEqual(rebase_recap.main([str(self.run)]), 0)
-        page = out.read_text(encoding="utf-8")
-        self.assertIn('id=families', page)
-        self.assertIn('href="#families"', page)
-        self.assertIn("Angels/Ava", page)
-        self.assertIn(": Hadley", re.sub("<[^>]+>", "", page))
-        self.assertIn("Ava Vale &rarr; <b>Ava Hadley</b>", page)
-        self.assertIn("was Nia Moss", page)
-        self.assertIn("0.410 yellow", page)
-        self.assertIn("family Hadley", page)
-        self.assertIn("Link band <b>yellow</b> (score at least 0.300)", page)
-
-    def test_family_section_prefers_new_distinct_thresholds_when_saved(self):
-        evidence = {
-            "linkBand": "yellow", "linkMinimum": 0.4,
-            "directCastMinimumSimilarity": 0.4,
-            "secondaryMinimumSimilarityExclusive": 0.35,
-            "families": [], "linkedIdentityCount": 0, "renamedIdentityCount": 0,
-            "displacedFamilyCount": 0, "unlinkedIdentityCount": 0, "rule": "",
-        }
-        page = rebase_recap._family_section({"familyNaming": evidence})
-        self.assertIn("Direct-cast minimum similarity &ge; 0.400", page)
-        self.assertIn("secondary minimum similarity &gt; 0.350", page)
-        self.assertNotIn("Link band <b>", page)
-
-    def test_family_section_reports_older_runs_without_family_naming(self):
-        out = self.working / "_reports" / "library" / "rebase-recap" / "run1.html"
-        self.assertEqual(rebase_recap.main([str(self.run)]), 0)
-        self.assertIn("predates score-band family naming", out.read_text(encoding="utf-8"))
 
     def test_expectations_beside_working_are_scored_and_stale_pages_fail_check(self):
         expectations = self.working.parent / "rebase-expectations.json"

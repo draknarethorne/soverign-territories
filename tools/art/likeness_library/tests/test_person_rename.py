@@ -558,7 +558,7 @@ class PersonRenameTests(unittest.TestCase):
             self.catalog["photos"][photo_id] = {
                 "contentSha256": metadata.content_sha256(path), "protected": False,
                 "membership": {
-                    "personId": self.person_id, "groupId": None, "status": status, "coreUse": False,
+                    "personId": self.person_id, "status": status, "coreUse": False,
                     "reason": "existing membership", "referenceVersion": "a" * 64,
                 },
             }

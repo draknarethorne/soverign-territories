@@ -17,7 +17,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools/art"))
 import likeness  # noqa: E402
 import originals  # noqa: E402
-from likeness_library import domains, gallery_chrome, group_views, identity_names, metadata, normal_transaction, person_rename, preparation_history, preparation_provenance, protection, rejections, report_assets  # noqa: E402
+from likeness_library import domains, gallery_chrome, identity_names, metadata, normal_transaction, person_rename, photo_membership, preparation_history, preparation_provenance, protection, rejections, report_assets  # noqa: E402
 from likeness_library.audit import audit_person, catalog_photo_flags, identity_order_key, membership_excluded, trusted_voter_ids  # noqa: E402
 from likeness_library.cross_reference import CATEGORY_ORDER, rank_identity_centroids, score_band  # noqa: E402
 from likeness_library.policy import (
@@ -220,7 +220,7 @@ function categoryBadge(text) {
   badge.textContent=text; return badge;
 }
 function assignmentSummary(r) {
-  const membership=r.appearance?.membership;
+  const membership=r.membership;
   const admission=membership?.assignmentEvidence?.castAdmission;
   const mode=admission?.mode;
   if(mode!=="optimistic-gallery"&&mode!=="ambiguous-review")return null;
@@ -325,18 +325,15 @@ function card(r, readOnly=false) {
       r.folder==="Various"?"Various is an unassigned holding area, not a person identity":
       "This folder has no registered catalogue identity";
     article.append(identityId);
-    if(r.appearance){
-      const m=r.appearance.membership, g=r.appearance.group;
-      const detail=document.createElement("div");detail.className="detail appearance";
-      if(r.folder!=="Various"||m.groupId){
-        const parts=[r.appearance.label,m.status||"unrecorded","core use: "+(m.coreUse?"yes":"no")];
+    if(r.membership){
+      const m=r.membership;
+      if(r.folder!=="Various"){
+        const detail=document.createElement("div");detail.className="detail membership";
+        const parts=[r.membershipLabel,m.status||"unrecorded","core use: "+(m.coreUse?"yes":"no")];
         if(m.reason)parts.push(m.reason);
         if(m.referenceVersion)parts.push("reference version: "+m.referenceVersion);
-        if(g.reason)parts.push("group reason: "+g.reason);
-        if(g.sourcePersonIds?.length)parts.push("source identities: "+g.sourcePersonIds.join(", "));
-        const lineage=(g.history||[]).map(h=>[h.timestamp,h.runId,h.reason].filter(Boolean).join(" / ")).filter(Boolean);
-        if(lineage.length)parts.push("lineage: "+lineage.join("; "));
-        detail.textContent="Appearance group (within identity): "+parts.join(" · ");
+        if(m.sourcePersonIds?.length)parts.push("source identities: "+m.sourcePersonIds.join(", "));
+        detail.textContent="Photo assignment: "+parts.join(" · ");
         article.append(detail);
       }
       if(assignment) {
@@ -415,12 +412,6 @@ function card(r, readOnly=false) {
         const reason=document.createElement("div");reason.textContent=conflict.reason;panel.append(reason);
         article.append(panel);
       }
-      if(/^group_[0-9a-f]{32}$/.test(m.groupId||"")){
-        const link=document.createElement("a");
-        link.href="photo-groups/"+m.groupId+"/index.html";
-        link.textContent="Browse group originals and manifest";
-        article.append(link);
-      }
     }
     if(r.identityNames&&r.folder!=="Various"){
       const names=document.createElement("div");names.className="detail identity-names";
@@ -432,7 +423,7 @@ function card(r, readOnly=false) {
   const badges=readOnly?[r.referenceLabel]:[
     r.bucket==="Gallery"?"Gallery photo":"Review photo",
     r.workflowSelected?"Workflow-selected · protected":"",
-    ...rivalEvidence(r.appearance?.membership).map(([title])=>title.split(" · ")[0]),
+    ...rivalEvidence(r.membership).map(([title])=>title.split(" · ")[0]),
     r.state,
     r.holdEvidence?.tag||"",
     r.primaryReference?r.referenceLabel:""
@@ -677,8 +668,6 @@ function groupCards(items) {
     fact("Original person name",names.originalPersonName||"Not recorded");
     fact("Original-name source",names.originalNameSource||"unavailable");
     if(names.characterName)fact("Character name",names.characterName);
-    if(names.familySurname)fact("Fictional family surname (creative, not biological)",names.familySurname);
-    if(names.familyReason)fact("Creative family rationale",names.familyReason);
     if(info.identityProtectionInfo)fact("Protection rule",info.identityProtectionInfo);
     if(/^(Angels|Sisters)\\//.test(folder))fact("Fixed cast slot",folder.split("/").slice(1).join("/"));
     fact("Identity ID",allPhotos.find(item=>item.personId)?.personId||
@@ -883,7 +872,7 @@ function matchesQuery(record, query) {
   const closest=record.closestMatches?.length
     ? record.closestMatches.map(match=>[match.folder,match.category,match.name].join(" ")).join(" ")
     : (record.best_other||"");
-  const conflictText=rivalEvidence(record.appearance?.membership)
+  const conflictText=rivalEvidence(record.membership)
     .map(([title,conflict])=>[title,conflict.reason,...Object.keys(conflict.scores)].join(" ")).join(" ");
   return [record.folder,record.name,record.reason,closest,conflictText,
     record.holdEvidence?.tag,record.holdEvidence?.text].join(" ").toLocaleLowerCase().includes(query);
@@ -1569,6 +1558,7 @@ def collect_items(
     for person_id, person in catalog["people"].items():
         people_by_folder[person["folder"]].append((person_id, person))
 
+    membership_exclusions = membership_excluded(catalog)
     policy_centroids = {}
     for key, _folder in folders:
         records = people_by_folder.get(key, [])
@@ -1589,7 +1579,7 @@ def collect_items(
                  if getattr(photo, "faces", -1) == 1 and getattr(photo, "f2", 0.) <= st.get("multiFace", 0.3)],
                 stale_ids=stale_ids, ambiguous_ids=ambiguous_ids,
             ),
-            excluded_ids=membership_excluded(catalog, photo_ids),
+            excluded_ids=membership_exclusions,
             stale_ids=stale_ids,
             ambiguous_ids=ambiguous_ids,
             minimum_core=category_policy.get("minimumUsablePhotosForOutlierActions", 3),
@@ -1615,10 +1605,6 @@ def collect_items(
     for key, folder in folders:
         gallery = gallery_by_key[key]
         reviews = review_by_key[key]
-        membership_exclusions = membership_excluded(
-            catalog, [metadata.photo_id_from_name(photo.name)
-                      for photo in [*gallery, *(photo for photo, _ in reviews)]],
-        )
         records = people_by_folder.get(key, [])
         conflict = len(records) > 1
         person = records[0][1] if len(records) == 1 else None
@@ -1660,6 +1646,7 @@ def collect_items(
 
         for photo in gallery:
             photo_id = metadata.photo_id_from_name(photo.name)
+            membership = catalog["photos"].get(photo_id, {}).get("membership")
             hero = key.split("/", 1)[1]
             workflow_photo_available = (
                 likeness.status_of(key) in ("Angels", "Sisters")
@@ -1744,7 +1731,8 @@ def collect_items(
                 "bucket": "Gallery",
                 "name": photo.name,
                 "photoId": photo_id,
-                "appearance": group_views.describe(catalog, photo_id),
+                "membership": membership,
+                "membershipLabel": photo_membership.label(membership) if membership else None,
                 "membershipExcluded": photo_id in membership_exclusions,
                 "contentSha256": manifest_hash(photo),
                 **rejection_context(photo, photo_id),
@@ -1755,7 +1743,7 @@ def collect_items(
                 "identityNames": identity_names.presentation(person, folder, catalog=catalog),
                 "identityProtectionInfo": protection.describe(person),
                 "photoProtectionInfo": protection.describe(catalog["photos"].get(photo_id)),
-                "photoEntryInfo": group_views.entry_text((catalog["photos"].get(photo_id) or {}).get("membership")),
+                "photoEntryInfo": photo_membership.entry_text(membership),
                 "personRenameReason": rename_reason,
                 "workflowSelected": photo_id in selected_ids,
                 "identityAnchor": bool(
@@ -1806,6 +1794,7 @@ def collect_items(
         for photo, cleanup_held in reviews:
             actual_bucket = "Gallery" if photo.path.parent.name == "gallery" else "Review"
             photo_id = metadata.photo_id_from_name(photo.name)
+            membership = catalog["photos"].get(photo_id, {}).get("membership")
             score = None
             if photo.usable(st["minFace"]) and result["core_vector"] is not None:
                 score = float(photo.vec @ result["core_vector"])
@@ -1849,7 +1838,8 @@ def collect_items(
                 "bucket": actual_bucket,
                 "name": photo.name,
                 "photoId": photo_id,
-                "appearance": group_views.describe(catalog, photo_id),
+                "membership": membership,
+                "membershipLabel": photo_membership.label(membership) if membership else None,
                 "membershipExcluded": photo_id in membership_exclusions,
                 "contentSha256": manifest_hash(photo),
                 **rejection_context(photo, photo_id),
@@ -1860,7 +1850,7 @@ def collect_items(
                 "identityNames": identity_names.presentation(person, folder, catalog=catalog),
                 "identityProtectionInfo": protection.describe(person),
                 "photoProtectionInfo": protection.describe(catalog["photos"].get(photo_id)),
-                "photoEntryInfo": group_views.entry_text((catalog["photos"].get(photo_id) or {}).get("membership")),
+                "photoEntryInfo": photo_membership.entry_text(membership),
                 "personRenameReason": rename_reason,
                 "workflowSelected": photo_id in selected_ids,
                 "identityAnchor": bool(
@@ -2339,9 +2329,6 @@ def _main(argv=None, *, context=None, provenance=None, embed=None, publication_e
     )
     (out / "intake_runs.html").write_bytes(history)
     generated = {report.name: report.read_bytes(), "intake_runs.html": history}
-    generated.update(group_views.publish(
-        catalog, [(item.get("photoId"), item["_photo"].path) for item in items], out, source_root=work,
-    ))
     report_assets.record(out, generated)
     print(f"people gallery review: {len(public_items)} photo(s)")
     print(f"  {report}")

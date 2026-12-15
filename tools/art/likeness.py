@@ -162,7 +162,7 @@ York
 def invent_name(seed, taken):
     """A made-up first and last name, the same for the same seed, that no existing folder (or its prefix) already uses.
 
-    Unused surnames come first so unrelated new people do not look like one family; family naming links real lookalikes.
+    Prefer unused surnames when generating distinct person names.
     """
     h = int(hashlib.sha1(seed.encode()).hexdigest(), 16)
     used = {originals.prefix_of(t) for t in taken}

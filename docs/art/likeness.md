@@ -28,7 +28,7 @@ diagnostic is not approval to repair or reassign the photo.
 ## Normal selected-photo intake
 
 `bin\library.cmd` provides the selected normal FULL/LEAN/FAST pipeline,
-including frozen audit/family metadata, recoverable publication and
+including frozen audit evidence, recoverable publication and
 Gallery/Overview/Review viewers. The bounded three-profile mini-library proof
 is complete; full-current-library compatibility, fresh-baseline and human
 identity/crop acceptance remain gated. It is not the whole-library rebase and
@@ -151,8 +151,8 @@ gates rather than undoing them with legacy initial-core reclassification.
 Legacy/unmodified owner-audit rows retain the frozen low-member check;
 explicit updates retain their owner. Complete eligible rivals remain
 available for evidence, while Review and tentative members cannot recruit.
-Final family actions cannot rename existing
-owners or alter unrelated people. Gallery, Overview, Review and native-history
+Finalization records missing name provenance for affected eligible identities
+without changing names or unrelated people. Gallery, Overview, Review and native-history
 HTML are published inside the recovery transaction; a viewer failure rolls
 back sources, metadata and prior viewer files together. Unmeasured arrivals
 outside an explicit selection remain unmeasured in Review, without inference
@@ -252,8 +252,8 @@ images, Review loaded thirteen displayed/supporting images, and historical
 LEAN aliases loaded the exact previous native. These are workflow/browser
 checks, not human identity or crop-quality approval.
 
-`normal_finish.py` owns the scoped frozen check, complete rivals, final family
-metadata and viewer composition. `normal_history.py` owns immutable generations
+`normal_finish.py` owns the scoped frozen check, final core/rival diagnostics,
+ordinary name provenance and viewer composition. `normal_history.py` owns immutable generations
 and content-bound retirement, including historical LEAN alias views.
 `normal_transaction.py` owns native/metadata/viewer rollback together.
 
@@ -451,8 +451,7 @@ to silence missing-folder diagnostics.
 
 The maintained **Fictional relationships** navigation opens
 `_reports/library/fictional_relationships.html`. This is a separate manual
-story editor, not a facial matching tool or a replacement for existing
-family surnames. Choose two catalogue characters, a fictional role and a
+story editor, not a facial matching tool. Choose two catalogue characters, a fictional role and a
 narrative note. A successfully saved new assignment is active immediately:
 there is no pending-approval status. Edit, reject with a reason, or undo the
 latest change on a relationship; history is retained. Editing a rejected
@@ -481,21 +480,18 @@ snapshot; connecting validates the narrative file. Regenerate reports if
 the catalogue changes: selectors validate against the generated snapshot.
 
 Assignments are shown on the dedicated page. Overview and Photo review
-link to it; they do not yet render these story edges in every identity
-panel or the existing family tree. Existing generated family links,
-surnames, identity ownership, photo paths, matching, core use and action
-undo are unchanged. No story roles are inferred from images and this
+link to it. The editor does not change names, identity ownership, photo paths,
+matching, core use or action undo. No story roles are inferred from images and this
 increment does not supply automatic AI-authored relationship suggestions.
 
 ## Rebase recap navigation
 
 The recap's person links open a new tab: current people go to filtered
 Photo review; previous/emptied names go to saved continuity evidence.
-Cast/Other-identities links open their expandable recap details. Families
-keep compact score/path tables and offer collapsed comparisons with up to
-five saved Gallery samples per member (Review fallback if no Gallery).
-These deterministic samples are not a measured core ranking. Missing
-supplementary reports are labelled unavailable rather than linked.
+Cast/Other-identities links open their expandable recap details. The
+applied recap keeps final identity-core rival scores separate from
+individual-photo admission decisions. Missing supplementary reports are
+labelled unavailable rather than linked.
 The final audit separately shows saved eligible automatic moves and blocked
 follow-up reasons. Legacy `nextPassNeeded` is not proof another automatic
 pass can move a photo; policy/margin/protection holds remain visible.
@@ -838,10 +834,9 @@ recoverable transaction as placements. Use **ID collisions** in the saved
 movement recap for keeper decisions, holds and archive links. This contract
 does not redefine the separate legacy duplicates command or normal intake.
 
-Automatic organizational-family association is enabled in the current draft
-under the independent-evidence gates described
-[below](#automatic-protection-and-original-names); this is not approved production
-behavior. Lower-tier routing, merge and
+The [current processing contract](likeness-processing-contract.md#latest-precedence-and-ownership)
+retires automatic look-alike association, family surnames and appearance
+subgroups. Lower-tier routing, merge and
 split permissions are configured independently of cast Gallery protection.
 The shared planner now proposes usable incoming/Review destinations even
 under a draft policy; write authorization is checked separately. Operational
@@ -1225,7 +1220,7 @@ authoritative for a clean test.
 | 2. Account for old test state | Identify genuinely unique originals, explicit manual decisions and necessary recovery receipts before deleting obsolete outputs. Preserve only necessary material in a separately verified non-active recovery location outside the cleanup boundary; do not copy all Working into repository scratch or carry it into the test. | Exact preservation/disposition list and verified bytes/hashes. Old reports/caches/experimental outputs may be removed when verified disposable. |
 | 3. Establish Source | Compare the existing Source and its manifest with the selected current Production scope. Reuse it only if it represents that exact baseline; otherwise stage a fresh Production copy and matching `source-manifest.json`, verify every listed file and publish the pair coherently. Freeze Source for the run. | Production origin, relative paths, lengths, SHA-256 values, source/manifest identity, scope exclusions and successful verification. |
 | 4. Start clean Working | Preview the exact obsolete Working contents to remove, then replace managed contents from verified Source with checked staging/recovery. Keep the Working/Sandbox root directories; never use a broad root-recursive deletion. Do not retain old generated reports, caches, `_processing`, run staging or experimental catalogue state as active inputs. | Working baseline matches Source for the selected scope, with no undocumented carry-forward. Production and Source are unchanged. |
-| 5. Prepare and run SIMPLE | Run the approved FULL/LEAN/FAST preparation and stable rebase composition on that fresh baseline. Record the profile, source/code/policy identities and real prepared-pixel measurements. Do not substitute legacy repeated refinement or experimental merges/appearances. | One input population from Source, one frozen consistency/refinement step, final rivals/family results and recoverable output publication. |
+| 5. Prepare and run SIMPLE | Run the approved FULL/LEAN/FAST preparation and stable rebase composition on that fresh baseline. Record the profile, source/code/policy identities and real prepared-pixel measurements. Do not substitute legacy repeated refinement or experimental merges/appearances. | One input population from Source, one frozen consistency/refinement step, final identity-core rival results and recoverable output publication. |
 | 6. Verify before acceptance | Check input conservation, stable IDs/names/manual decisions, prepared/history bindings and actual Gallery/Overview/Review pages. | Explicit command exits/counts and loaded-page proof; human identity/image-quality acceptance remains distinct. |
 
 Photo-source counts must come from the selected Source inventory. A combined
@@ -2187,6 +2182,11 @@ fresh CLI validation for actual staged decisions; previews do not authorize appl
 
 #### Automatic protection and original names
 
+The October legacy-reconcile rules below are historical. The
+[current processing contract](likeness-processing-contract.md#latest-precedence-and-ownership)
+owns durable protection and name continuity; C8 retired family metadata
+and appearance subgroups without changing recorded names.
+
 Draft policy `draft-2026-10-25.1` adds automatic protection to explicit
 legacy-reconcile previews and its existing apply/undo transaction.
 It does not enable production use of a draft policy. Run `bin\likeness.cmd policy`
@@ -2697,8 +2697,7 @@ trusted keeper, the preview proposes retaining the old catalogue identity as
 merged history. A shared ID with different bytes alone does not establish
 recovery; an unresolved reclaim blocks retirement on apply. Partial, split,
 Review-only or blocked recovery does not merge it. Protected identities,
-anchors, family, photo-group and rejection
-dependencies hold the continuity decision. Cast folders are never
+anchors and rejection dependencies hold the continuity decision. Cast folders are never
 automatically retired. Explicit or independently supported automatic slot
 binding can correct a differently named cast person, but unresolved old
 members and name collisions still hold publication. A successful
@@ -2800,9 +2799,10 @@ and both galleries; choosing a workflow photo does not create an anchor. Run
 
 The current policy is explicitly **draft**: the familiar gallery bands remain
 green >=0.55, yellow >=0.30, orange >=0.15, red <0.15. A score >=0.30 is a
-visual lookalike/family suggestion, not same-person proof or sufficient evidence
-for automatic association. Automatic family metadata has the stronger
-[separate gates](#automatic-protection-and-original-names).
+visual lookalike suggestion, not same-person proof or sufficient evidence
+for automatic association. Automatic protection has the stronger
+[separate gates](#automatic-protection-and-original-names); C8 retired
+automatic family metadata.
 Candidate grouping uses the separate draft 0.25 threshold.
 The policy retains a 0.40 small-group cast
 review boundary: groups with one to four usable photos and a best Angel/Sister

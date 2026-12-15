@@ -189,7 +189,7 @@ class SelectionTests(unittest.TestCase):
     def test_current_catalogue_subset_rejects_unsupported_or_ambiguous_evidence(self):
         catalog = {"schemaVersion": 1, "people": {}, "photos": {}, "actions": [{"id": "a"}]}
         with mock.patch.object(us.metadata, "validate_catalog"):
-            with self.assertRaisesRegex(us.UniverseError, "action and photo-group"):
+            with self.assertRaisesRegex(us.UniverseError, "explicit action dependency support"):
                 us.current_catalogue_subset(catalog, [], set())
 
         ids = ["person_" + char * 32 for char in ("a", "b")]
@@ -221,7 +221,7 @@ class SelectionTests(unittest.TestCase):
             for number in (1, 2, 3)
         }
         photos["photo:image_1"]["membership"] = {
-            "personId": ids[0], "groupId": None, "status": "supported", "coreUse": True,
+            "personId": ids[0], "status": "supported", "coreUse": True,
             "reason": "fixture", "referenceVersion": "1" * 64, "sourcePersonIds": [ids[1]],
         }
         catalog = {"schemaVersion": 1, "people": people, "photos": photos, "actions": []}

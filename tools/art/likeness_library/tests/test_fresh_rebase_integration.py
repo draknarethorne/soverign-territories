@@ -383,7 +383,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             for path in paths:
                 catalog["photos"][metadata.photo_id_from_name(path.name)] = {
                     "contentSha256": metadata.content_sha256(path), "protected": False,
-                    "membership": {"personId": owner_id, "groupId": None, "status": "supported",
+                    "membership": {"personId": owner_id, "status": "supported",
                                    "coreUse": True, "reason": "fixture", "referenceVersion": "1" * 64},
                 }
         metadata.save_catalog(catalog, catalogue)
@@ -811,7 +811,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         catalog = metadata.load_catalog(catalogue_path)
         catalog["photos"]["photo:image_901"] = {
             "contentSha256": metadata.content_sha256(member), "protected": True,
-            "membership": {"personId": person_id, "groupId": None, "status": "tentative",
+            "membership": {"personId": person_id, "status": "tentative",
                            "coreUse": False, "reason": "fixture", "referenceVersion": "1" * 64},
         }
         metadata.save_catalog(catalog, catalogue_path)
@@ -837,7 +837,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         catalog = metadata.load_catalog(catalogue)
         catalog["photos"]["photo:image_901"] = {
             "contentSha256": metadata.content_sha256(member), "protected": True,
-            "membership": {"personId": person_id, "groupId": None, "status": "tentative",
+            "membership": {"personId": person_id, "status": "tentative",
                            "coreUse": False, "reason": "fixture", "referenceVersion": "1" * 64},
         }
         metadata.save_catalog(catalog, catalogue)
@@ -981,7 +981,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             cache.emb[cache.sha(member)] = measurement
             catalog["photos"][f"photo:image_{number}"] = {
                 "contentSha256": metadata.content_sha256(member), "protected": False,
-                "membership": {"personId": rival_id, "groupId": None, "status": "supported",
+                "membership": {"personId": rival_id, "status": "supported",
                                "coreUse": True, "reason": "fixture", "referenceVersion": "1" * 64},
             }
         metadata.save_catalog(catalog, catalogue)
@@ -2826,7 +2826,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         catalog["photos"]["photo:image_101"] = {
             "contentSha256": metadata.content_sha256(first), "protected": False,
             "membership": {
-                "personId": person_id, "groupId": None, "status": "supported", "coreUse": True,
+                "personId": person_id, "status": "supported", "coreUse": True,
                 "reason": "old identity", "referenceVersion": "1" * 64,
             },
         }
@@ -2908,7 +2908,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         catalog["photos"]["photo:image_101"] = {
             "contentSha256": metadata.content_sha256(self.paths[0]), "protected": False,
             "membership": {
-                "personId": person_id, "groupId": None, "status": "supported", "coreUse": True,
+                "personId": person_id, "status": "supported", "coreUse": True,
                 "reason": "old identity", "referenceVersion": "1" * 64,
             },
         }
@@ -2949,7 +2949,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         catalog["photos"]["photo:image_101"] = {
             "contentSha256": metadata.content_sha256(self.paths[0]), "protected": False,
             "membership": {
-                "personId": person_id, "groupId": None, "status": "supported", "coreUse": True,
+                "personId": person_id, "status": "supported", "coreUse": True,
                 "reason": "old identity", "referenceVersion": "1" * 64,
             },
         }
@@ -2986,12 +2986,12 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             self.assertEqual(archived["retainedDisplacedProof"]["path"], link["original"])
             self.assertEqual(archived["retainedDisplacedProof"]["manifest"], link["manifest"])
 
-        for field in ("protected", "grouped"):
+        for field in ("protected", "rejected"):
             guarded = copy.deepcopy(catalog)
             if field == "protected":
                 guarded["photos"]["photo:image_101"]["protected"] = True
             else:
-                guarded["photos"]["photo:image_101"]["membership"]["groupId"] = "group_guarded"
+                guarded["photos"]["photo:image_101"]["rejectedPersonIds"] = [person_id]
             rows, _folders, _prefixes = normal_rebase._hash_sources(
                 self.fixture.root, self.api.configuration(), self.api,
                 folders=[("Prospects", "Owner", self.paths[0].parent.parent),
@@ -3112,7 +3112,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         catalog["photos"]["photo:image_301"] = {
             "contentSha256": metadata.content_sha256(old), "protected": False,
             "membership": {
-                "personId": person_id, "groupId": None, "status": "supported", "coreUse": True,
+                "personId": person_id, "status": "supported", "coreUse": True,
                 "reason": "old identity", "referenceVersion": "1" * 64,
             },
         }
@@ -3453,7 +3453,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             catalog["photos"][metadata.photo_id_from_name(path.name)] = {
                 "contentSha256": metadata.content_sha256(path), "protected": False,
                 "membership": {
-                    "personId": person_id, "groupId": None, "status": "supported", "coreUse": False,
+                    "personId": person_id, "status": "supported", "coreUse": False,
                     "reason": "prior identity", "referenceVersion": "a" * 64,
                 },
             }
@@ -4640,7 +4640,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         catalog["photos"][edge] = {
             "contentSha256": sha, "protected": False,
             "membership": {
-                "personId": person_id, "groupId": None, "status": "supported", "coreUse": True,
+                "personId": person_id, "status": "supported", "coreUse": True,
                 "reason": "previously trusted", "referenceVersion": version,
                 "assignmentDisposition": "supported",
                 "assignmentEvidence": {"trustedSourceVote": {

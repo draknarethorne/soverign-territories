@@ -92,7 +92,7 @@ def _fresh_gallery_assessment(root, rows, active, held, photos, native_paths, ca
     _protected, stale, ambiguous = audit.catalog_photo_flags(
         [(row.get("photoId"), row["sourceHash"]) for row in effective_rows], catalog,
     )
-    excluded = audit.membership_excluded(catalog, [row.get("photoId") for row in gallery if row.get("photoId")])
+    excluded = audit.membership_excluded(catalog)
     inputs = []
     for row in gallery:
         source, photo_id = row["source"], row.get("photoId")
@@ -1909,8 +1909,7 @@ def _classify_sources(root, rows, cfg, catalog, api, *, archive_collisions=False
                 and differing[0].get("retainedSourceHash") == keeper["sourceHash"]
                 and differing[0]["sourceHash"] == record.get("contentSha256")
                 and all(row is differing[0] or row["sourceHash"] == keeper["sourceHash"] for row in previous)
-                and (not membership or prior_person and membership.get("groupId") is None
-                     and differing[0]["owner"] == prior_person["folder"])
+                and (not membership or prior_person and differing[0]["owner"] == prior_person["folder"])
             )
             extra_fields = set(record) - {"contentSha256", "protected"}
             if allow_exact_trusted_membership and (exact_membership or verified_displaced):
@@ -3958,7 +3957,6 @@ def _plan_once(
             report["releasedDecisionEvidence"] = sorted(evidence, key=lambda row: row["photoId"])
             report["releasedSourceRetirement"] = {
                 "retiredAnchors": retirement["retiredAnchors"],
-                "retiredGroups": retirement["retiredGroups"],
             }
         admission_clock.stop()
         admission_seconds = time.perf_counter() - phase_started - settle_seconds
@@ -4132,7 +4130,7 @@ def _plan_once(
                  "status": "complete", "durationSeconds": admission_seconds,
                  "steps": admission_clock.steps},
                 {"phase": "bound-admission-and-retained-member-check" if admission_enabled else "single-frozen-low-member-audit", "status": "complete"},
-                {"phase": "final-rival-family-viewer-publication", "status": "apply-only"},
+                {"phase": "final-rival-viewer-publication", "status": "apply-only"},
             ],
         })
         if fresh_source_release:
@@ -5248,11 +5246,11 @@ def main(argv=None):
                 updated, report.get("settleLostCoreWarnings", []), run_id,
             )
             projected = normal_finish.projected(api, root, stage_root, space, cache, moves)
-            report["finalComparisonAndFamily"] = normal_finish.family_and_final(
+            report["finalComparison"] = normal_finish.finalize_catalog(
                 api, root, stage_root, projected, updated, policy, moves,
             )
             publication_steps.append({
-                "step": "final comparison and family preparation",
+                "step": "final comparison and name provenance",
                 "durationSeconds": time.perf_counter() - final_data_started,
             })
             cache_started = time.perf_counter()
@@ -5328,7 +5326,7 @@ def main(argv=None):
                     status="complete", durationSeconds=time.perf_counter() - publication_started,
                     steps=publication_steps,
                     timingScope=(
-                        "current validation, product/family/cache staging, transaction input and publication, "
+                        "current validation, product/catalogue/cache staging, transaction input and publication, "
                         "viewer finalization and verification; excludes receipt and recap, and additive step "
                         "durations are approximate"
                     ),

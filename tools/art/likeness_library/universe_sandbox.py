@@ -531,8 +531,8 @@ def select_current_rivals(records, measurements, seeds, minimum, known_folders=N
 def current_catalogue_subset(catalog, records, folders):
     """Keep selected identities and the catalogue dependencies they require."""
     metadata.validate_catalog(catalog)
-    if catalog.get("actions") or catalog.get("photoGroups"):
-        raise UniverseError("current-state subset requires explicit action and photo-group dependency support")
+    if catalog.get("actions"):
+        raise UniverseError("current-state subset requires explicit action dependency support")
     by_id = collections.defaultdict(list)
     for row in records:
         if row.get("photoId"):
@@ -554,9 +554,6 @@ def current_catalogue_subset(catalog, records, folders):
             person = people[pid]
             if person.get("mergedInto"):
                 selected_people.add(person["mergedInto"])
-            family = person.get("family")
-            if family:
-                selected_people.add(family["referencePersonId"])
             selected_photos.update(person["identityAnchors"])
         for photo_id in list(selected_photos):
             matches = by_id.get(photo_id, ())

@@ -241,7 +241,6 @@ def _membership_details(catalog, photo_id, folder, record, evidence=None):
         "membershipHold": bool(has_membership_hold),
         "reason": membership.get("reason"),
         "personId": membership.get("personId"),
-        "groupId": membership.get("groupId"),
         "sourcePersonIds": list(membership.get("sourcePersonIds", ())),
         "assignmentDisposition": membership.get("assignmentDisposition"),
         "assignmentEvidence": membership.get("assignmentEvidence"),
@@ -341,7 +340,7 @@ def _bindings(api, cfg, policy):
         "normal_products.py", "normal_transaction.py", "retained_preparation.py",
         "normal_admission.py", "planner.py",
         "normal_history.py", "normal_finish.py", "named_intake.py", "normal_named_import.py",
-        "identity_families.py", "identity_names.py", "cast_workflow.py", "actions.py",
+        "photo_membership.py", "identity_names.py", "cast_workflow.py", "actions.py",
         "derivatives.py", "review_gallery.py", "empty_retirement.py",
     )
     library = pathlib.Path(policy_module.__file__).parent
@@ -1687,7 +1686,7 @@ def main(argv=None):
                 raise ValueError(f"incoming original changed before normalization: {source}")
         normalization_moves = [row for row in normalizations if row["photoId"] in normalized_ids]
         projected = normal_finish.projected(api, root, stage_root, space, cache, moves + normalization_moves)
-        report["finalComparisonAndFamily"] = normal_finish.family_and_final(
+        report["finalComparison"] = normal_finish.finalize_catalog(
             api, root, stage_root, projected, updated, policy, moves,
         )
         preserved = {

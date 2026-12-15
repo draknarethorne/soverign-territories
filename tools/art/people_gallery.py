@@ -37,7 +37,7 @@ import comfy_workflows as cw  # noqa: E402
 import likeness  # noqa: E402
 import originals  # noqa: E402
 import people  # noqa: E402
-from likeness_library import domains, fictional_relationships, gallery_chrome, group_views, identity_names, preparation_provenance, protection, report_assets  # noqa: E402
+from likeness_library import domains, fictional_relationships, gallery_chrome, identity_names, photo_membership, preparation_provenance, protection, report_assets  # noqa: E402
 from likeness_library.audit import audit_person, catalog_photo_flags, identity_order_key, membership_excluded, trusted_voter_ids  # noqa: E402
 from likeness_library.cross_reference import CATEGORY_ORDER, rank_identity_centroids, score_band  # noqa: E402
 from likeness_library.metadata import (  # noqa: E402
@@ -334,10 +334,6 @@ def collect(cfg, st, work, space, groups, rend=None, catalog=None, policy=None):
                    (person and person.get("protected")) or category_policy.get("identityProtectedByDefault")
                )}
         row["identityNames"] = identity_names.presentation(person, folder, catalog=catalog)
-        row["appearanceGroups"] = [
-            group for group in catalog.get("photoGroups", {}).values()
-            if person_records and group.get("personId") == person_records[0][0]
-        ] if not conflict else []
         row["identityProtectionInfo"] = protection.describe(person)
         row["settleWarning"] = (person or {}).get("settleWarning") if not conflict else None
         min_face = st.get("minFace", likeness.SETTINGS["minFace"])
@@ -460,7 +456,6 @@ def collect(cfg, st, work, space, groups, rend=None, catalog=None, policy=None):
                 "derivative_diagnostic": "; ".join(actual_diagnostics),
                 "framing_unavailable": "; ".join(framing_info),
                 "processing_profile": "fast" if fast_preparation.deferred(photo) else "standard",
-                "appearance": group_views.describe(catalog, photo_id_from_name(photo.name)),
             })
             photo_id = photo_id_from_name(photo.name)
             photo_record = catalog.get("photos", {}).get(photo_id, {})
@@ -476,7 +471,8 @@ def collect(cfg, st, work, space, groups, rend=None, catalog=None, policy=None):
                     "Protection ignored · ambiguous photo ID" if photo_id in ambiguous_ids else
                     protection_info
                 ),
-                "photoEntryInfo": group_views.entry_text(photo_record.get("membership")),
+                "membership": photo_record.get("membership"),
+                "photoEntryInfo": photo_membership.entry_text(photo_record.get("membership")),
                 "photoProtectionLabel": (
                     "Protected · A15 rival move · " + str(protection_band)
                     if photo_is_protected and protection_rule == "trustedNamedIntake"
@@ -605,9 +601,8 @@ def relationship_link(category, name, review_href, score=None):
     )
 
 
-def cast_admission(appearance):
-    membership = (appearance or {}).get("membership") or {}
-    evidence = membership.get("assignmentEvidence") or {}
+def cast_admission(membership):
+    evidence = (membership or {}).get("assignmentEvidence") or {}
     admission = evidence.get("castAdmission") or {}
     mode = admission.get("mode")
     if mode not in ("optimistic-gallery", "ambiguous-review"):
@@ -639,7 +634,7 @@ def admission_identity_link(folder, review_href, score=None):
 
 
 def render_admission_details(photo, review_href):
-    admission_data = cast_admission(photo.get("appearance"))
+    admission_data = cast_admission(photo.get("membership"))
     if not admission_data:
         return ""
     mode, admission = admission_data
@@ -734,17 +729,16 @@ def render_html(rows, stamp, counts, pairing_report_href="../comparisons/pairing
             r["gallery_photos"], r["source"] if r["chosen"] else None,
         )
         for photo in display_photos:
-            assignment = cast_admission(photo.get("appearance"))
+            membership = photo.get("membership")
+            assignment = cast_admission(membership)
             href = html.escape(pathlib.Path(photo["path"]).resolve().as_uri(), quote=True)
             score_title = (
                 f' · Identity score {photo["identity_score"]:.3f}'
                 if photo.get("identity_score") is not None else
                 f' · Prime-start score {photo["score"]:.3f}' if photo.get("score") is not None else ""
             )
-            appearance = photo.get("appearance")
-            if appearance:
-                membership = appearance["membership"]
-                score_title += (f' · {appearance["label"]}'
+            if membership:
+                score_title += (f' · {photo_membership.label(membership)}'
                                 f' · {membership.get("status", "unrecorded")}'
                                 f' · core use {membership.get("coreUse", False)}'
                                 f' · {membership.get("reason", "")}')
@@ -840,14 +834,6 @@ def render_html(rows, stamp, counts, pairing_report_href="../comparisons/pairing
             )
         summary = profile_summary(r["tags"])
         summary_html = f'<div class="summary">{html.escape(summary)}</div>' if summary else ""
-        if r.get("appearanceGroups"):
-            summary_html += '<p class="detail">Appearance groups (within this identity): ' + ", ".join(
-                html.escape(str(group.get("name") or group.get("id") or "unnamed"))
-                + " (" + html.escape(str(group.get("status", ""))) + ")"
-                + " · reason: " + html.escape(str(group.get("reason", "")))
-                + " · source identities: " + html.escape(", ".join(map(str, group.get("sourcePersonIds", []))))
-                for group in r["appearanceGroups"]
-            ) + '</p><p><a href="photo-groups/index.html">Browse original-backed groups and lineage</a></p>'
         if r.get("identityProtectionInfo"):
             summary_html += '<p class="detail protection-info">' + html.escape(r["identityProtectionInfo"]) + "</p>"
         names = r.get("identityNames", {})
@@ -857,14 +843,11 @@ def render_html(rows, stamp, counts, pairing_report_href="../comparisons/pairing
                 ("Current person name", names.get("currentPersonName")),
                 ("Original person name", names.get("originalPersonName")),
                 ("Original-name source", names.get("originalNameSource")),
-                ("Fictional family surname (creative, not biological)", names.get("familySurname")),
             ]
             summary_html += '<dl class="identity-names">' + "".join(
                 f'<dt>{label}</dt><dd>{html.escape(str(value or "Not recorded"))}</dd>'
                 for label, value in name_rows if label != "Character name" or value
             ) + "</dl>"
-            if names.get("familyReason"):
-                summary_html += '<p class="detail">' + html.escape(names["familyReason"]) + "</p>"
         guidance = gallery_chrome.CARD_USE_GUIDANCE.get(r["status"])
         if guidance:
             summary_html += (
@@ -1214,7 +1197,7 @@ def render_identity_report(rows, stamp):
     lines = [
         "# Full library likeness rankings",
         "",
-        f"Generated {stamp}. Each identity is ranked against every other identity included in this gallery. Scores compare folder centroids and are likeness evidence, not same-person verification or family confirmation.",
+        f"Generated {stamp}. Each identity is ranked against every other identity included in this gallery. Scores compare folder centroids and are likeness evidence, not same-person verification.",
         "",
     ]
     for row in rows:
@@ -1348,13 +1331,6 @@ def _main(argv=None, space=None, *, context=None, provenance=None):
     generated = {name: (out / name).read_bytes()
                  for name in ("people_gallery.html", "people_gallery.md", "identity-rankings.md")}
     catalog = load_catalog(path_for_root(work))
-    sources = [
-        (photo_id_from_name(photo.name), photo)
-        for _, folder in likeness.library_people(cfg, st, work)
-        for bucket in ("gallery", "review")
-        for photo in originals.images(folder / bucket)
-    ]
-    generated.update(group_views.publish(catalog, sources, out, source_root=work))
     generated.update(fictional_relationships.publish(
         catalog, out, library_root=work,
         reports_prefix=gallery_chrome.reports_prefix(out, reports),
