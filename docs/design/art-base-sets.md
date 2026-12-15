@@ -1617,6 +1617,7 @@ edits: each schema change is still approved when it is made.
 | Kits | Inventory every kit value as an aid for preparing new art (not a generator input), then delete all 32 `_kits` with the scaffolds at Phase 1 exit |
 | Audit review | The user reviews every flagged audit item plus representative samples per disposition; the remaining rows are accepted on the report's stated reasons |
 | Authoring reference | A hard BS1d entry gate: one page giving each field one owner, spelling, legal levels and merge rule. A real conflict it finds is raised as one concrete question, not resolved by inventing a field or a second selection system |
+| Drift rationalization | Ongoing during base-sets work and beyond: when a trait, tag, key or schema spelling is an obvious duplicate or alias of the same meaning, normalize it to one canonical spelling in the same change and record it in the audit. Prompts should stay the same or similar; any prompt change must be expected and explained. Repeated prompt wording or anchors are not de-duplicated mechanically. A normalization that changes meaning or eligibility is one concrete question to the user |
 
 ### Decide when a set needs it
 

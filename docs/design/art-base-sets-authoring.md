@@ -82,6 +82,10 @@ so a single choice and the static batch agree. A borrowed recipe adds
 
 ## Known gaps (v3e or later)
 
+Obvious naming drift found along the way (trait, tag or key aliases) is
+normalized to the single spelling on this page and recorded in the audit;
+see [drift rationalization](art-base-sets.md#phase-1-decisions-december-14).
+
 - The v3 tree spells sharing `character`; v3e renames it to `shareWith`.
 - 58 converted files reference new shared pieces by scratch paths
   (`tmp/prototype-v3d/...`); the migration output must use their
