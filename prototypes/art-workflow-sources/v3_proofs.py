@@ -74,7 +74,7 @@ def run(pm, chars, sources, built):
                          family=pm.posix(family.relative_to(pm.OUT)), reaches={k: len(v) for k, v in reach.items()}))
 
     # 2. A new character with only its identity and one _hero.json: generic set, angel-primes, drakn-sisters.
-    cases = [("sovereign-females/newcomer", "sovereign-females/evette", {}),
+    cases = [("sovereign-females/newcomer", "sovereign-females/female", {}),
              ("angel-primes/female/newangel", female, {}),
              ("drakn-sisters/draknewa", "drakn-sisters/draknora", {})]
     for new_key, like, extra in cases:
@@ -148,7 +148,7 @@ def run(pm, chars, sources, built):
     # 5. A share reaches only the recipient it names (one line in the owner's folder _defaults).
     owner, recipient = "drakn-sisters/drakness", "angel-primes/female/sammara"
     with pm.TempFiles() as t:
-        t.put(pm.OUT / "art/_sets" / owner / "5_Scenes/story/_defaults.json", {"character": ["sammara"]})
+        t.put(pm.OUT / "art/_sets" / owner / "5_Scenes/story/_defaults.json", {"shareWith": ["sammara"]})
         after = pm.build_manifest(chars, sources)["manifest"]
         files = touched(pm, t.created)
     gained = {k: len(after[k]) - before[k] for k in after if len(after[k]) != before[k]}

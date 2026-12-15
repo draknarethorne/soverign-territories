@@ -68,6 +68,7 @@ def load_overlays(out):
 def install(out):
     """Tag overlay inside items.item_tags (used by item families and recipe gates); load persisted overlays."""
     load_overlays(out)
+    v3h.register_scratch_homes(out)  # v3e: --check sees the same data/art homes as the build
     if getattr(items.item_tags, "v3b_overlay", False):
         return
     original = items.item_tags
@@ -80,7 +81,10 @@ def install(out):
 
 
 def pending_alias(card):
-    """Rendering view of a card while a decided hero-piece move is not yet made in data."""
+    """Rendering view of a card while a decided hero-piece move is not yet made in data.
+
+    v3e: also the scratch view of shared pieces whose data/art home exists only in scratch."""
+    card = v3h.scratch_view(card)
     if not PENDING:
         return card
     text = json.dumps(card, ensure_ascii=False)

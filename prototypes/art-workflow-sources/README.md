@@ -68,7 +68,7 @@ the accepted v3a build, has no known cause.
 | `traits_model.py` | v1 trait selection (`out_compatibility`); `pipeline_model.py` imports its resolver and compares against its output. Required in the chain |
 | `pipeline_model.py` | v2/v3a model: character folders, named sharing, catalog families, brand subject, standardisation, proofs and analysis (`out_pipeline`) |
 | `v3_rules.py` | v3a selection and diagnostic rules: sex-split defaults, outfit audience, video scope, trait vocabulary, required traits, honest names, diagnostics by cause and the `--check` gate |
-| `v3_heroes.py` | v3a hero and identity rules: labelled overlay identities, Evette/Kris rename, celestial frame reduction, heels split, Angel set defaults, slug checks, orphan pieces, rename map, element variety |
+| `v3_heroes.py` | v3a hero and identity rules: labelled overlay identities, celestial frame reduction, heels split, Angel set defaults, slug checks, orphan pieces, rename map, element variety; v3e `data/art` homes for new shared pieces |
 | `v3_proofs.py` | v3a goal #1 acceptance proofs and rule proofs. Each counts the character files it touched; fixtures are temporary |
 | `v3b_decisions.py` | v3b follow-up decisions: female tags (scratch tag overlay), Drakn Bound folder renames (pending-rename overlay), base video retirement, celestial notes |
 | `v3b_scenes.py` | v3b G16 scenes and v3c shared table lookups: set recipes look up scene data by element, class or alignment rank |
@@ -78,7 +78,8 @@ the accepted v3a build, has no known cause.
 | `v3b_parity.py` | v3b explained parity: every changed, added, removed or moved output by cause, and selections changed since v3a |
 | `v3b_phase2.py` | v3b Phase 2 candidate report (read-only) |
 | `v3b_reports.py` | Writes the v3b reports and fails the build on any unexplained output |
-| `naming_check.py` | Applies the production naming rule to every production source and every output (maps the female/male to Evette/Kris rename first) |
+| `v3e.py` | v3e December 14 decisions: drift rationalization, pose-variant folding with a full manifest check, leaked-path, notes, negatives and kit/scaffold reports, propagation and single-choice proofs |
+| `naming_check.py` | Applies the production naming rule to every production source and every output |
 | `drift_inventory.py` | Groups production sources by normalised item and lists drifted copies and retire candidates |
 | `v3d_audit.py` | v3d read-only HTML audit of a finished chain: deltas, fixes, misalignment, scene conversions and a file-by-file review with reasons and JSON diffs |
 | `later.py`, `e2e.py` | Early read-only surveys of phases 4 to 7, kept for reference |
@@ -106,8 +107,8 @@ The December 12 review decisions are applied in the converted tree only:
 - The 40 per-Sister celestial wrappers become 4 shared frames that read
   `{HERO_DIR}/armor/celestial-design.json`.
 - The generic heroes `female` and `male` become `evette` and `kris`. Hero
-  pieces stay in `data\art\heroes`. (Reversed December 14: the generic
-  heroes keep `female` and `male`; the next revision drops this rename.)
+  pieces stay in `data\art\heroes`. (Reversed December 14 and dropped in
+  v3e: the generic heroes keep `female` and `male`.)
 
 ## v3b decisions applied
 
@@ -178,6 +179,98 @@ In `tmp\prototype-v3d` (full chain 1,161 s, audit about 20 s), every file has
 a specific reason except one, which is flagged for prompt review: the male
 `alpha-prime-ordered-crouch.json` drops `eye_neg` and `skin_neg`. The index
 is about 19 MB; tables render when opened.
+
+## v3e decisions applied
+
+The December 14 Phase 1 decisions, in the converted tree only. `v3e.py` holds
+the tree steps, proofs and reports; `v3d_audit.py` shows them in a "v3e"
+section of the same index.
+
+- Named sharing uses `shareWith` (`"self"` = owner only); no converted file
+  carries the old `character` key.
+- New shared pieces are named by their eventual home `data/art/<rel>`. While
+  that file does not exist, the prototype reads
+  `out_pipeline\art\<rel>` instead. No converted JSON contains `tmp/` or
+  `prototype-v3` (v3d: 58 files).
+- Notes are copied verbatim. A note is tokenised only where several
+  characters' copies of one shared recipe carry the same text and it names
+  no `prompts/` path.
+- The Evette/Kris rename is dropped; `female` and `male` keep their names.
+- Pose-variant files fold into their primary through `poses` plus `posed`.
+  `posed` may now hold a per-pose override (`posed.crouch`, optionally
+  sex-sectioned) applied after the shared part. A fold is kept only when a
+  full manifest rebuild shows every output id, path, metadata and card
+  (including component order) unchanged; a group that differs is reverted
+  and listed with its reason.
+- Negatives: absent inherits, a plain list replaces, `[]` clears and
+  `"{{BASE}}"` splices. Converted piece copies are written to
+  `out_pipeline\_v3e\piece-negatives\` and every piece resolves as today.
+  The one approved change: the male `alpha-prime-ordered-crouch` drops
+  `eye_neg`/`skin_neg` (applied as `posed.crouch.male`, with prompt evidence
+  per male). Other cleanup candidates are reported, not applied.
+- Propagation proofs touch no character file: a new `_base_sets` recipe, a new
+  character (identity plus a one-line `_hero.json`), and a new pose in
+  `poses.json`. A single choice (one recipe and pose for one character)
+  resolves to the batch's card, prompt and render prefix. The prefix is
+  computed against the full declared sibling set of the folder.
+- Drift (item 11): pure spelling aliases are normalised in the converted
+  tree and recorded in `_analysis\drift-rationalization.json` with count,
+  files and prompt effect. Anything that could change meaning or eligibility
+  is listed there as a question.
+
+Run the same chain as above with
+`$env:ART_PROTOTYPE_SCRATCH = "$PWD\tmp\prototype-v3e"`. Reports:
+`v3e-summary.json`, `v3e-pose-folds.json`, `v3e-leaks.json`,
+`v3e-notes.json`, `v3e-negatives.json`, `v3e-proofs.json` and
+`drift-rationalization.json` in `_analysis`.
+
+Results in `tmp\prototype-v3e` (pipeline 1,257 s, `--check` 70 s, audit
+34 s):
+
+- Pose-variant files went from 42 to 4 (39 human and 3 Sarazin custom
+  before). 38 files folded into 14 primaries, and the first verification
+  rebuild matched all 51,927 outputs. Four files remain, each with a
+  reason:
+  - `alpha-bare-figure-{3qg,3qr,crouch}`: folding would change component
+    order (the variant lists `wearing` first). Sampled prompts render
+    identically, so this is a candidate if order-only card changes are
+    accepted.
+  - `alpha-outfit-silk-crouch`: the folder `poses: "all"` default reaches
+    this file and expands it into four outputs of its own, which a fold would
+    drop.
+- The approved negative change reaches 23 males. Ten production files carried
+  the overrides; for each, only those two negative lines change, and the
+  palette negatives render instead.
+- Negatives: 18 pieces now write `"{{BASE}}"`, and all 409 resolve as today.
+  Candidates not applied: 11 `[]` lists that appended nothing, 1 piece
+  (`grey-even`) that repeats 2 inherited entries, and the male
+  `eye_neg`/`skin_neg` overrides that remain on the ordered primary.
+- Propagation proofs 7a, 7b and 7c and the single-choice proof hold, with 0
+  character files touched:
+  - 7a: the new recipe reaches all 46 eligible characters.
+  - 7b: the newcomer receives 1,457 workflows with nothing missing.
+  - 7c: the new pose reaches 5,566 character-recipe pairs, 78 of them through
+    the heels rename.
+  - Single choice: the render prefix uses the sibling subsection rule, so it
+    differs from a lone render.
+- Leaked scratch paths went from 58 files to 0; 4 `data/art` homes are read
+  from scratch. Six rewritten archive-path notes became 0.
+- Kits (32) and scaffold counts match v3d. Explained parity has 0
+  unexplained rows, and `--check` reproduced 51,927 selections.
+- Drift: `when.sex` `Female` became `female` in 8 files, with no prompt
+  effect because matching is case-insensitive. Ten questions are listed, for
+  example inline `pose`/`wearing`/`holding`/`effects`/`camera` text beside
+  component slots, `_notes`, generator field aliases, and `Female`/`Male`
+  spellings in identity data.
+
+Remaining gaps:
+
+- The three figure poses and silk-crouch stay unfolded.
+- Folded primaries list poses explicitly unless the full catalogue applies,
+  so they do not gain `-a`.
+- The 7b newcomer uses a labelled scratch overlay identity.
+- `posed.<pose>` overrides are prototype syntax that the production schema
+  and generator do not support yet.
 
 ## Outputs to review
 

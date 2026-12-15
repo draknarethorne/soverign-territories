@@ -128,9 +128,15 @@ def delta_v3a(manifest, chars, ref, tagged, retired_videos):
         return {"reference": str(ref), "available": False}
     import json
     before = {}
+    back = {new: old for old, new in v3h.DROPPED_GENERIC_RENAME.items()}  # v3e: Evette/Kris rename dropped
     for p in ref.rglob("*.json"):
         d = json.loads(p.read_text(encoding="utf-8"))
-        before[d["character"]["directory"]] = {s["output"]: s for s in d["selected"]}
+        key = d["character"]["directory"]
+        if key in back:
+            nslug, oslug = key.rsplit("/", 1)[1], back[key].rsplit("/", 1)[1]
+            key = back[key]
+            d["selected"] = [{**s, "id": re.sub(rf"^{nslug}-", f"{oslug}-", s["id"])} for s in d["selected"]]
+        before[key] = {s["output"]: s for s in d["selected"]}
     tagged_stems = {pathlib.PurePosixPath(t).stem for t in tagged}
     retired = {"animation/7_Video/" + r for r in retired_videos}
     by_cause = collections.defaultdict(list)

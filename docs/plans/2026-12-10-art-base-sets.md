@@ -332,7 +332,7 @@ remains.
       flagged item plus representative samples per disposition; the
       other rows are accepted on their stated reasons. It may be done on
       the refreshed v3e audit instead.
-  - [ ] **P1 either** v3e (prototype only, scratch): the last prototype
+  - [x] **P1 either** v3e (prototype only, scratch): the last prototype
     pass before BS1d, applying the
     [Phase 1 decisions](../design/art-base-sets.md#phase-1-decisions-december-14).
     - Drop the Evette and Kris rename; stop the converter rewriting free
@@ -349,6 +349,19 @@ remains.
     - Confirm the kit-value and scaffold accounting from v3b still holds.
     - Refresh explained parity and the audit; 0 unexplained deltas and
       `--check` must still pass.
+    - Result (December 14): full chain passed on `tmp\prototype-v3e`
+      (`pipeline_model` 1,257 s; `--check` reproduced 51,927 selections),
+      0 unexplained rows. `shareWith` replaces `character`; 58 leaked
+      scratch paths and 6 rewritten notes are now 0; pose-variant files
+      went from 42 to 4. The 4 kept are `alpha-bare-figure-*` (slot order
+      only) and `alpha-outfit-silk-crouch` (expands on its own). The
+      folds use the prototype-only `posed.<pose>` overrides. The
+      approved crouch change reaches 23 males. Three
+      negative candidates and ten drift questions are listed, not
+      applied; one alias (`when.sex` `Female` to `female`) is
+      normalized. All four propagation proofs hold. See the
+      [prototype README](../../prototypes/art-workflow-sources/README.md)
+      and the audit's "v3e decisions" section; human review is next.
   - [ ] **P1 either** Turn the reviewers' "before tooling" lists into the
     BS1d entry checklist: one reviewed migration-decision file the
     generator never reads; split `pipeline_model.py`; an error/warning/info

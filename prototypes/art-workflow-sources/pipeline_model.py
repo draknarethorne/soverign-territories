@@ -3,7 +3,7 @@ inputs; writes only tmp/base_model/out_pipeline. No production generator, schema
 
 Differences from traits_model.py (v1, out_compatibility):
 - Character directories carry _hero.json (identity link, optional sharing); set files list bases only.
-- Named sharing: "character" on _hero.json, a local folder _defaults.json or one workflow. The nearest
+- Named sharing: "shareWith" (v3e; was "character") on _hero.json, a local folder _defaults.json or one workflow. The nearest
   declaration wins; "self" narrows back to the owner. {HERO_DIR} in a shared source stays the owner's.
 - "poses": "all" expands every pose-catalog entry; "posed" holds what every re-posed variant changes.
 - Catalog families generalize 4_Outfits items: items + itemSlot (+ itemLabel) for layers, head views
@@ -16,7 +16,7 @@ Differences from traits_model.py (v1, out_compatibility):
 v3a (December 12 decisions; logic in v3_rules.py, v3_heroes.py, v3_proofs.py): sex-split defaults, outfit
 audience from piece tags, binding pose `when`, videos follow their scene (borrowed too), required traits,
 trait vocabulary errors, slug checks, orphan pieces, honest fallback names, Angel set defaults, celestial
-frame reduction, Evette/Kris rename, labelled overlay identities, diagnostics by cause and goal #1 proofs.
+frame reduction, labelled overlay identities, diagnostics by cause and goal #1 proofs.
 --check fails on any ERROR or a cast-set character missing a required trait.
 
 Run once:          python prototypes\\art-workflow-sources\\pipeline_model.py
@@ -45,6 +45,7 @@ import v3b_decisions as v3bd  # noqa: E402  (v3b: v3a follow-up decisions)
 import v3b_scenes as v3bs  # noqa: E402  (v3b: table-driven scenes, G16)
 import v3b_reports  # noqa: E402  (v3b: reports, explained parity, retirement checks, Phase 2 candidates)
 import v3c_scenes  # noqa: E402  (v3c: shared fallbacks, table-driven scenes and scene picks)
+import v3e  # noqa: E402  (v3e: December 14 Phase 1 decisions, pose folding, drift, proofs)
 
 ROOT = m.ROOT
 OUT = SCRATCH / "out_pipeline"
@@ -55,7 +56,7 @@ OLD_ITEMS = SCRATCH / "out_items"
 HUMAN = OUT / "art" / "_base_sets" / "human"
 SEXES = tm.SEXES
 ABSENT = "<absent>"
-SPECIAL = {"when", "kind", "items", "itemRecipe", "itemSlot", "itemLabel", "itemAudience", "extends", "inherit", "character",
+SPECIAL = {"when", "kind", "items", "itemRecipe", "itemSlot", "itemLabel", "itemAudience", "extends", "inherit", "shareWith",
            "fill", "requiredTraits", "tableRecipe"}
 FAMILIES = {"3_Layers": "underlayer", "2_Studies/head/views": "view", "2_Studies/head/closeups": "expression"}
 DEMO_SHARE = {"owner": "drakn-sisters/drakness", "folder": "5_Scenes/signature", "recipient": "nyxene",
@@ -104,8 +105,15 @@ def apply_entry(card, entry):
     return c
 
 
-def apply_posed(card, posed, sex):
-    for part in ({k: v for k, v in posed.items() if k not in SEXES}, posed.get(sex, {})):
+def apply_posed(card, posed, sex, name=None, catalog=()):
+    """`posed` changes every re-posed output; v3e: a key naming a catalogue pose (posed.crouch) is a per-pose override
+    applied after the shared part, itself optionally sex-sectioned."""
+    skip = set(SEXES) | set(catalog)
+    parts = [{k: v for k, v in posed.items() if k not in skip}, posed.get(sex, {})]
+    if name and isinstance(posed.get(name), dict):
+        own = posed[name]
+        parts += [{k: v for k, v in own.items() if k not in SEXES}, own.get(sex, {})]
+    for part in parts:
         for k, v in part.items():
             if k == "components":
                 comps = card.setdefault("components", {})
@@ -137,7 +145,7 @@ def expand_poses(rid, card, catalog, sex):
     for name in names:
         c = apply_entry(card, catalog[name])
         if name != "primary":
-            c = apply_posed(c, posed, sex)
+            c = apply_posed(c, posed, sex, name, catalog)
             c["poseSource"] = "{hero}-" + stem.rsplit("/", 1)[-1]
         if catalog[name].get("when"):
             c["__poseWhen"] = catalog[name]["when"]
@@ -425,10 +433,10 @@ def restructure_sets(chars):
 def demo_sharing():
     """Illustrative review demo only: Drakness's signature scenes shared with one named Angel."""
     owner = OUT / "art/_sets" / DEMO_SHARE["owner"]
-    write(owner / DEMO_SHARE["folder"] / "_defaults.json", {"character": [DEMO_SHARE["recipient"]]})
+    write(owner / DEMO_SHARE["folder"] / "_defaults.json", {"shareWith": [DEMO_SHARE["recipient"]]})
     path = owner / DEMO_SHARE["folder"] / DEMO_SHARE["selfOnly"]
     obj = jload(path)
-    write(path, {"character": "self", **obj})
+    write(path, {"shareWith": "self", **obj})
 
 
 def names(value):
@@ -439,20 +447,20 @@ def names(value):
 def declared_sharing(owner_key, area, path, root=None):
     root = root or OUT
     obj = jload(path)
-    if "character" in obj:
-        return names(obj["character"]), posix(path.relative_to(root))
+    if "shareWith" in obj:
+        return names(obj["shareWith"]), posix(path.relative_to(root))
     local_root = root / area / "_sets" / owner_key
     d = path.parent
     while True:
         dp = d / "_defaults.json"
-        if dp.exists() and "character" in jload(dp):
-            return names(jload(dp)["character"]), posix(dp.relative_to(root))
+        if dp.exists() and "shareWith" in jload(dp):
+            return names(jload(dp)["shareWith"]), posix(dp.relative_to(root))
         if d == local_root:
             break
         d = d.parent
     hero = root / "art/_sets" / owner_key / "_hero.json"
-    if hero.exists() and "character" in jload(hero):
-        return names(jload(hero)["character"]), posix(hero.relative_to(root))
+    if hero.exists() and "shareWith" in jload(hero):
+        return names(jload(hero)["shareWith"]), posix(hero.relative_to(root))
     return [], None
 
 
@@ -498,7 +506,9 @@ def collect_shares(chars, root=None):
     return shares, errors
 
 
-def expand_character(h, sources_by_base, shares=None, chars=None, root=None):
+def expand_character(h, sources_by_base, shares=None, chars=None, root=None, only=None):
+    """v3e: `only` ({"area", "rid", "variant"}) resolves one recipe and pose for a single choice; the declared files
+    (explicit siblings, local overrides) are still read so the result is the batch's."""
     root = root or OUT
     key, traits = h["directory"], h["traits"]
     if h.get("proposalOnly"):  # v3a: no identity, no selections
@@ -549,6 +559,9 @@ def expand_character(h, sources_by_base, shares=None, chars=None, root=None):
                        if origin == "set" and tm.selected(tm.conditions(lv), traits, False)[0]}
         table_outputs = set()
         for rid, (levels, item, path, origin, owner) in sorted(effective.items()):
+            if only and (area != only["area"] or ("rid" in only and rid != only["rid"])
+                         or ("folder" in only and folder_of(rid) != only["folder"])):
+                continue
             local = origin in ("local", "shared")
             ok, reasons = tm.selected(tm.conditions(levels), traits, local)
             if not ok:
@@ -571,6 +584,8 @@ def expand_character(h, sources_by_base, shares=None, chars=None, root=None):
             owner_h = (chars or {}).get(owner, h) if origin == "shared" else h
             oslug = owner.rsplit("/", 1)[-1] if origin == "shared" else slug
             for variant, body in variants.items():
+                if only and only.get("variant") and variant != only["variant"]:
+                    continue
                 if variant != rid and variant in explicit:
                     outkey = area + "/" + variant
                     table_replaces_existing = (table_recipe and origin == "set" and
@@ -672,9 +687,10 @@ def build_tree(cards):
     v3bd.apply(OUT, list(chars), LOG["v3b"], merge)  # v3b: female tags, Bound folder renames, base videos, notes
     tm.resolve_file.cache_clear()
     v3h.set_defaults_of.cache_clear()
-    found = discover()  # v3a: characters come from _hero.json (overlay identities, Evette/Kris rename)
+    found = discover()  # v3a: characters come from _hero.json (overlay identities)
     found.update({k: v for k, v in chars.items() if v.get("proposalOnly")})
     v3b_tree_steps(found)
+    LOG["v3e"] = v3e.tree_steps(sys.modules[__name__], found)  # v3e: drift rationalization, pose folding
     return found, nonhuman
 
 
@@ -705,7 +721,7 @@ def v3_transforms():
     v3h.heels_split(HUMAN, LOG["heelsSplit"])
     v3h.declare_angel_set_defaults(OUT, LOG["setDefaults"])
     v3r.declare_required_traits(OUT, LOG["requiredTraits"])
-    v3h.rename_generic_heroes(OUT, LOG["genericRename"])
+    # v3e: the Evette/Kris rename (v3h.rename_generic_heroes) is dropped; production names stay.
     v3h.apply_identity_overlays(OUT, LOG["identityOverlays"])
 
 
@@ -980,7 +996,8 @@ def discover(root=None):
         group = key.split("/")[0]
         base = jload(root / "art/_sets" / group / f"{group}.json")["bases"][0]
         h = jload(hp)
-        found.append({"hrel": key, "heroart": h["identity"], "base": base})
+        # v3e: _hero.json names the production identity; a labelled overlay models a decided identity edit.
+        found.append({"hrel": key, "heroart": v3h.overlay_for(root, key, h["identity"]), "base": base})
     chars = tm.characters(found)
     chars = {k: v for k, v in chars.items() if not v.get("proposalOnly")}
     for sp in sorted((root / "art/_sets").rglob("_subject.json")):
@@ -1069,7 +1086,7 @@ def acceptance(chars, sources, built):
         results.append("a recipient-local file with the borrowed name overrides the borrowed workflow")
     with TempFiles() as t:
         hero = OUT / "art/_sets" / drak / "_hero.json"
-        t.put(hero, {**jload(hero), "character": ["sammara"]})
+        t.put(hero, {**jload(hero), "shareWith": ["sammara"]})
         other = owner_root / "5_Scenes/backstage" / "drakness-scene-backstage-fitting.json"
         sig_file = owner_root / DEMO_SHARE["folder"] / "drakness-scene-signature.json"
         assert declared_sharing(drak, "art", other)[0] == ["sammara"]
@@ -1077,14 +1094,14 @@ def acceptance(chars, sources, built):
         assert declared_sharing(drak, "art", owner_root / DEMO_SHARE["folder"] / DEMO_SHARE["selfOnly"])[0] == []
         results.append("nearest declaration wins: _hero.json < folder _defaults < workflow")
     with TempFiles() as t:
-        t.put(owner_root / "5_Scenes/story/_defaults.json", {"character": ["nobody-at-all"]})
+        t.put(owner_root / "5_Scenes/story/_defaults.json", {"shareWith": ["nobody-at-all"]})
         errors = collect_shares(chars)[1]
         assert any(e["character"] == "nobody-at-all" and e["error"] == "unknown character" for e in errors)
         results.append("unknown shared name is an error")
     with TempFiles() as t:
         second = "drakn-sisters/drakneta"
         t.put(OUT / "art/_sets" / second / "5_Scenes/signature/drakneta-scene-lineup.json",
-              {"character": ["nyxene"], "name": "Second owner lineup"})
+              {"shareWith": ["nyxene"], "name": "Second owner lineup"})
         shares, _ = collect_shares(chars)
         got = expand_character(chars[nyx], sources, shares, chars)
         ids = {v["id"] for v in got[0].values()}
@@ -1122,14 +1139,15 @@ def standardisation_proofs(chars, sources, man):
     core = "art/1_Alpha/4_Outfits/celestial/core/alpha-outfit-celestial-core.json"
     sis, ang = "drakn-sisters/draknora", "angel-primes/female/azaline"
     frames = LOG["celestialReduction"]["frames"]
-    assert man[sis][core]["card"]["components"]["wearing"] == frames["skin-armor"]  # v3a: one shared frame
+    assert frames["skin-armor"].startswith("data/art/")  # v3e: the converted card names the repository home
+    assert man[sis][core]["card"]["components"]["wearing"] == v3h.scratch_ref(frames["skin-armor"])  # one frame
     assert man[ang][core]["card"]["components"]["wearing"] == "data/art/wardrobe/armor/celestial/angelic-skin-armor.json"
     assert not any("celestial-experiment" in json.dumps(v["card"]) for k in man for v in man[k].values())
 
     def as_wrapper(card, hero_dir):  # the shared frame read with this Sister's design file = her old wrapper
         text = json.dumps(card)
         for piece, ref in frames.items():
-            text = text.replace(ref, f"{hero_dir}/armor/celestial-{piece}.json")
+            text = text.replace(v3h.scratch_ref(ref), f"{hero_dir}/armor/celestial-{piece}.json")
         return json.loads(text)
     for key in (sis, ang):
         slug = key.rsplit("/", 1)[-1]
@@ -1164,7 +1182,7 @@ def standardisation_proofs(chars, sources, man):
                "heels/stiletto-pumps (no name hides a generic fallback)")
     test = [k for k in man if k.startswith("sovereign-test/")]
     assert len(test) == 2 and any("1_Prime/custom/" in o for k in test for o in man[k])
-    assert not any("1_Prime/custom/" in o for o in man["sovereign-females/evette"])
+    assert not any("1_Prime/custom/" in o for o in man["sovereign-females/female"])
     out.append("Sovereign Test (Sarazin, Nizaras) is discovered from its set file and owns the test experiments")
     assert "animation/7_Video/poses/video-prime-custom.json" in man["sovereign-test/sarazin"]
     plate = "art/4_Wardrobe/armor/wardrobe/armor-paladin-holy-plate.json"
@@ -1234,6 +1252,7 @@ def early_parity(sources):
         missing, different, retired = [], [], []
         for rel, card in expected[sex].items():
             clean = lm.denorm({k: v for k, v in card.items() if k != "kind"}, sex, "{HERO_DIR}", {})
+            clean = v3e.approved_expected(sex, rel, clean)  # v3e: the one approved negative cleanup
             p = pathlib.PurePosixPath(rel)
             if rel not in got and (RETIRE_DIRS & set(p.parts) or RETIRE_SUFFIX.search(p.stem)):
                 retired.append(rel)
@@ -1478,7 +1497,7 @@ def drift_report():
             level = "set" if re.match(r"^[0-7]_", rel.parts[1]) else "character"
             phase = next(x for x in rel.parts if re.match(r"^[0-7]_", x))
             for k, v in obj.items():
-                if k in ("extends", "character"):
+                if k in ("extends", "shareWith"):
                     continue
                 for k2, v2 in (v.items() if isinstance(v, dict) else [(None, v)]):
                     key = (k,) if k2 is None else (k, k2)
@@ -1533,7 +1552,7 @@ def comparison(sims):
             "rivalShare": {"production": "copy files into the recipient's folder",
                            "subscriptionPrototype": "not supported",
                            "traitV1": "not supported (owner-only)",
-                           "pipelineV2": "1 'character' line on _hero.json, a folder _defaults.json or one workflow"},
+                           "pipelineV2": "1 'shareWith' line on _hero.json, a folder _defaults.json or one workflow"},
         },
     }
 
@@ -1590,6 +1609,8 @@ def evaluate(chars, cards, nonhuman):
     print("celestial parity:", celestial["counts"])
     print("v3b: reports and explained parity...")
     v3b = v3b_reports.run(sys.modules[__name__], chars, cards, built, prompts, v3["diagnostics"])
+    print("v3e: reports and proofs...")
+    v3e_summary = v3e.report(sys.modules[__name__], chars, sources, built)
     sims = simulations(chars, sources, built)
     write(OUT / "_analysis/simulations.json", sims)
     write(OUT / "_analysis/drift.json", drift_report())
@@ -1603,7 +1624,7 @@ def evaluate(chars, cards, nonhuman):
               "coverage": {"baseline": len(old), "candidate": len(new),
                            "added": len(new - old), "removed": len(old - new)},
               "shareErrors": built["shareErrors"], "nonhumanEarlyLocal": nonhuman,
-              "v3a": v3["summary"], "v3b": v3b,
+              "v3a": v3["summary"], "v3b": v3b, "v3e": v3e_summary,
               "selected": sum(r["selected"] for r in report), "characters": report,
               "sourceFiles": comp["sourceFilesByPhase"]["pipelineV2"]}
     write(OUT / "_analysis/report.json", result)

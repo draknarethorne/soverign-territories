@@ -145,7 +145,29 @@ def load_cards():
                               "phase": rel.parts[0], "folder": "/".join(rel.parts[:-1]),
                               "stem": re.sub(rf"\b{re.escape(slug)}\b", "{hero}", p.stem),
                               "file": p.name, "flat": flat, "orig": d, "bytes": p.stat().st_size})
+    verbatim_notes(cards, stats)
     return cards, stats
+
+
+def verbatim_notes(cards, stats):
+    """v3e: free-form notes are documentation, copied verbatim. A tokenized note ({hero}/{Hero}/{HERO_DIR}) is kept
+    only where the same tokenized text is shared by two or more cards of one role, so one shared recipe can carry it
+    and every character still reads its own original note; a note naming a path (prompts/...) is never tokenized."""
+    roles = collections.Counter((c["area"], c["base"], c["folder"], c["stem"], c["flat"][("notes",)])
+                                for c in cards if ("notes",) in c["flat"])
+    for c in cards:
+        tokenized = c["flat"].get(("notes",))
+        if tokenized is None or "notes" not in c["orig"]:
+            continue
+        original = json.dumps(c["orig"]["notes"], ensure_ascii=False)
+        if tokenized == original:
+            continue
+        shared = roles[(c["area"], c["base"], c["folder"], c["stem"], tokenized)] >= 2
+        if shared and "prompts/" not in original:
+            stats["notes tokenized (shared by role)"] += 1
+            continue
+        c["flat"][("notes",)] = original
+        stats["notes kept verbatim (would have been tokenized)"] += 1
 
 
 # ---------- factor ----------

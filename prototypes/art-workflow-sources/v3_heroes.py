@@ -3,7 +3,7 @@
 Disposable prototype code: reads repository data, edits only the scratch candidate tree, never data/.
 
 - Identity overlays: clearly labelled scratch identities stand in where the decided data change is not made
-  yet (Sovereign Test element/class, the Evette/Kris rename, simulated characters). Hero directories stay the
+  yet (Sovereign Test element/class, simulated characters). Hero directories stay the
   production ones, so hero pieces never move (item 13 rule).
 - Slug and folder uniqueness across sets (item 5).
 - Orphan pieces over character folders and data/art/heroes (item 7).
@@ -31,7 +31,14 @@ OVERLAYS = {  # character -> (production identity, added profile traits, reason)
                                {"element": "Water", "class": "Necromancer"},
                                "test set exercises element and class gates (values are a prototype choice)"),
 }
-GENERIC_RENAME = {"sovereign-females/female": "sovereign-females/evette", "sovereign-males/male": "sovereign-males/kris"}
+# v3e: the Evette/Kris rename experiment is dropped; the generic heroes keep their production names. The mapping
+# stays (empty) so every caller reads one place; the v3a/v3d evidence used the old mapping below.
+DROPPED_GENERIC_RENAME = {"sovereign-females/female": "sovereign-females/evette",
+                          "sovereign-males/male": "sovereign-males/kris"}
+GENERIC_RENAME = {}
+# v3e: new shared pieces written by the prototype live under OUT/art/<rel> but converted cards name their eventual
+# repository home data/art/<rel>. Rendering view: data/art/<rel> -> scratch file while the repo file does not exist.
+SCRATCH_HOMES = {}
 PENDING_DIR_RENAMES = {}  # v3b: hero piece folder -> its decided slug folder (scratch view; data not moved yet)
 CELESTIAL_PIECES = ("skin-armor", "skin-suit", "plate-armor", "plate-fitted")
 WRAPPER = re.compile(r"(\{HERO_DIR\}|data/art/heroes/drakn-sisters/[a-z-]+)/armor/celestial-("
@@ -85,20 +92,58 @@ def write_overlay(out, key, source, profile, reason, drop_card=False):
 
 
 def apply_identity_overlays(out, log):
+    """v3e: _hero.json keeps the production identity (its eventual home); the labelled overlay that models the
+    decided identity edit is found by discover() next to it (out/_identities/<key>.json, source == identity)."""
     for key, (source, profile, reason) in OVERLAYS.items():
         hero = out / "art/_sets" / key / "_hero.json"
         obj = jload(hero)
-        obj["identity"] = write_overlay(out, key, source, profile, reason)
-        tm.write(hero, obj)
-        log.append({"character": key, "identity": obj["identity"], "source": source, "added": profile})
-    for old, new in GENERIC_RENAME.items():
-        source = f"data/art/heroes/{old}.json"
-        hero = out / "art/_sets" / new / "_hero.json"
-        obj = jload(hero)
-        obj["identity"] = write_overlay(out, new, source, {}, f"decided rename {old} -> {new}; data not renamed yet")
-        tm.write(hero, obj)
-        log.append({"character": new, "identity": obj["identity"], "source": source, "renamedFrom": old})
+        assert obj["identity"] == source, (key, obj["identity"])
+        overlay = write_overlay(out, key, source, profile, reason)
+        log.append({"character": key, "identity": source, "overlay": overlay, "source": source, "added": profile})
     install_hero_dirs()
+
+
+def overlay_for(out, key, identity):
+    """The labelled overlay modelling an identity edit for this character, when one exists for this identity."""
+    path = out / IDENTITY_DIR / (key + ".json")
+    if isinstance(identity, str) and path.is_file() and f"/{IDENTITY_DIR}/" not in identity:
+        if tm.read(path).get("prototypeOverlay", {}).get("source") == identity:
+            return rel_root(path)
+    return identity
+
+
+# ---------- v3e: eventual repository homes for scratch-only shared pieces ----------
+
+def register_scratch_homes(out):
+    """Every scratch shared piece under out/art outside the base sets/sets has a data/art home."""
+    for area in ("art", "animation"):
+        base = out / area
+        if not base.is_dir():
+            continue
+        for path in base.rglob("*.json"):
+            rel = path.relative_to(base).as_posix()
+            if rel.split("/", 1)[0] in ("_base_sets", "_sets", "_settings"):
+                continue
+            home = f"data/{area}/{rel}"
+            if not (ROOT / home).exists():
+                SCRATCH_HOMES[home] = rel_root(path)
+    return SCRATCH_HOMES
+
+
+def scratch_view(card):
+    """Rendering view of a card: a data/art home that exists only in scratch reads the scratch file."""
+    if not SCRATCH_HOMES:
+        return card
+    text = json.dumps(card, ensure_ascii=False)
+    hit = False
+    for home, scratch in SCRATCH_HOMES.items():
+        if home in text:
+            text, hit = text.replace(home, scratch), True
+    return json.loads(text) if hit else card
+
+
+def scratch_ref(ref):
+    return SCRATCH_HOMES.get(ref, ref)
 
 
 def install_hero_dirs():
@@ -130,7 +175,7 @@ def overlay_identity(out, key, source, profile, reason):
     return out / IDENTITY_DIR / (key + ".json"), ident
 
 
-# ---------- generic hero rename (female -> evette, male -> kris) ----------
+# ---------- generic hero rename (v3a experiment; dropped in v3e, GENERIC_RENAME is empty) ----------
 
 def rename_generic_heroes(out, log):
     for old, new in GENERIC_RENAME.items():
@@ -196,7 +241,10 @@ def celestial_reduction(out, log):
                  "notes": "Prototype v3a shared frame; per-Sister notes stay with each celestial-design.json."}
         path = frame_path(out, piece)
         tm.write(path, frame)
-        report["frames"][piece] = rel_root(path)
+        home = "data/" + posix(path.relative_to(out))  # v3e: cards name the eventual repository home
+        SCRATCH_HOMES[home] = rel_root(path)
+        report["frames"][piece] = home
+        report.setdefault("frameScratch", {})[piece] = rel_root(path)
     report["designFiles"] = sum((d / "armor/celestial-design.json").exists() for d in sisters)
     changed = 0
     for area in ("art", "animation"):

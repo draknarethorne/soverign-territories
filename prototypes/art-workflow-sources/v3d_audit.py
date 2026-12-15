@@ -62,9 +62,11 @@ EXPLAIN = [
     ("sex-split defaults", "Fix",
      "A base default was female-coded (for example bare feet, necklace and earrings). It now applies to females "
      "only; males get the proposed male default (combat boots), so male prompts change in that one line."),
+    ("approved negative cleanup", "Fix",
+     "Approved December 14: the male alpha-prime-ordered crouch no longer carries the eye_neg/skin_neg overrides, "
+     "so its negative lines follow the palette like every other male pose."),
     ("generic hero rename", "Rename",
-     "The generic heroes were renamed (female -> Evette, male -> Kris); names, prompt paths and workflow names "
-     "follow, content does not change."),
+     "Dropped in v3e: the generic heroes keep their production names (female, male)."),
     ("female tag", "Fix",
      "The item is female-specific, so it now carries a female tag and no longer reaches males."),
     ("base video retired", "Mechanism",
@@ -671,6 +673,86 @@ def char_page_name(key):
     return "characters/" + key.replace("/", "__") + ".html"
 
 
+def v3e_section(p, v3e):
+    """The December 14 decisions (v3e): each with its evidence table."""
+    if not v3e:
+        return
+    folds, leaks = load("v3e-pose-folds.json", {}), load("v3e-leaks.json", {})
+    negs, proofs = load("v3e-negatives.json", {}), load("v3e-proofs.json", [])
+    notes, drift = load("v3e-notes.json", {}), load("drift-rationalization.json", {})
+    p.section("v3e", "v3e: December 14 decisions",
+              "Each decision is applied to the scratch tree and proven by the run; the tables are the evidence.")
+    share, ek = v3e.get("shareWith", {}), v3e.get("evetteKris", {})
+    kits = v3e.get("kitsAndScaffolds", {})
+    p.h('<table><tr><th>Decision</th><th>Result</th></tr>' + "".join(
+        f'<tr><td>{p.esc(a)}</td><td>{p.esc(b)}</td></tr>' for a, b in (
+            ("1. Named sharing key is shareWith (\"self\" = owner only)",
+             f"{share.get('convertedFilesWithShareWith')} converted files use shareWith; "
+             f"{share.get('convertedFilesWithCharacterKey')} use the old 'character' key"),
+            ("2. Cards name data/art homes, never scratch paths",
+             f"files with tmp/ or prototype-v3 paths: v3d {(leaks.get('v3d') or {}).get('files')} -> v3e "
+             f"{(leaks.get('v3e') or {}).get('files')}; {(leaks.get('dataHomes') or {}).get('count')} data homes "
+             "read from scratch while the repository file does not exist"),
+            ("3. Notes copied verbatim",
+             f"rewritten prompts/ archive paths: v3d {((notes.get('v3d') or {}).get('rewrittenArchivePaths'))} -> "
+             f"v3e {(notes.get('v3e') or {}).get('rewrittenArchivePaths')}; v3e notes "
+             f"{(notes.get('v3e') or {}).get('counts')}"),
+            ("4. Evette/Kris rename dropped",
+             f"production names kept: {', '.join(ek.get('characterFoldersPresent', []))}"),
+            ("5. Pose-variant files folded where exact",
+             f"{folds.get('before')} -> {folds.get('after')} files; {len(folds.get('folded', []))} primaries "
+             f"rewritten; verification rounds {(folds.get('verification') or {}).get('rounds')} over "
+             f"{(folds.get('verification') or {}).get('outputsCompared')} outputs"),
+            ("6. Negatives list rule",
+             f"{negs.get('convertedToBase')} pieces now write \"{{{{BASE}}}}\"; parity "
+             f"{(negs.get('parity') or {}).get('compared')} compared, {(negs.get('parity') or {}).get('mismatches')} "
+             f"mismatches; approved card change on {(folds.get('verification') or {}).get('approvedChanges')} "
+             "male outputs"),
+            ("7. Propagation with zero character-file edits",
+             "; ".join(f"{x['proof']}: {'holds' if x['holds'] else 'FAILS'}" for x in proofs)),
+            ("8. Kits and scaffolds reconcile", f"{kits.get('v3e')}"),
+            ("11. Drift rationalization", f"{len(drift.get('normalised', []))} spellings normalised in "
+             f"{len(drift.get('filesEdited', []))} files; {len(drift.get('questions', []))} questions"))) + '</table>')
+    p.table("v3e-folded", [{"primary": f["primary"], "variantsRemoved": f["variantsRemoved"], "poses": f["poses"],
+                            "posed": f["posed"]} for f in folds.get("folded", [])],
+            ["primary", "variantsRemoved", "poses", "posed"],
+            summary=f"{cat_badge('Mechanism')}Pose-variant files folded &mdash; "
+                    f"{sum(len(f['variantsRemoved']) for f in folds.get('folded', []))}")
+    p.table("v3e-unfolded", folds.get("unfolded", []), ["file", "reason"],
+            summary=f"{cat_badge('Kept')}Pose-variant files kept, with the reason &mdash; "
+                    f"{len(folds.get('unfolded', []))}", open_=True)
+    p.table("v3e-leaks", [{"file": r["file"], "paths": r["paths"]} for r in (leaks.get("v3d") or {}).get("samples", [])],
+            ["file", "paths"], summary=f"v3d files that leaked scratch paths (sample) &mdash; "
+                                       f"{(leaks.get('v3d') or {}).get('files')}")
+    p.table("v3e-homes", [{"home": k, "readFrom": v} for k, v in ((leaks.get("dataHomes") or {}).get("map") or {}).items()],
+            ["home", "readFrom"], summary=f"data/art homes read from scratch &mdash; "
+                                           f"{(leaks.get('dataHomes') or {}).get('count')}")
+    p.table("v3e-neg-conv", [{"piece": f} for f in negs.get("convertedFiles", [])], ["piece"],
+            summary=f"Pieces whose negatives now start with \"{{{{BASE}}}}\" &mdash; {negs.get('convertedToBase')}")
+    ev = ((negs.get("approvedChange") or {}).get("promptEvidence") or {})
+    p.table("v3e-neg-approved", [r for r in ev.get("rows", []) if r.get("production")],
+            ["character", "production", "hadOverrides", "removedLines", "addedLines", "onlyNegativesChanged"],
+            summary=f"{cat_badge('Fix')}Approved change: male ordered crouch prompts &mdash; "
+                    f"{ev.get('onlyNegativeLinesChanged')} of {ev.get('productionHadOverrides')} production files with "
+                    f"the overrides change only those negative lines ({ev.get('characters')} males reached)", open_=True)
+    for name, c in (negs.get("candidates") or {}).items():
+        p.table(f"v3e-neg-{name}", c.get("rows", []), list((c.get("rows") or [{}])[0].keys()),
+                summary=f"{cat_badge('Candidate')}Negative cleanup candidate (not applied): {p.esc(name)} &mdash; "
+                        f"{c.get('count')}")
+    p.table("v3e-proofs", [{"proof": x["proof"], "holds": x["holds"], "filesTouched": x["filesTouched"],
+                            "detail": {k: v for k, v in x.items() if k not in ("proof", "holds", "filesTouched")}}
+                           for x in proofs], ["proof", "holds", "filesTouched", "detail"],
+            summary=f"Propagation and single-choice proofs &mdash; {len(proofs)}", open_=True)
+    p.table("v3e-drift", drift.get("normalised", []), ["what", "old", "canonical", "count", "promptEffect",
+                                                       "eligibilityEffect", "files"],
+            summary=f"{cat_badge('Fix')}Drift normalised &mdash; {len(drift.get('normalised', []))}", open_=True)
+    p.table("v3e-questions", [{"what": q["what"], "why": q.get("why", ""),
+                               "detail": {k: v for k, v in q.items() if k not in ("what", "why")}}
+                              for q in drift.get("questions", [])], ["what", "why", "detail"],
+            summary=f"{cat_badge('Question')}Drift left as questions (meaning or eligibility could change) &mdash; "
+                    f"{len(drift.get('questions', []))}", open_=True)
+
+
 def build():
     if not A.is_dir():
         raise SystemExit(f"no prototype analysis at {A}; run the chain first")
@@ -693,6 +775,7 @@ def build():
     absorption = load("absorption-preview.json", {})
     scenes = load("scene-table.json", {})
     v3b = load("v3b-summary.json", {})
+    v3e = load("v3e-summary.json", {})
     renames = generic_rename()
 
     if rows_by_kind is None:
@@ -714,9 +797,9 @@ def build():
     changed_prompts = [with_links(r) for r in prompt.get("all", {}).get("contentDiffers", [])]
 
     # ------------------------------------------------------------ index page
-    p = Page("Art base-set conversion audit (v3d)")
+    p = Page("Art base-set conversion audit (v3e)")
     p.h('<nav>' + " ".join(f'<a href="#{a}">{t}</a>' for a, t in (
-        ("overview", "Overview"), ("story", "What happened"), ("deltas", "Output deltas"),
+        ("overview", "Overview"), ("story", "What happened"), ("v3e", "v3e decisions"), ("deltas", "Output deltas"),
         ("prompts", "Prompt changes"), ("fixes", "Fixes"), ("drift", "Misalignment"), ("scenes", "v3c scenes"),
         ("files", "File review"), ("renames", "Renames"), ("diagnostics", "Diagnostics"),
         ("retire", "Scaffolding"), ("characters", "Characters"), ("evidence", "Evidence files"))) + '</nav>')
@@ -737,7 +820,8 @@ def build():
          (scenes.get("regenerationProof") or {}).get("holds")),
         ("Absorption regenerates identically", (absorption.get("regenerationProof") or {}).get("outputsCompared"),
          (absorption.get("regenerationProof") or {}).get("identical")),
-    ]
+    ] + [(f"{name}", "characterFiles " + str(v.get("characterFiles")), v.get("holds"))
+         for name, v in (v3e.get("proofs") or {}).items()]
     status_count = collections.Counter(r["status"] for r in files)
     p.section("overview", "Overview",
               "Scratch-only prototype output compared with production <code>data/</code>. Production data, "
@@ -806,14 +890,20 @@ def build():
         ("v3c scenes", f"{len(conversions)} celebration/realm/haunt files converted to table recipes; differences "
          f"kept as {sum((v3c.get('sceneConversion') or {}).get('pickValues', {}).values())} scenePicks values in "
          "each character's _hero.json.", "Mechanism"),
-        ("Generic hero rename", f"{total('changed', 'generic hero rename')} prompts follow female -> Evette and "
-         "male -> Kris.", "Rename"),
+        ("v3e: decisions of December 14", f"shareWith key; {(v3e.get('leakedScratchPaths') or {}).get('v3d')} -> "
+         f"{(v3e.get('leakedScratchPaths') or {}).get('v3e')} files with scratch paths; "
+         f"{(v3e.get('poseFiles') or {}).get('foldedFiles', 0)} pose-variant files folded "
+         f"({(v3e.get('poseFiles') or {}).get('before')} -> {(v3e.get('poseFiles') or {}).get('after')}); "
+         f"{total('changed', 'approved negative cleanup')} prompts follow the approved crouch negative cleanup; "
+         "Evette/Kris rename dropped.", "Fix"),
     ]
     p.section("story", "What happened, step by step",
               "Each step names the decision it applies; the delta tables below list every affected output.")
     p.h('<table><tr><th>Step</th><th>Effect</th><th>Kind</th></tr>' + "".join(
         f'<tr><td>{p.esc(s)}</td><td>{p.esc(e)}</td><td>{cat_badge(c)}</td></tr>' for s, e, c in steps)
         + '</table>')
+
+    v3e_section(p, v3e)
 
     # deltas by kind and cause
     p.section("deltas", "Output deltas against production",

@@ -482,6 +482,10 @@ def parity_cause(c, orig, got, renames, log):
                                                 if male else "a female-coded default no longer reaches this character"))
     if not slots and fields and fields <= {"kind", "notes", "template"}:
         causes.append("template generalisation carried over from v2 (kind/notes/template; same cards differ in v2)")
+    import v3e
+    approved = v3e.approved_cause(c, orig, card)
+    if approved:
+        causes.append(approved)
     return " + ".join(causes) or "unexplained"
 
 

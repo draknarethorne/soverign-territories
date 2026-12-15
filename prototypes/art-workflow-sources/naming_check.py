@@ -46,9 +46,9 @@ def production():
     return {renamed(k): v for k, v in names.items()}, errors
 
 
-# v3a: the decided generic-hero rename. Production keys/stems are mapped before comparing; the resulting path changes
-# are counted as "changedByRename" instead of unexplained changes.
-GENERIC_RENAME = {"sovereign-females/female": "sovereign-females/evette", "sovereign-males/male": "sovereign-males/kris"}
+# v3a modelled a generic-hero rename (female -> Evette, male -> Kris); v3e drops it, so the generic heroes keep their
+# production names. The mapping stays (empty) so the comparison code is unchanged.
+GENERIC_RENAME = {}
 
 
 def renamed(key):
@@ -96,7 +96,7 @@ REMOVAL_REASONS = (  # every production output v3a no longer emits must have a r
     ("retired: finished experiment", lambda c, s: "ponytail-test" in s or bool(RETIRED.search(s))),
     ("settled: Angel class-armour wardrobe test (the class owns the piece)",
      lambda c, s: c.startswith("angel-primes/") and bool(CLASS_ARMOR.search(s))),
-    ("moved: test material now lives in sovereign-test", lambda c, s: c == "sovereign-females/evette" and "prime-custom" in s),
+    ("moved: test material now lives in sovereign-test", lambda c, s: c == "sovereign-females/female" and "prime-custom" in s),
     ("generalised: test-bed underlayer became the catalog studio-pastel piece", lambda c, s: "-layer-angelic-pastel-" in s),
 )
 RETIRED = re.compile(r"-(denoise|preserve|visibility|routing)$")
