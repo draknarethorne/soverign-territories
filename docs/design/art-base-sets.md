@@ -1424,7 +1424,8 @@ small modules beside `base_sets.py`; `gen_prompt.py` and
 `comfy_workflows.py` are already large, so new responsibilities go into
 extracted modules rather than into them.
 
-The one-page authoring reference (BS1e) is the contract these changes
+The one-page [authoring reference](art-base-sets-authoring.md) (BS1e) is
+the contract these changes
 implement; the reviewed migration-decision file is input to the one-time
 upgrade only and is never read by the generator.
 

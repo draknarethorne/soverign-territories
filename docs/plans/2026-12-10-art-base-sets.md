@@ -385,13 +385,15 @@ remains.
     Titan stays open with BS6f. Remaining edge cases follow the design's
     [decide when a set needs it](../design/art-base-sets.md#decide-when-a-set-needs-it)
     rule rather than up-front design.
-  - [ ] **P1 either** Write a one-page authoring reference (every key, its
+  - [x] **P1 either** Write a one-page authoring reference (every key, its
     single owner and spelling, its legal levels and its merge rule) for
     the agreed model. A hard BS1d entry gate (December 14). Include the
     new-character arrival path (identity plus one-line `_hero.json`) and
     the rule that other character files are optional (only for unique,
     extended or adapted pieces). A real conflict it finds goes to the
-    user as one concrete question.
+    user as one concrete question. Draft written December 14:
+    [authoring reference](../design/art-base-sets-authoring.md). No
+    unresolved conflict; its known gaps feed v3e.
   - [x] Review the
     [generator changes G1 to G17](../design/art-base-sets.md#generator-changes-required-before-migration-december-12)
     with the user before BS1d. Source (December 12): "what changes are
