@@ -708,20 +708,21 @@ Documentation assessment, not an exhaustive audit:
 - [original-photos.md](original-photos.md) still describes protected holds and
   lost source support as blanket blockers; align it with the bounded retained
   voter/conflict-evidence gate, without weakening missing-evidence safeguards.
-- The [reassessment plan](../plans/2026-11-09-likeness-process-reassessment.md)
-  contains older singleton-Potential and zero-Various objectives. Reconcile
+- The [reassessment plan](../plans/_archive/superseded-library/2026-11-09-likeness-process-reassessment.md)
+  (archived Dec 16; no further reconciliation needed) contains older singleton-Potential and zero-Various objectives. Reconcile
   active tasks with the newer contract while preserving historical user input.
-  The [universe plan](../plans/2026-11-22-identity-universe-sandbox.md)
+  The [universe plan](../plans/_archive/superseded-library/2026-11-22-identity-universe-sandbox.md)
   retains earlier blocked-gate descriptions and needs the same status review.
   Subsequent Dec 2 entries in the Universe plan record the new clarification;
   that does not complete the review of older active descriptions.
 - The [focused SIMPLE plan](../plans/_archive/superseded-library/2026-11-16-simple-review-and-tuning.md)
   still presents its earlier singleton-Potential rule as confirmed; the
-  [naming](../plans/2026-10-22-identity-family-naming.md) and
-  [layout](../plans/2026-11-02-library-layout.md) plans also contain older
+  [naming](../plans/_archive/superseded-library/2026-10-22-identity-family-naming.md) (archived Dec 16) and
+  [layout](../plans/_archive/superseded-library/2026-11-02-library-layout.md) plans also contain older
   named-singleton rules. Review their live tasks against the new contract,
   while preserving dated decisions and experiment results.
-- The [numbered phase map](../plans/likeness_process/README.md) describes
+- The [numbered phase map](../plans/_archive/superseded-library/likeness_process/README.md) (archived
+  Dec 16; history only) describes
   earlier checkpoint and delivery state. Recheck its current summaries and
   related phase sheets against the installed run and current contract, not
   by treating every historical experiment as current policy. A singleton
@@ -802,7 +803,7 @@ unavailable-reference and publication safeguards.
 - Katia lacks an independently eligible seed, which currently blocks the
   joint publication and final red assessment. Unavailable evidence is not
   a red score. No source, catalogue or membership was changed by these
-  comparisons. See the [experiment evidence](../plans/2026-11-22-identity-universe-sandbox.md).
+  comparisons. See the [experiment evidence](../plans/_archive/superseded-library/2026-11-22-identity-universe-sandbox.md).
 
 ## Direction requested
 
@@ -849,7 +850,7 @@ Gallery placement, reference voting and authorization to move are separate.
 
 See the [processing contract](likeness-processing-contract.md),
 [curation contract](likeness-curation-contract.md) and
-[group consumer boundary](../plans/likeness_process/06_groups_viewers_and_actions.md).
+[group consumer boundary](../plans/_archive/superseded-library/likeness_process/06_groups_viewers_and_actions.md).
 Existing contracts distinguish ordinary hard protection from scoped
 experimental release; the new intent needs explicit reconciliation rather
 than silently changing either.

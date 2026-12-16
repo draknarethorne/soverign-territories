@@ -1,17 +1,26 @@
 # 2026-10-22: manual library actions and scenario testing
 
-**Status:** holding (Oct 30 scheduling; tested transactions retained, broader scenario acceptance open)
+**Status:** dropped (archived Dec 16 in the holding-plan cleanup). Earlier status: holding (Oct 30 scheduling; tested transactions retained, broader scenario acceptance open)
+
+**Dec 16 archive record (user-approved dispositions):** archived because only the identity-transfer actions are needed by a milestone exit (L3). Open tasks:
+
+| Task | Disposition |
+| --- | --- |
+| A1 | Moved to spine IU22 (L3) for the identity-transfer actions; other action categories are in [likeness ideas](../../ideas/likeness-and-library.md) |
+| A2, A4, A5, A6, A7, A10, A11, A12, A13 | Moved to [likeness ideas](../../ideas/likeness-and-library.md) |
+
+The rest of this file is historical evidence, not instructions.
 
 **Dec 2 precedence:** the prior scoped
-[red cleanup](_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning)
+[red cleanup](2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning)
 is historical Sandbox evidence. The
-[current design](../design/likeness-processing.md) retains workflow
+[current design](../../../design/likeness-processing.md) retains workflow
 selections and durable trusted protection; normal follow-up audit does not
 move members. This does not authorize action UAT or settle an active undo.
 
 **Stream placement:** only actions needed for M3 accepted selections may be
 selected/transferred through the
-[execution spine](2026-11-05-priority-reset.md#execution-spine).
+[execution spine](../../2026-11-05-priority-reset.md#execution-spine).
 General UAT/GUI bridge automation remains M7; a planning transfer does not
 apply pending actions or settle recovery.
 
@@ -33,7 +42,7 @@ approval, not an inferred temporary unlock. Workflow-selected constraints remain
 ## Oct 23 sequencing
 
 Broad A4/A6 scenario UAT follows the stable preparation/rebase baseline in the
-[ordered library work](README.md#current-library-work-order-oct-23).
+[ordered library work](../../README.md#current-library-work-order-oct-23).
 Existing rename/swap implementation and unaccepted real scenarios remain here;
 they are not superseded or silently replayed. The actual Amelia correction
 and active undo must survive any new scenario source/curation migration.
@@ -44,7 +53,7 @@ that maintenance boundary; the intake/cast plans own their source migrations.
 ## Review and questions: 2026-10-22 16:26 -05:00
 
 Verified successor for the unfinished Oct 20/21 manual-action work.
-The [curation contract](../art/likeness-curation-contract.md) retains metadata,
+The [curation contract](../../../art/likeness-curation-contract.md) retains metadata,
 stable-photo continuity, core/protection distinctions, Review/Reject,
 retirement and recovery rationale. The manifest schema, not an old delivery
 sketch, defines the unified `actions` payload.
@@ -60,10 +69,10 @@ Own manual identity/photo action behavior, manifest wiring, safe execution,
 recovery, report refresh and user scenario testing. Not engine calibration,
 family design, GUI formatting or broad ComfyUI execution.
 
-The [command guide](../art/likeness.md#testing-exported-actions-safely)
+The [command guide](../../../art/likeness.md#testing-exported-actions-safely)
 owns executable syntax. The [layout plan](2026-10-22-gallery-review-layout.md)
 owns the proposed protected-action unlock; the
-[engine plan](2026-10-22-likeness-engine-acceptance.md) owns automatic maintenance.
+[engine plan](2026-10-22-likeness-engine-acceptance.md) (archived Dec 16) owns automatic maintenance.
 
 ## Delivered checkpoint
 
@@ -190,7 +199,7 @@ from the similarly named photo action.
   execution server. No local service or unguarded browser writes are approved
   by capturing this request; simpler guidance remains available meanwhile.
 - [x] **P3 either** A8 Transferred, not implemented: gallery-driven generation
-  now has the [active reference-rendering owner](_archive/superseded-prompts/2026-10-25-reference-rendering.md).
+  now has the [active reference-rendering owner](../superseded-prompts/2026-10-25-reference-rendering.md).
   R1-R10 own workspace/input/recipe/batch execution and GUI-result delivery;
   the preserved exploration below supplies rationale, not a competing task list.
   Broader art-authoring remains future scope, not silently approved here.
@@ -235,7 +244,7 @@ service, workspace/data migration or replacement execution plan. The user asks
 for end-to-end analysis and recommendations, not immediate queue submissions.
 No new runtime, workspace, workflow, input choice or generation was changed.
 
-**20:44 disposition:** the [focused reference-rendering proposal](_archive/superseded-prompts/2026-10-25-reference-rendering.md)
+**20:44 disposition:** the [focused reference-rendering proposal](../superseded-prompts/2026-10-25-reference-rendering.md)
 now owns the concrete next steps. Its dedicated Reference Female workspace
 recommendation replaces the single Reference Lab suggestion below following
 the user's latest preference. Preserve this section as design history; its
@@ -244,7 +253,7 @@ plan and does not approve the new proposal's pending decisions.
 
 **Later Oct 25 update:** the user chose **Sovereign Females**, cloned and started
 it, then curated its workflows while keeping Alpha/manual `zz_shots`. The
-[rendering owner](_archive/superseded-prompts/2026-10-25-reference-rendering.md) is now active for offline
+[rendering owner](../superseded-prompts/2026-10-25-reference-rendering.md) is now active for offline
 input evidence and read-only server diagnostics. Earlier names above remain
 dated proposals, not current configuration. No recipe compilation, upload,
 workflow publication or render has run; root mapping and recipe approval remain

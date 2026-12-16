@@ -1,11 +1,24 @@
 # 2026-10-22: likeness engine acceptance and production rebuilding
 
-**Status:** holding (engine contracts/calibration backlog; current acceptance transferred)
+**Status:** dropped (archived Dec 16, likeness L3 documentation retirement)
+
+**Dec 16 archive record (user-approved dispositions):** the engine this
+plan accepted was retired in L2 (C16), and the old Production library is
+rebuilt from scratch (L5) rather than migrated. Open tasks:
+
+| Task | Disposition |
+| --- | --- |
+| E2, E4, E5, E7, E9, E10, E11, E12, E14, E15, E16, E17 | Dropped: old engine, refinement and release scenarios; done by C16 or the L1 final audit |
+| E1, P1-P5 | Moved to spine IU23 (L5): isolated roots, backup, recoverable adapter and Gallery review for the first official library |
+| E8, P6 | Moved to likeness milestone L4 (C13): an ordinary intake batch into the finished library and acceptance of the guarded incoming path |
+| E3, E6, E13 | Parked under LT1 in the [likeness open topics](../../2026-12-11-likeness-open-topics.md) |
+
+The rest of this file is historical evidence, not instructions.
 
 **Dec 2 precedence:** the
-[current design](../design/likeness-processing.md) selects durable trusted
+[current design](../../../design/likeness-processing.md) selects durable trusted
 protection and a nonmoving audit. The Nov 21 scoped
-[red-member cleanup](_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning)
+[red-member cleanup](2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning)
 is historical Sandbox evidence, not current normal-flow authority.
 Independent quality, recovery and Production gates remain.
 Earlier E15/E18 instructions for automatic post-routing movement and the
@@ -16,7 +29,7 @@ invoked maintenance is not an implicit rebase or intake phase.
 ## Milestone transfer record
 
 Nov 5 16:45: E18/E19 execution transfers with the same IDs to the
-[reset spine](2026-11-05-priority-reset.md#execution-spine).
+[reset spine](../../2026-11-05-priority-reset.md#execution-spine).
 The full saved-case contracts, rules, decisions and evidence below remain
 the technical reference; no code/scenario acceptance is inferred by moving
 the checklist. Other engine/calibration/Production tasks stay holding
@@ -73,7 +86,7 @@ E18 remains open for all 35 saved-case traces, post-continuity residual review
 and C12/C13 integration; E19's mixed Briar scenario remains open. This is
 tested implementation, not evidence that the installed run was re-refined.
 The user explicitly forbids starting a re-run while review continues.
-The [pinned recap's reuse boundary](../recap/2026-11-04-1130-recap.md#nov-5-0944-prepared-input-reuse-no-re-run-authorized)
+The [pinned recap's reuse boundary](../../../recap/2026-11-04-1130-recap.md#nov-5-0944-prepared-input-reuse-no-re-run-authorized)
 owns what can be skipped later and the unavailable applied-run replan route.
 
 In `fresh-20261104-lean2`, `higherRivalCount: 270` means only that a final
@@ -101,7 +114,7 @@ Final audit uses separately rebuilt final Gallery cores, includes retained
 cast and Review, and does not run a further reassignment pass. More passes
 of exactly the same scope need not change anything.
 
-**Transferred contract: E18 -> [reset E18](2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger); completion tracked only in the spine.** Verify saved-case and installed final-audit/refinement
+**Transferred contract: E18 -> [reset E18](../../2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger); completion tracked only in the spine.** Verify saved-case and installed final-audit/refinement
   results, including C12/C13 integration; code/tests are delivered, all
   35 follow-up traces and final residual reasons still require evidence.
   Retained implementation contract:
@@ -177,7 +190,7 @@ There are different individual, group-size/classification and refinement
 gates. E19 must trace them by stable photo ID and generalize the scenario
 across cast; do not lower one global number or send the whole group to Review.
 
-**Transferred contract: E19 -> [reset E19](2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger), not completed.** Trace Briar Cruz -> Sammara/Adrianna Cruz as a required
+**Transferred contract: E19 -> [reset E19](../../2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger), not completed.** Trace Briar Cruz -> Sammara/Adrianna Cruz as a required
   next-run acceptance scenario. Compare representative measured/aligned
   faces, all cluster members, Sammara's frozen cores and per-photo/group
   scores; test detection/preparation, pose/core coverage and rival/margin
@@ -387,7 +400,7 @@ P1-P6 consume the accepted new baseline; none has passed by this scheduling chan
 
 Activated in the full-plan reconciliation, replacing the umbrella's engine
 queue after verified transfer. The
-[processing contract](../art/likeness-processing-contract.md) retains D1-D19,
+[processing contract](../../../art/likeness-processing-contract.md) retains D1-D19,
 the full ordered flow, safety/source/reset rules and Q1-Q5.
 E10 must settle Q1's Model band, Q2's action-specific error/Review targets and
 Q3's legacy Model source migration before the affected production decisions.
@@ -404,16 +417,16 @@ convergence, the incremental batch, and the separately approved production
 clean-full rebuild. It does not own GUI formatting, manual action development,
 family metadata, or secondary-model selection.
 
-- [Processing contract](../art/likeness-processing-contract.md#unified-processing-contract-oct-21-reconciliation): approved target
+- [Processing contract](../../../art/likeness-processing-contract.md#unified-processing-contract-oct-21-reconciliation): approved target
   rules, not a claim of complete implementation.
-- [Installed sandbox evidence](../art/likeness-sandbox-trial.md#installed-unified-sandbox-trial-oct-22): actual trial,
+- [Installed sandbox evidence](../../../art/likeness-sandbox-trial.md#installed-unified-sandbox-trial-oct-22): actual trial,
   residual proposals and limits.
-- [Command guide](../art/likeness.md): shipped commands and safe usage.
+- [Command guide](../../../art/likeness.md): shipped commands and safe usage.
 - [Family/naming](2026-10-22-identity-family-naming.md),
   [manual actions](2026-10-22-review-actions.md),
   [layout](2026-10-22-gallery-review-layout.md),
   [face analysis](2026-10-22-face-analysis-evaluation.md), and
-  [tool structure](2026-10-20-art-tools-structure.md) own their distinct work.
+  [tool structure](../../2026-10-20-art-tools-structure.md) own their distinct work.
 
 ## Current checkpoint
 

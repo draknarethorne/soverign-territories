@@ -28,7 +28,7 @@ documentation consolidation is not approval for those changes.
 
 ## Oct 25: continued simplification interest
 
-The [gallery continuation](../../2026-10-22-gallery-review-layout.md#oct-25-0913-intake-integration-and-next-safe-work)
+The [gallery continuation](../superseded-library/2026-10-22-gallery-review-layout.md#oct-25-0913-intake-integration-and-next-safe-work)
 holds the user's new request to simplify actions/parameters after image work.
 Inventory and accurate help can proceed without intake-quality feedback. Current
 launcher help now describes v16 crop/crop/LaMa/frame and apply-only model downloads.

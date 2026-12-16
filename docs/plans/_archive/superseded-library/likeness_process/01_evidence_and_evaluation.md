@@ -1,9 +1,9 @@
 # 01: evidence, baseline and evaluation
 
-**Status:** holding (partial delivery; supporting contract)
+**Status:** dropped (archived Dec 16 with the [phase-sheet index](README.md); historical record; was holding: partial delivery; supporting contract)
 
 **Resume gate:** selected RA2/RA2d work in the
-[spine](../2026-11-05-priority-reset.md#nov-9-likeness-reassessment-increments).
+[spine](../../../2026-11-05-priority-reset.md#nov-9-likeness-reassessment-increments).
 Construction tests may proceed before numerical rollout acceptance;
 tuning/selecting/enabling a changed rule may not bypass that gate.
 The Nov 10 23:11 user instruction explicitly selects

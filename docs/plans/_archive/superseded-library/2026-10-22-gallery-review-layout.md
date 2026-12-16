@@ -1,13 +1,22 @@
 # 2026-10-22: gallery and Review information layout
 
-**Status:** holding (gallery contracts and deferred UX; current acceptance/performance transferred)
+**Status:** dropped (archived Dec 16 in the holding-plan cleanup). Earlier status: holding (gallery contracts and deferred UX; current acceptance/performance transferred)
+
+**Dec 16 archive record (user-approved dispositions):** archived because page UX improvements are not needed by a milestone exit. Open tasks:
+
+| Task | Disposition |
+| --- | --- |
+| L5 | Moved to the L5 acceptance (spine IU23): review the rebuilt library's pages |
+| L2, L3, L4, L6, L7, L10, L12, L15, L17, L19, L20, L24 | Moved to [likeness ideas](../../ideas/likeness-and-library.md) |
+
+The rest of this file is historical evidence, not instructions.
 
 **Resume gate:** select a remaining UX task through the reset spine; no
 wholesale gallery redesign accompanies current verification.
 
-**Dec 2 precedence:** The [processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
-owns selected rules, the [likeness design](../design/likeness-processing.md)
-describes the target, and the [delivery plan](2026-12-02-likeness-delivery.md)
+**Dec 2 precedence:** The [processing contract](../../../art/likeness-processing-contract.md#latest-precedence-and-ownership)
+owns selected rules, the [likeness design](../../../design/likeness-processing.md)
+describes the target, and the [delivery plan](../../2026-12-02-likeness-delivery.md)
 orders work under the spine. Daily intake and rebase share a decision engine;
 post-grouping audit flags issues without moving photos or changing protection
 or core membership. Protected identities can accept qualified arrivals.
@@ -19,7 +28,7 @@ UX and human-review owners are retained; transfer does not imply completion.
 ## Milestone transfer record
 
 Nov 5 16:45: L18 and L21-L23 execution transfers with the same IDs to the
-[reset spine](2026-11-05-priority-reset.md#execution-spine).
+[reset spine](../../2026-11-05-priority-reset.md#execution-spine).
 The detailed technical contracts and source/evidence coverage below stay
 here, without competing open execution checkboxes. L22's missing interaction
 scope is retained, not declared delivered by transfer. All other open UX/
@@ -133,14 +142,14 @@ acceptance of final identity placements. User-reported name-flow examples are
 cases to trace against saved photo IDs; do not turn the examples into verified
 ground-truth identities.
 
-**Transferred contract: L21 -> [reset L21](2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger); completed in the spine.** Bring the recap onto existing shared HTML/CSS/navigation
+**Transferred contract: L21 -> [reset L21](../../2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger); completed in the spine.** Bring the recap onto existing shared HTML/CSS/navigation
   standards, with safe local links opening final person/gallery/Review pages
   in new tabs. Show old-identity -> final-identity photo counts, original
   members retained versus arrivals/departures, name continuity reasons and
   distinct renamed/merged/split/emptied states. Harlow Chase and Sophie Lloyd
   are required examples; naming N14 owns the continuity correction. Test
   actual generated links, count conservation, shared styles and repeatability.
-**Transferred contract: L22 -> [reset L22](2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger), not completed.** Improve recap identity comparison: show each Angel/Sister's
+**Transferred contract: L22 -> [reset L22](../../2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger), not completed.** Improve recap identity comparison: show each Angel/Sister's
   top ten eligible core references with kept/lost/gained/Review photos and
   person-specific filtering/deep links; evaluate a dedicated page only if
   filtered navigation cannot meet the need. In the surname table show current
@@ -149,7 +158,7 @@ ground-truth identities.
   agree/disagree choice. Distinguish recommended rename, resemblance without
   rename, and distant/unknown evidence using existing score colors and text
   labels. Naming N5/N14 owns surname rules; no UI-driven filesystem rename.
-**Transferred contract: L23 -> [reset L23](2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger), not completed.** Clarify the recap's reason counts and every-photo table.
+**Transferred contract: L23 -> [reset L23](../../2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger), not completed.** Clarify the recap's reason counts and every-photo table.
   Nov 5: replace misleading "moved (original path no longer exists)" in
   applied-run source cells with explicit previous-location provenance,
   verified final photo/destination and intake links. The reported Jade Pryce
@@ -605,7 +614,7 @@ controls/layout, not a claim that the real-library GUI has passed user review.
 This plan owns presentation and information grouping across the gallery and
 Review pages. Identity actions and their transaction semantics belong to the
 [manual-action plan](2026-10-22-review-actions.md); automatic decisions follow
-the [processing contract](../art/likeness-processing-contract.md).
+the [processing contract](../../../art/likeness-processing-contract.md).
 It does not duplicate matching, calibration, family naming or production gates.
 Keep closely related layout work together; split a genuinely independent
 topic into its own plan with explicit links rather than expanding either
@@ -783,7 +792,7 @@ or conceal pending decisions behind disabled controls.
   treatment, and delete the preview folder (about 44 MB, not manifest-owned).
   Preview copies retain historical data/scripts, including old Artist entries;
   they demonstrate presentation, not the current general-domain filter.
-**Transferred contract: L18 -> [reset L18](2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger), completed in the spine.** Its historical scope was preparation evidence-index I/O optimization:
+**Transferred contract: L18 -> [reset L18](../../2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger), completed in the spine.** Its historical scope was preparation evidence-index I/O optimization:
   operation-local retained/derivative reuse, full-scale row/thumbnail/browser
   equivalence, and repeated whole-history audits across page generation and
   read-only maintenance preflight verification.
@@ -796,7 +805,7 @@ per-photo evidence shared one operation-local verification session,
 with a full content seal before report publication. Repeated source checks
 reuse their first digest; mutations still fail the seal. At that checkpoint
 cross-page staged history audits remained open in L18, not silently cached
-across commands. The [pickup gates](../art/likeness.md#pickup-acceptance-gates)
+across commands. The [pickup gates](../../../art/likeness.md#pickup-acceptance-gates)
 separate preview evidence from post-install browser/human acceptance.
 
 Oct 31 full-scale evidence strengthens this existing task: the successful
@@ -1028,7 +1037,7 @@ was rebuilt.
 
 Source: `feedback/feedback_on_acceptance_testing.md`, full snapshot, Oct 22.
 This is the primary verbatim copy for a note spanning several workstreams.
-The [coverage audit](../audits/2026-10-22-plan-feedback-audit.md) maps each
+The [coverage audit](../../../audits/2026-10-22-plan-feedback-audit.md) maps each
 request to its active owner or clearly proposed successor. Sources stay intact.
 The complete source text, including indentation and trailing line whitespace,
 is preserved below. The source remains safely in place.

@@ -1,28 +1,30 @@
 # Likeness reassessment: outcome-led phase map
 
-**Status:** holding (supporting phase contracts, not another execution queue)
+**Status:** dropped (archived Dec 16 with the
+[main reassessment](../2026-11-09-likeness-process-reassessment.md), which
+holds the archive record). Historical evidence, not instructions.
 
 **Dec 2 precedence:** the
-[likeness delivery plan](../2026-12-02-likeness-delivery.md) is the current
+[likeness delivery plan](../../../2026-12-02-likeness-delivery.md) is the current
 likeness execution sequence. These sheets retain earlier evidence and
 untransferred obligations; their historical "next coding slice" and
 delivery order do not override the selected shared-engine path.
 
-**Resume gate:** the [reset spine](../2026-11-05-priority-reset.md#execution-spine)
+**Resume gate:** the [reset spine](../../../2026-11-05-priority-reset.md#execution-spine)
 selects the current implementation slice. These sheets do not independently
 authorize tuning, model downloads, physical migration or installation.
 
 **Historical requirements and evidence:** the
 [main reassessment](../2026-11-09-likeness-process-reassessment.md)
 retains its Q&A, raw messages and dated evidence. The
-[processing contract](../../art/likeness-processing-contract.md#latest-precedence-and-ownership)
+[processing contract](../../../../art/likeness-processing-contract.md#latest-precedence-and-ownership)
 owns selected current rules; the
-[design](../../design/likeness-processing.md) describes the target.
+[design](../../../../design/likeness-processing.md) describes the target.
 These sheets retain supporting work, not an independent delivery sequence.
-The [planning agreement](../README.md#the-pattern) still applies.
+The [planning agreement](../../../README.md#the-pattern) still applies.
 
 **Nov 12 refinement:** the
-[directed-reformation Q&A answers 1-13](../_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-12-directed-reformation-qa)
+[directed-reformation Q&A answers 1-13](../2026-11-12-member-refinement-scope-test.md#nov-12-directed-reformation-qa)
 supplement, rather than replace, the Nov 9 whole-process answers. RA2b now
 selects bounded saved-input shadow implementation and recipe comparison.
 Phase02/04 own grouping/reference behavior; phase05/06 retain downstream
@@ -38,7 +40,7 @@ incomplete; no new install is approved. RA2h's operational FAST evidence is
 historical, including its placement incident; its installed organisation was
 replaced by the clean baseline. The table retains earlier component
 experiments and their limits, not present-day behavioral acceptance.
-The [full audit](../_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-13-full-reassessment-audit)
+The [full audit](../2026-11-12-member-refinement-scope-test.md#nov-13-full-reassessment-audit)
 records historical gaps and repair exits. All phase sheets remain supporting
 holding contracts, not parallel active queues.
 
@@ -123,7 +125,7 @@ approved final Production snapshot. It does not activate the experimental
 person/view rules or close RA2b/RA2c/RA2d. The saved-evidence RA2b seam below
 remains the next likeness-rule body of work; no full intake is selected.
 
-The [RA2b execution entry](../2026-11-05-priority-reset.md#nov-9-likeness-reassessment-increments)
+The [RA2b execution entry](../../../2026-11-05-priority-reset.md#nov-9-likeness-reassessment-increments)
 now explicitly separates **shadow construction** from **runtime activation**.
 The [first actual state construction](02_identity_reformation.md#nov-10-implemented-shadow-construction)
 now supplies the complete proposed/retained population and before/after

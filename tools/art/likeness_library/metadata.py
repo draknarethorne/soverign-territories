@@ -74,6 +74,15 @@ def validation_errors(data):
         if person["id"] != person_id:
             errors.append(f"people/{person_id}: record id does not match its catalogue key")
         folder = person["folder"]
+        cast = person.get("cast")
+        if cast is not None:
+            category, _, character = folder.partition("/")
+            if (
+                category not in ("Angels", "Sisters")
+                or cast["category"] != category
+                or cast["character"] != character
+            ):
+                errors.append(f"people/{person_id}/cast: assignment does not match its character folder")
         if folder in folder_owners:
             errors.append(f"people/{person_id}: folder {folder} is already assigned to {folder_owners[folder]}")
         else:

@@ -59,22 +59,22 @@ class FreshBaselineReleaseTests(unittest.TestCase):
         return normal_admission.fresh_baseline_release_candidates(rows, self.policy)
 
     def test_exact_display_band_boundaries_and_no_review_floor_substitution(self):
-        # Non-cast owner: Sisters/Angels top-count seeds are exempt from band release.
-        ref = row(1, [1., 0.], owner="Models/Example", reference=True)
-        rows = [ref] + [row(i, angle(s), owner="Models/Example") for i, s in
-                        ((2, .149), (3, .15), (4, .299), (5, .30), (6, .349))]
-        result = self.assess(rows)
-        evidence = {item["photoId"]: item for item in result["assessment"]}
-        self.assertEqual([evidence[f"photo:image_{i}"]["band"] for i in range(2, 7)],
-                         ["red", "orange", "orange", "yellow", "yellow"])
-        self.assertEqual({item["photoId"] for item in result["bindings"]},
-                         {"photo:image_1", "photo:image_2", "photo:image_3", "photo:image_4"})
-        self.assertIsNone(evidence["photo:image_1"]["score"])
-        self.assertEqual(evidence["photo:image_2"]["comparisonReferences"][0]["photoId"], ref["photoId"])
-        self.assertEqual(self.assess(list(reversed(rows))), result)
-        self.assertTrue(result["planningOnly"])
-        self.assertEqual(result["policyEvidence"]["castReviewMinimum"],
-                         self.policy["castAdmission"]["reviewMinimum"])
+        expected = {"photo:image_1", "photo:image_2", "photo:image_3", "photo:image_4"}
+        for category in ("Models", "Sisters", "Angels"):
+            owner = f"{category}/Example"
+            ref = row(1, [1., 0.], owner=owner, reference=True)
+            rows = [ref] + [row(i, angle(score), owner=owner) for i, score in
+                            ((2, .149), (3, .15), (4, .299), (5, .30), (6, .349))]
+            result = self.assess(rows)
+            evidence = {item["photoId"]: item for item in result["assessment"]}
+            self.assertEqual([evidence[f"photo:image_{i}"]["band"] for i in range(2, 7)],
+                             ["red", "orange", "orange", "yellow", "yellow"])
+            self.assertEqual({item["photoId"] for item in result["bindings"]}, expected)
+            self.assertIsNone(evidence["photo:image_1"]["score"])
+            self.assertEqual(evidence["photo:image_2"]["comparisonReferences"][0]["photoId"], ref["photoId"])
+            self.assertEqual(self.assess(list(reversed(rows))), result)
+            self.assertTrue(result["planningOnly"])
+            self.assertNotIn("castSeed", result)
 
     def test_custom_bands_are_used_without_rounding(self):
         self.policy["scoreBands"]["yellow"]["minimum"] = .4
@@ -188,6 +188,21 @@ class FreshBaselineReleaseTests(unittest.TestCase):
             rows + orange, self.policy, {owner})["bindings"]}, {"photo:image_3", "photo:image_4"})
         self.assertIn("photo:image_6", {item["photoId"] for item in self.assess(rows + orange)["bindings"]})
 
+    def test_named_cast_and_model_identities_keep_orange_and_release_red(self):
+        for category in ("Models", "Sisters", "Angels"):
+            owner = f"{category}/Example"
+            rows = [
+                row(1, [1., 0.], owner=owner, reference=True),
+                row(2, angle(.2), owner=owner),
+                row(3, angle(.149), owner=owner),
+            ]
+            result = normal_admission.fresh_baseline_release_candidates(
+                rows, self.policy, {owner},
+            )
+            evidence = {item["photoId"]: item for item in result["assessment"]}
+            self.assertFalse(evidence["photo:image_2"]["selected"])
+            self.assertTrue(evidence["photo:image_3"]["selected"])
+
     def test_invalid_inputs_fail_closed_and_input_remains_unchanged(self):
         original = [row(1, [1., 0.], reference=True), row(2, [0., 1.])]
         saved = copy.deepcopy(original)
@@ -230,171 +245,13 @@ class FreshBaselineReleaseTests(unittest.TestCase):
         self.assertEqual(result["bindings"][0]["currentPath"], item["currentPath"])
 
 
-class CastSeedSelectionTests(unittest.TestCase):
-    """Item (i): Sisters/Angels keep a seed; other scored members are released."""
-
-    SCORES = {5: .65, 8: .62, 6: .45, 3: .40, 4: .35, 7: .10}
-
-    def setUp(self):
-        self.policy = load_policy()
-
-    def rows(self, owner):
-        # Only the trusted sources vote, so every other member's own score is exact.
-        sources = [row(i, [1., 0.], owner=owner, reference=True, trustedSource=True) for i in (1, 2)]
-        return sources + [row(i, angle(score), owner=owner) for i, score in self.SCORES.items()]
-
-    def assess(self, rows, top, below):
-        self.policy["castAdmission"].update(seedEnabled=True, seedTopCount=top, seedReleaseBelow=below)
-        return normal_admission.fresh_baseline_release_candidates(
-            rows, self.policy, trusted_sources=trusted_inventory(rows),
-        )
-
-    def test_confirmed_trusted_cast_sources_remain_even_when_below_seed(self):
-        owner = "Sisters/Example"
-        rows = [row(1, [1., 0.], owner=owner, reference=True, trustedSource=True),
-                row(2, [-1., 0.], owner=owner, reference=True, trustedSource=True),
-                row(3, None, owner=owner, trustedSource=True)]
-        for item in rows:
-            item["currentPath"] = item["currentPath"].replace(owner, "Various/Trusted")
-        trusted = {owner: {item["photoId"]: item["sha256"] for item in rows}}
-        self.policy["castAdmission"].update(seedEnabled=True, seedTopCount=1, seedReleaseBelow=.60)
-
-        result = normal_admission.fresh_baseline_release_candidates(
-            rows, self.policy, trusted_sources=trusted,
-        )
-
-        self.assertEqual(result["bindings"], [])
-        self.assertTrue(all(item["trustedSourceRetained"] for item in result["assessment"]))
-        seed = result["castSeed"]["identities"][owner]
-        self.assertEqual(seed["seedReleasedPhotoIds"], [])
-        self.assertEqual(seed["unscoredReleasedPhotoIds"], [])
-
-    @staticmethod
-    def selected(result):
-        return {item["photoId"].removeprefix("photo:image_") for item in result["bindings"]}
-
-    def test_threshold_members_beyond_top_count_are_kept_and_others_released(self):
-        result = self.assess(self.rows("Sisters/Example"), 2, .60)
-        evidence = {item["photoId"].removeprefix("photo:image_"): item for item in result["assessment"]}
-        self.assertEqual([evidence[i]["score"] for i in ("1", "2")], [1., 1.])
-        self.assertEqual(self.selected(result), {"6", "3", "4", "7"})
-        self.assertEqual(evidence["5"]["castSeed"], {"rank": 3, "seedMember": True, "basis": "threshold",
-                                                     "exemptedSelectionReasons": []})
-        self.assertFalse(evidence["8"]["selected"])
-        self.assertEqual(evidence["6"]["selectionReasons"], ["cast-seed-release"])
-        self.assertEqual(evidence["7"]["selectionReasons"], ["band:red"])
-        seed = result["castSeed"]["identities"]["Sisters/Example"]
-        self.assertEqual(len(seed["seedPhotoIds"]), 4)
-        self.assertEqual(seed["seedBandExemptPhotoIds"], [])
-        self.assertEqual(len(seed["seedReleasedPhotoIds"]), 3)
-        self.assertEqual(seed["bandReleasedPhotoIds"], ["photo:image_7"])
-        self.assertEqual((result["castSeed"]["seedKeptCount"], result["castSeed"]["seedReleaseCount"]), (4, 3))
-        self.assertEqual(result["policyEvidence"]["castSeed"], {"enabled": True, "topCount": 2, "releaseBelow": .60})
-
-    def test_top_count_keeps_low_scores_including_red_but_not_unscored(self):
-        result = self.assess(self.rows("Angels/Example"), 5, .60)
-        evidence = {item["photoId"].removeprefix("photo:image_"): item for item in result["assessment"]}
-        # Rank 5 is a 0.45 yellow member: kept by the top count despite the threshold.
-        self.assertEqual(evidence["6"]["castSeed"], {"rank": 5, "seedMember": True, "basis": "top-count",
-                                                     "exemptedSelectionReasons": []})
-        self.assertEqual(self.selected(result), {"3", "4", "7"})
-        # A red member inside the top count is kept "no matter what its score is";
-        # an unscored member cannot be ranked and stays released.
-        rows = self.rows("Angels/Example") + [row(9, None, owner="Angels/Example")]
-        small = self.assess(rows, 8, .60)
-        evidence = {item["photoId"].removeprefix("photo:image_"): item for item in small["assessment"]}
-        self.assertEqual(self.selected(small), {"9"})
-        self.assertEqual(evidence["7"]["band"], "red")
-        self.assertFalse(evidence["7"]["selected"])
-        self.assertEqual(evidence["7"]["selectionReasons"], [])
-        self.assertEqual(evidence["7"]["castSeed"], {"rank": 8, "seedMember": True, "basis": "top-count",
-                                                     "exemptedSelectionReasons": ["band:red"]})
-        self.assertEqual((evidence["9"]["castSeed"], evidence["9"]["selectionReasons"]), (None, ["unscored"]))
-        seed = small["castSeed"]["identities"]["Angels/Example"]
-        self.assertEqual(len(seed["seedPhotoIds"]), 8)
-        self.assertEqual(seed["seedBandExemptPhotoIds"], ["photo:image_7"])
-        self.assertEqual((seed["seedReleasedPhotoIds"], seed["bandReleasedPhotoIds"]), ([], []))
-        self.assertEqual(seed["unscoredReleasedPhotoIds"], ["photo:image_9"])
-        # The identity keeps min(N, scored members) seeds.
-        self.assertEqual(len(self.assess(rows, 20, .99)["castSeed"]["identities"]["Angels/Example"]["seedPhotoIds"]), 8)
-
-    def test_default_seed_and_non_cast_categories_are_unaffected(self):
-        for owner in ("Models/Example", "Prospects/Example", "Potentials/Example"):
-            with self.subTest(owner=owner):
-                result = self.assess(self.rows(owner), 1, .99)
-                self.assertEqual(self.selected(result), {"7"})
-                self.assertTrue(all(item["castSeed"] is None for item in result["assessment"]))
-                self.assertEqual(result["castSeed"]["identities"], {})
-        self.policy = load_policy()
-        rows = self.rows("Sisters/Example")
-        result = normal_admission.fresh_baseline_release_candidates(
-            rows, self.policy, trusted_sources=trusted_inventory(rows),
-        )
-        # Seeding is off by default: cast members use only red/orange/unscored release.
-        self.assertIsNone(result["castSeed"])
-        self.assertEqual(self.selected(result), {"7"})
-        self.assertTrue(all(item["castSeed"] is None for item in result["assessment"]))
-        rows = self.rows("Sisters/Example")
-        self.assertEqual(self.assess(list(reversed(rows)), 2, .6), self.assess(rows, 2, .6))
-        self.policy["castAdmission"]["seedTopCount"] = 0
-        with self.assertRaisesRegex(ValueError, "seedTopCount"):
-            normal_admission.fresh_baseline_release_candidates(
-                rows, self.policy, trusted_sources=trusted_inventory(rows),
-            )
-
-
-class FreshCastCoreReleaseTests(unittest.TestCase):
-    def setUp(self):
-        self.policy = load_policy()
-
-    def test_cast_releases_below_independent_core_threshold_even_when_named(self):
-        owner = "Sisters/Example"
-        threshold = self.policy["categoryPolicies"]["Sisters"]["identityCoreMinimumSimilarity"]
-        rows = [row(i, [1., 0.], owner=owner, reference=True) for i in range(1, 5)]
-        rows += [row(5, angle(threshold - .01), owner=owner),
-                 row(6, angle(threshold + .01), owner=owner)]
-        result = normal_admission.fresh_baseline_release_candidates(
-            rows, self.policy, {owner}, cast_core_release=True,
-        )
-        evidence = {item["photoId"]: item for item in result["assessment"]}
-        self.assertIn("photo:image_5", {item["photoId"] for item in result["bindings"]})
-        self.assertNotIn("photo:image_6", {item["photoId"] for item in result["bindings"]})
-        self.assertIn("below-cast-core-minimum", evidence["photo:image_5"]["selectionReasons"])
-        self.assertEqual(evidence["photo:image_5"]["castCoreMinimum"], threshold)
-
-    def test_cast_with_no_independent_reference_is_retained_and_flagged(self):
-        item = row(1, [1., 0.], reference=True)
-        result = normal_admission.fresh_baseline_release_candidates(
-            [item], self.policy, cast_core_release=True,
-        )
-        self.assertEqual(result["bindings"], [])
-        self.assertTrue(result["assessment"][0]["castCoreReviewRequired"])
-
-    def test_quality_failure_still_releases_and_ambiguous_source_blocks(self):
-        rows = [row(i, [1., 0.], reference=True) for i in range(1, 4)]
-        rows += [row(4, None), row(5, [1., 0.], sourceAmbiguous=True)]
-        result = normal_admission.fresh_baseline_release_candidates(
-            rows, self.policy, cast_core_release=True,
-        )
+    def test_unscored_and_quality_failure_selection_stays_shared(self):
+        rows = [row(i, [1., 0.], owner="Sisters/Example", reference=True) for i in range(1, 4)]
+        rows += [row(4, None, owner="Sisters/Example"),
+                 row(5, [1., 0.], owner="Sisters/Example", sourceAmbiguous=True)]
+        result = self.assess(rows)
         self.assertIn("photo:image_4", {item["photoId"] for item in result["bindings"]})
         self.assertIn("photo:image_5", {item["photoId"] for item in result["blockedBindings"]})
-
-    def test_cast_seed_cannot_be_combined_with_cast_core_release(self):
-        self.policy["castAdmission"]["seedEnabled"] = True
-        with self.assertRaisesRegex(ValueError, "cannot be combined"):
-            normal_admission.fresh_baseline_release_candidates(
-                [row(1, [1., 0.])], self.policy, cast_core_release=True,
-            )
-
-    def test_non_cast_and_default_behavior_are_unchanged(self):
-        owner = "Models/Example"
-        rows = [row(i, [1., 0.], owner=owner, reference=True) for i in range(1, 5)]
-        rows.append(row(5, angle(.31), owner=owner))
-        default = normal_admission.fresh_baseline_release_candidates(rows, self.policy)
-        cast_mode = normal_admission.fresh_baseline_release_candidates(
-            rows, self.policy, cast_core_release=True,
-        )
-        self.assertEqual(default["bindings"], cast_mode["bindings"])
 
 
 class NamedGalleryNonvotingTests(unittest.TestCase):

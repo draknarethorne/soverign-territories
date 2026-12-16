@@ -1,9 +1,23 @@
 # 2026-10-22: identity families and safe naming
 
-**Status:** holding (naming contracts and deferred backlog; current acceptance transferred)
+**Status:** dropped (archived Dec 16, likeness L3 documentation retirement)
 
-**Dec 2 precedence:** the [likeness design](../design/likeness-processing.md)
-and [delivery plan](2026-12-02-likeness-delivery.md) govern shared intake/
+**Dec 16 archive record (user-approved dispositions):** family surnames,
+automatic look-alike association and appearance subgroups were removed from
+the code in L2 (C8), and automatic cast-name correction in L3. Open tasks:
+
+| Task | Disposition |
+| --- | --- |
+| N1, N5 | Dropped: family surnames and links are retired |
+| N12 | Dropped: automatic name correction is retired |
+| N13 | Dropped: `Various/<Name>` photos are native named inputs (IU12, L1) |
+| N14 | Dropped: old-engine `fresh-20261102` data is sunset |
+| N9, N8 | Moved to spine IU22: name history and post-action refresh for the explicit identity-transfer actions |
+
+The rest of this file is historical evidence, not instructions.
+
+**Dec 2 precedence:** the [likeness design](../../../design/likeness-processing.md)
+and [delivery plan](../../2026-12-02-likeness-delivery.md) govern shared intake/
 rebase matching, trusted protection and audit. Earlier singleton sweeping,
 release and refinement descriptions below are historical where inconsistent
 with that flow. Naming provenance, corrections, collision handling and family
@@ -12,14 +26,14 @@ by this notice.
 
 **Dec 8:** family surname naming, automatic look-alike association and
 appearance groups were selected for retirement on Dec 7 (concern C8,
-[likeness milestone L2](2026-12-02-likeness-delivery.md#milestones)). Do not
+[likeness milestone L2](../../2026-12-02-likeness-delivery.md#milestones)). Do not
 start or extend family work from this plan; recorded names and history are
 preserved.
 
 ## Milestone transfer record
 
 Nov 5 16:45: N16 and N7 execution moves with the same IDs to the
-[reset spine](2026-11-05-priority-reset.md#execution-spine).
+[reset spine](../../2026-11-05-priority-reset.md#execution-spine).
 N15's installed, Families/history and catalogue acceptance merges into
 reset LY4; its separate N7 human gate remains. The source contracts,
 decisions, raw words and dated evidence stay below; transfers are not
@@ -102,7 +116,7 @@ a peer-chain regression cover both modes. Keep the existing saved tree
 and resemblance comparisons accessible as evidence. Actual membership and
 collision-safe names must come from the complete continuation, not the
 seven-member frozen projection above.
-The [completed combined preview](2026-11-05-priority-reset.md#nov-6---combined-preview4-and-performance-slice)
+The [completed combined preview](../../2026-11-05-priority-reset.md#nov-6---combined-preview4-and-performance-slice)
 now verifies those actual names/memberships and review navigation;
 it remains uninstalled, not human acceptance of every association.
 
@@ -167,7 +181,7 @@ peer links. It does not claim that a 0.40 full preview will contain exactly
 10 Lujans. The recap's Families section already exposes each full path.
 Scores here come from `run.json` family evidence, not visual identity labels.
 
-**Transferred contract: N16 -> [reset N16](2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger); completion tracked only in the spine.** Verify installed family-threshold results and complete
+**Transferred contract: N16 -> [reset N16](../../2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger); completion tracked only in the spine.** Verify installed family-threshold results and complete
   saved-case comparison; implementation is delivered and tested. Contract:
   direct identity-to-cast links **>=0.40**, secondary identity-to-identity
   links **>0.35** (strict). Prefer a qualifying direct cast link, otherwise
@@ -240,11 +254,11 @@ evidence, so the re-run reuses the verified intake and measurements. The
 cast person's `z_` file stays as provenance; the catalogue carries the current
 family name. Families are presentation only, never matching evidence.
 
-**Transferred contract: N15 -> [reset LY4](2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger), merged; completion tracked only in the spine.** Complete installed/gallery/browser acceptance using shared
+**Transferred contract: N15 -> [reset LY4](../../2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger), merged; completion tracked only in the spine.** Complete installed/gallery/browser acceptance using shared
   LY4 continuation evidence, not another fresh intake. Historical run scope:
   re-run as a fresh LEAN sandbox run from Production
   (`bin\rebase-flow.cmd --root W --run fresh-20261104-lean --apply`, layout
-  LY14b; see the [11:30 recap](../recap/2026-11-04-1130-recap.md)) so the LEAN trim (layout
+  LY14b; see the [11:30 recap](../../../recap/2026-11-04-1130-recap.md)) so the LEAN trim (layout
   LY14a) and the apply timings apply; this replaces the earlier undo/replan of
   `fresh-20261103-core`. Use `--baseline working --cast-seeds core
   --record-core-protection`; confirm the
@@ -266,7 +280,7 @@ family name. Families are presentation only, never matching evidence.
   diagnostics, not name collisions. Keep N15 open alongside LY4 until that
   acceptance is resolved; N7 remains separate human review. See the pinned
   recap's FINAL VERIFIED BASELINE; no new intake is needed.
-**Transferred contract: N7 -> [reset N7](2026-11-05-priority-reset.md#m2-human-acceptance), not completed.** Review actual sandbox family groups, exceptions and
+**Transferred contract: N7 -> [reset N7](../../2026-11-05-priority-reset.md#m2-human-acceptance), not completed.** Review actual sandbox family groups, exceptions and
   proposed names in the N15 recap; accept or tune the band before Production.
 
 ## Nov 3: name continuity and character-slot boundaries
@@ -768,7 +782,7 @@ migration and explicit family leave/reassignment acceptance remain open.
 
 Verified successor to the family portion of the former umbrella.
 Approved D1-D7/D12 and Q4/Q5 remain in the
-[processing contract](../art/likeness-processing-contract.md).
+[processing contract](../../../art/likeness-processing-contract.md).
 Before N2/N3 ask one at a time: may one-to-four-photo Potentials receive
 automatic family names, or only suggestions? Which incomplete names can be
 recovered from history, versus supplied by the user? What threshold/evidence
@@ -780,7 +794,7 @@ No family relationship or rename is inferred merely from surname reuse.
 
 **Oct 26, 21:48 clarification:** virtual-family/casting review also needs to
 show when distinct source people become lookalikes after matched Prime
-rendering. The [rendering plan](_archive/superseded-prompts/2026-10-25-reference-rendering.md#oct-26-2148-character-auditions-not-faithful-body-restoration)
+rendering. The [rendering plan](../superseded-prompts/2026-10-25-reference-rendering.md#oct-26-2148-character-auditions-not-faithful-body-restoration)
 owns the verbatim request and R41's rendered comparison. These suggestions
 inform deliberate casting or virtual-family choices, not source-person merges,
 kinship claims or automatic surname changes. Existing original-photo family
@@ -1005,7 +1019,7 @@ Not all the photos in Briar Cruz are Sammara - but many are, so one threshold mu
 Coverage: refinement implementation -> engine E18; all post-run prerequisites
 and no re-run until later go-ahead -> layout LY4; exact retained evidence,
 safe matching-stage restart and supported-command limitations ->
-[pinned recap](../recap/2026-11-04-1130-recap.md#nov-5-0944-prepared-input-reuse-no-re-run-authorized).
+[pinned recap](../../../recap/2026-11-04-1130-recap.md#nov-5-0944-prepared-input-reuse-no-re-run-authorized).
 No incremental matching run or full intake was started.
 
 <!-- markdownlint-disable MD013 -->

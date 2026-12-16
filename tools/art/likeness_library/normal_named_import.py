@@ -549,8 +549,6 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
         reference_rows = normal_admission.reference_rows(reference_space, cores, decision_catalog)
     reference_version = normal_admission.context(cores, reference_rows, policy)["referenceVersion"]
     candidates, sources = [], {}
-    cast_correction_folders = named_intake.cast_correction_folders(root, catalog, bindings)
-    measurement_aliases = named_intake.measurement_source_aliases(measured, native_hashes)
     for row in active:
         if row.get("trustedSource"):
             continue
@@ -559,10 +557,6 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
         candidate = named_intake.recovery_candidate(
             row, photo, catalog, decision_catalog, settings, locked, workflow_ids, protected, explicit,
         )
-        if row["owner"] in cast_correction_folders and row["owner"] not in protected:
-            candidate["castCorrectionAssessment"] = True
-            candidate["measurementSha256"] = native_hashes[row["source"]]
-            candidate["measurementAliasSourceHashes"] = measurement_aliases[candidate["measurementSha256"]]
         candidates.append(candidate)
         sources[photo_id] = row["source"]
     result = (
@@ -586,7 +580,7 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
         if _native_paths is None else []
     )
     exact_nonvoting_sources = {row["source"] for row in exact_nonvoting}
-    remainder_folders = set(bindings.values()) - cast_correction_folders
+    remainder_folders = set(bindings.values())
     same_name_remainders = named_intake.same_name_remainders(result, remainder_folders)
     same_name_remainders.extend(named_intake.nonvoting_same_name_remainders(
         [row for row in nonvoting if row["source"] not in exact_nonvoting_sources], remainder_folders,
@@ -700,9 +694,6 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
         maintenance._validate_permissions(root, archive_permissions, policy, selection_cfg)
     retirement = empty_retirement.plan_emptied(root, cfg, moves, archives.values())
     reclaim = named_intake.plan_complete_reclaims(retirement, moves, archives, bindings, catalog)
-    cast_corrections = named_intake.prepare_cast_corrections(
-        root, catalog, selection_cfg, bindings, rows, result["retained"], moves, archives, trusted_assessment,
-    )
     _verify_inputs(root, rows, catalog_path, catalogue_hash, pending, cfg, api, folders, mapped, selection_hash)
     normal_rebase._retained_duplicate_sources(root, archives)
     supported_ids = {row["photoId"] for row in trusted_assessment if row["status"] == "supported"}
@@ -754,7 +745,7 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
         "sameNameRemainders": same_name_remainders,
         "sameNameExactSupportedCopies": exact_nonvoting,
         "sameNameRemainderPublicationBlocked": bool(same_name_remainders) and not bool(splits),
-        "sameNameRenamePreparation": remainder_names, "castNameCorrections": cast_corrections, **result,
+        "sameNameRenamePreparation": remainder_names, **result,
         "limitations": "Read-only matching evidence only; no source assertion, duplicate publication, "
                        "preview binding, preparation or publication has been performed. "
                        "This is not an atomic filesystem snapshot.",
@@ -1207,7 +1198,6 @@ def apply(root, names, run_id, *, api, cache_path=None, policy_path=None, sandbo
     if saved_plan.get("trustedSourceAssessmentPublicationBlocked") is not False:
         raise ValueError("trusted source assessment has holds or rival proposals; publication is not yet supported")
     named_intake.require_publishable_same_name_remainders(saved_plan)
-    named_intake.require_publishable_cast_corrections(saved_plan.get("castNameCorrections"))
     cache = cache_path if cache_path is not None else api.cache_path(argparse.Namespace(cache=None), root)
     if saved.get("cache") != str(pathlib.Path(cache).resolve()):
         raise ValueError("selected named recovery cache path changed since preview")
@@ -1269,7 +1259,6 @@ def apply(root, names, run_id, *, api, cache_path=None, policy_path=None, sandbo
     if report != saved.get("plan"):
         raise ValueError("selected named recovery evidence changed since preview; create a new preview")
     named_intake.require_publishable_same_name_remainders(report)
-    named_intake.require_publishable_cast_corrections(report.get("castNameCorrections"))
     maintenance.require_authorization(root, runtime["policy"], sandbox_override)
     complete_sources = {row["sourceFolder"] for row in report["completeReclaims"]["complete"]}
     if any(row["source"] not in complete_sources for row in report["emptiedFolders"]):
@@ -1292,7 +1281,6 @@ def apply(root, names, run_id, *, api, cache_path=None, policy_path=None, sandbo
         trusted_named_bindings=report["bindings"],
         trusted_complete_reclaims=report["completeReclaims"]["complete"],
         trusted_remainder_splits=report.get("sameNameRemainderSplits", []),
-        trusted_cast_corrections=report["castNameCorrections"]["prepared"],
     )
     projected = normal_finish.projected(api, root, stage, runtime["space"], runtime["cache"], moves)
     final = normal_finish.finalize_catalog(api, root, stage, projected, updated, runtime["policy"], moves)
@@ -1332,10 +1320,6 @@ def apply(root, names, run_id, *, api, cache_path=None, policy_path=None, sandbo
         )
 
     exclusive_targets = []
-    for correction in report["castNameCorrections"]["prepared"]:
-        old_history, new_history = named_intake.cast_correction_history_paths(correction)
-        if new_history != old_history:
-            exclusive_targets.append(new_history)
     exclusive_directories = []
     for split in report.get("sameNameRemainderSplits", []):
         exclusive_directories.append(split["destinationFolder"])

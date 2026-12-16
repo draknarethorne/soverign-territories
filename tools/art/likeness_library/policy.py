@@ -19,8 +19,6 @@ def _number(value, label, minimum=-1.0, maximum=1.0):
     return float(value)
 
 
-CAST_SEED_KEYS = frozenset(("seedEnabled", "seedTopCount", "seedReleaseBelow"))
-CAST_SEED_DEFAULTS = {"seedTopCount": 9, "seedReleaseBelow": 0.60}
 IDENTITY_ACTION_KEYS = frozenset(("finalAuditEnabled", "intakeReleasePotentialMaxPhotos"))
 IDENTITY_ACTION_DEFAULTS = {"finalAuditEnabled": True, "intakeReleasePotentialMaxPhotos": 1}
 
@@ -44,31 +42,6 @@ def identity_action_settings(policy):
     if isinstance(limit, bool) or not isinstance(limit, int) or limit < 0:
         raise ValueError("identityActions/intakeReleasePotentialMaxPhotos must be a non-negative integer")
     return {"finalAudit": audit, "potentialMaxPhotos": limit}
-
-
-def cast_seed_settings(policy):
-    """Return the validated Sisters/Angels fresh-rebase seed configuration.
-
-    Seeding is opt-in (``seedEnabled``, default false). When enabled,
-    ``seedTopCount`` members with the highest own scores, plus every member at
-    or above ``seedReleaseBelow``, stay as seed references; other scored cast
-    members are released for rescoring against that seed. When disabled, cast
-    members use only the ordinary red/orange/unscored release.
-    """
-    admission = policy.get("castAdmission") if isinstance(policy, dict) else None
-    if not isinstance(admission, dict):
-        raise ValueError("cast seed settings require castAdmission")
-    enabled = admission.get("seedEnabled", False)
-    if type(enabled) is not bool:
-        raise ValueError("castAdmission/seedEnabled must be true or false")
-    top = admission.get("seedTopCount", CAST_SEED_DEFAULTS["seedTopCount"])
-    if isinstance(top, bool) or not isinstance(top, int) or top < 1:
-        raise ValueError("castAdmission/seedTopCount must be a positive integer")
-    below = _number(
-        admission.get("seedReleaseBelow", CAST_SEED_DEFAULTS["seedReleaseBelow"]),
-        "castAdmission/seedReleaseBelow", 0, 1,
-    )
-    return {"enabled": enabled, "topCount": top, "releaseBelow": below}
 
 
 PURPLE_MAXIMUM_DEFAULT = 0.05
@@ -130,12 +103,9 @@ def validate_policy(policy):
     admission = policy.get("castAdmission")
     if "castAdmission" in policy:
         required_admission = {"reviewMinimum", "minimumIndependentReferences", "approvedClosePairs"}
-        if not isinstance(admission, dict) or not (
-            required_admission <= set(admission) <= required_admission | CAST_SEED_KEYS
-        ):
+        if not isinstance(admission, dict) or set(admission) != required_admission:
             raise ValueError("castAdmission keys are incomplete or unsupported")
         _number(admission["reviewMinimum"], "castAdmission/reviewMinimum", 0, 1)
-        cast_seed_settings(policy)
         minimum = admission["minimumIndependentReferences"]
         if isinstance(minimum, bool) or not isinstance(minimum, int) or minimum < 2:
             raise ValueError("castAdmission requires at least two independent destination references")

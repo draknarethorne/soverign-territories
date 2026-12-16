@@ -157,7 +157,6 @@ def plan_candidates(candidates, cores, policy, name_factory, names_taken, cluste
         lower_routing = (
             admission_context is not None
             and admission_context.get("lowerCategoryRouting", True) is True
-            and not row.get("castReleaseDetached")
             and row.get("sourceFolder", "").split("/", 1)[0] not in CAST_CATEGORIES
         )
         if admission_context is not None:

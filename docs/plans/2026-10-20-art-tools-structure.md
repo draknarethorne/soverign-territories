@@ -144,7 +144,7 @@ time with its launcher and all known references updated together.
 does not generate images. Gallery evidence now shares a single DOM renderer in
 `likeness_library/preparation_provenance.py`, rather than separate Review/Artist
 implementations. Existing entry points and action semantics remain unchanged.
-The [gallery continuation](2026-10-22-gallery-review-layout.md#oct-25-0913-intake-integration-and-next-safe-work)
+The [gallery continuation](_archive/superseded-library/2026-10-22-gallery-review-layout.md#oct-25-0913-intake-integration-and-next-safe-work)
 preserves the user's cross-workstream request. Remaining high-coupling CLI and
 image-operation extractions stay open; this is not a wholesale source move.
 

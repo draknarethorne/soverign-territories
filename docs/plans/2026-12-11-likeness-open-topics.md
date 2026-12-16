@@ -31,6 +31,15 @@ it, transfer it with its remaining work, or archive it as no longer needed.
   **Open conflict:** the delivery plan's Dec 9 cast row puts the untrusted
   redesign in L4, while its milestone notes put this flow after L5;
   confirm which at the L2 step-back.
+  **Dec 16, parked from archived plans:** an evidence base for this flow:
+  whole-process Q&A on identity and category meanings (reassessment OST1);
+  labelled positive, negative and uncertain examples with held-out
+  identities (OST3, engine E6: Fia/Amara, Jacinta/Freya and other
+  look-alikes); held-out evaluation of recovered photos, false merges and
+  cost (OST6); approved confidence, support and rival-margin gates with
+  persistent manual-override semantics (engine E13); and one validated
+  effective-policy resolver with provenance and conflict refusal (engine
+  E3).
 - [ ] **P3 either** LT2 Auto-protect a photo that lands in a Gallery, or
   moves to a rival, with a green score. A second rule on the single photo
   `protected` flag with its own provenance; when adopted it amends the
@@ -76,6 +85,12 @@ it, transfer it with its remaining work, or archive it as no longer needed.
   by a fresh Universe run, not by GUI moves or automated settlement. The
   Most Wanted intake folder changed after `mw-20261208-01`, so that
   baseline does not describe the current source. Raised Dec 8.
+
+## Intake
+
+- [ ] **P3 either** LT8 Before a run with competing same-ID incoming files,
+  choose the file with the newest modification time, per the user's earlier
+  decision. Parked Dec 16 from the archived cast-seeded rebase plan (C10).
 
 ## Tooling
 

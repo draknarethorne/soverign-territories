@@ -3,7 +3,9 @@
 **Reconciled:** 2026-10-25. Metadata, stable-ID, action and recovery context
 retained from the Oct 20 foundation. [Runnable guide](likeness.md), schemas
 and tested implementations determine shipped command/payload behavior.
-The [action plan](../plans/2026-10-22-review-actions.md) owns remaining manual work;
+Spine IU22 owns the identity-transfer actions (L3); other manual-action ideas
+are in the [likeness ideas](../plans/ideas/likeness-and-library.md) (the
+[action plan](../plans/_archive/superseded-library/2026-10-22-review-actions.md) was archived Dec 16);
 [processing contract](likeness-processing-contract.md) owns tier-aware
 automation and supersedes earlier audit-only lower-tier restrictions.
 

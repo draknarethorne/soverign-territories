@@ -1,12 +1,23 @@
 # Nov 22: identity-universe sandboxes (Angelica first)
 
-**Status:** holding (historical run evidence and deferred universe work;
+**Status:** dropped (archived Dec 16 in the holding-plan cleanup). Earlier status: holding (historical run evidence and deferred universe work;
 not another active queue)
 
+**Dec 16 archive record (user-approved dispositions):** archived because its universe experiments are superseded by the shared engine and the L1-L5 milestones. Open tasks:
+
+| Task | Disposition |
+| --- | --- |
+| IU21 | Moved to [likeness ideas](../../ideas/likeness-and-library.md) |
+| IU18 | Dropped: the L3 `z_` naming and explicit identity-transfer actions replace automatic name correction |
+| IU20 | Dropped: the library is rebuilt from scratch, not cloned from Production |
+| IU12/IU19 | Dropped: routing follows the shared engine (L1); IU12/IU19 continue in the spine (L4) |
+
+The rest of this file is historical evidence, not instructions.
+
 **Dec 2 precedence:** start at the
-[likeness delivery plan](2026-12-02-likeness-delivery.md) and
-[likeness design](../design/likeness-processing.md); the
-[processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
+[likeness delivery plan](../../2026-12-02-likeness-delivery.md) and
+[likeness design](../../../design/likeness-processing.md); the
+[processing contract](../../../art/likeness-processing-contract.md#latest-precedence-and-ownership)
 owns selected rules. Earlier universe sequences, numeric gates, singleton
 formation, seed instructions and automatic release/settlement movements below
 are dated evidence, not normal-flow instructions. Initial matching and rebase
@@ -35,7 +46,7 @@ The Nov 22 feedback rebase showed that releasing members and rescoring them
 against a top-9 seed does not untangle this. Most released photos returned
 to the Gallery or filled Angelica's and Drakniss's Review. The user reverted
 that rule (`castAdmission.seedEnabled: false`); see the
-[focused SIMPLE contract](_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning).
+[focused SIMPLE contract](2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning).
 The face model scores facial structure similarity; it cannot separate
 0.5–0.6 lookalikes reliably. Human selection or rejection is the reliable
 signal there.
@@ -397,7 +408,7 @@ grouping does not itself authorize publication.
 The earlier reformation experiment did measure an exact-output optimization
 on 383 saved photos, from 2.412s to 0.177s; that was a different path, not
 proof that this trusted-regrouping loop was optimized or rolled back. The
-[performance carry-forward](_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#simple-performance-carry-forward-retained-pieces-versus-missing-integration)
+[performance carry-forward](2026-11-16-simple-review-and-tuning.md#simple-performance-carry-forward-retained-pieces-versus-missing-integration)
 also distinguishes retained reuse from orchestration gaps. After this bound
 run stops, investigate whether the expensive regrouping evidence needs to be
 automatic for every blocked preview, while preserving explicit blockers and
@@ -474,7 +485,7 @@ difference is asserted from this trace alone.
 
 The user's Dec 2 two-type starting-population and trusted-protection
 clarification is recorded in the
-[processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership).
+[processing contract](../../../art/likeness-processing-contract.md#latest-precedence-and-ownership).
 IU19/IU12 own consistent rebase and daily intake implementation and parity;
 E4 owns the overlapping code and legacy-path reassessment. This is the
 selected target, not a claim that the current preview implements it.
@@ -482,8 +493,8 @@ selected target, not a claim that the current preview implements it.
 ### Dec 2 single path to delivery
 
 **Current delivery sequence:** use the
-[likeness delivery plan](2026-12-02-likeness-delivery.md), beginning
-with the [likeness design](../design/likeness-processing.md). The four-point
+[likeness delivery plan](../../2026-12-02-likeness-delivery.md), beginning
+with the [likeness design](../../../design/likeness-processing.md). The four-point
 sequence below is retained as the
 earlier outline and evidence context, not a second plan or instruction to
 patch the old orchestration instead of building the shared decision layer.
@@ -576,7 +587,7 @@ IU19/E4 and RA2d retain the remaining design and acceptance work.
 current contract, runbooks, phase sheets and live plan summaries against the
 selected two-type target; preserve old evidence and user sources as historical,
 and archive a plan only after all of its remaining work has an explicit owner.
-The [reassessment](../art/trusted-identity-grouping-reassessment.md) already
+The [reassessment](../../../art/trusted-identity-grouping-reassessment.md) already
 lists concrete conflicting documentation; that inventory is not a completed
 reconciliation. Preserve parallel-machine changes and repair links, indexes and
 the generated queue when an actual move is warranted.
@@ -609,7 +620,7 @@ existing small-result and expanded-input comparisons.
 
 **Dec 2 category-color proposal:** The user selected a category-by-category
 proposal before implementation. The
-[discussion draft](../art/trusted-identity-grouping-reassessment.md#dec-2-category-color-proposal)
+[discussion draft](../../../art/trusted-identity-grouping-reassessment.md#dec-2-category-color-proposal)
 shows one candidate set of ranges, existing supporting evidence, effects
 across both entry paths and audit, and explicit unknowns. It is not approval
 of those numbers or a runtime/policy change; RA2d/IU19 own review and tests.
@@ -670,7 +681,7 @@ tests; this is not an implemented result.
 **Dec 2 protected-identity growth:** The generic route blocks automatic
 admission to a protected identity, whereas staged cast admission has a
 separate evaluator. Using the user's delegation to take recommended decisions,
-the [selected lifecycle](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
+the [selected lifecycle](../../../art/likeness-processing-contract.md#latest-precedence-and-ownership)
 permits qualifying additions without unlocking existing photos and without
 automatically protecting untrusted arrivals. The same delegation selects
 named Review and targeted recovery for new trusted arrivals whose reference
@@ -1713,7 +1724,7 @@ stubbed.
   recovery fixture without changing its assertions before treating the test
   suite as the long-term maintenance home.
 
-- **IU19 transferred to the [execution spine](2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger):**
+- **IU19 transferred to the [execution spine](../../2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger):**
   design and implement selected incremental trusted named-folder intake,
   building on existing transaction and named-intake primitives rather than
   running a whole-library rebase. IU12 still owns native named intake in SIMPLE; IU18 owns
@@ -2440,7 +2451,7 @@ was present. Apply and a separate check both passed with the same counts.
 The receipt is under Sandbox `_baseline-state/receipts`. The subsequent clean
 rebase applied and passed its independent check; its run evidence, sampled
 browser checks and remaining gates are recorded in the
-[execution spine](2026-11-05-priority-reset.md). The best-fit and remaining
+[execution spine](../../2026-11-05-priority-reset.md). The best-fit and remaining
 agreed implementation gates above stay open. Production was read-only.
 
 An initial no-incoming fresh-release slice now uses each cast category's

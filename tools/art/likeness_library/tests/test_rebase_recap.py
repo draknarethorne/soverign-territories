@@ -40,7 +40,7 @@ class SharedRecapHelperTests(unittest.TestCase):
         self.data = {
             "normalReport": True, "status": "applied", "run": str(self.working / "run1.json"),
             "workingRoot": str(self.working), "libraryRoot": str(self.library),
-            "castSeedPolicy": "saved SIMPLE reference policy", "emptiedIdentities": ["Prospects/Old"],
+            "emptiedIdentities": ["Prospects/Old"],
             "rows": [
                 _row("Angels/Ava/gallery/ava_a.jpg", "Angels/Ava/gallery/ava_a.jpg", sha256="h0", photo_id="p:a"),
                 _row("Prospects/Old/gallery/old_b.jpg", "Angels/Ava/review/ava_b.png", sha256="h1", photo_id="p:b"),
@@ -116,8 +116,7 @@ class SharedRecapHelperTests(unittest.TestCase):
         self.assertEqual((len(pairs), len(added), len(removed)), (2, 2, 2))
         self.assertEqual(len(rebase_recap.compare_runs(self.data, other)), 1)
         page = rebase_recap._comparison_section(self.data, [other], self.out.parent)
-        self.assertIn("prior.json (applied, cast seeds saved SIMPLE reference policy): 1 photos placed differently",
-                      page)
+        self.assertIn("prior.json (applied): 1 photos placed differently", page)
         self.assertIn("Partial source/photo-ID comparison", page)
         self.assertIn("1 paired source/byte signatures changed", page)
         self.assertIn('href="prior.json.html"', page)

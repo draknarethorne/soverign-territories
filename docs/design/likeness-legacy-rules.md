@@ -65,7 +65,7 @@ tested when daily intake (L4) gets the same treatment.
 | `castAdmission.reviewMinimum` | 0.35 | Weak resemblance filling cast Review | Yes: `cast_route` | Trusted: bands and margins. Untrusted: only this key |
 | `castAdmission.minimumIndependentReferences` | 2 | One look-alike photo carrying a cast placement (Dec 6) | Yes | Same rule; a shared rule worth keeping |
 | `castAdmission.approvedClosePairs` | Drakness / Nyxene | Real-life sisters scoring as each other (0.54 vs 0.32); allows an unconfirmed, nonvoting, unprotected Gallery entry instead of blocking (Nov 18) | Yes: `cast_route` | No. Gap for the Sisters/Angels rules |
-| `castAdmission.seedEnabled` / `seedTopCount` / `seedReleaseBelow` | false / 9 / 0.60 | Oct 28 cast-seed experiment: top cast photos kept as an untouchable core during a rebase | Partly: `seedEnabled=false` switches on the cast-core release for untrusted cast members below `identityCoreMinimumSimilarity` | Trusted cast members are retained. Seed: retire. Cast-core release: decide with cast rules |
+| Cast seed/core release | Seed: false / 9 / 0.60; core release: below the category core minimum | Oct 28 cast-seed experiment: top cast photos kept as an untouchable core during a rebase | No | Retired in L3: initial source selection uses the shared red/orange/unscored band rules |
 | `highCastSimilarityMinimum` | 0.55 | Near-miss look-alikes flooding cast; a group must be green before cast Review | Partly: inert in group classification; live in the nonvoting-hold cast lock | Equals green; could read `scoreBands.green` (inference) |
 | `castReviewMinimum` | 0.30 | Lower floor for group-to-cast Review | Inert (group cast Review off) | Equals yellow. Untrusted only, if group cast Review returns |
 | `smallGroupMaximumUsablePhotos` / `smallGroupCastReviewMinimum` | 4 / 0.40 | Small groups needing a stricter cast floor | Read but gated off | Untrusted only |
@@ -124,8 +124,8 @@ removed policy keys (group cast Review, `highCastSimilarityMinimum`,
   old-engine cleanup);
 - the runtime key `alike`, read by calibrate/compare/crosscheck (and `group`
   until Dec 15);
-- cast seeding in `normal_admission`, which L3 replaces with the
-  Model rules;
+- cast seed/core release in `normal_admission` (retired in the Dec 16 L3
+  shared-band slice);
 - `rebase_manifest`, `sandbox_baseline` and `rebase_recap`, which live code
   uses (I6); `rebase_manifest` was removed Dec 15.
 
@@ -180,8 +180,8 @@ works like trusted Models; untrusted gates get a new simpler rule in L4):
    revisit only if the untrusted redesign needs it.
 4. Decided in principle: trusted cast photos get photo protection like
    trusted Models.
-5. The cast-core release: not used by trusted intake; revisit with the
-   untrusted redesign.
+5. The cast seed/core release: retired in the Dec 16 L3 shared-band slice;
+   initial source selection follows the same bands as Models.
 
 For retirement (L2), all decided Dec 9 by the user:
 

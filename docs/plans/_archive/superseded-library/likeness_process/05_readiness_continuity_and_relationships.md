@@ -1,9 +1,9 @@
 # 05: readiness, person continuity and fictional relationships
 
-**Status:** holding (family-naming outcome checks selected through spine RA2j; readiness/roles remain separately owned)
+**Status:** dropped (archived Dec 16 with the [phase-sheet index](README.md); historical record; was holding: family-naming outcome checks selected through spine RA2j; readiness/roles remain separately owned)
 
-**Dec 2 precedence:** the [current design](../../design/likeness-processing.md)
-and [delivery plan](../2026-12-02-likeness-delivery.md) govern the likeness
+**Dec 2 precedence:** the [current design](../../../../design/likeness-processing.md)
+and [delivery plan](../../../2026-12-02-likeness-delivery.md) govern the likeness
 flow. Earlier readiness and family experiments remain evidence and deferred
 work; their timing and representation do not settle the open interaction
 between trusted appearance groups and naming.
@@ -11,12 +11,12 @@ between trusted appearance groups and naming.
 **Resume gate:** proposed person/appearance state from
 [02](02_identity_reformation.md)/[04](04_reference_and_incremental_lifecycle.md)
 and a selected integration slice in the
-[spine](../2026-11-05-priority-reset.md#execution-spine).
+[spine](../../../2026-11-05-priority-reset.md#execution-spine).
 This is not authorization for broad family/name changes.
 
 **Authority:** main Q&A1-4,9,13-16,22,25,28-30,35,39-40;
 [naming/family owner](../2026-10-22-identity-family-naming.md)
-and [processing contract](../../art/likeness-processing-contract.md).
+and [processing contract](../../../../art/likeness-processing-contract.md).
 RA2b/RA2c must select work with those owners; this sheet does not duplicate
 their unrelated backlog.
 
@@ -31,7 +31,7 @@ for29of202 catalogue people, so earlier aggregate links do not establish full
 coverage. Reuse shared naming/resemblance gates without letting tentative/
 provisional members become matching authorities. Main requirements and exact
 user source live in the
-[clarification record](../_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-13-intake-completion-clarification-and-publication-authority).
+[clarification record](../2026-11-12-member-refinement-scope-test.md#nov-13-intake-completion-clarification-and-publication-authority).
 
 **Nov 13 outcome gate:** the user expects qualifying independent lookalikes
 to receive family naming across every category, including Potentials, and
@@ -46,7 +46,7 @@ acceptance of those outcomes.
 
 ### Nov 12 separate gates and automatic editable fictional roles
 
-The [Nov 12 Q&A answer 10](../_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#answer-10-separate-family-gates-with-automatic-editable-story-roles)
+The [Nov 12 Q&A answer 10](../2026-11-12-member-refinement-scope-test.md#answer-10-separate-family-gates-with-automatic-editable-story-roles)
 selects separate appearance, independent-identity and fictional-family gates.
 Appearance consideration can nominate a later relationship assessment; failure
 of a same-identity gate alone proves neither distinctness nor family

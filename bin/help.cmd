@@ -74,7 +74,7 @@ echo                                    legacy ...\ID\Sovereign Territories Sand
 echo                                    --expand-band yellow^|green^|orange (default yellow) --hop2-band (default green) --hops 0^|1^|2 (default 1) --max-photos N
 echo    universe-sandbox.cmd --name ID --mode empty [--source-folder DIR ^| --source-various DIR] [--dry-run ^| --apply ^| --check]
 echo                                    empty ready-to-intake universe; DIR top-level images copied read-only into Various\gallery, SHA-256 verified
-echo                                    --source-various: DIR\gallery and direct images/gallery under DIR\Various combine in Various\gallery; other DIR\Name folders stay named; combined filename collisions stop
+echo                                    --source-various: DIR\gallery and direct images/gallery under DIR\Various combine in Various\gallery; other DIR\Name folders stay named and carry top-level x_*.txt/z_*.txt identity markers; combined filename collisions stop
 echo                                    --disposable-no-backup on preview/apply skips the retained source copy; reset-only; check after moves requires separate rebase verification
 echo                                    then normal-rebase.cmd --root UNIVERSE_ROOT --cache UNIVERSE_ROOT\_likeness\general\cache.json --profile lean
 echo                                    every universe-sandbox preview/apply needs --centering-reference NAME^|self; apply pins it in _likeness\centering-pin.json
@@ -121,6 +121,9 @@ echo                                    --lock-cast-admission locks Sisters/Ange
 echo                                    --reconsider-holds re-evaluates prior Review holds in Sandbox; repeat on preview/apply, accepted matches, history and safeguards remain
 echo                                    --fresh-source-release selects red/orange/unscored initial Gallery members before core formation and reconsiders holds; repeat on preview/apply; Sandbox only
 echo                                    --trusted-named-intake with --fresh-source-release: experimental Sandbox-only named-source plan; exact preview binding required for apply
+echo                                    top-level x_<character>.txt markers resolve against cast kits and bind new identities to character-named cast folders
+echo                                    apply transactionally publishes x_ and the exact z_ history (or creates a person-name z_ when absent) and consumes source markers
+echo                                    markers targeting an existing character slot stop preview
 echo                                    --cast-slot "NAME=Sisters/CHARACTER" or "NAME=Angels/CHARACTER": explicit choice; repeat on preview/apply, omit for check/recovery
 echo                                    --cast-slot "NAME=NEW": explicit new-person decision; normal photo holds and conflicting exact cast copies still apply
 echo                                    --trusted-review "PHOTO_ID=TARGET_NAME=SOURCE_SHA256": explicit nonvoting Review; repeat on preview/apply

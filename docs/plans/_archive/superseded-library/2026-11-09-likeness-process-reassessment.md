@@ -1,10 +1,10 @@
 # Revisiting the likeness process: identity, references and bounded experiments
 
 **Dec 2 precedence:** the
-[likeness delivery plan](2026-12-02-likeness-delivery.md) owns the current
-work order; the [design](../design/likeness-processing.md) describes the
+[likeness delivery plan](../../2026-12-02-likeness-delivery.md) owns the current
+work order; the [design](../../../design/likeness-processing.md) describes the
 target flow and the
-[processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
+[processing contract](../../../art/likeness-processing-contract.md#latest-precedence-and-ownership)
 owns selected rules. This holding plan preserves historical Q&A, evidence,
 untransferred obligations and raw user messages; it is not a parallel
 execution sequence. Earlier proposals for normal automatic settlement or
@@ -13,12 +13,21 @@ order do not override the Dec 2 sources. Secondary-evidence and evaluation
 obligations remain open only at their separately gated owners; transfers
 recorded here do not close their unfinished outcomes.
 
-**Status:** holding
+**Status:** dropped (archived Dec 16, likeness L3 documentation retirement)
+
+**Dec 16 archive record (user-approved dispositions):** the
+[future state](../../../design/likeness-processing-future-state.md) and likeness
+milestones L1-L5 replace this reassessment and its
+[phase sheets](likeness_process/README.md), which are archived with it.
+Open tasks: OST4, OST5 and OST7 (series-detector experiment) are dropped;
+OST1, OST3 and OST6 (labels and held-out evaluation) are parked under LT1 in
+the [likeness open topics](../../2026-12-11-likeness-open-topics.md). The rest of
+this file is historical evidence, not instructions.
 
 **Historical Nov 15 boundary (superseded Dec 2):** the user selected
 restoration of normal FULL/LEAN/FAST imports and separate experimental
 composition under the then-current spine RA2j. The
-[archived build contract](_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-15-selected-normal-flow-and-experimental-composition-contract)
+[archived build contract](2026-11-12-member-refinement-scope-test.md#nov-15-selected-normal-flow-and-experimental-composition-contract)
 preserves those exact clarifications and the bounded first proof. It is
 historical evidence, not the current normal-flow contract or permission for
 automatic settlement. The goals below remain historical reassessment
@@ -33,7 +42,7 @@ repair, iterative outcome audit, then design/configuration simplification;
 that order is historical and does not replace the Dec 2 delivery plan. The
 discussed 0.80 starting-backbone value is not a current numeric rule; use the
 processing contract for current reference behavior. Exact feedback lives in
-[the scope-test source record](_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-13-1009-goals-first-repair-and-simplification-request).
+[the scope-test source record](2026-11-12-member-refinement-scope-test.md#nov-13-1009-goals-first-repair-and-simplification-request).
 The Nov 13 audit remains evidence that the proposal at that time was
 incomplete; it is not an audit of the Dec 2 design or implementation path.
 
@@ -93,14 +102,14 @@ incomplete; it is not an audit of the Dec 2 design or implementation path.
 ### Strong Gallery members: agreed starting-backbone intent
 
 **Earlier Nov 15 execution pause, superseded by the Dec 2 delivery path:** the user's
-[basic-step/image-only feedback](_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-15-basic-steps-and-image-only-separation-feedback)
+[basic-step/image-only feedback](2026-11-12-member-refinement-scope-test.md#nov-15-basic-steps-and-image-only-separation-feedback)
 requires thorough step review and agreement before further repairs/runs.
 This superseded the following continuation approval as immediate
 scheduling authority, not its historical goals. No new numeric rule,
 in-place image processing or regeneration was selected merely by discussing
 simplification.
 
-The [Nov 14 corrective-cycle approval](_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-14-approved-corrective-rebase-contract)
+The [Nov 14 corrective-cycle approval](2026-11-12-member-refinement-scope-test.md#nov-14-approved-corrective-rebase-contract)
 now selects bounded implementation and same-input comparisons of these
 separate operations, followed by verified Sandbox execution under spine
 RA2j. Earlier discussion-only stops below are historical; no candidate
@@ -120,7 +129,7 @@ selection if a higher cutoff starves valid identities of useful references.
 These are comparison candidates, not three installed policies or a change
 to other gates. Choosing a lower starting cutoff does not itself repair
 the unintended downstream 0.60/four-pair qualification coupling.
-The [primary source record](_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-14-starting-cast-core-scope-clarification)
+The [primary source record](2026-11-12-member-refinement-scope-test.md#nov-14-starting-cast-core-scope-clarification)
 preserves the latest words and RA2j/RA2d ownership.
 
 **Operational purpose clarified:** prevent weak existing cast members from
@@ -204,7 +213,7 @@ incremental commit/push of verified changes. Numeric gate adaptations should
 be recommended from measured evidence, not silently relaxed to meet a count.
 Preserve Production and human identity/visual acceptance as separate gates.
 Exact sources and implementation ownership are in the
-[clarification record](_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-13-intake-completion-clarification-and-publication-authority).
+[clarification record](2026-11-12-member-refinement-scope-test.md#nov-13-intake-completion-clarification-and-publication-authority).
 
 ### Iteration acceptance checklist
 
@@ -217,7 +226,7 @@ The historical owner split assigned implementation/audit to RA2j,
 human-readable outcome review to RA2l, and numerical/independent acceptance
 to RA2d. Current execution owners are assigned by the Dec 2 delivery plan
 and spine, not by this dated checklist.
-The [source and checklist coverage](_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-13-follow-up-agreement-and-outcome-expectations)
+The [source and checklist coverage](2026-11-12-member-refinement-scope-test.md#nov-13-follow-up-agreement-and-outcome-expectations)
 preserves the full request. These are inspection requirements, **not quotas**
 or permission to tune until desired counts appear:
 
@@ -286,7 +295,7 @@ complete rebase. Secondary-cue evidence, numerical acceptance and Sandbox
 installation remain separately gated where the current plan requires them.
 
 **Resume gate:** start with the
-[likeness delivery plan](2026-12-02-likeness-delivery.md) and current spine.
+[likeness delivery plan](../../2026-12-02-likeness-delivery.md) and current spine.
 The [numbered delivery map](likeness_process/README.md) and phase02 retain
 supporting history and technical contracts; their older sequencing does not
 override current owners. Use the relevant phase evidence to trace incomplete
@@ -296,7 +305,7 @@ this domain plan, not authorization to run an experiment or change runtime.
 **Record and ownership:** this plan preserves the historical reassessment,
 its Q&A, evidence and untransferred obligations. Outfit/series cues are one
 separately gated experiment, not the organising purpose of the whole review.
-The [execution spine](2026-11-05-priority-reset.md) remains the sole active
+The [execution spine](../../2026-11-05-priority-reset.md) remains the sole active
 queue; the Dec 2 delivery plan owns current likeness sequencing. The
 historical OST2 transfer to RA1 is recorded below; this plan is not a second
 active queue or an independent execution authority.
@@ -313,7 +322,7 @@ Dec 2 contract and delivery plan for current rules and work order.
 
 The latest user request selects a planning/status/recap checkpoint before
 the next implementation. The
-[Nov 11 current resume](../recap/2026-11-11-1141-recap.md)
+[Nov 11 current resume](../../../recap/2026-11-11-1141-recap.md)
 records verified delivered work, remaining dependencies, confidence and
 failures. Plans were updated incrementally, but today's recap and the
 pinned resume index had been missed; this checkpoint repairs that gap
@@ -1791,7 +1800,7 @@ same JSON for copying rather than claiming it was saved.
 The user now asks to proceed, keeping enough Angelica/Vale-related photos
 in the test to see how they re-land. This supersedes earlier analysis-only
 wording for the first bounded slice. **OST2's executable owner is RA1 in
-the [spine](2026-11-05-priority-reset.md#nov-9-likeness-reassessment-increments)**.
+the [spine](../../2026-11-05-priority-reset.md#nov-9-likeness-reassessment-increments)**.
 OST1/OST3 are not falsely closed: photo-level labels, some layout decisions
 and numeric false-merge acceptance remain outstanding.
 
@@ -2812,8 +2821,8 @@ to justify an optional targeted stage. It must be able to conclude no gain.
   until the Q&A. No dependency installation or model download is authorized.
 
 Current behavior and safeguards remain owned by the
-[processing contract](../art/likeness-processing-contract.md); the
-[current handoff](../recap/2026-11-04-1130-recap.md#nov-9---individual-association-baseline-and-human-review)
+[processing contract](../../../art/likeness-processing-contract.md); the
+[current handoff](../../../recap/2026-11-04-1130-recap.md#nov-9---individual-association-baseline-and-human-review)
 owns installed evidence. This plan does not amend those rules.
 
 ## Proposed place in the pipeline
@@ -2842,9 +2851,9 @@ These concepts must be discussed separately:
 The following maps the current core-only sandbox path, not all incremental
 or Artist routines. Sources are
 [clean rebase](../../tools/art/likeness_library/clean_rebase.py),
-[planner](../../tools/art/likeness_library/planner.py),
+[planner](../../../../tools/art/likeness_library/planner.py),
 [refinement](../../tools/art/likeness_library/refinement.py) and
-[policy](../../data/art/likeness-engine-policy.json). The installed run uses
+[policy](../../../../data/art/likeness-engine-policy.json). The installed run uses
 its own recorded policy; repository draft settings are not interchangeable
 with preview11's approved trial settings.
 
@@ -3901,7 +3910,7 @@ or splits identity, or overrides stronger face evidence.
 
 ## Performance experiment
 
-Follow the existing [T29/T30 performance gates](2026-11-05-priority-reset.md#execution-spine):
+Follow the existing [T29/T30 performance gates](../../2026-11-05-priority-reset.md#execution-spine):
 freeze a paired same-input baseline, measure costs, and reuse verified
 evidence rather than repeatedly decoding or scanning full roots.
 

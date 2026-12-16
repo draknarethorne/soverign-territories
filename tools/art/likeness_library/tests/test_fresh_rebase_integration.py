@@ -7,6 +7,7 @@ import json
 import pathlib
 import unittest
 from unittest import mock
+from types import SimpleNamespace
 
 import numpy as np
 
@@ -313,7 +314,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             bindings = report.get("bindings", report.get("trustedNamedBindings"))
             self.assertNotIn("Trusted", bindings)
 
-    def _cast_correction_fixture(self, *, current="Old Person"):
+    def _cast_history_fixture(self, *, current="Old Person"):
         self._selected_disposable_fixture()
         third = self.fixture.photo("Various/Trusted/gallery/facebook_1_303.jpg", b"trusted three")
         fourth = self.fixture.photo("Various/Trusted/gallery/facebook_1_304.jpg", b"trusted four")
@@ -346,7 +347,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         return person_id, history
 
     def _differently_named_cast_fixture(self):
-        person_id, history = self._cast_correction_fixture()
+        person_id, history = self._cast_history_fixture()
         folder = history.parent.parent.with_name("Slot")
         history.parent.parent.rename(folder)
         catalogue = self.fixture.root / ".likeness-library.json"
@@ -394,15 +395,15 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         return person_id, history, catalogue, cast_paths, duplicate
 
     def test_automatic_cast_selection_uses_independent_evidence_in_both_paths(self):
-        from tools.art import library_backup
-        from tools.art.likeness_library import maintenance, normal_finish, normal_named_import, sandbox
+        from tools.art.likeness_library import normal_named_import, sandbox
 
-        person_id, history, catalogue, cast_paths, duplicate = self._automatic_cast_fixture()
+        _person_id, _history, _catalogue, _cast_paths, duplicate = self._automatic_cast_fixture()
         root = self.fixture.root
         with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True):
             selected = normal_named_import.preview(root, ["Trusted"], api=self.api)
             rebase = self.plan(trusted_named_intake=True)
-            replay = self.plan(trusted_named_intake=True, for_apply=True, reuse_plan=rebase)
+            with self.assertRaisesRegex(ValueError, "same-name identity contains photos"):
+                self.plan(trusted_named_intake=True, for_apply=True, reuse_plan=rebase)
             altered = copy.deepcopy(rebase)
             altered["automaticCastEvidence"]["choices"]["Trusted"] = "Sisters/Other"
             with self.assertRaisesRegex(ValueError, "automatic cast evidence.*changed"):
@@ -411,34 +412,10 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         self.assertEqual(rebase["trustedNamedBindings"]["Trusted"], "Sisters/Slot")
         self.assertEqual(selected["automaticCastEvidence"]["choices"], {"Trusted": "Sisters/Slot"})
         self.assertEqual(rebase["automaticCastEvidence"]["choices"], {"Trusted": "Sisters/Slot"})
-        self.assertEqual(replay["automaticCastEvidence"], rebase["automaticCastEvidence"])
         self.assertIn(duplicate.relative_to(root).as_posix(), selected["duplicateArchives"])
         self.assertIn(duplicate.relative_to(root).as_posix(), rebase["duplicateArchives"])
-        self.assertFalse(selected["castNameCorrections"]["held"], selected["castNameCorrections"])
-        self.assertFalse(rebase["castNameCorrections"]["held"], rebase["castNameCorrections"])
-        original_files = {path: path.read_bytes() for path in [*self.paths, *cast_paths, duplicate, history, catalogue]}
-        original_files.update({
-            path: path.read_bytes() for path in (root / "Various" / "Trusted" / "gallery").glob("*.jpg")
-        })
-        backup = library_backup.create_backup
-        with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True), \
-                mock.patch.object(maintenance, "require_authorization"), \
-                mock.patch.object(normal_finish, "viewers", return_value=[]), \
-                mock.patch.object(library_backup, "create_backup",
-                                  side_effect=lambda *args, **kwargs: backup(*args, stamp="auto-cast", **kwargs)):
-            path, bound = normal_named_import.bind_preview(root, ["Trusted"], "auto-cast", api=self.api)
-            self.assertEqual(bound["automaticCastEvidence"]["choices"], {"Trusted": "Sisters/Slot"})
-            document = json.loads(path.read_text(encoding="utf-8"))
-            document["plan"]["automaticCastEvidence"]["choices"]["Trusted"] = "Sisters/Other"
-            path.write_text(json.dumps(document), encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "evidence changed since preview"):
-                normal_named_import.apply(root, ["Trusted"], "auto-cast", api=self.api)
-            document["plan"] = bound
-            path.write_text(json.dumps(document), encoding="utf-8")
-            normal_named_import.apply(root, ["Trusted"], "auto-cast", api=self.api)
-            normal_named_import.check_or_recover(root, "auto-cast", api=self.api)
-            normal_named_import.check_or_recover(root, "auto-cast", api=self.api, recover=True, recover_apply=True)
-        self.assertEqual({path: path.read_bytes() for path in original_files}, original_files)
+        self.assertNotIn("castNameCorrections", selected)
+        self.assertNotIn("castNameCorrections", rebase)
 
     def test_automatic_cast_blocked_preview_does_not_authorize_provisional_moves(self):
         from tools.art.likeness_library import named_intake
@@ -457,7 +434,9 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             self.assertFalse(report["publicationPermissionsVerified"])
             self.assertTrue(any(row.get("trustedNamedIntake") for row in report["moves"]))
             self.assertNotIn("trustedJointGroupingEvidence", report)
-            with self.assertRaisesRegex(ValueError, "publication is blocked|cast name correction is held"):
+            with self.assertRaisesRegex(
+                ValueError, "publication is blocked|same-name identity contains photos",
+            ):
                 self.plan(trusted_named_intake=True, for_apply=True, reuse_plan=report)
 
     def test_blocked_preview_stops_without_joint_diagnostic_or_apply(self):
@@ -506,7 +485,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
                 self.assertEqual(error.exception.code, 2)
                 self.assertIn("unrecognized arguments: --skip-joint-diagnostic", stderr.getvalue())
 
-    def test_automatic_cast_native_profiles_bind_and_recover(self):
+    def test_automatic_cast_native_profiles_hold_existing_name_mismatch(self):
         from tools.art import library_backup
         from tools.art.likeness_library import (
             derivatives, maintenance, normal_finish, normal_named_import, normal_products,
@@ -572,22 +551,20 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
                         _, report = normal_named_import.bind_preview(root, ["Trusted"], run_id,
                                                                      api=self.api, profile=profile)
                         self.assertEqual(report["automaticCastEvidence"]["choices"], {"Trusted": "Sisters/Slot"})
-                        normal_named_import.apply(root, ["Trusted"], run_id, api=self.api, profile=profile)
-                        normal_named_import.check_or_recover(root, run_id, api=self.api, profile=profile)
-                        self.assertEqual(metadata.load_catalog(catalogue)["people"][person_id]["names"]["currentName"],
-                                         "Trusted")
-                        normal_named_import.check_or_recover(root, run_id, api=self.api, profile=profile,
-                                                            recover=True, recover_apply=True)
+                        with self.assertRaisesRegex(ValueError, "same-name identity contains photos"):
+                            normal_named_import.apply(root, ["Trusted"], run_id, api=self.api, profile=profile)
+                        self.assertEqual(catalogue.read_bytes(), before_catalogue)
+                        self.assertEqual(history.read_bytes(), before_history)
                     self.assertEqual((catalogue.read_bytes(), history.read_bytes()), (before_catalogue, before_history))
                     rebase = normal_rebase._plan(
                         root, profile, run_id, api=self.api, fresh_source_release=True, trusted_named_intake=True,
                     )[0]
-                    replay = normal_rebase._plan(
-                        root, profile, run_id, api=self.api, fresh_source_release=True,
-                        trusted_named_intake=True, for_apply=True, reuse_plan=rebase,
-                    )[0]
+                    with self.assertRaisesRegex(ValueError, "same-name identity contains photos"):
+                        normal_rebase._plan(
+                            root, profile, run_id, api=self.api, fresh_source_release=True,
+                            trusted_named_intake=True, for_apply=True, reuse_plan=rebase,
+                        )
                     self.assertEqual(rebase["automaticCastEvidence"]["choices"], {"Trusted": "Sisters/Slot"})
-                    self.assertEqual(replay["automaticCastEvidence"], rebase["automaticCastEvidence"])
 
     def test_automatic_cast_measurements_are_refreshed_and_check_is_read_only(self):
         from tools.art.likeness_library import normal_import, normal_named_import, sandbox
@@ -624,14 +601,14 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
                 self.assertEqual(normal_named_import.check_measurements(root, "auto-measure", api=self.api),
                                  (output, report))
 
-    def test_fixed_cast_name_selected_and_rebase_transaction_recovery(self):
+    def test_selected_and_rebase_transactions_preserve_cast_name_history(self):
         from tools.art import library_backup
         from tools.art.likeness_library import (
             maintenance, named_intake, normal_admission, normal_finish, normal_named_import,
             normal_products, normal_transaction, sandbox,
         )
 
-        person_id, history = self._cast_correction_fixture(current="Trusted")
+        person_id, history = self._cast_history_fixture(current="Trusted")
         before_history = history.read_bytes()
         catalogue_path = self.fixture.root / ".likeness-library.json"
         before_catalogue = catalogue_path.read_bytes()
@@ -648,37 +625,22 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             _path, selected = normal_named_import.bind_preview(
                 self.fixture.root, ["Trusted"], "cast-correction", api=self.api,
             )
-            correction = selected["castNameCorrections"]["prepared"][0]
-            self.assertEqual((correction["folder"], correction["personId"]), ("Sisters/Trusted", person_id))
-            self.assertFalse(selected["castNameCorrections"]["held"])
-            history.write_bytes(before_history + b"changed")
-            with self.assertRaisesRegex(ValueError, "changed|differs"):
-                normal_named_import.apply(self.fixture.root, ["Trusted"], "cast-correction", api=self.api)
-            self.assertEqual(catalogue_path.read_bytes(), before_catalogue)
-            history.write_bytes(before_history)
+            self.assertNotIn("castNameCorrections", selected)
             normal_named_import.apply(self.fixture.root, ["Trusted"], "cast-correction", api=self.api)
             normal_named_import.check_or_recover(self.fixture.root, "cast-correction", api=self.api)
             person = metadata.load_catalog(catalogue_path)["people"][person_id]
             self.assertEqual((person["folder"], person["displayName"]), ("Sisters/Trusted", "Trusted"))
             self.assertEqual((person["names"]["originalName"], person["names"]["currentName"]),
-                             ("Trusted", "Trusted"))
-            self.assertEqual(person["names"]["previousNames"][-1]["originalName"], "Old Original")
-            new_history = self.fixture.root / "Sisters" / "Trusted" / "gallery" / "z_trusted.txt"
-            self.assertIn(b"2025-01-01 original history", new_history.read_bytes())
-            self.assertFalse(history.exists())
+                             ("Old Original", "Trusted"))
+            self.assertEqual(history.read_bytes(), before_history)
             normal_named_import.check_or_recover(
                 self.fixture.root, "cast-correction", api=self.api, recover=True, recover_apply=True,
             )
             self.assertEqual(catalogue_path.read_bytes(), before_catalogue)
             self.assertEqual(history.read_bytes(), before_history)
-            self.assertFalse(new_history.exists())
 
             preview = self.plan(trusted_named_intake=True)
-            self.assertEqual(preview["castNameCorrections"]["prepared"][0]["personId"], person_id)
-            altered = copy.deepcopy(preview)
-            altered["castNameCorrections"]["prepared"][0]["name"] = "Tampered"
-            with self.assertRaisesRegex(ValueError, "cast name correction evidence differs"):
-                self.plan(trusted_named_intake=True, for_apply=True, reuse_plan=altered)
+            self.assertNotIn("castNameCorrections", preview)
             report, photos, _space, catalog, cfg, policy, _cache, prepared, run, _rows = normal_rebase._plan(
                 self.fixture.root, "fast", "fresh-fixture", api=self.api, fresh_source_release=True,
                 trusted_named_intake=True, for_apply=True, reuse_plan=preview,
@@ -691,92 +653,30 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
                 })["catalog"] if release is not None else catalog
             )
             stage = run / "publication"
-            corrections = report["castNameCorrections"]["prepared"]
             _published, updated, removed = normal_products.stage(
                 self.fixture.root, stage, report["moves"], prepared, profile="fast", photos=photos,
                 cfg=cfg, catalog=stage_catalog, policy=policy, archives=report["duplicateArchives"],
                 trusted_named_bindings=report["trustedNamedBindings"],
                 trusted_complete_reclaims=report["trustedCompleteReclaims"]["complete"],
-                trusted_cast_corrections=corrections,
                 **({"released_source_catalog": catalog} if release is not None else {}),
             )
-            self.assertEqual(updated["people"][person_id]["names"]["originalName"], "Trusted")
+            self.assertEqual(updated["people"][person_id]["names"]["originalName"], "Old Original")
             journal = run / "publication-journal.json"
             sources = {move["source"] for move in report["moves"]} | set(removed) | set(report["duplicateArchives"])
-            exclusive = [
-                new for item in corrections
-                for old, new in [named_intake.cast_correction_history_paths(item)] if new != old
-            ]
             normal_transaction.publish(
                 self.fixture.root, stage, sorted(sources), journal=journal,
                 bindings=report["bindings"], profile="fast", run_id="fresh-fixture",
-                expected_sources={**report["sourceHashes"], **removed}, exclusive_targets=exclusive,
+                expected_sources={**report["sourceHashes"], **removed},
                 retire_folders=report["emptiedIdentityRetirement"]["folders"],
             )
             normal_transaction.verify(self.fixture.root, journal)
-            self.assertIn(b"2025-01-01 original history", new_history.read_bytes())
+            self.assertEqual(history.read_bytes(), before_history)
             self.assertEqual(metadata.load_catalog(catalogue_path)["people"][person_id]["folder"], "Sisters/Trusted")
             normal_transaction.recover(self.fixture.root, journal, apply=True)
             self.assertEqual(catalogue_path.read_bytes(), before_catalogue)
             self.assertEqual(history.read_bytes(), before_history)
-            self.assertFalse(new_history.exists())
 
-    def test_cast_correction_member_evidence_and_original_only(self):
-        from tools.art.likeness_library import named_intake
-
-        person_id, history = self._cast_correction_fixture(current="Trusted")
-        member = self.fixture.photo("Sisters/Trusted/gallery/trusted_image_901.jpg", b"old member")
-        row = {"source": member.relative_to(self.fixture.root).as_posix(), "photoId": "photo:image_901",
-               "sourceHash": metadata.content_sha256(member)}
-        catalog = metadata.load_catalog(self.fixture.root / ".likeness-library.json")
-        bindings = {"Trusted": "Sisters/Trusted"}
-        held = named_intake.prepare_cast_corrections(
-            self.fixture.root, catalog, {}, bindings, [row], [], [], {}, [],
-        )
-        self.assertEqual(held["prepared"], [])
-        self.assertEqual(held["held"][0]["sources"], [row["source"]])
-        retained = [{
-            "source": row["source"], "photoId": row["photoId"], "normalAdmission": True,
-            "referenceVersion": "1" * 64, "destination": "Sisters/Trusted",
-            "castAdmission": {"mode": "supported-gallery"},
-        }]
-        prepared = named_intake.prepare_cast_corrections(
-            self.fixture.root, catalog, {}, bindings, [row], retained, [], {}, [],
-        )
-        self.assertFalse(prepared["held"])
-        self.assertEqual(prepared["prepared"][0]["personId"], person_id)
-        self.assertEqual(prepared["prepared"][0]["members"][0]["disposition"], "independently-supported")
-        with self.assertRaisesRegex(ValueError, "do not cover"):
-            named_intake.require_cast_correction_coverage(self.fixture.root, catalog, bindings, [])
-        named_intake.require_cast_correction_coverage(
-            self.fixture.root, catalog, bindings, prepared["prepared"],
-        )
-        retained[0]["castAdmission"]["mode"] = "optimistic-gallery"
-        self.assertTrue(named_intake.prepare_cast_corrections(
-            self.fixture.root, catalog, {}, bindings, [row], retained, [], {}, [],
-        )["held"])
-        outgoing = {
-            "source": row["source"], "photoId": row["photoId"], "sha256": row["sourceHash"],
-            "destination": "Various/review/various_image_901.jpg", "normalAdmission": True,
-            "referenceVersion": "1" * 64,
-        }
-        released = named_intake.prepare_cast_corrections(
-            self.fixture.root, catalog, {}, bindings, [row], [], [outgoing], {}, [],
-        )
-        self.assertEqual(released["prepared"][0]["members"][0]["disposition"], "normal-outgoing")
-        outgoing["sha256"] = "0" * 64
-        self.assertTrue(named_intake.prepare_cast_corrections(
-            self.fixture.root, catalog, {}, bindings, [row], [], [outgoing], {}, [],
-        )["held"])
-        history.write_bytes(b"name: Contradictory\nprevious\n")
-        conflict = named_intake.prepare_cast_corrections(
-            self.fixture.root, catalog, {}, bindings, [], [], [], {}, [],
-        )
-        self.assertIn("disagree", conflict["held"][0]["reason"])
-        history.write_bytes(b"name: Trusted\n2025-01-01 original history\n")
-        self.assertEqual(history.read_bytes(), b"name: Trusted\n2025-01-01 original history\n")
-
-    def test_cast_correction_rolls_back_after_selected_finalizer_failure(self):
+    def test_selected_named_publication_rolls_back_after_finalizer_failure(self):
         from tools.art.likeness_library import maintenance, normal_finish, normal_named_import, sandbox
 
         person_id, history = self._differently_named_cast_fixture()
@@ -798,10 +698,10 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         self.assertFalse((history.parent / "z_trusted.txt").exists())
         self.assertEqual(metadata.load_catalog(catalogue)["people"][person_id]["folder"], "Sisters/Slot")
 
-    def test_protected_cast_review_member_blocks_correction_in_both_paths(self):
+    def test_protected_cast_review_member_remains_in_place(self):
         from tools.art.likeness_library import normal_named_import
 
-        person_id, history = self._cast_correction_fixture(current="Trusted")
+        person_id, history = self._cast_history_fixture(current="Trusted")
         member = self.fixture.photo("Sisters/Trusted/review/trusted_image_901.jpg", b"uncertain old")
         self.vectors["uncertain old"] = [1., 0., 0.]
         cache = self.api.Cache(None)
@@ -817,11 +717,13 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         metadata.save_catalog(catalog, catalogue_path)
         before = (member.read_bytes(), history.read_bytes(), catalogue_path.read_bytes())
         selected = normal_named_import.preview(self.fixture.root, ["Trusted"], api=self.api)
-        self.assertTrue(selected["castNameCorrections"]["held"], selected["retained"])
         rebase = self.plan(trusted_named_intake=True)
-        self.assertTrue(rebase["castNameCorrections"]["held"])
-        with self.assertRaisesRegex(ValueError, "cast name correction"):
-            self.plan(trusted_named_intake=True, for_apply=True, reuse_plan=rebase)
+        self.assertNotIn("castNameCorrections", selected)
+        self.assertNotIn("castNameCorrections", rebase)
+        self.assertFalse(any(row.get("source") == member.relative_to(self.fixture.root).as_posix()
+                             for row in selected["proposedMoves"]))
+        self.assertFalse(any(row.get("source") == member.relative_to(self.fixture.root).as_posix()
+                             for row in rebase["moves"]))
         self.assertEqual((member.read_bytes(), history.read_bytes(), catalogue_path.read_bytes()), before)
 
     def test_explicit_cast_choice_does_not_override_protected_old_member(self):
@@ -847,18 +749,16 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             _path, selected = normal_named_import.bind_preview(
                 self.fixture.root, ["Trusted"], "protected-choice", api=self.api, cast_choices=choice,
             )
-            self.assertTrue(selected["castNameCorrections"]["held"])
-            with self.assertRaisesRegex(ValueError, "same-name|cast name correction"):
-                normal_named_import.apply(
-                    self.fixture.root, ["Trusted"], "protected-choice", api=self.api, cast_choices=choice,
-                )
+            self.assertNotIn("castNameCorrections", selected)
             rebase = self.plan(trusted_named_intake=True, cast_choices=choice)
-            self.assertTrue(rebase["castNameCorrections"]["held"])
-            with self.assertRaisesRegex(ValueError, "same-name|cast name correction"):
-                self.plan(trusted_named_intake=True, for_apply=True, reuse_plan=rebase, cast_choices=choice)
+            self.assertNotIn("castNameCorrections", rebase)
+            self.assertFalse(any(row.get("source") == member.relative_to(self.fixture.root).as_posix()
+                                 for row in selected["proposedMoves"]))
+            self.assertFalse(any(row.get("source") == member.relative_to(self.fixture.root).as_posix()
+                                 for row in rebase["moves"]))
         self.assertEqual((member.read_bytes(), history.read_bytes(), catalogue.read_bytes()), before)
 
-    def test_explicit_cast_choice_holds_ambiguous_old_review_member(self):
+    def test_explicit_cast_choice_preserves_recorded_names(self):
         from tools.art.likeness_library import normal_named_import, sandbox
 
         _person_id, history = self._differently_named_cast_fixture()
@@ -874,15 +774,11 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             _path, selected = normal_named_import.bind_preview(
                 self.fixture.root, ["Trusted"], "ambiguous-old", api=self.api, cast_choices=choice,
             )
-            self.assertTrue(selected["castNameCorrections"]["held"], selected["retained"])
-            with self.assertRaisesRegex(ValueError, "cast name correction"):
-                normal_named_import.apply(
-                    self.fixture.root, ["Trusted"], "ambiguous-old", api=self.api, cast_choices=choice,
-                )
+            self.assertNotIn("castNameCorrections", selected)
             rebase = self.plan(trusted_named_intake=True, cast_choices=choice)
-            self.assertTrue(rebase["castNameCorrections"]["held"])
-            with self.assertRaisesRegex(ValueError, "cast name correction"):
-                self.plan(trusted_named_intake=True, for_apply=True, reuse_plan=rebase, cast_choices=choice)
+            self.assertNotIn("castNameCorrections", rebase)
+            self.assertEqual(selected["bindings"]["Trusted"], "Sisters/Slot")
+            self.assertEqual(rebase["trustedNamedBindings"]["Trusted"], "Sisters/Slot")
         self.assertEqual((member.read_bytes(), history.read_bytes(), catalogue.read_bytes()), before)
 
     def test_explicit_cast_choice_does_not_override_another_cast_duplicate(self):
@@ -902,7 +798,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
     def test_character_label_without_person_match_holds_both_paths(self):
         from tools.art.likeness_library import normal_named_import, sandbox
 
-        _person_id, history = self._cast_correction_fixture()
+        _person_id, history = self._cast_history_fixture()
         catalogue = self.fixture.root / ".likeness-library.json"
         before = (history.read_bytes(), catalogue.read_bytes())
         with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True):
@@ -1153,19 +1049,19 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
                     normal_named_import.check_or_recover(self.fixture.root, run_id, api=self.api, profile=profile)
                     person = metadata.load_catalog(catalogue)["people"][person_id]
                     self.assertEqual((person["folder"], person["names"]["originalName"]),
-                                     ("Sisters/Slot", "Trusted"))
+                                     ("Sisters/Slot", "Old Original"))
                     normal_named_import.check_or_recover(
                         self.fixture.root, run_id, api=self.api, profile=profile, recover=True, recover_apply=True,
                     )
             self.assertTrue(history.is_file(), f"{profile}: fixture not restored; stop before the next profile")
             self.assertEqual((catalogue.read_bytes(), history.read_bytes()), (before_catalogue, before_history))
 
-    def test_fixed_cast_name_rebase_cli_apply_check_recover(self):
+    def test_named_rebase_cli_apply_check_recover_preserves_cast_name_history(self):
         from tools import art
         from tools.art.likeness_library import maintenance, normal_finish
         from tools.workflows import comfy_workflows as cw
 
-        person_id, history = self._cast_correction_fixture(current="Trusted")
+        person_id, history = self._cast_history_fixture(current="Trusted")
         catalogue = self.fixture.root / ".likeness-library.json"
         before_catalogue, before_history = catalogue.read_bytes(), history.read_bytes()
         self.api.Cache(None).save = lambda: None
@@ -1186,7 +1082,8 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             self.assertEqual(normal_rebase.main(common + ["--check"]), 0, errors.getvalue())
             person = metadata.load_catalog(catalogue)["people"][person_id]
             self.assertEqual(person["folder"], "Sisters/Trusted")
-            self.assertEqual(person["names"]["originalName"], "Trusted")
+            self.assertEqual(person["names"]["originalName"], "Old Original")
+            self.assertTrue(history.is_file())
             self.assertEqual(normal_rebase.main(common + ["--recover"]), 0, errors.getvalue())
             self.assertEqual(normal_rebase.main(common + ["--recover-apply"]), 0, errors.getvalue())
         self.assertEqual(len(list((trusted_source / "gallery").glob("*.jpg"))), 4)
@@ -1276,7 +1173,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
                 self.assertEqual((self.fixture.root / archive).read_bytes(), b"trusted one")
                 person = metadata.load_catalog(catalogue)["people"][person_id]
                 self.assertEqual((person["folder"], person["displayName"]), ("Sisters/Slot", "Slot"))
-                self.assertEqual(person["names"]["originalName"], "Trusted")
+                self.assertEqual(person["names"]["originalName"], "Old Original")
                 self.assertEqual(normal_import.main(selected + ["--named-recovery-recover-apply"]), 0,
                                  errors.getvalue())
             self.assertEqual((catalogue.read_bytes(), history.read_bytes(), duplicate.read_bytes()),
@@ -1300,14 +1197,14 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
                 self.assertEqual(normal_rebase.main(check + ["--check"]), 0, errors.getvalue())
                 person = metadata.load_catalog(catalogue)["people"][person_id]
                 self.assertEqual((person["folder"], person["displayName"]), ("Sisters/Slot", "Slot"))
-                self.assertEqual(person["names"]["originalName"], "Trusted")
+                self.assertEqual(person["names"]["originalName"], "Old Original")
                 self.assertEqual(normal_rebase.main(check + ["--recover-apply"]), 0, errors.getvalue())
         self.assertEqual((catalogue.read_bytes(), history.read_bytes(), duplicate.read_bytes()),
                          (before_catalogue, before_history, before_duplicate))
         self.assertEqual({path: path.read_bytes() for path in incoming_before}, incoming_before)
         self.assertFalse((history.parent / "z_trusted.txt").exists())
 
-    def test_cast_correction_real_helper_bindings_block_stale_apply_and_recovery(self):
+    def test_bound_helper_changes_block_stale_apply_and_recovery(self):
         from tools import art
         from tools.art import library_backup
         from tools.art.likeness_library import (
@@ -1316,7 +1213,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         )
         from tools.workflows import comfy_workflows as cw
 
-        _person_id, history = self._cast_correction_fixture(current="Trusted")
+        _person_id, history = self._cast_history_fixture(current="Trusted")
         catalogue = self.fixture.root / ".likeness-library.json"
         before_catalogue, before_history = catalogue.read_bytes(), history.read_bytes()
         self.api.Cache(None).save = lambda: None
@@ -2690,6 +2587,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         self.vectors.update({"trusted one": [1., 0., 0.], "trusted two": [.8, .6, 0.]})
 
         report = self.plan(trusted_named_intake=True)
+        self.assertEqual(report.get("castMarkerBindings", []), [])
 
         trusted = {"photo:image_101", "photo:image_112", "photo:image_113"}
         self.assertFalse(trusted & {row["photoId"] for row in report.get("releasedPhotoBindings") or []})
@@ -2718,6 +2616,92 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         first.write_bytes(b"changed")
         with self.assertRaisesRegex(ValueError, "source rows changed"):
             self.plan(for_apply=True, reuse_plan=report, trusted_named_intake=True)
+
+    def test_marked_new_identity_cli_binds_cast_folder_and_recovers_sources(self):
+        from tools import art
+        from tools.art.likeness_library import cast_markers, maintenance, normal_finish
+        from tools.workflows import comfy_workflows as cw
+
+        for path in self.paths:
+            path.unlink()
+        root = self.fixture.root
+        fixture_repo = root / "fixture-repo"
+        kit = fixture_repo / "data" / "art" / "_kits" / "draknoxa.json"
+        kit.parent.mkdir(parents=True)
+        kit_bytes = b'{"hero": "Draknoxa", "slug": "draknoxa"}'
+        kit.write_bytes(kit_bytes)
+        source_paths = [
+            self.fixture.photo(f"Various/Zara Lane/gallery/facebook_1_{photo_id}.jpg", content)
+            for photo_id, content in ((501, b"zara one"), (502, b"zara two"), (503, b"zara three"))
+        ]
+        marker = root / "Various" / "Zara Lane" / "x_draknoxa.txt"
+        marker.write_bytes(b"")
+        person_marker = root / "Various" / "Zara Lane" / "z_zara.txt"
+        person_bytes = b"name: Zara Lane\n2026-12-01 source history\n"
+        person_marker.write_bytes(person_bytes)
+        self.vectors.update({
+            "zara one": [1., 0., 0.],
+            "zara two": [.8, .6, 0.],
+            "zara three": [.7, np.sqrt(.51), 0.],
+        })
+        cache = self.api.Cache(None)
+        cache.sha = lambda path: hashlib.sha1(pathlib.Path(path).read_bytes()).hexdigest()
+        for path in source_paths:
+            _digest, measurement = self.infer(None, None, None, path)
+            cache.emb[cache.sha(path)] = measurement
+        self.api.Cache = lambda _path: cache
+        catalogue = metadata.path_for_root(root)
+        before_catalogue = catalogue.read_bytes()
+        target = root / "Sisters" / "Draknoxa"
+        run_id = "marked-cast-cli"
+        common = ["--root", str(root), "--profile", "fast", "--run-id", run_id]
+        options = ["--fresh-source-release", "--trusted-named-intake"]
+        with mock.patch.object(cast_markers, "ROOT", fixture_repo), \
+                mock.patch.object(normal_rebase, "ROOT", fixture_repo), \
+                mock.patch.object(art, "likeness", self.api, create=True), \
+                mock.patch.object(cw, "storage_root", side_effect=self.api.cw.storage_root), \
+                mock.patch.object(maintenance, "require_authorization"), \
+                mock.patch.object(normal_finish, "viewers", return_value=[]), \
+                mock.patch.object(normal_rebase, "_ensure_intake_viewer", return_value="fixture"), \
+                mock.patch.object(normal_rebase, "_validate_stable_viewers", return_value=[]), \
+                mock.patch.object(normal_rebase.normal_recap, "publish"), \
+                contextlib.redirect_stdout(io.StringIO()):
+            with contextlib.redirect_stderr(io.StringIO()) as errors:
+                self.assertEqual(normal_rebase.main(common + options), 0, errors.getvalue())
+            for path, original in ((marker, b""), (kit, kit_bytes)):
+                with self.subTest(changed=path.name), contextlib.redirect_stderr(io.StringIO()) as errors:
+                    path.write_bytes(original + b"\n")
+                    self.assertEqual(normal_rebase.main(common + options + ["--apply"]), 1, errors.getvalue())
+                    self.assertIn("character markers or art kits changed", errors.getvalue())
+                    self.assertFalse(target.exists())
+                    self.assertEqual(catalogue.read_bytes(), before_catalogue)
+                    path.write_bytes(original)
+            with contextlib.redirect_stderr(io.StringIO()) as errors:
+                self.assertEqual(normal_rebase.main(common + options + ["--apply"]), 0, errors.getvalue())
+                self.assertEqual(normal_rebase.main(common + ["--check"]), 0, errors.getvalue())
+                self.assertFalse(marker.exists())
+                self.assertFalse(person_marker.exists())
+                self.assertEqual((target / marker.name).read_bytes(), b"")
+                self.assertEqual((target / "gallery" / person_marker.name).read_bytes(), person_bytes)
+                self.assertEqual(len(list((target / "gallery").glob("*.jpg"))), len(source_paths))
+                saved = metadata.load_catalog(catalogue)
+                person = next(row for row in saved["people"].values() if row["folder"] == "Sisters/Draknoxa")
+                self.assertEqual(person["names"]["currentName"], "Zara Lane")
+                self.assertEqual(person["cast"]["runId"], run_id)
+                self.assertEqual(normal_rebase.main(common + ["--recover-apply"]), 0, errors.getvalue())
+
+        self.assertTrue(all(path.is_file() for path in source_paths))
+        self.assertEqual(marker.read_bytes(), b"")
+        self.assertEqual(person_marker.read_bytes(), person_bytes)
+        self.assertEqual(catalogue.read_bytes(), before_catalogue)
+        self.assertFalse(target.exists())
+
+    def test_character_marker_refuses_same_person_name_already_in_library(self):
+        self.fixture.photo("Various/Owner/gallery/facebook_1_501.jpg", b"new named source")
+        marker = self.fixture.root / "Various" / "Owner" / "x_draknoxa.txt"
+        marker.write_bytes(b"")
+        with self.assertRaisesRegex(ValueError, "marked identity name is already held"):
+            self.plan(trusted_named_intake=True)
 
     def test_trusted_rebase_binds_original_and_archives_same_id_version(self):
         from tools.art.likeness_library import normal_admission, normal_products, normal_transaction
@@ -4370,10 +4354,8 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         self.assertTrue(reuse.call_args.kwargs["allow_subset"])
         self.assertTrue(reuse.call_args.kwargs["allow_subset"])
 
-    def cast_seed_plan(self, *, top=3, below=.60, enabled=True, low_score=.4, **kwargs):
-        """Sisters/Seed: three identical-direction seeds and one yellow (0.40) member."""
-        from tools.art.likeness_library.policy import load_policy
-
+    def cast_band_release_plan(self, *, low_score=.1, **kwargs):
+        """Sisters/Seed: a red member is selected by the shared band release."""
         f = self.fixture
         names = {}
         for index, payload in enumerate((b"seed one", b"seed two", b"seed three", b"seed low"), 301):
@@ -4384,139 +4366,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             "seed three": [0., -.1, np.sqrt(.99)],
             "seed low": [0., -np.sqrt(1 - low_score * low_score), low_score],
         })
-        policy = load_policy()
-        policy["castAdmission"].update(seedEnabled=enabled, seedTopCount=top, seedReleaseBelow=below)
-        path = f.root.parent / "seed-policy.json"
-        path.write_text(json.dumps(policy), encoding="utf-8")
-        return names, self.plan(policy_path=path, **kwargs)
-
-    def test_fresh_cast_core_release_also_applies_with_trusted_named_inputs(self):
-        self.fixture.photo("Various/Owner/gallery/facebook_1_401.jpg", b"trusted one")
-        self.fixture.photo("Various/Owner/gallery/facebook_1_402.jpg", b"trusted two")
-        self.vectors.update({"trusted one": [1., 0., 0.], "trusted two": [.8, .6, 0.]})
-
-        names, report = self.cast_seed_plan(enabled=False, low_score=.32, trusted_named_intake=True)
-
-        low = metadata.photo_id_from_name(names[b"seed low"].name)
-        row = next(item for item in report["freshSourceAssessment"]["assessment"] if item["photoId"] == low)
-        self.assertIn("below-cast-core-minimum", row["selectionReasons"])
-        self.assertIn(low, {item["photoId"] for item in report["releasedPhotoBindings"]})
-        decision = next(item["decision"] for item in report["releasedDecisionEvidence"] if item["photoId"] == low)
-        self.assertNotEqual(decision.get("destination"), "Sisters/Seed")
-        self.assertNotEqual(decision.get("reviewDestination"), "Sisters/Seed/review")
-        self.plan(for_apply=True, reuse_plan=report, trusted_named_intake=True,
-                  policy_path=self.fixture.root.parent / "seed-policy.json")
-
-    def test_trusted_cast_core_retains_supplied_and_releases_unsupported_old_member(self):
-        self.fixture.photo("Various/Seed/gallery/facebook_1_401.jpg", b"trusted one")
-        self.fixture.photo("Various/Seed/gallery/facebook_1_402.jpg", b"trusted two")
-        catalog = self.fixture.empty_catalog()
-        person_id = "person_" + "e" * 32
-        catalog["people"][person_id] = {
-            "id": person_id, "folder": "Sisters/Seed", "displayName": "Seed",
-            "folderHistory": [],
-            "names": {"originalName": "Seed", "currentName": "Seed", "originalSource": "recorded-history"},
-        }
-        metadata.save_catalog(catalog, self.fixture.root / ".likeness-library.json")
-        self.vectors.update({
-            "trusted one": [0., 0., 1.], "trusted two": [0., .1, np.sqrt(.99)],
-        })
-
-        names, report = self.cast_seed_plan(enabled=False, low_score=.32, trusted_named_intake=True)
-
-        low = metadata.photo_id_from_name(names[b"seed low"].name)
-        row = next(item for item in report["freshSourceAssessment"]["assessment"] if item["photoId"] == low)
-        self.assertIn("below-cast-core-minimum", row["selectionReasons"])
-        self.assertIn(low, {item["photoId"] for item in report["releasedPhotoBindings"]})
-        supplied = [row for row in report["freshSourceAssessment"]["assessment"] if row.get("trustedSource")]
-        self.assertEqual(len(supplied), 2)
-        self.assertTrue(all(not row["selectionReasons"] for row in supplied))
-        decision = next(item["decision"] for item in report["releasedDecisionEvidence"] if item["photoId"] == low)
-        self.assertNotEqual(decision.get("destination"), "Sisters/Seed")
-        self.assertNotEqual(decision.get("reviewDestination"), "Sisters/Seed/review")
-
-    def test_fresh_cast_core_release_routes_outside_old_slot_and_binds_replay(self):
-        names, report = self.cast_seed_plan(enabled=False, low_score=.32)
-        low = metadata.photo_id_from_name(names[b"seed low"].name)
-        row = next(item for item in report["freshSourceAssessment"]["assessment"] if item["photoId"] == low)
-        self.assertIn("below-cast-core-minimum", row["selectionReasons"])
-        self.assertIn(low, {item["photoId"] for item in report["releasedPhotoBindings"]})
-        decision = next(item["decision"] for item in report["releasedDecisionEvidence"] if item["photoId"] == low)
-        self.assertNotEqual(decision.get("destination"), "Sisters/Seed")
-        self.assertNotEqual(decision.get("reviewDestination"), "Sisters/Seed/review")
-        replay = self.plan(
-            for_apply=True, reuse_plan=report,
-            policy_path=self.fixture.root.parent / "seed-policy.json",
-        )
-        self.assertEqual(replay["releasedPlanFingerprint"], report["releasedPlanFingerprint"])
-
-    def test_cast_seed_releases_outside_seed_and_binds_outcomes(self):
-        names, report = self.cast_seed_plan()
-        low = metadata.photo_id_from_name(names[b"seed low"].name)
-        seeds = {metadata.photo_id_from_name(names[key].name) for key in (b"seed one", b"seed two", b"seed three")}
-        assessment = {row["photoId"]: row for row in report["freshSourceAssessment"]["assessment"]}
-        self.assertEqual(assessment[low]["band"], "yellow")
-        self.assertEqual(assessment[low]["selectionReasons"], ["cast-seed-release"])
-        self.assertIn(low, {row["photoId"] for row in report["releasedPhotoBindings"]})
-        # Released before the post-release cores formed: it never votes for the seed.
-        self.assertNotIn(low, {
-            pid for snapshot in report["referenceSnapshots"].values()
-            for ids in snapshot["photoIds"].values() for pid in ids
-        })
-        self.assertTrue(seeds <= set(report["referenceSnapshots"]["1"]["photoIds"]["Sisters/Seed"]))
-        # Non-cast identities are unaffected by the cast seed.
-        self.assertTrue(all(row["castSeed"] is None for row in assessment.values()
-                            if not row["owner"].startswith("Sisters/")))
-        seed = report["freshCastSeed"]
-        self.assertEqual((seed["topCount"], seed["releaseBelow"]), (3, .60))
-        identity = next(item for item in seed["identities"] if item["identity"] == "Sisters/Seed")
-        self.assertEqual((identity["seedSize"], identity["releasedCount"], identity["seedReleaseCount"]), (3, 1, 1))
-        released = identity["released"][0]
-        self.assertEqual(released["photoId"], low)
-        self.assertAlmostEqual(released["beforeScore"], .4, places=2)
-        self.assertEqual(released["outcome"], "own-review")
-        self.assertTrue(released["finalPath"].startswith("Sisters/Seed/review/"))
-        self.assertAlmostEqual(released["afterScore"], .4, places=2)
-        self.assertEqual(seed["workflowReplacementProposals"], [])
-        self.assertEqual((report["freshCastSeedReleaseCount"], report["freshCastSeedKeptCount"],
-                          report["freshCastSeedReturnedCount"]), (1, 3, 0))
-        replay = self.plan(for_apply=True, reuse_plan=report,
-                           policy_path=self.fixture.root.parent / "seed-policy.json")
-        self.assertEqual(replay["freshCastSeed"], report["freshCastSeed"])
-        changed = copy.deepcopy(report)
-        changed["freshCastSeed"]["identities"][0]["released"][0]["outcome"] = "returned-gallery"
-        with self.assertRaisesRegex(ValueError, "cast seed outcomes differ"):
-            self.plan(for_apply=True, reuse_plan=changed,
-                      policy_path=self.fixture.root.parent / "seed-policy.json")
-
-    def test_cast_seed_top_count_keeps_low_member_when_large_enough(self):
-        names, report = self.cast_seed_plan(top=4)
-        low = metadata.photo_id_from_name(names[b"seed low"].name)
-        self.assertNotIn(low, {row["photoId"] for row in report["releasedPhotoBindings"]})
-        row = next(row for row in report["freshSourceAssessment"]["assessment"] if row["photoId"] == low)
-        self.assertEqual(row["castSeed"], {"rank": 4, "seedMember": True, "basis": "top-count",
-                                           "exemptedSelectionReasons": []})
-
-    def test_released_workflow_photo_that_does_not_return_gets_replacement_proposal(self):
-        low_name = "seed_image_304.jpg"
-        self.api.configuration = lambda: {"photos": {"hero": low_name}}
-        names, report = self.cast_seed_plan()
-        low = metadata.photo_id_from_name(low_name)
-        decision = next(row for row in report["releasedDecisionEvidence"] if row["photoId"] == low)
-        # IU7: selection is no longer a protection guard; only the proposal records it.
-        self.assertFalse(decision["workflowSelected"])
-        proposals = report["freshCastSeed"]["workflowReplacementProposals"]
-        self.assertEqual(len(proposals), 1)
-        proposal = proposals[0]
-        self.assertEqual((proposal["identity"], proposal["photoId"], proposal["outcome"]),
-                         ("Sisters/Seed", low, "own-review"))
-        seeds = {metadata.photo_id_from_name(names[key].name): key for key in (b"seed one", b"seed two", b"seed three")}
-        scores = {row["photoId"]: row["score"] for row in report["freshSourceAssessment"]["assessment"]}
-        best = max(seeds, key=lambda pid: (scores[pid], pid))
-        self.assertEqual(proposal["replacement"]["photoId"], best)
-        self.assertEqual(proposal["replacement"]["ownScore"], scores[best])
-        self.assertEqual(report["freshCastWorkflowReplacementCount"], 1)
-        self.assertFalse(report["freshCastSeed"]["configurationChanged"])
+        return names, self.plan(**kwargs)
 
     def test_sandbox_rebase_binds_replacement_and_rejects_changed_selection_store(self):
         self.api.configuration = lambda: {
@@ -4524,21 +4374,17 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             "paths": {"sandboxWorkingRoot": str(self.fixture.root)},
         }
         with mock.patch.object(normal_rebase.sandbox, "is_sandbox_working_path", return_value=True):
-            _names, report = self.cast_seed_plan()
+            _names, report = self.cast_band_release_plan()
             self.assertEqual(len(report["localWorkflowReplacementBindings"]), 1)
             binding = report["localWorkflowReplacementBindings"][0]
             self.assertEqual(binding["hero"], "Seed")
             self.assertIsNone(report["localWorkflowSelectionSHA256"])
-            replay = self.plan(
-                for_apply=True, reuse_plan=report,
-                policy_path=self.fixture.root.parent / "seed-policy.json",
-            )
+            replay = self.plan(for_apply=True, reuse_plan=report)
             self.assertEqual(replay["localWorkflowReplacementBindings"], report["localWorkflowReplacementBindings"])
             changed = copy.deepcopy(report)
             changed["localWorkflowSelectionSHA256"] = "0" * 64
             with self.assertRaisesRegex(ValueError, "selections changed since preview"):
-                self.plan(for_apply=True, reuse_plan=changed,
-                          policy_path=self.fixture.root.parent / "seed-policy.json")
+                self.plan(for_apply=True, reuse_plan=changed)
 
     def final_audit_plan(self, **kwargs):
         """Owner gains three admitted arrivals; its yellow edge member then drops to orange."""

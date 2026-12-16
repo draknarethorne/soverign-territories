@@ -28,7 +28,7 @@ run, not a new red-member run.
 ## Nov 21: red-member release planning
 
 **Nov 22 identity-universe sandbox:** transferred to its own plan,
-[identity-universe sandboxes](../../2026-11-22-identity-universe-sandbox.md),
+[identity-universe sandboxes](2026-11-22-identity-universe-sandbox.md),
 executed through spine tasks IU1–IU5. The user's Angelica universe note is
 preserved verbatim there.
 
@@ -196,7 +196,7 @@ Confirmed rules (implemented and applied in Sandbox run
   identities retired" recap section. Add `bin\retire-empty.cmd`
   preview/apply/check for manual catch-up. An emptied Sisters/Angels folder
   stops the run with a report. The later
-  [generated-only decision](../../2026-11-02-library-layout.md#nov-22-generated-only-identity-retirement---verbatim-form-answer)
+  [generated-only decision](2026-11-02-library-layout.md#nov-22-generated-only-identity-retirement---verbatim-form-answer)
   retires a person with no Gallery/Review originals even if Generated has
   files; preserve that folder and its history. Reconcile the existing cast
   stop and retired-output access before implementation. Pruning stays manual.
@@ -1034,7 +1034,7 @@ remaining routing and transaction boundaries are confirmed.
    reviewed ComfyUI render fidelity; similarity or a name is not proof of
    identity. Do not change ranges or launch render jobs from this plan.
    **T29/T30** retains
-   [per-machine performance work](../../2026-10-28-intake-performance.md#nov-21-per-machine-tuning)
+   [per-machine performance work](2026-10-28-intake-performance.md#nov-21-per-machine-tuning)
    without competing with live jobs; **RA2o** reconciles affected documents,
    without archiving unique history.
 
@@ -2106,7 +2106,7 @@ The restart reuses the fully verified completed preparation, but preserves
 run07's unsealed stage as evidence and must stage products again under
 run08. This may take hours; do not claim a supported old-stage resume.
 **Later disposition:** the user approved
-[retiring the failed run07 stage](../../2026-10-28-storage-operations-and-retention.md#nov-22-historical-run07-failed-stage-retirement)
+[retiring the failed run07 stage](2026-10-28-storage-operations-and-retention.md#nov-22-historical-run07-failed-stage-retirement)
 after verifying its image survivors and preserving all metadata, the failure
 receipt and its independently copied staged catalogue. Run09 remains.
 The controller stops on native failure or changed audited outcomes, preserving
@@ -2128,7 +2128,7 @@ copied old viewers or isolated staging as the finished result.
 bounded SIMPLE viewer/read-reuse work is the next AI implementation priority,
 before another expensive replay or optional tuning/housekeeping. Human
 placement review can proceed independently. The
-[recovered log evidence and confirmed module/session split](../../2026-10-28-intake-performance.md#nov-17-recovered-timing-evidence-and-simple-reuse-boundary)
+[recovered log evidence and confirmed module/session split](2026-10-28-intake-performance.md#nov-17-recovered-timing-evidence-and-simple-reuse-boundary)
 are preserved in the existing performance owner; no new performance plan
 or live runtime change is needed.
 
@@ -2136,7 +2136,7 @@ The SIMPLE restoration was not a wholesale rollback of the shared tools,
 but it did not retain every optimized orchestration path. Source inspection
 finds concrete integration gaps, not evidence that every earlier threading
 idea was production-ready. The
-[performance contract and prior measurements](../../2026-10-28-intake-performance.md#nov-6-bounded-implementation-and-paired-evidence)
+[performance contract and prior measurements](2026-10-28-intake-performance.md#nov-6-bounded-implementation-and-paired-evidence)
 remain the historical evidence home; this table scopes their SIMPLE relevance.
 
 | Mechanism | Verified current state | Bounded follow-up |
@@ -2666,10 +2666,10 @@ Do not run a threshold-only comparison before resolving this behavioral
 gap. This is a clarification of the existing rebase objective, **not a
 new requirement to defer behind another incoming-only run**.
 
-The [established outcome contract](../../2026-11-09-likeness-process-reassessment.md)
+The [established outcome contract](2026-11-09-likeness-process-reassessment.md)
 already requires upward recovery, strong-identity continuity, same-person
 consolidation and independently qualified reference growth. Its
-[Nov10 implementation-gap finding](../../2026-11-09-likeness-process-reassessment.md#nov-10-1514-outcome-correction-and-numbered-delivery-phases)
+[Nov10 implementation-gap finding](2026-11-09-likeness-process-reassessment.md#nov-10-1514-outcome-correction-and-numbered-delivery-phases)
 explicitly distinguishes full-population scoring from full-population
 reformation and identifies fragments competing as separate rivals. Current
 SIMPLE's retained Gallery partitions do not deliver that outcome. Do not
@@ -2753,8 +2753,8 @@ demonstrated error. A high count alone is not a quality verdict.
 name and high-scoring photos protected, allows that a very low-scoring
 submission may be wrong, and expects a clearly matched existing identity to
 be corrected rather than always creating another. The
-[N13 contract](../../2026-10-22-identity-family-naming.md#oct-30-named-and-unnamed-various-acceptance-contract)
-and [LY19 discussion](../../2026-11-02-library-layout.md#named-intake-clarification-original-name-recovery)
+[N13 contract](2026-10-22-identity-family-naming.md#oct-30-named-and-unnamed-various-acceptance-contract)
+and [LY19 discussion](2026-11-02-library-layout.md#named-intake-clarification-original-name-recovery)
 refine the historical blanket membership wording below. The user selects
 automatic reassignment of a very low-scoring submitted photo to a stronger
 eligible match when normal matching and protection rules allow, and normal

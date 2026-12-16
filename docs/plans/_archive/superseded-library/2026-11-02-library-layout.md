@@ -1,13 +1,28 @@
 # 2026-11-02: library directory layout - separate galleries from intake/processing
 
-**Status:** holding (domain contracts and deferred layout backlog; current execution transferred)
+**Status:** dropped (archived Dec 16 in the holding-plan cleanup). Earlier status: holding (domain contracts and deferred layout backlog; current execution transferred)
+
+**Dec 16 archive record (user-approved dispositions):** archived because the library is rebuilt from scratch at a new root (L5), so migration and Production true-up work is not needed. Open tasks:
+
+| Task | Disposition |
+| --- | --- |
+| LY16, LY6 | Moved to spine IU23 (L5): tiers and categories at the new root, and the layout runbook |
+| LY18 | Moved to spine IU22 (L3): whole-identity promote/demote |
+| LY17, LY14 | Moved to [likeness ideas](../../ideas/likeness-and-library.md) |
+| LY19 | Dropped: delivered as trusted named folders in L1/L2 |
+| LY20, LY21, LY8 | Dropped: no migration or Production true-up; the root transition is IU23 |
+| LY3b, LY12 | Dropped: old-engine install and gallery maintenance were retired in L2 |
+| LY9 | Dropped: repeated-work removal is T30 and L4 timing |
+| LY13 | Dropped: anchors are retired and names follow `z_` (L3) |
+
+The rest of this file is historical evidence, not instructions.
 
 **Resume gate:** select a remaining layout task through the reset spine;
 do not reactivate this entire historical checklist.
 
-**Dec 2 precedence:** The [processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
-owns selected likeness rules, the [design](../design/likeness-processing.md)
-explains the target, and the [likeness delivery plan](2026-12-02-likeness-delivery.md)
+**Dec 2 precedence:** The [processing contract](../../../art/likeness-processing-contract.md#latest-precedence-and-ownership)
+owns selected likeness rules, the [design](../../../design/likeness-processing.md)
+explains the target, and the [likeness delivery plan](../../2026-12-02-likeness-delivery.md)
 orders existing owners. Daily intake and rebase share one decision engine;
 their starting populations differ, and the follow-up audit does not move
 photos. The target is not yet implemented or accepted. Earlier instructions,
@@ -18,7 +33,7 @@ and their owners remain open; Production and retirement stay separately gated.
 ## Milestone transfer record
 
 Nov 5 16:45 authorization: LY4 and LY11 execution moves to the
-[reset spine](2026-11-05-priority-reset.md#execution-spine), same task IDs.
+[reset spine](../../2026-11-05-priority-reset.md#execution-spine), same task IDs.
 The source entries below retain complete contracts, decisions, historical
 commands and evidence, not open execution checkboxes. All other unfinished
 LY tasks stay holding here, including cap, maintenance and retirement scope.
@@ -28,7 +43,7 @@ Earlier scheduling is dated context, overridden by the spine.
 
 **Nov 23 handoff:** Harbor leads the remaining likeness, named-intake,
 studio, Gallery and image-processing planning/implementation on the new
-machine. The [explicit continuation](../handoffs/2026-11-23-library-studio-planning/README.md)
+machine. The [explicit continuation](../../../handoffs/2026-11-23-library-studio-planning/README.md)
 retains LY16-LY21 and the open questions below; neither a handoff nor
 deferring a question marks an answer or task complete. Beacon's separate
 workflow-planning lane coordinates the studio/Gallery interface with Harbor
@@ -58,21 +73,21 @@ The current Production-root top-level names were inspected read-only on
 Nov 21: `Angels`, `Sisters`, `Prospects`, `Potentials`, `Artists` and
 `Various` are peers alongside operational folders. This is a directory-name
 observation, not a full inventory or permission to reorganize them. The
-[likeness guide](../art/likeness.md#folders-and-categories) also describes
+[likeness guide](../../../art/likeness.md#folders-and-categories) also describes
 Models as a distinct sandbox category. `Various` is a mixed intake/hold
 pool, not a person; `Artists/<Artist>/<Person>` is a separately scoped
 domain. Existing Artist provenance is protected from automatic cross-artist
 and general-library reassignment by the
-[current runbook](../art/original-photos.md#the-library).
+[current runbook](../../../art/original-photos.md#the-library).
 
 Today the selected normal intake described in
-[likeness](../art/likeness.md#normal-selected-photo-intake) selects
+[likeness](../../../art/likeness.md#normal-selected-photo-intake) selects
 pending/selected `Various\gallery` photos and uses the eligible current
 identity inventory; it is not already a general multi-studio selector.
 Current retained manifests bind photo ID, bytes, owner path and matching
 domain. Cross-domain retained-set transfers and whole-person moves with
 retained sets are held, not a supported studio migration
-([original-photo runbook](../art/original-photos.md#the-library)).
+([original-photo runbook](../../../art/original-photos.md#the-library)).
 Existing paths, caches, receipts and recovery journals therefore cannot be
 assumed portable merely because a folder can be renamed.
 
@@ -282,9 +297,9 @@ behavior, not exact paths, a creature-matching model, run authorization or
 an implemented capability.
 
 The card documents offer useful **analogy, not an automatic rule**:
-[deck rules](../design/deck-progression-rules.md#rarity-costs) identify
+[deck rules](../../../design/deck-progression-rules.md#rarity-costs) identify
 Transcendent Sisters and Mythic Bound/Elder Dragons, and Rare-Legendary
-starter heroes. The [art direction](../../data/art/README.md#future-direction-organizing-templates-by-raritycard-type-documented-not-built-yet)
+starter heroes. The [art direction](../../../../data/art/README.md#future-direction-organizing-templates-by-raritycard-type-documented-not-built-yet)
 discusses richer signature art, simpler unit art and separate studio tests;
 it explicitly defers a template taxonomy. Card rarity, hero versus unit,
 the art pipeline's “studio” stage and this proposed photo-library studio are
@@ -345,10 +360,10 @@ independent engines merely to draw this chart.
   selected from other tiers, including after Gallery pullback. Photo studios
   and ComfyUI workspaces are distinct; generated-image ownership and other
   pullback semantics remain open. The
-  archived [source-driven art pipeline plan](_archive/completed/2026-12-03-source-driven-art-pipeline.md)
+  archived [source-driven art pipeline plan](../completed/2026-12-03-source-driven-art-pipeline.md)
   delivered workspace mapping, source binding and deployment (WFP2-WFP6,
   formerly P19/P20); on-demand rendering (WFP8, formerly R44) is EX1 in the
-  [ComfyUI execution plan](2026-12-07-comfyui-execution.md), whose gates
+  [ComfyUI execution plan](../../2026-12-07-comfyui-execution.md), whose gates
   apply. The generic Females reference pilot is bounded, not a
   complete arbitrary-image runner.
 
@@ -362,7 +377,7 @@ The desired outcome is the correct original name and the person's qualifying
 photos/history together, not a new random name that absorbs Ela. Normal
 Models/Prospects/Potentials classification still applies.
 
-Use the existing [N12/N13 naming owner](2026-10-22-identity-family-naming.md#oct-30-named-and-unnamed-various-acceptance-contract):
+Use the existing [N12/N13 naming owner](2026-10-22-identity-family-naming.md#oct-30-named-and-unnamed-various-acceptance-contract) (archived Dec 16):
 a correction can retain an existing stable person ID while changing its
 erroneous effective original name; the user-facing name need not determine
 which internal ID survives. Retain the old name in history and undo, keep
@@ -660,7 +675,7 @@ identity evidence or automatic Gallery-original acceptance; define review, dupli
 rejection, retention and recovery behavior first. Coordinate this later work
 with P12 and R44 for generated-output and workflow routing, I21/I23 for
 version lineage, and L12/L19 for Gallery and Intake navigation. In
-particular, the current [R44 output decision](_archive/superseded-prompts/2026-10-25-reference-rendering.md#oct-27-category-aligned-workflows-and-source-faithful-recipes)
+particular, the current [R44 output decision](../superseded-prompts/2026-10-25-reference-rendering.md#oct-27-category-aligned-workflows-and-source-faithful-recipes)
 keeps pulled renders in a separate synthetic-results area, outside identity
 folders and likeness intake. The user's integrated-Gallery direction needs
 to reconcile with that boundary: per-person physical Generated storage
@@ -862,7 +877,7 @@ implementation bindings. LY14's derivative **cap** is a separate behavior/
 storage decision, not implicitly approved by agreeing to exact-output
 parallelism, and is not a new prerequisite for the current pickup.
 The five active feedback notes are reconciled in the
-[source ledger](README.md#nov-5-active-feedback-reconciliation); their
+[source ledger](../../README.md#nov-5-active-feedback-reconciliation); their
 filing does not close this plan or its outstanding acceptance tasks.
 
 ## Nov 5 final pickup preflight; terminal walkthrough next
@@ -872,7 +887,7 @@ filing does not close this plan or its outstanding acceptance tasks.
   execution by `--until` even on completed-preview resume, provide full
   child output with `--verbose`, and reuse Overview collection/evidence
   reads within one fully sealed operation. Record explicit
-  [preview/install acceptance gates](../art/likeness.md#pickup-acceptance-gates).
+  [preview/install acceptance gates](../../../art/likeness.md#pickup-acceptance-gates).
 LY15c's visible-terminal walkthrough is complete; see the current
 authorization above for actual preview/install sequencing.
 
@@ -901,7 +916,7 @@ The user approves removing sandbox LEAN backup/transaction rollback work,
 not weakening quality, membership or path correctness. FULL/Production
 remains protective. Keep the existing installed baseline for review: this
 request authorizes implementation/testing, **not an actual replay or intake**.
-The [saved-input runbook](../art/likeness.md#saved-input-lean-continuation-sandbox-only)
+The [saved-input runbook](../../../art/likeness.md#saved-input-lean-continuation-sandbox-only)
 owns the commands and exact skip/recompute boundary.
 
 - [x] **P1 ai** LY15 Finish and verify a separately named saved-input LEAN continuation:
@@ -952,7 +967,7 @@ is required before offering an executable command. Retain the current
 Gallery/Overview/Review for ongoing human review. Full fresh-run acceptance
 remains separate from any saved-measurement preview.
 Evidence and skip/recompute boundaries live in the
-[pinned recap](../recap/2026-11-04-1130-recap.md#nov-5-0944-prepared-input-reuse-no-re-run-authorized).
+[pinned recap](../../../recap/2026-11-04-1130-recap.md#nov-5-0944-prepared-input-reuse-no-re-run-authorized).
 
 ## Nov 3: authorized new source rehearsal
 
@@ -973,7 +988,7 @@ ordinary defaults stay unchanged. Broader convergence beyond the four-pass
 refinement, surname-rule acceptance and Production true-up remain gated with their
 owners. LY10 stays open through fresh reset, intake, actual release/name
 preview, install and Gallery/Overview/Review/recap checks. See the
-[exact runbook](../art/likeness.md#fresh-sandbox-from-production-step-by-step).
+[exact runbook](../../../art/likeness.md#fresh-sandbox-from-production-step-by-step).
 
 **Order:** LY2/LY3 (code + tests) -> LY5 -> LY4 clean sandbox reset and LEAN
 rebase on the new layout, timed with Acronis off -> storage S32/S27 acceptance
@@ -1196,7 +1211,7 @@ check passed afterwards.
   to the new API; run the affected test files. Done Nov 2.
 - [ ] **P2 ai** LY3b Install moves the selected run artifacts into `_processing`
   instead of copying (decision d), keeping the run's undo/replay receipts valid.
-**Transferred contract: LY4 -> [reset LY4](2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger); status and completion are tracked only in the spine.** Historical contract: collect the authorized continuation's install/check/
+**Transferred contract: LY4 -> [reset LY4](../../2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger); status and completion are tracked only in the spine.** Historical contract: collect the authorized continuation's install/check/
   viewer evidence and classify diagnostics for acceptance owners.
   Do not repeat reset/intake solely to close this task. Earlier scope:
   reset the sandbox from production (`sandbox-reset --full` plus
@@ -1220,7 +1235,7 @@ check passed afterwards.
   quality-policy bypass or further reset/intake. Resolve diagnostic
   acceptance from existing evidence first. Measurements and remaining
   speed/space proposals have one home in the
-  [final verified baseline](../recap/2026-11-04-1130-recap.md#final-verified-baseline---nov-5-0448).
+  [final verified baseline](../../../recap/2026-11-04-1130-recap.md#final-verified-baseline---nov-5-0448).
   Progress Nov 2 (run `fresh-20261102`, Acronis off), timings in seconds:
   reset preview 221, reset apply 314, `originals` migration 103, backup 83
   (10,550 files, 6.56 GB), rebase dry run 47; intake of 3,093 images started
@@ -1318,8 +1333,8 @@ check passed afterwards.
   checked (exit 0). 153 photos left cast members, 64 cast gains in cast Review,
   Drakness -> Nyxene 4. Recap/Gallery/Review pages verified in a browser (all
   images load; source links fixed). Outcome review continues in LY11; decisions
-  in engine E16/E17. See the [Nov 4 recap](../recap/2026-11-04-0230-recap.md).
-**Transferred contract: LY11 -> [reset LY11](2026-11-05-priority-reset.md#m2-human-acceptance), not completed.** Review the applied sandbox galleries and the recap; record
+  in engine E16/E17. See the [Nov 4 recap](../../../recap/2026-11-04-0230-recap.md).
+**Transferred contract: LY11 -> [reset LY11](../../2026-11-05-priority-reset.md#m2-human-acceptance), not completed.** Review the applied sandbox galleries and the recap; record
   look-alike picks and expected placements in `rebase-expectations.json`, and
   feedback on Review volume, cast joins, and the duplicate Camaris name
   (`Prospects\Camaris` versus the Angel).

@@ -46,12 +46,32 @@ transfer ledger; current workflow work belongs to the
 
 ## Superseded library and identity plans
 
-These also have `Status: dropped`. Current ownership:
-[engine](../2026-10-22-likeness-engine-acceptance.md),
-[actions](../2026-10-22-review-actions.md),
-[naming](../2026-10-22-identity-family-naming.md),
-[upkeep](../2026-10-22-library-upkeep.md) and
-[rebase](../2026-10-23-cast-seeded-library-rebase.md).
+These also have `Status: dropped`. Current ownership: the
+[spine](../2026-11-05-priority-reset.md), the
+[likeness delivery plan](../2026-12-02-likeness-delivery.md) and the
+[likeness open topics](../2026-12-11-likeness-open-topics.md); ideas no
+milestone needs are in the [ideas folder](../ideas/README.md).
+
+- [Identity family naming](superseded-library/2026-10-22-identity-family-naming.md),
+  [cast-seeded library rebase](superseded-library/2026-10-23-cast-seeded-library-rebase.md),
+  [likeness engine acceptance](superseded-library/2026-10-22-likeness-engine-acceptance.md),
+  [likeness process reassessment](superseded-library/2026-11-09-likeness-process-reassessment.md)
+  and its [phase sheets](superseded-library/likeness_process/README.md):
+  archived Dec 16 during L3 as their concepts were retired. Each has a
+  Dec 16 archive record mapping every open task.
+- [Identity Universe sandbox](superseded-library/2026-11-22-identity-universe-sandbox.md),
+  [library layout](superseded-library/2026-11-02-library-layout.md),
+  [storage and retention](superseded-library/2026-10-28-storage-operations-and-retention.md),
+  [image intake preparation](superseded-library/2026-10-23-image-intake-preparation.md),
+  [Gallery/Review layout](superseded-library/2026-10-22-gallery-review-layout.md),
+  [review actions](superseded-library/2026-10-22-review-actions.md),
+  [library upkeep](superseded-library/2026-10-22-library-upkeep.md),
+  [intake performance](superseded-library/2026-10-28-intake-performance.md),
+  [Artists reset](superseded-library/2026-10-12-artists-reset-and-auto-crop.md)
+  and [face analysis](superseded-library/2026-10-22-face-analysis-evaluation.md):
+  archived Dec 16 in the user-approved holding-plan triage. Live tasks moved
+  to spine IU22/IU23 and the L4 exit, improvements to the ideas folder, the
+  rest dropped; each has a Dec 16 archive record.
 
 - [Library management rebaseline](superseded-library/2026-10-19-library-management-rebaseline.md).
 - [Rebaseline and frame retirement](superseded-library/2026-10-19-library-rebaseline-and-frame-retirement.md).
@@ -66,9 +86,10 @@ These also have `Status: dropped`. Current ownership:
   their dated delivery sequences and scoped red overrides are superseded by
   the [shared-engine delivery plan](../2026-12-02-likeness-delivery.md).
   Preserve their raw feedback, failed/successful run evidence and links.
-  RA2j retains profile/recovery and experimental isolation; RA2d owns rule
-  evidence/human acceptance; RA2b/RA2c and OST4-OST7 retain gated
-  experimental work; T29/T30 retain performance and RA2o documentation.
+  RA2j retains profile/recovery and experimental isolation; RA2d's rule
+  evidence and human acceptance moved to likeness open topics LT1 on Dec 16,
+  with the OST items; RA2b/RA2c were dropped;
+  T29/T30 retain performance and RA2o documentation.
   Archival does not complete those obligations.
 
 Preserve these records and their task maps; do not execute them as a second

@@ -5,10 +5,7 @@
   "castAdmission": {
     "reviewMinimum": 0.35,
     "minimumIndependentReferences": 2,
-    "approvedClosePairs": [["Sisters/Drakness", "Angels/Nyxene"]],
-    "seedEnabled": false,
-    "seedTopCount": 9,
-    "seedReleaseBelow": 0.60
+    "approvedClosePairs": [["Sisters/Drakness", "Angels/Nyxene"]]
   },
   "runtimeSettings": {
     "mixed": ["Artists/*", "Various", "Prospects/Various", "Potentials/Various"],

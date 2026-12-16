@@ -1,9 +1,9 @@
 # 06: physical groups, viewers, art continuity and reversible actions
 
-**Status:** holding (spine RA2j/RA2l select true boundary/viewer repair; live actions remain incomplete)
+**Status:** dropped (archived Dec 16 with the [phase-sheet index](README.md); historical record; was holding: spine RA2j/RA2l select true boundary/viewer repair; live actions remain incomplete)
 
-**Dec 2 precedence:** the [current design](../../design/likeness-processing.md)
-and [delivery plan](../2026-12-02-likeness-delivery.md) govern the likeness
+**Dec 2 precedence:** the [current design](../../../../design/likeness-processing.md)
+and [delivery plan](../../../2026-12-02-likeness-delivery.md) govern the likeness
 flow. The historical group indexes and physical-layout proposals below are
 evidence, not a selection of the still-open trusted appearance-group
 representation or permission to migrate source photos.
@@ -49,7 +49,7 @@ records final primary labels, parent names, preserved diagnostics and limits.
 
 ### Nov 12 decisions and protection contract
 
-The [Nov 12 Q&A answers 7-12](../_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#answer-7-strong-evidence-automation-and-borderline-holds)
+The [Nov 12 Q&A answers 7-12](../2026-11-12-member-refinement-scope-test.md#answer-7-strong-evidence-automation-and-borderline-holds)
 require clear named supported/tentative/independent states, proposed versus
 current parent/home, and actionable uncertainty. Strongly qualified moves
 should be automatic within an authorized run; accept-recommendation should
@@ -129,7 +129,7 @@ dedicated editor rather than overlaying its records on the existing family
 tree or each Overview identity panel. No automatic narrative suggestions
 were added. Catalogue selectors use the generated snapshot, and external
 applications are not covered by a cross-process atomic transaction.
-The [runbook](../../art/likeness.md#fictional-relationship-editor) owns use
+The [runbook](../../../../art/likeness.md#fictional-relationship-editor) owns use
 and persistence semantics. Broader GUI requirements remain open.
 
 ### Visual evidence in review pages

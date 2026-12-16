@@ -1,10 +1,20 @@
 # Intake performance, the likeness face crop and generated-output storage
 
-**Status:** holding (performance contracts/evidence; selected core execution transferred)
+**Status:** dropped (archived Dec 16 in the holding-plan cleanup). Earlier status: holding (performance contracts/evidence; selected core execution transferred)
 
-**Dec 2 precedence:** The [processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
-owns selected likeness rules, the [design](../design/likeness-processing.md)
-describes the target, and the [delivery plan](2026-12-02-likeness-delivery.md)
+**Dec 16 archive record (user-approved dispositions):** archived because L4 owns the required timing; the rest are optional speed-ups. Open tasks:
+
+| Task | Disposition |
+| --- | --- |
+| T15, T17 | Moved to the L4 exit in the [likeness delivery plan](../../2026-12-02-likeness-delivery.md): timestamped phase durations and run statistics |
+| T14, T18, T19, T23, T24, T25, T26, T27, T28, T3, T8 | Moved to [likeness ideas](../../ideas/likeness-and-library.md) |
+| T10 | Dropped: the VS Code memory snapshot is obsolete |
+
+The rest of this file is historical evidence, not instructions.
+
+**Dec 2 precedence:** The [processing contract](../../../art/likeness-processing-contract.md#latest-precedence-and-ownership)
+owns selected likeness rules, the [design](../../../design/likeness-processing.md)
+describes the target, and the [delivery plan](../../2026-12-02-likeness-delivery.md)
 orders its work through the spine. Daily intake and rebase use one shared
 decision engine with different starting populations; protected identities
 can accept qualified arrivals and the post-grouping audit does not move
@@ -16,7 +26,7 @@ surviving performance and independent task owners remain open.
 
 **Resume gate:** the reset spine's Nov17 selection delivered the bounded
 SIMPLE canonical-reader/shared-proof/provenance reconnection after the
-writer completed. The [timed reports-only baseline](../recap/2026-11-16-simple-rebase-recap.md#nov-17-timed-reports-only-baseline)
+writer completed. The [timed reports-only baseline](../../../recap/2026-11-16-simple-rebase-recap.md#nov-17-timed-reports-only-baseline)
 now records actual generation, unchanged generation repeat and independent
 check with native/input conservation and representative browser acceptance.
 The repeat is stable; old normal-generated report context is not equivalent
@@ -230,7 +240,7 @@ existing-cache probe does not establish a whole-run gain, justify a new
 cache, or replace mutation/invalidation tests.
 
 **Nov 16 SIMPLE applicability:** the
-[focused carry-forward inventory](_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#simple-performance-carry-forward-retained-pieces-versus-missing-integration)
+[focused carry-forward inventory](2026-11-16-simple-review-and-tuning.md#simple-performance-carry-forward-retained-pieces-versus-missing-integration)
 distinguishes retained shared implementations, normal-coordinator integration
 gaps and earlier worker prototypes. It selects no live-run runtime change or
 whole-backlog reactivation. Use current acceptance evidence, then select the
@@ -257,7 +267,7 @@ disposable cleanup output.
 These are different populations, operations and cache/storage conditions
 from current fresh publication. Do not promise that run09 should therefore
 finish in35minutes, or reuse historical viewers as current acceptance.
-The [timed SIMPLE recap](../recap/2026-11-16-simple-rebase-recap.md#nov-17-live-review-progress)
+The [timed SIMPLE recap](../../../recap/2026-11-16-simple-rebase-recap.md#nov-17-live-review-progress)
 owns the live-run observation.
 
 ### Confirmed module/session split; cost attribution still open
@@ -294,7 +304,7 @@ verification session and one provenance index across Overview/Review,
 retaining cache-only scoring and the independent final seal. Focused tests
 cover real nested-reader scope, output parity, post-write mutation refusal,
 writer failure propagation and diagnostic-only held aliases.
-The [single timing/evidence home](../recap/2026-11-16-simple-rebase-recap.md#nov-17-completion-and-report-reconnection)
+The [single timing/evidence home](../../../recap/2026-11-16-simple-rebase-recap.md#nov-17-completion-and-report-reconnection)
 records synthetic2→1 indexes /14→7 digest calls (no timing gain), and a
 four-request real Lucia Reyes pair with identical evidence and lower
 instrumented digest bytes. Additional manifest seals increase digest-call
@@ -551,7 +561,7 @@ an external edit after the check or evidence that T22 is complete.
 Because the implementation is receipt-bound, preview7 is no longer an
 install candidate. Preview8 was independently checked with the same saved
 inputs: all photo, family, refinement, audit and admission records match
-preview7. It remains uninstalled; see the [pinned recap](../recap/2026-11-04-1130-recap.md)
+preview7. It remains uninstalled; see the [pinned recap](../../../recap/2026-11-04-1130-recap.md)
 for its receipt and review link.
 
 **Preview7 ownership inventory:** a read-only scan of the 3,290 receipt
@@ -770,7 +780,7 @@ Do not install it on the basis of this measurement.
 ## Milestone transfer record
 
 Nov 5 16:45: T29/T30/T20/T21/T22 execution transfers with the same IDs to the
-[reset spine](2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger).
+[reset spine](../../2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger).
 Complete continuous/standalone, ownership/invalidation, correctness,
 resource and measurement contracts, findings, raw words and evidence stay
 below. The old entries are contract references, not competing checkboxes.
@@ -978,7 +988,7 @@ explicitly deferred with risk/reason, or awaiting evidence; no blanket
 "cache added" or "parallelized" completion claim. Necessary shared helpers
 follow existing mechanisms, not a new generalized engine.
 
-**Transferred contract: T30 -> [reset T30](2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger), not completed.** Audit and remove demonstrated avoidable repeated work
+**Transferred contract: T30 -> [reset T30](../../2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger), not completed.** Audit and remove demonstrated avoidable repeated work
   across inventory, staging, derivatives, retained details, reports and
   checks, using T29's paired evidence and the coordinator/worker contract.
   Include affected intake/matching invariant-work observations without
@@ -1041,7 +1051,7 @@ is not a new prerequisite for the rename, clone or returning to character art.
 Benchmarks on the new PC form a separate baseline, not evidence that the
 software alone improved this PC.
 
-**Transferred contract: T29 -> [reset T29](2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger), not completed.** After the active run settles, freeze a representative
+**Transferred contract: T29 -> [reset T29](../../2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger), not completed.** After the active run settles, freeze a representative
   same-machine phase benchmark specification and capture baseline evidence
   before runtime optimizations/path migration. Cover T20-T22 and gallery
   L18, separate report history versus thumbnail cost, record generation/
@@ -1090,13 +1100,13 @@ machine. Subcomponents of a phase overlap; do not sum overlapping budgets.
 
 ### Approved execution slices
 
-**Transferred contract: T20 -> [reset T20](2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger), not completed.** After the active run settles, isolate current-category/
+**Transferred contract: T20 -> [reset T20](../../2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger), not completed.** After the active run settles, isolate current-category/
   external inventory time and repeated retained/derivative verification
   calls. Reuse verified evidence within one operation and preserve path,
   hash, owner, scope and mutation invalidation. Do not waive input or
   publication checks. Compare call/read/byte counts and elapsed time on the
   same inputs; report any unresolved bottleneck explicitly.
-**Transferred contract: T21 -> [reset T21](2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger), not completed.** Implement bounded derivative workers partitioned by
+**Transferred contract: T21 -> [reset T21](../../2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger), not completed.** Implement bounded derivative workers partitioned by
   verified person-folder ownership, with sequential per-folder manifest
   updates and deterministic aggregation. Refuse overlapping/shared targets;
   preserve edited/unowned assets, quality holds, pixels and manifest entries.
@@ -1112,7 +1122,7 @@ machine. Subcomponents of a phase overlap; do not sum overlapping budgets.
   the loop. Isolate costs before attributing the slowdown or claiming gains.
   Preserve framing exclusions and exact pixels/ownership/failure behavior.
   No runtime edits or benchmark I/O during the active installation.
-**Transferred contract: T22 -> [reset T22](2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger), not completed.** Parallelize retained-detail refresh by proven independent
+**Transferred contract: T22 -> [reset T22](../../2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger), not completed.** Parallelize retained-detail refresh by proven independent
   ownership units, coordinating with T21's executor/error/progress patterns
   only where genuinely shared. No cross-worker manifest/cache writes or
   hidden stale verification positives. Test exact links/content/checksums,
@@ -1673,7 +1683,7 @@ at 09:08:57 was stopped before replacing the preview. Its SHA remains
 `pre-stage-recovery-preview.json` preserves that checkpoint. Complete staging
 and empty `previous` remain; no apply is running. T16 stays open until actual
 full-stage check/recovery, publication and viewer verification. See the
-[current reboot-resume recap](../recap/2026-10-30-1247-recap.md).
+[current reboot-resume recap](../../../recap/2026-10-30-1247-recap.md).
 
 The user resumed the human-review milestone at 09:53. The supported replan
 ran 09:54:17 to 10:03:30, preserving all 2,793 rows and every audited input,
@@ -1990,7 +2000,7 @@ sheets -> T13; composite/configuration/cleanup idea and terminology -> T14,
 storage S10 and intake I60. These last two tasks are deferred improvements,
 not new prerequisites for the requested sandbox milestone.
 Long-task output/resumption documentation -> the canonical
-[long-rebase runbook](../art/likeness.md#running-and-observing-a-long-rebase):
+[long-rebase runbook](../../../art/likeness.md#running-and-observing-a-long-rebase):
 launcher/log capture, same shell handle, fresh-shell absolute paths, phase
 progress, receipt verification, lock-safe recovery and the remaining viewer
 gates. Live v23 worker output and its saved log were verified; no second run
@@ -2151,7 +2161,7 @@ This already has owners, so no new structure is invented here:
   [gallery review layout](2026-10-22-gallery-review-layout.md) (safe run
   inventory and pruning with dependency checks). The preparation history links
   into these runs, so nothing can be deleted until L20 defines the keep rules.
-- ComfyUI outputs: **EX1** (was WFP8, formerly R9) in the [ComfyUI execution plan](2026-12-07-comfyui-execution.md)
+- ComfyUI outputs: **EX1** (was WFP8, formerly R9) in the [ComfyUI execution plan](../../2026-12-07-comfyui-execution.md)
   (storage, backup and retention limits, safe run filing).
 
 - [x] **P2 you** T4 Sandbox retention is now owned by storage S10: keep the

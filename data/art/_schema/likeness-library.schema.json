@@ -273,6 +273,17 @@
             }
           }
         },
+        "cast": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["category", "character", "markerSHA256", "runId"],
+          "properties": {
+            "category": {"enum": ["Angels", "Sisters"]},
+            "character": {"type": "string", "minLength": 1},
+            "markerSHA256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "runId": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,128}$"}
+          }
+        },
         "folder": {"$ref": "#/definitions/personFolder"},
         "folderHistory": {
           "type": "array",

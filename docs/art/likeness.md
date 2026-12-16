@@ -522,7 +522,7 @@ from `photoRouteMinimum`; omitting it preserves existing behavior.
 Sisters cannot have a lower Gallery minimum than Angels when both enable
 admission. This capability does not enable Angels in an existing policy
 or install a preview; the
-[cast comparison](../plans/2026-10-23-cast-seeded-library-rebase.md#nov-6-shared-gate-implementation-and-frozen-comparison)
+[cast comparison](../plans/_archive/superseded-library/2026-10-23-cast-seeded-library-rebase.md#nov-6-shared-gate-implementation-and-frozen-comparison)
 owns the proposed minima and saved-evidence results.
 
 Combined Overview/Review refresh shares a general-domain scoring context,
@@ -535,8 +535,8 @@ even when the photos are unchanged.
 
 For current state and the sandbox/production boundary, see
 [STATUS.md](../STATUS.md), the
-[processing contract](likeness-processing-contract.md) and the active
-[engine acceptance plan](../plans/2026-10-22-likeness-engine-acceptance.md).
+[processing contract](likeness-processing-contract.md) and the
+[likeness delivery plan](../plans/2026-12-02-likeness-delivery.md).
 The photo-library ingest routine is documented in
 [original-photos.md](original-photos.md).
 
@@ -579,7 +579,7 @@ Keep FAST/LEAN/FULL runs separate while comparing them. The existing
 `lean-continue.cmd` accepts standard LEAN evidence only, not FAST.
 Selective completion into LEAN/FULL and changed-pixel grouping-delta
 acceptance are still open under
-[phase07](../plans/likeness_process/07_rebase_and_acceptance.md#nov-11-selected-flow-increment-fast-first-compatible-lean-and-full).
+[phase07](../plans/_archive/superseded-library/likeness_process/07_rebase_and_acceptance.md#nov-11-selected-flow-increment-fast-first-compatible-lean-and-full).
 FAST first, then LEAN, then FULL acceptance precedes any separately approved
 final Sandbox-to-Production snapshot; this feature performs no snapshot.
 
@@ -1414,13 +1414,11 @@ an explicit user Review placement still stops the run. Admission moves
 without a reference version fail at preview. First verified on the Sandbox
 as `fresh-post-intake-20261122-04`.
 
-With the current policy's `castAdmission.seedEnabled: false`, this mode also
-selects eligible Sisters and Angels Gallery members below their category's
-own-core minimum for reassessment; their fixed character slots remain.
-Missing independent core evidence is held for review rather than treated as
-proof for release. Existing protection and ambiguity gates still apply.
-This cast-core behavior has fixture coverage; a real run and human review
-remain separate acceptance gates.
+Sisters, Angels and Models use the same red/orange/unscored selection in this
+initial release step. The former cast seed and cast-core release overrides are
+retired; trusted-source, rejection, ambiguity and publication safeguards
+remain. This does not establish full cast-routing parity or Universe
+acceptance.
 
 For explicitly disposable LEAN or FAST SIMPLE runs, repeat
 `--disposable-no-backup` on preview and apply with an explicit Sandbox Working
@@ -1462,7 +1460,7 @@ rescored against its identity's other voters (leave-one-out).
 Red and orange members are listed as flagged members (`flaggedMembers`), with their reason,
 the best rival, its score and its lead. Core status (current voting
 references, provisional cluster core IDs and explicitly reference-eligible
-decisions), protection, cast seeds, explicit Review placement, stale
+decisions), protection, explicit Review placement, stale
 rejection and retained originals are reported as the reason. Other flagged
 photos carry the reason "nonmoving audit; correct the source and rerun if
 this is the wrong identity". Provisional identities below the minimum usable
@@ -1477,15 +1475,9 @@ adds a "Final audit" section with a "Flagged members" list. The audit
 evidence and decisions are fingerprinted (`finalAuditFingerprint`), and
 apply refuses a changed outcome.
 
-When the opt-in cast seed is enabled (`castAdmission.seedEnabled`, default
-false), its top-N seeds are reported as exempt. In a fresh Sandbox source
-release without trusted named arrivals and without the opt-in cast seed, the
-source assessment (not the final audit) releases initial Sisters/Angels Gallery
-members scoring below their category's independent-core minimum. The former
-cast slot is excluded when these released members are routed. A member
-without an independent comparison is retained and flagged for review, not
-assumed to be a supported core member. This does not establish
-trusted-folder or incremental-intake parity.
+The former Sisters/Angels cast-seed and cast-core release exceptions are
+retired. Initial source selection uses the same score bands across these
+categories; separate cast-routing and identity-slot work remains under L3.
 
 When a selected Sister or Angel photo is renamed in its Gallery, SIMPLE
 follows that same photo ID. If it leaves the Gallery, SIMPLE previews a
@@ -1757,7 +1749,7 @@ visible; it never waives source/artifact checks or human image-quality review.
 
 `bin\universe-sandbox.cmd` builds a small, disposable Sandbox Working for one
 named identity's "universe" (contract:
-[identity-universe plan](../plans/2026-11-22-identity-universe-sandbox.md)).
+[identity-universe plan](../plans/_archive/superseded-library/2026-11-22-identity-universe-sandbox.md)).
 The new Universe root is `B:\Sovereign Territories Universes\<ID>` (flat
 since L2). Its staging and retained source sit beside it as
 `<ID>.universe-staging` and `<ID>.universe-source`, so other Universes can
@@ -2669,7 +2661,7 @@ the folder name.
 Angel-to-Sister counterpart assignments are fixed by configuration. The
 People Gallery and pairing report provide recommendations only. Do not apply
 an Angel replacement from a score alone. The existing four selections are
-recorded in the [library-management plan](../plans/2026-10-22-library-upkeep.md).
+recorded in the [library-management plan](../plans/_archive/superseded-library/2026-10-22-library-upkeep.md).
 Revisit automatic pairing/swapping only for the future Demon phase after its
 counterpart map and direction-specific rules are agreed.
 
@@ -3144,5 +3136,5 @@ source provenance, not a generic duplicate holding folder.
 - [Original photo library and ingest routine](original-photos.md)
 - [Curation and recovery foundations](likeness-curation-contract.md)
 - [Dated library reconciliation and pairing context](library-reconciliation-context.md)
-- [Likeness library self-healing plan](../plans/2026-10-22-review-actions.md)
+- [Likeness library self-healing plan](../plans/_archive/superseded-library/2026-10-22-review-actions.md)
 - [Likeness rebaseline and family-naming plan](likeness-processing-contract.md)

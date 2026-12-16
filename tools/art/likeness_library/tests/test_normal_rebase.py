@@ -563,6 +563,23 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         selected = normal_rebase._trusted_named_bindings(self.root, existing, catalog, names=["bob"])
         self.assertEqual(selected, {"Bob": "Sisters/Slot"})
 
+    def test_character_markers_force_cast_targets_and_reject_identity_collisions(self):
+        self.photo("Various/Zara Lane/gallery/facebook_1_100.jpg", b"zara")
+        targets = {"Zara Lane": "Sisters/Draknoxa"}
+        bindings = normal_rebase._trusted_named_bindings(
+            self.root, [], {"people": {}}, cast_targets=targets,
+        )
+        self.assertEqual(bindings, targets)
+        with self.assertRaisesRegex(ValueError, "conflicts with its character marker"):
+            normal_rebase._trusted_named_bindings(
+                self.root, [], {"people": {}}, cast_choices=["Zara Lane=NEW"], cast_targets=targets,
+            )
+        catalog = {"people": {
+            "existing": {"folder": "Models/Zara Lane", "displayName": "Zara Lane"},
+        }}
+        with self.assertRaisesRegex(ValueError, "marked identity name is already held"):
+            normal_rebase._trusted_named_bindings(self.root, [], catalog, cast_targets=targets)
+
     def test_differently_bound_exact_cast_sources_are_held_not_merged(self):
         digest = "a" * 64
         incoming = {"source": "Various/Alice/gallery/a.jpg", "sourceHash": digest,
@@ -694,40 +711,6 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         photo.faces = 0
         with self.assertRaisesRegex(ValueError, "eligible measurement"):
             verify(0.)
-
-    def test_selected_rival_cannot_bypass_old_cast_member_gates(self):
-        from tools.art.likeness_library import normal_admission
-
-        source, target, rival = "Sisters/Slot", "Prospects/Other", "Models/Rival"
-        policy = normal_rebase.load_policy()
-        candidate = {
-            "photoId": "photo:image_1", "sha256": "a" * 64, "sourceFolder": source,
-            "sourceBucket": "Review", "castCorrectionAssessment": True,
-            "qualityEligible": True, "vector": np.array([1., 0.]),
-        }
-        cores = {
-            source: {"vector": np.array([0., 1.])},
-            target: {"vector": np.array([1., 0.])},
-            rival: {"vector": np.array([1., 0.])},
-        }
-        decision = {
-            "photoId": candidate["photoId"], "destination": target,
-            "normalAdmission": True, "reason": "fixture",
-        }
-        with mock.patch.object(normal_admission, "_validate_red_references"), \
-             mock.patch.object(normal_admission, "refresh_references", side_effect=lambda *a, **k: (cores, {})), \
-             mock.patch.object(normal_admission, "two_round_plan",
-                               return_value={"assignments": [decision], "held": []}):
-            def assess():
-                return named_intake.plan_selected_recovery(
-                    None, [candidate], cores, {}, {}, policy, {source, target}, set(),
-                )
-
-            self.assertFalse(assess()["proposals"])  # tied, even though target is selected
-            cores[rival]["vector"] = np.array([0., 1.])
-            self.assertEqual(len(assess()["proposals"]), 1)  # clear Review rival
-            candidate["sourceBucket"] = "Gallery"
-            self.assertFalse(assess()["proposals"])  # Gallery protection is not bypassed
 
     def test_rebase_cache_staging_refuses_stale_outside_and_colliding_targets(self):
         source = self.root / "cache.json"
@@ -2066,6 +2049,13 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                             self.assertEqual(row["entryProvenance"]["origin"], "trustedFolder")
                             self.assertEqual(row["entryProvenance"]["suppliedFolder"], "Sisters/Slot")
                         cache_before_apply = cache.read_bytes()
+                        if automatic:
+                            self.assertEqual(action(planned + apply), 1)
+                            self.assertIn("same-name identity contains photos", errors.getvalue())
+                            self.assertEqual({path: path.read_bytes() for path in vectors}, originals)
+                            self.assertEqual((catalogue.read_bytes(), history.read_bytes()),
+                                             (catalogue_before, history_before))
+                            continue
                         self.assertEqual(action(planned + apply), 0, errors.getvalue())
                         if entry == "rebase" and profile == "lean":
                             published_cache = cache.read_bytes()
@@ -2077,7 +2067,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                         person = metadata.load_catalog(catalogue)["people"][person_id]
                         self.assertEqual((person["folder"], person["displayName"]), ("Sisters/Slot", "Slot"))
                         self.assertEqual((person["names"]["originalName"], person["names"]["currentName"]),
-                                         ("Trusted", "Trusted"))
+                                         ("Old Original", "Old Person"))
                         self.assertEqual(action(common + recover), 0, errors.getvalue())
                         self.assertEqual({path: path.read_bytes() for path in vectors}, originals)
                         self.assertEqual((catalogue.read_bytes(), history.read_bytes()),
@@ -2087,69 +2077,18 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
             if automatic:
                 return
 
-            # A different fixture has old mixed members; no permission guard is mocked.
-            for relative, color, vector in (
-                ("Sisters/Slot/gallery/slot_image_101.jpg", (50, 20, 40), [0., 0., 1.]),
-                ("Sisters/Slot/review/slot_image_102.jpg", (60, 30, 50), [1., 0., 0.]),
-            ):
-                path = self.root / pathlib.PurePosixPath(relative)
-                path.parent.mkdir(parents=True, exist_ok=True)
-                Image.new("RGB", (160, 240), color).save(path)
-                vectors[path] = vector
-            mixed_before = {path: path.read_bytes() for path in vectors}
-            for profile in ("lean", "full"):
-                for entry in ("selected", "rebase"):
-                    with self.subTest(profile=profile, entry="mixed-" + entry), mock.patch.object(
-                        library_backup, "create_backup",
-                        side_effect=lambda *args, **kwargs: backup(
-                            *args, stamp="mixed-" + profile + "-" + entry, **kwargs,
-                        ),
-                    ), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as errors:
-                        run_id = "mixed-" + profile + "-" + entry
-                        common = ["--root", str(self.root), "--profile", profile, "--run-id", run_id]
-                        planned = common + ["--cache", str(cache)]
-                        if entry == "selected":
-                            action = lambda args: normal_import.main(args)
-                            bind = ["--named-recovery-bind", "--named-folder", "Trusted"] + choice
-                            apply = ["--named-recovery-apply", "--named-folder", "Trusted"] + choice
-                            check, recover = ["--named-recovery-check"], ["--named-recovery-recover-apply"]
-                            path = normal_named_import._paths(self.root, cfg, api, run_id)[0]
-                        else:
-                            action = lambda args: normal_rebase.main(args)
-                            bind = ["--fresh-source-release", "--trusted-named-intake"] + choice
-                            apply = bind + ["--apply"]
-                            check, recover = ["--check"], ["--recover-apply"]
-                            path = normal_rebase._receipt_path(self.root, run_id, cfg, preview=True)
-                        self.assertEqual(action(planned + bind), 0, errors.getvalue())
-                        plan = json.loads(path.read_text(encoding="utf-8"))["plan"]
-                        self.assertFalse(plan["castNameCorrections"]["held"])
-                        members = {row["photoId"]: row for row in plan["castNameCorrections"]["prepared"][0]["members"]}
-                        self.assertEqual(members["photo:image_101"]["disposition"], "independently-supported")
-                        self.assertEqual(members["photo:image_102"]["disposition"], "normal-outgoing")
-                        self.assertTrue(members["photo:image_102"]["decision"]["destination"].startswith("Prospects/Rival/"))
-                        cache_before_apply = cache.read_bytes()
-                        self.assertEqual(action(planned + apply), 0, errors.getvalue())
-                        self.assertEqual(action(common + check), 0, errors.getvalue())
-                        person = metadata.load_catalog(catalogue)["people"][person_id]
-                        self.assertEqual((person["folder"], person["displayName"]), ("Sisters/Slot", "Slot"))
-                        self.assertEqual(person["names"]["currentName"], "Trusted")
-                        self.assertEqual(action(common + recover), 0, errors.getvalue())
-                        self.assertEqual({path: path.read_bytes() for path in vectors}, mixed_before)
-                        self.assertEqual((catalogue.read_bytes(), history.read_bytes(), cache.read_bytes()),
-                                         (catalogue_before, history_before, cache_before_apply))
-
             with mock.patch.object(
                 library_backup, "create_backup",
-                side_effect=lambda *args, **kwargs: backup(*args, stamp="mixed-failure", **kwargs),
+                side_effect=lambda *args, **kwargs: backup(*args, stamp="cast-failure", **kwargs),
             ), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as errors:
-                args = ["--root", str(self.root), "--profile", "lean", "--run-id", "mixed-failure",
+                args = ["--root", str(self.root), "--profile", "lean", "--run-id", "cast-failure",
                         "--cache", str(cache), "--fresh-source-release", "--trusted-named-intake"] + choice
                 self.assertEqual(normal_rebase.main(args), 0, errors.getvalue())
                 cache_before_apply = cache.read_bytes()
                 with mock.patch.object(normal_finish, "viewers", side_effect=OSError("injected finalizer failure")):
                     self.assertEqual(normal_rebase.main(args + ["--apply"]), 1, errors.getvalue())
                 self.assertIn("rolled-back", errors.getvalue())
-                self.assertEqual({path: path.read_bytes() for path in vectors}, mixed_before)
+                self.assertEqual({path: path.read_bytes() for path in vectors}, originals)
                 self.assertEqual((catalogue.read_bytes(), history.read_bytes(), cache.read_bytes()),
                                  (catalogue_before, history_before, cache_before_apply))
 
@@ -5452,7 +5391,7 @@ class FinalAuditTests(unittest.TestCase):
             "photoId": photo_id, "sha256": hashlib.sha256(photo_id.encode()).hexdigest(),
             "vector": self.unit(*vector), "sourceFolder": folder,
             "sourceLocation": (folder, "gallery"), "voter": True, "scorable": True,
-            "exemptReason": None, "stayExemptReason": None, "seedOf": None,
+            "exemptReason": None, "stayExemptReason": None,
             "candidateState": {"rejectedPersonIds": []},
             "candidate": {"qualityEligible": True, "referenceQualityEligible": True, "rejectedPersonIds": []},
             **extra,
@@ -5623,23 +5562,18 @@ class FinalAuditTests(unittest.TestCase):
         third, _ = self.audit(reordered, copy.deepcopy(decisions))
         self.assertEqual(json.dumps(first, sort_keys=True), json.dumps(third, sort_keys=True))
 
-    def test_cast_seed_and_protected_members_are_exempt(self):
+    def test_protected_members_are_exempt(self):
         entries = [
             self.entry("s1", "Sisters/Cast", (1, 0, 0)),
             self.entry("s2", "Sisters/Cast", (1, .05, 0)),
             self.entry("s3", "Sisters/Cast", (1, .05, .05)),
-            self.entry("seed", "Sisters/Cast", (.2, 0, .98), seedOf="Sisters/Cast"),
             self.entry("kept", "Sisters/Cast", (.2, .98, 0), voter=False, exemptReason="protected photo"),
-            self.entry("stay", "Sisters/Cast", (.2, -.98, 0), stayExemptReason="existing member outside a release cohort"),
             self.entry("loose", "Sisters/Cast", (.25, 0, -.97)),
         ]
         decisions = {}
         result, clusters = self.audit(entries, decisions)
         reasons = {row["photoId"]: row["reason"] for row in result["flaggedMembers"]}
-        self.assertEqual(reasons["seed"], "core reference member; audit flag only")
         self.assertEqual(reasons["kept"], "protected photo")
-        self.assertEqual(reasons["stay"], "core reference member; audit flag only")
-        self.assertEqual(reasons["loose"], "core reference member; audit flag only")
         self.assertEqual(clusters, [])
         self.assertNotIn("loose", decisions)
 

@@ -48,7 +48,7 @@ become identity evidence. Sandbox acceptance never authorizes production.
 ## Feedback coverage
 
 The complete acceptance note is preserved in the
-[layout plan](../plans/2026-10-22-gallery-review-layout.md#raw-feedback-verbatim).
+[layout plan](../plans/_archive/superseded-library/2026-10-22-gallery-review-layout.md#raw-feedback-verbatim).
 Its source describes the 01:00 GUI: a later implementation can satisfy part of
 a request without establishing actual-library user acceptance.
 

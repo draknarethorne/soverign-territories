@@ -22,7 +22,8 @@ reset-only limitation and preserve source inputs, required receipts and GUI
 dependencies. Not every workflow supports this mode: never bypass required
 backup or rollback checks, and keep Production and reusable baselines separate.
 The requested broader no-backup and generated-derivative exclusion work
-remains tracked in the [universe plan](../../../docs/plans/2026-11-22-identity-universe-sandbox.md).
+remains with spine RA2j in the
+[execution spine](../../../docs/plans/2026-11-05-priority-reset.md).
 
 When the user authorizes a Sandbox apply, proceed with a bounded test and
 verify the actual result afterward; unavailable Production or other-machine

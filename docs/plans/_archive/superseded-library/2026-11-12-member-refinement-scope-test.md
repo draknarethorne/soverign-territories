@@ -1318,7 +1318,7 @@ checked against the current `clean_rebase.py`, `group_lifecycle.py`,
 `refinement.py` and `policy.py`; those hashes match. This finding describes
 the code used by the installed run, not just later source changes.
 
-[Phase 07's incident ledger](../../likeness_process/07_rebase_and_acceptance.md#nov-12-cast-placement-incident)
+[Phase 07's incident ledger](likeness_process/07_rebase_and_acceptance.md#nov-12-cast-placement-incident)
 remains canonical and owns the detailed counts, copies and recovery
 evidence. The relevant comparison is:
 
@@ -1970,7 +1970,7 @@ intake before baseline review.
 **Coverage:** RA2k labels incoming inventory and distinguishes file counts
 from resolved unique photos. RA2l's selected intake/proposal acceptance
 consumes the existing
-[I46 duplicate/replacement contract](../../2026-10-23-image-intake-preparation.md):
+[I46 duplicate/replacement contract](2026-10-23-image-intake-preparation.md):
 exact byte duplicates, supported same-photo new versions and merely similar
 photos are separate cases. Preserve original/replacement lineage and undo,
 do not prefer timestamps alone, and do not let an unusable incoming version
@@ -2229,7 +2229,7 @@ and [`group reference IDs`](../../../../tools/art/likeness_library/directed_refo
 #### Nov 9 whole-process Q&A: complete coverage map
 
 The bounded read-only contract review covers all 40 numbered questions in
-the [whole-process reassessment](../../2026-11-09-likeness-process-reassessment.md).
+the [whole-process reassessment](2026-11-09-likeness-process-reassessment.md).
 Grouped IDs below retain each obligation. "Partial" means useful code exists,
 not that the clean proposal passes it. Legacy/shadow behavior is explicitly
 not credited as delivery of the maintained directed path. The historical
@@ -2271,13 +2271,13 @@ placement incident remain historical evidence, not today's installed state.
 
 | Phase | Current delivery | Remaining exit / owner |
 | --- | --- | --- |
-| [01: evidence/evaluation](../../likeness_process/01_evidence_and_evaluation.md) | Saved measurements/input bindings and historical comparisons reusable | RA2d: leakage-safe development/reserved allocation, accepted numerical budgets, per-photo recovery/false-join/abstention/churn/cost denominators; familiar examples are not blind labels |
-| [02: identity/reformation](../../likeness_process/02_identity_reformation.md) | Some maintained directed matching and cast-parent appearances | RA2j: complete initial identity/reference universe, qualified coherent views, independent residual identity formation and consistent exported reference authority |
-| [03: secondary evidence](../../likeness_process/03_secondary_evidence.md) | Diagnostic/feasibility work only | Existing phase03 owner: remain deferred until face/reference/member attribution; bounded calibrated cue experiments only if separately selected |
-| [04: reference/incremental lifecycle](../../likeness_process/04_reference_and_incremental_lifecycle.md) | Finite withdrawal/growth mechanisms, but inconsistent export | RA2j for selected rebase invariants; RA2b/phase04 for broader dependency-scoped daily parity and rejection reversal; do not activate that backlog implicitly |
-| [05: readiness/continuity/relationships](../../likeness_process/05_readiness_continuity_and_relationships.md) | Existing family-edge/name reconciliation, not accepted readiness/default-role lifecycle | Existing phase05 owner: separate readiness and fictional-family gates, automatic editable story roles, authored-edit/rejection preservation and attach/detach roundtrips |
-| [06: groups/viewers/actions](../../likeness_process/06_groups_viewers_and_actions.md) | Original-backed report pages, not complete live/external action contract | RA2j/RA2l stage truth and review usability; existing phase06 owners retain Keep/locks/group protection, selection invalidation, stale-safe undo and external path/derivative consumers |
-| [07: rebase/acceptance/install](../../likeness_process/07_rebase_and_acceptance.md) | Clean baseline and intake verified; saved proposal integrity passes; no installation | RA2l must review the exact corrected candidate and explicit exceptions after RA2j; RA2d retains policy/accuracy acceptance; RA2m requires separate installation approval and actual consumer verification |
+| [01: evidence/evaluation](likeness_process/01_evidence_and_evaluation.md) | Saved measurements/input bindings and historical comparisons reusable | RA2d: leakage-safe development/reserved allocation, accepted numerical budgets, per-photo recovery/false-join/abstention/churn/cost denominators; familiar examples are not blind labels |
+| [02: identity/reformation](likeness_process/02_identity_reformation.md) | Some maintained directed matching and cast-parent appearances | RA2j: complete initial identity/reference universe, qualified coherent views, independent residual identity formation and consistent exported reference authority |
+| [03: secondary evidence](likeness_process/03_secondary_evidence.md) | Diagnostic/feasibility work only | Existing phase03 owner: remain deferred until face/reference/member attribution; bounded calibrated cue experiments only if separately selected |
+| [04: reference/incremental lifecycle](likeness_process/04_reference_and_incremental_lifecycle.md) | Finite withdrawal/growth mechanisms, but inconsistent export | RA2j for selected rebase invariants; RA2b/phase04 for broader dependency-scoped daily parity and rejection reversal; do not activate that backlog implicitly |
+| [05: readiness/continuity/relationships](likeness_process/05_readiness_continuity_and_relationships.md) | Existing family-edge/name reconciliation, not accepted readiness/default-role lifecycle | Existing phase05 owner: separate readiness and fictional-family gates, automatic editable story roles, authored-edit/rejection preservation and attach/detach roundtrips |
+| [06: groups/viewers/actions](likeness_process/06_groups_viewers_and_actions.md) | Original-backed report pages, not complete live/external action contract | RA2j/RA2l stage truth and review usability; existing phase06 owners retain Keep/locks/group protection, selection invalidation, stale-safe undo and external path/derivative consumers |
+| [07: rebase/acceptance/install](likeness_process/07_rebase_and_acceptance.md) | Clean baseline and intake verified; saved proposal integrity passes; no installation | RA2l must review the exact corrected candidate and explicit exceptions after RA2j; RA2d retains policy/accuracy acceptance; RA2m requires separate installation approval and actual consumer verification |
 
 **Additional unclosed gates:**
 
@@ -2390,7 +2390,7 @@ I also noticed only some went to Draknora - but I know there are other solid mat
 ### Nov 13 10:09: goals first, repair and simplification request
 
 **Coverage:** the user requests explicit goal alignment before work begins.
-The [front of the reassessment plan](../../2026-11-09-likeness-process-reassessment.md#end-goals-and-operating-principles---nov-13-agreement)
+The [front of the reassessment plan](2026-11-09-likeness-process-reassessment.md#end-goals-and-operating-principles---nov-13-agreement)
 now proposes the goals and simplification direction, with the strong
 0.80+ Gallery continuity interpretation marked for agreement rather than
 silently enabled. This does not select a scoring metric or turn all old
@@ -2419,7 +2419,7 @@ So, let's make the updates again, audit the updates and also can you tell me if 
 
 The user agrees the goals and sequence, requests an iteration checklist,
 and clarifies strong baseline preservation versus later gates. The canonical
-[A01-A17 checklist](../../2026-11-09-likeness-process-reassessment.md#iteration-acceptance-checklist)
+[A01-A17 checklist](2026-11-09-likeness-process-reassessment.md#iteration-acceptance-checklist)
 owns the inspection contract; RA2j owns repairs and re-audit, RA2l actual
 proposal review, RA2d numerical acceptance and RA2m installation. Examples
 Angelica/Draknara require breadth controls across all identities, not tailored
@@ -2921,7 +2921,7 @@ claimed. No Production writes/commit/push.
 **Current selection / RA2j:** user supersedes the diagnostic stop and the
 idea that explained680 Various residuals satisfy completion. Various is
 transient intake. Use the main plan's
-[assignment/reference contract](../../2026-11-09-likeness-process-reassessment.md#intake-completion-and-provisional-assignment---nov-13-clarification).
+[assignment/reference contract](2026-11-09-likeness-process-reassessment.md#intake-completion-and-provisional-assignment---nov-13-clarification).
 Parent owns plan/source capture, full-run audit, supported Sandbox publication
 and Git publication. Same runtime agent owns bounded assignment/reference
 separation, candidate persistence/readers and focused assertions; no competing
@@ -4143,7 +4143,7 @@ unavailable score as low. For those named outliers, the user also selects
 normal unassigned-photo routing if no rival qualifies, an exception to the
 ordinary qualifying-rival requirement above. Specify source/reference
 handling and preserve applicable protections and recovery before implementation; see
-[named-intake planning](../../2026-11-02-library-layout.md#named-intake-clarification-original-name-recovery).
+[named-intake planning](2026-11-02-library-layout.md#named-intake-clarification-original-name-recovery).
 This does not change destination gates or the separate scoped rebase release.
 
 The Nov 11 FAST incident records cast-origin moves from both core and

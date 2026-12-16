@@ -1,11 +1,11 @@
 # 03: bounded secondary evidence, models and cache behavior
 
-**Status:** holding (context diagnostic only; full stage incomplete)
+**Status:** dropped (archived Dec 16 with the [phase-sheet index](README.md); historical record; was holding: context diagnostic only; full stage incomplete)
 
 **Resume gate:** record isolated face/reference/member results from
 [02](02_identity_reformation.md), then select the bounded OST4
 implementation/experiment in the
-[spine](../2026-11-05-priority-reset.md#execution-spine).
+[spine](../../../2026-11-05-priority-reset.md#execution-spine).
 No automatic model download or private-photo upload.
 
 **Authority:** main
@@ -166,7 +166,7 @@ approximately 1.23GB GPU memory for one image. This machine has a 6GB RTX
 3050, but its maintained PyTorch is CPU-only; the test deliberately uses
 CPU/four threads, with approximately 1GB of downloaded weights. No CUDA
 replacement, background server or remote inference is needed.
-The [optional requirements](../../../tools/art/local_observer_requirements.txt)
+The [optional requirements](../../../../../tools/art/local_observer_requirements.txt)
 pin Transformers 4.57.6 inside that isolated runtime.
 
 ```bat

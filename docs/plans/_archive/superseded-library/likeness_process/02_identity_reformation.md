@@ -1,14 +1,16 @@
 # 02: reform identities, appearances and residual groups
 
+**Status:** dropped (archived Dec 16 with the [phase-sheet index](README.md); historical record)
+
 **Historical status (pre-Dec 2):** holding (selected runtime repair owned by
 spine RA2j; complete regrouping unaccepted). Current sequencing and owners are
-in the [Dec 2 delivery plan](../2026-12-02-likeness-delivery.md).
+in the [Dec 2 delivery plan](../../../2026-12-02-likeness-delivery.md).
 
 **Dec 2 precedence:** this supporting phase sheet preserves earlier evidence,
 requests and owner records; it is not a competing design or current work
-sequence. The [delivery plan](../2026-12-02-likeness-delivery.md) owns current
-step order and owners, the [processing contract](../../art/likeness-processing-contract.md#latest-precedence-and-ownership)
-owns selected rules, and the [design](../../design/likeness-processing.md)
+sequence. The [delivery plan](../../../2026-12-02-likeness-delivery.md) owns current
+step order and owners, the [processing contract](../../../../art/likeness-processing-contract.md#latest-precedence-and-ownership)
+owns selected rules, and the [design](../../../../design/likeness-processing.md)
 describes the target. Dated status, precedence, resume, next-step and run
 instructions below are historical unless reaffirmed by those authorities.
 Normal intake and rebase end with a nonmoving audit; older automatic
@@ -17,7 +19,7 @@ normal processing. Historical results do not establish current implementation
 or acceptance.
 
 **Nov 21 scoped precedence (historical; superseded Dec 2):** the selected
-[red-member cleanup](../_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning)
+[red-member cleanup](../2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning)
 permits protected or workflow-selected red members to leave their old
 identity in that future run. Earlier generic physical-protection and
 weak-member descriptions below remain historical/default context outside
@@ -27,7 +29,7 @@ purple-release scope or audit-only behavior.
 
 **Resume gate (historical; not the current sequence):** follow the [agreed goals and iteration checklist](../2026-11-09-likeness-process-reassessment.md#iteration-acceptance-checklist)
 and spine RA2j's Nov 13 maintained-path repair, followed by full contract/
-outcome re-audit. The [Nov 13 audit](../_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-13-full-reassessment-audit)
+outcome re-audit. The [Nov 13 audit](../2026-11-12-member-refinement-scope-test.md#nov-13-full-reassessment-audit)
 supersedes earlier broad implementation claims: source owners, independent
 identity formation, consistent reference export and honest stages are missing
 or defective. RA2h FAST is historical and its installed organisation was
@@ -52,7 +54,7 @@ not the current implementation status.
 
 ## Nov 12 directed reformation contract (historical proposal)
 
-The [scope-test Q&A answers 1-13](../_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-12-directed-reformation-qa)
+The [scope-test Q&A answers 1-13](../2026-11-12-member-refinement-scope-test.md#nov-12-directed-reformation-qa)
 refine the desired behavior after the cast-placement incident. RA2b now
 selects saved-input shadow implementation and bounded recipe comparison.
 The installed FAST result is not accepted cast placement; no library

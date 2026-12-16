@@ -3214,7 +3214,7 @@ check whether it should apply to all templates (P14/P15). The old Prime/Bare
 inputs only from a workspace's own tier but allows generated-image inputs
 from other tiers, including after Gallery pullback, while cross-tier likeness
 comparison stays separate. Coordinate the future tier/workspace mapping with
-[LY16/LY17/LY18](../../2026-11-02-library-layout.md#nov-21-multiple-studios-and-transition-proposal);
+[LY16/LY17/LY18](../superseded-library/2026-11-02-library-layout.md#nov-21-multiple-studios-and-transition-proposal);
 the user selects physical Generated folders per person, while generated-image
 ownership and other pullback details remain open. This is a future contract,
 not an implemented mapping or permission to change the current pilot or
@@ -3247,7 +3247,7 @@ and lineage; this section deliberately creates no competing path builder.
 ## Oct 27: source-faithful prompt reconciliation and Female test bed
 
 The user's complete 11:05 chat is preserved at the end of this plan.
-The [intake review owner](../../2026-10-23-image-intake-preparation.md#oct-27-1105-review-driven-crop-erase-and-framing-refinement)
+The [intake review owner](../superseded-library/2026-10-23-image-intake-preparation.md#oct-27-1105-review-driven-crop-erase-and-framing-refinement)
 preserves the separate feedback document and owns the immediate crop/erase/
 framing benchmark. Neither new prompt renders nor the full rebase should
 outrun that review. The previous shared preservation recipes were deliberately
@@ -3538,7 +3538,7 @@ manual edit variants, revised Alpha, Studies or later stages.
 
 ## Oct 23 input dependency
 
-[Intake preparation](../../2026-10-23-image-intake-preparation.md) now precedes
+[Intake preparation](../superseded-library/2026-10-23-image-intake-preparation.md) now precedes
 broad library/action testing. Source inventory here can continue, but QP2/QP3
 must map immutable raw, conservative prepared/analysis, optional repaired display
 and advanced edit outputs explicitly before migrating input roles or retargeting.

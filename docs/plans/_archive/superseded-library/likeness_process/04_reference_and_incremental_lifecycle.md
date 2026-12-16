@@ -1,9 +1,9 @@
 # 04: reference lifecycle, stability and incremental reassessment
 
-**Status:** holding (spine RA2j selects reference repair; incremental acceptance remains separate)
+**Status:** dropped (archived Dec 16 with the [phase-sheet index](README.md); historical record; was holding: spine RA2j selects reference repair; incremental acceptance remains separate)
 
-**Dec 2 precedence:** the [current design](../../design/likeness-processing.md)
-and [delivery plan](../2026-12-02-likeness-delivery.md) govern reference
+**Dec 2 precedence:** the [current design](../../../../design/likeness-processing.md)
+and [delivery plan](../../../2026-12-02-likeness-delivery.md) govern reference
 reliability, trusted protection and retry scope. Dated growth, withdrawal
 and dependency-expansion sequences below are experimental evidence, not
 permission for a daily sweep, blanket Review retry or automatic settlement.
@@ -17,7 +17,7 @@ evidence supplies the member/reference decisions.
 inconsistent with its qualified diagnostic inventory. Historical bounded
 withdrawal/growth evidence below is not proof of correct current export.
 RA2j repairs one authoritative inventory and validates serialization/resume;
-the [full audit](../_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-13-full-reassessment-audit)
+the [full audit](../2026-11-12-member-refinement-scope-test.md#nov-13-full-reassessment-audit)
 records the actual failure and [A02/A11](../2026-11-09-likeness-process-reassessment.md#iteration-acceptance-checklist)
 own the iteration checks. Starting-backbone preservation is not an admission
 gate or blanket physical lock. Daily dependency/rejection lifecycle remains
@@ -31,7 +31,7 @@ RA2b owns lifecycle implementation; RA2c owns complete replay acceptance.
 
 ### Nov 12 directed shadow lifecycle
 
-The [Nov 12 answers](../_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-12-directed-reformation-qa)
+The [Nov 12 answers](../2026-11-12-member-refinement-scope-test.md#nov-12-directed-reformation-qa)
 select validated appearance-reference recovery under RA2b's bounded shadow
 comparison. Unlike automatic same-pass recursion, an appearance first needs
 independently qualified members, then an explicit frozen reference-validation

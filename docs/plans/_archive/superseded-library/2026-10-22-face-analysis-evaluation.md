@@ -1,10 +1,18 @@
 # 2026-10-22: face-analysis explanations and secondary-model evaluation
 
-**Status:** holding (Oct 30 scheduling; explanations and secondary-model evaluation remain)
+**Status:** dropped (archived Dec 16 in the holding-plan cleanup). Earlier status: holding (Oct 30 scheduling; explanations and secondary-model evaluation remain)
+
+**Dec 16 archive record (user-approved dispositions):** archived because no face-model evaluation is scheduled; the evidence base is parked in likeness open topics LT1. Open tasks:
+
+| Task | Disposition |
+| --- | --- |
+| M1, M2, M3, M4 | Moved to [likeness ideas](../../ideas/likeness-and-library.md) |
+
+The rest of this file is historical evidence, not instructions.
 
 **Stream placement:** M7 unless a labelled alignment defect blocks M1/M2;
 select/transfer that exact task through the
-[execution spine](2026-11-05-priority-reset.md#execution-spine).
+[execution spine](../../2026-11-05-priority-reset.md#execution-spine).
 No speculative model evaluation becomes another art prerequisite.
 
 **Resume gate:** labelled ambiguous-face evidence after installed review, or
@@ -41,7 +49,7 @@ makeup, pose or expressions are explicit weighted parameters.
 
 This is the focused home for Oct 20 C9 and the complete
 `image_analysis_question.md` note. Archival is transfer, not completion.
-The [engine plan](2026-10-22-likeness-engine-acceptance.md) owns routing calibration;
+The [engine plan](2026-10-22-likeness-engine-acceptance.md) (archived Dec 16) owns routing calibration;
 keep similarity evidence separate from identity truth.
 
 ## Work

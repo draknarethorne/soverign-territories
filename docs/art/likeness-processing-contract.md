@@ -1,8 +1,9 @@
 # Likeness processing contract
 
 **Reconciled:** 2026-11-03. Approved target rules, not a claim that all
-acceptance gates have passed. The [engine acceptance plan](../plans/2026-10-22-likeness-engine-acceptance.md)
-owns execution; [installed evidence](likeness-sandbox-trial.md) owns the
+acceptance gates have passed. The [likeness delivery plan](../plans/2026-12-02-likeness-delivery.md)
+owns execution (the earlier [engine acceptance plan](../plans/_archive/superseded-library/2026-10-22-likeness-engine-acceptance.md)
+was archived Dec 16); [installed evidence](likeness-sandbox-trial.md) owns the
 dated run record; [likeness guide](likeness.md) owns runnable command syntax.
 The older phase/example command names below are design illustrations, not
 additional shipped CLI contracts. Production remains unapproved.
@@ -434,7 +435,7 @@ which list the retired concepts not to reintroduce.
   direction was selected Dec 8; implementation and acceptance remain open
   under C7/L1 and C13/L4.
   IU19/IU12 and E4 retain implementation, parity and simplification work in
-  the [Universe plan](../plans/2026-11-22-identity-universe-sandbox.md).
+  the [Universe plan](../plans/_archive/superseded-library/2026-11-22-identity-universe-sandbox.md).
   Production and any destructive operation still require separate authority.
 - Dec 8 selects one shared matching engine and an up-front reference build
   for each operation in the clean-start target. Build references once from
@@ -492,7 +493,7 @@ which list the retired concepts not to reintroduce.
   score and must not be bypassed. This does not lower Angel or Sister gates
   or authorize Production publication. The current draft policy and shared
   lower-category routing implement this threshold; the
-  [248-photo Sandbox run](../plans/2026-11-22-identity-universe-sandbox.md#fresh-most-wanted-hold-explanations-and-rival-placement)
+  [248-photo Sandbox run](../plans/_archive/superseded-library/2026-11-22-identity-universe-sandbox.md#fresh-most-wanted-hold-explanations-and-rival-placement)
   applied and checked a subsequent use of it. Cross-path parity, expanded
   inputs, human identity acceptance and Production remain separate gates.
 - Nov 30 selects a count-based non-cast identity ladder: at least three
@@ -567,7 +568,7 @@ which list the retired concepts not to reintroduce.
   related-person groups require human acceptance. The sandbox may rebuild
   from verified saved intake; Production publication remains unapproved.
 - Nov 3 approves core-only rebase protection with automatically recorded
-  per-photo evidence. The [cast decision table](../plans/2026-10-23-cast-seeded-library-rebase.md#nov-3-cast-feedback-after-the-fresh-sandbox-rebase)
+  per-photo evidence. The [cast decision table](../plans/_archive/superseded-library/2026-10-23-cast-seeded-library-rebase.md#nov-3-cast-feedback-after-the-fresh-sandbox-rebase)
   owns category trial minima; engine E13 owns support/quality/manual override
   and transactional acquisition. Slot identity protection must not implicitly
   freeze all Gallery members in this explicitly scoped rebase mode.
@@ -622,9 +623,9 @@ which list the retired concepts not to reintroduce.
 
 - Oct 23 foundation work is ordered in the
   [plan index](../plans/README.md#current-library-work-order-oct-23).
-  The new [intake plan](../plans/2026-10-23-image-intake-preparation.md)
+  The new [intake plan](../plans/_archive/superseded-library/2026-10-23-image-intake-preparation.md)
   owns implemented sandbox preparation and remaining real acceptance; the
-  [cast experiment](../plans/2026-10-23-cast-seeded-library-rebase.md)
+  [cast experiment](../plans/_archive/superseded-library/2026-10-23-cast-seeded-library-rebase.md)
   owns configurable seed/retention/release design. Retained-cast preparation
   is delivered; the Oct 28 core-seed experiment is explicitly scoped, not a blanket
   override of D10/D14/D15. Preparation includes retained cast
@@ -635,9 +636,12 @@ which list the retired concepts not to reintroduce.
   authorization. A cast threshold, display band or action-support count
   never becomes an unrelated candidate-grouping gate.
 - Identity protection blocks automation, not applicable explicit manual
-  identity actions. The [action plan](../plans/2026-10-22-review-actions.md) owns remaining
-  all-category support; the [layout plan](../plans/2026-10-22-gallery-review-layout.md) owns the
-  proposed temporary unlock. Relocking semantics remain undecided.
+  identity actions. Spine IU22 owns the L3 identity-transfer actions; the
+  remaining all-category support and the proposed temporary unlock are
+  [likeness ideas](../plans/ideas/likeness-and-library.md) since the
+  [action](../plans/_archive/superseded-library/2026-10-22-review-actions.md)
+  and [layout](../plans/_archive/superseded-library/2026-10-22-gallery-review-layout.md)
+  plans were archived Dec 16. Relocking semantics remain undecided.
 - Fixed cast slots are separate from recorded names. Protected rename is
   delivered with confirmation, not with the proposed checkbox.
 - Catalogue ownership is root-specific: production tracked metadata is
@@ -837,8 +841,8 @@ inventory of every current draft setting or production approval. In particular,
 its disabled family association is historical: the Oct 25 draft implements
 conservative direct-reference association and reversible catalogue presentation
 names. Earlier shared-initial/new-name proposals are not the shipped algorithm;
-the [family plan](../plans/2026-10-22-identity-family-naming.md) owns that distinction
-and labelled acceptance.
+family naming was retired in L2 (C8) and the
+[family plan](../plans/_archive/superseded-library/2026-10-22-identity-family-naming.md) is archived history.
 
 | Policy area | Draft value | Meaning |
 | --- | --- | --- |

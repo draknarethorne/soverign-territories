@@ -1,9 +1,17 @@
 # 2026-10-12: Artists reset, auto-crop, one ingest routine
 
-**Status:** holding (Oct 30 scheduling; delivered work retained, Artist acceptance open)
+**Status:** dropped (archived Dec 16 in the holding-plan cleanup). Earlier status: holding (Oct 30 scheduling; delivered work retained, Artist acceptance open)
+
+**Dec 16 archive record (user-approved dispositions):** archived because no Artist work is scheduled. Open tasks:
+
+| Task | Disposition |
+| --- | --- |
+| A3, A4 | Moved to [likeness ideas](../../ideas/likeness-and-library.md) as Artists A3/A4 |
+
+The rest of this file is historical evidence, not instructions.
 
 **Stream placement:** separate M7 Artist scope in the
-[execution spine](2026-11-05-priority-reset.md#execution-spine).
+[execution spine](../../2026-11-05-priority-reset.md#execution-spine).
 Select/transfer exact tasks when requested; cast acceptance cannot close
 Artist-specific review and does not authorize an Artist reset.
 
@@ -32,11 +40,11 @@ Tooling D5 owns a reusable person detector; A4 owns artifact-specific crop
 acceptance, not a duplicate detector implementation.
 The Oct 12 `0.55` automatic cast-join row and second-run idempotence claim below
 describe that historical implementation, not today's permission or acceptance.
-The [current contract](../art/likeness-processing-contract.md) supersedes it:
+The [current contract](../../../art/likeness-processing-contract.md) supersedes it:
 cast Gallery protection is separate from grouping and incoming Review.
 
-What you asked for today (your notes are at the end, word for word) and what was done. The commands are in [../art/likeness.md](../art/likeness.md), the runbook in
-[../art/original-photos.md](../art/original-photos.md).
+What you asked for today (your notes are at the end, word for word) and what was done. The commands are in [../art/likeness.md](../../../art/likeness.md), the runbook in
+[../art/original-photos.md](../../../art/original-photos.md).
 
 The following table and result are Oct 12 history, not current commands,
 inventory or proof that this machine's `tmp` is empty.
@@ -54,7 +62,7 @@ inventory or proof that this machine's `tmp` is empty.
 | Put `_junk` back and see where it lands | `likeness junk --reset` (and `library.cmd --retry-junk`); the 37 prospect and 27 artist photos went through again, 28 are junk again (bars over her head) |
 | Pull a group of prospects back and re-sort | `likeness pullback NAME... / --small N / --all`, then the routine; `sort --assign` for a looser second look |
 | One clear, repeatable ingest process | `bin\library.cmd` does it all; the runbook is in original-photos.md |
-| Clean the tmp notes, audit the docs | Every tmp note is in a plan or a doc and `tmp/` is empty; the audit is [../audits/2026-10-12-docs-audit.md](../audits/2026-10-12-docs-audit.md); the day is in [../recap/](../recap) |
+| Clean the tmp notes, audit the docs | Every tmp note is in a plan or a doc and `tmp/` is empty; the audit is [../audits/2026-10-12-docs-audit.md](../../../audits/2026-10-12-docs-audit.md); the day is in [../recap/](../../../recap) |
 
 ## Open
 
@@ -71,7 +79,7 @@ A2's `_junk` review is consolidated into R11 of [the Oct 19 library plan](2026-1
 
 ## Result
 
-Done Oct 12: the Artists were rebuilt from the Oct 9 backup and every good photo has a person; the routine `bin\library.cmd` crops, sorts and re-checks everything and is stable (a second run changes nothing). The day is reflected in [../recap/](../recap).
+Done Oct 12: the Artists were rebuilt from the Oct 9 backup and every good photo has a person; the routine `bin\library.cmd` crops, sorts and re-checks everything and is stable (a second run changes nothing). The day is reflected in [../recap/](../../../recap).
 
 ## Raw notes: rework the Artists (Oct 12, first note)
 

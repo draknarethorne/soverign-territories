@@ -1066,6 +1066,9 @@ class FileTests(unittest.TestCase):
         (source / "gallery" / "u1.jpg").write_bytes(b"u1")
         (source / "Ada Vale").mkdir()
         (source / "Ada Vale" / "a1.jpg").write_bytes(b"a1")
+        (source / "Ada Vale" / "x_drake.txt").write_bytes(b"character marker")
+        (source / "Ada Vale" / "z_ada_vale.txt").write_bytes(b"person marker")
+        (source / "Ada Vale" / "notes.txt").write_bytes(b"not an identity marker")
         (source / "Ada Vale" / "gallery").mkdir()
         (source / "Ada Vale" / "gallery" / "a2.png").write_bytes(b"a2")
         (source / "Ada Vale" / "deep").mkdir()
@@ -1085,10 +1088,17 @@ class FileTests(unittest.TestCase):
         self.assertTrue((out_root / "Various" / "gallery" / "nested.png").is_file())
         self.assertEqual(sorted(path.name for path in (out_root / "Various" / "Ada Vale" / "gallery").iterdir()),
                          ["a1.jpg", "a2.png"])
+        self.assertEqual((out_root / "Various" / "Ada Vale" / "x_drake.txt").read_bytes(),
+                         b"character marker")
+        self.assertEqual((out_root / "Various" / "Ada Vale" / "z_ada_vale.txt").read_bytes(),
+                         b"person marker")
+        self.assertFalse((out_root / "Various" / "Ada Vale" / "notes.txt").exists())
         manifest = json.loads((out_root / "_reports" / "library" / "universe" / "universe-manifest.json")
                               .read_text("utf-8"))
         self.assertEqual(manifest["foldersCopied"], {"Various/Ada Vale/gallery": 2, "Various/gallery": 3})
-        self.assertEqual({row["name"] for row in manifest["skipped"]}, {"Ada Vale/deep", "_hold", "loose.jpg"})
+        self.assertEqual(manifest["counts"]["identityMarkers"], 2)
+        self.assertEqual({row["name"] for row in manifest["skipped"]},
+                         {"Ada Vale/deep", "Ada Vale/notes.txt", "_hold", "loose.jpg"})
         readme = (out_root / "README-universe.md").read_text("utf-8")
         self.assertIn("directly\n   into `Various\\<Name>` or `Various\\<Name>\\gallery`", readme)
         self.assertIn("not a current inventory", readme)
@@ -1097,6 +1107,8 @@ class FileTests(unittest.TestCase):
         code, text = self.run_main("--name", "mw", "--mode", "empty", "--out-root", str(out_root), "--check")
         self.assertEqual(code, 0, text)
         self.assertIn("working-photo:verified: 5", text)
+        self.assertIn("working-marker:verified: 2", text)
+        self.assertIn("universe-source-marker:verified: 2", text)
 
         (source / "Ada Vale" / "gallery" / "a1.jpg").write_bytes(b"clash")
         code, text = self.run_main("--name", "mw2", "--mode", "empty", "--source-various", str(source),

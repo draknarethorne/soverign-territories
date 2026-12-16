@@ -1,13 +1,24 @@
 # Storage operations, retention and clean sandbox
 
-**Status:** holding (storage/recovery contracts and residual backlog; current route audit transferred)
+**Status:** dropped (archived Dec 16 in the holding-plan cleanup). Earlier status: holding (storage/recovery contracts and residual backlog; current route audit transferred)
+
+**Dec 16 archive record (user-approved dispositions):** archived because disposable Sandbox runs skip backups and the library is rebuilt from scratch. Open tasks:
+
+| Task | Disposition |
+| --- | --- |
+| S1, S4, S5, S16 | Moved to spine IU23 (L5): configured path authority for the new root, and the first-library runbook |
+| S11, S24, S25, S17, S18, S19, S22 | Moved to [likeness ideas](../../ideas/likeness-and-library.md) |
+| S27, S32 | Dropped: FULL recovery and replay are not needed for disposable Sandbox runs or the from-scratch rebuild |
+| S20 | Dropped: phase timing is T29 and the L4 exit |
+
+The rest of this file is historical evidence, not instructions.
 
 **Resume gate:** select a protected FULL recovery/comparison or other
 specific storage slice through the reset spine; no duplicate disposable replay.
 
-**Dec 2 precedence:** The [processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
-owns selected likeness rules, the [design](../design/likeness-processing.md)
-explains the target, and the [delivery plan](2026-12-02-likeness-delivery.md)
+**Dec 2 precedence:** The [processing contract](../../../art/likeness-processing-contract.md#latest-precedence-and-ownership)
+owns selected likeness rules, the [design](../../../design/likeness-processing.md)
+explains the target, and the [delivery plan](../../2026-12-02-likeness-delivery.md)
 orders existing owners. Intake and rebase use one decision engine; protected
 members stay, eligible arrivals can join protected identities, and the
 post-grouping audit does not move photos. This target is not yet accepted.
@@ -18,7 +29,7 @@ FULL/materialized recovery remains distinct from disposable Sandbox recovery.
 ## Milestone transfer record
 
 Nov 5 16:45: S30 execution transfers with the same ID to the
-[reset spine](2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger).
+[reset spine](../../2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger).
 Complete scope, protection, source/raw words and dated evidence remain
 below. S27's independent FULL/materialized recovery, S32 replay design and
 all other unfinished storage/configuration tasks remain holding here.
@@ -270,7 +281,7 @@ human identity, quality, surname correction and migration remain separate.
 The user requested pausing to free memory for ComfyUI. Stopped the owned
 final read-only verifier and check/watch jobs, not ComfyUI; S27 remains open
 without a captured final exit-zero proof. Resume only completed-run `--check`
-using the [Nov 2 handoff](../recap/2026-11-02-0830-recap.md). Do not rerun
+using the [Nov 2 handoff](../../../recap/2026-11-02-0830-recap.md). Do not rerun
 intake/install, manufacture final success or prune dependent evidence.
 
 The user now explicitly includes **production and sandbox backup pruning**,
@@ -509,7 +520,7 @@ authorize FAST processing or migrate existing evidence.
   explicitly approved final purge. Refuse silent permanent-delete fallback
   when the volume/API cannot recycle. No production pruning until these
   sandbox gates pass; do not delete unique legacy recovery bytes by age.
-**Transferred contract: S30 -> [reset S30](2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger); completion tracked only in the spine.** Historical scope: audit real
+**Transferred contract: S30 -> [reset S30](../../2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger); completion tracked only in the spine.** Historical scope: audit real
   Various-to-Sister/Angel admissions, cast core/workflow retention,
   eligible low-score releases/Review/reassignment, and original-name plus
   surname presentation. Cross-reference the existing cast and naming
@@ -1320,7 +1331,7 @@ evidence through acceptance; active source galleries remain protected.
   must not be interpreted as image savings (the image members expand).
   Exact denominators, measured times/bytes, commands, output location,
   boundaries and single-pass warm-cache/B:-read/C:-write caveats live in the
-  [canonical backup runbook](../art/original-photos.md#bounded-backup-format-benchmark-explicit-experiment).
+  [canonical backup runbook](../../../art/original-photos.md#bounded-backup-format-benchmark-explicit-experiment).
   DIRECTORY remains the default. S24 stays open for retained scope,
   whole-library recovery dependencies, broader cold/same-volume measurements
   and a user-approved retention/prune decision; packing alone does not satisfy S25.
@@ -1539,7 +1550,7 @@ completed through matching-only replan at 23:43 -05:00: 2,793 people photos,
 1,218 retained cast, 48 eligible releases, 942 folder changes and 99 Review
 outcomes. All selected inputs/exact-face bindings and protected release flags
 verify; 53 intake sheets and 17 destination sheets received AI screening.
-The [cast owner](2026-10-23-cast-seeded-library-rebase.md#revised-v23-preview-and-first-pass-audit)
+The [cast owner](2026-10-23-cast-seeded-library-rebase.md#revised-v23-preview-and-first-pass-audit) (archived Dec 16)
 records the full audit, remaining review priorities and unchanged thresholds.
 The complete snapshot preview covers 72,991 files / 41,998,676,177 bytes
 (the earlier preview preceded final matching-report updates). Its supported

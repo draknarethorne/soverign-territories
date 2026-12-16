@@ -215,7 +215,7 @@ maximum. The cores are split between workers. Start a big run after closing
 ComfyUI to get the most workers. Batches under 16 images stay
 serial. The worker count does not change outputs, but threads per worker can
 change reconstructed pixels; measurements are in the
-[intake performance plan](../plans/2026-10-28-intake-performance.md).
+[intake performance plan](../plans/_archive/superseded-library/2026-10-28-intake-performance.md).
 
 Full intake preparation checkpoints each completed image in a same-volume,
 OS-locked recovery directory. Its fingerprint binds the ordered source paths
@@ -302,7 +302,7 @@ Sisters\Draknara\...  Prospects\Anya Sloane\...  Artists\Pierre\Mara Locke\...  
 ```
 
 A person folder holds only `gallery`, `review` and `944x1104` (Nov 2, 2026;
-[layout plan](../plans/2026-11-02-library-layout.md)). Since Dec 8, 2026
+[layout plan](../plans/_archive/superseded-library/2026-11-02-library-layout.md)). Since Dec 8, 2026
 (layout A) the copies of gallery photos are in `944x1104\gallery\<kind>` and
 the copies of review photos in `944x1104\review\<kind>`; `944x1104\gallery`
 holds copies only and is never read as a person's originals. The Nov-2
@@ -360,10 +360,12 @@ active.
 The Oct 23 clarification separates **source preparation** from **derivative
 framing**. The prepared sandbox clean-start implements stages 1-5 and gallery
 refresh in stage 6. The table is not the installed incremental `library.cmd`
-sequence and does not authorize workflow retargeting. The
-[intake plan](../plans/2026-10-23-image-intake-preparation.md)
-owns upstream preparation/crop cutover; the
-[upkeep plan](../plans/2026-10-22-library-upkeep.md) owns downstream integration.
+sequence and does not authorize workflow retargeting. Upstream preparation/crop cutover and downstream integration are
+[image preparation](../plans/ideas/image-preparation.md) and
+[likeness](../plans/ideas/likeness-and-library.md) ideas since the
+[intake](../plans/_archive/superseded-library/2026-10-23-image-intake-preparation.md)
+and [upkeep](../plans/_archive/superseded-library/2026-10-22-library-upkeep.md)
+plans were archived Dec 16.
 
 | Order | Role | Output / safeguard |
 | --- | --- | --- |
@@ -636,7 +638,7 @@ Disposable pages explicitly state reset-only recovery, not undo.
 LEAN preserves original/control/recommended panel labels while aliasing
 exact-byte roles within each photo to the same file, including previews.
 Only the selected recommendation receives workflow padding. Since Nov 4
-([layout LY14a](../plans/2026-11-02-library-layout.md)), LEAN no longer renders
+([layout LY14a](../plans/_archive/superseded-library/2026-11-02-library-layout.md)), LEAN no longer renders
 the comparison-only denoise and tone alternatives: they were never
 auto-selected, yet cost over half the preparation CPU and about 8.5 GB per full
 intake. Their steps are recorded as `skipped` with a LEAN reason. Use a
@@ -647,7 +649,7 @@ renders, LEAN skips no processing and is **not FAST**: processing
 profiles remain a separately gated quality change. Different byte encodings
 of apparently identical pixels remain distinct, including raw JPEG versus
 normalized PNG. Sources and existing evidence are never pruned or rewritten.
-Decided Nov 2, not yet implemented ([library layout](../plans/2026-11-02-library-layout.md)
+Decided Nov 2, not yet implemented ([library layout](../plans/_archive/superseded-library/2026-11-02-library-layout.md)
 LY2): the new `_processing` store's LEAN keeps no unselected denoise/tone
 alternatives and no `control` copy equal to the original.
 
@@ -658,7 +660,7 @@ padded images and four exact original/control copies were avoided.
 This is a bounded, already-prepared input sample, not a full-library savings
 forecast or an installed LEAN migration. Complete evidence and the next
 conditional-`gallery_org`/installed-native work live in
-[storage S25/S26](../plans/2026-10-28-storage-operations-and-retention.md#oct-31-lean-producer-proof).
+[storage S25/S26](../plans/_archive/superseded-library/2026-10-28-storage-operations-and-retention.md#oct-31-lean-producer-proof).
 
 #### Installed LEAN, COMPACT and COLLAGE experiments
 
@@ -887,7 +889,7 @@ detection remains. Confirmed patterns can still enter synthetic reconstruction
 even off the person; the separate guarded/synthetic policies have not changed.
 Published v22 and older reports retain their recorded pixels and contracts.
 Measured results and the two-pass policy discussion live in the
-[intake performance plan](../plans/2026-10-28-intake-performance.md).
+[intake performance plan](../plans/_archive/superseded-library/2026-10-28-intake-performance.md).
 
 #### Same-mask eraser A/B (comparison only)
 
@@ -1175,7 +1177,7 @@ immutable and remain separately verifiable. It retains about 1.99 GB of
 comparison evidence, not just regenerable viewer thumbnails. A graphic-free
 crop can still be rejected because of outfit/body/context loss; the current
 recommendation is a conservative preserved source, not an objective visual
-quality winner. The [intake plan](../plans/2026-10-23-image-intake-preparation.md#v8-result-and-direct-visual-acceptance-boundary)
+quality winner. The [intake plan](../plans/_archive/superseded-library/2026-10-23-image-intake-preparation.md#v8-result-and-direct-visual-acceptance-boundary)
 records inspected examples and next benchmark/reconstruction/crop work.
 The bounded v9/v10 replay uses 12 exact retained inputs at
 `B:\ST-v9\Sovereign Territories Sandbox\Working\_reports\preparation\`;
@@ -1298,8 +1300,8 @@ recipe, inventory, selection or edited artifacts require a new run directory.
 Completed reports publish atomically; a failed run leaves gallery bytes intact.
 Keep run copies until accepted recovery is arranged: they are not independent
 backups or the final immutable raw archive. Historical uncropped-source recovery
-is deferred. See the [intake plan](../plans/2026-10-23-image-intake-preparation.md)
-for publication/no-op/fallback gates and [layout L12](../plans/2026-10-22-gallery-review-layout.md)
+is deferred. See the [intake plan](../plans/_archive/superseded-library/2026-10-23-image-intake-preparation.md)
+for publication/no-op/fallback gates and [layout L12](../plans/_archive/superseded-library/2026-10-22-gallery-review-layout.md)
 for real gallery acceptance and remaining layout work.
 
 ### Legacy incremental ingest (paused, not the prepared clean-start flow)
@@ -1492,7 +1494,8 @@ not exercised by this bounded experiment.
 **Recommendation:** retain DIRECTORY as the backup default. Archive file-count
 reduction is promising, not approval to adopt archives, change retention or prune.
 Broader workload/cold-drive measurements and dependency-aware recovery/retention
-approval remain [S24 work](../plans/2026-10-28-storage-operations-and-retention.md).
+approval remain idea S24 in the [likeness ideas](../plans/ideas/likeness-and-library.md)
+(from the [storage plan](../plans/_archive/superseded-library/2026-10-28-storage-operations-and-retention.md), archived Dec 16).
 
 ### Post-action gallery maintenance (no matching)
 

@@ -1,6 +1,18 @@
 # 2026-10-23: source-preserving image intake and preparation
 
-**Status:** holding (historical intake contracts/evidence and deferred named-case/recipe backlog; I60 transferred, not completed)
+**Status:** dropped (archived Dec 16 in the holding-plan cleanup). Earlier status: holding (historical intake contracts/evidence and deferred named-case/recipe backlog; I60 transferred, not completed)
+
+**Dec 16 archive record (user-approved dispositions):** archived because the likeness milestones use the current preparation recipe; recipe improvements are ideas. Open tasks:
+
+| Task | Disposition |
+| --- | --- |
+| I1-I8, I10-I12, I18-I20, I27, I28, I30-I36, I38-I46, I48, I49, I52, I53, I56, I63-I77 | Moved by theme to [image preparation ideas](../../ideas/image-preparation.md) |
+| I24 | Dropped: named folders are native trusted inputs (L1/L2) |
+| I54 | Dropped: the C8/C9 rebase rules are retired |
+| I61 | Dropped: done by the Dec 16 plan cleanup |
+| I55 | Dropped: ComfyUI runs belong to the art stream |
+
+The rest of this file is historical evidence, not instructions.
 
 **Resume gate:** select a demonstrated current-case blocker or a later
 recipe/UX/Artist slice through the reset spine; this plan does not authorize
@@ -9,18 +21,18 @@ a new full intake or create a second queue.
 ## Milestone transfer record
 
 Nov 5 16:45: I60 execution transfers with the same ID to M2 of the
-[reset spine](2026-11-05-priority-reset.md#m2-human-acceptance).
+[reset spine](../../2026-11-05-priority-reset.md#m2-human-acceptance).
 The complete source contract, scope/quality rules, raw requests and dated
 evidence below remain here. Other open intake tasks stay holding; neither
 transfer nor a successful artifact check is human quality acceptance.
 
 ## Dec 2 precedence and item disposition
 
-The [reset spine](2026-11-05-priority-reset.md#execution-spine) remains the
+The [reset spine](../../2026-11-05-priority-reset.md#execution-spine) remains the
 only active queue. The current likeness delivery order is the
 [likeness delivery plan]($12026-12-02-likeness-delivery.md); the
-[likeness design](../design/likeness-processing.md) describes its target, and
-the [processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
+[likeness design](../../../design/likeness-processing.md) describes its target, and
+the [processing contract](../../../art/likeness-processing-contract.md#latest-precedence-and-ownership)
 owns selected behavior. This holding plan preserves intake evidence and
 deferred obligations; its dated sequences and unchecked boxes are not a
 second execution queue or permission to run an old intake/rebase.
@@ -305,7 +317,7 @@ clusters can carry changeable family associations, never a merge based on surnam
 - [x] **P1 ai** I59 Persist the exact aligned SFace input face, content/model
   binding and score context; link it and retained intake history from each
   assigned photo in Gallery. Keep people images outside git and checks read-only.
-**Transferred contract: I60 -> [reset I60](2026-11-05-priority-reset.md#m2-human-acceptance), not completed.** Audit all changed full-run outputs for false positives and
+**Transferred contract: I60 -> [reset I60](../../2026-11-05-priority-reset.md#m2-human-acceptance), not completed.** Audit all changed full-run outputs for false positives and
   incomplete cleanup; audit identity moves and borderline Review reasons under
   rebase C8/C9. Validate artifacts, recovery and deterministic repeat behavior
   before the downstream I55 Prime sample.
@@ -1320,7 +1332,7 @@ Every row is mandatory in I30/I36, including observations with pleasing results.
 General Angelica cleanup approval is positive evidence for those inspected
 results only. It does not accept unknown logo masks or leg/hair loss.
 Prompt fidelity, person-data deduplication and the Sovereign Females test-bed
-move belong to [manual migration](_archive/completed/2026-10-22-manual-prompts-to-art-library.md#oct-27-source-faithful-prompt-reconciliation-and-female-test-bed);
+move belong to [manual migration](../completed/2026-10-22-manual-prompts-to-art-library.md#oct-27-source-faithful-prompt-reconciliation-and-female-test-bed);
 dynamic category paths belong to rendering R44, not native intake renaming.
 
 ## Oct 26 guiding boundary for intake
@@ -1340,7 +1352,7 @@ I21/I22/I23 now have sandbox implementation, not just separate commands:
   reports or writes. `--intake-only --apply` prepares every supplied image and
   stops; the same run without flags resumes into a fresh-cache matching preview.
   `--apply` installs only that saved preview. See the exact command sequence in
-  [the likeness guide](../art/likeness.md#clean-sandbox-rebuild-versus-category-reclassification).
+  [the likeness guide](../../../art/likeness.md#clean-sandbox-rebuild-versus-category-reclassification).
 - All retained cast images are prepared without changing cast membership.
   Loose and named Various inputs enter the same planner; explicit names reuse
   the existing seeding helper. Artists receive preparation evidence but are not
@@ -1664,7 +1676,7 @@ preserved as an earlier alternative, not a second current design or execution
 queue.
 
 **Oct 25, 20:44 clarification:** the
-[reference-rendering plan](_archive/superseded-prompts/2026-10-25-reference-rendering.md#various-subject-profiles-and-future-support)
+[reference-rendering plan](../superseded-prompts/2026-10-25-reference-rendering.md#various-subject-profiles-and-future-support)
 recommends keeping Various neutral while using dedicated rendering workspaces
 such as the user-chosen Sovereign Females (later Oct 25 decision, replacing
 proposed Reference Female). Do not rename Various to Female or add subject-kind
@@ -2361,7 +2373,7 @@ by I9. I1-I8, I10 and layout L12 remain open.
 
 Own archive-before-processing, practical local cleanup, matching-input provenance
 and measured acceptance. This is upstream of identity assignment, not an extension
-of ComfyUI character generation. The [phase order](README.md#current-library-work-order-oct-23)
+of ComfyUI character generation. The [phase order](../../README.md#current-library-work-order-oct-23)
 is authoritative for scheduling; a P1 task in a later phase does not jump this gate.
 
 | Phase | Owner | Exit needed here |
@@ -2389,16 +2401,16 @@ Inspected Oct 23; current changes include tested but uncommitted maintenance cod
 | Recovery | Narrow action snapshots plus verified regenerable omissions/full option exist in current work; not immutable archive-on-receipt or accepted all-image preparation |
 
 Code references: [routine](../../tools/art/library_sync.py),
-[cropper](../../tools/art/likeness.py), [screenshot helper](../../tools/art/screens.py),
-[face engine](../../tools/art/likeness_library/engine.py),
+[cropper](../../../../tools/art/likeness.py), [screenshot helper](../../../../tools/art/screens.py),
+[face engine](../../../../tools/art/likeness_library/engine.py),
 [rebase](../../tools/art/likeness_library/clean_rebase.py),
-[maintenance](../../tools/art/gallery_maintenance.py).
+[maintenance](../../../../tools/art/gallery_maintenance.py).
 The earlier dual-input write-up was the wrong source for this request.
 The complete supplied enhancement note is preserved below.
 
 ## Proposed sequence and boundaries
 
-The [agreed flow and installed crop-path inventory](../art/original-photos.md#agreed-end-to-end-flow-and-current-cutover-boundary)
+The [agreed flow and installed crop-path inventory](../../../art/original-photos.md#agreed-end-to-end-flow-and-current-cutover-boundary)
 is the runbook home for the Oct 23 clarification. I12 owns retiring the old
 source-cleanup path; upkeep U7 owns its derivative/workflow boundary. Head/chest
 framing is intentionally retained. The 944x1104 files, not native Gallery
@@ -2544,7 +2556,7 @@ restoration and diffusion repair are not default matching preprocessing.
 | Separate artist likeness setup/entry point while sharing intake and engines | I16; canonical entry-point/state/write/recovery boundaries in likeness guide; no new engine or physical tree migration |
 | Keep Artists out of normal people galleries/relationships; separate simpler Artist GUI later | I17 completes general scoring/report isolation; layout L13/L14 own presentation boundary and deferred GUI |
 | Do not process Various/gallery until Artist test images are removed; identify work during review | 17:05 handoff/pause above; I10 visual feedback, I17 isolation, I1 inventory and fixture-only I12/U7/I8 preparation |
-| Write today's recap and keep plans updated during work | [current reboot-resume recap](../recap/2026-10-30-1247-recap.md); existing plan-at-each-pivot agreement retained, queue regenerated for this handoff |
+| Write today's recap and keep plans updated during work | [current reboot-resume recap](../../../recap/2026-10-30-1247-recap.md); existing plan-at-each-pivot agreement retained, queue regenerated for this handoff |
 | Keep every intake version in `gallery_intake`, move with the identity; original to `gallery_org`, best to `gallery` | I21; U7 owns the `archive_org` reconciliation |
 | Link from the gallery review to a page with every version of one photo | I23 through layout L12 |
 | Run intake only, review, then redo or resume | I22 |

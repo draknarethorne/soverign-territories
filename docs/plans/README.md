@@ -57,10 +57,12 @@ Where to look: **what needs you, by priority, is [../todo.md](../todo.md)** (gen
 The spine is the active plan for the library stream and the art base sets
 plan for the workflow stream. Domain plans use `holding` and
 explicit resume gates; a contract may be consulted without reactivating its
-backlog. There are 24 current plan files: two active, twenty-one holding and one
-supporting. The historical CLI proposal, tidy/classification plan,
-two superseded likeness execution records and the completed source-driven
-art pipeline plan were archived; their remaining
+backlog. There are 10 current plan files: two active, seven holding and
+one supporting. Ideas that no milestone exit needs live in the undated
+[ideas folder](ideas/README.md), which the generated queue does not list.
+The historical CLI proposal, tidy/classification plan,
+superseded likeness execution records, the Dec 16 likeness and holding-plan
+batches and the completed source-driven art pipeline plan were archived; their remaining
 decisions and obligations keep their explicit owners. Do not add another
 active plan simply because a task touches another system.
 An independent project priority needs an explicit scheduling decision.
@@ -74,14 +76,10 @@ approach was withdrawn on Dec 4). The processing
 contract owns selected rules. None of these creates a second queue or
 retires untransferred work.
 
-The [likeness numbered phase sheets](likeness_process/README.md) are
-supporting delivery contracts under the existing reassessment, not seven
-new active plans. They map Q&A1-40 and OST/RA obligations, delivered evidence,
-missing implementation, dependencies and exit gates. Task checkboxes remain
-in the existing spine/domain owners; the nested sheets are not silently
-ignored execution queues. The generated todo reader selects dated
-top-level plans; this structure deliberately adds no second queue or
-generator change. The count above refers to those dated top-level plans.
+The [likeness numbered phase sheets](_archive/superseded-library/likeness_process/README.md)
+were archived on Dec 16 with the reassessment they supported. They are
+historical records; the delivery plan and the current-state design replace
+them.
 
 `bin\todo.cmd` remains the supported generator. Its existing active/focus
 mechanism now enforces this narrow queue without a runtime/tooling change:
@@ -131,7 +129,7 @@ drafts deferred and no blind reset of manual/curated files. Runtime,
 configuration, installed files and library roots are untouched.
 
 **Nov 5 15:59 core clarification:** the
-[pipeline-wide repeated-work package](2026-10-28-intake-performance.md#nov-5-1559-pipeline-wide-repeated-work-core-and-execution-design)
+[pipeline-wide repeated-work package](_archive/superseded-library/2026-10-28-intake-performance.md#nov-5-1559-pipeline-wide-repeated-work-core-and-execution-design)
 extends core assessment to inventory, staging, derivatives, details,
 reports and checks. T30 coordinates findings; existing phase owners keep
 implementation. Remove duplicated work before adding bounded workers;
@@ -173,14 +171,14 @@ asked. This is planning work, not permission to change frozen runtime inputs.
 continuation is authorized through sandbox installation and final checks,
 then Gallery/Overview/Review verification. The existing visible task is left
 alone; completion is not yet claimed. Planning-only work records approved
-[performance T20-T28](2026-10-28-intake-performance.md#nov-5-approved-downstream-parallelism-and-bounded-speed-work)
+[performance T20-T28](_archive/superseded-library/2026-10-28-intake-performance.md#nov-5-approved-downstream-parallelism-and-bounded-speed-work)
 and reconciles the five active feedback notes in the
 [filing ledger](#nov-5-active-feedback-reconciliation). No runtime change,
 new intake, Production mutation or live path rename follows from this pass.
 Earlier no-install/matching-only scheduling below is historical.
 
 **Nov 5 14:41 scope decision:** the
-[pre-new-PC bundle](2026-10-28-intake-performance.md#nov-5-1441-bounded-pre-new-pc-benchmark-bundle)
+[pre-new-PC bundle](_archive/superseded-library/2026-10-28-intake-performance.md#nov-5-1441-bounded-pre-new-pc-benchmark-bundle)
 is baseline T29, inventory T20, derivatives T21, details T22 and gallery L18.
 Thumbnail/hash/staging/check extras must earn inclusion through the agreed
 measured gate; new-machine worker tuning remains later. Basic machine setup
@@ -202,7 +200,7 @@ automatic convergence, spelling migration and Sovereign Females remain gated.
 installed-run check passes; the final gallery check is blocked by six held
 name collisions and was stopped before completing its full scan.
 The user's re-added Various photos expose exact-content aliases routed under
-different IDs. [Layout LY14c](2026-11-02-library-layout.md) owns that correctness
+different IDs. [Layout LY14c](_archive/superseded-library/2026-11-02-library-layout.md) owns that correctness
 fix before any further full intake. Performance T17/T18 and LY14 now contain
 ranked proposals with cons, not authorization for detection skips, backup
 waivers or a broad storage refactor. Preserve this installed diagnostic
@@ -250,7 +248,7 @@ supported-command limitations and skip/recompute matrix. No new primary
 milestone or broad plan reorganization.
 
 **Nov 5 10:32 implementation authorization:** finish the approved post-run
-bundle and the bounded [layout LY15](2026-11-02-library-layout.md#nov-5-1032-finish-post-run-fixes-make-disposable-lean-genuinely-reset-only)
+bundle and the bounded [layout LY15](_archive/superseded-library/2026-11-02-library-layout.md#nov-5-1032-finish-post-run-fixes-make-disposable-lean-genuinely-reset-only)
 saved-input continuation. Disposable sandbox LEAN creates no baseline
 backup or transaction rollback, and does not repeat reset/intake when
 reusing verified original evidence. FULL/Production safeguards stay intact.
@@ -268,7 +266,7 @@ and naming continuity/collision work (LY13/N14), then test approved rebase
 core acquisition (C11/engine E13) and compare routes under LY10 using verified
 prepared-source reuse where possible. Core threshold decisions are already
 approved; a new apply still needs exact release/outcome preview and recovery.
-The [recap feedback](2026-10-22-gallery-review-layout.md#nov-3-fresh-rebase-recap-feedback)
+The [recap feedback](_archive/superseded-library/2026-10-22-gallery-review-layout.md#nov-3-fresh-rebase-recap-feedback)
 selects L21-L23 presentation/diagnostic improvements using saved evidence,
 not a broad GUI rebuild. Engine E14/E15 owns final-membership audit and later
 bounded recomparison; naming and engine plans retain their broader holding
@@ -295,13 +293,13 @@ separate quality decision. Exact baseline evidence is pinned in the
 L18 verification reuse and an opt-in S24 backup packing/restore benchmark are
 implemented and tested. This is the user's authorized speed/storage lane,
 not a change to the frozen images, thresholds or backup defaults. See
-[L18 results and source coverage](2026-10-22-gallery-review-layout.md#oct-31-l18-implementation)
+[L18 results and source coverage](_archive/superseded-library/2026-10-22-gallery-review-layout.md#oct-31-l18-implementation)
 and the [backup exercise](../art/original-photos.md#bounded-backup-format-benchmark-explicit-experiment).
-The subsequent [duplicate-first storage increment](2026-10-28-storage-operations-and-retention.md#oct-31-lean-producer-proof)
+The subsequent [duplicate-first storage increment](_archive/superseded-library/2026-10-28-storage-operations-and-retention.md#oct-31-lean-producer-proof)
 adds opt-in LEAN reports and fresh installed-native reuse S26. Two mixed
 24-photo FULL/LEAN end-to-end trials, exact backup restore and independent
 COMPACT/COLLAGE histories are verified; see the
-[current storage proof](2026-10-28-storage-operations-and-retention.md#oct-31-installed-lean-and-history-mode-proof).
+[current storage proof](_archive/superseded-library/2026-10-28-storage-operations-and-retention.md#oct-31-installed-lean-and-history-mode-proof).
 S26 and composite-tooling T13 are delivered. S25 mode/default/dependency
 acceptance and S24 amplification/PRUNE remain before another full rebase.
 No frozen report or applied receipt was migrated.
@@ -319,10 +317,10 @@ and reactivation condition.
 
 | Window | Work | Exit / boundary |
 | --- | --- | --- |
-| Nov 3 source-based rehearsal and bounded prerequisites | [Layout LY10-LY13](2026-11-02-library-layout.md), [recap L21-L23](2026-10-22-gallery-review-layout.md#nov-3-fresh-rebase-recap-feedback); N14/E13/E14 narrow handoffs | Test naming/recovery, core protection and final-rival diagnostics first, then full reset from current Production and separate rehearsal. Do not seed from prior generated identities. Broader holding work remains deferred |
+| Nov 3 source-based rehearsal and bounded prerequisites | [Layout LY10-LY13](_archive/superseded-library/2026-11-02-library-layout.md), [recap L21-L23](_archive/superseded-library/2026-10-22-gallery-review-layout.md#nov-3-fresh-rebase-recap-feedback); N14/E13/E14 narrow handoffs | Test naming/recovery, core protection and final-rival diagnostics first, then full reset from current Production and separate rehearsal. Do not seed from prior generated identities. Broader holding work remains deferred |
 | Now, human review of installed baseline | Cast C7, intake I60 | C6/I59/T16/S15 automated gates passed, including real history rows/detail links and rollback bytes. Human placement/quality acceptance remains open. No new full intake |
 | Current end-to-end gate, paused for ComfyUI | Storage S27 final independent check/publication; S30 technical audit passed | Corrected exact image roles/routes, 273 summaries, cast/name audit and actual recovered browsers/history pass. Resume only independent `--check` after memory is available; no duplicate intake/install. S28/S29/S31 verified; Oct 19 retirement saves 611.11 MB net logical backup bytes. Newest production, damaged Oct 14 survivors and last sandbox FULL stay protected. Family preview is read-only, not accepted renaming |
-| Parallel speed lane, before another expensive viewer refresh | [Gallery L18](2026-10-22-gallery-review-layout.md), with T15/T17 evidence | First retained-proof reuse slice and full-scale equivalent Review are verified; next bound repeated whole-history audits across pages. Preserve invalidation/hash/path guards. No broader gallery redesign or intake rerun |
+| Parallel speed lane, before another expensive viewer refresh | [Gallery L18](_archive/superseded-library/2026-10-22-gallery-review-layout.md), with T15/T17 evidence | First retained-proof reuse slice and full-scale equivalent Review are verified; next bound repeated whole-history audits across pages. Preserve invalidation/hash/path guards. No broader gallery redesign or intake rerun |
 | Next bounded quality round | Performance T17, intake I68/I69/I70 | Recipe-aware statistics, all 13 named cases, coordinated early crop/masks and calibrated denoise/tone selection. Use frozen comparisons before approving another full run; do not change the staged baseline |
 | After those results | Intake I71-I76, performance T18/T19; reactivate upkeep/actions/naming/engine slices as needed | UX/terminology/Artist scope, processing profiles; incremental batch/calibration and action UAT are separate gates, not silently approved |
 | Documentation return checkpoint | [Tooling D13/D4](2026-10-12-tooling-debt.md#steps); D22 agent refresh delivered | After installed-baseline review, explicitly select a bounded remaining documentation slice, then scope day-close automation from findings. Do not preempt storage-before-next-run or reopen a broad reorganization |
@@ -416,7 +414,7 @@ by hand. Multiline task summaries and named plan links make current tasks
 readable without opening every date-named file.
 
 The complete fresh-v23 note is preserved with
-[F01-F31 coverage](2026-10-23-image-intake-preparation.md#complete-source-to-plan-coverage-ledger).
+[F01-F31 coverage](_archive/superseded-library/2026-10-23-image-intake-preparation.md#complete-source-to-plan-coverage-ledger).
 Archiving a captured feedback file is independent of finishing its tasks.
 Root migration/`_Intake` S17-S19 remains proposed, not installed behavior.
 
@@ -684,10 +682,10 @@ the topic counts.
 | Source basename / local archive topic | Primary preserved source and request coverage | Disposition / still open |
 | --- | --- | --- |
 | `priority_plans_review.md` / planning-and-recaps | [Priority reset](2026-11-05-priority-reset.md#nov-5-feedback-reconciliation-and-remaining-gates), full source and Q&A; initial requests, A-G and every later bullet mapped | Individually filed; PR1/PR2 documentation reconciliation/stream decision complete in 16:45 rollout. Underlying implementation/human gates remain; no whole-plan archive or new runtime authority inferred |
-| `rebase_fresh_20261102_feedback.md` / gallery-and-actions | [Gallery recap coverage](2026-10-22-gallery-review-layout.md#request-coverage); full source at plan end; L21-L24, N14, E14/E15, C11/C12 and I60 own all cases | Individually filed; implemented presentation is not linked-page/placement acceptance; diagnostics and optional filename workflow still gated |
+| `rebase_fresh_20261102_feedback.md` / gallery-and-actions | [Gallery recap coverage](_archive/superseded-library/2026-10-22-gallery-review-layout.md#request-coverage); full source at plan end; L21-L24, N14, E14/E15, C11/C12 and I60 own all cases | Individually filed; implemented presentation is not linked-page/placement acceptance; diagnostics and optional filename workflow still gated |
 | `sovereign_territories_spelling.md` / planning-and-recaps | [Spelling SP1-SP7](2026-11-02-sovereign-spelling-rename.md), complete source and coverage at plan end | Individually filed; SP1 planning choices settled by 16:35, including assistant-selected local target; evidence-specific migration conflicts and three-machine execution remain |
-| `speed_and_space_optimization.md` / storage-and-configuration | [Layout LY14](2026-11-02-library-layout.md), full source at plan end; cap, original visibility, generate-on-protect, remove-on-unprotect/move, Various and timing all covered | Individually filed; cap is undecided; exact-output concurrency is separately approved in performance T20-T28 |
-| `various_named_person.md` / identity-and-matching | [Naming N12/N13](2026-10-22-identity-family-naming.md#oct-30-named-and-unnamed-various-acceptance-contract), exact note preserved; 11-photo Ela Model core, duplicate filenames/bytes, asserted name and eligible existing matches covered | Individually filed; user supplies/selects later trial, no extra intake or force-merge now |
+| `speed_and_space_optimization.md` / storage-and-configuration | [Layout LY14](_archive/superseded-library/2026-11-02-library-layout.md), full source at plan end; cap, original visibility, generate-on-protect, remove-on-unprotect/move, Various and timing all covered | Individually filed; cap is undecided; exact-output concurrency is separately approved in performance T20-T28 |
+| `various_named_person.md` / identity-and-matching | [Naming N12/N13](_archive/superseded-library/2026-10-22-identity-family-naming.md#oct-30-named-and-unnamed-various-acceptance-contract), exact note preserved; 11-photo Ela Model core, duplicate filenames/bytes, asserted name and eligible existing matches covered | Individually filed; user supplies/selects later trial, no extra intake or force-merge now |
 
 No unowned request was found; unresolved decisions remain explicit plan gates
 for one-at-a-time Q&A, not guessed answers. Filing removes an incorporated
@@ -700,7 +698,7 @@ records its actual task transfers, residual dispositions and checks.
 
 Both sources were read in full and compared with their complete preserved
 text at the end of the
-[identity-universe plan](2026-11-22-identity-universe-sandbox.md), and every
+[identity-universe plan](_archive/superseded-library/2026-11-22-identity-universe-sandbox.md), and every
 request was mapped. Each was then moved without overwriting into this
 machine's local `feedback/_archive/identity-and-matching/`, with matching
 SHA-256 values before and after and the source removed. A Dec 2 recheck
@@ -710,8 +708,8 @@ earlier 30.
 
 | Source basename / local archive topic | Primary preserved source and request coverage | Disposition / still open |
 | --- | --- | --- |
-| `angelica_sandbox_testing.md` / identity-and-matching | [Identity-universe plan](2026-11-22-identity-universe-sandbox.md), full source; universe builder, blank, hand-picked and empty modes, GUI/recap, comparisons and findings map to IU1-IU6 | Filed (SHA-256 `15aca75652344e0c4bf3f2554cb654013156089e2ab2eb0f871992ed210feabc`); IU1/IU2/IU6 delivered, IU3-IU5 open |
-| `universe_testing_feedback.md` / identity-and-matching | [Nov 23 coverage table](2026-11-22-identity-universe-sandbox.md#nov-23-universe-testing-feedback), full source; workflow auto-replacement decision, duplicate cleanup, named-core variation, grouping-rule review, tighter selection map to IU7-IU11 | Filed (SHA-256 `08b72c61551fffaed99afee9e1e8bd840fadb37e5721a88620a2e854031210d0`); all tasks open, IU8 was first at that checkpoint |
+| `angelica_sandbox_testing.md` / identity-and-matching | [Identity-universe plan](_archive/superseded-library/2026-11-22-identity-universe-sandbox.md), full source; universe builder, blank, hand-picked and empty modes, GUI/recap, comparisons and findings map to IU1-IU6 | Filed (SHA-256 `15aca75652344e0c4bf3f2554cb654013156089e2ab2eb0f871992ed210feabc`); IU1/IU2/IU6 delivered, IU3-IU5 open |
+| `universe_testing_feedback.md` / identity-and-matching | [Nov 23 coverage table](_archive/superseded-library/2026-11-22-identity-universe-sandbox.md#nov-23-universe-testing-feedback), full source; workflow auto-replacement decision, duplicate cleanup, named-core variation, grouping-rule review, tighter selection map to IU7-IU11 | Filed (SHA-256 `08b72c61551fffaed99afee9e1e8bd840fadb37e5721a88620a2e854031210d0`); all tasks open, IU8 was first at that checkpoint |
 
 Dec 2: this machine also retains `protected_and_groupings.md` in its local
 archive. Its complete source and request-to-owner coverage are in the
@@ -728,30 +726,40 @@ filing does not complete the underlying design and implementation.
 | [2026-12-07-comfyui-execution.md](2026-12-07-comfyui-execution.md) | holding | Analysis-only lessons from the retired execution code and principles for a separate execution layer; EX1 (was WFP8) waits for BS0 workspace acceptance (was WFP7) and the user's execution contract |
 | [2026-12-02-likeness-delivery.md](2026-12-02-likeness-delivery.md) | supporting | Likeness milestones L1-L5 within spine M1 (rewritten Dec 8): concern and task map, parking list and step-back log; uses existing spine owners and canonical rules, with no second likeness queue |
 | [2026-12-11-likeness-open-topics.md](2026-12-11-likeness-open-topics.md) | holding | Likeness backlog split from the delivery plan on Dec 11: untrusted-photo flow, auto-protect on green, workflow photo selection by image id, more Prospects/Potentials sources, user source curation and tooling (LT1-LT6); reviewed in the delivery plan's final acceptance step |
-| [2026-11-09-likeness-process-reassessment.md](2026-11-09-likeness-process-reassessment.md) | holding | Historical Q&A, evidence and secondary-cue obligations; [phase sheets](likeness_process/README.md) are not current delivery order. RA2d owns current rule evidence; independently gated experiments remain open |
-| [2026-11-22-identity-universe-sandbox.md](2026-11-22-identity-universe-sandbox.md) | holding | Historical universe evidence, exact feedback and open deferred experiments; IU3–IU5 are holding, while the likeness milestones use current spine owners. Production remains separate |
-| [2026-10-12-artists-reset-and-auto-crop.md](2026-10-12-artists-reset-and-auto-crop.md) | holding | Resume Artist-specific review with intake I74 or explicit request; no new reset |
 | [2026-10-12-roadmap-and-mvp-data.md](2026-10-12-roadmap-and-mvp-data.md) | holding | Explicitly select the independent Darkness/Light data or game-design track after this milestone |
 | [2026-10-12-tooling-debt.md](2026-10-12-tooling-debt.md) | holding | Resume selected tooling slice or demonstrated blocker; day-close automation/non-art audit remain separate |
 | [2026-10-20-art-tools-structure.md](2026-10-20-art-tools-structure.md) | holding | Resume bounded extraction needed by approved implementation; preserve current engine bindings |
-| [2026-10-22-gallery-review-layout.md](2026-10-22-gallery-review-layout.md) | holding | L18/L21-L23 execution transferred to spine; detailed contracts/evidence and residual UX/picker work retained |
-| [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | holding | E18/E19 execution transferred; calibration, remaining engine/incremental and protected Production gates deferred |
-| [2026-10-22-identity-family-naming.md](2026-10-22-identity-family-naming.md) | holding | N16/N7 transferred; N15 merged into spine LY4 with Families/history acceptance; naming correction/provenance backlog retained |
-| [2026-10-22-review-actions.md](2026-10-22-review-actions.md) | holding | Resume deliberate action UAT on installed baseline, or narrow verified recovery blocker; pending actions untouched |
-| [2026-10-22-face-analysis-evaluation.md](2026-10-22-face-analysis-evaluation.md) | holding | Labelled ambiguity after installed review, or actual blocking alignment defect; no speculative model dependency |
-| [2026-10-22-library-upkeep.md](2026-10-22-library-upkeep.md) | holding | Actual derivative/input defect or accepted baseline before U1/U3/U6/U7 follow-through; no independent maintenance now |
-| [2026-10-23-image-intake-preparation.md](2026-10-23-image-intake-preparation.md) | holding | I60 transferred to spine M2; I26 topology and migration planning transferred to library-layout LY16/LY20; remaining F01-F31/named-case/recipe/UX/Artist scope stays deferred, not completed |
-| [2026-10-23-cast-seeded-library-rebase.md](2026-10-23-cast-seeded-library-rebase.md) | holding | C12/C13/C7 execution transferred; technical contracts, broader scenarios and Production acceptance retained |
-| [2026-10-28-intake-performance.md](2026-10-28-intake-performance.md) | holding | T29/T30/T20-T22 execution transferred; full benchmark/continuous-run contracts retained; measured extras, statistics/profiles and new-PC tuning deferred |
-| [2026-11-02-library-layout.md](2026-11-02-library-layout.md) | holding | LY4/LY11 transferred to spine; source contracts, installed evidence, cap/maintenance/layout/retirement backlog and [multi-studio proposal](2026-11-02-library-layout.md#nov-21-multiple-studios-and-transition-proposal) retained |
 | [2026-11-02-sovereign-spelling-rename.md](2026-11-02-sovereign-spelling-rename.md) | holding | SP1 records earlier choices; re-inventory actual three-machine state, evidence and path/dependency previews before selecting migration; publication and external changes remain separately gated |
-| [2026-10-28-storage-operations-and-retention.md](2026-10-28-storage-operations-and-retention.md) | holding | S30 transferred; LY4 supplies shared applicable evidence. S27 FULL/materialized recovery and remaining retention/configuration/replay scope deferred, not a disposable LEAN blocker |
 
 The Oct 22 retained plans have review/questions blocks; affected owners now
 also record the Oct 23 foundation-first scheduling pivot. The
 [full reconciliation audit](../audits/2026-10-22-plan-feedback-audit.md)
 records scope/task/context coverage. Revisit those questions one at a time;
 historical counts are not new runtime acceptance.
+
+### Retired in the Dec 16 likeness cleanup
+
+Retired with the code during L3, per the
+[retirement schedule](2026-12-02-likeness-delivery.md#older-documents-and-retirement),
+then the holding-plan triage the user approved the same day. Each plan carries a Dec 16 archive record mapping every open task; none is
+declared delivered.
+
+| Plan | Status | Disposition |
+| --- | --- | --- |
+| [Oct 22 family naming](_archive/superseded-library/2026-10-22-identity-family-naming.md) | dropped | Family naming retired; N9/N8 to spine IU22, rest dropped |
+| [Oct 23 cast-seeded rebase](_archive/superseded-library/2026-10-23-cast-seeded-library-rebase.md) | dropped | Replaced by marker-based cast; C11/C3 to IU22, C10 to open-topics LT8, rest dropped |
+| [Oct 22 engine acceptance](_archive/superseded-library/2026-10-22-likeness-engine-acceptance.md) | dropped | E1/P1-P5 to IU23, E8/P6 to L4, E3/E6/E13 to LT1, rest dropped |
+| [Nov 9 process reassessment](_archive/superseded-library/2026-11-09-likeness-process-reassessment.md) and [phase sheets](_archive/superseded-library/likeness_process/README.md) | dropped | OST1/OST3/OST6 to LT1, OST4/OST5/OST7 dropped |
+| [Nov 22 identity Universe](_archive/superseded-library/2026-11-22-identity-universe-sandbox.md) | dropped | Universe experiments superseded by the shared engine; IU21 to ideas, rest dropped |
+| [Nov 2 library layout](_archive/superseded-library/2026-11-02-library-layout.md) | dropped | LY16/LY6 to IU23, LY18 to IU22, LY17/LY14 to ideas, rest dropped |
+| [Oct 28 storage and retention](_archive/superseded-library/2026-10-28-storage-operations-and-retention.md) | dropped | S1/S4/S5/S16 to IU23, retention and configuration items to ideas, S27/S32/S20 dropped |
+| [Oct 23 image intake preparation](_archive/superseded-library/2026-10-23-image-intake-preparation.md) | dropped | Recipe and UX items to image-preparation ideas; I24/I54/I61/I55 dropped |
+| [Oct 22 Gallery/Review layout](_archive/superseded-library/2026-10-22-gallery-review-layout.md) | dropped | Page review L5 to IU23 acceptance, UX items to ideas |
+| [Oct 22 review actions](_archive/superseded-library/2026-10-22-review-actions.md) | dropped | Identity-transfer part of A1 to IU22, other actions to ideas |
+| [Oct 22 library upkeep](_archive/superseded-library/2026-10-22-library-upkeep.md) | dropped | U1/U3-U7 to ideas, U2 dropped |
+| [Oct 28 intake performance](_archive/superseded-library/2026-10-28-intake-performance.md) | dropped | T15/T17 to the L4 exit, speed-ups to ideas, T10 dropped |
+| [Oct 12 Artists reset](_archive/superseded-library/2026-10-12-artists-reset-and-auto-crop.md) | dropped | A3/A4 to ideas |
+| [Oct 22 face analysis](_archive/superseded-library/2026-10-22-face-analysis-evaluation.md) | dropped | M1-M4 to ideas; evidence base parked in LT1 |
 
 ### Retired in the Dec 10 workflow closeout
 

@@ -1,9 +1,18 @@
 # 2026-10-22: independent photo-library upkeep
 
-**Status:** holding (Oct 30 scheduling; delivered derivatives retained, broader integration acceptance open)
+**Status:** dropped (archived Dec 16 in the holding-plan cleanup). Earlier status: holding (Oct 30 scheduling; delivered derivatives retained, broader integration acceptance open)
+
+**Dec 16 archive record (user-approved dispositions):** archived because derivative and maintenance improvements are not needed by a milestone exit. Open tasks:
+
+| Task | Disposition |
+| --- | --- |
+| U1, U3, U6, U7, U4, U5 | Moved to [likeness ideas](../../ideas/likeness-and-library.md) |
+| U2 | Dropped: old photo outcomes are sunset by the from-scratch rebuild |
+
+The rest of this file is historical evidence, not instructions.
 
 **Stream placement:** M1/M3 may select a demonstrated derivative/input
-blocker through the [execution spine](2026-11-05-priority-reset.md#execution-spine).
+blocker through the [execution spine](../../2026-11-05-priority-reset.md#execution-spine).
 Broader upkeep/incremental integration remains deferred M7 work; do not
 start a second maintenance run merely because its helpers are in use.
 
@@ -14,7 +23,7 @@ run or Production maintenance is authorized by this scheduling change.
 
 ## Oct 23 priority and implementation boundary
 
-This is Phase 2 in the [library work order](README.md#current-library-work-order-oct-23),
+This is Phase 2 in the [library work order](../../README.md#current-library-work-order-oct-23),
 downstream of [intake preparation I8](2026-10-23-image-intake-preparation.md).
 U1/U3/U6 own output maintenance/recovery, not new enhancement algorithms or
 cast release. Hook the accepted prepared source into this existing work rather
@@ -142,9 +151,9 @@ identity are not reasons for automatic retirement.
 ## Historical context retained live
 
 The current photo routine and recovery commands are in
-[original photos](../art/original-photos.md) and [likeness](../art/likeness.md).
+[original photos](../../../art/original-photos.md) and [likeness](../../../art/likeness.md).
 The Oct 19 snapshot/ingest/frame retirement record is in the
-[library context reference](../art/library-reconciliation-context.md).
+[library context reference](../../../art/library-reconciliation-context.md).
 It distinguishes verified backups from incomplete failed ones, shots-only
 pull from publication, ID replacements/duplicate archives from lost files,
 and historical `IN SYNC` from unaccepted current matcher convergence.

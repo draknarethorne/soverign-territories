@@ -314,8 +314,8 @@ def _comparison_section(data, others, out_dir):
         changed_inputs = [(mine, theirs) for mine, theirs in pairs
                           if (mine["source"], mine.get("sha256")) != (theirs["source"], theirs.get("sha256"))]
         name = pathlib.Path(other["run"]).name
-        parts.append(f"<h3>{html.escape(name)} ({html.escape(other['status'])}, cast seeds "
-                     f"{html.escape(other['castSeedPolicy'])}): {len(differences)} photos placed differently</h3>")
+        parts.append(f"<h3>{html.escape(name)} ({html.escape(other['status'])}): "
+                     f"{len(differences)} photos placed differently</h3>")
         parts.append("<p>" + ("Identical inputs verified by photo source + sha256 signature."
                               if _same_inputs(data, other) else
                               "Partial source/photo-ID comparison: inputs differ or their byte signatures are "

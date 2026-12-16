@@ -1,9 +1,9 @@
 # 07: full saved-input rebase, incremental acceptance and installation
 
-**Status:** holding (spine RA2j repair and RA2l review precede separate RA2m installation gate)
+**Status:** dropped (archived Dec 16 with the [phase-sheet index](README.md); historical record; was holding: spine RA2j repair and RA2l review precede separate RA2m installation gate)
 
-**Dec 2 precedence:** follow the [current design](../../design/likeness-processing.md)
-and [likeness delivery plan](../2026-12-02-likeness-delivery.md) for rebase,
+**Dec 2 precedence:** follow the [current design](../../../../design/likeness-processing.md)
+and [likeness delivery plan](../../../2026-12-02-likeness-delivery.md) for rebase,
 intake and acceptance. Earlier saved-input, reference-growth and automatic
 refinement sequences below are historical evidence, not a parallel delivery
 order or permission to move protected members or run settlement.
@@ -11,7 +11,7 @@ order or permission to move protected members or run settlement.
 **Resume gate:** accepted candidate rule/state and integrated dependencies
 from [02](02_identity_reformation.md)-[06](06_groups_viewers_and_actions.md),
 [01's accepted evaluation](01_evidence_and_evaluation.md), and RA2c
-selection in the [spine](../2026-11-05-priority-reset.md#execution-spine).
+selection in the [spine](../../../2026-11-05-priority-reset.md#execution-spine).
 Installation and Production/full intake have separate explicit gates.
 
 **Authority:** main
@@ -25,7 +25,7 @@ acceptance; other owners consume shared evidence rather than rerun intake.
 
 **Nov 13 current boundary:** follow the
 [agreed goals and iteration checklist](../2026-11-09-likeness-process-reassessment.md#iteration-acceptance-checklist)
-and [complete audit](../_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-13-full-reassessment-audit).
+and [complete audit](../2026-11-12-member-refinement-scope-test.md#nov-13-full-reassessment-audit).
 RA2j repairs the maintained path before a corrected cached proposal;
 RA2l owns proposal review and RA2m separately approved installation.
 Current Production-derived Sandbox baseline and prepared3,290 outcomes are
@@ -198,12 +198,12 @@ source evidence is weak and another parent is only tentative: preserve it
 under its source as non-core, route it to the tentative parent's Review area
 with source lineage retained, or keep its physical home and create a Review
 task. Resolve this before selecting a code fix. The
-[scope-test proposal](../_archive/superseded-library/2026-11-12-member-refinement-scope-test.md) records
+[scope-test proposal](../2026-11-12-member-refinement-scope-test.md) records
 the receipt-only audit and separated shadow-test path. No code change,
 threshold selection, recovery or new run is authorized by this reconciliation.
 
 **Subsequent Nov 12 Q&A disposition:** answers 1-13 in the
-[scope-test source](../_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-12-directed-reformation-qa)
+[scope-test source](../2026-11-12-member-refinement-scope-test.md#nov-12-directed-reformation-qa)
 now select bounded saved-measurement shadow code and recipe comparison under
 RA2b. Named tentative links retain their physical homes; strongly qualified
 consolidation/correction can move automatically in a later authorized
@@ -363,8 +363,8 @@ Verified against the actual launcher on Nov 11: `--help` exposes only
 full/lean storage and full/disposable recovery; `--storage-mode fast
 --dry-run` refuses with exit 2 before creating any run directory. This was
 a parser-only probe, not an intake or reset. Source anchors:
-[`clean_preparation.prepare`](../../../tools/art/likeness_library/clean_preparation.py),
-[`image_preparation.render_photo`](../../../tools/art/image_preparation.py),
+[`clean_preparation.prepare`](../../../../../tools/art/likeness_library/clean_preparation.py),
+[`image_preparation.render_photo`](../../../../../tools/art/image_preparation.py),
 [`clean_rebase.install_plan`](../../../tools/art/likeness_library/clean_rebase.py)
 and [`rebase_flow.steps`](../../../tools/art/rebase_flow.py).
 

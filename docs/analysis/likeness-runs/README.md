@@ -43,6 +43,19 @@ depend on them. Kept: the Dec 12 verification series and performance
 baselines, `angels-20261208-01` and `sisters-20261208-01` (the only runs of
 those inputs, for L3), and the Dec 14 performance runs.
 
+Universes retired Dec 15 with `bin\universe-retire.cmd` (superseded by later
+runs of the same input; about 237 GiB; `--check` verified every kept
+receipt): `combined-20261212-01`, `combined-perf-20261212-01`,
+`duvals-20261212-01`, `duvals-perf-20261212-03`, `female-20261212-01`,
+`female-perf-20261212-01`, `mw-20261212-01`, `mw-perf-20261212-01`,
+`mw-perf-20261214-01`, `mw-c8-20261215-01`, `mw-l2-20261215-01`,
+`mw-l2-20261215-02`, `people-20261212-01`, `people-perf-20261212-01`,
+`sovereign-females-20261212-01` and `sovereign-females-perf-20261212-01`.
+Kept: the latest run of each input (`*-perf-20261214-*`,
+`mw-l2-20261215-03`, `sovereign-females-l2-20261215-01`), the superset
+baseline `sovereign-females-perf-20261214-02`, `mw-perf-20261214-02`, and
+`angels-20261208-01` and `sisters-20261208-01`.
+
 | Run | Input | Code | Outcome |
 | --- | --- | --- | --- |
 | [Performance slice 1, Dec 12: config reuse](2026-12-12-performance-config-reuse.md) | Same six inputs as the Dec 12 series | `7506381ea7` + worktree | Observed apply 24-34% lower (superset 6,220 to 4,109 s); six-run image/placement parity verified; all run checks and 186 focused tests pass; broader selection has one pre-existing import failure |

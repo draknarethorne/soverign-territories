@@ -5,6 +5,7 @@
 """
 import argparse
 import pathlib
+import posixpath
 import re
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -20,6 +21,21 @@ def plan_status(text):
     """The word after 'Status:' in a plan (bold or plain), lower case, or ''."""
     m = re.search(r"^\*{0,2}Status:\*{0,2}\s*\**\s*([A-Za-z]+)", text, re.M)
     return m.group(1).lower() if m else ""
+
+
+LINK = re.compile(r"(\]\()(<?)([^)\s>]+)")
+
+
+def rebase_links(body):
+    """Make a plan task's relative links resolve from docs/todo.md, which sits one level above docs/plans."""
+    def fix(m):
+        target = m.group(3)
+        if re.match(r"^[a-z][a-z0-9+.-]*:", target, re.I) or target.startswith(("#", "/")):
+            return m.group(0)
+        path, sep, anchor = target.partition("#")
+        rebased = posixpath.normpath("plans/" + path) + ("/" if path.endswith("/") else "")
+        return m.group(1) + m.group(2) + rebased + sep + anchor
+    return LINK.sub(fix, body)
 
 
 def open_work():
@@ -66,6 +82,7 @@ def open_work():
                             or re.match(r"^\s*(?:[-*+] |\d+\. |`{3,}|~{3,})", continuation)):
                         break
                     body += " " + continuation.strip()
+                body = rebase_links(body)
                 plan_items.append((prio, who, body if len(body) <= 230 else body[:227].rsplit(" ", 1)[0] + " ...", plan.name, title))
         if focus is not None:
             open_ids = {item[2].split()[0] for item in plan_items}

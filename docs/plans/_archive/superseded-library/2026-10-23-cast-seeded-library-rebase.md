@@ -1,31 +1,44 @@
 # 2026-10-23: all-image preparation and cast-seeded rebase experiments
 
-**Status:** holding (cast contracts and deferred rollout; current acceptance transferred)
+**Status:** dropped (archived Dec 16, likeness L3 documentation retirement)
+
+**Dec 16 archive record (user-approved dispositions):** cast-only seeding,
+reset from a source snapshot and the old clean-rebase engine were retired in
+L2 (C16); trusted Sisters and Angels follow the Model rules plus `x_`
+markers (L3). Open tasks:
+
+| Task | Disposition |
+| --- | --- |
+| C1, C2, C5, C8, C9 | Dropped: seeding, snapshot reset and old scenarios are retired |
+| C11, C3 | Folded into spine IU22 acceptance: cast slot, name and protection survive; cast runs keep policy, permission and recovery guards |
+| C10 | Parked as LT8 in the [likeness open topics](../../2026-12-11-likeness-open-topics.md) |
+
+The rest of this file is historical evidence, not instructions.
 
 **Dec 2 precedence:** the
-[processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
-owns selected rules, the [design](../design/likeness-processing.md) explains
-the target, and the [delivery plan](2026-12-02-likeness-delivery.md) orders
+[processing contract](../../../art/likeness-processing-contract.md#latest-precedence-and-ownership)
+owns selected rules, the [design](../../../design/likeness-processing.md) explains
+the target, and the [delivery plan](../../2026-12-02-likeness-delivery.md) orders
 existing owners. Daily intake and rebase share decisions; rebase retains
 valid cores and protected photos while pooling eligible unprotected non-core
 members. Follow-up audit flags without moving or changing protection/votes.
 The target is not yet implemented or accepted. Older cast-only seeds,
 thresholds, reset exceptions, admission gates, and commands below are dated
 experiment evidence, not current normal-flow instructions. The scoped
-[red-member release](_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning)
+[red-member release](2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning)
 is also historical Sandbox evidence. Open tasks remain holding; neither this
 notice nor prior experiment approval authorizes a run or Production change.
 
 ## Milestone transfer record
 
 Nov 5 16:45: C12, C13 and C7 execution transfers with the same IDs to the
-[reset spine](2026-11-05-priority-reset.md#execution-spine).
+[reset spine](../../2026-11-05-priority-reset.md#execution-spine).
 Complete source contracts, decisions, raw feedback and historical evidence
 remain below as references, not competing execution boxes. Other unfinished
 cast scenarios/Production work stay holding here; select only a bounded
 needed slice through the spine. Transfer is not delivered or human acceptance.
 
-**Scheduling:** the [spine](2026-11-05-priority-reset.md#execution-spine)
+**Scheduling:** the [spine](../../2026-11-05-priority-reset.md#execution-spine)
 owns current focus. Human cast placement review, open scenarios, C10 future
 duplicate selection and eventual Production/family gates remain owned, not
 activated by this holding plan.
@@ -201,7 +214,7 @@ selected photos do qualify as core members independently. Removing selection
 protection alone would not meet the request to exclude reset selections from
 initial core evidence.
 
-**Transferred contract: C13 -> [reset C13](2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger); completion tracked only in the spine.** The historical
+**Transferred contract: C13 -> [reset C13](../../2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger); completion tracked only in the spine.** The historical
   all/scoped/low-score reset suppressed selection-only retention and scoped
   acquired core protection while retaining manual protection, as described
   in the checkpoint above. This is not a next-rebase instruction: the Dec 2
@@ -305,7 +318,7 @@ character slots should inherit the same slot-versus-source-person distinction.
   remain historical evidence, not selected current gates or move counts.
   [LY10](2026-11-02-library-layout.md) retains the historical comparison;
   select any new scenario through the spine and current delivery gates.
-**Transferred contract: C12 -> [reset C12](2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger); completion tracked only in the spine.** Installed Sisters admission scenarios and receipt/
+**Transferred contract: C12 -> [reset C12](../../2026-11-05-priority-reset.md#m1-execution-and-transfer-ledger); completion tracked only in the spine.** Installed Sisters admission scenarios and receipt/
   viewer evidence were verified for the historical band:
   own-cast score >=0.50 and rival margin >=0.10, with the frozen-reference,
   independent-evidence/quality/rejection gates and read-only scenario preview
@@ -662,7 +675,7 @@ approved reversible installation, not more preparation.
 ## Oct 26 late: fresh all-input retry in progress
 
 The renewed end-to-end authorization is preserved in the
-[rendering owner](_archive/superseded-prompts/2026-10-25-reference-rendering.md#oct-26-2312-continuation-finish-the-whole-pipeline).
+[rendering owner](../superseded-prompts/2026-10-25-reference-rendering.md#oct-26-2312-continuation-finish-the-whole-pipeline).
 Started a **new** intake-only run
 `Working\_sandbox-state\clean-rebase-20261027-full-intake` after its read-only
 preview: 2,741 outcomes, 74 newer-byte replacements, 41 additions; about
@@ -763,7 +776,7 @@ The existing launcher now supports the same all-image preparation run as
 intake-only review or preparation/resume into matching preview and reversible
 installation. C4's retained-cast implementation is delivered; it does not
 silently implement optional cast release. Exact commands and refusal conditions
-live in the [likeness guide](../art/likeness.md#clean-sandbox-rebuild-versus-category-reclassification).
+live in the [likeness guide](../../../art/likeness.md#clean-sandbox-rebuild-versus-category-reclassification).
 
 C2 now inventories active current inputs against immutable stable IDs and
 migrates one-to-one name/family/override decisions only after evidence-based
@@ -805,7 +818,7 @@ matching engine, enhancement algorithms or production adapter. Preserve
 and [upkeep U1/U3/U6](2026-10-22-library-upkeep.md) handoffs.
 [Engine acceptance E4/E6/E7/E10](2026-10-22-likeness-engine-acceptance.md)
 owns general repeatability, metrics/convergence and approved thresholds; this
-plan supplies the new cast-scope experiment. See [ordered phases](README.md#current-library-work-order-oct-23).
+plan supplies the new cast-scope experiment. See [ordered phases](../../README.md#current-library-work-order-oct-23).
 
 ## Changed direction, not yet implemented permission
 
@@ -898,7 +911,7 @@ implicitly selected here.
   derivative-backed viewers/index. Reconcile obsolete managed outputs safely;
   preserve unknown/edited files and exact action/rebase recovery. Verify selected
   input references; no automatic ComfyUI source retargeting.
-**Transferred contract: C7 -> [reset C7](2026-11-05-priority-reset.md#m2-human-acceptance), not completed.** Review before/after cast seeds, hair/overlay outcomes and
+**Transferred contract: C7 -> [reset C7](../../2026-11-05-priority-reset.md#m2-human-acceptance), not completed.** Review before/after cast seeds, hair/overlay outcomes and
   every released cast destination; accept a configuration or request another
   isolated run. Record all image/decision counts and holds. Deliver accepted
   evidence to engine E6/E10 before incremental testing or production approval.
@@ -995,7 +1008,7 @@ journal on registration failure; transaction rollback removes only empty
 directories it created. Platform JSON serialization is preserved so catalogue
 hashes do not change merely from writing. Regression fixtures reproduce the
 old failure before verifying rollback, retry and undo.
-The supported runbook in [likeness](../art/likeness.md) owns these semantics.
+The supported runbook in [likeness](../../../art/likeness.md) owns these semantics.
 At 19:07 -05:00 the final same-stage check/retry started; no installed
 success or viewer acceptance is claimed by this checkpoint.
 

@@ -8,7 +8,7 @@ import numpy as np
 
 from . import metadata, protection, rejections, seeded_folders
 from .face_quality import reference_quality
-from .policy import cast_seed_settings, evaluate_photo_route, score_band, validate_score_bands
+from .policy import evaluate_photo_route, score_band, validate_score_bands
 from .scoring import nz
 
 CAST = frozenset(("Sisters", "Angels"))
@@ -20,18 +20,13 @@ NAMED_RETAINED_UNSCORED = frozenset((
 ))
 
 
-def fresh_baseline_release_candidates(rows, policy, named_folders=(), *, trusted_sources=None,
-                                      cast_core_release=False):
+def fresh_baseline_release_candidates(rows, policy, named_folders=(), *, trusted_sources=None):
     """Assess a complete frozen named-Gallery inventory before identity formation.
 
-    Selection is red/orange/unscored own scores plus, for Sisters/Angels only,
-    scored members outside the configured cast seed (``castAdmission``
-    ``seedTopCount``/``seedReleaseBelow``); cast seed members are exempt from
-    band release. Unscored members of user-named identities (``named_folders``,
-    IU16) are retained; their red/orange members are still released.
-    With ``cast_core_release``, scored cast members below their category's
-    independent-core minimum are also released; cast members without an
-    independent comparison are retained and flagged for review.
+    Red, orange and unscored members are selected using the same band rules
+    across identity categories. Unscored members of user-named identities
+    (``named_folders``, IU16) are retained; their red members are still
+    released.
     The caller must bind each centered vector to its prepared measurement hash
     and the listed source bytes, establish quality/reference eligibility,
     effective trusted-source status and ambiguity from the initial source
@@ -45,8 +40,6 @@ def fresh_baseline_release_candidates(rows, policy, named_folders=(), *, trusted
 
     if not isinstance(rows, list):
         raise ValueError("fresh baseline Gallery inventory must be an array")
-    if type(cast_core_release) is not bool:
-        raise ValueError("cast core release must be explicit")
     if trusted_sources is None:
         trusted_sources = {}
     if not isinstance(trusted_sources, dict):
@@ -64,9 +57,6 @@ def fresh_baseline_release_candidates(rows, policy, named_folders=(), *, trusted
                     raise ValueError("trusted source ID or bytes are shared across identities")
                 owners_by_value[value] = folder
     validate_score_bands(policy["scoreBands"])
-    seed_settings = cast_seed_settings(policy)
-    if cast_core_release and seed_settings["enabled"]:
-        raise ValueError("cast core release cannot be combined with cast seed selection")
     categories = {"Sisters", "Angels", "Models", "Prospects", "Potentials"}
     owners, paths, ids, dimensions = {}, set(), set(), set()
     checked = []
@@ -224,8 +214,7 @@ def fresh_baseline_release_candidates(rows, policy, named_folders=(), *, trusted
                 reason = "no independent comparison reference"
         evidence["unavailableReason"] = reason
         reasons = []
-        cast_core = cast_core_release and owner.split("/", 1)[0] in CAST and not is_trusted
-        named_owner = owner in set(named_folders) and not cast_core
+        named_owner = owner in set(named_folders)
         if evidence["score"] is None:
             # IU16: a named identity keeps members that are unscored only for lack of evidence;
             # rejections, stale metadata and ambiguity still release them.
@@ -238,21 +227,10 @@ def fresh_baseline_release_candidates(rows, policy, named_folders=(), *, trusted
             evidence["namedRetained"] = True
         elif evidence["band"] in ("red", "orange"):
             reasons.append(f'band:{evidence["band"]}')
-        if cast_core:
-            minimum = policy["categoryPolicies"][owner.split("/")[0]]["identityCoreMinimumSimilarity"]
-            evidence["castCoreMinimum"] = minimum
-            if evidence["score"] is None and reason in (
-                "no independent comparison reference", "independent comparison core unavailable",
-            ):
-                reasons.clear()
-                evidence["castCoreReviewRequired"] = True
-            elif evidence["score"] is not None and evidence["score"] < minimum:
-                reasons.append("below-cast-core-minimum")
         evidence["selectionReasons"] = reasons
         if is_trusted:
             evidence["selectionReasons"] = []
             evidence["trustedSourceRetained"] = True
-        evidence["castSeed"] = None
         block_reasons = []
         if row["sourceAmbiguous"] or row["identityAmbiguous"]:
             block_reasons.append("source or identity ambiguity")
@@ -267,8 +245,6 @@ def fresh_baseline_release_candidates(rows, policy, named_folders=(), *, trusted
         evidence["bindingBlocked"] = bool(block_reasons)
         evidence["bindingBlockReasons"] = block_reasons
         assessed.append((evidence, binding))
-    seed = (_apply_cast_seed([evidence for evidence, _binding in assessed], seed_settings)
-            if seed_settings["enabled"] else None)
     for evidence, binding in assessed:
         evidence["selected"] = bool(evidence["selectionReasons"])
         if evidence["selected"]:
@@ -276,14 +252,10 @@ def fresh_baseline_release_candidates(rows, policy, named_folders=(), *, trusted
     assessed = [evidence for evidence, _binding in assessed]
     return {
         "bindings": bindings, "blockedBindings": blocked, "assessment": assessed,
-        "castSeed": seed,
         "policyEvidence": {
             "version": policy.get("version"),
-            **({"castCoreRelease": True} if cast_core_release else {}),
             "scoreBands": json.loads(json.dumps(policy["scoreBands"])),
             "photoRoutingReviewMinimum": policy.get("photoRouting", {}).get("reviewMinimum"),
-            "castReviewMinimum": policy.get("castAdmission", {}).get("reviewMinimum"),
-            "castSeed": dict(seed_settings),
             "categoryReviewThresholds": {
                 category: {
                     key: rules[key] for key in ("reviewRouteMinimum", "reviewSuggestionBelowSimilarity")
@@ -294,60 +266,6 @@ def fresh_baseline_release_candidates(rows, policy, named_folders=(), *, trusted
             },
         },
         "planningOnly": True,
-    }
-
-
-def _apply_cast_seed(assessed, settings):
-    """Select scored Sisters/Angels members outside the seed for release.
-
-    Per cast identity, the seed is the ``topCount`` highest own scores
-    (no matter what the score is) plus every member at or above
-    ``releaseBelow``. Seed members are exempt from all fresh release selection,
-    including red/orange band release, so each identity keeps
-    min(``topCount``, scored members) seeds. Other scored members are released
-    in addition to the existing band selection. Unscored members cannot be
-    ranked and stay released; ineligible/ambiguous rules are unchanged.
-    """
-    top, below = settings["topCount"], settings["releaseBelow"]
-    identities = {}
-    owners = sorted({row["owner"] for row in assessed if row["owner"].split("/", 1)[0] in CAST})
-    for owner in owners:
-        members = [row for row in assessed if row["owner"] == owner]
-        scored = sorted(
-            (row for row in members if row["score"] is not None),
-            key=lambda row: (-row["score"], row["currentPath"].casefold(), row["currentPath"]),
-        )
-        for rank, row in enumerate(scored, 1):
-            by_rank, by_score = rank <= top, row["score"] >= below
-            row["castSeed"] = {
-                "rank": rank, "seedMember": by_rank or by_score,
-                "basis": ("top-count-and-threshold" if by_rank and by_score else
-                          "top-count" if by_rank else "threshold" if by_score else None),
-                "exemptedSelectionReasons": [],
-            }
-            if by_rank or by_score:
-                # Scored rows can only carry band reasons; the seed overrides them.
-                row["castSeed"]["exemptedSelectionReasons"] = list(row["selectionReasons"])
-                row["selectionReasons"].clear()
-            elif not row["selectionReasons"] and not row.get("trustedSource"):
-                row["selectionReasons"].append("cast-seed-release")
-        identities[owner] = {
-            "memberCount": len(members), "scoredCount": len(scored),
-            "seedPhotoIds": [row["photoId"] for row in scored if row["castSeed"]["seedMember"]],
-            "seedBandExemptPhotoIds": [row["photoId"] for row in scored
-                                       if row["castSeed"]["exemptedSelectionReasons"]],
-            "seedReleasedPhotoIds": [row["photoId"] for row in scored
-                                     if "cast-seed-release" in row["selectionReasons"]],
-            "bandReleasedPhotoIds": [row["photoId"] for row in scored
-                                     if any(reason.startswith("band:") for reason in row["selectionReasons"])],
-            "unscoredReleasedPhotoIds": sorted(row["photoId"] for row in members
-                                               if row["score"] is None and not row.get("trustedSource")),
-        }
-    return {
-        "scope": "Sisters/Angels named Galleries in the fresh Sandbox source release only",
-        "topCount": top, "releaseBelow": below, "identities": identities,
-        "seedKeptCount": sum(len(item["seedPhotoIds"]) for item in identities.values()),
-        "seedReleaseCount": sum(len(item["seedReleasedPhotoIds"]) for item in identities.values()),
     }
 
 
@@ -1890,9 +1808,9 @@ def final_audit_passes(entries, decisions, clusters, identity_meta, policy, *, l
     ``entries`` are every measured planned photo: ``photoId``, ``sha256``,
     centered ``vector``, ``sourceFolder``, ``sourceLocation`` (folder, bucket
     when no decision moves it), ``voter`` (single-face voting content),
-    ``scorable`` (match quality), ``exemptReason``, ``stayExemptReason`` and
-    ``seedOf`` (cast seed identity), with optional ``candidateState`` and
-    ``candidate`` evidence. ``decisions`` maps photo ID to its planned decision.
+    ``scorable`` (match quality), ``exemptReason``, ``stayExemptReason``,
+    with optional ``candidateState`` and ``candidate`` evidence. ``decisions``
+    maps photo ID to its planned decision.
     One pass (``max_passes`` 0 disables it) rescores every planned Gallery
     member leave-one-out against its identity's other voters (one vote per
     content; match-only, non-voters, optimistic and Review placements never
@@ -1920,8 +1838,6 @@ def final_audit_passes(entries, decisions, clusters, identity_meta, policy, *, l
             return "protected identity retained"
         if candidate.get("protected") or decision.get("protected"):
             return "protected photo retained"
-        if entry.get("seedOf") == folder:
-            return "cast seed member (exempt)"
         if entry.get("exemptReason"):
             return entry["exemptReason"]
         if (entry.get("stayExemptReason")
