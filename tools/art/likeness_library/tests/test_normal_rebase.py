@@ -2895,14 +2895,6 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         self.assertEqual(catalog.read_bytes(), before)
         self.assertFalse(cache.exists())
 
-    def test_cast_receiving_lock_mismatch_refuses_before_measuring_or_reading_sources(self):
-        api = SimpleNamespace(configuration=lambda: {})
-        with self.assertRaisesRegex(ValueError, "cast receiving lock differs"):
-            normal_rebase._plan(
-                self.root, "fast", "locked-fixture", api=api,
-                reuse_plan={"lockCastAdmission": True}, lock_cast_admission=False,
-            )
-
     def test_ordinary_apply_refuses_preview_with_released_bindings(self):
         # Only the fresh source release path binds released photos; any other
         # preview carrying releasedPhotoBindings must refuse before reading sources.

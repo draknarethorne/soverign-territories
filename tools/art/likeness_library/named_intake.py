@@ -375,7 +375,7 @@ def independent_prebinding_references(rows, incoming, measurement_hashes):
     return references, required
 
 
-def assess_prebinding_cast_slots(groups, cores, references, required_rivals, policy, *, locked=False):
+def assess_prebinding_cast_slots(groups, cores, references, required_rivals, policy):
     """Measure prospective slot choices without allowing any supplied photo to vote.
 
     The caller must supply independently inventoried, source-bound candidates
@@ -384,11 +384,11 @@ def assess_prebinding_cast_slots(groups, cores, references, required_rivals, pol
     """
     from . import normal_admission
 
-    if (not isinstance(groups, dict) or type(locked) is not bool
+    if (not isinstance(groups, dict)
             or any(not isinstance(name, str) or not name or not isinstance(group, list)
                    or any(not isinstance(candidate, dict) for candidate in group)
                    for name, group in groups.items())):
-        raise ValueError("pre-binding cast evidence requires named candidate groups and an explicit lock")
+        raise ValueError("pre-binding cast evidence requires named candidate groups")
     shape = normal_admission._validate_red_references(cores, references)
     ids, digests, measurements, aliases = set(), set(), set(), set()
     owners = {}
@@ -460,7 +460,7 @@ def assess_prebinding_cast_slots(groups, cores, references, required_rivals, pol
             assessed = {**candidate, "sourceFolder": "Various", "sourceBucket": "Pool",
                         "side": "Prospects", "rebaseCandidate": False, "referenceQualityEligible": False}
             route = normal_admission.cast_route(
-                assessed, frozen, policy, normal_admission.context(frozen, rows, policy, locked=locked),
+                assessed, frozen, policy, normal_admission.context(frozen, rows, policy),
             )
             decision = route[1] if route else {}
             scores = {key: float(np.clip(vector @ core["vector"], -1., 1.))
@@ -473,7 +473,7 @@ def assess_prebinding_cast_slots(groups, cores, references, required_rivals, pol
                 one_core, one_reference = {folder: frozen[folder]}, {folder: rows[folder]}
                 name_route = normal_admission.cast_route(
                     assessed, one_core, policy,
-                    normal_admission.context(one_core, one_reference, policy, locked=locked),
+                    normal_admission.context(one_core, one_reference, policy),
                 )
             name_decision = name_route[1] if name_route else {}
             if (unique and name_route and name_route[0] == "assignments"
@@ -497,7 +497,7 @@ def assess_prebinding_cast_slots(groups, cores, references, required_rivals, pol
 
 
 def assess_independent_prebinding(root, api, rows, incoming, photos, measurement_hashes,
-                                  catalog, decision_catalog, cfg, settings, policy, *, mean, names, locked=False):
+                                  catalog, decision_catalog, cfg, settings, policy, *, mean, names):
     """Build old-only cores, then assess named inputs without committing a binding."""
     from . import normal_admission, normal_import, normal_rebase, normal_transaction, reconciliation
 
@@ -555,7 +555,7 @@ def assess_independent_prebinding(root, api, rows, incoming, photos, measurement
             candidate["measurementSha256"] = measurement_hashes[row["source"]]
             candidate["measurementAliasSourceHashes"] = aliases[candidate["measurementSha256"]]
             candidates[name].append(candidate)
-    return assess_prebinding_cast_slots(candidates, cores, references, required, policy, locked=locked)
+    return assess_prebinding_cast_slots(candidates, cores, references, required, policy)
 
 
 def require_no_unresolved_cast_conflict(root, catalog, bindings, rows, incoming, photos,
@@ -670,8 +670,7 @@ def recovery_candidate(row, photo, catalog, decision_catalog, settings, locked_i
     }
 
 
-def plan_selected_recovery(api, candidates, cores, references, settings, policy, selected_folders, names_taken,
-                           *, locked=False):
+def plan_selected_recovery(api, candidates, cores, references, settings, policy, selected_folders, names_taken):
     """Assess existing members independently; return only selected-identity proposals."""
     from . import normal_admission
 
@@ -714,7 +713,7 @@ def plan_selected_recovery(api, candidates, cores, references, settings, policy,
         }
         report = normal_admission.two_round_plan(
             api, [assessed], frozen, rows, settings, policy, names_taken,
-            named_folders=selected, locked=locked,
+            named_folders=selected,
         )
         decisions = report["assignments"] + report["held"]
         if len(decisions) != 1 or decisions[0]["photoId"] != candidate["photoId"]:
@@ -798,7 +797,7 @@ def _rival_score_bound(vector, evidence):
     return bound
 
 
-def assess_trusted_sources(api, candidates, cores, references, settings, policy, names_taken, *, locked=False,
+def assess_trusted_sources(api, candidates, cores, references, settings, policy, names_taken, *,
                            unavailable_cores=None, unavailable_references=None, assessment_trace=None,
                            protect_initial_core=False, progress=None, band_only=False):
     """Assess supplied voters without allowing their own ID or bytes to support them.
@@ -835,7 +834,7 @@ def assess_trusted_sources(api, candidates, cores, references, settings, policy,
     decisions = {}
     rival_bases = {}
     assessment_count = 0
-    band_version = (normal_admission.context(cores, references, policy, locked=locked)["referenceVersion"]
+    band_version = (normal_admission.context(cores, references, policy)["referenceVersion"]
                     if band_only else None)
 
     def assess(candidate):
@@ -926,7 +925,7 @@ def assess_trusted_sources(api, candidates, cores, references, settings, policy,
         }
         report = normal_admission.two_round_plan(
             api, [assessed], frozen, rows, settings, policy, names_taken,
-            named_folders={source}, locked=locked,
+            named_folders={source},
         )
         outcomes = report["assignments"] + report["held"]
         if len(outcomes) != 1 or outcomes[0]["photoId"] != photo_id:
@@ -1596,7 +1595,7 @@ def band_reference_sources(trusted, assessments, candidates, cores, policy):
 
 
 def two_pass_band_assessment(api, candidates, cores, references, trusted, build_cores, settings, policy,
-                             names_taken, *, locked=False, assessment_trace=None, announce=None):
+                             names_taken, *, assessment_trace=None, announce=None):
     """Place trusted sources by bands in two passes (Dec 9 item 6).
 
     Pass 1 scores every photo against its folder; pass 2 places every photo against only the pass-1
@@ -1608,7 +1607,7 @@ def two_pass_band_assessment(api, candidates, cores, references, trusted, build_
             return None
         return lambda count: announce(f"{label}: comparison {count} of {len(candidates)}.")
 
-    kwargs = {"locked": locked, "protect_initial_core": True, "band_only": True}
+    kwargs = {"protect_initial_core": True, "band_only": True}
     if announce is not None:
         announce(f"Trusted placement pass 1: {len(candidates)} source(s) against their folders.")
     first_pass = assess_trusted_sources(

@@ -289,7 +289,7 @@ def reference_rows(space, cores, catalog):
     return rows
 
 
-def context(cores, references, policy, *, locked=False, lower_category_routing=True):
+def context(cores, references, policy, *, lower_category_routing=True):
     if type(lower_category_routing) is not bool:
         raise ValueError("lower-category photo routing must be explicit")
     basis = {
@@ -309,7 +309,7 @@ def context(cores, references, policy, *, locked=False, lower_category_routing=T
         },
     }
     return {
-        "references": references, "independent": basis, "locked": locked,
+        "references": references, "independent": basis,
         "lowerCategoryRouting": lower_category_routing,
         "castVectors": {
             folder: core["vector"] for folder, core in cores.items() if folder.split("/", 1)[0] in CAST
@@ -433,8 +433,6 @@ def cast_route(candidate, cores, policy, admission):
     }
     if not candidate.get("qualityEligible", False):
         return "held", {**row, "preserveStaged": True, "reason": "cast candidate lacks eligible single-face quality"}
-    if admission["locked"]:
-        return "held", {**row, "preserveStaged": True, "reason": "cast receiving is locked for this run; rivals remain visible"}
     if mode.endswith("gallery"):
         row.update(
             destination=folder, destinationType="existing",
@@ -529,7 +527,7 @@ def _validate_red_references(cores, references):
     return shape
 
 
-def score_nonvoting_duplicates(api, candidates, cores, references, settings, policy, canonical_sources, *, locked=False):
+def score_nonvoting_duplicates(api, candidates, cores, references, settings, policy, canonical_sources):
     """Score bound non-voters individually against eligible frozen references.
 
     The caller must verify source bytes, canonical selection and measurements. This
@@ -550,8 +548,6 @@ def score_nonvoting_duplicates(api, candidates, cores, references, settings, pol
 
     if not isinstance(candidates, list) or not isinstance(canonical_sources, list):
         raise ValueError("non-voting candidates and canonical sources must be lists")
-    if type(locked) is not bool:
-        raise ValueError("non-voting cast lock must be explicit")
     canonical_by_path, canonical_by_id = {}, {}
     for row in canonical_sources:
         if not isinstance(row, dict):
@@ -624,7 +620,7 @@ def score_nonvoting_duplicates(api, candidates, cores, references, settings, pol
         frozen, frozen_rows = refresh_references(
             cores, references, retire_ids=(photo_id,), retire_sha256=(digest,),
         )
-        admission = context(frozen, frozen_rows, policy, locked=locked)
+        admission = context(frozen, frozen_rows, policy)
         admission["deferGrouping"] = True
         try:
             measured_vector = np.asarray(candidate.get("vector"), dtype=float)
@@ -687,7 +683,7 @@ def score_nonvoting_duplicates(api, candidates, cores, references, settings, pol
     return {"results": sorted(results, key=lambda row: row["photoId"]), "clusters": []}
 
 
-def follow_nonvoting_provisional(scored, candidates, voting_candidates, decisions, clusters, *, locked=False):
+def follow_nonvoting_provisional(scored, candidates, voting_candidates, decisions, clusters):
     """Attach exact duplicates after voting, without changing cluster membership or votes."""
     voters = {}
     for row in voting_candidates:
@@ -782,11 +778,11 @@ def follow_nonvoting_provisional(scored, candidates, voting_candidates, decision
             or candidate.get("identityProtected") or candidate.get("explicitReviewPlacement")
             or candidate.get("rejectionMetadataStale") or not candidate.get("qualityEligible")
         )
-        if guards or (locked and str(destination).split("/", 1)[0] in CAST):
+        if guards:
             result["decision"] = {
                 **result["decision"], "destination": None, "reviewDestination": None,
                 "preserveStaged": True, "referenceEligible": False,
-                "reason": "non-voting provisional placement blocked by quality, protection, Review, rejection or cast lock",
+                "reason": "non-voting provisional placement blocked by quality, protection, Review or rejection",
             }
             if not candidate.get("qualityEligible") or candidate.get("rejectionMetadataStale"):
                 result.update(scoreStatus="unavailable", comparisons=[])
@@ -891,7 +887,7 @@ def final_reference_round(report):
     return snapshot, history
 
 
-def final_nonvoting_references(cores, references, voting_candidates, report, policy, *, locked=False):
+def final_nonvoting_references(cores, references, voting_candidates, report, policy):
     """Reconstruct the recorded final-round basis, then retire its final departures."""
     _validate_red_references(cores, references)
     if not isinstance(voting_candidates, list) or not isinstance(report, dict):
@@ -933,7 +929,7 @@ def final_nonvoting_references(cores, references, voting_candidates, report, pol
             reconstructed[folder].append(ref)
     frozen, reconstructed = refresh_references(cores, reconstructed)
     _validate_red_references(frozen, reconstructed)
-    if context(frozen, reconstructed, policy, locked=locked)["referenceVersion"] != snapshot.get("referenceVersion"):
+    if context(frozen, reconstructed, policy)["referenceVersion"] != snapshot.get("referenceVersion"):
         raise ValueError("non-voting reference snapshot fingerprint differs")
     decisions = report.get("assignments", []) + report.get("held", [])
     by_id = {}
@@ -965,14 +961,14 @@ def final_nonvoting_references(cores, references, voting_candidates, report, pol
     )
     return {
         "cores": final_cores, "references": final_rows,
-        "referenceVersion": context(final_cores, final_rows, policy, locked=locked)["referenceVersion"],
+        "referenceVersion": context(final_cores, final_rows, policy)["referenceVersion"],
         "retiredReferenceIds": sorted(retired),
         "retiredReferenceSHA256": sorted(retired_hashes),
     }
 
 
 def reconsider_nonvoting_holds(api, candidates, cores, references, settings, policy, canonical_sources,
-                               voting_candidates, report, *, locked=False, include_named_gallery=False):
+                               voting_candidates, report, *, include_named_gallery=False):
     """Reconsider bound non-voters without adding any identity vote.
 
     The caller must verify classified source and canonical bytes, measurements,
@@ -1021,10 +1017,10 @@ def reconsider_nonvoting_holds(api, candidates, cores, references, settings, pol
     for source in canonical_sources:
         if not valid_source(source.get("source"), source.get("photoId"), source.get("standardName")):
             raise ValueError("non-voting canonical source identity differs from its filename")
-    final = final_nonvoting_references(cores, references, voting_candidates, report, policy, locked=locked)
+    final = final_nonvoting_references(cores, references, voting_candidates, report, policy)
     scored = score_nonvoting_duplicates(
         api, candidates, final["cores"], final["references"], settings, policy,
-        canonical_sources, locked=locked,
+        canonical_sources,
     )
     by_id = {row["photoId"]: row for row in candidates}
     from .policy import lower_decisive_lead, lower_photo_route
@@ -1059,11 +1055,6 @@ def reconsider_nonvoting_holds(api, candidates, cores, references, settings, pol
                 or decision.get("reason") != "unresolved arrival awaits the one qualified reference boundary"):
             continue
         comparisons = row.get("comparisons", [])
-        cast_match = locked and any(
-            item["folder"].split("/", 1)[0] in CAST
-            and item["score"] >= policy["scoreBands"]["green"]["minimum"]
-            for item in comparisons
-        )
         lower_matches = sorted(
             (
                 item for item in comparisons
@@ -1083,21 +1074,17 @@ def reconsider_nonvoting_holds(api, candidates, cores, references, settings, pol
                 lower["reviewMaximumLead"],
             )
         )
-        if cast_match or ambiguous_matches:
+        if ambiguous_matches:
             row["decision"] = {
                 **decision, "destination": None, "reviewDestination": None,
                 "preserveStaged": True, "referenceEligible": False,
-                "reason": (
-                    "non-voting provisional follow blocked by cast lock"
-                    if cast_match else
-                    "non-voting provisional follow blocked because existing identity rivals need review"
-                ),
+                "reason": "non-voting provisional follow blocked because existing identity rivals need review",
             }
             continue
         unresolved.append(row)
     followed = follow_nonvoting_provisional(
         {"results": unresolved}, [by_id[row["photoId"]] for row in unresolved],
-        voting_candidates, report["assignments"] + report["held"], report.get("clusters", []), locked=locked,
+        voting_candidates, report["assignments"] + report["held"], report.get("clusters", []),
     )
     followed_by_id = {row["photoId"]: row for row in followed["results"]}
     voters = {row["photoId"]: row for row in voting_candidates}
@@ -1280,7 +1267,7 @@ def _released_bindings(candidates, bindings):
 
 
 def _rescore_released_holds(api, candidates, decisions, current, current_rows, retired_ids,
-                            bindings, settings, policy, names_taken, locked, *, original_rows=None):
+                            bindings, settings, policy, names_taken, *, original_rows=None):
     """Individually assess guarded releases against independent final residuals."""
     guarded = [
         row for row in candidates
@@ -1323,7 +1310,7 @@ def _rescore_released_holds(api, candidates, decisions, current, current_rows, r
             raise ValueError(f"{folder}: released residual assessment has ineligible reference evidence")
     independent_rows = {folder: protection._independent(refs, policy) for folder, refs in rows.items()}
     frozen, rows = refresh_references(frozen, independent_rows)
-    ctx = context(frozen, rows, policy, locked=locked)
+    ctx = context(frozen, rows, policy)
     ctx["deferGrouping"] = True
     ctx["redRelease"] = any(row.get("redRelease") and row.get("detachedOutlier") for row in guarded)
     for candidate in sorted(guarded, key=lambda row: row["photoId"]):
@@ -1399,23 +1386,22 @@ def _rescore_released_holds(api, candidates, decisions, current, current_rows, r
                 f'reference version: {ctx["referenceVersion"]}'
             )
             decisions[candidate["photoId"]] = unresolved_release_review(
-                decisions[candidate["photoId"]], comparisons, locked=locked, policy=policy,
+                decisions[candidate["photoId"]], comparisons, policy=policy,
             )
 
 
-def unresolved_release_review(decision, comparisons, *, locked=False, policy=None):
+def unresolved_release_review(decision, comparisons, *, policy=None):
     """Send an unresolved released photo to its highest-scoring rival's Review, else Various Review.
 
     Review is not identity membership and grants no reference vote. ``comparisons``
-    must already exclude rejected, cast-separated and retired evidence.
+    must already exclude rejected, retired and otherwise ineligible evidence.
     """
     from .policy import default_policy, lower_photo_route
 
     policy = policy or default_policy()
     rivals = [
         row for row in comparisons
-        if not (locked and row["folder"].split("/", 1)[0] in CAST)
-        and (
+        if (
             lower_photo_route(policy, row["folder"].split("/", 1)[0]) is None
             or row["score"] >= lower_photo_route(policy, row["folder"].split("/", 1)[0])["minimum"]
         )
@@ -1435,7 +1421,7 @@ def unresolved_release_review(decision, comparisons, *, locked=False, policy=Non
 
 
 def two_round_plan(api, candidates, cores, references, settings, policy, names_taken, *,
-                   locked=False, released_bindings=None, named_folders=(), allow_reference_growth=True,
+                   released_bindings=None, named_folders=(), allow_reference_growth=True,
                    collect_unformed_groups=False, lower_category_routing=True, single_pass=False):
     """Resolve members first; optionally rescore caller-verified released guard holds.
 
@@ -1491,7 +1477,7 @@ def two_round_plan(api, candidates, cores, references, settings, policy, names_t
     final_round = 1 if single_pass else 2
     for round_index in (1, 2):
         ctx = context(
-            current, current_rows, policy, locked=locked,
+            current, current_rows, policy,
             lower_category_routing=lower_category_routing,
         )
         ctx["namedFolders"] = set(named_folders)
@@ -1624,7 +1610,7 @@ def two_round_plan(api, candidates, cores, references, settings, policy, names_t
                 _rescore_released_holds(
                     api, candidates, decisions, current, current_rows,
                     {photo_id for history in histories for photo_id in history["retiredReferenceIds"]},
-                    release, settings, policy, names_taken, locked, original_rows=original_rows,
+                    release, settings, policy, names_taken, original_rows=original_rows,
                 )
             break
         current, current_rows = refresh_references(initial, next_rows)
@@ -1791,10 +1777,8 @@ def _final_audit_cores(voters, identity_meta):
     return cores, refs
 
 
-def _final_audit_rivals(entry, cores, *, locked, exclude=()):
+def _final_audit_rivals(entry, cores, *, exclude=()):
     blocked = set(rejections.excluded_folders([entry.get("candidateState", {})], cores)) | set(exclude)
-    if locked:
-        blocked.update(folder for folder in cores if folder.split("/", 1)[0] in CAST)
     return sorted(
         ({"folder": folder, "score": float(np.clip(entry["vector"] @ core["vector"], -1., 1.))}
          for folder, core in cores.items() if folder not in blocked and core.get("side") == "Prospects"),
@@ -1802,7 +1786,7 @@ def _final_audit_rivals(entry, cores, *, locked, exclude=()):
     )
 
 
-def final_audit_passes(entries, decisions, clusters, identity_meta, policy, *, locked=False, max_passes=1, clock=None):
+def final_audit_passes(entries, decisions, clusters, identity_meta, policy, *, max_passes=1, clock=None):
     """Nonmoving final audit of planned Gallery members; it never moves photos.
 
     ``entries`` are every measured planned photo: ``photoId``, ``sha256``,
@@ -1883,7 +1867,7 @@ def final_audit_passes(entries, decisions, clusters, identity_meta, policy, *, l
             "score unavailable; retained for audit" if row["score"] is None
             else "nonmoving audit; correct the source and rerun if this is the wrong identity"
         )
-        rivals = (_final_audit_rivals(entry, final_cores, locked=locked, exclude={row["identity"]})
+        rivals = (_final_audit_rivals(entry, final_cores, exclude={row["identity"]})
                   if entry["vector"] is not None else [])
         best_rival = rivals[0] if rivals else None
         flagged_members.append({

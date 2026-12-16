@@ -192,12 +192,12 @@ growth and automatic protection until separate confirmation. Pair core
 similarity is diagnostic only. Weak matches and unapproved ambiguity stay
 in provisional Review with alternatives, not another recruiting identity.
 
-Receiving is open by default. `--lock-cast-admission` locks incoming
-Angels/Sisters Gallery/Review only, keeps cast rivals visible and must match
-preview/apply/check. Outgoing cast Gallery and genuine source locks remain
-closed. Verified retained natives reuse their checked preparation/immutable
-history; a membership-only update cannot retire unchanged native lineage.
-Receipts bind code, policy, source bytes, reference snapshots and this lock.
+The run-wide cast receiving lock is retired. The cast admission rules above
+and existing fixed-slot, identity, core, rejection and photo-protection
+safeguards remain. Verified retained natives reuse their checked
+preparation/immutable history; a membership-only update cannot retire unchanged
+native lineage. Receipts bind code, policy, source bytes and reference
+snapshots.
 For new FULL/LEAN preparation, the preview uses this machine's worker
 setting unless `--preparation-workers N` is given (1 up to the shared
 baseline maximum, currently 8). `bin\machine-tuning.cmd show` prints the

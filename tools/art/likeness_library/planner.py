@@ -362,7 +362,6 @@ def plan_candidates(candidates, cores, policy, name_factory, names_taken, cluste
         unresolved = []
     formation = formation_minimums(policy)
     yellow, green = formation["potential"], formation["established"]
-    locked = bool(admission_context and admission_context.get("locked"))
     # Match-only (dominant-face) photos may join an existing identity through
     # ordinary matching above, but never seed, join or found a new identity core.
     match_only = [row for row in unresolved if row.get("referenceQualityEligible") is False]
@@ -425,12 +424,10 @@ def plan_candidates(candidates, cores, policy, name_factory, names_taken, cluste
         groups.append({"rows": [row], "vector": row["vector"], "side": row["side"], "matchOnly": True})
 
     def single_photo_rivals(row):
-        """Every existing identity, minus rejected, detached or locked ones."""
+        """Every existing identity, minus rejected or detached ones."""
         blocked = excluded([row], cores)
         if row.get("detachedOutlier"):
             blocked.add(row["sourceFolder"])
-        if locked:
-            blocked.update(folder for folder in cores if folder.split("/", 1)[0] in CAST_CATEGORIES)
         return _rank(row["vector"], cores, row["side"], excluded=blocked)
 
     def single_photo_review(row):

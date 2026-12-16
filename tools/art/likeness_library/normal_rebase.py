@@ -2254,7 +2254,7 @@ def _automatic_cast_names(root, rows, bindings, choices, catalog, excluded_names
 
 
 def _assess_automatic_cast(root, rows, incoming, bindings, choices, catalog, decision_catalog,
-                           cfg, settings, policy, *, api, cache, embedder, locked=False,
+                           cfg, settings, policy, *, api, cache, embedder,
                            allow_inference=True, refreshed_sources=None, fixed_mean=None,
                            excluded_names=()):
     """Assess unresolved names against old Gallery evidence before duplicate classification."""
@@ -2320,7 +2320,7 @@ def _assess_automatic_cast(root, rows, incoming, bindings, choices, catalog, dec
     mean = api.Space(old_photos, settings, mean=saved_mean).mean
     assessment = named_intake.assess_independent_prebinding(
         root, api, rows, incoming, photos, measurements, catalog, decision_catalog, cfg,
-        settings, policy, mean=mean, names=names, locked=locked,
+        settings, policy, mean=mean, names=names,
     )
     assessment["measurementProof"] = _fresh_measurement_proof(root, measured, data, {}, embedder, mean)
     return assessment
@@ -2339,7 +2339,7 @@ def _explicit_review_placements(catalog, *, action_types=("sent-to-review", "mat
 
 
 def _final_audit_plan(report, *, rows, candidates, raw_photos, release_ids, folders, cores, catalog,
-                 rejection_catalog, settings, policy, locked, max_passes, fresh_assessment,
+                 rejection_catalog, settings, policy, max_passes, fresh_assessment,
                  named_folders=()):
     """Run the nonmoving final audit over the planned decisions.
 
@@ -2446,7 +2446,7 @@ def _final_audit_plan(report, *, rows, candidates, raw_photos, release_ids, fold
     unkeyed = [row for row in report["held"] if not row.get("photoId")]
     decisions = {row["photoId"]: row for row in report["assignments"] + report["held"] if row.get("photoId")}
     evidence, timings = normal_admission.final_audit_passes(
-        entries, decisions, report["clusters"], identity_meta, policy, locked=locked, max_passes=max_passes,
+        entries, decisions, report["clusters"], identity_meta, policy, max_passes=max_passes,
     )
     report["assignments"] = sorted(
         (row for row in decisions.values() if row.get("destination")), key=lambda row: row["photoId"],
@@ -2463,7 +2463,7 @@ def _final_audit_plan(report, *, rows, candidates, raw_photos, release_ids, fold
 def _plan_once(
     root, profile, run_id, *, api, cache_path=None, policy_path=None,
     for_apply=False, reuse_plan=None, reuse_preparation=None,
-    reuse_preparation_sha256=None, lock_cast_admission=False, preparation_workers=None,
+    reuse_preparation_sha256=None, preparation_workers=None,
     release_named_categories=(),
     reconsider_holds=False, fresh_source_release=False,
     trusted_named_intake=False, disposable_no_backup=False, cast_choices=(), review_choices=(),
@@ -2519,8 +2519,6 @@ def _plan_once(
     released_bindings = None
     if reuse_plan is not None and not fresh_source_release and reuse_plan.get("releasedPhotoBindings") is not None:
         raise ValueError("released cohort bindings differ from preview")
-    if reuse_plan is not None and bool(reuse_plan.get("lockCastAdmission")) != lock_cast_admission:
-        raise ValueError("cast receiving lock differs from preview")
     if reuse_plan is not None and bool(reuse_plan.get("reconsiderHolds")) != reconsider_holds:
         raise ValueError("existing hold reassessment differs from preview")
     if reconsider_holds and for_apply and reuse_plan is None:
@@ -2611,7 +2609,6 @@ def _plan_once(
                 root, rows, incoming_rows, target_bindings, cast_choices, catalog,
                 json.loads(json.dumps(catalog)),
                 selection_cfg, settings, policy, api=api, cache=cache, embedder=embedder,
-                locked=lock_cast_admission,
                 fixed_mean=centering.get("vector") if centering else None,
                 excluded_names=cast_marker_targets,
             )
@@ -2971,7 +2968,7 @@ def _plan_once(
 
             trusted_assessment, band_cores = named_intake.two_pass_band_assessment(
                 api, assessment_candidates, review_cores, review_rows, trusted_sources, band_reference,
-                settings, policy, {name for _group, name, _folder in folders}, locked=lock_cast_admission,
+                settings, policy, {name for _group, name, _folder in folders},
                 assessment_trace=assessment_trace, announce=lambda text: print(text, flush=True),
             )
             trusted_assessment += approved_review
@@ -3282,7 +3279,7 @@ def _plan_once(
                 recovery_result = (
                     named_intake.plan_selected_recovery(
                         api, recovery_candidates, cores, reference_rows, settings, policy,
-                        set(target_bindings.values()), all_names, locked=lock_cast_admission,
+                        set(target_bindings.values()), all_names,
                     ) if target_bindings else {"proposals": [], "retained": []}
                 )
                 for decision in recovery_result["proposals"] + recovery_result["retained"]:
@@ -3293,7 +3290,7 @@ def _plan_once(
                 recovery_ids = {row["photoId"] for row in recovery_result["proposals"]}
                 trusted_recovery = {
                     "referenceVersion": normal_admission.context(
-                        cores, reference_rows, policy, locked=lock_cast_admission,
+                        cores, reference_rows, policy,
                     )["referenceVersion"],
                     "proposals": recovery_result["proposals"],
                     "retainedCount": len(recovery_result["retained"]),
@@ -3362,7 +3359,7 @@ def _plan_once(
             report = normal_admission.two_round_plan(
                 api, scoring_candidates, cores,
                 reference_rows,
-                settings, policy, all_names, locked=lock_cast_admission,
+                settings, policy, all_names,
                 named_folders=named & set(cores),
                 single_pass=trusted_named_intake,
                 **({"released_bindings": [
@@ -3438,7 +3435,7 @@ def _plan_once(
                     final_refs[folder].append(ref)
             final_cores, final_refs = normal_admission.refresh_references(cores, final_refs)
             final_version = normal_admission.context(
-                final_cores, final_refs, policy, locked=lock_cast_admission,
+                final_cores, final_refs, policy,
             )["referenceVersion"]
             if final_version != snapshot.get("referenceVersion"):
                 raise ValueError("released non-voting final voting references differ from the recorded snapshot")
@@ -3490,7 +3487,7 @@ def _plan_once(
                     {**candidate, "protected": False, "workflowSelected": False, "identityProtected": False}
                     for candidate in nonvoting_candidates
                 ], final_cores, final_refs, settings, policy,
-                canonical_sources, locked=lock_cast_admission,
+                canonical_sources,
             )
             canonical_ids = {row["contentVoteCanonicalId"] for row in released_nonvoting}
             voting_candidates = [
@@ -3513,7 +3510,6 @@ def _plan_once(
                     {**candidate, "protected": False, "workflowSelected": False, "identityProtected": False}
                     for candidate in nonvoting_candidates
                 ], voting_candidates, report["assignments"] + report["held"], report["clusters"],
-                locked=lock_cast_admission,
             )
             nonvoting_by_id = {row["photoId"]: row for row in nonvoting_candidates}
             for result in nonvoting_report["results"]:
@@ -3528,7 +3524,7 @@ def _plan_once(
                             "placement; resolve its canonical, quality, rejection or Review evidence"
                         )
                     decision = result["decision"] = normal_admission.unresolved_release_review(
-                        decision, result.get("comparisons") or [], locked=lock_cast_admission, policy=policy,
+                        decision, result.get("comparisons") or [], policy=policy,
                     )
                 decision["normalAdmission"] = True
                 decision.setdefault("referenceVersion", final_version)
@@ -3597,7 +3593,7 @@ def _plan_once(
             ]
             reconsidered = normal_admission.reconsider_nonvoting_holds(
                 api, ordinary_candidates, cores, reference_rows, settings, policy,
-                canonical_sources, voting_candidates, report, locked=lock_cast_admission,
+                canonical_sources, voting_candidates, report,
                 **({"include_named_gallery": True} if fresh_source_release else {}),
             )
             for result in reconsidered["results"]:
@@ -3635,7 +3631,7 @@ def _plan_once(
                 raw_photos=raw_photos, release_ids=release_ids, folders=folders,
                 cores=all_cores, catalog=decision_catalog, rejection_catalog=catalog,
                 settings=settings, policy=policy,
-                locked=lock_cast_admission, max_passes=final_audit_limit,
+                max_passes=final_audit_limit,
                 fresh_assessment=fresh_assessment if fresh_source_release else None,
                 named_folders=named,
             )
@@ -3720,7 +3716,7 @@ def _plan_once(
                               and rival_score >= yellow
                               else [])
                     matches[0].update(normal_admission.unresolved_release_review(
-                        matches[0], rivals, locked=lock_cast_admission, policy=policy,
+                        matches[0], rivals, policy=policy,
                     ))
                     matches[0]["reason"] += (
                         "; released match-only dominant-face photo has no existing Gallery match"
@@ -3783,7 +3779,6 @@ def _plan_once(
         admission_clock.stop()
         admission_seconds = time.perf_counter() - phase_started - final_audit_seconds
         phase_started = time.perf_counter()
-        report["lockCastAdmission"] = lock_cast_admission
         report["reconsiderHolds"] = reconsider_holds
         report["disposableNoBackup"] = disposable_no_backup
         if trusted_named_intake:
@@ -4479,7 +4474,7 @@ def _plan_once(
 def _plan(
     root, profile, run_id, *, api, cache_path=None, policy_path=None,
     for_apply=False, reuse_plan=None, reuse_preparation=None,
-    reuse_preparation_sha256=None, lock_cast_admission=False, preparation_workers=None,
+    reuse_preparation_sha256=None, preparation_workers=None,
     release_named_categories=(),
     reconsider_holds=False, fresh_source_release=False,
     trusted_named_intake=False, disposable_no_backup=False, cast_choices=(), review_choices=(),
@@ -4488,7 +4483,7 @@ def _plan(
     options = dict(
         api=api, cache_path=cache_path, policy_path=policy_path, for_apply=for_apply,
         reuse_plan=reuse_plan, reuse_preparation=reuse_preparation,
-        reuse_preparation_sha256=reuse_preparation_sha256, lock_cast_admission=lock_cast_admission,
+        reuse_preparation_sha256=reuse_preparation_sha256,
         preparation_workers=preparation_workers, release_named_categories=release_named_categories,
         reconsider_holds=reconsider_holds,
         fresh_source_release=fresh_source_release, trusted_named_intake=trusted_named_intake,
@@ -4654,10 +4649,6 @@ def _parser():
         help="LEAN/FAST Sandbox preview/apply: skip the transaction backup; failures require a clean reset",
     )
     parser.add_argument(
-        "--lock-cast-admission", action="store_true",
-        help="receiving-only lock for Sisters/Angels; keep cast rivals visible (repeat on apply/check)",
-    )
-    parser.add_argument(
         "--reconsider-holds", action="store_true",
         help="reconsider prior Review placements in Sandbox Working (repeat on apply)",
     )
@@ -4805,7 +4796,7 @@ def main(argv=None):
                 or args.release_named_category or args.run_id or args.receipt or args.preview_receipt
                 or args.fresh_source_release or args.trusted_named_intake
                 or args.disposable_no_backup
-                or args.sandbox_apply_draft or args.lock_cast_admission
+                or args.sandbox_apply_draft
                 or args.reconsider_holds):
             parser.error("--named-intake-preview cannot be combined with rebase or publication options")
         try:
@@ -4881,8 +4872,6 @@ def main(argv=None):
                 if args.check or args.repeat else
                 _recovery_receipt(root, receipt_path, bindings)
             )
-            if bool(receipt["plan"].get("lockCastAdmission")) != args.lock_cast_admission:
-                raise ValueError("cast receiving lock differs from the saved run")
             if args.check or args.repeat:
                 print(f"normal rebase verified: {receipt_path}")
                 print(f"source rows={receipt['plan']['sourceRowCount']}, moves={len(receipt['moves'])}, viewers={len(receipt['viewerPaths'])}, "
@@ -4936,7 +4925,6 @@ def main(argv=None):
             for_apply=args.apply, reuse_plan=preview_plan,
             reuse_preparation=args.reuse_preparation,
             reuse_preparation_sha256=args.reuse_preparation_sha256,
-            lock_cast_admission=args.lock_cast_admission,
             preparation_workers=args.preparation_workers,
             release_named_categories=args.release_named_category,
             reconsider_holds=args.reconsider_holds,

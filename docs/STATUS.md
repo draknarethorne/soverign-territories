@@ -255,7 +255,7 @@ binds new markers to kit-validated cast folders. Publication stages the
 markers and person files transactionally and records cast assignment
 metadata. A fixture CLI run verified preview, apply, check and recovery,
 including refusal to apply after a marker or kit changed. Automatic cast-name
-correction is retired; remaining cast-only admission rules and explicit
+correction and the cast receiving lock are retired; remaining cast-only admission rules and explicit
 identity-transfer actions are still open. No combined cast Universe has run.
 C7 now targets an upfront reference build,
 one placement pass, a single affected-identity score refresh and a nonmoving
@@ -721,8 +721,8 @@ experimental reactivation or outgoing cast-Gallery reassignment.
 
 Repository policy defaults are now **draft updated settings**. Working,
 Production, source photos and historical receipts remain unchanged.
-Daily intake retains selected-arrival scope. Receiving-only
-`--lock-cast-admission` is preview/apply/check-bound.
+Daily intake retained selected-arrival scope. At this checkpoint, the
+receiving-only lock was bound to preview, apply and check.
 RA2j's next gate is cached real-case evidence before authorized whole-library
 preview/apply and installed viewer acceptance; RA2d retains identity/crop
 acceptance. No library preview/apply/reset, commit or push was started.

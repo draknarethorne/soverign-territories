@@ -29,8 +29,6 @@ class SingleVotePerContentTests(unittest.TestCase):
         self.assertFalse(placed["preserveStaged"])
         self.assertFalse(placed["referenceEligible"])
         self.assertIsNone(placed["destination"])
-        locked = normal_admission.unresolved_release_review(held, rivals, locked=True)
-        self.assertEqual(locked["reviewDestination"], "Potentials/A/review")
         none = normal_admission.unresolved_release_review(held, [])
         self.assertEqual(none["reviewDestination"], "Various/review")
         self.assertIsNone(none["unresolvedReleaseReview"]["score"])

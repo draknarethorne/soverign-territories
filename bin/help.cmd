@@ -117,7 +117,6 @@ echo                                    --measure-missing is post-apply local-mo
 echo                                    recoverable image errors produce an incomplete receipt and nonzero exit; core qualification is skipped
 echo                                    stable IDs disclose original + existing standard_name normalization; verified retained versions preserve lineage and are not extra voters
 echo                                    --check rehashes source bytes and report bindings; actual reference/candidate IDs require human review
-echo                                    --lock-cast-admission locks Sisters/Angels receiving only; repeat on preview/apply/check; cast rivals stay visible
 echo                                    --reconsider-holds re-evaluates prior Review holds in Sandbox; repeat on preview/apply, accepted matches, history and safeguards remain
 echo                                    --fresh-source-release selects red/orange/unscored initial Gallery members before core formation and reconsiders holds; repeat on preview/apply; Sandbox only
 echo                                    --trusted-named-intake with --fresh-source-release: experimental Sandbox-only named-source plan; exact preview binding required for apply

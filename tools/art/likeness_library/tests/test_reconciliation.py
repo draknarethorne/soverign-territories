@@ -518,7 +518,6 @@ class NormalAdmissionTests(unittest.TestCase):
         second["protected"] = True
         self.assertEqual(assess()["choices"], {})
         second["protected"] = False
-        self.assertEqual(assess(locked=True)["choices"], {})
         self.assertEqual(assess(required={slot, "Models/Unavailable"})["choices"], {})
         self.assertEqual(named_intake.assess_prebinding_cast_slots(
             groups, {}, {}, {slot}, self.policy,
@@ -1735,22 +1734,17 @@ class NormalAdmissionTests(unittest.TestCase):
         self.assertEqual(result["proposals"], [])
         self.assertEqual(result["retained"][0]["unavailableRivals"], ["Prospects/Old"])
 
-    def test_selected_recovery_honors_cast_receiving_lock(self):
+    def test_selected_recovery_can_receive_into_cast_identity(self):
         from tools.art.likeness_library import named_intake
 
         self.identity("Prospects/Old", self.axes[3], self.axes[4])
         row = {**self.photo(self.axes[0], folder="Prospects/Old", bucket="Gallery"),
                "sha256": "a" * 64}
-        unlocked = named_intake.plan_selected_recovery(
+        result = named_intake.plan_selected_recovery(
             self.api, [row], self.cores, self.references, self.settings, self.policy,
             {"Sisters/Drakness"}, set(),
         )
-        locked = named_intake.plan_selected_recovery(
-            self.api, [row], self.cores, self.references, self.settings, self.policy,
-            {"Sisters/Drakness"}, set(), locked=True,
-        )
-        self.assertEqual(unlocked["proposals"][0]["destination"], "Sisters/Drakness")
-        self.assertEqual(locked["proposals"], [])
+        self.assertEqual(result["proposals"][0]["destination"], "Sisters/Drakness")
 
     def test_selected_recovery_routes_clear_orange_match_without_vote(self):
         from tools.art.likeness_library import named_intake
@@ -1843,11 +1837,10 @@ class NormalAdmissionTests(unittest.TestCase):
         }]
         return row, canonical
 
-    def nonvoting_route(self, candidates, canonical, *, cores=None, references=None, locked=False):
+    def nonvoting_route(self, candidates, canonical, *, cores=None, references=None):
         return self.admission.score_nonvoting_duplicates(
             self.api, candidates, self.cores if cores is None else cores,
             self.references if references is None else references, self.settings, self.policy, canonical,
-            locked=locked,
         )
 
     def test_nonvoting_duplicates_score_independently_without_votes_or_grouping(self):
@@ -1907,7 +1900,7 @@ class NormalAdmissionTests(unittest.TestCase):
         self.assertIsNone(result["decision"].get("destination"))
         self.assertEqual(result["scoreStatus"], "unavailable")
 
-    def test_nonvoting_respects_rejections_and_cast_receiving_lock(self):
+    def test_nonvoting_respects_rejections_and_allows_cast_receiving(self):
         row, canonical = self.nonvoting_fixture()
         rejected = self.nonvoting_route(
             [{**row, "rejectedPersonIds": ["Sisters/Drakness"]}], canonical,
@@ -1915,10 +1908,9 @@ class NormalAdmissionTests(unittest.TestCase):
         self.assertIsNone(rejected["decision"].get("bestMatch"))
         self.assertIsNone(rejected["decision"].get("bestScore"))
         self.assertEqual(rejected["scoreStatus"], "unavailable")
-        locked = self.nonvoting_route([row], canonical, locked=True)["results"][0]
-        self.assertTrue(locked["decision"]["preserveStaged"])
-        self.assertIn("locked", locked["decision"]["reason"])
-        self.assertFalse(locked["decision"]["referenceEligible"])
+        received = self.nonvoting_route([row], canonical)["results"][0]
+        self.assertEqual(received["decision"]["bestMatch"], "Sisters/Drakness")
+        self.assertFalse(received["decision"]["referenceEligible"])
 
     def test_nonvoting_matching_content_cannot_be_its_only_reference(self):
         row, canonical = self.nonvoting_fixture()
@@ -2251,17 +2243,16 @@ class NormalAdmissionTests(unittest.TestCase):
         self.assertEqual(result["decision"]["destination"], "Sisters/Drakness")
         self.assertNotIn("provisionalEvidence", result)
 
-    def test_existing_nonvoter_provisional_follow_cannot_bypass_cast_lock_or_ambiguity(self):
+    def test_existing_nonvoter_provisional_follow_respects_ambiguity(self):
         row, canonical, voters, report = self.provisional_nonvoting_fixture()
         self.identity("Sisters/Drakness", self.axes[0], self.axes[4])
         report["referenceSnapshots"] = self.empty_voting_report()["referenceSnapshots"]
         report["matchingRounds"] = self.empty_voting_report()["matchingRounds"]
         result = self.admission.reconsider_nonvoting_holds(
             self.api, [row], self.cores, self.references, self.settings, self.policy,
-            canonical, voters, report, locked=True,
+            canonical, voters, report,
         )["results"][0]
-        self.assertTrue(result["decision"]["preserveStaged"])
-        self.assertIn("locked", result["decision"]["reason"])
+        self.assertEqual(result["decision"]["destination"], "Sisters/Drakness")
         self.assertNotIn("provisionalEvidence", result)
         self.cores, self.references = {}, {}
         self.identity("Models/One", .7 * self.axes[0] + np.sqrt(.51) * self.axes[1], self.axes[4])
@@ -2662,7 +2653,7 @@ class NormalAdmissionTests(unittest.TestCase):
         self.assertEqual(first["destination"], "Angels/Nyxene")
         self.assertIn("storage-only", first["reason"])
 
-    def test_source_quality_negative_evidence_and_receiving_locks(self):
+    def test_source_quality_guards_and_cast_receiving(self):
         for kwargs in ({"protected": True}, {"workflowSelected": True}, {"rejectedPersonIds": ["Sisters/Drakness"]}):
             with self.subTest(kwargs=kwargs):
                 report = self.route([self.photo(
@@ -2673,9 +2664,8 @@ class NormalAdmissionTests(unittest.TestCase):
         invalid = self.photo(self.axes[0])
         invalid["qualityEligible"] = False
         self.assertTrue(self.route([invalid])["held"][0]["preserveStaged"])
-        locked = self.route([self.photo(self.axes[0])], locked=True)
-        self.assertTrue(locked["held"][0]["preserveStaged"])
-        self.assertEqual(locked["held"][0]["bestMatch"], "Sisters/Drakness")
+        received = self.route([self.photo(self.axes[0])])
+        self.assertEqual(received["assignments"][0]["destination"], "Sisters/Drakness")
 
     def test_unmatched_existing_gallery_is_retained_and_never_forms_a_fragment(self):
         report = self.route([self.photo(
@@ -3087,7 +3077,7 @@ class NormalAdmissionTests(unittest.TestCase):
         }
         self.admission._rescore_released_holds(
             self.api, [released], held, self.cores, self.references, set(retired_ids),
-            {released["photoId"]: binding}, self.settings, self.policy, set(), False,
+            {released["photoId"]: binding}, self.settings, self.policy, set(),
         )
         return held[released["photoId"]]
 
@@ -4154,7 +4144,7 @@ class BandFormationAndSinglePhotoTests(unittest.TestCase):
             "photo:image_1": "Angels/Ava/review", "photo:image_2": "Various/review",
         })
 
-    def test_cast_lock_excludes_cast_rival_from_single_photo_review(self):
+    def test_cast_rival_remains_visible_in_single_photo_review(self):
         refs = [{"photoId": f"ref:{index}", "sha256": f"{index}" * 64,
                  "vector": .8 * self.axes[0] + sign * .6 * self.axes[3], "qualityEligible": True}
                 for index, sign in enumerate((1, -1))]
@@ -4165,13 +4155,9 @@ class BandFormationAndSinglePhotoTests(unittest.TestCase):
         }}
         row = candidate("photo:image_1", self.at(.33, self.axes[0], self.axes[1]),
                         qualityEligible=True, sha256="b" * 64)
-        for locked, expected in ((False, "Sisters/Drakness/review"), (True, None)):
-            ctx = self.admission.context(cores, {"Sisters/Drakness": refs}, self.policy, locked=locked)
-            result = self.plan([row], cores, admission_context=ctx)
-            if expected:
-                self.assertEqual(result["held"][0]["reviewDestination"], expected)
-            else:
-                self.assertEqual(result["held"][0]["reviewDestination"], "Various/review")
+        ctx = self.admission.context(cores, {"Sisters/Drakness": refs}, self.policy)
+        result = self.plan([row], cores, admission_context=ctx)
+        self.assertEqual(result["held"][0]["reviewDestination"], "Sisters/Drakness/review")
 
     def test_match_only_photo_matches_existing_but_never_founds_or_votes(self):
         cores = {"Potentials/Amara": {"vector": self.axes[0], "side": "Prospects", "category": "Potentials"}}
