@@ -17,7 +17,7 @@ def cores(api, space, catalog, policy, *, workflow_ids=None, measurement_sha256_
     result, _locked, diagnostics = frozen_identity_cores(
         eligible, catalog, photo_id_fn=metadata.photo_id_from_name,
         content_sha256_fn=metadata.content_sha256, policy=policy,
-        require_single_face="castAdmission" in policy,
+        require_single_face=True,
         workflow_ids=workflow_ids, measurement_sha256_fn=measurement_sha256_fn,
     )
     return {key: value for key, value in result.items() if not key.startswith("Various")}, diagnostics

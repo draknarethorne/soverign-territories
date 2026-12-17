@@ -481,72 +481,6 @@ class NormalAdmissionTests(unittest.TestCase):
             for row in result["held"]
         ))
 
-    def test_prebinding_cast_evidence_requires_independent_photos_and_all_rivals(self):
-        from tools.art.likeness_library import named_intake
-
-        def candidate(index, vector):
-            return {
-                "photoId": f"photo:image_{index}",
-                "sha256": hashlib.sha256(f"source:{index}".encode()).hexdigest(),
-                "measurementSha256": hashlib.sha256(f"measurement:{index}".encode()).hexdigest(),
-                "qualityEligible": True, "vector": vector,
-            }
-
-        first = candidate(1, self.axes[0])
-        second = candidate(2, .98 * self.axes[0] + np.sqrt(1 - .98 ** 2) * self.axes[1])
-        groups = {"Named": [first, second]}
-        slot = "Sisters/Drakness"
-
-        def assess(required=None, **kwargs):
-            return named_intake.assess_prebinding_cast_slots(
-                groups, self.cores, self.references,
-                set(self.cores) if required is None else required, self.policy, **kwargs,
-            )
-
-        self.assertEqual(assess()["choices"], {"Named": slot})
-        duplicate = {**second, "sha256": first["sha256"]}
-        groups["Named"] = [first, duplicate]
-        self.assertEqual(assess()["choices"], {})
-        duplicate = {**second, "measurementSha256": first["measurementSha256"]}
-        groups["Named"] = [first, duplicate]
-        self.assertEqual(assess()["choices"], {})
-        bridge = {**candidate(3, self.axes[0]), "sha256": first["sha256"],
-                  "measurementSha256": second["measurementSha256"]}
-        groups["Named"] = [first, second, bridge]
-        self.assertEqual(assess()["choices"], {})
-        groups["Named"] = [first, second]
-        second["protected"] = True
-        self.assertEqual(assess()["choices"], {})
-        second["protected"] = False
-        self.assertEqual(assess(required={slot, "Models/Unavailable"})["choices"], {})
-        self.assertEqual(named_intake.assess_prebinding_cast_slots(
-            groups, {}, {}, {slot}, self.policy,
-        )["choices"], {})
-        second["rejectionMetadataStale"] = True
-        self.assertEqual(assess()["choices"], {})
-        second.pop("rejectionMetadataStale")
-        second["rejectedPersonIds"] = [slot]
-        self.assertEqual(assess()["choices"], {})
-        second.pop("rejectedPersonIds")
-        first["measurementAliasSourceHashes"] = [self.references[slot][0]["sha256"]]
-        self.assertEqual(assess()["choices"], {})
-        first.pop("measurementAliasSourceHashes")
-        self.identity("Models/Rival", self.axes[0], self.axes[4])
-        self.assertEqual(assess()["choices"], {})
-        self.cores.pop("Models/Rival")
-        self.references.pop("Models/Rival")
-        self.identity("Angels/Other", self.axes[2], self.axes[5])
-        groups["Named"].append(candidate(5, self.axes[2]))
-        self.assertEqual(assess()["choices"], {})
-        groups["Named"].pop()
-        self.cores.pop("Angels/Other")
-        self.references.pop("Angels/Other")
-        groups["Other"] = [candidate(3, self.axes[0]), candidate(4, second["vector"])]
-        self.assertEqual(assess()["choices"], {})
-        groups["Other"] = [first]
-        with self.assertRaisesRegex(ValueError, "shared across asserted identities"):
-            assess()
-
     def identity(self, folder, center, axis):
         rows = [
             {"photoId": f"{folder}:{index}",
@@ -561,146 +495,6 @@ class NormalAdmissionTests(unittest.TestCase):
             "identityProtected": folder.startswith(("Sisters/", "Angels/")),
             "photoScores": {}, "mode": "fixture",
         }
-
-    def test_prebinding_cast_evidence_does_not_count_shared_source_aliases_twice(self):
-        from tools.art.likeness_library import named_intake
-
-        alias = hashlib.sha256(b"shared original").hexdigest()
-
-        def candidate(index):
-            return {
-                "photoId": f"photo:image_{index}",
-                "sha256": hashlib.sha256(f"source:{index}".encode()).hexdigest(),
-                "measurementSha256": hashlib.sha256(f"measurement:{index}".encode()).hexdigest(),
-                "measurementAliasSourceHashes": [alias],
-                "qualityEligible": True,
-                "vector": self.axes[0],
-            }
-
-        first, second = candidate(1), candidate(2)
-        assess = lambda groups: named_intake.assess_prebinding_cast_slots(
-            groups, self.cores, self.references, set(self.cores), self.policy,
-        )
-        self.assertEqual(assess({"Named": [first, second]})["choices"], {})
-        with self.assertRaisesRegex(ValueError, "shared across asserted identities"):
-            assess({"Named": [first], "Other": [second]})
-
-    def test_prebinding_name_choice_can_show_a_close_rival_without_promoting_photos(self):
-        from tools.art.likeness_library import named_intake
-
-        rival = .99 * self.axes[0] + np.sqrt(1 - .99 ** 2) * self.axes[1]
-        self.identity("Angels/Rival", rival, self.axes[4])
-        group = [
-            {"photoId": f"photo:image_{index}",
-             "sha256": hashlib.sha256(f"source:{index}".encode()).hexdigest(),
-             "measurementSha256": hashlib.sha256(f"measurement:{index}".encode()).hexdigest(),
-             "qualityEligible": True, "vector": self.axes[0]}
-            for index in (1, 2)
-        ]
-        result = named_intake.assess_prebinding_cast_slots(
-            {"Named": group}, self.cores, self.references, set(self.cores), self.policy,
-        )
-        self.assertEqual(result["choices"], {"Named": "Sisters/Drakness"})
-        for item in result["evidence"]["Named"]["candidates"]:
-            self.assertEqual(item["decision"]["castAdmission"]["mode"], "ambiguous-review")
-            self.assertGreater(item["scores"]["Sisters/Drakness"], item["scores"]["Angels/Rival"])
-
-    def test_prebinding_gallery_inventory_excludes_supplied_content_before_core_selection(self):
-        from tools.art.likeness_library import named_intake
-
-        def row(source, photo_id, content):
-            return {"source": source, "photoId": photo_id,
-                    "sourceHash": hashlib.sha256(content.encode()).hexdigest()}
-
-        incoming = row("Various/Named/gallery/named_image_123.jpg", "photo:image_123", "named")
-        same_id = row("Sisters/Slot/gallery/slot_image_123.jpg", "photo:image_123", "old-version")
-        same_content = row("Sisters/Slot/gallery/slot_image_456.jpg", "photo:image_456", "named")
-        same_measurement = row("Models/Rival/gallery/rival_image_789.jpg", "photo:image_789", "other")
-        independent = row("Sisters/Slot/gallery/slot_image_111.jpg", "photo:image_111", "independent")
-        review = row("Sisters/Slot/review/slot_image_222.jpg", "photo:image_222", "review")
-        rows = [incoming, same_id, same_content, same_measurement, independent, review]
-        measurements = {item["source"]: item["sourceHash"] for item in rows}
-        measurements[same_measurement["source"]] = measurements[incoming["source"]]
-
-        selected, required = named_intake.independent_prebinding_references(rows, [incoming], measurements)
-
-        self.assertEqual(selected, [independent])
-        self.assertEqual(required, {"Sisters/Slot", "Models/Rival"})
-        measurements.pop(independent["source"])
-        with self.assertRaisesRegex(ValueError, "Gallery measurement is incomplete"):
-            named_intake.independent_prebinding_references(rows, [incoming], measurements)
-
-    def test_prebinding_constructs_cores_without_supplied_photos(self):
-        from tools.art.likeness_library import metadata, named_intake, normal_import, reconciliation
-
-        with tempfile.TemporaryDirectory() as directory:
-            root = pathlib.Path(directory)
-            rows, photos, measured = [], {}, {}
-
-            def add(relative, group, folder, data, vector):
-                path = root.joinpath(*pathlib.PurePosixPath(relative).parts)
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(data)
-                digest = hashlib.sha256(data).hexdigest()
-                row = {"source": relative, "photoId": metadata.photo_id_from_name(path.name),
-                       "sourceHash": digest, "owner": f"{group}/{folder}", "group": group,
-                       "folderName": folder, "bucket": path.parent.name}
-                rows.append(row)
-                photos[relative] = likeness.Photo(path, group, folder, digest, {
-                    "v": vector.tolist(), "faces": 1, "f2": 0., "px": 1000,
-                })
-                measured[relative] = digest
-                return row
-
-            for index in range(4):
-                axis = self.axes[3 + index // 2]
-                vector = .8 * self.axes[0] + (.6 if index % 2 == 0 else -.6) * axis
-                add(f"Sisters/Slot/gallery/slot_image_{200000 + index}.jpg",
-                    "Sisters", "Slot", f"old-{index}".encode(), vector)
-            first = add("Various/Named/gallery/named_image_300001.jpg",
-                        "Potentials", "Named", b"first", self.axes[0])
-            second = add("Various/Named/gallery/named_image_300002.jpg",
-                         "Potentials", "Named", b"second", self.axes[0])
-            duplicate = add("Sisters/Slot/gallery/slot_image_200005.jpg",
-                            "Sisters", "Slot", b"first", self.axes[0])
-            catalog = {"people": {}, "photos": {}, "actions": []}
-            workflow = {"photo:image_200000"}
-            with mock.patch.object(normal_import, "_workflow_ids", return_value=workflow), \
-                    mock.patch.object(reconciliation, "frozen_identity_cores",
-                                      wraps=reconciliation.frozen_identity_cores) as rebuild:
-                result = named_intake.assess_independent_prebinding(
-                    root, likeness, rows, [first, second], photos, measured, catalog, catalog, {},
-                    self.settings, self.policy, mean=np.zeros(7), names=["Named"],
-                )
-            self.assertEqual(rebuild.call_args.kwargs["workflow_ids"], workflow)
-            old_path = photos[rows[0]["source"]].path
-            self.assertEqual(rebuild.call_args.kwargs["measurement_sha256_fn"](old_path), measured[rows[0]["source"]])
-            self.assertEqual(result["choices"], {"Named": "Sisters/Slot"}, result)
-            self.assertEqual(result["evidence"]["Named"]["unavailableRivals"], [])
-            review = add("Various/Named/review/named_image_300003.jpg",
-                         "Potentials", "Named", b"review", self.axes[0])
-            review_result = named_intake.assess_independent_prebinding(
-                root, likeness, rows, [first, review], photos, measured, catalog, catalog, {},
-                self.settings, self.policy, mean=np.zeros(7), names=["Named"],
-            )
-            self.assertEqual(review_result["choices"], {})
-            original_measurements = dict(measured)
-            for row in rows:
-                if row["source"].startswith("Sisters/"):
-                    measured[row["source"]] = measured[first["source"]]
-            result = named_intake.assess_independent_prebinding(
-                root, likeness, rows, [first, second], photos, measured, catalog, catalog, {},
-                self.settings, self.policy, mean=np.zeros(7), names=["Named"],
-            )
-            self.assertEqual(result["choices"], {})
-            self.assertEqual(result["evidence"]["Named"]["unavailableRivals"], ["Sisters/Slot"])
-            measured = original_measurements
-            first["sourceHash"] = duplicate["sourceHash"] = "0" * 64
-            with self.assertRaisesRegex(ValueError, "source content changed"):
-                named_intake.assess_independent_prebinding(
-                    root, likeness, rows, [first, second], photos, measured, catalog, catalog, {},
-                    self.settings, self.policy, mean=np.zeros(7), names=["Named"],
-                )
 
     def photo(self, vector, photo_id="photo:image_123", **kwargs):
         return candidate(
@@ -3252,9 +3046,10 @@ class NormalAdmissionTests(unittest.TestCase):
             outgoing = {**move, "source": "Angels/Other/gallery/other_image_123.jpg"}
             with self.assertRaisesRegex(ValueError, "protected Gallery"):
                 maintenance._validate_permissions(root, [outgoing], self.policy, {})
-            disabled = copy.deepcopy(self.policy)
-            disabled["categoryPolicies"]["Sisters"]["galleryAdmissionEnabled"] = False
-            with self.assertRaises(ValueError):
+            with self.assertRaisesRegex(ValueError, "lacks bound score or independent support"):
+                maintenance._validate_permissions(root, [{**move, "supportPhotoIds": []}], self.policy, {})
+            disabled = {key: value for key, value in self.policy.items() if key != "castAdmission"}
+            with self.assertRaisesRegex(ValueError, "protected Gallery"):
                 maintenance._validate_permissions(root, [move], disabled, {})
 
     def test_release_permission_override_is_source_bound_and_sandbox_only(self):

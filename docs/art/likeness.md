@@ -192,9 +192,11 @@ growth and automatic protection until separate confirmation. Pair core
 similarity is diagnostic only. Weak matches and unapproved ambiguity stay
 in provisional Review with alternatives, not another recruiting identity.
 
-The run-wide cast receiving lock is retired. The cast admission rules above
-and existing fixed-slot, identity, core, rejection and photo-protection
-safeguards remain. Verified retained natives reuse their checked
+The run-wide cast receiving lock and per-category Gallery switch are retired.
+Policies carrying the old switch are rejected. The cast admission rules
+above still require score and independent support at publication. Existing
+fixed-slot, identity, core, rejection and photo-protection safeguards remain.
+Verified retained natives reuse their checked
 preparation/immutable history; a membership-only update cannot retire unchanged
 native lineage. Receipts bind code, policy, source bytes and reference
 snapshots.
@@ -1432,17 +1434,16 @@ For trusted named intake into a deliberately selected fixed cast slot, add
 `--trusted-named-intake --cast-slot "PERSON=Sisters/SLOT"` (or
 `Angels/SLOT`) to the fresh-source-release preview and repeat both on apply.
 The Sandbox-only choice is bound to the preview; it preserves the character
-key and holds unresolved old members and name collisions. Automatic selection
-of a uniquely best-supported differently named slot also uses independent
-old Gallery evidence and at least two distinct supplied Gallery contents.
-Ties, unavailable rivals, competing claims and protection hold the choice.
-Close rivals are reported; this name choice does not override photo-level
-admission. Preliminary selection uses original pixels in every profile;
-FULL/LEAN still apply their prepared-pixel gates. Installed and human
-acceptance remain open. After
-reviewing plausible or unavailable cast evidence, `--cast-slot "PERSON=NEW"`
-records an explicit new-person decision; it does not override photo or
-duplicate holds.
+key and holds unresolved old members and name collisions. A differently
+named incoming folder is no longer rebound to a cast slot by pre-binding
+visual evidence; use an explicit slot choice or verified name match. A new
+non-slot name has no identity-level conflict stop (retired Dec 17, see the
+[processing contract](likeness-processing-contract.md#latest-precedence-and-ownership));
+rival evidence follows the per-photo band rules and the final audit.
+`--cast-slot "PERSON=NEW"` is an optional explicit assertion that refuses a
+name or destination already held; repeat it on replay. The separate
+per-photo cast route remains pending L3 retirement. Installed and human
+acceptance remain open.
 
 #### Final audit and intake small-Potential release
 
@@ -2634,11 +2635,12 @@ trusted Gallery, including byte-identical copies archived against their
 trusted keeper, the preview proposes retaining the old catalogue identity as
 merged history. A shared ID with different bytes alone does not establish
 recovery; an unresolved reclaim blocks retirement on apply. Partial, split,
-Review-only or blocked recovery does not merge it. Protected identities,
-anchors and rejection dependencies hold the continuity decision. Cast folders are never
-automatically retired. Explicit or independently supported automatic slot
-binding can correct a differently named cast person, but unresolved old
-members and name collisions still hold publication. A successful
+Review-only or blocked recovery does not merge it. Protected identities and
+rejection dependencies hold the continuity decision. Cast folders are never
+automatically retired. A differently named cast person needs an explicit
+slot choice or verified name match; the separate legacy cast routing and
+conflict gates remain pending L3 retirement. Unresolved old members and name
+collisions still hold publication. A successful
 technical run is not human identity or crop acceptance.
 
 ### Artists and image cleanup

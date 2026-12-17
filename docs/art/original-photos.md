@@ -93,17 +93,12 @@ this option. For an explicit differently named fixed cast slot, add
 `--cast-slot "PERSON=Sisters/SLOT"` (or `Angels/SLOT`) to bind and apply;
 repeat it for multiple selected names and on a binding resume. This is
 Sandbox-only. The slot key stays fixed, and unresolved old members,
-protections or name collisions can hold publication. Both selected intake and
-trusted rebase can instead select a uniquely best-supported differently named
-slot from at least two independently sourced supplied Gallery photos against
-old, independent Gallery evidence. Exact ties, unavailable rivals, conflicting
-slot claims and protections prevent automatic selection. Close rivals remain
-visible: name selection does not bypass photo-level admission or review gates.
-The preliminary selection scores source-original pixels in every profile;
-FULL/LEAN then assess prepared pixels through their usual gates. This is
-fixture evidence, not installed or human acceptance. After reviewing
-plausible or unavailable cast evidence, `--cast-slot "PERSON=NEW"` records
-an explicit new-person decision without overriding photo or duplicate holds.
+protections or name collisions can hold publication. A differently named
+folder is never rebound to a slot by visual evidence (retired Dec 16); use an
+`x_` marker, an explicit slot choice or a verified name match. A new name has
+no identity-level conflict stop (retired Dec 17); rival evidence follows the
+per-photo band rules and the final audit. `--cast-slot "PERSON=NEW"` is an
+optional explicit assertion that refuses a name or destination already held.
 For a pending viewer-finalizer
 journal, shared recovery proceeds only if every report file in its recorded
 directories exactly matches the pre-publication snapshot. Changed, missing

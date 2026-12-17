@@ -215,15 +215,14 @@ def _validate_permissions(root, moves, policy, cfg, identity_actions=(), *, rele
         if row.get("kind") == "identity-file":
             continue
         source = pathlib.PurePosixPath(row["source"]).parts
-        destination = pathlib.PurePosixPath(row["destination"]).parts
+        cast_receiving = destination[0] in ("Sisters", "Angels") and (
+            ("castAdmission" in policy and row.get("castAdmission"))
+            or _trusted_band_arrival(row)
+        )
         for receiving, parts in ((False, source), (True, destination)):
             rules = policy["categoryPolicies"].get(parts[0], {})
             folder = "/".join(parts[:-2])
-            cast_receiving = receiving and parts[0] in ("Sisters", "Angels") and (
-                rules.get("galleryAdmissionEnabled") and row.get("castAdmission")
-                or _trusted_band_arrival(row)
-            )
-            if parts[-2] == "gallery" and not cast_receiving and not (override and not receiving) and (
+            if parts[-2] == "gallery" and not (receiving and cast_receiving) and not (override and not receiving) and (
                 rules.get("identityProtectedByDefault") or folder in protected_folders
             ):
                 raise ValueError(
@@ -237,10 +236,7 @@ def _validate_permissions(root, moves, policy, cfg, identity_actions=(), *, rele
             raise ValueError(f"automatic Gallery removal is disabled: {row['source']}")
         if destination[-2] == "gallery" and destination[0] != "Various" and not (
             policy["categoryPolicies"][destination[0]]["automaticPhotoRoutingEnabled"]
-            or destination[0] in ("Sisters", "Angels") and (
-                policy["categoryPolicies"][destination[0]].get("galleryAdmissionEnabled")
-                and row.get("castAdmission") or _trusted_band_arrival(row)
-            )
+            or cast_receiving
         ):
             raise ValueError(f"automatic Gallery admission is disabled: {row['destination']}")
         if row.get("castAdmission"):

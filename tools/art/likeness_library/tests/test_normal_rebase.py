@@ -593,7 +593,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                         with self.assertRaisesRegex(ValueError, "cast.*choice.*Various/Alice.*Slot"):
                             normal_rebase._require_resolved_cast_duplicate_bindings([incoming, cast], [incoming])
 
-    def test_selected_automatic_cast_choice_reclassifies_exact_duplicate_before_inventory(self):
+    def test_selected_explicit_cast_choice_reclassifies_exact_duplicate_before_inventory(self):
         from tools.art.likeness_library import normal_named_import, sandbox
 
         old = self.photo("Sisters/Slot/gallery/slot_image_123.jpg", b"identical")
@@ -609,13 +609,13 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         }
         metadata.save_catalog(catalog, self.root / ".likeness-library.json")
         api = self.stub_api([("Sisters", "Slot", old.parent.parent)])
-        evidence = {"choices": {"Named": "Sisters/Slot"}, "evidence": {}, "measurementProof": {}}
-        with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True), \
-                mock.patch.object(normal_rebase, "_assess_automatic_cast", return_value=evidence):
-            inventory = normal_named_import.measurement_inventory(self.root, ["Named"], api=api)
+        with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True):
+            inventory = normal_named_import.measurement_inventory(
+                self.root, ["Named"], api=api, cast_choices=["Named=Sisters/Slot"],
+            )
         self.assertEqual(inventory["bindings"], {"Named": "Sisters/Slot"})
-        self.assertEqual(inventory["automaticCastEvidence"], evidence)
-        self.assertEqual(inventory["castSlotChoices"], {})
+        self.assertEqual(inventory["castSlotChoices"], {"Named": "Sisters/Slot"})
+        self.assertNotIn("automaticCastEvidence", inventory)
         self.assertTrue(all(row["owner"] == "Sisters/Slot" for row in inventory["sources"]
                             if row["source"].startswith("Various/Named/")))
 
@@ -675,42 +675,6 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
             normal_rebase._trusted_named_bindings(self.root, folders, catalog)
         catalog["people"]["slot"]["names"] = {"currentName": "Slot"}
         self.assertEqual(normal_rebase._trusted_named_bindings(self.root, folders, catalog), {"Slot": "Sisters/Slot"})
-
-    def test_new_identity_cast_review_boundary_and_missing_aliases_fail_closed(self):
-        policy = normal_rebase.load_policy()
-        threshold = policy["scoreBands"]["yellow"]["minimum"]
-        row = {"source": "Various/Trusted/gallery/facebook_1_100.jpg", "owner": "Prospects/Trusted",
-               "photoId": "photo:image_100", "sourceHash": "1" * 64, "trustedSource": True}
-        old = {"source": "Sisters/Slot/gallery/slot_image_200.jpg", "owner": "Sisters/Slot",
-               "photoId": "photo:image_200", "sourceHash": "2" * 64}
-        old_two = {"source": "Sisters/Slot/gallery/slot_image_201.jpg", "owner": "Sisters/Slot",
-                   "photoId": "photo:image_201", "sourceHash": "3" * 64}
-        catalog = {"people": {"slot": {"folder": "Sisters/Slot"}}}
-        refs = {"Sisters/Slot": [{"photoId": old["photoId"], "sha256": old["sourceHash"],
-                                  "vector": np.array([1., 0.]), "qualityEligible": True},
-                                 {"photoId": old_two["photoId"], "sha256": old_two["sourceHash"],
-                                  "vector": np.array([1., 0.]), "qualityEligible": True}]}
-        cores = {"Sisters/Slot": {"vector": np.array([1., 0.])}}
-        measurements = {row["source"]: "a" * 64, old["source"]: "b" * 64, old_two["source"]: "c" * 64}
-        photo = SimpleNamespace(usable=lambda _minimum: True, faces=1, f2=0.)
-
-        def verify(score, **kwargs):
-            photo.vec = np.array([score, np.sqrt(1 - score * score)])
-            named_intake.require_no_unresolved_cast_conflict(
-                self.root, catalog, {"Trusted": row["owner"]}, [row, old, old_two], [row], {row["source"]: photo},
-                measurements, cores, refs, {"minFace": 1, "multiFace": .3}, policy, **kwargs,
-            )
-
-        verify(threshold - .001)
-        with self.assertRaisesRegex(ValueError, "plausible cast"):
-            verify(threshold + .001)
-        measurements[old["source"]] = measurements[row["source"]]
-        with self.assertRaisesRegex(ValueError, "missing independent cast references"):
-            verify(0.)
-        verify(0., choices={"Trusted": "NEW"})
-        photo.faces = 0
-        with self.assertRaisesRegex(ValueError, "eligible measurement"):
-            verify(0.)
 
     def test_rebase_cache_staging_refuses_stale_outside_and_colliding_targets(self):
         source = self.root / "cache.json"
@@ -1879,12 +1843,6 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                                                  profile="lean", resume=True)
 
     def test_native_cast_choice_profiles_with_real_preparation_and_recovery(self):
-        self._native_cast_profiles_with_real_preparation_and_recovery(automatic=False)
-
-    def test_native_automatic_cast_profiles_with_real_preparation_and_recovery(self):
-        self._native_cast_profiles_with_real_preparation_and_recovery(automatic=True)
-
-    def _native_cast_profiles_with_real_preparation_and_recovery(self, *, automatic):
         import image_preparation
         from tools import art
         from tools.art import image_preparation as origin_preparation, library_backup
@@ -1903,20 +1861,6 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
             ("Prospects/Rival/gallery/rival_image_301.jpg", (130, 80, 100), [1., 0., 0.]),
             ("Prospects/Rival/gallery/rival_image_302.jpg", (140, 90, 110), [.99, .1, 0.]),
         ]
-        if automatic:
-            specs[-2:] = [
-                ("Prospects/Rival/gallery/rival_image_301.jpg", (130, 80, 100), [.1, 0., -np.sqrt(.99)]),
-                ("Prospects/Rival/gallery/rival_image_302.jpg", (140, 90, 110), [-.1, 0., -np.sqrt(.99)]),
-            ]
-            for index in range(6):
-                specs.append((f"Prospects/Rival/gallery/rival_image_{310 + index}.jpg",
-                              (150 + index, 100 + index, 120 + index), [0., 0., -1.]))
-            specs.extend([
-                ("Sisters/Slot/gallery/slot_image_401.jpg", (40, 100, 50), [.27, 0., np.sqrt(1 - .27 ** 2)]),
-                ("Sisters/Slot/gallery/slot_image_402.jpg", (50, 110, 60), [-.27, 0., np.sqrt(1 - .27 ** 2)]),
-                ("Sisters/Slot/gallery/slot_image_403.jpg", (60, 120, 70), [0., .27, np.sqrt(1 - .27 ** 2)]),
-                ("Sisters/Slot/gallery/slot_image_404.jpg", (70, 130, 80), [0., -.27, np.sqrt(1 - .27 ** 2)]),
-            ])
         vectors = {}
         for relative, color, vector in specs:
             path = self.root / pathlib.PurePosixPath(relative)
@@ -1985,7 +1929,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                     }}
 
         backup = library_backup.create_backup
-        choice = [] if automatic else ["--cast-slot", "Trusted=Sisters/Slot"]
+        choice = ["--cast-slot", "Trusted=Sisters/Slot"]
         with contextlib.ExitStack() as stack:
             stack.enter_context(mock.patch.object(maintenance, "require_authorization"))
             stack.enter_context(mock.patch.object(normal_finish, "viewers", return_value=[]))
@@ -2036,9 +1980,8 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                         self.assertFalse(plan["trustedSourceAssessmentPublicationBlocked"],
                                          (plan["trustedSourceAssessment"],
                                           plan.get("finalAuditLostCoreWarnings")))
-                        self.assertEqual(plan["castSlotChoices"], {} if automatic else {"Trusted": "Sisters/Slot"})
-                        if automatic:
-                            self.assertEqual(plan["automaticCastEvidence"]["choices"], {"Trusted": "Sisters/Slot"})
+                        self.assertEqual(plan["castSlotChoices"], {"Trusted": "Sisters/Slot"})
+                        self.assertNotIn("automaticCastEvidence", plan)
                         moves = plan["proposedMoves"] if entry == "selected" else plan["moves"]
                         supplied = [row for row in moves if row.get("trustedNamedIntake")]
                         self.assertEqual(len(supplied), 4)
@@ -2049,13 +1992,6 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                             self.assertEqual(row["entryProvenance"]["origin"], "trustedFolder")
                             self.assertEqual(row["entryProvenance"]["suppliedFolder"], "Sisters/Slot")
                         cache_before_apply = cache.read_bytes()
-                        if automatic:
-                            self.assertEqual(action(planned + apply), 1)
-                            self.assertIn("same-name identity contains photos", errors.getvalue())
-                            self.assertEqual({path: path.read_bytes() for path in vectors}, originals)
-                            self.assertEqual((catalogue.read_bytes(), history.read_bytes()),
-                                             (catalogue_before, history_before))
-                            continue
                         self.assertEqual(action(planned + apply), 0, errors.getvalue())
                         if entry == "rebase" and profile == "lean":
                             published_cache = cache.read_bytes()
@@ -2073,9 +2009,6 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                         self.assertEqual((catalogue.read_bytes(), history.read_bytes()),
                                          (catalogue_before, history_before))
                         self.assertEqual(cache.read_bytes(), cache_before_apply)
-
-            if automatic:
-                return
 
             with mock.patch.object(
                 library_backup, "create_backup",
@@ -4998,7 +4931,8 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         catalog_path = self.root / ".likeness-library.json"
         catalog_path.write_text("{}", encoding="utf-8")
         core_id = metadata.photo_id_from_name(core.name)
-        fake_policy = {"version": "fixture", "status": "approved"}
+        policy = normal_rebase.load_policy()
+        policy["identityActions"]["finalAuditEnabled"] = False
         core_record = {
             "vector": np.array([1.0, 0.0]), "side": "Prospects",
             "category": "Prospects", "personIds": [], "identityProtected": False,
@@ -5006,8 +4940,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         }
         with mock.patch.object(metadata, "load_catalog", return_value=catalog), \
                 mock.patch.object(metadata, "path_for_root", return_value=catalog_path), \
-                mock.patch.object(normal_rebase, "load_policy", return_value=fake_policy), \
-                mock.patch.object(normal_rebase, "effective_settings", return_value={"minFace": 1}), \
+                mock.patch.object(normal_rebase, "load_policy", return_value=policy), \
                 mock.patch.object(normal_rebase, "_fragment_evidence", return_value={
                     "activation": "diagnostic-only", "candidateLinks": [], "comparisons": [],
                 }), \
@@ -5020,8 +4953,8 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                     return_value=({"Prospects/Owner": core_record}, set(), []),
                 ), \
                 mock.patch.object(
-                    normal_rebase.normal_import, "_route_plan",
-                    side_effect=lambda *_args: {"assignments": [], "held": [], "clusters": []},
+                    normal_rebase.normal_admission, "two_round_plan",
+                    return_value={"assignments": [], "held": [], "clusters": []},
                 ) as route, \
                 mock.patch.object(normal_rebase.normal_products, "prepare", side_effect=AssertionError("FAST must defer preparation")), \
                 mock.patch.object(normal_rebase.maintenance, "proposed_moves", return_value=[]), \
@@ -5132,11 +5065,11 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
             self.assertTrue(api.domains.READ_ONLY.get())
             return prep_result
 
-        fake_policy = {"version": "fixture", "status": "approved"}
+        policy = normal_rebase.load_policy()
+        policy["identityActions"]["finalAuditEnabled"] = False
         with mock.patch.object(metadata, "load_catalog", return_value=catalog), \
                 mock.patch.object(metadata, "path_for_root", return_value=catalog_path), \
-                mock.patch.object(normal_rebase, "load_policy", return_value=fake_policy), \
-                mock.patch.object(normal_rebase, "effective_settings", return_value={"minFace": 1}), \
+                mock.patch.object(normal_rebase, "load_policy", return_value=policy), \
                 mock.patch.object(normal_rebase, "_fragment_evidence", return_value={
                     "activation": "diagnostic-only", "candidateLinks": [], "comparisons": [],
                 }), \
@@ -5146,8 +5079,8 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                     side_effect=frozen_cores,
                 ), \
                 mock.patch.object(
-                    normal_rebase.normal_import, "_route_plan",
-                    side_effect=lambda *_args: {"assignments": [], "held": [], "clusters": []},
+                    normal_rebase.normal_admission, "two_round_plan",
+                    side_effect=lambda *_args, **_kwargs: {"assignments": [], "held": [], "clusters": []},
                 ) as route, \
                 mock.patch.object(
                     normal_rebase, "_prepare_with_origin", side_effect=prepare_with_origin,
@@ -5213,7 +5146,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         self.assertIn("accepted native recipe", report["preparation"])
         self.assertEqual(report["sourceRowCount"], 2)
         self.assertEqual(report["preparedReferenceCount"], 1)
-        self.assertEqual(report["preparedCandidateCount"], 1)
+        self.assertEqual(report["preparedCandidateCount"], 2)
         self.assertFalse(report["preparationReusedFromPreview"])
         prepare.assert_called_once()
         self.assertEqual(report["preparationGeneration"], generation_seal)
@@ -5224,7 +5157,9 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
             measured_references["photos"][0][1],
             [2 ** -0.5, -(2 ** -0.5)],
         )
-        candidate_plan = route.call_args_list[0].args[1][0]
+        candidate_plan = next(
+            row for row in route.call_args_list[0].args[1] if row["photoId"] == candidate_id
+        )
         self.assertEqual(candidate_plan["rejectedPersonIds"], ["person:explicit-rejection"])
         self.assertFalse(candidate_plan.get("rejectionMetadataStale"))
         np.testing.assert_allclose(
@@ -5263,7 +5198,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                         candidate, "Prospects", "Owner", "fixture",
                         {"v": [0.0, 1.0], "faces": 1, "px": 100},
                     )],
-                    cfg={}, catalog=catalog, policy=fake_policy,
+                    cfg={}, catalog=catalog, policy=policy,
                 )
             self.assertEqual((stage / candidate_relative).read_bytes(), prepared_native.read_bytes())
             self.assertEqual(published[0]["sha256"], metadata.content_sha256(prepared_native))
@@ -5272,7 +5207,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
             self.assertNotIn("membershipOnly", history.call_args.args[2][0])
             self.assertEqual(candidate.read_bytes(), b"candidate")
 
-    def test_verified_retained_noncore_native_is_held_without_repreparation(self):
+    def test_verified_retained_noncore_native_is_scored_without_repreparation(self):
         core = self.photo("Prospects/Owner/gallery/owner_image_931.jpg", b"core")
         candidate = self.photo("Various/gallery/various_image_932.jpg", b"prepared native")
         folders = [
@@ -5322,12 +5257,12 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
             "profile": "lean",
             "generationProducerSHA256": "c" * 64,
         }
-        fake_policy = {"version": "fixture", "status": "approved"}
+        policy = normal_rebase.load_policy()
+        policy["identityActions"]["finalAuditEnabled"] = False
         with mock.patch.object(metadata, "load_catalog", return_value=catalog), \
                 mock.patch.object(metadata, "path_for_root", return_value=catalog_path), \
                 mock.patch.object(normal_rebase, "_hash_sources", return_value=(source_rows, folders, [])), \
-                mock.patch.object(normal_rebase, "load_policy", return_value=fake_policy), \
-                mock.patch.object(normal_rebase, "effective_settings", return_value={"minFace": 1}), \
+                mock.patch.object(normal_rebase, "load_policy", return_value=policy), \
                 mock.patch.object(normal_rebase, "_fragment_evidence", return_value={
                     "activation": "diagnostic-only", "candidateLinks": [], "comparisons": [],
                 }), \
@@ -5338,7 +5273,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                     normal_rebase.reconciliation, "frozen_identity_cores",
                     return_value=({"Prospects/Owner": core_record}, set(), []),
                 ), \
-                mock.patch.object(normal_rebase.normal_import, "_route_plan", return_value={
+                mock.patch.object(normal_rebase.normal_admission, "two_round_plan", return_value={
                     "assignments": [], "held": [], "clusters": [],
                 }) as route, \
                 mock.patch.object(
@@ -5354,13 +5289,13 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
             report, _photos, publication_space, *_rest = normal_rebase._plan(
                 self.root, "lean", "fixture-retained", api=api,
             )
-        self.assertEqual(report["canonicalInputCount"], 1)
-        self.assertEqual([photo.name for photo in publication_space.photos], [core.name])
-        retained_hold = next(row for row in report["sourceHolds"] if row["photoId"] == candidate_id)
-        self.assertEqual(retained_hold["rebaseRole"], "verified-retained-native-held")
-        self.assertEqual(retained_hold["retainedSourceHash"], "verified-original-hash")
+        self.assertEqual(report["canonicalInputCount"], 2)
+        self.assertEqual([photo.name for photo in publication_space.photos], [core.name, candidate.name])
         self.assertEqual(prepare.call_args.args[4], [core])
-        self.assertEqual(route.call_args.args[1], [])
+        retained = next(row for row in route.call_args.args[1] if row["photoId"] == candidate_id)
+        self.assertEqual(retained["sha256"], metadata.content_sha256(candidate))
+        self.assertTrue(retained["qualityEligible"])
+        self.assertEqual(candidate.read_bytes(), b"prepared native")
         audit.assert_called_once()
 
 

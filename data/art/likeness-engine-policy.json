@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "draft-2026-12-01-lower-photo-routing",
+  "version": "draft-2026-12-16-normal-admission",
   "status": "draft",
   "castAdmission": {
     "reviewMinimum": 0.35,
@@ -83,7 +83,6 @@
   },
   "categoryPolicies": {
     "Sisters": {
-      "galleryAdmissionEnabled": true,
       "photoRouteMinimum": 0.5,
       "photoRouteMargin": 0.1,
       "reviewAdmissionEnabled": true,
@@ -98,7 +97,6 @@
       "minimumUsablePhotosForOutlierActions": 4
     },
     "Angels": {
-      "galleryAdmissionEnabled": true,
       "photoRouteMinimum": 0.5,
       "photoRouteMargin": 0.1,
       "reviewAdmissionEnabled": true,

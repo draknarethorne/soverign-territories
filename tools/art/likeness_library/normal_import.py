@@ -557,7 +557,7 @@ def _policy_permitted_moves(moves, policy):
             and not policy["categoryPolicies"][parts[0]]["automaticPhotoRoutingEnabled"]
             and not (
                 parts[0] in ("Sisters", "Angels") and move.get("castAdmission")
-                and policy["categoryPolicies"][parts[0]].get("galleryAdmissionEnabled")
+                and "castAdmission" in policy
             )
         ):
             held.append({
@@ -883,7 +883,7 @@ def _plan(api, root, profile, photo_ids, *, cache_path=None, policy_path=None,
         photo_id_fn=metadata.photo_id_from_name,
         content_sha256_fn=metadata.content_sha256,
         policy=policy,
-        require_single_face="castAdmission" in policy,
+        require_single_face=True,
         workflow_ids=workflow_ids,
         measurement_sha256_fn=lambda path: metadata.content_sha256(
             (native_paths or {}).get(path.relative_to(root).as_posix(), path)),
@@ -927,12 +927,9 @@ def _plan(api, root, profile, photo_ids, *, cache_path=None, policy_path=None,
 
     candidates = _candidate_rows(
         selected_paths, selected_rows, catalog, locked_ids, workflow_ids, metadata, rejections,
-        settings=settings if "castAdmission" in policy else None, quality=quality,
+        settings=settings, quality=quality,
     )
-    admission_context = (
-        _admission_context(space, cores, catalog, policy)
-        if "castAdmission" in policy else None
-    )
+    admission_context = _admission_context(space, cores, catalog, policy)
     release_routing_started = time.perf_counter()
     released_rows = []
     released = {}
@@ -940,13 +937,12 @@ def _plan(api, root, profile, photo_ids, *, cache_path=None, policy_path=None,
         photo_id = metadata.photo_id_from_name(photo.name)
         relative = photo.path.relative_to(root).as_posix()
         owner = f"{photo.group}/{photo.folder}"
-        assessment = quality(photo, photo.path) if "castAdmission" in policy else None
+        assessment = quality(photo, photo.path)
         released_rows.append({
             "photoId": photo_id, "sourceFolder": owner, "sourceBucket": "Pool", "side": "Prospects",
             "protected": False, "workflowSelected": False, "regroupReview": True,
             "vector": photo.vec, "sha256": metadata.content_sha256(photo.path),
-            **(face_quality.candidate_fields(assessment) if assessment is not None
-               else {"qualityEligible": False}),
+            **face_quality.candidate_fields(assessment),
             **rejections.photo_state(catalog, photo),
         })
         released[photo_id] = {

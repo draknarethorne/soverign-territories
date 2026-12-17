@@ -8,6 +8,7 @@
     "schemaVersion",
     "version",
     "status",
+    "castAdmission",
     "runtimeSettings",
     "categoryOrder",
     "scoreBands",
@@ -19,6 +20,7 @@
   ],
   "properties": {
     "castAdmission": {
+      "description": "Remaining cast photo routing and conflict thresholds, not a switch for the normal engine.",
       "type": "object", "additionalProperties": false,
       "required": ["reviewMinimum", "minimumIndependentReferences", "approvedClosePairs"],
       "properties": {
@@ -234,11 +236,6 @@
     "categoryPolicies": {
       "type": "object",
       "minProperties": 1,
-      "patternProperties": {
-        "^(?!(?:Sisters|Angels)$)": {
-          "properties": {"galleryAdmissionEnabled": {"const": false}}
-        }
-      },
       "propertyNames": {
         "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
       },
@@ -312,7 +309,6 @@
       ],
       "properties": {
         "photoRouteMinimum": {"$ref": "#/definitions/score"},
-        "galleryAdmissionEnabled": {"type": "boolean"},
         "galleryAdmissionMinimumSimilarity": {"type": "number", "minimum": 0, "maximum": 1},
         "unmatchedOutlierSplitEnabled": {"type": "boolean"},
         "photoRouteMargin": {"type": "number", "minimum": 0, "maximum": 2},

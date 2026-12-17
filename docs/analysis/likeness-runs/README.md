@@ -56,6 +56,69 @@ Kept: the latest run of each input (`*-perf-20261214-*`,
 baseline `sovereign-females-perf-20261214-02`, `mw-perf-20261214-02`, and
 `angels-20261208-01` and `sisters-20261208-01`.
 
+## Dec 17 Most Wanted control
+
+Harbor, `B:\Sovereign Territories Universes`, L2 `mw-l2-20261215-03`
+versus `mw-l3-20261217-01`. Both fresh LEAN, reset-only, three workers,
+same 243 source paths and hashes, model and centering. Each run retains
+`_reports\runs\console-perf\perf-run.json` and `normal-rebase-<id>.json`
+under `_reports\runs`. L3 ran on `56f38bd526` plus worktree diff SHA-256
+`53ffd1127a6d79ef1640d53bf8781c4ed220baecff6af3cdcac801c5fb94c40e`.
+
+```text
+bin\likeness-perf.cmd run --name mw-l3-20261217-01 --source "B:\Sovereign Territories Intake\Most Wanted 2026-12-08" --workers 3 --centering-reference females-v1 --apply
+bin\likeness-perf.cmd compare mw-l2-20261215-03 mw-l3-20261217-01
+```
+
+All exits 0 (09:09:33-09:22:36): build 1.45 s, check 0.47 s, preview
+503.58 s, apply 253.31 s, receipt check 3.68 s, Gallery check 20.40 s.
+The 1,207 library and 4,656 report images matched paths and bytes; all
+11 retained groups matched. Mapping generated IDs by folder and normalizing
+run IDs, all moves, photo records, trusted assessments, core snapshots,
+final scores and 27 audit flags matched. Only ten named-intake timestamps
+differed in the catalogue. Policy/configuration and run fingerprints
+differ; the 228 initial release rows lost only a null `castSeed` field.
+Browser smoke opened Native Gallery, Overview, Review and recap; not human
+acceptance or comprehensive link/thumbnail verification.
+
+No cast markers, existing identities or recorded rejections here. Among
+234 photos counted toward their own supplied identity, 166 had a saved
+rival score of at least 0.30, across all ten people. These were peers in
+one batch, not existing rivals. This is a sensitivity warning for the
+new-name stop, not a measured incremental hold rate.
+
+## Dec 17 Most Wanted after rival-stop retirement
+
+Harbor, fresh reset-only LEAN `mw-l3-20261217-02` versus L2
+`mw-l2-20261215-03`. Same 243 source rows and hashes, three workers, and
+`females-v1` centering/model. The run receipt binds `56f38bd526` plus
+worktree diff SHA-256
+`6f315ef05c4600e14ea1a43484d5d7a0429e629c5f7df13d38dbf1ccfabf8723`.
+
+```text
+bin\likeness-perf.cmd run --name mw-l3-20261217-02 --source "B:\Sovereign Territories Intake\Most Wanted 2026-12-08" --workers 3 --centering-reference females-v1 --apply
+bin\likeness-perf.cmd compare mw-l2-20261215-03 mw-l3-20261217-02
+```
+
+All six steps exited 0 (10:27:03-10:40:00): build 1.45 s, Universe check
+0.43 s, preview 496.48 s, apply 255.06 s, receipt check 3.66 s, and Gallery
+check 19.56 s. Receipts and console logs are preserved under the run's
+`_reports\runs`. All 1,207 library images and 4,656 report images matched
+paths and bytes; the 11 retained processing groups matched. All 243
+moves, trusted assessments, core snapshots, final scores and 27 audit
+flags matched. The normalized catalogue (person IDs mapped by folder,
+run ID and named-intake timestamps ignored) matched for all 10 people
+and 243 photos. Initial release assessments matched after omitting the
+retired null `castSeed` field.
+
+Browser smoke loaded a representative image in Native Gallery, People
+Overview, Review, and the recap's prepared evidence. The recap still
+requests 329 missing thumbnails from the former `Various` paths (270
+source and 59 prepared links), the same counts as both controls. No
+human acceptance, existing-rival exercise or combined cast proof here.
+
+## Run index
+
 | Run | Input | Code | Outcome |
 | --- | --- | --- | --- |
 | [Performance slice 1, Dec 12: config reuse](2026-12-12-performance-config-reuse.md) | Same six inputs as the Dec 12 series | `7506381ea7` + worktree | Observed apply 24-34% lower (superset 6,220 to 4,109 s); six-run image/placement parity verified; all run checks and 186 focused tests pass; broader selection has one pre-existing import failure |

@@ -4091,6 +4091,14 @@ I chose to part it - unless is a very simple implementation with low risk.  I am
 ````
 <!-- markdownlint-enable MD013 -->
 
+## Dec 17 Harbor L3 regression check
+
+IU22 remains active. The fresh
+[Most Wanted regression check after rival-stop retirement](../analysis/likeness-runs/README.md#dec-17-most-wanted-after-rival-stop-retirement)
+matched L2 placement, bytes, and trusted decisions. Checkpoint before
+retiring more cast-only photo routing. The combined cast Universe and
+human acceptance remain open.
+
 ## Dec 16 Harbor L2 closeout and L3 entry
 
 L2's large acceptance run, `sovereign-females-l2-20261215-01`, passed all six

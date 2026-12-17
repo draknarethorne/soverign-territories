@@ -210,14 +210,15 @@ step-back and then assigned, dropped or kept here.
   `--root`; the snapshot builder accepts `production` or legacy `working`,
   not an arbitrary named Universe. The cast/rebuild draft is stale and must
   be reconciled, not followed, before L3.
-- **Active cast intersection:** `normal_rebase` requires the `castAdmission`
-  policy for fresh-source release; `normal_import` and
-  `named_intake.assess_prebinding_cast_slots` still use cast-specific
-  routing. Policy validation retains Sisters/Angels Gallery gates. A
-  Dec 10 search found no `x_*.txt` reader under `tools/art`; the selected
-  marker-based fresh-build behavior is not implemented. Do not treat
-  existing castAdmission behavior as the approved L3 rule or remove it
-  before its replacement is agreed.
+- **Active cast intersection:** Normal intake and rebase no longer use
+  `castAdmission` to select an engine. `normal_admission.cast_route` and
+  `named_intake.require_no_unresolved_cast_conflict` still use its
+  cast-specific thresholds. Automatic pre-binding name-to-slot scoring
+  and its measurement/evidence path were removed Dec 16; explicit `x_` marker
+  targets, `--cast-slot` choices and verified name matches remain. The marker
+  reader and fresh-build publication path are fixture-tested, not yet
+  accepted in a combined Universe run. Do not treat remaining castAdmission
+  behavior as the approved L3 rule.
 - **Non-regression boundary:** Explain the purpose and callers of
   `castAdmission` before discussion; do not alter the already-built fresh
   Universe, trusted named-folder, band, protection or publication behavior
@@ -237,8 +238,8 @@ step-back and then assigned, dropped or kept here.
   every membership's origin and the Review/People pages show it. Updated
   legacy expectations: the native cast profile tests and the close cast
   rival test (now evidence, not a block). Next gate: a fresh Universe run
-  including Sisters/Angels to verify. Still staged: the `castAdmission`
-  engine-switch name, non-trusted `cast_route` and pre-binding cast
+  including Sisters/Angels to verify. Still staged: non-trusted
+  `cast_route` and the pre-binding cast
   conflict (untrusted intake), and manually
   protected Models identities refusing A15 arrivals. See the
   [code-gap table](../design/likeness-processing-future-state.md#one-admission-rule-set-selected-dec-10).
@@ -461,7 +462,14 @@ user's step.
 | Dec 8 | Before L1 | Protection, C1-C3, C5, C17, rival-review placement and layout A done and run-verified (`mw-20261208-01`); cast and rebuild designed only | Likeness milestones L1-L5 in this order (inside spine milestone M1); consolidate here, then hand off L1 |
 | Dec 15 | L2 clean-out | `sovereign-females-l2-20261215-01` passed all six acceptance steps; 17,845 library images match placement and bytes, 75 retained-set groups match, and all 21 Sister/Angel picks land in their marked persons' Model Galleries. Full comparison is recorded above. | Close L2 and enter L3. Keep the 11 thumbnail-byte differences and unchanged user picks explained; browser/human acceptance remains with the user. L3 has no full cast apply yet; finish cast-rule retirement and identity-transfer work before the combined Universe acceptance. |
 | Dec 16 | L3 cast marker publication | Fixture CLI preview, apply, check and recovery passed for a new marked cast identity. Changing a marker or the resolving kit after preview blocks apply; recovery restores the photos, source markers and catalogue. | Keep IU22 open for remaining cast-rule retirement, identity transfers and combined Universe acceptance. This fixture is not a Universe or browser acceptance run. |
-| Dec 16 | L3 cast receiving lock | Removed the run-wide lock from CLI, planning and new receipts. Fixture coverage retains cast receiving and rival visibility, with quality, rejection and non-voting guards unchanged. | The remaining cast-only admission and slot-inference rules still need retirement under IU22. |
+| Dec 16 | L3 cast receiving lock | Removed the run-wide lock from CLI, planning and new receipts. Fixture coverage retains cast receiving and rival visibility, with quality, rejection and non-voting guards unchanged. | Remaining cast-only routing and admission rules still need retirement under IU22. |
+| Dec 16 | L3 cast Gallery policy switch | Removed `galleryAdmissionEnabled` from the default policy, schema and runtime. The current score, independent support and publication safeguards still apply. | Remaining `castAdmission` behavior is separate IU22 work; automatic slot inference retired below. |
+| Dec 16 | L3 automatic slot inference | Removed visual-evidence-based name-to-slot selection from selected named intake and normal rebase, including its pre-binding assessment helpers and receipt/checkpoint evidence. Unmarked names are no longer visually rebound; ordinary bindings and the remaining conflict gates apply. Explicit marker targets and `--cast-slot` remain. Fixture tests cover explicit slot routing and preserve duplicate-copy holds. | Next: retire remaining `cast_route` and cast-specific admission behavior; keep identity, rejection, protection and publication safeguards. |
+| Dec 16 | L3 normal admission always on | Removed the older intake/rebase fallback selected by omitting `castAdmission`. Existing collision, face-quality, frozen-core and audit behavior remains in place. The residual cast thresholds are required while those gates still consume them; missing settings fail validation. Library validation ran 1,462 tests with one expected failure and one skip; routine checks and 26 isolated validator mutations passed. | IU22 owns shared photo routing and the replacement fragmentation gate below. No Universe run. |
+| Dec 16 | L3 shared rival screen | Replaced the cast-only check in both named paths. Fixtures distinguish one independent rival vote from missing or aliased evidence, leave unformed sources staged, bind `NAME=NEW` to replay, and distinguish exact complete reclaim from partial or resemblance-only moves. | IU22 still owns shared photo routing and identity transfers. No Universe run. |
+| Dec 17 | L3 [Most Wanted control](../analysis/likeness-runs/README.md#dec-17-most-wanted-control) | Fresh ordinary trusted rebase matched L2 decisions and image bytes. This did not exercise existing rivals or cast markers. | IU22: review the broader new-name stop separately from shared photo placement before further retirement. Combined acceptance remains open. |
+| Dec 17 | L3 identity conflict stops retired | User decision: retire, do not keep, legacy-shaped gates; untrusted gates are rebuilt in L4 from the new process. Removed the Dec 16 all-category rival screen and the old cast-only check it replaced, with the coupled exact-reclaim exemption, empty-scaffold `NEW` exception and the `NEW` acknowledgments added to eight older fixtures, which now pass unchanged from L2. The four affected test modules (468 tests) pass. | L3 sorting agreed: retire `cast_route` and its cast-only ordering, priority, witness, close-pair and nonvoting-Gallery behavior, then `castAdmission`, recording old thresholds in the [legacy rules reference](../design/likeness-legacy-rules.md) as L4 input; fence ordinary untrusted Model intake for L4; no automatic untrusted route into a fixed slot. No Universe run. |
+| Dec 17 | L3 [Most Wanted after rival-stop retirement](../analysis/likeness-runs/README.md#dec-17-most-wanted-after-rival-stop-retirement) | Fresh `mw-l3-20261217-02` passed all six checks and matched L2 on placement, image bytes, and trusted decisions. | Checkpoint before further cast-rule retirement. This proves ordinary trusted rebase parity, not a cast or existing-rival exercise. Combined acceptance remains open. |
 
 ## Staying on track
 

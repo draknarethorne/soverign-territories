@@ -16,7 +16,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from tools.art import originals
-from tools.art.likeness_library import face_quality, metadata, normal_import, retained_preparation
+from tools.art.likeness_library import engine, face_quality, metadata, normal_import, retained_preparation
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]
@@ -1402,7 +1402,7 @@ normal_transaction.publish(
             measurements = {
                 hashlib.sha1(identity_path.read_bytes()).hexdigest(): {"faces": 0, "t": 0.1},
                 hashlib.sha1(arrival_path.read_bytes()).hexdigest(): {
-                    "faces": 1, "v": [0.2, 0.8], "s": 0.5,
+                    "faces": 1, "v": [0.2, 0.8], "s": 0.5, "px": 100,
                 },
             }
             embedder = mock.Mock()
@@ -1428,28 +1428,16 @@ normal_transaction.publish(
                     stat={}, emb=measurements, centering_mean=None,
                 ),
                 Embedder=lambda: embedder,
-                Photo=lambda path, group, name, digest, data: SimpleNamespace(
-                    path=path, group=group, name=path.name, key=f"{group}/{name}",
-                    vec=data.get("v"),
-                ),
+                Photo=engine.Photo,
                 Space=lambda photos, *_args, **_kwargs: SimpleNamespace(photos=photos),
                 plan_reconciliation=lambda *_args, **_kwargs: {
                     "assignments": [], "held": [], "clusters": [],
                 },
                 invent_name=lambda *_args: "unused",
             )
-            policy = {"version": "test", "status": "draft", "identityActions": {
-                "identityClusterMinimumSimilarity": 0.25, "autoMergeMinimum": 0.55,
-            }}
-            with (
-                mock.patch("tools.art.likeness_library.policy.load_policy", return_value=policy),
-                mock.patch("tools.art.likeness_library.policy.effective_settings", return_value={
-                    "assign": 0.4, "margin": 0.1, "minCluster": 2,
-                }),
-                mock.patch(
-                    "tools.art.likeness_library.reconciliation.frozen_identity_cores",
-                    return_value=({}, set(), []),
-                ),
+            with mock.patch(
+                "tools.art.likeness_library.reconciliation.frozen_identity_cores",
+                return_value=({}, set(), []),
             ):
                 report, *_rest = normal_import._plan(
                     api, root, "lean", [], cache_path=root / "cache.json",
@@ -1745,21 +1733,12 @@ normal_transaction.publish(
                 Embedder=lambda: SimpleNamespace(
                     configure_evidence=lambda *_args, **_kwargs: None,
                 ),
-                Photo=lambda path, group, name, digest, data: SimpleNamespace(
-                    path=path, group=group, name=path.name, key=f"{group}/{name}", vec=None,
-                ),
+                Photo=engine.Photo,
                 Space=lambda photos, *_args, **_kwargs: SimpleNamespace(photos=photos),
                 plan_reconciliation=lambda *_args, **_kwargs: {"assignments": [], "held": [], "clusters": []},
                 invent_name=lambda *_args: "unused",
             )
-            policy = {"version": "test", "status": "draft", "identityActions": {
-                "identityClusterMinimumSimilarity": 0.25, "autoMergeMinimum": 0.55,
-            }}
             with (
-                mock.patch("tools.art.likeness_library.policy.load_policy", return_value=policy),
-                mock.patch("tools.art.likeness_library.policy.effective_settings", return_value={
-                    "assign": 0.4, "margin": 0.1, "minCluster": 2,
-                }),
                 mock.patch("tools.art.likeness_library.reconciliation.frozen_identity_cores",
                            return_value=({}, set(), [])),
                 mock.patch.object(retained_preparation, "claims_photo", side_effect=lambda _root, path: path == owner),
@@ -2490,26 +2469,17 @@ class RetainedOriginalIntakeTests(unittest.TestCase):
             Cache=lambda _path: self.cache,
             cache_path=lambda _args, root: root / "cache",
             Embedder=lambda: SimpleNamespace(configure_evidence=lambda *_args, **_kwargs: None),
-            Photo=lambda path, group, name, digest, data: SimpleNamespace(
-                path=path, group=group, name=path.name, key=f"{group}/{name}", vec=None,
-            ),
+            Photo=engine.Photo,
             Space=lambda photos, *_args, **_kwargs: SimpleNamespace(photos=photos),
             plan_reconciliation=lambda *_args, **_kwargs: {"assignments": [], "held": [], "clusters": []},
             invent_name=lambda *_args: "unused",
         )
-        self.policy = {"version": "test", "status": "draft", "identityActions": {
-            "identityClusterMinimumSimilarity": 0.25, "autoMergeMinimum": 0.55,
-        }}
         self.stack = contextlib.ExitStack()
         self.addCleanup(self.stack.close)
         self.stack.enter_context(mock.patch.object(metadata, "load_catalog", side_effect=lambda _path: self.catalog))
         self.stack.enter_context(mock.patch.object(metadata, "path_for_root", side_effect=lambda root: root / ".likeness-library.json"))
         self.stack.enter_context(mock.patch.object(retained_preparation, "claims_photo", side_effect=lambda _root, path: path == self.owner))
         self.stack.enter_context(mock.patch.object(retained_preparation, "verify_link", return_value=self.link))
-        self.stack.enter_context(mock.patch("tools.art.likeness_library.policy.load_policy", return_value=self.policy))
-        self.stack.enter_context(mock.patch("tools.art.likeness_library.policy.effective_settings", return_value={
-            "assign": 0.4, "margin": 0.1, "minCluster": 2,
-        }))
         self.stack.enter_context(mock.patch(
             "tools.art.likeness_library.reconciliation.frozen_identity_cores",
             return_value=({}, set(), []),

@@ -398,7 +398,7 @@ def cast_route(candidate, cores, policy, admission):
     blockers = [other for other_score, other in ranked[1:] if score - other_score < rules["photoRouteMargin"]]
     approved = {frozenset(pair) for pair in settings["approvedClosePairs"]}
     close = bool(blockers) and all(frozenset((folder, other)) in approved for other in blockers)
-    gallery = score >= floor and enough and rules.get("galleryAdmissionEnabled", False)
+    gallery = score >= floor and enough
     mode = (
         "supported-gallery" if gallery and not blockers else
         "optimistic-gallery" if gallery and close else
@@ -1638,6 +1638,9 @@ def two_round_plan(api, candidates, cores, references, settings, policy, names_t
 
 def validate_move(move, policy):
     """Recheck publication semantics against the bound final-round evidence."""
+    settings = policy.get("castAdmission")
+    if settings is None:
+        raise ValueError("cast admission evidence is not authorized by the current policy")
     data = move["castAdmission"]
     parts = move["destination"].split("/")
     if "/".join(parts[:-2]) != data["winner"] or parts[0] not in CAST:
@@ -1646,14 +1649,14 @@ def validate_move(move, policy):
     gallery = parts[-2] == "gallery"
     if gallery:
         floor = rules.get("galleryAdmissionMinimumSimilarity", rules["photoRouteMinimum"])
-        if data["score"] < floor or len(set(move.get("supportPhotoIds", ()))) < policy["castAdmission"]["minimumIndependentReferences"]:
+        if data["score"] < floor or len(set(move.get("supportPhotoIds", ()))) < settings["minimumIndependentReferences"]:
             raise ValueError("cast Gallery lacks bound score or independent support")
         blockers = [
             row["folder"] for row in data["alternatives"]
             if data["score"] - row["score"] < rules["photoRouteMargin"]
         ]
         if data["mode"] == "optimistic-gallery":
-            approved = {frozenset(pair) for pair in policy["castAdmission"]["approvedClosePairs"]}
+            approved = {frozenset(pair) for pair in settings["approvedClosePairs"]}
             if not blockers or any(frozenset((data["winner"], rival)) not in approved for rival in blockers):
                 raise ValueError("optimistic Gallery has an unapproved blocking rival")
             if move.get("referenceEligible"):
@@ -1662,7 +1665,7 @@ def validate_move(move, policy):
             raise ValueError("cast Gallery retains an unresolved distinct-identity rival")
     elif (
         parts[-2] != "review" or data["mode"] not in ("ambiguous-review", "named-review")
-        or data["score"] < policy["castAdmission"]["reviewMinimum"]
+        or data["score"] < settings["reviewMinimum"]
         or move.get("referenceEligible")
     ):
         raise ValueError("invalid provisional cast Review disposition")

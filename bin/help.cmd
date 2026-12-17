@@ -29,9 +29,9 @@ echo                                    experimental read-only recovery evidence
 echo                                    named arrivals may be directly in Various\NAME or in Various\NAME\gallery; both layouts can be mixed
 echo                                    no preparation, source assertion, preview binding or apply; unresolved duplicate or stale bindings stop explicitly
 echo    library.cmd --root ABS_SANDBOX_WORKING --named-recovery-measure-preview --named-folder NAME [--named-folder NAME ...]
-echo                                    read-only source inventory; automatic cast binding requires current raw measurements and can require measurement first
+echo                                    read-only source inventory; cast-slot binding is explicit and does not infer a target from image similarity
 echo    library.cmd --root ABS_SANDBOX_WORKING --named-recovery-measure --named-folder NAME --run-id RUN
-echo                                    local inference writes a new separate cache and periodic run-bound checkpoints; preliminary cast assessment is not checkpointed
+echo                                    local inference writes a new separate cache and periodic run-bound checkpoints; cast-slot choices remain explicit
 echo    library.cmd --root ABS_SANDBOX_WORKING --named-recovery-measure-resume --run-id RUN
 echo                                    resumes from a completed checkpoint only if source, catalogue, cache, model, policy and code bindings still match
 echo    library.cmd --root ABS_SANDBOX_WORKING --named-recovery-measure-check --run-id RUN
@@ -43,11 +43,11 @@ echo                                    resume bound per-image checkpoints or re
 echo    library.cmd --root ABS_SANDBOX_WORKING --profile lean^|full^|fast --run-id RUN --named-recovery-apply --named-folder NAME [--cache CACHE] [--sandbox-apply-draft]
 echo                                    Sandbox-only scoped publication of the exact bound preview; use the same folders, cache and policy
 echo                                    --cast-slot "NAME=Sisters/CHARACTER" or "NAME=Angels/CHARACTER": explicit fixed-slot choice; repeat on bind, bind-resume and apply
-echo                                    --cast-slot "NAME=NEW": explicit new-person decision after reviewing plausible/missing cast evidence; normal photo holds still apply
+echo                                    --cast-slot "NAME=NEW": optional explicit new-person assertion; refuses a held name or destination; normal photo holds still apply
 echo                                    --trusted-review "PHOTO_ID=TARGET_NAME=SOURCE_SHA256": explicit nonvoting Review; repeat on preview/bind/apply
 echo                                    accepted on named preview/measurement too; measurement resume/check use the recorded choice. Existing slot and unique active person required
 echo                                    choice never overrides rival, protection, name-collision or conflicting-cast-copy holds; fixed character key stays unchanged
-echo                                    uniquely supported automatic fixed-slot selection is also available; close-rival name choice never bypasses photo admission
+echo                                    image-similarity-based different-name slot inference is retired; close-rival name choice never bypasses photo admission
 echo                                    --disposable-no-backup: repeat on LEAN/FAST bind and apply; reset-only, no transaction rollback; other archives/preparation remain
 echo    library.cmd --root ABS_SANDBOX_WORKING --profile PROFILE --run-id RUN --named-recovery-check
 echo    library.cmd --root ABS_SANDBOX_WORKING --profile PROFILE --run-id RUN --named-recovery-recover
@@ -124,9 +124,9 @@ echo                                    top-level x_<character>.txt markers reso
 echo                                    apply transactionally publishes x_ and the exact z_ history (or creates a person-name z_ when absent) and consumes source markers
 echo                                    markers targeting an existing character slot stop preview
 echo                                    --cast-slot "NAME=Sisters/CHARACTER" or "NAME=Angels/CHARACTER": explicit choice; repeat on preview/apply, omit for check/recovery
-echo                                    --cast-slot "NAME=NEW": explicit new-person decision; normal photo holds and conflicting exact cast copies still apply
+echo                                    --cast-slot "NAME=NEW": optional explicit new-person assertion; normal photo holds and conflicting exact cast copies still apply
 echo                                    --trusted-review "PHOTO_ID=TARGET_NAME=SOURCE_SHA256": explicit nonvoting Review; repeat on preview/apply
-echo                                    no automatic different-name cast selection; plausible or missing independent cast evidence requires an explicit decision
+echo                                    no automatic different-name cast selection and no identity-level conflict stop; rivals follow per-photo band rules
 echo                                    trusted inputs are retained this run; complete one-trusted-Gallery reclaim may retain the emptied old identity as merged history
 echo                                    partial/split/Review-only reclaims and protected/history dependencies do not merge; occupied-name collision resolution remains open
 echo                                    emptied identity folders retire AUTOMATICALLY inside the apply transaction ^(same in library.cmd intake^): preview lists them, apply moves them intact to _retired

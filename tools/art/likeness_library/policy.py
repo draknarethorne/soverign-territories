@@ -88,11 +88,11 @@ def validate_policy(policy):
         "identityActions",
         "categoryPolicies",
         "protection",
+        "castAdmission",
     }
-    optional = {"castAdmission"}
-    if not required <= set(policy) or set(policy) - required - optional:
+    if set(policy) != required:
         missing = sorted(required - set(policy))
-        extra = sorted(set(policy) - required - optional)
+        extra = sorted(set(policy) - required)
         raise ValueError(f"likeness policy keys mismatch; missing={missing}, extra={extra}")
     if policy["schemaVersion"] != 1:
         raise ValueError("unsupported likeness policy schemaVersion")
@@ -100,32 +100,31 @@ def validate_policy(policy):
         raise ValueError("likeness policy version must be a non-empty string")
     if policy["status"] not in POLICY_STATUSES:
         raise ValueError("likeness policy status must be draft or approved")
-    admission = policy.get("castAdmission")
-    if "castAdmission" in policy:
-        required_admission = {"reviewMinimum", "minimumIndependentReferences", "approvedClosePairs"}
-        if not isinstance(admission, dict) or set(admission) != required_admission:
-            raise ValueError("castAdmission keys are incomplete or unsupported")
-        _number(admission["reviewMinimum"], "castAdmission/reviewMinimum", 0, 1)
-        minimum = admission["minimumIndependentReferences"]
-        if isinstance(minimum, bool) or not isinstance(minimum, int) or minimum < 2:
-            raise ValueError("castAdmission requires at least two independent destination references")
-        pairs = admission["approvedClosePairs"]
-        if not isinstance(pairs, list):
-            raise ValueError("castAdmission/approvedClosePairs must be an array")
-        seen_pairs = set()
-        for pair in pairs:
-            if not isinstance(pair, list) or len(pair) != 2 or any(
-                not isinstance(folder, str) or folder.count("/") != 1
-                or folder.split("/")[0] not in ("Sisters", "Angels")
-                or not folder.split("/")[1].strip()
-                or folder.split("/")[1] in (".", "..") or "\\" in folder or ":" in folder
-                for folder in pair
-            ) or pair[0].casefold() == pair[1].casefold():
-                raise ValueError("approved close pairs require two distinct cast folders")
-            key = frozenset(folder.casefold() for folder in pair)
-            if key in seen_pairs:
-                raise ValueError("approved close pairs must be unique in both directions")
-            seen_pairs.add(key)
+    admission = policy["castAdmission"]
+    required_admission = {"reviewMinimum", "minimumIndependentReferences", "approvedClosePairs"}
+    if not isinstance(admission, dict) or set(admission) != required_admission:
+        raise ValueError("castAdmission keys are incomplete or unsupported")
+    _number(admission["reviewMinimum"], "castAdmission/reviewMinimum", 0, 1)
+    minimum = admission["minimumIndependentReferences"]
+    if isinstance(minimum, bool) or not isinstance(minimum, int) or minimum < 2:
+        raise ValueError("castAdmission requires at least two independent destination references")
+    pairs = admission["approvedClosePairs"]
+    if not isinstance(pairs, list):
+        raise ValueError("castAdmission/approvedClosePairs must be an array")
+    seen_pairs = set()
+    for pair in pairs:
+        if not isinstance(pair, list) or len(pair) != 2 or any(
+            not isinstance(folder, str) or folder.count("/") != 1
+            or folder.split("/")[0] not in ("Sisters", "Angels")
+            or not folder.split("/")[1].strip()
+            or folder.split("/")[1] in (".", "..") or "\\" in folder or ":" in folder
+            for folder in pair
+        ) or pair[0].casefold() == pair[1].casefold():
+            raise ValueError("approved close pairs require two distinct cast folders")
+        key = frozenset(folder.casefold() for folder in pair)
+        if key in seen_pairs:
+            raise ValueError("approved close pairs must be unique in both directions")
+        seen_pairs.add(key)
     runtime = policy["runtimeSettings"]
     required_runtime = {
         "mixed", "pool", "minCluster", "odd", "alike", "minFace", "multiFace",
@@ -173,19 +172,14 @@ def validate_policy(policy):
             "photoRouteMinimum", "photoRouteMargin", "reviewAdmissionEnabled", "mergeMinimum",
         }
         if set(rules) - {
-            "unmatchedOutlierSplitEnabled", "galleryAdmissionEnabled", "galleryAdmissionMinimumSimilarity",
+            "unmatchedOutlierSplitEnabled", "galleryAdmissionMinimumSimilarity",
             "reviewRouteMinimum", "reviewRouteMargin",
         } != required_category_keys:
             raise ValueError(f"categoryPolicies/{category} keys are incomplete or unsupported")
-        if "galleryAdmissionEnabled" in rules and (
-            not isinstance(rules["galleryAdmissionEnabled"], bool)
-            or rules["galleryAdmissionEnabled"] and category not in ("Sisters", "Angels")
-        ):
-            raise ValueError("Gallery admission is available only for Sisters and Angels")
         if "galleryAdmissionMinimumSimilarity" in rules:
             _number(rules["galleryAdmissionMinimumSimilarity"],
                     f"{category} Gallery admission minimum", 0, 1)
-        if category in ("Sisters", "Angels") and admission is not None and (
+        if category in ("Sisters", "Angels") and (
             admission["reviewMinimum"] > rules.get("galleryAdmissionMinimumSimilarity", rules["photoRouteMinimum"])
         ):
             raise ValueError("cast Review minimum must not exceed its Gallery minimum")
@@ -224,14 +218,6 @@ def validate_policy(policy):
         minimum_photos = rules["minimumUsablePhotosForOutlierActions"]
         if isinstance(minimum_photos, bool) or not isinstance(minimum_photos, int) or minimum_photos < 1:
             raise ValueError(f"categoryPolicies/{category} minimum usable photo count must be positive")
-
-    sisters = category_policies.get("Sisters", {})
-    angels = category_policies.get("Angels", {})
-    if sisters.get("galleryAdmissionEnabled") and angels.get("galleryAdmissionEnabled") and (
-        sisters.get("galleryAdmissionMinimumSimilarity", sisters["photoRouteMinimum"])
-        < angels.get("galleryAdmissionMinimumSimilarity", angels["photoRouteMinimum"])
-    ):
-        raise ValueError("Sisters Gallery admission minimum must not be lower than Angels")
 
     validate_score_bands(policy["scoreBands"])
 

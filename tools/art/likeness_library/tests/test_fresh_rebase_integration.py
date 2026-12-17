@@ -354,7 +354,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         metadata.save_catalog(catalog, catalogue)
         return person_id, folder / "gallery" / history.name
 
-    def _automatic_cast_fixture(self):
+    def _cast_slot_fixture(self):
         person_id, history = self._differently_named_cast_fixture()
         root = self.fixture.root
         catalogue = root / ".likeness-library.json"
@@ -367,9 +367,8 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             path = self.fixture.photo(f"Sisters/Slot/gallery/slot_image_{400001 + index}.jpg", label.encode())
             self.vectors[label] = vector
             cast_paths.append(path)
-        duplicate = self.fixture.photo("Sisters/Slot/gallery/slot_image_400009.jpg", b"trusted one")
         for group, folder, paths in (
-            ("Sisters", "Slot", cast_paths + [duplicate]),
+            ("Sisters", "Slot", cast_paths),
             ("Prospects", "Owner", [path for path in self.paths if "Owner" in path.parts]),
             ("Models", "Rival", [path for path in self.paths if "Rival" in path.parts]),
         ):
@@ -387,38 +386,39 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
                 }
         metadata.save_catalog(catalog, catalogue)
         cache = self.api.Cache(None)
-        for path in cast_paths + [duplicate]:
+        for path in cast_paths:
             _digest, measurement = self.infer(None, None, None, path)
             cache.emb[cache.sha(path)] = measurement
-        return person_id, history, catalogue, cast_paths, duplicate
+        return person_id, history, catalogue, cast_paths
 
-    def test_automatic_cast_selection_uses_independent_evidence_in_both_paths(self):
+    def test_different_name_cast_slot_requires_explicit_choice_in_both_paths(self):
         from tools.art.likeness_library import normal_named_import, sandbox
 
-        _person_id, _history, _catalogue, _cast_paths, duplicate = self._automatic_cast_fixture()
+        _person_id, _history, _catalogue, _cast_paths = self._cast_slot_fixture()
         root = self.fixture.root
+        choice = ["Trusted=Sisters/Slot"]
+        catalog = metadata.load_catalog(root / ".likeness-library.json")
+        self.assertEqual(normal_rebase._trusted_named_bindings(
+            root, [], catalog, names=["Trusted"],
+        ), {"Trusted": "Potentials/Trusted"})
         with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True):
-            selected = normal_named_import.preview(root, ["Trusted"], api=self.api)
-            rebase = self.plan(trusted_named_intake=True)
+            selected = normal_named_import.preview(root, ["Trusted"], api=self.api, cast_choices=choice)
+            rebase = self.plan(trusted_named_intake=True, cast_choices=choice)
             with self.assertRaisesRegex(ValueError, "same-name identity contains photos"):
-                self.plan(trusted_named_intake=True, for_apply=True, reuse_plan=rebase)
-            altered = copy.deepcopy(rebase)
-            altered["automaticCastEvidence"]["choices"]["Trusted"] = "Sisters/Other"
-            with self.assertRaisesRegex(ValueError, "automatic cast evidence.*changed"):
-                self.plan(trusted_named_intake=True, for_apply=True, reuse_plan=altered)
+                self.plan(trusted_named_intake=True, cast_choices=choice, for_apply=True, reuse_plan=rebase)
         self.assertEqual(selected["bindings"]["Trusted"], "Sisters/Slot")
         self.assertEqual(rebase["trustedNamedBindings"]["Trusted"], "Sisters/Slot")
-        self.assertEqual(selected["automaticCastEvidence"]["choices"], {"Trusted": "Sisters/Slot"})
-        self.assertEqual(rebase["automaticCastEvidence"]["choices"], {"Trusted": "Sisters/Slot"})
-        self.assertIn(duplicate.relative_to(root).as_posix(), selected["duplicateArchives"])
-        self.assertIn(duplicate.relative_to(root).as_posix(), rebase["duplicateArchives"])
+        self.assertEqual(selected["castSlotChoices"], {"Trusted": "Sisters/Slot"})
+        self.assertEqual(rebase["castSlotChoices"], {"Trusted": "Sisters/Slot"})
+        self.assertNotIn("automaticCastEvidence", selected)
+        self.assertNotIn("automaticCastEvidence", rebase)
         self.assertNotIn("castNameCorrections", selected)
         self.assertNotIn("castNameCorrections", rebase)
 
-    def test_automatic_cast_blocked_preview_does_not_authorize_provisional_moves(self):
+    def test_explicit_cast_blocked_preview_does_not_authorize_provisional_moves(self):
         from tools.art.likeness_library import named_intake
 
-        self._automatic_cast_fixture()
+        self._cast_slot_fixture()
         assess = named_intake.assess_trusted_sources
 
         def held(*args, **kwargs):
@@ -426,8 +426,9 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
                     for row in assess(*args, **kwargs)]
 
         with mock.patch.object(named_intake, "assess_trusted_sources", side_effect=held):
-            report = self.plan(trusted_named_intake=True)
-            self.assertEqual(report["automaticCastEvidence"]["choices"], {"Trusted": "Sisters/Slot"})
+            report = self.plan(trusted_named_intake=True, cast_choices=["Trusted=Sisters/Slot"])
+            self.assertEqual(report["castSlotChoices"], {"Trusted": "Sisters/Slot"})
+            self.assertNotIn("automaticCastEvidence", report)
             self.assertTrue(report["trustedSourceAssessmentPublicationBlocked"])
             self.assertFalse(report["publicationPermissionsVerified"])
             self.assertTrue(any(row.get("trustedNamedIntake") for row in report["moves"]))
@@ -435,12 +436,15 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             with self.assertRaisesRegex(
                 ValueError, "publication is blocked|same-name identity contains photos",
             ):
-                self.plan(trusted_named_intake=True, for_apply=True, reuse_plan=report)
+                self.plan(
+                    trusted_named_intake=True, cast_choices=["Trusted=Sisters/Slot"],
+                    for_apply=True, reuse_plan=report,
+                )
 
     def test_blocked_preview_stops_without_joint_diagnostic_or_apply(self):
         from tools.art.likeness_library import named_intake
 
-        self._automatic_cast_fixture()
+        self._cast_slot_fixture()
         assess = named_intake.assess_trusted_sources
 
         def held(*args, **kwargs):
@@ -451,7 +455,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         output = io.StringIO()
         with mock.patch.object(named_intake, "assess_trusted_sources", side_effect=held), \
                 contextlib.redirect_stdout(output):
-            report = self.plan(trusted_named_intake=True)
+            report = self.plan(trusted_named_intake=True, cast_choices=["Trusted=Sisters/Slot"])
         self.assertTrue(report["trustedSourceAssessmentPublicationBlocked"])
         self.assertFalse(report["publicationPermissionsVerified"])
         self.assertNotIn("trustedJointGroupingEvidence", report)
@@ -483,14 +487,14 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
                 self.assertEqual(error.exception.code, 2)
                 self.assertIn("unrecognized arguments: --skip-joint-diagnostic", stderr.getvalue())
 
-    def test_automatic_cast_native_profiles_hold_existing_name_mismatch(self):
+    def test_explicit_cast_choice_native_profiles_hold_existing_name_mismatch(self):
         from tools.art import library_backup
         from tools.art.likeness_library import (
             derivatives, maintenance, normal_finish, normal_named_import, normal_products,
             retained_preparation, sandbox,
         )
 
-        person_id, history, catalogue, _cast_paths, _duplicate = self._automatic_cast_fixture()
+        person_id, history, catalogue, _cast_paths = self._cast_slot_fixture()
         root = self.fixture.root
         before_catalogue, before_history = catalogue.read_bytes(), history.read_bytes()
         self.api.Embedder.model_id = self.model_id
@@ -541,63 +545,36 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
                 mock.patch.object(self.api.Embedder, "__call__", side_effect=infer, create=True):
             for profile in ("lean", "full"):
                 with self.subTest(profile=profile):
-                    run_id = "auto-native-" + profile
+                    run_id = "explicit-native-" + profile
                     with mock.patch.object(
                         library_backup, "create_backup",
                         side_effect=lambda *args, **kwargs: original_backup(*args, stamp=run_id, **kwargs),
                     ):
                         _, report = normal_named_import.bind_preview(root, ["Trusted"], run_id,
-                                                                     api=self.api, profile=profile)
-                        self.assertEqual(report["automaticCastEvidence"]["choices"], {"Trusted": "Sisters/Slot"})
+                                                                     api=self.api, profile=profile,
+                                                                     cast_choices=["Trusted=Sisters/Slot"])
+                        self.assertEqual(report["castSlotChoices"], {"Trusted": "Sisters/Slot"})
+                        self.assertNotIn("automaticCastEvidence", report)
                         with self.assertRaisesRegex(ValueError, "same-name identity contains photos"):
-                            normal_named_import.apply(root, ["Trusted"], run_id, api=self.api, profile=profile)
+                            normal_named_import.apply(
+                                root, ["Trusted"], run_id, api=self.api, profile=profile,
+                                cast_choices=["Trusted=Sisters/Slot"],
+                            )
                         self.assertEqual(catalogue.read_bytes(), before_catalogue)
                         self.assertEqual(history.read_bytes(), before_history)
                     self.assertEqual((catalogue.read_bytes(), history.read_bytes()), (before_catalogue, before_history))
                     rebase = normal_rebase._plan(
                         root, profile, run_id, api=self.api, fresh_source_release=True, trusted_named_intake=True,
+                        cast_choices=["Trusted=Sisters/Slot"],
                     )[0]
                     with self.assertRaisesRegex(ValueError, "same-name identity contains photos"):
                         normal_rebase._plan(
                             root, profile, run_id, api=self.api, fresh_source_release=True,
-                            trusted_named_intake=True, for_apply=True, reuse_plan=rebase,
+                            trusted_named_intake=True, cast_choices=["Trusted=Sisters/Slot"],
+                            for_apply=True, reuse_plan=rebase,
                         )
-                    self.assertEqual(rebase["automaticCastEvidence"]["choices"], {"Trusted": "Sisters/Slot"})
-
-    def test_automatic_cast_measurements_are_refreshed_and_check_is_read_only(self):
-        from tools.art.likeness_library import normal_import, normal_named_import, sandbox
-
-        _person, _history, _catalogue, cast_paths, _duplicate = self._automatic_cast_fixture()
-        root = self.fixture.root
-        cache = self.api.Cache(None)
-        path = cast_paths[0]
-        del cache.emb[cache.sha(path)]
-
-        def inference(api, current, embedder, source, **kwargs):
-            _digest, measurement = self.infer(api, current, embedder, source, **kwargs)
-            digest = normal_import._refresh_content_digest(current, source)
-            current.emb[digest] = measurement
-            return digest, measurement
-
-        with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True), \
-                mock.patch.object(normal_rebase, "_infer", side_effect=inference):
-            with self.assertRaisesRegex(ValueError, "prepare selected named measurements"):
-                normal_named_import.preview(root, ["Trusted"], api=self.api)
-            output, report, refreshed = normal_named_import.prepare_measurements(
-                root, ["Trusted"], "auto-measure", api=self.api,
-            )
-            self.assertIn(path.relative_to(root).as_posix(), refreshed)
-            self.assertEqual(report["automaticCastEvidence"]["choices"], {"Trusted": "Sisters/Slot"})
-
-            def cached_only(_api, current, _embedder, source, **_kwargs):
-                digest = normal_import._refresh_content_digest(current, source)
-                return digest, current.emb[digest]
-
-            with mock.patch.object(normal_rebase, "_infer", side_effect=cached_only), \
-                    mock.patch.object(self.api.Embedder, "__call__", side_effect=AssertionError("unexpected inference"),
-                                      create=True):
-                self.assertEqual(normal_named_import.check_measurements(root, "auto-measure", api=self.api),
-                                 (output, report))
+                    self.assertEqual(rebase["castSlotChoices"], {"Trusted": "Sisters/Slot"})
+                    self.assertNotIn("automaticCastEvidence", rebase)
 
     def test_selected_and_rebase_transactions_preserve_cast_name_history(self):
         from tools.art import library_backup
@@ -805,53 +782,6 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "character key.*explicit cast slot choice"):
                 self.plan(trusted_named_intake=True)
         self.assertEqual((history.read_bytes(), catalogue.read_bytes()), before)
-
-    def test_nonexact_plausible_cast_conflict_holds_new_name_in_both_paths(self):
-        from tools.art.likeness_library import normal_named_import, sandbox
-
-        self._selected_disposable_fixture()
-        first = self.fixture.photo("Sisters/Slot/gallery/slot_image_901.jpg", b"cast one")
-        second = self.fixture.photo("Sisters/Slot/gallery/slot_image_902.jpg", b"cast two")
-        self.api.cw.photo_folders(None, None).append(("Sisters", "Slot", first.parent.parent))
-        self.vectors.update({"cast one": [0., 0., 1.], "cast two": [.1, 0., np.sqrt(.99)]})
-        cache = self.api.Cache(None)
-        for path in (first, second):
-            _digest, measurement = self.infer(None, None, None, path)
-            cache.emb[cache.sha(path)] = measurement
-        catalogue = self.fixture.root / ".likeness-library.json"
-        catalog = metadata.load_catalog(catalogue)
-        person_id = "person_" + "f" * 32
-        catalog["people"][person_id] = {
-            "id": person_id, "folder": "Sisters/Slot", "displayName": "Slot",
-            "folderHistory": [],
-            "names": {"originalName": "Different Person", "currentName": "Different Person",
-                      "originalSource": "recorded-history"},
-        }
-        metadata.save_catalog(catalog, catalogue)
-        before = catalogue.read_bytes()
-        with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True):
-            with self.assertRaisesRegex(ValueError, "plausible cast: Sisters/Slot.*explicit cast resolution"):
-                normal_named_import.preview(self.fixture.root, ["Trusted"], api=self.api)
-            with self.assertRaisesRegex(ValueError, "plausible cast: Sisters/Slot.*explicit cast resolution"):
-                self.plan(trusted_named_intake=True)
-            selected = normal_named_import.preview(
-                self.fixture.root, ["Trusted"], api=self.api, cast_choices=["Trusted=NEW"],
-            )
-            rebase = self.plan(trusted_named_intake=True, cast_choices=["Trusted=NEW"])
-            self.assertEqual(selected["castSlotChoices"], {"Trusted": "NEW"})
-            self.assertEqual(rebase["castSlotChoices"], {"Trusted": "NEW"})
-            self.assertNotIn("Trusted", selected["bindings"])
-            self.assertEqual(selected["unformedNamedSources"]["Trusted"]["usablePhotos"], 2)
-            _path, saved = normal_named_import.bind_preview(
-                self.fixture.root, ["Trusted"], "explicit-new", api=self.api, cast_choices=["Trusted=NEW"],
-            )
-            self.assertEqual(saved["castSlotChoices"], {"Trusted": "NEW"})
-            with self.assertRaisesRegex(ValueError, "cast slot choice differs from preview"):
-                normal_named_import.apply(self.fixture.root, ["Trusted"], "explicit-new", api=self.api)
-            with self.assertRaisesRegex(ValueError, "cast slot choice differs from preview"):
-                self.plan(trusted_named_intake=True, for_apply=True, reuse_plan=rebase)
-        self.assertEqual(catalogue.read_bytes(), before)
-        self.assertFalse((self.fixture.root / "Prospects" / "Trusted").exists())
 
     def test_explicit_cast_choice_with_close_cast_rival_follows_band_rules(self):
         from tools.art.likeness_library import normal_named_import, sandbox

@@ -4,7 +4,7 @@ import pathlib
 import sys
 import unittest
 
-from jsonschema import Draft7Validator
+from jsonschema import Draft7Validator, ValidationError
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT))
@@ -65,6 +65,16 @@ class LikenessPolicyTests(unittest.TestCase):
         errors = list(Draft7Validator(schema).iter_errors(self.policy))
         self.assertEqual(errors, [])
         self.assertEqual(DEFAULT_POLICY_PATH, ROOT / "data" / "art" / "likeness-engine-policy.json")
+
+    def test_incomplete_cast_thresholds_cannot_select_an_older_engine(self):
+        policy = copy.deepcopy(self.policy)
+        del policy["castAdmission"]
+        with self.assertRaisesRegex(ValueError, r"missing=\['castAdmission'\]"):
+            validate_policy(policy)
+        schema_path = ROOT / "data" / "art" / "_schema" / "likeness-engine-policy.schema.json"
+        schema = __import__("json").loads(schema_path.read_text(encoding="utf-8"))
+        with self.assertRaisesRegex(ValidationError, "'castAdmission' is a required property"):
+            Draft7Validator(schema).validate(policy)
 
     def test_lower_photo_routing_is_scoped_and_validated(self):
         for score, lead, expected in (
@@ -155,6 +165,16 @@ class LikenessPolicyTests(unittest.TestCase):
             policy["castAdmission"].update(change)
             with self.subTest(schema=change):
                 self.assertTrue(list(Draft7Validator(schema).iter_errors(policy)))
+
+    def test_retired_cast_gallery_switch_is_rejected(self):
+        policy = copy.deepcopy(self.policy)
+        policy["categoryPolicies"]["Sisters"]["galleryAdmissionEnabled"] = False
+        with self.assertRaisesRegex(ValueError, "categoryPolicies/Sisters keys"):
+            validate_policy(policy)
+        schema_path = ROOT / "data" / "art" / "_schema" / "likeness-engine-policy.schema.json"
+        schema = __import__("json").loads(schema_path.read_text(encoding="utf-8"))
+        with self.assertRaisesRegex(ValidationError, "galleryAdmissionEnabled"):
+            Draft7Validator(schema).validate(policy)
 
     def test_score_bands_use_existing_gallery_boundaries(self):
         self.assertEqual(score_band(0.55, self.policy), "green")

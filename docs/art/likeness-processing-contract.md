@@ -243,6 +243,15 @@ which list the retired concepts not to reintroduce.
   a duplicate that would be archived"), because archiving the other copy
   would remove it from its Gallery while the keeper stays staged. Implemented and
   fixture-tested Dec 11 in both rebase and selected named import.
+- Dec 17 (user decision) retires **identity-level conflict stops for a new
+  trusted named identity**: both the old cast-only check and the Dec 16
+  all-category rival screen that replaced it. A trusted folder asserts who
+  the person is; rival evidence is handled photo by photo by the trusted
+  band rules (A15 move, B2 flag, nonvoting holds) and reported by the final
+  audit. Exact-copy, name-collision, occupied-slot, fixed-slot, rejection,
+  protection and publication safeguards are unchanged. `NAME=NEW` remains an
+  optional explicit assertion that refuses a name or destination already
+  held. Gates for untrusted photos are redesigned in L4, not carried over.
 - Dec 7 selects **trusted rival matches wait in Review** (Dec 9 replaces it
   for the green-lead move and two-band flag in non-cast folders; see above): a photo supplied
   in a trusted named folder that independently matches another identity

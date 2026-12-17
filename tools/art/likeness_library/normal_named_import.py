@@ -112,8 +112,6 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
     selection_cfg = cast_workflow.effective_for_root(cfg, root)
     selection_hash = cast_workflow.local_selection_hash(cfg, root)
     policy = load_policy(policy_path)
-    if "castAdmission" not in policy:
-        raise ValueError("selected named recovery requires the shared two-round admission policy")
     settings = effective_settings(cfg, policy)
     settings["poolHome"] = "Various"
     catalog_path = root / ".likeness-library.json"
@@ -150,41 +148,6 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
     if cache_path is None:
         cache_path = api.cache_path(argparse.Namespace(cache=None), root)
     cache, embedder = _cache, None
-    incoming_sources = {row["source"] for row in incoming}
-    automatic_cast, auto_refreshed = None, []
-    if (sandbox.is_sandbox_working_path(root)
-            and normal_rebase._automatic_cast_names(root, rows, bindings, cast_choices, catalog)):
-        if cache is None:
-            cache = api.Cache(cache_path)
-        embedder = api.Embedder()
-        embedder.configure_evidence(
-            api.cw.storage_root(cfg, "likeness", root=root) / "general" / "face-evidence",
-            library_root=root,
-        )
-        automatic_cast = normal_rebase._assess_automatic_cast(
-            root, rows, incoming, bindings, cast_choices, catalog, json.loads(json.dumps(catalog)),
-            selection_cfg, settings, policy, api=api, cache=cache, embedder=embedder,
-            allow_inference=refresh_missing, refreshed_sources=auto_refreshed,
-        )
-    if automatic_cast and automatic_cast["choices"]:
-        effective = {name: folder for name, folder in
-                     (item for item in normal_rebase._cast_slot_choices(cast_choices).values())}
-        effective.update(automatic_cast["choices"])
-        bindings = normal_rebase._trusted_named_bindings(
-            root, folders, catalog, names=names, cast_choices=effective,
-        )
-        mapped = [(*bindings[name].split("/", 1), folder) for name, folder, _buckets in seeds]
-        before = {(row["source"], row["sourceHash"], row["photoId"]) for row in rows}
-        with normal_rebase.verification_reads.session(root, label="selected named reclassified inventory"):
-            rows, _folders, prefixes = normal_rebase._hash_sources(root, cfg, api, folders=folders + mapped)
-            if (root / "Various" / "review").is_dir():
-                review_rows, _, _ = normal_rebase._hash_sources(
-                    root, cfg, api, folders=[("Various", "Various", root / "Various")], buckets=("review",),
-                )
-                rows.extend(review_rows)
-        if {(row["source"], row["sourceHash"], row["photoId"]) for row in rows} != before:
-            raise ValueError("source inventory changed during automatic cast binding")
-        incoming = [row for row in rows if row["source"] in incoming_sources]
     claims, trusted = normal_rebase._trusted_source_claims(incoming)
     normal_rebase._require_resolved_cast_duplicate_bindings(rows, incoming)
     decision_catalog = json.loads(json.dumps(catalog))
@@ -226,7 +189,6 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
             "kind": "selected-named-measurement-inventory", "readOnly": True,
             "selectedNames": sorted(bindings), "bindings": bindings,
             "castSlotChoices": slot_choices,
-            "automaticCastEvidence": automatic_cast,
             "localWorkflowSelectionSHA256": selection_hash,
             "sourceCache": str(pathlib.Path(cache_path).resolve()),
             "measurementSourceCount": len(measured),
@@ -280,13 +242,12 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
             native_hashes[source] = row["sourceHash"]
     if _native_paths is not None:
         normal_rebase._validate_trusted_measurements(measured, native_hashes)
-    raw, data, missing, refreshed = {}, {}, [], list(auto_refreshed)
+    raw, data, missing, refreshed = {}, {}, [], []
     refreshed_since_checkpoint = 0
     if _checkpoint is not None:
         scope = {
             "root": str(root), "selectedNames": sorted(bindings), "bindings": bindings,
             "castSlotChoices": slot_choices,
-            "automaticCastEvidence": automatic_cast,
             "catalogueSHA256": catalogue_hash,
             "localWorkflowSelectionSHA256": selection_hash,
             "sourceHashes": {row["source"]: row["sourceHash"] for row in rows},
@@ -384,7 +345,6 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
             "kind": "selected-named-measurement-evidence", "readOnly": True,
             "selectedNames": sorted(bindings), "bindings": bindings,
             "castSlotChoices": slot_choices,
-            "automaticCastEvidence": automatic_cast,
             "catalogueSHA256": catalogue_hash,
             "localWorkflowSelectionSHA256": selection_hash,
             "sourceHashes": {row["source"]: row["sourceHash"] for row in rows},
@@ -394,8 +354,6 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
                            "image preparation or publication has been performed.",
         }, {"cache": cache, "refreshedMeasurements": refreshed}
     input_bindings = dict(bindings)
-    cast_conflict_rows = [dict(row) for row in rows]
-    cast_conflict_incoming = [dict(row) for row in incoming]
     redetect = face_quality.redetector(embedder)
 
     def candidate_quality(photo, source):
@@ -456,11 +414,6 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
     if unavailable:
         raise ValueError("selected recovery has unqualified rival Gallery cores: " + ", ".join(sorted(unavailable)))
     reference_rows = normal_admission.reference_rows(reference_space, cores, decision_catalog)
-    named_intake.require_no_unresolved_cast_conflict(
-        root, catalog, input_bindings, cast_conflict_rows, cast_conflict_incoming, raw, native_hashes,
-        cores, reference_rows, settings, policy,
-        choices=slot_choices,
-    )
     protected = {person["folder"] for person in decision_catalog["people"].values() if person.get("protected")}
     explicit = normal_rebase._explicit_review_placements(catalog)
     trusted_candidates = []
@@ -711,7 +664,6 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
         ),
         "categoryRelabelEligible": category_relabel_eligible,
         "castSlotChoices": slot_choices,
-        "automaticCastEvidence": automatic_cast,
         "unselectedNames": sorted(
             name for name, _folder, _buckets in all_seeds if name.casefold() not in selected_names
         ),
