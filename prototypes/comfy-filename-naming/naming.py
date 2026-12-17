@@ -13,11 +13,13 @@ LAYOUTS = {
 }
 GENERIC_NAMES = {
     "alpha", "facebook", "female", "image", "input", "male", "output",
-    "photo", "shot", "unknown", "various",
+    "photo", "pic", "shot", "unknown", "various",
 }
-MARKER = re.compile(r"^(.*?)_(?:image|shot|photo)(?:_(.*))?$", re.IGNORECASE)
+MARKER = re.compile(r"^(.*?)_(image|shot|photo|pic)(?:_(.*))?$", re.IGNORECASE)
 QWEN_OUTPUT = re.compile(r"^(.+?)_(?:qwen|firered)_(.+)_[0-9]{5,}_$", re.IGNORECASE)
-OUTPUT_ID = re.compile(r"[0-9]{10,}|file-[0-9a-f]{12}", re.IGNORECASE)
+# pic_<8 hex> is the library's canonical content id for photos without a Facebook or screenshot id (originals.py writes <name>_pic_<8 hex>).
+OUTPUT_ID = re.compile(r"[0-9]{10,}|file-[0-9a-f]{12}|pic_[0-9a-f]{8}", re.IGNORECASE)
+TRAILING_ID = re.compile(rf"^(.*?)_({OUTPUT_ID.pattern})$", re.IGNORECASE)
 RESERVED = re.compile(r"^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)", re.IGNORECASE)
 INVALID_COMPONENT = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 
@@ -40,7 +42,7 @@ def safe_component(value: str) -> str:
 
 
 def parse_identity(filename: str, fallback_name: str = "Unknown", fallback_id: str = "") -> Identity:
-    filename = re.sub(r" \[(?:input|output|temp)\]$", "", filename.strip())
+    filename = re.sub(r" \[(?:input|output|temp)\]$", "", filename.strip().strip("\"'").strip())
     basename = filename.replace("\\", "/").rsplit("/", 1)[-1]
     if not basename:
         raise ValueError("Select an image filename before building an output prefix.")
@@ -51,17 +53,24 @@ def parse_identity(filename: str, fallback_name: str = "Unknown", fallback_id: s
     image_id = ""
     if generated:
         candidate, label = generated.groups()
-        legacy_name, _, legacy_id = candidate.rpartition("_")
-        if legacy_name and OUTPUT_ID.fullmatch(legacy_id):
-            candidate, image_id = legacy_name, legacy_id
-        trailing = label.rsplit("_", 1)[-1]
-        if OUTPUT_ID.fullmatch(trailing):
-            image_id = trailing
+        legacy = TRAILING_ID.fullmatch(candidate)
+        if legacy and legacy.group(1):
+            candidate, image_id = legacy.groups()
+        trailing = TRAILING_ID.fullmatch("_" + label)
+        if trailing:
+            image_id = trailing.group(2)
+        if image_id.casefold().startswith("pic_"):
+            image_id = image_id.lower()
     elif match := MARKER.fullmatch(stem):
-        candidate, tail = match.group(1), match.group(2) or ""
-        id_match = re.match(r"^([0-9]+)(?:_|$)", tail)
-        if id_match:
-            image_id = id_match.group(1)
+        candidate, marker, tail = match.group(1), match.group(2).lower(), match.group(3) or ""
+        if marker == "pic":
+            id_match = re.match(r"^([0-9a-f]{8})(?:_|$)", tail, re.IGNORECASE)
+            if id_match:
+                image_id = "pic_" + id_match.group(1).lower()
+        else:
+            id_match = re.match(r"^([0-9]+)(?:_|$)", tail)
+            if id_match:
+                image_id = id_match.group(1)
     elif re.fullmatch(r"[0-9]+(?:_[0-9]+x[0-9]+)?", stem):
         image_id = stem.split("_", 1)[0]
 

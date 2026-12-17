@@ -55,6 +55,12 @@ before SaveImage adds its counter and extension.
 - Recognizes `<name>_image_<digits>`, `<name>_shot_<digits>` and
   `<name>_photo_<digits>`, with optional underscore suffixes. Names may contain
   underscores; image IDs and shot timestamps remain strings.
+- Also recognizes the library's content ID `<name>_pic_<8 hex>` (written by
+  `tools/art/originals.py` for photos without a Facebook or screenshot ID) and
+  keeps the canonical ID `pic_<8 hex>` unchanged in generated output names.
+- Only the file name is parsed: any folder path before it (Windows or `/`
+  separators, `file:///` URLs), surrounding quotes from a pasted path and
+  ComfyUI's `[input]`/`[output]` suffix (after a space) are ignored.
 - A recognized name can be retained without an ID. Numeric-only filenames
   provide an ID but no name. Generic names such as `various`, `female` and
   `alpha_male` are not treated as person identities.

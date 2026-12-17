@@ -30,6 +30,34 @@ class FilenameNamingTests(unittest.TestCase):
         identity = parse_identity(r"selected\Jane_Doe_shot_20260918101800_944x1104.png [input]")
         self.assertEqual((identity.name, identity.image_id), ("Jane_Doe", "20260918101800"))
 
+    def test_library_pic_content_id_survives_into_generated_output(self):
+        prefix, identity = build_prefix("catalina_pic_1A2b3c4d_944x1104.png")
+        self.assertEqual((identity.name, identity.image_id), ("catalina", "pic_1a2b3c4d"))
+        self.assertEqual(prefix, "POC/catalina/1_Alpha/1_Prime/catalina_pic_1a2b3c4d_Qwen_Image")
+        self.assertEqual(identity.warnings, ())
+        reloaded = parse_identity(prefix.rsplit("/", 1)[-1] + "_00001_.png [output]")
+        self.assertEqual((reloaded.name, reloaded.image_id, reloaded.warnings),
+                         ("catalina", "pic_1a2b3c4d", ()))
+        edit, _ = build_prefix(
+            "catalina_pic_1a2b3c4d.jpg", "Custom", "x/{name}/{name}_Qwen_Edit_Background_{id}",
+        )
+        reloaded_edit = parse_identity(edit + "_00001_.png [output]")
+        self.assertEqual((reloaded_edit.name, reloaded_edit.image_id), ("catalina", "pic_1a2b3c4d"))
+        self.assertEqual(parse_identity("various_pic_1a2b3c4d.png").name, "Unknown")
+
+    def test_folder_paths_and_pasted_quotes_do_not_change_identity(self):
+        for filename in (
+            r"B:\Sovereign Territories\Various\Catalina\944x1104\gallery\full\catalina_pic_1a2b3c4d_944x1104.png",
+            "people/catalina_pic_1a2b3c4d_944x1104.png [input]",
+            '"B:\\Sovereign Territories\\Catalina\\catalina_pic_1a2b3c4d.jpg"',
+            '"catalina_pic_1a2b3c4d.jpg"',
+            "'catalina_pic_1a2b3c4d.jpg'",
+        ):
+            with self.subTest(filename=filename):
+                identity = parse_identity(filename)
+                self.assertEqual((identity.name, identity.image_id, identity.warnings),
+                                 ("catalina", "pic_1a2b3c4d", ()))
+
     def test_edit_output_keeps_subject_and_source_id_when_loaded_into_alpha(self):
         edit, _ = build_prefix(
             "jacinta_alden_shot_20260922113957_944x1104.png",
