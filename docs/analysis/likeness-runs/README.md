@@ -56,6 +56,18 @@ Kept: the latest run of each input (`*-perf-20261214-*`,
 baseline `sovereign-females-perf-20261214-02`, `mw-perf-20261214-02`, and
 `angels-20261208-01` and `sisters-20261208-01`.
 
+Universes retired Dec 17 with `bin\universe-retire.cmd` because their
+catalogues no longer validate against the current schema after the L2/L3
+retirements (`family`, `groupId`, `identityAnchors`), about 129 GiB;
+`--check` verified every kept receipt: `combined-perf-20261214-01`,
+`duvals-perf-20261214-01`, `female-perf-20261214-01`,
+`mw-perf-20261214-02`, `people-perf-20261214-01`,
+`sovereign-females-perf-20261214-02`, `angels-20261208-01` and
+`sisters-20261208-01`. Their original inputs remain in
+`B:\Sovereign Territories Intake`; the `females-v1` centering reference
+does not depend on them. Kept, and valid: `mw-l2-20261215-03`,
+`sovereign-females-l2-20261215-01` and `mw-l3-20261217-01` to `-03`.
+
 ## Dec 17 Most Wanted control
 
 Harbor, `B:\Sovereign Territories Universes`, L2 `mw-l2-20261215-03`

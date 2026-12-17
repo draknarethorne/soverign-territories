@@ -146,13 +146,9 @@ def validate_policy(policy):
             "photoRouteMinimum", "photoRouteMargin", "reviewAdmissionEnabled", "mergeMinimum",
         }
         if set(rules) - {
-            "unmatchedOutlierSplitEnabled", "galleryAdmissionMinimumSimilarity",
-            "reviewRouteMinimum", "reviewRouteMargin",
+            "unmatchedOutlierSplitEnabled", "reviewRouteMinimum", "reviewRouteMargin",
         } != required_category_keys:
             raise ValueError(f"categoryPolicies/{category} keys are incomplete or unsupported")
-        if "galleryAdmissionMinimumSimilarity" in rules:
-            _number(rules["galleryAdmissionMinimumSimilarity"],
-                    f"{category} Gallery admission minimum", 0, 1)
         if "unmatchedOutlierSplitEnabled" in rules and not isinstance(rules["unmatchedOutlierSplitEnabled"], bool):
             raise ValueError(f"categoryPolicies/{category}/unmatchedOutlierSplitEnabled must be boolean")
         for key in (

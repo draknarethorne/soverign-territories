@@ -79,12 +79,12 @@ tested when daily intake (L4) gets the same treatment.
 
 | Rule | Value (Sisters/Angels; Models; Prospects; Potentials) | What it guarded against | Current path reads it? | Covered by current rules? |
 | --- | --- | --- | --- | --- |
-| `photoRouteMinimum` / `photoRouteMargin` | 0.50/0.10; 0.40/0.10; 0.35; 0.30 (Artists 0.50/0.15) | Weak matches promoted into higher categories | Yes: margins in `named_intake`; Potentials minimum as the lower-category vote floor; planner | Trusted placement uses bands and A15/B2; still the cast floor and daily-intake routing |
+| `photoRouteMinimum` / `photoRouteMargin` | 0.50/0.10; 0.40/0.10; 0.35; 0.30 (Artists 0.50/0.15) | Weak matches promoted into higher categories | Yes: margin in `trusted_vote_continuity`; minimum in the planner, identity maintenance, `evaluate_photo_route` and the diagnostic fragment floor in `reconciliation`. `named_intake` no longer reads them (Dec 17). The optional `galleryAdmissionMinimumSimilarity` override was removed Dec 17 | Trusted placement uses bands and A15/B2; still the cast floor and daily-intake routing |
 | `reviewRouteMinimum` / `reviewRouteMargin` | Models 0.30 / 0.05 | Floor for proposing a Models Review | Yes: planner | Untrusted only |
 | `mergeMinimum` | 0.65; 0.55; 0.48; 0.48 | Two people fusing into one identity | Yes: group attachment and fragment proposals | Not by Dec 9 (per photo); identity formation and daily intake |
 | `identityCoreMinimumSimilarity` | 0.38; 0.38; 0.20; 0.20 (Artists 0.15) | Weak photos voting and drifting the reference | Yes: every reference core | Silent dependency; the per-category values are the fragmentation the user wants removed |
 | `reviewSuggestionBelowSimilarity` / `splitCandidateBelowSimilarity` | 0.15/0.15; 0.30/0.15 | Outliers marked for Review or split | Partly: `normal_finish.check_batch` recommendations | Overlaps the orange/red bands; consolidation candidate |
-| `automaticMerge/Split/PhotoRoutingEnabled`, `reviewAdmissionEnabled`, `unmatchedOutlierSplitEnabled` | Cast and Artists off; others on | Automatic removal from or entry into cast and Artists Galleries | Yes: publication permission gate | Not replaced. A missing key errors rather than loosening (inference) |
+| `automaticMerge/Split/PhotoRoutingEnabled`, `reviewAdmissionEnabled`, `unmatchedOutlierSplitEnabled` | Cast and Artists off; others on | Automatic removal from or entry into cast and Artists Galleries | Yes: publication permission gate. Daily intake (`normal_import`) holds a move into a cast Gallery; rebase admission is exempt as cast receiving (Dec 17) | Not replaced; kept as the cast safeguard until L4 untrusted gates. A missing key errors rather than loosening (inference) |
 | `minimumUsablePhotosForOutlierActions` | 4; 5; 4; 4 | Outlier actions on tiny folders | Yes | Shared; keep |
 | `categoryAssignmentRules` | Potentials 3-4, Prospects 5-9, Models 10+ | Category of a newly formed identity (Nov 30) | Yes | Current rule |
 

@@ -358,7 +358,7 @@ def fragment_proposals(cores, references, policy, *, blocked_ids=()):
             target_rows, target_support, target_reason = prepared[target]
             target_rules = categories[target_category]
             threshold = max(source_rules["mergeMinimum"], target_rules["mergeMinimum"])
-            floor = target_rules.get("galleryAdmissionMinimumSimilarity", target_rules["photoRouteMinimum"])
+            floor = target_rules["photoRouteMinimum"]
             score = float(source_core["vector"] @ target_core["vector"])
             reason = (
                 source_reason or target_reason
