@@ -52,8 +52,6 @@ CSS = """
 article{background:var(--st-card);border:1px solid var(--st-line);border-radius:8px;padding:8px;min-width:0;box-shadow:var(--st-shadow)}
 article.primary{border:3px solid #8b6d32}
 article.review-photo{border-left:5px solid #b47d25}
-article.optimistic-membership{border:4px solid #65416f}
-article.ambiguous-review{outline:2px dashed #9a6a22;outline-offset:2px}
 .photo-location-group{margin:12px 0 20px}.photo-location-group h3{font-size:1rem;margin:0 0 10px}
 .destination-controls{display:grid;gap:6px;margin-top:6px}.destination-controls[hidden]{display:none}
 .destination-controls label{display:block}.destination-controls select{max-width:100%}
@@ -67,11 +65,6 @@ article a{color:#28527a}.name{font-weight:600;overflow-wrap:anywhere;margin:7px 
 .detail-list{margin:4px 0;padding-left:22px}.detail-list li{margin:5px 0}
 .detail-list .score-badge{margin-left:4px}.face-link{display:inline-block;text-decoration:none}.face-link:hover{text-decoration:underline}
 .badge-review-photo{background:#fff0d9;color:#704a12}
-.badge-optimistic-membership{background:#49314f;color:#fff;font-weight:700}
-.badge-ambiguous-review{background:#5b431e;color:#fff;font-weight:700}
-.assignment-evidence{margin:7px 0;padding:6px 8px;border-left:4px solid #65416f;background:#f1eaf2}
-.assignment-evidence.ambiguous-review{border-left-style:dashed;border-left-color:#9a6a22;background:#f7f0e2}
-.assignment-evidence ul{margin:4px 0;padding-left:22px}.assignment-evidence li{margin:3px 0}
 #more{display:block;margin:18px auto;padding:8px 18px;font:inherit}
 .stage{display:block;margin-top:8px;font-size:.9em}.stage select{display:block;width:100%;font:inherit;padding:5px}
 .actions{display:flex;gap:10px;align-items:center;margin:14px 0}.actions button{font:inherit;padding:8px}
@@ -219,36 +212,6 @@ function categoryBadge(text) {
   badge.className="badge category-"+String(text||"").toLowerCase();
   badge.textContent=text; return badge;
 }
-function assignmentSummary(r) {
-  const membership=r.membership;
-  const admission=membership?.assignmentEvidence?.castAdmission;
-  const mode=admission?.mode;
-  if(mode!=="optimistic-gallery"&&mode!=="ambiguous-review")return null;
-  const score=value=>value===null||value===undefined||!Number.isFinite(Number(value))?
-    "unavailable":Number(value).toFixed(2);
-  const optimistic=mode==="optimistic-gallery";
-  return {
-    mode,
-    articleClass:optimistic?"optimistic-membership":"ambiguous-review",
-    badgeClass:optimistic?"badge-optimistic-membership":"badge-ambiguous-review",
-    label:optimistic?"High rival / unconfirmed":"Tentative / ambiguous review",
-    winner:String(admission.winner||""),
-    score:score(admission.score),
-    margin:score(admission.margin),
-    alternatives:(Array.isArray(admission.alternatives)?admission.alternatives:[])
-      .filter(candidate=>candidate&&typeof candidate==="object")
-      .map(candidate=>({folder:String(candidate.folder||""),score:score(candidate.score)})),
-    closePairs:(Array.isArray(admission.closePairs)?admission.closePairs:[])
-      .filter(pair=>pair&&typeof pair==="object")
-      .map(pair=>({
-        folders:Array.isArray(pair.folders)?pair.folders.map(String):[],
-        coreSimilarity:score(pair.coreSimilarity)
-      })),
-    explanation:optimistic?
-      "Provisional Gallery assignment only: not confirmed, not core-authoritative, and not protected. Explicit confirmation is required before core/reference use or protection.":
-      "Tentative Review placement: not confirmed and never a core/reference vote; the best-cast candidate and alternatives remain provisional."
-  };
-}
 function personReviewLink(key, label) {
   const link=document.createElement("a");
   const query=new URLSearchParams({person:key,bucket:"Gallery",sort:"identity"});
@@ -261,8 +224,6 @@ function card(r, readOnly=false) {
   if(readOnly)article.className="reference";
   else if(r.primaryReference)article.className="primary";
   if(!readOnly&&r.bucket==="Review")article.classList.add("review-photo");
-  const assignment=readOnly?null:assignmentSummary(r);
-  if(assignment)article.classList.add(assignment.articleClass);
   const link=document.createElement("a"); link.href=r.href; link.target="_blank"; link.rel="noopener noreferrer";
   const image=document.createElement("img");
   image.src=framing.value==="head"?r.thumbnailHead:r.thumbnail;
@@ -335,46 +296,6 @@ function card(r, readOnly=false) {
         if(m.sourcePersonIds?.length)parts.push("source identities: "+m.sourcePersonIds.join(", "));
         detail.textContent="Photo assignment: "+parts.join(" · ");
         article.append(detail);
-      }
-      if(assignment) {
-        const panel=document.createElement("div");
-        panel.className="detail assignment-evidence"+
-          (assignment.mode==="ambiguous-review"?" ambiguous-review":"");
-        const badge=document.createElement("span");
-        badge.className="badge "+assignment.badgeClass;
-        badge.textContent=assignment.label;panel.append(badge);
-        const candidate=document.createElement("div");candidate.className="detail";
-        candidate.append(document.createTextNode("Best cast candidate: "));
-        if(assignment.winner)
-          candidate.append(personReviewLink(assignment.winner,assignment.winner));
-        else candidate.append(document.createTextNode("unavailable"));
-        candidate.append(document.createTextNode(
-          " · score "+assignment.score+" · lead "+assignment.margin
-        ));
-        panel.append(candidate);
-        if(assignment.alternatives.length) {
-          const label=document.createElement("div");label.className="detail";
-          label.textContent="Rival alternatives:";panel.append(label);
-          const alternatives=document.createElement("ul");
-          for(const alternative of assignment.alternatives) {
-            const line=document.createElement("li");
-            if(alternative.folder)
-              line.append(personReviewLink(alternative.folder,alternative.folder));
-            else line.append(document.createTextNode("identity unavailable"));
-            line.append(document.createTextNode(" · score "+alternative.score));
-            alternatives.append(line);
-          }
-          panel.append(alternatives);
-        }
-        for(const pair of assignment.closePairs) {
-          const detail=document.createElement("div");detail.className="detail";
-          detail.textContent="Close cast pair: "+pair.folders.join(" ↔ ")+
-            " · core similarity "+pair.coreSimilarity;
-          panel.append(detail);
-        }
-        const explanation=document.createElement("div");explanation.className="detail";
-        explanation.textContent=assignment.explanation;panel.append(explanation);
-        article.append(panel);
       }
       const sourceRefs=m.assignmentEvidence&&m.assignmentEvidence.sourceReferenceEvidence;
       if(sourceRefs){

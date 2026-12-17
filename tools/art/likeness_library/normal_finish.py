@@ -55,12 +55,8 @@ def check_batch(api, space, catalog, policy, moves, *, update_ids=(), workflow_i
     for move in moves:
         row = dict(move)
         folder = pathlib.PurePosixPath(move["destination"]).parent.parent.as_posix()
-        if move.get("castAdmission") or move.get("normalAdmission"):
-            if move.get("castAdmission"):
-                from .normal_admission import validate_move
-
-                validate_move(move, policy)
-            elif pathlib.PurePosixPath(move["destination"]).parent.name == "gallery" and move.get("destinationType") == "existing":
+        if move.get("normalAdmission"):
+            if pathlib.PurePosixPath(move["destination"]).parent.name == "gallery" and move.get("destinationType") == "existing":
                 route = move["routingEvidence"]
                 # IU16 gate round 2: a named-intake arrival was admitted on the Potential bar.
                 gate = "Potentials" if move.get("namedIntakeGate") else folder.split("/", 1)[0]

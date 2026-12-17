@@ -1436,12 +1436,7 @@ def trusted_source_moves(
             )
             destination = (pathlib.PurePosixPath(target) / bucket / name).as_posix()
         move_reference_version = reference_version
-        band_decision = decision.get("placement") == "trusted-bands"
-        cast_supported = (
-            status == "supported" and not blocked and not band_decision
-            and row["owner"].split("/", 1)[0] in CAST and row["bucket"] == "gallery"
-        )
-        if status == "rival" or cast_supported or review_target:
+        if status == "rival" or review_target:
             move_reference_version = assessment["decision"].get("referenceVersion")
             if not move_reference_version:
                 raise ValueError(f'{row["photoId"]}: trusted decision lacks its independent reference version')
@@ -1485,8 +1480,7 @@ def trusted_source_moves(
                     move[key] = trusted_rival_display(assessment, evidence, key)
         if status == "supported" or gallery_nonvoting or rival_move:
             move["trustedNamedIntake"] = True
-            if (not blocked and move["referenceEligible"]
-                    and (band_decision or home.split("/", 1)[0] not in CAST)):
+            if not blocked and move["referenceEligible"]:
                 source_bindings = cores[home].get("trustedSourceHashes", {})
                 measurement_bindings = cores[home].get("trustedMeasurementHashes", {})
                 measured = measurement_bindings.get(row["photoId"])
@@ -1503,13 +1497,6 @@ def trusted_source_moves(
                     if conflict is None:
                         raise ValueError(f'{row["photoId"]}: protected conflict lacks displayable rival evidence')
                     move["trustedCoreConflict"] = conflict
-            if cast_supported:
-                decision = assessment["decision"]
-                if (decision.get("castAdmission") or {}).get("mode") != "supported-gallery":
-                    raise ValueError(f'{row["photoId"]}: trusted cast Gallery lacks independent admission')
-                for key in ("castAdmission", "routingEvidence", "destinationType", "supportPhotoIds"):
-                    if key in decision:
-                        move[key] = decision[key]
             initial_protection = assessment.get("trustedInitialProtection")
             if initial_protection is not None:
                 if (
@@ -1786,7 +1773,7 @@ def staged_remainder_catalog(root, catalog, cfg, splits, moves, archives):
         for row in displaced:
             move = moves_by_source.get(row["source"])
             if (not move or any(move.get(key) != row[key] for key in ("photoId", "source", "destination", "sha256"))
-                    or move.get("normalAdmission") or move.get("castAdmission")):
+                    or move.get("normalAdmission")):
                 raise ValueError(f"{row['source']}: remainder move does not match preview")
         if any(source not in moves_by_source and source not in archives for source in outgoing):
             raise ValueError(f"{folder}: another planned disposition is missing")
@@ -1932,8 +1919,7 @@ def plan_complete_reclaims(retired, moves, archives, bindings, catalog):
             ))
             supported = bool(
                 move and destination.parent.name == "gallery"
-                and (move.get("normalAdmission") or move.get("castAdmission"))
-                and (move.get("castAdmission") or {}).get("mode") != "optimistic-gallery"
+                and move.get("normalAdmission")
                 and (not archive or isinstance(archive.get("sha256"), str)
                      and len(archive["sha256"]) == 64
                      and all(char in "0123456789abcdef" for char in archive["sha256"])

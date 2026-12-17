@@ -2881,7 +2881,6 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
             report, *_rest = normal_rebase._plan(self.root, "fast", "upward-fixture", api=api)
         recovery = next(row for row in report["moves"] if row["photoId"] == "photo:image_203")
         self.assertEqual(recovery["destination"], "Sisters/Drakness/gallery/drakness_image_203.jpg")
-        self.assertEqual(recovery["castAdmission"]["mode"], "supported-gallery")
         self.assertEqual(report["referenceRefreshCount"], 1)
         self.assertEqual(len(report["matchingRounds"]), 2)
         self.assertFalse(any(row["photoId"] == "photo:image_203" for row in report["sourceHolds"]))

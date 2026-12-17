@@ -52,14 +52,14 @@ def proposed_moves(report, photos, root, *, duplicate_archives=None):
         photo = rows[0]
         source = photo.path.resolve()
         destination = root / folder / bucket / photo.name
-        if source == destination and not (row.get("castAdmission") or row.get("normalAdmission")):
+        if source == destination and not row.get("normalAdmission"):
             continue
         moves.append({
             "photoId": row["photoId"], "source": source.relative_to(root).as_posix(),
             "destination": destination.relative_to(root).as_posix(),
             "sha256": metadata.content_sha256(source), "reason": row["reason"],
             **{key: row[key] for key in (
-                "castAdmission", "referenceVersion", "referenceEligible", "supportPhotoIds",
+                "referenceVersion", "referenceEligible", "supportPhotoIds",
                 "normalAdmission", "namedIntakeGate", "namedIntakeReview",
                 "routingEvidence", "destinationType", "faceQuality", "singlePhoto", "manualIntakeOnly",
                 "directNamedIntakeSource",
@@ -168,7 +168,6 @@ def _backup(root, cfg):
 def _trusted_band_arrival(row):
     """A trusted named-folder band publication (Dec 10: Sisters/Angels photos follow the Models rules)."""
     return (row.get("trustedNamedIntake") is True and row.get("normalAdmission") is True
-            and not row.get("castAdmission")
             and (row.get("entryProvenance") or {}).get("origin") in ("trustedFolder", "trustedRival"))
 
 
@@ -215,10 +214,8 @@ def _validate_permissions(root, moves, policy, cfg, identity_actions=(), *, rele
         if row.get("kind") == "identity-file":
             continue
         source = pathlib.PurePosixPath(row["source"]).parts
-        cast_receiving = destination[0] in ("Sisters", "Angels") and (
-            ("castAdmission" in policy and row.get("castAdmission"))
-            or _trusted_band_arrival(row)
-        )
+        # Sisters and Angels receive like Models when the normal admission gates selected the move.
+        cast_receiving = destination[0] in ("Sisters", "Angels") and row.get("normalAdmission") is True
         for receiving, parts in ((False, source), (True, destination)):
             rules = policy["categoryPolicies"].get(parts[0], {})
             folder = "/".join(parts[:-2])
@@ -239,10 +236,6 @@ def _validate_permissions(root, moves, policy, cfg, identity_actions=(), *, rele
             or cast_receiving
         ):
             raise ValueError(f"automatic Gallery admission is disabled: {row['destination']}")
-        if row.get("castAdmission"):
-            from .normal_admission import validate_move
-
-            validate_move(row, policy)
         if destination[-2] == "review" and destination[0] != "Various" and not policy["categoryPolicies"][destination[0]]["reviewAdmissionEnabled"]:
             raise ValueError(f"Review admission is disabled: {row['destination']}")
     identity_folders = [
@@ -393,15 +386,14 @@ def _updated_catalog(catalog, moves, policy, identity_actions=()):
                 raise ValueError(f'{row["photoId"]}: existing photo protection cannot be overwritten')
             photo_record["protected"] = True
             photo_record["protectionProvenance"] = protection_provenance
-        if row.get("castAdmission") or row.get("normalAdmission") or row.get("collisionRebind"):
+        if row.get("normalAdmission") or row.get("collisionRebind"):
             old = photo_record.get("membership", {})
-            if not (row.get("castAdmission") or row.get("normalAdmission")):
+            if not row.get("normalAdmission"):
                 photo_record.pop("membership", None)
                 continue
             folder = "/".join(parts[:-2])
             person = people.get(folder)
-            admission = row.get("castAdmission")
-            tentative = parts[-2] != "gallery" or bool(admission and admission["mode"] == "optimistic-gallery")
+            tentative = parts[-2] != "gallery"
             if tentative and photo_record["protected"]:
                 raise ValueError("protected membership cannot be replaced by an unconfirmed assignment")
             trusted_vote = row.get("trustedSourceVote")
@@ -452,7 +444,6 @@ def _updated_catalog(catalog, moves, policy, identity_actions=()):
                 entry = {"origin": "nonTrusted", "sourcePath": row["source"]}
             evidence = {
                 "entry": entry,
-                **({"castAdmission": admission} if admission else {}),
                 **({"trustedSourceVote": trusted_vote} if trusted_vote else {}),
                 **({"trustedCoreConflict": trusted_conflict} if trusted_conflict is not None else {}),
                 **({"trustedRivalMove": rival_move} if rival_move is not None else {}),

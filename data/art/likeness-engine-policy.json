@@ -2,11 +2,6 @@
   "schemaVersion": 1,
   "version": "draft-2026-12-16-normal-admission",
   "status": "draft",
-  "castAdmission": {
-    "reviewMinimum": 0.35,
-    "minimumIndependentReferences": 2,
-    "approvedClosePairs": [["Sisters/Drakness", "Angels/Nyxene"]]
-  },
   "runtimeSettings": {
     "mixed": ["Artists/*", "Various", "Prospects/Various", "Potentials/Various"],
     "pool": ["Various", "Prospects/Various", "Potentials/Various"],

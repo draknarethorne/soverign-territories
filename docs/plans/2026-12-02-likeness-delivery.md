@@ -187,6 +187,8 @@ step-back and then assigned, dropped or kept here.
 | Dec 11 | How Sisters/Angels come into being | User direction: they stay Models until the Model rules are accepted. A character is then made either by `x_` markers during a rebase or by the promote, demote and swap-to-character features. Those features must be re-checked and rebuilt wherever old engine or rules remain (L3 scope) |
 | Dec 15 | Older-engine remnants in image preparation | Reviewed as part of the [L2 old-engine follow-through](#l2-old-engine-follow-through), not intake performance tuning. Distinguish obsolete write paths from current cleanup, FULL diagnostics and historical readers before removing anything. |
 | Dec 10 | Processing scenario boundary before C19-C20 | Reconcile fresh build, cloned-library rebase and daily intake; C19/C20 remain paused. The new-process first official library is a fresh trusted-named Universe; clone-rebase and fresh-build marker handling differ. See the scenario review below. |
+| Dec 17 | Source-side cast handling left after option B | `named_intake` still applies `lower_photo_route` to trusted cast sources through its own band logic, and cast `photoRouteMinimum`/`photoRouteMargin` and `automaticPhotoRoutingEnabled: false` remain in policy. The optional `galleryAdmissionMinimumSimilarity` schema key and its `reconciliation` fallback are unused. Review in the combined Most Wanted + Sisters + Angels Universe; untrusted intake gates are L4 |
+| Dec 17 | Universe disk inventory (`mw-l3-20261217-03`, 4.87 GiB, 11,047 files) | Library: originals 0.34, 944x1104 0.66, `_processing` 0.64 GiB. Viewer pages are small and reuse library images (Gallery links originals, Overview inline, Review 19 MiB, recap 9 MiB). Run evidence is the bulk: `publication` 1.65 GiB mirrors published library files; preview `preparation` 1.52 GiB equals `_processing` bytes. 2.69 GiB are byte-identical extra image copies. Recap has 329 broken links (270 source, 59 prepared) to pre-apply `Various` paths. | L5 report-size work, with the Dec 8 storage row: whether disposable runs keep the publication mirror and preparation after a passing check; recap links to final paths. Unknown: which check/recovery steps read those copies after apply. |
 ### Dec 10 processing scenario review
 
 - **Fresh build:** No clone; start the new Universe from trusted named
@@ -210,15 +212,14 @@ step-back and then assigned, dropped or kept here.
   `--root`; the snapshot builder accepts `production` or legacy `working`,
   not an arbitrary named Universe. The cast/rebuild draft is stale and must
   be reconciled, not followed, before L3.
-- **Active cast intersection:** Normal intake and rebase no longer use
-  `castAdmission` to select an engine. `normal_admission.cast_route` and
-  `named_intake.require_no_unresolved_cast_conflict` still use its
-  cast-specific thresholds. Automatic pre-binding name-to-slot scoring
-  and its measurement/evidence path were removed Dec 16; explicit `x_` marker
-  targets, `--cast-slot` choices and verified name matches remain. The marker
-  reader and fresh-build publication path are fixture-tested, not yet
-  accepted in a combined Universe run. Do not treat remaining castAdmission
-  behavior as the approved L3 rule.
+- **Active cast intersection:** `castAdmission`, `normal_admission.cast_route`
+  and the cast conflict check are retired (Dec 17); rebase admission places
+  cast photos under the Models lower rule (option B, see the step-back log).
+  Automatic pre-binding name-to-slot scoring and its measurement/evidence
+  path were removed Dec 16; explicit `x_` marker targets, `--cast-slot`
+  choices and verified name matches remain. The marker reader and
+  fresh-build publication path are fixture-tested, not yet accepted in a
+  combined Universe run.
 - **Non-regression boundary:** Explain the purpose and callers of
   `castAdmission` before discussion; do not alter the already-built fresh
   Universe, trusted named-folder, band, protection or publication behavior
@@ -470,6 +471,7 @@ user's step.
 | Dec 17 | L3 [Most Wanted control](../analysis/likeness-runs/README.md#dec-17-most-wanted-control) | Fresh ordinary trusted rebase matched L2 decisions and image bytes. This did not exercise existing rivals or cast markers. | IU22: review the broader new-name stop separately from shared photo placement before further retirement. Combined acceptance remains open. |
 | Dec 17 | L3 identity conflict stops retired | User decision: retire, do not keep, legacy-shaped gates; untrusted gates are rebuilt in L4 from the new process. Removed the Dec 16 all-category rival screen and the old cast-only check it replaced, with the coupled exact-reclaim exemption, empty-scaffold `NEW` exception and the `NEW` acknowledgments added to eight older fixtures, which now pass unchanged from L2. The four affected test modules (468 tests) pass. | L3 sorting agreed: retire `cast_route` and its cast-only ordering, priority, witness, close-pair and nonvoting-Gallery behavior, then `castAdmission`, recording old thresholds in the [legacy rules reference](../design/likeness-legacy-rules.md) as L4 input; fence ordinary untrusted Model intake for L4; no automatic untrusted route into a fixed slot. No Universe run. |
 | Dec 17 | L3 [Most Wanted after rival-stop retirement](../analysis/likeness-runs/README.md#dec-17-most-wanted-after-rival-stop-retirement) | Fresh `mw-l3-20261217-02` passed all six checks and matched L2 on placement, image bytes, and trusted decisions. | Checkpoint before further cast-rule retirement. This proves ordinary trusted rebase parity, not a cast or existing-rival exercise. Combined acceptance remains open. |
+| Dec 17 | L3 cast admission retired (option B) | User decision B: Sisters and Angels route like Models; thresholds tuned later; low scorers stay in their Sister folder; untrusted look-alikes can reach cast until L4; Model Gallery members can move up. Supersedes the "no automatic untrusted route into a fixed slot" note above. Removed `cast_route`, its first pass and modes, the `castAdmission` policy, schema and catalogue evidence and viewer panels. Cast receives under the Models lower rule; a red-released cast photo routes like a Model; publication needs a recorded normal admission. Stale rejection metadata stays a terminal hold. Removal (3a) and routing (3b) were merged: shared fixtures use a cast identity. | [`mw-l3-20261217-03`](../analysis/likeness-runs/README.md#dec-17-most-wanted-after-cast-admission-retirement) matched L2 (non-cast parity only); the combined Most Wanted + Sisters + Angels Universe remains cast acceptance. |
 
 ## Staying on track
 

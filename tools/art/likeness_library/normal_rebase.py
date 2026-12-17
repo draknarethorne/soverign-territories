@@ -3982,7 +3982,7 @@ def _plan_once(
         ]
         unversioned = sorted(
             row["photoId"] for row in report["moves"]
-            if (row.get("castAdmission") or row.get("normalAdmission")) and not row.get("referenceVersion")
+            if row.get("normalAdmission") and not row.get("referenceVersion")
         )
         if unversioned:
             # Publication records the reference version on every admitted membership.

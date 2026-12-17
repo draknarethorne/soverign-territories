@@ -99,7 +99,6 @@ def validation_errors(data):
             or membership["status"] != "tentative" or membership["coreUse"]
         ):
             errors.append(f"photos/{photo_id}/membership: manual intake waiting must be unassigned and nonvoting")
-        admission = membership.get("assignmentEvidence", {}).get("castAdmission", {})
         trusted_vote = membership.get("assignmentEvidence", {}).get("trustedSourceVote")
         trusted_conflict = membership.get("assignmentEvidence", {}).get("trustedCoreConflict")
         entry = membership.get("assignmentEvidence", {}).get("entry")
@@ -134,12 +133,6 @@ def validation_errors(data):
                 "Models", "Prospects", "Potentials", "Sisters", "Angels")
         ):
             errors.append(f"photos/{photo_id}/membership: trusted source vote lacks current supported binding")
-        if admission.get("mode") == "optimistic-gallery" and (
-            membership["status"] != "tentative" or membership["coreUse"]
-            or membership.get("assignmentDisposition") != "provisional"
-            or photo.get("protected")
-        ):
-            errors.append(f"photos/{photo_id}/membership: unconfirmed Gallery cannot be core or protected")
         if person_id is not None and (person_id not in people or people[person_id].get("mergedInto")):
             errors.append(f"photos/{photo_id}/membership: unknown or merged current parent")
         if membership["status"] != "supported" and membership["coreUse"]:

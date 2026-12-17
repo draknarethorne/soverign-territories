@@ -11,9 +11,8 @@ from .face_quality import reference_quality
 from .policy import evaluate_photo_route, score_band, validate_score_bands
 from .scoring import nz
 
-CAST = frozenset(("Sisters", "Angels"))
-
-
+# Identity categories that receive routed photos; Sisters and Angels use the Models rule.
+ROUTED_CATEGORIES = frozenset(("Sisters", "Angels", "Models", "Prospects", "Potentials"))
 NAMED_RETAINED_UNSCORED = frozenset((
     "no independent comparison reference", "independent comparison core unavailable",
     "source does not meet the existing face-quality gate", "centered measurement unavailable",
@@ -311,9 +310,6 @@ def context(cores, references, policy, *, lower_category_routing=True):
     return {
         "references": references, "independent": basis,
         "lowerCategoryRouting": lower_category_routing,
-        "castVectors": {
-            folder: core["vector"] for folder, core in cores.items() if folder.split("/", 1)[0] in CAST
-        },
         "referenceKeys": {
             folder: ({row["photoId"] for row in rows}, {row["sha256"] for row in rows})
             for folder, rows in references.items()
@@ -348,110 +344,6 @@ def home_score(candidate, cores, admission):
 def beats_home(score, home, policy):
     """IU13a: an existing member moves only when the rival beats its home score by the own-core lead."""
     return home is None or score >= home + policy["photoRouting"]["minimumOwnCoreLead"]
-
-
-def cast_route(candidate, cores, policy, admission):
-    """Return one terminal cast decision, or None for ordinary lower routing."""
-    if candidate["side"] != "Prospects":
-        return None
-    settings = policy["castAdmission"]
-    excluded = rejections.excluded_folders([candidate], cores)
-    if admission.get("redRelease") and candidate.get("redRelease") and candidate.get("detachedOutlier"):
-        excluded.add(candidate["sourceFolder"])
-    ranked = []
-    for folder, core in cores.items():
-        if folder.split("/", 1)[0] not in CAST or folder in excluded:
-            continue
-        refs = admission["references"].get(folder, [])
-        keys = admission["referenceKeys"].get(folder, (set(), set()))
-        if candidate["photoId"] in keys[0] or candidate.get("sha256") in keys[1]:
-            remaining = [
-                row for row in refs if row["photoId"] != candidate["photoId"]
-                and row["sha256"] != candidate.get("sha256") and row["qualityEligible"]
-                and not row.get("rejectionMetadataStale")
-            ]
-            if not remaining:
-                continue
-            vector = nz(np.mean([row["vector"] for row in remaining], axis=0))
-        else:
-            vector = admission["castVectors"].get(folder, core["vector"])
-        if not np.linalg.norm(vector):
-            continue
-        ranked.append((float(np.clip(candidate["vector"] @ vector, -1., 1.)), folder))
-    ranked.sort(key=lambda row: (-row[0], row[1].casefold(), row[1]))
-    if not ranked or ranked[0][0] < settings["reviewMinimum"]:
-        return None
-    score, folder = ranked[0]
-    if not beats_home(score, home_score(candidate, cores, admission), policy):
-        # The home identity keeps the member; ordinary routing applies the same rule.
-        return None
-    rules = policy["categoryPolicies"][folder.split("/", 1)[0]]
-    lead = score - ranked[1][0] if len(ranked) > 1 else 2.
-    floor = rules.get("galleryAdmissionMinimumSimilarity", rules["photoRouteMinimum"])
-    witnesses = [
-        row for row in admission["independent"].get(folder, [])
-        if row["photoId"] != candidate["photoId"]
-        and row["sha256"] != candidate.get("sha256")
-        and float(candidate["vector"] @ row["vector"]) <= policy["identityActions"]["independentEvidenceMaximumSimilarity"]
-    ]
-    enough = len(witnesses) >= settings["minimumIndependentReferences"]
-    blockers = [other for other_score, other in ranked[1:] if score - other_score < rules["photoRouteMargin"]]
-    approved = {frozenset(pair) for pair in settings["approvedClosePairs"]}
-    close = bool(blockers) and all(frozenset((folder, other)) in approved for other in blockers)
-    gallery = score >= floor and enough
-    mode = (
-        "supported-gallery" if gallery and not blockers else
-        "optimistic-gallery" if gallery and close else
-        "ambiguous-review" if blockers else "named-review"
-    )
-    evidence = {
-        "mode": mode, "winner": folder, "score": score, "margin": lead,
-        "alternatives": [{"folder": other, "score": other_score} for other_score, other in ranked[1:]],
-        "closePairs": [
-            {"folders": [folder, other],
-             "coreSimilarity": float(np.clip(cores[folder]["vector"] @ cores[other]["vector"], -1., 1.))}
-            for other in blockers if frozenset((folder, other)) in approved
-        ],
-    }
-    row = {
-        "photoId": candidate["photoId"], "sourceFolder": candidate["sourceFolder"],
-        "sourceBucket": candidate["sourceBucket"], "bestMatch": folder, "bestScore": score,
-        "castAdmission": evidence, "referenceVersion": admission["referenceVersion"],
-        "independentSupportCount": len(witnesses),
-        "supportPhotoIds": [ref["photoId"] for ref in witnesses],
-        "referenceEligible": mode == "supported-gallery" and reference_quality(candidate) and all(
-            ref["photoId"] != candidate["photoId"]
-            and ref["sha256"] != candidate.get("sha256")
-            and float(candidate["vector"] @ ref["vector"]) <= policy["identityActions"]["independentEvidenceMaximumSimilarity"]
-            for ref in admission["references"].get(folder, [])
-        ),
-        "lowerCategoryEvidence": sorted([
-            {"folder": other, "score": float(np.clip(candidate["vector"] @ core["vector"], -1., 1.))}
-            for other, core in cores.items()
-            if other.split("/", 1)[0] in ("Models", "Prospects", "Potentials")
-        ], key=lambda item: (-item["score"], item["folder"])),
-    }
-    if not candidate.get("qualityEligible", False):
-        return "held", {**row, "preserveStaged": True, "reason": "cast candidate lacks eligible single-face quality"}
-    if mode.endswith("gallery"):
-        row.update(
-            destination=folder, destinationType="existing",
-            reason="independent cast Gallery admission" if mode == "supported-gallery" else
-            "approved close-pair Gallery placement; high rival, unconfirmed, non-core and unprotected",
-        )
-        if lead == 0:
-            row["reason"] += "; exact cast tie: stable folder order is storage-only, not identity certainty"
-        return "assignments", row
-    if rules["reviewAdmissionEnabled"]:
-        row.update(
-            reviewDestination=f"{folder}/review", referenceEligible=False,
-            reason=("cast ambiguity; provisional Review, not a new identity" if blockers else
-                    "cast likeness requires Review: Gallery score, receiving or independent support gate not met"),
-        )
-        if lead == 0:
-            row["reason"] += "; exact cast tie: stable folder order is storage-only, not identity certainty"
-        return "held", row
-    return "held", {**row, "preserveStaged": True, "reason": "cast Review admission is disabled"}
 
 
 def refresh_references(cores, references, *, retire_ids=(), retire_sha256=(), retire_measurement_sha256=()):
@@ -1023,7 +915,7 @@ def reconsider_nonvoting_holds(api, candidates, cores, references, settings, pol
         canonical_sources,
     )
     by_id = {row["photoId"]: row for row in candidates}
-    from .policy import lower_decisive_lead, lower_photo_route
+    from .policy import lower_decisive_lead, lower_photo_route, receiving_category
 
     for row in scored["results"]:
         decision = row["decision"]
@@ -1032,12 +924,12 @@ def reconsider_nonvoting_holds(api, candidates, cores, references, settings, pol
         comparisons = sorted(
             (
                 item for item in row.get("comparisons", [])
-                if item["folder"].split("/", 1)[0] in ("Models", "Prospects", "Potentials")
+                if item["folder"].split("/", 1)[0] in ROUTED_CATEGORIES
                 and item["score"] >= policy["scoreBands"]["orange"]["minimum"]
             ),
             key=lambda item: (-item["score"], item["folder"]),
         )
-        lower = lower_photo_route(policy, comparisons[0]["folder"].split("/", 1)[0]) if comparisons else None
+        lower = lower_photo_route(policy, receiving_category(comparisons[0]["folder"].split("/", 1)[0])) if comparisons else None
         if (lower is not None and len(comparisons) > 1
                 and not lower_decisive_lead(
                     comparisons[0]["score"] - comparisons[1]["score"], lower["reviewMaximumLead"],
@@ -1058,7 +950,7 @@ def reconsider_nonvoting_holds(api, candidates, cores, references, settings, pol
         lower_matches = sorted(
             (
                 item for item in comparisons
-                if item["folder"].split("/", 1)[0] in ("Models", "Prospects", "Potentials")
+                if item["folder"].split("/", 1)[0] in ROUTED_CATEGORIES
             ),
             key=lambda item: (-item["score"], item["folder"]),
         )
@@ -1066,7 +958,7 @@ def reconsider_nonvoting_holds(api, candidates, cores, references, settings, pol
             item for item in lower_matches
             if item["score"] >= policy["scoreBands"]["orange"]["minimum"]
         ]
-        lower = lower_photo_route(policy, lower_matches[0]["folder"].split("/", 1)[0]) if lower_matches else None
+        lower = lower_photo_route(policy, receiving_category(lower_matches[0]["folder"].split("/", 1)[0])) if lower_matches else None
         ambiguous_matches = (
             lower is not None and len(lower_matches) > 1
             and not lower_decisive_lead(
@@ -1357,17 +1249,14 @@ def _rescore_released_holds(api, candidates, decisions, current, current_rows, r
             or (destination and proposed.get("destinationType") != "existing")
         ):
             raise ValueError(f'{candidate["photoId"]}: invalid residual identity destination')
-        mode = proposed.get("castAdmission", {}).get("mode")
         accepted = bool(proposed.get("destination") or proposed.get("reviewDestination"))
-        if mode in ("optimistic-gallery", "ambiguous-review"):
-            accepted = False
         accepted = accepted and not proposed.get("preserveStaged")
         evidence = {
             "binding": dict(bindings[candidate["photoId"]]),
             "referenceVersion": ctx["referenceVersion"], "comparisons": comparisons,
             "excludedReferenceIds": sorted(set(retired_ids) | set(bindings)),
             "excludedReferenceSHA256": sorted(retired_hashes | release_hashes),
-            "assessmentReason": proposed.get("reason"), "castMode": mode,
+            "assessmentReason": proposed.get("reason"),
             "outcome": "placement" if accepted else "held",
         }
         if accepted:
@@ -1396,16 +1285,14 @@ def unresolved_release_review(decision, comparisons, *, policy=None):
     Review is not identity membership and grants no reference vote. ``comparisons``
     must already exclude rejected, retired and otherwise ineligible evidence.
     """
-    from .policy import default_policy, lower_photo_route
+    from .policy import default_policy, lower_photo_route, receiving_category
 
     policy = policy or default_policy()
-    rivals = [
-        row for row in comparisons
-        if (
-            lower_photo_route(policy, row["folder"].split("/", 1)[0]) is None
-            or row["score"] >= lower_photo_route(policy, row["folder"].split("/", 1)[0])["minimum"]
-        )
-    ]
+
+    def floor(folder):
+        return lower_photo_route(policy, receiving_category(folder.split("/", 1)[0]))
+
+    rivals = [row for row in comparisons if floor(row["folder"]) is None or row["score"] >= floor(row["folder"])["minimum"]]
     target = f'{rivals[0]["folder"]}/review' if rivals else "Various/review"
     return {
         **decision, "destination": None, "reviewDestination": target, "preserveStaged": False,
@@ -1493,11 +1380,17 @@ def two_round_plan(api, candidates, cores, references, settings, policy, names_t
         arrivals = [row for row in pending if pool_candidate(row)]
         deferred = []
         for batch in (existing, arrivals):
-            report = route(batch, current, {**ctx, "castOnly": True})
-            terminal = report["assignments"] + [row for row in report["held"] if not row.get("lowerDeferred")]
-            deferred.extend(by_id[row["photoId"]] for row in report["held"] if row.get("lowerDeferred"))
-            round_rows.extend(terminal)
-            retired_ids.update(leaving(terminal))
+            # Quality and stale-rejection holds are terminal before any departing member recomputes a core.
+            unfit = [
+                row for row in batch
+                if not row.get("qualityEligible", False) or row.get("rejectionMetadataStale")
+            ]
+            if unfit:
+                report = route(unfit, current, ctx)
+                terminal = report["assignments"] + report["held"]
+                round_rows.extend(terminal)
+                retired_ids.update(leaving(terminal))
+            deferred.extend(row for row in batch if not any(row is other for other in unfit))
         for batch in (
             [row for row in deferred if not pool_candidate(row)],
             [row for row in deferred if pool_candidate(row)],
@@ -1506,7 +1399,7 @@ def two_round_plan(api, candidates, cores, references, settings, policy, names_t
             # members; only an identity left with no members loses its core.
             affected = set() if single_pass else {
                 folder for folder, core in current.items()
-                if folder.split("/", 1)[0] not in CAST and retired_ids.intersection(core["corePhotoIds"])
+                if retired_ids.intersection(core["corePhotoIds"])
             }
             recomputed, recomputed_rows = refresh_references(
                 {folder: current[folder] for folder in affected},
@@ -1532,7 +1425,7 @@ def two_round_plan(api, candidates, cores, references, settings, policy, names_t
                 ), default=-1.)
                 retained_score = max((
                     float(candidate["vector"] @ core["vector"]) for folder, core in retained.items()
-                    if folder.split("/", 1)[0] not in CAST and folder not in held_folders
+                    if folder not in held_folders
                 ), default=-1.)
                 if retired_score >= max(retained_score, policy["photoRouting"]["reviewMinimum"]):
                     round_rows.append({
@@ -1542,7 +1435,7 @@ def two_round_plan(api, candidates, cores, references, settings, policy, names_t
                     })
                 else:
                     eligible.append(candidate)
-            report = route(eligible, retained, {**ctx, "skipCast": True, "references": retained_rows})
+            report = route(eligible, retained, {**ctx, "references": retained_rows})
             rows = report["assignments"] + report["held"]
             round_rows.extend(rows)
             retired_ids.update(leaving(rows))
@@ -1569,7 +1462,7 @@ def two_round_plan(api, candidates, cores, references, settings, policy, names_t
         }
         for decision in sorted(round_rows, key=lambda row: row["photoId"]):
             target = decision.get("destination")
-            if not target or target not in current or decision.get("castAdmission", {}).get("mode") == "optimistic-gallery":
+            if not target or target not in current:
                 continue
             if not allow_reference_growth:
                 decision["referenceEligible"] = False
@@ -1590,10 +1483,9 @@ def two_round_plan(api, candidates, cores, references, settings, policy, names_t
                 if row["photoId"] != candidate["photoId"] and row["sha256"] != candidate["sha256"]
                 and float(candidate["vector"] @ row["vector"]) >= rules["identityCoreMinimumSimilarity"]
             ]
-            minimum = policy["castAdmission"]["minimumIndependentReferences"] if target.split("/", 1)[0] in CAST else 1
             present = next_rows.setdefault(target, [])
             independent = (
-                len(prior) >= minimum and all(
+                len(prior) >= 1 and all(
                     row["sha256"] != candidate["sha256"]
                     and float(candidate["vector"] @ row["vector"]) <= policy["identityActions"]["independentEvidenceMaximumSimilarity"]
                     for row in present
@@ -1629,49 +1521,14 @@ def two_round_plan(api, candidates, cores, references, settings, policy, names_t
         "passCapReached": any(
             row.get("reviewDestination") or row.get("preserveStaged")
             for row in held
-        ) or any(row.get("castAdmission", {}).get("mode") == "optimistic-gallery" for row in assignments),
+        ),
     }
     if collect_unformed_groups:
         result["unformedDiagnosticGroups"] = unformed_groups
     return result
 
 
-def validate_move(move, policy):
-    """Recheck publication semantics against the bound final-round evidence."""
-    settings = policy.get("castAdmission")
-    if settings is None:
-        raise ValueError("cast admission evidence is not authorized by the current policy")
-    data = move["castAdmission"]
-    parts = move["destination"].split("/")
-    if "/".join(parts[:-2]) != data["winner"] or parts[0] not in CAST:
-        raise ValueError("cast admission evidence does not own its destination")
-    rules = policy["categoryPolicies"][parts[0]]
-    gallery = parts[-2] == "gallery"
-    if gallery:
-        floor = rules.get("galleryAdmissionMinimumSimilarity", rules["photoRouteMinimum"])
-        if data["score"] < floor or len(set(move.get("supportPhotoIds", ()))) < settings["minimumIndependentReferences"]:
-            raise ValueError("cast Gallery lacks bound score or independent support")
-        blockers = [
-            row["folder"] for row in data["alternatives"]
-            if data["score"] - row["score"] < rules["photoRouteMargin"]
-        ]
-        if data["mode"] == "optimistic-gallery":
-            approved = {frozenset(pair) for pair in settings["approvedClosePairs"]}
-            if not blockers or any(frozenset((data["winner"], rival)) not in approved for rival in blockers):
-                raise ValueError("optimistic Gallery has an unapproved blocking rival")
-            if move.get("referenceEligible"):
-                raise ValueError("optimistic Gallery cannot grant reference authority")
-        elif data["mode"] != "supported-gallery" or blockers:
-            raise ValueError("cast Gallery retains an unresolved distinct-identity rival")
-    elif (
-        parts[-2] != "review" or data["mode"] not in ("ambiguous-review", "named-review")
-        or data["score"] < settings["reviewMinimum"]
-        or move.get("referenceEligible")
-    ):
-        raise ValueError("invalid provisional cast Review disposition")
-
-
-FINAL_AUDIT_IDENTITY_CATEGORIES = frozenset(("Sisters", "Angels", "Models", "Prospects", "Potentials"))
+FINAL_AUDIT_IDENTITY_CATEGORIES = ROUTED_CATEGORIES
 FINAL_AUDIT_FLAG_BANDS = ("red", "orange")
 
 
@@ -1701,7 +1558,7 @@ def _final_audit_members(entries, decisions):
 
 
 def _final_audit_voters(members, decisions, *, identity_meta=None):
-    """One reference vote per content among single-face, voting, non-optimistic members."""
+    """One reference vote per content among single-face, voting members."""
     voters = {}
     for folder, rows in sorted(members.items()):
         trusted = (identity_meta or {}).get(folder, {}).get("trustedSourceHashes")
@@ -1710,7 +1567,6 @@ def _final_audit_voters(members, decisions, *, identity_meta=None):
         seen = {}
         seen_measurements = set()
         for entry in sorted(rows, key=lambda row: row["photoId"]):
-            decision = decisions.get(entry["photoId"]) or {}
             if trusted is not None:
                 if entry["photoId"] not in trusted:
                     continue
@@ -1722,7 +1578,6 @@ def _final_audit_voters(members, decisions, *, identity_meta=None):
                     raise ValueError(f'{folder}: trusted measurement {entry["photoId"]} changed during final audit')
             if (not entry["voter"]
                     or allowed_voters is not None and entry["photoId"] not in allowed_voters
-                    or (decision.get("castAdmission") or {}).get("mode") == "optimistic-gallery"
                     or entry["sha256"] in seen
                     or measurements is not None and entry["measurementSha256"] in seen_measurements):
                 continue
@@ -1800,7 +1655,7 @@ def final_audit_passes(entries, decisions, clusters, identity_meta, policy, *, m
     maps photo ID to its planned decision.
     One pass (``max_passes`` 0 disables it) rescores every planned Gallery
     member leave-one-out against its identity's other voters (one vote per
-    content; match-only, non-voters, optimistic and Review placements never
+    content; match-only, non-voters and Review placements never
     vote) and flags red/orange members with their best rival. Decisions and
     clusters are never changed: the user corrects sources and reruns. Provisional
     groups below the minimum usable size are reported. Deterministic; no I/O.

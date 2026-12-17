@@ -252,6 +252,14 @@ which list the retired concepts not to reintroduce.
   protection and publication safeguards are unchanged. `NAME=NEW` remains an
   optional explicit assertion that refuses a name or destination already
   held. Gates for untrusted photos are redesigned in L4, not carried over.
+- Dec 17 (user option B) retires **cast-only admission**: rebase admission
+  places photos into Sisters and Angels under the Models lower rule (orange
+  floor, decisive lead, otherwise nonvoting Review), including Models,
+  Prospects and Potentials Gallery members moving up on a decisive lead.
+  Cast Gallery members stay fixed except by red release or an explicit
+  action; their cores are recomputed when members leave. Thresholds may be
+  tuned later. Untrusted look-alikes can reach a cast folder until L4
+  redesigns intake gates.
 - Dec 7 selects **trusted rival matches wait in Review** (Dec 9 replaces it
   for the green-lead move and two-band flag in non-cast folders; see above): a photo supplied
   in a trusted named folder that independently matches another identity

@@ -1027,7 +1027,6 @@ class NormalAdmissionTests(unittest.TestCase):
         by_id = {move["photoId"]: move for move in moves}
         self.assertTrue(by_id[home["photoId"]]["destination"].startswith(cast + "/gallery/"))
         self.assertIn("trustedSourceVote", by_id[home["photoId"]])
-        self.assertNotIn("castAdmission", by_id[home["photoId"]])
         self.assertEqual(by_id[home["photoId"]]["entryProvenance"]["origin"], "trustedFolder")
         self.assertEqual(by_id[out_of_cast["photoId"]]["entryProvenance"]["origin"], "trustedRival")
         self.assertEqual(by_id[into_cast["photoId"]]["entryProvenance"],
@@ -1407,7 +1406,6 @@ class NormalAdmissionTests(unittest.TestCase):
             ("Potentials/Rival", .316, {}),
             ("Potentials/Rival", .55, {"routingEvidence": {"winner": "Potentials/Rival", "score": .55, "margin": .2}}),
             ("Angels/Star", .8, {
-                "castAdmission": {"mode": "supported-gallery", "winner": "Angels/Star", "score": .8},
                 "routingEvidence": {"winner": "Angels/Star", "score": .8, "margin": .3},
                 "supportPhotoIds": ["photo:image_1", "photo:image_2"],
             }),
@@ -1424,7 +1422,6 @@ class NormalAdmissionTests(unittest.TestCase):
                 self.assertFalse(move["referenceEligible"])
                 self.assertIn("nonvoter", move["reason"])
                 self.assertEqual(move["referenceVersion"], "independent-version")
-                self.assertNotIn("castAdmission", move)
                 self.assertNotIn("trustedSourceVote", move)
         assessment["scores"] = {}
         with self.assertRaisesRegex(ValueError, "lacks a valid score"):
@@ -1934,8 +1931,8 @@ class NormalAdmissionTests(unittest.TestCase):
         final = self.admission.final_nonvoting_references(
             self.cores, self.references, candidates, report, self.policy,
         )
-        self.assertEqual(final["retiredReferenceIds"], [second["photoId"]])
-        self.assertIn(second["sha256"], final["retiredReferenceSHA256"])
+        self.assertEqual(final["retiredReferenceIds"], [seed["photoId"]])
+        self.assertIn(seed["sha256"], final["retiredReferenceSHA256"])
         self.assertEqual(final["cores"]["Models/Fragment"]["corePhotoIds"], [survivor["photoId"]])
         self.assertNotEqual(final["referenceVersion"], report["referenceSnapshots"]["2"]["referenceVersion"])
         stale = copy.deepcopy(report)
@@ -2100,33 +2097,26 @@ class NormalAdmissionTests(unittest.TestCase):
             self.axes[0], folder="Sisters/Drakness", bucket="Gallery",
             detachedOutlier=True, redRelease=True,
         )
-        context = self.admission.context(self.cores, self.references, self.policy)
-        context["redRelease"] = True
-        self.assertIsNone(self.admission.cast_route(red, self.cores, self.policy, context))
-        red["redRelease"] = False
-        self.assertEqual(
-            self.admission.cast_route(red, self.cores, self.policy, context)[1]["destination"],
-            "Sisters/Drakness",
-        )
-        self.identity("Angels/Other", self.axes[0], self.axes[4])
-        red["redRelease"] = True
-        context = self.admission.context(self.cores, self.references, self.policy)
-        context["redRelease"] = True
-        self.assertEqual(
-            self.admission.cast_route(red, self.cores, self.policy, context)[1]["destination"],
-            "Angels/Other",
-        )
 
-    def test_home_identity_retains_member_unless_beaten_by_own_core_lead(self):
-        # IU13a (Nov 23): an existing member's own core outscoring the cast rival keeps it home.
+        def route():
+            context = self.admission.context(self.cores, self.references, self.policy)
+            context["redRelease"] = True
+            report = plan_reconciliation(
+                [red], self.cores, policy=self.policy, name_factory=stable_name, admission_context=context,
+            )
+            return (report["assignments"] + report["held"])[0]
+
+        self.assertEqual(route()["reviewDestination"], "Various/review")
+        self.identity("Angels/Other", self.axes[0], self.axes[4])
+        self.assertEqual(route()["destination"], "Angels/Other")
+
+    def test_home_identity_retains_member_against_a_weaker_cast_rival(self):
         vector = .5 * self.axes[0] + np.sqrt(.75) * self.axes[2]
         self.identity("Models/Fragment", vector, self.axes[4])
         row = self.photo(vector, folder="Models/Fragment", bucket="Gallery", rebaseCandidate=True)
         report = self.route([row])
         self.assertEqual(report["assignments"], [])
         self.assertTrue(report["held"][0]["preserveStaged"])
-        self.policy["photoRouting"]["minimumOwnCoreLead"] = -2.
-        self.assertEqual(self.route([row])["assignments"][0]["destination"], "Sisters/Drakness")
 
     def test_named_intake_routes_clear_or_close_orange_matches(self):
         self.identity("Potentials/Fia", self.axes[5], self.axes[6])
@@ -2385,67 +2375,36 @@ class NormalAdmissionTests(unittest.TestCase):
                     self.assertFalse(review)
                     self.assertEqual(report["assignments"][0]["destination"], expected)
 
-    def test_exact_gallery_floor_ignores_higher_non_home_lower_rival(self):
-        vector = .5 * self.axes[0] + np.sqrt(.75) * self.axes[2]
-        self.identity("Models/Fragment", self.axes[3], self.axes[4])
-        self.identity("Models/Rival", vector, self.axes[4])
-        row = self.photo(vector, folder="Models/Fragment", bucket="Gallery", rebaseCandidate=True)
-        report = self.route([row])
-        result = report["assignments"][0]
-        self.assertEqual(result["destination"], "Sisters/Drakness")
-        self.assertAlmostEqual(result["castAdmission"]["score"], .5)
-        self.assertEqual(result["lowerCategoryEvidence"][0]["folder"], "Models/Rival")
-        self.assertAlmostEqual(result["lowerCategoryEvidence"][0]["score"], 1.)
-        self.assertEqual(result["independentSupportCount"], 2)
-        self.assertTrue(all(float(vector @ ref["vector"]) < .5 for ref in self.references["Sisters/Drakness"]))
-
-    def test_approved_pair_is_optimistic_but_every_blocking_rival_must_be_approved(self):
-        self.paired()
-        result = self.route([self.photo(self.axes[0])])["assignments"][0]
-        self.assertEqual(result["castAdmission"]["mode"], "optimistic-gallery")
-        self.assertFalse(result["referenceEligible"])
-        self.identity("Angels/Unrelated", .999 * self.axes[0] + np.sqrt(1 - .999 ** 2) * self.axes[2], self.axes[5])
-        report = self.route([self.photo(self.axes[0])])
-        self.assertEqual(report["assignments"], [])
-        self.assertEqual(report["held"][0]["castAdmission"]["mode"], "ambiguous-review")
-        self.assertEqual(report["held"][0]["reviewDestination"], "Sisters/Drakness/review")
-        self.assertEqual(len(report["held"][0]["castAdmission"]["alternatives"]), 2)
-        self.assertEqual(report["clusters"], [])
-
-    def test_review_floor_and_below_floor_lower_routing(self):
-        self.identity("Models/Existing", self.axes[2], self.axes[4])
-        for score in (.35, .349):
+    def test_cast_slots_receive_under_the_models_rule(self):
+        # L3 option B: Sisters and Angels receive like Models; close rivals wait in nonvoting Review.
+        for score, expected in ((.16, "Sisters/Drakness"), (.14, None)):
             with self.subTest(score=score):
-                vector = score * self.axes[0] + np.sqrt(1 - score ** 2) * self.axes[2]
+                vector = score * self.axes[0] + np.sqrt(1 - score ** 2) * self.axes[1]
                 report = self.route([self.photo(vector)])
-                if score == .35:
-                    self.assertEqual(report["held"][0]["reviewDestination"], "Sisters/Drakness/review")
-                    self.assertFalse(report["held"][0]["referenceEligible"])
+                if expected:
+                    self.assertEqual(report["assignments"][0]["destination"], expected)
                 else:
-                    self.assertEqual(report["assignments"][0]["destination"], "Models/Existing")
-
-    def test_correlated_duplicate_and_self_references_do_not_supply_two_votes(self):
-        refs = self.references["Sisters/Drakness"]
-        for mutate in (
-            lambda: refs[1].update(sha256=refs[0]["sha256"]),
-            lambda: refs[1].update(vector=refs[0]["vector"]),
-            lambda: refs[1].update(photoId="photo:image_123"),
-        ):
-            saved = copy.deepcopy(refs)
-            mutate()
-            report = self.route([self.photo(self.axes[0])])
-            self.assertEqual(report["assignments"], [])
-            self.assertLess(report["held"][0]["independentSupportCount"], 2)
-            refs[:] = saved
-
-    def test_exact_tie_is_disclosed_and_deterministic(self):
-        self.identity("Angels/Nyxene", self.axes[0], self.axes[4])
-        first = self.route([self.photo(self.axes[0])])["assignments"][0]
+                    self.assertEqual(report["held"][0]["reviewDestination"], "Various/review")
+        self.paired()
+        first = self.route([self.photo(self.axes[0])])
         self.cores = dict(reversed(list(self.cores.items())))
-        second = self.route([self.photo(self.axes[0])])["assignments"][0]
-        self.assertEqual(first, second)
-        self.assertEqual(first["destination"], "Angels/Nyxene")
-        self.assertIn("storage-only", first["reason"])
+        self.assertEqual(first, self.route([self.photo(self.axes[0])]))
+        self.assertEqual(first["assignments"], [])
+        self.assertEqual(first["held"][0]["reviewDestination"], "Sisters/Drakness/review")
+        self.assertFalse(first["held"][0]["referenceEligible"])
+        del self.cores["Angels/Nyxene"]
+        self.identity("Models/Near", .995 * self.axes[0] + np.sqrt(1 - .995 ** 2) * self.axes[1], self.axes[4])
+        held = self.route([self.photo(self.axes[0])])["held"][0]
+        self.assertEqual(held["reviewDestination"], "Sisters/Drakness/review")
+        self.assertIn("close identity rivals", held["reason"])
+
+    def test_models_gallery_member_moves_up_into_a_cast_slot_on_a_decisive_lead(self):
+        self.identity("Models/Fragment", self.axes[2], self.axes[4])
+        vector = .9 * self.axes[0] + np.sqrt(1 - .81) * self.axes[2]
+        report = self.route([self.photo(vector, folder="Models/Fragment", bucket="Gallery", rebaseCandidate=True)])
+        self.assertEqual(report["assignments"][0]["destination"], "Sisters/Drakness")
+        with self.assertRaisesRegex(ValueError, "validated Gallery outlier"):
+            self.route([self.photo(self.axes[2], folder="Sisters/Drakness", bucket="Gallery", rebaseCandidate=True)])
 
     def test_source_quality_guards_and_cast_receiving(self):
         for kwargs in ({"protected": True}, {"workflowSelected": True}, {"rejectedPersonIds": ["Sisters/Drakness"]}):
@@ -2504,7 +2463,7 @@ class NormalAdmissionTests(unittest.TestCase):
         for arrival_seed in (False, True):
             with self.subTest(arrival_seed=arrival_seed):
                 seed = self.photo(.8 * self.axes[0] + .6 * self.axes[1], "photo:image_124")
-                recovered = self.photo(.48 * self.axes[0] + np.sqrt(1 - .48 ** 2) * self.axes[1])
+                recovered = self.photo(.1 * self.axes[0] + np.sqrt(1 - .1 ** 2) * self.axes[1])
                 existing = recovered if arrival_seed else seed
                 existing.update(sourceFolder="Models/Fragment", sourceBucket="Gallery", rebaseCandidate=True)
                 report = self.admission.two_round_plan(
@@ -2582,30 +2541,6 @@ class NormalAdmissionTests(unittest.TestCase):
                 members, {}, identity_meta={target: self.cores[target]},
             )
 
-    def test_review_cannot_bootstrap_other_review_and_old_source_votes_retire(self):
-        self.without_home_lead()
-        rows = [
-            self.photo(.48 * self.axes[0] + np.sqrt(1 - .48 ** 2) * self.axes[1], f"photo:image_{number}",
-                       folder="Models/Fragment", bucket="Gallery", rebaseCandidate=True)
-            for number in (123, 124)
-        ]
-        self.identity("Models/Fragment", rows[0]["vector"], self.axes[4])
-        self.references["Models/Fragment"] = [
-            {**row, "sha256": row["sha256"]} for row in rows
-        ]
-        self.cores["Models/Fragment"]["corePhotoIds"] = [row["photoId"] for row in rows]
-        report = self.admission.two_round_plan(
-            self.api, rows, self.cores, self.references, self.settings, self.policy, set(),
-        )
-        self.assertEqual(report["assignments"], [])
-        self.assertEqual(len(report["held"]), 2)
-        self.assertNotIn("Models/Fragment", report["referenceSnapshots"]["2"]["photoIds"])
-        self.assertEqual(
-            report["referenceSnapshots"]["1"]["photoIds"]["Sisters/Drakness"],
-            report["referenceSnapshots"]["2"]["photoIds"]["Sisters/Drakness"],
-        )
-        self.assertTrue(report["passCapReached"])
-
     def test_pool_candidate_joins_recomputed_lower_core_after_members_leave(self):
         self.without_home_lead()
         seed = self.photo(
@@ -2613,7 +2548,7 @@ class NormalAdmissionTests(unittest.TestCase):
             folder="Models/Fragment", bucket="Gallery", rebaseCandidate=True,
         )
         second = self.photo(
-            .28 * self.axes[0] + np.sqrt(1 - .28 ** 2) * self.axes[1], "second",
+            .9 * self.axes[0] + np.sqrt(1 - .9 ** 2) * self.axes[1], "second",
             folder="Models/Fragment", bucket="Gallery", rebaseCandidate=True,
         )
         survivor = self.photo(self.axes[1], "survivor")
@@ -2637,13 +2572,13 @@ class NormalAdmissionTests(unittest.TestCase):
             {"seed": "Sisters/Drakness", "second": "Sisters/Drakness", "released": "Models/Fragment"},
         )
         self.assertEqual(
-            [row["retiredReferenceIds"] for row in report["matchingRounds"]], [["released", "seed"], ["second"]],
+            [row["retiredReferenceIds"] for row in report["matchingRounds"]], [["released", "second"], ["seed"]],
         )
         self.assertEqual([row["retiredLowerCores"] for row in report["matchingRounds"]], [[], []])
         self.assertEqual([row["recomputedCores"] for row in report["matchingRounds"]],
                          [["Models/Fragment"], ["Models/Fragment"]])
         self.assertEqual(
-            report["referenceSnapshots"]["2"]["photoIds"]["Models/Fragment"], ["second", "survivor"],
+            report["referenceSnapshots"]["2"]["photoIds"]["Models/Fragment"], ["seed", "survivor"],
         )
         self.assertEqual(report["clusters"], [])
         self.assertEqual(report["held"], [])
@@ -2704,7 +2639,7 @@ class NormalAdmissionTests(unittest.TestCase):
             folder="Models/Fragment", bucket="Gallery", rebaseCandidate=True,
         )
         second = self.photo(
-            .28 * self.axes[0] + np.sqrt(1 - .28 ** 2) * self.axes[1], "photo:image_124",
+            .9 * self.axes[0] + np.sqrt(1 - .9 ** 2) * self.axes[1], "photo:image_124",
             folder="Models/Fragment", bucket="Gallery", rebaseCandidate=True,
         )
         survivor = self.photo(self.axes[1], "photo:image_125")
@@ -2926,14 +2861,13 @@ class NormalAdmissionTests(unittest.TestCase):
         )
         row = self.residual_single_assessment(released, binding)
         self.assertEqual(row.get("destination"), "Sisters/Drakness")
-        self.assertAlmostEqual(row["castAdmission"]["score"], .5)
         self.assertFalse(row["referenceEligible"])
         self.identity(
             "Angels/Other", .49 * self.axes[0] + np.sqrt(1 - .49 ** 2) * self.axes[1], self.axes[4],
         )
         row = self.residual_single_assessment(released, binding)
         self.assertEqual(row["reviewDestination"], "Sisters/Drakness/review")
-        self.assertIsNone(row["destination"])
+        self.assertIsNone(row.get("destination"))
         self.assertEqual(len(row["residualScoring"]["comparisons"]), 2)
 
     def test_residual_rejects_incomplete_or_duplicate_reference_evidence(self):
@@ -2964,64 +2898,14 @@ class NormalAdmissionTests(unittest.TestCase):
             item["folder"] for item in row["residualScoring"]["comparisons"]
         ])
 
-    def test_optimistic_gallery_is_not_reconsidered_or_promoted_at_the_boundary(self):
-        self.paired()
-        photo = self.photo(self.axes[0])
-        report = self.admission.two_round_plan(
-            self.api, [photo], self.cores, self.references, self.settings, self.policy, set(),
-        )
-        self.assertEqual(report["matchingRounds"][1]["candidateCount"], 0)
-        row = report["assignments"][0]
-        self.assertEqual(row["castAdmission"]["mode"], "optimistic-gallery")
-        self.assertFalse(row["referenceEligible"])
-        self.assertTrue(all(
-            photo["photoId"] not in ids for ids in report["referenceSnapshots"]["2"]["photoIds"].values()
-        ))
-
-    def test_optimistic_membership_detaches_old_reference_and_rejects_protection(self):
-        from tools.art.likeness_library import audit, maintenance, metadata
-
-        self.paired()
-        decision = self.route([self.photo(self.axes[0])])["assignments"][0]
-        person_id, source_id = metadata.new_person_id(), metadata.new_person_id()
-        photo_id = decision["photoId"]
-        catalog = {
-            "schemaVersion": 1, "people": {
-                pid: {"id": pid, "folder": folder, "displayName": folder.split("/")[1],
-                      "folderHistory": [], "protected": False}
-                for pid, folder in ((person_id, decision["destination"]), (source_id, "Models/Fragment"))
-            },
-            "photos": {photo_id: {"contentSha256": "a" * 64, "protected": False, "membership": {
-                "personId": source_id, "status": "supported", "coreUse": True,
-                "reason": "old source reference", "referenceVersion": "a" * 64,
-            }}},
-            "actions": [],
-        }
-        move = {
-            **decision, "source": "Models/Fragment/gallery/fragment_image_123.jpg",
-            "destination": decision["destination"] + "/gallery/drakness_image_123.jpg", "sha256": "a" * 64,
-        }
-        updated = maintenance._updated_catalog(catalog, [move], self.policy)
-        member = updated["photos"][photo_id]["membership"]
-        self.assertEqual((member["personId"], member["status"], member["coreUse"]), (person_id, "tentative", False))
-        self.assertFalse(updated["photos"][photo_id]["protected"])
-        self.assertEqual(member["sourcePersonIds"], [source_id])
-        self.assertIn(photo_id, audit.membership_excluded(updated))
-        for field in ("protected", "coreUse"):
-            broken = copy.deepcopy(updated)
-            if field == "protected":
-                broken["photos"][photo_id]["protected"] = True
-            else:
-                broken["photos"][photo_id]["membership"]["coreUse"] = True
-            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "unconfirmed Gallery"):
-                metadata.validate_catalog(broken)
-        self.assertTrue(catalog["photos"][photo_id]["membership"]["coreUse"])
-
     def test_cast_receiving_permission_does_not_unlock_outgoing_cast_gallery(self):
         from tools.art.likeness_library import maintenance, metadata, normal_finish
 
-        self.paired()
-        decision = self.route([self.photo(self.axes[0])])["assignments"][0]
+        self.identity("Models/Fragment", self.axes[2], self.axes[4])
+        decision = self.route([self.photo(
+            .9 * self.axes[0] + np.sqrt(1 - .81) * self.axes[2],
+            folder="Models/Fragment", bucket="Gallery", rebaseCandidate=True,
+        )])["assignments"][0]
         scratch = ROOT / "tmp" / "normal-flow-restoration"
         scratch.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=scratch) as temporary:
@@ -3046,11 +2930,9 @@ class NormalAdmissionTests(unittest.TestCase):
             outgoing = {**move, "source": "Angels/Other/gallery/other_image_123.jpg"}
             with self.assertRaisesRegex(ValueError, "protected Gallery"):
                 maintenance._validate_permissions(root, [outgoing], self.policy, {})
-            with self.assertRaisesRegex(ValueError, "lacks bound score or independent support"):
-                maintenance._validate_permissions(root, [{**move, "supportPhotoIds": []}], self.policy, {})
-            disabled = {key: value for key, value in self.policy.items() if key != "castAdmission"}
+            unadmitted = {key: value for key, value in move.items() if key != "normalAdmission"}
             with self.assertRaisesRegex(ValueError, "protected Gallery"):
-                maintenance._validate_permissions(root, [move], disabled, {})
+                maintenance._validate_permissions(root, [unadmitted], self.policy, {})
 
     def test_release_permission_override_is_source_bound_and_sandbox_only(self):
         from tools.art.likeness_library import maintenance, metadata
@@ -3939,7 +3821,7 @@ class BandFormationAndSinglePhotoTests(unittest.TestCase):
             "photo:image_1": "Angels/Ava/review", "photo:image_2": "Various/review",
         })
 
-    def test_cast_rival_remains_visible_in_single_photo_review(self):
+    def test_lone_cast_core_receives_above_the_models_floor(self):
         refs = [{"photoId": f"ref:{index}", "sha256": f"{index}" * 64,
                  "vector": .8 * self.axes[0] + sign * .6 * self.axes[3], "qualityEligible": True}
                 for index, sign in enumerate((1, -1))]
@@ -3948,11 +3830,11 @@ class BandFormationAndSinglePhotoTests(unittest.TestCase):
             "corePhotoIds": [row["photoId"] for row in refs], "personIds": ["person_d"],
             "identityProtected": True,
         }}
+        ctx = self.admission.context(cores, {"Sisters/Drakness": refs}, self.policy)
         row = candidate("photo:image_1", self.at(.33, self.axes[0], self.axes[1]),
                         qualityEligible=True, sha256="b" * 64)
-        ctx = self.admission.context(cores, {"Sisters/Drakness": refs}, self.policy)
         result = self.plan([row], cores, admission_context=ctx)
-        self.assertEqual(result["held"][0]["reviewDestination"], "Sisters/Drakness/review")
+        self.assertEqual(result["assignments"][0]["destination"], "Sisters/Drakness")
 
     def test_match_only_photo_matches_existing_but_never_founds_or_votes(self):
         cores = {"Potentials/Amara": {"vector": self.axes[0], "side": "Prospects", "category": "Potentials"}}
@@ -4020,10 +3902,9 @@ class BandFormationAndSinglePhotoTests(unittest.TestCase):
         for reference_quality in (True, False):
             row = candidate("photo:image_8", self.axes[0], qualityEligible=True, sha256="d" * 64,
                             referenceQualityEligible=reference_quality)
-            kind, decision = self.admission.cast_route(row, cores, self.policy, ctx)
-            self.assertEqual((kind, decision["castAdmission"]["mode"]), ("assignments", "supported-gallery"))
-            self.assertIs(decision["referenceEligible"], reference_quality)
-
+            decision = self.plan([row], cores, admission_context=ctx)["assignments"][0]
+            self.assertEqual(decision["destination"], "Sisters/Drakness")
+            self.assertIs(decision.get("referenceEligible", True), reference_quality)
 
 class FaceQualityTests(unittest.TestCase):
     """Item (f): dominant-face matching, overlap re-detection and framing."""

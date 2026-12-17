@@ -180,22 +180,21 @@ includes files directly under `Various\<Name>` and in its `gallery` or
 `review` subfolders. The old `likeness seed` workaround was retired Dec 15,
 2026.
 
-The draft [policy](../../data/art/likeness-engine-policy.json) owns the
-receiving floors and approved close pairs. Cast admission compares against
-other Angels/Sisters; lower scores remain audit evidence, not vetoes.
-Gallery support counts independent retained references separately from
-candidate-to-core similarity; it is not a per-reference Gallery-score floor.
-Otherwise qualifying approved close-pair conflicts can enter optimistic
-Gallery with a **High rival / unconfirmed** warning and rival scores.
-These members remain non-core/unprotected, excluded from anchors, reference
-growth and automatic protection until separate confirmation. Pair core
-similarity is diagnostic only. Weak matches and unapproved ambiguity stay
-in provisional Review with alternatives, not another recruiting identity.
+Since Dec 17 (L3, user option B) Sisters and Angels receive rebase
+admissions under the Models lower rule in the
+[policy](../../data/art/likeness-engine-policy.json): the orange floor and a
+decisive lead place a photo in the cast Gallery; a close rival, cast or
+Model, sends it to nonvoting Review; below the floor it waits in
+`Various/review`. A Models, Prospects or Potentials Gallery member can move
+up into a cast slot on a decisive lead. Cast Gallery members stay fixed
+except by red release or an explicit action. The older cast admission
+(separate receiving floor, independent-support count, approved close pairs
+and optimistic Gallery) is retired; policies carrying `castAdmission` or the
+old Gallery switch are rejected.
 
-The run-wide cast receiving lock and per-category Gallery switch are retired.
-Policies carrying the old switch are rejected. The cast admission rules
-above still require score and independent support at publication. Existing
-fixed-slot, identity, core, rejection and photo-protection safeguards remain.
+Publication allows entry into a cast Gallery only for a recorded normal
+admission. Existing fixed-slot, identity, core, rejection and
+photo-protection safeguards remain.
 Verified retained natives reuse their checked
 preparation/immutable history; a membership-only update cannot retire unchanged
 native lineage. Receipts bind code, policy, source bytes and reference

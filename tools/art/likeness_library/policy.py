@@ -88,7 +88,6 @@ def validate_policy(policy):
         "identityActions",
         "categoryPolicies",
         "protection",
-        "castAdmission",
     }
     if set(policy) != required:
         missing = sorted(required - set(policy))
@@ -100,31 +99,6 @@ def validate_policy(policy):
         raise ValueError("likeness policy version must be a non-empty string")
     if policy["status"] not in POLICY_STATUSES:
         raise ValueError("likeness policy status must be draft or approved")
-    admission = policy["castAdmission"]
-    required_admission = {"reviewMinimum", "minimumIndependentReferences", "approvedClosePairs"}
-    if not isinstance(admission, dict) or set(admission) != required_admission:
-        raise ValueError("castAdmission keys are incomplete or unsupported")
-    _number(admission["reviewMinimum"], "castAdmission/reviewMinimum", 0, 1)
-    minimum = admission["minimumIndependentReferences"]
-    if isinstance(minimum, bool) or not isinstance(minimum, int) or minimum < 2:
-        raise ValueError("castAdmission requires at least two independent destination references")
-    pairs = admission["approvedClosePairs"]
-    if not isinstance(pairs, list):
-        raise ValueError("castAdmission/approvedClosePairs must be an array")
-    seen_pairs = set()
-    for pair in pairs:
-        if not isinstance(pair, list) or len(pair) != 2 or any(
-            not isinstance(folder, str) or folder.count("/") != 1
-            or folder.split("/")[0] not in ("Sisters", "Angels")
-            or not folder.split("/")[1].strip()
-            or folder.split("/")[1] in (".", "..") or "\\" in folder or ":" in folder
-            for folder in pair
-        ) or pair[0].casefold() == pair[1].casefold():
-            raise ValueError("approved close pairs require two distinct cast folders")
-        key = frozenset(folder.casefold() for folder in pair)
-        if key in seen_pairs:
-            raise ValueError("approved close pairs must be unique in both directions")
-        seen_pairs.add(key)
     runtime = policy["runtimeSettings"]
     required_runtime = {
         "mixed", "pool", "minCluster", "odd", "alike", "minFace", "multiFace",
@@ -179,10 +153,6 @@ def validate_policy(policy):
         if "galleryAdmissionMinimumSimilarity" in rules:
             _number(rules["galleryAdmissionMinimumSimilarity"],
                     f"{category} Gallery admission minimum", 0, 1)
-        if category in ("Sisters", "Angels") and (
-            admission["reviewMinimum"] > rules.get("galleryAdmissionMinimumSimilarity", rules["photoRouteMinimum"])
-        ):
-            raise ValueError("cast Review minimum must not exceed its Gallery minimum")
         if "unmatchedOutlierSplitEnabled" in rules and not isinstance(rules["unmatchedOutlierSplitEnabled"], bool):
             raise ValueError(f"categoryPolicies/{category}/unmatchedOutlierSplitEnabled must be boolean")
         for key in (
@@ -691,6 +661,12 @@ def evaluate_identity_action(
 
 
 LOWER_CATEGORIES = frozenset(("Models", "Prospects", "Potentials"))
+CAST_CATEGORIES = frozenset(("Sisters", "Angels"))
+
+
+def receiving_category(category):
+    """Sisters and Angels are promoted Models: they receive photos under the Models rule (L3, Dec 17)."""
+    return "Models" if category in CAST_CATEGORIES else category
 
 
 def lower_photo_route(policy, category):
@@ -719,6 +695,10 @@ def evaluate_photo_route(
 ):
     """Decide whether a candidate photo may be routed into an identity."""
     config = policy or default_policy()
+    if type(lower_category_routing) is not bool:
+        raise ValueError("lower-category photo routing must be explicit")
+    if lower_category_routing:
+        category = receiving_category(category)
     category_rules = config["categoryPolicies"].get(category)
     if category_rules is None:
         raise ValueError(f"category has no likeness policy: {category}")
@@ -729,8 +709,6 @@ def evaluate_photo_route(
     if identity_protected or category_rules["identityProtectedByDefault"]:
         return {"decision": "blocked", "reason": "protected identity cannot receive automatic moves"}
     routing = config["photoRouting"]
-    if type(lower_category_routing) is not bool:
-        raise ValueError("lower-category photo routing must be explicit")
     lower = lower_photo_route(config, category) if lower_category_routing else None
     if score < (lower["minimum"] if lower else routing["reviewMinimum"]):
         return {"decision": "no-match", "reason": "below visual review threshold"}

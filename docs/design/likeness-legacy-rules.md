@@ -26,13 +26,14 @@ tested when daily intake (L4) gets the same treatment.
 
 ## Main findings
 
-- **Cast caution still runs on the current path.** Trusted import reaches
-  `planner.plan_candidates`, which calls `normal_admission.cast_route`. That
-  reads `castAdmission.reviewMinimum`, `minimumIndependentReferences`,
-  `galleryAdmissionEnabled`, `approvedClosePairs` and the `different` pair.
-  Publication rechecks it in `maintenance._validate_permissions`. Retiring
-  the old engine therefore deletes old-only code; the cast keys wait for the
-  Sisters/Angels rules.
+- **Cast caution retired in L3 (Dec 17).** `normal_admission.cast_route`,
+  its cast-only first pass and the `castAdmission` policy block are gone
+  (user option B). On rebase admission Sisters and Angels receive photos
+  under the Models lower rule: orange floor, a decisive lead, otherwise
+  nonvoting Review. Cast Gallery members stay fixed except by red release
+  or an explicit action. Publication allows entry into a cast Gallery only
+  for a recorded normal admission. The values below are kept as L4 input
+  for untrusted intake gates.
 - **The Dec 9 rival rule does not cover cast yet.** Cast sources and
   destinations keep the Dec 7 rival Review. Whether A15/B2 replaces the old
   cast caution is a Sisters/Angels decision, not a fact today.
@@ -61,10 +62,10 @@ tested when daily intake (L4) gets the same treatment.
 
 | Rule | Value | What it guarded against | Current path reads it? | Covered by current rules? |
 | --- | --- | --- | --- | --- |
-| `categoryPolicies.{Sisters,Angels}.galleryAdmissionEnabled` | true | Lets a qualified photo enter a protected cast Gallery automatically; without it cast Galleries cannot grow. Initially off; Angels turned on Oct 22, Sisters by Nov 18 | Yes: `cast_route`, `maintenance._validate_permissions` | No. User wants it retired; decide in the Sisters/Angels rules |
-| `castAdmission.reviewMinimum` | 0.35 | Weak resemblance filling cast Review | Yes: `cast_route` | Trusted: bands and margins. Untrusted: only this key |
-| `castAdmission.minimumIndependentReferences` | 2 | One look-alike photo carrying a cast placement (Dec 6) | Yes | Same rule; a shared rule worth keeping |
-| `castAdmission.approvedClosePairs` | Drakness / Nyxene | Real-life sisters scoring as each other (0.54 vs 0.32); allows an unconfirmed, nonvoting, unprotected Gallery entry instead of blocking (Nov 18) | Yes: `cast_route` | No. Gap for the Sisters/Angels rules |
+| `categoryPolicies.{Sisters,Angels}.galleryAdmissionEnabled` | true | Lets a qualified photo enter a protected cast Gallery automatically; without it cast Galleries cannot grow. Initially off; Angels turned on Oct 22, Sisters by Nov 18 | No: retired Dec 16 | Replaced by the Models lower rule (Dec 17) |
+| `castAdmission.reviewMinimum` | 0.35 | Weak resemblance filling cast Review | No: retired Dec 17 | Models orange floor and decisive lead. L4 input for untrusted intake |
+| `castAdmission.minimumIndependentReferences` | 2 | One look-alike photo carrying a cast placement (Dec 6) | No: retired Dec 17 | Not replaced; L4 input for untrusted intake |
+| `castAdmission.approvedClosePairs` | Drakness / Nyxene | Real-life sisters scoring as each other (0.54 vs 0.32); allows an unconfirmed, nonvoting, unprotected Gallery entry instead of blocking (Nov 18) | No: retired Dec 17 with the optimistic, supported, ambiguous and named admission modes | A close pair now goes to nonvoting Review under the Models lead rule |
 | Cast seed/core release | Seed: false / 9 / 0.60; core release: below the category core minimum | Oct 28 cast-seed experiment: top cast photos kept as an untouchable core during a rebase | No | Retired in L3: initial source selection uses the shared red/orange/unscored band rules |
 | `highCastSimilarityMinimum` | 0.55 | Near-miss look-alikes flooding cast; a group must be green before cast Review | Partly: inert in group classification; live in the nonvoting-hold cast lock | Equals green; could read `scoreBands.green` (inference) |
 | `castReviewMinimum` | 0.30 | Lower floor for group-to-cast Review | Inert (group cast Review off) | Equals yellow. Untrusted only, if group cast Review returns |
@@ -72,7 +73,7 @@ tested when daily intake (L4) gets the same treatment.
 | `groupCastReviewEnabled` | false | Whole-group cast Review, replaced Nov 8 by per-photo association | Yes, as the off switch | Silent dependency (default on) |
 | `runtimeSettings.rematch` / `rematchCast` / `castMerge` | 0.48 / 0.50 / 0.55 | Legacy `rematch`, `sort` and clean-rebase merge thresholds | No | Retire with the legacy commands |
 | `runtimeSettings.different` | Brielle Carter / Draknara | Two people who must never merge or cross-admit | Yes | Not by Dec 9. Dropped Dec 9 by user decision: source curation handles it |
-| `categoryPolicies.*.identityProtectedByDefault` | cast true | Cast identities are not stripped or admitted except through `castAdmission`; new cast folders are created protected | Yes; trusted candidates are overridden to unprotected in `normal_named_import` | Trusted non-cast: protection on bind. Cast: still relies on it |
+| `categoryPolicies.*.identityProtectedByDefault` | cast true | Cast identities are not stripped; new cast folders are created protected | Yes; trusted candidates are overridden to unprotected in `normal_named_import` | Trusted non-cast: protection on bind. Cast: rebase admission receives under the Models rule (Dec 17); other Gallery entry still relies on it |
 
 ## Per-category gates
 

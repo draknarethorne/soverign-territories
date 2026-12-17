@@ -4,7 +4,10 @@ import hashlib
 import numpy as np
 
 from .audit import audit_person
-from .policy import classify_category, evaluate_photo_route, formation_minimums, lower_decisive_lead, lower_photo_route
+from .policy import (
+    classify_category, evaluate_photo_route, formation_minimums, lower_decisive_lead, lower_photo_route,
+    receiving_category,
+)
 from .rejections import excluded_folders
 from .scoring import nz
 
@@ -117,7 +120,7 @@ def plan_candidates(candidates, cores, policy, name_factory, names_taken, cluste
         ):
             return {}
         target = destination.rsplit("/", 1)[0] if destination.endswith("/review") else destination
-        if not lower_photo_route(policy, target.split("/", 1)[0]):
+        if not lower_photo_route(policy, receiving_category(target.split("/", 1)[0])):
             return {}
         version = admission_context.get("referenceVersion")
         if not isinstance(version, str) or not version:
@@ -157,11 +160,8 @@ def plan_candidates(candidates, cores, policy, name_factory, names_taken, cluste
         lower_routing = (
             admission_context is not None
             and admission_context.get("lowerCategoryRouting", True) is True
-            and row.get("sourceFolder", "").split("/", 1)[0] not in CAST_CATEGORIES
         )
         if admission_context is not None:
-            from .normal_admission import cast_route
-
             if not row.get("qualityEligible", False):
                 quality = row.get("faceQuality") or {}
                 held.extend(evidence(
@@ -170,20 +170,8 @@ def plan_candidates(candidates, cores, policy, name_factory, names_taken, cluste
                     **loose_waiting_review(row, policy),
                 ))
                 continue
-            cast_result = None if admission_context.get("skipCast") else cast_route(row, cores, policy, admission_context)
-            if cast_result is not None:
-                collection, decision = cast_result
-                (assignments if collection == "assignments" else held).append(decision)
-                continue
-            if admission_context.get("castOnly"):
-                held.extend(evidence(
-                    [row], [], "deferred to lower-category assessment",
-                    preserveStaged=True, lowerDeferred=True,
-                ))
-                continue
         route_cores = cores
         if admission_context is not None:
-            route_cores = {folder: core for folder, core in cores.items() if folder not in cast}
             if (row.get("rebaseCandidate") and row["sourceBucket"] == "Gallery"
                     and not (admission_context.get("redRelease") and row.get("redRelease"))):
                 order = {category: index for index, category in enumerate(policy["categoryOrder"])}
@@ -209,7 +197,7 @@ def plan_candidates(candidates, cores, policy, name_factory, names_taken, cluste
 
             home = home_score(row, cores, admission_context)
             source = row["sourceFolder"]
-            lower = lower_photo_route(policy, source.split("/", 1)[0]) if lower_routing else None
+            lower = lower_photo_route(policy, receiving_category(source.split("/", 1)[0])) if lower_routing else None
             if lower and home is not None and source not in excluded([row], cores):
                 if (row.get("rebaseCandidate") and row.get("sourceBucket") == "Gallery"
                         and row.get("referenceQualityEligible") is False):
@@ -266,7 +254,7 @@ def plan_candidates(candidates, cores, policy, name_factory, names_taken, cluste
         named = (admission_context or {}).get("namedFolders") or set()
         arrival = not (row.get("rebaseCandidate") and row["sourceBucket"] == "Gallery")
         lower = (
-            lower_photo_route(policy, core.get("category", folder.split("/", 1)[0]))
+            lower_photo_route(policy, receiving_category(core.get("category", folder.split("/", 1)[0])))
             if lower_routing else None
         )
         if lower and score >= lower["minimum"] and not lower_decisive_lead(lead, lower["reviewMaximumLead"]):
@@ -275,7 +263,7 @@ def plan_candidates(candidates, cores, policy, name_factory, names_taken, cluste
             own = next((value for value, key in ranked if key == asserted), None)
             if (asserted in named and own is not None and own >= lower["minimum"]
                     and not lower_decisive_lead(score - own, lower["reviewMaximumLead"])
-                    and lower_photo_route(policy, asserted.split("/", 1)[0])
+                    and lower_photo_route(policy, receiving_category(asserted.split("/", 1)[0]))
                     and categories[asserted.split("/", 1)[0]]["reviewAdmissionEnabled"]):
                 target = asserted
             if categories[target.split("/", 1)[0]]["reviewAdmissionEnabled"]:
@@ -296,7 +284,7 @@ def plan_candidates(candidates, cores, policy, name_factory, names_taken, cluste
                 [row], ranked, "near miss for a user-named identity; Review only, no reference vote",
                 reviewDestination=f"{folder}/review", namedIntakeReview="near-miss",
             ))
-        elif folder in cast or score < (lower["minimum"] if lower else routing["reviewMinimum"]):
+        elif (folder in cast and lower is None) or score < (lower["minimum"] if lower else routing["reviewMinimum"]):
             if (row.get("rebaseCandidate") and row["sourceBucket"] == "Gallery"
                     and not (admission_context and admission_context.get("redRelease") and row.get("redRelease"))):
                 held.extend(evidence([row], ranked, "higher match is below entry floor; current Gallery owner retained",
@@ -308,7 +296,7 @@ def plan_candidates(candidates, cores, policy, name_factory, names_taken, cluste
                                      preserveStaged=True))
             else:
                 unresolved.append(row)
-        elif core.get("identityProtected"):
+        elif core.get("identityProtected") and not (lower and folder in cast):
             held.extend(evidence(
                 [row], ranked, "protected Gallery; candidate may enter Review only",
                 reviewDestination=(
@@ -442,7 +430,7 @@ def plan_candidates(candidates, cores, policy, name_factory, names_taken, cluste
         folder = rivals[0][1]
         rules = categories[cores[folder].get("category", folder.split("/", 1)[0])]
         lower = (
-            lower_photo_route(policy, cores[folder].get("category", folder.split("/", 1)[0]))
+            lower_photo_route(policy, receiving_category(cores[folder].get("category", folder.split("/", 1)[0])))
             if lower_routing else None
         )
         if lower:

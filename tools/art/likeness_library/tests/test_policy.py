@@ -66,15 +66,15 @@ class LikenessPolicyTests(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertEqual(DEFAULT_POLICY_PATH, ROOT / "data" / "art" / "likeness-engine-policy.json")
 
-    def test_incomplete_cast_thresholds_cannot_select_an_older_engine(self):
+    def test_retired_cast_admission_block_is_rejected(self):
         policy = copy.deepcopy(self.policy)
-        del policy["castAdmission"]
-        with self.assertRaisesRegex(ValueError, r"missing=\['castAdmission'\]"):
+        policy["castAdmission"] = {"reviewMinimum": .35, "minimumIndependentReferences": 2,
+                                   "approvedClosePairs": []}
+        with self.assertRaisesRegex(ValueError, r"extra=\['castAdmission'\]"):
             validate_policy(policy)
         schema_path = ROOT / "data" / "art" / "_schema" / "likeness-engine-policy.schema.json"
         schema = __import__("json").loads(schema_path.read_text(encoding="utf-8"))
-        with self.assertRaisesRegex(ValidationError, "'castAdmission' is a required property"):
-            Draft7Validator(schema).validate(policy)
+        self.assertTrue(list(Draft7Validator(schema).iter_errors(policy)))
 
     def test_lower_photo_routing_is_scoped_and_validated(self):
         for score, lead, expected in (
@@ -95,6 +95,13 @@ class LikenessPolicyTests(unittest.TestCase):
             evaluate_photo_route("Angels", score=.2, margin=.2, policy=self.policy, propose=True)["decision"],
             "blocked",
         )
+        # L3 option B: cast slots receive under the Models lower rule.
+        self.assertEqual(
+            evaluate_photo_route(
+                "Angels", score=.2, margin=.2, policy=self.policy, propose=True, lower_category_routing=True,
+            )["decision"],
+            "auto-route",
+        )
         for invalid in (
             {}, {"reviewMaximumLead": True}, {"reviewMaximumLead": float("nan")},
             {"reviewMaximumLead": .01, "extra": 1},
@@ -110,23 +117,6 @@ class LikenessPolicyTests(unittest.TestCase):
             evaluate_photo_route("Models", score=.2, margin=.2, policy=legacy, propose=True)["decision"],
             "no-match",
         )
-
-    def test_cast_pair_settings_reject_invalid_support_paths_and_duplicate_pairs(self):
-        for change in (
-            {"minimumIndependentReferences": 1},
-            {"minimumIndependentReferences": True},
-            {"reviewMinimum": float("nan")},
-            {"approvedClosePairs": [["Sisters/Drakness", "Models/Fragment"]]},
-            {"approvedClosePairs": [["Sisters/../Drakness", "Angels/Nyxene"]]},
-            {"approvedClosePairs": [["Sisters/Drakness", "Sisters/Drakness"]]},
-            {"approvedClosePairs": [
-                ["Sisters/Drakness", "Angels/Nyxene"], ["Angels/Nyxene", "Sisters/Drakness"],
-            ]},
-        ):
-            policy = copy.deepcopy(self.policy)
-            policy["castAdmission"].update(change)
-            with self.subTest(change=change), self.assertRaises(ValueError):
-                validate_policy(policy)
 
     def test_identity_action_settings_default_and_reject_invalid_values(self):
         from tools.art.likeness_library.policy import identity_action_settings
@@ -151,20 +141,6 @@ class LikenessPolicyTests(unittest.TestCase):
         unknown["identityActions"]["finalAuditPasses"] = 3
         with self.assertRaisesRegex(ValueError, "identityActions keys"):
             validate_policy(unknown)
-
-    def test_retired_cast_seed_keys_are_rejected(self):
-        for key, value in (("seedEnabled", False), ("seedTopCount", 9), ("seedReleaseBelow", .6)):
-            policy = copy.deepcopy(self.policy)
-            policy["castAdmission"][key] = value
-            with self.subTest(key=key), self.assertRaisesRegex(ValueError, "castAdmission keys"):
-                validate_policy(policy)
-        schema_path = ROOT / "data" / "art" / "_schema" / "likeness-engine-policy.schema.json"
-        schema = __import__("json").loads(schema_path.read_text(encoding="utf-8"))
-        for change in ({"seedEnabled": False}, {"seedTopCount": 9}, {"seedReleaseBelow": .6}):
-            policy = copy.deepcopy(self.policy)
-            policy["castAdmission"].update(change)
-            with self.subTest(schema=change):
-                self.assertTrue(list(Draft7Validator(schema).iter_errors(policy)))
 
     def test_retired_cast_gallery_switch_is_rejected(self):
         policy = copy.deepcopy(self.policy)

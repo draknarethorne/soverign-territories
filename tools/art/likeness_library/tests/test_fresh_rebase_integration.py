@@ -3705,7 +3705,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "without a supported complete reclaim"):
             self.plan(trusted_named_intake=True)
 
-    def test_selected_and_rebase_cast_guard_and_fresh_release_difference(self):
+    def test_selected_import_keeps_cast_while_rebase_release_routes_like_models(self):
         from tools.art.likeness_library import normal_named_import
 
         first = self.fixture.photo("Various/Trusted/gallery/facebook_1_301.jpg", b"trusted one")
@@ -3751,8 +3751,9 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
                 self.assertNotIn(photo_id, {row["photoId"] for row in rebase["trustedRecovery"]["proposals"]})
                 released = next(row for row in rebase["moves"] if row["photoId"] == photo_id)
                 self.assertEqual(released["releasedPhotoId"], photo_id)
-                self.assertTrue(released["destination"].startswith("Various/review/"))
-                self.assertEqual(released["reason"], "existing identity match needs review")
+                # Option B (Dec 17): a red-released cast photo routes like a Model on a decisive lead.
+                self.assertTrue(released["destination"].startswith("Prospects/Trusted/gallery/"))
+                self.assertEqual(released["reason"], "qualified photo match against frozen identity core")
 
     def test_selected_and_rebase_hold_recovery_when_another_rival_competes(self):
         from tools.art.likeness_library import normal_named_import

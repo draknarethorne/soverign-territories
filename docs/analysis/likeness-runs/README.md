@@ -117,6 +117,35 @@ requests 329 missing thumbnails from the former `Various` paths (270
 source and 59 prepared links), the same counts as both controls. No
 human acceptance, existing-rival exercise or combined cast proof here.
 
+## Dec 17 Most Wanted after cast admission retirement
+
+Harbor, fresh reset-only LEAN `mw-l3-20261217-03` versus L2
+`mw-l2-20261215-03`, after cast admission was retired (option B). Same
+243 source rows, three workers and `females-v1` centering. The run receipt
+binds `7ea5994b10` plus worktree diff SHA-256
+`b8375c3be19c4c2993caf0941db28b0c5ad052b249d6b28b898748702e18f14f`.
+
+```text
+bin\likeness-perf.cmd run --name mw-l3-20261217-03 --source "B:\Sovereign Territories Intake\Most Wanted 2026-12-08" --workers 3 --centering-reference females-v1 --apply
+bin\likeness-perf.cmd compare mw-l2-20261215-03 mw-l3-20261217-03
+```
+
+All six steps exited 0 (12:03:39-12:16:36): build 2.18 s, Universe check
+0.45 s, preview 492.47 s, apply 258.21 s, receipt check 3.67 s and Gallery
+check 19.82 s. A first attempt stopped at the memory precondition (1.9 GiB
+free while ComfyUI ran) before creating the Universe. All 1,207 library
+images and 4,656 report images matched paths and bytes; the 11 retained
+groups matched. With person IDs mapped by folder and code/policy hashes,
+timestamps and the retired cast fields (`castNameCorrections`,
+`lockCastAdmission`, `automaticCastEvidence`, `castCoreRelease`,
+`castReviewMinimum`, null `castSeed`) ignored, the run report and the
+catalogue matched L2 exactly.
+
+Browser smoke: Gallery 88/88, Review 103/103, applied recap 270/270 and
+audit 240/240 images loaded, no page errors and no cast-admission wording.
+Most Wanted has no cast folders, so this proves non-cast parity only; the
+combined Most Wanted + Sisters + Angels Universe remains cast acceptance.
+
 ## Run index
 
 | Run | Input | Code | Outcome |

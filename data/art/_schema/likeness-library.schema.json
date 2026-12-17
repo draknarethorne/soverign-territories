@@ -87,34 +87,6 @@
                 "rule": {"enum": ["green-rival-lead"]}
               }
             },
-            "castAdmission": {
-              "type": "object", "additionalProperties": false,
-              "required": ["mode", "winner", "score", "margin", "alternatives", "closePairs"],
-              "properties": {
-                "mode": {"enum": ["optimistic-gallery", "ambiguous-review", "named-review", "supported-gallery"]},
-                "winner": {"type": "string", "pattern": "^(Sisters|Angels)/[^/]+$"},
-                "score": {"type": "number", "minimum": -1, "maximum": 1},
-                "margin": {"type": "number", "minimum": -2, "maximum": 2},
-                "alternatives": {
-                  "type": "array", "items": {
-                    "type": "object", "additionalProperties": false, "required": ["folder", "score"],
-                    "properties": {
-                      "folder": {"type": "string", "minLength": 1},
-                      "score": {"type": "number", "minimum": -1, "maximum": 1}
-                    }
-                  }
-                },
-                "closePairs": {
-                  "type": "array", "items": {
-                    "type": "object", "additionalProperties": false, "required": ["folders", "coreSimilarity"],
-                    "properties": {
-                      "folders": {"type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": true, "items": {"type": "string"}},
-                      "coreSimilarity": {"type": "number", "minimum": -1, "maximum": 1}
-                    }
-                  }
-                }
-              }
-            },
             "score": {"type": ["number", "null"], "minimum": -1, "maximum": 1},
             "margin": {"type": ["number", "null"], "minimum": -2, "maximum": 2},
             "supportPhotoIds": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/definitions/photoId"}},

@@ -4091,6 +4091,15 @@ I chose to part it - unless is a very simple implementation with low risk.  I am
 ````
 <!-- markdownlint-enable MD013 -->
 
+## Dec 17 Harbor L3 cast admission retired
+
+IU22 remains active. Cast admission is retired (user option B: Sisters and
+Angels receive under the Models rule). The fresh
+[Most Wanted regression after cast admission retirement](../analysis/likeness-runs/README.md#dec-17-most-wanted-after-cast-admission-retirement)
+matched L2 on placement, bytes, run report and catalogue. This proves
+non-cast parity only; the combined cast Universe and human acceptance remain
+open.
+
 ## Dec 17 Harbor L3 regression check
 
 IU22 remains active. The fresh

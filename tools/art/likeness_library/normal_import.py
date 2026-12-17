@@ -555,10 +555,6 @@ def _policy_permitted_moves(moves, policy):
             parts[-2] == "gallery"
             and parts[0] != "Various"
             and not policy["categoryPolicies"][parts[0]]["automaticPhotoRoutingEnabled"]
-            and not (
-                parts[0] in ("Sisters", "Angels") and move.get("castAdmission")
-                and "castAdmission" in policy
-            )
         ):
             held.append({
                 "photoId": move["photoId"],
