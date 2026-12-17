@@ -2528,22 +2528,17 @@ binds the resulting choices and must be re-created if sources or code change.
 Trusted references are source- and measurement-bound, with one vote per
 content. A trusted source that fails face quality remains hash-bound for
 assessment and Review, but cannot vote in the identity core. Both selected
-and rebase previews independently assess supplied photos. Clear rivals may
-route normally and ambiguous photos may go to nonvoting Review when each
-asserted identity retains a supported core and the other gates pass.
-For the approved Sandbox experiment, independently supported non-cast
-trusted sources may retain Gallery membership and vote at the configured
-orange band floor. This is separate from the Gallery-entry rule for new,
-unasserted arrivals. Source and measurement aliases cannot vote for
-themselves, and quality, protections and rejected identities still apply.
-For an asserted orange source, each measured rival or conservative rival
-bound must either be below yellow or trail the home score by the required
-margin. Yellow-or-higher rivals therefore retain the margin safeguard.
-Assessment records `trustedOrangeAdmission` for eligible orange sources;
-it does not establish identity accuracy. A red source is not retained by
-this exception. Later reconstruction applies the same orange rival rule only
-to voters with valid trusted-source bindings; generic voters keep the
-ordinary margin.
+and rebase previews independently assess supplied photos with the same
+two-pass band placement. Every trusted named-folder photo, Sisters and
+Angels included, is placed by its own score band and the A15/B2 rival rule:
+orange or better votes, red and purple stay nonvoting in the supplied
+identity, and a rival is evidence unless A15 moves the photo. This is
+separate from the Gallery-entry rule for new, unasserted arrivals. Source
+and measurement aliases cannot vote for themselves, and quality, protections
+and rejected identities still apply. Later reconstruction keeps a trusted
+orange voter only with valid trusted-source bindings and when each measured
+rival or conservative rival bound is below yellow or trails the home score
+by the required margin; generic voters keep the ordinary margin.
 A previously rejected voter can rejoin only after a joint leave-one-out
 reassessment confirms every retained voter. If an asserted identity lacks
 supported sources or a protection blocks disposition, publication is blocked;

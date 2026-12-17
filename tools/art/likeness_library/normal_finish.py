@@ -246,8 +246,7 @@ def viewers(api, root, cfg, space, cache, moves, policy_path=None, *, profile="l
         membership = catalog["photos"].get(photo_id, {}).get("membership", {})
         evidence = membership.get("assignmentEvidence", {})
         conflict_text = ""
-        for title, key in (("Protected core conflict", "trustedCoreConflict"),
-                           ("Rival conflict", "trustedRivalFlag"),
+        for title, key in (("Rival conflict", "trustedRivalFlag"),
                            ("Moved to green rival", "trustedRivalMove")):
             conflict = evidence.get(key)
             if not conflict:

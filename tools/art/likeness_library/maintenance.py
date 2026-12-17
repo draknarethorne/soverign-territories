@@ -397,15 +397,6 @@ def _updated_catalog(catalog, moves, policy, identity_actions=()):
             if tentative and photo_record["protected"]:
                 raise ValueError("protected membership cannot be replaced by an unconfirmed assignment")
             trusted_vote = row.get("trustedSourceVote")
-            trusted_conflict = row.get("trustedCoreConflict")
-            if (trusted_conflict is None and trusted_vote and person
-                    and old.get("personId") == person["id"] and previous_checksum == row["sha256"]):
-                trusted_conflict = old.get("assignmentEvidence", {}).get("trustedCoreConflict")
-            if trusted_conflict is not None and (
-                not trusted_vote or not isinstance(trusted_conflict, dict)
-                or (row.get("trustedCoreConflict") is not None and trusted_conflict.get("homeFolder") != folder)
-            ):
-                raise ValueError(f'{row["photoId"]}: protected conflict lacks its trusted Gallery voter')
             if trusted_vote is not None and (
                 row.get("trustedNamedIntake") is not True or row.get("normalAdmission") is not True
                 or not row.get("referenceEligible") or tentative
@@ -445,7 +436,6 @@ def _updated_catalog(catalog, moves, policy, identity_actions=()):
             evidence = {
                 "entry": entry,
                 **({"trustedSourceVote": trusted_vote} if trusted_vote else {}),
-                **({"trustedCoreConflict": trusted_conflict} if trusted_conflict is not None else {}),
                 **({"trustedRivalMove": rival_move} if rival_move is not None else {}),
                 **({"trustedRivalFlag": rival_flag} if rival_flag is not None else {}),
             }

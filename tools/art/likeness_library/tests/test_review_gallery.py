@@ -1254,14 +1254,6 @@ class ReviewGalleryTests(unittest.TestCase):
             [{"folder": "Models/Noelle", "name": "photo.jpg", "reason": "review",
               "closestMatches": [], "best_other": ""}, "missing", False],
             [{"folder": "Models/Noelle", "name": "photo.jpg", "reason": "review",
-              "membership": {"assignmentEvidence": {"trustedCoreConflict": {
-                  "scores": {"Models/Noelle": .2, "Models/Hidden Rival": .4}, "reason": "conflict",
-              }}}}, "protected core conflict", True],
-            [{"folder": "Models/Noelle", "name": "photo.jpg", "reason": "review",
-              "membership": {"assignmentEvidence": {"trustedCoreConflict": {
-                  "scores": {"Models/Noelle": .2, "Models/Hidden Rival": .4}, "reason": "conflict",
-              }}}}, "hidden rival", True],
-            [{"folder": "Models/Noelle", "name": "photo.jpg", "reason": "review",
               "membership": {"assignmentEvidence": {"trustedRivalFlag": {
                   "scores": {"Models/Noelle": .02, "Models/Flagged Rival": .4}, "reason": "flag",
               }}}}, "rival conflict", True],
@@ -1344,10 +1336,10 @@ console.log(JSON.stringify(cases.map(([record, query])=>matchesQuery(record,quer
         self.assertNotIn('r.scoreContext.coreMember?" · in core"', page)
         self.assertIn("Scoring & action details", page)
 
-    def test_render_preserves_protected_conflict_scores_for_gallery(self):
+    def test_render_preserves_rival_flag_scores_for_gallery(self):
         conflict = {
-            "homeFolder": "Models/Home", "scores": {"Models/Home": .229, "Models/Rival": .335},
-            "referenceVersion": "a" * 64, "reason": "rival needs review",
+            "homeFolder": "Models/Home", "scores": {"Models/Home": .029, "Models/Rival": .435},
+            "referenceVersion": "a" * 64, "reason": "two-band rival",
         }
         item = {
             "folder": "Models/Home", "group": "Models", "bucket": "Gallery", "name": "photo.jpg",
@@ -1356,15 +1348,16 @@ console.log(JSON.stringify(cases.map(([record, query])=>matchesQuery(record,quer
             "thumbnail": "photo.jpg", "href": "file:///C:/library/photo.jpg",
             "membership": {
                 "status": "supported", "coreUse": True,
-                "assignmentEvidence": {"trustedCoreConflict": conflict},
+                "assignmentEvidence": {"trustedRivalFlag": conflict},
             },
         }
         page = review_gallery.render_html([item], "now")
         payload = page.split('<script id="review-data" type="application/json">', 1)[1]
         generated = json.loads(payload.split("</script>", 1)[0])
         self.assertEqual(generated[0]["membership"]["assignmentEvidence"]
-                         ["trustedCoreConflict"], conflict)
-        self.assertIn("Protected core conflict · saved intake evidence", page)
+                         ["trustedRivalFlag"], conflict)
+        self.assertIn("Rival conflict · stronger rival", page)
+        self.assertNotIn("Protected core conflict", page)
         self.assertIn('folder===conflict.homeFolder?" · supplied identity":" · rival"', page)
 
     def test_conflict_display_shows_top_five_plus_lower_supplied_identity(self):

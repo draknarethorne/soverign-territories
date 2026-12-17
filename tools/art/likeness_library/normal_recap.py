@@ -909,7 +909,6 @@ def _trusted_core_continuity_section(data, out_dir):
     rows_by_id = collections.defaultdict(list)
     for row in data["rows"]:
         rows_by_id[row["photoId"]].append(row)
-    assessments = data.get("preRegroupingTrustedAssessments", {})
 
     def photo(photo_id):
         rows = rows_by_id.get(photo_id, [])
@@ -919,36 +918,13 @@ def _trusted_core_continuity_section(data, out_dir):
 
     protected = continuity.get("protectedPhotoIds", [])
     lost = continuity.get("lostPhotoIds", [])
-    conflicts = continuity.get("conflictedPhotoIds", [])
     parts = [
         '<h2 id="trusted-core-continuity">Trusted core protection evidence</h2>',
-        f"<p>{len(protected)} initially supported voters protected during assessment; "
-        f"{len(lost)} lost and {len(conflicts)} with later rival or availability conflicts. "
-        "Scores are comparisons at different assessment steps, not proof of identity. "
+        f"<p>{len(protected)} initially supported voters protected during assessment; {len(lost)} lost. "
         "These are preview diagnostics, not installed decisions.</p>",
     ]
     if lost:
         parts.append("<p>Lost voter IDs: " + html.escape(", ".join(lost)) + "</p>")
-    for photo_id in conflicts:
-        assessment = assessments.get(photo_id, {})
-        conflict = assessment.get("intakeCoreProtectionConflict") or {}
-        home = assessment.get("sourceFolder")
-        scores = conflict.get("scores") or {}
-        rivals = [(score, folder) for folder, score in scores.items()
-                  if folder != home and isinstance(score, (int, float)) and not isinstance(score, bool)]
-        rival = max(rivals) if rivals else None
-        home_score = rebase_recap._score_text(scores.get(home))
-        rival_text = (
-            f"{html.escape(rival[1])} {rebase_recap._score_text(rival[0])}"
-            if rival else "unavailable"
-        )
-        reason = conflict.get("reason") or "reason unavailable"
-        parts.append(
-            '<div class="photo-comparison">'
-            f'<strong>{html.escape(photo_id)}</strong> — {html.escape(home or "home unavailable")}; '
-            f'later home {home_score}, highest rival {rival_text}. {html.escape(reason)}'
-            f'{photo(photo_id)}</div>'
-        )
     for folder, groups in sorted((continuity.get("disconnectedCoreGroups") or {}).items()):
         parts.append(
             f'<h3>{html.escape(folder)}: disconnected supported components</h3>'

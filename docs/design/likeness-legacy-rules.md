@@ -229,7 +229,9 @@ For retirement (L2), all decided Dec 9 by the user:
    produced on this path; B2 is the review flag. Correction: the trusted
    pass-1 core already kept every anchor (`anchors_only` skips the
    core-minimum filter), so the missing piece was pass 2, not a reduced
-   core. Sisters/Angels keep the earlier route until the L3 cast rules.
+   core. Sisters/Angels kept the earlier route until L3; since Dec 17 they
+   use the band route too, and the earlier route (`band_only=False`,
+   orange rival margins, rival Review, `trustedCoreConflict`) is deleted.
    Since Dec 10 `normal_named_import` uses the same two-pass band placement
    (shared `named_intake.two_pass_band_assessment`); its trusted-red
    candidates, red routing preview and red-release staging are retired,

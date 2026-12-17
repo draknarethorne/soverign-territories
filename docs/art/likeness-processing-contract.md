@@ -490,14 +490,16 @@ which list the retired concepts not to reintroduce.
 - Dec 8 selects narrow source-folder cleanup: after successful publication,
   remove an affected `Various/<Name>` folder only if it is empty. Never remove
   source files or a non-empty folder.
-- A protected core conflict remains saved evidence, not an identity decision:
-  keep the protected photo in its current Gallery and show the existing
-  **Protected core conflict · saved intake evidence; not an identity
-  decision** notice in the final Gallery. The user reviews it and may manually
-  adjust the source for a later Universe run. Do not automatically move the
-  photo or edit its source from this evidence. Each notice lists the five
-  highest identity scores in score order, plus the supplied identity as an
-  extra row when it ranks lower; the complete score set stays saved.
+- A saved rival notice remains evidence, not an identity decision: keep the
+  photo where band placement put it and show the **Rival conflict** (B2) or
+  **Moved to green rival** (A15) notice in the final Gallery. The user reviews
+  it and may manually adjust the source for a later Universe run. Do not
+  automatically move the photo or edit its source from this evidence. Each
+  notice lists the five highest identity scores in score order, plus the
+  supplied identity as an extra row when it ranks lower; the complete score
+  set stays saved. The earlier **Protected core conflict** notice came from
+  the legacy trusted route, which the band route replaced in L2; it was
+  retired in L3 (Dec 17).
 - Dec 1 selects a lower-category routing trial for Models, Prospects and
   Potentials: an eligible orange-or-better match (at least 0.15) can join
   an existing Gallery when its lead over the next eligible identity is

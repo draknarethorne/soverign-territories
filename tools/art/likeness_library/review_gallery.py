@@ -774,7 +774,6 @@ function groupCards(items) {
 function rivalEvidence(membership) {
   const evidence=membership?.assignmentEvidence||{};
   return [
-    ["Protected core conflict · saved intake evidence; not an identity decision",evidence.trustedCoreConflict],
     ["Rival conflict · stronger rival; stays nonvoting in supplied identity",evidence.trustedRivalFlag],
     ["Moved to green rival · supplied folder lost decisively; votes here",evidence.trustedRivalMove],
   ].filter(([,item])=>item);

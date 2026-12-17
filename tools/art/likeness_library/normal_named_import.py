@@ -448,8 +448,8 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
         return band, normal_admission.reference_rows(reference_space, band, decision_catalog)
 
     trusted_assessment, band_cores = named_intake.two_pass_band_assessment(
-        api, assessment_candidates, review_cores, review_rows, trusted, band_reference, settings, policy,
-        {name for _group, name, _folder in folders}, assessment_trace=assessment_trace,
+        assessment_candidates, review_cores, review_rows, trusted, band_reference, policy,
+        assessment_trace=assessment_trace,
     )
     trusted_assessment += approved_review
     trusted_assessment.sort(key=lambda row: row["photoId"])
@@ -465,7 +465,6 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
     )
     assessment_blocked = assessment_blocked or bool(
         initial_continuity["lostPhotoIds"]
-        or named_intake.trusted_core_conflict_blockers(initial_continuity, trusted_assessment)
         or initial_continuity["disconnectedCoreGroups"]
     )
     if not assessment_blocked and (supported_sources != trusted

@@ -124,29 +124,20 @@ class NormalRecapTests(unittest.TestCase):
         self.assertIn("Sisters/Sia", rivals)
         self.assertIn("0.543", rivals)
 
-    def test_preview_displays_bound_core_conflicts_and_disconnected_components(self):
+    def test_preview_displays_protected_voters_and_disconnected_components(self):
         self.receipt.update(kind="normal-rebase-preview", status="preview", publishedNative=[])
         plan = self.receipt["plan"]
         plan["trustedSourceAssessmentPublicationBlocked"] = True
         plan["initialTrustedCoreContinuity"] = {
             "protectedPhotoIds": ["photo:image_1", "photo:image_3"],
-            "lostPhotoIds": [],
-            "conflictedPhotoIds": ["photo:image_1"],
+            "lostPhotoIds": ["photo:<lost>"],
             "disconnectedCoreGroups": {"Models/<Home>": [["photo:image_1"], ["photo:missing"]]},
         }
-        plan["trustedSourceAssessment"] = [{
-            "photoId": "photo:image_1", "sourceFolder": "Models/<Home>",
-            "intakeCoreProtectionConflict": {
-                "scores": {"Models/<Home>": .21, "Prospects/<Rival>": .31},
-                "reason": "review <conflict>",
-            },
-        }]
         self.save()
         data = normal_recap.collect(self.report)
         page = normal_recap.render(data, self.library / "preview.html")
-        self.assertIn("2 initially supported voters protected", page)
-        self.assertIn("later home 0.210, highest rival Prospects/&lt;Rival&gt; 0.310", page)
-        self.assertIn("review &lt;conflict&gt;", page)
+        self.assertIn("2 initially supported voters protected during assessment; 1 lost.", page)
+        self.assertIn("Lost voter IDs: photo:&lt;lost&gt;", page)
         self.assertIn("Models/&lt;Home&gt;: disconnected supported components", page)
         self.assertIn("does not prove different people", page)
         self.assertIn("photo:missing: source unavailable or ambiguous", page)

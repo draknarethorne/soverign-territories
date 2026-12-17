@@ -100,7 +100,6 @@ def validation_errors(data):
         ):
             errors.append(f"photos/{photo_id}/membership: manual intake waiting must be unassigned and nonvoting")
         trusted_vote = membership.get("assignmentEvidence", {}).get("trustedSourceVote")
-        trusted_conflict = membership.get("assignmentEvidence", {}).get("trustedCoreConflict")
         entry = membership.get("assignmentEvidence", {}).get("entry")
         if entry is not None and (
             not isinstance(entry, dict)
@@ -109,10 +108,6 @@ def validation_errors(data):
             or (entry["origin"] != "nonTrusted") != isinstance(entry.get("suppliedFolder"), str)
         ):
             errors.append(f"photos/{photo_id}/membership: entry provenance is invalid")
-        if trusted_conflict is not None and (
-            trusted_vote is None or trusted_conflict["homeFolder"] not in trusted_conflict["scores"]
-        ):
-            errors.append(f"photos/{photo_id}/membership: protected conflict lacks trusted voter or home score")
         for key in ("trustedRivalMove", "trustedRivalFlag"):
             rival = membership.get("assignmentEvidence", {}).get(key)
             if rival is None:

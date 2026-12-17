@@ -2820,8 +2820,7 @@ def _plan_once(
                 return band, normal_admission.reference_rows(initial_space, band, decision_catalog)
 
             trusted_assessment, band_cores = named_intake.two_pass_band_assessment(
-                api, assessment_candidates, review_cores, review_rows, trusted_sources, band_reference,
-                settings, policy, {name for _group, name, _folder in folders},
+                assessment_candidates, review_cores, review_rows, trusted_sources, band_reference, policy,
                 assessment_trace=assessment_trace, announce=lambda text: print(text, flush=True),
             )
             trusted_assessment += approved_review
@@ -2843,7 +2842,6 @@ def _plan_once(
             )
             assessment_blocked = assessment_blocked or bool(
                 initial_continuity["lostPhotoIds"]
-                or named_intake.trusted_core_conflict_blockers(initial_continuity, trusted_assessment)
                 # Disposable experiments retain both components for human review, not identity proof.
                 or (initial_continuity["disconnectedCoreGroups"] and not disposable_no_backup)
             )

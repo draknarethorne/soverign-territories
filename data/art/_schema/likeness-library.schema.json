@@ -61,19 +61,6 @@
                 "referenceVersion": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
               }
             },
-            "trustedCoreConflict": {
-              "type": "object", "additionalProperties": false,
-              "required": ["homeFolder", "scores", "referenceVersion", "reason"],
-              "properties": {
-                "homeFolder": {"type": "string", "minLength": 1},
-                "scores": {
-                  "type": "object", "minProperties": 2,
-                  "additionalProperties": {"type": "number", "minimum": -1, "maximum": 1}
-                },
-                "referenceVersion": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-                "reason": {"type": "string", "minLength": 1}
-              }
-            },
             "trustedRivalMove": {"$ref": "#/definitions/trustedRivalEvidence"},
             "trustedRivalFlag": {"$ref": "#/definitions/trustedRivalEvidence"},
             "entry": {
