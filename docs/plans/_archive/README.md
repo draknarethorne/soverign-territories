@@ -72,6 +72,9 @@ milestone needs are in the [ideas folder](../ideas/README.md).
   archived Dec 16 in the user-approved holding-plan triage. Live tasks moved
   to spine IU22/IU23 and the L4 exit, improvements to the ideas folder, the
   rest dropped; each has a Dec 16 archive record.
+- [Cast markers and rebuild](superseded-library/likeness-cast-and-rebuild.md)
+  (design draft): archived Dec 17 during L3 once its current rules moved to
+  the current state's [cast identities](../../design/likeness-processing.md#cast-identities).
 
 - [Library management rebaseline](superseded-library/2026-10-19-library-management-rebaseline.md).
 - [Rebaseline and frame retirement](superseded-library/2026-10-19-library-rebaseline-and-frame-retirement.md).

@@ -169,7 +169,7 @@ launchers):
 ## Open questions
 
 For the Sisters/Angels rules (Dec 9 decision, see the
-[cast design](likeness-cast-and-rebuild.md#decisions-dec-9): trusted cast
+[cast design](../plans/_archive/superseded-library/likeness-cast-and-rebuild.md#decisions-dec-9): trusted cast
 works like trusted Models; untrusted gates get a new simpler rule in L4):
 
 1. Decided: trusted cast follows the trusted Model rules; no automatic cast

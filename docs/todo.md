@@ -23,7 +23,7 @@
 
 **P1 (blocks other work, or cheap and valuable)**
 
-- [ ] IU22 Re-establishing cast characters from `x_`/`z_` markers in trusted named folders (cast slices 1-3 in [cast markers and rebuild](design/likeness-cast-and-rebuild.md)) and making Universes test cast (concern C14). Likeness ... ([priority reset](plans/2026-11-05-priority-reset.md))
+- [ ] IU22 Re-establishing cast characters from `x_`/`z_` markers in trusted named folders (current rules in [cast identities](design/likeness-processing.md#cast-identities)) and making Universes test cast (concern C14). Likeness ... ([priority reset](plans/2026-11-05-priority-reset.md))
 - [ ] RA2o Reconciling plans, feedback and navigation with the likeness milestones and current design at each step-back, preserving unfinished independent work, historical evidence and explicit task owners. **Dec 16:** archive ... ([priority reset](plans/2026-11-05-priority-reset.md))
 
 <details>

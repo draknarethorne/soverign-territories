@@ -1372,8 +1372,8 @@ unresolved human identity acceptance remains open.
   **Dec 8:** likeness milestone L1 owns concern C6 (durable protection;
   needs the user's decision).
 - [ ] **P1 ai** IU22 Re-establishing cast characters from `x_`/`z_` markers
-  in trusted named folders (cast slices 1-3 in
-  [cast markers and rebuild](../design/likeness-cast-and-rebuild.md)) and
+  in trusted named folders (current rules in
+  [cast identities](../design/likeness-processing.md#cast-identities)) and
   making Universes test cast (concern C14). Likeness milestone L3. **Active
   Dec 16:** marker carry-through, kit-validated binding, transactional marker
   staging and catalogue cast assignment are fixture-tested; remaining legacy
@@ -3977,7 +3977,7 @@ Go ahead and delete anything that we don't think we truly need for comparisons m
 ## Dec 8 Harbor from-scratch rebuild goal (verbatim)
 
 Coverage: written into the
-[cast markers and rebuild design](../design/likeness-cast-and-rebuild.md).
+[cast markers and rebuild design](_archive/superseded-library/likeness-cast-and-rebuild.md).
 
 - **Production:** a reference only; no migration of its names or layouts
   is planned.
@@ -4008,7 +4008,7 @@ intake, L5 rebuild root). The
 around them, with a concern and task map, a parking list and a step-back
 log. Queue focus moved to L1; IU22 (cast) and IU23 (rebuild root) were added.
 The Haniya marker fix is recorded in the
-[cast design](../design/likeness-cast-and-rebuild.md#known-gotchas).
+[cast design](_archive/superseded-library/likeness-cast-and-rebuild.md#known-gotchas).
 
 <!-- markdownlint-disable MD013 -->
 ````text

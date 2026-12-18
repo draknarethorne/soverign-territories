@@ -51,7 +51,7 @@ it, transfer it with its remaining work, or archive it as no longer needed.
 
 - [ ] **P3 either** LT3 Select workflow photos by image id (cast slice 4,
   IU15). **Gate:** after L3 cast, coordinated with Beacon. Evidence:
-  [cast markers and rebuild](../design/likeness-cast-and-rebuild.md).
+  [cast markers and rebuild](_archive/superseded-library/likeness-cast-and-rebuild.md).
 - [ ] **P3 either** LT7 Embedded identity record for the generator
   (`st_identity` PNG text chunk; Beacon's AT14 in the
   [art open topics](2026-12-10-art-open-topics.md) and the

@@ -1,11 +1,19 @@
 # Likeness: cast markers, photo names and the from-scratch rebuild
 
+**Archived Dec 17** (likeness L3 documentation retirement; was
+`docs/design/likeness-cast-and-rebuild.md`). Its current rules now live in the
+current state's [cast identities](../../../design/likeness-processing.md#cast-identities).
+It had no open checkbox tasks. Slice 4 (workflow photos by id) is open topic
+[LT3](../../2026-12-11-likeness-open-topics.md); the lifecycle and root
+questions belong to the [future state](../../../design/likeness-processing-future-state.md#library-lifecycle-scenarios-dec-10-direction)
+and L5. The Dec 8 timing row and `mw-20261208-01` follow-ups are historical.
+
 **Status:** stale design draft, last reviewed Dec 8 2026. Do not use its
 older rebuild path, root options or unverified implementation snapshot as
 current instructions. Reconcile cast details against the
-[future state](likeness-processing-future-state.md#library-lifecycle-scenarios-dec-10-direction),
-[current state](likeness-processing.md) and
-[processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
+[future state](../../../design/likeness-processing-future-state.md#library-lifecycle-scenarios-dec-10-direction),
+[current state](../../../design/likeness-processing.md) and
+[processing contract](../../../art/likeness-processing-contract.md#latest-precedence-and-ownership)
 before L3 implementation. The active plan tracks that reconciliation.
 
 **L3 implementation update (Dec 16):** Universe import now carries top-level
@@ -35,7 +43,7 @@ existing-library rebases use a verified clone and a separate candidate;
 processing leaves the source unchanged. After acceptance, the candidate may
 replace the source, remain independent, or be discarded as a test. This is
 future design, not an implemented workflow. The
-[future-state design](likeness-processing-future-state.md#library-lifecycle-scenarios-dec-10-direction)
+[future-state design](../../../design/likeness-processing-future-state.md#library-lifecycle-scenarios-dec-10-direction)
 owns these scenarios.
 
 The older proposal for `B:\Sovereign Territories\Females` is not a current
@@ -48,7 +56,7 @@ Current command guards still carry Sandbox-era concepts:
 - The from-scratch options (`--fresh-source-release`,
   `--disposable-no-backup`, `--reconsider-holds` and Sandbox apply drafts)
   are guarded by `is_sandbox_working_path`
-  ([sandbox.py](../../tools/art/likeness_library/sandbox.py)), which accepts
+  ([sandbox.py](../../../../tools/art/likeness_library/sandbox.py)), which accepts
   both the legacy Sandbox Working root and flat Universe roots. The routine
   `normal_rebase` parser still describes `--root` as a Production-derived
   Working root.
@@ -98,7 +106,7 @@ code:
 - The Dec 8 inventory listed the older cast admission caution
   (`castAdmission`, cast `galleryAdmissionEnabled`, the close-pair
   exception). Do not assume it still runs; see the current-state inventory
-  and the [legacy rules reference](likeness-legacy-rules.md).
+  and the [legacy rules reference](../../../design/likeness-legacy-rules.md).
 
 ### Prior marker proposal (Dec 8; re-review before use)
 
@@ -106,7 +114,7 @@ This proposal was written for a fresh rebuild and predates the confirmed
 distinction between forming new cast identities and rebasing a clone where
 Sisters/Angels already exist. Do not carry its marker behavior into the clone
 scenario without the separate rules recorded in the
-[future-state design](likeness-processing-future-state.md#library-lifecycle-scenarios-dec-10-direction).
+[future-state design](../../../design/likeness-processing-future-state.md#library-lifecycle-scenarios-dec-10-direction).
 
 1. **Fresh-build marker handling needs validation.** The `x_<character>.txt`
    file was proposed as the trusted signal to form a new cast identity from
@@ -145,7 +153,7 @@ fresh-build versus clone-rebase marker contract remains open.
    for untrusted photos get a new, simpler rule built on the current rules
    during daily-intake work (L4). A legacy gate returns only when a run shows
    that something special is needed. The
-   [legacy rules reference](likeness-legacy-rules.md) is input, not a rule.
+   [legacy rules reference](../../../design/likeness-legacy-rules.md) is input, not a rule.
 
 ### Decisions (Dec 15)
 
@@ -267,5 +275,5 @@ here.
   identities to Review. (Superseded Dec 11: unformed named folders no longer
   go through any matcher; their photos stay in place until they are carried
   forward as their own marked identity. See the
-  [delivery plan](../plans/2026-12-02-likeness-delivery.md#parking-list).)
+  [delivery plan](../../2026-12-02-likeness-delivery.md#parking-list).)
 - The rebase left 11 empty `Various\<Name>` source folders behind.

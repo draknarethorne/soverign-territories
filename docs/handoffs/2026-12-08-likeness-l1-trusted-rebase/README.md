@@ -37,7 +37,7 @@ Do not use anything else as instructions; on any conflict these win.
    [spine](../../plans/2026-11-05-priority-reset.md) from "Dec 6 Harbor
    trusted-protection refinement" onward, for the user's own words.
 5. [Future state](../../design/likeness-processing-future-state.md) and
-   [cast markers and rebuild](../../design/likeness-cast-and-rebuild.md)
+   [cast markers and rebuild](../../plans/_archive/superseded-library/likeness-cast-and-rebuild.md)
    for direction only; cast is L3, not L1.
 
 ## Work: L1 trusted rebase correct

@@ -154,12 +154,12 @@ backups are organized consistently. This follows the trusted-folder rebase
 work and the daily-intake trace (C13).
 
 **Goal and cast characters (Dec 8; lifecycle clarified Dec 10).** The
-fresh-build goal is defined in the lifecycle scenarios above. The L3 target
-is to use `x_<character>.txt` markers to establish new cast identities in
-trusted named folders; this is not implemented, and its detailed rules
-remain open. Photo names are intended to carry the person rather than the
-character. See [cast markers and rebuild](likeness-cast-and-rebuild.md) as a
-stale draft pending reconciliation, not current implementation guidance.
+fresh-build goal is defined in the lifecycle scenarios above. In L3,
+`x_<character>.txt` markers in trusted named folders establish new cast
+identities, and photo names carry the person rather than the character.
+The current rules are in [cast identities](likeness-processing.md#cast-identities);
+the earlier draft is
+[archived](../plans/_archive/superseded-library/likeness-cast-and-rebuild.md).
 
 **Deferred: untrusted photos.** These still need a defined flow, using the
 same single shared scoring:
@@ -167,11 +167,12 @@ same single shared scoring:
 - loose arrivals from `Various/gallery`;
 - photos the user unprotects and wants the system to reassign.
 
-**Open: scenario-specific cast markers.** Define the `x_` contract for a
-fresh build that creates cast identities separately from a clone-based
-rebase where Sisters/Angels identities already exist. Specify how marker
-validation and conflicts work in each scenario before implementing L3; the
-shared trusted-photo scoring rules do not settle this lifecycle behavior.
+**Scenario-specific cast markers (decided Dec 15).** In both a fresh build
+and a clone-based rebase, a marker forms a new cast identity and stops the
+preview if the target library already holds that character. Existing
+Sisters/Angels identities need no marker, and their slots change only
+through the identity-transfer actions. See
+[cast identities](likeness-processing.md#cast-identities).
 
 This untrusted-photo work will likely become its own plan, handed off to a
 separate chat, once the trusted-folder flow works for rebase and daily intake.

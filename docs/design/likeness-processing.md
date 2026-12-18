@@ -99,7 +99,7 @@ cores; on Dec 6 they changed one decision of 907.
 | Automatic photo protection (`protection.plan_protection`) | Only in clean-rebase core mode. Not called by SIMPLE rebase or daily intake. The turn-112 and timing catalogues have 0 protected photos. |
 | Trusted-arrival protection (green/yellow/orange) | Slice 1: in practice a placement rule. The first pass of step 5 marks the photo `supported` with a run-local `trustedInitialProtection` label, which keeps it in its home Gallery as a voter and exempts it from the clear-rival release. Nothing else reads the label, and nothing writes the photo `protected` flag, so the next run, the Overview and the Review page see these photos as unprotected (`mw-20261208-01`: 243 catalogue photos, 0 protected). See [trusted auto-protection](#trusted-auto-protection-slice-1) and C6. |
 | Protection on landing in a Gallery | Not implemented. |
-| Cast (Sisters/Angels) | L3 partial: trusted `x_` markers bind new identities to a cast folder and bind the exact marker and kit bytes for apply. The journal preserves the `z_` person file, consumes the source markers and records the assignment on the catalogue person. Fixture CLI preview, apply, check and recovery passed. Fresh-source release uses shared score bands; cast seed/core overrides and automatic name correction are retired. Legacy cast-only admission rules and combined Universe acceptance remain open. |
+| Cast (Sisters/Angels) | Trusted cast photos follow the Model rules; identity-level slot protection remains. See [cast identities](#cast-identities). Combined Universe acceptance remains open. |
 | Rejections, workflow selections, cores | Honored by classification, admission and the final audit's rival reporting. |
 
 | Band | Score | Used for |
@@ -130,6 +130,71 @@ L3 (Dec 17) every trusted folder, Sisters and Angels included, is placed by
 its own display band and A15/B2 only. Untrusted intake still uses the
 route gates above. A trusted purple photo stays nonvoting in its named
 identity, like red; only an A15 move takes it elsewhere.
+
+## Cast identities
+
+Sisters and Angels are Models that hold a character slot (user decisions
+Dec 9 and Dec 15). Fixture-tested in L3; no full cast apply or combined
+Universe acceptance has run yet.
+
+**Layout.** A cast folder is named by character, `<Angels|Sisters>\<Character>`.
+It holds the slot marker `x_<character>.txt` and, in its `gallery` folder,
+the person file `z_<person>.txt`. The `z_` file keeps the person's original
+name and history; the catalogue person records the category, character,
+marker hash and run ID.
+
+**Forming a new cast identity.** A trusted named source folder carries
+`x_<character>.txt`; Universe import keeps it, with the folder's `z_` file,
+beside the images as `Various\<Name>`. The rebase preview
+([`cast_markers.validate`](../../tools/art/likeness_library/cast_markers.py))
+resolves the character against the art kits (`data/art/_kits/drakn*.json`
+are Sisters, `data/art/_kits/angel-primes/*.json` are Angels) and stops
+before anything moves when:
+
+- a marker sits in a folder with no incoming photos;
+- a folder has more than one `x_` or more than one `z_` file;
+- the marker name is invalid or names no known character;
+- two folders mark the same character;
+- the character is already cast in the catalogue or on disk.
+
+Marker and kit hashes join the replay binding. The apply moves the marker,
+keeps the source `z_` bytes (or creates one from the folder name) and
+journals both in the same publication.
+
+**Existing cast.** A cast folder already in the library needs no marker and
+is processed as trusted cast. A slot changes holder only through
+`bin\likeness.cmd transfer` (promote, demote, swap, undo), never through a
+marker: the `x_` marker stays with the slot, the person's tree and `z_`
+history move together, the `z_` file gains a dated line and photo names do
+not change. Demotion picks the category from the policy's usable-photo
+ranges. See the [command table](../art/likeness.md).
+
+**Photo rules.** Trusted cast photos use the same bands, A15/B2 rival rule
+and trusted protection as Models. Cast admission, cast seed and core
+release, the cast receiving lock, automatic cast binding and new-name rival
+stops are retired. The remaining cast `categoryPolicies` values are
+safeguards: `identityProtectedByDefault` blocks automatic merge, split and
+transition of a cast identity, and `automaticPhotoRoutingEnabled: false`
+holds daily-intake moves into a cast Gallery. Untrusted arrivals keep these
+until the L4 untrusted-gate redesign; no legacy cast gate returns unless a
+run shows it is needed.
+
+**Photo names.** Photos carry the person, not the character:
+`<person>_image_<id>`.
+[`originals.person_prefix`](../../tools/art/originals.py) reads the `z_`
+person and falls back to the folder name only when no `z_` file exists;
+`originals.library_prefixes` lets a character-prefixed photo be renamed to
+the person. When an apply places photos in an identity folder with no `z_`
+file, `normal_products.stage_missing_person_files` writes one in the same
+publication; afterwards the `z_` file is relied on. A `z_` file with content
+still takes the person name from its file name. Generated outputs are named
+by character.
+
+**Workflow selections.** `workspaces.json` stores each character's chosen
+photo by file name; `comfy_workflows.reconcile_photos` finds a renamed photo
+again by the id in its name (`photo_key`). Selecting by photo id is open
+topic [LT3](../plans/2026-12-11-likeness-open-topics.md), coordinated with
+Beacon.
 
 ## Trusted assessment in code
 
@@ -278,7 +343,7 @@ assign each concern to L1-L5 or another plan.
 | C11 | **Observability remains incomplete.** Some console output still lacks timestamps; product/workflow staging remains a broad timed step, and receipt/recap are outside the publication total. | Dec 6 admission 18,485 s could not be split; later admission timers explain the post-settle cost | Timestamps, full phase totals and progress, paired with C1 | Admission sub-step timers and superseded re-plan phase logs are implemented and fixture-tested. Publication sub-step timers were measured in the [MW Angels publication run](../analysis/likeness-runs/2026-12-07-mw-angels-publication-timers.md): publication 1,379 s, with product/workflow staging 974 s and viewer finalization/report binding 315 s. The run report holds the breakdown and limits; broader wall-time coverage remains open |
 | C12 | **Flow variants and command surface.** SIMPLE, LEAN, FULL and clean-rebase core mode carry different rules. Split into C16 to C20 on Dec 7. | [Entry points](#entry-points) | Inventory toward one flow; keep one-time utilities outside it (A9) | Split |
 | C13 | **Daily intake not traced; two scoring engines.** | `normal_import` and parts of admission score through `api.plan_reconciliation` (`likeness.py` engine; five calls in `normal_admission.py`), while trusted photos use `named_intake.assess_trusted_sources` | Trace (A4); converge on one shared assessment (future state) | Open |
-| C14 | **Cast behavior differs between fresh-build and clone-rebase scenarios.** | Current `castAdmission` still gates fresh-source release in `normal_rebase`; `normal_import` and `named_intake` route candidates through cast-specific admission; policy validation retains Sisters/Angels Gallery gates. A Dec 10 source search found no `x_*.txt` reader under `tools/art`. | Inventory the active intersections, define fresh marker-based cast creation separately from cloned existing cast, and approve replacement behavior before removal. Do not equate selected Model-like trusted rules with completed L3 work. | Open; read-only trace Dec 10 |
+| C14 | **Cast behavior differs between fresh-build and clone-rebase scenarios.** | Current `castAdmission` still gates fresh-source release in `normal_rebase`; `normal_import` and `named_intake` route candidates through cast-specific admission; policy validation retains Sisters/Angels Gallery gates. A Dec 10 source search found no `x_*.txt` reader under `tools/art`. | Inventory the active intersections, define fresh marker-based cast creation separately from cloned existing cast, and approve replacement behavior before removal. Do not equate selected Model-like trusted rules with completed L3 work. | Resolved in code Dec 15-17 (user decisions): markers form new cast and stop on an already-cast character, existing cast needs no marker, slot changes go through `likeness transfer`, and cast-specific admission is retired. See [cast identities](#cast-identities). Combined Universe acceptance remains (L3) |
 | C15 | **Module size.** `_plan_once` is about 2,240 lines; `normal_rebase.py` about 5,730. | — | Extract as each increment touches it | Ongoing |
 | C16 | **Old whole-library engine.** `clean-rebase` (via `sandbox-rebase`, `rebase-flow`, `lean-continue`) resets Working to originals and rebuilds every identity. SIMPLE does not import it. Both are Sandbox-only. | `clean_rebase.py` 4,819 lines, `rebase_flow.py` 743, `rebase_recap.py` 2,120, `rebase_manifest.py` 2,257, `refinement.py` 573. Largest SIMPLE run so far: about 1,060 photos; full Sandbox: about 3,300 | Retire after SIMPLE passes a full-library Universe run (needs separate approval). Old rules and their purpose: [legacy rules reference](likeness-legacy-rules.md) | Retired Dec 9 (L2) by user direction; see the [legacy rules reference](likeness-legacy-rules.md#retirement-candidates) |
 | C17 | **Experiments package.** Shadow, trial, reformation, realignment and packet tools, plus clean-rebase's `--regroup`/`--directed` modes. | 15,196 lines; 14 launchers; 38 compatibility shims; not imported by SIMPLE | Remove; history retained in git at the parent of the removal commit | Removed Dec 7 in `d15305b06`: 118 files (about 24,900 lines) deleted, 22 edited; targeted tests pass. Saved regroup/directed runs are now refused; `library-legacy` lost its reconcile step. Leftovers: `reference_report.py` (unused; removed Dec 15), the directed-only quality-disposition action, `lean-continue --undone-quality-run` |
