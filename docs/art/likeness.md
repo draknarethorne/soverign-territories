@@ -1420,20 +1420,17 @@ and receipt identify this mode. FULL still requires its recoverable backup;
 preparation and duplicate-archive copies remain in this partial mode. Do not
 use it where exact recovery or recovery-based lineage is required.
 
-For trusted named intake into a deliberately selected fixed cast slot, add
-`--trusted-named-intake --cast-slot "PERSON=Sisters/SLOT"` (or
-`Angels/SLOT`) to the fresh-source-release preview and repeat both on apply.
-The Sandbox-only choice is bound to the preview; it preserves the character
-key and holds unresolved old members and name collisions. A differently
-named incoming folder is no longer rebound to a cast slot by pre-binding
-visual evidence; use an explicit slot choice or verified name match. A new
-non-slot name has no identity-level conflict stop (retired Dec 17, see the
-[processing contract](likeness-processing-contract.md#latest-precedence-and-ownership));
-rival evidence follows the per-photo band rules and the final audit.
-`--cast-slot "PERSON=NEW"` is an optional explicit assertion that refuses a
-name or destination already held; repeat it on replay. The separate
-per-photo cast route remains pending L3 retirement. Installed and human
-acceptance remain open.
+Fresh-source-release rebase does not accept a `--cast-slot` override. Existing
+cast identities bind only when the trusted folder name verifies against the
+recorded person name; otherwise normal identity formation and conflict
+guards apply, not a direct slot assignment. Correct a known identity/name
+mismatch before rebasing, using the appropriate supported identity action.
+A valid `x_<character>.txt` marker forms a new cast identity and stops if
+that character is already occupied. The former per-photo cast route was
+retired Dec 17; rival evidence follows the per-photo band rules and final
+audit. `--cast-slot` remains only for the separate selected named-recovery workflow described in
+[original photos](original-photos.md). Installed and human acceptance remain
+open.
 
 #### Final audit and intake small-Potential release
 

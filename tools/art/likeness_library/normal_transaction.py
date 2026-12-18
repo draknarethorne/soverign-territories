@@ -494,7 +494,7 @@ def publish(root, stage, source_relatives, *, journal, bindings, profile, run_id
             expected_modified_ns=None,
             preserved_sources=None, finalizer=None, report_directories=(), report_exclusions=(),
             external_updates=(), allowed_external_roots=(), exclusive_targets=(), exclusive_directories=(),
-            retire_folders=(), disposable_no_backup=False, timing_steps=None):
+            retire_folders=(), disposable_no_backup=False, timing_steps=None, progress=None):
     """Publish one staged batch; optionally retire emptied identity folders in the same journal.
 
     ``retire_folders`` rows (``source``/``destination`` Working-relative
@@ -695,6 +695,10 @@ def publish(root, stage, source_relatives, *, journal, bindings, profile, run_id
     write(journal, data, exclusive=True)
     filesystem_started = time.perf_counter()
 
+    def report_progress(phase, completed, total):
+        if progress is not None:
+            progress(phase, completed, total)
+
     def create_directory(parent):
         folder_relative = parent.relative_to(root).as_posix()
         data["pendingCreatedDirectory"] = folder_relative
@@ -708,13 +712,16 @@ def publish(root, stage, source_relatives, *, journal, bindings, profile, run_id
         write(journal, data)
 
     try:
-        for relative in exclusive_folders:
+        report_progress("exclusive directory creation", 0, len(exclusive_folders))
+        for completed, relative in enumerate(exclusive_folders, start=1):
             target = safe(root, relative)
             missing = [parent for parent in target.parents if root in parent.parents and not parent.exists()]
             for parent in reversed(missing):
                 create_directory(parent)
             create_directory(target)
-        for relative, checksum in targets.items():
+            report_progress("exclusive directory creation", completed, len(exclusive_folders))
+        report_progress("staged file publication", 0, len(targets))
+        for completed, (relative, checksum) in enumerate(targets.items(), start=1):
             target = safe(root, relative)
             if target.exists() and not target.is_file():
                 raise ValueError(f"normal target is not a file during publication: {relative}")
@@ -732,11 +739,15 @@ def publish(root, stage, source_relatives, *, journal, bindings, profile, run_id
                 write(journal, data)
             else:
                 _replace(safe(stage, relative), target, checksum, data["swapToken"])
-        for relative in data["removed"]:
+            report_progress("staged file publication", completed, len(targets))
+        report_progress("source removal", 0, len(data["removed"]))
+        for completed, relative in enumerate(data["removed"], start=1):
             if metadata.content_sha256(safe(root, relative)) != frozen_sources[str(safe(root, relative))]:
                 raise ValueError(f"normal source changed during publication: {relative}")
             safe(root, relative).unlink()
-        for path, state in external.items():
+            report_progress("source removal", completed, len(data["removed"]))
+        report_progress("external target publication", 0, len(external))
+        for completed, (path, state) in enumerate(external.items(), start=1):
             target = _external_target(path, allowed_external_roots)
             current = metadata.content_sha256(target) if target.is_file() else None
             if current != state["beforeSha256"]:
@@ -751,7 +762,10 @@ def publish(root, stage, source_relatives, *, journal, bindings, profile, run_id
                 write(journal, data)
             else:
                 _replace(state["staged"], target, state["sha256"], data["swapToken"])
-        for index, row in enumerate(data.get("retiredFolders", ())):
+            report_progress("external target publication", completed, len(external))
+        retired_folders = data.get("retiredFolders", ())
+        report_progress("empty identity folder retirement", 0, len(retired_folders))
+        for index, row in enumerate(retired_folders):
             from .empty_retirement import _empty, _inventory
 
             source, destination = safe(root, row["source"]), safe(root, row["destination"])
@@ -771,6 +785,7 @@ def publish(root, stage, source_relatives, *, journal, bindings, profile, run_id
             row["state"] = "retired"
             del data["pendingFolderRetirement"]
             write(journal, data)
+            report_progress("empty identity folder retirement", index + 1, len(retired_folders))
         _check_created_directories(root, data)
         filesystem_finished = time.perf_counter()
         measured_steps = [

@@ -48,19 +48,29 @@ def retired(root, directory):
     return result
 
 
-def stage(root, stage_root, moves, *, vacated=()):
+def stage(root, stage_root, moves, *, vacated=(), progress=None):
     from . import retained_preparation as retained, seeded_folders
 
     root, stage_root = pathlib.Path(root).resolve(), pathlib.Path(stage_root).resolve()
+    moves = tuple(moves)
     indexes = {}
-    for move in moves:
+    total = len(moves)
+
+    def report_progress(completed):
+        if progress is not None:
+            progress("previous-native history", completed, total)
+
+    report_progress(0)
+    for completed, move in enumerate(moves, start=1):
         target = safe(root, move["destination"])
         previous = target if move["destination"] not in vacated and target.is_file() else safe(root, move["source"])
         current = previous.relative_to(root).as_posix()
         if previous == safe(root, move["source"]) and seeded_folders.is_direct_named_source(current):
+            report_progress(completed)
             continue
         claimed = retained.claims_photo(root, previous)
         if not claimed and previous == safe(root, move["source"]):
+            report_progress(completed)
             continue
         if claimed and retained.verify_link(root, previous, move["photoId"]) is None:
             raise ValueError(f"normal update refuses invalid retained history: {current}")
@@ -135,6 +145,7 @@ def stage(root, stage_root, moves, *, vacated=()):
                 value["current"] = move["destination"]
                 value["currentSha256"] = entry["currentSha256"]
             indexes[other_directory] = data
+        report_progress(completed)
     for directory, data in indexes.items():
         target = safe(stage_root, directory + "/" + INDEX)
         target.parent.mkdir(parents=True, exist_ok=True)

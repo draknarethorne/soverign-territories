@@ -635,9 +635,11 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         self.assertEqual(normal_rebase._cast_slot_choices(["Alice=Example=Sisters/Slot=One"]), {
             "alice=example": ("Alice=Example", "Sisters/Slot=One"),
         })
-        self.assertEqual(normal_rebase._parser().parse_args(["--cast-slot", choice[0]]).cast_slot, choice)
-        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+        error = io.StringIO()
+        with contextlib.redirect_stderr(error), self.assertRaises(SystemExit) as result:
             normal_rebase.main(["--cast-slot", choice[0]])
+        self.assertEqual(result.exception.code, 2)
+        self.assertIn("unrecognized arguments: --cast-slot", error.getvalue())
         for invalid in (
             ["Missing=Sisters/Slot"], ["Alice=Models/Slot"], ["Alice=Sisters/../Slot"],
             ["Alice=Sisters/Missing"], ["Alice=Sisters/Slot", "alice=Sisters/Slot"],
@@ -665,13 +667,13 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
             "slot": {"folder": "Sisters/Slot", "displayName": "Slot",
                      "names": {"currentName": "Different Person"}},
         }, "photos": {}}
-        with self.assertRaisesRegex(ValueError, "character key.*explicit cast slot choice"):
+        with self.assertRaisesRegex(ValueError, "character key.*likeness transfer"):
             normal_rebase._trusted_named_bindings(self.root, folders, catalog)
         self.assertEqual(normal_rebase._trusted_named_bindings(
             self.root, folders, catalog, cast_choices=["Slot=Sisters/Slot"],
         ), {"Slot": "Sisters/Slot"})
         catalog["people"]["slot"].pop("names")
-        with self.assertRaisesRegex(ValueError, "explicit cast slot choice"):
+        with self.assertRaisesRegex(ValueError, "likeness transfer"):
             normal_rebase._trusted_named_bindings(self.root, folders, catalog)
         catalog["people"]["slot"]["names"] = {"currentName": "Slot"}
         self.assertEqual(normal_rebase._trusted_named_bindings(self.root, folders, catalog), {"Slot": "Sisters/Slot"})
@@ -1842,7 +1844,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                 normal_named_import.bind_preview(self.root, ["Nadia"], "resume", api=api,
                                                  profile="lean", resume=True)
 
-    def test_native_cast_choice_profiles_with_real_preparation_and_recovery(self):
+    def test_native_selected_cast_choice_profiles_with_real_preparation_and_recovery(self):
         import image_preparation
         from tools import art
         from tools.art import image_preparation as origin_preparation, library_backup
@@ -1949,7 +1951,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
             stack.enter_context(mock.patch.object(art, "likeness", api, create=True))
             stack.enter_context(mock.patch.object(api.cw, "load_cfg", return_value=cfg, create=True))
             for profile in ("lean", "full"):
-                for entry in ("selected", "rebase"):
+                for entry in ("selected",):
                     with self.subTest(profile=profile, entry=entry), mock.patch.object(
                         library_backup, "create_backup",
                         side_effect=lambda *args, **kwargs: backup(
@@ -1960,29 +1962,20 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                         common = ["--root", str(self.root), "--profile", profile, "--run-id", run_id]
                         planned = common + ["--cache", str(cache)]
                         start_count = prep.call_count
-                        if entry == "selected":
-                            action = lambda args: normal_import.main(args)
-                            bind = ["--named-recovery-bind", "--named-folder", "Trusted"] + choice
-                            apply = ["--named-recovery-apply", "--named-folder", "Trusted"] + choice
-                            check, recover = ["--named-recovery-check"], ["--named-recovery-recover-apply"]
-                        else:
-                            action = lambda args: normal_rebase.main(args)
-                            bind = ["--fresh-source-release", "--trusted-named-intake"] + choice
-                            apply = bind + ["--apply"]
-                            check, recover = ["--check"], ["--recover-apply"]
+                        action = lambda args: normal_import.main(args)
+                        bind = ["--named-recovery-bind", "--named-folder", "Trusted"] + choice
+                        apply = ["--named-recovery-apply", "--named-folder", "Trusted"] + choice
+                        check, recover = ["--named-recovery-check"], ["--named-recovery-recover-apply"]
                         self.assertEqual(action(planned + bind), 0, errors.getvalue())
                         self.assertGreater(prep.call_count, start_count)
-                        preview_path = (
-                            normal_named_import._paths(self.root, cfg, api, run_id)[0] if entry == "selected"
-                            else normal_rebase._receipt_path(self.root, run_id, cfg, preview=True)
-                        )
+                        preview_path = normal_named_import._paths(self.root, cfg, api, run_id)[0]
                         plan = json.loads(preview_path.read_text(encoding="utf-8"))["plan"]
                         self.assertFalse(plan["trustedSourceAssessmentPublicationBlocked"],
                                          (plan["trustedSourceAssessment"],
                                           plan.get("finalAuditLostCoreWarnings")))
                         self.assertEqual(plan["castSlotChoices"], {"Trusted": "Sisters/Slot"})
                         self.assertNotIn("automaticCastEvidence", plan)
-                        moves = plan["proposedMoves"] if entry == "selected" else plan["moves"]
+                        moves = plan["proposedMoves"]
                         supplied = [row for row in moves if row.get("trustedNamedIntake")]
                         self.assertEqual(len(supplied), 4)
                         for row in supplied:
@@ -1993,12 +1986,6 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                             self.assertEqual(row["entryProvenance"]["suppliedFolder"], "Sisters/Slot")
                         cache_before_apply = cache.read_bytes()
                         self.assertEqual(action(planned + apply), 0, errors.getvalue())
-                        if entry == "rebase" and profile == "lean":
-                            published_cache = cache.read_bytes()
-                            cache.write_bytes(b"unexpected cache edit")
-                            self.assertEqual(action(common + check), 1)
-                            self.assertIn("normal published content changed", errors.getvalue())
-                            cache.write_bytes(published_cache)
                         self.assertEqual(action(common + check), 0, errors.getvalue())
                         person = metadata.load_catalog(catalogue)["people"][person_id]
                         self.assertEqual((person["folder"], person["displayName"]), ("Sisters/Slot", "Slot"))
@@ -2010,20 +1997,6 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                                          (catalogue_before, history_before))
                         self.assertEqual(cache.read_bytes(), cache_before_apply)
 
-            with mock.patch.object(
-                library_backup, "create_backup",
-                side_effect=lambda *args, **kwargs: backup(*args, stamp="cast-failure", **kwargs),
-            ), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as errors:
-                args = ["--root", str(self.root), "--profile", "lean", "--run-id", "cast-failure",
-                        "--cache", str(cache), "--fresh-source-release", "--trusted-named-intake"] + choice
-                self.assertEqual(normal_rebase.main(args), 0, errors.getvalue())
-                cache_before_apply = cache.read_bytes()
-                with mock.patch.object(normal_finish, "viewers", side_effect=OSError("injected finalizer failure")):
-                    self.assertEqual(normal_rebase.main(args + ["--apply"]), 1, errors.getvalue())
-                self.assertIn("rolled-back", errors.getvalue())
-                self.assertEqual({path: path.read_bytes() for path in vectors}, originals)
-                self.assertEqual((catalogue.read_bytes(), history.read_bytes(), cache.read_bytes()),
-                                 (catalogue_before, history_before, cache_before_apply))
 
     def test_category_replan_reuses_real_preparation_and_replays_both_native_profiles(self):
         import image_preparation
@@ -5185,6 +5158,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
             move = next(row for row in report["moves"] if row["photoId"] == candidate_id)
             self.assertNotIn("membershipOnly", move)
             stage = self.root / "reports" / "runs" / "publication-proof"
+            progress = []
             with mock.patch.object(retained_preparation, "stage_photo") as retain, \
                     mock.patch.object(normal_history, "stage") as history, \
                     mock.patch.object(maintenance, "_updated_catalog", return_value=self.empty_catalog()), \
@@ -5198,13 +5172,53 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                         {"v": [0.0, 1.0], "faces": 1, "px": 100},
                     )],
                     cfg={}, catalog=catalog, policy=policy,
+                    progress=lambda phase, completed, total: progress.append((phase, completed, total)),
                 )
             self.assertEqual((stage / candidate_relative).read_bytes(), prepared_native.read_bytes())
             self.assertEqual(published[0]["sha256"], metadata.content_sha256(prepared_native))
+            self.assertIn(("native/product staging", 0, 1), progress)
+            self.assertIn(("native/product staging", 1, 1), progress)
+            self.assertIn(("selected derivative retirement", 0, 1), progress)
+            self.assertIn(("selected derivative retirement", 1, 1), progress)
             retain.assert_called_once()
             self.assertEqual(history.call_args.args[2][0]["source"], candidate_relative)
             self.assertNotIn("membershipOnly", history.call_args.args[2][0])
             self.assertEqual(candidate.read_bytes(), b"candidate")
+
+    def test_normal_history_reports_progress_for_unclaimed_sources(self):
+        from tools.art.likeness_library import normal_history
+
+        source_relative = "Various/gallery/unclaimed_image_1.jpg"
+        self.photo(source_relative, b"unclaimed source")
+        events = []
+        normal_history.stage(
+            self.root, self.root / "_reports" / "history-progress" / "publication",
+            [{
+                "source": source_relative,
+                "destination": "Prospects/Owner/gallery/owner_image_1.jpg",
+                "photoId": "photo:image_1",
+            }],
+            progress=lambda phase, completed, total: events.append((phase, completed, total)),
+        )
+        self.assertEqual(events, [
+            ("previous-native history", 0, 1),
+            ("previous-native history", 1, 1),
+        ])
+
+    def test_progress_reporter_throttles_and_reports_phase_changes(self):
+        with mock.patch.object(normal_rebase.time, "perf_counter", side_effect=[100.0, 105.0, 130.0, 131.0]):
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                report = normal_rebase._progress_reporter("SIMPLE test")
+                report("copies", 0, 2)
+                report("copies", 1, 2)
+                report("copies", 2, 2)
+                report("history", 0, 1)
+        self.assertEqual(output.getvalue().splitlines(), [
+            "SIMPLE test: copies 0/2; 0.0s elapsed",
+            "SIMPLE test: copies 2/2; 30.0s elapsed",
+            "SIMPLE test: history 0/1; 31.0s elapsed",
+        ])
 
     def test_verified_retained_noncore_native_is_scored_without_repreparation(self):
         core = self.photo("Prospects/Owner/gallery/owner_image_931.jpg", b"core")

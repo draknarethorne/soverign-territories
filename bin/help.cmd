@@ -123,8 +123,7 @@ echo                                    --trusted-named-intake with --fresh-sour
 echo                                    top-level x_<character>.txt markers resolve against cast kits and bind new identities to character-named cast folders
 echo                                    apply transactionally publishes x_ and the exact z_ history (or creates a person-name z_ when absent) and consumes source markers
 echo                                    markers targeting an existing character slot stop preview
-echo                                    --cast-slot "NAME=Sisters/CHARACTER" or "NAME=Angels/CHARACTER": explicit choice; repeat on preview/apply, omit for check/recovery
-echo                                    --cast-slot "NAME=NEW": optional explicit new-person assertion; normal photo holds and conflicting exact cast copies still apply
+echo                                    no --cast-slot override: existing slots require a verified person-name match; use likeness transfer before rebasing a differently named holder
 echo                                    --trusted-review "PHOTO_ID=TARGET_NAME=SOURCE_SHA256": explicit nonvoting Review; repeat on preview/apply
 echo                                    no automatic different-name cast selection and no identity-level conflict stop; rivals follow per-photo band rules
 echo                                    trusted inputs are retained this run; complete one-trusted-Gallery reclaim may retain the emptied old identity as merged history

@@ -66,7 +66,15 @@ retirements (`family`, `groupId`, `identityAnchors`), about 129 GiB;
 `sisters-20261208-01`. Their original inputs remain in
 `B:\Sovereign Territories Intake`; the `females-v1` centering reference
 does not depend on them. Kept, and valid: `mw-l2-20261215-03`,
-`sovereign-females-l2-20261215-01` and `mw-l3-20261217-01` to `-03`.
+`sovereign-females-l2-20261215-01`, `mw-l3-20261217-01` to `-03`, and
+`mw-cast-l3-20261217-01`.
+
+## Dec 18 combined cast acceptance
+
+The reset-only combined Most Wanted + Sisters + Angels Universe was applied
+from its reviewed preview and passed its installed check. See the [run
+report](2026-12-18-mw-cast-l3-applied.md); step-back and human identity/crop
+acceptance remain open.
 
 ## Dec 17 Most Wanted control
 

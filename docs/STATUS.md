@@ -249,14 +249,23 @@ retain independently or discard as a test. This clone-based workflow is not
 implemented, and the new library's exact root/official transition remains
 open. Fresh-build `x_` handling for creating cast identities must be
 specified separately from cloned-rebase handling of existing Sisters/Angels;
-older cast/rebuild drafts are not current instructions. **L3 status (Dec 16):**
+older cast/rebuild drafts are not current instructions. **L3 status (Dec 18):**
 Universe import carries top-level `x_`/`z_` files, and trusted rebase preview
 binds new markers to kit-validated cast folders. Publication stages the
 markers and person files transactionally and records cast assignment
 metadata. A fixture CLI run verified preview, apply, check and recovery,
 including refusal to apply after a marker or kit changed. Automatic cast-name
-correction and the cast receiving lock are retired; remaining cast-only admission rules and explicit
-identity-transfer actions are still open. No combined cast Universe has run.
+correction, the cast receiving lock, cast-only admission rules and direct slot
+selection are retired; identity transfer and marker publication are
+implemented and fixture-tested. The fresh, combined reset-only Universe
+`mw-cast-l3-20261217-01` was applied from its approved preview and passed its
+installed check. The [run report](analysis/likeness-runs/2026-12-18-mw-cast-l3-applied.md)
+records timing, sampled browser evidence and remaining discrepancies: three
+held Katia Duvanti photos remain on disk under `Various`/Gallery but are
+absent from the Review snapshot. This is missing report evidence, not evidence
+of file loss. No Production was changed. L3 step-back and human identity/crop
+acceptance remain open.
+
 C7 now targets an upfront reference build,
 one placement pass, a single affected-identity score refresh and a nonmoving
 final audit; candidate-level issues warn when safe outcomes can publish.

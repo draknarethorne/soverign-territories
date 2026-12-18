@@ -34,6 +34,23 @@ REQUIRED_VIEWERS = frozenset({
 })
 
 
+def _progress_reporter(label):
+    state = {"phase": None, "last": None, "started": None}
+
+    def report(phase, completed, total):
+        now = time.perf_counter()
+        if state["started"] is None:
+            state["started"] = now
+        if phase != state["phase"] or completed == total or now - state["last"] >= 30:
+            print(
+                f"{label}: {phase} {completed}/{total}; {now - state['started']:.1f}s elapsed",
+                flush=True,
+            )
+            state.update(phase=phase, last=now)
+
+    return report
+
+
 def _file_sha256(path):
     return metadata.content_sha256(path)
 
@@ -1040,7 +1057,7 @@ def _trusted_named_bindings(root, folders, catalog, *, names=(), cast_choices=()
                 if not isinstance(recorded, str) or recorded.casefold() != name.casefold():
                     raise ValueError(
                         f"{name}: cast character key is not a verified person-name match; "
-                        "explicit cast slot choice required"
+                        "resolve the person-to-slot assignment with likeness transfer before rebasing"
                     )
         else:
             destination = unassigned_home(name, sum(len(paths) for paths in buckets.values()))
@@ -2370,16 +2387,13 @@ def _plan_once(
     reuse_preparation_sha256=None, preparation_workers=None,
     release_named_categories=(),
     reconsider_holds=False, fresh_source_release=False,
-    trusted_named_intake=False, disposable_no_backup=False, cast_choices=(), review_choices=(),
+    trusted_named_intake=False, disposable_no_backup=False, review_choices=(),
     centering=None, _formation_overrides=None,
 ):
     from tools.workflows import comfy_workflows as cw
 
     root = pathlib.Path(root).resolve()
     centering_receipt = None
-    parsed_choices = _cast_slot_choices(cast_choices)
-    if parsed_choices and not trusted_named_intake:
-        raise ValueError("cast slot choices require trusted named intake")
     if review_choices and not trusted_named_intake:
         raise ValueError("trusted Review choices require trusted named intake")
     if disposable_no_backup and (not is_sandbox_working_path(root) or profile not in ("lean", "fast")):
@@ -2487,11 +2501,8 @@ def _plan_once(
                             folders.append((group, folder.name, folder))
                             seen.add(folder.resolve())
             target_bindings = _trusted_named_bindings(
-                root, folders, catalog, cast_choices=cast_choices, cast_targets=cast_marker_targets,
+                root, folders, catalog, cast_targets=cast_marker_targets,
             )
-            slot_choices = _resolved_cast_slot_choices(target_bindings, cast_choices)
-            if reuse_plan is not None and reuse_plan.get("castSlotChoices", {}) != slot_choices:
-                raise ValueError("cast slot choice differs from preview")
             incoming_folders = []
             for name, folder, _files in pending_named:
                 group, target_name = target_bindings[name].split("/", 1)
@@ -3617,7 +3628,6 @@ def _plan_once(
             report["unformedNamedSources"] = unformed
             if reuse_plan is not None and reuse_plan.get("unformedNamedSources", {}) != unformed:
                 raise ValueError("unformed trusted named source evidence differs from preview")
-            report["castSlotChoices"] = slot_choices
             report["trustedSourceClaims"] = trusted_claims
             report["trustedSources"] = trusted_sources
             report["trustedRivalMoveSources"] = moved_sources
@@ -4301,7 +4311,7 @@ def _plan(
     reuse_preparation_sha256=None, preparation_workers=None,
     release_named_categories=(),
     reconsider_holds=False, fresh_source_release=False,
-    trusted_named_intake=False, disposable_no_backup=False, cast_choices=(), review_choices=(),
+    trusted_named_intake=False, disposable_no_backup=False, review_choices=(),
     centering=None,
 ):
     options = dict(
@@ -4311,7 +4321,7 @@ def _plan(
         preparation_workers=preparation_workers, release_named_categories=release_named_categories,
         reconsider_holds=reconsider_holds,
         fresh_source_release=fresh_source_release, trusted_named_intake=trusted_named_intake,
-        disposable_no_backup=disposable_no_backup, cast_choices=cast_choices, review_choices=review_choices,
+        disposable_no_backup=disposable_no_backup, review_choices=review_choices,
         centering=centering,
     )
     if not trusted_named_intake:
@@ -4441,10 +4451,6 @@ def _parser():
     parser.add_argument(
         "--trusted-named-intake", action="store_true",
         help="Sandbox-only bound trusted named folders; requires --fresh-source-release and repeats on apply",
-    )
-    parser.add_argument(
-        "--cast-slot", action="append", default=[], metavar="NAME=Angels/SLOT|NAME=NEW",
-        help="explicit cast slot or new-person decision; repeat on preview and apply",
     )
     parser.add_argument(
         "--trusted-review", action="append", default=[], metavar="PHOTO_ID=TARGET_NAME=SOURCE_SHA256",
@@ -4588,8 +4594,6 @@ def main(argv=None):
         parser.error("--named-intake-preview requires an explicit Sandbox Working root")
     if args.named_folder and not args.named_intake_preview:
         parser.error("--named-folder is only supported with --named-intake-preview")
-    if args.cast_slot and not args.trusted_named_intake:
-        parser.error("--cast-slot requires --trusted-named-intake on preview/apply")
     if args.trusted_review and not args.trusted_named_intake:
         parser.error("--trusted-review requires --trusted-named-intake on preview/apply")
     if args.reuse_preparation_sha256 and not args.reuse_preparation:
@@ -4755,7 +4759,6 @@ def main(argv=None):
             fresh_source_release=args.fresh_source_release,
             trusted_named_intake=args.trusted_named_intake,
             disposable_no_backup=args.disposable_no_backup,
-            cast_choices=args.cast_slot,
             review_choices=_trusted_review_choices(args.trusted_review),
             centering=centering,
         )
@@ -4829,11 +4832,13 @@ def main(argv=None):
                 if release_bindings is not None else catalog
             )
             products_started = time.perf_counter()
+            product_progress = _progress_reporter("SIMPLE product/workflow staging")
             published, updated, removed = normal_products.stage(
                 root, stage_root, moves, prepared, profile=args.profile,
                 photos=photos, cfg=cfg, catalog=stage_catalog, policy=policy,
                 archives=report.get("duplicateArchives", {}), junk=report.get("junkDispositions", {}),
                 cast_marker_bindings=report.get("castMarkerBindings", []), cast_run_id=run_id,
+                progress=product_progress,
                 **({"released_source_catalog": catalog} if release_bindings is not None else {}),
                 **({"trusted_named_bindings": report["trustedNamedBindings"],
                     "trusted_complete_reclaims": report["trustedCompleteReclaims"]["complete"]}
@@ -4842,9 +4847,11 @@ def main(argv=None):
             if cast_workflow.local_selection_hash(cfg, root) != report.get("localWorkflowSelectionSHA256"):
                 raise ValueError("Sandbox workflow selections changed before publication")
             if report.get("localWorkflowReplacementBindings") or report.get("localWorkflowSelectionSHA256"):
+                product_progress("local workflow selection staging", 0, 1)
                 cast_workflow.stage_local_selection(
                     cfg, root, stage_root, report.get("localWorkflowReplacementBindings", []),
                 )
+                product_progress("local workflow selection staging", 1, 1)
             publication_steps.append({
                 "step": "product and workflow staging",
                 "durationSeconds": time.perf_counter() - products_started,
@@ -4914,6 +4921,9 @@ def main(argv=None):
                 if any(relative.startswith(folder + "/") for folder in exclusive_cast_directories):
                     exclusive_cast_targets.append(relative)
             transaction_steps = []
+            transaction_progress = _progress_reporter(
+                "SIMPLE filesystem publication",
+            )
             journal = normal_transaction.publish(
                 root, stage_root,
                 sorted(move_sources | set(removed) | set(report.get("duplicateArchives", {}))
@@ -4935,6 +4945,7 @@ def main(argv=None):
                 retire_folders=report["emptiedIdentityRetirement"]["folders"],
                 disposable_no_backup=args.disposable_no_backup,
                 timing_steps=transaction_steps,
+                progress=transaction_progress,
             )
             publication_steps.extend(transaction_steps)
             cleanup_started = time.perf_counter()

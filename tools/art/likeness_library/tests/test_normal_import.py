@@ -229,13 +229,19 @@ class NormalImportTests(unittest.TestCase):
             staged.parent.mkdir(parents=True)
             staged.write_bytes(b"output")
             journal = stage.parent / "journal.json"
+            progress = []
             with mock.patch("tools.art.library_backup.create_backup", side_effect=AssertionError("backup called")):
                 normal_transaction.publish(
                     root, stage, [source.relative_to(root).as_posix()], journal=journal,
                     bindings={}, profile="lean", run_id="disposable",
                     expected_sources={source.relative_to(root).as_posix(): metadata.content_sha256(source)},
                     disposable_no_backup=True,
+                    progress=lambda phase, completed, total: progress.append((phase, completed, total)),
                 )
+            self.assertIn(("staged file publication", 0, 1), progress)
+            self.assertIn(("staged file publication", 1, 1), progress)
+            self.assertIn(("source removal", 0, 1), progress)
+            self.assertIn(("source removal", 1, 1), progress)
             data = normal_transaction.verify(root, journal)
             self.assertEqual(data["recovery"], "reset-only")
             self.assertNotIn("backup", data)

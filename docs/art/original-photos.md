@@ -89,16 +89,18 @@ explicitly disposable LEAN/FAST experiment, repeat `--disposable-no-backup`
 on bind and apply instead: it skips the transaction backup, and a failed or
 interrupted publication requires a clean Sandbox reset, not rollback.
 Preparation and duplicate-archive copies still remain. FULL does not support
-this option. For an explicit differently named fixed cast slot, add
-`--cast-slot "PERSON=Sisters/SLOT"` (or `Angels/SLOT`) to bind and apply;
-repeat it for multiple selected names and on a binding resume. This is
-Sandbox-only. The slot key stays fixed, and unresolved old members,
-protections or name collisions can hold publication. A differently named
-folder is never rebound to a slot by visual evidence (retired Dec 16); use an
-`x_` marker, an explicit slot choice or a verified name match. A new name has
-no identity-level conflict stop (retired Dec 17); rival evidence follows the
-per-photo band rules and the final audit. `--cast-slot "PERSON=NEW"` is an
-optional explicit assertion that refuses a name or destination already held.
+this option. For selected named recovery only, an explicit differently named fixed cast
+slot can use `--cast-slot "PERSON=Sisters/SLOT"` (or `Angels/SLOT`) on bind
+and apply; repeat it for multiple selected names and on a binding resume.
+This is Sandbox-only. The slot key stays fixed, and unresolved old members,
+protections or name collisions can hold publication. Fresh SIMPLE rebase does
+not accept `--cast-slot`: name matching, identity formation and conflict
+guards apply rather than direct slot assignment. Resolve any known
+identity/name mismatch before rebasing with the appropriate supported
+identity action. An `x_` marker forms a new cast identity and cannot retarget
+an occupied slot. `--cast-slot "PERSON=NEW"` is an optional selected-recovery
+assertion that refuses a name or destination already held. Rival evidence
+follows the per-photo band rules and final audit.
 For a pending viewer-finalizer
 journal, shared recovery proceeds only if every report file in its recorded
 directories exactly matches the pre-publication snapshot. Changed, missing

@@ -133,6 +133,20 @@ it, transfer it with its remaining work, or archive it as no longer needed.
     `test_reconciliation` has 153 tests in 0.9 s, so retiring C8 tests is
     for clarity, not speed. Retire tests with the code they cover (C8 in
     L2, cast paths in L3), never on their own.
+  - **Dec 18 L3 apply progress gap:** receipt timings show 1,168.9 s for
+    product/workflow staging and 396.4 s for filesystem publication and
+    folder retirement, without live progress output during either step.
+    Viewer finalization resumed output at 1,024-file intervals. The run
+    completed and its installed check passed; this was a visibility gap, not
+    evidence of a stall. A bounded, output-only progress callback is now
+    implemented on the SIMPLE rebase apply path for destination/product
+    staging, previous-native history, derivative retirement, and transaction
+    publication/removal/folder retirement. It emits flushed phase/count output
+    at boundaries and completion, with throttled updates during active item
+    loops. Focused fixture regressions passed; no new Universe run was made to
+    exercise the logging. This closes only the observed visibility gap; wider
+    LT6 work remains open and L3 scope is unchanged. See the
+    [combined-run report](../analysis/likeness-runs/2026-12-18-mw-cast-l3-applied.md).
 
 ## Dec 11 open-topics plan: original user words
 

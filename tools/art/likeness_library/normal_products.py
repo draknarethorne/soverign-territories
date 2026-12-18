@@ -347,7 +347,7 @@ def _mark_cast_staged(catalog, stage_root, bindings, run_id):
 def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, policy, archives=None, junk=None,
           released_source_catalog=None,
           trusted_named_bindings=None, trusted_complete_reclaims=None, trusted_remainder_splits=(),
-          cast_marker_bindings=(), cast_run_id=None):
+          cast_marker_bindings=(), cast_run_id=None, progress=None):
     """Stage products; optional released_source_catalog is the caller-verified pre-retirement catalogue."""
     from . import maintenance, derivatives, normal_history
     from .normal_transaction import safe
@@ -459,6 +459,14 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
 
     archived = list((archives or {}).values())
     disposed = archived + list((junk or {}).values())
+    destination_total = len(disposed) + len(moves)
+
+    def report_progress(phase, completed, total):
+        if progress is not None:
+            progress(phase, completed, total)
+
+    report_progress("native/product staging", 0, destination_total)
+    staged_destinations = 0
     for row in disposed:
         target = safe(stage_root, row["destination"])
         source = safe(root, row["source"])
@@ -474,6 +482,8 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
             "photoId": row["photoId"], "native": row["destination"], "sha256": row["sha256"],
             "framing": {}, **({"junkDisposition": True} if row["source"] in (junk or {}) else {"duplicateArchive": True}),
         })
+        staged_destinations += 1
+        report_progress("native/product staging", staged_destinations, destination_total)
     for move in moves:
         framing = {"full": "deferred", "head": "deferred"} if profile == "fast" else {
             "full": "unavailable: no usable measured face",
@@ -562,6 +572,8 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
             "photoId": move["photoId"], "native": move["destination"], "sha256": checksum,
             "framing": framing,
         })
+        staged_destinations += 1
+        report_progress("native/product staging", staged_destinations, destination_total)
     if cast_marker_bindings:
         cast_removed, cast_staged = _stage_cast_markers(root, stage_root, cast_marker_bindings)
         if set(removed).intersection(cast_removed):
@@ -625,18 +637,23 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
         from . import named_intake
 
         named_intake.apply_complete_reclaims(updated, trusted_complete_reclaims)
+    history_moves = disposed + [
+        move for move in updated_moves
+        if not move.get("membershipOnly") and move["source"] not in retained_remainder_transfers
+    ]
     normal_history.stage(
-        root, stage_root, disposed + [
-            move for move in updated_moves
-            if not move.get("membershipOnly") and move["source"] not in retained_remainder_transfers
-        ],
+        root, stage_root, history_moves,
         **({"vacated": archives} if archives else {}),
+        progress=progress,
     )
-    for move in moves:
+    report_progress("selected derivative retirement", 0, len(moves))
+    for completed, move in enumerate(moves, start=1):
         source = pathlib.Path(root) / pathlib.PurePosixPath(move["source"])
         destination = pathlib.Path(root) / pathlib.PurePosixPath(move["destination"])
         if source == destination:
+            report_progress("selected derivative retirement", completed, len(moves))
             continue
         retire_derivatives(move)
+        report_progress("selected derivative retirement", completed, len(moves))
     metadata.save_catalog(updated, stage_root / ".likeness-library.json")
     return published, updated, removed
