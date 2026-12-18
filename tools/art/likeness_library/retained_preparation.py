@@ -15,7 +15,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from tools.workflows import comfy_workflows as cw  # noqa: E402
 
-from . import metadata, verification_reads
+from . import file_links, metadata, verification_reads
 
 
 MAX_MANIFEST_BYTES = 8 * 1024 * 1024
@@ -359,7 +359,9 @@ def stage_photo(root, destination, preparation_root, preparation_row, *, recipe,
     shared = storage_mode == "lean"
     original_relative = (destination if shared and native_hash == source_hash
                          else f"{set_folder}/original{original.suffix.lower()}")
-    payloads = {} if original_relative == destination else {original_relative: original.read_bytes()}
+    # Write-once image artifacts are hard-linked from preparation; text files are written fresh.
+    payloads = {} if original_relative == destination else {original_relative: original}
+    digests = dict.fromkeys(payloads, source_hash)
     aliases = {native_hash: destination, source_hash: original_relative} if shared else {}
     detail = _checked(preparation_root, row["detail"], row["detailSha256"])
     if len(row.get("variants", {})) > (MAX_ARTIFACTS - 3) // 3:
@@ -382,7 +384,8 @@ def stage_photo(root, destination, preparation_root, preparation_row, *, recipe,
         if key in payloads:
             raise ValueError("repeated retained preparation artifact")
         artifact_map[relative] = key
-        payloads[key] = artifact.read_bytes()
+        payloads[key] = artifact
+        digests[key] = checksum
         if shared:
             aliases[checksum] = key
     if len(payloads) > MAX_ARTIFACTS - 2:
@@ -419,6 +422,7 @@ def stage_photo(root, destination, preparation_root, preparation_row, *, recipe,
     if detail_relative in payloads:
         raise ValueError("detail collides with retained variant")
     payloads[detail_relative] = text.encode("utf-8")
+    digests[detail_relative] = hashlib.sha256(payloads[detail_relative]).hexdigest()
     data = {
         "formatVersion": LEAN_VERSION if shared else FULL_VERSION, "sourceSha256": source_hash, "setKey": set_key,
         "original": original_relative, "current": destination, "currentSha256": native_hash,
@@ -427,13 +431,13 @@ def stage_photo(root, destination, preparation_root, preparation_row, *, recipe,
         "selected": selected, "detail": detail_relative, "detailSourceSha256": row["detailSha256"],
         "artifactMap": artifact_map, "omitted": omitted,
         "row": row,
-        "artifacts": [{"path": key, "sha256": hashlib.sha256(payload).hexdigest()}
-                      for key, payload in payloads.items()],
+        "artifacts": [{"path": key, "sha256": digests[key]} for key in payloads],
     }
     manifest_relative = f"{set_folder}/{MANIFEST}"
     payloads[manifest_relative] = (json.dumps(data, indent=2) + "\n").encode("utf-8")
     if len(payloads[manifest_relative]) > MAX_MANIFEST_BYTES:
         raise ValueError("retained preparation manifest too large")
+    digests[manifest_relative] = hashlib.sha256(payloads[manifest_relative]).hexdigest()
     for relative in payloads:
         if _safe(root, relative).exists():
             raise ValueError(f"retained preparation destination exists: {relative}")
@@ -442,10 +446,13 @@ def stage_photo(root, destination, preparation_root, preparation_row, *, recipe,
         for relative, payload in payloads.items():
             target = _safe(root, relative)
             target.parent.mkdir(parents=True, exist_ok=True)
-            with target.open("xb") as stream:
-                stream.write(payload)
+            if isinstance(payload, pathlib.Path):
+                file_links.link_or_copy(payload, target)
+            else:
+                with target.open("xb") as stream:
+                    stream.write(payload)
             completed.append(target)
-            _checked(root, relative, hashlib.sha256(payload).hexdigest())
+            _checked(root, relative, digests[relative])
         if verify_link(root, destination) is None:
             raise ValueError("retained preparation changed during publication")
     except Exception:
@@ -453,8 +460,7 @@ def stage_photo(root, destination, preparation_root, preparation_row, *, recipe,
             target.unlink()
         _prune_empty(root, set_folder)
         raise
-    return [{"path": relative, "sha256": hashlib.sha256(payload).hexdigest()}
-            for relative, payload in payloads.items()]
+    return [{"path": relative, "sha256": digests[relative]} for relative in payloads]
 
 
 def _prune_empty(root, folder):

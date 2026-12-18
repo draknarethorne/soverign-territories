@@ -1032,10 +1032,10 @@ normal_transaction.publish(
                 elif scenario == "external-race":
                     real_replace = normal_transaction._replace
 
-                    def race_new(source_path, target_path, checksum, token=None, *, exclusive=False):
+                    def race_new(source_path, target_path, checksum, token=None, *, exclusive=False, move=False):
                         if target_path == new:
                             new.write_bytes(b"competing input")
-                        return real_replace(source_path, target_path, checksum, token, exclusive=exclusive)
+                        return real_replace(source_path, target_path, checksum, token, exclusive=exclusive, move=move)
 
                     with mock.patch.object(normal_transaction, "_replace", side_effect=race_new):
                         with self.assertRaisesRegex(OSError, "rollback-failed"):
@@ -1049,10 +1049,10 @@ normal_transaction.publish(
                 elif scenario in ("external-interrupted", "external-uncreated"):
                     real_replace = normal_transaction._replace
 
-                    def interrupt_new(source_path, target_path, checksum, token=None, *, exclusive=False):
+                    def interrupt_new(source_path, target_path, checksum, token=None, *, exclusive=False, move=False):
                         if target_path == new and scenario == "external-uncreated":
                             raise KeyboardInterrupt("injected crash before external creation")
-                        real_replace(source_path, target_path, checksum, token, exclusive=exclusive)
+                        real_replace(source_path, target_path, checksum, token, exclusive=exclusive, move=move)
                         if target_path == new:
                             raise KeyboardInterrupt("injected crash after external creation")
 

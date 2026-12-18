@@ -1563,7 +1563,9 @@ def main(argv=None):
             args.sandbox_apply_draft,
             allow_isolated_proof=allow_isolated_proof,
         )
-        from tools.art.likeness_library import cast_workflow, normal_products, normal_transaction, normal_finish
+        from tools.art.likeness_library import (
+            cast_workflow, normal_products, normal_transaction, normal_finish, preparation_retention,
+        )
 
         moves, report["frozenConsistencyCheck"] = normal_finish.check_batch(
             api, space, catalog, policy, moves, update_ids=report["updateTargets"],
@@ -1703,6 +1705,7 @@ def main(argv=None):
                 report_prefix + "/_assets",
             ],
             retire_folders=report["emptiedIdentityRetirement"]["folders"],
+            consume_stage=True,
         )
         for row in published:
             path = root / pathlib.PurePosixPath(row["native"])
@@ -1737,6 +1740,10 @@ def main(argv=None):
         }
         _write_receipt(receipt_path, receipt)
         print(f"normal import applied: {journal or 'no file changes'}")
+        try:
+            preparation_retention.report(preparation_retention.retire_superseded(root, receipt_path, "import"))
+        except (OSError, ValueError) as exc:
+            print(f"  preparation retirement warning: {exc}")
         for row in receipt["retiredIdentityFolders"]:
             print(f"retired emptied identity: {row['source']} -> {row['destination']}")
         print(f"receipt: {receipt_path}")

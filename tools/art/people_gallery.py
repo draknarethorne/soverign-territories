@@ -1192,6 +1192,11 @@ def _main(argv=None, space=None, *, context=None, provenance=None):
     identity_report.write_text(render_identity_report(rows, stamp), encoding="utf-8")
     report_href = pathlib.Path("..") / "comparisons" / "pairings" / pairing_report.name if out == reports / "library" else pathlib.Path(os.path.relpath(pairing_report, out))
     gallery_chrome.publish_banner(reports)
+    # Overview may run before Review; write the shared content-keyed thumbnails both pages use.
+    for row in rows:
+        for photo in row["gallery_photos"]:
+            report_assets.write_missing(out / photo["thumbnail"], photo["thumb"])
+            report_assets.write_missing(out / photo["thumbnail_head"], photo["thumb_head"])
     (out / "people_gallery.html").write_text(
         render_html(
             rows, stamp, counts, report_href.as_posix(), thumbnail_dir=out,

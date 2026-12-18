@@ -187,6 +187,20 @@ class ArtistGalleryTests(unittest.TestCase):
         self.assertNotIn(name, manifest["files"])
         self.assertEqual(target.read_bytes(), b"manual change")
 
+    def test_overview_writes_shared_thumbnail_once_and_missing_is_reported_distinctly(self):
+        self.out.mkdir(parents=True)
+        name = "people_gallery_review_files/source_chest_abcdef123456.jpg"
+        with contextlib.redirect_stdout(io.StringIO()) as messages:
+            report_assets.record(self.out, {name: b"regenerated"})
+        self.assertIn("report asset was not written", messages.getvalue())
+        self.assertTrue(report_assets.write_missing(self.out / name, b"regenerated"))
+        self.assertFalse(report_assets.write_missing(self.out / name, b"other"))
+        self.assertEqual((self.out / name).read_bytes(), b"regenerated")
+        self.assertEqual([path.name for path in (self.out / name).parent.iterdir()], [pathlib.Path(name).name])
+        with contextlib.redirect_stdout(io.StringIO()) as messages:
+            report_assets.record(self.out, {name: b"regenerated"})
+        self.assertNotIn("DIAGNOSTIC", messages.getvalue())
+
     def test_people_manifest_merges_overview_review_and_preserves_unknown_assets(self):
         self.out.mkdir(parents=True)
         unknown = self.out / "notes.txt"

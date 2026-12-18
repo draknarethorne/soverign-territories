@@ -16,8 +16,8 @@ if str(ROOT) not in sys.path:
 from tools.art import originals
 from tools.art.likeness_library import (
     cast_markers, cast_workflow, centering_reference, empty_retirement, face_quality, maintenance, metadata, named_intake, normal_finish, normal_import,
-    normal_products, normal_transaction, normal_recap, reconciliation, rejections, normal_admission,
-    seeded_folders, source_cleanup,
+    normal_products, normal_transaction, normal_recap, preparation_retention, reconciliation, rejections,
+    normal_admission, seeded_folders, source_cleanup,
     verification_reads,
 )
 from tools.art.likeness_library.policy import effective_settings, load_policy, identity_action_settings
@@ -4946,6 +4946,7 @@ def main(argv=None):
                 disposable_no_backup=args.disposable_no_backup,
                 timing_steps=transaction_steps,
                 progress=transaction_progress,
+                consume_stage=True,
             )
             publication_steps.extend(transaction_steps)
             cleanup_started = time.perf_counter()
@@ -4999,6 +5000,10 @@ def main(argv=None):
                 centering_reference.write_new(centering["selfPath"], built_reference)
                 print(f"centering reference built from this library: {centering['selfPath']}")
             normal_recap.publish(receipt_path, apply=True)
+            try:
+                preparation_retention.report(preparation_retention.retire_superseded(root, receipt_path, "rebase"))
+            except (OSError, ValueError) as exc:
+                print(f"  preparation retirement warning: {exc}")
             print(f"normal rebase applied: {len(moves)} move(s), {len(report.get('duplicateArchives', {}))} "
                   f"duplicate archive(s), {len(report.get('junkDispositions', {}))} junk disposition(s), "
                   f"{len(rows)} source row(s), {len(receipt['retiredIdentityFolders'])} emptied identity folder(s) retired, "

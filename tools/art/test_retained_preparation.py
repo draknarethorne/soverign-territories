@@ -5,6 +5,7 @@ import copy
 import hashlib
 import io
 import json
+import os
 import pathlib
 import shutil
 import sys
@@ -724,6 +725,8 @@ class RetainedPreparationTests(unittest.TestCase):
         data = retained.verify_link(self.root, self.destination, "photo:image_123")
         self.assertIsNotNone(data)
         self.assertEqual((self.root / data["original"]).read_bytes(), self.original)
+        self.assertTrue(os.path.samefile(self.root / data["original"], self.prep / self.row["retained"]))
+        self.assertFalse(os.path.samefile(self.root / data["detail"], self.prep / self.row["detail"]))
         self.assertNotIn("discarded", json.dumps(published))
         self.assertTrue(data["detail"].startswith(f"_processing/Various/{data['setKey']}/"))
         self.assertIn("original", (self.root / data["detail"]).read_text())

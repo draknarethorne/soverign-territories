@@ -3,7 +3,7 @@ import json
 import pathlib
 import shutil
 
-from . import derivatives, metadata, retained_preparation
+from . import derivatives, file_links, metadata, retained_preparation
 
 
 def _tuning():
@@ -492,7 +492,10 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
         source = selected.get(move["source"], pathlib.Path(root) / pathlib.PurePosixPath(move["source"]))
         target = stage_root / pathlib.PurePosixPath(move["destination"])
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(source, target)
+        if move["source"] in selected:
+            file_links.link_or_copy(source, target)
+        else:
+            shutil.copy2(source, target)
         checksum = metadata.content_sha256(target)
         trusted_vote = move.get("trustedSourceVote")
         if trusted_vote is not None:

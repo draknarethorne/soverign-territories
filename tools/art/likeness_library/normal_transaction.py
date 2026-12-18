@@ -57,25 +57,43 @@ def _swap_path(destination, token):
     return destination.with_name(f".{destination.name}.{token}.normal-swap")
 
 
-def _replace(source, destination, checksum, token=None, *, exclusive=False):
+def _replace(source, destination, checksum, token=None, *, exclusive=False, move=False):
+    """Install ``source`` bytes at ``destination`` through a verified swap file.
+
+    ``move`` consumes a disposable staging file by renaming it into the swap
+    (same volume), falling back to a copy; a failed check renames it back.
+    Recovery sources such as backups must never be moved.
+    """
     destination.parent.mkdir(parents=True, exist_ok=True)
     staged = _swap_path(destination, token or uuid.uuid4().hex)
-    created = False
+    created = moved = False
     try:
-        with staged.open("xb") as target:
-            created = True
-            with source.open("rb") as original:
-                shutil.copyfileobj(original, target)
-        shutil.copystat(source, staged)
+        if move and not _present(staged):
+            try:
+                os.rename(source, staged)
+                created = moved = True
+            except OSError:
+                if not source.is_file() or _present(staged):
+                    raise
+        if not moved:
+            with staged.open("xb") as target:
+                created = True
+                with source.open("rb") as original:
+                    shutil.copyfileobj(original, target)
+            shutil.copystat(source, staged)
         if metadata.content_sha256(staged) != checksum:
             raise OSError(f"normal transaction copy changed: {source}")
         if exclusive:
             os.link(staged, destination)
         else:
             os.replace(staged, destination)
+        moved = False
     finally:
         if created and staged.exists():
-            staged.unlink()
+            if moved and not _present(source):
+                os.rename(staged, source)
+            else:
+                staged.unlink()
 
 
 def _replace_generated(payload, destination, checksum, entry, token, *, exclusive=False):
@@ -494,8 +512,13 @@ def publish(root, stage, source_relatives, *, journal, bindings, profile, run_id
             expected_modified_ns=None,
             preserved_sources=None, finalizer=None, report_directories=(), report_exclusions=(),
             external_updates=(), allowed_external_roots=(), exclusive_targets=(), exclusive_directories=(),
-            retire_folders=(), disposable_no_backup=False, timing_steps=None, progress=None):
+            retire_folders=(), disposable_no_backup=False, timing_steps=None, progress=None,
+            consume_stage=False):
     """Publish one staged batch; optionally retire emptied identity folders in the same journal.
+
+    ``consume_stage`` moves staged library files into place instead of
+    copying them; use it only for a disposable per-run stage that is never
+    republished. Emptied staging folders are removed after verification.
 
     ``retire_folders`` rows (``source``/``destination`` Working-relative
     folders) are renamed intact after every file publication and removal and
@@ -734,11 +757,12 @@ def publish(root, stage, source_relatives, *, journal, bindings, profile, run_id
                     create_directory(parent)
                 data["pendingExclusive"] = relative
                 write(journal, data)
-                _replace(safe(stage, relative), target, checksum, data["swapToken"], exclusive=True)
+                _replace(safe(stage, relative), target, checksum, data["swapToken"], exclusive=True,
+                         move=consume_stage)
                 del data["pendingExclusive"]
                 write(journal, data)
             else:
-                _replace(safe(stage, relative), target, checksum, data["swapToken"])
+                _replace(safe(stage, relative), target, checksum, data["swapToken"], move=consume_stage)
             report_progress("staged file publication", completed, len(targets))
         report_progress("source removal", 0, len(data["removed"]))
         for completed, relative in enumerate(data["removed"], start=1):
@@ -839,4 +863,20 @@ def publish(root, stage, source_relatives, *, journal, bindings, profile, run_id
         raise OSError(f"normal publication failed ({data['status']}): {exc}; journal={journal}") from exc
     if timing_steps is not None:
         timing_steps.extend(measured_steps)
+    if consume_stage:
+        _remove_empty_tree(stage)
     return pathlib.Path(journal)
+
+
+def _remove_empty_tree(folder):
+    """Best-effort removal of empty folders left by a consumed stage; files are kept."""
+    for path in sorted(folder.rglob("*"), key=lambda item: len(item.parts), reverse=True):
+        if path.is_dir() and not path.is_symlink():
+            try:
+                path.rmdir()
+            except OSError:
+                pass
+    try:
+        folder.rmdir()
+    except OSError:
+        pass

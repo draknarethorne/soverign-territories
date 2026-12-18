@@ -138,6 +138,18 @@ Normal intake, selected named recovery and SIMPLE rebase verify native and
 disposition hashes returned by product staging before publication.
 Publication staging writes an explicit local `.likeness-library.json`;
 the existing-catalogue reader's global fallback is never a staging destination.
+SIMPLE rebase and normal intake stage prepared natives and retained LEAN/FULL
+image artifacts as same-volume hard links to the run's preparation (copying
+only when linking fails), then publish by moving each staged file into place
+through the verified swap. The per-run `publication` folder is therefore empty
+and removed after verification; recovery always uses the transaction backup,
+never staging. Selected named recovery still publishes by copy. After a
+successful apply, the preparation trees of earlier applied runs of the same
+kind in that `_reports\runs` folder are retired, keeping only their
+`index.html` and `manifest.json` (summary in `preparation-retired.json`). The
+latest applied run's preparation stays complete for current-state Universe
+snapshots; preparation shared with it, foreign or relocated trees, and
+never-applied previews are left alone.
 Publication snapshots an existing local catalogue as an overwritten staged
 target, or installs a new local catalogue when absent. The global fallback
 is read-only input, never a root-relative transaction source. Exact undo
@@ -2012,6 +2024,12 @@ the duplicate staged-input hash prepass is removed, not the full audit.
 Progress output identifies the input and final-seal phases and their read counts.
 Do not run source-changing commands concurrently: these are full before/after
 content checks, not a filesystem lock or an immutable-snapshot guarantee.
+
+Overview writes any missing shared content-keyed thumbnail into
+`people_gallery_review_files` before rendering, so it no longer depends on
+Review running first, and its Markdown references those files instead of
+writing per-person duplicate JPEGs. The asset manifest reports an absent
+asset ("was not written") separately from one whose bytes differ.
 
 For an isolated report-only comparison while reviewing the installed baseline:
 
