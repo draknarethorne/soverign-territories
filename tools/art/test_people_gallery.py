@@ -888,6 +888,14 @@ function mockSession() {
             warned,
         )
         self.assertIn('href="' + history.resolve().as_uri() + '"', output)
+        self.assertNotIn('class="card unformed-named"', output)
+        row["unformedNamedTitle"] = gallery.unformed_named_title(
+            {"unformedNamed": {"usablePhotos": 2, "minimumUsablePhotos": 3}})
+        unformed = gallery.render_html([row], "now", {"Prospects": 1})
+        self.assertIn('<figure class="card unformed-named" id=', unformed)
+        self.assertIn('title="Below the formation minimum (2 of 3 usable); nonvoting"', unformed)
+        self.assertIn('class="category-badge unformed-named-badge"', unformed)
+        self.assertIn(".card.unformed-named{border:3px solid #c0392b}", unformed)
         self.assertIn("Prime-start photo score 0.76", output)
         self.assertIn('class="score-badge score-green">≥0.55</span>', output)
         self.assertNotIn("best guess", output)

@@ -69,6 +69,7 @@ article a{color:#28527a}.name{font-weight:600;overflow-wrap:anywhere;margin:7px 
 .stage{display:block;margin-top:8px;font-size:.9em}.stage select{display:block;width:100%;font:inherit;padding:5px}
 .actions{display:flex;gap:10px;align-items:center;margin:14px 0}.actions button{font:inherit;padding:8px}
 .person-group{margin:20px 0;padding:14px;background:#efebe3;border:1px solid var(--st-line);border-radius:var(--st-radius);width:100%;box-sizing:border-box}
+.person-group.unformed-named{border:3px solid #c0392b}.badge-unformed-named{background:#fadbd8;color:#922b21}
 .person-head{display:grid;grid-template-columns:minmax(180px,.7fr) minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start;margin-bottom:12px}
 .identity-panel{background:var(--st-card);border:1px solid var(--st-line);border-radius:8px;padding:12px;min-width:0;overflow-wrap:anywhere}
 .identity-panel h2{font-size:1.15em;margin:4px 0}
@@ -614,6 +615,15 @@ function groupCards(items) {
       protectedBadge.textContent="Protected identity";
       protectedBadge.title="Automatic Gallery membership and category changes are blocked; Review admission is separate";
       detailsPanel.append(protectedBadge);
+    }
+    if(info.unformedNamedTitle) {
+      section.classList.add("unformed-named");
+      section.title=info.unformedNamedTitle;
+      const unformedBadge=document.createElement("span");
+      unformedBadge.className="badge badge-unformed-named";
+      unformedBadge.textContent="Below formation minimum";
+      unformedBadge.title=info.unformedNamedTitle;
+      detailsPanel.append(unformedBadge);
     }
     if(info.personProtectionAction) {
       const decision=info.personProtectionAction;
@@ -1485,7 +1495,8 @@ def collect_items(
             core_minimum=category_policy.get("identityCoreMinimumSimilarity", 0.3),
             seed_floor=category_policy.get("identityCoreMinimumSimilarity", 0.3),
         )
-        if audit["core_vector"] is not None:
+        # Dec 11 step 2: an unformed named identity never supplies a centroid or rival match.
+        if audit["core_vector"] is not None and not metadata.unformed_named_title(person):
             policy_centroids[key] = audit["core_vector"]
     identity_rankings = rank_identity_centroids(
         space,
@@ -1633,6 +1644,7 @@ def collect_items(
                 **rejection_context(photo, photo_id),
                 "personId": person_id,
                 "identityProtected": identity_protected,
+                "unformedNamedTitle": None if conflict else metadata.unformed_named_title(person),
                 "personProtectionAction": person_protection_action(key, person_id, person),
                 "personRenameAction": rename_action,
                 "identityNames": identity_names.presentation(person, folder, catalog=catalog),
@@ -1728,6 +1740,7 @@ def collect_items(
                 **rejection_context(photo, photo_id),
                 "personId": person_id,
                 "identityProtected": identity_protected,
+                "unformedNamedTitle": None if conflict else metadata.unformed_named_title(person),
                 "personProtectionAction": person_protection_action(key, person_id, person),
                 "personRenameAction": rename_action,
                 "identityNames": identity_names.presentation(person, folder, catalog=catalog),
@@ -2014,6 +2027,7 @@ def render_html(
             "group": item.get("group"),
             "identityMatches": item.get("identityMatches", []),
             "identityProtected": item.get("identityProtected", False),
+            "unformedNamedTitle": item.get("unformedNamedTitle"),
             "personProtectionAction": item.get("personProtectionAction"),
             "personRenameAction": item.get("personRenameAction"),
             "identityNames": item.get("identityNames"),

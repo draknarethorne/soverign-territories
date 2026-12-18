@@ -262,6 +262,16 @@
             "reason": {"type": "string", "minLength": 1}
           }
         },
+        "unformedNamed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["usablePhotos", "minimumUsablePhotos"],
+          "description": "Dec 11 step 2: a trusted named folder below every category formation minimum, published as its own nonvoting identity. It is never a reference, core, rival or vote; trusted named intake clears it once the identity reaches the minimum.",
+          "properties": {
+            "usablePhotos": {"type": "integer", "minimum": 0},
+            "minimumUsablePhotos": {"type": "integer", "minimum": 1}
+          }
+        },
         "mergedInto": {"type": "string", "pattern": "^person_[0-9a-f]{32}$"}
       }
     },

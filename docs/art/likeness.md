@@ -791,7 +791,9 @@ move cross-cast or down under ordinary processing. SIMPLE candidate grouping
 uses the configured yellow score-band minimum (currently 0.30) and centroid
 linkage; the separate identity-cluster setting serves legacy and experimental
 callers. Unmatched groups below the three-photo formation minimum wait
-individually for Review. Robust provisional cores exclude red outliers. Photo-to-core
+individually for Review; a trusted `Various/<Name>` folder below it instead
+forms its own nonvoting identity in the policy's `unformedNamedIdentity`
+category, marked red in the viewers (see the processing contract, Dec 18). Robust provisional cores exclude red outliers. Photo-to-core
 attachment and group-to-core attachment use distinct tier thresholds; minimum
 evidence for destructive actions is separate from identity formation.
 

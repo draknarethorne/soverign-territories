@@ -2928,6 +2928,26 @@ class ReconciliationTests(unittest.TestCase):
         self.assertIn("protected", locked)
         self.assertEqual(diagnostics, [])
 
+    def test_unformed_named_identity_never_builds_a_core(self):
+        photos = [FakePhoto("a", [1, 0]), FakePhoto("b", [0.9, 0.4])]
+        space = SimpleNamespace(photos=photos, by_key={"Potentials/Katia": photos}, st={"minFace": 60})
+        catalog = {
+            "people": {"person_1": {
+                "folder": "Potentials/Katia", "unformedNamed": {"usablePhotos": 2, "minimumUsablePhotos": 3},
+            }},
+            "photos": {
+                "a": {"contentSha256": "a-hash", "protected": False},
+                "b": {"contentSha256": "b-hash", "protected": False},
+            },
+        }
+
+        cores, _, diagnostics = frozen_identity_cores(
+            space, catalog, photo_id_fn=lambda name: name,
+            content_sha256_fn=lambda path: f"{path}-hash",
+        )
+        self.assertNotIn("Potentials/Katia", cores)
+        self.assertIn("Potentials/Katia: unformed named identity is nonvoting; skipped", diagnostics)
+
     def test_protected_photo_keeps_its_core_eligibility(self):
         photos = [FakePhoto("a", [1, 0]), FakePhoto("protected", [0.9, 0.4])]
         space = SimpleNamespace(photos=photos, by_key={"Prospects/Sophie": photos}, st={"minFace": 60})

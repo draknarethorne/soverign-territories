@@ -1320,6 +1320,16 @@ console.log(JSON.stringify(cases.map(([record, query])=>matchesQuery(record,quer
         self.assertIn("Full library likeness rankings", page)
         self.assertIn('"identityProtected": true', page)
         self.assertIn('badge-protected-identity', page)
+        self.assertIn('"unformedNamedTitle": null', page)
+        unformed = review_gallery.render_html([{
+            **item, "folder": "Potentials/Katia", "group": "Potentials", "identityProtected": False,
+            "unformedNamedTitle": review_gallery.metadata.unformed_named_title(
+                {"unformedNamed": {"usablePhotos": 2, "minimumUsablePhotos": 3}}),
+        }], "now")
+        self.assertIn('"unformedNamedTitle": "Below the formation minimum (2 of 3 usable); nonvoting"', unformed)
+        self.assertIn('section.classList.add("unformed-named")', unformed)
+        self.assertIn(".person-group.unformed-named{border:3px solid #c0392b}", unformed)
+        self.assertIn('unformedBadge.className="badge badge-unformed-named"', unformed)
         self.assertIn("score-yellow", page)
         self.assertIn("Closest by category:", page)
         self.assertIn('link.href="people_gallery_review.html?"+query.toString()', page)

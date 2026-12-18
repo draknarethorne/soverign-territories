@@ -53,6 +53,9 @@
       "maximumUsablePhotos": 9
     }
   ],
+  "unformedNamedIdentity": {
+    "category": "Potentials"
+  },
   "photoRouting": {
     "reviewMinimum": 0.3,
     "automaticRouteMinimum": 0.4,

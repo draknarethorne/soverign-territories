@@ -101,6 +101,22 @@ class NormalFinishTests(unittest.TestCase):
     def publish(self):
         return normal_finish.viewers(api, self.root, self.cfg, self.space, self.cache, [])
 
+    def test_native_gallery_marks_unformed_named_identities_red(self):
+        catalog = {"people": {
+            "person_1": {"folder": "Potentials/Katia",
+                         "unformedNamed": {"usablePhotos": 2, "minimumUsablePhotos": 3}},
+            "person_2": {"folder": "Potentials/Formed"},
+        }}
+        titles = normal_finish.unformed_named_titles(catalog)
+        self.assertEqual(titles, {"Potentials/Katia": "Below the formation minimum (2 of 3 usable); nonvoting"})
+        marked = normal_finish.gallery_figure(
+            "file:///x.jpg", "Potentials/Katia", "x.jpg", "photo:image_1", "", titles["Potentials/Katia"])
+        self.assertIn("border:3px solid #c0392b", marked)
+        self.assertIn('class="unformed-named" title="Below the formation minimum (2 of 3 usable); nonvoting"', marked)
+        plain = normal_finish.gallery_figure("file:///y.jpg", "Potentials/Formed", "y.jpg", "photo:image_2")
+        self.assertNotIn("unformed-named", plain)
+        self.assertNotIn("#c0392b", plain)
+
     def test_final_comparison_preserves_name_history_without_naming_similar_identities(self):
         from tools.art.likeness_library import metadata
 

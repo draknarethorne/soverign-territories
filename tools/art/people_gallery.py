@@ -41,7 +41,7 @@ from likeness_library import domains, fictional_relationships, gallery_chrome, i
 from likeness_library.audit import audit_person, catalog_photo_flags, identity_order_key, membership_excluded, trusted_voter_ids  # noqa: E402
 from likeness_library.cross_reference import CATEGORY_ORDER, rank_identity_centroids, score_band  # noqa: E402
 from likeness_library.metadata import (  # noqa: E402
-    content_sha256, load_catalog, path_for_root, photo_id_from_name,
+    content_sha256, load_catalog, path_for_root, photo_id_from_name, unformed_named_title,
 )
 from likeness_library.policy import (  # noqa: E402
     default_policy,
@@ -307,7 +307,9 @@ def collect(cfg, st, work, space, groups, rend=None, catalog=None, policy=None):
             core_minimum=category_policy.get("identityCoreMinimumSimilarity", 0.3),
             seed_floor=category_policy.get("identityCoreMinimumSimilarity", 0.3),
         )
-        if audit["core_vector"] is not None:
+        unformed_title = unformed_named_title(person) if not conflict else None
+        # Dec 11 step 2: an unformed named identity never supplies a centroid or rival match.
+        if audit["core_vector"] is not None and unformed_title is None:
             policy_centroids[key] = audit["core_vector"]
         identity_by_name = {}
         for index, photo in enumerate(usable):
@@ -327,6 +329,7 @@ def collect(cfg, st, work, space, groups, rend=None, catalog=None, policy=None):
         row["identityNames"] = identity_names.presentation(person, folder, catalog=catalog)
         row["identityProtectionInfo"] = protection.describe(person)
         row["finalAuditWarning"] = (person or {}).get("finalAuditWarning") if not conflict else None
+        row["unformedNamedTitle"] = unformed_title
         min_face = st.get("minFace", SETTINGS["minFace"])
         photos = [p for p in getattr(space, "photos", []) if p.key == key]
         row["usable"] = sum(p.usable(min_face) for p in photos)
@@ -544,7 +547,7 @@ CSS = """h2{margin:32px 0 10px;border-bottom:2px solid var(--st-line);padding-bo
 .photos a{position:relative}.photo-protection-badge{position:absolute;bottom:5px;left:5px;z-index:1;max-width:calc(100% - 10px);padding:3px 6px;border-radius:3px;background:#1f5535;color:#fff;font-size:.68em;font-weight:700;line-height:1.15;overflow-wrap:anywhere}.photo-protection-badge.unprotected{background:rgba(31,42,51,.82)}
 .photos a.workflow-photo{outline:5px solid #8b6d32;outline-offset:-5px;border-radius:3px;background:transparent;color:inherit}.photos a.workflow-photo.workflow-extra{outline-style:dashed}.photos a.workflow-photo.score-green{outline-color:#2e7d32}.photos a.workflow-photo.score-yellow{outline-color:#b38b00}.photos a.workflow-photo.score-orange{outline-color:#c46b16}.photos a.workflow-photo.score-red{outline-color:#a52d2d}.photos a.workflow-photo.score-purple{outline-color:#6a2c9e}
 .card b{font-size:1.05em}.meta{color:#666;font-size:.85em;margin-top:4px}.chosen{background:#2e7d32;color:#fff;border-radius:3px;padding:0 5px;font-size:.8em}.status{color:#888;font-size:.8em}.identity{font-size:.82em;color:#34495e;margin-top:4px}
-.summary{color:#555;font-size:.9em;margin-top:3px}.readiness{color:#555;font-size:.82em;margin-top:5px}.matches,.pairing{font-size:.82em;margin-top:5px}.relationship-row{margin:3px 0}.gallery-jump{margin-left:5px;text-decoration:none;font-weight:700}.pairing-subsection{margin-top:9px;padding-top:7px;border-top:1px solid #e7e0d4}.fit-detail{margin-left:4px}.noimg{display:flex;align-items:center;justify-content:center;aspect-ratio:4/5;background:#eee;color:#999;font-size:.8em}.gallery-controls{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap;margin:12px 0}.person-title{display:flex;align-items:center;gap:5px}.identity-tags{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:5px}.final-audit-warning-badge{background:#fdebd0;color:#8a4b08}.source-photo{margin-left:5px}.full-details{font-size:.82em;margin-top:5px}.full-details ol{margin:4px 0;padding-left:24px}.preparation-evidence{font-size:.8em;margin-top:6px;overflow-wrap:anywhere}.preparation-evidence summary{cursor:pointer;color:#34495e}.preparation-evidence ul{padding-left:20px}.preparation-evidence li{margin:5px 0}.preparation-evidence code{overflow-wrap:anywhere}.policy-panel{margin:10px 0;padding:8px 10px;background:var(--st-card);border:1px solid var(--st-line);border-radius:6px;font-size:.84em}.policy-panel summary{cursor:pointer;font-weight:600;color:#34495e}.policy-panel pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:520px;overflow:auto;background:#f5f3ee;padding:10px;border-radius:4px;font-size:.9em}body[data-detail-level="summary"] .full-details{display:none}"""
+.summary{color:#555;font-size:.9em;margin-top:3px}.readiness{color:#555;font-size:.82em;margin-top:5px}.matches,.pairing{font-size:.82em;margin-top:5px}.relationship-row{margin:3px 0}.gallery-jump{margin-left:5px;text-decoration:none;font-weight:700}.pairing-subsection{margin-top:9px;padding-top:7px;border-top:1px solid #e7e0d4}.fit-detail{margin-left:4px}.noimg{display:flex;align-items:center;justify-content:center;aspect-ratio:4/5;background:#eee;color:#999;font-size:.8em}.gallery-controls{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap;margin:12px 0}.person-title{display:flex;align-items:center;gap:5px}.identity-tags{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:5px}.final-audit-warning-badge{background:#fdebd0;color:#8a4b08}.card.unformed-named{border:3px solid #c0392b}.unformed-named-badge{background:#fadbd8;color:#922b21}.source-photo{margin-left:5px}.full-details{font-size:.82em;margin-top:5px}.full-details ol{margin:4px 0;padding-left:24px}.preparation-evidence{font-size:.8em;margin-top:6px;overflow-wrap:anywhere}.preparation-evidence summary{cursor:pointer;color:#34495e}.preparation-evidence ul{padding-left:20px}.preparation-evidence li{margin:5px 0}.preparation-evidence code{overflow-wrap:anywhere}.policy-panel{margin:10px 0;padding:8px 10px;background:var(--st-card);border:1px solid var(--st-line);border-radius:6px;font-size:.84em}.policy-panel summary{cursor:pointer;font-weight:600;color:#34495e}.policy-panel pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:520px;overflow:auto;background:#f5f3ee;padding:10px;border-radius:4px;font-size:.9em}body[data-detail-level="summary"] .full-details{display:none}"""
 
 
 def score_badge(score, title="Likeness score"):
@@ -900,7 +903,16 @@ def render_html(rows, stamp, counts, pairing_report_href="../comparisons/pairing
                 f'<span class="category-badge final-audit-warning-badge" title="{warning_title}">'
                 'Core warning</span>'
             )
-        out.append(f'<figure class="card" id="{card_id}"><div class="person-title person-title-top"><b>{name}</b></div><div class="photos">{"".join(imgs)}</div><figcaption><div class="person-title"><b>{name}</b></div><div class="identity-tags"><span class="category-badge category-{category_class}">{html.escape(r["status"])}</span>{protected_badge}{flag}{history_link}{count}</div>'
+        unformed_title = r.get("unformedNamedTitle")
+        card_class = "card"
+        if unformed_title:
+            card_class += " unformed-named"
+            protected_badge += (
+                f'<span class="category-badge unformed-named-badge" title="{html.escape(unformed_title, quote=True)}">'
+                'Below formation minimum</span>'
+            )
+        card_title = f' title="{html.escape(unformed_title, quote=True)}"' if unformed_title else ""
+        out.append(f'<figure class="{card_class}" id="{card_id}"{card_title}><div class="person-title person-title-top"><b>{name}</b></div><div class="photos">{"".join(imgs)}</div><figcaption><div class="person-title"><b>{name}</b></div><div class="identity-tags"><span class="category-badge category-{category_class}">{html.escape(r["status"])}</span>{protected_badge}{flag}{history_link}{count}</div>'
                    f'{summary_html}{identity_html}{preparation_panel}'
                    f'<div class="meta">{caption_html}</div>{readiness_html}{matches_html}{pairing_html}</figcaption></figure>')
     if current:

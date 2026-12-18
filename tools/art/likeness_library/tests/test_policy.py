@@ -21,6 +21,7 @@ from tools.art.likeness_library.policy import (  # noqa: E402
     render_policy_panel,
     render_score_legend,
     score_band,
+    unformed_named_category,
     validate_policy,
 )
 
@@ -65,6 +66,32 @@ class LikenessPolicyTests(unittest.TestCase):
         errors = list(Draft7Validator(schema).iter_errors(self.policy))
         self.assertEqual(errors, [])
         self.assertEqual(DEFAULT_POLICY_PATH, ROOT / "data" / "art" / "likeness-engine-policy.json")
+
+    def test_unformed_named_identity_rule_is_repointable_and_validated(self):
+        self.assertEqual(unformed_named_category(self.policy), "Potentials")
+        repointed = copy.deepcopy(self.policy)
+        repointed["unformedNamedIdentity"] = {"category": "Prospects"}
+        validate_policy(repointed)
+        self.assertEqual(unformed_named_category(repointed), "Prospects")
+        missing = copy.deepcopy(self.policy)
+        del missing["unformedNamedIdentity"]
+        validate_policy(missing)
+        with self.assertRaisesRegex(ValueError, "requires the unformedNamedIdentity policy rule"):
+            unformed_named_category(missing)
+        for rule, message in (
+            ({"category": "Angels"}, "cast category or Artists"),
+            ({"category": "Sisters"}, "cast category or Artists"),
+            ({"category": "Artists"}, "cast category or Artists"),
+            ({"category": "Nowhere"}, "configured category"),
+            ({"category": 3}, "configured category"),
+            ({}, "only category"),
+            ({"category": "Potentials", "extra": True}, "only category"),
+            ("Potentials", "only category"),
+        ):
+            invalid = copy.deepcopy(self.policy)
+            invalid["unformedNamedIdentity"] = rule
+            with self.subTest(rule=rule), self.assertRaisesRegex(ValueError, message):
+                validate_policy(invalid)
 
     def test_retired_cast_admission_block_is_rejected(self):
         policy = copy.deepcopy(self.policy)

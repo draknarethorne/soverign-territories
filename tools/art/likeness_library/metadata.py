@@ -87,6 +87,13 @@ def validation_errors(data):
             errors.append(f"people/{person_id}: folder {folder} is already assigned to {folder_owners[folder]}")
         else:
             folder_owners[folder] = person_id
+        unformed = person.get("unformedNamed")
+        if unformed is not None and (
+            unformed["usablePhotos"] >= unformed["minimumUsablePhotos"]
+            or folder.split("/", 1)[0] in ("Angels", "Sisters", "Artists")
+            or "namedIntake" not in person
+        ):
+            errors.append(f"people/{person_id}/unformedNamed: requires a below-minimum named non-cast identity")
 
     action_ids = set()
     for photo_id, photo in photos.items():
@@ -138,6 +145,8 @@ def validation_errors(data):
         if person_id in people and people[person_id].get("identityStatus") == "provisional" \
                 and membership["coreUse"]:
             errors.append(f"photos/{photo_id}/membership: provisional containers cannot contribute references")
+        if person_id in people and people[person_id].get("unformedNamed") and membership["coreUse"]:
+            errors.append(f"photos/{photo_id}/membership: unformed named identities cannot contribute references")
         if any(pid not in people for pid in membership.get("sourcePersonIds", [])):
             errors.append(f"photos/{photo_id}/membership: unknown source lineage identity")
         if membership["status"] == "supported" and person_id is None:
@@ -187,6 +196,17 @@ def validate_catalog(data):
     errors = validation_errors(data)
     if errors:
         raise ValueError("invalid likeness library metadata:\n  " + "\n  ".join(errors))
+
+
+def unformed_named_title(person):
+    """Viewer title for a flagged unformed named identity (Dec 11 step 2), or ``None``."""
+    unformed = (person or {}).get("unformedNamed")
+    if not unformed:
+        return None
+    return (
+        f'Below the formation minimum ({unformed["usablePhotos"]} of '
+        f'{unformed["minimumUsablePhotos"]} usable); nonvoting'
+    )
 
 
 def manual_waiting_review(catalog, photo_id, source):

@@ -128,6 +128,10 @@ def frozen_identity_cores(
         if require_single_face and person and person.get("identityStatus") == "provisional":
             diagnostics.append(f"{folder}: provisional container has no reference authority; skipped")
             continue
+        if person and person.get("unformedNamed"):
+            # Dec 11 step 2: below the formation minimum it never votes, anchors or rivals.
+            diagnostics.append(f"{folder}: unformed named identity is nonvoting; skipped")
+            continue
         trusted_ids = set(strict) if strict is not None else set()
         photo_ids = [photo_id_fn(photo.name) for photo in usable]
         category = folder.split("/", 1)[0]

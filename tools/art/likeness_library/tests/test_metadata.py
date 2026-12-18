@@ -210,6 +210,41 @@ class LikenessMetadataTests(unittest.TestCase):
         }
         metadata.validate_catalog(self.valid)
 
+    def test_unformed_named_identity_is_below_minimum_non_cast_and_nonvoting(self):
+        photo_id = "photo:image_123456"
+        person_id = "person_0123456789abcdef0123456789abcdef"
+        person = {
+            "id": person_id, "displayName": "Katia", "folder": "Potentials/Katia", "folderHistory": [],
+            "namedIntake": {"recordedAt": "2026-12-18T00:00:00+00:00", "sourceFolder": "Various/Katia"},
+            "unformedNamed": {"usablePhotos": 2, "minimumUsablePhotos": 3},
+        }
+        membership = {
+            "personId": person_id, "status": "supported", "coreUse": False,
+            "reason": "unformed named", "referenceVersion": "b" * 64,
+        }
+        self.valid["people"][person_id] = person
+        self.valid["photos"][photo_id] = {"contentSha256": "a" * 64, "protected": False, "membership": membership}
+        metadata.validate_catalog(self.valid)
+        self.assertEqual(metadata.unformed_named_title(person),
+                         "Below the formation minimum (2 of 3 usable); nonvoting")
+        self.assertIsNone(metadata.unformed_named_title({"folder": "Potentials/Other"}))
+        for change in (
+            {"unformedNamed": {"usablePhotos": 3, "minimumUsablePhotos": 3}},
+            {"folder": "Angels/Katia"},
+            {"folder": "Artists/Katia"},
+            {"namedIntake": None},
+        ):
+            invalid = copy.deepcopy(self.valid)
+            invalid["people"][person_id].update(change)
+            if invalid["people"][person_id].get("namedIntake") is None:
+                del invalid["people"][person_id]["namedIntake"]
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                metadata.validate_catalog(invalid)
+        voting = copy.deepcopy(self.valid)
+        voting["photos"][photo_id]["membership"]["coreUse"] = True
+        with self.assertRaises(ValueError):
+            metadata.validate_catalog(voting)
+
     def test_manual_waiting_is_unassigned_and_nonvoting(self):
         photo_id = "photo:image_123456"
         membership = {

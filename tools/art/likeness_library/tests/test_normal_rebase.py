@@ -1487,12 +1487,16 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
             self.assertEqual(after_bob["people"][nadia["id"]], nadia)
             self.assertEqual({photo_id: after_bob["photos"][photo_id] for photo_id in nadia_photos},
                              nadia_photos)
-            self.assertFalse(any(person["displayName"] == "Bob" for person in after_bob["people"].values()))
+            bob_person = [person for person in after_bob["people"].values() if person["displayName"] == "Bob"]
             bob_sources = {path.relative_to(self.root).as_posix() for path in bob}
-            # Dec 11: an unformed folder is held in place, never matched into another identity.
-            self.assertFalse([move for move in bob_plan["proposedMoves"] if move["source"] in bob_sources])
-            self.assertEqual(len([row for row in bob_plan["unformedNamedHolds"]
-                                  if row["unformedNamedFolder"].endswith("/Bob")]), 2)
+            # Dec 11 step 2: an unformed folder forms its own flagged, nonvoting identity and is
+            # never matched into another identity.
+            self.assertEqual(len(bob_person), 1)
+            self.assertIn("unformedNamed", bob_person[0])
+            bob_moves = [move for move in bob_plan["proposedMoves"] if move["source"] in bob_sources]
+            self.assertEqual(len(bob_moves), 2)
+            self.assertTrue(all(move["destination"].startswith(bob_person[0]["folder"] + "/gallery/")
+                                and "unformedNamedIdentity" in move for move in bob_moves))
             normal_named_import.check_or_recover(self.root, "batch-two", api=api, recover=True, recover_apply=True)
             normal_named_import.check_or_recover(self.root, "batch-one", api=api, recover=True, recover_apply=True)
             self.assertTrue(all(path.is_file() for path in [first, second, same_id, same_content, *bob]))

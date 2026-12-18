@@ -137,19 +137,28 @@ def new_named_formation(root, catalog, bindings, active, inventory, photos, poli
         ), None)
         if usable >= minimum and category is None:
             raise ValueError(f"{name}: no category assignment rule covers {usable} usable photos")
-        result[name] = {"folder": folder, "usablePhotos": usable, "category": category}
+        result[name] = {"folder": folder, "usablePhotos": usable, "category": category,
+                        "minimumUsablePhotos": minimum}
     return result
 
 
-def formation_bindings(root, catalog, bindings, formation):
-    """Rebind new names to their provisional count category before core construction."""
+def formation_bindings(root, catalog, bindings, formation, policy=None):
+    """Rebind new names to their provisional count category before core construction.
+
+    Dec 11 step 2: a name below every formation minimum binds to the policy's
+    ``unformedNamedIdentity`` category, where it forms its own nonvoting identity.
+    """
+    from .policy import unformed_named_category
+
     root = pathlib.Path(root)
     result = dict(bindings)
     occupied = {person.get("folder", "").casefold() for person in catalog.get("people", {}).values()}
     for name, evidence in formation.items():
         category = evidence["category"]
         if category is None:
-            continue
+            if policy is None:
+                continue
+            category = unformed_named_category(policy)
         folder = f"{category}/{name}"
         if folder != bindings[name] and (
             folder.casefold() in occupied or (root / pathlib.PurePosixPath(folder)).exists()
@@ -264,35 +273,171 @@ def record_category_relabel(report, relabel):
     ]
 
 
-def unformed_named_holds(candidates, owners, unformed, policy):
-    """Leave every photo of an unformed named folder in place with one explicit reason (Dec 11).
+def unformed_named_people(catalog):
+    """Active catalogue identities flagged ``unformedNamed`` (Dec 11 step 2), by folder."""
+    return {
+        person["folder"]: person for person in catalog.get("people", {}).values()
+        if person.get("unformedNamed") and not person.get("mergedInto")
+    }
 
-    A folder below the formation minimum cannot use the bands, so its photos never go through the
-    old photo matcher. The Dec 11 decision keeps them staged until the L5 bottom category exists.
+
+def distinct_usable_gallery(rows, photos, assess_quality, measurement_hashes):
+    """Distinct reference-eligible Gallery photos (one per ID, source bytes and measurement).
+
+    Returns ``{photoId: sourceHash}`` in source order.
     """
-    if not candidates:
-        return []
+    ids, hashes, measurements = {}, set(), set()
+    for row in sorted(rows, key=lambda item: item["source"]):
+        source = row["source"]
+        if source not in photos or source not in measurement_hashes:
+            raise ValueError(f"{source}: unformed named identity lacks bound measurement evidence")
+        if not assess_quality(photos[source], source)["referenceEligible"]:
+            continue
+        if (row["photoId"] in ids or row["sourceHash"] in hashes
+                or measurement_hashes[source] in measurements):
+            continue
+        ids[row["photoId"]] = row["sourceHash"]
+        hashes.add(row["sourceHash"])
+        measurements.add(measurement_hashes[source])
+    return ids
+
+
+def unformed_named_evaluation(catalog, bindings, rows, photos, policy, assess_quality, measurement_hashes):
+    """Re-evaluate flagged identities that a trusted name binds in this run (Dec 11 step 2 upgrade).
+
+    ``rows`` are the run's measured active rows after binding: existing Gallery members and
+    incoming trusted Gallery sources share the identity folder as owner. Returns
+    ``(unformed, upgrades)`` keyed by name. A name still below the minimum stays a nonvoting
+    unformed identity; at or above it the flag clears and normal rules apply. An upgrade
+    records ``anchorPhotoIds``: its existing (trusted-provenance) usable Gallery members, which
+    join this run's trusted reference for the identity (see ``upgrade_anchor_sources``).
+    """
     minimum = min(rule["minimumUsablePhotos"] for rule in policy["categoryAssignmentRules"])
-    names = {item["folder"]: (name, item["usablePhotos"]) for name, item in unformed.items()}
-    holds = []
-    for candidate in candidates:
-        folder = owners[candidate["photoId"]]
-        name, usable = names[folder]
-        holds.append({
-            "photoId": candidate["photoId"], "sourceFolder": candidate["sourceFolder"],
-            "sourceBucket": candidate["sourceBucket"], "preserveStaged": True,
-            "unformedNamedFolder": folder,
-            "reason": (f"unformed named folder {name}: {usable} usable photo(s), a named identity needs "
-                       f"{minimum}; left in place"),
-        })
-    return holds
+    flagged = unformed_named_people(catalog)
+    unformed, upgrades = {}, {}
+    for name, folder in sorted(bindings.items()):
+        if folder not in flagged:
+            continue
+        members = [row for row in rows if row["owner"] == folder and row["bucket"] == "gallery"]
+        usable = distinct_usable_gallery(members, photos, assess_quality, measurement_hashes)
+        evidence = {"folder": folder, "usablePhotos": len(usable), "minimumUsablePhotos": minimum,
+                    "category": folder.split("/", 1)[0], "existingIdentity": True}
+        if len(usable) >= minimum:
+            trusted_ids = {row["photoId"] for row in members if row.get("trustedSource")}
+            upgrades[name] = {**evidence, "anchorPhotoIds": sorted(set(usable) - trusted_ids)}
+        else:
+            unformed[name] = evidence
+    return unformed, upgrades
+
+
+def upgrade_anchor_sources(rows, upgrades):
+    """``{folder: {photoId: sourceHash}}`` for upgraded identities' existing usable members.
+
+    They entered through the same trusted named folder, so on upgrade they vote alongside the
+    new trusted sources; they are reference anchors only, never re-placed candidates.
+    """
+    anchors = {}
+    for evidence in upgrades.values():
+        wanted = set(evidence["anchorPhotoIds"])
+        found = {
+            row["photoId"]: row["sourceHash"] for row in rows
+            if row["owner"] == evidence["folder"] and row["bucket"] == "gallery"
+            and row["photoId"] in wanted and not row.get("trustedSource")
+        }
+        if set(found) != wanted:
+            raise ValueError(f'{evidence["folder"]}: upgraded identity anchors are unavailable')
+        if found:
+            anchors[evidence["folder"]] = found
+    return anchors
+
+
+def clear_unformed_flags(catalog, upgrades):
+    """Return a catalogue copy with each upgraded identity made ordinary (Dec 11 step 2).
+
+    The ``unformedNamed`` flag clears and the recorded anchors (its existing usable,
+    trusted-provenance Gallery members) become supported core voters.
+    """
+    if not upgrades:
+        return catalog
+    updated = copy.deepcopy(catalog)
+    for evidence in upgrades.values():
+        people = [
+            (person_id, person) for person_id, person in updated.get("people", {}).items()
+            if person.get("folder") == evidence["folder"] and not person.get("mergedInto")
+        ]
+        if len(people) != 1 or not people[0][1].get("unformedNamed"):
+            raise ValueError(f'{evidence["folder"]}: upgraded unformed named identity is missing or not flagged')
+        person_id, person = people[0]
+        person.pop("unformedNamed")
+        for photo_id in evidence["anchorPhotoIds"]:
+            membership = updated.get("photos", {}).get(photo_id, {}).get("membership")
+            if not membership or membership.get("personId") != person_id or membership.get("status") != "supported":
+                raise ValueError(f"{photo_id}: upgraded identity anchor lacks its supported membership")
+            membership["coreUse"] = True
+    return updated
+
+
+def unformed_named_evidence(formation, policy):
+    """New names below every formation minimum, placed by the policy rule (Dec 11 step 2)."""
+    from .policy import unformed_named_category
+
+    unformed = {}
+    for name, evidence in sorted(formation.items()):
+        if evidence["category"] is not None:
+            continue
+        unformed[name] = {
+            "folder": evidence["folder"], "usablePhotos": evidence["usablePhotos"],
+            "minimumUsablePhotos": evidence["minimumUsablePhotos"],
+            "category": unformed_named_category(policy), "existingIdentity": False,
+        }
+    return unformed
+
+
+def unformed_identity_moves(rows, unformed, reference_version, *, run_id=None):
+    """Move each unformed named folder's supplied photos into its own nonvoting identity.
+
+    ``rows`` are the folder's trusted sources (already relabelled out of every matcher) carrying
+    ``unformedNamedFolder`` and ``unformedNamedBucket``. Gallery photos land in its Gallery and
+    Review photos in its Review; none is reference-eligible, votes or gets photo protection.
+    """
+    from . import seeded_folders
+
+    by_folder = {item["folder"]: item for item in unformed.values()}
+    moves = []
+    for row in sorted(rows, key=lambda item: (item["photoId"], item["source"])):
+        folder = row["unformedNamedFolder"]
+        evidence = by_folder[folder]
+        bucket = row["unformedNamedBucket"]
+        move = {
+            "photoId": row["photoId"], "source": row["source"], "sha256": row["sourceHash"],
+            "destination": (pathlib.PurePosixPath(folder) / bucket / row["standardName"]).as_posix(),
+            "normalAdmission": True, "referenceVersion": reference_version, "referenceEligible": False,
+            "trustedNamedIntake": True,
+            "reason": (
+                f"unformed named identity: {evidence['usablePhotos']} of "
+                f"{evidence['minimumUsablePhotos']} usable photo(s); nonvoting"
+            ),
+            "unformedNamedIdentity": {
+                "usablePhotos": evidence["usablePhotos"],
+                "minimumUsablePhotos": evidence["minimumUsablePhotos"],
+                "category": evidence["category"],
+            },
+            "entryProvenance": {
+                "origin": "trustedFolder", "suppliedFolder": folder, "sourcePath": row["source"],
+                **({"runId": run_id} if run_id is not None else {}),
+            },
+        }
+        if seeded_folders.is_direct_named_source(row["source"]):
+            move["directNamedIntakeSource"] = True
+        moves.append(move)
+    return moves
 
 
 def require_no_unformed_duplicate_keepers(archives, unformed_sources):
-    """Fail closed when a held unformed photo is the keeper of a duplicate archive.
+    """Fail closed when an unformed photo is the keeper of a duplicate archive.
 
-    The keeper stays in place, so archiving its other copy would remove that copy from its
-    Gallery without the keeper taking its place.
+    An unformed identity never votes, so archiving another copy in favour of its photo
+    would remove that copy from its Gallery without a voting keeper taking its place.
     """
     kept = sorted(
         f'{row["source"]} (kept by {row["selectedSource"]})' for row in archives.values()
@@ -966,7 +1111,9 @@ def band_reference_sources(trusted, assessments, candidates, cores, policy):
             and folder not in rejections.excluded_folders([by_candidate[photo_id]], cores)
         }
         if voters or assessed:
-            selected[folder] = voters or assessed
+            # Upgrade anchors (Dec 11 step 2) are not candidates; they keep voting in pass 2.
+            anchors = {photo_id: digest for photo_id, digest in entries.items() if photo_id not in by_candidate}
+            selected[folder] = {**(voters or assessed), **anchors}
     return selected
 
 
@@ -1014,8 +1161,10 @@ def assessed_trusted_sources(trusted, assessments, candidates):
         photo_id for photo_id in supported
         if photo_id not in by_candidate or normal_admission.reference_quality(by_candidate[photo_id])
     }
+    # Upgrade anchors (Dec 11 step 2) are trusted sources that are not re-placed candidates.
     sources = {
-        folder: {photo_id: digest for photo_id, digest in entries.items() if photo_id in voting}
+        folder: {photo_id: digest for photo_id, digest in entries.items()
+                 if photo_id in voting or photo_id not in by_candidate}
         for folder, entries in trusted.items()
     }
     protected = [

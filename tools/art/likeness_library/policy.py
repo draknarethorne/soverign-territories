@@ -21,6 +21,20 @@ def _number(value, label, minimum=-1.0, maximum=1.0):
 
 IDENTITY_ACTION_KEYS = frozenset(("finalAuditEnabled", "intakeReleasePotentialMaxPhotos"))
 IDENTITY_ACTION_DEFAULTS = {"finalAuditEnabled": True, "intakeReleasePotentialMaxPhotos": 1}
+# Dec 11 step 2: an unformed named identity is never a cast slot or an Artists entry.
+UNFORMED_FORBIDDEN_CATEGORIES = frozenset(("Angels", "Sisters", "Artists"))
+
+
+def unformed_named_category(policy):
+    """Return the policy category where an unformed trusted named folder forms (Dec 11 step 2).
+
+    The rule is repointable (L5 may move it to a bottom category); a policy without it
+    cannot place an unformed name, so the caller fails closed.
+    """
+    rule = policy.get("unformedNamedIdentity") if isinstance(policy, dict) else None
+    if not isinstance(rule, dict) or not isinstance(rule.get("category"), str):
+        raise ValueError("an unformed named folder requires the unformedNamedIdentity policy rule")
+    return rule["category"]
 
 
 def identity_action_settings(policy):
@@ -89,9 +103,10 @@ def validate_policy(policy):
         "categoryPolicies",
         "protection",
     }
-    if set(policy) != required:
+    optional = {"unformedNamedIdentity"}
+    if not required <= set(policy) or set(policy) - required - optional:
         missing = sorted(required - set(policy))
-        extra = sorted(set(policy) - required)
+        extra = sorted(set(policy) - required - optional)
         raise ValueError(f"likeness policy keys mismatch; missing={missing}, extra={extra}")
     if policy["schemaVersion"] != 1:
         raise ValueError("unsupported likeness policy schemaVersion")
@@ -228,6 +243,19 @@ def validate_policy(policy):
             maximum_cast = _number(maximum_cast, f"categoryAssignmentRules/{index} maximum cast score")
         if minimum_cast is not None and maximum_cast is not None and minimum_cast >= maximum_cast:
             raise ValueError(f"categoryAssignmentRules/{index} cast score range is invalid")
+    if "unformedNamedIdentity" in policy:
+        unformed = policy["unformedNamedIdentity"]
+        if not isinstance(unformed, dict) or set(unformed) != {"category"}:
+            raise ValueError("unformedNamedIdentity must define only category")
+        category = unformed["category"]
+        if not isinstance(category, str) or category not in category_policies:
+            raise ValueError("unformedNamedIdentity/category must be a configured category")
+        if category in UNFORMED_FORBIDDEN_CATEGORIES:
+            raise ValueError("unformedNamedIdentity/category cannot be a cast category or Artists")
+        if (category_policies[category].get("identityProtectedByDefault")
+                or not category_policies[category].get("automaticPhotoRoutingEnabled")
+                or not category_policies[category].get("reviewAdmissionEnabled")):
+            raise ValueError("unformedNamedIdentity/category must allow automatic Gallery and Review admission")
 
     identity = policy["identityActions"]
     if set(identity) - {"independentEvidenceMaximumSimilarity", "formationLinkage"} - IDENTITY_ACTION_KEYS != {

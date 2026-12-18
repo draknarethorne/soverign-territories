@@ -208,15 +208,21 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         self.paths.append(extra)
         return extra
 
-    def test_unformed_named_pair_stays_in_place_without_the_photo_matcher_in_both_paths(self):
-        # Dec 11: a folder below the formation minimum cannot use the bands, so its photos stay
-        # staged with one explicit reason instead of being spread into rival identities.
+    def test_unformed_named_pair_forms_a_flagged_nonvoting_identity_in_both_paths(self):
+        # Dec 11 step 2: a trusted folder below the formation minimum moves as one identity into
+        # the policy category, flagged ``unformedNamed``; it never votes, builds a core or takes rivals.
         from tools.art.likeness_library import maintenance, normal_finish, normal_named_import, sandbox
 
         self._selected_disposable_fixture()
         direct = self.fixture.root / "Various" / "Trusted" / "facebook_1_301.jpg"
         (direct.parent / "gallery" / direct.name).rename(direct)
         pair = {"photo:image_301", "photo:image_302"}
+        category = normal_rebase.load_policy()["unformedNamedIdentity"]["category"]
+        folder = f"{category}/Trusted"
+        evidence = {"folder": folder, "usablePhotos": 2, "minimumUsablePhotos": 3,
+                    "category": category, "existingIdentity": False}
+        rebase = self.plan(trusted_named_intake=True)
+        replay = self.plan(trusted_named_intake=True, for_apply=True, reuse_plan=rebase)
         with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True), \
                 mock.patch.object(maintenance, "require_authorization"), \
                 mock.patch.object(normal_finish, "viewers", return_value=[]):
@@ -224,34 +230,110 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             normal_named_import.bind_preview(self.fixture.root, ["Trusted"], "unformed-pair", api=self.api)
             normal_named_import.apply(self.fixture.root, ["Trusted"], "unformed-pair", api=self.api)
             normal_named_import.check_or_recover(self.fixture.root, "unformed-pair", api=self.api)
-            catalog = metadata.load_catalog(self.fixture.root / ".likeness-library.json")
-            self.assertFalse(any(person["folder"].endswith("/Trusted") for person in catalog["people"].values()))
-            for photo_id in pair:
-                self.assertIsNone(catalog["photos"].get(photo_id, {}).get("membership", {}).get("personId"))
-            self.assertEqual(direct.read_bytes(), b"trusted one")
-            self.assertTrue((direct.parent / "gallery" / "facebook_1_302.jpg").is_file())
-        rebase = self.plan(trusted_named_intake=True)
-        replay = self.plan(trusted_named_intake=True, for_apply=True, reuse_plan=rebase)
-        self.assertFalse({move["photoId"] for move in selected["proposedMoves"]} & pair)
-        for report in (rebase, replay):
-            # Only the in-place stable-ID filename normalization may touch a held photo.
-            for move in (row for row in report["moves"] if row["photoId"] in pair):
-                self.assertTrue(move.get("normalizationOnly"))
-                self.assertEqual(pathlib.PurePosixPath(move["destination"]).parent,
-                                 pathlib.PurePosixPath(move["source"]).parent)
-        for report, holds in ((selected, selected["unformedNamedHolds"]), (rebase, rebase["held"])):
-            held = {row["photoId"]: row for row in holds if row["photoId"] in pair}
-            self.assertEqual(set(held), pair)
-            for row in held.values():
-                self.assertTrue(row["preserveStaged"])
-                self.assertIsNone(row.get("destination"))
-                self.assertIsNone(row.get("reviewDestination"))
-                self.assertEqual(row["unformedNamedFolder"], report["unformedNamedSources"]["Trusted"]["folder"])
-                self.assertIn("unformed named folder Trusted: 2 usable photo(s)", row["reason"])
+        unformed_moves = {}
+        for report, moves in ((selected, selected["proposedMoves"]), (rebase, rebase["moves"]),
+                              (replay, replay["moves"])):
+            self.assertEqual(report["unformedNamedSources"], {"Trusted": evidence})
+            bindings = report["trustedNamedBindings"] if "trustedNamedBindings" in report else report["bindings"]
+            self.assertEqual(bindings["Trusted"], folder)
             self.assertEqual(report["unformedNamedSourceBlockers"], [])
-            self.assertEqual(sorted(report["unformedNamedSourceWarnings"]), sorted(pair))
+            self.assertNotIn("unformedNamedSourceWarnings", report)
             self.assertFalse(report["trustedSourceAssessmentPublicationBlocked"])
-        self.assertEqual(direct.read_bytes(), b"trusted one")
+            self.assertNotIn("Trusted", report["finalNamedFormationMismatches"])
+            placed = {move["photoId"]: move for move in moves if move["photoId"] in pair}
+            self.assertEqual(set(placed), pair)
+            for move in placed.values():
+                self.assertEqual(pathlib.PurePosixPath(move["destination"]).parent.as_posix(), f"{folder}/gallery")
+                self.assertFalse(move["referenceEligible"])
+                self.assertTrue(move["trustedNamedIntake"])
+                self.assertEqual(move["unformedNamedIdentity"],
+                                 {"usablePhotos": 2, "minimumUsablePhotos": 3, "category": category})
+                self.assertIn("2 of 3 usable photo(s); nonvoting", move["reason"])
+                self.assertNotIn("trustedSourceVote", move)
+                self.assertEqual(move["entryProvenance"]["origin"], "trustedFolder")
+            unformed_moves[id(report)] = sorted(
+                (move["photoId"], move["destination"]) for move in placed.values())
+            # No other candidate photo is admitted into the nonvoting identity.
+            self.assertFalse([move for move in moves if move["photoId"] not in pair
+                              and move["destination"] and move["destination"].startswith(folder + "/")])
+        self.assertEqual(len(set(map(tuple, unformed_moves.values()))), 1)
+        catalog = metadata.load_catalog(self.fixture.root / ".likeness-library.json")
+        person = next(row for row in catalog["people"].values() if row["folder"] == folder)
+        self.assertEqual(person["unformedNamed"], {"usablePhotos": 2, "minimumUsablePhotos": 3})
+        self.assertEqual(person["namedIntake"]["sourceFolder"], "Various/Trusted")
+        for photo_id in pair:
+            membership = catalog["photos"][photo_id]["membership"]
+            self.assertEqual(membership["personId"], person["id"])
+            self.assertFalse(membership.get("coreUse"))
+        self.assertFalse((self.fixture.root / "Various" / "Trusted" / "facebook_1_301.jpg").exists())
+        self.assertEqual(metadata.validation_errors(catalog), [])
+        # A later ordinary rebase keeps the flagged identity whole: no A15/rival moves touch it.
+        later = self.plan()
+        self.assertFalse([move for move in later["moves"] if move["photoId"] in pair
+                          and not move.get("normalizationOnly")])
+        self.assertFalse([move for move in later["moves"] if move["photoId"] not in pair
+                          and (move.get("destination") or "").startswith(folder + "/")])
+        self.assertFalse([row for row in later.get("rivalProposals", []) if folder in json.dumps(row)])
+
+    def test_unformed_named_identity_upgrades_when_it_reaches_the_minimum(self):
+        from tools.art import library_backup
+        from tools.art.likeness_library import maintenance, normal_finish, normal_named_import, sandbox
+
+        self._selected_disposable_fixture()
+        category = normal_rebase.load_policy()["unformedNamedIdentity"]["category"]
+        create_backup = library_backup.create_backup
+        stamps = iter(("unformed-first", "unformed-upgrade"))
+
+        def backup(*args, **kwargs):
+            # Distinct stamps: two applies can land in the same second.
+            return create_backup(*args, stamp=next(stamps), **kwargs)
+
+        with mock.patch.object(sandbox, "is_sandbox_working_path", return_value=True), \
+                mock.patch.object(maintenance, "require_authorization"), \
+                mock.patch.object(normal_finish, "viewers", return_value=[]), \
+                mock.patch.object(library_backup, "create_backup", side_effect=backup):
+            normal_named_import.bind_preview(self.fixture.root, ["Trusted"], "unformed-first", api=self.api)
+            normal_named_import.apply(self.fixture.root, ["Trusted"], "unformed-first", api=self.api)
+            normal_named_import.check_or_recover(self.fixture.root, "unformed-first", api=self.api)
+            catalog = metadata.load_catalog(self.fixture.root / ".likeness-library.json")
+            person = next(row for row in catalog["people"].values() if row["folder"] == f"{category}/Trusted")
+            self.assertIn("unformedNamed", person)
+            extra = self.fixture.photo("Various/Trusted/gallery/facebook_1_399.jpg", b"trusted extra")
+            self.vectors["trusted extra"] = [.1, 0., np.sqrt(.99)]
+            cache = self.api.Cache(None)
+            _digest, measurement = self.infer(None, None, None, extra)
+            cache.emb[cache.sha(extra)] = measurement
+            rebase = self.plan(trusted_named_intake=True)
+            selected = normal_named_import.preview(self.fixture.root, ["Trusted"], api=self.api)
+            for report in (selected, rebase):
+                self.assertEqual(report["unformedNamedSources"], {})
+                self.assertEqual(report["unformedNamedUpgrades"]["Trusted"]["usablePhotos"], 3)
+                self.assertEqual(report["unformedNamedUpgrades"]["Trusted"]["anchorPhotoIds"],
+                                 ["photo:image_301", "photo:image_302"])
+                self.assertFalse([move for move in report.get("proposedMoves", report.get("moves", []))
+                                  if "unformedNamedIdentity" in move])
+            normal_named_import.bind_preview(self.fixture.root, ["Trusted"], "unformed-upgrade", api=self.api)
+            normal_named_import.apply(self.fixture.root, ["Trusted"], "unformed-upgrade", api=self.api)
+            normal_named_import.check_or_recover(self.fixture.root, "unformed-upgrade", api=self.api)
+        catalog = metadata.load_catalog(self.fixture.root / ".likeness-library.json")
+        person = next(row for row in catalog["people"].values() if row["folder"].endswith("/Trusted"))
+        self.assertNotIn("unformedNamed", person)
+        self.assertEqual(person["folder"], f"{category}/Trusted")
+        # Its earlier trusted-provenance members now vote as ordinary core members.
+        for photo_id in ("photo:image_301", "photo:image_302"):
+            self.assertTrue(catalog["photos"][photo_id]["membership"]["coreUse"])
+        self.assertEqual(metadata.validation_errors(catalog), [])
+
+    def test_loose_photos_never_form_an_unformed_identity(self):
+        # Only a trusted Various/<Name> folder may form an unformed identity; loose photos never do.
+        self._selected_disposable_fixture(third=True)
+        self.fixture.photo("Various/gallery/various_image_401.jpg", b"loose one")
+        self.fixture.photo("Various/gallery/various_image_402.jpg", b"loose two")
+        self.vectors.update({"loose one": [0., 1., 0.], "loose two": [.2, np.sqrt(.96), 0.]})
+        report = self.plan(trusted_named_intake=True)
+        self.assertEqual(report["unformedNamedSources"], {})
+        self.assertEqual(set(report["trustedNamedBindings"]), {"Trusted"})
+        self.assertFalse([move for move in report["moves"] if "unformedNamedIdentity" in move])
 
     def test_new_named_ten_usable_photos_form_model_in_both_paths(self):
         from tools.art.likeness_library import maintenance, normal_finish, normal_named_import, sandbox
@@ -307,10 +389,13 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         selected = normal_named_import.preview(self.fixture.root, ["Trusted"], api=self.api)
         with mock.patch.object(normal_rebase, "_infer", side_effect=infer):
             rebase = self.plan(trusted_named_intake=True)
+        category = normal_rebase.load_policy()["unformedNamedIdentity"]["category"]
         for report in (selected, rebase):
             self.assertEqual(report["unformedNamedSources"]["Trusted"]["usablePhotos"], 2)
-            bindings = report.get("bindings", report.get("trustedNamedBindings"))
-            self.assertNotIn("Trusted", bindings)
+            bindings = report["trustedNamedBindings"] if "trustedNamedBindings" in report else report["bindings"]
+            # Dec 11 step 2: it is bound only as a flagged, nonvoting unformed identity.
+            self.assertEqual(bindings["Trusted"], f"{category}/Trusted")
+            self.assertNotIn("Trusted", report["finalNamedFormation"])
 
     def _cast_history_fixture(self, *, current="Old Person"):
         self._selected_disposable_fixture()
@@ -956,6 +1041,38 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
                     )
             self.assertTrue(history.is_file(), f"{profile}: fixture not restored; stop before the next profile")
             self.assertEqual((catalogue.read_bytes(), history.read_bytes()), (before_catalogue, before_history))
+
+    def test_unformed_named_pair_publishes_flagged_identity_through_rebase_cli(self):
+        from tools import art
+        from tools.art.likeness_library import maintenance, normal_finish
+        from tools.workflows import comfy_workflows as cw
+
+        self._selected_disposable_fixture()
+        category = normal_rebase.load_policy()["unformedNamedIdentity"]["category"]
+        catalogue = self.fixture.root / ".likeness-library.json"
+        self.api.Cache(None).save = lambda: None
+        common = ["--root", str(self.fixture.root), "--profile", "fast", "--run-id", "unformed-cli"]
+        options = ["--fresh-source-release", "--trusted-named-intake"]
+        with mock.patch.object(art, "likeness", self.api, create=True), \
+                mock.patch.object(cw, "storage_root", side_effect=self.api.cw.storage_root), \
+                mock.patch.object(maintenance, "require_authorization"), \
+                mock.patch.object(normal_finish, "viewers", return_value=[]), \
+                mock.patch.object(normal_rebase, "_ensure_intake_viewer", return_value="fixture"), \
+                mock.patch.object(normal_rebase, "_validate_stable_viewers", return_value=[]), \
+                mock.patch.object(normal_rebase.normal_recap, "publish"), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as errors:
+            self.assertEqual(normal_rebase.main(common + options), 0, errors.getvalue())
+            self.assertEqual(normal_rebase.main(common + options + ["--apply"]), 0, errors.getvalue())
+            self.assertEqual(normal_rebase.main(common + ["--check"]), 0, errors.getvalue())
+        self.assertFalse((self.fixture.root / "Various" / "Trusted").exists())
+        self.assertEqual(len(list((self.fixture.root / category / "Trusted" / "gallery").glob("*.jpg"))), 2)
+        catalog = metadata.load_catalog(catalogue)
+        person = next(row for row in catalog["people"].values() if row["folder"] == f"{category}/Trusted")
+        self.assertEqual(person["unformedNamed"], {"usablePhotos": 2, "minimumUsablePhotos": 3})
+        self.assertEqual(person["namedIntake"]["sourceFolder"], "Various/Trusted")
+        for photo_id in ("photo:image_301", "photo:image_302"):
+            self.assertEqual(catalog["photos"][photo_id]["membership"]["personId"], person["id"])
+            self.assertFalse(catalog["photos"][photo_id]["membership"]["coreUse"])
 
     def test_named_rebase_cli_apply_check_recover_preserves_cast_name_history(self):
         from tools import art

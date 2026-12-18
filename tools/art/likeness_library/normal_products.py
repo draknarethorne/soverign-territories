@@ -6,6 +6,36 @@ import shutil
 from . import derivatives, file_links, metadata, retained_preparation
 
 
+def _unformed_binding_evidence(moves, bindings):
+    """Per bound folder, the ``unformedNamed`` record its moves carry (Dec 11 step 2).
+
+    A folder is unformed only when every move into it carries the same evidence; a mix
+    of unformed and ordinary moves into one identity fails closed.
+    """
+    folders = set(bindings.values())
+    evidence, ordinary = {}, set()
+    for move in moves:
+        folder = pathlib.PurePosixPath(move["destination"]).parent.parent.as_posix()
+        if folder not in folders:
+            if "unformedNamedIdentity" in move:
+                raise ValueError(f'{move["photoId"]}: unformed named move lands outside its bound identity')
+            continue
+        marker = move.get("unformedNamedIdentity")
+        if marker is None:
+            if pathlib.PurePosixPath(move["source"]).parent.parent.as_posix() != folder:
+                ordinary.add(folder)
+            continue
+        record = {"usablePhotos": marker["usablePhotos"], "minimumUsablePhotos": marker["minimumUsablePhotos"]}
+        if (move.get("referenceEligible") is not False or "trustedSourceVote" in move
+                or "photoProtectionProvenance" in move
+                or evidence.setdefault(folder, record) != record):
+            raise ValueError(f'{move["photoId"]}: unformed named identity move is not nonvoting and consistent')
+    mixed = sorted(set(evidence) & ordinary)
+    if mixed:
+        raise ValueError("unformed named identity mixes voting and nonvoting moves: " + ", ".join(mixed))
+    return evidence
+
+
 def _tuning():
     import image_preparation
 
@@ -347,6 +377,7 @@ def _mark_cast_staged(catalog, stage_root, bindings, run_id):
 def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, policy, archives=None, junk=None,
           released_source_catalog=None,
           trusted_named_bindings=None, trusted_complete_reclaims=None, trusted_remainder_splits=(),
+          unformed_upgrades=None,
           cast_marker_bindings=(), cast_run_id=None, progress=None):
     """Stage products; optional released_source_catalog is the caller-verified pre-retirement catalogue."""
     from . import maintenance, derivatives, normal_history
@@ -585,12 +616,23 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
     else:
         cast_staged = {}
     stage_missing_person_files(root, stage_root, moves)
-    updated = maintenance._updated_catalog(
-        split_catalog if split_catalog is not None else catalog, updated_moves, policy,
-    )
+    base_catalog = split_catalog if split_catalog is not None else catalog
+    unformed_evidence = {}
     if trusted_named_bindings is not None:
         from . import named_intake
 
+        unformed_evidence = _unformed_binding_evidence(moves, trusted_named_bindings)
+        # Upgrade (Dec 11 step 2): a bound flagged identity that reached the formation minimum
+        # becomes ordinary before its new members may contribute references.
+        upgrades = unformed_upgrades or {}
+        if any(item["folder"] not in trusted_named_bindings.values() or item["folder"] in unformed_evidence
+               for item in upgrades.values()):
+            raise ValueError("unformed named identity upgrade is not bound to an ordinary trusted identity")
+        base_catalog = named_intake.clear_unformed_flags(base_catalog, upgrades)
+    elif unformed_upgrades:
+        raise ValueError("unformed named identity upgrades require trusted named bindings")
+    updated = maintenance._updated_catalog(base_catalog, updated_moves, policy)
+    if trusted_named_bindings is not None:
         for name, folder in trusted_named_bindings.items():
             if not any(
                 move.get("trustedNamedIntake") is True
@@ -600,6 +642,16 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
             ):
                 raise ValueError(f"{name}: staged trusted identity lacks a bound source move")
         named_intake.mark_staged(updated, trusted_named_bindings)
+        for folder, evidence in unformed_evidence.items():
+            people = [
+                person for person in updated["people"].values()
+                if person["folder"] == folder and not person.get("mergedInto")
+            ]
+            if len(people) != 1:
+                raise ValueError(f"{folder}: staged unformed named identity is missing or ambiguous")
+            people[0]["unformedNamed"] = evidence
+        if unformed_evidence:
+            metadata.validate_catalog(updated)
         if cast_marker_bindings:
             _mark_cast_staged(updated, stage_root, cast_marker_bindings, cast_run_id)
         for split in trusted_remainder_splits:

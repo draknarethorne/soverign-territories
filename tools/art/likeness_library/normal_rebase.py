@@ -2354,7 +2354,8 @@ def _final_audit_plan(report, *, rows, candidates, raw_photos, release_ids, fold
         entries.append({
             "photoId": photo_id, "sha256": row["sourceHash"], "vector": vector,
             **({"measurementSha256": identity_meta[row["owner"]]["trustedMeasurementHashes"][photo_id]}
-               if row.get("trustedSource") and row["owner"] in identity_meta
+               if (row.get("trustedSource") or row.get("unformedUpgradeAnchor"))
+               and row["owner"] in identity_meta
                and "trustedMeasurementHashes" in identity_meta[row["owner"]] else {}),
             "sourceFolder": row["owner"], "sourceLocation": (row["owner"], row["bucket"]),
             "voter": row["sourceStatus"] == "eligible" and not row.get("trustedReferenceNonVoting") and (
@@ -2680,7 +2681,7 @@ def _plan_once(
             raw_data[row["source"]] = (digest, data)
             if index % 100 == 0 or index == len(measured_rows):
                 print(f"Measured {index}/{len(measured_rows)} selected source(s).", flush=True)
-        unformed, unformed_owners = {}, {}
+        unformed, unformed_upgrades, unformed_bindings = {}, {}, {}
         if trusted_named_intake:
             formation = named_intake.new_named_formation(
                 root, catalog, target_bindings, active, rows, raw_photos, policy, candidate_quality,
@@ -2690,7 +2691,7 @@ def _plan_once(
             )
             if _formation_overrides:
                 formation = named_intake.formation_overrides(formation, _formation_overrides, policy)
-            rebound = named_intake.formation_bindings(root, catalog, target_bindings, formation)
+            rebound = named_intake.formation_bindings(root, catalog, target_bindings, formation, policy)
             remapped = {
                 target_bindings[name]: folder for name, folder in rebound.items()
                 if folder != target_bindings[name]
@@ -2717,22 +2718,37 @@ def _plan_once(
             named.difference_update(remapped)
             named.update(remapped.values())
             target_bindings = rebound
-            unformed = {
-                name: {"folder": evidence["folder"], "usablePhotos": evidence["usablePhotos"]}
-                for name, evidence in formation.items() if evidence["category"] is None
-            }
+            # Dec 11 step 2: a new name below every formation minimum, or a flagged identity that
+            # stays below it, forms (or keeps) its own nonvoting identity; one that reaches the
+            # minimum is upgraded to an ordinary identity before any core is built.
+            unformed = named_intake.unformed_named_evidence(formation, policy)
+            flagged_folders = set(named_intake.unformed_named_people(decision_catalog))
+            existing_unformed, unformed_upgrades = named_intake.unformed_named_evaluation(
+                decision_catalog, target_bindings, active, raw_photos, policy, candidate_quality,
+                {row["source"]: metadata.content_sha256(
+                    native_paths.get(row["source"], root / pathlib.PurePosixPath(row["source"])))
+                 for row in active if row["owner"] in flagged_folders and row["bucket"] == "gallery"},
+            )
+            unformed.update(existing_unformed)
+            decision_catalog = named_intake.clear_unformed_flags(decision_catalog, unformed_upgrades)
             unformed_folders = {item["folder"] for item in unformed.values()}
             if any(row["owner"] in unformed_folders for row in trusted_nonvoting):
                 raise ValueError("unformed trusted name has unresolved nonvoting duplicate sources")
+            unformed_bindings = {name: item["folder"] for name, item in unformed.items()}
             target_bindings = {name: folder for name, folder in target_bindings.items() if name not in unformed}
             trusted_sources = {
                 folder: entries for folder, entries in trusted_sources.items() if folder not in unformed_folders
             }
+            for folder, anchors in named_intake.upgrade_anchor_sources(active, unformed_upgrades).items():
+                trusted_sources[folder] = {**anchors, **trusted_sources.get(folder, {})}
+                for row in active:
+                    if row["owner"] == folder and row["photoId"] in anchors and row["bucket"] == "gallery":
+                        row["unformedUpgradeAnchor"] = True
             for row in active:
                 if row.get("trustedSource") and row["owner"] in unformed_folders:
                     trusted_claims.pop(row["photoId"])
-                    unformed_owners[row["photoId"]] = row["owner"]
                     row.update({
+                        "unformedNamedFolder": row["owner"], "unformedNamedBucket": row["bucket"],
                         "trustedSource": False, "unformedNamedSource": True,
                         "owner": "Various", "group": "Various", "folderName": "Various", "bucket": "gallery",
                     })
@@ -2743,10 +2759,17 @@ def _plan_once(
             named_intake.require_no_unformed_duplicate_keepers(
                 archives, {row["source"] for row in active if row.get("unformedNamedSource")},
             )
+        # Dec 11 step 2: members of a flagged (still unformed) identity stay where they are and
+        # never become references, rivals, candidates or audit rows in this run.
+        unformed_retained = set(named_intake.unformed_named_people(decision_catalog))
+        for row in active + nonvoting:
+            if row["owner"] in unformed_retained:
+                row["unformedNamedMember"] = True
+        unformed_member_sources = {row["source"] for row in active if row.get("unformedNamedMember")}
         junk_prefix = cw.storage_root(cfg, "junk", root=root).relative_to(root).as_posix()
         junk = _no_face_dispositions(
             root, [row for row in active if row["photoId"] not in release_ids
-                   and not row.get("unformedNamedSource")
+                   and not row.get("unformedNamedSource") and not row.get("unformedNamedMember")
                    and not (trusted_named_intake and row.get("trustedSource"))],
             raw_data, decision_catalog, workflow_ids, junk_prefix,
         )
@@ -2778,6 +2801,7 @@ def _plan_once(
                 raw_photos[row["source"]] for row in active + trusted_nonvoting
                 if row["group"] in IDENTITY_ROOTS and row["bucket"] == "gallery"
                 and row["sourceStatus"] != "incoming-update"
+                and not row.get("unformedNamedMember")
             ]
             initial_space = api.Space(initial_references, settings, mean=mean)
             initial_cores, initial_locked, _ = reconciliation.frozen_identity_cores(
@@ -2883,8 +2907,8 @@ def _plan_once(
             fresh_assessment = _fresh_gallery_assessment(
                 root, rows, active, held, raw_photos, native_paths, decision_catalog, settings, policy,
                 named_folders=named,
-                **({"trusted_sources": trusted_sources, "exclude_sources": contested_sources}
-                   if trusted_named_intake else {}),
+                exclude_sources=contested_sources | unformed_member_sources,
+                **({"trusted_sources": trusted_sources} if trusted_named_intake else {}),
             )
             if trusted_named_intake:
                 trusted_ids = {photo_id for sources in trusted_sources.values() for photo_id in sources}
@@ -2933,6 +2957,7 @@ def _plan_once(
             and row["sourceStatus"] != "incoming-update"
             and row["source"] not in contested_sources
             and not row.get("trustedReferenceNonVoting")
+            and not row.get("unformedNamedMember")
             and row["photoId"] not in release_ids
             and row["sourceHash"] not in nonvoting_hashes
         ]
@@ -2984,6 +3009,12 @@ def _plan_once(
         update_ids = set(updates)
         for row in active:
             photo_id = row["photoId"]
+            if row.get("unformedNamedSource"):
+                row["rebaseRole"] = "unformed-named-identity"
+                continue
+            if row.get("unformedNamedMember"):
+                row["rebaseRole"] = "unformed-named-identity-retained"
+                continue
             if row.get("trustedSource"):
                 row["rebaseRole"] = "trusted-source-retained"
                 continue
@@ -3099,7 +3130,7 @@ def _plan_once(
             gallery_owners = {
                 row["owner"] for row in active + nonvoting
                 if row["group"] in IDENTITY_ROOTS and row["bucket"] == "gallery"
-                and row["photoId"] not in release_ids
+                and row["photoId"] not in release_ids and not row.get("unformedNamedMember")
             }
             unavailable = gallery_owners - set(cores)
             if unavailable:
@@ -3111,6 +3142,7 @@ def _plan_once(
             recovery_sources = {}
             for row in active:
                 if (row.get("trustedSource") or row["photoId"] in release_ids
+                        or row.get("unformedNamedMember")
                         or row["sourceStatus"] == "incoming-update"
                         or not (row["group"] in IDENTITY_ROOTS
                                 or row["group"] == "Various" and row["bucket"] == "review")):
@@ -3200,7 +3232,7 @@ def _plan_once(
             }
             if candidate["photoId"] in release_ids else candidate
             for candidate in candidates
-            if candidate["photoId"] not in recovery_ids and candidate["photoId"] not in unformed_owners
+            if candidate["photoId"] not in recovery_ids
         ]
         admission_clock.start("two-round admission")
         report = normal_admission.two_round_plan(
@@ -3215,10 +3247,6 @@ def _plan_once(
             ]} if released_bindings is not None else {}),
         )
         report["namedIntakeIdentities"] = sorted(named & set(cores))
-        report["held"].extend(named_intake.unformed_named_holds(
-            [candidate for candidate in candidates if candidate["photoId"] in unformed_owners],
-            unformed_owners, unformed, policy,
-        ))
         if trusted_assessment is not None:
             report["trustedSourceAssessment"] = trusted_assessment
             report["initialTrustedCoreContinuity"] = initial_continuity
@@ -3456,8 +3484,9 @@ def _plan_once(
                 if row.get("photoId") and row["sourceStatus"] not in ("incoming-update", "held")
                 and row["photoId"] not in recovery_ids
                 and row["source"] not in contested_sources
+                and not row.get("unformedNamedSource") and not row.get("unformedNamedMember")
             ] + [row for row in nonvoting if row["photoId"] not in recovery_ids
-                 and row["source"] not in contested_sources]
+                 and row["source"] not in contested_sources and not row.get("unformedNamedMember")]
             (final_audit_evidence, final_audit_timings,
              audited_cores, audited_references, unqualified_audited_folders) = _final_audit_plan(
                 report, rows=final_audit_rows,
@@ -3510,20 +3539,6 @@ def _plan_once(
             for decision in trusted_recovery["proposals"]:
                 (report["assignments"] if decision.get("destination") else report["held"]).append(decision)
         admission_clock.start("unformed sources and release bindings")
-        if trusted_named_intake:
-            unformed_ids = {row["photoId"] for row in active if row.get("unformedNamedSource")}
-            unformed_candidates = [row for row in candidates if row["photoId"] in unformed_ids]
-            unformed_blockers, unformed_warnings = named_intake.classify_unformed_sources(
-                unformed_candidates, report["assignments"] + report["held"],
-            )
-            if {row["photoId"] for row in unformed_candidates} != unformed_ids:
-                raise ValueError("unformed trusted named sources lack a complete candidate inventory")
-            report["unformedNamedSourceBlockers"] = unformed_blockers
-            report["unformedNamedSourceWarnings"] = unformed_warnings
-            if unformed_blockers:
-                report["trustedSourceAssessmentPublicationBlocked"] = True
-            if reuse_plan is not None and reuse_plan.get("unformedNamedSourceBlockers", []) != unformed_blockers:
-                raise ValueError("unformed trusted named source dispositions differ from preview")
         if released_bindings is not None:
             decisions = report["assignments"] + report["held"]
             measured_candidates = {row["photoId"]: row for row in candidates}
@@ -3621,13 +3636,18 @@ def _plan_once(
         report["disposableNoBackup"] = disposable_no_backup
         if trusted_named_intake:
             report["trustedNamedIntake"] = True
-            report["trustedNamedBindings"] = target_bindings
+            # Unformed names publish through the same bound-move path (Dec 11 step 2); only the
+            # formed names in target_bindings drive recovery targets and formation checks.
+            report["trustedNamedBindings"] = {**target_bindings, **unformed_bindings}
             report["trustedNamedInputBindings"] = input_bindings
             if cast_marker_bindings:
                 report["castMarkerBindings"] = cast_marker_bindings
             report["unformedNamedSources"] = unformed
             if reuse_plan is not None and reuse_plan.get("unformedNamedSources", {}) != unformed:
                 raise ValueError("unformed trusted named source evidence differs from preview")
+            report["unformedNamedUpgrades"] = unformed_upgrades
+            if reuse_plan is not None and reuse_plan.get("unformedNamedUpgrades", {}) != unformed_upgrades:
+                raise ValueError("unformed named identity upgrades differ from preview")
             report["trustedSourceClaims"] = trusted_claims
             report["trustedSources"] = trusted_sources
             report["trustedRivalMoveSources"] = moved_sources
@@ -3899,6 +3919,7 @@ def _plan_once(
             if (
                 row["sourceStatus"] == "incoming-update"
                 or row.get("trustedSource")
+                or row.get("unformedNamedSource")
                 or row["photoId"] in core_ids
                 or row["source"] in audit_only_sources
             ):
@@ -3970,6 +3991,22 @@ def _plan_once(
                 policy=policy, run_id=run_id, blocked=assessment_blocked, root=root,
             ))
             for row in trusted_rows:
+                stage_photos.append(raw_photos[row["source"]])
+            # Dec 11 step 2: each unformed named folder moves into its own nonvoting identity.
+            unformed_rows = [row for row in active if row.get("unformedNamedSource")]
+            unformed_moves = named_intake.unformed_identity_moves(
+                unformed_rows, unformed, reference_version, run_id=run_id,
+            )
+            unformed_blockers, _unused = named_intake.classify_unformed_sources(
+                [{"photoId": row["photoId"]} for row in unformed_rows], unformed_moves,
+            )
+            report["unformedNamedSourceBlockers"] = unformed_blockers
+            if unformed_blockers:
+                report["trustedSourceAssessmentPublicationBlocked"] = True
+            if reuse_plan is not None and reuse_plan.get("unformedNamedSourceBlockers", []) != unformed_blockers:
+                raise ValueError("unformed trusted named source dispositions differ from preview")
+            moves.extend(unformed_moves)
+            for row in unformed_rows:
                 stage_photos.append(raw_photos[row["source"]])
         audit_space = api.Space(audit_photos, settings, mean=mean)
         checked, audit = _check_frozen_consistency(
@@ -4841,7 +4878,8 @@ def main(argv=None):
                 progress=product_progress,
                 **({"released_source_catalog": catalog} if release_bindings is not None else {}),
                 **({"trusted_named_bindings": report["trustedNamedBindings"],
-                    "trusted_complete_reclaims": report["trustedCompleteReclaims"]["complete"]}
+                    "trusted_complete_reclaims": report["trustedCompleteReclaims"]["complete"],
+                    "unformed_upgrades": report["unformedNamedUpgrades"]}
                    if args.trusted_named_intake else {}),
             )
             if cast_workflow.local_selection_hash(cfg, root) != report.get("localWorkflowSelectionSHA256"):

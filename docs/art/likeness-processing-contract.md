@@ -181,8 +181,9 @@ which list the retired concepts not to reintroduce.
   publication block for potential candidate issues.
   **Implemented and fixture-tested Dec 8 (fresh rebase):** trusted hold and
   rival rows are listed in `trustedSourceAssessmentWarnings` and no longer
-  block, whether or not the nonmoving audit runs; an unformed-folder photo
-  left staged is listed in `unformedNamedSourceWarnings`. A missing or
+  block, whether or not the nonmoving audit runs. (Until Dec 18 an
+  unformed-folder photo left staged was listed in `unformedNamedSourceWarnings`;
+  step 2 below retired that list because nothing is held any more.) A missing or
   duplicate unformed decision, an assessment that leaves a supplied folder
   unsupported, an unsupported protected/workflow/Review photo, a lost or
   conflicting trusted core, and an unresolved formation category remain
@@ -242,7 +243,39 @@ which list the retired concepts not to reintroduce.
   keeper of a duplicate archive, the run stops ("unformed named folder keeps
   a duplicate that would be archived"), because archiving the other copy
   would remove it from its Gallery while the keeper stays staged. Implemented and
-  fixture-tested Dec 11 in both rebase and selected named import.
+  fixture-tested Dec 11 in both rebase and selected named import. The
+  hold-in-place outcome was superseded by step 2 (next item).
+- Dec 18 implements **unformed named folders form their own nonvoting
+  identity** (Dec 11 step 2), fixture-tested on both trusted paths (trusted
+  named intake rebase and selected named import):
+  - Only a trusted `Various/<Name>` folder qualifies; loose photos never form
+    one. The folder still goes through no photo matcher.
+  - Placement follows the policy rule `unformedNamedIdentity.category`
+    (`Potentials` now; L5 may re-point it). The rule must name a configured
+    category that is not Angels, Sisters or Artists and that allows automatic
+    Gallery and Review admission.
+  - The folder moves as one identity to `<category>/<Name>` (Gallery photos
+    to its gallery, Review photos to its review) through the ordinary
+    trusted-name publication: binding, moves and a catalogue person with
+    `namedIntake`. The person carries
+    `unformedNamed: {usablePhotos, minimumUsablePhotos}`, and the run report
+    records the same evidence in `unformedNamedSources`. Preview/apply replay
+    compares it.
+  - It is nonvoting in this and later runs. Its memberships never have
+    `coreUse`, no identity core is built from it, it is no reference, rival
+    or admission target, and no A15 move enters or leaves it. Its photos keep
+    trusted-folder provenance, not trusted-band protection. It stays out of
+    the formation category checks (C4 relabel, `finalNamedFormation`), so a
+    count below the category minimum blocks nothing.
+  - The Native Gallery, Overview and Review mark it with a red border and
+    "Below the formation minimum (N of M usable); nonvoting". Overview and
+    Review list it like other members of its category.
+  - Upgrade: when a later trusted run for the same name reaches the minimum,
+    `unformedNamedUpgrades` records it. The flag is cleared, its existing
+    usable members join the trusted voters (`anchorPhotoIds`, published with
+    `coreUse`), and the normal count-category rules apply.
+  - `unformedNamedSourceBlockers` (missing or duplicate unformed decisions)
+    and the duplicate-keeper stop remain fail-closed.
 - Dec 17 (user decision) retires **identity-level conflict stops for a new
   trusted named identity**: both the old cast-only check and the Dec 16
   all-category rival screen that replaced it. A trusted folder asserts who

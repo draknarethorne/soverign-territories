@@ -185,6 +185,34 @@ def conflict_rows(conflict, limit=5):
     return shown
 
 
+def unformed_named_titles(catalog):
+    """Folder -> red-marker title for unformed named identities in the catalogue."""
+    titles = {}
+    for person in catalog.get("people", {}).values():
+        title = metadata.unformed_named_title(person)
+        if title and person.get("folder"):
+            titles[person["folder"]] = title
+    return titles
+
+
+def gallery_figure(uri, key, name, photo_id, conflict_text="", unformed_title=None):
+    """One Native Gallery figure; unformed named identities get a red border and title."""
+    style = "display:inline-block;vertical-align:top;width:260px"
+    marker = ""
+    if unformed_title:
+        style += ";border:3px solid #c0392b;padding:4px"
+        marker = '<br><strong style="color:#922b21">' + html.escape(unformed_title) + "</strong>"
+    title = ' class="unformed-named" title="' + html.escape(unformed_title, quote=True) + '"' if unformed_title else ""
+    return (
+        '<figure style="' + style + '"' + title + ">"
+        '<a href="' + html.escape(uri, quote=True) + '"><img loading="lazy" style="max-width:250px;max-height:300px" src="' +
+        html.escape(uri, quote=True) + '"></a><figcaption>' + html.escape(key + " / " + name) +
+        conflict_text + marker +
+        '<br><a href="people_gallery_review.html?photo=' + html.escape(photo_id or "", quote=True) +
+        '">Review / scores</a></figcaption></figure>'
+    )
+
+
 def viewers(api, root, cfg, space, cache, moves, policy_path=None, *, profile="lean",
             publication_evidence=None):
     from tools.art import people_gallery
@@ -240,6 +268,7 @@ def viewers(api, root, cfg, space, cache, moves, policy_path=None, *, profile="l
         '<a href="intake_runs.html">Recipe details</a></p>',
     ]
     catalog = metadata.load_catalog(metadata.path_for_root(root))
+    unformed_titles = unformed_named_titles(catalog)
     for photo in final.photos:
         uri = photo.path.as_uri()
         photo_id = metadata.photo_id_from_name(photo.name)
@@ -256,14 +285,9 @@ def viewers(api, root, cfg, space, cache, moves, policy_path=None, *, profile="l
                 "; ".join(f"{folder} {score:.3f}" + (" (supplied)" if folder == home else "")
                           for folder, score in conflict_rows(conflict))
             )
-        gallery.append(
-            '<figure style="display:inline-block;vertical-align:top;width:260px">'
-            '<a href="' + html.escape(uri, quote=True) + '"><img loading="lazy" style="max-width:250px;max-height:300px" src="' +
-            html.escape(uri, quote=True) + '"></a><figcaption>' + html.escape(photo.key + " / " + photo.name) +
-            conflict_text +
-            '<br><a href="people_gallery_review.html?photo=' + html.escape(photo_id or "", quote=True) +
-            '">Review / scores</a></figcaption></figure>'
-        )
+        gallery.append(gallery_figure(
+            uri, photo.key, photo.name, photo_id, conflict_text, unformed_titles.get(photo.key),
+        ))
     (out / "gallery.html").write_text("\n".join(gallery + ["</body></html>"]), encoding="utf-8")
     (out / "index.html").write_text(
         "<!doctype html><html><head><title>Normal library</title></head><body><h1>Normal library</h1>"

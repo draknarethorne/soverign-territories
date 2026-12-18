@@ -109,6 +109,18 @@
         "$ref": "#/definitions/categoryAssignmentRule"
       }
     },
+    "unformedNamedIdentity": {
+      "description": "Dec 11 step 2: where a trusted named folder below every categoryAssignmentRules minimum forms its own nonvoting identity. The category must be a configured, non-cast, non-Artists category with automatic Gallery routing.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["category"],
+      "properties": {
+        "category": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
     "photoRouting": {
       "type": "object",
       "additionalProperties": false,
