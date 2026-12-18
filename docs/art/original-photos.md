@@ -1369,7 +1369,7 @@ Use the bounded [post-action refresh](#post-action-gallery-maintenance-no-matchi
 afterward; do not run global ingest/matching merely to refresh pictures. Folders
 outside the catalogue's supported roots are view-only.
 The Angel card ranks pairing candidates; browser pages cannot safely launch filesystem promotion commands, so run
-`bin\likeness.cmd promote PROSPECT HERO` in a terminal and review its preview before adding `--apply`. The Prime-start photo score describes
+`bin\likeness.cmd transfer --promote PERSON --to Angels/HERO` in a terminal and review its preview before adding `--apply`. The Prime-start photo score describes
 photo suitability, not identity confidence. Prospect cards also show the closest face-embedding matches among
 sisters and readiness evidence (usable faces, full-length framing, face size, review and unusable-photo counts).
 Those similarity values are candidates to inspect, not verified identities; framing counts do not measure pose

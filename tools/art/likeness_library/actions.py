@@ -1071,6 +1071,11 @@ def plan_undo(catalog, root, batch_id=None, chosen_ids=(), cfg=None):
     if not active_batches:
         return ["there is no applied action batch to undo"], None, []
     selected_batch = active_batches[-1]
+    if any(action["type"] == "person-transferred" for action in groups[selected_batch]):
+        return [
+            f"batch {selected_batch} is an identity transfer; preview its undo with "
+            f"bin\\likeness.cmd transfer --undo {selected_batch}"
+        ], None, []
     from gallery_maintenance import settled
     settlement = settled(root).get(selected_batch)
     if settlement:

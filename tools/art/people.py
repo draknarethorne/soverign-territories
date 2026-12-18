@@ -8,7 +8,7 @@ named after the person's original name: z_molly_duval.txt. The file's first line
     2026-10-09 +73 from Prospects/Various: looks like Drakness (0.52)
     2026-10-10 now the sister Drakness
 
-The tools write it (publication, Review renames and `likeness promote`); you may edit it by hand. When the name is unknown the file carries the invented name
+The tools write it (publication, Review renames and `likeness transfer`); you may edit it by hand. When the name is unknown the file carries the invented name
 the folder was given, so a prospect who becomes an angel, or an angel who is replaced, is never anonymous. The image tools ignore the file.
 
 Under the name may sit profile lines (sex, type, roles, elements, tier, tags: several values separated by commas) saying what the person could play in a lower-tier card;

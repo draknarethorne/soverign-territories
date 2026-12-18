@@ -24,7 +24,7 @@ Thresholds come from data/art/likeness-engine-policy.json; photo protection come
   likeness compare Angelica azaline   how alike two folders are, and the photos that match best
   likeness like path\\to\\photo.jpg      which folders a new photo looks like
   likeness index | profile | who      the people table, profile edits and casting filters
-  likeness promote PROSPECT HERO      swap a Prospect into an Angel folder (preview unless --apply)
+  likeness transfer --promote P --to Angels/Name   promote, demote or swap whole identities (preview unless --apply)
 
 Commands that change files preview first; add --apply to do it. Library intake, cleanup, retirement and person
 renames belong to the normal engine (normal-rebase.cmd, retire-empty.cmd, likeness-actions.cmd and Review).
@@ -38,10 +38,8 @@ import itertools
 import json
 import pathlib
 import re
-import shutil
 import sys
 import time
-import types
 
 import numpy as np
 
@@ -498,98 +496,6 @@ def cmd_like(args):
             print(f"    {s:.2f}  {k}")
 
 
-def cmd_promote(args):
-    """Swap a Prospect into an Angel folder and return the existing person to Prospects or Potentials by usable count."""
-    cfg, st, work, cache, space = build(args)
-    prospect = folder_key(space, args.prospect)
-    if not prospect.startswith("Prospects/") or prospect == "Prospects/Various":
-        sys.exit("promotion source must be a named Prospects folder")
-    hero = next((name for name in cfg.get("photos", {}) if name.casefold() == args.hero.casefold()), None)
-    if not hero:
-        sys.exit(f"unknown hero '{args.hero}'; known: {', '.join(cfg.get('photos', {}))}")
-    source = work / prospect
-    current = work / "Angels" / hero
-    if not current.is_dir():
-        sys.exit(f"current Angel folder not found: {current}")
-    if source.resolve() == current.resolve():
-        sys.exit("the Prospect and Angel folders are the same")
-    current_name = people.name_of(current) or current.name
-    current_key = f"Angels/{hero}"
-    returned_root = "Prospects" if candidate_photo_count(space, current_key, st) >= 5 else "Potentials"
-    returned = work / returned_root / current_name
-    if returned.resolve() == source.resolve():
-        sys.exit(f"cannot swap folders: the current Angel and source Prospect would share {returned}")
-    if returned.exists():
-        sys.exit(f"cannot return the current Angel: Prospect folder already exists: {returned}")
-    centroid = space.centroid(prospect)
-    chosen = best_photo(space, prospect, centroid) if centroid is not None else None
-    if chosen is None:
-        sys.exit(f"no usable source photo found in {prospect}")
-    old_photo = cfg["photos"][hero]
-    old_flow_photos = {
-        flow: spec["photos"][hero]
-        for flow, spec in cfg.get("flows", {}).items()
-        if hero in spec.get("photos", {})
-    }
-    print(f"{prospect} -> Angels/{hero} ({len(originals.images(source / 'gallery'))} gallery photo(s))")
-    print(f"Angels/{hero} -> {returned_root}/{current_name} ({len(originals.images(current / 'gallery'))} gallery photo(s))")
-    print(f"  selected source photo: {chosen.name}")
-    if old_flow_photos:
-        print(f"  flow-specific inputs to refresh: {', '.join(old_flow_photos)}")
-    if not args.apply:
-        print("preview only; add --apply to swap folders, update photo selections, refresh inputs and regenerate derived copies")
-        return
-
-    sha = chosen.sha
-    moved_current = False
-    try:
-        returned.parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(current), str(returned))
-        moved_current = True
-        shutil.move(str(source), str(current))
-    except OSError as exc:
-        if moved_current:
-            try:
-                shutil.move(str(returned), str(current))
-            except OSError as rollback_error:
-                sys.exit(f"promotion stopped ({exc}); current Angel rollback failed: {rollback_error}")
-        sys.exit(f"promotion stopped; folder moves were rolled back: {exc}")
-
-    people.note(current, f"now the Angel {hero}; promoted from Prospects")
-    people.note(returned, f"returned to {returned_root}; replaced as {hero} by {people.name_of(current) or prospect.split('/')[-1]}")
-    for cached_path in list(cache.stat):
-        path = pathlib.Path(cached_path)
-        if path == source or path.is_relative_to(source) or path == current or path.is_relative_to(current) or path == returned or path.is_relative_to(returned):
-            cache.stat.pop(cached_path, None)
-    cache.save()
-
-    print("\nrunning originals (rename, scale, prune, re-point) ...")
-    originals.main(["--apply", "--root", str(work), "--only", hero, "--only", current_name])
-    chosen_path = next((p for p in originals.images(current / "gallery") if hashlib.sha1(p.read_bytes()).hexdigest() == sha), None)
-    if chosen_path is None:
-        sys.exit(f"promotion folders updated, but selected photo {chosen.name} was not found after originals; choose a photo with inputs set {hero}")
-    width, height = cfg.get("standardSize") or (944, 1104)
-    scaled = cw.derivative_dir(current, "full", (width, height)) / f"{chosen_path.stem}_{width}x{height}.png"
-    if not scaled.is_file():
-        sys.exit(f"promotion folders updated, but selected scaled photo is missing: {scaled}")
-
-    cfg = cw.load_cfg()
-    cw.repoint_photos(cfg, {hero: (old_photo, scaled)}, False)
-    refreshed_cfg = cw.load_cfg()
-    for flow, previous in old_flow_photos.items():
-        if cw.photo_key(previous) != cw.photo_key(old_photo):
-            continue
-        frame = current / f"frame_{width}x{height}" / f"{chosen_path.stem}_frame_{width}x{height}.png"
-        if not frame.is_file():
-            print(f"  WARNING flow {flow}: new frame image is missing ({frame}); its previous photo setting was retained")
-            continue
-        refreshed_cfg.setdefault("flows", {}).setdefault(flow, {}).setdefault("photos", {})[hero] = frame.name
-    cw.write_cfg(refreshed_cfg)
-    reset_args = types.SimpleNamespace(root=None, hero=hero, stage=None, match=None, dry_run=False, force=True)
-    cw.reset_inputs(refreshed_cfg, reset_args)
-    print(f"promotion complete: run bin\\refresh.cmd {hero} to regenerate and deploy workflows to the home workspace")
-
-
 # ---------- pairing ----------
 
 # each angel and the Drakn sister of her element (the codex's pairs); Angelica is the Neutral herald and has no sister
@@ -795,6 +701,15 @@ def cmd_who(args):
     print(f"{shown} " + ("match" if want else "still to classify"))
 
 
+def cmd_transfer(args):
+    """Promote, demote or swap whole identities between character slots and ordinary categories."""
+    from likeness_library import identity_transfer
+
+    cfg = configuration()
+    root = pathlib.Path(args.root) if args.root else cw.work_root(cfg)
+    return identity_transfer.run(args, cfg, root)
+
+
 def main(argv=None, embedder=None):
     ap = argparse.ArgumentParser(
         description="General library boundary (Artists excluded).\n" + __doc__,
@@ -830,7 +745,14 @@ def main(argv=None, embedder=None):
     s.add_argument("--policy", help="versioned policy JSON (default: data\\art\\likeness-engine-policy.json)")
     add("compare", cmd_compare, "a", "b", sheet=True)
     add("like", cmd_like).add_argument("paths", nargs="+")
-    add("promote", cmd_promote, "prospect", "hero", apply=True)
+    s = add("transfer", cmd_transfer, apply=True)
+    move = s.add_mutually_exclusive_group(required=True)
+    move.add_argument("--promote", metavar="PERSON", help="Models/Prospects/Potentials identity to move into --to")
+    move.add_argument("--demote", metavar="SLOT", help="return a slot holder (Angels/<Character> or Sisters/<Character>)")
+    move.add_argument("--swap", nargs=2, metavar="SLOT", help="exchange the holders of two occupied character slots")
+    move.add_argument("--undo", metavar="BATCH", help="reverse the newest transfer batch exactly")
+    s.add_argument("--to", metavar="SLOT", help="character slot for --promote; its current holder is demoted")
+    s.add_argument("--policy", help="versioned likeness policy JSON whose category rules choose a demotion category")
     s = add("index", cmd_index, apply=True)
     s.add_argument("--policy", help="versioned likeness policy JSON (use the saved run policy for sandbox reports)")
     s.add_argument("--import", dest="imp", help="read the profile columns of this CSV (as written by index) back into the z_ files")

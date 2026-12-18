@@ -2638,7 +2638,22 @@ image preparation is handled by `bin\prepare-images.cmd`.
 
 | Command | Purpose |
 | --- | --- |
-| `promote PROSPECT ANGEL` | Preview a Prospect-to-Angel swap; applying preserves both histories and updates photo/workflow inputs. |
+| `transfer --promote PERSON --to Angels/<Character>` | Preview moving a Models, Prospects or Potentials identity into a character slot; a current holder returns to the ordinary category whose usable-photo range (policy `categoryAssignmentRules`) holds her supported count. |
+| `transfer --demote Sisters/<Character>` | Preview returning a slot holder to her ordinary category; the slot is left empty. |
+| `transfer --swap SLOT SLOT` | Preview exchanging the holders of two occupied slots. |
+| `transfer --undo BATCH` | Preview the exact reverse of the newest transfer batch. |
+
+`transfer` replaced the retired Dec 2026 `promote` command (L3). It moves
+whole identity trees through private staging and records one
+`person-transferred` catalogue batch with a verified backup. Character `x_`
+markers stay with their slot, the person's `z_` history travels with her and
+gains a dated line, and retained preparation sets follow their photos through
+a journal. An identity whose preparation store holds historical or unowned
+files is held. On the shared work root it re-points the configured workflow
+photo to the promoted holder's best supported core Gallery photo; in an
+eligible Sandbox it rewrites local selections; elsewhere it only reports a
+suggestion. Every change previews until `--apply`; `likeness-actions.cmd undo`
+redirects transfer batches here.
 
 Retired Dec 2026 (debt Q6): `rename`, `names`, `crosscheck` and `loosen`.
 Rename a person through Review's person-rename action

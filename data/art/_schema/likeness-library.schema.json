@@ -307,6 +307,7 @@
             "person-renamed",
             "person-protected",
             "person-unprotected",
+            "person-transferred",
             "action-undone",
             "workflow-photo-selected"
           ]
@@ -351,9 +352,43 @@
             "newHistoryPath": {"type": "string"},
             "newHistoryBase64": {"type": "string"}
           }
+        },
+        "transferState": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["beforeTreeSha256", "afterTreeSha256", "edits", "retainedTransfers"],
+          "description": "Exact reversible record of a manual identity transfer (promote, demote or slot swap).",
+          "properties": {
+            "beforeTreeSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "afterTreeSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "edits": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["path", "beforeBase64", "afterBase64"],
+                "properties": {
+                  "path": {"type": "string", "minLength": 1},
+                  "beforeBase64": {"type": ["string", "null"]},
+                  "afterBase64": {"type": ["string", "null"]}
+                }
+              }
+            },
+            "retainedTransfers": {"type": "integer", "minimum": 0},
+            "workflow": {
+              "type": "object",
+              "required": ["mode"],
+              "properties": {"mode": {"enum": ["shared", "local"]}}
+            }
+          }
         }
       },
       "allOf": [
+        {
+          "if": {"properties": {"type": {"const": "person-transferred"}}, "required": ["type"]},
+          "then": {"required": ["source", "destination", "transferState"]},
+          "else": {"not": {"required": ["transferState"]}}
+        },
         {
           "if": {"required": ["swapPartner"]},
           "then": {"properties": {"type": {"const": "person-renamed"}}}
@@ -364,7 +399,7 @@
         },
         {
           "if": {
-            "properties": {"type": {"enum": ["person-protected", "person-unprotected", "person-renamed"]}},
+            "properties": {"type": {"enum": ["person-protected", "person-unprotected", "person-renamed", "person-transferred"]}},
             "required": ["type"]
           },
           "then": {

@@ -183,7 +183,7 @@ echo    likeness-actions.cmd preview FILE.json   show intended destinations; nev
 echo    likeness-actions.cmd apply FILE.json --apply  verified backup, then apply staged moves and metadata decisions
 echo    likeness-actions.cmd undo [BATCH_ID] --apply  verified backup, then undo the newest action batch
 echo    likeness.cmd                    general roots ONLY: Angels, Sisters, Models, Prospects, Potentials, Various; Artists are excluded
-echo                                    general state lives in Working\_likeness\general; promote refreshes only the two swapped folders
+echo                                    general state lives in Working\_likeness\general; transfer moves whole identities between cast slots with exact undo
 echo    duplicates.cmd [--apply]        the same picture kept twice anywhere in the library ^(any folder, any name^)
 echo    duplicates.cmd tree --root DIR --destination DIR --output TMP-DIR [--check]
 echo                                    recursive duplicate preview / read-only recheck; writes review evidence under repository tmp
@@ -207,7 +207,7 @@ echo    inputs.cmd [set HERO --photo F ... ^| reset --hero H ^| photos]  set wri
 echo    originals.cmd [--dry-run] [--only NAME] [--no-headshots] [--archive-old]   the photo library: name originals after their folder, scale to 944x1104 into PERSON\944x1104\gallery\full,head,chest ^(Review copies: PERSON\944x1104\review\full only; the Nov-2 944x1104\full,head,chest and former gallery_/headshot_944x1104 folders are moved in^) ^(reel screenshots cut to the picture^), make face headshots, move old copies to _archive, re-point chosen photos  ^(docs\art\original-photos.md^)
 echo    likeness.cmd diagnostics --out DIR [--policy FILE]  active standalone report utility: one-pass calibration + active-person folder checks; CSV/Markdown; no identity or photo changes
 echo                                    --root, --cache, and --out are required; sandbox paths stay under Working; report output is new and cache reads/writes are separate
-echo    likeness.cmd scan ^| audit-core ^| calibrate ^| compare ^| like ^| index ^| profile ^| who ^| promote   read-only reports plus cast maintenance; promote/index --import preview before --apply; renames use Review  ^(docs\art\likeness.md^)
+echo    likeness.cmd scan ^| audit-core ^| calibrate ^| compare ^| like ^| index ^| profile ^| who ^| transfer   read-only reports plus cast maintenance; transfer/index --import preview before --apply; renames use Review  ^(docs\art\likeness.md^)
 echo                                    old-engine library commands ^(folder, clean, seed, crop, junk, review, retire, retire-empty, undo...^) are retired: use retire-empty.cmd after a SIMPLE rebase
 echo    likeness.cmd policy                 show the validated draft shared likeness thresholds
 echo    sync-inputs.cmd   copy the images deployed workflows load into each workspace's input folder (preview; --apply copies)
