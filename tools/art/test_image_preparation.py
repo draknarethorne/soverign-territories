@@ -19,8 +19,6 @@ sys.path.insert(0, str(ROOT / "tools/art"))
 import image_preparation as preparation  # noqa: E402
 import preparation_junk  # noqa: E402
 
-RECOMMENDED_CANDIDATES = preparation.pipeline.recommended_candidates
-
 
 class Links(HTMLParser):
     def __init__(self):
@@ -33,16 +31,6 @@ class Links(HTMLParser):
 
 class PreparationTests(unittest.TestCase):
     def setUp(self):
-        # Published v16 reports must remain verifiable after the recipe changes.
-        for patch in (
-            mock.patch.object(preparation, "CURRENT", "preparation-comparison-v16"),
-            mock.patch.object(preparation, "STEPS", preparation.pipeline.STEPS),
-            mock.patch.dict(preparation.RECIPE, {"id": "preparation-comparison-v16"}),
-            mock.patch.object(preparation.pipeline, "recommended_candidates",
-                              preparation.pipeline.processing_candidates),
-        ):
-            patch.start()
-            self.addCleanup(patch.stop)
         (ROOT / "tmp").mkdir(exist_ok=True)
         self.tmp = tempfile.TemporaryDirectory(prefix="preparation-tests-", dir=ROOT / "tmp")
         self.root = pathlib.Path(self.tmp.name) / "Sovereign Territories Sandbox" / "Working"
@@ -122,16 +110,17 @@ class PreparationTests(unittest.TestCase):
     def test_apply_retains_exact_bytes_and_never_changes_cast_or_catalogue(self):
         self.assertEqual(self.call("--apply"), 0)
         data = self.manifest()
+        self.assertEqual(data["storageMode"], "lean")
         row = data["photos"][0]
         self.assertEqual(row["photoId"], "photo:image_123")
         self.assertEqual((self.output / row["retained"]).read_bytes(), self.photo.read_bytes())
-        self.assertEqual(set(row["variants"]), {"control", "geometry", "denoise", "tone"})
-        for variant in row["variants"].values():
-            with Image.open(self.output / variant["path"]) as image:
-                self.assertEqual(image.size, (160, 240))
-            with Image.open(self.output / variant["padded"]) as image:
-                self.assertEqual(image.size, (944, 1104))
-                self.assertEqual(image.getpixel((0, 0)), preparation.originals.STUDIO_GREY)
+        self.assertEqual(set(row["variants"]), {"control"})
+        with Image.open(self.output / row["variants"]["control"]["path"]) as image:
+            self.assertEqual(image.size, (160, 240))
+        self.assertEqual(row["recommendation"]["use"], "original")
+        with Image.open(self.output / row["recommendedPadded"]["path"]) as image:
+            self.assertEqual(image.size, (944, 1104))
+            self.assertEqual(image.getpixel((0, 0)), preparation.originals.STUDIO_GREY)
         self.assertEqual(self.source_tree(), self.before)
         self.assertEqual(self.call("--check"), 0)
 
@@ -470,7 +459,7 @@ class PreparationTests(unittest.TestCase):
             self.assertEqual(self.call("--apply"), 1)
             self.assertEqual(path.read_bytes(), b"user-edited")
             path.write_bytes(original)
-        path = self.output / row["variants"]["tone"]["padded"]
+        path = self.output / row["recommendedPadded"]["path"]
         path.write_bytes(b"user-padded")
         self.assertEqual(self.call("--check"), 1)
         self.assertEqual(path.read_bytes(), b"user-padded")
@@ -485,7 +474,7 @@ class PreparationTests(unittest.TestCase):
 
     def test_failure_cannot_publish_partial_run_or_change_sources(self):
         with mock.patch.object(preparation, "candidates", side_effect=OSError("render failed")):
-            self.assertEqual(self.call("--apply"), 1)
+            self.assertEqual(self.call("--storage-mode", "full", "--apply"), 1)
         self.assertFalse(self.output.exists())
         self.assertEqual(list(self.output.parent.iterdir()), [])
         self.assertEqual(self.source_tree(), self.before)
@@ -493,24 +482,24 @@ class PreparationTests(unittest.TestCase):
     def test_filter_failure_retains_original_and_reports_reason_without_blocking(self):
         with mock.patch.object(preparation.cv2, "bilateralFilter",
                                side_effect=preparation.cv2.error("filter failed")):
-            self.assertEqual(self.call("--apply"), 0)
+            self.assertEqual(self.call("--storage-mode", "full", "--apply"), 0)
         row = self.manifest()["photos"][0]
         self.assertEqual(row["outcome"], "enhancement-failed")
-        self.assertEqual(row["sourceTreatment"], "original-enhancement-failed")
         self.assertEqual(row["recommendation"]["use"], "original")
         self.assertIn("failed", row["recommendation"]["reason"])
-        self.assertEqual(set(row["variants"]), {"control", "geometry"})
+        self.assertEqual(set(row["variants"]), {"control"})
+        steps = {s["name"]: s for s in row["processing"]["steps"]}
+        self.assertEqual((steps["denoise"]["status"], steps["tone"]["status"]), ("failed", "failed"))
         self.assertIn("filter failed", " ".join(row["diagnostics"]))
         self.assertEqual(self.source_tree(), self.before)
         self.assertEqual(self.call("--check"), 0)
-        self.assertIn("original-enhancement-failed",
-                      (self.output / "index.html").read_text(encoding="utf-8"))
+        self.assertIn("enhancement-failed", (self.output / "index.html").read_text(encoding="utf-8"))
 
     def test_source_race_is_detected_before_publication(self):
         render = preparation.render_photo
 
-        def changed(*args):
-            result = render(*args)
+        def changed(*args, **kwargs):
+            result = render(*args, **kwargs)
             self.photo.write_bytes(b"concurrent change")
             return result
 
@@ -599,13 +588,10 @@ class PreparationTests(unittest.TestCase):
         self.assertEqual(self.call("--apply"), 0)
         row = self.manifest()["photos"][0]
         self.assertEqual(row["outcome"], "compared-overlay")
-        self.assertEqual(row["sourceTreatment"], "cropped-border-overlay-unremoved")
-        self.assertEqual(row["recommendation"]["use"], "second-crop", "the screen-wide app bar is cropped, not filled")
-        self.assertIn("No pixels are invented", row["recommendation"]["reason"])
-        self.assertEqual(row["processing"]["clutter"][0]["action"], "cropped")
-        self.assertIn("does not block", " ".join(row["diagnostics"]))
+        self.assertEqual(row["sourceTreatment"], "original-unassessed")
+        self.assertEqual(row["recommendation"]["use"], "original", "the fixed UI crop is never applied")
+        self.assertEqual(row["processing"]["final"], "control")
         page = (self.output / "index.html").read_text(encoding="utf-8")
-        self.assertIn("cropped-border-overlay-unremoved", page)
         self.assertNotIn("overlay-held", page)
         with Image.open(self.output / row["variants"]["control"]["path"]) as result:
             self.assertEqual(result.size, image.size)
@@ -613,10 +599,11 @@ class PreparationTests(unittest.TestCase):
         self.assertEqual(source.read_bytes(), (self.output / row["retained"]).read_bytes())
         self.assertEqual(row["geometry"]["box"], [0, 0, 400, 870])
         self.assertEqual(row["geometry"]["uiCropBox"], list(preparation.screens.clean_box(image.size)))
-        self.assertIn("ui-crop-proposal", row["variants"])
+        self.assertNotIn("ui-crop-proposal", row["variants"])
         self.assertIn("may remove hair", row["geometry"]["uiCropAssessment"])
+        self.assertEqual(self.call("--check"), 0)
 
-    def test_upstream_geometry_filters_use_border_crop_and_recommend_actual_asset(self):
+    def test_border_box_is_evidence_only_and_filters_consume_the_selected_source(self):
         image = Image.new("RGB", (160, 240), "black")
         image.paste((90, 40, 20), (10, 20, 148, 216))
         self.photo.unlink()
@@ -629,17 +616,17 @@ class PreparationTests(unittest.TestCase):
             yield from actual(prepared)
 
         with mock.patch.object(preparation, "candidates", side_effect=filtered):
-            self.assertEqual(self.call("--apply"), 0)
+            self.assertEqual(self.call("--storage-mode", "full", "--apply"), 0, self.errors)
         row = self.manifest()["photos"][0]
         self.assertEqual(row["geometry"]["box"], [8, 18, 150, 218])
-        self.assertEqual(sizes, [(142, 200)])
-        self.assertEqual(row["sourceTreatment"], "cropped-border")
-        self.assertEqual(row["recommendation"]["use"], "geometry")
-        self.assertEqual(row["variants"]["geometry"]["size"], [142, 200])
-        self.assertIsNone(row["variants"]["geometry"]["meanAbsolutePixelChange"])
+        self.assertTrue(row["geometry"]["changed"])
+        steps = {s["name"]: s for s in row["processing"]["steps"]}
+        self.assertEqual(steps["first-crop"]["status"], "skipped", "no overlay proposal: border is not cropped")
+        self.assertEqual(sizes, [(160, 240)], "enhancements consume the selected (uncropped) source")
+        self.assertEqual(steps["denoise"]["input"], "control")
+        self.assertEqual(row["recommendation"]["use"], "original")
+        self.assertNotIn("geometry", row["variants"])
         self.assertEqual(self.call("--check"), 0)
-        page = (self.output / "index.html").read_text(encoding="utf-8")
-        self.assertIn(row["variants"]["geometry"]["path"], page)
 
     def test_border_detection_noop_on_flat_images_hair_edge_text_and_thin_strips(self):
         geometry = preparation.preparation_geometry
@@ -679,45 +666,56 @@ class PreparationTests(unittest.TestCase):
                "eligibility": {"faces": [], "reason": "No guarded face for this isolated geometry test"}}
         variants = dict(preparation.prepared_candidates(image, row))
         self.assertEqual(row["geometry"]["box"], [0, 0, 400, 900])
-        self.assertEqual(variants["geometry"].tobytes(), image.tobytes())
-        self.assertEqual(variants["ui-crop-proposal"].size,
-                         (352, round(900 * .71) - round(900 * .105)))
-        self.assertIn("Overlaid graphics remain", row["geometry"]["uiCropAssessment"])
+        self.assertEqual(variants["control"].tobytes(), image.tobytes())
+        self.assertEqual(row["processing"]["final"], "control", "nothing is claimed repaired")
+        self.assertEqual(row["geometry"]["uiCropBox"], list(preparation.screens.clean_box(image.size)))
+        self.assertNotIn("ui-crop-proposal", variants, "the fixed UI crop never cuts the hair away")
+        self.assertIn("may remove hair", row["geometry"]["uiCropAssessment"])
 
-    def test_v4_manifest_remains_valid_but_v5_requires_geometry(self):
+    def test_retired_recipes_are_refused_and_current_requires_geometry(self):
         self.assertEqual(self.call("--apply"), 0)
         data = self.manifest()
-        row = data["photos"][0]
-        del row["geometry"]
-        del row["variants"]["geometry"]
+        self.assertEqual(data["recipe"]["id"], preparation.CURRENT)
+        missing = copy.deepcopy(data)
+        del missing["photos"][0]["geometry"]
         with self.assertRaisesRegex(ValueError, "missing geometry"):
-            preparation.validate(data)
-        data["recipe"]["id"] = "preparation-comparison-v4"
-        preparation.validate(data)
+            preparation.validate(missing)
+        for version in (4, 16, 22):
+            retired = copy.deepcopy(data)
+            retired["recipe"]["id"] = f"preparation-comparison-v{version}"
+            with self.subTest(version=version), self.assertRaisesRegex(
+                    ValueError, "unsupported preparation recipe .*rebuild"):
+                preparation.validate(retired)
+        (self.output / "manifest.json").write_text(json.dumps(retired), encoding="utf-8")
+        self.assertEqual(self.call("--check"), 1)
+        self.assertIn("unsupported preparation recipe", self.errors)
 
-    def test_border_crop_filter_failure_retains_last_safe_cleanup(self):
+    def test_border_filter_failure_retains_last_safe_source(self):
         image = Image.new("RGB", (160, 240), "white")
         image.paste((90, 40, 20), (0, 20, 160, 240))
         self.photo.unlink()
         self.put("Angels/Fixed Slot/gallery/bordered.png", image)
         with mock.patch.object(preparation.cv2, "bilateralFilter",
                                side_effect=preparation.cv2.error("filter failed")):
-            self.assertEqual(self.call("--apply"), 0)
+            self.assertEqual(self.call("--storage-mode", "full", "--apply"), 0, self.errors)
         row = self.manifest()["photos"][0]
         self.assertTrue(row["geometry"]["changed"])
-        self.assertEqual(row["recommendation"]["use"], "geometry")
-        self.assertEqual(row["processing"]["final"], "geometry")
+        self.assertEqual(row["outcome"], "enhancement-failed")
+        steps = {s["name"]: s for s in row["processing"]["steps"]}
+        self.assertEqual((steps["denoise"]["status"], steps["tone"]["status"]), ("failed", "failed"))
+        self.assertEqual(row["recommendation"]["use"], "original")
+        self.assertEqual(row["processing"]["final"], "control")
         self.assertEqual(self.call("--check"), 0)
 
     def test_processing_trace_has_three_summary_views_and_skipped_reasons(self):
-        self.assertEqual(self.call("--apply"), 0)
+        self.assertEqual(self.call("--storage-mode", "full", "--apply"), 0)
         row = self.manifest()["photos"][0]
         processing = row["processing"]
         self.assertEqual(processing["cleanup"], "control")
         self.assertEqual(processing["final"], "control")
         self.assertEqual([s["name"] for s in processing["steps"]], list(preparation.STEPS))
         self.assertEqual([s["status"] for s in processing["steps"]],
-                         ["skipped", "skipped", "skipped", "skipped", "attempted-rejected", "attempted-rejected"])
+                         ["skipped"] * 5 + ["attempted-rejected", "attempted-rejected"])
         self.assertTrue(all(s["reason"] for s in processing["steps"]))
         page = (self.output / "index.html").read_text(encoding="utf-8")
         self.assertIn("1. Original", page)
@@ -754,10 +752,10 @@ class PreparationTests(unittest.TestCase):
         self.subjects.side_effect = lambda image: self.person(image.size, (500, 60, 700, 800))
         with mock.patch.object(preparation.preparation_geometry, "detect_faces",
                                return_value=([[570., 80., 60., 70.]], "Test face")):
-            self.assertEqual(self.call("--apply"), 0)
+            self.assertEqual(self.call("--storage-mode", "full", "--apply"), 0, self.errors)
         row = self.manifest()["photos"][0]
         steps = {s["name"]: s for s in row["processing"]["steps"]}
-        self.assertEqual(row["processing"]["subject"]["method"], "mask-rcnn")
+        self.assertEqual(row["processing"]["sequence"]["subject"]["method"], "mask-rcnn")
         self.assertEqual(steps["composition"]["status"], "attempted-selected")
         self.assertEqual(row["recommendation"]["use"], "composition")
         self.assertEqual(steps["denoise"]["input"], "composition")
@@ -768,11 +766,8 @@ class PreparationTests(unittest.TestCase):
 
     @contextlib.contextmanager
     def v23(self):
+        """No overlay proposals and size-keyed faces, so plain fixtures take the no-proposal path."""
         with (
-            mock.patch.object(preparation, "CURRENT", "preparation-comparison-v23"),
-            mock.patch.object(preparation, "STEPS", preparation.pipeline.PREPARED_STEPS),
-            mock.patch.dict(preparation.RECIPE, {"id": "preparation-comparison-v23"}),
-            mock.patch.object(preparation.pipeline, "recommended_candidates", RECOMMENDED_CANDIDATES),
             mock.patch.object(preparation.pipeline, "overlay_proposals", return_value=[]),
             mock.patch.object(preparation.pipeline.overlays, "reel_frame", return_value=None),
             mock.patch.object(preparation.pipeline.overlays, "letterbox", return_value=None),
@@ -1006,7 +1001,7 @@ class PreparationTests(unittest.TestCase):
                 preparation.validate(changed)
             changed = copy.deepcopy(data)
             changed["recipe"]["id"] = "preparation-comparison-v22"
-            with self.assertRaisesRegex(ValueError, "LEAN"):
+            with self.assertRaisesRegex(ValueError, "unsupported preparation recipe"):
                 preparation.validate(changed)
             changed = copy.deepcopy(data)
             changed["storageMode"] = "fast"
@@ -1177,17 +1172,13 @@ class PreparationTests(unittest.TestCase):
         self.assertTrue(preparation.pipeline.clutter.glyphs(array, body, screenshot=True))
         self.assertFalse(preparation.pipeline.clutter.glyphs(array, body, screenshot=False))
 
-    def test_earlier_recipes_keep_their_traced_step_order(self):
-        legacy = preparation.legacy
-        self.assertEqual(preparation.step_names("preparation-comparison-v14"), list(legacy.OLD_STEPS))
-        self.assertEqual(preparation.step_names("preparation-comparison-v15"), list(legacy.V15_STEPS))
-        traced_steps = ["first-crop", "eraser", "residual-crop", "reconstruction",
-                        "composition", "denoise", "tone"]
-        for version in range(17, 21):
-            recipe_id = f"preparation-comparison-v{version}"
-            self.assertEqual(preparation.step_names(recipe_id), traced_steps)
-        self.assertEqual(preparation.step_names(preparation.RECIPE["id"]), list(preparation.STEPS))
-        self.assertEqual(preparation.STEPS[:3], ("first-crop", "second-crop", "eraser"), "crop before any fill")
+    def test_current_step_order_crops_before_any_fill(self):
+        self.assertEqual(list(preparation.STEPS), ["first-crop", "eraser", "residual-crop", "reconstruction",
+                                                   "composition", "denoise", "tone"])
+        self.assertEqual(preparation.RECIPE["id"], preparation.CURRENT)
+        self.assertIsNone(preparation.require_current(preparation.CURRENT))
+        with self.assertRaisesRegex(ValueError, "unsupported preparation recipe"):
+            preparation.require_current("preparation-comparison-v15")
 
     def screenshot(self):
         image = Image.new("RGB", (400, 900), (90, 110, 150))
@@ -1208,62 +1199,79 @@ class PreparationTests(unittest.TestCase):
             code = self.call("--apply")
         return code, self.manifest()["photos"][0]
 
-    def test_panel_crop_then_second_crop_removes_edge_icon_without_fill(self):
+    def test_panel_crop_then_eraser_removes_edge_icon_before_reconstruction(self):
         code, row = self.run_screenshot((100, 20, 300, 580))
-        self.assertEqual(code, 0)
-        self.assertEqual(row["geometry"]["box"], [0, 120, 400, 700])
+        self.assertEqual(code, 0, self.errors)
+        self.assertEqual(row["geometry"]["box"], [0, 118, 400, 871])
         steps = {s["name"]: s for s in row["processing"]["steps"]}
-        self.assertEqual(steps["second-crop"]["status"], "attempted-selected")
-        self.assertEqual(steps["second-crop"]["input"], "geometry")
-        self.assertEqual(steps["eraser"]["status"], "skipped", "the crop removed the icon; nothing to repaint")
-        self.assertEqual(steps["eraser"]["input"], "second-crop")
-        self.fill.assert_not_called()
-        self.assertLess(row["variants"]["second-crop"]["size"][0], 350)
-        self.assertEqual(row["processing"]["clutter"][0]["action"], "cropped")
+        self.assertEqual(steps["first-crop"]["status"], "attempted-selected")
+        self.assertEqual(steps["first-crop"]["input"], "control")
+        self.assertEqual(row["variants"]["first-crop"]["size"], [400, 580])
+        self.assertEqual(steps["eraser"]["status"], "attempted-selected")
+        self.assertEqual(steps["eraser"]["input"], "first-crop", "crop before any fill")
+        self.fill.assert_called()
+        self.assertEqual(row["variants"]["eraser-mask"]["size"], row["variants"]["first-crop"]["size"])
+        with Image.open(self.output / row["variants"]["eraser"]["path"]) as erased, \
+                Image.open(self.output / row["variants"]["first-crop"]["path"]) as cropped:
+            self.assertNotEqual(erased.tobytes(), cropped.tobytes(), "the icon is repainted")
+        self.assertEqual(steps["reconstruction"]["input"], "eraser")
+        self.assertEqual(row["recommendation"]["use"], "head-overlay-composition")
         self.assertEqual(self.call("--check"), 0)
 
-    def test_icon_on_a_full_width_person_is_erased_and_recommended(self):
+    def test_icon_on_a_full_width_person_is_reconstructed_and_recommended(self):
         code, row = self.run_screenshot((0, 0, 400, 580))
-        self.assertEqual(code, 0)
+        self.assertEqual(code, 0, self.errors)
         steps = {s["name"]: s for s in row["processing"]["steps"]}
-        self.assertEqual(steps["second-crop"]["status"], "skipped")
-        self.assertEqual(steps["eraser"]["status"], "attempted-selected")
-        self.assertEqual(steps["eraser"]["input"], "geometry")
-        self.assertEqual(row["recommendation"]["use"], "eraser")
-        self.assertEqual(row["processing"]["final"], "eraser")
-        self.assertEqual(row["variants"]["eraser-mask"]["size"], row["variants"]["geometry"]["size"])
-        with Image.open(self.output / row["variants"]["eraser"]["path"]) as erased:
-            self.assertNotEqual(erased.getpixel((360, 330)), (255, 255, 255), "the icon is repainted")
-        self.assertIn("Cleaned (crop + LaMa eraser)", (self.output / "index.html").read_text(encoding="utf-8"))
+        self.assertEqual(steps["first-crop"]["status"], "attempted-selected")
+        self.assertEqual(steps["eraser"]["status"], "skipped")
+        self.assertEqual(steps["reconstruction"]["status"], "attempted-selected")
+        self.assertEqual(steps["reconstruction"]["input"], "first-crop")
+        self.assertEqual(row["sourceTreatment"], "prepared-reconstruction")
+        self.assertEqual(row["recommendation"]["use"], "head-overlay-composition")
+        self.assertEqual(row["processing"]["final"], "head-overlay-composition")
+        self.assertTrue(row["processing"]["sequence"]["headOverlay"]["selected"])
+        self.assertEqual(row["variants"]["head-overlay-mask"]["size"], row["variants"]["first-crop"]["size"])
+        self.assertEqual(row["variants"]["cumulative-erase-mask"]["size"], row["variants"]["control"]["size"])
         self.assertEqual(self.call("--check"), 0)
 
     def test_fill_failure_keeps_the_last_crop_visibly(self):
         self.fill.side_effect = RuntimeError("no model")
         code, row = self.run_screenshot((0, 0, 400, 580))
-        self.assertEqual(code, 0)
-        steps = {s["name"]: s for s in row["processing"]["steps"]}
-        self.assertEqual(steps["eraser"]["status"], "failed")
-        self.assertIn("no model", steps["eraser"]["reason"])
-        self.assertNotIn("eraser", row["variants"])
-        self.assertEqual(row["recommendation"]["use"], "geometry")
+        self.assertEqual(code, 0, self.errors)
+        head = row["processing"]["sequence"]["headOverlay"]
+        self.assertEqual(head["status"], "failed")
+        self.assertIn("no model", head["reason"])
+        self.assertFalse(head["selected"])
+        self.assertNotIn("head-overlay-reconstruction", row["variants"])
+        self.assertEqual(row["sourceTreatment"], "prepared-cleanup")
+        self.assertEqual(row["recommendation"]["use"], "first-crop")
+        self.assertEqual(row["processing"]["final"], "first-crop")
         self.assertEqual(self.call("--check"), 0)
 
     def test_missing_person_detector_falls_back_to_face_frame_without_composition(self):
         self.subjects.side_effect = OSError("model download refused")
         self.assertEqual(self.call("--apply"), 0)
         row = self.manifest()["photos"][0]
-        self.assertEqual(row["processing"]["subject"]["method"], "face-frame")
-        self.assertIn("model download refused", row["processing"]["subject"]["note"])
+        subject = row["processing"]["sequence"]["subject"]
+        self.assertEqual(subject["method"], "face-frame")
+        self.assertIn("model download refused", subject["note"])
         steps = {s["name"]: s for s in row["processing"]["steps"]}
         self.assertEqual(steps["composition"]["status"], "skipped")
         self.assertEqual(self.call("--check"), 0)
 
-    def test_v16_manifest_rejects_eraser_without_its_mask(self):
-        code, row = self.run_screenshot((0, 0, 400, 580))
+    def test_manifest_rejects_cleanup_without_its_masks(self):
+        code, row = self.run_screenshot((100, 20, 300, 580))
+        self.assertEqual(code, 0, self.errors)
         data = self.manifest()
-        del data["photos"][0]["variants"]["eraser-mask"]
-        with self.assertRaisesRegex(ValueError, "traced variants"):
-            preparation.validate(data)
+        no_eraser_mask = copy.deepcopy(data)
+        del no_eraser_mask["photos"][0]["variants"]["eraser-mask"]
+        with self.assertRaisesRegex(ValueError, "variants mismatch"):
+            preparation.validate(no_eraser_mask)
+        no_cumulative = copy.deepcopy(data)
+        del no_cumulative["photos"][0]["variants"]["cumulative-erase-mask"]
+        no_cumulative["photos"][0]["processing"]["sequence"]["candidates"].pop("cumulative-erase-mask", None)
+        with self.assertRaisesRegex(ValueError, "preservation evidence"):
+            preparation.validate(no_cumulative)
 
     def test_panel_crop_does_not_cut_into_detected_face_and_missing_model_is_explicit(self):
         module = preparation.preparation_geometry
@@ -1421,7 +1429,7 @@ class PreparationTests(unittest.TestCase):
     def test_junk_registered_cast_and_catalogue_decisions_remain_guarded(self):
         self.loose_junk_run()
         incoming_catalog = preparation.metadata.load_catalog(self.root / ".likeness-library.json")
-        incoming_catalog["people"] = {"test-person": {"folder": "Various", "identityAnchors": []}}
+        incoming_catalog["people"] = {"test-person": {"folder": "Various"}}
         # This guard is independent of catalogue schema rules for eligible identity categories.
         reason = preparation_junk.protected(self.root, self.photo, incoming_catalog, {})
         self.assertIn("Registered", reason)
@@ -1479,8 +1487,12 @@ class PreparationTests(unittest.TestCase):
                          {"general", "Artists/First Painter", "Artists/Second Painter"})
         for row in rows:
             self.assertEqual(row["processing"]["cleanup"], "control")
-            for variant in row["variants"].values():
-                with Image.open(self.output / variant["padded"]) as image:
+            padded = [variant["padded"] for variant in row["variants"].values() if "padded" in variant]
+            if "recommendedPadded" in row:
+                padded.append(row["recommendedPadded"]["path"])
+            self.assertTrue(padded, row["source"])
+            for path in padded:
+                with Image.open(self.output / path) as image:
                     self.assertEqual(image.size, (944, 1104))
         self.assertFalse(self.manifest()["recipe"]["matching"])
 
@@ -1537,9 +1549,10 @@ class PreparationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "crop box outside"):
             preparation.validate(data)
         row["geometry"]["box"][2] -= 1
-        row["variants"]["geometry"]["size"][0] -= 1
-        with self.assertRaisesRegex(ValueError, "dimensions disagree"):
+        row["processing"]["sequence"]["candidates"]["control"]["size"][0] -= 1
+        with self.assertRaisesRegex(ValueError, "invalid prepared source coordinates"):
             preparation.validate(data)
+        row["processing"]["sequence"]["candidates"]["control"]["size"][0] += 1
         del row["variants"]["control"]
         with self.assertRaisesRegex(ValueError, "missing geometry/control"):
             preparation.validate(data)

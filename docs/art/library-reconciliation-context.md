@@ -2,9 +2,10 @@
 
 **Reconciled:** 2026-10-25. The pairing rules below are retained rationale;
 the Oct 19 section is historical evidence, not current counts or a new
-instruction to ingest, pair or retire anything. [Upkeep](../plans/2026-10-22-library-upkeep.md)
-owns remaining chest-crop/Junk/refresh work. [Engine acceptance](../plans/2026-10-22-likeness-engine-acceptance.md)
-owns current quality criteria and incremental validation. [Action work](../plans/2026-10-22-review-actions.md)
+instruction to ingest, pair or retire anything. [Upkeep](../plans/_archive/superseded-library/2026-10-22-library-upkeep.md)
+owns remaining chest-crop/Junk/refresh work. The [likeness delivery plan](../plans/2026-12-02-likeness-delivery.md)
+owns current quality criteria and incremental validation (the earlier
+[engine acceptance](../plans/_archive/superseded-library/2026-10-22-likeness-engine-acceptance.md) plan is archived). [Action work](../plans/_archive/superseded-library/2026-10-22-review-actions.md)
 owns retirement semantics; [current guide](likeness.md) owns executable syntax.
 
 ## Pairing boundaries

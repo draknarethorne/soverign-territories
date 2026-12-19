@@ -19,8 +19,8 @@ marked transferred, not checked off as implemented.
 
 | Source item | Live owner | Destination / disposition |
 | --- | --- | --- |
-| R9 | [2026-10-22-library-upkeep.md](../../2026-10-22-library-upkeep.md) | U1 |
-| R11 | [2026-10-22-library-upkeep.md](../../2026-10-22-library-upkeep.md) | U2 |
+| R9 | [2026-10-22-library-upkeep.md](2026-10-22-library-upkeep.md) | U1 |
+| R11 | [2026-10-22-library-upkeep.md](2026-10-22-library-upkeep.md) | U2 |
 
 ## Result of reconciliation
 

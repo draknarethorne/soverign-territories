@@ -157,7 +157,6 @@ def plan_candidates(candidates, cores, policy, name_factory, names_taken, cluste
         lower_routing = (
             admission_context is not None
             and admission_context.get("lowerCategoryRouting", True) is True
-            and not row.get("castReleaseDetached")
             and row.get("sourceFolder", "").split("/", 1)[0] not in CAST_CATEGORIES
         )
         if admission_context is not None:
@@ -384,7 +383,7 @@ def plan_candidates(candidates, cores, policy, name_factory, names_taken, cluste
             if core_members:
                 groups.append({"rows": core_members, "vector": vector, "side": side})
 
-    # Match small appearance groups to larger frozen provisional groups. Targets
+    # Match small candidate clusters to larger frozen provisional clusters. Targets
     # never change their reference vectors and cannot themselves join another.
     groups.sort(key=lambda group: (-len(group["rows"]), _group_id(group["rows"])))
     targets, consumed = [], set()

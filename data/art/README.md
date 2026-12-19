@@ -13,8 +13,9 @@ Referenced from [`docs/art/comfyui-art-pipeline.md`](../../docs/art/comfyui-art-
 
 The git-tracked [`likeness-library.json`](likeness-library.json) is operational
 photo-library metadata, not generated art direction. Its schema records
-stable person/photo references, trusted identity anchors, user-protected
-photos and auditable actions; ComfyUI source-photo selection remains in
+stable person/photo references, user-protected
+photos and auditable actions; trusted identity sources come from trusted
+source folders, and ComfyUI source-photo selection remains in
 `workflows/workspaces.json`. Its code and focused tests live under
 `tools/art/likeness_library/`; `load_catalog` validates reads and
 `save_catalog` validates and atomically writes only the catalogue.
@@ -23,8 +24,8 @@ The review gallery exports staged actions using
 `bin\likeness-actions.cmd validate|preview` checks those downloads against
 current photo IDs, hashes, folders and catalogue ownership without applying
 file or metadata changes.
-Validation prevents two people from claiming the same current folder or
-identity anchor. `likeness audit-core` reports moved-folder and stale-hash
+Validation prevents two people from claiming the same current folder.
+`likeness audit-core` reports moved-folder and stale-hash
 mismatches, and ignores duplicate source IDs for identity decisions.
 `bin\validate.cmd` includes the focused tests.
 

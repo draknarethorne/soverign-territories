@@ -19,15 +19,15 @@ marked transferred, not checked off as implemented.
 
 | Source item | Live owner | Destination / disposition |
 | --- | --- | --- |
-| C7 | [2026-10-22-review-actions.md](../../2026-10-22-review-actions.md) | A5 |
-| C9 | [2026-10-22-face-analysis-evaluation.md](../../2026-10-22-face-analysis-evaluation.md) | M1-M4 |
-| G1 | [2026-10-22-review-actions.md](../../2026-10-22-review-actions.md) | A2 |
-| G2 | [2026-10-22-review-actions.md](../../2026-10-22-review-actions.md) | A4 |
-| G3 | [2026-10-22-review-actions.md](../../2026-10-22-review-actions.md) | A4 |
+| C7 | [2026-10-22-review-actions.md](2026-10-22-review-actions.md) | A5 |
+| C9 | [2026-10-22-face-analysis-evaluation.md](2026-10-22-face-analysis-evaluation.md) | M1-M4 |
+| G1 | [2026-10-22-review-actions.md](2026-10-22-review-actions.md) | A2 |
+| G2 | [2026-10-22-review-actions.md](2026-10-22-review-actions.md) | A4 |
+| G3 | [2026-10-22-review-actions.md](2026-10-22-review-actions.md) | A4 |
 | H2 | [2026-10-20-art-tools-structure.md](../../2026-10-20-art-tools-structure.md) | E2/E2a-E2d |
 | H4 | [2026-10-09-cli-simplification.md](../superseded-prompts/2026-10-09-cli-simplification.md) | finals 6.3b/6.5; approval still required |
-| H5 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E12 |
-| H6 | [2026-10-22-review-actions.md](../../2026-10-22-review-actions.md) | A8; future scope |
+| H5 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E12 |
+| H6 | [2026-10-22-review-actions.md](2026-10-22-review-actions.md) | A8; future scope |
 
 ## Result of reconciliation
 
@@ -370,7 +370,7 @@ action-specific measurements on user-labelled examples.
 ### Phase C — focused review gallery
 
 Header image/details/actions separation and formatting feedback are tracked
-in the [layout plan](../../2026-10-22-gallery-review-layout.md), not implicitly
+in the [layout plan](2026-10-22-gallery-review-layout.md), not implicitly
 completed by the action implementation below.
 
 - [x] **P1 ai** C0b Verify available-action execution readiness: supported

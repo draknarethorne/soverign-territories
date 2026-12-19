@@ -13,7 +13,7 @@ class ProtectionTests(unittest.TestCase):
             "schemaVersion": 1, "photos": {}, "actions": [],
             "people": {self.person_id: {
                 "id": self.person_id, "folder": "Prospects/A", "displayName": "A",
-                "folderHistory": [], "identityAnchors": [], "protected": False,
+                "folderHistory": [], "protected": False,
             }},
         }
 

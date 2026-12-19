@@ -43,8 +43,8 @@ tested when daily intake (L4) gets the same treatment.
     change, before the key is deleted.
   - `identityActions.settlePassMaximum` switched the nonmoving audit on.
     Replaced in L2 by the boolean `finalAuditEnabled`.
-  - `lookalikeGroups.automaticAssociationEnabled` still runs in
-    `normal_finish.family_and_final` (a C8 item).
+  - `lookalikeGroups.automaticAssociationEnabled` previously ran during
+    finalization; C8 removed this writer and policy.
   - `categoryPolicies.*.identityCoreMinimumSimilarity` decides which photos
     vote in every reference core, trusted ones included.
   - `identityProtectedByDefault` is what `planner` uses to decide "cast".
@@ -65,7 +65,7 @@ tested when daily intake (L4) gets the same treatment.
 | `castAdmission.reviewMinimum` | 0.35 | Weak resemblance filling cast Review | Yes: `cast_route` | Trusted: bands and margins. Untrusted: only this key |
 | `castAdmission.minimumIndependentReferences` | 2 | One look-alike photo carrying a cast placement (Dec 6) | Yes | Same rule; a shared rule worth keeping |
 | `castAdmission.approvedClosePairs` | Drakness / Nyxene | Real-life sisters scoring as each other (0.54 vs 0.32); allows an unconfirmed, nonvoting, unprotected Gallery entry instead of blocking (Nov 18) | Yes: `cast_route` | No. Gap for the Sisters/Angels rules |
-| `castAdmission.seedEnabled` / `seedTopCount` / `seedReleaseBelow` | false / 9 / 0.60 | Oct 28 cast-seed experiment: top cast photos kept as an untouchable core during a rebase | Partly: `seedEnabled=false` switches on the cast-core release for untrusted cast members below `identityCoreMinimumSimilarity` | Trusted cast members are retained. Seed: retire. Cast-core release: decide with cast rules |
+| Cast seed/core release | Seed: false / 9 / 0.60; core release: below the category core minimum | Oct 28 cast-seed experiment: top cast photos kept as an untouchable core during a rebase | No | Retired in L3: initial source selection uses the shared red/orange/unscored band rules |
 | `highCastSimilarityMinimum` | 0.55 | Near-miss look-alikes flooding cast; a group must be green before cast Review | Partly: inert in group classification; live in the nonvoting-hold cast lock | Equals green; could read `scoreBands.green` (inference) |
 | `castReviewMinimum` | 0.30 | Lower floor for group-to-cast Review | Inert (group cast Review off) | Equals yellow. Untrusted only, if group cast Review returns |
 | `smallGroupMaximumUsablePhotos` / `smallGroupCastReviewMinimum` | 4 / 0.40 | Small groups needing a stricter cast floor | Read but gated off | Untrusted only |
@@ -93,8 +93,8 @@ tested when daily intake (L4) gets the same treatment.
 | --- | --- | --- | --- | --- |
 | `photoRouting.lowerCategory` | orange floor; lead > 0.01 | Dec 1 routing down a category; never lowers cast gates | Yes | Current rule |
 | `photoRouting.reviewMinimum` / `automaticRouteMinimum` / `minimumMargin` / `minimumOwnCoreLead` / `namedReviewMinimum` | 0.30 / 0.40 / 0.10 / 0.10 / 0.25 | Ambiguous rivals | Yes, including the A15 next-rival margin | Current; overlaps bands |
-| `lookalikeGroups` | 0.30; 0.40 to <0.55; 5 photos; automatic on | Look-alikes recorded as families instead of merged | Yes: `normal_finish` | Silent dependency; decide with C8 |
-| `familyNaming` | on; 0.40; >0.35 | Cast-surname inheritance for Model look-alikes | No (old engine only) | Retire |
+| `lookalikeGroups` | 0.30; 0.40 to <0.55; 5 photos; automatic on | Look-alikes recorded as families instead of merged | No | Retired by C8 |
+| `familyNaming` | on; 0.40; >0.35 | Cast-surname inheritance for Model look-alikes | No | Retired by C8 |
 | `protection.automatic` | `independent-gallery-loo-v1` | Nov 3 automatic core protection during a rebase | No (only caller is `clean_rebase`) | Replaced by `initial_photo_protection`, which skips cast: decide for cast |
 | `protection.identityBlocksAutomaticMoves` and the photo-protection keys | all true | D15 protection meaning | Yes: `maintenance` | Current rule |
 | `rebaseProtection` (injected, not a policy key) | Nov 3 trial values | Core-only rebase protection | No | Retire with its validator |
@@ -120,12 +120,14 @@ removed policy keys (group cast Review, `highCastSimilarityMinimum`,
 `castReviewMinimum`, `familyNaming`, `protection.automatic`,
 `rebaseProtection`, runtime `singles`/`rematch`/`rematchCast`/`castMerge`/
 `different`). Still present:
-- `likeness seed`, used by `library-legacy`;
-- the runtime key `alike`, read by calibrate/compare/group/crosscheck;
-- cast seeding in `normal_admission`, which L3 replaces with the
-  Model rules;
+- `likeness seed`, used by `library-legacy` (both removed Dec 15, L2
+  old-engine cleanup);
+- the runtime key `alike`, read by calibrate/compare/crosscheck (and `group`
+  until Dec 15);
+- cast seed/core release in `normal_admission` (retired in the Dec 16 L3
+  shared-band slice);
 - `rebase_manifest`, `sandbox_baseline` and `rebase_recap`, which live code
-  uses (I6).
+  uses (I6); `rebase_manifest` was removed Dec 15.
 
 Dropping `different` removed the Brielle Carter / Draknara block; source
 curation now owns that pair.
@@ -145,7 +147,8 @@ launchers):
   `rematch`, `rematchCast`, `castMerge`, `singles`, `alike`.
 - Launchers (inference: they wrap old flows): `sandbox-rebase`,
   `lean-continue`, `rebase-flow`, `sandbox-red-release`,
-  `red-release-diagnostic`, `rebase-manifest`, `sandbox-baseline`.
+  `red-release-diagnostic`, `rebase-manifest`, `sandbox-baseline`
+  (`rebase-manifest` was removed Dec 15).
 - Tests: `test_cast_admission`, `test_clean_rebase`, `test_lean_continue`,
   `test_rebase_flow`, `test_saved_membership_evidence`, and the old-engine
   parts of `test_cast_workflow`, `test_rejections`, `test_clean_preparation`.
@@ -177,8 +180,8 @@ works like trusted Models; untrusted gates get a new simpler rule in L4):
    revisit only if the untrusted redesign needs it.
 4. Decided in principle: trusted cast photos get photo protection like
    trusted Models.
-5. The cast-core release: not used by trusted intake; revisit with the
-   untrusted redesign.
+5. The cast seed/core release: retired in the Dec 16 L3 shared-band slice;
+   initial source selection follows the same bands as Models.
 
 For retirement (L2), all decided Dec 9 by the user:
 
@@ -197,7 +200,7 @@ For retirement (L2), all decided Dec 9 by the user:
 4. Decided Dec 9: drop the `different` list; source curation handles it.
    Implemented Dec 9.
 5. Decided Dec 9: retire automatic look-alike association together with C8
-   in L2, after rival and conflict evidence is on the photo record.
+   in L2. Removed Dec 15; per-photo rival/conflict evidence remains.
 6. Decided Dec 9: trusted placement uses only the score bands and A15/B2.
    Remove from the trusted path the reduced placement core
    (`identityCoreMinimumSimilarity` filtering in

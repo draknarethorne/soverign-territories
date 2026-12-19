@@ -71,11 +71,6 @@ if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1
 )
-%PY% tools\art\test_library_sync.py
-if errorlevel 1 (
-  call "%~dp0_end.cmd" 1
-  exit /b 1
-)
 %PY% tools\art\test_likeness.py
 if errorlevel 1 (
   call "%~dp0_end.cmd" 1

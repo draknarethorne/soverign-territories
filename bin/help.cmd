@@ -63,7 +63,6 @@ echo    library.cmd --recover --run-id RUN [--apply]  preview/apply exact partia
 echo    library-preview.cmd [--photo-id ID ...] [--profile P]  preview pending/selected intake; no library writes
 echo    library-check.cmd --photo-id ID [--photo-id ID ...]  read-only selected intake check; --run-id ID verifies an applied receipt
 echo    library.cmd --undo --run-id ID [--apply]  preview or execute exact backed-up membership recovery
-echo    rebase-manifest.cmd --run-id ID [--dry-run ^| --apply ^| --check]  Production originals + verified unique Sandbox arrivals; review-only proposal, never resets/publishes
 echo    sandbox-baseline.cmd --root ABS_SANDBOX_WORKING [--dry-run ^| --run-id ID --apply ^| --run-id ID --check]
 echo                                    refresh verified Production Source then reset disposable Working with NO old history/carry-forward; preview first, Production read-only
 echo                                    omit 944 derivatives reproducible without preparation storage; retain originals, edited and unproven files; preview/manifest record omissions
@@ -75,7 +74,7 @@ echo                                    legacy ...\ID\Sovereign Territories Sand
 echo                                    --expand-band yellow^|green^|orange (default yellow) --hop2-band (default green) --hops 0^|1^|2 (default 1) --max-photos N
 echo    universe-sandbox.cmd --name ID --mode empty [--source-folder DIR ^| --source-various DIR] [--dry-run ^| --apply ^| --check]
 echo                                    empty ready-to-intake universe; DIR top-level images copied read-only into Various\gallery, SHA-256 verified
-echo                                    --source-various: DIR\gallery and direct images/gallery under DIR\Various combine in Various\gallery; other DIR\Name folders stay named; combined filename collisions stop
+echo                                    --source-various: DIR\gallery and direct images/gallery under DIR\Various combine in Various\gallery; other DIR\Name folders stay named and carry top-level x_*.txt/z_*.txt identity markers; combined filename collisions stop
 echo                                    --disposable-no-backup on preview/apply skips the retained source copy; reset-only; check after moves requires separate rebase verification
 echo                                    then normal-rebase.cmd --root UNIVERSE_ROOT --cache UNIVERSE_ROOT\_likeness\general\cache.json --profile lean
 echo                                    every universe-sandbox preview/apply needs --centering-reference NAME^|self; apply pins it in _likeness\centering-pin.json
@@ -122,6 +121,9 @@ echo                                    --lock-cast-admission locks Sisters/Ange
 echo                                    --reconsider-holds re-evaluates prior Review holds in Sandbox; repeat on preview/apply, accepted matches, history and safeguards remain
 echo                                    --fresh-source-release selects red/orange/unscored initial Gallery members before core formation and reconsiders holds; repeat on preview/apply; Sandbox only
 echo                                    --trusted-named-intake with --fresh-source-release: experimental Sandbox-only named-source plan; exact preview binding required for apply
+echo                                    top-level x_<character>.txt markers resolve against cast kits and bind new identities to character-named cast folders
+echo                                    apply transactionally publishes x_ and the exact z_ history (or creates a person-name z_ when absent) and consumes source markers
+echo                                    markers targeting an existing character slot stop preview
 echo                                    --cast-slot "NAME=Sisters/CHARACTER" or "NAME=Angels/CHARACTER": explicit choice; repeat on preview/apply, omit for check/recovery
 echo                                    --cast-slot "NAME=NEW": explicit new-person decision; normal photo holds and conflicting exact cast copies still apply
 echo                                    --trusted-review "PHOTO_ID=TARGET_NAME=SOURCE_SHA256": explicit nonvoting Review; repeat on preview/apply
@@ -133,7 +135,6 @@ echo                                    after the photos move; --check verifies 
 echo    retire-empty.cmd --root ABS_SANDBOX_WORKING --receipt APPLIED-SIMPLE-RECEIPT --run-id ID [--dry-run ^| --apply ^| --check ^| --recover ^| --recover-apply] [--folder CATEGORY/Name ...]
 echo                                    manual catch-up for folders emptied by an older rebase; recoverable, journalled; preview saves a new plan+digest, apply needs that exact unstale plan
 echo                                    an emptied Sisters/Angels folder stops with a report ^(never retired here^); existing plan/journal never overwritten; pruning _retired stays manual
-echo    library-legacy.cmd              former whole-library originals/duplicates/crop routine (reconciliation retired); not the normal default
 echo    library-backup.cmd [--apply ^| --full ^| --verify SNAPSHOT]  preview, create, or verify a dated snapshot (^--full keeps generated browser files; proven derivatives omitted)
 echo    library-backup.cmd --restore SNAPSHOT --destination NEW_DIR [--apply]  preview/materialize exact recovery with regenerated derivatives; never overwrites a live tree
 echo    library-backup.cmd --benchmark SNAPSHOT [--limit 24] [--max-mib 32] [--out REPO_TMP_DIR] [--dry-run ^| --apply ^| --check]  bounded directory/ZIP64 stored/deflate1 measurements; never changes library or backup defaults
@@ -169,7 +170,6 @@ echo                                    --sequence --enhancements compares nativ
 echo    overlay-review.cmd --report DIR --sources LIST.json --out "Working\_reports\eraser-compare\NEW" [--dry-run ^| --apply ^| --check]
 echo                                    unconfirmed logo/pill reference proposals anywhere in the image; no source repainting or automatic confirmation
 echo                                    comparison only: no selection, assignment, model load or source change; --check verifies every hash read-only
-echo    rebase-recap.cmd "RUN-DIR" [--dry-run ^| --check] [--out FILE] [--expectations FILE]  per-run HTML of every move, rename, Review hold, cast gain/loss, new identity, other-run differences
 echo    rebase-recap.cmd "SIMPLE-RECEIPT.json" [--dry-run ^| --apply ^| --check] [--compare OTHER.json] [--bind-red-natives]  saved-run audit; optionally hash and bind red/native core evidence; no scoring or membership changes
 echo                                    --inspect-workflow-selections binds current base/flow configuration only, not live workspace consumers; repeat flag on --check
 echo                                    --workflow-configuration FILE inspects an alternate configuration with that flag; this does not isolate or modify workflows
@@ -183,11 +183,8 @@ echo    likeness-actions.cmd validate FILE.json  check staged actions against cu
 echo    likeness-actions.cmd preview FILE.json   show intended destinations; never moves photos or edits metadata
 echo    likeness-actions.cmd apply FILE.json --apply  verified backup, then apply staged moves and metadata decisions
 echo    likeness-actions.cmd undo [BATCH_ID] --apply  verified backup, then undo the newest action batch
-echo    likeness.cmd crops              one web page with every cropped photo, the uncropped original beside it ^(likeness.cmd crop --undo --apply reverses the last batch^)
 echo    likeness.cmd                    general roots ONLY: Angels, Sisters, Models, Prospects, Potentials, Various; Artists are excluded
-echo    likeness-artists.cmd --root "SANDBOX\Working" --dry-run group --singles  shared engine, artist-only preview; --check scans without cache/history writes
-echo                                    artist scan, junk, crop, group, folder inspection, diagnostics and index reuse the same code; artist state lives in Working\_likeness\artists
-echo                                    general state lives in Working\_likeness\general; default post-move originals stays scoped and does not retarget selected workflows
+echo                                    general state lives in Working\_likeness\general; promote refreshes only the two swapped folders
 echo    duplicates.cmd [--apply]        the same picture kept twice anywhere in the library ^(any folder, any name^)
 echo    duplicates.cmd tree --root DIR --destination DIR --output TMP-DIR [--check]
 echo                                    recursive duplicate preview / read-only recheck; writes review evidence under repository tmp
@@ -211,8 +208,8 @@ echo    inputs.cmd [set HERO --photo F ... ^| reset --hero H ^| photos]  set wri
 echo    originals.cmd [--dry-run] [--only NAME] [--no-headshots] [--archive-old]   the photo library: name originals after their folder, scale to 944x1104 into PERSON\944x1104\gallery\full,head,chest ^(Review copies: PERSON\944x1104\review\full only; the Nov-2 944x1104\full,head,chest and former gallery_/headshot_944x1104 folders are moved in^) ^(reel screenshots cut to the picture^), make face headshots, move old copies to _archive, re-point chosen photos  ^(docs\art\original-photos.md^)
 echo    likeness.cmd diagnostics --out DIR [--policy FILE]  active standalone report utility: one-pass calibration + active-person folder checks; CSV/Markdown; no identity or photo changes
 echo                                    --root, --cache, and --out are required; sandbox paths stay under Working; report output is new and cache reads/writes are separate
-echo    likeness.cmd audit-core ^| calibrate ^| folder ^| clean ^| compare ^| like ^| junk ^| review --out ^| loosen ^| names ^| index ^| profile ^| who ^| retire ^| retire-empty ^| archive-list ^| promote ^| rename ^| undo   core and explicit maintenance operations; moving commands preview before --apply  ^(docs\art\likeness.md^)
-echo                                    likeness.cmd retire-empty is the legacy direct move with NO journal or recovery; prefer retire-empty.cmd after a SIMPLE rebase
+echo    likeness.cmd scan ^| audit-core ^| calibrate ^| compare ^| like ^| index ^| profile ^| who ^| promote   read-only reports plus cast maintenance; promote/index --import preview before --apply; renames use Review  ^(docs\art\likeness.md^)
+echo                                    old-engine library commands ^(folder, clean, seed, crop, junk, review, retire, retire-empty, undo...^) are retired: use retire-empty.cmd after a SIMPLE rebase
 echo    likeness.cmd policy                 show the validated draft shared likeness thresholds
 echo    sync-inputs.cmd   copy the images deployed workflows load into each workspace's input folder (preview; --apply copies)
 echo    prune-backups.cmd [-w "WS"] [--keep-days N]  delete workspace-local workflow backup runs older than N days (default 7), keeping each newest run (preview; --apply deletes)

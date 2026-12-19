@@ -25,8 +25,8 @@ marked transferred, not checked off as implemented.
 | T6 | [2026-10-09-finals-and-mvp.md](2026-10-09-finals-and-mvp.md) | I2 |
 | T7 | [2026-10-09-finals-and-mvp.md](2026-10-09-finals-and-mvp.md) | I3 |
 | T9 | [2026-10-22-manual-prompts-to-art-library.md](../completed/2026-10-22-manual-prompts-to-art-library.md) | P2/P7 |
-| L4 | [2026-10-22-library-upkeep.md](../../2026-10-22-library-upkeep.md) | U3 |
-| L7 | [2026-10-22-library-upkeep.md](../../2026-10-22-library-upkeep.md) | U4 |
+| L4 | [2026-10-22-library-upkeep.md](../superseded-library/2026-10-22-library-upkeep.md) | U3 |
+| L7 | [2026-10-22-library-upkeep.md](../superseded-library/2026-10-22-library-upkeep.md) | U4 |
 | T11 | [2026-10-22-manual-prompts-to-art-library.md](../completed/2026-10-22-manual-prompts-to-art-library.md) | P9 |
 
 ## Result of reconciliation

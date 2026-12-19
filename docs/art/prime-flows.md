@@ -63,5 +63,6 @@ workflow variants have been removed from active processing. Existing images
 and workflow copies were archived, not deleted. The history and execution
 record are in
 [library retirement evidence](library-reconciliation-context.md);
-[upkeep U1](../plans/2026-10-22-library-upkeep.md) owns the separate possible
-chest-crop preview.
+the separate possible chest-crop preview is idea U1 in the
+[likeness ideas](../plans/ideas/likeness-and-library.md) (from the archived
+[upkeep plan](../plans/_archive/superseded-library/2026-10-22-library-upkeep.md)).

@@ -32,7 +32,7 @@ import preparation_geometry  # noqa: E402
 import preparation_junk  # noqa: E402
 import screens  # noqa: E402
 import temporary_storage  # noqa: E402
-from intake_library import legacy, models, pipeline, reconstruction  # noqa: E402
+from intake_library import models, pipeline, reconstruction  # noqa: E402
 from likeness_library import gallery_chrome, metadata, report_assets, sandbox, seeded_folders  # noqa: E402
 
 CATEGORIES = ("Angels", "Sisters", "Models", "Prospects", "Potentials", "Artists", "Various")
@@ -45,9 +45,11 @@ MAX_WORKERS = machine_tuning.max_workers()
 PARALLEL_MIN_IMAGES = 16
 
 
-def step_names(recipe_id):
-    """The current order; published reports keep their recorded step order."""
-    return list(STEPS) if recipe_id == CURRENT else legacy.step_names(recipe_id)
+def require_current(recipe_id):
+    """Only current-recipe reports are readable; older runs are retired and must be rebuilt."""
+    if recipe_id != CURRENT:
+        raise ValueError(f"unsupported preparation recipe {recipe_id!r}: only {CURRENT} reports are "
+                         "readable; rebuild this run with the current recipe")
 
 
 RECIPE = {
@@ -468,7 +470,7 @@ def render_photo(root, stage, source, *, storage_mode="full"):
     else:
         row["diagnostics"].append("Not flagged by reel heuristic; this is not proof of no overlays.")
     previous = time.perf_counter()
-    folder_key = digest if CURRENT in legacy.ids(5, 16) else digest[:24]
+    folder_key = digest[:24]
     for name, variant in prepared_candidates(image, row, comparisons=storage_mode != "lean"):
         path = f"candidates/{folder_key}/{name}.png"
         path, variant_hash = save_role_image(stage, path, variant, "PNG", aliases)
@@ -483,10 +485,6 @@ def render_photo(root, stage, source, *, storage_mode="full"):
             "seconds": round(time.perf_counter() - previous, 4),
             "meanAbsolutePixelChange": mean_absolute_pixel_change(image, variant),
         }
-        if CURRENT != "preparation-comparison-v23":
-            padded_path = f"candidates/{folder_key}/{name}-944x1104.png"
-            record["padded"] = padded_path
-            record["paddedSha256"] = save_padded(stage, variant, padded_path)
         row["variants"][name] = record
         previous = time.perf_counter()
     if row["processing"].get("sequence"):
@@ -774,12 +772,13 @@ def report(data, *, detail=False):
         + '</div></body></html>\n').encode("utf-8")
 
 
-def validate_processing(row, *, same_mask_comparison=False, names=legacy.OLD_STEPS):
+def validate_processing(row):
     processing = row.get("processing")
     if not processing:
         raise ValueError(f"missing processing trace: {row['source']}")
     variants = row["variants"]
     steps = processing["steps"]
+    names = STEPS
     if [s["name"] for s in steps] != list(names):
         raise ValueError(f"invalid processing step order: {row['source']}")
     selected = "control"
@@ -802,72 +801,41 @@ def validate_processing(row, *, same_mask_comparison=False, names=legacy.OLD_STE
     if processing["final"] != selected:
         raise ValueError(f"final selection disagrees with trace: {row['source']}")
     sequence = processing.get("sequence")
-    if sequence is not None:
-        candidates = sequence["candidates"]
-        if (sequence["final"] != selected or processing["cleanup"] != selected
-                or selected not in candidates or candidates[selected]["diagnostic"]):
-            raise ValueError(f"prepared sequence selection mismatch: {row['source']}")
-        expected = set(candidates) | {s["candidate"] for s in steps if s["candidate"]}
-        if set(variants) != expected:
-            raise ValueError(f"prepared sequence variants mismatch: {row['source']}")
-        width, height = variants["control"]["size"]
-        for name, record in candidates.items():
-            box = record["sourceBox"]
-            if (not (0 <= box[0] < box[2] <= width and 0 <= box[1] < box[3] <= height)
-                    or record["size"] != variants[name]["size"]
-                    or record["size"] != [box[2] - box[0], box[3] - box[1]]):
-                raise ValueError(f"invalid prepared source coordinates: {row['source']}: {name}")
-            parent = record["input"]
-            if parent is not None and parent not in candidates:
-                raise ValueError(f"missing prepared candidate parent: {row['source']}: {name}")
-            visited = {name}
-            while parent is not None:
-                if parent in visited:
-                    raise ValueError(f"cyclic prepared lineage: {row['source']}")
-                visited.add(parent)
-                parent = candidates[parent]["input"]
-        head = sequence["headOverlay"]
-        if head.get("selected") and (
-                not head.get("cumulativeOutsideMaskIdentical")
-                or "cumulative-erase-mask" not in variants):
-            raise ValueError(f"reconstruction missing preservation evidence: {row['source']}")
-        for name in ("denoise", "tone"):
-            if name in variants and variants[name]["size"] != variants[selected]["size"]:
-                raise ValueError(f"enhancement does not consume prepared final: {row['source']}")
-        if row["recommendation"]["use"] != ("original" if selected == "control" else selected):
-            raise ValueError(f"prepared recommendation mismatch: {row['source']}")
-        return
-    expected = {"control", "geometry"}
-    if row["geometry"]["uiCropBox"]:
-        expected.add("ui-crop-proposal")
-    expected.update(s["candidate"] for s in steps if s["candidate"])
-    if "eraser" in expected:
-        expected.add("eraser-mask")
-    comparison = processing.get("reconstructionComparison")
-    eraser_step = next(s for s in steps if s["name"] == "eraser")
-    if same_mask_comparison and ("eraser" in expected) != (comparison is not None):
-        raise ValueError(f"missing/unexpected reconstruction comparison: {row['source']}")
-    if comparison:
-        if (not same_mask_comparison or "eraser" not in expected or comparison["input"] != eraser_step["input"]
-                or comparison["mask"] != "eraser-mask"):
-            raise ValueError(f"broken reconstruction comparison lineage: {row['source']}")
-        if comparison["status"] == "attempted-rejected":
-            if comparison["candidate"] != "eraser-ns":
-                raise ValueError(f"missing reconstruction comparison candidate: {row['source']}")
-            expected.add("eraser-ns")
-        elif comparison["candidate"] is not None:
-            raise ValueError(f"failed reconstruction comparison has candidate: {row['source']}")
+    if sequence is None:
+        raise ValueError(f"missing prepared sequence evidence: {row['source']}")
+    candidates = sequence["candidates"]
+    if (sequence["final"] != selected or processing["cleanup"] != selected
+            or selected not in candidates or candidates[selected]["diagnostic"]):
+        raise ValueError(f"prepared sequence selection mismatch: {row['source']}")
+    expected = set(candidates) | {s["candidate"] for s in steps if s["candidate"]}
     if set(variants) != expected:
-        raise ValueError(f"unexpected/missing traced variants: {row['source']}")
-    cleanup_size = variants[processing["cleanup"]]["size"]
-    eraser_size = variants[eraser_step["input"]]["size"]
-    for name in ("eraser", "eraser-ns", "eraser-mask", "denoise", "tone"):
-        wanted_size = eraser_size if name.startswith("eraser") else cleanup_size
-        if name in variants and variants[name]["size"] != wanted_size:
-            raise ValueError(f"processing input dimensions disagree: {row['source']}")
-    wanted = "original" if selected == "control" else selected
-    if row["recommendation"]["use"] != wanted:
-        raise ValueError(f"recommendation disagrees with final selection: {row['source']}")
+        raise ValueError(f"prepared sequence variants mismatch: {row['source']}")
+    width, height = variants["control"]["size"]
+    for name, record in candidates.items():
+        box = record["sourceBox"]
+        if (not (0 <= box[0] < box[2] <= width and 0 <= box[1] < box[3] <= height)
+                or record["size"] != variants[name]["size"]
+                or record["size"] != [box[2] - box[0], box[3] - box[1]]):
+            raise ValueError(f"invalid prepared source coordinates: {row['source']}: {name}")
+        parent = record["input"]
+        if parent is not None and parent not in candidates:
+            raise ValueError(f"missing prepared candidate parent: {row['source']}: {name}")
+        visited = {name}
+        while parent is not None:
+            if parent in visited:
+                raise ValueError(f"cyclic prepared lineage: {row['source']}")
+            visited.add(parent)
+            parent = candidates[parent]["input"]
+    head = sequence["headOverlay"]
+    if head.get("selected") and (
+            not head.get("cumulativeOutsideMaskIdentical")
+            or "cumulative-erase-mask" not in variants):
+        raise ValueError(f"reconstruction missing preservation evidence: {row['source']}")
+    for name in ("denoise", "tone"):
+        if name in variants and variants[name]["size"] != variants[selected]["size"]:
+            raise ValueError(f"enhancement does not consume prepared final: {row['source']}")
+    if row["recommendation"]["use"] != ("original" if selected == "control" else selected):
+        raise ValueError(f"prepared recommendation mismatch: {row['source']}")
 
 
 def validate_workflow_padding(row, storage_mode="full"):
@@ -894,8 +862,8 @@ def validate_workflow_padding(row, storage_mode="full"):
 def validate(data):
     Draft7Validator(json.loads(SCHEMA.read_text(encoding="utf-8"))).validate(data)
     storage_mode = data.get("storageMode", "full")
-    if storage_mode == "lean" and data["recipe"].get("id") != "preparation-comparison-v23":
-        raise ValueError("LEAN storage requires the v23 preparation recipe")
+    recipe = data["recipe"].get("id")
+    require_current(recipe)
     sources = [row["source"] for row in data["photos"]]
     if not sources:
         raise ValueError("pilot manifest contains no photos")
@@ -903,93 +871,55 @@ def validate(data):
         raise ValueError("duplicate source in pilot manifest")
     for row in data["photos"]:
         geometry = row.get("geometry")
-        recipe = data["recipe"].get("id")
-        traced = recipe == CURRENT or recipe in legacy.TRACED
-        if recipe in legacy.ids(1, 22) and any(
-                "padded" not in variant or "paddedSha256" not in variant
-                for variant in row["variants"].values()):
-            raise ValueError(f"legacy recipe is missing its recorded padded candidates: {row['source']}")
-        if recipe == "preparation-comparison-v23":
-            validate_workflow_padding(row, storage_mode)
-            if storage_mode != "lean" and any(
-                    step["reason"] == LEAN_COMPARISONS_SKIPPED
-                    for step in (row.get("processing") or {}).get("steps", ())):
-                raise ValueError(f"FULL storage is missing comparison renders skipped by LEAN: {row['source']}")
-        if recipe == CURRENT or recipe in legacy.SCOPED:
-            sandbox._safe_source_path(row["source"])
-            relative = pathlib.PurePosixPath(row["source"])
-            if len(relative.parts) < 3 or relative.parts[0] not in CATEGORIES:
-                raise ValueError(f"invalid preparation source: {row['source']}")
-            scope = row.get("sourceScope")
-            artist = relative.parts[1] if relative.parts[0] == "Artists" and len(relative.parts) >= 4 else None
-            domain = ("Artists/" + artist if artist else "Artists-unassigned") if relative.parts[0] == "Artists" else "general"
-            if (not scope or scope["category"] != relative.parts[0]
-                    or scope["artist"] != artist or scope["matchingDomain"] != domain):
-                raise ValueError(f"source/artist scope disagrees with source path: {row['source']}")
-        if traced and row["outcome"] != "unprocessable":
-            eligibility = row.get("eligibility")
-            if not eligibility:
-                raise ValueError(f"missing face eligibility: {row['source']}")
-            if eligibility["status"] in ("junk-candidate", "assessment-failed"):
-                processing = row.get("processing", {})
-                steps = processing.get("steps", [])
-                if (row["outcome"] != eligibility["status"] or row["variants"] or geometry
-                        or processing.get("reconstructionComparison") is not None
-                        or row["recommendation"]["use"] != "none"
-                        or processing.get("cleanup") != "original" or processing.get("final") != "original"
-                        or [s["name"] for s in steps] != step_names(recipe)
-                        or any(s["status"] != "skipped" or s["candidate"] is not None
-                               or s["input"] != "original" or s["selected"] != "original" for s in steps)):
-                    raise ValueError(f"invalid skipped-face processing: {row['source']}")
-                continue
-            if eligibility["largestFacePixels"] < eligibility["minFace"]:
-                raise ValueError(f"unusable face passed processing gate: {row['source']}")
-        if (recipe == CURRENT or recipe in legacy.GEOMETRY) and row["outcome"] != "unprocessable":
-            if not geometry or not row.get("recommendation"):
-                raise ValueError(f"missing geometry/recommendation: {row['source']}")
-        if geometry:
-            sequence = row.get("processing", {}).get("sequence")
-            if "control" not in row["variants"] or (not sequence and "geometry" not in row["variants"]):
-                raise ValueError(f"missing geometry/control candidate: {row['source']}")
-            width, height = row["variants"]["control"]["size"]
-            for box in (geometry["box"], geometry["uiCropBox"]):
-                if box is not None and not (0 <= box[0] < box[2] <= width and 0 <= box[1] < box[3] <= height):
-                    raise ValueError(f"crop box outside control: {row['source']}")
-            if geometry["changed"] != (geometry["box"] != [0, 0, width, height]):
-                raise ValueError(f"geometry change disagrees with box: {row['source']}")
-            if geometry["overlayDetected"] != (geometry["uiCropBox"] is not None):
-                raise ValueError(f"overlay and UI proposal disagree: {row['source']}")
-            box = geometry["box"]
-            if not sequence and row["variants"]["geometry"]["size"] != [box[2] - box[0], box[3] - box[1]]:
-                raise ValueError(f"geometry dimensions disagree with crop box: {row['source']}")
-        if row.get("recommendation", {}).get("use") == "geometry":
-            if (not geometry or not geometry["changed"] or "geometry" not in row["variants"]
-                    or row["outcome"] == "unprocessable"
-                    or (row["outcome"] == "enhancement-failed" and not traced)):
-                raise ValueError(f"invalid geometry recommendation: {row['source']}")
-        if traced and row["outcome"] != "unprocessable":
-            validate_processing(row, same_mask_comparison=recipe in legacy.SAME_MASK, names=step_names(recipe))
+        validate_workflow_padding(row, storage_mode)
+        if storage_mode != "lean" and any(
+                step["reason"] == LEAN_COMPARISONS_SKIPPED
+                for step in (row.get("processing") or {}).get("steps", ())):
+            raise ValueError(f"FULL storage is missing comparison renders skipped by LEAN: {row['source']}")
+        sandbox._safe_source_path(row["source"])
+        relative = pathlib.PurePosixPath(row["source"])
+        if len(relative.parts) < 3 or relative.parts[0] not in CATEGORIES:
+            raise ValueError(f"invalid preparation source: {row['source']}")
+        scope = row.get("sourceScope")
+        artist = relative.parts[1] if relative.parts[0] == "Artists" and len(relative.parts) >= 4 else None
+        domain = ("Artists/" + artist if artist else "Artists-unassigned") if relative.parts[0] == "Artists" else "general"
+        if (not scope or scope["category"] != relative.parts[0]
+                or scope["artist"] != artist or scope["matchingDomain"] != domain):
+            raise ValueError(f"source/artist scope disagrees with source path: {row['source']}")
+        if row["outcome"] == "unprocessable":
+            if row["variants"] or geometry:
+                raise ValueError(f"unprocessable input has prepared candidates: {row['source']}")
             continue
-        if row["outcome"] == "enhancement-failed":
-            if "control" not in row["variants"] or row.get("sourceTreatment") != "original-enhancement-failed":
-                raise ValueError(f"enhancement failure must retain a control and explicit reason: {row['source']}")
-            allowed = {"control", "denoise", "tone"}
-            if geometry:
-                allowed.add("geometry")
-                if geometry["uiCropBox"]:
-                    allowed.add("ui-crop-proposal")
-                if "geometry" not in row["variants"]:
-                    raise ValueError(f"missing geometry candidate: {row['source']}")
-            if not set(row["variants"]) <= allowed:
-                raise ValueError(f"unexpected failed comparison variants: {row['source']}")
+        eligibility = row.get("eligibility")
+        if not eligibility:
+            raise ValueError(f"missing face eligibility: {row['source']}")
+        if eligibility["status"] in ("junk-candidate", "assessment-failed"):
+            processing = row.get("processing", {})
+            steps = processing.get("steps", [])
+            if (row["outcome"] != eligibility["status"] or row["variants"] or geometry
+                    or processing.get("reconstructionComparison") is not None
+                    or row["recommendation"]["use"] != "none"
+                    or processing.get("cleanup") != "original" or processing.get("final") != "original"
+                    or [s["name"] for s in steps] != list(STEPS)
+                    or any(s["status"] != "skipped" or s["candidate"] is not None
+                           or s["input"] != "original" or s["selected"] != "original" for s in steps)):
+                raise ValueError(f"invalid skipped-face processing: {row['source']}")
             continue
-        expected = set() if row["outcome"] == "unprocessable" else {"control", "denoise", "tone"}
-        if geometry:
-            expected.add("geometry")
-            if geometry["uiCropBox"]:
-                expected.add("ui-crop-proposal")
-        if set(row["variants"]) != expected:
-            raise ValueError(f"incomplete comparison variants: {row['source']}")
+        if eligibility["largestFacePixels"] < eligibility["minFace"]:
+            raise ValueError(f"unusable face passed processing gate: {row['source']}")
+        if not geometry or not row.get("recommendation"):
+            raise ValueError(f"missing geometry/recommendation: {row['source']}")
+        if "control" not in row["variants"]:
+            raise ValueError(f"missing geometry/control candidate: {row['source']}")
+        width, height = row["variants"]["control"]["size"]
+        for box in (geometry["box"], geometry["uiCropBox"]):
+            if box is not None and not (0 <= box[0] < box[2] <= width and 0 <= box[1] < box[3] <= height):
+                raise ValueError(f"crop box outside control: {row['source']}")
+        if geometry["changed"] != (geometry["box"] != [0, 0, width, height]):
+            raise ValueError(f"geometry change disagrees with box: {row['source']}")
+        if geometry["overlayDetected"] != (geometry["uiCropBox"] is not None):
+            raise ValueError(f"overlay and UI proposal disagree: {row['source']}")
+        validate_processing(row)
 
 
 def verify(root, output, *, current_sources=True, recorded_root=None):
@@ -1120,7 +1050,7 @@ def resolve_storage_mode(root, output, requested=None):
         return requested
     if len(modes) > 1:
         raise ValueError("multiple saved storage modes for this output; specify --storage-mode or a new output")
-    return next(iter(modes)) if modes else ("lean" if RECIPE["id"] == "preparation-comparison-v23" else "full")
+    return next(iter(modes)) if modes else "lean"
 
 
 def run(args):
@@ -1279,35 +1209,34 @@ def checkpoint_render_worker(root, recovery, source, index, expected, binding, b
         for variant in row["variants"].values():
             for field, checksum in (("path", "sha256"), ("thumbnail", "thumbnailSha256")):
                 aliases.setdefault(variant[checksum], worker_dir / variant[field])
-    if CURRENT == "preparation-comparison-v23":
-        selected = row["recommendation"]["use"]
-        if selected == "original":
-            selected_image = decode_file(worker_dir / row["retained"])
-            try:
-                path = f"recommended/{row['sourceSha256'][:24]}-944x1104.png"
-                padded_hash = save_padded(worker_dir, selected_image, path, aliases=aliases)
-                row["recommendedPadded"] = {
-                    "path": aliases[padded_hash].relative_to(worker_dir).as_posix() if aliases is not None else path,
-                    "sha256": padded_hash,
-                    "source": row["retained"],
-                }
-            finally:
-                selected_image.close()
-        elif selected in row["variants"]:
-            variant = row["variants"][selected]
-            path = f"candidates/{row['sourceSha256'][:24]}/{selected}-944x1104.png"
+    selected = row["recommendation"]["use"]
+    if selected == "original":
+        selected_image = decode_file(worker_dir / row["retained"])
+        try:
+            path = f"recommended/{row['sourceSha256'][:24]}-944x1104.png"
+            padded_hash = save_padded(worker_dir, selected_image, path, aliases=aliases)
+            row["recommendedPadded"] = {
+                "path": aliases[padded_hash].relative_to(worker_dir).as_posix() if aliases is not None else path,
+                "sha256": padded_hash,
+                "source": row["retained"],
+            }
+        finally:
+            selected_image.close()
+    elif selected in row["variants"]:
+        variant = row["variants"][selected]
+        path = f"candidates/{row['sourceSha256'][:24]}/{selected}-944x1104.png"
+        with Image.open(worker_dir / variant["path"]) as opened:
+            padded_hash = save_padded(worker_dir, opened, path, aliases=aliases)
+            variant["padded"] = (
+                aliases[padded_hash].relative_to(worker_dir).as_posix() if aliases is not None else path)
+            variant["paddedSha256"] = padded_hash
+    for name in (("denoise", "tone") if storage_mode == "full" else ()):
+        variant = row["variants"].get(name)
+        if variant and "padded" not in variant:
+            path = f"candidates/{row['sourceSha256'][:24]}/{name}-944x1104.png"
             with Image.open(worker_dir / variant["path"]) as opened:
-                padded_hash = save_padded(worker_dir, opened, path, aliases=aliases)
-                variant["padded"] = (
-                    aliases[padded_hash].relative_to(worker_dir).as_posix() if aliases is not None else path)
-                variant["paddedSha256"] = padded_hash
-        for name in (("denoise", "tone") if storage_mode == "full" else ()):
-            variant = row["variants"].get(name)
-            if variant and "padded" not in variant:
-                path = f"candidates/{row['sourceSha256'][:24]}/{name}-944x1104.png"
-                with Image.open(worker_dir / variant["path"]) as opened:
-                    variant["padded"] = path
-                    variant["paddedSha256"] = save_padded(worker_dir, opened, path)
+                variant["padded"] = path
+                variant["paddedSha256"] = save_padded(worker_dir, opened, path)
     row["detail"] = f"photos/{sha(row['source'].encode('utf-8'))}.html"
     detail = report({**base_data, "photos": [row]}, detail=True)
     write_new(worker_dir / row["detail"], detail)
@@ -1527,9 +1456,8 @@ def checkpointed_rows(root, recovery, stage, selected, input_rows, binding, base
 def publish(root, output, selected, *, limit=0, source_folder=None, counts=None, workers=None, storage_mode="full"):
     """Publish one immutable report; sandbox orchestration supplies a verified source mirror."""
     started = time.perf_counter()
-    if storage_mode not in ("full", "lean") or (
-            storage_mode == "lean" and RECIPE["id"] != "preparation-comparison-v23"):
-        raise ValueError("storage mode must be full, or lean with the v23 recipe")
+    if storage_mode not in ("full", "lean"):
+        raise ValueError("storage mode must be full or lean")
     if workers is None:
         # Each worker loads its own models (~10 s); small batches stay serial.
         workers = default_workers() if len(selected) >= PARALLEL_MIN_IMAGES else 1

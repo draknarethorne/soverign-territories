@@ -5,10 +5,7 @@
   "castAdmission": {
     "reviewMinimum": 0.35,
     "minimumIndependentReferences": 2,
-    "approvedClosePairs": [["Sisters/Drakness", "Angels/Nyxene"]],
-    "seedEnabled": false,
-    "seedTopCount": 9,
-    "seedReleaseBelow": 0.60
+    "approvedClosePairs": [["Sisters/Drakness", "Angels/Nyxene"]]
   },
   "runtimeSettings": {
     "mixed": ["Artists/*", "Various", "Prospects/Various", "Potentials/Various"],
@@ -83,14 +80,6 @@
     "finalAuditEnabled": true,
     "intakeReleasePotentialMaxPhotos": 1,
     "formationLinkage": "centroid"
-  },
-  "lookalikeGroups": {
-    "suggestionMinimumSimilarity": 0.3,
-    "automaticAssociationEnabled": true,
-    "associationMinimumSimilarity": 0.4,
-    "associationMaximumSimilarityExclusive": 0.55,
-    "minimumIndependentPhotos": 5,
-    "minimumReferenceMargin": 0.05
   },
   "categoryPolicies": {
     "Sisters": {

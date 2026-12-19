@@ -531,8 +531,8 @@ def select_current_rivals(records, measurements, seeds, minimum, known_folders=N
 def current_catalogue_subset(catalog, records, folders):
     """Keep selected identities and the catalogue dependencies they require."""
     metadata.validate_catalog(catalog)
-    if catalog.get("actions") or catalog.get("photoGroups"):
-        raise UniverseError("current-state subset requires explicit action and photo-group dependency support")
+    if catalog.get("actions"):
+        raise UniverseError("current-state subset requires explicit action dependency support")
     by_id = collections.defaultdict(list)
     for row in records:
         if row.get("photoId"):
@@ -554,10 +554,6 @@ def current_catalogue_subset(catalog, records, folders):
             person = people[pid]
             if person.get("mergedInto"):
                 selected_people.add(person["mergedInto"])
-            family = person.get("family")
-            if family:
-                selected_people.add(family["referencePersonId"])
-            selected_photos.update(person["identityAnchors"])
         for photo_id in list(selected_photos):
             matches = by_id.get(photo_id, ())
             folders_for_photo = {row[0] for row in matches}
@@ -2090,11 +2086,12 @@ def source_various_plan(folder, out_root, cfg):
     """A hand-sorted ``Various`` tree: ``gallery`` stays unnamed; each other subfolder is named intake.
 
     ``DIR/gallery/*`` plus ``DIR/Various/*`` and ``DIR/Various/gallery/*`` -> ``Various/gallery``.
-    Other ``DIR/<Name>/*`` and ``DIR/<Name>/gallery/*`` -> ``Various/<Name>/gallery``.
+    Other ``DIR/<Name>/*`` and ``DIR/<Name>/gallery/*`` -> ``Various/<Name>/gallery``;
+    top-level ``x_*.txt`` and ``z_*.txt`` files stay beside the identity folder.
     Top-level files of DIR and deeper folders are skipped and listed.
     """
     folder = _validated_source(folder, out_root, cfg, "--source-various")
-    planned, skipped, unnamed_images = [], [], []
+    planned, markers, skipped, unnamed_images = [], [], [], []
     for entry in sorted(folder.iterdir(), key=lambda item: item.name.casefold()):
         if sandbox._is_reparse_point(entry):
             skipped.append({"name": entry.name, "reason": "linked entry"})
@@ -2130,6 +2127,14 @@ def source_various_plan(folder, out_root, cfg):
             more, deeper = _top_level_images(inner, f"{entry.name}/gallery", "nested folder inside gallery")
             images += more
             extra += deeper
+        marker_names = set()
+        for marker in sorted(entry.iterdir(), key=lambda item: item.name.casefold()):
+            if (marker.is_file() and not sandbox._is_reparse_point(marker)
+                    and marker.suffix.casefold() == ".txt"
+                    and marker.name.casefold().startswith(("x_", "z_"))):
+                markers.append((marker, f"Various/{entry.name}/{marker.name}"))
+                marker_names.add(f"{entry.name}/{marker.name}".casefold())
+        extra = [row for row in extra if row["name"].casefold() not in marker_names]
         names = collections.Counter(path.name.casefold() for path in images)
         clashes = sorted(name for name, count in names.items() if count > 1)
         if clashes:
@@ -2141,7 +2146,7 @@ def source_various_plan(folder, out_root, cfg):
     if clashes:
         raise UniverseError(f"Various: same file name in combined unnamed pool: {', '.join(clashes[:5])}")
     planned += [(path, f"Various/gallery/{path.name}") for path in unnamed_images]
-    return folder, planned, skipped
+    return folder, planned, markers, skipped
 
 
 def workflow_selected_arrivals(images, cfg):
@@ -2181,16 +2186,23 @@ def _build_empty(args, cfg, out_root, staging, pristine_root, parameters, *, app
     parameters["sourceVarious"] = args.source_various
     parameters["disposableNoBackup"] = args.disposable_no_backup
     if args.source_various:
-        folder, images, skipped = source_various_plan(args.source_various, out_root, cfg)
+        folder, images, marker_files, skipped = source_various_plan(args.source_various, out_root, cfg)
     elif args.source_folder:
         folder, images, skipped = source_folder_plan(args.source_folder, out_root, cfg)
+        marker_files = []
     else:
         folder, images, skipped = None, [], []
+        marker_files = []
     planned = []
     for path, destination in images:
         stat = path.stat()
         planned.append({"name": path.name, "source": str(path), "destination": destination,
                         "sha256": _sha256(path), "bytes": stat.st_size, "mtimeNs": stat.st_mtime_ns})
+    planned_markers = []
+    for path, destination in marker_files:
+        stat = path.stat()
+        planned_markers.append({"name": path.name, "source": str(path), "destination": destination,
+                                "sha256": _sha256(path), "bytes": stat.st_size, "mtimeNs": stat.st_mtime_ns})
     duplicates = sum(count - 1 for count in collections.Counter(row["sha256"] for row in planned).values())
     selected_arrivals = workflow_selected_arrivals([path for path, _ in images], cfg)
     by_folder = collections.Counter(row["destination"].rsplit("/", 1)[0] for row in planned)
@@ -2202,6 +2214,7 @@ def _build_empty(args, cfg, out_root, staging, pristine_root, parameters, *, app
         print(f"  source folder (read-only): {folder}")
         print(f"  images to copy: {len(planned)} "
               f"({sum(row['bytes'] for row in planned) / 1048576:.1f} MiB; byte-identical extra copies: {duplicates})")
+        print(f"  identity markers to copy: {len(planned_markers)}")
         for name, count in sorted(by_folder.items(), key=lambda item: (item[0] != "Various/gallery", item[0])):
             print(f"    {name}: {count}")
         print(f"  skipped entries: {len(skipped)}")
@@ -2234,6 +2247,18 @@ def _build_empty(args, cfg, out_root, staging, pristine_root, parameters, *, app
                     raise UniverseError(f"copy did not preserve the modified time: {relative}")
                 files.append({"kind": kind, "path": f"{prefix}/{relative}", "sha256": digest, "bytes": size,
                               "source": row["source"], "mtimeNs": row["mtimeNs"]})
+        for row in planned_markers:
+            relative = pathlib.PurePosixPath(row["destination"])
+            targets = [(staging, "working-marker", "Working")]
+            if not args.disposable_no_backup:
+                targets.append((pristine_root, "universe-source-marker", PRISTINE))
+            for target_root, kind, prefix in targets:
+                destination = target_root.joinpath(*relative.parts)
+                digest, size = _copy_verified(row["source"], destination, row["sha256"])
+                if destination.stat().st_mtime_ns != row["mtimeNs"]:
+                    raise UniverseError(f"copy did not preserve the modified time: {relative}")
+                files.append({"kind": kind, "path": f"{prefix}/{relative}", "sha256": digest, "bytes": size,
+                              "source": row["source"], "mtimeNs": row["mtimeNs"]})
         policy_path = pathlib.Path(args.policy) if args.policy else ROOT / "data" / "art" / "likeness-engine-policy.json"
         named_folders = sum(1 for key in by_folder if key != "Various/gallery")
         (staging / "README-universe.md").write_text(
@@ -2250,7 +2275,8 @@ def _build_empty(args, cfg, out_root, staging, pristine_root, parameters, *, app
             "foldersCopied": dict(sorted(by_folder.items())),
             "skipped": skipped,
             "workflowSelectedArrivals": selected_arrivals,
-            "counts": {"photos": len(planned), "byteIdenticalExtraCopies": duplicates, "skipped": len(skipped)},
+            "counts": {"photos": len(planned), "identityMarkers": len(planned_markers),
+                       "byteIdenticalExtraCopies": duplicates, "skipped": len(skipped)},
             "files": files,
             "elapsedSeconds": round(time.perf_counter() - started, 1),
         }

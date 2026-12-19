@@ -71,8 +71,6 @@
         "type": {
           "type": "string",
           "enum": [
-            "anchor-added",
-            "anchor-removed",
             "photo-protected",
             "photo-unprotected",
             "sent-to-review",
@@ -118,7 +116,7 @@
         {
           "if": {
             "properties": {
-              "type": {"enum": ["anchor-added", "anchor-removed", "sent-to-review"]}
+              "type": {"const": "sent-to-review"}
             },
             "required": ["type"]
           },

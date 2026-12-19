@@ -9,7 +9,7 @@ module classifies one measured photo:
 * ``dominant-face``: more than one detected face, every other face is below
   ``dominantFaceSecondaryMaximum`` (default 0.5) of the main face's area, the
   main face meets ``minFace`` and head/chest framing can be built. Eligible for
-  matching only; never a reference vote, core member or anchor.
+  matching only; never a reference vote or core member.
 * ``overlapping-duplicate-box``: the recorded second face is near-equal
   (``f2 >= NEAR_EQUAL_SECONDARY_MINIMUM``) and a bounded, read-only
   re-detection shows it overlaps the main box (one face detected twice). It is

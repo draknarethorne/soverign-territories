@@ -22,7 +22,7 @@ class RejectionTests(unittest.TestCase):
             "schemaVersion": 1, "photos": {}, "actions": [],
             "people": {
                 person_id: {"id": person_id, "folder": f"Prospects/{name}",
-                            "displayName": name, "folderHistory": [], "identityAnchors": []}
+                            "displayName": name, "folderHistory": []}
                 for person_id, name in zip(self.ids, ("Alice", "Beth", "Former"))
             },
         }
@@ -243,20 +243,6 @@ class RejectionTests(unittest.TestCase):
         self.manifest["actions"][0]["type"] = "rejected-to-various"
         self.reject()
         self.assertNotIn("rejectedPersonIds", self.catalog["photos"][self.photo_id])
-
-    def test_legacy_mutation_boundary_refuses_persistent_rejections_before_moving(self):
-        from tools.art import likeness
-
-        self.catalog["photos"][self.photo_id] = {
-            "contentSha256": self.digest, "protected": False, "rejectedPersonIds": [self.ids[0]],
-        }
-        metadata.save_catalog(self.catalog, self.root / ".likeness-library.json")
-        photo = SimpleNamespace(name=self.source.name, path=self.source)
-        with self.assertRaisesRegex(ValueError, "policy-driven reconcile"):
-            likeness.execute(
-                [likeness.Move(photo, "Prospects/Beth", "legacy")], self.root, True, None,
-            )
-        self.assertTrue(self.source.is_file())
 
 
 if __name__ == "__main__":

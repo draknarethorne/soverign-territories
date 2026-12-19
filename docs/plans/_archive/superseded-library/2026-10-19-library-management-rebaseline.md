@@ -19,9 +19,9 @@ marked transferred, not checked off as implemented.
 
 | Source item | Live owner | Destination / disposition |
 | --- | --- | --- |
-| L1 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E6 |
-| L5 | [2026-10-22-review-actions.md](../../2026-10-22-review-actions.md) | A2/A4 |
-| L8 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E8; upkeep U5 owns future Demon pairing design |
+| L1 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E6 |
+| L5 | [2026-10-22-review-actions.md](2026-10-22-review-actions.md) | A2/A4 |
+| L8 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E8; upkeep U5 owns future Demon pairing design |
 
 ## Result of reconciliation
 

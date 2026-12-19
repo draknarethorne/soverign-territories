@@ -143,12 +143,6 @@ class ReviewGalleryTests(unittest.TestCase):
         ))
         self.assertEqual(face["tag"], "Face")
         self.assertNotIn("Unusable", face["text"])
-        supported = review_gallery.describe_saved_hold((
-            "run", {"reason": "post-settle support requires a new joint source assessment"},
-            {"reason": "qualified photo match against frozen identity core"},
-        ))
-        self.assertEqual(supported["tag"], "Reassess")
-        self.assertIn("new joint source assessment", supported["text"])
         unavailable = review_gallery.describe_saved_hold((
             "run", {"reason": "candidate-independent reference is unavailable"}, {},
         ))
@@ -206,7 +200,7 @@ class ReviewGalleryTests(unittest.TestCase):
             "people": {
                 person_id: {
                     "id": person_id, "displayName": "Archived Name", "folder": folder,
-                    "folderHistory": [], "identityAnchors": [], "protected": False,
+                    "folderHistory": [], "protected": False,
                 },
             },
             "photos": {},
@@ -281,7 +275,7 @@ class ReviewGalleryTests(unittest.TestCase):
         conflicting_id = "person_" + "b" * 32
         conflicting_catalog["people"][conflicting_id] = {
             "id": conflicting_id, "displayName": "Ambiguous Copy", "folder": folder,
-            "folderHistory": [], "identityAnchors": [], "protected": False,
+            "folderHistory": [], "protected": False,
         }
         self.assertFalse(review_gallery.recoverable_retired_catalogue({}, root, conflicting_catalog))
         _, warnings = self._collect_with_people(root, conflicting_catalog)
@@ -357,23 +351,9 @@ class ReviewGalleryTests(unittest.TestCase):
         )
         self.assertFalse(any("Catalogue folder not found:" in warning for warning in warnings))
 
-    def test_appearance_metadata_is_distinct_from_identity_and_safe_in_script(self):
-        group_id = "group_" + "b" * 32
-        catalog = {"photos": {"photo:a": {"membership": {"groupId": group_id,
-                    "status": "supported", "coreUse": False, "reason": "</script>"}}},
-                   "photoGroups": {group_id: {"name": "<name>", "sourcePersonIds": ["person:old"]}}}
-        value = review_gallery.group_views.describe(catalog, "photo:a")
-        self.assertEqual(value["membership"]["status"], "supported")
-        self.assertFalse(value["membership"]["coreUse"])
-        self.assertEqual(value["group"]["sourcePersonIds"], ["person:old"])
-        self.assertEqual(value["label"], "<name>")
-        self.assertIn("Appearance group (within identity)", review_gallery.SCRIPT)
-        self.assertIn('detail.textContent="Appearance group (within identity): "+parts.join', review_gallery.SCRIPT)
-        self.assertIn("textContent", review_gallery.SCRIPT)
-
     def test_entry_provenance_is_explained_as_evidence(self):
         def text(entry):
-            return review_gallery.group_views.entry_text({"assignmentEvidence": {"entry": entry}})
+            return review_gallery.photo_membership.entry_text({"assignmentEvidence": {"entry": entry}})
 
         self.assertEqual(text({"origin": "trustedFolder", "suppliedFolder": "Sisters/Slot",
                                "sourcePath": "Various/Slot/gallery/a.jpg"}),
@@ -382,7 +362,7 @@ class ReviewGalleryTests(unittest.TestCase):
                               "rule": "green-rival-lead", "runId": "r1"})
                         .startswith("Entry: trusted rival from Models/Molly · A15 green-rival move"))
         self.assertTrue(text({"origin": "nonTrusted", "sourcePath": "x"}).startswith("Entry: non-trusted source"))
-        self.assertIsNone(review_gallery.group_views.entry_text({"assignmentEvidence": {}}))
+        self.assertIsNone(review_gallery.photo_membership.entry_text({"assignmentEvidence": {}}))
         self.assertIn("r.photoEntryInfo", review_gallery.SCRIPT)
 
     def test_report_output_is_validated_before_catalog_or_collection(self):
@@ -858,20 +838,19 @@ class ReviewGalleryTests(unittest.TestCase):
         details = "\n".join(context["details"])
         self.assertIn("changes location only", details)
         self.assertIn("Protect photo does not approve a Review photo", details)
-        self.assertIn("unless it is also a valid anchor", details)
+        self.assertIn("Photo protection does not grant core eligibility", details)
         self.assertIn(f"{policy['identityCoreMinimumSimilarity']:.2f} similarity threshold", details)
         self.assertIn("not the displayed Review score alone", details)
         self.assertFalse(context["coreMember"])
 
-    def test_primary_reference_prefers_workflow_anchor_core_then_best_scored(self):
-        def item(folder, name, *, score, bucket="Gallery", selected=False, anchor=False, state="Consistent"):
+    def test_primary_reference_prefers_workflow_core_then_best_scored(self):
+        def item(folder, name, *, score, bucket="Gallery", selected=False, state="Consistent"):
             return {
                 "folder": folder,
                 "name": name,
                 "score": score,
                 "bucket": bucket,
                 "workflowSelected": selected,
-                "identityAnchor": anchor,
                 "state": state,
                 "primaryReference": False,
                 "referenceLabel": "",
@@ -880,8 +859,6 @@ class ReviewGalleryTests(unittest.TestCase):
         items = [
             item("Prospects/Workflow", "gallery.jpg", score=0.9),
             item("Prospects/Workflow", "workflow.jpg", score=-0.5, bucket="Review", selected=True),
-            item("Prospects/Anchor", "anchor-low.jpg", score=0.3, anchor=True),
-            item("Prospects/Anchor", "anchor-high.jpg", score=0.7, anchor=True),
             item("Prospects/Core", "core-low.jpg", score=0.2, state="Core member"),
             item("Prospects/Core", "core-high.jpg", score=0.8, state="Core member"),
             item("Prospects/Provisional", "best.jpg", score=0.1),
@@ -894,7 +871,6 @@ class ReviewGalleryTests(unittest.TestCase):
             {entry["folder"]: entry["name"] for entry in references},
             {
                 "Prospects/Workflow": "workflow.jpg",
-                "Prospects/Anchor": "anchor-high.jpg",
                 "Prospects/Core": "core-high.jpg",
                 "Prospects/Provisional": "best.jpg",
             },
@@ -903,7 +879,6 @@ class ReviewGalleryTests(unittest.TestCase):
             {entry["referenceLabel"] for entry in references},
             {
                 "Workflow-selected photo",
-                "User-confirmed identity anchor",
                 "Score-ranked provisional core member",
                 "Score-ranked reference · provisional, not confirmed",
             },
@@ -913,7 +888,7 @@ class ReviewGalleryTests(unittest.TestCase):
         gallery = review_gallery.action_options("Gallery", "photo:image_123")
         self.assertEqual(
             [action for action, _label in gallery],
-            ["anchor-added", "photo-protected", "sent-to-review", "rejected-to-various", "match-accepted", "photo-retired", "photo-junked"],
+            ["photo-protected", "sent-to-review", "rejected-to-various", "match-accepted", "photo-retired", "photo-junked"],
         )
         review = review_gallery.action_options("Review", "photo:image_123", protected=True)
         self.assertEqual(
@@ -1058,49 +1033,46 @@ class ReviewGalleryTests(unittest.TestCase):
             )
             cfg = {"photos": {"Sophie": gallery_paths[0].name}}
             settings = {"minFace": 60, "odd": 0.15, "mixed": []}
-            anchor_id = "photo:image_222222"
-            group_id = "group_" + "a" * 32
+            tentative_id = "photo:image_222222"
             data = {
-                "photoGroups": {group_id: {"name": "Appearance", "sourcePersonIds": ["person_old"]}},
                 "people": {
                     "person_test": {
                         "id": "person_test",
                         "folder": "Prospects/Sophie",
                         "displayName": "Sophie",
-                        "identityAnchors": [anchor_id],
                     }
                 },
                 "photos": {
                     "photo:image_111111": {
                         "contentSha256": hashlib.sha256(gallery_paths[0].read_bytes()).hexdigest(),
                         "protected": False,
-                        "membership": {"groupId": group_id, "status": "supported", "coreUse": True},
+                        "membership": {"personId": "person_test", "status": "supported", "coreUse": True},
                     },
-                    anchor_id: {
+                    tentative_id: {
                         "contentSha256": hashlib.sha256(gallery_paths[1].read_bytes()).hexdigest(),
                         "protected": False,
-                        "membership": {"groupId": group_id, "status": "tentative",
+                        "membership": {"personId": "person_test", "status": "tentative",
                                        "coreUse": False, "reason": "reviewed"},
                     },
                     "photo:image_444444": {
                         "contentSha256": hashlib.sha256(review_path.read_bytes()).hexdigest(),
                         "protected": False,
-                        "membership": {"groupId": group_id, "status": "tentative",
+                        "membership": {"personId": "person_test", "status": "tentative",
                                        "coreUse": False, "reason": "hold"},
                     }
                 },
             }
-            if not new_arrival:
-                data["photos"]["photo:image_333333"] = {
-                    "contentSha256": hashlib.sha256(gallery_paths[2].read_bytes()).hexdigest(),
-                    "protected": False,
-                    "membership": {"groupId": group_id, "status": "supported", "coreUse": True},
-                }
+            data["photos"]["photo:image_333333"] = {
+                "contentSha256": hashlib.sha256(gallery_paths[2].read_bytes()).hexdigest(),
+                "protected": False,
+                **({"membership": {"personId": "person_test", "status": "tentative", "coreUse": False}}
+                   if new_arrival else {}),
+            }
             if deferred:
                 data["photos"]["photo:image_555555"] = {
                     "contentSha256": hashlib.sha256(gallery_paths[3].read_bytes()).hexdigest(),
                     "protected": False,
-                    "membership": {"groupId": group_id, "status": "supported", "coreUse": True},
+                    "membership": {"personId": "person_test", "status": "supported", "coreUse": True},
                 }
             original_data = json.loads(json.dumps(data))
             embedding = lambda _path: {"faces": 1, "px": 100, "v": [-1.0, 0.0]}
@@ -1128,7 +1100,7 @@ class ReviewGalleryTests(unittest.TestCase):
             review_item = next(item for item in items if item["bucket"] == "Review")
             gallery_item = next(item for item in items if item["bucket"] == "Gallery")
             selected_item = next(item for item in items if item["name"] == gallery_paths[0].name)
-            anchor_item = next(item for item in items if item["name"] == gallery_paths[1].name)
+            tentative_item = next(item for item in items if item["name"] == gallery_paths[1].name)
             arrival_item = next(item for item in items if item["name"] == gallery_paths[2].name)
             if deferred:
                 deferred_item = next(item for item in items if item["name"] == gallery_paths[3].name)
@@ -1141,8 +1113,8 @@ class ReviewGalleryTests(unittest.TestCase):
                 self.assertEqual("photo:image_333333" in call.kwargs["excluded_ids"], new_arrival)
             self.assertEqual(arrival_item["membershipExcluded"], new_arrival)
             self.assertEqual(arrival_item["scoreContext"]["coreMember"], not new_arrival)
-            self.assertEqual(anchor_item["appearance"]["group"]["name"], "Appearance")
-            self.assertEqual(review_item["appearance"]["membership"]["reason"], "hold")
+            self.assertEqual(tentative_item["membershipLabel"], "Tentative; no reference authority")
+            self.assertEqual(review_item["membership"]["reason"], "hold")
             self.assertEqual(review_item["state"], "Review")
             self.assertLess(review_item["score"], 0)
             self.assertIn("never enters its core", review_item["reason"])
@@ -1163,11 +1135,10 @@ class ReviewGalleryTests(unittest.TestCase):
             self.assertTrue(selected_item["workflowSelected"])
             self.assertTrue(selected_item["primaryReference"])
             self.assertEqual(selected_item["referenceLabel"], "Workflow-selected photo")
-            self.assertFalse(anchor_item["identityAnchor"])
-            self.assertEqual(anchor_item["state"], "Excluded from core")
-            self.assertTrue(anchor_item["membershipExcluded"])
-            self.assertFalse(anchor_item["primaryReference"])
-            self.assertFalse(review_item["identityAnchor"])
+            self.assertEqual(tentative_item["state"], "Excluded from core")
+            self.assertTrue(tentative_item["membershipExcluded"])
+            self.assertFalse(tentative_item["primaryReference"])
+            self.assertNotIn("identityAnchor", review_item)
             self.assertEqual(data, original_data)
             self.assertTrue(all(path.read_bytes() == b"test photo" for path in gallery_paths[:3] + [review_path]))
             if deferred:
@@ -1283,25 +1254,25 @@ class ReviewGalleryTests(unittest.TestCase):
             [{"folder": "Models/Noelle", "name": "photo.jpg", "reason": "review",
               "closestMatches": [], "best_other": ""}, "missing", False],
             [{"folder": "Models/Noelle", "name": "photo.jpg", "reason": "review",
-              "appearance": {"membership": {"assignmentEvidence": {"trustedCoreConflict": {
+              "membership": {"assignmentEvidence": {"trustedCoreConflict": {
                   "scores": {"Models/Noelle": .2, "Models/Hidden Rival": .4}, "reason": "conflict",
-              }}}}}, "protected core conflict", True],
+              }}}}, "protected core conflict", True],
             [{"folder": "Models/Noelle", "name": "photo.jpg", "reason": "review",
-              "appearance": {"membership": {"assignmentEvidence": {"trustedCoreConflict": {
+              "membership": {"assignmentEvidence": {"trustedCoreConflict": {
                   "scores": {"Models/Noelle": .2, "Models/Hidden Rival": .4}, "reason": "conflict",
-              }}}}}, "hidden rival", True],
+              }}}}, "hidden rival", True],
             [{"folder": "Models/Noelle", "name": "photo.jpg", "reason": "review",
-              "appearance": {"membership": {"assignmentEvidence": {"trustedRivalFlag": {
+              "membership": {"assignmentEvidence": {"trustedRivalFlag": {
                   "scores": {"Models/Noelle": .02, "Models/Flagged Rival": .4}, "reason": "flag",
-              }}}}}, "rival conflict", True],
+              }}}}, "rival conflict", True],
             [{"folder": "Models/Noelle", "name": "photo.jpg", "reason": "review",
-              "appearance": {"membership": {"assignmentEvidence": {"trustedRivalFlag": {
+              "membership": {"assignmentEvidence": {"trustedRivalFlag": {
                   "scores": {"Models/Noelle": .02, "Models/Flagged Rival": .4}, "reason": "flag",
-              }}}}}, "flagged rival", True],
+              }}}}, "flagged rival", True],
             [{"folder": "Models/Noelle", "name": "photo.jpg", "reason": "review",
-              "appearance": {"membership": {"assignmentEvidence": {"trustedRivalMove": {
+              "membership": {"assignmentEvidence": {"trustedRivalMove": {
                   "scores": {"Models/Old": .3, "Models/Noelle": .6}, "reason": "moved",
-              }}}}}, "moved to green rival", True],
+              }}}}, "moved to green rival", True],
             [{"folder": "Models/Noelle", "name": "photo.jpg", "reason": "review",
               "closestMatches": [{"folder": "Angels/Sammara", "category": "Angels",
                                   "name": "Sammara", "score": .42}],
@@ -1364,7 +1335,7 @@ console.log(JSON.stringify(cases.map(([record, query])=>matchesQuery(record,quer
         self.assertIn('r.photoId.replace(/^photo:/,"").replace(/^image_/,"")', page)
         self.assertIn('r.personId||(r.folder==="Various"?"unassigned (Various hold)":"not catalogued")', page)
         self.assertIn("Core size: \"+r.scoreContext.coreSize+\" photos", page)
-        self.assertIn('provisional · no trusted anchors', page)
+        self.assertIn('r.scoreContext.coreMode==="provisional"?"provisional":"no usable core"', page)
         self.assertIn('r.folder.split("/").slice(1).join("/")', page)
         self.assertIn('r.bucket==="Gallery"?"Gallery photo":"Review photo"', page)
         self.assertIn('faceLink.title="Open face crop"', page)
@@ -1391,7 +1362,7 @@ console.log(JSON.stringify(cases.map(([record, query])=>matchesQuery(record,quer
                 "best_other": "",
                 "thumbnail": f"people_gallery_review_files/{photo_id}.jpg",
                 "href": "file:///C:/library/" + photo_id + ".jpg",
-                "appearance": {"membership": {
+                "membership": {
                     "status": "tentative", "coreUse": False, "reason": "provisional",
                     "assignmentDisposition": "provisional",
                     "assignmentEvidence": {"castAdmission": {
@@ -1399,7 +1370,7 @@ console.log(JSON.stringify(cases.map(([record, query])=>matchesQuery(record,quer
                         "score": score, "margin": margin,
                         "alternatives": [{"folder": alternative_folder, "score": alternative_score}],
                         "closePairs": [],
-                    }},
+                    },
                 }},
             })
 
@@ -1407,7 +1378,7 @@ console.log(JSON.stringify(cases.map(([record, query])=>matchesQuery(record,quer
         payload = page.split('<script id="review-data" type="application/json">', 1)[1]
         generated_items = json.loads(payload.split("</script>", 1)[0])
         self.assertEqual(
-            [item["appearance"]["membership"]["assignmentEvidence"]["castAdmission"]["mode"]
+            [item["membership"]["assignmentEvidence"]["castAdmission"]["mode"]
              for item in generated_items],
             ["optimistic-gallery", "ambiguous-review"],
         )
@@ -1461,15 +1432,15 @@ console.log(JSON.stringify(items.map(item=>assignmentSummary(item))));
             "photoId": "photo:image_123", "score": .229, "state": "Core member",
             "comparison": "own core", "reason": "protected", "best_other": "",
             "thumbnail": "photo.jpg", "href": "file:///C:/library/photo.jpg",
-            "appearance": {"membership": {
+            "membership": {
                 "status": "supported", "coreUse": True,
                 "assignmentEvidence": {"trustedCoreConflict": conflict},
-            }, "group": {}, "label": "Primary photos"},
+            },
         }
         page = review_gallery.render_html([item], "now")
         payload = page.split('<script id="review-data" type="application/json">', 1)[1]
         generated = json.loads(payload.split("</script>", 1)[0])
-        self.assertEqual(generated[0]["appearance"]["membership"]["assignmentEvidence"]
+        self.assertEqual(generated[0]["membership"]["assignmentEvidence"]
                          ["trustedCoreConflict"], conflict)
         self.assertIn("Protected core conflict · saved intake evidence", page)
         self.assertIn('folder===conflict.homeFolder?" · supplied identity":" · rival"', page)

@@ -1,6 +1,7 @@
 """User-named identities (``Various/<Name>`` intake) recorded on likeness catalogue person records.
 
-``likeness.py seed --apply`` marks each named person with ``namedIntake``. The marker
+``mark`` records ``namedIntake`` on each named person (its original caller, the old-engine
+``likeness.py seed`` command, is retired). The marker
 lives on the person record, so it follows category moves and, in Production's
 git-tracked catalogue, survives Sandbox rebuilds. A SIMPLE rebase retains named
 identities like Angels/Sisters unless ``--release-named-category`` forces a category.
@@ -326,105 +327,6 @@ def classify_unformed_sources(candidates, decisions):
     )
 
 
-def prepare_cast_corrections(root, catalog, cfg, bindings, rows, retained, moves, archives, assessments):
-    """Prepare fixed-slot corrections only after accounting for every old photo.
-
-    A duplicate is evidence about one photo, never permission to merge people.
-    Unsupported or protected old members without a normal outgoing disposition
-    hold the correction rather than silently acquiring the asserted name.
-    """
-    root = pathlib.Path(root).resolve()
-    retained_by_source = {row["source"]: row for row in retained if row.get("source")}
-    moves_by_source = {row["source"]: row for row in moves}
-    supported = {row["photoId"] for row in assessments if row.get("status") == "supported"}
-    prepared, held = [], []
-    for name, folder in sorted(bindings.items()):
-        if folder.split("/", 1)[0] not in CAST:
-            continue
-        people = [person for person in catalog.get("people", {}).values()
-                  if person.get("folder") == folder and not person.get("mergedInto")]
-        if len(people) != 1:
-            held.append({"folder": folder, "name": name, "reason": "cast slot lacks one active person record"})
-            continue
-        person = people[0]
-        before = identity_names.snapshot(person, root / pathlib.PurePosixPath(folder)) or {}
-        if all(isinstance(before.get(key), str) and before[key].casefold() == name.casefold()
-               for key in ("currentName", "originalName")):
-            continue
-        action, reason = person_rename.decision(root, folder, person["id"], person, cfg)
-        if action is None:
-            held.append({"folder": folder, "name": name, "reason": reason or "cast correction is unavailable"})
-            continue
-        action.update(newName=name, nameCorrection="named-intake", namedSource=f"Various/{name}")
-        errors, plans = person_rename.validate({"actions": [action]}, root, catalog, cfg)
-        if errors or len(plans) != 1:
-            held.append({"folder": folder, "name": name, "reason": "; ".join(errors)})
-            continue
-        members, unresolved = [], []
-        for row in rows:
-            parts = pathlib.PurePosixPath(row["source"]).parts
-            if len(parts) != 4 or "/".join(parts[:2]) != folder or parts[2] not in ("gallery", "review"):
-                continue
-            source = row["source"]
-            decision = retained_by_source.get(source, {})
-            move = moves_by_source.get(source)
-            archive = archives.get(source)
-            disposition = None
-            cast_admission = decision.get("castAdmission")
-            if (parts[2] in ("gallery", "review") and decision.get("normalAdmission") is True
-                    and decision.get("referenceVersion")
-                    and cast_admission and cast_admission.get("mode") == "supported-gallery"
-                    and decision.get("destination") == folder and not decision.get("reviewDestination")):
-                disposition = "independently-supported"
-            elif (move and (move.get("normalAdmission") or move.get("castAdmission"))
-                  and move.get("referenceVersion")
-                  and move.get("photoId") == row["photoId"] and move.get("sha256") == row["sourceHash"]
-                  and pathlib.PurePosixPath(move["destination"]).parent.parent.as_posix() != folder):
-                disposition = "normal-outgoing"
-            elif archive and archive.get("sha256") == row["sourceHash"]:
-                keeper = moves_by_source.get(archive.get("selectedSource"))
-                if (keeper and keeper.get("trustedNamedIntake") is True
-                        and keeper.get("photoId") in supported and keeper.get("sha256") == row["sourceHash"]
-                        and pathlib.PurePosixPath(keeper["destination"]).parent.parent.as_posix() == folder):
-                    disposition = "exact-supported-copy"
-            evidence = {"source": source, "photoId": row["photoId"], "sha256": row["sourceHash"],
-                        "disposition": disposition, "decision": copy.deepcopy(
-                            decision if disposition == "independently-supported" else
-                            move if disposition == "normal-outgoing" else
-                            archive if disposition == "exact-supported-copy" else decision
-                        )}
-            members.append(evidence)
-            if disposition is None:
-                unresolved.append(source)
-        if unresolved:
-            held.append({"folder": folder, "name": name, "reason": "old cast members lack individual disposition",
-                         "sources": sorted(unresolved)})
-            continue
-        plan = plans[0]
-        prepared.append({
-            "folder": folder, "name": name, "personId": person["id"], "action": action,
-            "beforeNames": copy.deepcopy(person.get("names")), "names": plan["names"],
-            "history": plan["rename"], "members": sorted(members, key=lambda row: row["source"]),
-        })
-    return {"prepared": prepared, "held": held}
-
-
-def cast_correction_folders(root, catalog, bindings):
-    """Fixed slots requiring the stricter per-member cast correction gate."""
-    root = pathlib.Path(root).resolve()
-    result = set()
-    for name, folder in bindings.items():
-        if folder.split("/", 1)[0] not in CAST:
-            continue
-        people = [person for person in catalog.get("people", {}).values()
-                  if person.get("folder") == folder and not person.get("mergedInto")]
-        before = identity_names.snapshot(people[0], root / pathlib.PurePosixPath(folder)) if len(people) == 1 else None
-        if not before or not all(isinstance(before.get(key), str) and before[key].casefold() == name.casefold()
-                                 for key in ("currentName", "originalName")):
-            result.add(folder)
-    return result
-
-
 def measurement_source_aliases(rows, measurement_hashes):
     """Original hashes sharing a prepared measurement, for leave-one-out scoring."""
     aliases = defaultdict(set)
@@ -734,109 +636,6 @@ def require_no_unresolved_cast_conflict(root, catalog, bindings, rows, incoming,
                              "(choose a slot or NAME=NEW)")
 
 
-def cast_correction_history_paths(correction):
-    state = correction["history"]
-    folder = pathlib.PurePosixPath(correction["folder"])
-    old = (folder / state["oldHistoryPath"]).as_posix() if state["oldHistoryPath"] else None
-    return old, (folder / state["newHistoryPath"]).as_posix()
-
-
-def require_publishable_cast_corrections(evidence):
-    if not isinstance(evidence, dict) or not isinstance(evidence.get("prepared"), list) \
-            or not isinstance(evidence.get("held"), list):
-        raise ValueError("cast correction evidence is missing or malformed")
-    if evidence["held"]:
-        raise ValueError("cast name correction is held: " + "; ".join(
-            f'{row["folder"]}: {row["reason"]}' for row in evidence["held"]
-        ))
-
-
-def require_cast_correction_coverage(root, catalog, bindings, corrections):
-    """Prevent a staging caller from dropping a required cast correction."""
-    supplied = [(row["name"], row["folder"]) for row in corrections]
-    if len(supplied) != len(set(supplied)):
-        raise ValueError("cast corrections contain duplicate bindings")
-    required = []
-    for name, folder in bindings.items():
-        if folder.split("/", 1)[0] not in CAST:
-            continue
-        people = [person for person in catalog.get("people", {}).values()
-                  if person.get("folder") == folder and not person.get("mergedInto")]
-        if len(people) != 1:
-            raise ValueError(f"{folder}: trusted cast staging requires one existing person record")
-        before = identity_names.snapshot(people[0], pathlib.Path(root) / pathlib.PurePosixPath(folder)) or {}
-        if not all(isinstance(before.get(key), str) and before[key].casefold() == name.casefold()
-                   for key in ("currentName", "originalName")):
-            required.append((name, folder))
-    if set(required) != set(supplied):
-        raise ValueError("cast corrections do not cover the trusted fixed-slot name changes")
-
-
-def stage_cast_corrections(root, stage, catalog, cfg, corrections):
-    """Stage validated history and corrected names inside the normal journal."""
-    from .normal_transaction import safe
-
-    removed, exclusive = {}, []
-    for correction in corrections:
-        person = catalog["people"].get(correction["personId"])
-        if (not person or person.get("mergedInto") or person["folder"] != correction["folder"]
-                or person.get("names") != correction["beforeNames"]
-                or bool(person.get("protected", False)) != correction["action"]["expectedProtected"]):
-            raise ValueError(f'{correction["folder"]}: cast person changed since preview')
-        errors, plans = person_rename.validate({"actions": [correction["action"]]}, root, catalog, cfg)
-        if (errors or len(plans) != 1 or plans[0]["names"] != correction["names"]
-                or plans[0]["rename"] != correction["history"]
-                or plans[0]["source"] != plans[0]["destination"]):
-            raise ValueError(f'{correction["folder"]}: cast correction changed since preview: {"; ".join(errors)}')
-        state = correction["history"]
-        old, new = cast_correction_history_paths(correction)
-        if old:
-            expected = base64.b64decode(state["oldHistoryBase64"], validate=True)
-            if safe(root, old).read_bytes() != expected:
-                raise ValueError(f"{old}: cast history changed since preview")
-            removed[old] = metadata.content_sha256(safe(root, old))
-        if new != old:
-            if safe(root, new).exists() or safe(root, new).is_symlink():
-                raise ValueError(f"{new}: cast history destination appeared")
-            exclusive.append(new)
-        target = safe(stage, new)
-        if target.exists() or target.is_symlink():
-            raise ValueError(f"{new}: cast history collides with staged output")
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(base64.b64decode(state["newHistoryBase64"], validate=True))
-        person["names"] = copy.deepcopy(correction["names"])
-    metadata.validate_catalog(catalog)
-    return removed, exclusive
-
-
-def mark(root, plans, *, now=None):
-    """Mark seed destinations ``{"source": "Various/<Name>", "destination": "<Category>/<Name>"}``."""
-    stamp = (now or datetime.datetime.now().astimezone()).isoformat(timespec="seconds")
-    catalog = metadata.load_catalog(metadata.path_for_root(root))
-    by_folder = {person["folder"]: person for person in catalog["people"].values() if not person.get("mergedInto")}
-    marked = []
-    for plan in plans:
-        folder = plan["destination"]
-        if folder.split("/", 1)[0] in CAST:
-            continue
-        person = by_folder.get(folder)
-        if person is None:
-            name = pathlib.PurePosixPath(folder).name
-            person = {
-                "id": metadata.new_person_id(), "displayName": name, "folder": folder,
-                "folderHistory": [], "identityAnchors": [], "protected": False,
-                "names": {"originalName": name, "currentName": name, "originalSource": "catalogue-registration"},
-            }
-            catalog["people"][person["id"]] = person
-            by_folder[folder] = person
-        person.setdefault("namedIntake", {"recordedAt": stamp, "sourceFolder": plan["source"]})
-        marked.append(folder)
-    path = catalogue_path(root)
-    if marked:
-        metadata.save_catalog(catalog, path)
-    return path, marked
-
-
 def named_folders(catalog, release_categories=()):
     """Current folders of named people, minus categories whose release was forced."""
     return {
@@ -909,25 +708,10 @@ def plan_selected_recovery(api, candidates, cores, references, settings, policy,
                 "reason": "candidate-independent reference is unavailable; current placement retained",
             })
             continue
-        cast_correction = candidate.get("castCorrectionAssessment") is True
-        if cast_correction and (
-            candidate.get("protected") or candidate.get("workflowSelected")
-            or candidate.get("explicitReviewPlacement")
-        ):
-            retained.append({
-                "photoId": candidate["photoId"], "sourceFolder": source, "sourceBucket": bucket,
-                "preserveStaged": True, "reason": "protected cast member requires explicit resolution",
-            })
-            continue
         assessed = {
             **candidate, "sourceBucket": "Pool", "rebaseCandidate": False,
             "referenceQualityEligible": False,
         }
-        if cast_correction:
-            # Scoring from the pool does not authorize removal from protected
-            # Gallery; only individually supported retention or an eligible
-            # Review-to-rival move may be proposed below.
-            assessed.update(sourceFolder="Various", identityProtected=False)
         report = normal_admission.two_round_plan(
             api, [assessed], frozen, rows, settings, policy, names_taken,
             named_folders=selected, locked=locked,
@@ -939,44 +723,7 @@ def plan_selected_recovery(api, candidates, cores, references, settings, policy,
         target = decision.get("destination")
         if not target and decision.get("reviewDestination"):
             target = decision["reviewDestination"].rsplit("/", 1)[0]
-        if cast_correction and target == source and not decision.get("reviewDestination"):
-            vector = np.asarray(candidate.get("vector"), dtype=float)
-            valid = (
-                source in frozen and candidate.get("qualityEligible")
-                and vector.shape == frozen[source]["vector"].shape
-                and np.isfinite(vector).all() and np.isclose(np.linalg.norm(vector), 1.)
-            )
-            scores = ({folder: float(np.clip(vector @ core["vector"], -1., 1.))
-                       for folder, core in frozen.items()} if valid else {})
-            margin = policy["categoryPolicies"][source.split("/", 1)[0]]["photoRouteMargin"]
-            if (not valid or (decision.get("castAdmission") or {}).get("mode") != "supported-gallery"
-                    or any(scores[source] < score + margin for folder, score in scores.items() if folder != source)):
-                retained.append({
-                    "photoId": candidate["photoId"], "sourceFolder": source, "sourceBucket": bucket,
-                    "preserveStaged": True, "reason": "old cast member has an unresolved rival or quality hold",
-                    "castCorrectionScores": scores,
-                })
-                continue
-            decision["castCorrectionScores"] = scores
-        cast_review_rival = False
-        if (cast_correction and bucket == "Review" and decision.get("normalAdmission") is True
-                and target in frozen and target != source and not decision.get("reviewDestination")
-                and candidate.get("qualityEligible")):
-            vector = np.asarray(candidate.get("vector"), dtype=float)
-            if (vector.shape == frozen[target]["vector"].shape and np.isfinite(vector).all()
-                    and np.isclose(np.linalg.norm(vector), 1.)):
-                scores = {folder: float(np.clip(vector @ core["vector"], -1., 1.))
-                          for folder, core in frozen.items()}
-                margin = policy["categoryPolicies"][target.split("/", 1)[0]]["photoRouteMargin"]
-                cast_review_rival = (
-                    source in scores
-                    and scores[target] >= scores[source] + policy["photoRouting"]["minimumOwnCoreLead"]
-                    and all(scores[target] >= score + margin for folder, score in scores.items()
-                            if folder != target)
-                )
-        # A second selected identity must not bypass the stricter old-cast
-        # disposition gate (including Gallery protection and all rivals).
-        if (cast_review_rival if cast_correction else target in selected and target != source):
+        if target in selected and target != source:
             proposals.append(decision)
         else:
             retained.append({
@@ -1906,12 +1653,17 @@ def assessed_trusted_sources(trusted, assessments, candidates):
 
 def trusted_source_moves(
     rows, assessments, cores, reference_version, prefixes, naming_digest, *,
-    policy, run_id=None, blocked=False,
+    policy, run_id=None, blocked=False, root=None,
 ):
-    """Resolve supplied photos to supported identity, or to nonvoting Review (rival or uncertain)."""
+    """Resolve supplied photos to supported identity, or to nonvoting Review (rival or uncertain).
+
+    `root` is the library root, used to name a moved photo after its destination's z_ person; without it the folder name is the person."""
     from tools.art import originals
     from . import seeded_folders
     from .policy import lower_photo_route
+
+    def destination_prefix(folder):
+        return originals.person_prefix(pathlib.Path(root) / folder) if root else originals.prefix_of(folder.split("/")[-1])
 
     by_id = {row["photoId"]: row for row in assessments}
     moves = []
@@ -1970,7 +1722,7 @@ def trusted_source_moves(
             destination = (pathlib.PurePosixPath(row["owner"]) / row["bucket"] / row["standardName"]).as_posix()
         elif rival_move:
             name = originals.standard_name(
-                row["standardName"], originals.prefix_of(home.split("/")[-1]), known=prefixes,
+                row["standardName"], destination_prefix(home), known=prefixes,
                 digest=naming_digest(row["photoId"]),
             )
             destination = (pathlib.PurePosixPath(home) / "gallery" / name).as_posix()
@@ -1989,7 +1741,7 @@ def trusted_source_moves(
             # decisive green-rival move above; any other rival match waits in Review as a nonvoter.
             bucket = "review"
             name = originals.standard_name(
-                row["standardName"], originals.prefix_of(target.split("/")[-1]), known=prefixes,
+                row["standardName"], destination_prefix(target), known=prefixes,
                 digest=naming_digest(row["photoId"]),
             )
             destination = (pathlib.PurePosixPath(target) / bucket / name).as_posix()
@@ -2143,8 +1895,6 @@ def exact_supported_nonvoting(rows, active, result, selected_folders, catalog):
         photo_id for action in catalog.get("actions", ())
         if action.get("actor") == "user" for photo_id in action.get("photoIds", ())
     }
-    anchors = {photo_id for person in catalog.get("people", {}).values()
-               for photo_id in person.get("identityAnchors", ())}
     for row in rows:
         sources = references.get((row["owner"], row["sourceHash"]), [])
         if row.get("trustedSource") or row["owner"] not in selected or row["bucket"] != "gallery" or not sources:
@@ -2153,8 +1903,7 @@ def exact_supported_nonvoting(rows, active, result, selected_folders, catalog):
         membership = record.get("membership", {})
         person = catalog.get("people", {}).get(membership.get("personId")) if membership else None
         if (record.get("protected") or record.get("rejectedPersonIds") or row["photoId"] in user_decisions
-                or row["photoId"] in anchors
-                or membership.get("groupId") or membership and (not person or person.get("folder") != row["owner"])):
+                or membership and (not person or person.get("folder") != row["owner"])):
             continue
         reference = min(sources, key=lambda source: (source["source"], source["photoId"]))
         matches.append({
@@ -2445,16 +2194,10 @@ def stage_remainder_histories(root, stage, splits):
 
 def _reclaim_blocker(catalog, person_id, photo_ids):
     person = catalog["people"][person_id]
-    if person.get("protected") or person.get("identityAnchors"):
-        return "old identity is protected or has identity anchors"
-    if person.get("family") or any(
-        other.get("family", {}).get("referencePersonId") == person_id
-        or other.get("mergedInto") == person_id
-        for other in catalog["people"].values()
-    ):
-        return "old identity has family or merged-identity dependencies"
-    if any(group["personId"] == person_id for group in catalog.get("photoGroups", {}).values()):
-        return "old identity has a photo group requiring separate reconciliation"
+    if person.get("protected"):
+        return "old identity is protected"
+    if any(other.get("mergedInto") == person_id for other in catalog["people"].values()):
+        return "old identity has merged-identity dependencies"
     for photo_id, record in catalog["photos"].items():
         if person_id in record.get("rejectedPersonIds", ()):
             return "old identity has recorded rejection decisions"

@@ -20,10 +20,12 @@ and cast characters, and runs in a practical time. Daily intake of a trusted
 folder into a finished library gives the same result as a single rebase of
 the combined sources. Then the user decides how to rebuild the library at
 its new root; see [cast markers and rebuild](../design/likeness-cast-and-rebuild.md).
-The final acceptance step is to rationalize the
-[likeness open topics](2026-12-11-likeness-open-topics.md) and the older
-likeness plans: close each one, update it with its remaining work, or
-archive it as no longer needed.
+Older likeness plans and design drafts are retired as their concepts are
+retired (see [retire documents with the code](#how-we-work)); the final
+acceptance step only rationalizes what is left: the
+[likeness open topics](2026-12-11-likeness-open-topics.md) and any
+remaining older likeness plan are closed, updated with their remaining
+work, or archived as no longer needed.
 
 ## How we work
 
@@ -47,6 +49,13 @@ archive it as no longer needed.
   stale or conflicting one superseded where it is stated (keeping the
   user's original words), rather than following it. Raise any doubt for
   discussion.
+- **Retire documents with the code.** When a milestone retires a concept,
+  its step-back also archives the older plans, phase sheets and design
+  drafts that exist mainly for that concept (RA2o, following the
+  [archive guide](../guidelines/ARCHIVE-GUIDE.md)). Each open task in them is
+  dropped as retired, moved to its current owner or parked in the
+  [likeness open topics](2026-12-11-likeness-open-topics.md), with a
+  transfer record. Fewer live documents is part of the simplification.
 
 ## Current sources and retired concepts
 
@@ -80,10 +89,11 @@ Do not reintroduce these retired or replaced concepts:
 | Deep joint regrouping diagnostic, `--skip-joint-diagnostic` | Removed Dec 7 (C3) |
 | Close-rival Review path | Removed Dec 7 (C5) |
 | Experiments package: shadow, trial, reformation, realignment, packets, clean-rebase `--regroup`/`--directed` | Removed Dec 7 (C17) |
-| Family surnames, automatic look-alike association, appearance groups | Selected for retirement Dec 7 (C8, L2); still in code, do not extend |
+| Family surnames, automatic look-alike association, appearance subgroups | Removed from the active code and reports Dec 15 (C8, L2); fresh-run acceptance remains |
 | Category re-plan loop | Reduced Dec 10 (C4) to at most one relabel pass; a remaining mismatch is a warning |
 | Old whole-library clean-rebase engine, cast-only seeding, reset from a source snapshot, `rebase-flow`/`lean-continue` recipes | Retire in L2 (C16); not used for new work |
 | Automatic settlement moves as the target | Replaced Dec 2 by a nonmoving audit; movement code removed Dec 8 (L1). Git history keeps it for any separately chosen future maintenance tool |
+| Automatic cast-name correction during intake/rebase | Removed in L3: incoming folder names do not rewrite a cast person's recorded names or `z_` history. Explicit identity-transfer actions remain separate L3 work |
 | Daily intake re-processing existing members' outliers | Replaced Dec 2: daily intake does not sweep existing members |
 | Scoped red/orange release overrides, Nov 21 cleanup runs | Historical evidence only |
 | Migrating or renaming Production's character-named photos | Dropped Dec 8: Production is reference only and will be rebuilt |
@@ -95,9 +105,9 @@ These likeness milestones L1-L5 make up spine milestone M1.
 | Milestone | Scope | Owners | Exit |
 | --- | --- | --- | --- |
 | **L1 Trusted rebase correct** | C6 durable protection (fixture-tested; installed acceptance remains); C7 per the [contract](../art/likeness-processing-contract.md): references once, score/place once, no movement-capable settlement, one affected-identity refresh, nonmoving audit; candidate issues warn when a safe per-photo outcome exists (rejection/cast/core/protection and transaction-integrity safeguards remain); unformed-folder photos join another Gallery only by recorded ordinary admission (Katia; superseded Dec 11: unformed photos no longer go through any matcher, see the parking list); remove only affected empty `Various\<Name>` folders after publication; conflict notices show the top five scores plus a lower-ranked supplied identity | IU16, IU19, IU12, IU14 | Fresh Most Wanted Universe from `B:\Sovereign Territories Intake\Most Wanted 2026-12-08`: protection survives in the catalogue, every cross-identity Gallery placement has a recorded rule, candidate issues appear in the final audit without blocking safe publication, no empty leftovers, checks pass |
-| **L2 Clean-out** | C16 retire the old whole-library engine and everything that depends only on it, so it cannot conflict with the current process (old rules kept as a [reference](../design/likeness-legacy-rules.md)); C4 category re-plan loop to one relabel; C8 family surnames, appearance groups and their viewers (move rival and conflict evidence onto the photo record first) and automatic group merging; C18 keep `fast`, `lean` and `full` selectable with `lean` as the routine CLI default; C19 routine defaults and the release options moved out; C20 unused policy keys; leftovers from C17; reconcile the [processing contract](../art/likeness-processing-contract.md) to current rules, marking retired sections | RA2j, RA2o | Same L1 inputs give the same placements with a shorter command and less code; the run report compares them |
-| **L3 Cast** | Reconcile [cast slices 1-3](../design/likeness-cast-and-rebuild.md) against the current future state and contract before implementing. Specify fresh-build `x_` handling to form new cast identities separately from clone-rebase handling when Sisters/Angels already exist; then implement approved marker, placement and naming slices and test cast in Universes (C14) | IU22 | From-scratch Universe of Most Wanted, Angels and Sisters with correct cast folders and names; full-size timing recorded |
-| **L4 Daily intake** | C13 trace daily intake and converge on one shared engine, up-front reference build and affected-identity final refresh; the Angels equivalence test in the [future state](../design/likeness-processing-future-state.md#order-of-work-trusted-named-folders-first) | IU19, IU12 | Daily intake into the finished L3-style library equals the single-rebase result; report full wall time, worker count, timestamped phase durations and long-loop totals for preparation, reference build, scoring/placement, moves, affected refresh, final audit, publication and receipts; no iterative placement loop or whole-library rescore |
+| **L2 Clean-out** | C16 retire the old whole-library engine and everything that depends only on it, so it cannot conflict with the current process (old rules kept as a [reference](../design/likeness-legacy-rules.md)); C4 category re-plan loop to one relabel; C8 remove appearance subgroups, automatic look-alike association, family surnames and their report/UI surfaces while retaining per-photo rival and conflict evidence; C18 keep `fast`, `lean` and `full` selectable with `lean` as the routine CLI default; C19 routine defaults and the release options moved out; C20 unused policy keys; leftovers from C17; reconcile the [processing contract](../art/likeness-processing-contract.md) to current rules, marking retired sections | RA2j, RA2o | Same L1 inputs give the same placements with a shorter command and less code; the run report compares them |
+| **L3 Cast** | Reconcile [cast slices 1-3](../design/likeness-cast-and-rebuild.md) against the current future state and contract before implementing. Specify fresh-build `x_` handling to form new cast identities separately from clone-rebase handling when Sisters/Angels already exist; then implement approved marker, placement and naming slices and test cast in Universes (C14). **Dec 16 partial implementation:** Universe marker carry-through, kit-validated preview binding, journalled marker/person-file staging and catalogue cast assignment are fixture-tested. Remaining: retire legacy cast-only rules, complete identity transfer actions and run the combined Universe acceptance; no full cast apply has run. **Documentation retirement (added Dec 16):** archive the older plans, phase sheets and drafts whose concepts L2 and L3 retired: [family naming](_archive/superseded-library/2026-10-22-identity-family-naming.md), [cast-seeded rebase](_archive/superseded-library/2026-10-23-cast-seeded-library-rebase.md), [engine acceptance](_archive/superseded-library/2026-10-22-likeness-engine-acceptance.md), the [earlier reassessment](_archive/superseded-library/2026-11-09-likeness-process-reassessment.md) and its [phase sheets](_archive/superseded-library/likeness_process/README.md), and the reconciled [cast markers and rebuild](../design/likeness-cast-and-rebuild.md) draft once its current content lives in the current-state design. Every open task in them gets a recorded disposition first. | IU22, RA2o | From-scratch Universe of Most Wanted, Angels and Sisters with correct cast folders and names; full-size timing recorded; the listed superseded documents archived with transfer records and no live link pointing to them as current |
+| **L4 Daily intake** | C13 trace daily intake and converge on one shared engine, up-front reference build and affected-identity final refresh; the Angels equivalence test in the [future state](../design/likeness-processing-future-state.md#order-of-work-trusted-named-folders-first) | IU19, IU12 | Daily intake into the finished L3-style library equals the single-rebase result; report full wall time, worker count, timestamped phase durations and long-loop totals for preparation, reference build, scoring/placement, moves, affected refresh, final audit, publication and receipts; no iterative placement loop or whole-library rescore; also, from the archived engine plan (Dec 16), an ordinary 200+ photo intake batch into the finished library without reset (E8) and the user's acceptance of the guarded incoming path before ordinary ingest resumes (P6); and, from the archived intake-performance plan (Dec 16), timestamped phase durations in the run receipt (T15) and run statistics (T17) |
 | **L5 Rebuild root** | Confirm the exact root and acceptance transition for the fresh Universe intended to become the first official Production library; define safeguards and future clone/rebase lifecycle | IU23, RA2j, T29, T30 | Accepted first library has the chosen root and operating integrations; future candidate promotion/replacement remains isolated and reversible |
 
 After L5, or when the user chooses: the untrusted-photo flow
@@ -129,8 +139,8 @@ Beacon (LT3).
 | T29, T30 | L5, only if the full-size timing needs them |
 | RA2d, IU10 | Untrusted-photo plan (open topics LT1) |
 | IU15 | After cast, coordinated with Beacon (open topics LT3) |
-| IU3, IU4, IU5, IU11, IU18, IU20, IU21 | Holding in the [Universe plan](2026-11-22-identity-universe-sandbox.md); reconsider at a step-back, not activated |
-| RA2b, RA2c, RA2l, RA2m | Holding; earlier-path evidence and human gates. Reconsider after L3 |
+| IU3, IU4, IU5, IU11, IU18, IU20, IU21 | Closed Dec 16: IU3-IU5 and IU11 dropped in the spine, IU18 and IU20 dropped and IU21 moved to the [ideas folder](ideas/README.md) in the archived [Universe plan](_archive/superseded-library/2026-11-22-identity-universe-sandbox.md) |
+| RA2b, RA2c, RA2l, RA2m | Dropped Dec 16 by user decision: earlier release and installation path |
 | Spine task C7 (user acceptance of Sister/Angel Gallery and Review; not concern C7) | Spine milestone M2, after L3 |
 
 ## Parking list
@@ -161,7 +171,7 @@ step-back and then assigned, dropped or kept here.
 | Dec 9 | Phase placement of the next pieces (user direction) | Retire the old engine: L2 (C16). Sisters/Angels rules, then `x_` markers that categorize cast on intake: L3, after L2. Combined Most Wanted + Sisters + Angels Universe: L3 acceptance, once the cast rules are in place. Performance and cache items from the runs (reference-build growth, publication staging, worker memory, preview timing, oversized-image downscaling): collected for L4 timing work, not before the rules and processing settle. Report size (`_reports` is 65-70% of a run; Female 21.5 GB): L5, before choosing rebuild in place or promote |
 | Dec 9 | Trusted Sisters/Angels work like trusted Models; untrusted admission and gates get a new simpler rule rather than the legacy ones | Adopted Dec 9 by user decision ([cast design](../design/likeness-cast-and-rebuild.md#decisions-dec-9)). Trusted cast: same bands, A15/B2 and photo protection, applied in L3 with the character slot. Untrusted: redesign in L4 from the current rules; a legacy gate returns only if a run needs it ([legacy rules reference](../design/likeness-legacy-rules.md)) |
 | Dec 9 | C16 retirement choices | Decided Dec 9 by the user ([legacy rules reference](../design/likeness-legacy-rules.md#open-questions)): remove the group cast Review path and keys (the hold lock reads the green band); replace `settlePassMaximum` with an explicit final-audit switch; retire released-cohort mode with the red-release flow, `movement_history` and `red_release_diagnostic`; drop `runtimeSettings.different`; retire automatic look-alike association with C8. Implement in L2 |
-| Dec 9 | C16 implemented, except C8 look-alike association | Done Dec 9 in local commits I1-I5, I2 and I7: old engine, red-release flow, lean-continue/rebase-flow, quality disposition, rebase-replay, storage-experiment, legacy `likeness` subcommands and their policy keys removed; tests and `bin\check.cmd` pass. Kept: cast seeding (L3 replaces it with the Model rules), `likeness seed` (`library-legacy`), `alike`. Order chosen by the user: rerun Duvals and combined now, then selected named import, C4, C8, C18-C20 and a second rerun at L2 exit. Debt: `clean_preparation` tests fell from 51 to 4 (they drove `clean_rebase`); historical runbook sections still describe retired commands |
+| Dec 9 | C16 implemented, except C8 look-alike association | Done Dec 9 in local commits I1-I5, I2 and I7: old engine, red-release flow, lean-continue/rebase-flow, quality disposition, rebase-replay, storage-experiment, legacy `likeness` subcommands and their policy keys removed; tests and `bin\check.cmd` pass. Kept: cast seeding (L3 replaces it with the Model rules), `likeness seed` (`library-legacy`; removed Dec 15 with the rest of the old engine), `alike`. Order chosen by the user: rerun Duvals and combined now, then selected named import, C4, C8, C18-C20 and a second rerun at L2 exit. Debt: `clean_preparation` tests fell from 51 to 4 (they drove `clean_rebase`); historical runbook sections still describe retired commands |
 | Dec 9 | Remove legacy gates from trusted placement | Decided Dec 9 by the user ([legacy rules reference](../design/likeness-legacy-rules.md#open-questions), retirement item 6): trusted placement uses only the bands and A15/B2, not the reduced `identityCoreMinimumSimilarity` core, the `photoRouteMinimum` floor, `photoRouteMargin` or `two_round_plan`. Implement in L2 with C16, after the `combined-20261209-01` baseline. Placement reference decided Dec 9: two passes using only the bands, with pass 2 built from the photos pass 1 would make voters, matching the final voting reference. Purple handling settled Dec 10 (stays home, nonvoting). Verify by rerunning Duvals and the combined intake against the Dec 9 baselines |
 | Dec 9 | Scores depend on who else is in the run (centering) | Found Dec 9: the same 104 Molly files had median own score 0.156 in `duvals-20261209-01` and 0.605 in `combined-20261209-01`, because each run subtracts its own population mean (`engine.Space`) and Molly was 77% of the Duvals mean. This, not a hidden gate, explains the Duvals Molly holds. Decided Dec 9, refined after measurement: one fixed reference per population in a repository registry (`females-v1` first, from the kept non-People Universes); each Universe pins a registry name or `self` (first run builds it from 20+ identities and registers it) at creation; narrower runs must pin; no blending; runs record the version and report drift and identity growth; rebuilds are previewed new versions on approval. Revisit at L5 ([legacy rules](../design/likeness-legacy-rules.md#open-questions) item 7). Implement in L2 first |
 | Dec 9 | Universes as the path to production: each library (combined trusted, People, later Artists) lives in its own clearly named Universe-style root, and a test copy can be made from an existing one | User direction, thinking ahead; not to distract from L2-L4; fits L5's "promote a Universe" option. Read-only check Dec 9: the engine already takes `--root`; the `Sovereign Territories Sandbox\Working` nesting comes only from `universe-sandbox`; sandbox-only parts are `--sandbox-apply-draft`, `--disposable-no-backup` and disposable-run assumptions. L2-L4 guardrail: no new Sandbox- or path-specific assumptions; library data (centering reference, policy) stays root-independent. L5 decides: named library roots, independent (People) versus merged (Female into combined) libraries, copy-for-test, non-disposable needs. Decided Dec 9: flatten new Universes to `Sovereign Territories Universes\<name>` in L2, before the comparison reruns (old layout readable). After L2: retire "sandbox" wording |
@@ -175,7 +185,7 @@ step-back and then assigned, dropped or kept here.
 | Dec 11 | A15 move when the photo's own score is also green | Superset: Gylain Welmont to Nova Lane moved 2 photos scoring 0.41-0.58 own and 0.58-0.79 rival. Image inspection Dec 11: both are from the same shoots as Gylain's own core (wrong moves); Paola Salozar to Daniela Miranda (own 0.42-0.55) also doubtful; every good move had an own score under 0.30. Decided Dec 11 by the user: A15 also needs the own band two or more below green (orange or lower), mirroring B2; otherwise the photo stays home. Done Dec 11 in `named_intake._trusted_rival_move` and the apply check, fixture-tested; on the superset it would keep 8 of 14 home. Angelica Vale to Fia Hadley (1, own 0.04) is a sister look-alike, like the Duvals, and still moves |
 | Dec 11 | Performance before L3 Sisters/Angels | Decided Dec 11 by the user: speed work comes before L3, so large Universe tests are optimized before more complexity is added. Answers the Dec 10 ordering row above |
 | Dec 11 | How Sisters/Angels come into being | User direction: they stay Models until the Model rules are accepted. A character is then made either by `x_` markers during a rebase or by the promote, demote and swap-to-character features. Those features must be re-checked and rebuilt wherever old engine or rules remain (L3 scope) |
-| Dec 15 | Older-engine remnants in image preparation | User direction: discuss, and do not carry forward what does not support the new approach. Found while profiling (no time cost in LEAN v23, so not removed): branches for preparation sequences before `preparation-comparison-v23`; `legacy` folder-key lookups; FULL-only denoise/tone comparisons; `experimental_candidates`, which is the current v23 sequence despite its name. Decide with the user, then remove or rename in one tested pass. Measurements: [preparation and overlay cleanup](../analysis/likeness-runs/2026-12-12-performance-config-reuse.md#preparation-and-overlay-cleanup-dec-14-15) |
+| Dec 15 | Older-engine remnants in image preparation | Reviewed as part of the [L2 old-engine follow-through](#l2-old-engine-follow-through), not intake performance tuning. Distinguish obsolete write paths from current cleanup, FULL diagnostics and historical readers before removing anything. |
 | Dec 10 | Processing scenario boundary before C19-C20 | Reconcile fresh build, cloned-library rebase and daily intake; C19/C20 remain paused. The new-process first official library is a fresh trusted-named Universe; clone-rebase and fresh-build marker handling differ. See the scenario review below. |
 ### Dec 10 processing scenario review
 
@@ -229,9 +239,15 @@ step-back and then assigned, dropped or kept here.
   rival test (now evidence, not a block). Next gate: a fresh Universe run
   including Sisters/Angels to verify. Still staged: the `castAdmission`
   engine-switch name, non-trusted `cast_route` and pre-binding cast
-  conflict (untrusted intake), cast seed/core release, and manually
+  conflict (untrusted intake), and manually
   protected Models identities refusing A15 arrivals. See the
   [code-gap table](../design/likeness-processing-future-state.md#one-admission-rule-set-selected-dec-10).
+- **Fresh-source cast release simplification (Dec 16; fixture-tested):**
+  removed cast seed/core-release settings and their assessment, receipt and
+  recap paths. Sisters, Angels and Models now select fresh-release candidates
+  by the same score bands; trusted-source retention and identity-slot
+  safeguards are unchanged. This does not complete cast routing or Universe
+  acceptance.
 - **Dec 10 user answers on the unsettled points** (verbatim at the end):
   - *Gate first:* rerun a fresh Universe and confirm it behaves as before
     commit `78c7d8cab7`; on any regression, stop and reassess before
@@ -327,14 +343,20 @@ step-back and then assigned, dropped or kept here.
     named, user-approved exceptions for diagnostic masks and thumbnails.
     LaMa output across thread counts must be tested before any thread
     change. `test_overlays` is fixed.
-  - **Next steps, in order.** Tier 2 retirement (approved), browser
-    acceptance next session, then preparation profiling and byte-identical
-    overlay work.
+  - **Remaining acceptance.** L1/L2 browser and human acceptance is still
+    open. Keep the Tier 2 Universes until acceptance; retirement is approved
+    but has not been applied.
   - **Future-state alignment.** The identity record for the generator
     (`st_identity`) is LT7 in the
     [likeness open topics](2026-12-11-likeness-open-topics.md). It is
     written at derivative publication and never into originals, so
     preparation speed work must keep the padded 944x1104 prepared image.
+- **Preparation performance pass closed (user decision).** Keep current
+  FAST, LEAN and FULL behavior and machine settings. The byte-preserving
+  changes improved single-worker time on the sample but did not improve
+  four-worker wall time. Further intake tuning is separate and not
+  required before L3; the old-engine review stays in this close-out. See the
+  [preparation measurements](../analysis/likeness-runs/2026-12-12-performance-config-reuse.md#preparation-and-overlay-cleanup-dec-14-15).
 - **Done: the `Sovereign Females 2026-12-09` superset run.** The first
   attempt stopped at preflight on 44 cross-identity duplicates. The user
   merged the fragmented identities in the superset input. Then
@@ -344,11 +366,101 @@ step-back and then assigned, dropped or kept here.
   the [verification reruns](../analysis/likeness-runs/2026-12-10-verification-reruns.md).
   Browser acceptance is the user's step.
 
+### L2 old-engine follow-through
+
+The Dec 15 clarification keeps this review in L2, separate from intake
+performance tuning. Resolve the remaining L2 dependencies before moving
+on to cast; keep replacements that need cast or daily-intake rules under
+their existing L3 or L4 owners. Browser acceptance is a separate gate.
+
+Read-only review at `7762c70777`: traced SIMPLE rebase and selected named
+publication, the ordinary intake hold/release boundary, preparation
+rendering and verification, Gallery/Review consumers, and the remaining
+legacy launchers. No runtime, policy or library changes in this review.
+
+| What remains | Disposition |
+| --- | --- |
+| **C8: automatic family association and appearance subgroups.** No subgroup records or group assignments were found in the five retained performance catalogues; four of those catalogues did contain generated family associations. | Dec 15: the user selected complete removal of both features. Rebase, named/ordinary intake, action/undo snapshots, schemas, Gallery, Review, and recap no longer model or publish the retired fields. The [processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership) defines the cutover. |
+| **C16/C17: old entry points and surviving tools.** The whole-library `clean-rebase`, `rebase-flow`, `lean-continue` and red-release entry points are gone. The explicit `library-legacy` wrapper (`library_sync.py`) could still call whole-folder `likeness seed`, crop and Junk. `reference_report.py` had no callers. | **Dec 15, user decision: retire the old engine completely, including the readers of its history.** The old Production library will be deleted and rebuilt by the current engine; original source photos remain inputs and are never pruned. Removed (tests and `bin\check.cmd` pass): the 15 group (c) `likeness` movers below; `likeness-artists` and `likeness_artists.py`; `library-legacy` and `library_sync.py`; the rebase manifest (`rebase_manifest.py`, `bin\rebase-manifest.cmd`); `reference_report.py`; the `with_configured_anchors` migration, so `likeness.anchors` and `likeness.keepPhoto` in `workspaces.json` are now unread; the old-receipt fallbacks in `normal_recap`; and `rebase-recap.cmd`'s `RUN-DIR` mode (SIMPLE receipts only). The old `identity` helper now takes no `st` anchors. Kept: group (a) read-only tools, group (b) `promote`/`rename` and Angel pairing for L3, `preparation_history_bundle.py`, and the current final-audit code. Follow-up Dec 15: the always-empty `configuredAnchorPeople` receipt field is removed; photo names now follow the `z_` person, not the character folder ([cast slice 3](../design/likeness-cast-and-rebuild.md#proposed-fresh-build-slices-not-clone-rebase-instructions), pulled forward by user decision and inert for the `z_`-less Most Wanted runs), and publication now writes a missing `z_` file from the folder name once. Proof (Dec 15, `mw-l2-20261215-02` against `mw-l2-20261215-01`, same command): all six perf steps passed (preview 472 s, apply 272 s); the 1,207 library and 4,656 report images match in placement and bytes; with person IDs mapped by folder, the catalogues differ only in recorded times; each of the 10 identity folders gained exactly one `z_` file. Retired debt (Dec 15): `rebase_recap._file_verification` (the recap tests now fail on any image read instead), the test-only `named_intake.mark`, `likeness.py`'s unused `SETTINGS`/`kind_of` re-exports, the final-audit sentence about the retired settlement rule, and the stale reconciliation paragraph in `original-photos.md`. Debt still open: none from this slice (the items below are retired). Saved SIMPLE recaps from earlier runs report stale on `--check` because the recap code changed; unreachable artist branches remain in `likeness diagnostics`/`index` (retired below). Retired Dec 15 (user decisions on debt Q5/Q6): the `likeness.py` Artists-only branches that only the removed `likeness-artists` launcher reached (artist centring and mean fallback, `artists-diagnostics`/`artists_index` names, the move "kept apart" guard and the `new_home` re-export; the Artists category, its gallery and preparation stay); the `crosscheck`, `loosen`, `rename` (Review's rename action is the supported path) and `names` subcommands; the old move executor (`execute`, `Move`, `record_history`, the `likeness_moves.json` reader and the `require_legacy_moves`/`require_moves` guards); and the no-op `workspaces.json` `likeness` reads (`likeness.different` in `person_rename`, `cfg["likeness"]` overrides in `policy.effective_settings`). Kept for L3: `index`, `profile`, `who`, `promote` and Overview's Angel pairing; kept as current read-only reports: `scan`, `audit-core`, `calibrate`, `diagnostics`, `policy`, `compare`, `like`. Retired Dec 15 (user decision "remove_and_rename"): the final audit's always-zero/empty settlement leftovers (per pass `releasedCount`, `released`, `movedCount`, `movedPhotoIds`, `newIdentities`, `singlePhotoReductions`, `releasedPhotoIds`, `converged`, `releasedInPasses`; report `settleReleasedCount`/`settleMovedCount`; the recap's released/moved/new-identity columns), and the step is renamed from `settle` to `finalAudit` in receipts, reports, schema, code and current docs (`didNotSettle` is now `flaggedMembers`, `settleDidNotSettleCount` is now `finalAuditFlaggedCount`, the person `settleWarning` is now `finalAuditWarning`), with no reader for old `settle` receipts. Gallery-maintenance action settlement (`--settle-actions`) is a different concept and keeps its name. Retired Dec 15 (user decision "kill those anchors"): the catalogue's `identityAnchors` field, removed from the schema so a person record that still carries it is rejected (no compatibility shim, as old catalogues are sunset); the Review pin/unpin button and its `anchor-added`/`anchor-removed` actions and undo; anchor seeding of cores; anchor ownership in rebase exact-alias, same-ID and collision decisions; anchor protection in junk, maintenance, merges and reclaims; and anchor evidence in import, recaps, Overview, Review and Sandbox copying. The rebase-to-admission row key `identityAnchor` is now `trustedSource`, and admission refuses a row whose value disagrees with the trusted source inventory. Trusted folders, `x_` cast markers, workflow-selected photos, per-photo and per-person `protected` flags and rejections still protect as before; the likeness suite (1,013 tests, 1 expected failure), the affected art modules, `validate_data.py` and `bin\check.cmd` pass. Proof for the anchor, final-audit and old-tool retirements (Dec 15, `mw-l2-20261215-03` against `mw-l2-20261215-02`, same input and options except 3 preparation workers because only 10.5 GiB was free for the 4-worker preflight, so timings are not comparable): all six perf steps passed (preview 495 s, apply 268 s); the 1,207 library and 4,656 report images and the 11 retained-set groups match in placement and bytes; with person IDs mapped by folder, the catalogues differ only by the 10 removed empty `identityAnchors` lists; the run's receipts carry `finalAudit*` and `trustedSource` keys and no `settle*` or `identityAnchor` keys; and each of the 10 identity folders has one `z_` file. Saved SIMPLE recaps of earlier runs that report stale on `--check` are sunset with those runs and are not refreshed (user decision Dec 15). Proof (Dec 15, `mw-l2-20261215-01` against `mw-c8-20261215-01`, same input, `females-v1`, 4 workers, lean): all six perf steps passed (preview 461 s, apply 253 s); the 1,207 library and 4,656 report images match in placement and bytes; with person IDs mapped one-to-one, the catalogues differ only in run IDs and recorded times. The three configured Angelica photos belong to the Model Angelica Vale, who has no identity anchors in any of the six retained Combined/Superset catalogues built with the migration in place, so the migration never applied there. Dec 15 trace: `likeness.keepPhoto` is read only by the old [`likeness photos`](../../tools/art/likeness.py#L1939) Prime picker, whose `--apply` rewrites Angel picks (and Sister picks with `--sisters`) in `workspaces.json`, and by the standalone manifest. The three `likeness.anchors` Angelica IDs are [migrated as legacy anchors](../../tools/art/likeness_library/metadata.py#L227), but every photo in a trusted cast folder is already an anchor, so they add nothing there. Neither is read by placement; workflow-selected photos are protected on their own. Dec 15 inventory of the 30 `likeness.py` subcommands: (a) read-only or `z_` profile tools: `scan`, `audit-core`, `calibrate`, `diagnostics`, `policy`, `compare`, `like`, `crosscheck`, `crops`, `loosen`, `names`, `index`, `profile`, `who`; (b) cast features L3 must rebuild: `promote`, `rename` and Overview's Angel pairing suggestions (the only live user of the old render-blended `identity` helper); (c) old-engine movers that predate the shared rebase/intake engine: `folder`, `clean`, `retire`, `pullback`, `review`, `seed`, `undo`, `junk`, `crop`, `artists`, `group`, `retire-empty`, `archive-list`, `photos`, which `library-legacy` chains. |
+| **Preparation writers versus readers.** [Current rendering](../../tools/art/image_preparation.py#L471) has pre-v23 folder-key and padding branches even though the writer selects v23. The [validator](../../tools/art/image_preparation.py#L894) still verifies saved older manifests, including for the [history bundle](../../tools/art/preparation_history_bundle.py#L204). [The experimental-named sequence](../../tools/art/intake_library/pipeline.py#L325) is active v23 cleanup and is also used by the benchmark; FULL denoise/tone are current, non-selected diagnostic comparisons. | L2 cleanup candidate: narrow the writer to v23 without removing history readers. Treat the sequence name as misleading, not evidence that the code can be deleted. Keep icon/text/overlay removal, the selected 944x1104 output, verification, and FAST/LEAN/FULL behavior. Keep the FULL comparisons unless separately approved for retirement. **Dec 15 attempt reverted:** 32 of the 203 preparation tests patch `CURRENT` to older recipes so the old writer branches generate the older manifests that the reader tests verify. Narrowing the writer first needs those manifests frozen as recorded fixtures. That is test-infrastructure work with no runtime or speed benefit (the branches are constant-false at v23), so it is kept as tooling debt rather than an L2 exit item. **Superseded Dec 15 by the full-retirement decision:** recipes v1-v22 are removed (`intake_library/legacy.py`, the pre-sequence validation branch, legacy folder naming and padding, the unused v16 `pipeline.processing_candidates`, and the missing-`sourceScope` fallbacks in preparation provenance). Reports from older recipes are now refused with "rebuild this run with the current recipe". Tests run against the real v23 instead of patching `CURRENT`. A model-free capture of FULL, LEAN and FAST runs (113 output images, manifests and report pages, including icon, overlay and border cases) hashes identically before and after. |
+| **Live replacements, not dead code.** `castAdmission` still governs Sisters/Angels paths even though legacy seed release is off by default. [Ordinary intake](../../tools/art/likeness_library/normal_import.py#L789) can still rescore existing tiny Potentials with arrivals (`intakeReleasePotentialMaxPhotos: 1`), contrary to the no-sweep target. This is separate from selected named intake. | L3/C14 replaces cast gates only with the approved Model-like rules and marker/clone safeguards. L4/C13 resolves the ordinary-intake sweep and proves rebuild/intake equivalence. Neither is a deletion-only L2 change. |
+
+Do not treat this inventory as removal or acceptance. Each approved
+removal needs a caller check and tests for preserved evidence and guards.
+Keep the Workflow V2 metadata draft separate:
+[LT7](2026-12-11-likeness-open-topics.md#workflow-coordination) proposes
+metadata on published derivatives later, not on originals or the
+preparation artifacts reviewed here.
+
+**C8 acceptance order (Dec 15):** A one-photo browser fixture confirmed that
+Review still displays and searches saved protected-core rival scores, the
+photo loads, and Review and Overview have no retired links. The manual
+fictional relationship editor remains linked. This is not a real-library
+placement check. Use a small isolated comparison first; do not start a full
+Universe series until C8 is ready for acceptance. Compare photo IDs, owner
+and location, voter/protection state, rejections, and rival/conflict values.
+Expect no generated family surnames, subgroup fields, or retired pages in
+new output. Leave existing Universes and receipts untouched.
+
+**C8 small comparison (Dec 15, `mw-c8-20261215-01` against
+`mw-perf-20261214-02`):** The run used the same Most Wanted 2026-12-08 input,
+`females-v1` centering, 4 workers and the lean profile. All six perf steps
+passed (preview 460 s, apply 254 s). The 1,207 library images matched in
+placement and bytes, and all 4,656 report image paths matched. The 243-photo
+and 10-person catalogues matched field by field: membership, voter evidence,
+protection, anchors and actions. The only change was the removed
+`groupId: null`. The rival, core-diagnostic and unrelated-people sections of
+`finalComparison` matched, and only the retired family evidence was gone.
+New output has no subgroup or family pages. One report thumbnail
+(`models_zara_lane_9.jpg`) shows a different photo. That slot shows the pinned
+workflow photo, and it now shows the user's updated Draknoxa pick
+(`…935791` instead of `…908784`), so this is not a C8 regression. The
+retained Combined and Superset Universes already place all 21 Sister/Angel
+picks in their `x_`-marked person's Gallery. The larger acceptance run is
+still pending.
+
+**L2 large acceptance run (Dec 15, `sovereign-females-l2-20261215-01`
+against `sovereign-females-perf-20261214-02`, revision `2d7ba71363`):**
+Same `Sovereign Females 2026-12-09` superset input (81 identities), the
+`females-v1` centering reference, 4 workers and the lean profile. All six
+perf steps passed:
+
+| Step | Baseline | New run |
+| --- | ---: | ---: |
+| Preview | 3,835 s | 3,672 s |
+| Apply | 3,539 s | 3,398 s |
+| Receipt check | | 75 s |
+| Gallery check | | 228 s |
+
+- **Library images:** 17,845 of 17,845 match in placement and bytes.
+- **Retained-set groups:** 75 of 75 are equal.
+- **Report images:** 48,604 match by path. 11 differ in bytes, all `_9.jpg`
+  thumbnails on the Gallery page of `x_`-marked Sisters and Angels. The
+  Gallery page shows the workflow pick first, so the user's updated
+  `workspaces.json` picks shift slot 9. This is not a placement change.
+- **Receipts:** they carry `finalAudit*` and `trustedSource` keys, with no
+  `settle*`, `didNotSettle` or `identityAnchor` keys.
+- **`z_` files:** 81, one per identity folder.
+- **Picks:** all 21 Sister and Angel workflow picks are in the Models
+  Gallery of the person whose `x_` marker names that character.
+- **Catalogue:** with person IDs mapped by folder and recorded times
+  ignored, the 81 people and 3,641 photos differ only by the retired
+  features: 3,636 photo memberships lost `groupId` (C8 subgroups), 81 people
+  lost `identityAnchors` (anchors), and 4 people lost `family` (C8 family
+  naming). The two people who had a generated family surname now keep their
+  folder names (Rosalie Nextra, not Rosalie Volt; Nazanin Kavari, not
+  Nazanin Milan).
+
+**Not checked:** browser or human acceptance. Browser acceptance is the
+user's step.
+
 ## Step-back log
 
 | Date | Milestone | Result | Decision |
 | --- | --- | --- | --- |
 | Dec 8 | Before L1 | Protection, C1-C3, C5, C17, rival-review placement and layout A done and run-verified (`mw-20261208-01`); cast and rebuild designed only | Likeness milestones L1-L5 in this order (inside spine milestone M1); consolidate here, then hand off L1 |
+| Dec 15 | L2 clean-out | `sovereign-females-l2-20261215-01` passed all six acceptance steps; 17,845 library images match placement and bytes, 75 retained-set groups match, and all 21 Sister/Angel picks land in their marked persons' Model Galleries. Full comparison is recorded above. | Close L2 and enter L3. Keep the 11 thumbnail-byte differences and unchanged user picks explained; browser/human acceptance remains with the user. L3 has no full cast apply yet; finish cast-rule retirement and identity-transfer work before the combined Universe acceptance. |
+| Dec 16 | L3 cast marker publication | Fixture CLI preview, apply, check and recovery passed for a new marked cast identity. Changing a marker or the resolving kit after preview blocks apply; recovery restores the photos, source markers and catalogue. | Keep IU22 open for remaining cast-rule retirement, identity transfers and combined Universe acceptance. This fixture is not a Universe or browser acceptance run. |
 
 ## Staying on track
 
@@ -371,8 +483,6 @@ step-back and then assigned, dropped or kept here.
 
 | Document | Role now | Why it remains |
 | --- | --- | --- |
-| [Universe plan](2026-11-22-identity-universe-sandbox.md) | Historical evidence, exact feedback and deferred experiment ownership | IU18, IU20/IU21 and universe experiments still have open work; the interrupted and installed run evidence must remain traceable. |
-| [Earlier reassessment](2026-11-09-likeness-process-reassessment.md) and [phase sheets](likeness_process/README.md) | Prior Q&A, evidence and supporting history, not a competing delivery sequence | They retain other owners, untransferred requirements and experiment evidence. Apply later selected rules on conflict. |
 | [Art tools structure](2026-10-20-art-tools-structure.md) | E4 and broader tooling backlog | E4 and other extraction tasks remain open beyond this likeness slice. |
 
 The former [scope-test](_archive/superseded-library/2026-11-12-member-refinement-scope-test.md)
@@ -381,8 +491,8 @@ documents are historical records, not parallel current plans. Their surviving
 work remains in existing owners:
 RA2j for profile integration, transaction/recovery, safe experimental
 isolation and later utility/dormant-code classification; RA2d for independent
-evaluation and human acceptance; RA2b/RA2c and OST4-OST7 for separately
-gated experimental evidence; T29/T30 for comparable performance; and RA2o
+evaluation and human acceptance (both moved to open topics LT1 on Dec 16,
+with the OST items; RA2b/RA2c were dropped); T29/T30 for comparable performance; and RA2o
 for documentation reconciliation. Scoped red/orange override runs and
 old release/settlement instructions are not current normal-flow rules.
 Preserve their raw requests, receipts and links; moving the records does not
@@ -393,6 +503,28 @@ request and owner, retain source/evidence, fix incoming links and generated
 readers, and follow the [archive guide](../guidelines/ARCHIVE-GUIDE.md)
 before an individual move. An archive is history, not deletion or
 completion.
+
+**Dec 16 retirement schedule (user direction: archive superseded documents
+along the way, not only at the end).** Open-task counts are from a Dec 16
+checkbox count; each task gets its own disposition in the archived plan's
+Dec 16 archive record before the move.
+
+| Milestone | Documents | Open tasks | Why |
+| --- | --- | ---: | --- |
+| L3 | [Family naming](_archive/superseded-library/2026-10-22-identity-family-naming.md) | 7 | **Archived Dec 16.** Family surnames and look-alike links retired in L2 (C8); name history now follows `z_` and the explicit L3 identity-transfer actions |
+| L3 | [Cast-seeded rebase](_archive/superseded-library/2026-10-23-cast-seeded-library-rebase.md) | 8 | **Archived Dec 16.** Cast-only seeding and the old clean-rebase engine retired in L2 (C16); trusted cast now follows the Model rules and `x_` markers |
+| L3 | [Engine acceptance](_archive/superseded-library/2026-10-22-likeness-engine-acceptance.md) | 23 | **Archived Dec 16.** Its Production clean-rebase manifest, released-cast and refinement scenarios belong to the retired engine; Production is rebuilt from scratch (L5) |
+| L3 | [Earlier reassessment](_archive/superseded-library/2026-11-09-likeness-process-reassessment.md) and [phase sheets](_archive/superseded-library/likeness_process/README.md) | 6 | **Archived Dec 16.** Superseded by the future state and L1-L5; OST series experiments go to open topics or are dropped |
+| L3 | [Cast markers and rebuild](../design/likeness-cast-and-rebuild.md) (design draft) | 0 | Stale draft; move its current content into the current-state design, then archive |
+| L4 | [Intake performance](_archive/superseded-library/2026-10-28-intake-performance.md) | 14 | **Archived Dec 16.** T15 and T17 moved to the L4 exit; optional speed-ups moved to the [ideas folder](ideas/README.md) |
+| L5 | [Universe plan](_archive/superseded-library/2026-11-22-identity-universe-sandbox.md), [library layout](_archive/superseded-library/2026-11-02-library-layout.md), [storage](_archive/superseded-library/2026-10-28-storage-operations-and-retention.md), [image intake preparation](_archive/superseded-library/2026-10-23-image-intake-preparation.md), [Gallery/Review layout](_archive/superseded-library/2026-10-22-gallery-review-layout.md), [Review actions](_archive/superseded-library/2026-10-22-review-actions.md), [library upkeep](_archive/superseded-library/2026-10-22-library-upkeep.md) | 117 | **Archived Dec 16** (brought forward from L5). Live tasks moved to spine IU22 (L3) and IU23 (L5); improvements moved to the [ideas folder](ideas/README.md); the rest dropped |
+
+The [legacy rules reference](../design/likeness-legacy-rules.md) stays as a
+deliberate reference until the untrusted-photo plan (open topics LT1)
+replaces it. Outside likeness, the Artists-reset and face-analysis plans were
+also archived Dec 16 (their tasks moved to the [ideas folder](ideas/README.md));
+the roadmap, tooling, art tools, spelling, ComfyUI and art base sets plans are
+not in this schedule.
 
 ### New tool and cutover coverage
 
@@ -1007,5 +1139,17 @@ If you find things added due to the older engine we should discuss and not carry
 
 ``````text
 I do want to make sure that whatever we're doing isn't a major change to intake and the work we did to clean-up necessary files and incoming icons, text, overlays doesn't get lost - but if we can omtimize based on FAST, LEAN and FULL approaches and we have new and faster apporaches we do that to speed things up and balance the quality of clean-up
+``````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 15 old-engine review and intake tuning: original user words
+
+Source: Harbor conversation after the preparation performance close-out.
+Disposition: [L2 old-engine follow-through](#l2-old-engine-follow-through);
+further intake tuning stays separate.
+
+<!-- markdownlint-disable MD013 -->
+``````text
+So we do need to look at anything related to the old engine as part of this work - if I wasn't clear in my response.  Performance tuning of the intake can be looked at separately from things for the old engine.  If that makes sense and you have enough context to do that.
 ``````
 <!-- markdownlint-enable MD013 -->

@@ -8,7 +8,7 @@ listed in the likeness milestones plan. Likeness instructions, milestones and
 task details in this spine dated before Dec 6 are historical evidence, not
 instructions; do not reintroduce the retired concepts listed there.
 
-**Queue focus:** IU16, IU19, IU12, IU14, RA2o
+**Queue focus:** IU22, RA2o
 
 **Dec 2 precedence for this entire spine:** The
 [processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
@@ -30,7 +30,9 @@ follows the [likeness milestones L1-L5](2026-12-02-likeness-delivery.md#mileston
 which together make up spine milestone M1: L1 trusted rebase correct, L2
 clean-out, L3 cast, L4 daily intake, L5 rebuild root. Each ends with a fresh
 Universe run and a step-back review; new ideas go to that plan's parking
-list. Queue focus is L1 (IU16, IU19, IU12, IU14) plus RA2o. The source is
+list. L1 and L2 have closed; Queue focus is L3 (IU22) plus RA2o for the
+step-back and documentation alignment. The Dec 16 closeout below records the
+current proof and next gate. The source path is the
 [Dec 8 step-back and milestone path](#dec-8-harbor-step-back-and-milestone-path-verbatim).
 
 **Historical Dec 2 delivery path (withdrawn Dec 4):** Start likeness work at the
@@ -40,7 +42,7 @@ connect its intake/rebase modes, prove the complete contract, and
 deliver/inspect Sandbox. Its naming and cutover are a target design, not
 implemented commands. The user wants one
 complete result, not another partial implementation. The
-[Universe plan](2026-11-22-identity-universe-sandbox.md#dec-2-single-path-to-delivery)
+[Universe plan](_archive/superseded-library/2026-11-22-identity-universe-sandbox.md#dec-2-single-path-to-delivery)
 retains the stopped preview and evidence. Existing IU19/IU12, E4, RA2d,
 RA2j and RA2o owners remain; other Queue focus tasks and independent
 companions are not silently closed or activated by this ordering. This is
@@ -58,7 +60,7 @@ stronger-rival handling rather than treating any raw higher score as a move.
 first: all 13 supplied names should survive while individual photos follow
 normal grouping and Review rules. The latest diagnostic is blocked and is not
 an installed result. The earlier IU12/IU19 restart point is preserved at the
-[expected outcome, results and restart point](2026-11-22-identity-universe-sandbox.md#nov-27-most-wanted-standalone-expected-outcome-and-restart-point);
+[expected outcome, results and restart point](_archive/superseded-library/2026-11-22-identity-universe-sandbox.md#nov-27-most-wanted-standalone-expected-outcome-and-restart-point);
 it is evidence for the Dec 2 delivery, not an instruction to resume the old
 matcher or preview. Other universe comparisons retain their separate gates.
 
@@ -108,7 +110,7 @@ and verifies ordinary `Various/gallery` routing; IU12 retains native named
 rebase intake. Both paths must follow consistent naming, matching and
 recovery rules while respecting their different scopes. Full-library Sandbox
 proof and Production authorization remain separate gates. See the
-[contract and exact requests](2026-11-22-identity-universe-sandbox.md#incremental-trusted-named-intake-and-full-library-proof).
+[contract and exact requests](_archive/superseded-library/2026-11-22-identity-universe-sandbox.md#incremental-trusted-named-intake-and-full-library-proof).
 
 **Feedback rebase applied (Sandbox):** `feedback-rebase-20261122-02`
 applied rules (a)–(i): duplicates archived, band-aligned formation,
@@ -235,7 +237,7 @@ Workflow replacement, unidentified consumers, unscored review, performance
 tuning and human acceptance remain open under RA2j/RA2d and T29/T30. The
 separate Artist root is absent. No writer remains for these runs.
 New-PC isolated 48-photo LEAN worker trials and their independent checks
-are recorded under [T29/T30 evidence](2026-10-28-intake-performance.md#nov-21-per-machine-tuning).
+are recorded under [T29/T30 evidence](_archive/superseded-library/2026-10-28-intake-performance.md#nov-21-per-machine-tuning).
 Three workers were fastest in that sample but used more memory; this does not
 select a whole-library default or establish old-PC performance.
 Beacon's partial old-PC answer at `d56c35022` reports no controlled worker
@@ -285,7 +287,7 @@ passed checks with matching compared image hashes and outcomes: 1 worker
 43.7s, 2 workers 28.7s, 3 workers 24.5s. This small, sequential sample is
 not a full-rebase benchmark; SIMPLE defaults to one worker, with an opt-in
 bounded worker control and subsequent measurements in the
-[performance plan](2026-10-28-intake-performance.md#nov-21-per-machine-tuning).
+[performance plan](_archive/superseded-library/2026-10-28-intake-performance.md#nov-21-per-machine-tuning).
 Compare
 run15's 4h39m preview and 4h33m36s apply only as historical context:
 code revision, cache state and machines differ. Logs, timings and trial
@@ -300,7 +302,7 @@ Gallery/Overview/Review/detail links were browser-checked; human identity
 and crop review remains RA2d. RA2j retains inventory and named-folder
 follow-up; T29/T30 retain comparable multi-machine performance analysis.
 No old-PC writer remained at that closeout. The user later authorized the
-[verified retirement of the failed publication stage](2026-10-28-storage-operations-and-retention.md#nov-22-old-pc-failed-stage-retirement);
+[verified retirement of the failed publication stage](_archive/superseded-library/2026-10-28-storage-operations-and-retention.md#nov-22-old-pc-failed-stage-retirement);
 its metadata, logs, receipts and reused preparation remain, as do the
 successful stage's image survivors and run15. Do not reset or republish for
 review. Queue focus remains unchanged.
@@ -662,7 +664,7 @@ This bounded implementation uses explicit character IDs/names and authored
 story roles only; it does not change facial matching, inferred identity
 membership, rival selection, similarity-derived family generation or core
 authority. Preserve the broader request and delivery limits in the
-[main source](2026-11-09-likeness-process-reassessment.md#nov-11-evening-gui-and-review-by-exception).
+[main source](_archive/superseded-library/2026-11-09-likeness-process-reassessment.md#nov-11-evening-gui-and-review-by-exception).
 Earlier RA2h completion is an operational run result, not completion of all
 GUI requirements.
 
@@ -709,13 +711,13 @@ permission to claim independent accuracy that has not been measured.
   report checks pass; all 3,290 original bytes/IDs are verified. Named groups,
   sixteen maintained stage snapshots and Gallery/Overview/Review pass actual
   browser/link checks. The
-  [single closeout ledger](likeness_process/07_rebase_and_acceptance.md#nov-11-ra2h-full-population-fast-evidence)
+  [single closeout ledger](_archive/superseded-library/likeness_process/07_rebase_and_acceptance.md#nov-11-ra2h-full-population-fast-evidence)
   owns counts, tests, recovery, timings and explicit uncertainty/undo limits.
   Delivered runtime/consumer scope transfers from RA2b/RA2c here; their
   broader independent, incremental and later-profile acceptance stays open.
   **Nov 12 outcome correction:** cast-placement acceptance is suspended.
   The Q&A reconciliation and evidence-boundary gap are recorded in
-  [phase07](likeness_process/07_rebase_and_acceptance.md#nov-12-whole-process-qa-reconciliation)
+  [phase07](_archive/superseded-library/likeness_process/07_rebase_and_acceptance.md#nov-12-whole-process-qa-reconciliation)
   and the proposed
   [scope-test plan](_archive/superseded-library/2026-11-12-member-refinement-scope-test.md). Full
   reformation may reassess unprotected core members; targeted refinement is
@@ -726,7 +728,7 @@ permission to claim independent accuracy that has not been measured.
 **Nov 11 planning-first checkpoint:** reconcile implementation versus
 acceptance and publish the missing
 [current-day recap](../recap/2026-11-11-1141-recap.md) before further runtime
-work. The [named-appearance proposal](likeness_process/02_identity_reformation.md#nov-11-appearance-organisation-checkpoint-proposed-not-activated)
+work. The [named-appearance proposal](_archive/superseded-library/likeness_process/02_identity_reformation.md#nov-11-appearance-organisation-checkpoint-proposed-not-activated)
 is the next bounded RA2b dependency, not a new general reorganisation.
 RA2f records only the resolved user organisation choice; RA2b retains
 implementation, RA2d rule acceptance and RA2c consumer/rebase acceptance.
@@ -749,7 +751,7 @@ installed threshold change or contamination-free guarantee.
   diagnostics for the current association candidates, with candidate source
   group browsing and inline examples. Preserve all prior decisions,
   references, rivals and signed margins. **Result:** phase02's
-  [reference-overlap increment](likeness_process/02_identity_reformation.md#nov-11-shared-and-exclusive-rival-evidence)
+  [reference-overlap increment](_archive/superseded-library/likeness_process/02_identity_reformation.md#nov-11-shared-and-exclusive-rival-evidence)
   publishes `view-associations-02`: 23 partial-overlap / 30 disjoint
   tentative rows, unchanged 48 unique tentative photos and zero new
   qualified placements. Exact legacy decision parity, reverse receipt,
@@ -762,16 +764,16 @@ grouping/naming/association testing, shared FAST/LEAN/FULL coverage, then
 LEAN and finally FULL acceptance before a separately approved final
 Sandbox-to-Production snapshot. RA2e delivers the bounded processing and
 publication seam under T18/RA2c; it does not bypass RA2d's rule acceptance.
-The [phase07 increment](likeness_process/07_rebase_and_acceptance.md#nov-11-selected-flow-increment-fast-first-compatible-lean-and-full)
+The [phase07 increment](_archive/superseded-library/likeness_process/07_rebase_and_acceptance.md#nov-11-selected-flow-increment-fast-first-compatible-lean-and-full)
 owns behavior and remaining upgrade/full-population gates. No full intake,
 real installed mutation or new parallel milestone is selected.
 
 **Nov 11 smaller-view and profile continuation:** RA2b now constructs
 non-core per-member association state for forward-supported but uncertified
 views, without reference influence or discarded outside rivals.
-[Phase02 owns the increment](likeness_process/02_identity_reformation.md#nov-11-smaller-view-non-core-associations).
+[Phase02 owns the increment](_archive/superseded-library/likeness_process/02_identity_reformation.md#nov-11-smaller-view-non-core-associations).
 The user's FAST/LEAN/FULL clarification is captured under
-[phase07](likeness_process/07_rebase_and_acceptance.md#nov-11-fast-likeness-first-rebase-contract):
+[phase07](_archive/superseded-library/likeness_process/07_rebase_and_acceptance.md#nov-11-fast-likeness-first-rebase-contract):
 FAST must allow likeness and real assignment/move/rename without expensive
 editing or 944x1104 generation; LEAN balances, FULL completes final image
 processing. At that checkpoint storage/recovery flags did not implement
@@ -781,7 +783,7 @@ integration. No competing whole-profile build, intake or installed move is
 started during the saved-evidence RA2b increment.
 
 **Nov 11 continuation:** selected RA2b
-[original-anchor multi-view reconciliation](likeness_process/02_identity_reformation.md#nov-11-original-anchor-multi-view-reconciliation)
+[original-anchor multi-view reconciliation](_archive/superseded-library/likeness_process/02_identity_reformation.md#nov-11-original-anchor-multi-view-reconciliation)
 reuses the existing controls and certifies one additional Ione view without
 silently aliasing fourteen uncertified views. Both matching comparisons
 restore two admissions and lose none; fifteen earlier no-growth margin
@@ -792,7 +794,7 @@ RA2d acceptance and RA2c rebase/install/viewer acceptance remain open.
 
 **Nov 10 23:11 range-experiment authorization:** the latest request restores
 the ordered Sister/Angel/Model/Prospect ladder and selects eight bounded
-[entrance/core/retention experiments](likeness_process/02_identity_reformation.md#ordered-entrance-and-core-range-experiments)
+[entrance/core/retention experiments](_archive/superseded-library/likeness_process/02_identity_reformation.md#ordered-entrance-and-core-range-experiments)
 plus staged reference-growth testing. RA2b may repair experiment logic and
 explore ranges without changing installed defaults; RA2d retains recipe
 selection, independent accuracy acceptance and activation. Reference loss
@@ -801,8 +803,8 @@ sorting obligation. Physical protections and saved receipts stay intact;
 no full intake or competing milestone.
 The subsequent continuation reaffirms useful fictional card-art clusters
 rather than real-world identification.
-[Phase05 records names/narrative lineage](likeness_process/05_readiness_continuity_and_relationships.md#nov-10-clarification-fictional-character-art-clusters-not-identification);
-the selected [paired reference-view coalescence experiment](likeness_process/02_identity_reformation.md#paired-view-coalescence-follow-up)
+[Phase05 records names/narrative lineage](_archive/superseded-library/likeness_process/05_readiness_continuity_and_relationships.md#nov-10-clarification-fictional-character-art-clusters-not-identification);
+the selected [paired reference-view coalescence experiment](_archive/superseded-library/likeness_process/02_identity_reformation.md#paired-view-coalescence-follow-up)
 addresses fragmented evidence without whole-folder transport, chain unions
 or merging distinct authored cast slots. This is bounded RA2b follow-through,
 not a new naming/family rewrite or installation authorization.
@@ -816,8 +818,8 @@ RA2b issue is partial/multi-view hypothesis reconciliation with member
 exceptions, not indiscriminately lowering entrance or merging old folders.
 
 **Nov 10 category/cue continuation:** the latest unattended request selects
-[own-core/category diagnostics](likeness_process/02_identity_reformation.md#own-core-retention-and-category-diagnostics)
-and a bounded [existing-CLIP region/cache ablation](likeness_process/03_secondary_evidence.md#bounded-existing-clip-region-and-cache-ablation).
+[own-core/category diagnostics](_archive/superseded-library/likeness_process/02_identity_reformation.md#own-core-retention-and-category-diagnostics)
+and a bounded [existing-CLIP region/cache ablation](_archive/superseded-library/likeness_process/03_secondary_evidence.md#bounded-existing-clip-region-and-cache-ablation).
 The maintained sidecar exposes ordinary retained non-core versus new
 admission and the shadow's strict automatic-protection/reference coupling.
 It changes no identity decisions or installed rules. This stays within
@@ -829,9 +831,9 @@ download, required user review or intake.
 now reaches a frozen-inventory fixed point in two boundaries (662 refs,
 zero pending views); action outcomes and known split-recovery limitations
 remain unchanged. The ledger displays inline images with original filename
-links. The [phase02 result](likeness_process/02_identity_reformation.md#frozen-reference-follow-through-and-inline-review)
+links. The [phase02 result](_archive/superseded-library/likeness_process/02_identity_reformation.md#frozen-reference-follow-through-and-inline-review)
 separates consistency from accepted accuracy.
-The selected [phase03 local observer trial](likeness_process/03_secondary_evidence.md#nov-10-local-observer-selected-for-feasibility)
+The selected [phase03 local observer trial](_archive/superseded-library/likeness_process/03_secondary_evidence.md#nov-10-local-observer-selected-for-feasibility)
 installs pinned SmolVLM-500M in an isolated optional CPU runtime and runs
 six below-face crops in both orders. It supplies unvalidated visual
 observations, not human labels or identity decisions. Continue qualified
@@ -840,7 +842,7 @@ multi-view reconciliation and cue evaluation; no installation/intake.
 **Nov 10 own-membership/repooling continuation:** RA2b now implements
 independent own-membership assessment and logical release/regrouping in the
 maintained replay launcher's opt-in `--reform --assess-membership` path.
-[Phase02 records measured results and next boundary](likeness_process/02_identity_reformation.md#own-membership-assessment-and-reassessment-pool).
+[Phase02 records measured results and next boundary](_archive/superseded-library/likeness_process/02_identity_reformation.md#own-membership-assessment-and-reassessment-pool).
 The full run conserves 3,290 photos, supports 486 existing memberships and
 logically releases 113 questionable unprotected members into reassessment.
 It does not recover the known splits: no new regroupings qualify, and three
@@ -849,7 +851,7 @@ follow-through, not another questionnaire or an installation claim.
 
 **Nov 10 15:45 implementation continuation:** RA2b now produces actual
 cross-folder proposed/retained membership state; see its
-[implementation result](likeness_process/02_identity_reformation.md#nov-10-implemented-shadow-construction).
+[implementation result](_archive/superseded-library/likeness_process/02_identity_reformation.md#nov-10-implemented-shadow-construction).
 It is `bounded-incomplete`, not accepted rebase behavior. Next is the
 general-person multi-view/reference-sufficiency/residual lifecycle, using
 the constructed state and known-positive failures as fixtures. The earlier
@@ -857,7 +859,7 @@ planning checkpoint below describes why this build was selected, not a
 reason to return to fixed-folder diagnostics or another questionnaire.
 
 **Nov 10 15:14 outcome-led continuation:** use the
-[numbered phase map](likeness_process/README.md) with the main reassessment's
+[numbered phase map](_archive/superseded-library/likeness_process/README.md) with the main reassessment's
 Q&A, not the latest experiment report as the task definition. Fixed-folder
 reference/subgroup diagnostics do not implement a reformation rebase.
 RA2b's next **shadow construction** slice must produce actual proposed
@@ -880,7 +882,7 @@ This planning checkpoint creates the delivery breakdown, not that algorithm.
   change, family type, external upload, model download, full intake or install.
   This transfers a bounded diagnostic integration slice from RA2d/RA2b,
   not their accepted lifecycle or full rebase closure.
-  Result: [connected candidate and reconciliation contract](2026-11-09-likeness-process-reassessment.md#nov-10-connected-candidate-delivery-and-reconciliation-contract).
+  Result: [connected candidate and reconciliation contract](_archive/superseded-library/2026-11-09-likeness-process-reassessment.md#nov-10-connected-candidate-delivery-and-reconciliation-contract).
   3,290 conserved photos, two non-executable shared-policy move proposals,
   3,288 holds, 53 repair-affected outcomes/associations; neither move is
   caused by repair, so no broad-cleanup claim. Ten new queries / 40 photos
@@ -903,7 +905,7 @@ This planning checkpoint creates the delivery breakdown, not that algorithm.
   follow-through, not completed matching/lifecycle/rebase acceptance.
   **Returned action evaluation:** 9 agree / 1 disagree, with unchanged
   image labels. RA2d's
-  [complete-member split investigation](2026-11-09-likeness-process-reassessment.md#returned-action-evaluation-and-complete-member-split-investigation)
+  [complete-member split investigation](_archive/superseded-library/2026-11-09-likeness-process-reassessment.md#returned-action-evaluation-and-complete-member-split-investigation)
   covers three directly supported group pairings, 138 members, 227
   directed rows and 23 representative photos without inference/install.
   Saved history confirms Ione-origin fragments and Nyxene/Anya's separate
@@ -927,7 +929,7 @@ This planning checkpoint creates the delivery breakdown, not that algorithm.
   Viola's conflict and unreviewed residuals stay explicit. Ten new tests
   plus 22 related tests pass; actual preview/apply/repeat/check and source
   chain/reverse checks pass. Proposed gates are in the
-  [existing domain owner](2026-11-09-likeness-process-reassessment.md#nov-10-appearance-and-family-disposition-handoff);
+  [existing domain owner](_archive/superseded-library/2026-11-09-likeness-process-reassessment.md#nov-10-appearance-and-family-disposition-handoff);
   acceptance and unlabelled behavior remain RA2d, lifecycle RA2b, rebase
   and actual viewers RA2c, secondary cues OST4. Not installed cleanup.
 
@@ -940,7 +942,7 @@ This planning checkpoint creates the delivery breakdown, not that algorithm.
   reference-versus-placement/protection boundaries, and record measured
   changes and remaining acceptance gaps under RA2d. No new threshold,
   transitive identity union, installation, model download or full intake.
-  **Result:** [reference repair / association ablations](2026-11-09-likeness-process-reassessment.md#nov-10-implemented-reference-repair-and-direct-association-comparison)
+  **Result:** [reference repair / association ablations](_archive/superseded-library/2026-11-09-likeness-process-reassessment.md#nov-10-implemented-reference-repair-and-direct-association-comparison)
   conserve 3,290 rows in all four variants: three shadow-only reference
   withdrawals, 39 tentative suggestion changes versus updated-label control,
   16 direct association records across nine queries, one conflicting Viola
@@ -970,7 +972,7 @@ packet; runtime RA2b/RA2c and acceptance budgets remain gated.
   removed group-merge policy, installed library and raw answers. Stop at
   measured experimental output and the next user review, not installation.
 
-  **Result:** [fragment-trial-02 and measured disposition](2026-11-09-likeness-process-reassessment.md#nov-10-coherent-fragments-and-a-bounded-non-face-diagnostic):
+  **Result:** [fragment-trial-02 and measured disposition](_archive/superseded-library/2026-11-09-likeness-process-reassessment.md#nov-10-coherent-fragments-and-a-bounded-non-face-diagnostic):
   3,290 rows, 301 identities, 482 reference subgroups, full reverse equality;
   ten comparisons / 39 distinct photos with separate identity/pair/context
   answers. Existing local CLIP measures 39 contexts, not full series/hair
@@ -982,7 +984,7 @@ packet; runtime RA2b/RA2c and acceptance budgets remain gated.
   cost is 249.572s plus 9.695s context, not a routine-performance win.
 
   **Nov 10 10:07 outcome correction:** use the domain plan's
-  [original-step traceability](2026-11-09-likeness-process-reassessment.md#nov-10-outcome-checkpoint-and-original-step-traceability)
+  [original-step traceability](_archive/superseded-library/2026-11-09-likeness-process-reassessment.md#nov-10-outcome-checkpoint-and-original-step-traceability)
   to reconcile implementation/evidence/accepted behavior. RA4 does not
   close OST4's series detector or OST3/OST6's independent evaluation.
   Next is a rule disposition and acceptance gaps, not automatically
@@ -1011,7 +1013,7 @@ to constructing a clearly experimental, non-installable candidate.
   physical paths or install. Stop at a reviewable full-population candidate,
   not after another human-answer translation.
   **Result:** the
-  [general candidate and next reassessment](2026-11-09-likeness-process-reassessment.md#nov-9-whole-library-realignment-candidate)
+  [general candidate and next reassessment](_archive/superseded-library/2026-11-09-likeness-process-reassessment.md#nov-9-whole-library-realignment-candidate)
   cover all 3,290 photos / 301 current identities, reconstruct provisional
   references beyond cast, and separate face-view groups, general hypotheses,
   explicit intent and fictional drafts. The landscape provides a bounded
@@ -1023,7 +1025,7 @@ to constructing a clearly experimental, non-installable candidate.
   remain unchanged; no intake or new Review locks.
 
 The user's approval to proceed with the
-[reassessment](2026-11-09-likeness-process-reassessment.md#nov-9-authorized-first-increment-evidence-before-rule-changes)
+[reassessment](_archive/superseded-library/2026-11-09-likeness-process-reassessment.md#nov-9-authorized-first-increment-evidence-before-rule-changes)
 selects a staged prerequisite to a stable next rebase, not another intake.
 This spine remains the sole active owner. The domain plan stays holding
 and retains requirements, experiments and raw requests. The following
@@ -1044,8 +1046,8 @@ unresolved human identity acceptance remains open.
   trials take 27.436 seconds / 538,943,488-byte peak working set before
   evidence writes/check. Launcher apply/check and 68 targeted regressions
   pass. Exact bounds and caveats are in the
-  [domain result](2026-11-09-likeness-process-reassessment.md#verified-first-increment-results).
-- [ ] **P1 either** RA2 Use RA1's stable-ID scope/audit evidence to establish
+  [domain result](_archive/superseded-library/2026-11-09-likeness-process-reassessment.md#verified-first-increment-results).
+- **[dropped 2026-12-16 by user decision: the evaluation evidence base is parked in likeness open topics LT1]** **P1 either** RA2 Use RA1's stable-ID scope/audit evidence to establish
   bounded cross-pose positives, similar-person negatives and uncertain
   photo-level labels/held-out cases with numeric false-merge/core-churn
   acceptance. Extend parity to the final membership/reference boundary and
@@ -1056,7 +1058,7 @@ unresolved human identity acceptance remains open.
   secondary cues; if face-only remains inadequate, test cues before rebase
   acceptance. Physical migration retains its compatibility/approval gate.
   **Nov 9 visible slice:** the
-  [baseline review packet](2026-11-09-likeness-process-reassessment.md#nov-9-next-increment-visual-baseline-review)
+  [baseline review packet](_archive/superseded-library/2026-11-09-likeness-process-reassessment.md#nov-9-next-increment-visual-baseline-review)
   supplies 70 cases / 199 unique photos across every one of the 20 named
   seeds plus 12 competing identities, with optional per-pair labels and
   export/import. All 9,561 saved eligible rival and 3,152 own scores match
@@ -1067,27 +1069,27 @@ unresolved human identity acceptance remains open.
   **Nov 9 human feedback:** all 371 packet pairs are now answered. Four
   focused chat clarifications (Petra, Aviva and two Uma/Freya bridges) are
   recorded in the
-  [label ledger](2026-11-09-likeness-process-reassessment.md#nov-9-completed-human-packet-and-clarification-ledger),
+  [label ledger](_archive/superseded-library/2026-11-09-likeness-process-reassessment.md#nov-9-completed-human-packet-and-clarification-ledger),
   separately from the preserved raw feedback. The effective 338 unordered
   pairs have no definite direct or same-path/different-label contradictions.
   Pair-label ingestion is delivered in the increment below; leakage-safe
   evaluation groups and acceptance bounds remain open. No new grouping
   rules or installation.
   The
-  [inherited-core hypothesis and practical outcome](2026-11-09-likeness-process-reassessment.md#nov-9-inherited-core-risk-and-practical-success-criteria)
+  [inherited-core hypothesis and practical outcome](_archive/superseded-library/2026-11-09-likeness-process-reassessment.md#nov-9-inherited-core-risk-and-practical-success-criteria)
   distinguish faithful rebase parity from clean character references.
   Isolate reference repair from incoming-member rule changes; prioritize
   reference trust and intended-character preservation without requiring
   perfect gallery placement. No automatic purge or production mutation.
   The authorized
-  [read-only source-copy assertions](2026-11-09-likeness-process-reassessment.md#nov-9-read-only-production-snapshot-cast-assertions)
+  [read-only source-copy assertions](_archive/superseded-library/2026-11-09-likeness-process-reassessment.md#nov-9-read-only-production-snapshot-cast-assertions)
   verify 1,266 source photos across all 21 cast identities and find six
   different-labelled pairs inside Angelica's inherited core. Her existing
   three anchors alone do not reject the disputed members at 0.4. No
   universal two/three-seed recipe is accepted; prepared-pixel and historical
   snapshot limits remain explicit. No photos or reference policy changed.
   The
-  [actionable cleanup sequence](2026-11-09-likeness-process-reassessment.md#nov-9-actionable-cleanup-sequence-and-fictional-associations)
+  [actionable cleanup sequence](_archive/superseded-library/2026-11-09-likeness-process-reassessment.md#nov-9-actionable-cleanup-sequence-and-fictional-associations)
   makes tested label ingestion and a bounded Angelica identity-defining
   confirmation packet the next deliverables. Cast uses confirmed character
   intent; other identities use provisional, independently supported groups.
@@ -1096,20 +1098,20 @@ unresolved human identity acceptance remains open.
   narrative metadata, never evidence to merge identities.
   **Nov 9 next increment delivered:** tested pair-feedback ingestion and
   the
-  [six-character reference-confirmation packet](2026-11-09-likeness-process-reassessment.md#nov-9-implemented-label-intake-and-six-character-confirmation-packet)
+  [six-character reference-confirmation packet](_archive/superseded-library/2026-11-09-likeness-process-reassessment.md#nov-9-implemented-label-intake-and-six-character-confirmation-packet)
   are implemented: 52 decisions, Angelica 12 plus Nyxene/Drakness/Ravaelle/
   Draknara/Draknisa eight each. All begin unreviewed. User character-intent
   confirmation, leakage-safe allocation, numeric budgets and rule variants
   remain open. No changed matching or installation; RA2 is not complete.
   The
-  [returned character answers](2026-11-09-likeness-process-reassessment.md#nov-9-completed-character-reference-answers)
+  [returned character answers](_archive/superseded-library/2026-11-09-likeness-process-reassessment.md#nov-9-completed-character-reference-answers)
   now validate 52/52: 42 reference, two same/non-reference, five different
   and three uncertain. Confirmed individual recovery examples span several
   outside folders, including Ravaelle in Draknira; no whole-folder merge or
   protected-character override follows. Reference variants/evaluation gates
   remain next, not another completed-character assessment.
   **Nov 9 autonomous build delivered:** the
-  [full-population frozen-reference trial](2026-11-09-likeness-process-reassessment.md#nov-9-implemented-full-population-frozen-reference-trial)
+  [full-population frozen-reference trial](_archive/superseded-library/2026-11-09-likeness-process-reassessment.md#nov-9-implemented-full-population-frozen-reference-trial)
   implements a supported launcher, separately bound experimental seed,
   full competitor scoring and individual-reference profiles. All 3,290
   rows are conserved; 42 confirmed references replace six sets with nine
@@ -1130,14 +1132,14 @@ unresolved human identity acceptance remains open.
   stays uncertainty. Secondary appearance support is conditional on measured
   need/availability/cost, not implicitly enabled or permanently deferred.
   **Result:** the
-  [member-outcomes producer and browser](2026-11-09-likeness-process-reassessment.md#nov-9-implemented-per-photo-outcomes-and-abstention)
+  [member-outcomes producer and browser](_archive/superseded-library/2026-11-09-likeness-process-reassessment.md#nov-9-implemented-per-photo-outcomes-and-abstention)
   conserve 3,290 photos, recording ten explicit-intent recoveries, 34 retains,
   three reassessments and 3,243 holds. Reference changes are independent of
   placement protection; source-character ownership is explicit. Frozen
   scoring is byte-content-equivalent as parsed JSON to reference-trial-02;
   no new thresholds or automatic growth. All 112 targeted tests, full reverse
   comparison, receipt and browser checks pass. No installed state changed.
-- [ ] **P1 either** RA2d Establish leakage-safe evaluation groups and agree
+- **[moved 2026-12-16 to likeness open topics LT1]** **P1 either** RA2d Establish leakage-safe evaluation groups and agree
   numeric recovery/false-merge/reference-contamination/churn bounds before
   choosing or enabling a new member rule. Owns this evaluation/acceptance
   portion transferred from RA2a, not another full manual sort. Explicit
@@ -1244,7 +1246,7 @@ unresolved human identity acceptance remains open.
   the older scope-test record. Exact thresholds and individual outcomes
   remain human-gated; the rest of the experimental backlog stays deferred.
   **Nov 10 general review:** the
-  [24 returned answers and mixed-reference clarification](2026-11-09-likeness-process-reassessment.md#nov-10-completed-general-review-and-mixed-reference-clarification)
+  [24 returned answers and mixed-reference clarification](_archive/superseded-library/2026-11-09-likeness-process-reassessment.md#nov-10-completed-general-review-and-mixed-reference-clarification)
   validate as 22 support / two reject. Support does not certify all target
   references or create pair labels; five groups have reported mixed examples.
   All supported and rejected proposals remain blocked, so no threshold
@@ -1254,14 +1256,14 @@ unresolved human identity acceptance remains open.
   **Nov 10 09:24 interpretation correction:** support can match both the
   current character and an outside fragment, not select a preferred folder.
   The
-  [fragmentation clarification and broader follow-up](2026-11-09-likeness-process-reassessment.md#nov-10-same-person-fragments-versus-preferred-placement)
+  [fragmentation clarification and broader follow-up](_archive/superseded-library/2026-11-09-likeness-process-reassessment.md#nov-10-same-person-fragments-versus-preferred-placement)
   separates identity association from misplaced-photo recovery. Do not
   count all 22 blocked supports as failed relocations. The user authorizes
   occasional 30-40-image coverage; next packet must distinguish current/
   suggested compatibility (including both/neither/uncertain) and specific
   reference exceptions, retaining protections and existing raw answers.
   **Nov 10 11:47 returned fragment review:** the
-  [bound result and rule disposition](2026-11-09-likeness-process-reassessment.md#nov-10-returned-fragment-review-and-rule-disposition)
+  [bound result and rule disposition](_archive/superseded-library/2026-11-09-likeness-process-reassessment.md#nov-10-returned-fragment-review-and-rule-disposition)
   validates 10/10: seven Both, two current-only, one Neither; 19 same /
   11 different pairs. Four supported target identities contain exact
   different-reference exceptions. Ruby's newer Both answer revises its
@@ -1273,6 +1275,9 @@ unresolved human identity acceptance remains open.
 - [ ] **P1 ai** RA2o Reconciling plans, feedback and navigation with the
   likeness milestones and current design at each step-back, preserving
   unfinished independent work, historical evidence and explicit task owners.
+  **Dec 16:** archive superseded likeness documents milestone by milestone,
+  per the [retirement schedule](2026-12-02-likeness-delivery.md#older-documents-and-retirement);
+  the L3 batch is part of L3's exit.
   **Historical Nov21 scope:** reconcile the affected protection and
   release guidance with the then-scoped
   [red-member direction](_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning);
@@ -1314,33 +1319,33 @@ unresolved human identity acceptance remains open.
   Ordered repair exits transfer to reopened RA2j below; broader deferred
   readiness/secondary cues/daily lifecycle/GUI/roles are not activated.
 - [x] **P1 ai** IU1 Building the reusable identity-universe sandbox tool
-  (`bin\universe-sandbox.cmd`) under the [identity-universe contract](2026-11-22-identity-universe-sandbox.md); separate disposable
+  (`bin\universe-sandbox.cmd`) under the [identity-universe contract](_archive/superseded-library/2026-11-22-identity-universe-sandbox.md); separate disposable
   universe roots only, Production and main Sandbox read-only.
 - [x] **P1 ai** IU2 Running the blank-slate Angelica universe (SIMPLE
-  preview/apply/check, GUI reports and recap) per the [identity-universe contract](2026-11-22-identity-universe-sandbox.md).
-- [ ] **P1 ai** IU3 Running at least two gate variations on the Angelica
-  universe and comparing outcomes per the [identity-universe contract](2026-11-22-identity-universe-sandbox.md).
-- [ ] **P1 either** IU4 Hand-picked Angelica core: tooling prepares
+  preview/apply/check, GUI reports and recap) per the [identity-universe contract](_archive/superseded-library/2026-11-22-identity-universe-sandbox.md).
+- **[dropped 2026-12-16 by user decision: old Angelica universe gate experiments; the shared engine is selected]** **P1 ai** IU3 Running at least two gate variations on the Angelica
+  universe and comparing outcomes per the [identity-universe contract](_archive/superseded-library/2026-11-22-identity-universe-sandbox.md).
+- **[dropped 2026-12-16 by user decision: old Angelica universe gate experiments; the shared engine is selected]** **P1 either** IU4 Hand-picked Angelica core: tooling prepares
   `Various/Angelica/gallery` staging and candidates; the user selects; then
-  run and compare per the [identity-universe contract](2026-11-22-identity-universe-sandbox.md).
+  run and compare per the [identity-universe contract](_archive/superseded-library/2026-11-22-identity-universe-sandbox.md).
 - [x] **P1 either** IU6 Empty universe sandbox (`--mode empty`, ready for
   intake); the user supplies the 345-original set, then intake/rebase runs
-  from scratch per the [identity-universe contract](2026-11-22-identity-universe-sandbox.md).
+  from scratch per the [identity-universe contract](_archive/superseded-library/2026-11-22-identity-universe-sandbox.md).
 - [x] **P1 ai** IU8 Removing exact duplicates recoverably from `B:\Most Wanted`,
-  its universe source and Working (first priority) per the [identity-universe contract](2026-11-22-identity-universe-sandbox.md#nov-23-universe-testing-feedback).
+  its universe source and Working (first priority) per the [identity-universe contract](_archive/superseded-library/2026-11-22-identity-universe-sandbox.md#nov-23-universe-testing-feedback).
   Done Nov 23: 70 copies moved to `B:\Most Wanted-duplicates`; baseline
   `most-wanted-baseline-02` applied.
 - [x] **P1 ai** IU7 Auto-replacing a moved or renamed workflow photo with the
-  identity's highest-scoring Gallery photo per the [identity-universe contract](2026-11-22-identity-universe-sandbox.md#nov-23-universe-testing-feedback);
+  identity's highest-scoring Gallery photo per the [identity-universe contract](_archive/superseded-library/2026-11-22-identity-universe-sandbox.md#nov-23-universe-testing-feedback);
   Nov 23 scope: photos move in every SIMPLE rebase, replacement recorded as a
-  proposal; Sandbox never writes `workspaces.json` ([revised scope](2026-11-22-identity-universe-sandbox.md#nov-23-named-core-fix-contract)).
+  proposal; Sandbox never writes `workspaces.json` ([revised scope](_archive/superseded-library/2026-11-22-identity-universe-sandbox.md#nov-23-named-core-fix-contract)).
 - [x] **P1 either** IU9 Running the user's named-core Most Wanted variation
-  and comparing it with the blank run per the [identity-universe contract](2026-11-22-identity-universe-sandbox.md#nov-23-iu9-named-core-most-wanted-run).
+  and comparing it with the blank run per the [identity-universe contract](_archive/superseded-library/2026-11-22-identity-universe-sandbox.md#nov-23-iu9-named-core-most-wanted-run).
   Done Nov 23: `most-wanted-seeded-02` (66 identities vs 121); routed
   photos await the user's review.
 - [ ] **P1 ai** IU19 Building and verifying selected incremental trusted
   named-folder recovery and confirming ordinary `Various/gallery` routing,
-  per the [full contract](2026-11-22-identity-universe-sandbox.md#incremental-trusted-named-intake-and-full-library-proof).
+  per the [full contract](_archive/superseded-library/2026-11-22-identity-universe-sandbox.md#incremental-trusted-named-intake-and-full-library-proof).
   **Transferred from IU19:** existing task ID, contract and acceptance gates
   retained; implementation, Sandbox proof and human acceptance remain open.
   Production writes require separate authorization. The Most Wanted
@@ -1356,12 +1361,12 @@ unresolved human identity acceptance remains open.
 - [x] **P1 ai** IU13 Recomputing an identity's core without a departing
   member instead of switching the whole core off, and moving existing
   members only when low at home and clearly higher elsewhere (all
-  identities, no exemptions) per the [named-core fix contract](2026-11-22-identity-universe-sandbox.md#nov-23-named-core-fix-contract).
+  identities, no exemptions) per the [named-core fix contract](_archive/superseded-library/2026-11-22-identity-universe-sandbox.md#nov-23-named-core-fix-contract).
 - [ ] **P1 ai** IU14 Verifying eligible stronger-rival placement and Review
   outcomes during initial matching, and nonmoving audit flags afterward.
   A raw higher score alone is not permission to move a protected photo.
 - [ ] **P2 either** IU15 Designing a Sandbox-local workflow selection store
-  (coordinated with Beacon; workflow selection follows the [source-driven plan's WFP4/WFP5](_archive/completed/2026-12-03-source-driven-art-pipeline.md#implementation-phases-and-gates)) per the [named-core fix contract](2026-11-22-identity-universe-sandbox.md#nov-23-named-core-fix-contract).
+  (coordinated with Beacon; workflow selection follows the [source-driven plan's WFP4/WFP5](_archive/completed/2026-12-03-source-driven-art-pipeline.md#implementation-phases-and-gates)) per the [named-core fix contract](_archive/superseded-library/2026-11-22-identity-universe-sandbox.md#nov-23-named-core-fix-contract).
 - [ ] **P1 ai** IU16 Retaining user-named identities, valid cores and
   protected members across rebases, with durable identity and source history.
   **Dec 8:** likeness milestone L1 owns concern C6 (durable protection;
@@ -1369,24 +1374,43 @@ unresolved human identity acceptance remains open.
 - [ ] **P1 ai** IU22 Re-establishing cast characters from `x_`/`z_` markers
   in trusted named folders (cast slices 1-3 in
   [cast markers and rebuild](../design/likeness-cast-and-rebuild.md)) and
-  making Universes test cast (concern C14). Likeness milestone L3; not
-  started before L2 closes.
+  making Universes test cast (concern C14). Likeness milestone L3. **Active
+  Dec 16:** marker carry-through, kit-validated binding, transactional marker
+  staging and catalogue cast assignment are fixture-tested; remaining legacy
+  cast-rule retirement, identity-transfer actions and combined Universe
+  acceptance are still open. **Dec 16 transfers from archived plans:** the
+  identity-transfer actions record original, current and character names as
+  history (family N9) and refresh the people index and galleries after apply
+  and undo, keeping fixed cast keys (N8). Acceptance shows cast slot, name,
+  protected members and valid cores surviving (cast C11) under the existing
+  policy, permission and recovery guards (cast C3). From the archived layout
+  and review-actions plans: whole-identity promote and demote (layout LY18)
+  and the identity-transfer part of the action categories (actions A1).
 - [ ] **P1 either** IU23 Deciding and enabling the from-scratch library
   rebuild at its new root: confirm the root and categories, guard a run at
   an empty new root or promote a Universe, using L3's measured time.
   Likeness milestone L5; Production stays read-only until the user
-  authorizes the rebuild.
+  authorizes the rebuild. **Dec 16 transfers from the archived engine
+  plan:** verify isolated roots, caches, outputs and reset allowlists (E1);
+  freeze the accepted rules and source scope (P1); the user approves the
+  preview (P2); verify a fresh external backup and restore (P3); run only a
+  recoverable adapter (P4); the user inspects the refreshed galleries and
+  ComfyUI references (P5). From the archived layout and storage plans:
+  tiers and categories at the new root (LY16) and its runbook (LY6);
+  configured path authority for the new root (S1, S4, S5) and the
+  first-library runbook (S16). Review the rebuilt library's pages
+  (gallery L5).
 
-IU16's [earlier retention and category-release record](2026-11-22-identity-universe-sandbox.md#nov-24-named-identity-retention-and-gate-round-2-approved)
+IU16's [earlier retention and category-release record](_archive/superseded-library/2026-11-22-identity-universe-sandbox.md#nov-24-named-identity-retention-and-gate-round-2-approved)
 remains evidence, not an override of the current protection contract.
 
-- [ ] **P1 either** IU10 Reviewing grouping rules from universe evidence,
+- **[moved 2026-12-16 to likeness open topics LT1]** **P1 either** IU10 Reviewing grouping rules from universe evidence,
   using delegated recommendations within the selected design and retaining
   user-only decisions and acceptance gates.
-- [ ] **P2 ai** IU11 Testing tighter universe selection (group yellow plus
-  per-image check against the seed's top 9) per the [identity-universe contract](2026-11-22-identity-universe-sandbox.md#nov-23-universe-testing-feedback).
-- [ ] **P1 ai** IU5 Writing the universe findings and proposed configuration
-  changes for user review before the next full rebase per the [identity-universe contract](2026-11-22-identity-universe-sandbox.md).
+- **[dropped 2026-12-16 by user decision: old Angelica universe gate experiments; the shared engine is selected]** **P2 ai** IU11 Testing tighter universe selection (group yellow plus
+  per-image check against the seed's top 9) per the [identity-universe contract](_archive/superseded-library/2026-11-22-identity-universe-sandbox.md#nov-23-universe-testing-feedback).
+- **[dropped 2026-12-16 by user decision: old Angelica universe gate experiments; the shared engine is selected]** **P1 ai** IU5 Writing the universe findings and proposed configuration
+  changes for user review before the next full rebase per the [identity-universe contract](_archive/superseded-library/2026-11-22-identity-universe-sandbox.md).
 - [ ] **P1 ai** RA2j Restoring the normal FULL/LEAN/FAST intake flow and
   separating exclusive experimental execution.
   **Dec 2 precedence:** the shared intake/rebase engine, durable trusted
@@ -1653,7 +1677,7 @@ remains evidence, not an override of the current protection contract.
   continued automated repairs/audits, including appearance/family outcomes,
   and authorizes incremental verified commit/push. Various is transient
   intake: target zero active residuals, not merely explained680holds.
-  Implement the [provisional assignment contract](2026-11-09-likeness-process-reassessment.md#intake-completion-and-provisional-assignment---nov-13-clarification)
+  Implement the [provisional assignment contract](_archive/superseded-library/2026-11-09-likeness-process-reassessment.md#intake-completion-and-provisional-assignment---nov-13-clarification)
   using separate assignment/reference gates: supported or credible tentative
   parent, otherwise named provisional non-core Potential; evidence-backed
   unusable Junk only, exceptional intake holds explicit. Low scores alone
@@ -1762,7 +1786,7 @@ remains evidence, not an override of the current protection contract.
   installation is selected by audit closure. RA2l depends on these exits;
   RA2d and phase05/06 retain their separate acceptance/deferred scopes.
   **Nov 13 10:09 goals-first gate:** user requests agreement on the
-  [front-door outcome principles](2026-11-09-likeness-process-reassessment.md#end-goals-and-operating-principles---nov-13-agreement)
+  [front-door outcome principles](_archive/superseded-library/2026-11-09-likeness-process-reassessment.md#end-goals-and-operating-principles---nov-13-agreement)
   before runtime repairs. Proposed preservation of verified strong existing
   Gallery reference backbones includes 0.80+ only after an agreed score
   definition; no numeric rule is enabled. After agreement: repair audited
@@ -1777,7 +1801,7 @@ remains evidence, not an override of the current protection contract.
   0.80+ is initial Angels/Sisters backbone preservation, not admission policy
   or a permanent lock; independent very-clear wrong-identity correction may
   move even such members. All other photos are reassessed under normal gates.
-  Apply the [A01-A17 iteration checklist](2026-11-09-likeness-process-reassessment.md#iteration-acceptance-checklist);
+  Apply the [A01-A17 iteration checklist](_archive/superseded-library/2026-11-09-likeness-process-reassessment.md#iteration-acceptance-checklist);
   include all identities, new groups/categories, family naming and unexplained
   holds/fragmentation, not just Angelica/Draknara. Parent owns goals/checklist/
   read-only measured context; one bounded implementation agent owns maintained
@@ -1863,7 +1887,7 @@ remains evidence, not an override of the current protection contract.
   exists: all candidates are explicitly unmarked/unmeasured, not copied
   protection/trusted-core decisions. Human gate 1 owns selection/exception
   disposition. No intake, matching or installation has run.
-- [ ] **P1 you** RA2l Reviewing baseline and trusted cast references, then
+- **[dropped 2026-12-16 by user decision: earlier release and installation path]** **P1 you** RA2l Reviewing baseline and trusted cast references, then
   authorising one selected maintained Sandbox matching proposal. After gate 1
   approval, AI prepares only the required intake, verifies it and stops at
   `match-preview` with complete per-stage proposal viewers, baseline/current/
@@ -1889,7 +1913,7 @@ remains evidence, not an override of the current protection contract.
   or Production writes. Baseline approval is not measured-core or biological
   relationship acceptance; exact authority and preflight live in the
   [approval record](_archive/superseded-library/2026-11-12-member-refinement-scope-test.md#nov-12-1657-baseline-approved-intake-and-proposal-authorised).
-- [ ] **P1 you** RA2m Authorising installation only after gate 2, then
+- **[dropped 2026-12-16 by user decision: earlier release and installation path]** **P1 you** RA2m Authorising installation only after gate 2, then
   verifying actual Gallery/Overview/Review at gate 3. AI uses the same frozen
   run and recoverable publication, verifies original/content conservation,
   cast continuity, named appearances and exact before/after destinations.
@@ -1914,7 +1938,7 @@ remains evidence, not an override of the current protection contract.
   remains open with680Various/11cast-core/numerical fragmentation exceptions.
   No further job/reset/rematch/reinstall selected. Detailed A01-A17 outcomes
   remain in the scope-test record; RA2d owns subsequent numerical disposition.
-- [ ] **P1 ai** RA2b Retain and evaluate opt-in shadow reformation evidence
+- **[dropped 2026-12-16 by user decision: earlier release and installation path]** **P1 ai** RA2b Retain and evaluate opt-in shadow reformation evidence
   from saved measurements, including member-first consolidation, appearance
   groups, reference withdrawal/growth and residual reassessment. Resolve
   remaining independent lifecycle work against the shared design; do not
@@ -1993,7 +2017,7 @@ remains evidence, not an override of the current protection contract.
   or permission to rerun the unchanged incident engine. Preserve Queue focus,
   incident evidence and Production read-only scope.
   **First slice / stop:** deliver
-  [phase02's reformed candidate state](likeness_process/02_identity_reformation.md)
+  [phase02's reformed candidate state](_archive/superseded-library/likeness_process/02_identity_reformation.md)
   and complete old/new per-photo/person/appearance/residual ledger with
   synthetic and saved-fixture tests. Existing folder identity/count is
   lineage/control, not forced target truth. Keep full eligible competitors,
@@ -2007,7 +2031,7 @@ remains evidence, not an override of the current protection contract.
   certification, retain non-character hypotheses and explicit unavailable
   competitors. Include changed-evidence rejection reconsideration, reference
   insufficiency and affected-dependency expansion per
-  [phase04](likeness_process/04_reference_and_incremental_lifecycle.md).
+  [phase04](_archive/superseded-library/likeness_process/04_reference_and_incremental_lifecycle.md).
   **Acceptance boundary:** safe non-installable construction may proceed
   with regression fixtures and current recorded policy before numeric
   rollout approval. Do not tune/select/enable a changed rule before RA2d.
@@ -2018,7 +2042,7 @@ remains evidence, not an override of the current protection contract.
   or selected-art rewrite. This task remains open until both shadow and
   accepted integrated lifecycle outcomes have evidence.
   **Nov 10 construction delivered, not lifecycle acceptance:** the
-  [actual shadow state](likeness_process/02_identity_reformation.md#nov-10-implemented-shadow-construction)
+  [actual shadow state](_archive/superseded-library/likeness_process/02_identity_reformation.md#nov-10-implemented-shadow-construction)
   conserves all 3,290 photos with proposed and retained people, face views,
   residuals and bounded reference-withdrawal passes. One automatically
   proposed cross-folder person contains 63 Sabine/Draknora members;
@@ -2054,7 +2078,7 @@ remains evidence, not an override of the current protection contract.
   168 final focused tests, three-profile launcher previews and synthetic
   original/filename/mobile/detail browser checks pass. No installed or
   Production mutations. Phase07 records exact evidence and remaining gates.
-- [ ] **P1 either** RA2c Verify final reference/core selection, admission,
+- **[dropped 2026-12-16 by user decision: earlier release and installation path]** **P1 either** RA2c Verify final reference/core selection, admission,
   continuity and routing in the shared design rather than relying only on
   saved-core arithmetic or one-pass probes. Retain RA2a/RA2d/RA2b's relevant
   evidence and acceptance dependencies, without requiring the historical
@@ -2064,7 +2088,7 @@ remains evidence, not an override of the current protection contract.
   sandbox install approval, then verify Gallery/Overview/Review. RA2 stays
   open until this acceptance; no full intake before prerequisites pass.
   **Nov 11 mode clarification:** implement and verify
-  [FAST likeness-first rebase/publication](likeness_process/07_rebase_and_acceptance.md#nov-11-fast-likeness-first-rebase-contract)
+  [FAST likeness-first rebase/publication](_archive/superseded-library/likeness_process/07_rebase_and_acceptance.md#nov-11-fast-likeness-first-rebase-contract)
   with T18's explicit processing profile: skip editing and 944x1104 generation
   throughout intake/install/viewer maintenance, but retain real grouping,
   assignments, safe moves/renames, original-backed viewers and separately
@@ -2233,14 +2257,14 @@ distinct N7 human review remains in M2. No source raw words are moved/deleted.
 
 | Source | Execution disposition |
 | --- | --- |
-| [Layout](2026-11-02-library-layout.md#milestone-transfer-record) | LY4 -> LY4 here; LY11 -> M2 here. All other open LY tasks remain deferred there, including caps and retirement |
-| [Naming](2026-10-22-identity-family-naming.md#milestone-transfer-record) | N16/N7 -> same IDs here; N15 -> LY4 here with Families/name-history requirements retained |
-| [Cast](2026-10-23-cast-seeded-library-rebase.md#milestone-transfer-record) | C12/C13/C7 -> same IDs here; C11 and broader rollout remain deferred there |
-| [Engine](2026-10-22-likeness-engine-acceptance.md#milestone-transfer-record) | E18/E19 -> same IDs here; remaining calibration, incremental integration and Production tasks stay deferred there |
-| [Gallery](2026-10-22-gallery-review-layout.md#milestone-transfer-record) | L21/L22/L23/L18 -> same IDs here; optional picker/redesign remains deferred there |
-| [Intake](2026-10-23-image-intake-preparation.md#milestone-transfer-record) | I60 -> same ID in M2 here; named-case/recipe/UX/Artist backlog stays deferred there |
-| [Performance](2026-10-28-intake-performance.md#milestone-transfer-record) | T29/T30/T20/T21/T22 -> same IDs here; measured extras and new-PC tuning remain conditional/deferred there |
-| [Storage](2026-10-28-storage-operations-and-retention.md#milestone-transfer-record) | S30 -> same ID here. S27 FULL/materialized recovery stays deferred there; applicable installed/viewer evidence consumes LY4, never repeats it |
+| [Layout](_archive/superseded-library/2026-11-02-library-layout.md#milestone-transfer-record) | LY4 -> LY4 here; LY11 -> M2 here. All other open LY tasks remain deferred there, including caps and retirement |
+| [Naming](_archive/superseded-library/2026-10-22-identity-family-naming.md#milestone-transfer-record) | N16/N7 -> same IDs here; N15 -> LY4 here with Families/name-history requirements retained |
+| [Cast](_archive/superseded-library/2026-10-23-cast-seeded-library-rebase.md#milestone-transfer-record) | C12/C13/C7 -> same IDs here; C11 and broader rollout remain deferred there |
+| [Engine](_archive/superseded-library/2026-10-22-likeness-engine-acceptance.md#milestone-transfer-record) | E18/E19 -> same IDs here; remaining calibration, incremental integration and Production tasks stay deferred there |
+| [Gallery](_archive/superseded-library/2026-10-22-gallery-review-layout.md#milestone-transfer-record) | L21/L22/L23/L18 -> same IDs here; optional picker/redesign remains deferred there |
+| [Intake](_archive/superseded-library/2026-10-23-image-intake-preparation.md#milestone-transfer-record) | I60 -> same ID in M2 here; named-case/recipe/UX/Artist backlog stays deferred there |
+| [Performance](_archive/superseded-library/2026-10-28-intake-performance.md#milestone-transfer-record) | T29/T30/T20/T21/T22 -> same IDs here; measured extras and new-PC tuning remain conditional/deferred there |
+| [Storage](_archive/superseded-library/2026-10-28-storage-operations-and-retention.md#milestone-transfer-record) | S30 -> same ID here. S27 FULL/materialized recovery stays deferred there; applicable installed/viewer evidence consumes LY4, never repeats it |
 
 - [x] **P1 ai** LY4 Record current install, installed-check and gallery-check
   exit results plus exact run/profile/code identifiers and phase times.
@@ -2249,12 +2273,12 @@ distinct N7 human review remains in M2. No source raw words are moved/deleted.
   Families roots, renamed histories and catalogue checks from naming N15.
   One evidence set serves all tasks below. No automatic snapshot retirement,
   extra reset/intake or waiver of diagnostics. Detailed retained scope:
-  [LY4 and N15](2026-11-02-library-layout.md#milestone-transfer-record).
+  [LY4 and N15](_archive/superseded-library/2026-11-02-library-layout.md#milestone-transfer-record).
 - [x] **P1 ai** N16 Compare installed direct >=0.40 and strict secondary
   >0.35 family links, chains, cast roots, exclusive surnames and original
   history against saved evidence. Code/boundary tests are delivered; link
   exact results and exceptions, not another threshold implementation.
-  [Full contract](2026-10-22-identity-family-naming.md#milestone-transfer-record).
+  [Full contract](_archive/superseded-library/2026-10-22-identity-family-naming.md#milestone-transfer-record).
 - [x] **P1 ai** N17 Explain oversized families from final saved edges,
   especially Lujan; compare direct-only, stronger secondary and bounded-chain
   alternatives on complete frozen measurements, not merely filtered saved
@@ -2262,7 +2286,7 @@ distinct N7 human review remains in M2. No source raw words are moved/deleted.
   original names/exclusive surnames, obtain approval for a changed membership
   rule and show before/after counts and representative member comparisons
   before a partial replan. No arbitrary family-size cap or silent renames.
-  [Contract](2026-10-22-identity-family-naming.md#nov-6-family-review-feedback).
+  [Contract](_archive/superseded-library/2026-10-22-identity-family-naming.md#nov-6-family-review-feedback).
 - [x] **P1 ai** L25 Make the recap reviewable: every person reference in
   tables links to current filtered Photo review in a new tab, or a specific
   expandable recap section when more appropriate; old/emptied/historical
@@ -2271,11 +2295,11 @@ distinct N7 human review remains in M2. No source raw words are moved/deleted.
   offer collapsed comparisons with up to five existing sample images per
   member, not extra image-heavy tables. Preserve cast gains/losses layout,
   safe missing-link states, deterministic samples and no source mutations.
-  [Contract](2026-10-22-gallery-review-layout.md#nov-6-review-navigation).
+  [Contract](_archive/superseded-library/2026-10-22-gallery-review-layout.md#nov-6-review-navigation).
 - [x] **P1 ai** C12 Verify installed Sisters >=0.50/margin >=0.10 scenarios,
   independent frozen-core/quality/protection gates and saved receipt/viewer
   evidence. Angels remain Review-only.
-  [Full contract](2026-10-23-cast-seeded-library-rebase.md#milestone-transfer-record).
+  [Full contract](_archive/superseded-library/2026-10-23-cast-seeded-library-rebase.md#milestone-transfer-record).
 - [x] **P1 ai** C14 Standardize gated Gallery admission for Sisters and
   Angels using the shared frozen-core/all-category evaluator. First preview
   the conservative common >=0.50 score / >=0.10 margin baseline from saved
@@ -2289,17 +2313,17 @@ distinct N7 human review remains in M2. No source raw words are moved/deleted.
   Nov 6 shared-gate code and frozen staged comparisons are delivered:
   24 versus 33 Angels qualify, with 78 Sisters unchanged. Complete replay/
   refinement/naming acceptance remains, after performance prerequisites.
-  [Corrected contract](2026-10-23-cast-seeded-library-rebase.md#nov-5-2237-cast-policy-correction).
+  [Corrected contract](_archive/superseded-library/2026-10-23-cast-seeded-library-rebase.md#nov-5-2237-cast-policy-correction).
 - [x] **P1 ai** C13 Verify all/scoped/low-score reset, manual versus acquired
   protection, old/new selections and deterministic eligible replacement/
   explicit hold. Shared Production/workspace publication needs separate
   approval; inventory remaining repoint/reference coverage instead of
   declaring it delivered.
-  [Full contract](2026-10-23-cast-seeded-library-rebase.md#milestone-transfer-record).
+  [Full contract](_archive/superseded-library/2026-10-23-cast-seeded-library-rebase.md#milestone-transfer-record).
 - [x] **P1 ai** E18 Reconcile all 35 follow-up reasons, final residual audit,
   pass/oscillation/lock holds and C12/C13 integration against saved/installed
   evidence. Code/tests delivered; generic matching success is insufficient.
-  [Full contract](2026-10-22-likeness-engine-acceptance.md#milestone-transfer-record).
+  [Full contract](_archive/superseded-library/2026-10-22-likeness-engine-acceptance.md#milestone-transfer-record).
 - [x] **P1 ai** E20 Clarify audit/refinement semantics before partial replay:
   the saved run has 3,290 final hold decisions and zero eligible automatic
   moves, despite 265 higher rivals and 29 follow-up flags. Follow-ups are
@@ -2308,19 +2332,19 @@ distinct N7 human review remains in M2. No source raw words are moved/deleted.
   preview still has zero eligible residual moves or explicit blocking
   dispositions after policy changes. Raw legacy `nextPassNeeded` is review/
   continuity evidence, not proof another automatic pass will help.
-- [ ] **P1 you** E19 Review the traced mixed-identity outcomes, including
+- **[dropped 2026-12-16 by user decision: old-engine outcomes and family naming are sunset by the from-scratch rebuild]** **P1 you** E19 Review the traced mixed-identity outcomes, including
   Briar/Sammara/Adrianna and the Freya/Fia/Jacinta/Draknora comparisons.
   Confirm same person versus related person/variant where numeric evidence
   cannot decide; no forced identity, global threshold lowering or new intake
   merely to obtain a preferred label.
-  [Full contract](2026-10-22-likeness-engine-acceptance.md#milestone-transfer-record).
-  The [Nov 8 Angelica/Freya attribution](2026-10-22-likeness-engine-acceptance.md#nov-8-angelicafreya-review-attribution)
+  [Full contract](_archive/superseded-library/2026-10-22-likeness-engine-acceptance.md#milestone-transfer-record).
+  The [Nov 8 Angelica/Freya attribution](_archive/superseded-library/2026-10-22-likeness-engine-acceptance.md#nov-8-angelicafreya-review-attribution)
   extends this to group-driven cast Review ownership. Latest admission
   changes add zero Review photos, but earlier group holds persist despite
   weak individual matches. Preview8 must not be installed as a resolution;
   propose a separately agreed per-photo association rule and retain the
   no-new-Review comparison separately from quality/core releases.
-  The [extended historical trace](2026-10-22-likeness-engine-acceptance.md#nov-8-extended-chronology-naming-and-clean-rebase-question)
+  The [extended historical trace](_archive/superseded-library/2026-10-22-likeness-engine-acceptance.md#nov-8-extended-chronology-naming-and-clean-rebase-question)
   locates Freya's first change in Nov 3 core -> Nov 4 LEAN, before later
   admission changes, and separates transitive surname propagation from
   cast association. Empty seed catalogues and identical initial core IDs
@@ -2328,7 +2352,7 @@ distinct N7 human review remains in M2. No source raw words are moved/deleted.
   not every possible historical input/measurement effect. Resolve the
   association contract and freeze source/seed/reset evidence before an
   independent clean-rebase acceptance; no speculative full intake.
-  The [21:39 causal probes](2026-10-22-likeness-engine-acceptance.md#nov-8-causal-probes-two-distinct-candidate-bridges)
+  The [21:39 causal probes](_archive/superseded-library/2026-10-22-likeness-engine-acceptance.md#nov-8-causal-probes-two-distinct-candidate-bridges)
   now prove candidate bridges in two separate transitions: new Various
   input changes Freya's group in first LEAN; releasing the old workflow
   selection joins Fia/Jacinta in preview3 despite successful initial-core
@@ -2336,7 +2360,7 @@ distinct N7 human review remains in M2. No source raw words are moved/deleted.
   Keep both cohort reversals and other affected cast cohorts as explicit
   acceptance cases; do not delete bridge photos or claim independent
   complete-rebase/viewer acceptance from these matching-only probes.
-  The [21:57 scoring and legacy-rule assessment](2026-10-22-likeness-engine-acceptance.md#nov-8-2157-scoring-path-review-and-legacy-rule-assessment)
+  The [21:57 scoring and legacy-rule assessment](_archive/superseded-library/2026-10-22-likeness-engine-acceptance.md#nov-8-2157-scoring-path-review-and-legacy-rule-assessment)
   measures the 0.60 alternative and records the proposed narrow behavior
   contract: preserve provisional alternatives, separately validate photo
   membership, and reconsider unsupported automatic Review associations.
@@ -2345,7 +2369,7 @@ distinct N7 human review remains in M2. No source raw words are moved/deleted.
   is approved by the review; require labelled cross-pose positives alongside
   bridge negatives and retain independent complete-rebase acceptance.
   **Later Nov 8 approval supersedes that analysis-only boundary:** the
-  [individual-association implementation](2026-10-22-likeness-engine-acceptance.md#nov-8-approved-individual-association-implementation)
+  [individual-association implementation](_archive/superseded-library/2026-10-22-likeness-engine-acceptance.md#nov-8-approved-individual-association-implementation)
   keeps cast-like groups as provisional alternatives and reconsiders
   automatic Review suggestions, without unlocking explicit manual decisions.
   The legacy own-score shortcut is disabled in this new mode, not deleted
@@ -2364,16 +2388,16 @@ distinct N7 human review remains in M2. No source raw words are moved/deleted.
 - [x] **P1 ai** L21 Verify actual shared recap styles/navigation, safe local
   final-destination links, count conservation and renamed/merged/split/
   emptied states; include Harlow Chase and Sophie Lloyd continuity.
-  [Full contract](2026-10-22-gallery-review-layout.md#milestone-transfer-record).
-- [ ] **P2 ai** L22 Check delivered top-ten core/member comparisons, filters
+  [Full contract](_archive/superseded-library/2026-10-22-gallery-review-layout.md#milestone-transfer-record).
+- **[dropped 2026-12-16 by user decision: old-engine outcomes and family naming are sunset by the from-scratch rebuild]** **P2 ai** L22 Check delivered top-ten core/member comparisons, filters
   and paired surname evidence for M1/M2 usability. Inventory missing agree/
   disagree interaction or dedicated navigation; that optional implementation
   remains M7 work unless an exact review-blocking failure is demonstrated.
   Keep L22 open for that remainder rather than force UI completion into the
   LEAN finish line or claim transfer delivered it. Explicit unknown scores
   stay unknown; no filesystem rename from UI feedback.
-  [Full contract](2026-10-22-gallery-review-layout.md#milestone-transfer-record).
-- [ ] **P1 ai** L23 Verify moved-source provenance, Jade Pryce's final bytes/
+  [Full contract](_archive/superseded-library/2026-10-22-gallery-review-layout.md#milestone-transfer-record).
+- **[dropped 2026-12-16 by user decision: old-engine outcomes and family naming are sunset by the from-scratch rebuild]** **P1 ai** L23 Verify moved-source provenance, Jade Pryce's final bytes/
   intake links, disjoint follow-up/hold counts, per-photo cast evidence and
   final destinations. Trace the two reported multi-face cases with I60;
   preserve missing/edited/unavailable states. The saved preview6 contains
@@ -2395,7 +2419,7 @@ distinct N7 human review remains in M2. No source raw words are moved/deleted.
   The target thumbnail is requested eagerly on a deep link; the other
   thumbnails remain lazy. A real browser check verified the expanded case
   and loaded image, and all 1,158 links resolve to 199 unique targets.
-  [Full contract](2026-10-22-gallery-review-layout.md#milestone-transfer-record).
+  [Full contract](_archive/superseded-library/2026-10-22-gallery-review-layout.md#milestone-transfer-record).
 - [x] **P1 ai** L26 Make Photo Review text search find the displayed closest
   identity evidence as well as the owner, filename and reason. Keep the
   owner dropdown's exact semantics and similarity labels; test rendered
@@ -2412,13 +2436,13 @@ distinct N7 human review remains in M2. No source raw words are moved/deleted.
   admissions, retention/releases/Review, original names and surname
   presentation. Record ambiguity and protection; no second matcher, naming
   engine, replay or fabricated same-person decision.
-  [Full contract](2026-10-28-storage-operations-and-retention.md#milestone-transfer-record).
+  [Full contract](_archive/superseded-library/2026-10-28-storage-operations-and-retention.md#milestone-transfer-record).
 
 **Performance gate, Nov17 selection:** current RA2j installed/browser
 acceptance first, then T29/T30's bounded SIMPLE viewer/read-reuse work is
 the next AI implementation priority, ahead of another expensive replay or
 optional tuning/housekeeping. Human RA2d review can proceed independently.
-The [recovered evidence](2026-10-28-intake-performance.md#nov-17-recovered-timing-evidence-and-simple-reuse-boundary)
+The [recovered evidence](_archive/superseded-library/2026-10-28-intake-performance.md#nov-17-recovered-timing-evidence-and-simple-reuse-boundary)
 confirms preserved historical logs and an isolated qualified/canonical
 verification-session split; whole-phase cost attribution remains open.
 T29 measures representative generation and unchanged/no-op cases before
@@ -2431,7 +2455,7 @@ T20/T21/T22/L18 activation. Runtime implementation requires the live-run
 freeze to end; preserve exact outputs, diagnostics and recovery semantics.
 
 **Nov21 per-machine selection:** apply the
-[machine-specific tuning contract](2026-10-28-intake-performance.md#nov-21-per-machine-tuning)
+[machine-specific tuning contract](_archive/superseded-library/2026-10-28-intake-performance.md#nov-21-per-machine-tuning)
 to each machine separately, including worker/native threads, bounded memory
 reuse and measured parity. Local and remote workloads must not compete with
 active writers. This extends T29/T30 rather than making either machine's
@@ -2442,7 +2466,7 @@ settings universal or authorizing a new full-library replay.
   code/resource IDs, timings, read/byte counts and output contracts.
   **Nov21:** maintain separate new-PC and old-PC resource and benchmark
   evidence for worker/cache experiments and comparable cross-machine runs.
-  [Full benchmark contract](2026-10-28-intake-performance.md#milestone-transfer-record).
+  [Full benchmark contract](_archive/superseded-library/2026-10-28-intake-performance.md#milestone-transfer-record).
 - [ ] **P1 ai** T30 Remove established repeated work across phase and
   standalone/continuous boundaries; publish per-hotspot ownership, cost,
   cache dependencies/invalidation, tests and fixed/deferred/no-gain status.
@@ -2452,26 +2476,26 @@ settings universal or authorizing a new full-library replay.
   do not propagate defaults or sacrifice output/safety checks for speed.
   **Nov23:** per-machine worker mechanism implemented (`bin\machine-tuning.cmd`,
   capacity default plus git-ignored local file) per the
-  [per-machine mechanism](2026-10-28-intake-performance.md#nov-21-per-machine-tuning);
+  [per-machine mechanism](_archive/superseded-library/2026-10-28-intake-performance.md#nov-21-per-machine-tuning);
   this PC's worker trial (1/3/4, then 6/8 if memory allows) sets its value.
-  [Full execution design](2026-10-28-intake-performance.md#milestone-transfer-record).
-- [ ] **P1 ai** T20 Reuse verified external/retained/derivative inventory
+  [Full execution design](_archive/superseded-library/2026-10-28-intake-performance.md#milestone-transfer-record).
+- **[moved 2026-12-16 to [likeness ideas](ideas/likeness-and-library.md)]** **P1 ai** T20 Reuse verified external/retained/derivative inventory
   within valid operation scope; prove path/hash/owner/mutation guards and
   paired call/read/byte/time change.
-  [Full contract](2026-10-28-intake-performance.md#milestone-transfer-record).
-- [ ] **P1 ai** T21 Batch derivative manifest work/source decoding and add
+  [Full contract](_archive/superseded-library/2026-10-28-intake-performance.md#milestone-transfer-record).
+- **[moved 2026-12-16 to [likeness ideas](ideas/likeness-and-library.md)]** **P1 ai** T21 Batch derivative manifest work/source decoding and add
   bounded verified person-folder jobs, sequential coherent manifest
   publication and deterministic results. Prove exact serial/parallel pixels,
   ownership, exclusions, retry/failure and resource bounds.
-  [Full contract](2026-10-28-intake-performance.md#milestone-transfer-record).
-- [ ] **P1 ai** T22 Refresh only required retained-detail content with
+  [Full contract](_archive/superseded-library/2026-10-28-intake-performance.md#milestone-transfer-record).
+- **[moved 2026-12-16 to [likeness ideas](ideas/likeness-and-library.md)]** **P1 ai** T22 Refresh only required retained-detail content with
   proven independent manifest/dependency owners; test links/checksums,
   tampering, partial failure, deterministic diagnostics and paired savings.
-  [Full contract](2026-10-28-intake-performance.md#milestone-transfer-record).
+  [Full contract](_archive/superseded-library/2026-10-28-intake-performance.md#milestone-transfer-record).
 - [x] **P1 ai** L18 Finish cross-page retained/history reuse and preflight
   evidence indexing with complete dependency invalidation, hash/path/scope
   guards, row/thumbnail/browser equivalence and ordered page publication.
-  [Full contract](2026-10-22-gallery-review-layout.md#milestone-transfer-record).
+  [Full contract](_archive/superseded-library/2026-10-22-gallery-review-layout.md#milestone-transfer-record).
 
 Cheap behavior-preserving duplication fixes are core even for small gains.
 Substantial additional acceleration T23-T26 must meet the agreed remaining
@@ -2484,18 +2508,18 @@ not silent removal. Basic machine setup does not await every extra.
 - [ ] **P1 you** C7 Accept Sister/Angel Gallery **and Review**, before/after
   frozen seeds, hair/overlay results and every released-cast destination;
   record counts, holds and configuration decision. Saved scores do not
-  establish real identity. [Contract](2026-10-23-cast-seeded-library-rebase.md#milestone-transfer-record).
-- [ ] **P1 you** LY11 Record expected placements/look-alike picks by stable
+  establish real identity. [Contract](_archive/superseded-library/2026-10-23-cast-seeded-library-rebase.md#milestone-transfer-record).
+- **[dropped 2026-12-16 by user decision: old-engine outcomes and family naming are sunset by the from-scratch rebuild]** **P1 you** LY11 Record expected placements/look-alike picks by stable
   ID in `rebase-expectations.json`, Review/admission feedback and Camaris
   identity collision outcome. Share C7's review, do not request it twice.
-  [Contract](2026-11-02-library-layout.md#milestone-transfer-record).
-- [ ] **P1 you** N7 Review actual family groups/exceptions/proposed names
+  [Contract](_archive/superseded-library/2026-11-02-library-layout.md#milestone-transfer-record).
+- **[dropped 2026-12-16 by user decision: old-engine outcomes and family naming are sunset by the from-scratch rebuild]** **P1 you** N7 Review actual family groups/exceptions/proposed names
   alongside C7; record accepted presentation or requested tuning before
-  Production. [Contract](2026-10-22-identity-family-naming.md#milestone-transfer-record).
-- [ ] **P1 ai** I60 Audit changed outputs for false positives/incomplete
+  Production. [Contract](_archive/superseded-library/2026-10-22-identity-family-naming.md#milestone-transfer-record).
+- **[dropped 2026-12-16 by user decision: old-engine outcomes and family naming are sunset by the from-scratch rebuild]** **P1 ai** I60 Audit changed outputs for false positives/incomplete
   cleanup, borderline Review/moves, artifact/recovery and deterministic
   behavior; link exact cases to C7 and retain wider C8/C9 scope where not
-  proven. [Contract](2026-10-23-image-intake-preparation.md#milestone-transfer-record).
+  proven. [Contract](_archive/superseded-library/2026-10-23-image-intake-preparation.md#milestone-transfer-record).
 
 ### Advance and closeout
 
@@ -2543,7 +2567,7 @@ new intake or partial replan occurs.
 reproduces all 163 saved family records before comparing alternatives.
 Lujan has 29/18/13/11 members under secondary >0.35/>0.40/>0.45/>0.50,
 and seven with direct-cast-only surname inheritance. No names change.
-The [owning family contract](2026-10-22-identity-family-naming.md#frozen-measurement-comparison)
+The [owning family contract](_archive/superseded-library/2026-10-22-identity-family-naming.md#frozen-measurement-comparison)
 holds the input binding, full table, recommendation and limitations.
 
 **C14 shared gates now implemented:** explicit Angel admission uses the
@@ -2553,7 +2577,7 @@ reproduce before comparison: common >=0.50 makes 24 Angels eligible;
 Angels >=0.45 versus Sisters >=0.50 makes 33 eligible. Sisters remain 78.
 These are frozen-stage comparisons, not final installation counts.
 Eighty-nine focused tests pass. The
-[cast contract](2026-10-23-cast-seeded-library-rebase.md#nov-6-shared-gate-implementation-and-frozen-comparison)
+[cast contract](_archive/superseded-library/2026-10-23-cast-seeded-library-rebase.md#nov-6-shared-gate-implementation-and-frozen-comparison)
 owns full details; C14 stays open for complete preview/acceptance.
 
 **Remaining before another partial run:** N17 needs the surname-inheritance
@@ -2572,13 +2596,13 @@ Its Noelle fragment opens the 96-photo detail. It remains uninstalled;
 no new intake was run. Its run SHA-256 is
 `1a172a26bbdfc6f31eecd735fde1325492ce1a17f16f8a9f6c2271ed29dd9281`
 and combined apply/check/recap-check took 847.84 seconds. The
-[performance owner](2026-10-28-intake-performance.md#nov-6-external-derivative-manifest-digest-reuse)
+[performance owner](_archive/superseded-library/2026-10-28-intake-performance.md#nov-6-external-derivative-manifest-digest-reuse)
 records the small measured read reduction and absence of a demonstrated
 wall-time gain.
 
 **Later Nov 6:** the scoped external-inventory improvement and its
 same-owner paired proof are recorded in the
-[performance owner](2026-10-28-intake-performance.md#nov-6-external-inventory-reuse-trial).
+[performance owner](_archive/superseded-library/2026-10-28-intake-performance.md#nov-6-external-inventory-reuse-trial).
 Because the engine module changed, preview4 is review evidence, not the
 then-current install candidate. A separate `postrun-review-preview5` using
 the same saved intake and policy passes continuation and independent
@@ -2645,7 +2669,7 @@ their current bytes. These remain human/detector follow-ups, not silently
 accepted identity or quality results.
 
 **Performance delivered versus remaining:** the
-[bounded ledger](2026-10-28-intake-performance.md#nov-6-bounded-implementation-and-paired-evidence)
+[bounded ledger](_archive/superseded-library/2026-10-28-intake-performance.md#nov-6-bounded-implementation-and-paired-evidence)
 owns paired manifest/no-op/detail and continuous-report evidence.
 Shared reports eliminate duplicate context/history builds and seal one
 union; derivative manifest writes fall three to one per photo, no-op zero;
@@ -2686,15 +2710,15 @@ Preview4's run SHA-256 is
 `f777f7c9457ff6346fa3e9430159a01814616c38d7f5150301b7e34aa5d65465`.
 No Overview/Photo review reader changes followed that synchronization until
 the later L26 search change and separately checked refresh above. The user's later
-[core-coverage/routing follow-up](2026-10-22-likeness-engine-acceptance.md#nov-6-follow-up-core-coverage-and-unresolved-destinations)
+[core-coverage/routing follow-up](_archive/superseded-library/2026-10-22-likeness-engine-acceptance.md#nov-6-follow-up-core-coverage-and-unresolved-destinations)
 is recorded verbatim there, with E19 still open. After publication, its
-[measured comparison](2026-10-22-likeness-engine-acceptance.md#measured-noellesammara-core-coverage)
+[measured comparison](_archive/superseded-library/2026-10-22-likeness-engine-acceptance.md#measured-noellesammara-core-coverage)
 rules out protection or averaging alone as the explanation and supplies
 hash-verified side-by-side recognizer crops. A narrow, regression-tested
 recap correction now displays final audit cores rather than stale initial
 seed references; both recaps are refreshed without rerunning matching.
 Forty of preview4's 199 Review photos are Various Review, not all 199.
-Their [destination decision](2026-10-22-likeness-engine-acceptance.md#remaining-various-destination-decision)
+Their [destination decision](_archive/superseded-library/2026-10-22-likeness-engine-acceptance.md#remaining-various-destination-decision)
 remains explicit: group-level ambiguity does not establish a strong
 individual candidate. No forced Noelle merge or destination-rule change.
 
@@ -2974,7 +2998,7 @@ scope unless explicitly selected.
   Result: the user approves the milestone stream at 16:45. Current slice
   remains M1/LY4, with documentation-only iteration while the run finishes;
   M2 human acceptance and later decisions retain their own gates.
-- [ ] **P2 either** PR3 After A and B, compare backed-up sandbox promotion
+- **[dropped 2026-12-16 by user decision: IU23 owns the rebuild-root transition]** **P2 either** PR3 After A and B, compare backed-up sandbox promotion
   with Production rebase, including intervening Production additions and
   decisions, path rebinding and post-publication verification. Selection of
   a path is separate from permission to publish.
@@ -3007,24 +3031,24 @@ unselected residual task ownership stay in their domain references.
 
 | Track / place in the sequence | Current plan owners and remaining scope | Treatment before returning to character art |
 | --- | --- | --- |
-| Installed library / A | [Layout](2026-11-02-library-layout.md) LY4/LY11: final checks, browser evidence and human Gallery/Review acceptance; remaining artifact/layout/documentation work is separate | Current runtime completion then user review; no new intake assumed |
-| Cast membership / A then B | [Cast](2026-10-23-cast-seeded-library-rebase.md) C7/C11-C13: scenario acceptance of core release, Sister admission and workflow reset; C8/C9 wider/Production acceptance | Code/test delivery is not visual identity acceptance; selections/replacements follow trusted cast |
-| Assignment correctness / A | [Engine](2026-10-22-likeness-engine-acceptance.md) E13-E19: final audit/refinement, retained/released cases and unresolved category/protection decisions; E1-E12 broader calibration/incremental integration and P1-P6 Production rollout remain | Exact blocking defects/scenarios first; no automatic activation of full calibration or Production adapter |
-| Names/families / A and later G | [Naming](2026-10-22-identity-family-naming.md) N14-N16 continuity/threshold runtime acceptance, N7 family review; N12/N13 asserted-name correction/Ela trial and N9 provenance broader work | Review current families; named Various remains a later selected trial, not another intake now |
-| Pages/evidence / A | [Gallery](2026-10-22-gallery-review-layout.md) L21-L23 actual recap/link/evidence acceptance; L18 performance; other navigation/actions/theme/ranked picker/retention tasks remain | Fix misleading or broken acceptance evidence; aesthetic redesign and ranked exports are not prerequisites |
-| Image quality / A, later targeted tuning | [Intake](2026-10-23-image-intake-preparation.md) I60 current quality/move review; I68-I70 named cases, mask coordination and enhancement choice; scope/UX/Junk/filename and earlier umbrella acceptance remain | Address observed blockers with exact saved cases; do not make all recipe experiments a condition of art work |
-| Face ambiguity / later G unless blocking | [Face evaluation](2026-10-22-face-analysis-evaluation.md) M1-M4 alignment explanation, labelled cases and possible secondary-model comparison | No speculative model replacement; select actual unresolved ambiguity after review |
-| Review actions / B and later G | [Actions](2026-10-22-review-actions.md) A1/A2/A4/A6 scenario coverage, whole-person semantics, A7 execution bridge/bundle, A10-A13 file/recovery/core choices | Only needed supported actions for accepted selections; easier GUI execution is not permission to apply pending batches |
-| Post-action maintenance / B and supported art inputs | [Upkeep](2026-10-22-library-upkeep.md) U1/U3/U6/U7 derivative, refresh, recovery and intake integration acceptance; U4 near-duplicates and U5 Demon behavior later | Fix actual selected-input/derivative defects; do not trigger broad maintenance or change pending undo implicitly |
-| Bounded performance / machine transition | [Performance](2026-10-28-intake-performance.md) T29/T20-T22 plus gallery L18 core; conditional extras; T27 new-machine tuning; T17-T19 statistics/profiles and other retained work | Follow the agreed bounded gate, not exhaustive optimization |
-| Storage/recovery/configuration | [Storage](2026-10-28-storage-operations-and-retention.md) S27/S30 replay/evidence and retention audit, S32 direct-sandbox scope, S24/S25 dependency/quality acceptance, S16 Production runbook, configuration work | Reuse current shared run evidence across owners; no duplicate replay, broad pruning or configuration redesign merely to close old boxes |
+| Installed library / A | [Layout](_archive/superseded-library/2026-11-02-library-layout.md) LY4/LY11: final checks, browser evidence and human Gallery/Review acceptance; remaining artifact/layout/documentation work is separate | Current runtime completion then user review; no new intake assumed |
+| Cast membership / A then B | [Cast](_archive/superseded-library/2026-10-23-cast-seeded-library-rebase.md) C7/C11-C13: scenario acceptance of core release, Sister admission and workflow reset; C8/C9 wider/Production acceptance | Code/test delivery is not visual identity acceptance; selections/replacements follow trusted cast |
+| Assignment correctness / A | [Engine](_archive/superseded-library/2026-10-22-likeness-engine-acceptance.md) E13-E19: final audit/refinement, retained/released cases and unresolved category/protection decisions; E1-E12 broader calibration/incremental integration and P1-P6 Production rollout remain | Exact blocking defects/scenarios first; no automatic activation of full calibration or Production adapter |
+| Names/families / A and later G | [Naming](_archive/superseded-library/2026-10-22-identity-family-naming.md) N14-N16 continuity/threshold runtime acceptance, N7 family review; N12/N13 asserted-name correction/Ela trial and N9 provenance broader work | Review current families; named Various remains a later selected trial, not another intake now |
+| Pages/evidence / A | [Gallery](_archive/superseded-library/2026-10-22-gallery-review-layout.md) L21-L23 actual recap/link/evidence acceptance; L18 performance; other navigation/actions/theme/ranked picker/retention tasks remain | Fix misleading or broken acceptance evidence; aesthetic redesign and ranked exports are not prerequisites |
+| Image quality / A, later targeted tuning | [Intake](_archive/superseded-library/2026-10-23-image-intake-preparation.md) I60 current quality/move review; I68-I70 named cases, mask coordination and enhancement choice; scope/UX/Junk/filename and earlier umbrella acceptance remain | Address observed blockers with exact saved cases; do not make all recipe experiments a condition of art work |
+| Face ambiguity / later G unless blocking | [Face evaluation](_archive/superseded-library/2026-10-22-face-analysis-evaluation.md) M1-M4 alignment explanation, labelled cases and possible secondary-model comparison | No speculative model replacement; select actual unresolved ambiguity after review |
+| Review actions / B and later G | [Actions](_archive/superseded-library/2026-10-22-review-actions.md) A1/A2/A4/A6 scenario coverage, whole-person semantics, A7 execution bridge/bundle, A10-A13 file/recovery/core choices | Only needed supported actions for accepted selections; easier GUI execution is not permission to apply pending batches |
+| Post-action maintenance / B and supported art inputs | [Upkeep](_archive/superseded-library/2026-10-22-library-upkeep.md) U1/U3/U6/U7 derivative, refresh, recovery and intake integration acceptance; U4 near-duplicates and U5 Demon behavior later | Fix actual selected-input/derivative defects; do not trigger broad maintenance or change pending undo implicitly |
+| Bounded performance / machine transition | [Performance](_archive/superseded-library/2026-10-28-intake-performance.md) T29/T20-T22 plus gallery L18 core; conditional extras; T27 new-machine tuning; T17-T19 statistics/profiles and other retained work | Follow the agreed bounded gate, not exhaustive optimization |
+| Storage/recovery/configuration | [Storage](_archive/superseded-library/2026-10-28-storage-operations-and-retention.md) S27/S30 replay/evidence and retention audit, S32 direct-sandbox scope, S24/S25 dependency/quality acceptance, S16 Production runbook, configuration work | Reuse current shared run evidence across owners; no duplicate replay, broad pruning or configuration redesign merely to close old boxes |
 | Spelling / machine transition | [Spelling](2026-11-02-sovereign-spelling-rename.md) SP1-SP7: historical-path/local-path choices, rename, environment recreation and validation across three machines | Settled processing/evidence first, corrected naming before new clone; never rename live paths |
 | Manual source / D | [Manual migration](_archive/completed/2026-10-22-manual-prompts-to-art-library.md) P14-P16/P21 exact current-source fidelity/order/token mapping, P6 visual review; P11-P13 lineage/branches and staged variants | Current bytes plus user oversight, supported clauses and explicit exclusions; prior pilot transport is not fidelity acceptance |
 | Generic workspace / E | Same manual owner P17/P19/P20 generic Female relocation, scoped workspace configuration, generic output/shot naming and old-series retirement | Generic first; named-person jobs later on demand; no broad deletion or accidental male/Deluxe activation |
 | Rendering / F and later automation G | [Reference rendering](_archive/superseded-prompts/2026-10-25-reference-rendering.md) R44 source-category routing, R16 stage chain, R8/R21/R24 selected pullback, R23 local execution, R39 ranking and audition acceptance | Source-faithful bounded renders and explicit lineage before API batches/GUI automation; old receipts stay readable |
 | Final art/video / F | [Finals](_archive/superseded-prompts/2026-10-09-finals-and-mvp.md) source/input selection and changed-input checks, current rendered-size acceptance, one clip per template and reel framing; later multi-image/game-animation work | All cast workflow/lower-stage coverage plus representative approaches through video, not full-roster final-video completion first |
 | Classification / later G | TC1 element/profile review; TC2 conditional face-pass evaluation; [historical tidy source](_archive/superseded-library/2026-10-11-tidy-junk-organise.md) | Explicit later selection; not a cast-quality or prompt-migration prerequisite |
-| Artists / later G | [Artist acceptance](2026-10-12-artists-reset-and-auto-crop.md) A3 crosscheck review and A4 remaining overlay/framing cases | Separate Artist scope, not full cast art gate |
+| Artists / later G | [Artist acceptance](_archive/superseded-library/2026-10-12-artists-reset-and-auto-crop.md) A3 crosscheck review and A4 remaining overlay/framing cases | Separate Artist scope, not full cast art gate |
 | Game data/design / independent later choice | [Roadmap/data](2026-10-12-roadmap-and-mvp-data.md) Darkness/Light cards/decks/products, rule decisions, signature/companion art and later element content | Independent game track; select necessary signature-content gaps when rendering exposes them, not all MVP data first |
 | Tooling/housekeeping / later G or demonstrated blocker | [Tooling](2026-10-12-tooling-debt.md) day-close checks, status/ranking UX, atomic writes/line endings, suspension investigation and non-art docs | Do not turn day-close automation or general debt into a new art prerequisite |
 | Structural/CLI cleanup / later G | [Structure](2026-10-20-art-tools-structure.md) bounded extractions/shared engine/caller inventory; [historical CLI proposal](_archive/superseded-prompts/2026-10-09-cli-simplification.md), with open folds/forwarders transferred from finals 6.3b/6.5 to WFP5 | No broad refactor now; archiving the proposal does not complete those decisions |
@@ -3035,12 +3059,12 @@ Source tasks 3.2 and 4.4 in the
 [historical tidy plan](_archive/superseded-library/2026-10-11-tidy-junk-organise.md)
 were transferred rather than marked delivered.
 
-- [ ] **P1 you** TC1 Select and classify Prospect/Artist profiles with the
+- **[moved 2026-12-16 to [likeness ideas](ideas/likeness-and-library.md)]** **P1 you** TC1 Select and classify Prospect/Artist profiles with the
   user, one element at a time, starting with Darkness and Light. After
   prepared-library review and explicit selection, use the current profile
   workflow and verify its available fields; do not apply old classifications
   or assume historical `people_index.csv` is current.
-- [ ] **P3 ai** TC2 If current Prime tests demonstrate a specific face
+- **[moved 2026-12-16 to [likeness ideas](ideas/likeness-and-library.md)]** **P3 ai** TC2 If current Prime tests demonstrate a specific face
   fidelity need, evaluate a two-image face pass using the original headshot
   and bare bust; consider a beta template and generator support only after
   scope approval. It is conditional, not a required pose-frame input or
@@ -4066,3 +4090,22 @@ Question 4, green-on-landing protection:
 I chose to part it - unless is a very simple implementation with low risk.  I am fine either way as that is a piece that will come eventually or when an image moves to a rival and scores green.
 ````
 <!-- markdownlint-enable MD013 -->
+
+## Dec 16 Harbor L2 closeout and L3 entry
+
+L2's large acceptance run, `sovereign-females-l2-20261215-01`, passed all six
+performance steps against `sovereign-females-perf-20261214-02` on revision
+`2d7ba71363`. Its image, retained-set, workflow-pick and receipt comparisons
+are recorded in the [delivery plan](2026-12-02-likeness-delivery.md#step-back-log).
+Browser/human acceptance remains with the user.
+
+L1 and L2 are closed for this sequence. L3 is active under IU22: finish the
+marker and cast publication behavior, remove the retired cast-specific rules,
+rebuild explicit identity-transfer actions, and run focused proofs before any
+combined Universe acceptance. The transaction integration regression passed
+publish and rollback; the marker, rebase and Universe suites passed 297 tests
+with one expected failure. No full L3 cast apply had run at entry. The entry
+revision on `work/sandbox-rebase-acceptance` was `2d7ba71363`; later results
+are in the [delivery plan](2026-12-02-likeness-delivery.md#step-back-log).
+No Production change, Universe reset or new intake is authorized by this
+closeout.

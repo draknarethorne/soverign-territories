@@ -11,14 +11,12 @@ from PIL import Image
 import preparation_geometry as geometry
 from intake_library import clutter, fill, overlays, subject as subjects
 
-STEPS = ("first-crop", "second-crop", "eraser", "composition", "denoise", "tone")
 PREPARED_STEPS = ("first-crop", "eraser", "residual-crop", "reconstruction", "composition", "denoise", "tone")
 BANDS = {"top": .25, "bottom": .4, "left": .3, "right": .3}
 MAX_CROP_LOSS = .5      # the second crop keeps at least half the image
 SUBJECT_LOSS = .005     # ... and at most 0.5% of the person plus a margin
 BODY_KEEP = 4.5         # bottom app UI may cut legs only below 4.5 face heights under the face top
 MAX_FILL = .2           # never repaint more than a fifth of the picture
-CARD_ON_BODY = .25      # a card lying this much on the person is not repainted (it would invent the body)
 TARGET = 944 / 1104
 LIMB_WIDTH = .2         # a mask ending wider than this share of its widest row was cut off mid-leg, not at the feet
 EXPERIMENT_POLICY = (
@@ -164,143 +162,6 @@ def shift(low, high, limit):
     if high > limit:
         low, high = low - (high - limit), limit
     return max(0, low), min(limit, high)
-
-
-def describe(items, offset=(0, 0)):
-    ox, oy = offset
-    return [{"kind": i["kind"], "box": [i["box"][0] - ox, i["box"][1] - oy, i["box"][2] - ox, i["box"][3] - oy],
-             "action": i.get("action", "kept")} for i in items]
-
-
-def processing_candidates(image, row):
-    """Yield (variant name, image) in trace order and record the v16 trace on `row`."""
-    step = geometry.step
-    geo = row["geometry"]
-    faces = row["eligibility"]["faces"]
-    assessment = row["eligibility"]["reason"]
-    base = tuple(geo["box"])
-    screenshot = geo["overlayDetected"]
-    if screenshot:
-        box, reason = geometry.panel_box(image, faces, base)
-        geo.update(box=list(box), changed=box != (0, 0, *image.size),
-                   method="reel-panels-and-solid-border-v2", reason=geo["reason"] + " " + reason)
-    else:
-        box = base
-    selected = "geometry" if geo["changed"] else "control"
-    prepared = image.crop(box)
-    offset = box[:2]
-    trace = [step("first-crop", "attempted-selected" if geo["changed"] else "skipped",
-                  "control", "geometry" if geo["changed"] else None, selected, geo["reason"])]
-    processing = row["processing"] = {"steps": trace, "cleanup": selected, "final": selected,
-                                      "faceAssessment": assessment}
-    yield "control", image
-    yield "geometry", prepared
-    if geo["uiCropBox"]:
-        yield "ui-crop-proposal", image.crop(geo["uiCropBox"])
-
-    person, method, person_note = find_subject(prepared, faces, offset)
-    processing["subject"] = {"method": method, "box": person["box"] if person else None,
-                             "people": person["people"] if person else 0, "note": person_note}
-    if person is None:
-        for name in ("second-crop", "eraser", "composition"):
-            trace.append(step(name, "skipped", selected, None, selected, person_note))
-        processing["clutter"] = []
-        return
-    try:
-        parts, refused = clutter.detect(prepared, faces, offset, person, screenshot=screenshot)
-    except cv2.error as exc:
-        parts, refused = [], []
-        person_note += f" Clutter detection failed: {exc}."
-    for item in refused:
-        item["action"] = "refused-face"
-
-    # Second crop: before any fill, so nothing a crop can remove is ever repainted.
-    frame, removed, notes = second_crop(prepared.size, parts, person, faces, offset, screenshot=screenshot)
-    current, origin = prepared, (0, 0)
-    if frame:
-        for item in removed:
-            item["action"] = "cropped"
-        current, origin = prepared.crop(frame), tuple(frame[:2])
-        trace.append(step("second-crop", "attempted-selected", selected, "second-crop", "second-crop",
-                          f"Trimmed {list(frame)} of the first crop: " + "; ".join(notes)
-                          + ". A pure crop: no pixels invented; the person and a margin are kept."))
-        selected = "second-crop"
-        yield "second-crop", current
-    else:
-        trace.append(step("second-crop", "skipped", selected, None, selected,
-                          "No side can be trimmed past its clutter without cutting the person"
-                          + (" (" + "; ".join(notes) + ")" if notes else "") + "." if parts else
-                          "No clutter found near the edges; a miss is not proof the image is clean."))
-
-    # Eraser: LaMa repaints what is left, on the image the crop produced.
-    x0, y0 = origin
-    x1, y1 = x0 + current.width, y0 + current.height
-    mask = np.zeros((current.height, current.width), dtype=bool)
-    body = person["mask"][y0:y1, x0:x1]
-    for item in parts:
-        if item.get("action") == "cropped":
-            continue
-        piece = item["mask"][y0:y1, x0:x1]
-        if not piece.any():
-            item["action"] = "cropped"
-            continue
-        if item["kind"] == "ui-card" and (piece & body).sum() > CARD_ON_BODY * piece.sum():
-            item["action"] = "refused-body"
-            continue
-        item["action"] = "filled"
-        mask |= piece
-    coverage = float(mask.mean())
-    filled = [i for i in parts if i.get("action") == "filled"]
-    if not filled:
-        trace.append(step("eraser", "skipped", selected, None, selected,
-                          "Nothing left to repaint after the crops." if parts else
-                          "No clutter detected; a miss is not proof the image is clean."))
-    elif coverage > MAX_FILL:
-        for item in filled:
-            item["action"] = "kept"
-        trace.append(step("eraser", "skipped", selected, None, selected,
-                          f"Clutter covers {coverage:.1%} of the image (over {MAX_FILL:.0%}); not repainted."))
-    else:
-        try:
-            erased = fill.fill(current, mask)
-        except (OSError, RuntimeError, cv2.error) as exc:
-            for item in filled:
-                item["action"] = "kept"
-            trace.append(step("eraser", "failed", selected, None, selected,
-                              f"LaMa fill failed; the last crop is kept: {exc}"))
-        else:
-            kinds = sorted({i["kind"] for i in filled})
-            yield "eraser-mask", mask_image(mask)
-            yield "eraser", erased
-            trace.append(step("eraser", "attempted-selected", selected, "eraser", "eraser",
-                              f"LaMa repainted {len(filled)} clutter shape(s) ({', '.join(kinds)}), "
-                              f"{coverage:.2%} of the image; face boxes are never repainted. "
-                              "Repainted areas are plausible, not recovered; compare with the original."))
-            selected, current = "eraser", erased
-    processing["clutter"] = describe(parts + refused)
-
-    # Composition: frame the person (whole body, hands, dress) for the downstream 944x1104 shape.
-    if method != "mask-rcnn":
-        trace.append(step("composition", "skipped", selected, None, selected,
-                          "No person mask, so no framing crop; " + person_note))
-    else:
-        sbox = [person["box"][0] - x0, person["box"][1] - y0, person["box"][2] - x0, person["box"][3] - y0]
-        sbox = [max(0, sbox[0]), max(0, sbox[1]), min(current.width, sbox[2]), min(current.height, sbox[3])]
-        limbs = sbox[3] < current.height and cut_off_below(person["mask"])
-        if limbs:
-            sbox[3] = current.height
-        frame = composition_box(current.size, sbox)
-        if frame is None:
-            trace.append(step("composition", "skipped", selected, None, selected,
-                              "The person already fills the picture; nothing to trim."))
-        else:
-            trace.append(step("composition", "attempted-selected", selected, "composition", "composition",
-                              f"Framed the person {sbox} with a small margin, widened toward 944x1104: {frame}. "
-                              + ("The person mask ends mid-limb, so the bottom is kept to the frame edge. " if limbs
-                                 else "") + "Pure crop of the cleaned image."))
-            selected = "composition"
-            yield "composition", current.crop(frame)
-    processing.update(cleanup=selected, final=selected)
 
 
 def mask_image(mask):

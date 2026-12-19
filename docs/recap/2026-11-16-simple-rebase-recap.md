@@ -295,7 +295,7 @@ independently accepted final Gallery. Runtime/inputs remain frozen.
 Earlier performance logs survive and were reopened read-only. Their
 measurements, encoding, delivered/prototype distinctions and the isolated
 module/session-scope proof live in the
-[performance owner](../plans/2026-10-28-intake-performance.md#nov-17-recovered-timing-evidence-and-simple-reuse-boundary).
+[performance owner](../plans/_archive/superseded-library/2026-10-28-intake-performance.md#nov-17-recovered-timing-evidence-and-simple-reuse-boundary).
 That probe does not measure the whole live run's cost. The spine selects
 T29/T30's bounded SIMPLE viewer/read-reuse follow-up after current
 machine/browser acceptance; no live runtime optimization was applied.

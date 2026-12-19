@@ -28,6 +28,14 @@ class TodoReportTests(unittest.TestCase):
         self.assertLess(text.index("Your queue"), text.index("For the assistant"))
         self.assertLess(text.index("## Open work, by priority"), text.index("## Notes"))
 
+    def test_task_links_are_rebased_from_the_plans_folder_to_docs(self):
+        body = ("T1 See [design](../design/x.md#part), [plan](2026-10-30-other.md), "
+                "[folder](_archive/old/), [site](https://example.com) and [here](#anchor)")
+        self.assertEqual(
+            tr.rebase_links(body),
+            "T1 See [design](design/x.md#part), [plan](plans/2026-10-30-other.md), "
+            "[folder](plans/_archive/old/), [site](https://example.com) and [here](#anchor)")
+
     def test_status_is_read_in_bold_and_plain_form(self):
         self.assertEqual(tr.plan_status("# x\n\n**Status:** active (waiting)\n"), "active")
         self.assertEqual(tr.plan_status("# x\n\nStatus: Active, Oct 10\n"), "active")

@@ -148,7 +148,7 @@ passed their checks. Compared image hashes and outcomes matched:
 These are small, sequential trials on installed images, not whole-rebase
 measurements. SIMPLE defaults to one preparation worker; a later opt-in
 worker control is recorded in the
-[performance plan](../plans/2026-10-28-intake-performance.md#nov-21-per-machine-tuning).
+[performance plan](../plans/_archive/superseded-library/2026-10-28-intake-performance.md#nov-21-per-machine-tuning).
 No default or GPU setting was changed. Broader tuning and paired measurements remain
 with the existing performance owners.
 
@@ -316,7 +316,7 @@ preview/apply matching, an origin-sealed worker count, available-memory
 preflight and offline propagation into spawned workers. A four-input
 isolated test of the actual adapter matched serial and three-worker stable
 evidence. Additional 24-image sidecar and sampled-memory evidence is in the
-[performance plan](../plans/2026-10-28-intake-performance.md#nov-21-per-machine-tuning).
+[performance plan](../plans/_archive/superseded-library/2026-10-28-intake-performance.md#nov-21-per-machine-tuning).
 It does not certify a full rebase or the other machine's settings.
 
 ## Sandbox red release and refreshed viewers
@@ -452,7 +452,7 @@ Subsequent isolated New-PC 48-photo LEAN trials passed seven independent
 checks with stable source/output/decision evidence across worker counts.
 One worker took 79.04-80.65s, two took 52.68-53.13s and three took
 44.58-48.27s; three used more sampled memory. See the
-[tuning evidence](../plans/2026-10-28-intake-performance.md#nov-21-per-machine-tuning)
+[tuning evidence](../plans/_archive/superseded-library/2026-10-28-intake-performance.md#nov-21-per-machine-tuning)
 for hashes, process-tree sampling limitations and report locations. This is
 not a full-rebase or old-PC result, and no default was changed.
 Beacon's partial response at `d56c35022` reports no controlled old-PC worker

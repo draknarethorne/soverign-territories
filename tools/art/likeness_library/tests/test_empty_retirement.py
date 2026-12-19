@@ -921,7 +921,8 @@ class RetireEmptyCliTests(unittest.TestCase):
         self.assertIn('call "%~dp0_end.cmd" %RC%', launcher)
         help_text = (ROOT / "bin/help.cmd").read_text(encoding="utf-8")
         self.assertIn("retire-empty.cmd --root", help_text)
-        self.assertIn("likeness.cmd retire-empty is the legacy direct move", help_text)
+        self.assertNotIn("likeness.cmd retire-empty", help_text)
+        self.assertIn("use retire-empty.cmd after a SIMPLE rebase", help_text)
         menu = (ROOT / "bin/menu.cmd").read_text(encoding="utf-8")
         self.assertEqual(menu.count('if /i "%CH%"=="RE"'), 1)
         self.assertIn('retire-empty.cmd" --root "B:\\Sovereign Territories Sandbox\\Working" --receipt '

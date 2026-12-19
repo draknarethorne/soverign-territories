@@ -25,7 +25,7 @@ SECTIONS = (("People", "library/people_gallery.html"), ("Artists", "artists/arti
 PEOPLE_LINKS = (
     ("Overview", "people_gallery.html"), ("Photo review", "people_gallery_review.html"),
     ("Fictional relationships", "fictional_relationships.html"),
-    ("Appearance groups", "photo-groups/index.html"), ("Intake runs", "intake_runs.html"),
+    ("Intake runs", "intake_runs.html"),
 )
 CARD_USE_GUIDANCE = {
     "Potentials": "Browsing guidance: consider for common/uncommon card art.",

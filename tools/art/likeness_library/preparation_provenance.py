@@ -73,10 +73,6 @@ def _scope_matches(row, source, domain):
     if not expected:
         return False
     category, artist, matching_domain = expected
-    if scope is None:
-        return matching_domain == "general" if domain == "general" else (
-            category == "Artists" and matching_domain.startswith("Artists/")
-        )
     if not isinstance(scope, dict):
         return False
     return (
@@ -449,10 +445,7 @@ class PreparationIndex:
                     "recipe": record["recipe"],
                     "sourceSha256": current_hash,
                     "photoId": row.get("photoId"),
-                    "scope": (
-                        row["sourceScope"]["matchingDomain"] if row.get("sourceScope")
-                        else _source_scope(record["source"])[2] + " (derived from verified original path)"
-                    ),
+                    "scope": row["sourceScope"]["matchingDomain"],
                     "outcome": row.get("outcome", "unknown"),
                 }
                 detail = record["row"]["detail"]

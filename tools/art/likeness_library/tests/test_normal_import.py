@@ -588,7 +588,8 @@ class NormalImportTests(unittest.TestCase):
         original_hash = metadata.content_sha256
 
         receipt = {"profile": "lean", "selectedPhotoIds": [], "bindings": bindings}
-        for filename in ("library_backup.py", "trusted_vote_continuity.py", "likeness-library.schema.json"):
+        for filename in ("library_backup.py", "trusted_vote_continuity.py", "likeness-library.schema.json",
+                         "photo_membership.py"):
             with self.subTest(filename=filename):
                 def changed(path):
                     return "0" * 64 if pathlib.Path(path).name == filename else original_hash(path)
@@ -1686,7 +1687,7 @@ normal_transaction.publish(
                     mock.patch.object(maintenance, "_updated_catalog", return_value=catalog),
                     mock.patch.object(normal_finish, "check_batch", side_effect=lambda *args, **_kwargs: (args[4], {})),
                     mock.patch.object(normal_finish, "projected", return_value=SimpleNamespace()),
-                    mock.patch.object(normal_finish, "family_and_final", return_value={}),
+                    mock.patch.object(normal_finish, "finalize_catalog", return_value={}),
                     mock.patch.object(normal_finish, "viewers", return_value=[]),
                     mock.patch("tools.art.library_backup.create_backup", side_effect=backup_main),
                     contextlib.redirect_stdout(io.StringIO()),
@@ -1893,7 +1894,7 @@ normal_transaction.publish(
                 mock.patch.object(maintenance, "_validate_permissions"),
                 mock.patch.object(normal_finish, "check_batch", return_value=([], {})),
                 mock.patch.object(normal_finish, "projected", return_value=SimpleNamespace()),
-                mock.patch.object(normal_finish, "family_and_final", return_value={}),
+                mock.patch.object(normal_finish, "finalize_catalog", return_value={}),
                 mock.patch.object(normal_finish, "viewers", return_value=[]),
                 mock.patch("tools.art.library_backup.create_backup", side_effect=backup),
                 contextlib.redirect_stdout(io.StringIO()),
@@ -1989,9 +1990,9 @@ normal_transaction.publish(
     def test_profiles_emit_distinct_evidence_products(self):
         cores = {
             "Prospects/person-1": {
-                "corePhotoIds": ["photo:anchor"],
+                "corePhotoIds": ["photo:core"],
                 "mode": "trusted",
-                "photoScores": {"photo:anchor": 0.91},
+                "photoScores": {"photo:core": 0.91},
             },
         }
         reports = {}
@@ -2001,7 +2002,7 @@ normal_transaction.publish(
         self.assertIn("fullEvidence", reports["full"])
         self.assertNotIn("evidenceProduct", reports["full"])
         self.assertEqual(
-            reports["full"]["fullEvidence"]["Prospects/person-1"]["photoScores"]["photo:anchor"],
+            reports["full"]["fullEvidence"]["Prospects/person-1"]["photoScores"]["photo:core"],
             0.91,
         )
         self.assertEqual(
@@ -2175,27 +2176,15 @@ normal_transaction.publish(
         self.assertIn("not migrated", diagnostic[0]["action"])
         self.assertEqual(repr(catalog), before)
 
-    def test_registered_anchor_without_membership_is_not_a_photo_hard_lock(self):
+    def test_photo_without_catalogue_evidence_has_no_membership_diagnostic(self):
         photo_id = "photo:image_123456"
         catalog = {"people": {
-            "person_0123456789abcdef0123456789abcdef": {
-                "identityAnchors": [photo_id],
-            },
+            "person_0123456789abcdef0123456789abcdef": {"folder": "Angels/Example"},
         }}
 
-        diagnostic = normal_import._membership_details(
+        self.assertIsNone(normal_import._membership_details(
             catalog, photo_id, "Angels/Example", {},
-        )
-
-        self.assertFalse(diagnostic["membershipHold"])
-        self.assertEqual(
-            diagnostic["action"],
-            "registered identity anchor; content-bound core audit decides eligibility; no blanket photo hard lock",
-        )
-        self.assertEqual(
-            diagnostic["provenanceClassification"],
-            "registered identity anchor; no membership provenance",
-        )
+        ))
 
     def test_normal_module_has_no_experimental_imports(self):
         source = (ROOT / "tools" / "art" / "likeness_library" / "normal_import.py").read_text(
@@ -2580,11 +2569,6 @@ class RetainedOriginalIntakeTests(unittest.TestCase):
         self.catalog["photos"][PHOTO_ID]["contentSha256"] = "stale"
         with self.assertRaisesRegex(ValueError, "stale content binding"):
             self.plan()
-        self.catalog["photos"][PHOTO_ID]["contentSha256"] = metadata.content_sha256(self.owner)
-        self.catalog["people"] = {"other": {"folder": "Prospects/Other", "identityAnchors": [PHOTO_ID]}}
-        report, *_ = self.plan()
-        self.assertEqual(report["retainedOriginalAliases"], [])
-        self.assertIn(PHOTO_ID, report["updateTargets"])
 
     def test_selection_revalidates_alias_hash_before_publication(self):
         selected, older, aliases, _owners = normal_import._intake_selection(
@@ -2644,7 +2628,7 @@ class RetainedOriginalIntakeTests(unittest.TestCase):
             mock.patch.object(normal_products, "stage", return_value=([], self.catalog, {})) as stage,
             mock.patch.object(normal_finish, "check_batch", side_effect=check_batch),
             mock.patch.object(normal_finish, "projected", return_value=SimpleNamespace()),
-            mock.patch.object(normal_finish, "family_and_final", return_value={}),
+            mock.patch.object(normal_finish, "finalize_catalog", return_value={}),
             mock.patch.object(normal_finish, "viewers", return_value=[]),
             mock.patch.object(normal_transaction, "publish", side_effect=publish),
             contextlib.redirect_stdout(io.StringIO()),

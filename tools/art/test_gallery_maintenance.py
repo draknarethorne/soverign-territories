@@ -15,7 +15,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/art"))
 from PIL import Image  # noqa: E402
 import gallery_maintenance as upkeep  # noqa: E402
-from likeness_library import actions, derivatives, fictional_relationships, group_views, metadata, person_rename, report_assets, review_gallery  # noqa: E402
+from likeness_library import actions, derivatives, fictional_relationships, metadata, person_rename, report_assets, review_gallery  # noqa: E402
 
 
 class MaintenanceTests(unittest.TestCase):
@@ -92,8 +92,7 @@ class MaintenanceTests(unittest.TestCase):
             output.mkdir(parents=True, exist_ok=True)
             for name in ("people_gallery.html", "people_gallery_review.html"):
                 (output / name).write_text("report", encoding="utf-8")
-            generated = group_views.publish(self.catalog, [], output)
-            generated.update(fictional_relationships.publish(self.catalog, output, library_root=self.root))
+            generated = fictional_relationships.publish(self.catalog, output, library_root=self.root)
             report_assets.record(output, generated)
             return 0
 
@@ -124,40 +123,30 @@ class MaintenanceTests(unittest.TestCase):
             self.assertEqual((self.root / relative).read_bytes(), payload)
         self.assertTrue(self.photo.exists())
 
-    def test_check_and_noop_maintenance_require_current_group_reports(self):
+    def test_check_and_noop_maintenance_require_current_fictional_relationship_report(self):
         output = self.root / "_reports" / "library"
         output.mkdir(parents=True)
-        group_id = "group_" + "a" * 32
-        catalog = {**self.catalog, "photoGroups": {group_id: {
-            "id": group_id, "personId": "person_a", "name": "Appearance",
-            "status": "supported", "memberPhotoIds": [], "referencePhotoIds": [],
-            "sourcePersonIds": [], "history": [], "reason": "test",
-        }}}
         for name in ("people_gallery.html", "people_gallery_review.html"):
             (output / name).write_bytes(b"report")
 
-        def publish_groups():
-            generated = group_views.publish(catalog, [], output)
-            generated.update(fictional_relationships.publish(catalog, output, library_root=self.root))
+        def publish_relationships():
+            generated = fictional_relationships.publish(self.catalog, output, library_root=self.root)
             report_assets.record(output, generated)
 
-        publish_groups()
+        publish_relationships()
         state = {"inputs": upkeep.report_state(self.root, [self.folder], self.cache, None),
                  "reports": {name: derivatives.digest(output / name)
                              for name in ("people_gallery.html", "people_gallery_review.html")}}
         (output / ".gallery-maintenance-report-state.json").write_text(json.dumps(state), encoding="utf-8")
         args = ["--root", str(self.root), "--cache", str(self.cache)]
-        group_index = output / "photo-groups" / group_id / "index.html"
-        root_index = output / "photo-groups" / "index.html"
+        relationship_report = output / fictional_relationships.PAGE
         receipt = output / "people-gallery-manifest.json"
-        paths = (root_index, group_index, group_index.with_name("manifest.json"),
-                 output / fictional_relationships.PAGE, receipt)
+        paths = (relationship_report, receipt)
         with mock.patch.object(upkeep.cw, "load_cfg", return_value=self.cfg), \
-                mock.patch.object(upkeep.metadata, "load_catalog", return_value=catalog), \
                 mock.patch.object(upkeep.derivatives, "maintain", return_value=([], [])), \
                 mock.patch.object(upkeep.derivatives, "prune", return_value=([], [])), \
                 mock.patch.object(upkeep.originals, "standard_name", side_effect=lambda name, *_: name), \
-                mock.patch.object(upkeep, "refresh_reports", side_effect=lambda *_: publish_groups()) as refresh, \
+                mock.patch.object(upkeep, "refresh_reports", side_effect=lambda *_: publish_relationships()) as refresh, \
                 contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(upkeep.main([*args, "--check"]), 0)
             for path in paths:
@@ -171,7 +160,7 @@ class MaintenanceTests(unittest.TestCase):
                     self.assertEqual(upkeep.main([*args, "--check"]), 1)
                     path.write_bytes(original)
                     self.assertEqual(upkeep.main([*args, "--check"]), 0)
-            root_index.unlink()
+            relationship_report.unlink()
             self.assertEqual(upkeep.main([*args, "--apply"]), 0)
             refresh.assert_called_once()
             self.assertEqual(upkeep.main([*args, "--check"]), 0)
@@ -725,7 +714,7 @@ class MaintenanceTests(unittest.TestCase):
         person_id = "person_" + "a" * 32
         self.catalog["people"][person_id] = {
             "id": person_id, "folder": "Angels/Fixed Slot", "displayName": "Fixed Slot",
-            "folderHistory": [], "identityAnchors": [], "protected": True,
+            "folderHistory": [], "protected": True,
         }
         path = self.root / ".likeness-library.json"
         path.write_text(json.dumps(self.catalog), encoding="utf-8")

@@ -1,4 +1,4 @@
-"""Image-free, manually authored fiction; never consumes matching or family evidence."""
+"""Image-free, manually authored fiction; never consumes matching evidence."""
 
 import hashlib
 import html
@@ -32,8 +32,7 @@ textarea{{min-height:70px;font:inherit}}button{{margin:4px}}pre{{white-space:pre
 <main class="site-page"><h1>Fictional relationships</h1>
 {gallery_chrome.navigation(gallery_chrome.PEOPLE_LINKS, "Fictional relationships")}
 <p><strong>Manually authored narrative fiction, not biological relationships or identity claims.</strong>
-No images, scores, face analysis or inferred family edges are used here. Existing family/name information
-in other viewers is separate and read-only here. This page never changes names, photos or the matcher catalogue.</p>
+No images, scores or face analysis are used here. This page never changes names, photos or the matcher catalogue.</p>
 <p>Save activates a new fictional assignment immediately, without an approval gate.
 Edit, reject with a reason, or undo any relationship's latest change by exception.
 Rejected entries stay rejected; they are never automatically recreated.</p>

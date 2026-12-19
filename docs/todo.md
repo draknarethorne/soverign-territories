@@ -13,15 +13,12 @@
 - [ ] BS5a For each set in the agreed order: add its set file, preview the prompt changes against current output, review drift normalization, delete per-hero copies that bases now provide, refresh and deploy with inputs preserved, ... ([art base sets](plans/2026-12-10-art-base-sets.md))
 - [ ] BS0 Workspace acceptance, transferred unchanged from WFP7 on December 10: verify actual physical paths, graph inputs, image prefixes, backups and idempotent rerun in each selected workspace; the user then inspects and tests ... ([art base sets](plans/2026-12-10-art-base-sets.md))
 
-### For the assistant, when you say go (5)
+### For the assistant, when you say go (2)
 
 **P1 (blocks other work, or cheap and valuable)**
 
-- [ ] IU16 Retaining user-named identities, valid cores and protected members across rebases, with durable identity and source history. **Dec 8:** likeness milestone L1 owns concern C6 (durable protection; needs the user's decision). ([priority reset](plans/2026-11-05-priority-reset.md))
-- [ ] IU19 Building and verifying selected incremental trusted named-folder recovery and confirming ordinary `Various/gallery` routing, per the [full ... ([priority reset](plans/2026-11-05-priority-reset.md))
-- [ ] IU12 Taking `Various/<Name>` photos as native named rebase inputs without a separate seed step, using the shared decision engine and preserving trusted names, protection and source history. ([priority reset](plans/2026-11-05-priority-reset.md))
-- [ ] IU14 Verifying eligible stronger-rival placement and Review outcomes during initial matching, and nonmoving audit flags afterward. A raw higher score alone is not permission to move a protected photo. ([priority reset](plans/2026-11-05-priority-reset.md))
-- [ ] RA2o Reconciling plans, feedback and navigation with the likeness milestones and current design at each step-back, preserving unfinished independent work, historical evidence and explicit task owners. **Historical Nov21 ... ([priority reset](plans/2026-11-05-priority-reset.md))
+- [ ] IU22 Re-establishing cast characters from `x_`/`z_` markers in trusted named folders (cast slices 1-3 in [cast markers and rebuild](design/likeness-cast-and-rebuild.md)) and making Universes test cast (concern C14). Likeness ... ([priority reset](plans/2026-11-05-priority-reset.md))
+- [ ] RA2o Reconciling plans, feedback and navigation with the likeness milestones and current design at each step-back, preserving unfinished independent work, historical evidence and explicit task owners. **Dec 16:** archive ... ([priority reset](plans/2026-11-05-priority-reset.md))
 
 <details>
 <summary>Deferred work by owning plan</summary>
@@ -32,34 +29,20 @@ Open tasks remain in their owning plans; holding is not completion. Use [Now / n
 
 | Plan | Scheduling | Open tasks outside focus |
 | --- | --- | ---: |
-| [2026-10-12-artists-reset-and-auto-crop.md](plans/2026-10-12-artists-reset-and-auto-crop.md) | holding | 2 |
-| [2026-10-12-roadmap-and-mvp-data.md](plans/2026-10-12-roadmap-and-mvp-data.md) | holding | 11 |
-| [2026-10-12-tooling-debt.md](plans/2026-10-12-tooling-debt.md) | holding | 11 |
+| [2026-10-12-roadmap-and-mvp-data.md](plans/2026-10-12-roadmap-and-mvp-data.md) | holding | 7 |
+| [2026-10-12-tooling-debt.md](plans/2026-10-12-tooling-debt.md) | holding | 3 |
 | [2026-10-20-art-tools-structure.md](plans/2026-10-20-art-tools-structure.md) | holding | 10 |
-| [2026-10-22-face-analysis-evaluation.md](plans/2026-10-22-face-analysis-evaluation.md) | holding | 4 |
-| [2026-10-22-gallery-review-layout.md](plans/2026-10-22-gallery-review-layout.md) | holding | 13 |
-| [2026-10-22-identity-family-naming.md](plans/2026-10-22-identity-family-naming.md) | holding | 7 |
-| [2026-10-22-library-upkeep.md](plans/2026-10-22-library-upkeep.md) | holding | 7 |
-| [2026-10-22-likeness-engine-acceptance.md](plans/2026-10-22-likeness-engine-acceptance.md) | holding | 23 |
-| [2026-10-22-review-actions.md](plans/2026-10-22-review-actions.md) | holding | 10 |
-| [2026-10-23-cast-seeded-library-rebase.md](plans/2026-10-23-cast-seeded-library-rebase.md) | holding | 8 |
-| [2026-10-23-image-intake-preparation.md](plans/2026-10-23-image-intake-preparation.md) | holding | 56 |
-| [2026-10-28-intake-performance.md](plans/2026-10-28-intake-performance.md) | holding | 14 |
-| [2026-10-28-storage-operations-and-retention.md](plans/2026-10-28-storage-operations-and-retention.md) | holding | 14 |
-| [2026-11-02-library-layout.md](plans/2026-11-02-library-layout.md) | holding | 13 |
 | [2026-11-02-sovereign-spelling-rename.md](plans/2026-11-02-sovereign-spelling-rename.md) | holding | 6 |
-| [2026-11-05-priority-reset.md](plans/2026-11-05-priority-reset.md) | active | 31 |
-| [2026-11-09-likeness-process-reassessment.md](plans/2026-11-09-likeness-process-reassessment.md) | holding | 6 |
-| [2026-11-22-identity-universe-sandbox.md](plans/2026-11-22-identity-universe-sandbox.md) | holding | 4 |
+| [2026-11-05-priority-reset.md](plans/2026-11-05-priority-reset.md) | active | 11 |
 | [2026-12-07-comfyui-execution.md](plans/2026-12-07-comfyui-execution.md) | holding | 1 |
 | [2026-12-10-art-base-sets.md](plans/2026-12-10-art-base-sets.md) | active | 38 |
 | [2026-12-10-art-open-topics.md](plans/2026-12-10-art-open-topics.md) | holding | 14 |
-| [2026-12-11-likeness-open-topics.md](plans/2026-12-11-likeness-open-topics.md) | holding | 7 |
+| [2026-12-11-likeness-open-topics.md](plans/2026-12-11-likeness-open-topics.md) | holding | 8 |
 
 </details>
 
 <details>
-<summary>Archived plans (19 historical records, not all completed)</summary>
+<summary>Archived plans (33 historical records, not all completed)</summary>
 
 ### Archived plans
 
@@ -70,12 +53,26 @@ Use the [archive guide](guidelines/ARCHIVE-GUIDE.md) for topic navigation. `drop
 - **done**: [2026-10-22: preservation-first plan reconciliation](plans/_archive/completed/2026-10-22-plan-reconciliation.md)
 - **done**: [2026-12-03: source-driven art and animation pipeline](plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md)
 - **dropped**: [Plan: tidy the library, junk and screenshots, organise people for the lower tiers](plans/_archive/superseded-library/2026-10-11-tidy-junk-organise.md)
+- **dropped**: [2026-10-12: Artists reset, auto-crop, one ingest routine](plans/_archive/superseded-library/2026-10-12-artists-reset-and-auto-crop.md)
 - **dropped**: [2026-10-19: library management rebaseline](plans/_archive/superseded-library/2026-10-19-library-management-rebaseline.md)
 - **dropped**: [2026-10-19: library rebaseline, frame retirement and Angel Primes shots](plans/_archive/superseded-library/2026-10-19-library-rebaseline-and-frame-retirement.md)
 - **dropped**: [2026-10-20: self-healing likeness library and review workflow](plans/_archive/superseded-library/2026-10-20-likeness-library-self-healing.md)
 - **dropped**: [2026-10-21: likeness rebaseline, family naming, and matcher simplification](plans/_archive/superseded-library/2026-10-21-likeness-rebaseline-and-family-naming.md)
+- **dropped**: [2026-10-22: face-analysis explanations and secondary-model evaluation](plans/_archive/superseded-library/2026-10-22-face-analysis-evaluation.md)
+- **dropped**: [2026-10-22: gallery and Review information layout](plans/_archive/superseded-library/2026-10-22-gallery-review-layout.md)
+- **dropped**: [2026-10-22: identity families and safe naming](plans/_archive/superseded-library/2026-10-22-identity-family-naming.md)
+- **dropped**: [2026-10-22: independent photo-library upkeep](plans/_archive/superseded-library/2026-10-22-library-upkeep.md)
+- **dropped**: [2026-10-22: likeness engine acceptance and production rebuilding](plans/_archive/superseded-library/2026-10-22-likeness-engine-acceptance.md)
+- **dropped**: [2026-10-22: manual library actions and scenario testing](plans/_archive/superseded-library/2026-10-22-review-actions.md)
+- **dropped**: [2026-10-23: all-image preparation and cast-seeded rebase experiments](plans/_archive/superseded-library/2026-10-23-cast-seeded-library-rebase.md)
+- **dropped**: [2026-10-23: source-preserving image intake and preparation](plans/_archive/superseded-library/2026-10-23-image-intake-preparation.md)
+- **dropped**: [Intake performance, the likeness face crop and generated-output storage](plans/_archive/superseded-library/2026-10-28-intake-performance.md)
+- **dropped**: [Storage operations, retention and clean sandbox](plans/_archive/superseded-library/2026-10-28-storage-operations-and-retention.md)
+- **dropped**: [2026-11-02: library directory layout - separate galleries from intake/processing](plans/_archive/superseded-library/2026-11-02-library-layout.md)
+- **dropped**: [Revisiting the likeness process: identity, references and bounded experiments](plans/_archive/superseded-library/2026-11-09-likeness-process-reassessment.md)
 - **dropped**: [2026-11-12: test the scope of existing-member refinement](plans/_archive/superseded-library/2026-11-12-member-refinement-scope-test.md)
 - **dropped**: [Nov 16: SIMPLE review, category tuning and plan housekeeping](plans/_archive/superseded-library/2026-11-16-simple-review-and-tuning.md)
+- **dropped**: [Nov 22: identity-universe sandboxes (Angelica first)](plans/_archive/superseded-library/2026-11-22-identity-universe-sandbox.md)
 - **dropped**: [2026-10-09: step back on the command line (comfy_workflows.py and bin\*.cmd)](plans/_archive/superseded-prompts/2026-10-09-cli-simplification.md)
 - **dropped**: [2026-10-09 plan: finals, candidates, source photos and the MVP scope](plans/_archive/superseded-prompts/2026-10-09-finals-and-mvp.md)
 - **dropped**: [Plan: a simpler first shot (bare or neutral base), the Prime flows, and the clean-up](plans/_archive/superseded-prompts/2026-10-11-first-shot-flows.md)

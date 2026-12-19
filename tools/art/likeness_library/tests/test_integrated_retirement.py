@@ -396,7 +396,7 @@ class IntakeRetirementTests(unittest.TestCase):
             mock.patch.object(maintenance, "_validate_permissions"),
             mock.patch.object(normal_finish, "check_batch", side_effect=lambda *_a, **_k: (list(_a[4]), {})),
             mock.patch.object(normal_finish, "projected", return_value=SimpleNamespace()),
-            mock.patch.object(normal_finish, "family_and_final", return_value={}),
+            mock.patch.object(normal_finish, "finalize_catalog", return_value={}),
             mock.patch.object(normal_finish, "viewers", side_effect=viewers),
             mock.patch("tools.art.library_backup.create_backup", side_effect=backup),
             contextlib.redirect_stdout(output), contextlib.redirect_stderr(output),
@@ -418,12 +418,12 @@ class IntakeRetirementTests(unittest.TestCase):
             "schemaVersion": 1, "actions": [],
             "people": {
                 lone_person: {"id": lone_person, "displayName": "Lone", "folder": "Potentials/Lone",
-                              "folderHistory": [], "identityAnchors": []},
+                              "folderHistory": []},
                 alpha_person: {"id": alpha_person, "displayName": "Alpha", "folder": "Models/Alpha",
-                               "folderHistory": [], "identityAnchors": []},
+                               "folderHistory": []},
             },
             "photos": {lone_id: {"contentSha256": metadata.content_sha256(lone), "protected": False, "membership": {
-                "personId": lone_person, "groupId": None, "status": "supported", "coreUse": True,
+                "personId": lone_person, "status": "supported", "coreUse": True,
                 "reason": "fixture", "referenceVersion": "1" * 64,
             }}},
         }

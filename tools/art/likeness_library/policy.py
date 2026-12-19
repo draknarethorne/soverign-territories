@@ -19,13 +19,11 @@ def _number(value, label, minimum=-1.0, maximum=1.0):
     return float(value)
 
 
-CAST_SEED_KEYS = frozenset(("seedEnabled", "seedTopCount", "seedReleaseBelow"))
-CAST_SEED_DEFAULTS = {"seedTopCount": 9, "seedReleaseBelow": 0.60}
-SETTLE_KEYS = frozenset(("finalAuditEnabled", "intakeReleasePotentialMaxPhotos"))
-SETTLE_DEFAULTS = {"finalAuditEnabled": True, "intakeReleasePotentialMaxPhotos": 1}
+IDENTITY_ACTION_KEYS = frozenset(("finalAuditEnabled", "intakeReleasePotentialMaxPhotos"))
+IDENTITY_ACTION_DEFAULTS = {"finalAuditEnabled": True, "intakeReleasePotentialMaxPhotos": 1}
 
 
-def settle_settings(policy):
+def identity_action_settings(policy):
     """Return the validated final-audit switch and intake small-Potential release limit.
 
     ``finalAuditEnabled`` switches the nonmoving rebase final audit, which
@@ -36,39 +34,14 @@ def settle_settings(policy):
     """
     identity = policy.get("identityActions") if isinstance(policy, dict) else None
     if not isinstance(identity, dict):
-        raise ValueError("settle settings require identityActions")
-    audit = identity.get("finalAuditEnabled", SETTLE_DEFAULTS["finalAuditEnabled"])
+        raise ValueError("identity action settings require identityActions")
+    audit = identity.get("finalAuditEnabled", IDENTITY_ACTION_DEFAULTS["finalAuditEnabled"])
     if not isinstance(audit, bool):
         raise ValueError("identityActions/finalAuditEnabled must be a boolean")
-    limit = identity.get("intakeReleasePotentialMaxPhotos", SETTLE_DEFAULTS["intakeReleasePotentialMaxPhotos"])
+    limit = identity.get("intakeReleasePotentialMaxPhotos", IDENTITY_ACTION_DEFAULTS["intakeReleasePotentialMaxPhotos"])
     if isinstance(limit, bool) or not isinstance(limit, int) or limit < 0:
         raise ValueError("identityActions/intakeReleasePotentialMaxPhotos must be a non-negative integer")
     return {"finalAudit": audit, "potentialMaxPhotos": limit}
-
-
-def cast_seed_settings(policy):
-    """Return the validated Sisters/Angels fresh-rebase seed configuration.
-
-    Seeding is opt-in (``seedEnabled``, default false). When enabled,
-    ``seedTopCount`` members with the highest own scores, plus every member at
-    or above ``seedReleaseBelow``, stay as seed references; other scored cast
-    members are released for rescoring against that seed. When disabled, cast
-    members use only the ordinary red/orange/unscored release.
-    """
-    admission = policy.get("castAdmission") if isinstance(policy, dict) else None
-    if not isinstance(admission, dict):
-        raise ValueError("cast seed settings require castAdmission")
-    enabled = admission.get("seedEnabled", False)
-    if type(enabled) is not bool:
-        raise ValueError("castAdmission/seedEnabled must be true or false")
-    top = admission.get("seedTopCount", CAST_SEED_DEFAULTS["seedTopCount"])
-    if isinstance(top, bool) or not isinstance(top, int) or top < 1:
-        raise ValueError("castAdmission/seedTopCount must be a positive integer")
-    below = _number(
-        admission.get("seedReleaseBelow", CAST_SEED_DEFAULTS["seedReleaseBelow"]),
-        "castAdmission/seedReleaseBelow", 0, 1,
-    )
-    return {"enabled": enabled, "topCount": top, "releaseBelow": below}
 
 
 PURPLE_MAXIMUM_DEFAULT = 0.05
@@ -113,7 +86,6 @@ def validate_policy(policy):
         "categoryAssignmentRules",
         "photoRouting",
         "identityActions",
-        "lookalikeGroups",
         "categoryPolicies",
         "protection",
     }
@@ -131,12 +103,9 @@ def validate_policy(policy):
     admission = policy.get("castAdmission")
     if "castAdmission" in policy:
         required_admission = {"reviewMinimum", "minimumIndependentReferences", "approvedClosePairs"}
-        if not isinstance(admission, dict) or not (
-            required_admission <= set(admission) <= required_admission | CAST_SEED_KEYS
-        ):
+        if not isinstance(admission, dict) or set(admission) != required_admission:
             raise ValueError("castAdmission keys are incomplete or unsupported")
         _number(admission["reviewMinimum"], "castAdmission/reviewMinimum", 0, 1)
-        cast_seed_settings(policy)
         minimum = admission["minimumIndependentReferences"]
         if isinstance(minimum, bool) or not isinstance(minimum, int) or minimum < 2:
             raise ValueError("castAdmission requires at least two independent destination references")
@@ -309,7 +278,7 @@ def validate_policy(policy):
             raise ValueError(f"categoryAssignmentRules/{index} cast score range is invalid")
 
     identity = policy["identityActions"]
-    if set(identity) - {"independentEvidenceMaximumSimilarity", "formationLinkage"} - SETTLE_KEYS != {
+    if set(identity) - {"independentEvidenceMaximumSimilarity", "formationLinkage"} - IDENTITY_ACTION_KEYS != {
         "matchReviewMinimum",
         "autoMergeMinimum",
         "autoMergeMinimumMargin",
@@ -339,33 +308,8 @@ def validate_policy(policy):
             raise ValueError(f"{key} must be an integer of at least 2")
     if merge_min < review_min or split_max > review_min or alternative_min < review_min:
         raise ValueError("identity action thresholds conflict with the review threshold")
-    settle_settings(policy)
+    identity_action_settings(policy)
 
-    lookalikes = policy["lookalikeGroups"]
-    if not {"suggestionMinimumSimilarity", "automaticAssociationEnabled"} <= set(lookalikes) or set(lookalikes) - {
-        "suggestionMinimumSimilarity", "automaticAssociationEnabled",
-        "associationMinimumSimilarity", "associationMaximumSimilarityExclusive", "minimumIndependentPhotos", "minimumReferenceMargin",
-    }:
-        raise ValueError("lookalikeGroups keys are incomplete or unsupported")
-    _number(lookalikes["suggestionMinimumSimilarity"], "lookalike suggestion minimum")
-    if not isinstance(lookalikes["automaticAssociationEnabled"], bool):
-        raise ValueError("lookalikeGroups automaticAssociationEnabled must be boolean")
-    if lookalikes["automaticAssociationEnabled"]:
-        if not {"associationMinimumSimilarity", "associationMaximumSimilarityExclusive", "minimumIndependentPhotos", "minimumReferenceMargin"} <= set(lookalikes):
-            raise ValueError("automatic lookalike association requires explicit evidence gates")
-    if "associationMaximumSimilarityExclusive" in lookalikes:
-        maximum = _number(lookalikes["associationMaximumSimilarityExclusive"], "lookalike association maximum")
-        minimum = _number(lookalikes.get("associationMinimumSimilarity", lookalikes["suggestionMinimumSimilarity"]), "lookalike association minimum")
-        if minimum < lookalikes["suggestionMinimumSimilarity"] or maximum <= minimum:
-            raise ValueError("lookalike association band must be nonempty")
-    if "minimumReferenceMargin" in lookalikes:
-        _number(lookalikes["minimumReferenceMargin"], "lookalike reference margin", 0, 1)
-    if "minimumIndependentPhotos" in lookalikes and (
-        isinstance(lookalikes["minimumIndependentPhotos"], bool)
-        or not isinstance(lookalikes["minimumIndependentPhotos"], int)
-        or lookalikes["minimumIndependentPhotos"] < 2
-    ):
-        raise ValueError("lookalike minimumIndependentPhotos must be an integer >= 2")
 
     photo_routing = policy["photoRouting"]
     if set(photo_routing) - {"namedReviewMinimum", "lowerCategory"} != {
@@ -419,7 +363,7 @@ def default_policy():
 
 
 def effective_settings(cfg, policy=None):
-    """Resolve compatibility names from one policy; reject behavioral overrides."""
+    """Resolve compatibility names from one policy; workspace configuration cannot override it."""
     config = policy or default_policy()
     settings = json.loads(json.dumps(config["runtimeSettings"]))
     settings.update({
@@ -427,14 +371,6 @@ def effective_settings(cfg, policy=None):
         "margin": config["photoRouting"]["minimumMargin"],
         "cluster": config["identityActions"]["identityClusterMinimumSimilarity"],
     })
-    overrides = cfg.get("likeness", {})
-    for name, value in overrides.items():
-        if name in settings and value != settings[name]:
-            raise ValueError(
-                f"likeness/{name} conflicts with policy; migrate the value into "
-                "likeness-engine-policy.json or an explicit run policy"
-            )
-    settings.update(overrides)
     return settings
 
 

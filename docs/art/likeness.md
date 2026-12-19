@@ -28,7 +28,7 @@ diagnostic is not approval to repair or reassign the photo.
 ## Normal selected-photo intake
 
 `bin\library.cmd` provides the selected normal FULL/LEAN/FAST pipeline,
-including frozen audit/family metadata, recoverable publication and
+including frozen audit evidence, recoverable publication and
 Gallery/Overview/Review viewers. The bounded three-profile mini-library proof
 is complete; full-current-library compatibility, fresh-baseline and human
 identity/crop acceptance remain gated. It is not the whole-library rebase and
@@ -151,8 +151,8 @@ gates rather than undoing them with legacy initial-core reclassification.
 Legacy/unmodified owner-audit rows retain the frozen low-member check;
 explicit updates retain their owner. Complete eligible rivals remain
 available for evidence, while Review and tentative members cannot recruit.
-Final family actions cannot rename existing
-owners or alter unrelated people. Gallery, Overview, Review and native-history
+Finalization records missing name provenance for affected eligible identities
+without changing names or unrelated people. Gallery, Overview, Review and native-history
 HTML are published inside the recovery transaction; a viewer failure rolls
 back sources, metadata and prior viewer files together. Unmeasured arrivals
 outside an explicit selection remain unmeasured in Review, without inference
@@ -177,8 +177,8 @@ Review cannot form or recruit another fragment.
 Preview and apply stop when named inputs are pending unless the explicit
 Sandbox-only trusted named intake mode described below is selected. This
 includes files directly under `Various\<Name>` and in its `gallery` or
-`review` subfolders. Do not work around the stop by running `seed`; its
-separate named-intake caution below still applies.
+`review` subfolders. The old `likeness seed` workaround was retired Dec 15,
+2026.
 
 The draft [policy](../../data/art/likeness-engine-policy.json) owns the
 receiving floors and approved close pairs. Cast admission compares against
@@ -252,8 +252,8 @@ images, Review loaded thirteen displayed/supporting images, and historical
 LEAN aliases loaded the exact previous native. These are workflow/browser
 checks, not human identity or crop-quality approval.
 
-`normal_finish.py` owns the scoped frozen check, complete rivals, final family
-metadata and viewer composition. `normal_history.py` owns immutable generations
+`normal_finish.py` owns the scoped frozen check, final core/rival diagnostics,
+ordinary name provenance and viewer composition. `normal_history.py` owns immutable generations
 and content-bound retirement, including historical LEAN alias views.
 `normal_transaction.py` owns native/metadata/viewer rollback together.
 
@@ -349,6 +349,26 @@ band-only trusted placement:
 Sections below that describe these commands are historical. Retrieve the
 code from git history; the old rules and their purpose are kept in the
 [legacy rules reference](../design/likeness-legacy-rules.md).
+
+## Retired old-engine tooling (Dec 15, 2026)
+
+Retired Dec 15, 2026 (L2 old-engine cleanup); the old Production library is
+rebuilt by the SIMPLE rebase and normal intake instead:
+
+- `likeness` commands `folder`, `clean`, `retire`, `pullback`, `review`,
+  `seed`, `undo`, `junk`, `crop`, `crops`, `artists`, `group`,
+  `retire-empty`, `archive-list` and `photos`. The remaining commands are
+  listed in the [command reference](#command-reference).
+- `bin\likeness-artists.cmd` (browse Artists with `bin\artists-gallery.cmd`),
+  `bin\library-legacy.cmd` with `library_sync.py`, `bin\rebase-manifest.cmd`
+  and `reference_report.py`.
+- The `likeness.anchors` and `likeness.keepPhoto` keys in
+  `workflows\workspaces.json` are no longer read.
+- `bin\rebase-recap.cmd` accepts only a SIMPLE receipt JSON; the old run
+  directory mode was removed.
+- Emptied identity folders are retired automatically by the rebase and intake
+  apply; use `bin\retire-empty.cmd` for
+  [catch-up](#recoverable-retirement-of-emptied-identity-folders).
 
 ## Sandbox score-band release experiment
 
@@ -451,8 +471,7 @@ to silence missing-folder diagnostics.
 
 The maintained **Fictional relationships** navigation opens
 `_reports/library/fictional_relationships.html`. This is a separate manual
-story editor, not a facial matching tool or a replacement for existing
-family surnames. Choose two catalogue characters, a fictional role and a
+story editor, not a facial matching tool. Choose two catalogue characters, a fictional role and a
 narrative note. A successfully saved new assignment is active immediately:
 there is no pending-approval status. Edit, reject with a reason, or undo the
 latest change on a relationship; history is retained. Editing a rejected
@@ -481,21 +500,18 @@ snapshot; connecting validates the narrative file. Regenerate reports if
 the catalogue changes: selectors validate against the generated snapshot.
 
 Assignments are shown on the dedicated page. Overview and Photo review
-link to it; they do not yet render these story edges in every identity
-panel or the existing family tree. Existing generated family links,
-surnames, identity ownership, photo paths, matching, core use and action
-undo are unchanged. No story roles are inferred from images and this
+link to it. The editor does not change names, identity ownership, photo paths,
+matching, core use or action undo. No story roles are inferred from images and this
 increment does not supply automatic AI-authored relationship suggestions.
 
 ## Rebase recap navigation
 
 The recap's person links open a new tab: current people go to filtered
 Photo review; previous/emptied names go to saved continuity evidence.
-Cast/Other-identities links open their expandable recap details. Families
-keep compact score/path tables and offer collapsed comparisons with up to
-five saved Gallery samples per member (Review fallback if no Gallery).
-These deterministic samples are not a measured core ranking. Missing
-supplementary reports are labelled unavailable rather than linked.
+Cast/Other-identities links open their expandable recap details. The
+applied recap keeps final identity-core rival scores separate from
+individual-photo admission decisions. Missing supplementary reports are
+labelled unavailable rather than linked.
 The final audit separately shows saved eligible automatic moves and blocked
 follow-up reasons. Legacy `nextPassNeeded` is not proof another automatic
 pass can move a photo; policy/margin/protection holds remain visible.
@@ -506,7 +522,7 @@ from `photoRouteMinimum`; omitting it preserves existing behavior.
 Sisters cannot have a lower Gallery minimum than Angels when both enable
 admission. This capability does not enable Angels in an existing policy
 or install a preview; the
-[cast comparison](../plans/2026-10-23-cast-seeded-library-rebase.md#nov-6-shared-gate-implementation-and-frozen-comparison)
+[cast comparison](../plans/_archive/superseded-library/2026-10-23-cast-seeded-library-rebase.md#nov-6-shared-gate-implementation-and-frozen-comparison)
 owns the proposed minima and saved-evidence results.
 
 Combined Overview/Review refresh shares a general-domain scoring context,
@@ -519,8 +535,8 @@ even when the photos are unchanged.
 
 For current state and the sandbox/production boundary, see
 [STATUS.md](../STATUS.md), the
-[processing contract](likeness-processing-contract.md) and the active
-[engine acceptance plan](../plans/2026-10-22-likeness-engine-acceptance.md).
+[processing contract](likeness-processing-contract.md) and the
+[likeness delivery plan](../plans/2026-12-02-likeness-delivery.md).
 The photo-library ingest routine is documented in
 [original-photos.md](original-photos.md).
 
@@ -563,79 +579,37 @@ Keep FAST/LEAN/FULL runs separate while comparing them. The existing
 `lean-continue.cmd` accepts standard LEAN evidence only, not FAST.
 Selective completion into LEAN/FULL and changed-pixel grouping-delta
 acceptance are still open under
-[phase07](../plans/likeness_process/07_rebase_and_acceptance.md#nov-11-selected-flow-increment-fast-first-compatible-lean-and-full).
+[phase07](../plans/_archive/superseded-library/likeness_process/07_rebase_and_acceptance.md#nov-11-selected-flow-increment-fast-first-compatible-lean-and-full).
 FAST first, then LEAN, then FULL acceptance precedes any separately approved
 final Sandbox-to-Production snapshot; this feature performs no snapshot.
 
 ## General and artist entry points
 
-`bin\likeness.cmd` now discovers only Angels, Sisters, Models, Prospects,
-Potentials and Various. `bin\likeness-artists.cmd` discovers only configured
-Artists folders. It is a thin entry point into the same implementation, not a
-second intake, detector, embedding model, cropper, Junk rule or grouping engine.
-Source layout remains `Artists/<artist>/gallery` and
-`Artists/<artist>/<person>/gallery`; no files were relocated by the split.
-The shared preparation launcher still handles either source scope explicitly.
+Retired Dec 15, 2026 (L2 old-engine cleanup): `bin\likeness-artists.cmd` and
+the `likeness` Artist domain were removed. `bin\likeness.cmd` always runs the
+general domain (Angels, Sisters, Models, Prospects, Potentials and Various).
+Browse Artists with the [separate Artist browser](#separate-artist-browser);
+there is no Artist grouping, crop or Junk tool any more. Source layout remains
+`Artists/<artist>/gallery` and `Artists/<artist>/<person>/gallery`.
 
-```bat
-bin\likeness-artists.cmd --root "B:\Sovereign Territories Sandbox\Working" --dry-run group --singles
-bin\likeness-artists.cmd --root "B:\Sovereign Territories Sandbox\Working" --check
-```
-
-Global `--dry-run` comes before the command, refuses apply flags, and supports
-scan/group/artists/junk/crop/undo/policy and clean-rebase inventory. It suppresses cache/origin writes and
-model downloads. With no explicit command, `--check` is a read-only scan: exit 1 if an unusable image is
-found; it does not certify identity correctness, derivative freshness or
-automatic cleanup quality. Ordinary reporting commands may write requested
-reports and cache data; use their documented output paths.
-
-`family-preview` returns a successful process exit after writing its JSON/HTML
-report. It does not apply surnames or modify the catalogue. Missing qualifying
-family evidence produces an explicit empty suggestion list, not invented
-relationships. Recorded original/current person names remain separate from
-fixed Angel/Sister character slots.
+Global `--dry-run` comes before the command, refuses apply flags and is
+supported for `scan` and `policy` only. With no explicit command, `--check` is
+a read-only scan: exit 1 if an unusable image is found; it does not certify
+identity correctness, derivative freshness or cleanup quality. Ordinary
+reporting commands may write requested reports and cache data; use their
+documented output paths.
 
 In the prepared rebase, incoming Angel/Sister candidates go to Review.
 Inspection and an explicit `review-approved` action admit a candidate to
 Gallery; similarity alone does not bypass this protected-cast boundary.
 Approval/undo preserve the slot, recorded original/current names and history.
 
-Both domains use the same YuNet/SFace weights and cache format, but default
-state is library-local: `<work>/_likeness/general/` versus
-`<work>/_likeness/artists/`, each with its own cache and move/crop history.
-Explicit `--cache` overrides are supported; sandbox caches must remain under
-Working. Cache centering is domain-stamped: an unstamped or different-domain
-saved mean is diagnosed and recomputed, never silently borrowed. Existing
-content embeddings are still reusable. Artist centering uses only usable
-artist photos (including incoming mixed galleries); adding general/cast photos
-cannot change artist scores. This deliberately changes the old all-library
-artist scoring baseline; real threshold/quality acceptance remains open.
-New clean general rebases stamp their saved mean for later reuse.
-
-Artist grouping still assigns only within each source artist. Read-only
-inspection/diagnostics can compare artist people; no general identities enter
-their candidate set. General `group`/`artists` calls fail with the new launcher
-name rather than quietly running artist operations. Artist cast/reconcile/
-merge/retire commands are not enabled as general-routing backdoors; use guarded
-staged photo actions where appropriate. Artist `folder` is inspection-only.
-Artists write `artists_index.csv`/`.md`, not the general `people_index` files.
-
-The move executor checks the whole batch's source and destination boundary
-before moving anything, including `force` moves and reconciliation recovery.
-An old general-pool artist return or cast-replacement batch that would write
-Artists now stops; it requires a deliberately reviewed transfer, not an
-automatic exception. Known artist-origin pool photos stay held rather than
-being transferred by legacy `sort`. Test copies in Various remain general
-inputs when their artist provenance is unknown.
-
-Undo uses its domain-local history. If only legacy history exists, it is read
-for recovery, but every recorded path must belong to this work root and domain
-before any restoration; mixed-domain batches fail intact. Historical logs and
-retained originals are not removed. Post-move originals naming/scaling/head
-generation receives the same scoped roots and `--no-repoint`: a domain command
-does not retarget selected workflows or persist a filtered workspace config.
-Run the separately reviewed full-library/input refresh when that is intended.
-No new chest/ComfyUI integration or preparation crop cutover is implied.
+General state is library-local in the `general` folder of the configured
+likeness storage root. Explicit `--cache` overrides are supported; sandbox
+caches must remain under Working. Cache centering is domain-stamped: an
+unstamped or different-domain saved mean is diagnosed and recomputed, never
+silently borrowed. Existing content embeddings are still reusable. No general
+command reads or writes Artists.
 
 ## Quick start
 
@@ -643,9 +617,7 @@ No new chest/ComfyUI integration or preparation crop cutover is implied.
 | --- | --- |
 | Inspect overall scoring reliability | `bin\likeness.cmd calibrate` |
 | Save calibration and all eligible folder checks together | `bin\likeness.cmd --root "<library>" --cache "<cache>" diagnostics --out "<library>\_reports\diagnostics\<run>"` |
-| Preview restoring sandbox category roots | `bin\likeness.cmd --root "<sandbox>\Working" sandbox-reset` |
-| Check one person's folder consistency | `bin\likeness.cmd folder "Drakness"` |
-| Preview artist-only grouping using the same engine | `bin\likeness-artists.cmd --root "<sandbox>\Working" --dry-run group --singles` |
+| Check per-folder consistency for every eligible person | `diagnostics` above; see `folder-consistency.csv` |
 | Audit active-core scores and metadata decisions | `bin\likeness.cmd audit-core` |
 | Maintain derivatives and build both review pages (preview without `--apply`) | `bin\people-gallery.cmd --root "<library>" --out "<reports>" --cache "<cache>" --apply` |
 | Build only the full Review page | `bin\people-gallery-review.cmd --root "<library>" --out "<reports>" --cache "<cache>"` |
@@ -838,10 +810,9 @@ recoverable transaction as placements. Use **ID collisions** in the saved
 movement recap for keeper decisions, holds and archive links. This contract
 does not redefine the separate legacy duplicates command or normal intake.
 
-Automatic organizational-family association is enabled in the current draft
-under the independent-evidence gates described
-[below](#automatic-protection-and-original-names); this is not approved production
-behavior. Lower-tier routing, merge and
+The [current processing contract](likeness-processing-contract.md#latest-precedence-and-ownership)
+retires automatic look-alike association, family surnames and appearance
+subgroups. Lower-tier routing, merge and
 split permissions are configured independently of cast Gallery protection.
 The shared planner now proposes usable incoming/Review destinations even
 under a draft policy; write authorization is checked separately. Operational
@@ -857,11 +828,10 @@ The `likeness reconcile` alias and its legacy controller were retired; see
 [Retired experimental likeness tools](#retired-experimental-likeness-tools-dec-7-2026).
 
 `Various` is the incoming pool beside Prospects and Potentials. The standard
-incremental routine, `bin\library.cmd`, still has legacy cleanup before shared
-reconciliation and is draft-policy blocked before writes; see
-[the routine](original-photos.md#the-routine). It has not adopted the prepared
-intake sequence. `likeness sort` remains a manual compatibility command, not
-the routine's primary decision path.
+incremental routine, `bin\library.cmd`, runs
+[normal selected-photo intake](#normal-selected-photo-intake); its former
+legacy cleanup sequence was removed Dec 15, 2026 (see
+[the routine](original-photos.md#the-routine)).
 
 ## Diagnostics: calibrate and folder
 
@@ -887,34 +857,20 @@ should not be treated as current calibration.
 
 ### `likeness folder NAME`: one-person consistency
 
-`bin\likeness.cmd folder "Drakness"` requires at least three usable photos.
-For each photo, it compares that photo with the remaining photos in its
-folder, then reports:
-
-- **agree:** score at or above 0.25;
-- **borderline:** from the configured `odd` threshold up to but not including
-  0.25;
-- **look like someone else:** below the configured `odd` threshold;
-- an overall folder verdict, the photos to inspect, and each photo's closest
-  match elsewhere with a possible destination.
-
-`--all` lists every photo, not just the ones flagged for inspection.
-`--outside` always lists outside-library matches. A one-person folder gets
-those matches by default. The contact sheet option helps inspect flagged
-photos. With `--apply`, only the photos judged to look like someone else are
-moved; confirm the preview before using it.
+Retired Dec 15, 2026 (L2 old-engine cleanup); use the per-folder evidence in
+[`likeness diagnostics`](#likeness-diagnostics-one-pass-report-bundle).
 
 ### What the Review page already shows
 
 The Review page scores each photo against the person's trusted-anchor or
 provisional identity core, shows the core mode/size and photo state, and
 surfaces closest cross-category matches. Prospect outlier states are available
-for inspection. This is related evidence, but it is **not** the exact
-`likeness folder` leave-one-out summary: core construction and scoring context
-can differ.
+for inspection. This is related evidence, but it is **not** the
+leave-one-out folder-consistency summary from `diagnostics`: core
+construction and scoring context can differ.
 
 Neither gallery currently presents the full library-wide `calibrate` report
-or a single aggregate `folder` verdict. The rebase workflow is intended to run
+or a single aggregate folder-consistency verdict. The rebase workflow is intended to run
 these diagnostics against each completed sandbox result, measure their
 runtime, and publish per-photo/per-identity CSV evidence plus a human-readable
 Markdown report linked from that run's manifest. Include eligible active
@@ -958,7 +914,9 @@ The bundle contains:
   folder report.
 
 Calibration includes folders with at least two usable photos; the folder
-verdict uses at least three, matching `likeness folder`. The two evidence sets
+verdict uses at least three. Each eligible photo is compared with the rest of
+its folder: **agree** at or above 0.25, **borderline** from the configured
+`odd` threshold up to 0.25, and **outlier** below `odd`. The two evidence sets
 are kept separate, even where both contain a photo's leave-one-out score.
 Similarity never proves identity and these reports do not move photos.
 The bundle is runnable now. It is a standalone support report, not a required
@@ -1225,7 +1183,7 @@ authoritative for a clean test.
 | 2. Account for old test state | Identify genuinely unique originals, explicit manual decisions and necessary recovery receipts before deleting obsolete outputs. Preserve only necessary material in a separately verified non-active recovery location outside the cleanup boundary; do not copy all Working into repository scratch or carry it into the test. | Exact preservation/disposition list and verified bytes/hashes. Old reports/caches/experimental outputs may be removed when verified disposable. |
 | 3. Establish Source | Compare the existing Source and its manifest with the selected current Production scope. Reuse it only if it represents that exact baseline; otherwise stage a fresh Production copy and matching `source-manifest.json`, verify every listed file and publish the pair coherently. Freeze Source for the run. | Production origin, relative paths, lengths, SHA-256 values, source/manifest identity, scope exclusions and successful verification. |
 | 4. Start clean Working | Preview the exact obsolete Working contents to remove, then replace managed contents from verified Source with checked staging/recovery. Keep the Working/Sandbox root directories; never use a broad root-recursive deletion. Do not retain old generated reports, caches, `_processing`, run staging or experimental catalogue state as active inputs. | Working baseline matches Source for the selected scope, with no undocumented carry-forward. Production and Source are unchanged. |
-| 5. Prepare and run SIMPLE | Run the approved FULL/LEAN/FAST preparation and stable rebase composition on that fresh baseline. Record the profile, source/code/policy identities and real prepared-pixel measurements. Do not substitute legacy repeated refinement or experimental merges/appearances. | One input population from Source, one frozen consistency/refinement step, final rivals/family results and recoverable output publication. |
+| 5. Prepare and run SIMPLE | Run the approved FULL/LEAN/FAST preparation and stable rebase composition on that fresh baseline. Record the profile, source/code/policy identities and real prepared-pixel measurements. Do not substitute legacy repeated refinement or experimental merges/appearances. | One input population from Source, one frozen consistency/refinement step, final identity-core rival results and recoverable output publication. |
 | 6. Verify before acceptance | Check input conservation, stable IDs/names/manual decisions, prepared/history bindings and actual Gallery/Overview/Review pages. | Explicit command exits/counts and loaded-page proof; human identity/image-quality acceptance remains distinct. |
 
 Photo-source counts must come from the selected Source inventory. A combined
@@ -1456,13 +1414,11 @@ an explicit user Review placement still stops the run. Admission moves
 without a reference version fail at preview. First verified on the Sandbox
 as `fresh-post-intake-20261122-04`.
 
-With the current policy's `castAdmission.seedEnabled: false`, this mode also
-selects eligible Sisters and Angels Gallery members below their category's
-own-core minimum for reassessment; their fixed character slots remain.
-Missing independent core evidence is held for review rather than treated as
-proof for release. Existing protection and ambiguity gates still apply.
-This cast-core behavior has fixture coverage; a real run and human review
-remain separate acceptance gates.
+Sisters, Angels and Models use the same red/orange/unscored selection in this
+initial release step. The former cast seed and cast-core release overrides are
+retired; trusted-source, rejection, ambiguity and publication safeguards
+remain. This does not establish full cast-routing parity or Universe
+acceptance.
 
 For explicitly disposable LEAN or FAST SIMPLE runs, repeat
 `--disposable-no-backup` on preview and apply with an explicit Sandbox Working
@@ -1488,7 +1444,7 @@ reviewing plausible or unavailable cast evidence, `--cast-slot "PERSON=NEW"`
 records an explicit new-person decision; it does not override photo or
 duplicate holds.
 
-#### Settle passes and intake small-Potential release
+#### Final audit and intake small-Potential release
 
 Every SIMPLE rebase with normal two-round admission then runs a nonmoving
 final audit before publication (`identityActions.finalAuditEnabled`, default
@@ -1501,29 +1457,27 @@ photos, non-voters, optimistic cast placements and Review placements never
 vote, and duplicate content gets one vote. Each planned Gallery member is
 rescored against its identity's other voters (leave-one-out).
 
-Red and orange members are listed as "did not settle", with their reason,
+Red and orange members are listed as flagged members (`flaggedMembers`), with their reason,
 the best rival, its score and its lead. Core status (current voting
 references, provisional cluster core IDs and explicitly reference-eligible
-decisions), protection, cast seeds, explicit Review placement, stale
+decisions), protection, explicit Review placement, stale
 rejection and retained originals are reported as the reason. Other flagged
 photos carry the reason "nonmoving audit; correct the source and rerun if
 this is the wrong identity". Provisional identities below the minimum usable
-size are recorded as under-minimum evidence. The audit records a
-`final-audit` phase (`settle-pass-1` in receipts before L2) with its timing
-and flagged counts; its released and
-moved counts are always zero. The recap adds "Settle passes" and "Did not
-settle" sections. The settle evidence and decisions are fingerprinted, and
+size are recorded as under-minimum evidence. The plan records the evidence
+under `finalAudit` (one pass: `memberCount`, `scoredCount`, `flaggedCount`,
+`retainedUnderMinimum` and `remainingFlaggedCount`, plus `flaggedMembers`),
+a `final-audit` phase with its timing, `finalAuditPass`,
+`remainingFlaggedCount` and `retainedUnderMinimumCount`, and the
+`finalAuditPassCount` and `finalAuditFlaggedCount` totals. It records no
+released or moved counts because it releases and moves nothing. The recap
+adds a "Final audit" section with a "Flagged members" list. The audit
+evidence and decisions are fingerprinted (`finalAuditFingerprint`), and
 apply refuses a changed outcome.
 
-When the opt-in cast seed is enabled (`castAdmission.seedEnabled`, default
-false), its top-N seeds are reported as exempt. In a fresh Sandbox source
-release without trusted named arrivals and without the opt-in cast seed, the
-source assessment (not settlement) releases initial Sisters/Angels Gallery
-members scoring below their category's independent-core minimum. The former
-cast slot is excluded when these released members are routed. A member
-without an independent comparison is retained and flagged for review, not
-assumed to be a supported core member. This does not establish
-trusted-folder or incremental-intake parity.
+The former Sisters/Angels cast-seed and cast-core release exceptions are
+retired. Initial source selection uses the same score bands across these
+categories; separate cast-routing and identity-slot work remains under L3.
 
 When a selected Sister or Angel photo is renamed in its Gallery, SIMPLE
 follows that same photo ID. If it leaves the Gallery, SIMPLE previews a
@@ -1589,7 +1543,7 @@ the photos that would leave it.
 `bin\retire-empty.cmd` stays available for manual catch-up. Use it to retire
 folders emptied by an applied rebase that ran before this behaviour existed,
 again as a journalled and recoverable Sandbox transaction. The legacy
-`likeness.cmd retire-empty` is a direct move with no journal or recovery.
+`likeness.cmd retire-empty` direct move was removed Dec 15, 2026.
 
 ```cmd
 set "RECEIPT=_reports\runs\normal-rebase-RUN.json"
@@ -1795,7 +1749,7 @@ visible; it never waives source/artifact checks or human image-quality review.
 
 `bin\universe-sandbox.cmd` builds a small, disposable Sandbox Working for one
 named identity's "universe" (contract:
-[identity-universe plan](../plans/2026-11-22-identity-universe-sandbox.md)).
+[identity-universe plan](../plans/_archive/superseded-library/2026-11-22-identity-universe-sandbox.md)).
 The new Universe root is `B:\Sovereign Territories Universes\<ID>` (flat
 since L2). Its staging and retained source sit beside it as
 `<ID>.universe-staging` and `<ID>.universe-source`, so other Universes can
@@ -2187,6 +2141,11 @@ fresh CLI validation for actual staged decisions; previews do not authorize appl
 
 #### Automatic protection and original names
 
+The October legacy-reconcile rules below are historical. The
+[current processing contract](likeness-processing-contract.md#latest-precedence-and-ownership)
+owns durable protection and name continuity; C8 retired family metadata
+and appearance subgroups without changing recorded names.
+
 Draft policy `draft-2026-10-25.1` adds automatic protection to explicit
 legacy-reconcile previews and its existing apply/undo transaction.
 It does not enable production use of a draft policy. Run `bin\likeness.cmd policy`
@@ -2408,8 +2367,8 @@ an explicit rename of a protected identity. It is not an automatic operation.
 Windows reserved/unsafe names,
 case-only changes, case-insensitive catalogue or filesystem collisions,
 ambiguous/multiple history records and linked folders are refused. Non-cast identities
-containing a workflow-selected photo or a folder-based workspace exclusion
-are refused until those references can be safely migrated; the heading explains
+containing a workflow-selected photo are refused until those references can be
+safely migrated; the heading explains
 that restriction. No shared workspace config is rewritten by this action.
 
 The exported decision includes the current slot/display name, recorded person name and complete folder
@@ -2492,45 +2451,24 @@ file-moving commands preview unless marked `--apply`.
 | Command | Purpose |
 | --- | --- |
 | `calibrate` | Library-wide leave-one-out threshold and ranking reliability. |
-| `folder NAME [--all] [--outside] [--sheet FILE.png] [--apply]` | Per-person leave-one-out consistency, flagged photos, and outside matches; `--apply` moves only flagged outliers. |
 | `audit-core [NAMES] [--group ROOT] [--policy FILE]` | Read-only score ordering against trusted anchors or a provisional core; explains stale/ambiguous catalogue handling. Use the saved run policy and cache to reproduce a sandbox audit. |
 | `compare NAME_A NAME_B [--sheet FILE.png]` | Pair similarity and closest individual photo pairs. |
-| `alike [--min SCORE] [--sheet FILE.png]` | Similar person-folder pairs and lookalike families. |
 | `like PATH` | Rank library folders against a new photo. |
 | `scan` | Scan the library and list photos without a usable face. |
-| `sisters [--md FILE] [--sheet FILE.png]` | Compare Sisters to the anchor and report closest matches and pairing context. |
-| `loosen` | Read-only estimate of the effect of more permissive assignment thresholds. |
-| `crosscheck [--min SCORE] [--out FILE]` | Report similarities across otherwise separate artist/prospect groups. |
-| `rebaseline [--apply-categories]` | Report category boundaries, routing/Junk candidates and Prospect/Potential cast scores; the optional apply only migrates complete Prospect/Potential folders over the five-usable-photo threshold. |
+| `diagnostics [--out DIR] [--policy FILE]` | Calibration and per-folder consistency report bundle; see [diagnostics](#likeness-diagnostics-one-pass-report-bundle). |
+| `policy [--policy FILE]` | Validate and print the likeness policy. |
 
-`rebaseline` also writes a Prospect/Potential per-photo cast audit with
-leave-one-out source-folder scores, Angel/Sister centroid scores, suggested
-person-local Review paths, and Potential count/history flags. It is evidence
-for review, not an identity claim or photo-move instruction.
+Commands retired on [Dec 9](#retired-old-whole-library-engine-dec-9-2026) and
+[Dec 15](#retired-old-engine-tooling-dec-15-2026) are no longer listed.
 
 ### Sort and route photos
-
-**Named-intake caution:** the current `seed` face-only rule can mistake
-distinct look-alikes for one identity. Exact-byte copies no longer count as
-separate match witnesses, and conflicting incoming versions with one
-normalized ID hold the named folder even with `--no-match`. A shared
-normalized ID or exact content across different named folders holds each
-affected folder, including when a source photo is skipped for a rejection.
-These checks do not establish whole-person identity or reconcile
-existing-library duplicates.
-Recorded photo rejections are checked against the normalized ID, including
-original filenames; rejected photos remain in the named source folder.
-Avoid applying named-folder seed where this matters until the
-[identity evidence gate](../plans/2026-11-22-identity-universe-sandbox.md#nov-24-distinct-look-alikes-and-contaminated-memberships)
-is resolved. `--no-match` skips face matching but still joins an existing
-folder with the same name; it does not resolve a contaminated name collision.
 
 For selected named recovery and trusted SIMPLE rebase, fresh named inputs may
 be directly in `Various\<Name>`, in `Various\<Name>\gallery`, or in both;
 `review` is also supported. Direct files are fresh arrivals, not retained
 preparation. Filenames can contain another person's prefix or a Facebook ID;
 the normalized ID and original bytes still undergo the collision checks below.
-The legacy `seed` command only reads named `gallery` and `review` subfolders.
+The `likeness seed` whole-folder route was retired Dec 15, 2026.
 
 For a read-only inventory of named inputs against existing general-library
 Gallery and Review photos, run:
@@ -2611,7 +2549,7 @@ reassessment confirms every retained voter. If an asserted identity lacks
 supported sources or a protection blocks disposition, publication is blocked;
 other preview decisions remain provisional. Conflicting
 names, source versions, locks or uncertain prepared aliases stop the run.
-In a SIMPLE rebase, newly supported lower-category sources after settlement
+In a SIMPLE rebase, newly supported lower-category sources after the final audit
 remain nonvoting. With complete independent scores and no protection,
 rejection or unavailable-reference conflict, a highest score at or above
 orange goes to Gallery when its lead exceeds 0.01; otherwise it goes to
@@ -2633,9 +2571,9 @@ orange-or-better lower-category rivals within the Review lead. With complete
 evidence and no manual protection or rejection restriction, it goes to the
 highest rival's nonvoting Review, not Gallery. The continuity report records
 that Review release separately. A SIMPLE rebase must revalidate the same
-conditions after settlement; changed or unavailable evidence remains a
-publication blocker. This does not alter settlement's core protection or
-decide identity.
+conditions after the final audit; changed or unavailable evidence remains a
+publication blocker. This does not alter core protection or decide
+identity.
 For an unprotected trusted source independently matched to another
 lower-category identity, the orange floor and configured 0.01 close-rival
 lead determine Gallery versus Review; either placement is nonvoting.
@@ -2697,69 +2635,33 @@ trusted keeper, the preview proposes retaining the old catalogue identity as
 merged history. A shared ID with different bytes alone does not establish
 recovery; an unresolved reclaim blocks retirement on apply. Partial, split,
 Review-only or blocked recovery does not merge it. Protected identities,
-anchors, family, photo-group and rejection
-dependencies hold the continuity decision. Cast folders are never
+anchors and rejection dependencies hold the continuity decision. Cast folders are never
 automatically retired. Explicit or independently supported automatic slot
 binding can correct a differently named cast person, but unresolved old
 members and name collisions still hold publication. A successful
 technical run is not human identity or crop acceptance.
 
-| Command | Purpose |
-| --- | --- |
-| `seed [--apply]` | Legacy whole-folder route: assumes every photo in `Various\<Name>\gallery` is that person; it does not independently assess misplaced supplied photos. Do not use it to bypass the named-intake evidence gate above. It joins an existing name or applies its legacy matching/name-correction rules, otherwise creating a Prospect/Potential; `--no-match` skips face matching but still joins an existing same-name folder. Apply marks `namedIntake` in the relevant catalogue. Default `library.cmd` intake selects `Various\gallery`; its explicit selected named-recovery mode has separate experimental gates. |
-| `sort [--singles] [--assign SCORE] [--plan FILE] [--sheet FILE.png]` | Route `Various` photos to known people or new Prospects/Potentials under current rules. |
-| `reconcile --undo JOURNAL.json [--apply]` | Preview or reverse a verified reconciliation journal. Changed photos or later catalogue decisions block automatic undo; retain the full backup. |
-| `review [NAMES] [--out]` | Resolve photos in person Review folders: return likely matches, route clear other-person matches, or leave uncertain photos held. |
-| `singles [--min SCORE]` | Preview joining one-photo Prospect/Potential folders to a matching person with the required margin. |
-| `rematch [--min SCORE]` | Find likely same-person Prospect/Potential folder merges; cast matches remain for review. |
-| `pullback NAME... [--small N] [--all]` | Return selected Prospect folders to `Various` for a fresh sort; chosen-photo folders are protected. |
-| `clean [NAMES] [--group ROOT]` | Review person folders against chosen photos/renders; doubtful photos go to Review, clear strangers may be routed elsewhere. |
-| `junk [--keep-multi] [--recheck] [--reset]` | Set aside photos unable to feed a Prime; recheck usable files or return all files through current crop/rules. |
-| `retire-empty` | Legacy: preview empty Prospect/Potential folders; `--apply` moves them directly under `_retired` with no journal or recovery. After a SIMPLE rebase use `bin\retire-empty.cmd`. |
-| `undo` | Preview reversal of the most recent move batch. |
-
-The routine now calls `reconcile`, not the old `review`/`sort`/`singles`/`rematch`
-chain. Those commands remain manual compatibility tools; artist-scoped
-`group` remains separate because artist provenance must not enter the general
-identity pool. The shared minimum now preserves genuine small identities in
-these grouping tools too. An ambiguous photo already in Review stays there
-unless a specific destination qualifies; a hold is not a rejection to Various.
-Check [STATUS.md](../STATUS.md) before running rebaseline work against a real
-library.
-
 ### Artists and image cleanup
 
-| Command | Purpose |
-| --- | --- |
-| `group [ARTISTS] [--singles]` | Split loose Artist Gallery photos into same-Artist people; Artist boundaries are never crossed. |
-| `artists --from BACKUP\Artists` | Rebuild Artist folders from a flat backup, using `_origins.json` to preserve each photo's Artist. |
-| `crop [--no-background] [--undo]` | Crop bars, other subjects, animals and optionally surrounding background; uncropped originals are archived for undo. |
-| `crops [--out FILE]` | Build the crop-review page. |
-
-When a second face overlaps the main subject, cropping may not resolve it. A
-Prospect photo can remain in that person's Review folder; an Artist photo
-returns to its Artist's gallery; a Various photo is handled by Junk rules.
-`junk --recheck` returns newly usable photos; `--reset` repeats crop and
-current rules.
+Retired Dec 15, 2026 (L2 old-engine cleanup): `group`, `artists`, `crop`,
+`crops` and `junk` were removed. Browse Artists with `bin\artists-gallery.cmd`;
+image preparation is handled by `bin\prepare-images.cmd`.
 
 ### Pairing, photos, and identity management
 
 | Command | Purpose |
 | --- | --- |
-| `pairs [--sister NAME] [--low-photo-only]` | Preview eligible Prospect candidates for configured Angel/Sister pairs. Applying changes Angel photos/workflow inputs; current Angel choices remain user-decided. |
-| `photos [NAMES] [--sisters]` | Preview suitable Angel Prime-source photos; Sisters are report-only unless `--sisters` is used. |
-| `merge NAME_A NAME_B` | Merge two folders when they are the same person; the emptied folder is retired with history. |
-| `retire NAME` | Return a person's photos to `Various` for later casting. |
 | `promote PROSPECT ANGEL` | Preview a Prospect-to-Angel swap; applying preserves both histories and updates photo/workflow inputs. |
-| `rename OLD_NAME NEW_NAME` | Preview a Prospect folder rename; apply creates a snapshot, preserves history, updates exclusions and repoints photo inputs. |
-| `names` | Audit folder names/history and preview missing `z_` files. |
-| `lookalikes [--min SCORE]` | Find Prospect/Artist people resembling Angels/Sisters; applying records a reservation in history. |
-| `archive-list FILE.md` | Preview/retire complete listed Prospect or Artist-person folders under `_retired`. |
+
+Retired Dec 2026 (debt Q6): `rename`, `names`, `crosscheck` and `loosen`.
+Rename a person through Review's person-rename action
+(`bin\likeness-actions.cmd`); publication writes a missing `z_` record from
+the folder name.
 
 Angel-to-Sister counterpart assignments are fixed by configuration. The
 People Gallery and pairing report provide recommendations only. Do not apply
 an Angel replacement from a score alone. The existing four selections are
-recorded in the [library-management plan](../plans/2026-10-22-library-upkeep.md).
+recorded in the [library-management plan](../plans/_archive/superseded-library/2026-10-22-library-upkeep.md).
 Revisit automatic pairing/swapping only for the future Demon phase after its
 counterpart map and direction-specific rules are agreed.
 
@@ -2792,17 +2694,19 @@ and validated by its
 The runtime settings resolver rejects conflicting legacy workspace values;
 the former assignment/singles/rematch overrides and explicit `different` pair
 have been migrated into policy. Workspace
-[`workspaces.json`](../../workflows/workspaces.json) retains trusted anchors,
-selected workflow photos and pairing/workflow configuration. Explicit anchors
-are resolved consistently in clean planning, ordinary reconciliation, audits
-and both galleries; choosing a workflow photo does not create an anchor. Run
+[`workspaces.json`](../../workflows/workspaces.json) retains selected workflow
+photos and pairing/workflow configuration; since Dec 15 its `likeness.anchors`
+and `likeness.keepPhoto` keys are no longer read. Trusted anchors are the
+catalogue's `identityAnchors`; choosing a workflow photo does not create an
+anchor. Run
 `bin\likeness.cmd policy` to validate and inspect every configured value.
 
 The current policy is explicitly **draft**: the familiar gallery bands remain
 green >=0.55, yellow >=0.30, orange >=0.15, red <0.15. A score >=0.30 is a
-visual lookalike/family suggestion, not same-person proof or sufficient evidence
-for automatic association. Automatic family metadata has the stronger
-[separate gates](#automatic-protection-and-original-names).
+visual lookalike suggestion, not same-person proof or sufficient evidence
+for automatic association. Automatic protection has the stronger
+[separate gates](#automatic-protection-and-original-names); C8 retired
+automatic family metadata.
 Candidate grouping uses the separate draft 0.25 threshold.
 The policy retains a 0.40 small-group cast
 review boundary: groups with one to four usable photos and a best Angel/Sister
@@ -3232,5 +3136,5 @@ source provenance, not a generic duplicate holding folder.
 - [Original photo library and ingest routine](original-photos.md)
 - [Curation and recovery foundations](likeness-curation-contract.md)
 - [Dated library reconciliation and pairing context](library-reconciliation-context.md)
-- [Likeness library self-healing plan](../plans/2026-10-22-review-actions.md)
+- [Likeness library self-healing plan](../plans/_archive/superseded-library/2026-10-22-review-actions.md)
 - [Likeness rebaseline and family-naming plan](likeness-processing-contract.md)

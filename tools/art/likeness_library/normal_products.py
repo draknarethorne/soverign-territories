@@ -237,22 +237,123 @@ def _released_source_lineage(catalog, source_catalog, moves):
 
 
 @derivatives.manifest_batch()
+def stage_missing_person_files(root, stage_root, moves):
+    """Stage z_<person>.txt for each destination identity folder that has none.
+
+    Without a z_ file the folder name is taken as the person's original name once; from then on the z_ file, not the
+    folder name, says who the person is (photo names, history), so a later folder rename or cast slot keeps the person."""
+    import people
+    from .normal_import import IDENTITY_ROOTS
+    from .normal_transaction import safe
+
+    written = []
+    folders = {pathlib.PurePosixPath(move["destination"]).parent.parent for move in moves}
+    for folder in sorted(folders, key=lambda item: item.as_posix().casefold()):
+        if len(folder.parts) != 2 or folder.parts[0] not in IDENTITY_ROOTS:
+            continue
+        if people.find(safe(root, folder.as_posix())) is not None:
+            continue
+        gallery = safe(stage_root, (folder / "gallery").as_posix())
+        if gallery.is_dir() and any(people.Z_FILE.match(path.name) for path in gallery.iterdir()):
+            continue
+        relative = (folder / "gallery" / f"z_{people.slug(folder.name)}.txt").as_posix()
+        target = safe(stage_root, relative)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(f"name: {folder.name}\n".encode("utf-8"))
+        written.append(relative)
+    return written
+
+
+def _stage_cast_markers(root, stage_root, bindings):
+    import people
+
+    from .normal_transaction import safe
+
+    removed, staged = {}, {}
+    for row in bindings:
+        cast_folder = row["castFolder"]
+        if safe(root, cast_folder).exists():
+            raise ValueError(f'{row["sourceFolder"]}: cast destination already exists: {cast_folder}')
+
+        marker_source = safe(root, row["sourceMarker"])
+        if not marker_source.is_file() or metadata.content_sha256(marker_source) != row["markerSHA256"]:
+            raise ValueError(f'cast character marker changed before staging: {row["sourceMarker"]}')
+        marker_destination = row["markerDestination"]
+        marker_target = safe(stage_root, marker_destination)
+        if safe(root, marker_destination).exists() or marker_target.exists():
+            raise ValueError(f"cast marker destination already exists: {marker_destination}")
+        marker_target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(marker_source, marker_target)
+        if metadata.content_sha256(marker_target) != row["markerSHA256"]:
+            raise ValueError(f"cast marker changed during staging: {row['sourceMarker']}")
+        staged[marker_destination] = row["markerSHA256"]
+        removed[row["sourceMarker"]] = row["markerSHA256"]
+
+        person_source_relative = row.get("personMarker")
+        person_marker_destination = row["personMarkerDestination"]
+        person_target = safe(stage_root, person_marker_destination)
+        if safe(root, person_marker_destination).exists() or person_target.exists():
+            raise ValueError(f"cast person marker destination already exists: {person_marker_destination}")
+        person_target.parent.mkdir(parents=True, exist_ok=True)
+        if person_source_relative is not None:
+            person_source = safe(root, person_source_relative)
+            expected = row.get("personMarkerSHA256")
+            if not person_source.is_file() or not expected or metadata.content_sha256(person_source) != expected:
+                raise ValueError(f"cast person marker changed before staging: {person_source_relative}")
+            shutil.copy2(person_source, person_target)
+            if metadata.content_sha256(person_target) != expected:
+                raise ValueError(f"cast person marker changed during staging: {person_source_relative}")
+            removed[person_source_relative] = expected
+            staged[person_marker_destination] = expected
+        else:
+            content = f'name: {row["personName"]}\n'.encode("utf-8")
+            person_target.write_bytes(content)
+            staged[person_marker_destination] = metadata.content_sha256(person_target)
+    return removed, staged
+
+
+def _mark_cast_staged(catalog, stage_root, bindings, run_id):
+    from . import identity_names
+    from .normal_transaction import safe
+
+    if not isinstance(run_id, str) or not run_id:
+        raise ValueError("cast marker publication requires its bound run ID")
+    for binding in bindings:
+        folder = binding["castFolder"]
+        marker = safe(stage_root, binding["markerDestination"])
+        if not marker.is_file() or metadata.content_sha256(marker) != binding["markerSHA256"]:
+            raise ValueError(f"{folder}: staged character marker does not match its assignment")
+        people = [
+            person for person in catalog["people"].values()
+            if person.get("folder") == folder and not person.get("mergedInto")
+        ]
+        if len(people) != 1:
+            raise ValueError(f"{folder}: cast marker publication has no unique staged identity")
+        person = people[0]
+        person["cast"] = {
+            "category": binding["category"],
+            "character": binding["character"],
+            "markerSHA256": binding["markerSHA256"],
+            "runId": run_id,
+        }
+        person["names"] = identity_names.snapshot(
+            person, pathlib.Path(stage_root) / pathlib.PurePosixPath(folder), catalog=catalog,
+        )
+        if not person["names"]:
+            raise ValueError(f"{folder}: staged cast identity has no person-name record")
+    metadata.validate_catalog(catalog)
+
+
 def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, policy, archives=None, junk=None,
           released_source_catalog=None,
           trusted_named_bindings=None, trusted_complete_reclaims=None, trusted_remainder_splits=(),
-          trusted_cast_corrections=()):
+          cast_marker_bindings=(), cast_run_id=None):
     """Stage products; optional released_source_catalog is the caller-verified pre-retirement catalogue."""
     from . import maintenance, derivatives, normal_history
     from .normal_transaction import safe
 
-    if trusted_named_bindings is not None:
-        from . import named_intake
-
-        named_intake.require_cast_correction_coverage(
-            root, catalog, trusted_named_bindings, trusted_cast_corrections,
-        )
-    elif trusted_cast_corrections:
-        raise ValueError("cast corrections require trusted named bindings")
+    if cast_marker_bindings and trusted_named_bindings is None:
+        raise ValueError("cast marker publication requires trusted named bindings")
     split_catalog = None
     if trusted_remainder_splits:
         from . import named_intake
@@ -461,6 +562,14 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
             "photoId": move["photoId"], "native": move["destination"], "sha256": checksum,
             "framing": framing,
         })
+    if cast_marker_bindings:
+        cast_removed, cast_staged = _stage_cast_markers(root, stage_root, cast_marker_bindings)
+        if set(removed).intersection(cast_removed):
+            raise ValueError("cast marker sources overlap other publication removals")
+        removed.update(cast_removed)
+    else:
+        cast_staged = {}
+    stage_missing_person_files(root, stage_root, moves)
     updated = maintenance._updated_catalog(
         split_catalog if split_catalog is not None else catalog, updated_moves, policy,
     )
@@ -476,6 +585,8 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
             ):
                 raise ValueError(f"{name}: staged trusted identity lacks a bound source move")
         named_intake.mark_staged(updated, trusted_named_bindings)
+        if cast_marker_bindings:
+            _mark_cast_staged(updated, stage_root, cast_marker_bindings, cast_run_id)
         for split in trusted_remainder_splits:
             name = pathlib.PurePosixPath(split["sourceFolder"]).name
             people = [
@@ -494,16 +605,9 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
         if row.get("selectedPhotoId") in (None, photo_id):
             continue
         # A cross-ID identical copy leaves its owner; only its keeper keeps membership.
-        if any(photo_id in person["identityAnchors"] for person in updated["people"].values()):
-            raise ValueError(f"{photo_id}: anchored identical copy cannot be archived")
         record = updated["photos"].get(photo_id)
         if record is not None and record.pop("membership", None) is not None:
             archived_retirement = True
-        for group in updated.get("photoGroups", {}).values():
-            if photo_id in group["memberPhotoIds"] or photo_id in group["referencePhotoIds"]:
-                group["memberPhotoIds"] = [pid for pid in group["memberPhotoIds"] if pid != photo_id]
-                group["referencePhotoIds"] = [pid for pid in group["referencePhotoIds"] if pid != photo_id]
-                archived_retirement = True
     if archived_retirement:
         metadata.validate_catalog(updated)
     if released_lineage is not None:
@@ -521,19 +625,6 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
         from . import named_intake
 
         named_intake.apply_complete_reclaims(updated, trusted_complete_reclaims)
-    if trusted_cast_corrections:
-        from . import named_intake
-
-        if trusted_named_bindings is None or any(
-            trusted_named_bindings.get(row["name"]) != row["folder"] for row in trusted_cast_corrections
-        ):
-            raise ValueError("cast corrections require the same trusted named bindings")
-        history_removed, _exclusive = named_intake.stage_cast_corrections(
-            root, stage_root, updated, cfg, trusted_cast_corrections,
-        )
-        if set(history_removed) & set(removed):
-            raise ValueError("cast correction history overlaps another staged removal")
-        removed.update(history_removed)
     normal_history.stage(
         root, stage_root, disposed + [
             move for move in updated_moves

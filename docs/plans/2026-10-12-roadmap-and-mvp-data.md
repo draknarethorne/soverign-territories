@@ -32,8 +32,8 @@ The decisions behind it stay in `STATUS.md` (the MVP is Darkness and Light, the 
 - [ ] **P1 either** R1 G1 Darkness and Light set (the MVP). Only 4 Darkness and 4 Light cards exist (sister, bound hero, dragon, pet each) and no legacy heroes; Fire has 53, Water 46. Define heroes, units and tactics for both in the codex, then art. The best end-to-end test of the card to art to prompt flow, and the beta's content. Card design choices are yours; the assistant writes the data and runs the validators.
 - [ ] **P2 either** R2 D3 Starter decks and products. Rebuild `data/decks`, `data/products` and `data/manifests` around Darkness and Light (plus Neutral cards) using the starter-hero decision; include lower-level heroes and decide where bound heroes and dragons enter (O3). This fixes the data debt (26 card ids that do not exist, packs built on the retired elements).
 - [ ] **P2 ai** R3 D2 Rule reconciliation. Re-check `combat-calculation-spec.md` and `deck-progression-rules.md` against the 8-tier model and the MVP elements (the Light and Darkness duality, Neutral normal). The docs audit also found the MVP and design docs still carry July 2026 text.
-- [ ] **P3 you** R4 G2 Plan the next cycle (Fire, Grass, Water, Earth) once the Darkness and Light beta has shown what a full element costs.
-- [ ] **P3 either** R5 Art for the 15 legacy heroes that lack art identities, plus full sets for Darkness and Light first, then Grass, Fire, Water and Earth.
+- **[moved 2026-12-16 to [game ideas](ideas/game.md)]** **P3 you** R4 G2 Plan the next cycle (Fire, Grass, Water, Earth) once the Darkness and Light beta has shown what a full element costs.
+- **[moved 2026-12-16 to [game ideas](ideas/game.md)]** **P3 either** R5 Art for the 15 legacy heroes that lack art identities, plus full sets for Darkness and Light first, then Grass, Fire, Water and Earth.
 - [ ] **P2 you** R6 Answer or deliberately defer the remaining `STATUS.md` decisions O2–O11: one-hero formation after playtest, vision-card acquisition, Transcendent legality, the Neutral deck rule, the angels' spells, the story link angel to sister, `AP-###`, roster page names, Draknara wording, and the Drakn Bound men in the 1_Alpha chain. O12 video format and duration are decided; the finals plan's render test (8.5) was dropped by user decision on 2026-12-03.
 - [ ] **P3 ai** R15 When the starter decks are rebuilt around Darkness and Light (R2), recheck `docs/mvp/` and `deck-progression-rules.md`; on Oct 9 they only said "10 elements, cosmetic in the MVP". Transferred 2026-12-03 from finals and MVP.
 
@@ -44,7 +44,7 @@ The decisions behind it stay in `STATUS.md` (the MVP is Darkness and Light, the 
 
 ## Related art and transferred work
 
-- [ ] **P3 either** R9 Library gaps: the map in `data/art/README.md` (backgrounds, props, races, creatures, unit, building and tactic art, theme gear). Do them as the sisters' scenes show what is missing, not as one big push.
+- **[moved 2026-12-16 to [game ideas](ideas/game.md)]** **P3 either** R9 Library gaps: the map in `data/art/README.md` (backgrounds, props, races, creatures, unit, building and tactic art, theme gear). Do them as the sisters' scenes show what is missing, not as one big push.
 
 **Dec 2 transfers, not completion:** R11 scene-engine comparison, R12
 underlayer trials and R13 title/key-art/item stages now belong to
@@ -58,4 +58,4 @@ These transfers do not select a render, migration or documentation lane.
 
 Reel/video templates are delivered; their render check (finals 8.5) was dropped by user decision on 2026-12-03, and size or crop problems found later are treated as bugs in the workflow stream's [art base sets plan](2026-12-10-art-base-sets.md).
 
-- [ ] **P3 you** R16 Later (backlog): game animation and animated cards. A different approach from the reels: PNG sequences that Unity plays, not MiniMax clips. Listed in STATUS Deferred. Transferred 2026-12-03 from finals and MVP (8.7).
+- **[moved 2026-12-16 to [game ideas](ideas/game.md)]** **P3 you** R16 Later (backlog): game animation and animated cards. A different approach from the reels: PNG sequences that Unity plays, not MiniMax clips. Listed in STATUS Deferred. Transferred 2026-12-03 from finals and MVP (8.7).

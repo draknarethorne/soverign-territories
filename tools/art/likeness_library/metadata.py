@@ -63,21 +63,10 @@ def validation_errors(data):
     people = data["people"]
     photos = data["photos"]
     folder_owners = {}
-    anchor_owners = {}
     for person_id, person in people.items():
         names = person.get("names")
         if names and ((names["originalName"] is None) != (names["originalSource"] == "unavailable")):
             errors.append(f"people/{person_id}: unavailable original names require explicit unavailable provenance")
-        family = person.get("family")
-        if family:
-            reference = people.get(family["referencePersonId"])
-            if reference is None or reference.get("mergedInto"):
-                errors.append(f"people/{person_id}: family reference must be an active registered identity")
-            if "names" not in person:
-                errors.append(f"people/{person_id}: family membership requires name provenance")
-            reference_family = (reference or {}).get("family", {})
-            if reference_family.get("id") != family["id"] or reference_family.get("surname") != family["surname"]:
-                errors.append(f"people/{person_id}: family reference must belong to the same surname/group")
         if "mergedInto" in person:
             target = people.get(person["mergedInto"])
             if target is None or target["id"] == person_id or "mergedInto" in target:
@@ -85,48 +74,28 @@ def validation_errors(data):
         if person["id"] != person_id:
             errors.append(f"people/{person_id}: record id does not match its catalogue key")
         folder = person["folder"]
+        cast = person.get("cast")
+        if cast is not None:
+            category, _, character = folder.partition("/")
+            if (
+                category not in ("Angels", "Sisters")
+                or cast["category"] != category
+                or cast["character"] != character
+            ):
+                errors.append(f"people/{person_id}/cast: assignment does not match its character folder")
         if folder in folder_owners:
             errors.append(f"people/{person_id}: folder {folder} is already assigned to {folder_owners[folder]}")
         else:
             folder_owners[folder] = person_id
-        for photo_id in person["identityAnchors"]:
-            if photo_id not in photos:
-                errors.append(f"people/{person_id}: identity anchor {photo_id} has no photo record")
-            if photo_id in anchor_owners:
-                errors.append(
-                    f"people/{person_id}: identity anchor {photo_id} is also assigned to {anchor_owners[photo_id]}"
-                )
-            else:
-                anchor_owners[photo_id] = person_id
 
     action_ids = set()
-    group_owners = {}
-    for group_id, group in data.get("photoGroups", {}).items():
-        if group["id"] != group_id or group["personId"] not in people:
-            errors.append(f"photoGroups/{group_id}: invalid group key or parent identity")
-        elif people[group["personId"]].get("mergedInto"):
-            errors.append(f"photoGroups/{group_id}: current group parent is merged history")
-        if any(pid not in people for pid in group["sourcePersonIds"]):
-            errors.append(f"photoGroups/{group_id}: unknown source lineage identity")
-        if group["status"] == "tentative" and group["referencePhotoIds"]:
-            errors.append(f"photoGroups/{group_id}: tentative groups cannot contribute references")
-        if not set(group["referencePhotoIds"]) <= set(group["memberPhotoIds"]):
-            errors.append(f"photoGroups/{group_id}: references must be current group members")
-        for pid in group["referencePhotoIds"]:
-            membership = photos.get(pid, {}).get("membership", {})
-            if membership.get("status") != "supported" or not membership.get("coreUse"):
-                errors.append(f"photoGroups/{group_id}: reference {pid} lacks supported core membership")
-        for pid in group["memberPhotoIds"]:
-            if pid not in photos or pid in group_owners:
-                errors.append(f"photoGroups/{group_id}: missing or multiply owned photo {pid}")
-            group_owners[pid] = group_id
     for photo_id, photo in photos.items():
         membership = photo.get("membership")
         if not membership:
             continue
-        person_id, group_id = membership["personId"], membership["groupId"]
+        person_id = membership["personId"]
         if membership.get("manualIntakeOnly") and (
-            person_id is not None or group_id is not None
+            person_id is not None
             or membership["status"] != "tentative" or membership["coreUse"]
         ):
             errors.append(f"photos/{photo_id}/membership: manual intake waiting must be unassigned and nonvoting")
@@ -168,9 +137,9 @@ def validation_errors(data):
         if admission.get("mode") == "optimistic-gallery" and (
             membership["status"] != "tentative" or membership["coreUse"]
             or membership.get("assignmentDisposition") != "provisional"
-            or photo.get("protected") or photo_id in anchor_owners
+            or photo.get("protected")
         ):
-            errors.append(f"photos/{photo_id}/membership: unconfirmed Gallery cannot be core, protected or anchored")
+            errors.append(f"photos/{photo_id}/membership: unconfirmed Gallery cannot be core or protected")
         if person_id is not None and (person_id not in people or people[person_id].get("mergedInto")):
             errors.append(f"photos/{photo_id}/membership: unknown or merged current parent")
         if membership["status"] != "supported" and membership["coreUse"]:
@@ -185,12 +154,6 @@ def validation_errors(data):
             errors.append(f"photos/{photo_id}/membership: unknown source lineage identity")
         if membership["status"] == "supported" and person_id is None:
             errors.append(f"photos/{photo_id}/membership: supported membership requires a canonical parent")
-        if group_id != group_owners.get(photo_id):
-            errors.append(f"photos/{photo_id}/membership: group membership is not bidirectionally consistent")
-        if group_id:
-            group = data.get("photoGroups", {}).get(group_id)
-            if group is None or group["personId"] != person_id or group["status"] != membership["status"]:
-                errors.append(f"photos/{photo_id}/membership: group parent/status differs")
     for photo_id, photo in photos.items():
         for person_id in photo.get("rejectedPersonIds", []):
             if person_id not in people:
@@ -258,40 +221,6 @@ def path_for_root(root):
     """Use an isolated library's catalogue when it has one."""
     local = pathlib.Path(root) / ".likeness-library.json"
     return local if local.is_file() else CATALOG_PATH
-
-
-def with_configured_anchors(catalog, cfg, photos):
-    """Migrate legacy explicit anchor choices into a run-local catalogue view."""
-    result = json.loads(json.dumps(catalog))
-    folders = {}
-    for photo in photos:
-        folders.setdefault(photo.key, []).append(photo)
-    owned = {person["folder"] for person in result["people"].values()}
-    for folder, rows in folders.items():
-        if folder in owned:
-            continue
-        patterns = next((
-            values for name, values in cfg.get("likeness", {}).get("anchors", {}).items()
-            if name.casefold() == folder.split("/")[-1].casefold()
-        ), ())
-        anchors = [
-            photo for photo in rows
-            if any(pattern.casefold() in photo.name.casefold() for pattern in patterns)
-            and photo_id_from_name(photo.name)
-        ]
-        if not anchors:
-            continue
-        person_id = "person_" + uuid.uuid5(uuid.NAMESPACE_URL, "likeness:" + folder.casefold()).hex
-        result["people"][person_id] = {
-            "id": person_id, "folder": folder, "displayName": folder.split("/")[-1],
-            "folderHistory": [], "identityAnchors": [photo_id_from_name(photo.name) for photo in anchors],
-            "protected": False,
-        }
-        for photo in anchors:
-            result["photos"].setdefault(photo_id_from_name(photo.name), {
-                "contentSha256": content_sha256(photo.path), "protected": False,
-            })
-    return result
 
 
 def save_catalog(data, path=None):

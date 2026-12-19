@@ -257,15 +257,15 @@ class NormalAdmissionTests(unittest.TestCase):
             "schemaVersion": 1,
             "people": {person_id: {
                 "id": person_id, "folder": owner, "displayName": "Nadia",
-                "folderHistory": [], "identityAnchors": [], "protected": False,
+                "folderHistory": [], "protected": False,
             }},
-            "photos": {}, "photoGroups": {}, "actions": [],
+            "photos": {}, "actions": [],
         }
         updated = maintenance._updated_catalog(catalog, [move], self.policy)
         membership = updated["photos"][source["photoId"]]["membership"]
         self.assertEqual(membership["personId"], person_id)
         self.assertFalse(membership["coreUse"])
-        self.assertIn(source["photoId"], audit.membership_excluded(updated, [source["photoId"]]))
+        self.assertIn(source["photoId"], audit.membership_excluded(updated))
 
     def test_same_source_singleton_rival_is_uncertain_not_an_automatic_split(self):
         from tools.art.likeness_library import named_intake
@@ -1156,12 +1156,12 @@ class NormalAdmissionTests(unittest.TestCase):
         self.assertNotIn("trustedSourceVote", kept)
         self.assertEqual(kept["trustedRivalFlag"]["homeFolder"], owner)
 
-        catalog = {"schemaVersion": 1, "people": {}, "photos": {}, "photoGroups": {}, "actions": []}
+        catalog = {"schemaVersion": 1, "people": {}, "photos": {}, "actions": []}
         for folder in (owner, rival):
             person_id = metadata.new_person_id()
             catalog["people"][person_id] = {
                 "id": person_id, "folder": folder, "displayName": folder.split("/")[1],
-                "folderHistory": [], "identityAnchors": [], "protected": False,
+                "folderHistory": [], "protected": False,
             }
         # Staging replaces the source hash with the published measurement hash.
         updated = maintenance._updated_catalog(catalog, [{**move, "sha256": "d" * 64}, kept], self.policy)
@@ -1241,12 +1241,12 @@ class NormalAdmissionTests(unittest.TestCase):
                          {"origin": "trustedRival", "suppliedFolder": model, "sourcePath": rows[2]["source"],
                           "runId": "test-run", "rule": "green-rival-lead"})
 
-        catalog = {"schemaVersion": 1, "people": {}, "photos": {}, "photoGroups": {}, "actions": []}
+        catalog = {"schemaVersion": 1, "people": {}, "photos": {}, "actions": []}
         for folder in (cast, model, angel):
             person_id = metadata.new_person_id()
             catalog["people"][person_id] = {
                 "id": person_id, "folder": folder, "displayName": folder.split("/")[1],
-                "folderHistory": [], "identityAnchors": [], "protected": folder != model,
+                "folderHistory": [], "protected": folder != model,
             }
         published = [{**move, "sha256": "d" * 64} for move in moves]
         updated = maintenance._updated_catalog(catalog, published, self.policy)
@@ -2503,7 +2503,7 @@ class NormalAdmissionTests(unittest.TestCase):
         catalog = {"people": {
             "person_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
                 "id": "person_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "folder": "Prospects/Nadia", "displayName": "Nadia",
-                "folderHistory": [], "identityAnchors": [], "protected": False,
+                "folderHistory": [], "protected": False,
                 "namedIntake": {"sourceFolder": "Various/Nadia", "recordedAt": "2026-11-24T00:00:00+00:00"},
             },
         }, "photos": {}, "schemaVersion": 1, "actions": []}
@@ -2748,7 +2748,7 @@ class NormalAdmissionTests(unittest.TestCase):
         self.assertFalse(report["assignments"][0]["referenceEligible"])
         self.assertNotIn(seed["photoId"], report["referenceSnapshots"]["2"]["photoIds"][target])
 
-    def test_settle_uses_only_bound_trusted_source_voters(self):
+    def test_final_audit_uses_only_bound_trusted_source_voters(self):
         target = "Prospects/Trusted"
         trusted = {"a": "a" * 64, "b": "a" * 64}
         members = {target: [
@@ -2756,13 +2756,13 @@ class NormalAdmissionTests(unittest.TestCase):
             {"photoId": "b", "sha256": trusted["b"], "voter": True},
             {"photoId": "old", "sha256": "b" * 64, "voter": True},
         ]}
-        voters = self.admission._settle_voters(
+        voters = self.admission._final_audit_voters(
             members, {}, identity_meta={target: {"trustedSourceHashes": trusted}},
         )
         self.assertEqual([row["photoId"] for row in voters[target]], ["a"])
         members[target][0]["sha256"] = "c" * 64
         with self.assertRaisesRegex(ValueError, "trusted.*changed"):
-            self.admission._settle_voters(
+            self.admission._final_audit_voters(
                 members, {}, identity_meta={target: {"trustedSourceHashes": trusted}},
             )
 
@@ -2779,7 +2779,7 @@ class NormalAdmissionTests(unittest.TestCase):
                 *refs, {**refs[0], "photoId": "untrusted"},
             ]})
 
-    def test_trusted_refresh_and_settle_reject_changed_or_duplicate_measurements(self):
+    def test_trusted_refresh_and_final_audit_reject_changed_or_duplicate_measurements(self):
         target = "Sisters/Drakness"
         refs = copy.deepcopy(self.references[target])
         trusted = {row["photoId"]: row["sha256"] for row in refs}
@@ -2794,7 +2794,7 @@ class NormalAdmissionTests(unittest.TestCase):
         members = {target: [{**row, "voter": True} for row in refs]}
         members[target][1]["measurementSha256"] = members[target][0]["measurementSha256"]
         with self.assertRaisesRegex(ValueError, "measurement"):
-            self.admission._settle_voters(
+            self.admission._final_audit_voters(
                 members, {}, identity_meta={target: self.cores[target]},
             )
 
@@ -3200,23 +3200,18 @@ class NormalAdmissionTests(unittest.TestCase):
         self.paired()
         decision = self.route([self.photo(self.axes[0])])["assignments"][0]
         person_id, source_id = metadata.new_person_id(), metadata.new_person_id()
-        group_id = "group_" + "a" * 32
         photo_id = decision["photoId"]
         catalog = {
             "schemaVersion": 1, "people": {
                 pid: {"id": pid, "folder": folder, "displayName": folder.split("/")[1],
-                      "folderHistory": [], "identityAnchors": [], "protected": False}
+                      "folderHistory": [], "protected": False}
                 for pid, folder in ((person_id, decision["destination"]), (source_id, "Models/Fragment"))
             },
             "photos": {photo_id: {"contentSha256": "a" * 64, "protected": False, "membership": {
-                "personId": source_id, "groupId": group_id, "status": "supported", "coreUse": True,
+                "personId": source_id, "status": "supported", "coreUse": True,
                 "reason": "old source reference", "referenceVersion": "a" * 64,
             }}},
-            "photoGroups": {group_id: {
-                "id": group_id, "personId": source_id, "name": "Original group", "status": "supported",
-                "memberPhotoIds": [photo_id], "referencePhotoIds": [photo_id],
-                "sourcePersonIds": [source_id], "history": [], "reason": "source history",
-            }}, "actions": [],
+            "actions": [],
         }
         move = {
             **decision, "source": "Models/Fragment/gallery/fragment_image_123.jpg",
@@ -3226,17 +3221,14 @@ class NormalAdmissionTests(unittest.TestCase):
         member = updated["photos"][photo_id]["membership"]
         self.assertEqual((member["personId"], member["status"], member["coreUse"]), (person_id, "tentative", False))
         self.assertFalse(updated["photos"][photo_id]["protected"])
-        self.assertEqual(updated["photoGroups"][group_id]["memberPhotoIds"], [])
-        self.assertEqual(updated["photoGroups"][group_id]["referencePhotoIds"], [])
-        self.assertIn(photo_id, audit.membership_excluded(updated, [photo_id]))
-        for field in ("protected", "coreUse", "anchor"):
+        self.assertEqual(member["sourcePersonIds"], [source_id])
+        self.assertIn(photo_id, audit.membership_excluded(updated))
+        for field in ("protected", "coreUse"):
             broken = copy.deepcopy(updated)
             if field == "protected":
                 broken["photos"][photo_id]["protected"] = True
-            elif field == "coreUse":
-                broken["photos"][photo_id]["membership"]["coreUse"] = True
             else:
-                broken["people"][person_id]["identityAnchors"] = [photo_id]
+                broken["photos"][photo_id]["membership"]["coreUse"] = True
             with self.subTest(field=field), self.assertRaisesRegex(ValueError, "unconfirmed Gallery"):
                 metadata.validate_catalog(broken)
         self.assertTrue(catalog["photos"][photo_id]["membership"]["coreUse"])
@@ -3660,9 +3652,9 @@ class ReconciliationTests(unittest.TestCase):
         self.assertEqual(len(result["clusters"][0]["photoIds"]), 5)
         self.assertTrue(result["clusters"][0]["destination"].startswith("Prospects/"))
 
-    def test_frozen_core_uses_anchors_and_excludes_protected_photos(self):
+    def test_frozen_core_uses_trusted_sources_and_locks_protected_photos(self):
         photos = [
-            FakePhoto("anchor", [1, 0]),
+            FakePhoto("trusted", [1, 0]),
             FakePhoto("b", [0, 1]),
             FakePhoto("c", [0.01, 1]),
             FakePhoto("protected", [-1, 0]),
@@ -3673,23 +3665,20 @@ class ReconciliationTests(unittest.TestCase):
             st={"minFace": 60},
         )
         catalog = {
-            "people": {
-                "person_1": {
-                    "folder": "Prospects/Sophie",
-                    "identityAnchors": ["anchor"],
-                }
-            },
+            "people": {"person_1": {"folder": "Prospects/Sophie"}},
             "photos": {
-                "anchor": {"contentSha256": "anchor-hash", "protected": False},
-                "protected": {"contentSha256": "protected-hash", "protected": True},
+                "trusted": {"contentSha256": "a" * 64, "protected": False},
+                "protected": {"contentSha256": "b" * 64, "protected": True},
             },
         }
+        hashes = {"trusted": "a" * 64, "b": "c" * 64, "c": "d" * 64, "protected": "b" * 64}
 
         cores, locked, diagnostics = frozen_identity_cores(
             space,
             catalog,
             photo_id_fn=lambda name: name,
-            content_sha256_fn=lambda path: f"{path}-hash",
+            content_sha256_fn=lambda path: hashes[path],
+            trusted_sources={"Prospects/Sophie": {"trusted": "a" * 64}},
         )
 
         np.testing.assert_allclose(cores["Prospects/Sophie"]["vector"], [1, 0])
@@ -3698,12 +3687,12 @@ class ReconciliationTests(unittest.TestCase):
         self.assertEqual(diagnostics, [])
 
     def test_protected_photo_keeps_its_core_eligibility(self):
-        photos = [FakePhoto("anchor", [1, 0]), FakePhoto("protected", [0.9, 0.4])]
+        photos = [FakePhoto("a", [1, 0]), FakePhoto("protected", [0.9, 0.4])]
         space = SimpleNamespace(photos=photos, by_key={"Prospects/Sophie": photos}, st={"minFace": 60})
         catalog = {
-            "people": {"person_1": {"folder": "Prospects/Sophie", "identityAnchors": ["anchor"]}},
+            "people": {"person_1": {"folder": "Prospects/Sophie"}},
             "photos": {
-                "anchor": {"contentSha256": "anchor-hash", "protected": False},
+                "a": {"contentSha256": "a-hash", "protected": False},
                 "protected": {"contentSha256": "protected-hash", "protected": True},
             },
         }
@@ -3716,9 +3705,9 @@ class ReconciliationTests(unittest.TestCase):
         self.assertGreater(cores["Prospects/Sophie"]["vector"][1], 0.1)
         self.assertIn("protected", locked)
 
-    def test_stale_anchor_is_ignored_for_core_construction(self):
+    def test_stale_protected_photo_is_ignored_for_core_construction(self):
         photos = [
-            FakePhoto("anchor", [1, 0]),
+            FakePhoto("stale", [1, 0]),
             FakePhoto("b", [0, 1]),
             FakePhoto("c", [0.01, 1]),
             FakePhoto("d", [0.02, 1]),
@@ -3729,13 +3718,8 @@ class ReconciliationTests(unittest.TestCase):
             st={"minFace": 60},
         )
         catalog = {
-            "people": {
-                "person_1": {
-                    "folder": "Prospects/Sophie",
-                    "identityAnchors": ["anchor"],
-                }
-            },
-            "photos": {"anchor": {"contentSha256": "old-hash", "protected": True}},
+            "people": {"person_1": {"folder": "Prospects/Sophie"}},
+            "photos": {"stale": {"contentSha256": "old-hash", "protected": True}},
         }
 
         cores, locked, _ = frozen_identity_cores(
@@ -3746,7 +3730,7 @@ class ReconciliationTests(unittest.TestCase):
         )
 
         self.assertEqual(cores["Prospects/Sophie"]["mode"], "provisional")
-        self.assertNotIn("anchor", locked)
+        self.assertNotIn("stale", locked)
         self.assertGreater(cores["Prospects/Sophie"]["vector"][1], 0.99)
 
     def test_ordinary_reconstruction_reports_previously_supported_voters_it_drops(self):
@@ -3757,7 +3741,7 @@ class ReconciliationTests(unittest.TestCase):
         space = SimpleNamespace(photos=photos, by_key={"Prospects/Sophie": photos}, st={"minFace": 60})
         hashes = {photo.name: value * 64 for photo, value in zip(photos, "abc")}
         catalog = {
-            "people": {"person_1": {"folder": "Prospects/Sophie", "identityAnchors": []}},
+            "people": {"person_1": {"folder": "Prospects/Sophie"}},
             "photos": {
                 photo.name: {
                     "contentSha256": hashes[photo.name], "protected": False,
@@ -3805,7 +3789,7 @@ class ReconciliationTests(unittest.TestCase):
         hashes = {photo.name: value * 64 for photo, value in zip(photos, "abcd")}
         reference = "f" * 64
         catalog = {
-            "people": {"person_1": {"folder": "Prospects/Sophie", "identityAnchors": []}},
+            "people": {"person_1": {"folder": "Prospects/Sophie"}},
             "photos": {
                 photo.name: {
                     "contentSha256": hashes[photo.name], "protected": False,
@@ -3831,13 +3815,13 @@ class ReconciliationTests(unittest.TestCase):
         )
         self.assertEqual(cores["Prospects/Sophie"]["corePhotoIds"], ["a", "b", "orange"])
         self.assertTrue(any("stale" in message for message in diagnostics))
-        self.assertEqual(catalog["people"]["person_1"]["identityAnchors"], [])
+        self.assertNotIn("identityAnchors", catalog["people"]["person_1"])
 
         rival = FakePhoto("rival", [.2, np.sqrt(.96)])
         rival.faces, rival.f2 = 1, 0.
         space.photos.append(rival)
         space.by_key["Models/Rival"] = [rival]
-        catalog["people"]["person_2"] = {"folder": "Models/Rival", "identityAnchors": []}
+        catalog["people"]["person_2"] = {"folder": "Models/Rival"}
         catalog["photos"]["rival"] = {
             "contentSha256": "e" * 64, "protected": False,
             "membership": {"personId": "person_2", "status": "supported", "coreUse": True},
@@ -3898,8 +3882,8 @@ class ReconciliationTests(unittest.TestCase):
                 orange_record["contentSha256"] = "e" * 64
             catalog = {
                 "people": {
-                    "home": {"folder": "Prospects/Home", "identityAnchors": []},
-                    "rival": {"folder": "Models/Rival", "identityAnchors": []},
+                    "home": {"folder": "Prospects/Home"},
+                    "rival": {"folder": "Models/Rival"},
                 },
                 "photos": records,
             }

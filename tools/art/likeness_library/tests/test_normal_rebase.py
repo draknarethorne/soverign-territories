@@ -32,9 +32,9 @@ class TrustedReclaimTests(unittest.TestCase):
             "schemaVersion": 1, "actions": [], "photos": {},
             "people": {
                 self.old: {"id": self.old, "folder": "Potentials/Old", "displayName": "Old",
-                           "folderHistory": [], "identityAnchors": []},
+                           "folderHistory": []},
                 self.target: {"id": self.target, "folder": "Prospects/Trusted", "displayName": "Trusted",
-                              "folderHistory": [], "identityAnchors": []},
+                              "folderHistory": []},
             },
         }
         self.first = "Potentials/Old/gallery/old_image_1.jpg"
@@ -96,7 +96,7 @@ class TrustedReclaimTests(unittest.TestCase):
         for photo_id in ("photo:image_1", "photo:image_2"):
             self.catalog["photos"][photo_id] = {
                 "contentSha256": "a" * 64, "protected": False,
-                "membership": {"personId": self.target, "groupId": None, "status": "supported",
+                "membership": {"personId": self.target, "status": "supported",
                                "coreUse": False, "reason": "fixture", "referenceVersion": "1" * 64},
             }
         named_intake.apply_complete_reclaims(self.catalog, result)
@@ -563,6 +563,23 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         selected = normal_rebase._trusted_named_bindings(self.root, existing, catalog, names=["bob"])
         self.assertEqual(selected, {"Bob": "Sisters/Slot"})
 
+    def test_character_markers_force_cast_targets_and_reject_identity_collisions(self):
+        self.photo("Various/Zara Lane/gallery/facebook_1_100.jpg", b"zara")
+        targets = {"Zara Lane": "Sisters/Draknoxa"}
+        bindings = normal_rebase._trusted_named_bindings(
+            self.root, [], {"people": {}}, cast_targets=targets,
+        )
+        self.assertEqual(bindings, targets)
+        with self.assertRaisesRegex(ValueError, "conflicts with its character marker"):
+            normal_rebase._trusted_named_bindings(
+                self.root, [], {"people": {}}, cast_choices=["Zara Lane=NEW"], cast_targets=targets,
+            )
+        catalog = {"people": {
+            "existing": {"folder": "Models/Zara Lane", "displayName": "Zara Lane"},
+        }}
+        with self.assertRaisesRegex(ValueError, "marked identity name is already held"):
+            normal_rebase._trusted_named_bindings(self.root, [], catalog, cast_targets=targets)
+
     def test_differently_bound_exact_cast_sources_are_held_not_merged(self):
         digest = "a" * 64
         incoming = {"source": "Various/Alice/gallery/a.jpg", "sourceHash": digest,
@@ -586,7 +603,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         catalog = self.empty_catalog()
         catalog["people"][person_id] = {
             "id": person_id, "folder": "Sisters/Slot", "displayName": "Slot",
-            "folderHistory": [], "identityAnchors": [], "protected": False,
+            "folderHistory": [], "protected": False,
             "names": {"originalName": "Old Person", "currentName": "Old Person",
                       "originalSource": "recorded-history"},
         }
@@ -695,40 +712,6 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         with self.assertRaisesRegex(ValueError, "eligible measurement"):
             verify(0.)
 
-    def test_selected_rival_cannot_bypass_old_cast_member_gates(self):
-        from tools.art.likeness_library import normal_admission
-
-        source, target, rival = "Sisters/Slot", "Prospects/Other", "Models/Rival"
-        policy = normal_rebase.load_policy()
-        candidate = {
-            "photoId": "photo:image_1", "sha256": "a" * 64, "sourceFolder": source,
-            "sourceBucket": "Review", "castCorrectionAssessment": True,
-            "qualityEligible": True, "vector": np.array([1., 0.]),
-        }
-        cores = {
-            source: {"vector": np.array([0., 1.])},
-            target: {"vector": np.array([1., 0.])},
-            rival: {"vector": np.array([1., 0.])},
-        }
-        decision = {
-            "photoId": candidate["photoId"], "destination": target,
-            "normalAdmission": True, "reason": "fixture",
-        }
-        with mock.patch.object(normal_admission, "_validate_red_references"), \
-             mock.patch.object(normal_admission, "refresh_references", side_effect=lambda *a, **k: (cores, {})), \
-             mock.patch.object(normal_admission, "two_round_plan",
-                               return_value={"assignments": [decision], "held": []}):
-            def assess():
-                return named_intake.plan_selected_recovery(
-                    None, [candidate], cores, {}, {}, policy, {source, target}, set(),
-                )
-
-            self.assertFalse(assess()["proposals"])  # tied, even though target is selected
-            cores[rival]["vector"] = np.array([0., 1.])
-            self.assertEqual(len(assess()["proposals"]), 1)  # clear Review rival
-            candidate["sourceBucket"] = "Gallery"
-            self.assertFalse(assess()["proposals"])  # Gallery protection is not bypassed
-
     def test_rebase_cache_staging_refuses_stale_outside_and_colliding_targets(self):
         source = self.root / "cache.json"
         source.write_bytes(b"before")
@@ -808,19 +791,19 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         catalog = self.empty_catalog()
         catalog["people"][person_id] = {
             "id": person_id, "folder": "Prospects/Old", "displayName": "Old",
-            "folderHistory": [], "identityAnchors": [], "protected": False,
+            "folderHistory": [], "protected": False,
         }
         nadia_id = "person_" + "b" * 32
         catalog["people"][nadia_id] = {
             "id": nadia_id, "folder": "Potentials/Nadia", "displayName": "Nadia",
-            "folderHistory": [], "identityAnchors": [], "protected": False,
+            "folderHistory": [], "protected": False,
         }
         for path in (old_one, old_two, recovered):
             photo_id = metadata.photo_id_from_name(path.name)
             catalog["photos"][photo_id] = {
                 "contentSha256": metadata.content_sha256(path), "protected": False,
                 "membership": {
-                    "personId": person_id, "groupId": None,
+                    "personId": person_id,
                     "status": "supported", "coreUse": True,
                     "reason": "fixture", "referenceVersion": "1" * 64,
                 },
@@ -1322,7 +1305,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         catalog["photos"][photo_id] = {
             "contentSha256": metadata.content_sha256(first), "protected": False,
             "membership": {
-                "personId": person_id, "groupId": None, "status": "supported", "coreUse": True,
+                "personId": person_id, "status": "supported", "coreUse": True,
                 "reason": "old identity", "referenceVersion": "1" * 64,
             },
         }
@@ -1418,7 +1401,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         catalog["photos"][cross_id] = {
             "contentSha256": metadata.content_sha256(cross), "protected": False,
             "membership": {
-                "personId": person_id, "groupId": None, "status": "supported", "coreUse": True,
+                "personId": person_id, "status": "supported", "coreUse": True,
                 "reason": "old identity", "referenceVersion": "1" * 64,
             },
         }
@@ -1455,7 +1438,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         catalog["photos"][second_id] = {
             "contentSha256": metadata.content_sha256(second_copy), "protected": False,
             "membership": {
-                "personId": person_id, "groupId": None, "status": "supported", "coreUse": True,
+                "personId": person_id, "status": "supported", "coreUse": True,
                 "reason": "old identity", "referenceVersion": "1" * 64,
             },
         }
@@ -1585,6 +1568,31 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         conflict[1]["photoId"] = conflict[0]["photoId"]
         with self.assertRaisesRegex(ValueError, "conflict"):
             normal_rebase._trusted_source_claims(conflict)
+
+    def test_cast_folder_photos_are_named_after_the_z_person(self):
+        photo = self.photo("Sisters/Draknoxa/gallery/draknoxa_image_100.jpg", b"zara")
+        (photo.parent / "z_zara_lane.txt").write_text("name: Zara Lane\n", encoding="utf-8")
+        folders = [("Sisters", "Draknoxa", photo.parent.parent)]
+        rows, _, prefixes = normal_rebase._hash_sources(self.root, {}, self.stub_api([]), folders=folders)
+        self.assertEqual([row["standardName"] for row in rows], ["zara_lane_image_100.jpg"])
+        self.assertEqual(prefixes, ["zara_lane", "draknoxa"])
+
+    def test_staging_records_the_folder_name_once_as_the_missing_z_person(self):
+        from tools.art.likeness_library import normal_products
+
+        named = self.photo("Models/Zara Lane/gallery/zara_lane_image_1.jpg", b"a")
+        (named.parent / "z_zara_original.txt").write_text("name: Zara Original\n", encoding="utf-8")
+        moves = [
+            {"destination": "Models/Zara Lane/gallery/zara_lane_image_1.jpg"},
+            {"destination": "Prospects/Mia Hart/gallery/mia_hart_image_2.jpg"},
+            {"destination": "Prospects/Mia Hart/review/mia_hart_image_3.jpg"},
+            {"destination": "Various/review/various_image_4.jpg"},
+        ]
+        stage = self.root / "_reports" / "z-stage"
+        written = normal_products.stage_missing_person_files(self.root, stage, moves)
+        self.assertEqual(written, ["Prospects/Mia Hart/gallery/z_mia_hart.txt"])
+        self.assertEqual((stage / written[0]).read_text(encoding="utf-8"), "name: Mia Hart\n")
+        self.assertEqual(normal_products.stage_missing_person_files(self.root, stage, moves), [], "already staged")
 
     def test_unprocessable_trusted_source_is_held_without_stopping_the_run(self):
         good = self.root / "Various/Alice/gallery/facebook_1_100.jpg"
@@ -1923,14 +1931,14 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         catalog = self.empty_catalog()
         catalog["people"][person_id] = {
             "id": person_id, "folder": "Sisters/Slot", "displayName": "Slot",
-            "folderHistory": [], "identityAnchors": [], "protected": False,
+            "folderHistory": [], "protected": False,
             "names": {"originalName": "Old Original", "currentName": "Old Person", "originalSource": "recorded-history"},
         }
         for path in vectors:
             if old_folder in path.parents:
                 catalog["photos"][metadata.photo_id_from_name(path.name)] = {
                     "contentSha256": metadata.content_sha256(path), "protected": False,
-                    "membership": {"personId": person_id, "groupId": None, "status": "supported",
+                    "membership": {"personId": person_id, "status": "supported",
                                    "coreUse": True, "reason": "fixture", "referenceVersion": "1" * 64},
                 }
         catalogue = self.root / ".likeness-library.json"
@@ -2027,7 +2035,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                         plan = json.loads(preview_path.read_text(encoding="utf-8"))["plan"]
                         self.assertFalse(plan["trustedSourceAssessmentPublicationBlocked"],
                                          (plan["trustedSourceAssessment"],
-                                          plan.get("settleLostCoreWarnings")))
+                                          plan.get("finalAuditLostCoreWarnings")))
                         self.assertEqual(plan["castSlotChoices"], {} if automatic else {"Trusted": "Sisters/Slot"})
                         if automatic:
                             self.assertEqual(plan["automaticCastEvidence"]["choices"], {"Trusted": "Sisters/Slot"})
@@ -2041,6 +2049,13 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                             self.assertEqual(row["entryProvenance"]["origin"], "trustedFolder")
                             self.assertEqual(row["entryProvenance"]["suppliedFolder"], "Sisters/Slot")
                         cache_before_apply = cache.read_bytes()
+                        if automatic:
+                            self.assertEqual(action(planned + apply), 1)
+                            self.assertIn("same-name identity contains photos", errors.getvalue())
+                            self.assertEqual({path: path.read_bytes() for path in vectors}, originals)
+                            self.assertEqual((catalogue.read_bytes(), history.read_bytes()),
+                                             (catalogue_before, history_before))
+                            continue
                         self.assertEqual(action(planned + apply), 0, errors.getvalue())
                         if entry == "rebase" and profile == "lean":
                             published_cache = cache.read_bytes()
@@ -2052,7 +2067,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                         person = metadata.load_catalog(catalogue)["people"][person_id]
                         self.assertEqual((person["folder"], person["displayName"]), ("Sisters/Slot", "Slot"))
                         self.assertEqual((person["names"]["originalName"], person["names"]["currentName"]),
-                                         ("Trusted", "Trusted"))
+                                         ("Old Original", "Old Person"))
                         self.assertEqual(action(common + recover), 0, errors.getvalue())
                         self.assertEqual({path: path.read_bytes() for path in vectors}, originals)
                         self.assertEqual((catalogue.read_bytes(), history.read_bytes()),
@@ -2062,69 +2077,18 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
             if automatic:
                 return
 
-            # A different fixture has old mixed members; no permission guard is mocked.
-            for relative, color, vector in (
-                ("Sisters/Slot/gallery/slot_image_101.jpg", (50, 20, 40), [0., 0., 1.]),
-                ("Sisters/Slot/review/slot_image_102.jpg", (60, 30, 50), [1., 0., 0.]),
-            ):
-                path = self.root / pathlib.PurePosixPath(relative)
-                path.parent.mkdir(parents=True, exist_ok=True)
-                Image.new("RGB", (160, 240), color).save(path)
-                vectors[path] = vector
-            mixed_before = {path: path.read_bytes() for path in vectors}
-            for profile in ("lean", "full"):
-                for entry in ("selected", "rebase"):
-                    with self.subTest(profile=profile, entry="mixed-" + entry), mock.patch.object(
-                        library_backup, "create_backup",
-                        side_effect=lambda *args, **kwargs: backup(
-                            *args, stamp="mixed-" + profile + "-" + entry, **kwargs,
-                        ),
-                    ), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as errors:
-                        run_id = "mixed-" + profile + "-" + entry
-                        common = ["--root", str(self.root), "--profile", profile, "--run-id", run_id]
-                        planned = common + ["--cache", str(cache)]
-                        if entry == "selected":
-                            action = lambda args: normal_import.main(args)
-                            bind = ["--named-recovery-bind", "--named-folder", "Trusted"] + choice
-                            apply = ["--named-recovery-apply", "--named-folder", "Trusted"] + choice
-                            check, recover = ["--named-recovery-check"], ["--named-recovery-recover-apply"]
-                            path = normal_named_import._paths(self.root, cfg, api, run_id)[0]
-                        else:
-                            action = lambda args: normal_rebase.main(args)
-                            bind = ["--fresh-source-release", "--trusted-named-intake"] + choice
-                            apply = bind + ["--apply"]
-                            check, recover = ["--check"], ["--recover-apply"]
-                            path = normal_rebase._receipt_path(self.root, run_id, cfg, preview=True)
-                        self.assertEqual(action(planned + bind), 0, errors.getvalue())
-                        plan = json.loads(path.read_text(encoding="utf-8"))["plan"]
-                        self.assertFalse(plan["castNameCorrections"]["held"])
-                        members = {row["photoId"]: row for row in plan["castNameCorrections"]["prepared"][0]["members"]}
-                        self.assertEqual(members["photo:image_101"]["disposition"], "independently-supported")
-                        self.assertEqual(members["photo:image_102"]["disposition"], "normal-outgoing")
-                        self.assertTrue(members["photo:image_102"]["decision"]["destination"].startswith("Prospects/Rival/"))
-                        cache_before_apply = cache.read_bytes()
-                        self.assertEqual(action(planned + apply), 0, errors.getvalue())
-                        self.assertEqual(action(common + check), 0, errors.getvalue())
-                        person = metadata.load_catalog(catalogue)["people"][person_id]
-                        self.assertEqual((person["folder"], person["displayName"]), ("Sisters/Slot", "Slot"))
-                        self.assertEqual(person["names"]["currentName"], "Trusted")
-                        self.assertEqual(action(common + recover), 0, errors.getvalue())
-                        self.assertEqual({path: path.read_bytes() for path in vectors}, mixed_before)
-                        self.assertEqual((catalogue.read_bytes(), history.read_bytes(), cache.read_bytes()),
-                                         (catalogue_before, history_before, cache_before_apply))
-
             with mock.patch.object(
                 library_backup, "create_backup",
-                side_effect=lambda *args, **kwargs: backup(*args, stamp="mixed-failure", **kwargs),
+                side_effect=lambda *args, **kwargs: backup(*args, stamp="cast-failure", **kwargs),
             ), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as errors:
-                args = ["--root", str(self.root), "--profile", "lean", "--run-id", "mixed-failure",
+                args = ["--root", str(self.root), "--profile", "lean", "--run-id", "cast-failure",
                         "--cache", str(cache), "--fresh-source-release", "--trusted-named-intake"] + choice
                 self.assertEqual(normal_rebase.main(args), 0, errors.getvalue())
                 cache_before_apply = cache.read_bytes()
                 with mock.patch.object(normal_finish, "viewers", side_effect=OSError("injected finalizer failure")):
                     self.assertEqual(normal_rebase.main(args + ["--apply"]), 1, errors.getvalue())
                 self.assertIn("rolled-back", errors.getvalue())
-                self.assertEqual({path: path.read_bytes() for path in vectors}, mixed_before)
+                self.assertEqual({path: path.read_bytes() for path in vectors}, originals)
                 self.assertEqual((catalogue.read_bytes(), history.read_bytes(), cache.read_bytes()),
                                  (catalogue_before, history_before, cache_before_apply))
 
@@ -2156,13 +2120,13 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         person_id = "person_" + "a" * 32
         catalog["people"][person_id] = {
             "id": person_id, "folder": "Models/Rival", "displayName": "Rival",
-            "folderHistory": [], "identityAnchors": [], "protected": False,
+            "folderHistory": [], "protected": False,
         }
         for path in vectors:
             if "Rival" in path.parts:
                 catalog["photos"][metadata.photo_id_from_name(path.name)] = {
                     "contentSha256": metadata.content_sha256(path), "protected": False,
-                    "membership": {"personId": person_id, "groupId": None, "status": "supported",
+                    "membership": {"personId": person_id, "status": "supported",
                                    "coreUse": True, "reason": "fixture", "referenceVersion": "1" * 64},
                 }
         catalogue = self.root / ".likeness-library.json"
@@ -2313,18 +2277,18 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         catalog = self.empty_catalog()
         catalog["people"][person_id] = {
             "id": person_id, "folder": "Prospects/Old", "displayName": "Old",
-            "folderHistory": [], "identityAnchors": [], "protected": False,
+            "folderHistory": [], "protected": False,
         }
         nadia_id = "person_" + "b" * 32
         catalog["people"][nadia_id] = {
             "id": nadia_id, "folder": "Potentials/Nadia", "displayName": "Nadia",
-            "folderHistory": [], "identityAnchors": [], "protected": False,
+            "folderHistory": [], "protected": False,
         }
         for path in vectors:
             if old_folder in path.parents:
                 catalog["photos"][metadata.photo_id_from_name(path.name)] = {
                     "contentSha256": metadata.content_sha256(path), "protected": False,
-                    "membership": {"personId": person_id, "groupId": None, "status": "supported",
+                    "membership": {"personId": person_id, "status": "supported",
                                    "coreUse": True, "reason": "fixture", "referenceVersion": "1" * 64},
                 }
                 if path == old_version:
@@ -2623,7 +2587,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                     for path in (self.root / "Prospects" / "Old" / "gallery" / "old_image_101.jpg",
                                  self.root / "Prospects" / "Old" / "gallery" / "old_image_102.jpg"):
                         self.assertEqual(path.read_bytes(), originals_before[path])
-                    self.assertTrue(receipt["finalComparisonAndFamily"]["unrelatedPeopleUnchanged"])
+                    self.assertTrue(receipt["finalComparison"]["unrelatedPeopleUnchanged"])
                     for move in report["proposedMoves"]:
                         self.assertEqual(metadata.content_sha256(self.root / pathlib.PurePosixPath(move["destination"])),
                                          report["nativeMeasurementHashes"][move["source"]])
@@ -2740,7 +2704,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         catalog["photos"]["photo:image_401"] = {
             "contentSha256": metadata.content_sha256(waiting), "protected": False,
             "membership": {
-                "personId": None, "groupId": None, "status": "tentative", "coreUse": False,
+                "personId": None, "status": "tentative", "coreUse": False,
                 "reason": "waiting", "referenceVersion": "a" * 64, "manualIntakeOnly": True,
             },
         }
@@ -2759,7 +2723,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         catalog["photos"]["photo:image_401"] = {
             "contentSha256": metadata.content_sha256(waiting), "protected": False,
             "membership": {
-                "personId": None, "groupId": None, "status": "tentative", "coreUse": False,
+                "personId": None, "status": "tentative", "coreUse": False,
                 "reason": "waiting", "referenceVersion": "a" * 64, "manualIntakeOnly": True,
             },
         }
@@ -3057,28 +3021,22 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         photo_id = metadata.photo_id_from_name(source.name)
         checksum = metadata.content_sha256(source)
         owner, former, target = ("person_" + value * 32 for value in "abc")
-        group_id = "group_" + "d" * 32
         catalog = {
             "schemaVersion": 1, "actions": [],
             "people": {
                 owner: {"id": owner, "displayName": "Owner", "folder": "Prospects/Owner",
-                        "folderHistory": [], "identityAnchors": [photo_id]},
+                        "folderHistory": []},
                 former: {"id": former, "displayName": "Former", "folder": "Models/Former",
-                         "folderHistory": [], "identityAnchors": []},
+                         "folderHistory": []},
                 target: {"id": target, "displayName": "Target", "folder": "Prospects/Target",
-                         "folderHistory": [], "identityAnchors": []},
+                         "folderHistory": []},
             },
             "photos": {photo_id: {
                 "contentSha256": checksum, "protected": False,
                 "membership": {
-                    "personId": owner, "groupId": group_id, "status": "supported", "coreUse": True,
+                    "personId": owner, "status": "supported", "coreUse": True,
                     "reason": "fixture", "referenceVersion": "1" * 64, "sourcePersonIds": [former],
                 },
-            }},
-            "photoGroups": {group_id: {
-                "id": group_id, "personId": owner, "name": "core", "status": "supported",
-                "memberPhotoIds": [photo_id], "referencePhotoIds": [photo_id],
-                "sourcePersonIds": [], "history": [], "reason": "fixture",
             }},
         }
         relative = source.relative_to(self.root).as_posix()
@@ -3110,10 +3068,6 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                 self.assertEqual(member["sourcePersonIds"], sorted([owner, former]))
                 self.assertEqual((member["personId"], member["status"], member["coreUse"]),
                                  (person_id, status, False))
-                self.assertIsNone(member["groupId"])
-                self.assertNotIn(photo_id, updated["people"][owner]["identityAnchors"])
-                self.assertEqual(updated["photoGroups"][group_id]["memberPhotoIds"], [])
-                self.assertEqual(updated["photoGroups"][group_id]["referencePhotoIds"], [])
                 self.assertEqual(metadata.load_catalog(stage / ".likeness-library.json"), updated)
         self.assertEqual(catalog, original)
         self.assertEqual(retired, retired_before)
@@ -3130,11 +3084,11 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
             "schemaVersion": 1, "actions": [],
             "people": {owner: {
                 "id": owner, "displayName": "Owner", "folder": "Prospects/Owner",
-                "folderHistory": [], "identityAnchors": [photo_id],
+                "folderHistory": [],
             }},
             "photos": {photo_id: {
                 "contentSha256": checksum, "protected": False,
-                "membership": {"personId": owner, "groupId": None, "status": "supported",
+                "membership": {"personId": owner, "status": "supported",
                                "coreUse": True, "reason": "fixture", "referenceVersion": "1" * 64},
             }},
         }
@@ -3181,10 +3135,10 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         catalog = {
             "schemaVersion": 1, "actions": [],
             "people": {owner: {"id": owner, "displayName": "Owner", "folder": "Prospects/Owner",
-                               "folderHistory": [], "identityAnchors": []}},
+                               "folderHistory": []}},
             "photos": {other_id: {
                 "contentSha256": metadata.content_sha256(other), "protected": False,
-                "membership": {"personId": owner, "groupId": None, "status": "supported", "coreUse": True,
+                "membership": {"personId": owner, "status": "supported", "coreUse": True,
                                "reason": "original", "referenceVersion": "1" * 64},
             }},
         }
@@ -3228,12 +3182,12 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
             "schemaVersion": 1, "actions": [],
             "people": {
                 owner: {"id": owner, "displayName": "Owner", "folder": "Prospects/Owner",
-                        "folderHistory": [], "identityAnchors": [photo_id]},
+                        "folderHistory": []},
                 former: {"id": former, "displayName": "Former", "folder": "Models/Former",
-                         "folderHistory": [], "identityAnchors": []},
+                         "folderHistory": []},
             },
             "photos": {photo_id: {"contentSha256": checksum, "protected": False, "membership": {
-                "personId": owner, "groupId": None, "status": "supported", "coreUse": True,
+                "personId": owner, "status": "supported", "coreUse": True,
                 "reason": "original", "referenceVersion": "1" * 64, "sourcePersonIds": [former],
             }}},
         }
@@ -3261,7 +3215,6 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         )
         published = metadata.load_catalog(catalog_path)
         self.assertEqual(published["photos"][photo_id]["membership"]["sourcePersonIds"], sorted([owner, former]))
-        self.assertNotIn(photo_id, published["people"][owner]["identityAnchors"])
         self.assertFalse(published["photos"][photo_id]["membership"]["coreUse"])
         normal_transaction.verify(self.root, journal)
         normal_transaction.recover(self.root, journal, apply=False)
@@ -3282,9 +3235,9 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         catalog = {
             "schemaVersion": 1, "actions": [],
             "people": {owner: {"id": owner, "displayName": "Owner", "folder": "Prospects/Owner",
-                               "folderHistory": [], "identityAnchors": []}},
+                               "folderHistory": []}},
             "photos": {photo_id: {"contentSha256": checksum, "protected": False, "membership": {
-                "personId": owner, "groupId": None, "status": "supported", "coreUse": True,
+                "personId": owner, "status": "supported", "coreUse": True,
                 "reason": "original", "referenceVersion": "1" * 64,
             }}},
         }
@@ -3840,11 +3793,11 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
             for row in held if row["photoId"] in {"photo:image_126", "photo:image_127"}
         ))
 
-        anchored = self.photo("Angels/angelica/gallery/angelica_image_128.jpg", b"anchored conflict")
-        selected = self.photo("Various/gallery/various_image_129.jpg", b"anchored conflict")
+        locked = self.photo("Angels/angelica/gallery/angelica_image_128.jpg", b"locked conflict")
+        selected = self.photo("Various/gallery/various_image_129.jpg", b"locked conflict")
         catalog = self.empty_catalog()
-        catalog["people"]["angelica"] = {
-            "folder": "Angels/angelica", "identityAnchors": ["photo:image_128"],
+        catalog["photos"]["photo:image_128"] = {
+            "contentSha256": metadata.content_sha256(locked), "protected": True,
         }
         cfg = {"photos": {"selected": "various_image_129_944x1104.png"}}
         active, held, _aliases, _updates, _workflow = normal_rebase._classify_sources(
@@ -3857,9 +3810,9 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
             {row["photoId"] for row in held if row["photoId"] in {"photo:image_128", "photo:image_129"}},
             {"photo:image_128", "photo:image_129"},
         )
-        self.assertEqual(anchored.read_bytes(), selected.read_bytes())
+        self.assertEqual(locked.read_bytes(), selected.read_bytes())
 
-    def test_conflicting_chosen_aliases_and_multiple_anchors_are_held(self):
+    def test_conflicting_chosen_aliases_and_multi_owner_lock_are_held(self):
         first = self.photo("Angels/angelica/gallery/angelica_image_555.jpg", b"same")
         second = self.photo("Prospects/Owner/gallery/owner_image_555.jpg", b"same")
         rows = self.source_rows()
@@ -3873,9 +3826,8 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         })
         rows = self.source_rows()
         catalog = self.empty_catalog()
-        catalog["people"] = {
-            "a": {"folder": "Angels/angelica", "identityAnchors": ["photo:image_555"]},
-            "b": {"folder": "Prospects/Owner", "identityAnchors": ["photo:image_555"]},
+        catalog["photos"]["photo:image_555"] = {
+            "contentSha256": metadata.content_sha256(first), "protected": True,
         }
         active, held, _aliases, _updates, _workflow = normal_rebase._classify_sources(
             self.root, rows, {}, catalog, None,
@@ -4098,12 +4050,12 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         catalog = self.empty_catalog()
         catalog["people"][owner] = {
             "id": owner, "displayName": "Florence", "folder": "Potentials/Florence",
-            "folderHistory": [], "identityAnchors": [],
+            "folderHistory": [],
         }
         for path in (keeper, named_copy, review_copy):
             catalog["photos"][metadata.photo_id_from_name(path.name)] = {
                 "contentSha256": metadata.content_sha256(path), "protected": False,
-                **({"membership": {"personId": owner, "groupId": None, "status": "supported",
+                **({"membership": {"personId": owner, "status": "supported",
                                    "coreUse": True, "reason": "fixture", "referenceVersion": "1" * 64}}
                    if path is not review_copy else {}),
             }
@@ -4146,7 +4098,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         normal_transaction.recover(self.root, journal, apply=True)
         self.assertTrue(named_copy.is_file() and review_copy.is_file())
 
-    def test_anchored_or_protected_only_copies_stay_held_non_voters(self):
+    def test_protected_gallery_only_copy_stays_held_non_voter(self):
         keeper = self.photo("Various/gallery/various_image_811.jpg", b"cast bytes")
         cast_copy = self.photo("Angels/Ava/gallery/ava_image_812.jpg", b"cast bytes")
         relative = lambda path: path.relative_to(self.root).as_posix()  # noqa: E731
@@ -4159,24 +4111,6 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         self.assertEqual([row["source"] for row in active], [relative(keeper)])
         self.assertEqual([row["source"] for row in held], [relative(cast_copy)])
         self.assertEqual(held[0]["sourceStatus"], "same-content-nonvoting")
-        self.assertEqual(normal_rebase._duplicate_archives(self.root, rows, "fixture"), {})
-        keeper.unlink()
-        cast_copy.unlink()
-        first = self.photo("Potentials/Gwen/gallery/gwen_image_821.jpg", b"anchored bytes")
-        anchored = self.photo("Potentials/Gwen/gallery/gwen_image_822.jpg", b"anchored bytes")
-        person = "person_" + "a" * 32
-        catalog = self.empty_catalog()
-        catalog["people"][person] = {
-            "id": person, "displayName": "Gwen", "folder": "Potentials/Gwen",
-            "folderHistory": [], "identityAnchors": [metadata.photo_id_from_name(anchored.name)],
-        }
-        rows = self.source_rows()
-        active, held, *_ = normal_rebase._classify_sources(
-            self.root, rows, {}, catalog, None, archive_collisions=True,
-        )
-        self.assertEqual([row["source"] for row in active], [relative(first)])
-        self.assertEqual([(row["source"], row["sourceStatus"]) for row in held],
-                         [(relative(anchored), "same-content-nonvoting")])
         self.assertEqual(normal_rebase._duplicate_archives(self.root, rows, "fixture"), {})
 
     def test_dominant_face_photo_matches_without_reference_vote_and_ambiguous_face_is_held(self):
@@ -4533,29 +4467,27 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         self.assertEqual([row["photoId"] for row in report[0]["possibleMixups"]], ["photo:image_4"])
         self.assertEqual(normal_rebase._named_cohesion(set(), active, [], raw, normal_rebase.load_policy()), [])
 
-    def test_named_identities_are_marked_in_a_local_catalogue_and_force_release_by_category(self):
+    def test_named_identities_are_marked_once_and_force_release_by_category(self):
         from tools.art.likeness_library import named_intake
 
-        sandbox_root = self.root.parent / "u" / "Sovereign Territories Sandbox" / "Working"
-        sandbox_root.mkdir(parents=True)
-        git_before = metadata.CATALOG_PATH.read_bytes()
-        path, marked = named_intake.mark(sandbox_root, [
-            {"source": "Various/Fia Hadley", "destination": "Potentials/Fia Hadley"},
-            {"source": "Various/Ava", "destination": "Angels/Ava"},
-        ])
-        self.assertEqual(path, sandbox_root / ".likeness-library.json")
-        self.assertEqual(marked, ["Potentials/Fia Hadley"])
-        self.assertEqual(metadata.CATALOG_PATH.read_bytes(), git_before)
-        catalog = metadata.load_catalog(path)
-        person = next(p for p in catalog["people"].values() if p["folder"] == "Potentials/Fia Hadley")
+        catalog = self.empty_catalog()
+        for person_id, folder in (("person_" + "f" * 32, "Potentials/Fia Hadley"), ("person_" + "a" * 32, "Angels/Ava")):
+            catalog["people"][person_id] = {
+                "id": person_id, "folder": folder, "displayName": folder.split("/")[1],
+                "folderHistory": [], "protected": False,
+            }
+        named_intake.mark_staged(catalog, {"Fia Hadley": "Potentials/Fia Hadley", "Ava": "Angels/Ava"})
+        person = catalog["people"]["person_" + "f" * 32]
         self.assertEqual(person["namedIntake"]["sourceFolder"], "Various/Fia Hadley")
+        self.assertNotIn("namedIntake", catalog["people"]["person_" + "a" * 32])
         person["folderHistory"].append(person["folder"])
         person["folder"] = "Prospects/Fia Hadley"
         self.assertEqual(named_intake.named_folders(catalog), {"Prospects/Fia Hadley"})
         self.assertEqual(named_intake.named_folders(catalog, ["Prospects"]), set())
-        named_intake.mark(sandbox_root, [{"source": "Various/Fia Hadley", "destination": "Potentials/Fia Hadley"}])
-        again = metadata.load_catalog(path)
-        self.assertEqual(sum(1 for p in again["people"].values() if p.get("namedIntake")), 1)
+        recorded = copy.deepcopy(person["namedIntake"])
+        person["folder"] = "Potentials/Fia Hadley"
+        named_intake.mark_staged(catalog, {"Fia Hadley": "Potentials/Fia Hadley"})
+        self.assertEqual(person["namedIntake"], recorded)
 
     def test_moved_workflow_photo_proposes_best_remaining_gallery_photo(self):
         def photo(*vector):
@@ -4950,7 +4882,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                 }
                 report = {
                     "sourceRowCount": 1, "bindings": {}, "moves": [move],
-                    "phaseLog": [{"phase": "final-rival-family-viewer-publication", "status": "apply-only"}],
+                    "phaseLog": [{"phase": "final-rival-viewer-publication", "status": "apply-only"}],
                     "sourceHashes": {relative: move["sha256"]},
                     "incomingUpdates": {}, "exactAliasTargets": {},
                     "disposableNoBackup": disposable,
@@ -4990,7 +4922,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                     mock.patch.object(normal_rebase, "_preview_for_apply", return_value={}),
                     mock.patch.object(normal_rebase, "_plan", return_value=plan),
                     mock.patch.object(normal_rebase.normal_finish, "projected", return_value=None),
-                    mock.patch.object(normal_rebase.normal_finish, "family_and_final", return_value={}),
+                    mock.patch.object(normal_rebase.normal_finish, "finalize_catalog", return_value={}),
                     mock.patch.object(normal_rebase.normal_finish, "viewers", side_effect=viewers),
                     mock.patch.object(
                         normal_rebase.normal_recap, "publish",
@@ -5440,8 +5372,8 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         audit.assert_called_once()
 
 
-class SettlePassTests(unittest.TestCase):
-    """Nonmoving settle audit over planned identities (pure planning)."""
+class FinalAuditTests(unittest.TestCase):
+    """Nonmoving final audit over planned identities (pure planning)."""
 
     def setUp(self):
         from tools.art.likeness_library import normal_admission, policy
@@ -5459,7 +5391,7 @@ class SettlePassTests(unittest.TestCase):
             "photoId": photo_id, "sha256": hashlib.sha256(photo_id.encode()).hexdigest(),
             "vector": self.unit(*vector), "sourceFolder": folder,
             "sourceLocation": (folder, "gallery"), "voter": True, "scorable": True,
-            "exemptReason": None, "stayExemptReason": None, "seedOf": None,
+            "exemptReason": None, "stayExemptReason": None,
             "candidateState": {"rejectedPersonIds": []},
             "candidate": {"qualityEligible": True, "referenceQualityEligible": True, "rejectedPersonIds": []},
             **extra,
@@ -5474,14 +5406,13 @@ class SettlePassTests(unittest.TestCase):
             **({"clusterId": provisional} if provisional else {}),
         }
 
-    def settle(self, entries, decisions, clusters=None, *, passes=3):
+    def audit(self, entries, decisions, clusters=None, *, passes=3):
         clusters = [] if clusters is None else clusters
         before = (copy.deepcopy(decisions), copy.deepcopy(clusters))
-        result, timings = self.admission.settle_passes(
+        result, timings = self.admission.final_audit_passes(
             entries, decisions, clusters, {}, self.policy, max_passes=passes,
         )
         self.assertEqual((decisions, clusters), before, "the audit must never move a photo")
-        self.assertEqual(result["releasedPhotoIds"], [])
         self.assertEqual(len(timings), result["passCount"])
         self.assertTrue(all(seconds >= 0 for seconds in timings))
         return result, clusters
@@ -5497,7 +5428,7 @@ class SettlePassTests(unittest.TestCase):
         decisions = {"z": self.admitted("z", "Models/Gamma"), "w": self.admitted("w", "Models/Gamma")}
         return entries, decisions
 
-    def test_member_orange_after_admission_is_not_released_below_gallery_bar(self):
+    def test_member_orange_after_admission_is_flagged_not_moved(self):
         entries = [
             self.entry("a1", "Models/Alpha", (1, 0, 0)),
             self.entry("a2", "Models/Alpha", (1, .05, 0)),
@@ -5507,36 +5438,34 @@ class SettlePassTests(unittest.TestCase):
             self.entry("x", "Various", (.25, .97, 0), sourceLocation=("Various", "gallery")),
         ]
         decisions = {"x": self.admitted("x", "Models/Alpha")}
-        result, _clusters = self.settle(entries, decisions)
+        result, _clusters = self.audit(entries, decisions)
         first = result["passes"][0]
-        self.assertEqual((first["flaggedCount"], first["releasedCount"], first["movedCount"]), (1, 0, 0))
+        self.assertEqual(first["flaggedCount"], 1)
+        self.assertFalse({"releasedCount", "released", "movedCount", "movedPhotoIds", "newIdentities",
+                          "singlePhotoReductions"} & set(first))
+        self.assertFalse({"releasedPhotoIds", "converged"} & set(result))
         self.assertEqual(first["remainingFlaggedCount"], 1)
         self.assertEqual(decisions["x"]["destination"], "Models/Alpha")
-        self.assertNotIn("settle", decisions["x"])
         self.assertEqual(result["passCount"], 1)
-        self.assertTrue(result["converged"])
         self.assertEqual(
-            [(row["photoId"], row["band"], row["reason"]) for row in result["didNotSettle"]],
+            [(row["photoId"], row["band"], row["reason"]) for row in result["flaggedMembers"]],
             [("x", "orange", "core reference member; audit flag only")],
         )
 
     def test_core_red_member_is_retained_without_a_release_cascade(self):
         entries, decisions = self.chain()
-        limited, _clusters = self.settle(copy.deepcopy(entries), copy.deepcopy(decisions), passes=1)
+        limited, _clusters = self.audit(copy.deepcopy(entries), copy.deepcopy(decisions), passes=1)
         self.assertEqual(limited["passCount"], 1)
-        self.assertEqual(limited["passes"][0]["released"], [])
         self.assertEqual(limited["passes"][0]["remainingFlaggedCount"], 1)
-        self.assertTrue(limited["converged"])
-        self.assertEqual({row["photoId"] for row in limited["didNotSettle"]}, {"z"})
+        self.assertEqual({row["photoId"] for row in limited["flaggedMembers"]}, {"z"})
         self.assertTrue(all(row["reason"] == "core reference member; audit flag only"
-                            for row in limited["didNotSettle"]))
-        settled, _clusters = self.settle(entries, decisions, passes=3)
-        self.assertEqual([item["releasedCount"] for item in settled["passes"]], [0])
-        self.assertEqual({row["photoId"] for row in settled["didNotSettle"]}, {"z"})
+                            for row in limited["flaggedMembers"]))
+        audited, _clusters = self.audit(entries, decisions, passes=3)
+        self.assertEqual(audited["passCount"], 1)
+        self.assertEqual({row["photoId"] for row in audited["flaggedMembers"]}, {"z"})
         self.assertEqual(decisions["z"]["destination"], "Models/Gamma")
         self.assertEqual(decisions["w"]["destination"], "Models/Gamma")
         self.assertEqual(_clusters, [])
-        self.assertEqual(settled["passes"][0]["newIdentities"], [])
 
     def test_low_member_is_flagged_with_its_best_rival_but_never_moved(self):
         def fixture(odd_vector, **extra):
@@ -5550,22 +5479,21 @@ class SettlePassTests(unittest.TestCase):
             ]
 
         decisions = {}
-        result, _ = self.settle(fixture((.04, .999, 0)), decisions)
+        result, _ = self.audit(fixture((.04, .999, 0)), decisions)
         self.assertEqual(decisions, {})
-        flag = result["didNotSettle"][0]
+        flag = result["flaggedMembers"][0]
         self.assertEqual((flag["photoId"], flag["identity"], flag["band"]), ("odd", "Prospects/Alpha", "red"))
         self.assertEqual(flag["reason"], "nonmoving audit; correct the source and rerun if this is the wrong identity")
         self.assertEqual(flag["bestRival"], "Potentials/Beta")
         self.assertGreater(flag["rivalLead"], 0)
-        self.assertEqual((result["passes"][0]["movedCount"], result["passes"][0]["releasedCount"]), (0, 0))
 
-        result, _ = self.settle(fixture((.04, .999, 0), exemptReason="protected photo"), {})
-        self.assertEqual(result["didNotSettle"][0]["reason"], "protected photo")
-        self.assertEqual(result["didNotSettle"][0]["bestRival"], "Potentials/Beta")
+        result, _ = self.audit(fixture((.04, .999, 0), exemptReason="protected photo"), {})
+        self.assertEqual(result["flaggedMembers"][0]["reason"], "protected photo")
+        self.assertEqual(result["flaggedMembers"][0]["bestRival"], "Potentials/Beta")
 
-        result, _ = self.settle(fixture((.04, .999, 0)), {}, passes=0)
+        result, _ = self.audit(fixture((.04, .999, 0)), {}, passes=0)
         self.assertEqual((result["passCount"], result["passes"]), (0, []))
-        self.assertEqual([row["photoId"] for row in result["didNotSettle"]], ["odd"])
+        self.assertEqual([row["photoId"] for row in result["flaggedMembers"]], ["odd"])
 
     def test_low_provisional_member_stays_and_reports_its_rival(self):
         entries = [
@@ -5585,12 +5513,11 @@ class SettlePassTests(unittest.TestCase):
             "photoIds": ["p1", "p2", "odd"], "corePhotoIds": ["p1", "p2"],
         }]
 
-        result, retained = self.settle(entries, decisions, clusters)
+        result, retained = self.audit(entries, decisions, clusters)
 
-        self.assertEqual(result["passes"][0]["released"], [])
         self.assertEqual(decisions["odd"]["destination"], "Potentials/Pair")
         self.assertEqual(retained[0]["photoIds"], ["p1", "p2", "odd"])
-        flag = next(row for row in result["didNotSettle"] if row["photoId"] == "odd")
+        flag = next(row for row in result["flaggedMembers"] if row["photoId"] == "odd")
         self.assertEqual(flag["bestRival"], "Models/Rival")
         self.assertEqual(result["passes"][0]["retainedUnderMinimum"], [])
 
@@ -5607,13 +5534,13 @@ class SettlePassTests(unittest.TestCase):
             "photoIds": ["m1", "m2"], "corePhotoIds": ["m1", "m2"],
         }]
 
-        result, _retained = self.settle(entries, decisions, clusters)
+        result, _retained = self.audit(entries, decisions, clusters)
 
         self.assertEqual(result["passes"][0]["retainedUnderMinimum"], [{
             "identity": "Models/Pair", "photoIds": ["m1", "m2"], "minimumUsablePhotos": 10,
         }])
 
-    def test_member_above_its_category_bar_is_not_released_as_orange(self):
+    def test_member_above_its_category_bar_stays_in_place(self):
         policy = copy.deepcopy(self.policy)
         policy["categoryPolicies"]["Potentials"]["photoRouteMinimum"] = .25
         entries = [
@@ -5623,38 +5550,30 @@ class SettlePassTests(unittest.TestCase):
             self.entry("x", "Various", (.27, .963, 0), sourceLocation=("Various", "gallery")),
         ]
         decisions = {"x": self.admitted("x", "Potentials/Pia")}
-        result, _timings = self.admission.settle_passes(entries, decisions, [], {}, policy, max_passes=3)
-        self.assertEqual(result["passes"][0]["releasedCount"], 0)
+        result, _timings = self.admission.final_audit_passes(entries, decisions, [], {}, policy, max_passes=3)
         self.assertEqual(decisions["x"]["destination"], "Potentials/Pia")
 
     def test_disabled_and_deterministic(self):
         entries, decisions = self.chain()
-        first, _ = self.settle(copy.deepcopy(entries), copy.deepcopy(decisions))
-        second, _ = self.settle(copy.deepcopy(entries), copy.deepcopy(decisions))
+        first, _ = self.audit(copy.deepcopy(entries), copy.deepcopy(decisions))
+        second, _ = self.audit(copy.deepcopy(entries), copy.deepcopy(decisions))
         self.assertEqual(json.dumps(first, sort_keys=True), json.dumps(second, sort_keys=True))
         reordered = list(reversed(copy.deepcopy(entries)))
-        third, _ = self.settle(reordered, copy.deepcopy(decisions))
+        third, _ = self.audit(reordered, copy.deepcopy(decisions))
         self.assertEqual(json.dumps(first, sort_keys=True), json.dumps(third, sort_keys=True))
 
-    def test_cast_seed_and_protected_members_are_exempt(self):
+    def test_protected_members_are_exempt(self):
         entries = [
             self.entry("s1", "Sisters/Cast", (1, 0, 0)),
             self.entry("s2", "Sisters/Cast", (1, .05, 0)),
             self.entry("s3", "Sisters/Cast", (1, .05, .05)),
-            self.entry("seed", "Sisters/Cast", (.2, 0, .98), seedOf="Sisters/Cast"),
             self.entry("kept", "Sisters/Cast", (.2, .98, 0), voter=False, exemptReason="protected photo"),
-            self.entry("stay", "Sisters/Cast", (.2, -.98, 0), stayExemptReason="existing member outside a release cohort"),
             self.entry("loose", "Sisters/Cast", (.25, 0, -.97)),
         ]
         decisions = {}
-        result, clusters = self.settle(entries, decisions)
-        released = [item["photoId"] for item in result["passes"][0]["released"]]
-        self.assertEqual(released, [])
-        reasons = {row["photoId"]: row["reason"] for row in result["didNotSettle"]}
-        self.assertEqual(reasons["seed"], "core reference member; audit flag only")
+        result, clusters = self.audit(entries, decisions)
+        reasons = {row["photoId"]: row["reason"] for row in result["flaggedMembers"]}
         self.assertEqual(reasons["kept"], "protected photo")
-        self.assertEqual(reasons["stay"], "core reference member; audit flag only")
-        self.assertEqual(reasons["loose"], "core reference member; audit flag only")
         self.assertEqual(clusters, [])
         self.assertNotIn("loose", decisions)
 
@@ -5669,22 +5588,20 @@ class SettlePassTests(unittest.TestCase):
         decisions = {pid: self.admitted(pid, "Potentials/Pair", "pair") for pid in ("p1", "p2", "p3")}
         clusters = [{"clusterId": "pair", "destination": "Potentials/Pair", "destinationType": "provisional",
                      "photoIds": ["p1", "p2", "p3"], "corePhotoIds": ["p1", "p2", "p3"]}]
-        result, clusters = self.settle(entries, decisions, clusters)
+        result, clusters = self.audit(entries, decisions, clusters)
         return result, decisions, clusters
 
     def test_orange_core_members_remain_in_under_minimum_provisional_identity(self):
         result, decisions, clusters = self.reduced((0, 0, 1))
-        self.assertEqual(result["passes"][0]["released"], [])
         self.assertIn("Potentials/Pair", [cluster["destination"] for cluster in clusters])
         self.assertEqual(sorted(clusters[0]["photoIds"]), ["p1", "p2", "p3"])
         for photo_id in ("p2", "p3"):
             self.assertEqual(decisions[photo_id]["destination"], "Potentials/Pair")
-            self.assertEqual(result["didNotSettle"][0]["reason"], "core reference member; audit flag only")
+            self.assertEqual(result["flaggedMembers"][0]["reason"], "core reference member; audit flag only")
 
         result, decisions, clusters = self.reduced((.5, 0, .866))
         for photo_id in ("p2", "p3"):
             self.assertEqual(decisions[photo_id]["destination"], "Potentials/Pair")
-        self.assertEqual(result["passes"][0]["released"], [])
 
     def test_orange_core_members_remain_when_competing_rival_scores_higher(self):
         entries = [
@@ -5700,13 +5617,12 @@ class SettlePassTests(unittest.TestCase):
             "clusterId": "pair", "destination": "Potentials/Pair", "destinationType": "provisional",
             "photoIds": ["p1", "p2", "p3", "p4"], "corePhotoIds": ["p1", "p2", "p3", "p4"],
         }]
-        settled_decisions = copy.deepcopy(decisions)
-        result, remaining = self.settle(copy.deepcopy(entries), settled_decisions, copy.deepcopy(clusters))
+        audited_decisions = copy.deepcopy(decisions)
+        result, remaining = self.audit(copy.deepcopy(entries), audited_decisions, copy.deepcopy(clusters))
         self.assertIn("Potentials/Pair", [cluster["destination"] for cluster in remaining])
         self.assertEqual(sorted(remaining[0]["photoIds"]), ["p1", "p2", "p3", "p4"])
         for photo_id in ("p3", "p4"):
-            self.assertEqual(settled_decisions[photo_id]["destination"], "Potentials/Pair")
-        self.assertEqual(result["passes"][0]["released"], [])
+            self.assertEqual(audited_decisions[photo_id]["destination"], "Potentials/Pair")
 
         protected_entries = copy.deepcopy(entries)
         protected_entries[0]["exemptReason"] = "protected photo"
@@ -5717,10 +5633,9 @@ class SettlePassTests(unittest.TestCase):
             "clusterId": "pair", "destination": "Potentials/Pair", "destinationType": "provisional",
             "photoIds": ["p1", "p2", "p3", "p4"], "corePhotoIds": ["p1", "p2", "p3", "p4"],
         }])
-        result, retained = self.settle(protected_entries, protected_decisions, protected_clusters)
+        result, retained = self.audit(protected_entries, protected_decisions, protected_clusters)
         self.assertIn("Potentials/Pair", [cluster["destination"] for cluster in retained])
         self.assertEqual(protected_decisions["p1"]["destination"], "Potentials/Pair")
-        self.assertEqual(result["passes"][0]["releasedCount"], 0)
 
 
 class RelocatedPreparationTests(unittest.TestCase):
@@ -5856,14 +5771,14 @@ class StepClockTests(unittest.TestCase):
         clock = StepClock("Admission", clock=lambda: next(ticks), emit=lines.append, now=lambda: "12:00:00")
         clock.start("two-round admission")
         self.assertEqual(lines, ["[12:00:00] Admission: two-round admission started."])
-        clock.start("settle")
+        clock.start("final audit")
         clock.stop()
         clock.stop()
         self.assertEqual(clock.steps, [
             {"step": "two-round admission", "durationSeconds": 4.},
-            {"step": "settle", "durationSeconds": 6.},
+            {"step": "final audit", "durationSeconds": 6.},
         ])
-        self.assertEqual(lines[-1], "[12:00:00] Admission: settle finished in 6.0s.")
+        self.assertEqual(lines[-1], "[12:00:00] Admission: final audit finished in 6.0s.")
 
 
 class DerivativeManifestBatchTests(unittest.TestCase):

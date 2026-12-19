@@ -1,17 +1,12 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Likeness Library Metadata",
-  "description": "Git-tracked user decisions about person identity anchors, protected photos, and recoverable likeness actions. ComfyUI photo selection remains in workflows/workspaces.json.",
+  "description": "Git-tracked user decisions about person identities, protected photos, and recoverable likeness actions. ComfyUI photo selection remains in workflows/workspaces.json.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schemaVersion", "people", "photos", "actions"],
   "properties": {
     "schemaVersion": {"const": 1},
-    "photoGroups": {
-      "type": "object",
-      "propertyNames": {"pattern": "^group_[0-9a-f]{32}$"},
-      "additionalProperties": {"$ref": "#/definitions/photoGroup"}
-    },
     "people": {
       "type": "object",
       "propertyNames": {"pattern": "^person_[0-9a-f]{32}$"},
@@ -42,36 +37,11 @@
         "reason": {"type": "string", "minLength": 1}
       }
     },
-    "photoGroup": {
-      "type": "object", "additionalProperties": false,
-      "required": ["id", "personId", "name", "status", "memberPhotoIds", "referencePhotoIds", "sourcePersonIds", "history", "reason"],
-      "properties": {
-        "id": {"type": "string", "pattern": "^group_[0-9a-f]{32}$"},
-        "personId": {"type": "string", "pattern": "^person_[0-9a-f]{32}$"},
-        "name": {"type": "string", "minLength": 1},
-        "status": {"enum": ["supported", "tentative"]},
-        "memberPhotoIds": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/definitions/photoId"}},
-        "referencePhotoIds": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/definitions/photoId"}},
-        "sourcePersonIds": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^person_[0-9a-f]{32}$"}},
-        "history": {
-          "type": "array", "items": {
-            "type": "object", "additionalProperties": false, "required": ["timestamp", "runId", "reason"],
-            "properties": {
-              "timestamp": {"type": "string", "format": "date-time"},
-              "runId": {"type": "string", "minLength": 1},
-              "reason": {"type": "string", "minLength": 1}
-            }
-          }
-        },
-        "reason": {"type": "string", "minLength": 1}
-      }
-    },
     "membership": {
       "type": "object", "additionalProperties": false,
-      "required": ["personId", "groupId", "status", "coreUse", "reason", "referenceVersion"],
+      "required": ["personId", "status", "coreUse", "reason", "referenceVersion"],
       "properties": {
         "personId": {"type": ["string", "null"], "pattern": "^person_[0-9a-f]{32}$"},
-        "groupId": {"type": ["string", "null"], "pattern": "^group_[0-9a-f]{32}$"},
         "status": {"enum": ["supported", "tentative", "unresolved", "quality-hold"]},
         "coreUse": {"type": "boolean"},
         "manualIntakeOnly": {"const": true},
@@ -263,7 +233,7 @@
     "person": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "displayName", "folder", "folderHistory", "identityAnchors"],
+      "required": ["id", "displayName", "folder", "folderHistory"],
       "properties": {
         "id": {"type": "string", "pattern": "^person_[0-9a-f]{32}$"},
         "displayName": {"type": "string", "minLength": 1},
@@ -303,18 +273,15 @@
             }
           }
         },
-        "family": {
+        "cast": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["id", "referencePersonId", "surname", "score", "policyVersion", "previousPersonName", "reason"],
+          "required": ["category", "character", "markerSHA256", "runId"],
           "properties": {
-            "id": {"type": "string", "pattern": "^family_[0-9a-f]{32}$"},
-            "referencePersonId": {"type": "string", "pattern": "^person_[0-9a-f]{32}$"},
-            "surname": {"type": "string", "minLength": 1},
-            "score": {"type": "number", "minimum": -1, "maximum": 1},
-            "policyVersion": {"type": "string", "minLength": 1},
-            "previousPersonName": {"type": "string", "minLength": 1},
-            "reason": {"type": "string", "minLength": 1}
+            "category": {"enum": ["Angels", "Sisters"]},
+            "character": {"type": "string", "minLength": 1},
+            "markerSHA256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "runId": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,128}$"}
           }
         },
         "folder": {"$ref": "#/definitions/personFolder"},
@@ -322,20 +289,15 @@
           "type": "array",
           "items": {"$ref": "#/definitions/personFolder"}
         },
-        "identityAnchors": {
-          "type": "array",
-          "uniqueItems": true,
-          "items": {"$ref": "#/definitions/photoId"}
-        },
         "protected": {"type": "boolean"},
         "identityStatus": {"enum": ["confirmed", "provisional"]},
         "automaticProtectionOverride": {"enum": ["disabled", "enabled"]},
         "protectionProvenance": {"$ref": "#/definitions/protectionProvenance"},
-        "settleWarning": {
+        "finalAuditWarning": {
           "type": "object",
           "additionalProperties": false,
           "required": ["runId", "reason"],
-          "description": "Set by the latest normal rebase when settlement left this folder without a qualifying core; replaced by each rebase. Review only; it never blocks publication.",
+          "description": "Set by the latest normal rebase when the final audit left this folder without a qualifying core; replaced by each rebase. Review only; it never blocks publication.",
           "properties": {
             "runId": {"type": "string", "minLength": 1},
             "reason": {"type": "string", "minLength": 1}
@@ -373,8 +335,6 @@
         "type": {
           "type": "string",
           "enum": [
-            "anchor-added",
-            "anchor-removed",
             "photo-protected",
             "photo-unprotected",
             "sent-to-review",
@@ -482,11 +442,6 @@
       "additionalProperties": false,
       "required": ["person", "photo"],
       "properties": {
-        "photoGroups": {
-          "type": "object",
-          "propertyNames": {"pattern": "^group_[0-9a-f]{32}$"},
-          "additionalProperties": {"$ref": "#/definitions/photoGroup"}
-        },
         "person": {
           "oneOf": [
             {"type": "null"},

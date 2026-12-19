@@ -11,7 +11,6 @@ sys.path.insert(0, str(ROOT))
 
 from tools.art.likeness_library.policy import (  # noqa: E402
     DEFAULT_POLICY_PATH,
-    cast_seed_settings,
     classify_category,
     display_band,
     evaluate_identity_action,
@@ -48,6 +47,7 @@ class LikenessPolicyTests(unittest.TestCase):
             ("groupCastReviewEnabled", True), ("highCastSimilarityMinimum", .55),
             ("smallGroupMaximumUsablePhotos", 4), ("smallGroupCastReviewMinimum", .4),
             ("familyNaming", {"enabled": True}),
+            ("lookalikeGroups", {"automaticAssociationEnabled": True}),
             ("rebaseProtection", {"enabled": False, "minimumOwnCoreSimilarities": {"Models": .5}}),
         ):
             policy = copy.deepcopy(self.policy)
@@ -118,19 +118,19 @@ class LikenessPolicyTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 validate_policy(policy)
 
-    def test_settle_settings_default_and_reject_invalid_values(self):
-        from tools.art.likeness_library.policy import settle_settings
+    def test_identity_action_settings_default_and_reject_invalid_values(self):
+        from tools.art.likeness_library.policy import identity_action_settings
 
-        self.assertEqual(settle_settings(self.policy), {"finalAudit": True, "potentialMaxPhotos": 1})
+        self.assertEqual(identity_action_settings(self.policy), {"finalAudit": True, "potentialMaxPhotos": 1})
         legacy = copy.deepcopy(self.policy)
         for key in ("finalAuditEnabled", "intakeReleasePotentialMaxPhotos"):
             del legacy["identityActions"][key]
         validate_policy(legacy)
-        self.assertEqual(settle_settings(legacy), {"finalAudit": True, "potentialMaxPhotos": 1})
+        self.assertEqual(identity_action_settings(legacy), {"finalAudit": True, "potentialMaxPhotos": 1})
         custom = copy.deepcopy(self.policy)
         custom["identityActions"].update(finalAuditEnabled=False, intakeReleasePotentialMaxPhotos=2)
         validate_policy(custom)
-        self.assertEqual(settle_settings(custom), {"finalAudit": False, "potentialMaxPhotos": 2})
+        self.assertEqual(identity_action_settings(custom), {"finalAudit": False, "potentialMaxPhotos": 2})
         for key, value in (("finalAuditEnabled", 1), ("finalAuditEnabled", "yes"),
                            ("intakeReleasePotentialMaxPhotos", 1.5)):
             invalid = copy.deepcopy(self.policy)
@@ -138,37 +138,19 @@ class LikenessPolicyTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, key):
                 validate_policy(invalid)
         unknown = copy.deepcopy(self.policy)
-        unknown["identityActions"]["settlePasses"] = 3
+        unknown["identityActions"]["finalAuditPasses"] = 3
         with self.assertRaisesRegex(ValueError, "identityActions keys"):
             validate_policy(unknown)
 
-    def test_cast_seed_settings_default_and_reject_invalid_values(self):
-        defaults = {"enabled": False, "topCount": 9, "releaseBelow": .60}
-        self.assertEqual(cast_seed_settings(self.policy), defaults)
-        self.assertEqual((self.policy["castAdmission"]["seedEnabled"], self.policy["castAdmission"]["seedTopCount"],
-                          self.policy["castAdmission"]["seedReleaseBelow"]), (False, 9, .60))
-        legacy = copy.deepcopy(self.policy)
-        for key in ("seedEnabled", "seedTopCount", "seedReleaseBelow"):
-            del legacy["castAdmission"][key]
-        validate_policy(legacy)
-        self.assertEqual(cast_seed_settings(legacy), defaults)
-        custom = copy.deepcopy(self.policy)
-        custom["castAdmission"].update(seedEnabled=True, seedTopCount=3, seedReleaseBelow=0)
-        validate_policy(custom)
-        self.assertEqual(cast_seed_settings(custom), {"enabled": True, "topCount": 3, "releaseBelow": 0.})
-        for change in (
-            {"seedEnabled": 1}, {"seedEnabled": "true"},
-            {"seedTopCount": 0}, {"seedTopCount": True}, {"seedTopCount": 1.5}, {"seedTopCount": "9"},
-            {"seedReleaseBelow": 1.01}, {"seedReleaseBelow": -.1}, {"seedReleaseBelow": float("nan")},
-            {"seedReleaseBelow": True}, {"seedRelease": .6},
-        ):
+    def test_retired_cast_seed_keys_are_rejected(self):
+        for key, value in (("seedEnabled", False), ("seedTopCount", 9), ("seedReleaseBelow", .6)):
             policy = copy.deepcopy(self.policy)
-            policy["castAdmission"].update(change)
-            with self.subTest(change=change), self.assertRaises(ValueError):
+            policy["castAdmission"][key] = value
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, "castAdmission keys"):
                 validate_policy(policy)
         schema_path = ROOT / "data" / "art" / "_schema" / "likeness-engine-policy.schema.json"
         schema = __import__("json").loads(schema_path.read_text(encoding="utf-8"))
-        for change in ({"seedTopCount": 0}, {"seedReleaseBelow": 2}):
+        for change in ({"seedEnabled": False}, {"seedTopCount": 9}, {"seedReleaseBelow": .6}):
             policy = copy.deepcopy(self.policy)
             policy["castAdmission"].update(change)
             with self.subTest(schema=change):
@@ -244,12 +226,6 @@ class LikenessPolicyTests(unittest.TestCase):
         self.assertEqual(result["reviewAlternatives"], [])
 
     def test_potential_similarity_at_yellow_prompts_visual_review(self):
-        self.assertEqual(
-            self.policy["lookalikeGroups"]["suggestionMinimumSimilarity"],
-            0.30,
-        )
-        self.assertTrue(self.policy["lookalikeGroups"]["automaticAssociationEnabled"])
-        self.assertEqual(self.policy["lookalikeGroups"]["minimumIndependentPhotos"], 5)
         # Legacy linkage key now equals the yellow band; SIMPLE formation reads scoreBands.
         self.assertEqual(
             self.policy["identityActions"]["identityClusterMinimumSimilarity"],

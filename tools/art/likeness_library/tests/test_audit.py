@@ -35,7 +35,7 @@ class LikenessAuditTests(unittest.TestCase):
             vector = rng.normal(size=128)
             result = audit_person(
                 [vector, vector, -vector], ["a", "b", "opposite"],
-                anchor_ids={"a", "b"},
+                trusted_ids={"a", "b"},
             )
             for score in result["scores"]:
                 self.assertGreaterEqual(score, -1.0)
@@ -60,11 +60,11 @@ class LikenessAuditTests(unittest.TestCase):
         self.assertLess(result["scores"][3], min(result["scores"][i] for i in result["core_indices"]))
         self.assertTrue(result["sufficient"])
 
-    def test_anchor_is_trusted_and_seeds_the_provisional_core(self):
+    def test_trusted_source_seeds_the_core(self):
         vectors = np.array([[1.0, 0.0], [0.99, 0.01], [0.98, 0.02], [-1.0, 0.0]])
-        result = audit_person(vectors, ["anchor", "b", "c", "d"], anchor_ids={"anchor"})
+        result = audit_person(vectors, ["trusted", "b", "c", "d"], trusted_ids={"trusted"})
         self.assertEqual(result["mode"], "trusted")
-        self.assertIn(0, result["anchor_indices"])
+        self.assertIn(0, result["trusted_indices"])
         self.assertIn(0, result["core_indices"])
         self.assertNotIn(3, result["core_indices"])
 
@@ -76,7 +76,7 @@ class LikenessAuditTests(unittest.TestCase):
             stale_ids={ids[9]}, core_minimum=0.38, seed_floor=0.38,
         )
         self.assertEqual(set(result["core_indices"]), set(range(9)))
-        self.assertEqual(result["anchor_indices"], [])
+        self.assertEqual(result["trusted_indices"], [])
         self.assertEqual(result["mode"], "provisional")
         self.assertLess(result["scores"][11], 0)
 
@@ -118,11 +118,11 @@ class LikenessAuditTests(unittest.TestCase):
         result = audit_person(
             vectors,
             ["stale", "ambiguous", "c", "d", "e"],
-            anchor_ids={"stale", "ambiguous"},
+            trusted_ids={"stale", "ambiguous"},
             stale_ids={"stale"},
             ambiguous_ids={"ambiguous"},
         )
-        self.assertEqual(result["anchor_indices"], [])
+        self.assertEqual(result["trusted_indices"], [])
         self.assertEqual(set(result["blocked_indices"]), {0, 1})
         self.assertEqual(set(result["core_indices"]), {2, 3, 4})
 
@@ -176,7 +176,7 @@ class LikenessAuditTests(unittest.TestCase):
         rows = [line.strip() for line in rendered.splitlines() if "[" in line and "]" in line]
         self.assertIn("sophie_image_4.jpg", rows[0])
 
-    def test_cropped_file_keeps_photo_id_but_stales_anchor_and_protection(self):
+    def test_cropped_file_keeps_photo_id_but_stales_protection(self):
         person_id = "person_0123456789abcdef0123456789abcdef"
         with tempfile.TemporaryDirectory() as tmp:
             path = pathlib.Path(tmp) / "sophie_image_123456.jpg"
@@ -200,7 +200,6 @@ class LikenessAuditTests(unittest.TestCase):
                         "displayName": "Sophie",
                         "folder": "Prospects/Sophie",
                         "folderHistory": [],
-                        "identityAnchors": [photo_id],
                     }
                 },
                 "photos": {
@@ -208,7 +207,7 @@ class LikenessAuditTests(unittest.TestCase):
                 },
             }
             rendered = self.run_command(photos, catalog)
-            self.assertIn("stale metadata; anchor/protection ignored", rendered)
+            self.assertIn("stale metadata; protection ignored", rendered)
             self.assertIn("provisional core", rendered)
             self.assertTrue(path.is_file())
             self.assertEqual(path.read_bytes(), b"cropped photo")
@@ -231,7 +230,6 @@ class LikenessAuditTests(unittest.TestCase):
                         "displayName": "Sophie",
                         "folder": "Prospects/Sophie New",
                         "folderHistory": ["Prospects/Sophie"],
-                        "identityAnchors": [photo_id],
                     }
                 },
                 "photos": {
@@ -244,7 +242,6 @@ class LikenessAuditTests(unittest.TestCase):
             rendered = self.run_command(photos, catalog)
         self.assertIn("Catalogue folder not found: Sophie -> Prospects/Sophie New", rendered)
         self.assertIn("no catalogue person record; this is a provisional audit", rendered)
-        self.assertNotIn("trusted identity anchor", rendered)
 
     def test_duplicate_source_ids_are_ambiguous_in_the_full_command(self):
         person_id = "person_0123456789abcdef0123456789abcdef"
@@ -263,14 +260,12 @@ class LikenessAuditTests(unittest.TestCase):
                     "displayName": "Sophie",
                     "folder": "Prospects/Sophie",
                     "folderHistory": [],
-                    "identityAnchors": [photo_id],
                 }
             },
             "photos": {photo_id: {"contentSha256": "a" * 64, "protected": False}},
         }
         rendered = self.run_command(photos, catalog)
         self.assertIn("duplicate stable photo ID; excluded from core and catalogue decisions", rendered)
-        self.assertNotIn("trusted identity anchor", rendered)
 
 
 if __name__ == "__main__":

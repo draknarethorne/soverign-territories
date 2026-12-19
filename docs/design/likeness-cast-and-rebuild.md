@@ -8,6 +8,18 @@ current instructions. Reconcile cast details against the
 [processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
 before L3 implementation. The active plan tracks that reconciliation.
 
+**L3 implementation update (Dec 16):** Universe import now carries top-level
+`x_`/`z_` identity files; trusted rebase preview resolves `x_` markers against
+the character kits and binds new identities to the marked cast folder. The
+publication staging path hash-checks and transactionally moves the `x_`
+marker, preserves source `z_` bytes/history, and records the cast category,
+character, marker hash and run ID on the catalogue person. Focused fixture
+tests cover marker conflicts, replay binding, byte preservation and
+transactional marker consumption. Fresh-source release now uses the shared
+red/orange/unscored bands; cast seed/core release overrides are retired.
+Other cast-specific admission and correction paths are still being retired,
+and no full cast rebase/apply has been run.
+
 ## New-library lifecycle
 
 The current fresh Universe build, without a clone and using trusted named
@@ -110,7 +122,8 @@ scenario without the separate rules recorded in the
 3. **The library folder stays named by character.** A source folder
    `Zara Lane` with `x_draknoxa.txt` becomes `Sisters\Draknoxa` containing
    `z_zara_lane.txt`. `workspaces.json`, ComfyUI lookups, `reconcile_photos`
-   and identity code keep working unchanged.
+   and identity code keep working unchanged. **Confirmed Dec 15 by the
+   user** for L3; photos still keep the person's name (slice 3).
 4. **Photo names carry the person, not the character:**
    `<person>_image_<id>`, using the `z_` name. A photo that moves to a
    different person is renamed. Putting a person into, or out of, a cast
@@ -134,6 +147,17 @@ fresh-build versus clone-rebase marker contract remains open.
    that something special is needed. The
    [legacy rules reference](likeness-legacy-rules.md) is input, not a rule.
 
+### Decisions (Dec 15)
+
+7. **All cast-specific rules retire in L3 (user decision).** Remove
+   `castAdmission` and its policy keys (including `approvedClosePairs` and
+   cast seed/core release), `cast_route`, the pre-binding cast-slot check,
+   the cast receiving lock and the Sisters/Angels
+   `galleryAdmissionEnabled` gate. Cast uses exactly the Model rules on
+   every path, including untrusted arrivals, until the L4 untrusted
+   redesign. Keep identity-level slot protection: no automatic merge,
+   split, rename or folder retirement of a cast folder.
+
 ### Proposed fresh-build slices (not clone-rebase instructions)
 
 These proposals need reconciliation with the current future state and
@@ -150,24 +174,71 @@ here.
      - more than one `x_` file in a folder;
      - the same character marked in two folders;
      - an intake marker for a character that is already cast.
+   - **Decided Dec 15 by the user (clone or existing-cast rebase):** a
+     marker for a character that the target library already holds stops
+     the preview. An existing cast folder needs no marker and is processed
+     as trusted cast. Changing who holds a slot happens only through the
+     rebuilt promote/demote/swap features, never through a marker.
    - The recap lists each character → person mapping.
+   - **Implemented Dec 16 (fixture-tested):** Universe import carries the
+     top-level markers with named folders; preview validates the character
+     kit and binds the marked identity to its character folder. Marker and kit
+     hashes are part of the replay binding.
+   - **Decided Dec 15 by the user:** markers are applied by the rebase,
+     not the Universe import. The import keeps named folders as
+     `Various\<Name>` but must carry each folder's `x_` and `z_` files with
+     its images (today it copies images only, so a source `z_` whose name
+     differs from the folder, such as Mia Wolfe's `z_mia.txt`, is lost).
+     The rebase preview validates the markers and the apply publishes the
+     folder as cast (slice 2), so one rule serves Universes and fresh
+     Production builds.
 2. **Place marked folders as cast.**
    - A marked folder publishes as `<Angels|Sisters>\<Character>`.
    - It contains `z_<person>.txt` and the `x_` marker.
-   - **Selected direction, not implemented:** trusted cast uses the same
-     bands, A15/B2 rival handling and photo protection as trusted Models;
-     the character slot is the distinction. Preserve rejection and
-     transaction-integrity safeguards, not the retired cast-specific
-     admission bar. Marker behavior remains scenario-specific.
-   - The assignment is recorded on the catalogue person: character,
-     marker hash and run id.
+   - **Partially implemented Dec 16:** fixture-tested publication staging
+     writes the `x_` marker to the cast folder, carries the person's `z_`
+     file unchanged (or creates one from the trusted person-folder name),
+     and journals consumption of source markers. The catalogue records the
+     category, character, marker hash and run ID; its name comes from the
+     staged `z_` history, not the character folder.
+   - **Still required:** trusted cast must use the same bands, A15/B2 rival
+     handling and photo protection as trusted Models. Remove the retired
+     cast-specific admission and correction paths while preserving
+     rejection, identity-slot and transaction-integrity safeguards.
+     Fixture staging is not a full apply or Universe acceptance.
    - Daily intake into an existing cast folder needs no marker.
 3. **Name photos after the person.**
    - Photos take their prefix from the folder's `z_` person name rather
-     than the folder name (one rule in `originals.py`, around line 461),
-     and the rebase uses the same rule when choosing destination names.
+     than the folder name, and the rebase uses the same rule when choosing
+     destination names.
    - A non-cast folder keeps today's behavior, because its folder name
      already is the person's name.
+   - **Implemented Dec 15 (user decision):** `originals.person_prefix`
+     reads the `z_` person and falls back to the folder name only when no
+     `z_` file exists. `originals.library_prefixes` makes both the folder
+     and person prefixes known, so a character-prefixed photo
+     (`draknoxa_image_<id>`) is renamed to the person
+     (`zara_lane_image_<id>`). The originals tool, Gallery maintenance,
+     duplicate keeper and every rebase/intake destination-naming site use
+     it. The `z_` file names the person and the `x_` file names the
+     character; the folder name is an assumption only when `z_` is
+     missing. Neither the Most Wanted intake nor its Universes carry
+     `z_` files today, so current runs are unchanged.
+   - **`z_` written at publication (Dec 15, user decision):** when an
+     apply places photos in an identity folder that has no `z_` file,
+     `normal_products.stage_missing_person_files` stages
+     `gallery/z_<folder>.txt` (`name: <Folder>`) in the same journalled
+     publication. The folder name is assumed to be the person only that
+     once; afterwards the `z_` file is relied on.
+   - **Names to honor (user direction, Dec 15; open for L3):** the `z_`
+     file keeps the person's original name and their history, even if the
+     folder is later renamed. The `x_` file says the person holds a
+     character slot. The catalogue person record (`names.originalName`,
+     `currentName`) and any manifest must agree with these files.
+     Promotion into a character slot, folder renames and `person_rename`
+     must keep the original `z_` name and append history rather than
+     replace it. Reconcile these rules before the L3 marker and
+     promotion slices.
 4. **Select workflow photos by id (later, coordinated with Beacon).**
    - Store or resolve `workspaces.json` selections by photo id instead of
      file name.

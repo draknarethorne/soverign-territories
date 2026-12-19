@@ -1045,7 +1045,7 @@ class RetainedPreparationTests(unittest.TestCase):
             "schemaVersion": 1, "actions": [],
             "people": {person_id: {
                 "id": person_id, "folder": "Prospects/Sophie", "displayName": "Sophie",
-                "folderHistory": [], "identityAnchors": [], "protected": False,
+                "folderHistory": [], "protected": False,
             }},
             "photos": {"photo:image_123": {"contentSha256": sha(self.selected), "protected": False}},
         }

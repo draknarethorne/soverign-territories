@@ -97,6 +97,6 @@ Current work: the migration plan; source/input picks and missing renders:
 [finals plan](../plans/_archive/superseded-prompts/2026-10-09-finals-and-mvp.md); conditional two-image pass:
 [historical classification/tidy plan](../plans/_archive/superseded-library/2026-10-11-tidy-junk-organise.md);
 library refresh/near-duplicate decisions:
-[upkeep plan](../plans/2026-10-22-library-upkeep.md).
+[upkeep plan](../plans/_archive/superseded-library/2026-10-22-library-upkeep.md).
 The retired source records retain complete original discussions and historical
 test instructions, but no longer compete as active migration checklists.

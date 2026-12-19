@@ -75,7 +75,8 @@ def create_fixture(base, count=2, storage_mode="full", selected="original"):
         source = root / row["source"]
         source.parent.mkdir(parents=True, exist_ok=True)
         source.write_bytes(original_bytes)
-        for name, size in (("geometry", (80, 112)), ("control", (96, 128))):
+        variant_sizes = (("control", (96, 128)),) + (() if selected == "original" else ((selected, (80, 112)),))
+        for name, size in variant_sizes:
             payload = original_bytes if name == "control" else image_bytes(size, (30, 60, 90))
             path, digest = put(f"candidates/{number}/{name}.png", payload)
             if storage_mode == "lean" and name == "control":
@@ -103,7 +104,14 @@ def create_fixture(base, count=2, storage_mode="full", selected="original"):
                           "selected": final if choose else current, "reason": "fixture"})
             if choose:
                 current = final
-        row["processing"] = {"steps": steps, "cleanup": final, "final": final, "faceAssessment": "fixture"}
+        candidates = {"control": {"sourceBox": [0, 0, 96, 128], "size": [96, 128], "input": None,
+                                  "diagnostic": False}}
+        if final != "control":
+            candidates[final] = {"sourceBox": [8, 8, 88, 120], "size": [80, 112], "input": "control",
+                                 "diagnostic": False}
+        row["processing"] = {"steps": steps, "cleanup": final, "final": final, "faceAssessment": "fixture",
+                             "sequence": {"policy": "fixture", "steps": [], "candidates": candidates,
+                                          "final": final, "detectorErrors": [], "headOverlay": {}}}
         data["photos"].append(row)
     _, data["reportSha256"] = put("index.html", b"<!doctype html><title>Synthetic preparation fixture</title>")
     (report / "manifest.json").write_bytes(history.encoded(data))

@@ -15,12 +15,12 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from tools.art import originals
 from tools.art.likeness_library import (
-    cast_workflow, centering_reference, empty_retirement, face_quality, maintenance, metadata, named_intake, normal_finish, normal_import,
+    cast_markers, cast_workflow, centering_reference, empty_retirement, face_quality, maintenance, metadata, named_intake, normal_finish, normal_import,
     normal_products, normal_transaction, normal_recap, reconciliation, rejections, normal_admission,
     seeded_folders, source_cleanup,
     verification_reads,
 )
-from tools.art.likeness_library.policy import effective_settings, load_policy, settle_settings
+from tools.art.likeness_library.policy import effective_settings, load_policy, identity_action_settings
 from tools.art.likeness_library.scoring import nz
 from tools.art.likeness_library import sandbox
 from tools.art.likeness_library.step_clock import StepClock
@@ -92,7 +92,7 @@ def _fresh_gallery_assessment(root, rows, active, held, photos, native_paths, ca
     _protected, stale, ambiguous = audit.catalog_photo_flags(
         [(row.get("photoId"), row["sourceHash"]) for row in effective_rows], catalog,
     )
-    excluded = audit.membership_excluded(catalog, [row.get("photoId") for row in gallery if row.get("photoId")])
+    excluded = audit.membership_excluded(catalog)
     inputs = []
     for row in gallery:
         source, photo_id = row["source"], row.get("photoId")
@@ -130,7 +130,6 @@ def _fresh_gallery_assessment(root, rows, active, held, photos, native_paths, ca
             photo.usable(settings["minFace"]) and photo.faces == 1
             and getattr(photo, "f2", 0.) <= settings["multiFace"] and vector is not None
         )
-        anchor = is_trusted or bool(person and photo_id in person.get("identityAnchors", ()))
         rejected = list(record.get("rejectedPersonIds", []))
         stale_rejection = bool(state.get("rejectionMetadataStale"))
         eligible = bool(
@@ -145,7 +144,7 @@ def _fresh_gallery_assessment(root, rows, active, held, photos, native_paths, ca
             "photoId": photo_id, "owner": row["owner"], "currentPath": source,
             "sha256": row["sourceHash"], "measurementSha256": metadata.content_sha256(measured_path),
             "vector": vector, "qualityEligible": quality, "referenceEligible": eligible,
-            "identityAnchor": anchor, "identityAmbiguous": identity_ambiguous,
+            "trustedSource": is_trusted, "identityAmbiguous": identity_ambiguous,
             "sourceAmbiguous": source_ambiguous, "rejectionMetadataStale": stale_rejection,
             "ownerPersonIds": owner_ids, "rejectedPersonIds": rejected,
             "sourceStatus": row["sourceStatus"], "standardName": row.get("standardName"),
@@ -153,7 +152,6 @@ def _fresh_gallery_assessment(root, rows, active, held, photos, native_paths, ca
     duplicate_votes = _single_vote_per_content(inputs, trusted_sources=trusted_sources)
     result = normal_admission.fresh_baseline_release_candidates(
         inputs, policy, named_folders, trusted_sources=trusted_sources,
-        cast_core_release=not policy["castAdmission"].get("seedEnabled", False),
     )
     result["duplicateContentVotes"] = duplicate_votes
     prior_trusted_voters = sorted(
@@ -170,124 +168,6 @@ def _fresh_gallery_assessment(root, rows, active, held, photos, native_paths, ca
         raise ValueError("fresh source release has ambiguous, stale or unbindable Gallery selections: "
                          + ", ".join(item["currentPath"] for item in result["blockedBindings"]))
     return result
-
-
-def _seed_score_against(decision, owner):
-    """Recorded post-release score against the released photo's own seeded identity, if any."""
-    def number(value):
-        return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else None
-
-    if decision.get("bestMatch") == owner and number(decision.get("bestScore")) is not None:
-        return number(decision["bestScore"])
-    routing = decision.get("routingEvidence") or {}
-    if routing.get("winner") == owner and number(routing.get("score")) is not None:
-        return number(routing["score"])
-    cast = decision.get("castAdmission") or {}
-    if cast.get("winner") == owner and number(cast.get("score")) is not None:
-        return number(cast["score"])
-    for item in [*(cast.get("alternatives") or []), *(decision.get("lowerCategoryEvidence") or [])]:
-        if isinstance(item, dict) and item.get("folder") == owner and number(item.get("score")) is not None:
-            return number(item["score"])
-    unresolved = decision.get("unresolvedReleaseReview") or {}
-    if unresolved.get("target") == f"{owner}/review" and number(unresolved.get("score")) is not None:
-        return number(unresolved["score"])
-    return None
-
-
-def _fresh_cast_seed_outcomes(assessment, moves, archives, released_evidence, workflow_ids):
-    """Report where each released Sisters/Angels member landed and propose workflow replacements.
-
-    Planning evidence only: workflow configuration is never changed. A released
-    workflow-selected photo that does not return to its identity Gallery gets
-    the highest initial own-scoring other photo of that identity that remains
-    in its Gallery after this plan, excluding other workflow selections.
-    """
-    seed = assessment["castSeed"]
-    final = {(move["photoId"], move["source"]): move["destination"] for move in moves}
-    decisions = {item["photoId"]: item for item in released_evidence}
-
-    def location(row):
-        archive = archives.get(row["currentPath"])
-        if archive and archive.get("photoId") == row["photoId"]:
-            return archive["destination"], "archived-duplicate"
-        return final.get((row["photoId"], row["currentPath"]), row["currentPath"]), None
-
-    identities, proposals, used = [], [], set()
-    for owner, info in sorted(seed["identities"].items()):
-        members = sorted(
-            (row for row in assessment["assessment"] if row["owner"] == owner),
-            key=lambda row: (row["currentPath"].casefold(), row["currentPath"]),
-        )
-        remaining, released = [], []
-        for row in members:
-            destination, special = location(row)
-            path = pathlib.PurePosixPath(destination)
-            folder, bucket = path.parent.parent.as_posix(), path.parent.name
-            if special is None and folder == owner and bucket == "gallery":
-                remaining.append((row, destination))
-            if not row["selected"]:
-                continue
-            outcome = (
-                special or ("returned-gallery" if folder == owner and bucket == "gallery" else
-                            "own-review" if folder == owner and bucket == "review" else "elsewhere")
-            )
-            decision = (decisions.get(row["photoId"]) or {}).get("decision") or {}
-            released.append({
-                "photoId": row["photoId"], "currentPath": row["currentPath"], "sha256": row["sha256"],
-                "beforeScore": row["score"], "beforeBand": row["band"],
-                "seedRank": (row.get("castSeed") or {}).get("rank"),
-                "selectionReasons": list(row["selectionReasons"]),
-                "outcome": outcome, "finalPath": destination,
-                "afterScore": _seed_score_against(decision, owner),
-                "afterBestMatch": decision.get("bestMatch"),
-                "afterBestScore": decision.get("bestScore"),
-                "workflowSelected": row["photoId"] in workflow_ids,
-            })
-        candidates = sorted(
-            (item for item in remaining
-             if item[0]["score"] is not None and item[0]["photoId"] not in workflow_ids),
-            key=lambda item: (-item[0]["score"], item[1].casefold(), item[1]),
-        )
-        for item in released:
-            if not item["workflowSelected"] or item["outcome"] == "returned-gallery":
-                continue
-            choice = next((row for row in candidates if row[0]["photoId"] not in used), None)
-            replacement = None
-            if choice is not None:
-                used.add(choice[0]["photoId"])
-                replacement = {
-                    "photoId": choice[0]["photoId"], "currentPath": choice[0]["currentPath"],
-                    "finalPath": choice[1], "ownScore": choice[0]["score"],
-                }
-            proposals.append({
-                "identity": owner, "photoId": item["photoId"], "currentPath": item["currentPath"],
-                "outcome": item["outcome"], "finalPath": item["finalPath"], "replacement": replacement,
-                "basis": ("highest initial own score among this identity's photos remaining in its Gallery "
-                          "after the plan, excluding workflow selections; configuration is not changed"),
-            })
-        identities.append({
-            "identity": owner, "memberCount": info["memberCount"],
-            "seedSize": len(info["seedPhotoIds"]), "seedPhotoIds": list(info["seedPhotoIds"]),
-            "seedBandExemptCount": len(info["seedBandExemptPhotoIds"]),
-            "releasedCount": len(released),
-            "seedReleaseCount": len(info["seedReleasedPhotoIds"]),
-            "returnedCount": sum(item["outcome"] == "returned-gallery" for item in released),
-            "released": released,
-        })
-    seed_ids = {pid for info in seed["identities"].values() for pid in info["seedReleasedPhotoIds"]}
-    return {
-        "topCount": seed["topCount"], "releaseBelow": seed["releaseBelow"],
-        "identities": identities, "workflowReplacementProposals": proposals,
-        "summary": {
-            "identityCount": len(identities),
-            "seedKeptCount": seed["seedKeptCount"], "seedReleaseCount": seed["seedReleaseCount"],
-            "seedReturnedCount": sum(
-                item["outcome"] == "returned-gallery"
-                for identity in identities for item in identity["released"] if item["photoId"] in seed_ids
-            ),
-        },
-        "configurationChanged": False,
-    }
 
 
 def _single_vote_per_content(inputs, *, trusted_sources=None):
@@ -862,9 +742,8 @@ def _hash_sources(root, cfg, api, *, folders=None, buckets=("gallery", "review")
     rows = []
     if folders is None:
         folders = api.cw.photo_folders(cfg, root)
-    prefixes = sorted(
-        {originals.prefix_of(name) for group, name, _folder in folders if group in IDENTITY_ROOTS},
-        key=lambda item: (-len(item), item.casefold()),
+    prefixes = originals.library_prefixes(
+        folder for group, _name, folder in folders if group in IDENTITY_ROOTS
     )
     for group, name, folder in folders:
         supported_group = group in IDENTITY_ROOTS or group == "Various"
@@ -925,7 +804,7 @@ def _hash_sources(root, cfg, api, *, folders=None, buckets=("gallery", "review")
                         "raw-content-sha1-8" if photo_id.startswith("photo:pic_")
                         else "normalized-source-filename"
                     )
-                target_prefix = originals.prefix_of(name)
+                target_prefix = originals.person_prefix(folder)
                 name_basis = path.name
                 if retained and not metadata.photo_id_from_name(name_basis):
                     name_basis = pathlib.PurePosixPath(retained["row"]["source"]).name
@@ -1073,7 +952,7 @@ def _cast_slot_choices(choices):
     return result
 
 
-def _trusted_named_bindings(root, folders, catalog, *, names=(), cast_choices=()):
+def _trusted_named_bindings(root, folders, catalog, *, names=(), cast_choices=(), cast_targets=None):
     """Bind explicit names to unique existing slots without face-only merges."""
     from tools.art.likeness_library import person_rename
     from tools.art.likeness_library.engine import unassigned_home
@@ -1081,9 +960,12 @@ def _trusted_named_bindings(root, folders, catalog, *, names=(), cast_choices=()
     all_seeds = seeded_folders.seeded_folders(root, originals.images, include_direct=True)
     seeds = seeded_folders.select_seeded(all_seeds, names)
     choices = _cast_slot_choices(cast_choices)
+    cast_targets = {key.casefold(): value for key, value in (cast_targets or {}).items()}
     selected_names = {name.casefold() for name, _folder, _buckets in seeds}
     if set(choices) - selected_names:
         raise ValueError("cast slot choice must name a selected trusted folder")
+    if set(cast_targets) - selected_names:
+        raise ValueError("cast marker must name a selected trusted folder")
     if names:
         selected = {name.casefold() for name, _folder, _buckets in seeds}
         conflicts = [
@@ -1114,7 +996,19 @@ def _trusted_named_bindings(root, folders, catalog, *, names=(), cast_choices=()
         if len(matches) > 1:
             raise ValueError(f"{name}: ambiguous existing identity name")
         choice = choices.get(name.casefold())
-        if choice and choice[1] == "NEW":
+        marker_target = cast_targets.get(name.casefold())
+        if marker_target:
+            if choice and choice[1] != marker_target:
+                raise ValueError(f"{name}: explicit cast choice conflicts with its character marker")
+            if matches:
+                raise ValueError(f"{name}: marked identity name is already held; resolve the identity first")
+            if (pathlib.Path(root) / pathlib.PurePosixPath(marker_target)).exists() or any(
+                person.get("folder", "").casefold() == marker_target.casefold()
+                for person in catalog.get("people", {}).values()
+            ):
+                raise ValueError(f"{name}: marked cast destination already exists: {marker_target}")
+            destination = marker_target
+        elif choice and choice[1] == "NEW":
             if matches:
                 raise ValueError(f"{name}: NEW requires a name not held by an existing identity")
             destination = unassigned_home(name, sum(len(paths) for paths in buckets.values()))
@@ -1471,7 +1365,7 @@ def _workflow_replacement_proposals(selected_ids, active, moves, raw_photos, *, 
     return proposals
 
 
-def _resolve_collision(root, entries, record, anchor_owners, chosen, workflow_selected, protected_folders):
+def _resolve_collision(root, entries, record, chosen, workflow_selected, protected_folders):
     from tools.art import duplicates
 
     def pick(rows):
@@ -1494,12 +1388,9 @@ def _resolve_collision(root, entries, record, anchor_owners, chosen, workflow_se
     selected = [row for row in entries if pathlib.Path(row["originalName"]).stem.casefold() in chosen]
     bound = [row for row in entries if row["sourceHash"] == record.get("contentSha256")]
     protected = [row for row in entries if row["bucket"] == "gallery" and row["owner"] in protected_folders]
-    if not protected and (len(selected) > 1 or len(anchor_owners) > 1):
-        return hold("conflicting selected references or anchors")
+    if not protected and len(selected) > 1:
+        return hold("conflicting selected references")
     required = protected or list(entries)
-    if anchor_owners:
-        anchored = [row for row in required if row["owner"] in anchor_owners and row["bucket"] == "gallery"]
-        required = anchored or (required if protected else [])
     if selected:
         selected_required = [row for row in required if row in selected]
         required = selected_required or (required if protected else [])
@@ -1534,10 +1425,10 @@ def _resolve_collision(root, entries, record, anchor_owners, chosen, workflow_se
         keeper = pick([row for row in preferred if row.get("retainedManifest")] or preferred)
         rule = "protected Gallery keeper; conflicting copies archived without changing keeper's owner"
     elif len(hashes) > 1 and len({row["sourceHash"] for row in required}) == 1 and (
-        anchor_owners or selected or record.get("protected")
+        selected or record.get("protected")
     ):
         hashes = {required[0]["sourceHash"]}
-        rule = "kept the uniquely selected, anchored, or protected version"
+        rule = "kept the uniquely selected or protected version"
     elif len(hashes) > 1:
         if all(row["idBasis"] == "raw-content-sha1-8" for row in versions):
             return hold("short content-derived ID collision across different full SHA-256 values")
@@ -1557,7 +1448,7 @@ def _resolve_collision(root, entries, record, anchor_owners, chosen, workflow_se
     if not protected:
         eligible = [row for row in required if row in versions and row["sourceHash"] in hashes]
         if not eligible:
-            return hold("newest or prepared version conflicts with the selected or anchored copy")
+            return hold("newest or prepared version conflicts with the selected or protected copy")
         keeper = pick([row for row in eligible if row.get("retainedManifest")] or eligible)
     keeper.update(sourceStatus="canonical", collisionRule=rule)
     for row in entries:
@@ -1651,9 +1542,6 @@ def _trusted_replacement_catalog(catalog, rows):
 
 def _no_face_dispositions(root, active, raw_data, catalog, workflow_ids, prefix):
     guarded_ids = set(workflow_ids) | {
-        photo_id for person in catalog.get("people", {}).values()
-        for photo_id in person.get("identityAnchors", ())
-    } | {
         photo_id for action in catalog.get("actions", ())
         if action.get("actor") == "user"
         for photo_id in action.get("photoIds", ())
@@ -1800,10 +1688,6 @@ def _classify_sources(root, rows, cfg, catalog, api, *, archive_collisions=False
         photo_id for action in catalog.get("actions", ())
         if action.get("actor") == "user" for photo_id in action.get("photoIds", ())
     }
-    anchors = collections.defaultdict(set)
-    for person_id, person in catalog.get("people", {}).items():
-        for photo_id in person.get("identityAnchors", ()):
-            anchors[photo_id].add(person.get("folder") or person_id)
 
     by_id = collections.defaultdict(list)
     for row in rows:
@@ -1828,28 +1712,15 @@ def _classify_sources(root, rows, cfg, catalog, api, *, archive_collisions=False
             if pathlib.Path(row["originalName"]).stem.casefold() in chosen
         ]
         owner_folders = {row["owner"] for row in same_bytes}
-        anchor_owners = anchors.get(photo_id, set())
         record = catalog.get("photos", {}).get(photo_id, {})
-        selected_owners = {row["owner"] for row in selected}
-        if (
-            len(selected) > 1
-            or len(anchor_owners) > 1
-            or (anchor_owners and not anchor_owners.issubset(owner_folders))
-            or (anchor_owners and selected_owners and selected_owners != anchor_owners)
-            or (record.get("protected") and len(owner_folders) > 1 and not anchor_owners)
-        ):
+        if len(selected) > 1 or (record.get("protected") and len(owner_folders) > 1):
             for row in same_bytes:
                 row.update({
                     "sourceStatus": "held",
-                    "reason": "conflicting chosen-photo, lock, or anchor ownership decisions block exact-alias canonicalization",
+                    "reason": "conflicting chosen-photo or lock decisions block exact-alias canonicalization",
                 })
                 held.append(row)
             return None
-        if anchor_owners:
-            keeper_rows = [
-                entry for entry in keeper_rows
-                if entry[2].relative_to(root).as_posix() in anchor_owners
-            ]
         kept_entry = duplicates.keeper(keeper_rows, chosen)
         keeper_path = kept_entry[0].relative_to(root).as_posix()
         keeper = next(row for row in same_bytes if row["source"] == keeper_path)
@@ -1909,14 +1780,13 @@ def _classify_sources(root, rows, cfg, catalog, api, *, archive_collisions=False
                 and differing[0].get("retainedSourceHash") == keeper["sourceHash"]
                 and differing[0]["sourceHash"] == record.get("contentSha256")
                 and all(row is differing[0] or row["sourceHash"] == keeper["sourceHash"] for row in previous)
-                and (not membership or prior_person and membership.get("groupId") is None
-                     and differing[0]["owner"] == prior_person["folder"])
+                and (not membership or prior_person and differing[0]["owner"] == prior_person["folder"])
             )
             extra_fields = set(record) - {"contentSha256", "protected"}
             if allow_exact_trusted_membership and (exact_membership or verified_displaced):
                 extra_fields.discard("membership")
             locked = (
-                photo_id in user_ids or photo_id in anchors
+                photo_id in user_ids
                 or record.get("protected") or bool(extra_fields)
                 or ((previous or record) and (photo_id in selection_ids or selected))
                 or any(row["owner"] != claim["owner"] and row["owner"] in protected_folders
@@ -1987,7 +1857,7 @@ def _classify_sources(root, rows, cfg, catalog, api, *, archive_collisions=False
         record = catalog.get("photos", {}).get(photo_id, {})
         if archive_collisions and len(entries) > 1:
             keeper = _resolve_collision(
-                root, entries, record, anchors.get(photo_id, set()), chosen,
+                root, entries, record, chosen,
                 photo_id in selection_ids, protected_folders,
             )
             if keeper:
@@ -2000,7 +1870,6 @@ def _classify_sources(root, rows, cfg, catalog, api, *, archive_collisions=False
             if row["group"] in IDENTITY_ROOTS and row["bucket"] == "gallery"
             and row.get("retainedManifest")
             and row["sourceHash"] == record.get("contentSha256")
-            and anchors.get(photo_id, set()).issubset({row["owner"]})
         ]
         if len(retained_current) == 1:
             current = retained_current[0]
@@ -2041,7 +1910,7 @@ def _classify_sources(root, rows, cfg, catalog, api, *, archive_collisions=False
             for row in canonical_versions:
                 row.update({
                     "sourceStatus": "held",
-                    "reason": "an exact-byte alias group has conflicting chosen-photo, lock, or anchor ownership",
+                    "reason": "an exact-byte alias group has conflicting chosen-photo or lock decisions",
                     "versionConflict": True,
                 })
                 held.append(row)
@@ -2063,13 +1932,8 @@ def _classify_sources(root, rows, cfg, catalog, api, *, archive_collisions=False
         current_rows = [row for row in canonical_versions if row not in incoming_rows]
         current_gallery = [row for row in current_rows if row["bucket"] == "gallery" and row["group"] in IDENTITY_ROOTS]
         owner_folders = {row["owner"] for row in current_gallery}
-        anchor_owners = anchors.get(photo_id, set())
         record = catalog.get("photos", {}).get(photo_id, {})
-        lock_conflict = (
-            photo_id in workflow_ids or bool(record.get("protected"))
-            or len(anchor_owners) > 1
-            or (anchor_owners and owner_folders and not anchor_owners.issubset(owner_folders))
-        )
+        lock_conflict = photo_id in workflow_ids or bool(record.get("protected"))
         current_is_bound = (
             len(current_gallery) == 1
             and len(owner_folders) == 1
@@ -2082,7 +1946,6 @@ def _classify_sources(root, rows, cfg, catalog, api, *, archive_collisions=False
             selection["status"] == "selected-incoming"
             and not current_rows
             and not lock_conflict
-            and not anchor_owners
             and not generated_id_collision
         ):
             selected_path = selection["selected"][0].relative_to(root).as_posix()
@@ -2108,7 +1971,6 @@ def _classify_sources(root, rows, cfg, catalog, api, *, archive_collisions=False
             and len(current_gallery) == 1
             and current_is_bound
             and not lock_conflict
-            and not (anchor_owners and anchor_owners != owner_folders)
         ):
             selected_entry = selection["selected"]
             selected_path = selected_entry[0].relative_to(root).as_posix()
@@ -2137,7 +1999,7 @@ def _classify_sources(root, rows, cfg, catalog, api, *, archive_collisions=False
         if selection["status"] == "ambiguous-incoming-time-tie":
             reason = "multiple incoming originals tie for newest; no version selected"
         elif lock_conflict:
-            reason = "a true lock, workflow selection, or conflicting anchor blocks same-ID replacement"
+            reason = "a true lock or workflow selection blocks same-ID replacement"
         elif not current_is_bound:
             reason = "same-ID versions lack one unambiguous current Gallery owner bound by the catalogue"
         else:
@@ -2156,7 +2018,7 @@ def _classify_sources(root, rows, cfg, catalog, api, *, archive_collisions=False
         raise ValueError("trusted source claims are missing from the source inventory")
     if archive_collisions:
         _archive_retained_original_copies(
-            rows, active, user_ids | selection_ids | set(anchors) | set(catalog.get("photos", {})), chosen,
+            rows, active, user_ids | selection_ids | set(catalog.get("photos", {})), chosen,
         )
 
     by_digest = collections.defaultdict(list)
@@ -2178,9 +2040,6 @@ def _classify_sources(root, rows, cfg, catalog, api, *, archive_collisions=False
             row for row in same_content
             if catalog.get("photos", {}).get(row["photoId"], {}).get("protected")
         ]
-        anchor_owners = set().union(*(
-            anchors.get(row["photoId"], set()) for row in same_content
-        ))
         trusted_rows = [row for row in same_content if row.get("trustedSource")]
         cross_claim = (
             allow_exact_trusted_membership and bool(trusted_rows)
@@ -2207,14 +2066,6 @@ def _classify_sources(root, rows, cfg, catalog, api, *, archive_collisions=False
             or len(selected_rows) > 1
             or len(workflow_rows) > 1
             or len(protected_rows) > 1
-            or len(anchor_owners) > 1
-            or (anchor_owners and (not named_owners or not anchor_owners.issubset(named_owners)))
-            or (
-                anchor_owners
-                and any(row["owner"] not in anchor_owners for row in (
-                    *selected_rows, *workflow_rows, *protected_rows,
-                ))
-            )
         )
         forced = [*selected_rows, *workflow_rows, *protected_rows]
         if forced and any(row is not forced[0] for row in forced[1:]):
@@ -2224,7 +2075,7 @@ def _classify_sources(root, rows, cfg, catalog, api, *, archive_collisions=False
         if conflict:
             reason = (
                 "identical bytes under different stable IDs have conflicting named-owner, chosen-photo, "
-                "workflow, lock, or anchor decisions; preserve all IDs and hold from voting"
+                "workflow, or lock decisions; preserve all IDs and hold from voting"
             )
             for row in same_content:
                 row.update({"sourceStatus": "held", "reason": reason, "versionConflict": True})
@@ -2247,8 +2098,6 @@ def _classify_sources(root, rows, cfg, catalog, api, *, archive_collisions=False
             eligible = [row for row in eligible if row is workflow_rows[0]]
         if protected_rows:
             eligible = [row for row in eligible if row is protected_rows[0]]
-        if anchor_owners:
-            eligible = [row for row in eligible if row["owner"] in anchor_owners]
         if not eligible:
             raise ValueError(f"no safe keeper for identical content hash {digest}")
         trusted_eligible = [row for row in eligible if row.get("trustedSource")]
@@ -2272,8 +2121,8 @@ def _classify_sources(root, rows, cfg, catalog, api, *, archive_collisions=False
                 row["contentVoteCanonical"] = True
                 continue
             # Every byte-identical copy under another ID is archived recoverably;
-            # the keeper alone is placed by matching. Only an identity anchor on
-            # the copy, a same-ID collision decision, a forced keeper binding or
+            # the keeper alone is placed by matching. Only a trusted source copy,
+            # a same-ID collision decision, a forced keeper binding or
             # removal of the only copy from a protected Gallery keeps it held.
             protected_copy = (
                 row["group"] in IDENTITY_ROOTS and row["bucket"] == "gallery"
@@ -2283,7 +2132,7 @@ def _classify_sources(root, rows, cfg, catalog, api, *, archive_collisions=False
                 archive_collisions
                 and (not selected_trusted_archives_only or keeper_row.get("trustedSource"))
                 and not row.get("trustedSource")
-                and not row.get("collisionRule") and row["photoId"] not in anchors
+                and not row.get("collisionRule")
                 and not any(row is bound for bound in forced)
                 and not protected_copy
                 and not metadata.manual_waiting_review(catalog, row["photoId"], row["source"])
@@ -2337,6 +2186,7 @@ def _bindings(api, cfg, policy):
     bindings["clean_preparation.py"] = metadata.content_sha256(pathlib.Path(clean_preparation.__file__))
     bindings["library_backup.py"] = metadata.content_sha256(pathlib.Path(library_backup.__file__))
     bindings["seeded_folders.py"] = metadata.content_sha256(pathlib.Path(seeded_folders.__file__))
+    bindings["cast_markers.py"] = metadata.content_sha256(pathlib.Path(cast_markers.__file__))
     bindings["named_intake.py"] = metadata.content_sha256(pathlib.Path(named_intake.__file__))
     bindings["person_rename.py"] = metadata.content_sha256(pathlib.Path(person_rename.__file__))
     bindings["art:likeness.py"] = metadata.content_sha256(pathlib.Path(api.__file__))
@@ -2380,14 +2230,16 @@ def _as_photo(api, row, measured_path, data, digest):
     return photo
 
 
-def _automatic_cast_names(root, rows, bindings, choices, catalog):
+def _automatic_cast_names(root, rows, bindings, choices, catalog, excluded_names=()):
     """Identify unresolved names that could need independent cast evidence."""
     parsed = _cast_slot_choices(choices)
+    excluded = {name.casefold() for name in excluded_names}
     existing = {person.get("folder", "").casefold() for person in catalog.get("people", {}).values()
                 if not person.get("mergedInto")}
     names = [
         name for name, folder in bindings.items()
-        if name.casefold() not in parsed and folder.casefold() not in existing
+        if name.casefold() not in parsed and name.casefold() not in excluded
+        and folder.casefold() not in existing
         and not (root / pathlib.PurePosixPath(folder)).exists()
     ]
     cast_exists = any(
@@ -2403,9 +2255,10 @@ def _automatic_cast_names(root, rows, bindings, choices, catalog):
 
 def _assess_automatic_cast(root, rows, incoming, bindings, choices, catalog, decision_catalog,
                            cfg, settings, policy, *, api, cache, embedder, locked=False,
-                           allow_inference=True, refreshed_sources=None, fixed_mean=None):
+                           allow_inference=True, refreshed_sources=None, fixed_mean=None,
+                           excluded_names=()):
     """Assess unresolved names against old Gallery evidence before duplicate classification."""
-    names = _automatic_cast_names(root, rows, bindings, choices, catalog)
+    names = _automatic_cast_names(root, rows, bindings, choices, catalog, excluded_names)
     if not names:
         return None
     measurements = {row["source"]: row["sourceHash"] for row in rows}
@@ -2485,24 +2338,19 @@ def _explicit_review_placements(catalog, *, action_types=("sent-to-review", "mat
     }
 
 
-def _settle_plan(report, *, rows, candidates, raw_photos, release_ids, folders, cores, catalog,
+def _final_audit_plan(report, *, rows, candidates, raw_photos, release_ids, folders, cores, catalog,
                  rejection_catalog, settings, policy, locked, max_passes, fresh_assessment,
                  named_folders=()):
-    """Run the nonmoving settle audit over the planned decisions.
+    """Run the nonmoving final audit over the planned decisions.
 
-    Returns settle evidence, timings, the post-placement reference cores and
+    Returns final-audit evidence, timings, the post-placement reference cores and
     references, and member folders without a qualifying core. Every measured
     planned photo becomes an audit entry; exemption reasons (protection,
-    explicit Review placement, stale rejection, cast seed, retained original)
+    explicit Review placement, stale rejection, retained original)
     explain why a flagged photo is a core or protected member. No decision moves.
     """
     candidate_by_id = {row["photoId"]: row for row in candidates}
     assessed = {row["photoId"]: row for row in (fresh_assessment or {}).get("assessment", [])}
-    seeds = {
-        photo_id: owner
-        for owner, info in ((fresh_assessment or {}).get("castSeed") or {}).get("identities", {}).items()
-        for photo_id in info["seedPhotoIds"]
-    }
     people = collections.defaultdict(list)
     for person_id, person in catalog.get("people", {}).items():
         people[person["folder"]].append((person_id, person))
@@ -2560,7 +2408,7 @@ def _settle_plan(report, *, rows, candidates, raw_photos, release_ids, folders, 
         stay = None
         if original(row):
             if fresh_assessment is None:
-                stay = "existing member outside a release cohort; settle releases only photos this run placed"
+                stay = "existing member outside a release cohort; retained and only flagged by the final audit"
             elif not fresh_bindable(row):
                 stay = "existing member cannot be bound for release (ambiguous, stale or unbindable source)"
             elif row["owner"] in named_folders and (assessed.get(photo_id) or {}).get("band") != "red":
@@ -2593,11 +2441,11 @@ def _settle_plan(report, *, rows, candidates, raw_photos, release_ids, folders, 
             ),
             "scorable": bool(candidate.get("qualityEligible")) if candidate is not None else single,
             "exemptReason": exempt, "stayExemptReason": stay,
-            "seedOf": seeds.get(photo_id), "candidateState": state, "candidate": candidate,
+            "candidateState": state, "candidate": candidate,
         })
     unkeyed = [row for row in report["held"] if not row.get("photoId")]
     decisions = {row["photoId"]: row for row in report["assignments"] + report["held"] if row.get("photoId")}
-    evidence, timings = normal_admission.settle_passes(
+    evidence, timings = normal_admission.final_audit_passes(
         entries, decisions, report["clusters"], identity_meta, policy, locked=locked, max_passes=max_passes,
     )
     report["assignments"] = sorted(
@@ -2607,9 +2455,9 @@ def _settle_plan(report, *, rows, candidates, raw_photos, release_ids, folders, 
         (row for row in decisions.values() if not row.get("destination")), key=lambda row: row["photoId"],
     ) + unkeyed
     report["assignedCount"] = len(report["assignments"])
-    final_members = normal_admission._settle_members(entries, decisions)
-    final_voters = normal_admission._settle_voters(final_members, decisions, identity_meta=identity_meta)
-    final_cores, final_references = normal_admission._settle_cores(final_voters, identity_meta)
+    final_members = normal_admission._final_audit_members(entries, decisions)
+    final_voters = normal_admission._final_audit_voters(final_members, decisions, identity_meta=identity_meta)
+    final_cores, final_references = normal_admission._final_audit_cores(final_voters, identity_meta)
     return evidence, timings, final_cores, final_references, sorted(set(final_members) - set(final_cores))
 
 def _plan_once(
@@ -2708,6 +2556,14 @@ def _plan_once(
             photo, settings, path=measured, redetect=redetect, framing=face_quality.derivative_framing,
         )
     catalog = metadata.load_catalog(metadata.path_for_root(root))
+    cast_marker_bindings = cast_markers.validate(root, pending_named, catalog)
+    cast_marker_targets = {
+        row["personName"]: row["castFolder"] for row in cast_marker_bindings
+    }
+    if cast_marker_bindings and not trusted_named_intake:
+        raise ValueError("x_ character markers require --fresh-source-release --trusted-named-intake")
+    if reuse_plan is not None and reuse_plan.get("castMarkerBindings", []) != cast_marker_bindings:
+        raise ValueError("cast character markers or art kits changed since preview")
     release_named_categories = sorted(set(release_named_categories))
     if reuse_plan is not None and not release_named_categories:
         release_named_categories = list(reuse_plan.get("releaseNamedCategories", []))
@@ -2731,7 +2587,9 @@ def _plan_once(
                         ):
                             folders.append((group, folder.name, folder))
                             seen.add(folder.resolve())
-            target_bindings = _trusted_named_bindings(root, folders, catalog, cast_choices=cast_choices)
+            target_bindings = _trusted_named_bindings(
+                root, folders, catalog, cast_choices=cast_choices, cast_targets=cast_marker_targets,
+            )
             slot_choices = _resolved_cast_slot_choices(target_bindings, cast_choices)
             if reuse_plan is not None and reuse_plan.get("castSlotChoices", {}) != slot_choices:
                 raise ValueError("cast slot choice differs from preview")
@@ -2749,25 +2607,20 @@ def _plan_once(
             if len(incoming_rows) != len(incoming_paths):
                 raise ValueError("trusted named source inventory is incomplete or ambiguous")
             incoming_sources = {row["source"] for row in incoming_rows}
-            old_anchors = []
-            for row in rows:
-                if (row["source"] not in incoming_sources and row.get("photoId")
-                        and row.get("standardName") and row.get("group") in IDENTITY_ROOTS):
-                    photo = api.Photo(root / pathlib.PurePosixPath(row["source"]),
-                                      row["group"], row["folderName"], row["sourceHash"], {"faces": 0})
-                    photo.name = row["standardName"]
-                    old_anchors.append(photo)
-            old_catalog = metadata.with_configured_anchors(catalog, selection_cfg, old_anchors)
             automatic_cast = _assess_automatic_cast(
-                root, rows, incoming_rows, target_bindings, cast_choices, catalog, old_catalog,
+                root, rows, incoming_rows, target_bindings, cast_choices, catalog,
+                json.loads(json.dumps(catalog)),
                 selection_cfg, settings, policy, api=api, cache=cache, embedder=embedder,
                 locked=lock_cast_admission,
                 fixed_mean=centering.get("vector") if centering else None,
+                excluded_names=cast_marker_targets,
             )
             if automatic_cast and automatic_cast["choices"]:
                 effective = {name: folder for name, folder in _cast_slot_choices(cast_choices).values()}
                 effective.update(automatic_cast["choices"])
-                target_bindings = _trusted_named_bindings(root, existing_folders, catalog, cast_choices=effective)
+                target_bindings = _trusted_named_bindings(
+                    root, existing_folders, catalog, cast_choices=effective, cast_targets=cast_marker_targets,
+                )
                 incoming_folders = [
                     (*target_bindings[name].split("/", 1), folder)
                     for name, folder, _files in pending_named
@@ -2801,20 +2654,7 @@ def _plan_once(
             raise ValueError("source rows changed since preview; create a new preview")
         if metadata.content_sha256(metadata.path_for_root(root)) != reuse_plan.get("catalogueSHA256"):
             raise ValueError("catalogue changed since preview; create a new preview")
-    anchor_photos = []
-    for row in rows:
-        if (
-            row.get("photoId") and row.get("standardName")
-            and row.get("group") in IDENTITY_ROOTS
-        ):
-            photo = api.Photo(
-                root / pathlib.PurePosixPath(row["source"]),
-                row["group"], row["folderName"], row["sourceHash"],
-                {"faces": 0},
-            )
-            photo.name = row["standardName"]
-            anchor_photos.append(photo)
-    decision_catalog = metadata.with_configured_anchors(catalog, selection_cfg, anchor_photos)
+    decision_catalog = json.loads(json.dumps(catalog))
     active, held, aliases, updates, workflow_ids = _classify_sources(
         root, rows, selection_cfg, decision_catalog, api, archive_collisions=admission_enabled,
         **({"trusted_claims": trusted_claims} if trusted_named_intake else {}),
@@ -3425,13 +3265,6 @@ def _plan_once(
                     )
                 recovery_candidates = []
                 recovery_sources = {}
-                cast_correction_folders = named_intake.cast_correction_folders(root, catalog, target_bindings)
-                correction_measurements = {
-                    row["source"]: metadata.content_sha256(
-                        native_paths.get(row["source"], root / pathlib.PurePosixPath(row["source"])))
-                    for row in measured_rows
-                } if cast_correction_folders else {}
-                measurement_aliases = named_intake.measurement_source_aliases(measured_rows, correction_measurements)
                 for row in active:
                     if (row.get("trustedSource") or row["photoId"] in release_ids
                             or row["sourceStatus"] == "incoming-update"
@@ -3444,10 +3277,6 @@ def _plan_once(
                         row, photo, catalog, decision_catalog, settings, locked_ids,
                         workflow_ids, protected_folders, explicit_reviews,
                     )
-                    if row["owner"] in cast_correction_folders and row["owner"] not in protected_folders:
-                        candidate["castCorrectionAssessment"] = True
-                        candidate["measurementSha256"] = correction_measurements[row["source"]]
-                        candidate["measurementAliasSourceHashes"] = measurement_aliases[candidate["measurementSha256"]]
                     recovery_candidates.append(candidate)
                     recovery_sources[photo_id] = row
                 recovery_result = (
@@ -3459,7 +3288,7 @@ def _plan_once(
                 for decision in recovery_result["proposals"] + recovery_result["retained"]:
                     decision["source"] = recovery_sources[decision["photoId"]]["source"]
                 same_name_remainders = named_intake.same_name_remainders(
-                    recovery_result, set(target_bindings.values()) - cast_correction_folders,
+                    recovery_result, set(target_bindings.values()),
                 )
                 recovery_ids = {row["photoId"] for row in recovery_result["proposals"]}
                 trusted_recovery = {
@@ -3522,14 +3351,9 @@ def _plan_once(
             # The verified cohort explicitly releases source-side protections.
             # Keep their actual values in candidates/evidence; receiving-identity,
             # explicit Review, rejection and quality safeguards remain unchanged.
-            detached_cast_ids = {
-                row["photoId"] for row in (fresh_assessment or {}).get("assessment", [])
-                if row["selected"] and "castCoreMinimum" in row
-            }
             scoring_candidates = [
                 {**candidate, "protected": False, "workflowSelected": False, "identityProtected": False,
-                 **({"redRelease": True, "detachedOutlier": True}
-                    if candidate["photoId"] in detached_cast_ids else {})}
+                }
                 if candidate["photoId"] in release_ids else candidate
                 for candidate in candidates
                 if candidate["photoId"] not in recovery_ids and candidate["photoId"] not in unformed_owners
@@ -3788,21 +3612,21 @@ def _plan_once(
                     move_photos.append(raw_photos[row["source"]])
             nonvoting_candidates.extend(ordinary_candidates)
             report["reconsideredNonVotingEvidence"] = reconsidered
-        admission_clock.start("settle")
-        settle_limit = 1 if admission_enabled and settle_settings(policy)["finalAudit"] else 0
-        settle_seconds, settle_timings = 0., []
-        if settle_limit:
-            settle_started = time.perf_counter()
-            settle_rows = [
+        admission_clock.start("final audit")
+        final_audit_limit = 1 if admission_enabled and identity_action_settings(policy)["finalAudit"] else 0
+        final_audit_seconds, final_audit_timings = 0., []
+        if final_audit_limit:
+            final_audit_started = time.perf_counter()
+            final_audit_rows = [
                 row for row in active
                 if row.get("photoId") and row["sourceStatus"] not in ("incoming-update", "held")
                 and row["photoId"] not in recovery_ids
                 and row["source"] not in contested_sources
             ] + [row for row in nonvoting if row["photoId"] not in recovery_ids
                  and row["source"] not in contested_sources]
-            (settle_evidence, settle_timings,
-             settled_cores, settled_references, unqualified_settled_folders) = _settle_plan(
-                report, rows=settle_rows,
+            (final_audit_evidence, final_audit_timings,
+             audited_cores, audited_references, unqualified_audited_folders) = _final_audit_plan(
+                report, rows=final_audit_rows,
                 candidates=scoring_candidates + [
                     {**row, "protected": False, "workflowSelected": False, "identityProtected": False}
                     if row["photoId"] in release_ids else row
@@ -3811,42 +3635,42 @@ def _plan_once(
                 raw_photos=raw_photos, release_ids=release_ids, folders=folders,
                 cores=all_cores, catalog=decision_catalog, rejection_catalog=catalog,
                 settings=settings, policy=policy,
-                locked=lock_cast_admission, max_passes=settle_limit,
+                locked=lock_cast_admission, max_passes=final_audit_limit,
                 fresh_assessment=fresh_assessment if fresh_source_release else None,
                 named_folders=named,
             )
-            report["settle"] = settle_evidence
-            report["settleFingerprint"] = _preparation_fingerprint({
-                "settle": settle_evidence,
+            report["finalAudit"] = final_audit_evidence
+            report["finalAuditFingerprint"] = _preparation_fingerprint({
+                "finalAudit": final_audit_evidence,
                 "assignments": report["assignments"], "held": report["held"], "clusters": report["clusters"],
             })
-            if reuse_plan is not None and reuse_plan.get("settleFingerprint") != report["settleFingerprint"]:
-                raise ValueError("settle pass decisions differ from preview")
-            settle_seconds = time.perf_counter() - settle_started
-        elif reuse_plan is not None and reuse_plan.get("settleFingerprint") is not None:
-            raise ValueError("settle pass decisions differ from preview")
-        admission_clock.start("post-settle core check")
-        if trusted_named_intake and not assessment_blocked and settle_limit:
+            if reuse_plan is not None and reuse_plan.get("finalAuditFingerprint") != report["finalAuditFingerprint"]:
+                raise ValueError("final-audit decisions differ from preview")
+            final_audit_seconds = time.perf_counter() - final_audit_started
+        elif reuse_plan is not None and reuse_plan.get("finalAuditFingerprint") is not None:
+            raise ValueError("final-audit decisions differ from preview")
+        admission_clock.start("post-audit core check")
+        if trusted_named_intake and not assessment_blocked and final_audit_limit:
             # Trusted decisions are final from the first pass; the audit only reports untrusted photos.
             for decision in approved_review:
                 if any(
                     ref["photoId"] == decision["photoId"]
                     or ref["sha256"] == decision["sourceSha256"]
                     or ref.get("measurementSha256") == decision["measurementSha256"]
-                    for refs in settled_references.values() for ref in refs
+                    for refs in audited_references.values() for ref in refs
                 ):
-                    raise ValueError(f'{decision["photoId"]}: approved Review photo became a settle reference')
-            # A core lost during settlement is reported for review; it does not block publication.
-            report["settleLostCoreWarnings"] = sorted(
-                (set(cores) - set(settled_cores)) | set(unqualified_settled_folders)
+                    raise ValueError(f'{decision["photoId"]}: approved Review photo became a final-audit reference')
+            # A core lost after the final audit is reported for review; it does not block publication.
+            report["finalAuditLostCoreWarnings"] = sorted(
+                (set(cores) - set(audited_cores)) | set(unqualified_audited_folders)
             )
-            if report["settleLostCoreWarnings"]:
-                print("Warning: settlement left these folders without a qualifying core: "
-                      + ", ".join(report["settleLostCoreWarnings"]), flush=True)
+            if report["finalAuditLostCoreWarnings"]:
+                print("Warning: the final audit left these folders without a qualifying core: "
+                      + ", ".join(report["finalAuditLostCoreWarnings"]), flush=True)
             if reuse_plan is not None and (
-                reuse_plan.get("settleLostCoreWarnings") != report["settleLostCoreWarnings"]
+                reuse_plan.get("finalAuditLostCoreWarnings") != report["finalAuditLostCoreWarnings"]
             ):
-                raise ValueError("post-settle core warnings differ from preview")
+                raise ValueError("post-audit core warnings differ from preview")
         admission_clock.start("trusted recovery checks")
         if trusted_recovery is not None:
             for decision in trusted_recovery["proposals"]:
@@ -3956,12 +3780,8 @@ def _plan_once(
                 })
             report["releasedPhotoBindings"] = released_bindings
             report["releasedDecisionEvidence"] = sorted(evidence, key=lambda row: row["photoId"])
-            report["releasedSourceRetirement"] = {
-                "retiredAnchors": retirement["retiredAnchors"],
-                "retiredGroups": retirement["retiredGroups"],
-            }
         admission_clock.stop()
-        admission_seconds = time.perf_counter() - phase_started - settle_seconds
+        admission_seconds = time.perf_counter() - phase_started - final_audit_seconds
         phase_started = time.perf_counter()
         report["lockCastAdmission"] = lock_cast_admission
         report["reconsiderHolds"] = reconsider_holds
@@ -3970,6 +3790,8 @@ def _plan_once(
             report["trustedNamedIntake"] = True
             report["trustedNamedBindings"] = target_bindings
             report["trustedNamedInputBindings"] = input_bindings
+            if cast_marker_bindings:
+                report["castMarkerBindings"] = cast_marker_bindings
             report["unformedNamedSources"] = unformed
             if reuse_plan is not None and reuse_plan.get("unformedNamedSources", {}) != unformed:
                 raise ValueError("unformed trusted named source evidence differs from preview")
@@ -4096,10 +3918,6 @@ def _plan_once(
             "coreCount": len(cores),
             "coreDiagnostics": core_diagnostics,
             "fragmentQualification": fragment_evidence,
-            "configuredAnchorPeople": sorted(
-                person_id for person_id in decision_catalog.get("people", {})
-                if person_id not in catalog.get("people", {})
-            ),
             "lockedPhotoIds": sorted(locked_ids),
             "policyVersion": policy["version"],
             "policyStatus": policy["status"],
@@ -4132,7 +3950,7 @@ def _plan_once(
                  "status": "complete", "durationSeconds": admission_seconds,
                  "steps": admission_clock.steps},
                 {"phase": "bound-admission-and-retained-member-check" if admission_enabled else "single-frozen-low-member-audit", "status": "complete"},
-                {"phase": "final-rival-family-viewer-publication", "status": "apply-only"},
+                {"phase": "final-rival-viewer-publication", "status": "apply-only"},
             ],
         })
         if fresh_source_release:
@@ -4147,26 +3965,20 @@ def _plan_once(
                 {"phase": "fresh-post-release-frozen-cores", "status": "complete",
                  "durationSeconds": fresh_core_seconds},
             ]
-        if report.get("settle"):
-            settle = report["settle"]
+        if report.get("finalAudit"):
+            final_audit = report["finalAudit"]
             position = next(
                 index for index, row in enumerate(report["phaseLog"])
                 if row["phase"] in ("bounded-two-round-admission", "single-pass-admission")
             ) + 1
             report["phaseLog"][position:position] = [
                 {"phase": "final-audit", "status": "complete", "durationSeconds": seconds,
-                 "settlePass": item["pass"], "releasedCount": item["releasedCount"],
-                 "movedCount": item["movedCount"], "remainingFlaggedCount": item["remainingFlaggedCount"],
-                 "retainedUnderMinimumCount": len(item.get("retainedUnderMinimum", [])),
-                 "newIdentityCount": len(item["newIdentities"])}
-                for item, seconds in zip(settle["passes"], settle_timings)
+                 "finalAuditPass": item["pass"], "remainingFlaggedCount": item["remainingFlaggedCount"],
+                 "retainedUnderMinimumCount": len(item.get("retainedUnderMinimum", []))}
+                for item, seconds in zip(final_audit["passes"], final_audit_timings)
             ]
-            report["settlePassCount"] = settle["passCount"]
-            report["settleReleasedCount"] = sum(item["releasedCount"] for item in settle["passes"])
-            report["settleMovedCount"] = len({
-                photo_id for item in settle["passes"] for photo_id in item["movedPhotoIds"]
-            })
-            report["settleDidNotSettleCount"] = len(settle["didNotSettle"])
+            report["finalAuditPassCount"] = final_audit["passCount"]
+            report["finalAuditFlaggedCount"] = len(final_audit["flaggedMembers"])
         report["assignedCount"] = len(report["assignments"])
         report["heldCount"] = len(report["held"]) + len(held) - len(nonvoting)
         report["canonicalSourceHashes"] = {
@@ -4238,7 +4050,7 @@ def _plan_once(
             source_row = candidate_sources.get(move["source"])
             if source_row:
                 destination_folder = pathlib.PurePosixPath(move["destination"]).parent.parent.as_posix()
-                destination_prefix = originals.prefix_of(pathlib.PurePosixPath(destination_folder).name)
+                destination_prefix = originals.person_prefix(root / destination_folder)
                 target_name = originals.standard_name(
                     source_row["standardName"], destination_prefix, known=prefixes,
                     digest=_naming_digest(source_row["photoId"]),
@@ -4326,7 +4138,7 @@ def _plan_once(
                 raise ValueError("trusted named sources do not have a complete retained disposition")
             moves.extend(named_intake.trusted_source_moves(
                 trusted_rows, trusted_assessment, cores, reference_version, prefixes, _naming_digest,
-                policy=policy, run_id=run_id, blocked=assessment_blocked,
+                policy=policy, run_id=run_id, blocked=assessment_blocked, root=root,
             ))
             for row in trusted_rows:
                 stage_photos.append(raw_photos[row["source"]])
@@ -4450,21 +4262,6 @@ def _plan_once(
                 report["moves"].append(move)
                 stage_photos.append(raw_photos[row["source"]])
             move["collisionRebind"] = True
-        if fresh_source_release and fresh_assessment.get("castSeed"):
-            report["freshCastSeed"] = _fresh_cast_seed_outcomes(
-                fresh_assessment, report["moves"], archives,
-                report.get("releasedDecisionEvidence", []), _decision_ids(selection_cfg, metadata),
-            )
-            seed_summary = report["freshCastSeed"]["summary"]
-            report["freshCastSeedIdentityCount"] = seed_summary["identityCount"]
-            report["freshCastSeedKeptCount"] = seed_summary["seedKeptCount"]
-            report["freshCastSeedReleaseCount"] = seed_summary["seedReleaseCount"]
-            report["freshCastSeedReturnedCount"] = seed_summary["seedReturnedCount"]
-            report["freshCastWorkflowReplacementCount"] = len(
-                report["freshCastSeed"]["workflowReplacementProposals"]
-            )
-            if reuse_plan is not None and reuse_plan.get("freshCastSeed") != report["freshCastSeed"]:
-                raise ValueError("fresh cast seed outcomes differ from preview")
         report["workflowReplacementProposals"] = _workflow_replacement_proposals(
             _decision_ids(selection_cfg, metadata), active,
             [move for move in report["moves"] if not move.get("membershipOnly")], raw_photos,
@@ -4503,7 +4300,7 @@ def _plan_once(
                 ):
                     unresolved.append({**row, "source": source})
             for row in named_intake.nonvoting_same_name_remainders(
-                nonvoting, set(target_bindings.values()) - cast_correction_folders,
+                nonvoting, set(target_bindings.values()),
             ):
                 source = row["source"]
                 if source in archives or source in junk:
@@ -4527,20 +4324,6 @@ def _plan_once(
                 raise ValueError("same-name remainder evidence differs from preview")
             if for_apply:
                 named_intake.require_publishable_same_name_remainders(report)
-            cast_retained = recovery_result["retained"]
-            retained_evidence = [
-                {**row, "source": recovery_sources[row["photoId"]]["source"]}
-                for row in cast_retained
-            ]
-            cast_corrections = named_intake.prepare_cast_corrections(
-                root, catalog, selection_cfg, target_bindings, rows, retained_evidence,
-                report["moves"], archives, report["trustedSourceAssessment"],
-            )
-            report["castNameCorrections"] = cast_corrections
-            if reuse_plan is not None and reuse_plan.get("castNameCorrections") != cast_corrections:
-                raise ValueError("cast name correction evidence differs from preview")
-            if for_apply:
-                named_intake.require_publishable_cast_corrections(cast_corrections)
         # Item (g): identity folders left with no Gallery/Review original are
         # retired inside the publication transaction; an emptied cast folder stops here.
         report["emptiedIdentityRetirement"] = {
@@ -4594,10 +4377,8 @@ def _plan_once(
                 "reconsideredNonVotingEvidence": report.get("reconsideredNonVotingEvidence"),
                 "reconsiderHolds": report["reconsiderHolds"],
                 "priorExplicitReviewPlacements": report["priorExplicitReviewPlacements"],
-                "retirement": report["releasedSourceRetirement"],
                 **({"freshSourceAssessment": fresh_assessment} if fresh_source_release else {}),
                 **({"freshMeasurementProof": fresh_measurement_proof} if fresh_source_release else {}),
-                **({"freshCastSeed": report["freshCastSeed"]} if "freshCastSeed" in report else {}),
                 "referenceSnapshots": report.get("referenceSnapshots"),
                 "clusters": report["clusters"],
                 "moves": report["moves"],
@@ -5204,6 +4985,19 @@ def main(argv=None):
             for source, checksum in report["sourceHashes"].items():
                 if metadata.content_sha256(root / pathlib.PurePosixPath(source)) != checksum:
                     raise ValueError(f"frozen source changed before publication: {source}")
+            for marker in report.get("castMarkerBindings", []):
+                source = normal_transaction.safe(root, marker["sourceMarker"])
+                if not source.is_file() or metadata.content_sha256(source) != marker["markerSHA256"]:
+                    raise ValueError(f"cast character marker changed before publication: {marker['sourceMarker']}")
+                person_marker = marker.get("personMarker")
+                if person_marker:
+                    source = normal_transaction.safe(root, person_marker)
+                    if (not source.is_file()
+                            or metadata.content_sha256(source) != marker["personMarkerSHA256"]):
+                        raise ValueError(f"cast person marker changed before publication: {person_marker}")
+                kit = ROOT / pathlib.PurePosixPath(marker["kit"])
+                if not kit.is_file() or metadata.content_sha256(kit) != marker["kitSHA256"]:
+                    raise ValueError(f"cast character kit changed before publication: {marker['kit']}")
             if metadata.load_catalog(metadata.path_for_root(root)) != catalog:
                 raise ValueError("catalogue changed before publication")
             for source, modified_ns in report.get("collisionModifiedNs", {}).items():
@@ -5227,10 +5021,10 @@ def main(argv=None):
                 root, stage_root, moves, prepared, profile=args.profile,
                 photos=photos, cfg=cfg, catalog=stage_catalog, policy=policy,
                 archives=report.get("duplicateArchives", {}), junk=report.get("junkDispositions", {}),
+                cast_marker_bindings=report.get("castMarkerBindings", []), cast_run_id=run_id,
                 **({"released_source_catalog": catalog} if release_bindings is not None else {}),
                 **({"trusted_named_bindings": report["trustedNamedBindings"],
-                    "trusted_complete_reclaims": report["trustedCompleteReclaims"]["complete"],
-                    "trusted_cast_corrections": report["castNameCorrections"]["prepared"]}
+                    "trusted_complete_reclaims": report["trustedCompleteReclaims"]["complete"]}
                    if args.trusted_named_intake else {}),
             )
             if cast_workflow.local_selection_hash(cfg, root) != report.get("localWorkflowSelectionSHA256"):
@@ -5244,15 +5038,15 @@ def main(argv=None):
                 "durationSeconds": time.perf_counter() - products_started,
             })
             final_data_started = time.perf_counter()
-            report["settleWarningFolders"] = normal_finish.mark_settle_warnings(
-                updated, report.get("settleLostCoreWarnings", []), run_id,
+            report["finalAuditWarningFolders"] = normal_finish.mark_final_audit_warnings(
+                updated, report.get("finalAuditLostCoreWarnings", []), run_id,
             )
             projected = normal_finish.projected(api, root, stage_root, space, cache, moves)
-            report["finalComparisonAndFamily"] = normal_finish.family_and_final(
+            report["finalComparison"] = normal_finish.finalize_catalog(
                 api, root, stage_root, projected, updated, policy, moves,
             )
             publication_steps.append({
-                "step": "final comparison and family preparation",
+                "step": "final comparison and name provenance",
                 "durationSeconds": time.perf_counter() - final_data_started,
             })
             cache_started = time.perf_counter()
@@ -5291,6 +5085,22 @@ def main(argv=None):
                 "step": "transaction input source verification",
                 "durationSeconds": time.perf_counter() - retained_started,
             })
+            expected_staged = {row["native"]: row["sha256"] for row in published}
+            exclusive_cast_targets, exclusive_cast_directories = [], []
+            for marker in report.get("castMarkerBindings", []):
+                expected_staged[marker["markerDestination"]] = marker["markerSHA256"]
+                person_marker_hash = marker.get("personMarkerSHA256")
+                if person_marker_hash is None:
+                    person_target = normal_transaction.safe(stage_root, marker["personMarkerDestination"])
+                    person_marker_hash = metadata.content_sha256(person_target)
+                expected_staged[marker["personMarkerDestination"]] = person_marker_hash
+                exclusive_cast_directories.append(marker["castFolder"])
+            for path in stage_root.rglob("*"):
+                if not path.is_file():
+                    continue
+                relative = path.relative_to(stage_root).as_posix()
+                if any(relative.startswith(folder + "/") for folder in exclusive_cast_directories):
+                    exclusive_cast_targets.append(relative)
             transaction_steps = []
             journal = normal_transaction.publish(
                 root, stage_root,
@@ -5299,7 +5109,7 @@ def main(argv=None):
                 journal=journal_path,
                 bindings=report["bindings"], profile=args.profile, run_id=run_id,
                 expected_sources={**report["sourceHashes"], **removed, **retained_sources, **cache_expected},
-                expected_staged={row["native"]: row["sha256"] for row in published},
+                expected_staged=expected_staged,
                 expected_modified_ns=report.get("collisionModifiedNs", {}),
                 finalizer=publish_viewers,
                 report_directories=[
@@ -5308,10 +5118,8 @@ def main(argv=None):
                     reports_relative + "/_assets",
                 ],
                 report_exclusions=[reports_relative + "/library/rebase-recap"],
-                exclusive_targets=[
-                    new for correction in report.get("castNameCorrections", {}).get("prepared", [])
-                    for old, new in [named_intake.cast_correction_history_paths(correction)] if new != old
-                ] + ([cache_relative] if cache_before is None else []),
+                exclusive_targets=exclusive_cast_targets + ([cache_relative] if cache_before is None else []),
+                exclusive_directories=exclusive_cast_directories,
                 retire_folders=report["emptiedIdentityRetirement"]["folders"],
                 disposable_no_backup=args.disposable_no_backup,
                 timing_steps=transaction_steps,
@@ -5328,7 +5136,7 @@ def main(argv=None):
                     status="complete", durationSeconds=time.perf_counter() - publication_started,
                     steps=publication_steps,
                     timingScope=(
-                        "current validation, product/family/cache staging, transaction input and publication, "
+                        "current validation, product/catalogue/cache staging, transaction input and publication, "
                         "viewer finalization and verification; excludes receipt and recap, and additive step "
                         "durations are approximate"
                     ),
@@ -5375,6 +5183,8 @@ def main(argv=None):
             for warning in receipt["sourceCleanupWarnings"]:
                 print(f"  source cleanup warning: {warning}")
             print(f"receipt: {receipt_path}")
+            for marker in report.get("castMarkerBindings", []):
+                print(f"  CAST MARKER APPLIED: {marker['sourceFolder']} -> {marker['castFolder']}")
             return 0
         if receipt_path.exists():
             raise ValueError(f"receipt already exists; choose a new --run-id or --receipt: {receipt_path}")

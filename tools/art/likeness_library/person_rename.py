@@ -67,12 +67,6 @@ def _unreferenced(folder, cfg):
     selected_ids.discard(None)
     if any(metadata.photo_id_from_name(path.name) in selected_ids for path in folder.rglob("*") if path.is_file()):
         raise ValueError("rename refused: identity contains a workflow-selected photo")
-    key = folder.parent.name + "/" + folder.name
-    if any(
-        isinstance(value, str) and value.casefold() == key.casefold()
-        for pair in cfg.get("likeness", {}).get("different", []) for value in pair
-    ):
-        raise ValueError("rename refused: identity has a folder-based workspace exclusion; migrate it first")
 
 
 def decision(root, folder, person_id, person, cfg):

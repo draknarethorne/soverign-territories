@@ -74,7 +74,7 @@ owns user-led element/profile classification.
 ### Phase 4: the Prime input and the templates (Oct 11, from your headshot-first thoughts)
 
 - [x] 4.1 `_templates/heroes` split by stage folder (1_Alpha ... Bench) with a README and `template_path`; 5,373 prompts byte-identical.
-- [x] 4.2 `originals` originally wrote `frame_944x1104` for partial-body photos. This generation was retired on Oct 19; see [the library rebaseline plan](../../2026-10-22-library-upkeep.md).
+- [x] 4.2 `originals` originally wrote `frame_944x1104` for partial-body photos. This generation was retired on Oct 19; see [the library rebaseline plan](2026-10-22-library-upkeep.md).
 - [x] 4.2b (corrected Oct 11) The frame experiment used a separate `flows.frame` input and `_Frame` Prime workflows beside the normal workflows. That flow and its generated assets were retired and archived on Oct 19; the normal photo flow remains.
 - [x] 4.2c FireRed identity lock: `engines.firered.primeFace` puts `1_Alpha/firered-prime-face-lock.txt` in front of the FireRed Prime prompt; Qwen is untouched.
 - [x] 4.2d `bin\compare-primes.cmd`: newest render of each variant per hero, a picture and a face score against the photo each flow started from, with the average per variant.
@@ -84,7 +84,7 @@ retains the conditional two-image face-pass evaluation.
 
 ## Result so far
 
-The person folders hold only what is live. `_archive` and `_junk` hold the rest. 107 person folders, all with a `z_` file. Next for you: open `people_index.csv` and start classifying; review the current `_junk` inventory through R11 in [the Oct 19 library plan](../../2026-10-22-library-upkeep.md).
+The person folders hold only what is live. `_archive` and `_junk` hold the rest. 107 person folders, all with a `z_` file. Next for you: open `people_index.csv` and start classifying; review the current `_junk` inventory through R11 in [the Oct 19 library plan](2026-10-22-library-upkeep.md).
 
 ## Your notes, word for word
 

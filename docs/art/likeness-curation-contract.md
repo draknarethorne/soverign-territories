@@ -3,7 +3,9 @@
 **Reconciled:** 2026-10-25. Metadata, stable-ID, action and recovery context
 retained from the Oct 20 foundation. [Runnable guide](likeness.md), schemas
 and tested implementations determine shipped command/payload behavior.
-The [action plan](../plans/2026-10-22-review-actions.md) owns remaining manual work;
+Spine IU22 owns the identity-transfer actions (L3); other manual-action ideas
+are in the [likeness ideas](../plans/ideas/likeness-and-library.md) (the
+[action plan](../plans/_archive/superseded-library/2026-10-22-review-actions.md) was archived Dec 16);
 [processing contract](likeness-processing-contract.md) owns tier-aware
 automation and supersedes earlier audit-only lower-tier restrictions.
 
@@ -27,10 +29,14 @@ automation and supersedes earlier audit-only lower-tier restrictions.
   is a separate content-bound identity exclusion honored by grouped matching
   and merged successors. Stale bytes/unsupported migration fail explicitly.
 - Individual photo retirement is delivered; whole-person retirement,
-  rejection, merge, swap and family actions have independent remaining gates.
+  rejection, merge and swap have independent remaining gates.
+- C8 retired family naming, automatic look-alike association and appearance
+  subgroups. The [processing contract](likeness-processing-contract.md#latest-precedence-and-ownership)
+  supersedes the older family/group proposals below; stable names and
+  per-photo assignment and action evidence remain.
 - Earlier numerical proposals are not approved automatic-action policy.
   Metadata/recovery safety does not substitute for labelled engine acceptance.
-- The Oct 25 retained-cast prepared flow implements checked one-to-one
+- The historical Oct 25 retained-cast prepared flow implemented checked one-to-one
   migration of identity/name/family/override decisions; ambiguous, missing,
   unknown or stale inputs hold. This is implementation, not acceptance of real
   curated-library migration. Direct legacy originals callers are not covered
@@ -174,10 +180,12 @@ metadata does not migrate or replace it.
   identity evidence and exclude it from matching. Restore is deliberate, not
   ordinary resubmission. It is not Review, Reject-to-Various, Junk, or deletion.
   This Oct 23 clarification supersedes treating Junk as repair/resubmit by default.
-- **Person retirement:** use the existing `likeness retire` operation to send
-  the person's photos to `Various` for normal reprocessing. Label the
-  destination in the preview. Keep `archive-list` whole-folder archival
-  distinct; it must not be presented as the same action.
+- **Person retirement:** the former `likeness retire` (photos back to
+  `Various`) and `archive-list` whole-folder archival commands were retired
+  Dec 15, 2026. Emptied identity folders are retired automatically by SIMPLE
+  rebase and normal intake, or with the journalled `bin\retire-empty.cmd`
+  catch-up ([details](likeness.md#recoverable-retirement-of-emptied-identity-folders)).
+  Keep whole-folder retirement distinct from photo retirement.
 - **Observed match and score:** a generated suggestion, never user-authored
   identity truth.
 - **Action history:** what was proposed, approved, applied, reversed, by which

@@ -129,7 +129,6 @@ def _intake_selection(api, root, photo_ids, originals, metadata, cfg, catalog):
                     if photo_id in selected:
                         owners[photo_id].append(path)
         retained = {}
-        anchors = _catalog_evidence(catalog)["anchors"]
         for photo_id, paths in owners.items():
             if len(paths) != 1:
                 raise ValueError(f"same-photo update has multiple current owners: {photo_id}")
@@ -141,13 +140,7 @@ def _intake_selection(api, root, photo_ids, originals, metadata, cfg, catalog):
                 raise ValueError(f"same-photo update {photo_id} has invalid retained history: {owner}")
             owner_hash = metadata.content_sha256(owner)
             record = catalog.get("photos", {}).get(photo_id, {})
-            anchor_owners = {
-                catalog.get("people", {}).get(person_id, {}).get("folder") or person_id
-                for person_id in anchors.get(photo_id, ())
-            }
-            owner_folder = owner.parent.parent.relative_to(root).as_posix()
             if (record.get("contentSha256") == owner_hash
-                    and anchor_owners.issubset({owner_folder})
                     and link["sourceSha256"] != owner_hash):
                 retained[photo_id] = {
                     "sourceSha256": link["sourceSha256"],
@@ -194,10 +187,6 @@ def _diagnose_membership(catalog, space, metadata):
 
 
 def _catalog_evidence(catalog):
-    anchors = collections.defaultdict(list)
-    for person_id, person in catalog.get("people", {}).items():
-        for photo_id in person.get("identityAnchors", ()):
-            anchors[photo_id].append(person_id)
     actions = collections.defaultdict(list)
     for action in catalog.get("actions", ()):
         row = {
@@ -206,13 +195,12 @@ def _catalog_evidence(catalog):
         }
         for photo_id in action.get("photoIds", ()):
             actions[photo_id].append(row)
-    return {"anchors": anchors, "actions": actions}
+    return {"actions": actions}
 
 
 def _membership_details(catalog, photo_id, folder, record, evidence=None):
     membership = record.get("membership") or {}
     evidence = evidence or _catalog_evidence(catalog)
-    anchors = sorted(evidence["anchors"].get(photo_id, ()))
     actions = evidence["actions"].get(photo_id, ())
     rejected_ids = list(record.get("rejectedPersonIds", ()))
     protected = bool(record.get("protected"))
@@ -222,15 +210,13 @@ def _membership_details(catalog, photo_id, folder, record, evidence=None):
     )
     if not (
         has_membership_hold or protected or protection_provenance
-        or rejected_ids or anchors or actions
+        or rejected_ids or actions
     ):
         return None
     if has_membership_hold:
         action = "membership hold preserved, not migrated; no reference promotion; inspect provenance before changes"
     elif protected or protection_provenance or rejected_ids or actions:
         action = "protection, rejection, or action evidence preserved; resolve exact content bindings before changes"
-    elif anchors:
-        action = "registered identity anchor; content-bound core audit decides eligibility; no blanket photo hard lock"
     else:
         action = "metadata preserved; no automatic migration"
     return {
@@ -241,22 +227,16 @@ def _membership_details(catalog, photo_id, folder, record, evidence=None):
         "membershipHold": bool(has_membership_hold),
         "reason": membership.get("reason"),
         "personId": membership.get("personId"),
-        "groupId": membership.get("groupId"),
         "sourcePersonIds": list(membership.get("sourcePersonIds", ())),
         "assignmentDisposition": membership.get("assignmentDisposition"),
         "assignmentEvidence": membership.get("assignmentEvidence"),
         "referenceVersion": membership.get("referenceVersion"),
         "protected": protected,
         "protectionProvenance": protection_provenance,
-        "identityAnchorOwners": anchors,
         "rejectedPersonIds": rejected_ids,
         "actionCount": len(actions),
         "actionHistory": actions[-10:],
-        "provenanceClassification": (
-            "registered identity anchor; no membership provenance"
-            if anchors and not membership and not protection_provenance and not actions
-            else "unverified; do not infer experimental or human origin"
-        ),
+        "provenanceClassification": "unverified; do not infer experimental or human origin",
         "action": action,
     }
 
@@ -341,7 +321,7 @@ def _bindings(api, cfg, policy):
         "normal_products.py", "normal_transaction.py", "retained_preparation.py",
         "normal_admission.py", "planner.py",
         "normal_history.py", "normal_finish.py", "named_intake.py", "normal_named_import.py",
-        "identity_families.py", "identity_names.py", "cast_workflow.py", "actions.py",
+        "photo_membership.py", "identity_names.py", "cast_workflow.py", "actions.py",
         "derivatives.py", "review_gallery.py", "empty_retirement.py",
     )
     library = pathlib.Path(policy_module.__file__).parent
@@ -385,7 +365,7 @@ def _small_potentials(api, cfg, root, catalog, metadata, originals, limit, updat
     """Existing Potentials with 1..limit Gallery photos that intake releases for rescoring.
 
     A Potential is skipped (reported, never released) when it is protected or
-    any Gallery photo lacks a stable ID, is protected, anchored,
+    any Gallery photo lacks a stable ID, is protected,
     workflow-selected or an explicit same-photo update target.
     """
     protected_folders = {
@@ -394,10 +374,6 @@ def _small_potentials(api, cfg, root, catalog, metadata, originals, limit, updat
     named_folders = {
         person["folder"] for person in catalog.get("people", {}).values()
         if person.get("namedIntake") and not person.get("mergedInto")
-    }
-    anchors = {
-        photo_id for person in catalog.get("people", {}).values()
-        for photo_id in person.get("identityAnchors", ())
     }
     released, skipped = {}, []
     for group, name, folder in api.cw.photo_folders(cfg, root):
@@ -413,8 +389,8 @@ def _small_potentials(api, cfg, root, catalog, metadata, originals, limit, updat
             "user-named identity (IU16)" if owner in named_folders else
             "Gallery photo without a stable ID" if not all(ids) else
             "same-photo update target" if set(ids) & set(update_ids) else
-            "protected or anchored photo" if any(
-                catalog.get("photos", {}).get(photo_id, {}).get("protected") or photo_id in anchors
+            "protected photo" if any(
+                catalog.get("photos", {}).get(photo_id, {}).get("protected")
                 for photo_id in ids
             ) else
             "workflow-selected photo" if set(ids) & set(workflow_ids) else None
@@ -491,10 +467,8 @@ def _released_move_names(moves, released_ids, api, cfg, root):
     from tools.art import originals
     from tools.art.likeness_library import metadata
 
-    prefixes = sorted(
-        {originals.prefix_of(name) for group, name, _folder in api.cw.photo_folders(cfg, root)
-         if group in IDENTITY_ROOTS},
-        key=lambda item: (-len(item), item.casefold()),
+    prefixes = originals.library_prefixes(
+        folder for group, _name, folder in api.cw.photo_folders(cfg, root) if group in IDENTITY_ROOTS
     )
     renamed = []
     for move in moves:
@@ -502,7 +476,7 @@ def _released_move_names(moves, released_ids, api, cfg, root):
             destination = pathlib.PurePosixPath(move["destination"])
             digest = move["photoId"].split(":", 1)[-1]
             name = originals.standard_name(
-                destination.name, originals.prefix_of(destination.parent.parent.name), known=prefixes,
+                destination.name, originals.person_prefix(pathlib.Path(root) / destination.parent.parent), known=prefixes,
                 digest=digest[4:] if digest.startswith("pic_") else digest,
             )
             if metadata.photo_id_from_name(name) == move["photoId"]:
@@ -786,10 +760,10 @@ def _plan(api, root, profile, photo_ids, *, cache_path=None, policy_path=None,
                         "review the exact content binding before explicit replacement"
                     )
             effective_updates.add(photo_id)
-        from tools.art.likeness_library.policy import settle_settings
+        from tools.art.likeness_library.policy import identity_action_settings
 
         release_started = time.perf_counter()
-        release_limit = settle_settings(policy)["potentialMaxPhotos"]
+        release_limit = identity_action_settings(policy)["potentialMaxPhotos"]
         released_folders, released_skipped = (
             _small_potentials(
                 api, cfg, root, catalog, metadata, originals, release_limit, effective_updates,
@@ -1687,7 +1661,7 @@ def main(argv=None):
                 raise ValueError(f"incoming original changed before normalization: {source}")
         normalization_moves = [row for row in normalizations if row["photoId"] in normalized_ids]
         projected = normal_finish.projected(api, root, stage_root, space, cache, moves + normalization_moves)
-        report["finalComparisonAndFamily"] = normal_finish.family_and_final(
+        report["finalComparison"] = normal_finish.finalize_catalog(
             api, root, stage_root, projected, updated, policy, moves,
         )
         preserved = {

@@ -19,75 +19,75 @@ marked transferred, not checked off as implemented.
 
 | Source item | Live owner | Destination / disposition |
 | --- | --- | --- |
-| 0.3a | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E1 |
-| 0.3c | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E1 |
-| 0.4 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E6 |
-| 0.5 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E10 |
-| 1.1 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E2 |
-| 1.2 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E2 |
-| 1.3 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E2 |
-| 1.4 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E11 |
-| 1.5 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E2 |
-| 1.6 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E11 |
-| 1.7 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E11 |
-| 2.3 | [2026-10-22-identity-family-naming.md](../../2026-10-22-identity-family-naming.md) | N1 |
-| 2.4 | [2026-10-22-identity-family-naming.md](../../2026-10-22-identity-family-naming.md) | N2 |
-| 2.5 | [2026-10-22-identity-family-naming.md](../../2026-10-22-identity-family-naming.md) | N2 |
-| 2.6 | [2026-10-22-identity-family-naming.md](../../2026-10-22-identity-family-naming.md) | N3 |
-| 2.7 | [2026-10-22-identity-family-naming.md](../../2026-10-22-identity-family-naming.md) | N4 |
-| 2.8 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E3 |
-| 3.1 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E4 |
-| 3.2 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E9 |
-| 3.3 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E4 |
-| 3.4 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E2 |
-| 3.5 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E4 |
-| 3.6 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E4 |
-| 3.7 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E4 |
-| 3.8 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E10 |
-| 3.9 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E4 |
-| 3.10 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E9 |
-| 4.1a | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E3 |
-| 4.2 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E6 |
-| 4.3 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E5 |
-| 4.3a | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E3 |
-| 4.3b | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E3 |
-| 4.4 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E5 |
-| 4.5 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E5 |
-| 4.6 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E5 |
-| 4.7 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E6 |
-| 4.8 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E10 |
-| 4.9 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E5 |
-| 4.10 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E3 |
-| 4.11 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E7 |
-| 4.12 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E5 |
-| 4.13 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E7 |
-| 4.14 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E8 |
-| 4.15 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E3 |
-| 4.16 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E5 |
-| 4.17 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E5 |
-| 4.18 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E5 |
-| 4.19 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E6 |
-| 4.20 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E7 |
-| 5.1 | [2026-10-22-identity-family-naming.md](../../2026-10-22-identity-family-naming.md) | N5 |
-| 5.1a | [2026-10-22-identity-family-naming.md](../../2026-10-22-identity-family-naming.md) | N5 |
-| 5.1b | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E3 |
-| 5.1g | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E10 |
-| 5.1k | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E9 |
-| 5.2 | [2026-10-22-identity-family-naming.md](../../2026-10-22-identity-family-naming.md) | N5 |
-| 5.3 | [2026-10-22-identity-family-naming.md](../../2026-10-22-identity-family-naming.md) | N6; manual actions A3 owns two-person swaps |
-| 5.4 | [2026-10-22-identity-family-naming.md](../../2026-10-22-identity-family-naming.md) | N7 |
-| 5.5 | [2026-10-22-identity-family-naming.md](../../2026-10-22-identity-family-naming.md) | N8 |
-| 5.6 | [2026-10-22-gallery-review-layout.md](../../2026-10-22-gallery-review-layout.md) | L11 |
-| 6.1 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | P1 |
-| 6.2 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | P2 |
-| 6.3 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | P3 |
-| 6.4 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | P4 |
-| 6.5 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | P5 |
-| 7.1 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E2 |
-| 7.2 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E9 |
-| 7.3 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E11 |
-| 7.4 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | E12 |
-| 7.5 | [2026-10-22-likeness-engine-acceptance.md](../../2026-10-22-likeness-engine-acceptance.md) | P6 |
+| 0.3a | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E1 |
+| 0.3c | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E1 |
+| 0.4 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E6 |
+| 0.5 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E10 |
+| 1.1 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E2 |
+| 1.2 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E2 |
+| 1.3 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E2 |
+| 1.4 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E11 |
+| 1.5 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E2 |
+| 1.6 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E11 |
+| 1.7 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E11 |
+| 2.3 | [2026-10-22-identity-family-naming.md](2026-10-22-identity-family-naming.md) | N1 |
+| 2.4 | [2026-10-22-identity-family-naming.md](2026-10-22-identity-family-naming.md) | N2 |
+| 2.5 | [2026-10-22-identity-family-naming.md](2026-10-22-identity-family-naming.md) | N2 |
+| 2.6 | [2026-10-22-identity-family-naming.md](2026-10-22-identity-family-naming.md) | N3 |
+| 2.7 | [2026-10-22-identity-family-naming.md](2026-10-22-identity-family-naming.md) | N4 |
+| 2.8 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E3 |
+| 3.1 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E4 |
+| 3.2 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E9 |
+| 3.3 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E4 |
+| 3.4 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E2 |
+| 3.5 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E4 |
+| 3.6 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E4 |
+| 3.7 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E4 |
+| 3.8 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E10 |
+| 3.9 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E4 |
+| 3.10 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E9 |
+| 4.1a | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E3 |
+| 4.2 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E6 |
+| 4.3 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E5 |
+| 4.3a | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E3 |
+| 4.3b | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E3 |
+| 4.4 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E5 |
+| 4.5 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E5 |
+| 4.6 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E5 |
+| 4.7 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E6 |
+| 4.8 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E10 |
+| 4.9 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E5 |
+| 4.10 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E3 |
+| 4.11 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E7 |
+| 4.12 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E5 |
+| 4.13 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E7 |
+| 4.14 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E8 |
+| 4.15 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E3 |
+| 4.16 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E5 |
+| 4.17 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E5 |
+| 4.18 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E5 |
+| 4.19 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E6 |
+| 4.20 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E7 |
+| 5.1 | [2026-10-22-identity-family-naming.md](2026-10-22-identity-family-naming.md) | N5 |
+| 5.1a | [2026-10-22-identity-family-naming.md](2026-10-22-identity-family-naming.md) | N5 |
+| 5.1b | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E3 |
+| 5.1g | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E10 |
+| 5.1k | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E9 |
+| 5.2 | [2026-10-22-identity-family-naming.md](2026-10-22-identity-family-naming.md) | N5 |
+| 5.3 | [2026-10-22-identity-family-naming.md](2026-10-22-identity-family-naming.md) | N6; manual actions A3 owns two-person swaps |
+| 5.4 | [2026-10-22-identity-family-naming.md](2026-10-22-identity-family-naming.md) | N7 |
+| 5.5 | [2026-10-22-identity-family-naming.md](2026-10-22-identity-family-naming.md) | N8 |
+| 5.6 | [2026-10-22-gallery-review-layout.md](2026-10-22-gallery-review-layout.md) | L11 |
+| 6.1 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | P1 |
+| 6.2 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | P2 |
+| 6.3 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | P3 |
+| 6.4 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | P4 |
+| 6.5 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | P5 |
+| 7.1 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E2 |
+| 7.2 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E9 |
+| 7.3 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E11 |
+| 7.4 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | E12 |
+| 7.5 | [2026-10-22-likeness-engine-acceptance.md](2026-10-22-likeness-engine-acceptance.md) | P6 |
 
 ## Result of reconciliation
 
@@ -1110,7 +1110,7 @@ before treating this interval as a production rule.
 ### Phase 5 — family gallery and safe naming workflow
 
 Presentation grouping and header layout now have a bounded owner in the
-[gallery/Review layout plan](../../2026-10-22-gallery-review-layout.md).
+[gallery/Review layout plan](2026-10-22-gallery-review-layout.md).
 This phase retains naming, matching evidence and transaction behavior.
 
 - **Transferred, not completed:** **P1 ai** 5.1 Add family/lookalike grouping to the local people gallery

@@ -166,7 +166,7 @@ def collect(receipt_path, *, read_bytes=None):
         row = dict.fromkeys((
             "preview", "detail", "score", "bestMatch", "bestScore", "nearestCast",
             "nearestCastScore", "secondCast", "secondCastScore", "castMargin",
-            "castSeedCore", "castSeedScore", "clusterId", "groupSize", "destinationType",
+            "clusterId", "groupSize", "destinationType",
             "preparationOutcome", "preparedPath",
         ))
         row.update(
@@ -226,13 +226,13 @@ def collect(receipt_path, *, read_bytes=None):
         )
     old_people = {row["oldPerson"] for row in rows}
     new_people = {row["newPerson"] for row in rows if not (row["duplicateArchive"] or row["junkDisposition"])}
+    comparison = plan.get("finalComparison", {})
     data = {
         "normalReport": True, "run": str(receipt_path), "runId": receipt["runId"],
         "workingRoot": str(root), "libraryRoot": str(library), "status": receipt["status"], "rows": rows,
         "trustedSourceAssessmentPublicationBlocked": plan.get("trustedSourceAssessmentPublicationBlocked") is True,
         "createdAt": receipt.get("createdAt"), "profile": receipt.get("profile"),
         "disposableNoBackup": bool(plan.get("disposableNoBackup")),
-        "castSeedPolicy": "saved SIMPLE reference policy",
         "sourceManifestSHA256": _sha(json.dumps(hashes, sort_keys=True).encode("utf-8")),
         "sourceOverlaySHA256": None, "newIdentities": sorted(new_people - old_people),
         "emptiedIdentities": sorted(old_people - new_people), "expectations": {},
@@ -253,19 +253,16 @@ def collect(receipt_path, *, read_bytes=None):
             "coreCount", "candidateCount", "assignedCount", "heldCount",
             "freshGalleryCount", "freshSelectedCount", "freshBlockedCount",
             "freshUnavailableCount", "freshNonVotingCount",
-            "freshCastSeedIdentityCount", "freshCastSeedKeptCount", "freshCastSeedReleaseCount",
-            "freshCastSeedReturnedCount", "freshCastWorkflowReplacementCount",
-            "settlePassCount", "settleReleasedCount", "settleMovedCount", "settleDidNotSettleCount",
+            "finalAuditPassCount", "finalAuditFlaggedCount",
         ) if key in plan},
-        "freshCastSeed": plan.get("freshCastSeed"),
         "retiredIdentityFolders": _retired_identity_folders(receipt, plan),
-        "settle": plan.get("settle"),
-        "settleLostCoreWarnings": plan.get("settleLostCoreWarnings", []),
+        "finalAudit": plan.get("finalAudit"),
+        "finalAuditLostCoreWarnings": plan.get("finalAuditLostCoreWarnings", []),
         "phaseMoves": len(moves), "phaseArchives": len(archives), "phaseJunk": len(junk),
         "phaseViewers": len(viewers) if receipt["status"] == "applied" else None,
         "preparationReusedFromPreview": plan.get("preparationReusedFromPreview"),
         "referenceSnapshots": plan.get("referenceSnapshots", {}),
-        "groupRivals": plan.get("finalComparisonAndFamily", {}).get("finalRivals", {}),
+        "finalRivals": comparison.get("finalRivals", {}),
         "auditRecords": [], "snapshotDiagnostics": [], "snapshotMatched": 0, "snapshotIdUnavailable": 0,
         "redScoreCutoff": None, "redScoreCount": None, "unscoredCount": 0, "singlePhotoCount": 0,
         "inputs": {str(receipt_path): _sha(payload)},
@@ -285,10 +282,6 @@ def collect(receipt_path, *, read_bytes=None):
         data["preRegroupingTrustedAssessments"] = assessments
         data["initialTrustedCoreContinuity"] = plan.get("initialTrustedCoreContinuity")
         data["approvedTrustedReviewChoices"] = plan.get("approvedTrustedReviewChoices", [])
-        # Older previews may still carry retired deep joint regrouping evidence.
-        data["jointDiagnosticRetired"] = (
-            "trustedJointGroupingEvidence" in plan or "trustedJointGroupingDiagnostic" in plan
-        )
     return data
 
 
@@ -430,7 +423,7 @@ def _attach_review(data, *, read_bytes=None):
             flags.append("higher rival (diagnostic, not move permission)")
         if record.get("workflowSelected") and not context.get("coreMember"):
             flags.append("workflow reference outside active core")
-        if (record.get("identityProtected") or record.get("identityAnchor") or record.get("workflowSelected")) and higher:
+        if (record.get("identityProtected") or record.get("workflowSelected")) and higher:
             flags.append("protected/reference photo with higher rival")
         if score is None and context.get("singlePhoto"):
             flags.append(SINGLE_PHOTO_LABEL)
@@ -560,7 +553,6 @@ def _red_candidate_evidence(data):
             "reviewCore": sorted(members, key=lambda member: member["path"]),
             "identityProtected": record.get("identityProtected"),
             "photoProtectionInfo": record.get("photoProtectionInfo"),
-            "identityAnchor": record.get("identityAnchor"),
             "workflowSelected": record.get("workflowSelected"),
             "workflowReplacementCandidates": [
                 {"photoId": other["record"]["photoId"],
@@ -734,7 +726,6 @@ def _audit(data, out):
             + "</td><td>" + html.escape(
                 f'Identity protected: {record.get("identityProtected")}; '
                 f'photo protection: {record.get("photoProtectionInfo", "not recorded")}; '
-                f'anchor: {record.get("identityAnchor")}; '
                 f'workflow selected: {record.get("workflowSelected")}; '
                 f'core: {(record.get("scoreContext") or {}).get("coreMember", "not recorded")}'
             ) + "</td><td>" + html.escape("; ".join(item["flags"]) or "no selected diagnostic flags")
@@ -748,12 +739,6 @@ def _photo_link(row, data, out_dir):
     query = urllib.parse.urlencode({"person": row["newPerson"], "bucket": row["newBucket"].title()})
     href = rebase_recap._href(review, out_dir) + "?" + query
     return f'<a href="{html.escape(href, quote=True)}" target="_blank" rel="noopener noreferrer">Review identity</a>'
-
-
-def _joint_diagnostic_retired_note(data):
-    if not data.get("jointDiagnosticRetired"):
-        return ""
-    return "<p class=muted>Deep joint regrouping diagnostic retired; saved evidence is not shown.</p>"
 
 
 _PHASE_DETAILS = {
@@ -771,29 +756,26 @@ _PHASE_DETAILS = {
     "trusted-source-assessment-references": (
         "Build trusted named-folder references once and assess each supplied photo once.", ()),
     "fresh-source-release-selection": (
-        "Verify measurement provenance, assess initial Gallery own-core release (including the "
-        "Sisters/Angels cast seed) and retire selected membership.",
+        "Verify measurement provenance, assess initial Gallery own-core release and retire selected "
+        "membership.",
         ("freshGalleryCount", "freshSelectedCount", "freshBlockedCount",
-         "freshUnavailableCount", "freshNonVotingCount",
-         "freshCastSeedIdentityCount", "freshCastSeedKeptCount", "freshCastSeedReleaseCount")),
+         "freshUnavailableCount", "freshNonVotingCount")),
     "fresh-post-release-frozen-cores": (
         "Freeze remaining cores and prepare candidates after source retirement.", ("coreCount",)),
     "bounded-two-round-admission": (
         "Route candidates through bounded admission.",
-        ("candidateCount", "assignedCount", "heldCount",
-         "freshCastSeedReturnedCount", "freshCastWorkflowReplacementCount")),
+        ("candidateCount", "assignedCount", "heldCount")),
     "single-pass-admission": (
         "Score and place every candidate once against the frozen reference snapshot.",
-        ("candidateCount", "assignedCount", "heldCount",
-         "freshCastSeedReturnedCount", "freshCastWorkflowReplacementCount")),
+        ("candidateCount", "assignedCount", "heldCount")),
     "single-candidate-plan": (
         "Route candidates using the single candidate plan.", ("candidateCount", "assignedCount", "heldCount")),
     "bound-admission-and-retained-member-check": (
         "Bind proposed moves and audit retained members.", ()),
     "single-frozen-low-member-audit": (
         "Bind proposed moves and audit low members against frozen cores.", ()),
-    "final-rival-family-viewer-publication": (
-        "Validate and stage publication, compare families, publish viewers and save cache.", ()),
+    "final-rival-viewer-publication": (
+        "Validate and stage publication, compare identity cores, publish viewers and save cache.", ()),
 }
 
 
@@ -819,7 +801,7 @@ def _phase_sections(data):
             timing = "duration unavailable"
         title = html.escape(name)
         purpose, keys = _PHASE_DETAILS.get(name, ("Purpose not recorded.", ()))
-        audit_phase = name == "final-audit" or name.startswith("settle-pass-")
+        audit_phase = name == "final-audit"
         if audit_phase:
             purpose = ("Nonmoving final audit: rescore planned Gallery members leave-one-out against their "
                        "identity's voters and flag red/orange members with their best rival. Photos are never "
@@ -829,8 +811,7 @@ def _phase_sections(data):
                       for key in keys]
         elif audit_phase:
             values = [f"{key}: {phase[key]}" for key in (
-                "releasedCount", "movedCount", "remainingFlaggedCount", "retainedUnderMinimumCount",
-                "newIdentityCount",
+                "remainingFlaggedCount", "retainedUnderMinimumCount",
             ) if key in phase]
         else:
             values = [f"{key}: {counts[key]}" for key in keys if key in counts]
@@ -839,7 +820,7 @@ def _phase_sections(data):
             audit = data.get("recordedAudit", {})
             if "passCount" in audit:
                 values.append(f'audit passes: {audit["passCount"]}')
-        if name == "final-rival-family-viewer-publication":
+        if name == "final-rival-viewer-publication":
             label = "published moves" if status == "complete" and data["status"] == "applied" else "proposed moves"
             values.extend((f'{label}: {data["phaseMoves"]}', f'archive dispositions: {data["phaseArchives"]}',
                            f'junk dispositions: {data["phaseJunk"]}'))
@@ -854,7 +835,7 @@ def _phase_sections(data):
         extra = f" Timing scope: {scope}." if isinstance(scope, str) and scope else ""
         if name == "accepted-profile-preparation" and data.get("preparationReusedFromPreview"):
             extra += " Historical preparation was reused; its duration is not measured by this run."
-        if (name == "final-rival-family-viewer-publication"
+        if (name == "final-rival-viewer-publication"
                 and status == "apply-only" and data["status"] == "applied"):
             extra += " The applied receipt records publication; this phase did not record its completion timing."
         steps = [
@@ -865,7 +846,7 @@ def _phase_sections(data):
             and math.isfinite(step["durationSeconds"])
         ]
         if steps:
-            extra += " Sub-steps (settle included): " + "; ".join(steps) + "."
+            extra += " Sub-steps (final audit included): " + "; ".join(steps) + "."
         details.append(
             f'<li id="step-{number}"><b>{title}</b> — {html.escape(purpose)} '
             f'Status: {html.escape(status)}; {timing}.{html.escape(extra)} '
@@ -963,7 +944,7 @@ def _trusted_core_continuity_section(data, out_dir):
         )
         reason = conflict.get("reason") or "reason unavailable"
         parts.append(
-            '<div class="family-member">'
+            '<div class="photo-comparison">'
             f'<strong>{html.escape(photo_id)}</strong> — {html.escape(home or "home unavailable")}; '
             f'later home {home_score}, highest rival {rival_text}. {html.escape(reason)}'
             f'{photo(photo_id)}</div>'
@@ -1021,17 +1002,15 @@ def render(data, out, *, audit=False, others=()):
         body += [
             _approved_trusted_review_section(data, out.parent),
             _trusted_core_continuity_section(data, out.parent),
-            _joint_diagnostic_retired_note(data),
             _phase_sections(data),
             rebase_recap._flow_section(data, out.parent),
             rebase_recap._continuity_section(data, out.parent),
             _collision_section(data, out.parent),
             _content_archive_section(data, out.parent),
             _retirement_section(data, out.parent),
-            _cast_seed_section(data, out.parent),
-            _settle_section(data, out.parent),
+            _final_audit_section(data, out.parent),
             _face_quality_section(data),
-            _group_relationships(data, out.parent),
+            _identity_rivals(data, out.parent),
             "<section>" + _audit_summary(data) + "</section>",
             rebase_recap._comparison_section(data, list(others), out.parent) if others else "",
             rebase_recap._all_rows(data, out.parent),
@@ -1188,110 +1167,17 @@ def _retirement_section(data, out_dir):
     return "".join(parts + ["</table>"])
 
 
-_SEED_OUTCOMES = {
-    "returned-gallery": "Returned to same Gallery",
-    "own-review": "Held in this identity's Review",
-    "elsewhere": "Placed elsewhere",
-    "archived-duplicate": "Archived identical copy",
-}
-
-
-def _cast_seed_section(data, out_dir):
-    """Per cast identity: the kept seed and where each released member landed."""
-    seed = data.get("freshCastSeed")
-    if not isinstance(seed, dict):
-        return ""
-    rows_by_source = {row["source"]: row for row in data["rows"]}
-    parts = [
-        '<h2 id="cast-seed">Cast seed release</h2>',
-        f'<p>Fresh Sandbox rebase, Sisters/Angels only. Each identity kept its top {seed.get("topCount")} '
-        "photos by own score, no matter what their score is (including red or orange), plus every member at "
-        f'or above {html.escape(str(seed.get("releaseBelow")))} as seed references. All other scored members '
-        "were released before cores formed and rescored against the seed through the normal cast entry rules. "
-        "Unscored members cannot be ranked and are released as before. "
-        "Before is the initial own score; after is the recorded score against the seeded identity, "
-        "where the decision recorded one.</p>",
-    ]
-    for identity in seed.get("identities", []):
-        owner = identity["identity"]
-        exempt = identity.get("seedBandExemptCount")
-        parts.append(
-            f'<h3 id="{html.escape(rebase_recap._anchor("cast-seed", owner), quote=True)}">'
-            + rebase_recap._person_link(owner, data, out_dir, bucket="gallery") + "</h3>"
-            f'<p>Members: {identity["memberCount"]}; seed size: {identity["seedSize"]}'
-            + ("" if exempt is None else f" ({exempt} kept despite a red/orange band)")
-            + f'; released: {identity["releasedCount"]} ({identity["seedReleaseCount"]} by the seed rule); '
-            f'returned to Gallery: {identity["returnedCount"]}.</p>'
-        )
-        if not identity["released"]:
-            parts.append("<p class=muted>None released.</p>")
-            continue
-        parts.append('<table><tr><th>Photo</th><th>Release basis</th><th>Before (own)</th>'
-                     '<th>Outcome</th><th>After (vs seed)</th><th>Best recorded match</th></tr>')
-        for item in identity["released"]:
-            row = rows_by_source.get(item["currentPath"])
-            photo = (rebase_recap._thumb(row, data, out_dir) + "<br>"
-                     + rebase_recap._destination_links(row, data, out_dir)) if row else (
-                '<span class=muted>Source row unavailable.</span>')
-            outcome = html.escape(_SEED_OUTCOMES.get(item["outcome"], item["outcome"]))
-            if item["outcome"] != "returned-gallery":
-                outcome += "<br>" + rebase_recap._person_link(
-                    rebase_recap.person_and_bucket(item["finalPath"])[0], data, out_dir,
-                ) + "<br>" + html.escape(item["finalPath"])
-            if item.get("workflowSelected"):
-                outcome += "<br><b>Workflow-selected</b>"
-            best = (rebase_recap._person_link(item["afterBestMatch"], data, out_dir) + ": "
-                    + rebase_recap._score_text(item.get("afterBestScore"))) if item.get("afterBestMatch") else (
-                '<span class=muted>not recorded</span>')
-            parts.append(
-                f'<tr><td>{photo}<br>{html.escape(item["photoId"])}<br>{html.escape(item["currentPath"])}</td>'
-                f'<td>{html.escape(", ".join(item["selectionReasons"]))}'
-                f'{"" if item.get("seedRank") is None else "<br>rank " + str(item["seedRank"])}</td>'
-                f'<td>{rebase_recap._score_text(item["beforeScore"])}</td><td>{outcome}</td>'
-                f'<td>{rebase_recap._score_text(item.get("afterScore"))}</td><td>{best}</td></tr>'
-            )
-        parts.append("</table>")
-    proposals = seed.get("workflowReplacementProposals", [])
-    parts.append('<h3 id="cast-seed-workflow">Workflow replacement proposals</h3>'
-                 "<p>Released workflow-selected photos that did not return to their Gallery. Proposals only; "
-                 "the workflow configuration was not changed.</p>")
-    if not proposals:
-        parts.append("<p class=muted>None.</p>")
-    else:
-        parts.append('<table><tr><th>Identity</th><th>Workflow photo / outcome</th>'
-                     '<th>Proposed replacement</th></tr>')
-        for proposal in proposals:
-            replacement = proposal.get("replacement")
-            if replacement:
-                row = rows_by_source.get(replacement["currentPath"])
-                text = ((rebase_recap._thumb(row, data, out_dir) + "<br>") if row else "") + (
-                    html.escape(replacement["photoId"]) + "<br>" + html.escape(replacement["finalPath"])
-                    + "<br>own score " + rebase_recap._score_text(replacement["ownScore"]))
-            else:
-                text = '<span class=muted>No remaining scored Gallery photo available.</span>'
-            source = rows_by_source.get(proposal["currentPath"])
-            parts.append(
-                "<tr><td>" + rebase_recap._person_link(proposal["identity"], data, out_dir, bucket="gallery")
-                + "</td><td>" + ((rebase_recap._thumb(source, data, out_dir) + "<br>") if source else "")
-                + html.escape(proposal["photoId"]) + "<br>"
-                + html.escape(_SEED_OUTCOMES.get(proposal["outcome"], proposal["outcome"]))
-                + ": " + html.escape(proposal["finalPath"]) + "</td><td>" + text + "</td></tr>"
-            )
-        parts.append("</table>")
-    return "".join(parts)
-
-
-def _settle_section(data, out_dir):
-    """Final audit: counts and timing, flagged members and the did-not-settle list (older receipts may show moves)."""
-    settle = data.get("settle")
-    if not isinstance(settle, dict):
+def _final_audit_section(data, out_dir):
+    """Final audit: counts and timing, under-minimum identities and the flagged-member list."""
+    final_audit = data.get("finalAudit")
+    if not isinstance(final_audit, dict):
         return ""
     rows_by_id = {}
     for row in data["rows"]:
         rows_by_id.setdefault(row.get("photoId"), row)
     timings = {
-        phase.get("settlePass"): phase.get("durationSeconds")
-        for phase in data.get("phaseLog", []) if isinstance(phase, dict) and phase.get("settlePass")
+        phase.get("finalAuditPass"): phase.get("durationSeconds")
+        for phase in data.get("phaseLog", []) if isinstance(phase, dict) and phase.get("finalAuditPass")
     }
 
     def photo(photo_id):
@@ -1305,84 +1191,57 @@ def _settle_section(data, out_dir):
             return f"{value:.3f} s"
         return "unavailable"
 
-    passes = settle.get("passes", [])
-    moved = any(item.get("movedCount") or item.get("releasedCount") for item in passes)
+    passes = final_audit.get("passes", [])
     parts = [
-        '<h2 id="settle">Final audit</h2>',
+        '<h2 id="final-audit">Final audit</h2>',
         '<p>Before publication, each identity was rebuilt from its final planned members (match-only '
         'dominant-face photos, non-voters and Review placements never vote; one vote per content), and each '
         'planned Gallery member was rescored leave-one-out. The audit flags red and orange members with their '
         'best rival; it does not move photos. Provisional identities below the minimum usable size are '
         'reported, not dissolved. '
         + (f'{len(passes)} audit pass ran.' if passes else 'The final audit was switched off for this run.')
-        + (' This older run recorded moves under the retired settlement rule.' if moved else '') + '</p>',
-        '<table><tr><th>Pass</th><th>Time</th><th>Flagged</th><th>Released</th><th>Moved</th>'
-        '<th>Under-minimum identities</th>'
-        '<th>Still flagged after</th><th>New identities</th></tr>',
+        + '</p>',
+        '<table><tr><th>Pass</th><th>Time</th><th>Flagged</th>'
+        '<th>Under-minimum identities</th><th>Still flagged after</th></tr>',
     ]
     for item in passes:
         parts.append(
             f'<tr><td>{item["pass"]}</td><td>{timing(item["pass"])}</td><td>{item["flaggedCount"]}</td>'
-            f'<td>{item["releasedCount"]}</td><td>{item["movedCount"]}</td>'
             f'<td>{len(item.get("retainedUnderMinimum", []))}</td>'
-            f'<td>{item["remainingFlaggedCount"]}</td><td>{len(item.get("newIdentities", []))}</td></tr>'
+            f'<td>{item["remainingFlaggedCount"]}</td></tr>'
         )
     parts.append("</table>")
-    lost_cores = data.get("settleLostCoreWarnings") or []
+    lost_cores = data.get("finalAuditLostCoreWarnings") or []
     if lost_cores:
         parts.append(
-            f'<h3 id="settle-lost-cores">Warning: folders without a qualifying core after settlement '
+            f'<h3 id="final-audit-lost-cores">Warning: folders without a qualifying core after the final audit '
             f'({len(lost_cores)})</h3><p>Published anyway; review these folders.</p><ul>'
             + "".join(f"<li>{html.escape(folder)}</li>" for folder in lost_cores) + "</ul>"
         )
     for item in passes:
-        if (not item.get("released") and not item.get("singlePhotoReductions")
-                and not item.get("retainedUnderMinimum")):
-            continue
-        parts.append(f'<h3 id="settle-pass-{item["pass"]}">Pass {item["pass"]}</h3>')
-        if item.get("released"):
-            parts.append('<table><tr><th>Photo</th><th>Released from</th><th>Score</th><th>Outcome</th></tr>')
-            for released in item["released"]:
-                outcome = html.escape(released["outcome"])
-                if not released.get("moved"):
-                    outcome += "<br><span class=muted>returned to the same place</span>"
-                parts.append(
-                    f'<tr><td>{photo(released["photoId"])}</td>'
-                    f'<td>{rebase_recap._person_link(released["identity"], data, out_dir, bucket="gallery")}</td>'
-                    f'<td>{rebase_recap._score_text(released.get("score"))} '
-                    f'{html.escape(str(released.get("band") or ""))}</td><td>{outcome}</td></tr>'
-                )
-            parts.append("</table>")
-        for reduction in item.get("singlePhotoReductions", []):
-            gate = reduction.get("singlePhotoGate") or {}
-            parts.append(
-                f'<p>Reduced to one photo: {html.escape(reduction["identity"])} '
-                f'({html.escape(reduction["photoId"])}) → {html.escape(reduction["outcome"])}; best rival '
-                f'{html.escape(str(gate.get("bestRival")))} {rebase_recap._score_text(gate.get("bestRivalScore"))}.</p>'
-            )
         under_minimum = item.get("retainedUnderMinimum", [])
-        if under_minimum:
-            parts.append('<h4>Provisional identities retained below minimum</h4><ul>')
-            for group in under_minimum:
-                photos = ", ".join(html.escape(photo_id) for photo_id in group.get("photoIds", []))
-                parts.append(
-                    f'<li>{html.escape(group["identity"])}: {len(group.get("photoIds", []))} photo(s) '
-                    f'({photos}); minimum {group.get("minimumUsablePhotos", "not recorded")}</li>'
-                )
-            parts.append("</ul>")
-    unsettled = settle.get("didNotSettle", [])
-    parts.append(f'<h3 id="did-not-settle">Did not settle ({len(unsettled)})</h3>')
-    if not unsettled:
-        parts.append("<p class=muted>None: no planned Gallery member is still red or orange.</p>")
+        if not under_minimum:
+            continue
+        parts.append(f'<h3 id="final-audit-pass-{item["pass"]}">Pass {item["pass"]}</h3>')
+        parts.append('<h4>Provisional identities retained below minimum</h4><ul>')
+        for group in under_minimum:
+            photos = ", ".join(html.escape(photo_id) for photo_id in group.get("photoIds", []))
+            parts.append(
+                f'<li>{html.escape(group["identity"])}: {len(group.get("photoIds", []))} photo(s) '
+                f'({photos}); minimum {group.get("minimumUsablePhotos", "not recorded")}</li>'
+            )
+        parts.append("</ul>")
+    flagged = final_audit.get("flaggedMembers", [])
+    parts.append(f'<h3 id="flagged-members">Flagged members ({len(flagged)})</h3>')
+    if not flagged:
+        parts.append("<p class=muted>None: no planned Gallery member is red or orange.</p>")
         return "".join(parts)
-    parts.append("<p>Planned Gallery members still red or orange after the last pass. Reported only; "
-                 "they are not looped further.</p>"
+    parts.append("<p>Planned Gallery members scored red or orange by the final audit. Reported only; "
+                 "they stay where they were planned.</p>"
                  '<table><tr><th>Photo</th><th>Identity</th><th>Score</th><th>Reason</th>'
                  '<th>Best rival</th><th>Rival score</th><th>Rival lead</th></tr>')
-    for row in unsettled:
-        released_in = row.get("releasedInPasses") or []
-        reason = html.escape(row["reason"]) + (
-            f'<br><span class=muted>released in pass {", ".join(map(str, released_in))}</span>' if released_in else "")
+    for row in flagged:
+        reason = html.escape(row["reason"])
         best_rival = row.get("bestRival")
         best_rival_text = (
             html.escape(best_rival) if isinstance(best_rival, str) else
@@ -1446,12 +1305,12 @@ def _face_quality_section(data):
     return "".join(parts)
 
 
-def _group_relationships(data, out_dir):
-    parts = ['<h2 id="groups">Saved final group relationships</h2><p>'
-             'These are group/core similarities, not individual-photo admission decisions. '
-             'Only recorded qualified groups are present; no missing relationship is inferred.</p>'
-             '<table><tr><th>Identity</th><th>Top recorded rival groups</th></tr>']
-    for folder, rivals in sorted(data["groupRivals"].items()):
+def _identity_rivals(data, out_dir):
+    parts = ['<h2 id="identity-rivals">Saved final identity rivals</h2><p>'
+             'These are similarities between identity cores, not individual-photo admission decisions. '
+             'Only recorded, qualified rivals are shown.</p>'
+             '<table><tr><th>Identity</th><th>Top recorded rivals</th></tr>']
+    for folder, rivals in sorted(data["finalRivals"].items()):
         parts.append("<tr><td>" + rebase_recap._person_link(folder, data, out_dir) + "</td><td>"
                      + ", ".join(rebase_recap._person_link(item["folder"], data, out_dir)
                                  + ": " + rebase_recap._score_text(item.get("score"))

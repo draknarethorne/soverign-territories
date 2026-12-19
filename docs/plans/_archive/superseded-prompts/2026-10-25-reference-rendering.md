@@ -47,7 +47,7 @@ Production path comparison/publication remains priority PR3.
 other tiers as workflow inputs even after Gallery pullback, while original
 Gallery-photo inputs are restricted to the workspace's tier. Coordinate
 lineage and access semantics with
-[LY18](../../2026-11-02-library-layout.md#later-gallery-and-per-workflow-image-lifecycle)
+[LY18](../superseded-library/2026-11-02-library-layout.md#later-gallery-and-per-workflow-image-lifecycle)
 and P19/P20. The user confirms generated images never enter the likeness
 core and selects a physical Generated folder inside each person's directory,
 shown alongside Gallery and Review. This supersedes the separate synthetic
@@ -99,7 +99,7 @@ return selected outputs to `gallery_generated` through the existing guarded
 pullback. This is I55/R38/R40 follow-through, not acceptance of R44 routing,
 permission to rewrite old jobs or production authorization.
 The complete direction and likeness/history requirements live in
-[intake's Oct 28 continuation](../../2026-10-23-image-intake-preparation.md#oct-28-approved-prepared-image-matching-and-full-sandbox-iteration).
+[intake's Oct 28 continuation](../superseded-library/2026-10-23-image-intake-preparation.md#oct-28-approved-prepared-image-matching-and-full-sandbox-iteration).
 
 ## Oct 27: category-aligned workflows and source-faithful recipes
 
@@ -209,7 +209,7 @@ Current continuation evidence:
   assessment errors. Matching preview safely exposed a current original /
   newer Various duplicate-ID continuity edge case. The verified-recovery
   guard and regression are recorded in the
-  [rebase owner](../../2026-10-23-cast-seeded-library-rebase.md#oct-27-complete-preparation-matching-preview-continuity-correction);
+  [rebase owner](../superseded-library/2026-10-23-cast-seeded-library-rebase.md#oct-27-complete-preparation-matching-preview-continuity-correction);
   preview retry reuses this run and never installs assignments.
 - The waiting render sequencer initially treated the runner's transient
   persisted submission intent as a terminal failure. It now holds downstream
@@ -801,7 +801,7 @@ slot, even when generation changes its appearance.
 | Original-photo identity | Determine which real source photos belong to one person | Existing identity/core/anchor rules; renders never become evidence |
 | Rendered-character resemblance | Discover which candidate characters look alike after the same preparation/Prime treatment | Side-by-side artistic review, with source, recipe, profile and seed lineage; no source-person merge |
 
-The existing [family plan](../../2026-10-22-identity-family-naming.md) owns
+The existing [family plan](../superseded-library/2026-10-22-identity-family-naming.md) owns
 organizational resemblance groups and names. Rendering owns the comparison
 inputs. A rendered-lookalike suggestion can inform a deliberate virtual-family
 or casting choice: avoid similar-looking Angels, or intentionally choose them.
@@ -995,7 +995,7 @@ and lessons for Studies/later templates remain manual migration P1-P9, not
 silently replaced by the runner.
 
 This is the focused successor to generation exploration A8 in the
-[manual-action plan](../../2026-10-22-review-actions.md#oct-25-1734-gallery-driven-generation-exploration-a8).
+[manual-action plan](../superseded-library/2026-10-22-review-actions.md#oct-25-1734-gallery-driven-generation-exploration-a8).
 That discussion and its raw words stay intact as rationale. This plan owns
 render requests, workspace isolation, input staging, execution receipts and
 generation results. It does not take over intake acceptance, identity matching,

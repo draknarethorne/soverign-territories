@@ -1,46 +1,35 @@
-"""One HTML page per sandbox rebase run explaining what it planned or applied, plus an index of runs.
+"""Shared HTML rendering helpers for SIMPLE recap pages, plus the rebase-recap.cmd entry point.
 
-Reads only RUN\\run.json, the intake manifest, sibling runs and the user's expectations file (beside Working, so a
-sandbox reset keeps it). It lists every photo that stayed, moved between people, moved between gallery and review,
-or was renamed; Angels/Sisters gains and losses; new identities grouped by family surname with their nearest cast
-member and the user's own "looks like" pick; score-band families with each member's link, score and path; review
-holds; differences from other runs of the same inputs (for
-example all versus core cast seeds); and whether expected photo placements happened. No library file is changed.
-The legacy sandbox-rebase.cmd launcher that generated these runs was retired; rebase-recap.cmd renders saved runs.
+normal_recap.py builds recap and audit pages from saved SIMPLE receipts and reuses the helpers here: path/bucket
+parsing, change and placement classification, score text, person/photo/destination links, identity continuity, flow,
+comparison and every-photo sections, page STYLE and atomic report writes. Nothing here changes library files.
+
+Usage: rebase-recap.cmd SIMPLE-RECEIPT.json [--dry-run | --apply | --check] (normal_recap.py options follow).
+Saved legacy sandbox-rebase run directories (RUN-DIR with run.json) are retired and are no longer rendered.
 """
 
-import argparse
 import collections
 import hashlib
 import html
-import json
 import os
 import pathlib
-import statistics
 import sys
 import urllib.parse
 
-if __package__:
-    from . import gallery_chrome
-else:
+if not __package__:
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3]))
-    from tools.art.likeness_library import gallery_chrome
 
 CAST = ("Angels", "Sisters")
-OUT_DIR = "rebase-recap"
-EXPECTATIONS_NAME = "rebase-expectations.json"
-NEW_PERSON = "new person"
-UNSURE = "unsure"
-HISTORY_PARTS = ("_reports", "reset-review-bundle", "rebase-runs")
 MULTIFACE_NOTE = (
     "<p class=muted>Saved 2+ faces labels reflect the detector's observations. "
     "Detector observations are not confirmed people counts; inspect the photo before deciding. "
     "The saved label and quality hold are unchanged.</p>"
 )
-
-
-def _historical_run(run):
-    return tuple(pathlib.Path(run).parent.parts[-3:]) == HISTORY_PARTS
+SIMPLE_ONLY = ("recap photo helpers render SIMPLE receipt data only (normalReport); "
+               "legacy sandbox-rebase run rendering is retired")
+NOT_A_RECEIPT = ("rebase-recap: expected a SIMPLE receipt JSON as the first argument, e.g. "
+                 "rebase-recap.cmd RECEIPT.json [--apply | --check]. Saved legacy sandbox-rebase run "
+                 "directories (RUN-DIR with run.json) are retired and are no longer rendered.")
 
 
 def person_and_bucket(relative):
@@ -92,171 +81,6 @@ def _placement_kind(source, destination, old_person, new_person, old_bucket, new
     return "Path change"
 
 
-def _preparation_roots(run, plan):
-    reused = plan.get("reusedPreparationFrom")
-    if isinstance(reused, dict):
-        reused = reused.get("run") or reused.get("path") or reused.get("root")
-    if not isinstance(reused, str) or not reused:
-        return []
-    path = pathlib.Path(reused)
-    if not path.is_absolute():
-        path = run.parent / path
-    return [path]
-
-
-def _manifest_rows(run, plan=None):
-    candidates = []
-    for root in [*_preparation_roots(run, plan or {}), run]:
-        candidates.extend((
-            root / "inputs" / "_reports" / "preparation" / "all" / "manifest.json",
-            root / "_reports" / "preparation" / "all" / "manifest.json",
-            root / "manifest.json",
-        ))
-    for path in candidates:
-        if path.is_file():
-            data = json.loads(path.read_text(encoding="utf-8"))
-            return {row["source"]: row for row in data.get("photos", [])}, path.parent
-    return {}, None
-
-
-def _incoming_aliases(run, plan):
-    expected = plan.get("sourceOverlaySHA256")
-    if not expected or _historical_run(run):
-        return []
-    overlay_root = run / "source-overlay"
-    reused = _preparation_roots(run, plan)
-    if reused:
-        original = reused[0]
-        if (original.parent != run.parent or original == run
-                or pathlib.Path(plan.get("sourceRoot", "")) != original / "source-overlay"):
-            raise ValueError("recap continuation overlay root differs from original sibling run")
-        overlay_root = original / "source-overlay"
-    payload = (overlay_root / "overlay.json").read_bytes()
-    if hashlib.sha256(payload).hexdigest() != expected:
-        raise ValueError("recap source overlay differs from saved plan")
-    overlay = json.loads(payload)
-    destinations = {row["source"]: row for row in plan["photos"]}
-    aliases = []
-    for row in overlay["currentVarious"]:
-        if not row.get("duplicateOf"):
-            continue
-        canonical = destinations.get(row["target"])
-        if (row["sha256"] != overlay["inputs"][row["target"]]["sha256"] or not canonical
-                or canonical.get("sha256") != row["sha256"]):
-            raise ValueError("recap incoming alias lacks a canonical destination")
-        aliases.append({
-            "arrival": row["current"], "canonical": row["target"],
-            "destination": canonical["destination"],
-        })
-    return aliases
-
-
-def collect(run):
-    """Every planned/applied photo row with its change, plus grouped views; pure data, no HTML."""
-    run = pathlib.Path(run)
-    plan = json.loads((run / "run.json").read_text(encoding="utf-8"))
-    historical = _historical_run(run)
-    manifest, preparation = ({}, None) if historical else _manifest_rows(run, plan)
-    rows = []
-    for photo in plan["photos"]:
-        old_person, old_bucket = person_and_bucket(photo["source"])
-        old_person = photo.get("oldFolder") or old_person
-        new_person, new_bucket = person_and_bucket(photo["destination"])
-        source_name = pathlib.PurePosixPath(photo["source"]).name
-        new_name = pathlib.PurePosixPath(photo["destination"]).name
-        prepared = manifest.get(photo.get("preparationSource") or photo["source"]) or {}
-        variants = prepared.get("variants", {})
-        chosen = next((item for item in variants.values() if item.get("path") == photo.get("preparedPath")), None)
-        preview = (chosen or variants.get("control") or {}).get("thumbnail")
-        detail = prepared.get("detail")
-        if prepared and not detail:
-            detail = f"photos/{hashlib.sha256(prepared['source'].encode('utf-8')).hexdigest()}.html"
-        top_cast = photo.get("topCastReferences") or photo.get("initialCastReferences")
-        if not top_cast:
-            top_cast = [
-                {"folder": photo.get("initialBestCast"), "score": photo.get("initialBestCastScore")},
-                {"folder": photo.get("initialSecondCast"), "score": photo.get("initialSecondCastScore")},
-                {"folder": photo.get("initialThirdCast"), "score": photo.get("initialThirdCastScore")},
-            ]
-        top_cast = [item for item in top_cast if isinstance(item, dict) and item.get("folder")]
-        rows.append({
-            "source": photo["source"], "destination": photo["destination"],
-            "originalFolder": photo.get("sourceFolder") or old_person,
-            "oldPerson": old_person, "oldBucket": old_bucket, "newPerson": new_person, "newBucket": new_bucket,
-            "kind": change_kind(photo),
-            "placementKind": _placement_kind(
-                photo["source"], photo["destination"], old_person, new_person, old_bucket, new_bucket,
-            ),
-            "sourcePathChanged": photo["source"] != photo["destination"],
-            "renamed": pathlib.PurePosixPath(source_name).stem != pathlib.PurePosixPath(new_name).stem,
-            "converted": pathlib.PurePosixPath(source_name).suffix.lower() != pathlib.PurePosixPath(new_name).suffix.lower(),
-            "photoId": photo.get("photoId"), "sha256": photo.get("sha256"), "reason": photo.get("reason", ""),
-            "preparedSHA256": photo.get("preparedSHA256"), "preparedPath": photo.get("preparedPath"),
-            "score": photo.get("score"), "bestMatch": photo.get("bestMatch"), "bestScore": photo.get("bestScore"),
-            "nearestCast": photo.get("initialBestCast"), "nearestCastScore": photo.get("initialBestCastScore"),
-            "secondCast": photo.get("initialSecondCast"), "secondCastScore": photo.get("initialSecondCastScore"),
-            "castMargin": photo.get("initialCastMargin"), "topCast": top_cast[:3],
-            "retainedCast": photo.get("retainedCast"), "releasedCast": photo.get("releasedCast"),
-            "castSeedCore": photo.get("castSeedCore"), "castSeedScore": photo.get("castSeedScore"),
-            "clusterId": photo.get("clusterId"), "groupSize": photo.get("groupSize"),
-            "destinationType": photo.get("destinationType"),
-            "preparationOutcome": photo.get("preparationOutcome"),
-            "preview": str(preparation / preview) if preparation and preview else None,
-            "detail": str(preparation / detail) if preparation and detail else None,
-        })
-    cluster_sizes = collections.Counter(row["clusterId"] for row in rows if row["clusterId"])
-    for row in rows:
-        if row["groupSize"] is None and row["clusterId"]:
-            row["groupSize"] = cluster_sizes[row["clusterId"]]
-    old_people = {row["oldPerson"] for row in rows} | set(plan.get("referenceFolders", []))
-    new_people = {row["newPerson"] for row in rows}
-    final_audit = plan.get("finalMembershipAudit") or {}
-    return {
-        "run": str(run), "workingRoot": plan["workingRoot"], "status": plan["status"],
-        "historical": historical,
-        "sourceManifestSHA256": plan.get("sourceManifestSHA256"),
-        "cast": sorted(person for person in old_people | new_people if person.startswith(CAST)),
-        "createdAt": plan.get("createdAt"), "policy": plan.get("policy", {}).get("version")
-        if isinstance(plan.get("policy"), dict) else plan.get("policy"),
-        "castSeedPolicy": plan.get("castSeedPolicy", "all"),
-        "recoveryMode": plan.get("recoveryMode", "full"),
-        "incomingAliases": _incoming_aliases(run, plan),
-        "preparationIndex": str(preparation / "index.html") if preparation else None,
-        "rows": rows,
-        "coreReferences": final_audit.get("coreReferences", plan.get("coreReferences")),
-        "finalMembershipAudit": plan.get("finalMembershipAudit"),
-        "membershipRefinement": plan.get("membershipRefinement"),
-        "finalMembershipRefinement": plan.get("finalMembershipRefinement"),
-        "familyNaming": plan.get("familyNaming"),
-        "retiredGrouping": bool(
-            plan.get("groupLifecycle")
-            or (isinstance(plan.get("directedReformation"), dict) and plan["directedReformation"].get("enabled"))
-        ),
-        "sourceOverlaySHA256": plan.get("sourceOverlaySHA256"),
-        "overlayRoot": str((_preparation_roots(run, plan) or [run])[0] / "source-overlay"),
-        "reassignmentStatus": plan.get("reassignmentStatus"),
-        "convergenceStatus": plan.get("convergenceStatus"),
-        "scoreBands": plan.get("policy", {}).get("scoreBands")
-        if isinstance(plan.get("policy"), dict) else None,
-        "newIdentities": sorted(new_people - old_people),
-        "emptiedIdentities": sorted(person for person in old_people - new_people
-                                    if person.count("/") == 1 and not person.startswith("Artists/")),
-    }
-
-
-def summarize(data):
-    rows = data["rows"]
-    kinds = collections.Counter(row["kind"] for row in rows)
-    return {
-        "photos": len(rows), "kinds": dict(kinds),
-        "renamed": sum(row["renamed"] for row in rows), "converted": sum(row["converted"] for row in rows),
-        "newIdentities": len(data["newIdentities"]), "emptiedIdentities": len(data["emptiedIdentities"]),
-        "review": sum(row["newBucket"] == "review" for row in rows),
-        "sourcePhotos": len(rows), "finalPhotos": len(rows),
-        "countConserved": len(rows) == sum(row["newBucket"] in ("gallery", "review") for row in rows),
-    }
-
-
 def _href(target, out_dir):
     try:
         relative = os.path.relpath(target, out_dir).replace(os.sep, "/")
@@ -305,12 +129,6 @@ def _score_class(value, data):
     return "score-red"
 
 
-def _score_band_label(value, data):
-    score_class = _score_class(value, data)
-    return (score_class.removeprefix("score-").title() + " similarity band; comparison only, "
-            "not a rename recommendation") if score_class else "similarity band unavailable (score or policy not recorded)"
-
-
 def _anchor(prefix, value):
     digest = hashlib.sha256(str(value).encode("utf-8")).hexdigest()[:12]
     return f"{prefix}-{digest}"
@@ -346,8 +164,6 @@ def _person_link(person, data, out_dir, *, bucket=None):
     label = html.escape(person or "not recorded")
     if person == "_duplicates" and data.get("duplicateArchives"):
         return _detail_link("content-archives" if data.get("contentArchives") else "collisions", person)
-    if data.get("historical"):
-        return label
     valid = data.setdefault("_person_path_validity", {})
     if person not in valid:
         valid[person] = _working_target(person, data) is not None
@@ -385,66 +201,6 @@ def _person_link(person, data, out_dir, *, bucket=None):
     return f'<a href="{html.escape(href, quote=True)}" target="_blank" rel="noopener noreferrer">{label}</a>'
 
 
-def _file_verification(target, expected, data):
-    if not expected:
-        return "unverified"
-    target = pathlib.Path(target)
-    cache = data.setdefault("_sha256_cache", {})
-    key = str(target.resolve())
-    if key not in cache:
-        try:
-            cache[key] = hashlib.sha256(target.read_bytes()).hexdigest() if target.is_file() else None
-        except OSError:
-            cache[key] = None
-    actual = cache[key]
-    return "missing" if actual is None else "verified" if actual == expected else "mismatch"
-
-
-def _verified_photo_link(target, expected, label, data, out_dir):
-    if target is None:
-        return '<span class=muted>unsafe destination link unavailable</span>'
-    status = _file_verification(target, expected, data)
-    if status == "verified":
-        return _safe_link(target, label, out_dir, new_tab=True)
-    reason = {
-        "unverified": "link withheld (expected SHA-256 not recorded)",
-        "missing": "photo missing",
-        "mismatch": "photo bytes differ from recorded SHA-256",
-    }[status]
-    return f'<span class=muted>{html.escape(reason)}</span>'
-
-
-def _intake_detail_link(row, data, out_dir):
-    detail = row.get("detail") if row else None
-    preparation = data.get("preparationIndex")
-    if not detail or not preparation:
-        return ""
-    target = pathlib.Path(detail)
-    try:
-        target.resolve().relative_to(pathlib.Path(preparation).parent.resolve())
-    except ValueError:
-        return '<span class=muted>unsafe intake detail link unavailable</span>'
-    if not target.is_file():
-        return '<span class=muted>intake detail missing</span>'
-    return _safe_link(target, "Intake comparison", out_dir, new_tab=True)
-
-
-def _prepared_preview_target(row, data):
-    preparation, relative = data.get("preparationIndex"), row.get("preparedPath")
-    if not preparation or not relative:
-        return None
-    path = pathlib.PurePosixPath(relative)
-    if path.is_absolute() or "\\" in relative or ".." in path.parts:
-        return None
-    root = pathlib.Path(preparation).parent.resolve()
-    target = root.joinpath(*path.parts)
-    try:
-        target.resolve().relative_to(root)
-    except (OSError, ValueError):
-        return None
-    return target
-
-
 def _destination_links(row, data, out_dir):
     if data.get("normalReport"):
         if data["status"] != "applied":
@@ -466,62 +222,7 @@ def _destination_links(row, data, out_dir):
             link += (' · <a href="' + html.escape(href, quote=True) + '" target="_blank" '
                      'rel="noopener noreferrer">Photo audit / scores</a>')
         return link
-    if data.get("historical"):
-        return '<span class=muted>Historical destination only; photo and gallery links unavailable after reset.</span>'
-    if data["status"] != "applied":
-        if "_review_photo_keys" not in data:
-            data["_review_photo_keys"] = {
-                (item["source"], item["destination"]) for item in data["rows"] if item["newBucket"] == "review"
-            }
-        evidence = (_detail_link(_anchor("review-photo", row["source"]), row["newPerson"])
-                    if (row.get("source"), row["destination"]) in data["_review_photo_keys"]
-                    else _person_link(row["newPerson"], data, out_dir, bucket=row["newBucket"]))
-        return (_verified_photo_link(
-            _prepared_preview_target(row, data), row.get("preparedSHA256"),
-            "Prepared preview (bytes verified; not installed)", data, out_dir,
-        ) + " · Planned photo evidence: " + evidence)
-    photo = _working_target(row["destination"], data)
-    return ("<span class=destination-links>"
-            + _verified_photo_link(
-                photo, row.get("preparedSHA256") or row.get("sha256"), "Final photo (bytes verified)", data, out_dir,
-            ) + " · "
-            + "Photo review: " + _person_link(row["newPerson"], data, out_dir, bucket=row["newBucket"]) + "</span>")
-
-
-def _source_link(source, row, data, out_dir):
-    """Distinguish a missing old path from verified final bytes or genuinely missing/tampered files."""
-    if data.get("normalReport"):
-        return (html.escape(source) + " · " + _destination_links(row, data, out_dir)
-                if row else html.escape(source) + " (source record only)")
-    target = _working_target(source, data)
-    if target is None or data.get("historical"):
-        return '<span class=muted>source link unavailable</span>'
-    if data["status"] != "applied":
-        if row is None:
-            return '<span class=muted>source evidence unavailable (photo not recorded in run)</span>'
-        intake_link = _intake_detail_link(row, data, out_dir)
-        return _destination_links(row, data, out_dir) + (f" · {intake_link}" if intake_link else "")
-    if target.is_file():
-        status = _file_verification(target, row.get("sha256") if row else None, data)
-        if status == "verified":
-            source_link = _safe_link(target, "Source photo (bytes verified)", out_dir, new_tab=True)
-        elif status == "unverified":
-            source_link = '<span class=muted>source exists; hash not recorded, link withheld</span>'
-        else:
-            source_link = '<span class=muted>source bytes differ from recorded SHA-256; link withheld</span>'
-    else:
-        destination = _working_target(row["destination"], data) if row else None
-        final_link = _verified_photo_link(
-            destination,
-            (row.get("preparedSHA256") or row.get("sha256")) if row else None,
-            "Verified final photo",
-            data,
-            out_dir,
-        )
-        source_link = ("<span class=muted>previous location absent from this working tree</span> · "
-                       + final_link)
-    intake_link = _intake_detail_link(row, data, out_dir)
-    return source_link + (f" · {intake_link}" if intake_link else "")
+    raise ValueError(SIMPLE_ONLY)
 
 
 def _thumb(row, data, out_dir):
@@ -563,274 +264,7 @@ def _thumb(row, data, out_dir):
                 f'rel="noopener noreferrer" title="{label}"><img loading="lazy" '
                 f'src="{html.escape(_href(image, out_dir), quote=True)}" alt="{label}"></a>'
                 f'<br><span class=muted>{label}</span>')
-    if data.get("historical"):
-        return '<span class=muted>Historical image unavailable: compact run evidence contains no images.</span>'
-    live = _working_target(row["destination"], data)
-    if live is None:
-        return '<span class=muted>unsafe destination path</span>'
-    if data["status"] != "applied":
-        live = _prepared_preview_target(row, data)
-        expected = row.get("preparedSHA256")
-        if live is None or _file_verification(live, expected, data) != "verified":
-            return _verified_photo_link(live, expected, "Prepared preview", data, out_dir)
-    else:
-        expected = row.get("preparedSHA256") or row.get("sha256")
-        if _file_verification(live, expected, data) != "verified":
-            return _verified_photo_link(live, expected, "Final photo", data, out_dir)
-    image = row["preview"] or str(live)
-    if data["status"] != "applied" and not pathlib.Path(image).is_file():
-        image = str(live)
-    title = html.escape(f"{row['source']} -> {row['destination']}", quote=True)
-    return (f'<a href="{html.escape(_href(live, out_dir), quote=True)}" target="_blank" '
-            f'rel="noopener noreferrer" title="{title}">'
-            f'<img loading="lazy" src="{html.escape(_href(image, out_dir), quote=True)}" alt=""></a>')
-
-
-def _card(row, data, out_dir, note, *, anchor=None, evidence="", searchable=False):
-    links = f' · {_safe_link(row["detail"], "intake", out_dir, new_tab=True)}' if row["detail"] else ""
-    identifier = f' id="{html.escape(anchor, quote=True)}"' if anchor else ""
-    search = (f' data-review-paths="{html.escape(row["source"] + " " + row["destination"], quote=True)}"'
-              if searchable else "")
-    return (f'<figure{identifier}{search}>{_thumb(row, data, out_dir)}<figcaption>{html.escape(note)}'
-            f'<br>{_destination_links(row, data, out_dir)}{links}{evidence}</figcaption></figure>')
-
-
-def _origin(row):
-    if row["originalFolder"] == row["oldPerson"]:
-        return row["oldPerson"]
-    return f"{row['oldPerson']} (first intake {row['originalFolder']})"
-
-
-def _cards(rows, data, out_dir, note, *, review_anchors=False, evidence=None):
-    if not rows:
-        return "<p class=muted>None.</p>"
-    return '<div class=grid>' + "".join(
-        _card(row, data, out_dir, note(row),
-              anchor=_anchor("review-photo", row["source"]) if review_anchors else None,
-              evidence=evidence(row) if evidence else "", searchable=review_anchors)
-        for row in rows) + "</div>"
-
-
-def _core_reference_rows(data, person):
-    recorded = data.get("coreReferences")
-    if isinstance(recorded, dict) and person in recorded:
-        references = recorded[person]
-        plan_rows = {row["source"]: row for row in data["rows"]}
-        result = []
-        for item in references[:10] if isinstance(references, list) else []:
-            if not isinstance(item, dict) or not item.get("destination"):
-                continue
-            source = item.get("source", item["destination"])
-            row = dict(plan_rows.get(source, {}))
-            new_person, new_bucket = person_and_bucket(item["destination"])
-            row.update(source=source, destination=item["destination"], photoId=item.get("photoId"),
-                       newPerson=new_person, newBucket=new_bucket, castSeedScore=item.get("score"))
-            row.setdefault("preview", None)
-            row.setdefault("detail", None)
-            result.append(row)
-        return result
-    return sorted(
-        (row for row in data["rows"] if row["newPerson"] == person and row["newBucket"] == "gallery"
-         and row["castSeedCore"] is True),
-        key=lambda row: (-(row["castSeedScore"] if row["castSeedScore"] is not None else -2), row["source"]),
-    )[:10]
-
-
-def _cast_section(data, out_dir):
-    rows = data["rows"]
-    core_people = data.get("coreReferences") or {}
-    people = sorted({row["oldPerson"] for row in rows if row["oldPerson"].startswith(CAST)}
-                    | {row["newPerson"] for row in rows if row["newPerson"].startswith(CAST)}
-                    | {person for person in core_people if person.startswith(CAST)})
-    anchors = [(_anchor("cast", person), person) for person in people]
-    parts = ["<h2 id=cast>Angels and Sisters</h2>",
-             '<nav class="person-nav" aria-label="Filter to an Angel or Sister">'
-             + '<a href="#cast" data-cast-filter="all">All Angels and Sisters</a>'
-             + "".join(f'<a href="#{anchor}" data-cast-filter="{anchor}">{html.escape(person)}</a>'
-                       for anchor, person in anchors)
-             + "</nav>",
-             "<p class=muted>Eligible core references use the final membership audit's ordered "
-             "<code>coreReferences</code> top ten when recorded. Older runs fall back to top-level "
-             "<code>coreReferences</code>, then recorded <code>castSeedCore</code> members. Retained Gallery membership "
-             "alone is not treated as a measured core rank.</p>",
-             "<table><tr><th>Person</th><th>Kept</th><th>Lost</th><th>Gained</th><th>Now in Review</th></tr>"]
-    details = []
-    for person in people:
-        kept = [r for r in rows if r["oldPerson"] == person and r["newPerson"] == person and r["newBucket"] == "gallery"]
-        held = [r for r in rows if r["newPerson"] == person and r["newBucket"] == "review"]
-        lost = [r for r in rows if r["oldPerson"] == person and r["newPerson"] != person]
-        gained = [r for r in rows if r["newPerson"] == person and r["oldPerson"] != person]
-        anchor = _anchor("cast", person)
-        parts.append(f'<tr><td>{_detail_link(anchor, person)}</td><td>{len(kept)}</td>'
-                     f'<td class={"warn" if lost else ""}>{len(lost)}</td><td>{len(gained)}</td><td>{len(held)}</td></tr>')
-        eligible = _core_reference_rows(data, person)
-        core = (_cards(eligible, data, out_dir, lambda r: f"Eligible core reference; score {_score_text(r['castSeedScore'])}")
-                if eligible else '<p class=muted>No eligible core references recorded for this person; '
-                'Gallery membership alone does not establish a measured core rank.</p>')
-        details.append(
-            f'<details id="{anchor}"{" open" if lost or gained else ""}><summary>{html.escape(person)}: '
-            f'{len(kept)} kept, {len(lost)} lost, {len(gained)} gained, {len(held)} in Review</summary>'
-            f"<p>Full Photo review: {_person_link(person, data, out_dir)}</p>"
-            f"<h4>Top ten recorded eligible core references</h4>{core}"
-            f"<h4>Lost</h4>{_cards(lost, data, out_dir, lambda r: f'to {r['newPerson']} ({r['newBucket']}); {r['reason']}')}"
-            f"<h4>Gained</h4>{_cards(gained, data, out_dir, lambda r: f'from {_origin(r)}; cluster-to-cast score {_score_text(r['bestScore'])}; nearest cast per-photo score {_score_text(r['nearestCastScore'])}')}"
-            f"<h4>Review</h4>{_cards(held, data, out_dir, lambda r: r['reason'])}"
-            "</details>")
-    parts.append("</table>")
-    return "".join(parts + details)
-
-
-def _identity_section(data, out_dir):
-    rows = data["rows"]
-    members = collections.defaultdict(list)
-    for row in rows:
-        if not row["newPerson"].startswith((*CAST, "Various")) and row["newBucket"] == "gallery":
-            members[row["newPerson"]].append(row)
-    families = collections.defaultdict(list)
-    family_members = _family_members(data)
-    for person in members:
-        family = family_members.get(person)
-        families[family["surname"] if family else person.rsplit("/", 1)[-1].rsplit(None, 1)[-1]].append(person)
-    new = set(data["newIdentities"])
-    said = data.get("expectations", {}).get("identities", {})
-    choices = ["", *data["cast"], NEW_PERSON, UNSURE]
-    policy_text = (
-        "Family surnames come from the score-band family tree (see <a href=\"#families\">Families</a>); they are "
-        "presentation only, never kinship or same-person evidence. "
-        if data.get("familyNaming") else
-        "This run records no family naming policy; groups are literal shared surnames and no rename is inferred. "
-    )
-    parts = ["<h2 id=identities>Other identities (grouped by family surname)</h2>",
-             "<p class=muted>Nearest-cast values are saved per-photo similarities, not routing decisions. "
-             + policy_text +
-             "Paired thumbnails are representative saved destinations, not visually verified identity evidence. "
-             "Use <b>Looks like</b> "
-             "to record your own judgement, then <b>Save my picks</b>; this preserves the existing expectations workflow.</p>",
-             "<table><tr><th>Current identity</th><th>Family naming</th><th>Photos</th><th>Came from</th>"
-             "<th>Nearest cast and mean per-photo score</th><th>Paired saved images</th>"
-             "<th>Looks like (yours)</th></tr>"]
-    details = []
-    for surname, people in sorted(families.items(), key=lambda item: (-sum(len(members[p]) for p in item[1]), item[0])):
-        for person in sorted(people, key=lambda p: -len(members[p])):
-            group = members[person]
-            origins = collections.Counter(r["oldPerson"] for r in group)
-            nearest = collections.Counter(r["nearestCast"] for r in group if r["nearestCast"])
-            top, count = nearest.most_common(1)[0] if nearest else ("-", 0)
-            scores = [r["nearestCastScore"] for r in group if r["nearestCast"] == top and r["nearestCastScore"] is not None]
-            mean = statistics.fmean(scores) if scores else None
-            representative = min(group, key=lambda r: r["source"])
-            cast_rows = _core_reference_rows(data, top) if top != "-" else []
-            if not cast_rows:
-                cast_rows = [
-                row for row in rows if row["newPerson"] == top and row["newBucket"] == "gallery"
-                and row["castSeedCore"] is True
-                ] if top != "-" else []
-            if not cast_rows and top != "-":
-                cast_rows = [row for row in rows if row["newPerson"] == top and row["newBucket"] == "gallery"
-                             and row["retainedCast"] is True]
-            cast_representative = cast_rows[0] if cast_rows else None
-            anchor = _anchor("id", person)
-            mine = said.get(person, "")
-            options = "".join(
-                f'<option value="{html.escape(choice, quote=True)}"{" selected" if choice == mine else ""}>'
-                f"{html.escape(choice or '-')}</option>" for choice in choices + ([mine] if mine not in choices else []))
-            disagrees = mine.startswith(CAST)
-            member = family_members.get(person)
-            if member:
-                naming = (f"{html.escape(member['status'])}"
-                          + (f" (was {html.escape(member['previousName'])})" if member["status"].startswith("renamed") else "")
-                          + f"<br><span class=muted>via {_person_link(member.get('parentFolder') or 'root', data, out_dir)}"
-                          + (f" {_score(member['score'])} {html.escape(str(member['band']))}"
-                             if member.get("score") is not None else "") + "</span>")
-            else:
-                assessment = next((item for item in (data.get("familyNaming") or {}).get("ownerAssessment", [])
-                                   if item.get("folder") == person), None)
-                naming = '<span class=muted>' + html.escape(
-                    assessment["status"] if assessment else
-                    "Not in a family" if data.get("familyNaming") else "Not recorded"
-                ) + '</span>'
-            parts.append(
-                f'<tr><td>{_detail_link(anchor, person)}'
-                f'<br><span class=muted>family {html.escape(surname if len(people) > 1 or member else "not grouped")}</span></td>'
-                f'<td>{naming}</td>'
-                f'<td>{len(group)}</td><td>{", ".join(f"{_person_link(k, data, out_dir)} {v}" for k, v in origins.most_common(4))}</td>'
-                f'<td>{_person_link(top, data, out_dir)} ({count}/{len(group)}, '
-                f'<span class="score-badge {_score_class(mean, data)}">{_score_text(mean)}</span>'
-                f'<small>{html.escape(_score_band_label(mean, data))}</small>)</td>'
-                f'<td class=paired-images><div><b>Current identity</b>{_thumb(representative, data, out_dir)}'
-                f'<small>{html.escape(representative["destination"])}</small></div>'
-                + (f'<div><b>Nearest cast</b>{_thumb(cast_representative, data, out_dir)}'
-                   f'<small>{html.escape(cast_representative["destination"])}</small></div>'
-                   if cast_representative else
-                   '<div><b>Nearest cast</b><span class=muted>verified representative unavailable</span></div>')
-                + '</td>'
-                f'<td class="{"warn" if disagrees else ""}"><select class=pick data-identity="{html.escape(person, quote=True)}">'
-                f"{options}</select></td></tr>")
-            details.append(
-                f'<details id="{anchor}"><summary>{html.escape(person)}: {len(group)} photos</summary>'
-                f"<p>Full Photo review: {_person_link(person, data, out_dir)}</p>"
-                f"{_cards(group, data, out_dir, lambda r: f'from {_origin(r)}; nearest {r['nearestCast'] or '-'} {_score(r['nearestCastScore'])}')}"
-                "</details>")
-    parts.append("</table><p><button id=save-picks>Save my picks</button> "
-                 f"<span class=muted>Downloads {EXPECTATIONS_NAME}; put it at "
-                 f"{html.escape(str(data.get('expectationsPath', '')))} (a sandbox reset keeps it).</span></p>")
-    return "".join(parts + details)
-
-
-def _photo_key_matches(row, key):
-    key = key.casefold()
-    names = {pathlib.PurePosixPath(row[field]).name.casefold() for field in ("source", "destination")}
-    stems = {pathlib.PurePosixPath(name).stem for name in names}
-    return key == (row["photoId"] or "").casefold() or key in names or key in stems
-
-
-def expectation_results(data):
-    """Each expected photo placement against the actual destination: placed, in-review, elsewhere or missing."""
-    results = []
-    for key, expected in data.get("expectations", {}).get("photos", {}).items():
-        matches = [row for row in data["rows"] if _photo_key_matches(row, key)]
-        if not matches:
-            results.append({"key": key, "expected": expected, "state": "missing", "row": None})
-        for row in matches:
-            if row["newPerson"] == expected:
-                state = "placed" if row["newBucket"] == "gallery" else "in-review"
-            else:
-                state = "elsewhere"
-            results.append({"key": key, "expected": expected, "state": state, "row": row})
-    for person, expected in data.get("expectations", {}).get("identities", {}).items():
-        if not expected.startswith(CAST):
-            continue
-        for row in data["rows"]:
-            if row["newPerson"] == person:
-                results.append({"key": person, "expected": expected, "state": "identity-not-merged", "row": row})
-    return results
-
-
-def _expectation_section(data, out_dir):
-    results = expectation_results(data)
-    parts = ["<h2 id=expected>Your expectations</h2>"]
-    if not results:
-        return "".join(parts + [
-            f"<p class=muted>No expectations yet. Pick <b>Looks like</b> values below and save them, or write "
-            f"{html.escape(str(data.get('expectationsPath', EXPECTATIONS_NAME)))} by hand, for example "
-            '<code>{"photos": {"image_7518033450222312269": "Angels/seraphine"}}</code> (photo ID, file name or stem). '
-            "Every later rebase recap then shows whether each photo landed where you expected.</p>"])
-    counts = collections.Counter(item["state"] for item in results)
-    parts.append("<p>" + ", ".join(f"{state} {count}" for state, count in counts.most_common()) + "</p>")
-    for state in ("elsewhere", "identity-not-merged", "in-review", "missing", "placed"):
-        group = [item for item in results if item["state"] == state]
-        if not group:
-            continue
-        found = [item["row"] for item in group if item["row"]]
-        parts.append(f"<details{' open' if state != 'placed' else ''}><summary>{state}: {len(group)}</summary>")
-        missing = [item["key"] for item in group if not item["row"]]
-        if missing:
-            parts.append("<p>" + html.escape(", ".join(missing)) + "</p>")
-        expected_by_row = {id(item["row"]): item["expected"] for item in group if item["row"]}
-        parts.append(_cards(found, data, out_dir, lambda r: f"expected {expected_by_row[id(r)]}; got {r['newPerson']} "
-                                                            f"({r['newBucket']}); {r['reason']}"))
-        parts.append("</details>")
-    return "".join(parts)
+    raise ValueError(SIMPLE_ONLY)
 
 
 def compare_runs(data, other):
@@ -880,8 +314,8 @@ def _comparison_section(data, others, out_dir):
         changed_inputs = [(mine, theirs) for mine, theirs in pairs
                           if (mine["source"], mine.get("sha256")) != (theirs["source"], theirs.get("sha256"))]
         name = pathlib.Path(other["run"]).name
-        parts.append(f"<h3>{html.escape(name)} ({html.escape(other['status'])}, cast seeds "
-                     f"{html.escape(other['castSeedPolicy'])}): {len(differences)} photos placed differently</h3>")
+        parts.append(f"<h3>{html.escape(name)} ({html.escape(other['status'])}): "
+                     f"{len(differences)} photos placed differently</h3>")
         parts.append("<p>" + ("Identical inputs verified by photo source + sha256 signature."
                               if _same_inputs(data, other) else
                               "Partial source/photo-ID comparison: inputs differ or their byte signatures are "
@@ -899,10 +333,6 @@ def _comparison_section(data, others, out_dir):
                 f'↔ {html.escape(theirs["source"])} [{html.escape(str(theirs.get("sha256") or "unavailable"))}]</li>'
                 for mine, theirs in changed_inputs
             ) + "</ul></details>")
-        if other.get("historical"):
-            page = out_dir / _run_page_name(other)
-            parts.append("<p>Preserved reset history: "
-                         + _safe_link(page, "Historical recap (images unavailable)", out_dir, new_tab=True) + "</p>")
         flows = collections.Counter(
             (mine["newPerson"], mine["newBucket"], theirs["newPerson"], theirs["newBucket"])
             for mine, theirs in differences)
@@ -1010,355 +440,6 @@ def _continuity_section(data, out_dir):
     return "".join(parts)
 
 
-def _refinement_section(data):
-    evidence = data.get("membershipRefinement")
-    parts = ["<h2 id=refinement>Bounded refinement (photo moves and identity merges)</h2>"]
-    if not isinstance(evidence, dict):
-        return "".join(parts + ["<p class=muted>Unavailable in this run: no membershipRefinement was saved; "
-                                "this run predates in-place refinement.</p>"])
-    esc = lambda value: html.escape(str(value))
-    parts.append(
-        f"<p>{esc(evidence.get('passCount'))} pass(es) of at most {esc(evidence.get('maxPasses'))}; "
-        f"stop reason <b>{esc(evidence.get('stopReason'))}</b>; {esc(evidence.get('moveCount'))} photo move(s), "
-        f"{esc(evidence.get('mergeCount'))} identity merge(s), {esc(evidence.get('dissolvedCount', 0))} dissolved; "
-        f"{len(evidence.get('unresolved', []))} unresolved. References are frozen per pass; merged identities "
-        "choose the oldest recorded original name afterwards.</p>"
-    )
-    for item in evidence.get("passes", []):
-        rows = [
-            (move.get("kind"), move.get("photoId", ""), move.get("from"), move.get("to"),
-             f"own {_score_text(move.get('ownScore'))}, rival {_score_text(move.get('rivalScore'))}, "
-             f"lead {_score_text(move.get('lead'))}")
-            for move in item.get("moves", [])
-        ] + [
-            ("identity-merge", f"{merge.get('photoCount')} photo(s)", merge.get("loser"), merge.get("survivor"),
-             f"similarity {_score_text(merge.get('similarity'))}, lead {_score_text(merge.get('lead'))}")
-            for merge in item.get("merges", [])
-        ] + [
-            ("identity-dissolved", "", entry.get("folder"), "Review", entry.get("reason"))
-            for entry in item.get("dissolved", [])
-        ] + [
-            ("reclassified", "", entry.get("from"), entry.get("to"), "")
-            for entry in item.get("reclassified", [])
-        ]
-        parts.append(f"<h3>Pass {esc(item.get('pass'))}: {len(rows)} change(s)</h3>")
-        if rows:
-            parts.append("<table><tr><th>Kind</th><th>Photo</th><th>From</th><th>To</th><th>Evidence</th></tr>"
-                         + "".join("<tr>" + "".join(f"<td>{esc(value)}</td>" for value in row) + "</tr>"
-                                   for row in rows) + "</table>")
-    unresolved = evidence.get("unresolved", [])
-    if unresolved:
-        parts.append("<h3>Unresolved (left in place for review)</h3><table><tr><th>Pass</th><th>Kind</th>"
-                     "<th>Subject</th><th>Detail</th></tr>" + "".join(
-                         f"<tr><td>{esc(row.get('pass'))}</td><td>{esc(row.get('kind'))}</td>"
-                         f"<td>{esc(row.get('photoId') or (str(row.get('loser')) + ' -> ' + str(row.get('survivor'))))}</td>"
-                         f"<td>{esc(row.get('detail'))}</td></tr>" for row in unresolved) + "</table>")
-    final = data.get("finalMembershipRefinement")
-    if isinstance(final, dict):
-        parts.append(
-            "<h3>Audit-aligned final-membership refinement</h3>"
-            f"<p>{esc(final['passCount'])} pass(es); stop reason <b>{esc(final['stopReason'])}</b>; "
-            f"{esc(final['moveCount'])} photo move(s). No new protection is acquired during these "
-            "comparisons. Stable means no further admitted moves, not zero higher rivals.</p>"
-            "<details><summary>Final-membership moves and residual hold reasons</summary><pre>"
-            + html.escape(json.dumps(final, indent=2, sort_keys=True)) + "</pre></details>"
-        )
-    else:
-        parts.append("<p class=muted>No audit-aligned final-membership refinement was saved in this run.</p>")
-    return "".join(parts)
-
-
-def _family_members(data):
-    evidence = data.get("familyNaming")
-    lookup = {}
-    for family in (evidence or {}).get("families", []) if isinstance(evidence, dict) else []:
-        for member in family.get("members", []):
-            if member.get("folder"):
-                lookup[member["folder"]] = {**member, "surname": family.get("surname")}
-    return lookup
-
-
-def _family_reconciliation(data, evidence, out_dir):
-    rows = evidence.get("catalogueReconciliation")
-    if not isinstance(rows, list):
-        return ""
-    rows = [row for row in rows if isinstance(row, dict)]
-    decisions = collections.Counter(str(row.get("decision") or "unrecorded") for row in rows)
-    counts = ", ".join(f"{count} {html.escape(decision)}" for decision, count in sorted(decisions.items()))
-    parts = [
-        f"<p>Prior creative family records reconciled: {len(rows)} ({counts or 'none'}). "
-        "Refreshed records were recomputed from final qualified references; retired records are not current. "
-        "Both remain saved run history, not biology or proof of identity.</p>",
-        '<details><summary>Review prior and current creative family records</summary>',
-        '<table><thead><tr><th>Identity</th><th>Previous surname</th><th>Current surname</th>'
-        '<th>Decision</th><th>Reason</th></tr></thead><tbody>',
-    ]
-    for row in rows:
-        person_id = str(row.get("personId") or "not recorded")
-        previous = row.get("previousFamily") if isinstance(row.get("previousFamily"), dict) else {}
-        current = row.get("currentFamily") if isinstance(row.get("currentFamily"), dict) else {}
-        name = current.get("previousPersonName") or previous.get("previousPersonName")
-        identity = html.escape(str(name or "Name not recorded")) + "<br>" + html.escape(person_id)
-        parts.append(
-            f"<tr><td>{identity}</td><td>{html.escape(str(previous.get('surname') or 'not recorded'))}</td>"
-            f"<td>{html.escape(str(current.get('surname') or 'none (retired or not recorded)'))}</td>"
-            f"<td>{html.escape(str(row.get('decision') or 'not recorded'))}</td>"
-            f"<td>{html.escape(str(row.get('reason') or 'not recorded'))}</td></tr>"
-        )
-    parts.append("</tbody></table></details>")
-    if out_dir is not None and not data.get("historical"):
-        parts.append("<p>Exact prior family records and lineage: "
-                     + _safe_link(pathlib.Path(data["run"]) / "run.json", "saved run evidence", out_dir, new_tab=True)
-                     + ".</p>")
-    return "".join(parts)
-
-
-def _family_section(data, out_dir=None):
-    evidence = data.get("familyNaming")
-    parts = ["<h2 id=families>Fictional families (score-band creative naming)</h2>"
-             "<p>Creative labels for characters, not claims of biological kinship.</p>"]
-    if not isinstance(evidence, dict):
-        return "".join(parts + ["<p class=muted>Unavailable in this run: no familyNaming was saved; this run "
-                                "predates score-band family naming.</p>"])
-    esc = lambda value: html.escape(str(value))
-    if ("directCastMinimumSimilarity" in evidence
-            or "secondaryMinimumSimilarityExclusive" in evidence):
-        thresholds = (
-            "Direct-cast minimum similarity "
-            f"&ge; {_score(evidence.get('directCastMinimumSimilarity'))}; "
-            + ("secondary minimum similarity "
-               f"&gt; {_score(evidence.get('secondaryMinimumSimilarityExclusive'))}"
-               if evidence.get("secondarySurnameLinksEnabled", True)
-               else "secondary surname links disabled (direct cast only)")
-        )
-    else:
-        thresholds = (f"Link band <b>{esc(evidence.get('linkBand'))}</b> "
-                      f"(score at least {_score(evidence.get('linkMinimum'))})")
-    parts.append(
-        f"<p>{thresholds}; "
-        f"{len(evidence.get('families', []))} families, {esc(evidence.get('linkedIdentityCount'))} linked identities, "
-        f"{esc(evidence.get('renamedIdentityCount'))} surname change(s), "
-        f"{esc(evidence.get('displacedFamilyCount', 0))} given a fresh surname because theirs belongs to another family, "
-        f"{esc(evidence.get('unlinkedIdentityCount'))} unlinked. {esc(evidence.get('rule'))}</p>"
-    )
-    parts.append(_family_reconciliation(data, evidence, out_dir))
-    assessments = evidence.get("ownerAssessment")
-    if assessments is not None:
-        parts.append(
-            "<h3>All-category owner assessment</h3>"
-            "<p>Includes owners without photos or qualified references. Provisional containers are not "
-            "certified identities and supply no family-scoring authority.</p>"
-            "<table><tr><th>Owner/container</th><th>Identity status</th><th>Qualified references</th>"
-            "<th>Family assessment</th></tr>"
-            + "".join(
-                f"<tr><td>{esc(item['folder'])}</td><td>{esc(item['identityStatus'])}</td>"
-                f"<td>{esc(item['qualifiedReferenceCount'])}</td><td>{esc(item['status'])}</td></tr>"
-                for item in assessments
-            ) + "</table>"
-        )
-    for family in sorted(evidence.get("families", []),
-                         key=lambda item: (item.get("rootKind") != "cast", -len(item.get("members", [])),
-                                           str(item.get("rootFolder")))):
-        cast = (evidence.get("cast") or {}).get(family.get("root"), {})
-        person_link = lambda person: _person_link(person, data, out_dir) if out_dir is not None else esc(person)
-        heading = (f"{person_link(family.get('rootFolder'))}: {esc(family.get('surname'))}"
-                   f" <span class=muted>({esc(family.get('surnameSource'))}; "
-                   f"{len(family.get('members', []))} member(s))</span>")
-        parts.append(f"<h3>{heading}</h3>")
-        if family.get("displacedFrom"):
-            parts.append(f"<p>Surname {esc(family['displacedFrom'].get('surname'))} belongs to the family of "
-                         f"{person_link(family['displacedFrom'].get('owner'))}, so this unrelated identity gets "
-                         f"<b>{esc(family.get('surname'))}</b>.</p>")
-        if cast:
-            parts.append(f"<p>Cast person name: {esc(cast.get('recordedPersonName') or 'not recorded')} &rarr; "
-                         f"<b>{esc(cast.get('currentPersonName'))}</b></p>")
-        if family.get("members"):
-            parts.append(
-                "<table><tr><th>Identity</th><th>Status</th><th>Linked to</th><th>Score</th><th>Path to root</th></tr>"
-                + "".join(
-                    f"<tr><td>{person_link(member.get('folder'))}"
-                    + (f"<br><span class=muted>was {esc(member.get('previousName'))}</span>"
-                       if str(member.get("status", "")).startswith("renamed") else "")
-                    + f"</td><td>{esc(member.get('status'))}</td>"
-                    f"<td>{person_link(member.get('parentFolder') or 'root')} <span class=muted>{esc(member.get('tier'))}</span></td>"
-                    f"<td>{_score(member['score']) + ' ' + esc(member.get('band')) if member.get('score') is not None else '-'}</td>"
-                    f"<td>{' &rarr; '.join(person_link(step.get('toFolder')) + ' ' + _score(step.get('score')) for step in member.get('path', [])) or '-'}</td></tr>"
-                    for member in family["members"]
-                ) + "</table>"
-            )
-            if out_dir is not None and not data.get("historical"):
-                people = list(dict.fromkeys([family.get("rootFolder"),
-                                             *(m.get("folder") for m in family["members"])]))
-                parts.append('<details class=family-comparison><summary>Compare family members: up to five '
-                             'saved photos each</summary><p class=muted>Deterministic Gallery samples, '
-                             'then Review if no Gallery exists; not a measured core ranking or identity verdict.</p>'
-                             '<template class=family-samples>')
-                for person in people:
-                    if not person:
-                        continue
-                    members = [r for r in data["rows"] if r["newPerson"] == person]
-                    gallery = [r for r in members if r["newBucket"] == "gallery"]
-                    sample = sorted(gallery or members, key=lambda r: r["source"])[:5]
-                    parts.append(f"<div class=family-member><h4>{person_link(person)}</h4>"
-                                 + ('<div class=grid>' + "".join(_thumb(r, data, out_dir) for r in sample) + "</div>"
-                                    if sample else '<p class=muted>No saved member photos available.</p>')
-                                 + "</div>")
-                parts.append("</template></details>")
-    return "".join(parts)
-
-
-def _audit_section(data, out_dir):
-    audit = data.get("finalMembershipAudit")
-    parts = ["<h2 id=audit>Final own-versus-rival membership audit</h2>"]
-    if not isinstance(audit, dict):
-        return "".join(parts + [
-            "<p class=muted>Unavailable in this run: no finalMembershipAudit was saved. "
-            "Reassignment/convergence status is not inferred.</p>",
-        ])
-    summary = audit.get("summary") if isinstance(audit.get("summary"), dict) else {}
-    passed = summary.get("passed", audit.get("passed"))
-    state = summary.get("status", summary.get("state", audit.get("status", audit.get("state"))))
-    if passed is not None:
-        state = "passed" if passed else "failed"
-    reassignment = audit.get("reassignmentStatus", data.get("reassignmentStatus")) or "not recorded"
-    convergence = audit.get("convergenceStatus", data.get("convergenceStatus")) or "not recorded"
-    parts.append(f"<p>Audit state: <b>{html.escape(str(state or 'recorded; result not stated'))}</b>. "
-                 f"Reassignment: {html.escape(str(reassignment))}; "
-                 f"convergence: {html.escape(str(convergence))}.</p>")
-    if audit.get("state") == "audited" and audit.get("automaticMoves") == 0:
-        parts.append("<p><b>The audit itself is read-only; it performs no extra moves.</b> "
-                     "Recorded refinement passes above are separate. Higher-rival and follow-up "
-                     "candidates are diagnostics, not completed reassignments.</p>")
-    audit_rows = [item for item in audit.get("rows", []) if isinstance(item, dict)]
-    decisions = [row.get("refinementDecision") for row in audit_rows]
-    if decisions and all(isinstance(item, dict) and item.get("decision") in {"hold", "move"}
-                         for item in decisions):
-        eligible = sum(item["decision"] == "move" for item in decisions)
-        holds = collections.Counter(
-            row.get("refinementHoldReason") or row["refinementDecision"].get("reason") or "reason not recorded"
-            for row in audit_rows if row.get("followupCandidate")
-            and row["refinementDecision"]["decision"] == "hold"
-        )
-        parts.append(f"<p><b>Eligible automatic moves remaining: {eligible}.</b> "
-                     "This is the saved final evaluator result, not a fresh re-evaluation under changed policy. "
-                     "A higher rival alone does not pass quality, protection, admission and margin gates.</p>")
-        if holds:
-            parts.append("<p>Blocked follow-ups (not missed automatic moves):</p><ul>" + "".join(
-                f"<li>{html.escape(str(reason))}: {count}</li>" for reason, count in sorted(holds.items())
-            ) + "</ul>")
-    else:
-        parts.append("<p class=muted>Eligible automatic moves remaining: unavailable; "
-                     "this run did not save a complete per-photo refinement decision set.</p>")
-    if "nextPassNeeded" in audit:
-        parts.append("<p class=muted>Legacy <code>nextPassNeeded</code> records review/follow-up evidence "
-                     "or pending continuity work; it does not by itself mean another automatic pass can move "
-                     "these photos. The saved field is preserved below.</p>")
-    if any("higherRival" in item or "followupCandidate" in item for item in audit_rows):
-        higher = sum(item.get("higherRival") is True for item in audit_rows)
-        followup_only = sum(
-            item.get("followupCandidate") is True and item.get("higherRival") is not True
-            for item in audit_rows
-        )
-        parts.append(
-            f"<p>Per-photo audit flags: {higher} photo(s) with a higher rival; "
-            f"{followup_only} additional follow-up-only photo(s), not counted above. "
-            "These disjoint counts describe review signals, not moves.</p>"
-        )
-    else:
-        parts.append("<p class=muted>Disjoint higher-rival and follow-up-only counts unavailable: "
-                     "per-photo flags were not recorded.</p>")
-    fields = (
-        "reference", "pass", "state", "higherRivalCount", "followupCandidateCount", "nextPassNeeded",
-        "automaticMoves", "automaticMerges", "refinementPasses", "refinementStopReason",
-        "automaticPhotoProtectionCount", "automaticIdentityProtectionCount",
-        "finalRefinementPasses", "finalRefinementMoves", "finalRefinementStopReason",
-        "postContinuityPendingCount",
-    )
-    parts.append("<ul>" + "".join(
-        f"<li>{field}: {html.escape(str(audit[field]))}</li>" for field in fields if field in audit
-    ) + "</ul>")
-    for field in ("protectionEvidence", "diagnostics"):
-        if field in audit:
-            parts.append(f"<details><summary>{field}</summary><pre>"
-                         f"{html.escape(json.dumps(audit[field], indent=2, sort_keys=True))}</pre></details>")
-    if summary:
-        parts.append("<ul>" + "".join(f"<li>{html.escape(str(key))}: {html.escape(str(value))}</li>"
-                                       for key, value in sorted(summary.items())) + "</ul>")
-    plan_rows = {row["source"]: row for row in data["rows"]}
-    if not audit_rows:
-        parts.append("<p class=muted>No per-photo audit rows were saved.</p>")
-        return "".join(parts)
-    parts.append("<p class=muted>FINAL photo-to-cast references compare each photo against frozen FINAL cast cores. "
-                 "Own-cast comparisons use leave-one-out ownScore; singleton own scores remain unavailable. "
-                 "These are separate from initial group scores and rivals across all categories.</p>"
-                 "<table><tr><th>Source</th><th>Final destination</th><th>Own score</th><th>Rivals (all categories)</th>"
-                 "<th>FINAL photo-to-cast references</th>"
-                 "<th>Higher rival?</th><th>Protection / follow-up</th><th>Reason</th></tr>")
-    for item in audit_rows:
-        if not isinstance(item, dict):
-            continue
-        source = str(item.get("source", ""))
-        row = plan_rows.get(source)
-        destination = str(item.get("destination", row["destination"] if row else ""))
-        source_link = _source_link(source, row, data, out_dir)
-        new_person, new_bucket = person_and_bucket(destination)
-        final_links = _destination_links(
-            {
-                "source": source, "destination": destination, "newPerson": new_person, "newBucket": new_bucket,
-                "sha256": row.get("sha256") if row else None,
-                "preparedSHA256": row.get("preparedSHA256") if row else item.get("preparedSHA256"),
-                "preparedPath": row.get("preparedPath") if row and row["destination"] == destination else None,
-            },
-            data,
-            out_dir,
-        ) if destination else "unavailable"
-        rivals = item.get("rivals", [])
-        rival_text = ", ".join(
-            f"{_person_link(rival.get('folder', ''), data, out_dir)}: {_score_text(rival.get('score'))}"
-            for rival in rivals if isinstance(rival, dict)
-        ) or "none recorded"
-        parts.append(
-            f"<tr><td>{source_link}<br>{html.escape(source)}</td><td>{final_links}</td>"
-            f"<td>{_score_text(item.get('ownScore'))}</td><td>{rival_text}</td>"
-            f"<td>{_cast_reference_table(item.get('castReferences'), data, out_dir)}</td>"
-            f"<td>{html.escape(str(item.get('higherRival', 'not recorded')))}</td>"
-            "<td>" + "<br>".join(
-                f"{field}: {html.escape(str(item.get(field, 'not recorded')))}"
-                for field in ("protected", "anchor", "workflowSelected", "followupCandidate", "coreMember",
-                              "automaticProtection", "manualOptOut", "rivalMargin",
-                              "independentProtectionSupport", "protectionReason", "refinementHoldReason")
-            ) + "</td>"
-            f"<td>{html.escape(str(item.get('reason', '')))}</td></tr>"
-        )
-    parts.append("</table>")
-    return "".join(parts)
-
-
-def _review_section(data, out_dir):
-    rows = [row for row in data["rows"] if row["newBucket"] == "review"]
-    final_cast = _final_cast_by_source(data)
-
-    def evidence(row):
-        return ("<br>Final photo-to-cast similarity (not an identity decision): "
-                + _cast_reference_table(final_cast.get(row["source"]), data, out_dir))
-
-    reasons = collections.defaultdict(list)
-    for row in rows:
-        reasons[row["reason"].split(";")[0]].append(row)
-    parts = [f"<h2 id=review>Review holds ({len(rows)})</h2>",
-             '<label for="review-filter">Filter Review holds by photo, person, reason or cast evidence: </label>'
-             '<input id="review-filter" type="search" autocomplete="off">'
-             f' <span id="review-filter-count" role="status">{len(rows)} of {len(rows)} photos</span>']
-    if any("2+ faces" in row["reason"] for row in rows):
-        parts.append(MULTIFACE_NOTE)
-    for reason, group in sorted(reasons.items(), key=lambda item: -len(item[1])):
-        parts.append(
-            f"<details data-review-group><summary>{html.escape(reason)}: {len(group)}</summary>"
-            f"{_cards(group, data, out_dir, lambda r: f'{r['newPerson']} ({r['newBucket']}); was {r['oldPerson']}; {r['reason']}', review_anchors=True, evidence=evidence)}"
-            "</details>")
-    return "".join(parts)
-
-
 def _flow_section(data, out_dir):
     flows = collections.Counter((row["oldPerson"], row["newPerson"], row["newBucket"])
                                 for row in data["rows"] if row["kind"] != "stayed")
@@ -1433,7 +514,7 @@ font-size:13px;vertical-align:top;text-align:left}th{background:var(--st-accent-
 .muted{color:var(--st-muted)}.warn{background:#fde2e2}.grid{display:flex;flex-wrap:wrap;gap:8px}
 figure{margin:0;width:160px;font-size:12px;overflow-wrap:anywhere}figure img{width:150px;height:150px;
 object-fit:cover;border:1px solid var(--st-line);border-radius:6px}
-.family-member{margin:12px 0}.family-member img{width:110px;height:130px;object-fit:cover;border-radius:6px}
+.photo-comparison{margin:12px 0}.photo-comparison img{width:110px;height:130px;object-fit:cover;border-radius:6px}
 td.t img{width:80px;height:94px;object-fit:cover;border:1px solid var(--st-line)}
 .recap-content img.source-photo,.recap-content img.prepared-photo{object-fit:contain}
 details{margin:8px 0;padding:8px 12px;border:1px solid var(--st-line);border-radius:var(--st-radius);background:var(--st-card)}
@@ -1447,214 +528,9 @@ ol{margin:0;padding-left:22px}.score-badge{white-space:nowrap}#photos td{min-wid
 @media(max-width:760px){.recap-content{padding:10px}.recap-content>section{padding:12px}}
 """
 
-SCRIPT = """const f=document.getElementById('filter'),c=document.getElementById('changed');
-function apply(){const q=f.value.toLowerCase();for(const r of document.querySelectorAll('#photos tr[data-kind]')){
-r.style.display=(c.checked&&r.dataset.kind==='stayed')||(q&&!r.textContent.toLowerCase().includes(q))?'none':''}}
-f.addEventListener('input',apply);c.addEventListener('change',apply);apply();
-const reviewFilter=document.getElementById('review-filter'),reviewCount=document.getElementById('review-filter-count');
-const reviewGroups=[...document.querySelectorAll('details[data-review-group]')];
-const reviewCards=reviewGroups.flatMap(group=>[...group.querySelectorAll('figure[data-review-paths]')]);
-function filterReview(){const q=reviewFilter.value.trim().toLocaleLowerCase();let visible=0;
-for(const group of reviewGroups){let matches=0;for(const card of group.querySelectorAll('figure[data-review-paths]')){
-const show=!q||(card.dataset.reviewPaths+' '+card.textContent).toLocaleLowerCase().includes(q);
-card.hidden=!show;if(show){matches++;visible++}}
-group.hidden=matches===0;if(q&&matches)group.open=true}
-reviewCount.textContent=visible+' of '+reviewCards.length+' photos'}
-reviewFilter.addEventListener('input',filterReview);
-function filterCast(){const selected=location.hash.slice(1);const links=[...document.querySelectorAll('[data-cast-filter]')];
-const active=links.find(a=>a.dataset.castFilter!=='all'&&a.dataset.castFilter===selected);
-for(const d of document.querySelectorAll('details[id^="cast-"]')){d.hidden=!!active&&d.id!==active.dataset.castFilter;
-if(active&&d.id===active.dataset.castFilter)d.open=true}}
-function openTarget(){filterCast();const id=location.hash.slice(1);
-const target=document.getElementById(id);if(!target)return;
-if(id.startsWith('review-photo-')&&target.hidden){reviewFilter.value='';filterReview()}
-for(let node=target;node;node=node.parentElement){if(node.tagName==='DETAILS')node.open=true}
-if(target.tagName==='DETAILS')target.open=true;
-if(id.startsWith('review-photo-'))for(const image of target.querySelectorAll('img[loading="lazy"]'))image.loading='eager';
-requestAnimationFrame(()=>target.scrollIntoView({block:'start',behavior:'instant'}))}
-window.addEventListener('hashchange',openTarget);openTarget();
-window.addEventListener('load',openTarget,{once:true});
-for(const panel of document.querySelectorAll('details.family-comparison')){
-panel.addEventListener('toggle',()=>{const template=panel.querySelector('template.family-samples');
-if(panel.open&&template){panel.append(template.content.cloneNode(true));template.remove()}})}
-const saved=__EXPECTATIONS__;
-document.getElementById('save-picks').addEventListener('click',()=>{
-const identities={...(saved.identities||{})};
-for(const s of document.querySelectorAll('select.pick')){if(s.value)identities[s.dataset.identity]=s.value;else delete identities[s.dataset.identity]}
-const body=JSON.stringify({identities,photos:saved.photos||{}},null,2);
-const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'application/json'}));
-a.download='rebase-expectations.json';a.click()});"""
-
-
-def _alias_section(data, out_dir):
-    aliases = data.get("incomingAliases", [])
-    if not aliases:
-        return ""
-    rows = []
-    for alias in aliases:
-        destination = _working_target(alias["destination"], data)
-        link = (_safe_link(destination, alias["destination"], out_dir, new_tab=True)
-                if destination else html.escape(alias["destination"]))
-        rows.append(f"<tr><td>{html.escape(alias['arrival'])}</td>"
-                    f"<td>{html.escape(alias['canonical'])}</td><td>{link}</td></tr>")
-    return (f'<h2 id="aliases">Exact incoming aliases: {len(aliases)}</h2>'
-            "<p>These additional arrivals share verified input bytes. They do not add preparation or "
-            "matching votes; their canonical photo and its destination account for them.</p>"
-            "<table><thead><tr><th>Duplicate arrival</th><th>Canonical input</th><th>Destination</th>"
-            "</tr></thead><tbody>" + "".join(rows) + "</tbody></table>")
-
-
-def _retired_grouping_note(data):
-    if not data.get("retiredGrouping"):
-        return ""
-    return ("<section><p class=muted>Regroup/directed lifecycle evidence comes from a retired experimental mode and is not rendered.</p></section>")
-
-
-def render(data, out_path, others=()):
-    data = {key: value for key, value in data.items()
-            if key not in {"_person_path_validity", "_person_folders", "_old_person_folders", "_review_page"}}
-    out_dir = pathlib.Path(out_path).parent
-    summary = summarize(data)
-    work = pathlib.Path(data["workingRoot"])
-    library = work / "_reports" / "library"
-    links = [(library / "people_gallery.html", "People gallery (Overview)"),
-             (library / "people_gallery_review.html", "Review gallery"),
-             (library / "intake_runs.html", "Intake history"),
-             (pathlib.Path(data["run"]) / "report.md", "Run report"),
-             (pathlib.Path(data["run"]) / "photos.csv", "photos.csv"),
-             (out_dir / "index.html", "All rebase runs")]
-    if data["preparationIndex"]:
-        links.insert(2, (pathlib.Path(data["preparationIndex"]), "Intake comparisons"))
-    if data.get("historical"):
-        links = [(pathlib.Path(data["run"]) / "run.json", "Preserved run.json"),
-                 (out_dir / "index.html", "All rebase runs")]
-    kinds = summary["kinds"]
-    applied = data["status"] == "applied"
-    cards = [("Photos", summary["photos"]), ("Stayed", kinds.get("stayed", 0)),
-             ("Moved between people", kinds.get("moved", 0) + kinds.get("moved-to-review", 0)),
-             ("Gallery to Review", kinds.get("to-review", 0) + kinds.get("moved-to-review", 0)),
-             ("Review to Gallery", kinds.get("from-review", 0)), ("Renamed", summary["renamed"]),
-             ("Path changed", kinds.get("path-changed", 0)), ("Converted format", summary["converted"]),
-             ("New identities", summary["newIdentities"]),
-             ("Emptied identities", summary["emptiedIdentities"])]
-    body = [
-        f'<section class=page-header><div><h1>Sandbox rebase recap: {html.escape(pathlib.Path(data["run"]).name)}</h1>',
-        f"<p>Status <b>{html.escape(data['status'])}</b>{'' if applied else ' (planned; nothing applied yet)'}; "
-        f"policy {html.escape(str(data['policy']))}; cast seeds {html.escape(str(data['castSeedPolicy']))}; "
-        f"plan created {html.escape(str(data['createdAt']))}. The page is deterministic for this saved run.</p></div>",
-        '<div class=header-side><span class=header-label>Saved plan evidence</span></div></section>',
-        "<section><p><b>Historical reset evidence.</b> These placements describe the prior run, not current "
-        "membership. Compact evidence preserves no intake or photo files; historical image/gallery links "
-        "are unavailable. This evidence is not matching input or cast seeds.</p></section>"
-        if data.get("historical") else "",
-        '<section class=summary-cards><div class=cards>'
-        + "".join(f"<div><b>{value}</b>{html.escape(label)}</div>" for label, value in cards) + "</div>"
-        + f'<p class=muted>Count conservation: {summary["sourcePhotos"]} source rows → '
-        f'{summary["finalPhotos"]} final destinations; {"verified" if summary["countConserved"] else "not conserved"}.</p>'
-        + "</section>",
-        _retired_grouping_note(data),
-        '<section><h2>Run and report links</h2><nav class="person-nav" aria-label="Related run pages">'
-        + "".join(_safe_link(path, label, out_dir, new_tab=True) if path == out_dir / "index.html" or path.is_file()
-                  else f'<span class=muted>{html.escape(label)} unavailable</span>'
-                  for path, label in links) + "</nav>"
-        + ("<p class=muted>Historical run.json is preserved evidence only; no historical photo or intake links "
-           "are offered and this reset-history copy cannot be used to undo.</p></section>"
-           if data.get("historical") else
-           "<p class=muted>Thumbnails show the prepared intake image when saved; the final-photo and report links "
-           "open in new tabs. "
-           + ("Disposable sandbox: no undo; recover by full sandbox reset."
-              if data.get("recoveryMode") == "disposable"
-              else "The legacy sandbox-rebase.cmd launcher that recorded this run was retired; "
-                   "it cannot be undone from this page.")
-           + "</p></section>"),
-        '<section><h2>Recap sections</h2>'
-        + gallery_chrome.navigation([
-            ("Expectations", "#expected"), ("Where photos went", "#flows"), ("Identity continuity", "#continuity"),
-            ("Angels and Sisters", "#cast"), ("Other identities", "#identities"), ("Families", "#families"),
-            ("Review holds", "#review"),
-            *([("Incoming aliases", "#aliases")] if data.get("incomingAliases") else []),
-            ("Refinement", "#refinement"), ("Final audit", "#audit"), *(([("Other runs", "#compare")] if others else [])), ("Every photo", "#all"),
-        ], "Sandbox rebase recap") + "</section>",
-        f"<section>{_expectation_section(data, out_dir)}</section>",
-        f"<section>{_flow_section(data, out_dir)}</section>",
-        f"<section>{_alias_section(data, out_dir)}</section>" if data.get("incomingAliases") else "",
-        f"<section>{_continuity_section(data, out_dir)}</section>",
-        f"<section>{_cast_section(data, out_dir)}</section>",
-        f"<section>{_identity_section(data, out_dir)}</section>",
-        f"<section>{_family_section(data, out_dir)}</section>",
-        f"<section>{_review_section(data, out_dir)}</section>",
-        f"<section>{_refinement_section(data)}</section>",
-        f"<section>{_audit_section(data, out_dir)}</section>",
-        f"<section>{_comparison_section(data, others, out_dir)}</section>" if others else "",
-        f"<section>{_all_rows(data, out_dir)}</section>",
-    ]
-    script = SCRIPT.replace("__EXPECTATIONS__", json.dumps(data.get("expectations", {})).replace("</", "<\\/"))
-    prefix = "../../"
-    masthead = gallery_chrome.masthead(tagline="Sandbox rebase recap", prefix=prefix)
-    return ("<!doctype html><html><head><meta charset=utf-8><title>Sandbox rebase recap</title>"
-            f"<style>{gallery_chrome.CSS}{STYLE}</style></head><body id=top>{masthead}"
-            f'<main class=recap-content>{"".join(body)}{gallery_chrome.footer("Saved run evidence only · No new intake or identity decision")}'
-            f"</main><script>{script}</script></body></html>")
-
-
-def expectations_path(data):
-    """Beside Working, so a full sandbox reset (which replaces Working) keeps the user's judgements."""
-    return pathlib.Path(data["workingRoot"]).parent / EXPECTATIONS_NAME
-
-
-def load_expectations(path):
-    path = pathlib.Path(path)
-    if not path.is_file():
-        return {"identities": {}, "photos": {}}
-    raw = json.loads(path.read_text(encoding="utf-8"))
-    for section in ("identities", "photos"):
-        if not isinstance(raw.get(section, {}), dict):
-            raise ValueError(f"{path}: '{section}' must map names to a person folder")
-    return {"identities": dict(raw.get("identities", {})), "photos": dict(raw.get("photos", {}))}
-
-
-def recap_dir(data):
-    return pathlib.Path(data["workingRoot"]) / "_reports" / "library" / OUT_DIR
-
-
-def default_out(data):
-    return recap_dir(data) / _run_page_name(data)
-
 
 def _run_page_name(data):
-    name = pathlib.Path(data["run"]).name
-    return f"history-{name}-{hashlib.sha256(name.encode()).hexdigest()[:12]}.html" if data.get("historical") else f"{name}.html"
-
-
-def sibling_runs(run, working_root=None):
-    """Discover live sibling runs and compact reset history, never matching inputs."""
-    run = pathlib.Path(run)
-    candidates = set(run.parent.iterdir())
-    if working_root is not None:
-        work = pathlib.Path(working_root)
-        for directory in (work / "_sandbox-state", work.joinpath(*HISTORY_PARTS)):
-            if directory.is_dir():
-                candidates.update(directory.iterdir())
-    return sorted(path for path in candidates
-                  if path != run and path.is_dir() and not path.is_symlink() and (path / "run.json").is_file())
-
-
-def render_index(entries, out_dir):
-    rows = "".join(
-        f'<tr><td><a href="{_href(page, out_dir)}">{html.escape(name)}</a></td><td>{html.escape(status)}</td>'
-        f"<td>{html.escape(seeds)}</td><td>{html.escape(str(created))}</td><td>{summary['photos']}</td>"
-        f"<td>{summary['photos'] - summary['kinds'].get('stayed', 0)}</td><td>{summary['review']}</td>"
-        f"<td>{summary['newIdentities']}</td></tr>"
-        for name, status, seeds, created, summary, page in entries)
-    return ("<!doctype html><html><head><meta charset=utf-8><title>Sandbox rebase runs</title>"
-            f"<style>{gallery_chrome.CSS}{STYLE}</style></head><body id=top>"
-            f'{gallery_chrome.masthead(tagline="Sandbox rebase runs", prefix="../../")}'
-            '<main class=recap-content><section><h1>Sandbox rebase runs</h1>'
-            "<p class=muted>Saved legacy sandbox-rebase runs; that launcher was retired and no longer "
-            "regenerates this index.</p>"
-            "<table><tr><th>Run</th><th>Status</th><th>Cast seeds</th><th>Plan created</th><th>Photos</th>"
-            f"<th>Changed</th><th>In Review</th><th>New identities</th></tr>{rows}</table></section>"
-            f'{gallery_chrome.footer("Saved run summaries · No new intake or identity decision")}</main></body></html>')
+    return f"{pathlib.Path(data['run']).name}.html"
 
 
 def _write(path, text, *, newline=None):
@@ -1665,65 +541,16 @@ def _write(path, text, *, newline=None):
 
 
 def main(argv=None):
+    """rebase-recap.cmd entry point: render a saved SIMPLE receipt through normal_recap; nothing else."""
     arguments = list(sys.argv[1:] if argv is None else argv)
-    if arguments and pathlib.Path(arguments[0]).suffix.lower() == ".json":
-        from tools.art.likeness_library import normal_recap
+    if arguments and arguments[0] in ("-h", "--help"):
+        print(__doc__.strip() + "\n")
+    elif not arguments or pathlib.Path(arguments[0]).suffix.lower() != ".json":
+        print(NOT_A_RECEIPT, file=sys.stderr)
+        return 2
+    from tools.art.likeness_library import normal_recap
 
-        return normal_recap.main(arguments)
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("run", help="sandbox run directory holding run.json, or SIMPLE receipt JSON (preview by default)")
-    parser.add_argument("--out", help=f"HTML file (default: WORKING\\_reports\\library\\{OUT_DIR}\\RUN.html)")
-    parser.add_argument("--expectations", help=f"your placements/look-alikes JSON (default: beside Working, {EXPECTATIONS_NAME})")
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--dry-run", action="store_true", help="print the counts only; write nothing")
-    mode.add_argument("--check", action="store_true", help="verify the page exists and is newer than run.json and expectations")
-    args = parser.parse_args(argv)
-    run = pathlib.Path(args.run)
-    if not (run / "run.json").is_file():
-        parser.error(f"no run.json in {run}")
-    data = collect(run)
-    data["expectationsPath"] = pathlib.Path(args.expectations) if args.expectations else expectations_path(data)
-    data["expectations"] = load_expectations(data["expectationsPath"])
-    out = pathlib.Path(args.out) if args.out else default_out(data)
-    summary = summarize(data)
-    results = collections.Counter(item["state"] for item in expectation_results(data))
-    print(f"{data['status']}: {summary['photos']} photos; {json.dumps(summary['kinds'])}; "
-          f"{summary['renamed']} renamed; {summary['review']} in Review; {summary['newIdentities']} new identities; "
-          f"{summary['emptiedIdentities']} emptied; expectations {dict(results) or 'none'}")
-    if args.dry_run:
-        print(f"Would write {out} and its run index")
-        return 0
-    if args.check:
-        sources = [run / "run.json", data["expectationsPath"]]
-        newest = max(path.stat().st_mtime for path in sources if path.is_file())
-        if not out.is_file() or out.stat().st_mtime < newest:
-            print(f"Recap missing or older than run.json/expectations: {out}")
-            return 1
-        print(f"Recap current: {out}")
-        return 0
-    others, entries = [], []
-    for sibling in sibling_runs(run, data["workingRoot"]):
-        try:
-            other = collect(sibling)
-        except (OSError, ValueError, KeyError) as exc:
-            print(f"Skipped {sibling.name}: {exc}")
-            continue
-        others.append(other)
-        page = out.parent / _run_page_name(other)
-        if other.get("historical"):
-            other["expectationsPath"] = data["expectationsPath"]
-            other["expectations"] = data["expectations"]
-            _write(page, render(other, page, [data]))
-        if page.is_file():
-            label = sibling.name + (" (historical; images unavailable)" if other.get("historical") else "")
-            entries.append((label, other["status"], other["castSeedPolicy"], other["createdAt"],
-                            summarize(other), page))
-    _write(out, render(data, out, others))
-    entries.append((run.name, data["status"], data["castSeedPolicy"], data["createdAt"], summary, out))
-    entries.sort(key=lambda entry: str(entry[3]), reverse=True)
-    _write(out.parent / "index.html", render_index(entries, out.parent))
-    print(f"Wrote {out}")
-    return 0
+    return normal_recap.main(arguments)
 
 
 if __name__ == "__main__":

@@ -31,7 +31,7 @@ class PersonSwapTests(unittest.TestCase):
         (self.other / "gallery" / "z_new_name.txt").write_bytes(b"name: New Name\r\nsecond history\r\n")
         self.catalog["people"][self.other_id] = {
             "id": self.other_id, "folder": "Prospects/New Name", "displayName": "New Name",
-            "folderHistory": [], "identityAnchors": [], "protected": False,
+            "folderHistory": [], "protected": False,
         }
         self.refresh()
 
@@ -260,12 +260,9 @@ class PersonSwapTests(unittest.TestCase):
         third_folder.mkdir(parents=True)
         self.assertTrue(actions.validate_manifest(self.document, self.root, self.catalog, cfg={})[0])
 
-    def test_partner_workflow_exclusion_inventory_and_backup_race_guards(self):
-        for cfg in (
-            {"photos": {"Hero": "new_image_234567.jpg"}},
-            {"likeness": {"different": [["Prospects/New Name", "Angels/Other"]]}},
-        ):
-            self.assertTrue(actions.validate_manifest(self.document, self.root, self.catalog, cfg=cfg)[0])
+    def test_partner_workflow_reference_and_backup_race_guards(self):
+        cfg = {"photos": {"Hero": "new_image_234567.jpg"}}
+        self.assertTrue(actions.validate_manifest(self.document, self.root, self.catalog, cfg=cfg)[0])
         def backup(*_):
             (self.other / "empty").mkdir()
             return "verified"
@@ -443,7 +440,7 @@ class PersonRenameTests(unittest.TestCase):
             "schemaVersion": 1, "actions": [],
             "people": {self.person_id: {
                 "id": self.person_id, "folder": "Prospects/Old Name", "displayName": "Old Name",
-                "folderHistory": [], "identityAnchors": [], "protected": True,
+                "folderHistory": [], "protected": True,
             }},
             "photos": {"photo:image_123456": {
                 "contentSha256": metadata.content_sha256(self.photo), "protected": True,
@@ -558,7 +555,7 @@ class PersonRenameTests(unittest.TestCase):
             self.catalog["photos"][photo_id] = {
                 "contentSha256": metadata.content_sha256(path), "protected": False,
                 "membership": {
-                    "personId": self.person_id, "groupId": None, "status": status, "coreUse": False,
+                    "personId": self.person_id, "status": status, "coreUse": False,
                     "reason": "existing membership", "referenceVersion": "a" * 64,
                 },
             }
@@ -957,10 +954,7 @@ class PersonRenameTests(unittest.TestCase):
                 history.write_bytes(b"name: Sweet Beauty\r\n2026-10-10 old history\r\n")
                 before_hash = person_rename.tree_hash(cast)
                 original = copy.deepcopy(self.catalog)
-                cfg = {
-                    "photos": {"Drakinsa": self.photo.name},
-                    "likeness": {"different": [[f"{category}/Drakinsa", "Angels/Other"]]},
-                }
+                cfg = {"photos": {"Drakinsa": self.photo.name}}
                 decision, reason = person_rename.decision(
                     self.root, f"{category}/Drakinsa", self.person_id, person, cfg,
                 )
@@ -1083,12 +1077,10 @@ class PersonRenameTests(unittest.TestCase):
             self.undo()
 
     def test_workflow_references_and_mixed_batches_refused(self):
-        for cfg in (
-            {"photos": {"Hero": self.photo.name}},
-            {"likeness": {"different": [["Prospects/Old Name", "Angels/Other"]]}},
-        ):
-            errors, _ = actions.validate_manifest(self.document, self.root, self.catalog, cfg=cfg)
-            self.assertTrue(errors)
+        errors, _ = actions.validate_manifest(
+            self.document, self.root, self.catalog, cfg={"photos": {"Hero": self.photo.name}},
+        )
+        self.assertTrue(errors)
         self.document["actions"].append({
             "type": "person-unprotected", "personId": self.person_id,
             "personFolder": "Prospects/Old Name", "expectedProtected": True,
@@ -1118,7 +1110,7 @@ class PersonRenameTests(unittest.TestCase):
         key = "person_" + "b" * 32
         self.catalog["people"][key] = {
             "id": key, "folder": "Potentials/new name", "displayName": "Other",
-            "folderHistory": [], "identityAnchors": [],
+            "folderHistory": [],
         }
         self.assertIn("collides", "\n".join(actions.validate_manifest(
             self.document, self.root, self.catalog, cfg={},

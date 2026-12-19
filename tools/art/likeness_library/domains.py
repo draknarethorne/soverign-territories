@@ -12,11 +12,6 @@ from tools.workflows import comfy_workflows as cw  # noqa: E402
 
 CURRENT = ContextVar("likeness_domain", default=None)
 READ_ONLY = ContextVar("likeness_read_only", default=False)
-ARTIST_COMMANDS = frozenset({
-    "scan", "calibrate", "audit-core", "diagnostics", "policy", "compare",
-    "folder", "group", "artists", "crop", "crops", "junk", "undo", "names",
-    "index", "profile", "who",
-})
 
 
 @contextlib.contextmanager
@@ -80,14 +75,6 @@ def require_path(work, path):
             raise ValueError(f"linked likeness path is not permitted: {parent}")
         if parent.resolve() == root:
             break
-
-
-def require_moves(work, moves):
-    if CURRENT.get() is None:
-        return
-    for move in moves:
-        require_path(work, move.photo.path)
-        require_path(work, pathlib.Path(work) / move.to / move.bucket / move.photo.name)
 
 
 def state_path(work, name, storage_root=None):
