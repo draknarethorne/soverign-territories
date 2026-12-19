@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Gavrielle Skyharrow, wearing a Sky Silver floor-length gown with a fitted bodice, in a professional photo shoot set: a seamless paper backdrop rolled down from a stand.
+Scene: The first frame shows Gavrielle Skyharrow, wearing a Sky Silver floor-length gown with a fitted bodice with a deep plunging V neckline, in a professional photo shoot set: a seamless paper backdrop rolled down from a stand.
 
 Timeline:
 [0s-2s] Motion: She tosses her hair back with a quick turn of the head, the strands floating and settling, and meets the camera with a confident smile.

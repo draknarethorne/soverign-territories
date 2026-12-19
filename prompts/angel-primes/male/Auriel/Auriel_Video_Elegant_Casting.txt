@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Auriel Solspire, wearing a quilted Radiant Pearl White gambeson with rolled sleeves over a linen shirt, in a ruined stone keep on a cliff top above a misty valley, crumbling arches and ivy, golden light breaking through grey clouds.
+Scene: The first frame shows Auriel Solspire, wearing a quilted Radiant Pearl White gambeson with rolled sleeves worn open over a linen shirt unbuttoned to, in a ruined stone keep on a cliff top above a misty valley, crumbling arches and ivy, golden light breaking through grey clouds.
 
 Timeline:
 [0s-3s] Motion: He raises one hand, palm up, and bright sunrise gold smoke and radiant light begin to gather above his palm, curling and glowing from within, lighting his face and arm in bright sunrise gold; at the same time, tiny points of light sparkle and drift across the frame, glittering on skin, metal and cloth as a shimmer sweeps through.

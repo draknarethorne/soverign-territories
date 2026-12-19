@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Elarion Skyharrow, wearing a Storm Sky Blue linen tunic with delicate grey flower-petal embroidery, in a rolling high-fantasy meadow of wildflowers under a bright spring shower, a rainbow arcing over distant hills.
+Scene: The first frame shows Elarion Skyharrow, wearing a Storm Sky Blue linen tunic open in a deep V to mid-chest, with delicate grey flower-petal embroidery, in a rolling high-fantasy meadow of wildflowers under a bright spring shower, a rainbow arcing over distant hills.
 
 Timeline:
 [0s-2.5s] Motion: Buds swell and burst into bloom across every branch and bush in turn while petals loosen and drift on the breeze; at the same time, soft petals blow across the frame on a warm breeze, turning and catching the light as they pass.

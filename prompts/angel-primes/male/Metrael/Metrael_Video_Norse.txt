@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Metrael Rimeward, wearing a Winter Slate wool tunic with white trim and a wide leather belt with polished silver buckle, wool breeches, in a high-fantasy Norse fjord village at night, a great timber longhall with carved dragon-head gables and glowing windows.
+Scene: The first frame shows Metrael Rimeward, wearing a Winter Slate wool tunic open in a deep V to mid-chest, in a high-fantasy Norse fjord village at night, a great timber longhall with carved dragon-head gables and glowing windows.
 
 Timeline:
 [0s-2.5s] Motion: Carved runes on stone, wood and metal glow in turn with pale blue light while snow and sparks drift through the firelight; at the same time, soft snow drifts down through the whole frame in slow swirls, settling on shoulders, hair and every surface, while a thin breath of cold mist curls near the ground.

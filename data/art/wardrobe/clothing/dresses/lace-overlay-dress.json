@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/dresses/lace-overlay-dress",
   "kind": "wearing",
   "name": "Lace Overlay Dress",
-  "description": "a {{PRIMARY}} fitted dress under an overlay of fine floral lace with scalloped edges, long sheer sleeves, a modest neckline and a skirt to the knee",
+  "description": "a {{PRIMARY}} fitted dress under an overlay of fine floral lace with scalloped edges, long sheer sleeves, a deep scalloped V neckline to the sternum and a skirt to the knee",
   "compatibleStages": [
     "clothing",
     "scene"

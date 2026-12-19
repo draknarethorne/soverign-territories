@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Zadriel Tidehollow, wearing a fine white linen kalasiris skirt with pleats, a wide silver collar with gold cartouche inlay, in a vast high-fantasy Egyptian hypostyle temple hall, towering painted papyrus columns covered in hieroglyphs.
+Scene: The first frame shows Zadriel Tidehollow, wearing a fine white linen kalasiris skirt with pleats, in a vast high-fantasy Egyptian hypostyle temple hall, towering painted papyrus columns covered in hieroglyphs.
 
 Timeline:
 [0s-2.5s] Motion: Fine golden sand streams across the ground and swirls around the pillars as hieroglyphs flicker with gold light; at the same time, fine dust motes float through slanting shafts of light, glowing and tumbling slowly in the still air.

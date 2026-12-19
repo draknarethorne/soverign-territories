@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Elarion Skyharrow, wearing sun-gold Storm Sky Blue linen tunic with grey flower-woven hem, pale linen breeches, in a rolling flower meadow at golden hour with a ribbon-hung maypole, garlands strung between trees.
+Scene: The first frame shows Elarion Skyharrow, wearing sun-gold Storm Sky Blue linen tunic open in a deep V to mid-chest, with grey flower-woven hem, in a rolling flower meadow at golden hour with a ribbon-hung maypole, garlands strung between trees.
 
 Timeline:
 [0s-2.5s] Motion: The midsummer sun flares through the scene, lens glints sliding across skin and cloth, flower garlands swaying and sparks of light rising like fireflies; at the same time, great shafts of light slide slowly across the scene through breaks in the clouds, catching mist and dust as they sweep.

@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Judiel Stormcrown, wearing a Storm Indigo linen tunic with silver knotwork embroidery at the neck and sleeves, in a high-fantasy Celtic moor at dawn, a ring of ancient carved standing stones in rolling heather and green hills.
+Scene: The first frame shows Judiel Stormcrown, wearing a Storm Indigo linen tunic open in a deep V to mid-chest, in a high-fantasy Celtic moor at dawn, a ring of ancient carved standing stones in rolling heather and green hills.
 
 Timeline:
 [0s-2.5s] Motion: Mist curls round the standing stones as spirals carved in them begin to glow green and a faint humming light pulses through the circle; at the same time, fine dust motes float through slanting shafts of light, glowing and tumbling slowly in the still air.

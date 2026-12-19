@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Alpha Female, wearing a Liquid Silver stretch spandex bodysuit with long sleeves, a scoop neck and full-length legs, in an alien desert of rust-red rock arches and violet sand under two setting suns, a ringed gas giant hanging low in a lavender sky.
+Scene: The first frame shows Alpha Female, wearing a Liquid Silver stretch spandex bodysuit with long sleeves, in an alien desert of rust-red rock arches and violet sand under two setting suns, a ringed gas giant hanging low in a lavender sky.
 
 Timeline:
 [0s-2s] Motion: She tosses her hair back with a quick turn of the head, the strands floating and settling, and meets the camera with a confident smile; at the same time, ribbons of wind spiral around her, lifting leaves, cloth and hair as the air itself seems to sing.

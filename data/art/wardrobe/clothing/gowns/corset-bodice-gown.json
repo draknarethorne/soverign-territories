@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/gowns/corset-bodice-gown",
   "kind": "wearing",
   "name": "Corset-Bodice Gown",
-  "description": "a {{PRIMARY}} gown with a structured corset bodice laced in {{METAL}} cord up the front, bare shoulders, and a long full skirt in layered silk to the floor",
+  "description": "a {{PRIMARY}} gown with a structured low-cut corset bodice pushing the bust up into full cleavage, laced in {{METAL}} cord up the front, bare shoulders, and a long full skirt in layered silk to the floor",
   "compatibleStages": [
     "clothing",
     "scene"

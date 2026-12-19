@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/sets/leather-jerkin-and-trousers",
   "kind": "wearing",
   "name": "Leather Jerkin and Trousers",
-  "description": "a {{PRIMARY}} leather jerkin laced up the front over a linen shirt with rolled sleeves, fitted dark trousers and a broad belt with {{METAL}} buckles",
+  "description": "a {{PRIMARY}} leather jerkin laced loosely and open at the chest over a linen shirt unbuttoned to mid-chest with rolled sleeves, fitted dark trousers and a broad belt with {{METAL}} buckles",
   "compatibleStages": [
     "clothing",
     "scene"

@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Vexiel Nightshade, wearing a warm-brown wool tunic with purple harvest-grain embroidery, tan linen breeches, in a warm high-fantasy harvest feast hall, long oak tables heaped with roast fowl, pumpkins, fruit and bread.
+Scene: The first frame shows Vexiel Nightshade, wearing a warm-brown wool tunic open in a deep V to mid-chest, with purple harvest-grain embroidery, in a warm high-fantasy harvest feast hall, long oak tables heaped with roast fowl, pumpkins, fruit and bread.
 
 Timeline:
 [0s-2.5s] Motion: Steam rises in slow curls from the feast, candles flicker along the table and leaves drift through the warm light; at the same time, every candle and lantern in the setting flickers and swells, throwing warm shifting light and soft shadows across the scene.

@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Luzariel Duskfall, wearing a russet wool tunic with crimson leaf-embroidered hem, a cloak woven with autumn leaves and acorns, in a high-fantasy forest glade of golden and crimson oaks in morning mist, a carpet of fallen leaves.
+Scene: The first frame shows Luzariel Duskfall, wearing a russet wool tunic open in a deep V to mid-chest, with crimson leaf-embroidered hem, in a high-fantasy forest glade of golden and crimson oaks in morning mist, a carpet of fallen leaves.
 
 Timeline:
 [0s-2.5s] Motion: Warm harvest light turns the fields gold as wheat sways in long waves and a drift of leaves tumbles through the air; at the same time, fine dust motes float through slanting shafts of light, glowing and tumbling slowly in the still air.

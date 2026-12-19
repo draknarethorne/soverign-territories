@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Alpha Female, wearing a soft Cranberry Red cable-knit sweater with matching knit lounge pants and warm wool socks, in a cosy living room on a holiday morning, a decorated tree glowing with warm lights, wrapped gifts.
+Scene: The first frame shows Alpha Female, wearing a soft Cranberry Red cable-knit sweater slipping off one shoulder in a deep V neckline, in a cosy living room on a holiday morning, a decorated tree glowing with warm lights, wrapped gifts.
 
 Timeline:
 [0s-2s] Motion: She lifts the cup, takes a slow sip and smiles warmly over the rim; at the same time, garlands, wreaths and the lights on every tree twinkle on in a wave, warm gold and ruby light glowing on the snow and the faces nearby.

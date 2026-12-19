@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/sets/cozy-knit-loungewear",
   "kind": "wearing",
   "name": "Cozy Knit Loungewear",
-  "description": "a soft {{PRIMARY}} cable-knit sweater with matching knit lounge pants and warm wool socks",
+  "description": "a soft {{PRIMARY}} cable-knit sweater slipping off one shoulder in a deep V neckline, with matching knit lounge pants and warm wool socks",
   "compatibleStages": [
     "clothing",
     "showcase",

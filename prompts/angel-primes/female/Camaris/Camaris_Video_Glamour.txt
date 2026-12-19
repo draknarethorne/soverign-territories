@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Camaris Cinderfane, wearing a Flame Red knitted sweater dress with a loose cowl neck, long sleeves, a belted waist and a hem to mid-thigh, in a scorched ancient stone courtyard at dusk, a large real fire burning beyond the wall.
+Scene: The first frame shows Camaris Cinderfane, wearing a Flame Red knitted sweater dress with a wide loose cowl neck slipping off one shoulder and falling into a, in a scorched ancient stone courtyard at dusk, a large real fire burning beyond the wall.
 
 Timeline:
 [0s-2s] Motion: She lifts one hand to her lips, blows a kiss toward the camera with a playful glance, then lets the hand fall and finishes with a warm smile.

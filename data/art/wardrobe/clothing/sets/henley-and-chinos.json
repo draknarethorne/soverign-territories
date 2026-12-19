@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/sets/henley-and-chinos",
   "kind": "wearing",
   "name": "Henley and Chinos",
-  "description": "a {{PRIMARY}} cotton Henley shirt with {{ACCENT_SOFT}} trim on the placket and cuffs, paired with khaki chino trousers and a leather belt",
+  "description": "a {{PRIMARY}} cotton Henley shirt unbuttoned to mid-chest, with {{ACCENT_SOFT}} trim on the placket and cuffs, paired with khaki chino trousers and a leather belt",
   "compatibleStages": ["clothing", "showcase", "scene"],
   "tags": ["henley", "casual", "male"]
 }

@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Drakneta Thorne, wearing a fitted knee-length Electric Gold cocktail dress with a sweetheart neckline, in a bright modern home kitchen in the morning, white cabinets, a stone countertop and a window with soft natural daylight.
+Scene: The first frame shows Drakneta Thorne, wearing a fitted knee-length Electric Gold cocktail dress with a deep plunging sweetheart neckline, in a bright modern home kitchen in the morning, white cabinets, a stone countertop and a window with soft natural daylight.
 
 Timeline:
 [0s-2s] Motion: She tosses her hair back with a quick turn of the head, the strands floating and settling, and meets the camera with a confident smile; at the same time, fine dust motes float through slanting shafts of light, glowing and tumbling slowly in the still air.

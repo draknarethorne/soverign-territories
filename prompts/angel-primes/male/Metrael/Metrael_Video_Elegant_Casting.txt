@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Metrael Rimeward, wearing a Winter Slate leather jerkin laced up the front over a linen shirt with rolled sleeves, in a narrow sandstone slot canyon with smooth swirling walls.
+Scene: The first frame shows Metrael Rimeward, wearing a Winter Slate leather jerkin laced loosely and open at the chest over a linen shirt unbuttoned to mid-chest, in a narrow sandstone slot canyon with smooth swirling walls.
 
 Timeline:
 [0s-3s] Motion: He raises one hand, palm up, and frost blue smoke and radiant light begin to gather above his palm, curling and glowing from within, lighting his face and arm in frost blue; at the same time, tiny points of light sparkle and drift across the frame, glittering on skin, metal and cloth as a shimmer sweeps through.

@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Alpha Female, wearing a Liquid Silver sequinned bodycon mini dress with a deep cowl neckline and an open back that catches every, in a packed nightclub dance floor seen as blurred silhouettes, sweeping coloured spotlights, haze and a glowing DJ booth.
+Scene: The first frame shows Alpha Female, wearing a Liquid Silver sequinned bodycon mini dress with a deep cowl neckline draped low to the sternum and an open, in a packed nightclub dance floor seen as blurred silhouettes, sweeping coloured spotlights, haze and a glowing DJ booth.
 
 Timeline:
 [0s-3s] Motion: She dances to the music, hips swaying and shoulders rolling, one hand sliding through her hair; at the same time, coloured spotlights sweep across the room and flicker through the haze.

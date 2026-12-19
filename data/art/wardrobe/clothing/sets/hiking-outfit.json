@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/sets/hiking-outfit",
   "kind": "wearing",
   "name": "Hiking Outfit",
-  "description": "a fitted {{PRIMARY}} hiking set: a technical zip top, stretch trail shorts and a light windbreaker tied at the waist",
+  "description": "a fitted {{PRIMARY}} hiking set: a technical zip top unzipped to below the bust in a deep V, stretch trail shorts and a light windbreaker tied at the waist",
   "compatibleStages": [
     "clothing",
     "showcase",

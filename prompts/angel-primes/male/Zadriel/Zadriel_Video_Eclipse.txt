@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Zadriel Tidehollow, wearing a fitted black silk tunic with corona-gold silver trim and obsidian polished silver clasps, in a high-fantasy observatory terrace of white stone under a total solar eclipse, a black sun ringed with shimmering corona light.
+Scene: The first frame shows Zadriel Tidehollow, wearing a fitted black silk tunic open in a deep V to mid-chest, in a high-fantasy observatory terrace of white stone under a total solar eclipse, a black sun ringed with shimmering corona light.
 
 Timeline:
 [0s-2.5s] Motion: The stars wheel slowly overhead, bright points streaking into faint arcs as a shooting star crosses the sky; at the same time, curtains of green and violet aurora ripple and fold across the sky, their light shimmering over snow and water below.

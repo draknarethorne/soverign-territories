@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Haniya Verdane, wearing a Spring Emerald empire-waist gown with a low square neckline, short puffed sleeves, in a mossy forest shrine with a small stone altar and rows of ancient stone lanterns, prayer ribbons on branches and soft green light.
+Scene: The first frame shows Haniya Verdane, wearing a Spring Emerald empire-waist gown with a deep plunging V neckline, short puffed sleeves, in a mossy forest shrine with a small stone altar and rows of ancient stone lanterns, prayer ribbons on branches and soft green light.
 
 Timeline:
 [0s-3s] Motion: She raises one hand, palm up, and soft spring green smoke and radiant light begin to gather above her palm, curling and glowing from within, lighting her face and arm in soft spring green; at the same time, tiny points of light sparkle and drift across the frame, glittering on skin, metal and cloth as a shimmer sweeps through.

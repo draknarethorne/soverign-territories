@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Alpha Female, wearing a 1940s Jet Black wiggle dress with a sweetheart neckline, a belted waist and a pencil skirt, in a film-noir alley at night in moody, near-monochrome tones, a single street lamp in the rain, wet cobblestones.
+Scene: The first frame shows Alpha Female, wearing a 1940s Jet Black wiggle dress with a low plunging sweetheart neckline, a belted waist and a pencil skirt, in a film-noir alley at night in moody, near-monochrome tones, a single street lamp in the rain, wet cobblestones.
 
 Timeline:
 [0s-3s] Motion: She turns slowly on the spot to show the outfit from every side, fabric swinging with the movement, and settles facing the camera; at the same time, rain begins to fall in fine silver lines, rippling puddles and beading on every surface while the light dims and glistens.

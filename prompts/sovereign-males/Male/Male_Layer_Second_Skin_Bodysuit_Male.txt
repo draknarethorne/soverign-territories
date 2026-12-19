@@ -19,7 +19,7 @@ Figure: athletic, broad-shouldered, well-proportioned build; defined, naturally 
 
 Skin: natural skin tone exactly as in the reference image, evenly toned.
 
-Wearing: only a Soft Pearl White matte full-length second-skin bodysuit with a high neck, long sleeves and full-length legs, cut smooth and close to the body with clean seamless lines; hands and feet bare.
+Wearing: only a Soft Pearl White matte full-length second-skin bodysuit with an open V neck to mid-chest, long sleeves and full-length legs, cut smooth and close to the body with clean seamless lines; hands and feet bare.
 
 Hair: the exact hair colour of the reference image, unchanged, with natural shine; left natural, loose and relaxed; still air (override the source hairstyle).
 

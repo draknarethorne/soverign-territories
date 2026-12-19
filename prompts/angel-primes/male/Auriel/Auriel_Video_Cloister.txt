@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Auriel Solspire, wearing a quilted Radiant Pearl White gambeson with rolled sleeves over a linen shirt, in a mossy forest shrine with a small stone altar and rows of ancient stone lanterns, prayer ribbons on branches and soft green light.
+Scene: The first frame shows Auriel Solspire, wearing a quilted Radiant Pearl White gambeson with rolled sleeves worn open over a linen shirt unbuttoned to, in a mossy forest shrine with a small stone altar and rows of ancient stone lanterns, prayer ribbons on branches and soft green light.
 
 Timeline:
 [0s-2.5s] Motion: Every light in the scene flickers and flares in answer, drifting bright sunrise gold particles rising through the air and the setting stirring as if it feels his power; at the same time, every candle and lantern in the setting flickers and swells, throwing warm shifting light and soft shadows across the scene.

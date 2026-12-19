@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/sets/leggings-and-crop-top",
   "kind": "wearing",
   "name": "Leggings and Crop Top",
-  "description": "a {{PRIMARY}} fitted sports crop top with high-waist full-length leggings and {{METAL}} piping, midriff bare",
+  "description": "a {{PRIMARY}} fitted plunging sports crop top with high-waist full-length leggings and {{METAL}} piping, midriff bare",
   "compatibleStages": [
     "clothing",
     "scene"

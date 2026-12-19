@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Drakniya Thorne, wearing a long Emerald Green wool festival gown with a fitted bodice, in a timber festival hall decked with evergreen garlands and candles.
+Scene: The first frame shows Drakniya Thorne, wearing a long Emerald Green wool festival gown with a fitted bodice cut in a deep plunging V, in a timber festival hall decked with evergreen garlands and candles.
 
 Timeline:
 [0s-2.5s] Motion: Soft snow drifts down through the whole frame in slow swirls, settling on shoulders, hair and every surface, while a thin breath of cold mist curls near the ground; at the same time, glowing paper lanterns lift into the night sky one after another, drifting upward in a slow river of warm light.

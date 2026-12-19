@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Elarion Skyharrow, wearing a Storm Sky Blue silk kimono with grey collar trim, a black lacquered haori jacket, a tied obi sash, in a long path of red torii gates up a misty mountainside shrine, stone lanterns.
+Scene: The first frame shows Elarion Skyharrow, wearing a Storm Sky Blue silk kimono worn open to mid-chest with grey collar trim, a black lacquered haori jacket, in a long path of red torii gates up a misty mountainside shrine, stone lanterns.
 
 Timeline:
 [0s-2.5s] Motion: Silk banners ripple and cherry blossoms swirl through the air as lantern light glows along the rooftops; at the same time, soft petals blow across the frame on a warm breeze, turning and catching the light as they pass.

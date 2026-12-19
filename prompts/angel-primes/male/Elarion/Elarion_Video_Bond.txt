@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Elarion Skyharrow, wearing long Storm Sky Blue robes open at the chest over a fitted tunic, in a mountaintop eyrie above a sea of clouds, broken wind-carved stone arches, banners and streamers whipping in a bright open sky; a storm-grey and white gyrfalcon with a barred chest, sharp dark eyes and long pointed wings.
+Scene: The first frame shows Elarion Skyharrow, wearing long Storm Sky Blue robes open at the chest over a fitted tunic with a deep V neck to mid-chest, in a mountaintop eyrie above a sea of clouds, broken wind-carved stone arches, banners and streamers whipping in a bright open sky; a storm-grey and white gyrfalcon with a barred chest, sharp dark eyes and long pointed wings.
 
 Timeline:
 [0s-2.5s] Motion: He softens, turns toward the heart of the scene with a warm smile and lays a hand over his heart; at the same time, great shafts of light slide slowly across the scene through breaks in the clouds, catching mist and dust as they sweep.

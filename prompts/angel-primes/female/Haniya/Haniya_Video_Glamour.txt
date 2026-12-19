@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Haniya Verdane, wearing a light, flowing mid-length Spring Emerald sundress with a fitted bodice, in a wildflower meadow beside a mossy stone ruin, tall grass and flowers swaying, pollen and seeds drifting in warm afternoon sun.
+Scene: The first frame shows Haniya Verdane, wearing a light, flowing mid-length Spring Emerald sundress with a fitted deep-V bodice, in a wildflower meadow beside a mossy stone ruin, tall grass and flowers swaying, pollen and seeds drifting in warm afternoon sun.
 
 Timeline:
 [0s-2s] Motion: She lifts one hand to her lips, blows a kiss toward the camera with a playful glance, then lets the hand fall and finishes with a warm smile.

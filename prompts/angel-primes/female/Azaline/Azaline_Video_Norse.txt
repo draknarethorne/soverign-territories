@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Azaline Rimeward, wearing a Norse wool kirtle in Glacial Cyan with white woven-border trim at the neck and hem, a laced bodice, in a high-fantasy Norse fjord village at night, a great timber longhall with carved dragon-head gables and glowing windows.
+Scene: The first frame shows Azaline Rimeward, wearing a Norse wool kirtle in Glacial Cyan with white woven-border trim at the neck and hem, in a high-fantasy Norse fjord village at night, a great timber longhall with carved dragon-head gables and glowing windows.
 
 Timeline:
 [0s-2.5s] Motion: Carved runes on stone, wood and metal glow in turn with pale blue light while snow and sparks drift through the firelight; at the same time, soft snow drifts down through the whole frame in slow swirls, settling on shoulders, hair and every surface, while a thin breath of cold mist curls near the ground.

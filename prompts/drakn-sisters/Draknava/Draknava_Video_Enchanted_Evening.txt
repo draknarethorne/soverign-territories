@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Draknava Thorne, wearing an asymmetric Windswept Jade one-shoulder gown with a sculpted draped bodice, a single sleeve, in an elegant stone terrace perched on a cliff above the clouds at twilight; her aligned Elder Dragon, Zephyros, a distant silhouette riding the clouds beyond the terrace.
+Scene: The first frame shows Draknava Thorne, wearing an asymmetric Windswept Jade one-shoulder gown with a sculpted draped bodice plunging diagonally from the, in an elegant stone terrace perched on a cliff above the clouds at twilight; her aligned Elder Dragon, Zephyros, a distant silhouette riding the clouds beyond the terrace.
 
 Timeline:
 [0s-2s] Motion: She arches her back slightly and sways her hips in a slow, sultry rhythm, chin tilting down, shoulders rolling, hair and cloth following the movement; at the same time, hundreds of fireflies lift out of the grass and drift in slow looping paths, pulsing warm gold against the dusk.

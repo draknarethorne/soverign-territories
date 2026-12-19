@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/tops/oversized-poplin-shirt",
   "kind": "wearing",
   "name": "Oversized poplin shirt",
-  "description": "A crisp {{PRIMARY}} poplin button-down shirt with an oversized tailored fit.",
+  "description": "A crisp {{PRIMARY}} poplin button-down shirt with an oversized tailored fit, unbuttoned to below the bust and open in a deep V.",
   "compatibleStages": ["edit", "alpha", "pose", "clothing", "scene", "showcase"],
   "tags": ["clothing", "shirt", "poplin"]
 }

@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Angelica Prime, wearing an asymmetric Soft Pearl White one-shoulder gown with a sculpted draped bodice, a single sleeve, in a high limestone plateau at first light, short pale grass and a few weathered standing stones, thin cloud on the horizon; a pearl-white dove with dove-grey wingtips and a warm champagne ring around each dark eye.
+Scene: The first frame shows Angelica Prime, wearing an asymmetric Soft Pearl White one-shoulder gown with a sculpted draped bodice plunging diagonally from the, in a high limestone plateau at first light, short pale grass and a few weathered standing stones, thin cloud on the horizon; a pearl-white dove with dove-grey wingtips and a warm champagne ring around each dark eye.
 
 Timeline:
 [0s-2.5s] Motion: She softens, turns toward the heart of the scene with a warm smile and lays a hand over her heart; at the same time, great shafts of light slide slowly across the scene through breaks in the clouds, catching mist and dust as they sweep.

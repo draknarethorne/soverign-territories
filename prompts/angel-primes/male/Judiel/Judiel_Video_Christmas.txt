@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Judiel Stormcrown, wearing a Storm Indigo velvet tunic with silver holly-leaf trim and steel bell buttons, a fur-lined green cloak, in a high-fantasy winter market square at dusk, timber stalls with garlands and string lights, a huge glowing tree.
+Scene: The first frame shows Judiel Stormcrown, wearing a Storm Indigo velvet tunic open in a deep V to mid-chest, in a high-fantasy winter market square at dusk, timber stalls with garlands and string lights, a huge glowing tree.
 
 Timeline:
 [0s-2.5s] Motion: Garlands, wreaths and the lights on every tree twinkle on in a wave, warm gold and ruby light glowing on the snow and the faces nearby; at the same time, soft snow drifts down through the whole frame in slow swirls, settling on shoulders, hair and every surface, while a thin breath of cold mist curls near the ground.

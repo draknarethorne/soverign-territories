@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Judiel Stormcrown, wearing a sleeveless Storm Indigo tunic with a silver border and a leather belt, in a bare black basalt headland under a heavy storm front, wet rock.
+Scene: The first frame shows Judiel Stormcrown, wearing a sleeveless Storm Indigo tunic with a deep V neck to mid-chest and a silver border and a leather belt, in a bare black basalt headland under a heavy storm front, wet rock.
 
 Timeline:
 [0s-2.5s] Motion: Arcs of lightning crackle around him and leap between nearby objects, flashing the scene gold-white; at the same time, clouds race across the sky in time-lapse, shadows sweeping over the land below as the light shifts.

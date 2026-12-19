@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Vexiel Nightshade, wearing a leather apron over a Venom Green linen shirt with brass vials on a bandolier, brown wool trousers, in a cluttered high-fantasy alchemy laboratory of stone arches, shelves of colourful vials, bubbling glass alembics, copper pipes.
+Scene: The first frame shows Vexiel Nightshade, wearing a leather apron over a Venom Green linen shirt unbuttoned to mid-chest, with brass vials on a bandolier, in a cluttered high-fantasy alchemy laboratory of stone arches, shelves of colourful vials, bubbling glass alembics, copper pipes.
 
 Timeline:
 [0s-2.5s] Motion: He opens his hand and the gathered magic bursts outward in a soft wave of acid green light, sparks and drifting smoke, the air around him glittering before it settles; at the same time, thin ribbons of smoke curl upward from every fire, censer and chimney, drifting and twisting in the air.

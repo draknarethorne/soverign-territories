@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Baracel Stonehaven, wearing a tailored Deep Sienna dress shirt with the collar open and sleeves rolled, in a Victorian-style glasshouse conservatory of exotic plants and orchids, curved iron beams, a stone fountain and soft green light.
+Scene: The first frame shows Baracel Stonehaven, wearing a tailored Deep Sienna dress shirt unbuttoned to mid-chest and sleeves rolled, in a Victorian-style glasshouse conservatory of exotic plants and orchids, curved iron beams, a stone fountain and soft green light.
 
 Timeline:
 [0s-2.5s] Motion: Every light in the scene flickers and flares in answer, drifting amber gold particles rising through the air and the setting stirring as if it feels his power; at the same time, great shafts of light slide slowly across the scene through breaks in the clouds, catching mist and dust as they sweep.

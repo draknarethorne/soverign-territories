@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Haniya Verdane, wearing a Spring Emerald empire-waist gown with a low square neckline, short puffed sleeves, in a wildflower meadow beside a mossy stone ruin, tall grass and flowers swaying, pollen and seeds drifting in warm afternoon sun.
+Scene: The first frame shows Haniya Verdane, wearing a Spring Emerald empire-waist gown with a deep plunging V neckline, short puffed sleeves, in a wildflower meadow beside a mossy stone ruin, tall grass and flowers swaying, pollen and seeds drifting in warm afternoon sun.
 
 Timeline:
 [0s-2.5s] Motion: Every light in the scene flickers and flares in answer, drifting soft spring green particles rising through the air and the setting stirring as if it feels her power; at the same time, low mist rolls slowly across the ground and drifts between the shapes in the setting, softening the light as it passes.

@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Drakniya Thorne, wearing a long off-the-shoulder witch's gown in Emerald Green velvet with a tattered sage hem, a laced corset bodice, in a misty high-fantasy pumpkin field at dusk, hundreds of carved jack-o'-lanterns glowing orange.
+Scene: The first frame shows Drakniya Thorne, wearing a long off-the-shoulder witch's gown in Emerald Green velvet with a tattered sage hem, in a misty high-fantasy pumpkin field at dusk, hundreds of carved jack-o'-lanterns glowing orange.
 
 Timeline:
 [0s-2.5s] Motion: A cloud of bats pours across the moon and wheels over the scene, wings fluttering as ghostly wisps drift through the trees; at the same time, carved lanterns flare to life with orange fire in their grins, glowing eyes blinking open in the dark and wisps of ghostly light rising from them.

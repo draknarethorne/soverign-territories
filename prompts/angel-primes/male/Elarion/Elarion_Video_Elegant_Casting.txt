@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Elarion Skyharrow, wearing a Storm Sky Blue skin-tight stretch combat suit with a high collar, long sleeves and full-length legs, in the black rim of a volcanic caldera above a glowing lava lake, plumes of steam and sparks, ash in the air and a dull red sky.
+Scene: The first frame shows Elarion Skyharrow, wearing a Storm Sky Blue skin-tight stretch combat suit with a deep V neck to mid-chest, in the black rim of a volcanic caldera above a glowing lava lake, plumes of steam and sparks, ash in the air and a dull red sky.
 
 Timeline:
 [0s-3s] Motion: He raises one hand, palm up, and pale storm-white smoke and radiant light begin to gather above his palm, curling and glowing from within, lighting his face and arm in pale storm-white; at the same time, tiny points of light sparkle and drift across the frame, glittering on skin, metal and cloth as a shimmer sweeps through.

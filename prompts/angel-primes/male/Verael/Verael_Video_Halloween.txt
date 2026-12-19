@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Verael Verdane, wearing a black Forest Green tunic with brown pumpkin-lantern motifs, a dark cloak with brown striped trim, in the courtyard of a crumbling gothic manor at night, candle-lit windows, cobwebbed iron gates, ivy-covered statues.
+Scene: The first frame shows Verael Verdane, wearing a black Forest Green tunic open in a deep V to mid-chest, with brown pumpkin-lantern motifs, in the courtyard of a crumbling gothic manor at night, candle-lit windows, cobwebbed iron gates, ivy-covered statues.
 
 Timeline:
 [0s-2.5s] Motion: A cloud of bats pours across the moon and wheels over the scene, wings fluttering as ghostly wisps drift through the trees; at the same time, fine dust motes float through slanting shafts of light, glowing and tumbling slowly in the still air.

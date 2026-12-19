@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Azaline Rimeward, wearing a Glacial Cyan ball gown with a fitted strapless bodice and an enormous full skirt of layered tulle and satin, in a vaulted ice cavern deep beneath a glacier, towering blue ice columns, shafts of pale light filtering down through the ice; a snow leopard with a dense smoky-white coat, ice-blue rosettes, pale blue eyes and a long thick tail.
+Scene: The first frame shows Azaline Rimeward, wearing a Glacial Cyan ball gown with a fitted strapless bodice with a deep sweetheart dip at the centre and an, in a vaulted ice cavern deep beneath a glacier, towering blue ice columns, shafts of pale light filtering down through the ice; a snow leopard with a dense smoky-white coat, ice-blue rosettes, pale blue eyes and a long thick tail.
 
 Timeline:
 [0s-2.5s] Motion: She softens, turns toward the heart of the scene with a warm smile and lays a hand over her heart; at the same time, great shafts of light slide slowly across the scene through breaks in the clouds, catching mist and dust as they sweep.

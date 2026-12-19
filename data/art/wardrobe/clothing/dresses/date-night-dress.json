@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/dresses/date-night-dress",
   "kind": "wearing",
   "name": "Date Night Dress",
-  "description": "a fitted {{PRIMARY}} little cocktail dress with a low square neckline, thin straps and a hem above the knee",
+  "description": "a fitted {{PRIMARY}} little cocktail dress with a deep plunging V neckline, thin straps and a hem above the knee",
   "compatibleStages": [
     "clothing",
     "showcase",

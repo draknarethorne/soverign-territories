@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Azaline Rimeward, wearing a short saloon dress in Glacial Cyan satin with a corset bodice, white lace trim, in a high-fantasy frontier town's dusty main street at sundown, weathered timber storefronts with hanging signs.
+Scene: The first frame shows Azaline Rimeward, wearing a short saloon dress in Glacial Cyan satin with a low corset bodice that pushes the bust up into full, in a high-fantasy frontier town's dusty main street at sundown, weathered timber storefronts with hanging signs.
 
 Timeline:
 [0s-2.5s] Motion: A dry wind sweeps dust across the street, a tumbleweed rolling past as sun glints off distant spurs and shutters bang; at the same time, fine dust motes float through slanting shafts of light, glowing and tumbling slowly in the still air.

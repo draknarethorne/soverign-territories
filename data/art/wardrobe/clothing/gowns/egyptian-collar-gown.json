@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/gowns/egyptian-collar-gown",
   "kind": "wearing",
   "name": "Egyptian Collar Gown",
-  "description": "a sheer pleated {{PRIMARY}} column gown with a broad jewelled {{METAL}} collar necklace and {{METAL}} cuffs, the waist bound with a {{METAL}} girdle",
+  "description": "a sheer pleated {{PRIMARY}} column gown with a deep plunging V neckline beneath a broad jewelled {{METAL}} collar necklace and {{METAL}} cuffs, the waist bound with a {{METAL}} girdle",
   "compatibleStages": [
     "clothing",
     "showcase",

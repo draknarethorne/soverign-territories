@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/robes/star-embroidered-robe",
   "kind": "wearing",
   "name": "Star-Embroidered Robe",
-  "description": "a deep {{PRIMARY}} velvet robe embroidered all over with {{METAL}} thread in a pattern of crescent moons and scattered stars, long sleeves, a wide collar and a {{ACCENT_SOFT}} sash",
+  "description": "a deep {{PRIMARY}} velvet robe embroidered all over with {{METAL}} thread in a pattern of crescent moons and scattered stars, long sleeves, a wide collar falling open in a deep V to the waist and a loosely tied {{ACCENT_SOFT}} sash",
   "compatibleStages": [
     "clothing",
     "scene"

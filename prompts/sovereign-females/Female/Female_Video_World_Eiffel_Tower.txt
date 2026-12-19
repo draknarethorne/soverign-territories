@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Alpha Female, wearing a Cherry Red A-line dress with a fitted bodice, wide boat neckline, in the Eiffel Tower seen from the Trocadero terrace in Paris at blue hour, its lights just coming on, Haussmann rooftops around.
+Scene: The first frame shows Alpha Female, wearing a Cherry Red A-line dress with a fitted bodice, deep plunging V neckline, in the Eiffel Tower seen from the Trocadero terrace in Paris at blue hour, its lights just coming on, Haussmann rooftops around.
 
 Timeline:
 [0s-3s] Motion: She lifts one hand to her lips, blows a kiss toward the camera with a playful glance, then lets the hand fall and finishes with a warm smile; at the same time, tiny points of light sparkle and drift across the frame, glittering on skin, metal and cloth as a shimmer sweeps through.

@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Alpha Female, wearing a Blush Pink sequinned party mini dress that catches the light, with thin straps and a softly draped neckline, in a bright living room decorated for a birthday party, clusters of pastel balloons.
+Scene: The first frame shows Alpha Female, wearing a Blush Pink sequinned party mini dress that catches the light, in a bright living room decorated for a birthday party, clusters of pastel balloons.
 
 Timeline:
 [0s-2s] Motion: She throws her head back in a joyful laugh and lifts one hand high in celebration; at the same time, bright confetti flutters down through the air and catches the light.

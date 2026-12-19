@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Angelica Prime, wearing a light, flowing mid-length Soft Pearl White sundress with a fitted bodice, in a high limestone plateau at first light, short pale grass and a few weathered standing stones, thin cloud on the horizon.
+Scene: The first frame shows Angelica Prime, wearing a light, flowing mid-length Soft Pearl White sundress with a fitted deep-V bodice, in a high limestone plateau at first light, short pale grass and a few weathered standing stones, thin cloud on the horizon.
 
 Timeline:
 [0s-2s] Motion: She lifts one hand to her lips, blows a kiss toward the camera with a playful glance, then lets the hand fall and finishes with a warm smile.

@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/gowns/grecian-goddess-gown",
   "kind": "wearing",
   "name": "Grecian Goddess Gown",
-  "description": "a draped white chiffon one-shoulder Grecian gown with a high leg slit, a braided {{METAL}} belt and a {{METAL}} upper-arm cuff",
+  "description": "a draped white chiffon one-shoulder Grecian gown, the drape plunging deep across the bust, with a high leg slit, a braided {{METAL}} belt and a {{METAL}} upper-arm cuff",
   "compatibleStages": [
     "clothing",
     "showcase",

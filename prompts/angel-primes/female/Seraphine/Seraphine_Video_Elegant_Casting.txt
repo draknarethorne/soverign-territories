@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Seraphine Solspire, wearing a Radiant Pearl White ball gown with a fitted strapless bodice and an enormous full skirt of layered tulle, in a ruined stone keep on a cliff top above a misty valley, crumbling arches and ivy, golden light breaking through grey clouds.
+Scene: The first frame shows Seraphine Solspire, wearing a Radiant Pearl White ball gown with a fitted strapless bodice with a deep sweetheart dip at the centre and, in a ruined stone keep on a cliff top above a misty valley, crumbling arches and ivy, golden light breaking through grey clouds.
 
 Timeline:
 [0s-3s] Motion: She raises one hand, palm up, and warm golden-white smoke and radiant light begin to gather above her palm, curling and glowing from within, lighting her face and arm in warm golden-white; at the same time, tiny points of light sparkle and drift across the frame, glittering on skin, metal and cloth as a shimmer sweeps through.

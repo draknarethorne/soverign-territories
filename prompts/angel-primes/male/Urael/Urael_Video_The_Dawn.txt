@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Urael Cinderfane, wearing a formal black wool tuxedo with a single-breasted jacket, satin lapels, and blackened gold buttons, in a scorched ancient stone courtyard at dusk, a large real fire burning beyond the wall.
+Scene: The first frame shows Urael Cinderfane, wearing a formal black wool tuxedo with a single-breasted jacket worn open, satin lapels, and blackened gold buttons, in a scorched ancient stone courtyard at dusk, a large real fire burning beyond the wall.
 
 Timeline:
 [0s-2.5s] Motion: Flames flare around him and along the ground, tongues of fire curling upward and throwing hot orange light across everything; at the same time, clouds race across the sky in time-lapse, shadows sweeping over the land below as the light shifts.

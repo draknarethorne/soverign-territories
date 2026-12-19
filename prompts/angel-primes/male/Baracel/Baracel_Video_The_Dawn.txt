@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Baracel Stonehaven, wearing a fitted Deep Sienna wool roll-neck jumper with high cuffs, in a sandstone canyon at golden hour, tall ochre rock walls with layered strata.
+Scene: The first frame shows Baracel Stonehaven, wearing a fitted Deep Sienna wool roll-neck jumper with a deep keyhole opening below the collar down the chest, in a sandstone canyon at golden hour, tall ochre rock walls with layered strata.
 
 Timeline:
 [0s-2.5s] Motion: Stones and loose earth lift from the ground and orbit slowly around him as dust drifts off them; at the same time, clouds race across the sky in time-lapse, shadows sweeping over the land below as the light shifts.

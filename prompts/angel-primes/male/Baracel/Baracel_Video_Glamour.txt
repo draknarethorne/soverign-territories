@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Baracel Stonehaven, wearing long Deep Sienna robes open at the chest over a fitted tunic, in a sandstone canyon at golden hour, tall ochre rock walls with layered strata.
+Scene: The first frame shows Baracel Stonehaven, wearing long Deep Sienna robes open at the chest over a fitted tunic with a deep V neck to mid-chest, in a sandstone canyon at golden hour, tall ochre rock walls with layered strata.
 
 Timeline:
 [0s-3s] Motion: He holds the pose for a heartbeat, then breaks into a real, delighted laugh, shoulders loosening, hair swaying, relaxing out of the pose as if the photo has just been taken, and glances back at the camera.

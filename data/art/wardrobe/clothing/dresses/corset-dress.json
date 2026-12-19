@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/dresses/corset-dress",
   "kind": "wearing",
   "name": "Corset Dress",
-  "description": "a {{PRIMARY}} corset-bodice dress with {{METAL}} lacing up the front, a sweetheart neckline and a short flared skirt in layered {{ACCENT_SOFT}} ruffles",
+  "description": "a {{PRIMARY}} corset-bodice dress with {{METAL}} lacing up the front, a low sweetheart neckline that pushes the bust up into full cleavage and a short flared skirt in layered {{ACCENT_SOFT}} ruffles",
   "compatibleStages": [
     "clothing",
     "scene"

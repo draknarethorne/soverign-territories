@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/gowns/liquid-silk-gown",
   "kind": "wearing",
   "name": "Liquid Silk Gown",
-  "description": "a {{PRIMARY}} bias-cut liquid silk gown that clings and flows like water, a cowl neck, thin straps and a long skirt that pools slightly at the floor",
+  "description": "a {{PRIMARY}} bias-cut liquid silk gown that clings and flows like water, a deep cowl neck draped low to the sternum, thin straps, a back open to the waist and a long skirt that pools slightly at the floor",
   "compatibleStages": [
     "clothing",
     "scene"

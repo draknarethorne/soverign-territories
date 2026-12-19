@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Alpha Female, wearing a Sapphire Blue bias-cut liquid silk gown that clings and flows like water, a cowl neck, in deep blue water around the barnacled hull of a sunken wooden ship, soft shafts of light from above.
+Scene: The first frame shows Alpha Female, wearing a Sapphire Blue bias-cut liquid silk gown that clings and flows like water, in deep blue water around the barnacled hull of a sunken wooden ship, soft shafts of light from above.
 
 Timeline:
 [0s-3s] Motion: She turns slowly on the spot to show the outfit from every side, fabric swinging with the movement, and settles facing the camera; at the same time, streams of tiny bubbles rise and wobble upward while rippling light dances across everything.

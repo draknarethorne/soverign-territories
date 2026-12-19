@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Baracel Stonehaven, wearing a tailored Deep Sienna dress shirt with the collar open and sleeves rolled, in a rope bridge strung between giant jungle trees high above the forest floor, glowing flowers.
+Scene: The first frame shows Baracel Stonehaven, wearing a tailored Deep Sienna dress shirt unbuttoned to mid-chest and sleeves rolled, in a rope bridge strung between giant jungle trees high above the forest floor, glowing flowers.
 
 Timeline:
 [0s-2.5s] Motion: Every light in the scene flickers and flares in answer, drifting amber gold particles rising through the air and the setting stirring as if it feels his power; at the same time, soft petals blow across the frame on a warm breeze, turning and catching the light as they pass.

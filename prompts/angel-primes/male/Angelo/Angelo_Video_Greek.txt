@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Angelo Prime, wearing a short Soft Pearl White linen chiton pinned at both shoulders with gold brooches, a gold-threaded cord belt, in a white marble Greek-style temple of fluted columns on a high-fantasy sea cliff at golden hour.
+Scene: The first frame shows Angelo Prime, wearing a short Soft Pearl White linen chiton pinned at one shoulder with an gold brooch, in a white marble Greek-style temple of fluted columns on a high-fantasy sea cliff at golden hour.
 
 Timeline:
 [0s-2.5s] Motion: Sunlight slides over white marble columns, olive branches sway, and doves lift from the colonnade into a bright blue sky; at the same time, great shafts of light slide slowly across the scene through breaks in the clouds, catching mist and dust as they sweep.

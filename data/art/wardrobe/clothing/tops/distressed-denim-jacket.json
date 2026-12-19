@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/tops/distressed-denim-jacket",
   "kind": "wearing",
   "name": "Distressed denim jacket",
-  "description": "A {{PRIMARY}} denim jacket with a substantial weave and gently distressed finish.",
+  "description": "A {{PRIMARY}} denim jacket worn open over a bralette, with a substantial weave and gently distressed finish.",
   "compatibleStages": ["edit", "alpha", "pose", "clothing", "scene", "showcase"],
   "tags": ["clothing", "jacket", "denim"]
 }

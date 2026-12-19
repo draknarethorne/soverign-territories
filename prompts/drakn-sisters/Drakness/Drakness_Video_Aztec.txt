@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Drakness Thorne, wearing a ceremonial set of a fitted Midnight Violet woven top with a polished silver sun medallion, in a hidden jungle sanctuary around a turquoise cenote, moss-covered carved stone faces, hanging vines.
+Scene: The first frame shows Drakness Thorne, wearing a ceremonial set of a fitted Midnight Violet woven top with a deep V neckline and a polished silver sun, in a hidden jungle sanctuary around a turquoise cenote, moss-covered carved stone faces, hanging vines.
 
 Timeline:
 [0s-2.5s] Motion: The midsummer sun flares through the scene, lens glints sliding across skin and cloth, flower garlands swaying and sparks of light rising like fireflies; at the same time, fine dust motes float through slanting shafts of light, glowing and tumbling slowly in the still air.

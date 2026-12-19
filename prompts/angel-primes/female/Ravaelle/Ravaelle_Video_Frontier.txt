@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Ravaelle Tidehollow, wearing a ranch set of a knotted checked shirt open over a cropped Pearl Aqua top, in a towering red mesa canyon crossed by an old timber rail trestle with a steam engine puffing smoke.
+Scene: The first frame shows Ravaelle Tidehollow, wearing a ranch set of a knotted checked shirt open over a cropped plunging Pearl Aqua top, in a towering red mesa canyon crossed by an old timber rail trestle with a steam engine puffing smoke.
 
 Timeline:
 [0s-2.5s] Motion: A dry wind sweeps dust across the street, a tumbleweed rolling past as sun glints off distant spurs and shutters bang; at the same time, fine dust motes float through slanting shafts of light, glowing and tumbling slowly in the still air.
