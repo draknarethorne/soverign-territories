@@ -1,8 +1,0 @@
-{
-  "artId": "gavrielle-hair-hollywood-glam-waves",
-  "kind": "base-set",
-  "stage": "hair",
-  "heroArt": "data/art/heroes/angel-primes/female/gavrielle.json",
-  "component": "data/art/races/human/cosmetics/hair/down/hollywood-glam-waves.json",
-  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt"
-}

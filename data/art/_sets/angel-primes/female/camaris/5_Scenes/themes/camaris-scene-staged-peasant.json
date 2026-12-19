@@ -1,16 +1,8 @@
 {
-  "artId": "camaris-scene-staged-peasant",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/female/camaris.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "name": "Village Peasant",
-  "base_description": "{{HERO}} already staged in the village peasant outfit render",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-peasant.json",
   "components": {
     "pose": "data/art/motion/standing/commanding-cast.json",
     "effects": "data/art/heroes/angel-primes/female/camaris/effects/camaris-elemental-drift.json",
-    "background": "data/art/themes/adventure/peasant/backgrounds/fantasy/highlands/golden-wheat-field-cottage.json",
     "expression": "a playful, knowing smile, eyes bright with mischief."
-  },
-  "notes": "STAGED path: feed the camaris-clothing-peasant studio render; only the scene, effects and pose are added."
+  }
 }

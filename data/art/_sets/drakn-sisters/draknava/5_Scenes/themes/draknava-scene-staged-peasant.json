@@ -1,16 +1,8 @@
 {
-  "artId": "draknava-scene-staged-peasant",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/draknava-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-peasant.json",
   "name": "Village Peasant Bard",
   "base_description": "{{HERO}} already staged in the village peasant bard outfit render",
   "components": {
-    "pose": "data/art/themes/adventure/peasant/motion/well-bucket-lift.json",
-    "effects": "data/art/heroes/drakn-sisters/draknava/effects/elemental-aura.json",
-    "background": "data/art/themes/adventure/peasant/backgrounds/fantasy/cityscape/village-market-square.json",
-    "expression": "data/art/themes/adventure/peasant/motion/expressions/honest-warmth.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "notes": "STAGED path: feed the draknava-clothing-peasant studio render; only the scene, effects and pose are added."
+    "background": "data/art/themes/adventure/peasant/backgrounds/fantasy/cityscape/village-market-square.json"
+  }
 }

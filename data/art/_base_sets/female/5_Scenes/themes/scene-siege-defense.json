@@ -1,0 +1,26 @@
+{
+  "kind": "base-set",
+  "stage": "scene",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "name": "Siege Defense",
+  "components": {
+    "pose": "data/art/motion/standing/commanding-cast.json",
+    "expression": "a playful, knowing smile, eyes bright with mischief.",
+    "wearing": "data/art/themes/adventure/siege-defense/wardrobe/armor/plate/siege-defender-plate.json",
+    "headwear": "data/art/themes/adventure/siege-defense/wardrobe/headwear/helms/siege-open-helm.json",
+    "jewelry": "data/art/themes/adventure/siege-defense/wardrobe/jewelry/sets/siege-ward-set.json",
+    "legs_feet": "data/art/wardrobe/footwear/boots/plate-sabatons.json",
+    "makeup": "data/art/themes/adventure/siege-defense/cosmetics/makeup/dramatic/soot-and-sweat-look.json",
+    "effects": [
+      "{HERO_DIR}/effects/{hero}-elemental-drift.json",
+      "{HERO_DIR}/effects/elemental-aura.json",
+      "data/art/wardrobe/effects/elemental/elemental-aura.json"
+    ],
+    "background": "data/art/themes/adventure/siege-defense/backgrounds/fantasy/castle/battlements-under-siege.json",
+    "back": [
+      "{HERO_DIR}/wings/{hero}-wings.json",
+      null
+    ]
+  },
+  "notes": "THEME CATALOGUE: the siege-defense theme for every female hero (BS5a item 4)."
+}

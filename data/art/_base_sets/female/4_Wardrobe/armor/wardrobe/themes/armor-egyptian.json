@@ -1,0 +1,16 @@
+{
+  "kind": "base-set",
+  "stage": "armor",
+  "template": "data/art/_templates/heroes/4_Wardrobe/armor-human.txt",
+  "name": "Egyptian Golden Regalia Armor",
+  "aesthetic": "a clean studio presentation of Egyptian golden regalia armor",
+  "components": {
+    "wearing": "data/art/wardrobe/armor/ceremonial/golden-regalia-armor.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/ancient/egyptian/wardrobe/jewelry/sets/usekh-collar-set.json",
+    "back": "the back of the armor fully visible",
+    "holding": "empty hands relaxed at the sides",
+    "legs_feet": "data/art/themes/ancient/egyptian/wardrobe/footwear/sandals/papyrus-sandals.json"
+  },
+  "notes": "THEME CATALOGUE: female Egyptian pairing of unisex Golden Regalia Armor with the Egyptian full theme kit (user approved, December 17)."
+}

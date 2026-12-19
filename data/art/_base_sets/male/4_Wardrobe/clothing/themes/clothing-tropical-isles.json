@@ -1,0 +1,14 @@
+{
+  "kind": "base-set",
+  "stage": "clothing",
+  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
+  "name": "Tropical Isles",
+  "aesthetic": "a clean studio presentation of the tropical isles outfit",
+  "components": {
+    "wearing": "data/art/themes/southern/tropical-isles/wardrobe/clothing/sets/tropical-isles-male-outfit.json",
+    "arms": "bare arms",
+    "legs_feet": "data/art/themes/southern/tropical-isles/wardrobe/footwear/sandals/barefoot-anklet-beads.json",
+    "jewelry": "data/art/wardrobe/jewelry/studio/simple-chain-with-pendant.json"
+  },
+  "notes": "THEME CATALOGUE: the tropical-isles theme for every male hero (BS5a item 4)."
+}

@@ -1,0 +1,16 @@
+{
+  "kind": "base-set",
+  "stage": "armor",
+  "template": "data/art/_templates/heroes/4_Wardrobe/armor-human.txt",
+  "name": "Tournament Plate Armor",
+  "aesthetic": "a clean studio presentation of tournament plate armor",
+  "components": {
+    "wearing": "data/art/themes/western/chivalry/wardrobe/armor/plate/tournament-plate-armor.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/western/chivalry/wardrobe/jewelry/sets/knights-order-set.json",
+    "back": "the back of the armor fully visible",
+    "holding": "empty hands relaxed at the sides",
+    "legs_feet": "data/art/themes/western/chivalry/wardrobe/footwear/boots/plated-riding-boots.json"
+  },
+  "notes": "THEME CATALOGUE: the chivalry theme for every female hero (BS5a item 4)."
+}

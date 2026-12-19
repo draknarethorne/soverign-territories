@@ -1,16 +1,6 @@
 {
-  "artId": "haniya-scene-staged-ninja",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/female/haniya.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "name": "Shinobi Shadow Clan",
-  "base_description": "{{HERO}} already staged in the shinobi shadow clan outfit render",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-ninja.json",
   "components": {
-    "pose": "data/art/motion/standing/side-profile-elegant.json",
-    "effects": "data/art/heroes/angel-primes/female/haniya/effects/haniya-elemental-drift.json",
-    "background": "data/art/themes/eastern/ninja/backgrounds/fantasy/camp/moonlit-pagoda-rooftops.json",
-    "expression": "a fierce, focused gaze, chin raised."
-  },
-  "notes": "STAGED path: feed the haniya-clothing-ninja studio render; only the scene, effects and pose are added."
+    "pose": "data/art/motion/standing/side-profile-elegant.json"
+  }
 }

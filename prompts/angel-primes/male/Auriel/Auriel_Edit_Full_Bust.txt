@@ -5,7 +5,7 @@ Denoise ~1.0.
 ----------------------------------------------------------------
 prompt:
 
-Keep the original face, expression and makeup.
+Keep the original face, facial expression, glance, smile and makeup.
 
 Pose: Keep the existing pose, hand positions and camera angle unchanged.
 

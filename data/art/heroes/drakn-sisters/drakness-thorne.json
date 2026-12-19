@@ -1,6 +1,7 @@
 {
   "cardId": "HERO_DRAKNESS_THORNE",
   "art": {
+    "elementEffects": {"particles": "violet soul-motes and black feathers", "orbiters": "small floating skulls", "spirits": "shades of the dead and ravens", "floor": "pale violet soul-fire flickers", "barrier": "walls of floating bone shards"},
     "defaultUnderlayer": "data/art/wardrobe/swimwear/bikini/metallic-triangle-bikini.json",
     "defaultFootwear": "data/art/heroes/drakn-sisters/drakness/footwear/signature-heels.json",
     "defaultSheen": "data/art/wardrobe/finishes/high-gloss.json",

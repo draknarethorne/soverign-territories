@@ -1,21 +1,8 @@
 {
-  "artId": "draknava-scene-pirate",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/draknava-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-pirate.json",
   "name": "Pirate Bard",
   "components": {
     "pose": "data/art/motion/action/sword-lunge.json",
-    "expression": "data/art/themes/adventure/pirate/motion/expressions/cocky-swagger.json",
-    "wearing": "data/art/themes/adventure/pirate/wardrobe/clothing/sets/buccaneer-sash-set.json",
-    "jewelry": "data/art/themes/adventure/pirate/wardrobe/jewelry/sets/doubloon-jewelry-set.json",
-    "legs_feet": "data/art/themes/adventure/pirate/wardrobe/footwear/boots/cuffed-sea-boots.json",
-    "effects": "data/art/heroes/drakn-sisters/draknava/effects/elemental-aura.json",
-    "background": "data/art/themes/adventure/pirate/backgrounds/fantasy/coast/moonlit-smugglers-cove.json",
-    "headwear": "data/art/themes/adventure/pirate/wardrobe/headwear/hats/feathered-captain-tricorn.json",
-    "holding": "data/art/heroes/drakn-sisters/draknava/weapons/gale-rapier.json",
-    "makeup": "data/art/themes/adventure/pirate/cosmetics/makeup/pirate/salt-kohl-and-sunburn.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
-  "notes": "Pirate Bard: complete scene from the A-pose, every item a library piece (also pre-stageable through draknava-clothing-pirate)."
+    "holding": "data/art/heroes/drakn-sisters/draknava/weapons/gale-rapier.json"
+  }
 }

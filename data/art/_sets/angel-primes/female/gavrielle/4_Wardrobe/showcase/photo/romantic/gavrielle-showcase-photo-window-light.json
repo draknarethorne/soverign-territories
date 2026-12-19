@@ -1,19 +1,7 @@
 {
-  "artId": "gavrielle-showcase-photo-window-light",
-  "kind": "base-set",
-  "stage": "showcase",
-  "heroArt": "data/art/heroes/angel-primes/female/gavrielle.json",
-  "name": "Photo: Window Light",
+  "extends": "data/art/_base_sets/female/4_Wardrobe/showcase/photo/romantic/showcase-photo-window-light.json",
   "components": {
     "wearing": "data/art/wardrobe/clothing/sets/leather-catsuit.json",
-    "pose": "data/art/motion/romantic/windswept-dreamy.json",
-    "background": "data/art/backgrounds/modern/interior/window-sheer-curtains.json",
-    "framing": "data/art/studio/shots/three-quarter.json",
-    "realm": "data/art/realms/modern.json",
-    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
-    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot.json",
     "makeup": "data/art/cosmetics/makeup/glam/halo-eye-shimmer.json"
-  },
-  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-photo-human.txt",
-  "notes": "REAL-WORLD SHOWCASE: a standard lifestyle photo shot from the A-pose, to see how realistic she stays and what bleeds through."
+  }
 }

@@ -1,9 +1,0 @@
-{
-  "artId": "gavrielle-hair-steppe",
-  "kind": "base-set",
-  "stage": "hair",
-  "heroArt": "data/art/heroes/angel-primes/female/gavrielle.json",
-  "component": "data/art/themes/eastern/steppe/cosmetics/hair/braided/horde-side-braids.json",
-  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt",
-  "notes": "Steppe Horde theme hairstyle."
-}

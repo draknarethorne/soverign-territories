@@ -1,16 +1,8 @@
 {
-  "artId": "draknoxa-scene-staged-halloween",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/draknoxa-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-halloween.json",
   "name": "Halloween Alchemist",
   "base_description": "{{HERO}} already staged in the halloween alchemist outfit render",
   "components": {
-    "pose": "data/art/motion/action/crouch-ready.json",
-    "effects": "data/art/heroes/drakn-sisters/draknoxa/effects/elemental-aura.json",
-    "background": "data/art/themes/seasonal/halloween/backgrounds/fantasy/castle/haunted-manor-courtyard.json",
-    "expression": "data/art/themes/seasonal/halloween/motion/expressions/wicked-delight.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "notes": "STAGED path: feed the draknoxa-clothing-halloween studio render; only the scene, effects and pose are added."
+    "pose": "data/art/motion/action/crouch-ready.json"
+  }
 }

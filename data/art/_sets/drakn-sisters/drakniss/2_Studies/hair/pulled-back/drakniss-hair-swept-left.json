@@ -1,8 +1,0 @@
-{
-  "artId": "drakniss-hair-swept-left",
-  "kind": "base-set",
-  "stage": "hair",
-  "heroArt": "data/art/heroes/drakn-sisters/drakniss-thorne.json",
-  "component": "data/art/races/human/cosmetics/hair/pulled-back/swept-left.json",
-  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt"
-}

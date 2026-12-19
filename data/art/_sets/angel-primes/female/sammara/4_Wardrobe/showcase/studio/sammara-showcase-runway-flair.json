@@ -1,18 +1,7 @@
 {
-  "artId": "sammara-showcase-runway-flair",
-  "kind": "base-set",
-  "stage": "showcase",
-  "heroArt": "data/art/heroes/angel-primes/female/sammara.json",
-  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-human.txt",
-  "name": "Runway Flair",
+  "extends": "data/art/_base_sets/female/4_Wardrobe/showcase/studio/showcase-runway-flair.json",
   "components": {
-    "jewelry": "data/art/heroes/angel-primes/female/sammara/jewelry/sammara-signature-jewelry.json",
-    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot-anklets.json",
-    "pose": "data/art/motion/walking/catwalk-confident.json",
     "wearing": "data/art/wardrobe/armor/mail/mail-skirt-and-bandeau.json",
-    "back": "data/art/heroes/angel-primes/female/sammara/wings/sammara-wings.json",
-    "effects": "Gusts of curling green venom mist and falling drops stream along the floor either side of her, rising around her.",
     "background": "data/art/backgrounds/studio/window-light-studio.json"
-  },
-  "notes": "SHOWCASE: a studio shot on a coloured backdrop with magic and flair, before it becomes a scene."
+  }
 }

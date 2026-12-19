@@ -1,0 +1,13 @@
+{
+  "id": "elements/neutral",
+  "kind": "element",
+  "element": "Neutral",
+  "effects": {
+    "particles": "soft white light, drifting pale feathers and motes",
+    "orbiters": "small orbs of soft light",
+    "spirits": "pale feathers and motes of light",
+    "floor": "soft light spreads",
+    "barrier": "curtains of soft white light"
+  },
+  "notes": "Used by every hero with no element (the generic Female and Male, the sovereign-test heroes)."
+}

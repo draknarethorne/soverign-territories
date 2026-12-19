@@ -1,0 +1,32 @@
+=== Draknara Thorne · STAGED Scene (needs a pre-rendered stage image): Tropical Isles (group: Scene-Staged) — Edit (img2img) ===
+Incoming image: Draknara Thorne already staged in the tropical isles outfit render. This final pass ONLY adds the scene (background, atmosphere, spell glow, companion) and small pose/wind adjustments. Do NOT redraw the subject, their hair, makeup, outfit, or any held item — carry them from the incoming image. Only the eyes (glow override) change from the base.
+Denoise ~0.7-0.8.
+
+----------------------------------------------------------------
+prompt:
+
+Preserve the subject from the reference image exactly - facial likeness and bone structure, body shape and proportions, hairstyle and hair colour, makeup, outfit, and any held item. Keep all of these exactly as in the reference image.
+
+Environment: a high-fantasy tropical lagoon of impossibly clear turquoise water over coral, palms along a white sand beach, outrigger canoes and a smoking green volcano under a bright sky.
+
+Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
+
+Critical details - these must be clearly visible:
+Eyes: rich malachite-hazel irises with radiating terracotta striations and a dark umber limbal ring.
+Skin: deep sun-weathered terracotta tan complexion, evenly tanned.
+
+A candid high-fashion editorial shot, elegant glamour posing. Light breeze. full side profile to the camera, long neck, shoulders back, chest lifted. in profile, chin lifted. off-camera into the distance, head slightly tilted to camera angle for a more dynamic profile. a warm, radiant smile, eyes full of light. one foot forward for an elegant line; arms relaxed with a graceful hand.
+
+Ribbons of warm turquoise spirit-light and drifting motes of earth rise around her.
+
+Eyes: irises softly aglow with warm turquoise light, brightest near the pupil and fading to the natural rich malachite-hazel irises at the rim, iris detail still visible, a gentle warm turquoise catchlight.
+
+A light breeze moves the clothing and a few strands of hair.
+
+Palette: Deep Burnt Sienna dominant, with turquoise accents; all glow is warm turquoise.
+Full-body hero framing, slight low camera angle for an imposing presence.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra fingers, duplicate or second weapon, text, watermark, logo, studio equipment, modern objects, modern buildings, skyscrapers, cars, power lines, electric street lights, neon, plastic, smartphones, contemporary clothing, sci-fi technology, cluttered background, washed-out colour, blown-out highlights, altered face, altered outfit, altered hairstyle.

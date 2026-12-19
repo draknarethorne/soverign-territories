@@ -1,17 +1,6 @@
 {
-  "artId": "draknava-showcase-armor-stand",
-  "kind": "base-set",
-  "stage": "showcase",
-  "heroArt": "data/art/heroes/drakn-sisters/draknava-thorne.json",
-  "name": "Armor Stand",
+  "extends": "data/art/_base_sets/female/4_Wardrobe/showcase/studio/showcase-armor-stand.json",
   "components": {
-    "jewelry": "data/art/wardrobe/jewelry/studio/simple-necklace-and-earrings.json",
-    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot-anklets.json",
-    "pose": "data/art/motion/standing/hand-on-hip-power.json",
-    "wearing": "data/art/heroes/drakn-sisters/draknava/armor/feather-scale-armor.json",
-    "effects": "A curtain of spiralling wind hang in the air behind her in a protective arc, {{MAGIC}} light running through them.",
-    "background": "data/art/backgrounds/studio/charcoal-magic-glow.json"
-  },
-  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-human.txt",
-  "notes": "SHOWCASE: a studio shot on a coloured backdrop with magic and flair, before it becomes a scene."
+    "wearing": "data/art/heroes/drakn-sisters/draknava/armor/feather-scale-armor.json"
+  }
 }

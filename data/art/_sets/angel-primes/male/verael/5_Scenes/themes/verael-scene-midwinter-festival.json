@@ -1,19 +1,7 @@
 {
-  "artId": "verael-scene-midwinter-festival",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/male/verael.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
-  "name": "Midwinter Festival",
+  "extends": "data/art/_base_sets/male/5_Scenes/themes/scene-midwinter-festival.json",
   "components": {
     "pose": "data/art/motion/standing/over-the-shoulder-glance.json",
-    "expression": "a composed, quietly commanding look, eyes steady on the camera.",
-    "wearing": "data/art/themes/seasonal/midwinter-festival/wardrobe/clothing/sets/midwinter-festival-coat-male.json",
-    "back": "data/art/heroes/angel-primes/male/verael/wings/verael-wings.json",
-    "jewelry": "data/art/heroes/angel-primes/male/verael/jewelry/verael-signature-jewelry.json",
-    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot.json",
-    "effects": "data/art/heroes/angel-primes/male/verael/effects/verael-elemental-drift.json",
-    "background": "data/art/themes/seasonal/midwinter-festival/backgrounds/fantasy/frozen/snowy-market-square-lanterns.json"
-  },
-  "notes": "Midwinter Festival celebration scene for her element: every item is a library or theme-pack piece."
+    "expression": "a composed, quietly commanding look, eyes steady on the camera."
+  }
 }

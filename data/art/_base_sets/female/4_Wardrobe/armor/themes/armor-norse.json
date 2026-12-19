@@ -1,0 +1,16 @@
+{
+  "kind": "base-set",
+  "stage": "armor",
+  "template": "data/art/_templates/heroes/4_Wardrobe/armor-human.txt",
+  "name": "Shieldmaiden Mail Set",
+  "aesthetic": "a clean studio presentation of shieldmaiden mail set",
+  "components": {
+    "wearing": "data/art/themes/northern/norse/wardrobe/armor/mail/shieldmaiden-mail-set.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/northern/norse/wardrobe/jewelry/sets/torc-and-brooch-set.json",
+    "back": "the back of the armor fully visible",
+    "holding": "empty hands relaxed at the sides",
+    "legs_feet": "data/art/themes/northern/norse/wardrobe/footwear/boots/fur-lined-boots.json"
+  },
+  "notes": "THEME CATALOGUE: the norse theme for every female hero (BS5a item 4)."
+}

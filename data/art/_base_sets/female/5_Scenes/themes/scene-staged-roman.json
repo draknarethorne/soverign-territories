@@ -1,0 +1,18 @@
+{
+  "kind": "base-set",
+  "stage": "scene",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
+  "name": "Roman",
+  "components": {
+    "pose": "data/art/motion/standing/over-the-shoulder-glance.json",
+    "effects": [
+      "{HERO_DIR}/effects/{hero}-elemental-drift.json",
+      "{HERO_DIR}/effects/elemental-aura.json",
+      "data/art/wardrobe/effects/elemental/elemental-aura.json"
+    ],
+    "background": "data/art/themes/ancient/roman/backgrounds/fantasy/ruins/forum-colonnade-dusk.json",
+    "expression": "a soft, wondering smile, eyes lifted and glowing."
+  },
+  "base_description": "{{HERO}} already staged in the roman outfit render",
+  "notes": "THEME CATALOGUE: the staged-roman theme for every female hero (BS5a item 4)."
+}

@@ -1,21 +1,8 @@
 {
-  "artId": "gavrielle-scene-midwinter-festival",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/female/gavrielle.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
-  "name": "Midwinter Festival",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-midwinter-festival.json",
   "components": {
     "pose": "data/art/motion/standing/seated-elegant.json",
     "expression": "a soft, wondering smile, eyes lifted and glowing.",
-    "wearing": "data/art/themes/seasonal/midwinter-festival/wardrobe/clothing/gowns/midwinter-wool-festival-gown.json",
-    "back": "data/art/heroes/angel-primes/female/gavrielle/wings/gavrielle-wings.json",
-    "headwear": "data/art/themes/seasonal/midwinter-festival/wardrobe/headwear/crowns/midwinter-evergreen-wreath-crown.json",
-    "jewelry": "data/art/themes/seasonal/midwinter-festival/wardrobe/jewelry/sets/midwinter-frost-set.json",
-    "legs_feet": "data/art/wardrobe/footwear/studio/barefoot-fine-anklets.json",
-    "makeup": "data/art/themes/seasonal/midwinter-festival/cosmetics/makeup/natural/winter-flush-look.json",
-    "effects": "data/art/heroes/angel-primes/female/gavrielle/effects/gavrielle-elemental-drift.json",
     "background": "data/art/themes/seasonal/midwinter-festival/backgrounds/fantasy/tavern/festival-hall-long-tables.json"
-  },
-  "notes": "Midwinter Festival celebration scene for her element: every item is a library or theme-pack piece."
+  }
 }

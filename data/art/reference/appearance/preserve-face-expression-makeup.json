@@ -4,5 +4,5 @@
   "name": "Preserve face, expression and makeup",
   "compatibleStages": ["edit", "alpha"],
   "tags": ["reference", "face", "preserve-source"],
-  "description": "Keep the original face, expression and makeup."
+  "description": "Keep the original face, facial expression, glance, smile and makeup."
 }

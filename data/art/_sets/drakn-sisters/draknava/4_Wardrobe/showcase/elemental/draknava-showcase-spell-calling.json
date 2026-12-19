@@ -1,18 +1,6 @@
 {
-  "artId": "draknava-showcase-spell-calling",
-  "kind": "base-set",
-  "stage": "showcase",
-  "heroArt": "data/art/heroes/drakn-sisters/draknava-thorne.json",
-  "name": "Spell Calling",
+  "extends": "data/art/_base_sets/drakn-sisters/female/4_Wardrobe/showcase/elemental/showcase-spell-calling.json",
   "components": {
-    "jewelry": "data/art/wardrobe/jewelry/studio/simple-necklace-and-earrings.json",
-    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot-anklets.json",
-    "pose": "data/art/motion/standing/commanding-cast.json",
-    "wearing": "data/art/heroes/drakn-sisters/draknava/clothing/battle-gear.json",
-    "holding": "data/art/heroes/drakn-sisters/draknava/weapons/windsong-staff.json",
-    "effects": "Swirling ribbons of wind and feathers rise and circle around her, {{MAGIC}} light streaming from the weapon in her hand, leaves and feathers drifting in the rays.",
-    "background": "data/art/backgrounds/studio/radiant-burst.json"
-  },
-  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-human.txt",
-  "notes": "SHOWCASE: a studio shot on a coloured backdrop with magic and flair, before it becomes a scene."
+    "holding": "data/art/heroes/drakn-sisters/draknava/weapons/windsong-staff.json"
+  }
 }

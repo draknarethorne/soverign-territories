@@ -1,9 +1,0 @@
-{
-  "artId": "seraphine-polish-detail",
-  "kind": "base-set",
-  "stage": "polish",
-  "heroArt": "data/art/heroes/angel-primes/female/seraphine.json",
-  "template": "data/art/_templates/heroes/6_Finish/polish-human.txt",
-  "name": "Detail pass",
-  "notes": "SKELETON: a detail-only pass on her chosen finished image (input role scene); tune the wording once there are scenes to polish."
-}

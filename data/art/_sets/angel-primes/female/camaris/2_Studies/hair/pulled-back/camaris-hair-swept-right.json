@@ -1,8 +1,0 @@
-{
-  "artId": "camaris-hair-swept-right",
-  "kind": "base-set",
-  "stage": "hair",
-  "heroArt": "data/art/heroes/angel-primes/female/camaris.json",
-  "component": "data/art/races/human/cosmetics/hair/pulled-back/swept-right.json",
-  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt"
-}

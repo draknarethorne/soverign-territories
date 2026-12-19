@@ -1,8 +1,0 @@
-{
-  "artId": "urael-motion-leaping-strike",
-  "kind": "base-set",
-  "stage": "motion",
-  "heroArt": "data/art/heroes/angel-primes/male/urael.json",
-  "template": "data/art/_templates/heroes/2_Studies/motion-human.txt",
-  "component": "data/art/motion/action/leaping-strike.json"
-}

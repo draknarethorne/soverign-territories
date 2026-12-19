@@ -1,16 +1,9 @@
 {
-  "artId": "draknava-scene-staged-samurai",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/draknava-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-samurai.json",
   "name": "Samurai Bard",
   "base_description": "{{HERO}} already staged in the samurai bard outfit render",
   "components": {
     "pose": "data/art/motion/action/bow-draw-aim.json",
-    "effects": "data/art/heroes/drakn-sisters/draknava/effects/elemental-aura.json",
-    "background": "data/art/themes/eastern/samurai/backgrounds/fantasy/castle/japanese-castle-keep-cherry.json",
-    "expression": "data/art/themes/eastern/samurai/motion/expressions/bushido-calm.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "notes": "STAGED path: feed the draknava-clothing-samurai studio render; only the scene, effects and pose are added."
+    "background": "data/art/themes/eastern/samurai/backgrounds/fantasy/castle/japanese-castle-keep-cherry.json"
+  }
 }

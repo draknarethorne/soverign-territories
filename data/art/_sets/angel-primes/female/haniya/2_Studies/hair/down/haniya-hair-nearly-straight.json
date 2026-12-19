@@ -1,8 +1,0 @@
-{
-  "artId": "haniya-hair-nearly-straight",
-  "kind": "base-set",
-  "stage": "hair",
-  "heroArt": "data/art/heroes/angel-primes/female/haniya.json",
-  "component": "data/art/races/human/cosmetics/hair/down/nearly-straight.json",
-  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt"
-}

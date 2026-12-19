@@ -12,9 +12,9 @@ Maintain strict fidelity to the incoming image: the subject's face, eye colour, 
 
 Critical details - these must be clearly visible:
 Hair: the exact hair colour of the reference image, unchanged, with natural shine.
-Bust: enlarged voluptuous breasts, heavy natural volume, hard nipples, aroused, deep cleavage, soft curve, prominent silhouette, full and heavy profile, detailed anatomy.
+Bust: very enlarged voluptuous breasts, heavy natural volume, hard nipples, aroused, deep cleavage, soft curve, prominent silhouette, full and heavy profile, detailed anatomy.
 Eyes: the reference image's own eye colour, unchanged, in clear irises with crisp definition.
-Skin: natural skin tone exactly as in the reference image, evenly toned.
+Skin: natural skin tone exactly as in the reference image, evenly toned and tanned.
 
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the breastplate or bodice is moulded over the bust, lifting and supporting it into a full, firm, rounded form with a crisp, clearly defined cleavage line at the centre; the waist is cinched and defined and the hips follow their natural curve.
 
@@ -25,7 +25,7 @@ Back: the back of the armor fully visible.
 Legs & feet: bare feet.
 
 Holding empty hands relaxed at the sides.
-Overall: a clean studio presentation of scale halter and battle skirt.
+Overall: a clean studio presentation of the scale halter and battle skirt.
 
 Eyes: natural studio eyes.
 

@@ -1,16 +1,6 @@
 {
-  "artId": "haniya-scene-staged-imperial-dynasty",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/female/haniya.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "name": "Imperial Dynasty",
-  "base_description": "{{HERO}} already staged in the imperial dynasty outfit render",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-imperial-dynasty.json",
   "components": {
-    "pose": "data/art/motion/standing/seated-elegant.json",
-    "effects": "data/art/heroes/angel-primes/female/haniya/effects/haniya-elemental-drift.json",
-    "background": "data/art/themes/eastern/imperial-dynasty/backgrounds/fantasy/castle/lantern-lit-palace-terrace.json",
-    "expression": "a soft, wondering smile, eyes lifted and glowing."
-  },
-  "notes": "STAGED path: feed the haniya-clothing-imperial-dynasty studio render; only the scene, effects and pose are added."
+    "pose": "data/art/motion/standing/seated-elegant.json"
+  }
 }

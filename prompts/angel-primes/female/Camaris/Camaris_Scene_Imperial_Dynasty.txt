@@ -1,0 +1,44 @@
+=== Camaris Cinderfane · Scene (Outfit + Effects): Imperial Dynasty (group: Scene, complete from the A-pose) — Edit (img2img) ===
+Incoming image: an A-pose of Camaris Cinderfane (chosen hair). Apply the outfit, casting effect, and full scene together; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
+
+Environment: a high-fantasy imperial palace terrace of red pillars and gold-tiled roofs, rows of glowing paper lanterns, a carved marble balustrade and a koi pond under a full moon.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
+Critical details - these must be clearly visible:
+Hair: dark mahogany-brown hair with burnished copper lights, thick and glossy.
+Bust: very full, firm, lifted bust, a bold, softly rounded shape with generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; perky nipples; realistic skin texture and natural, anatomically accurate detail.
+Eyes: fierce amber-orange irises with radiating ember striations and a dark brown limbal ring.
+Skin: warm golden-brown complexion, evenly toned.
+
+Fit the outfit closely to the body in the incoming image, following her contour at the bust, waist, hips and legs unless this prompt says otherwise: the garment supports and lifts the bust like a well-made structured bodice or a push-up, shaping it into a full, firm, rounded form with a crisp, clearly defined cleavage at the centre; the waist is defined and the hips follow their natural curve, as a real fitted garment on her body would.
+
+Wearing a layered silk hanfu-style gown in Flame Red with copper phoenix embroidery, a wide sash, long flowing sleeves, a low neckline and a high slit.
+
+Headwear: an ornate burnished copper phoenix crown with hanging ruby bead tassels and long hairpins fanned behind the head.
+
+Jewelry: a court set of a jade disc pendant on a burnished copper chain, tassel earrings, jade bangles and a silk-cord waist pendant with a ruby bead.
+Back: a pair of broad crimson feathered wings fading to gold, the tips glowing like embers.
+Legs & feet: pointed embroidered Flame Red silk slippers with burnished copper thread phoenix patterns.
+
+A candid high-fashion editorial shot, confident power stance. Light breeze. standing tall, weight on one leg, shoulders squared to the camera. level, facing the camera directly. direct, confident eyes to camera. a soft, wondering smile, eyes lifted and glowing. one hand firmly on the hip, elbow out; the other arm relaxed at her side.
+
+Holding a straight double-edged burnished copper jian with a Flame Red silk tassel at the pommel, held point-up in one hand.
+
+A drift of dancing flame, embers and sparks circles her, ember orange light glinting within it.
+
+Eyes: irises softly aglow with ember orange light, brightest near the pupil and fading to the natural fierce amber-orange irises at the rim, iris detail still visible, a gentle ember orange catchlight.
+
+Makeup: imperial makeup - a pale luminous base, a fine copper flower mark on the forehead, slim winged liner and a precise vermilion lip.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, blue eyes, green eyes, grey eyes, hazel eyes, red eyes, violet eyes, bald, shaved head, thinning hair, pale skin, fair skin, washed-out skin, modern objects, modern buildings, skyscrapers, cars, power lines, electric street lights, neon, plastic, smartphones, contemporary clothing, sci-fi technology, cartoon, illustration, painterly, cel shading, game art, 3D render, oversaturated colours, flat chest, small bust, narrow bust, flattened breasts, drooping breasts, sagging bust, low-hanging breasts, wide-set breasts, wide cleavage gap, reduced bust size, breasts spread apart, separated breasts, gap between breasts, widely spaced bikini cups, text, wording, watermark, logo.

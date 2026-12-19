@@ -1,0 +1,27 @@
+{
+  "kind": "base-set",
+  "stage": "scene",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "name": "Tropical Isles",
+  "components": {
+    "pose": "data/art/motion/standing/side-profile-elegant.json",
+    "expression": "a warm, radiant smile, eyes full of light.",
+    "wearing": "data/art/themes/southern/tropical-isles/wardrobe/clothing/dresses/wrap-sarong-sundress.json",
+    "back": [
+      "{HERO_DIR}/wings/{hero}-wings.json",
+      null
+    ],
+    "effects": [
+      "{HERO_DIR}/effects/{hero}-elemental-drift.json",
+      "{HERO_DIR}/effects/elemental-aura.json",
+      "data/art/wardrobe/effects/elemental/elemental-aura.json"
+    ],
+    "background": "data/art/themes/southern/tropical-isles/backgrounds/fantasy/coast/coral-lagoon-volcano.json",
+    "headwear": "data/art/themes/southern/tropical-isles/wardrobe/headwear/crowns/flower-and-shell-crown.json",
+    "jewelry": "data/art/themes/southern/tropical-isles/wardrobe/jewelry/sets/pearl-and-shell-set.json",
+    "legs_feet": "data/art/themes/southern/tropical-isles/wardrobe/footwear/sandals/barefoot-anklet-beads.json",
+    "makeup": "data/art/themes/southern/tropical-isles/cosmetics/makeup/tropical/sun-gloss-and-shimmer.json",
+    "holding": "data/art/themes/southern/tropical-isles/wardrobe/weapons/blunt/carved-war-paddle.json"
+  },
+  "notes": "THEME CATALOGUE: the tropical-isles theme for every female hero (BS5a item 4)."
+}

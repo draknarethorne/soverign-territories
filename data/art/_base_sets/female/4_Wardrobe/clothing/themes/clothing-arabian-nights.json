@@ -1,0 +1,15 @@
+{
+  "kind": "base-set",
+  "stage": "clothing",
+  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
+  "name": "Arabian Nights Sultanate",
+  "aesthetic": "a clean studio presentation of the arabian nights sultanate outfit",
+  "components": {
+    "wearing": "data/art/themes/southern/arabian-nights/wardrobe/clothing/gowns/veiled-palace-gown.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/southern/arabian-nights/wardrobe/jewelry/sets/gold-coin-and-gem-set.json",
+    "legs_feet": "data/art/themes/southern/arabian-nights/wardrobe/footwear/sandals/curled-toe-slippers.json",
+    "headwear": "data/art/themes/southern/arabian-nights/wardrobe/headwear/crowns/jewelled-veil-diadem.json"
+  },
+  "notes": "THEME CATALOGUE: the arabian-nights theme for every female hero (BS5a item 4)."
+}

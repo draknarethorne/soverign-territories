@@ -1,17 +1,6 @@
 {
-  "artId": "ravaelle-clothing-frontier",
-  "kind": "base-set",
-  "stage": "clothing",
-  "heroArt": "data/art/heroes/angel-primes/female/ravaelle.json",
-  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
-  "name": "Frontier Gunslinger",
-  "aesthetic": "a clean studio presentation of the frontier gunslinger outfit",
+  "extends": "data/art/_base_sets/female/4_Wardrobe/clothing/themes/clothing-frontier.json",
   "components": {
-    "wearing": "data/art/themes/western/frontier/wardrobe/clothing/sets/ranch-hand-set.json",
-    "arms": "bare arms",
-    "jewelry": "data/art/themes/western/frontier/wardrobe/jewelry/sets/turquoise-and-silver-set.json",
-    "legs_feet": "data/art/themes/western/frontier/wardrobe/footwear/boots/spurred-cowboy-boots.json",
-    "headwear": "data/art/themes/western/frontier/wardrobe/headwear/hats/wide-brim-ranger-hat.json"
-  },
-  "notes": "Pre-staged Frontier Gunslinger outfit: render it from the A-pose, then feed the image to the staged scene. Every item is a library piece."
+    "wearing": "data/art/themes/western/frontier/wardrobe/clothing/sets/ranch-hand-set.json"
+  }
 }

@@ -1,0 +1,24 @@
+{
+  "kind": "base-set",
+  "stage": "showcase",
+  "name": "Portfolio: DesertDunes",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/gowns/wrap-gown.json",
+    "pose": "data/art/motion/romantic/windswept-dreamy.json",
+    "background": "data/art/backgrounds/modern/rural/sahara-dune-camp.json",
+    "framing": "data/art/studio/shots/full-length.json",
+    "realm": "data/art/realms/modern.json",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "jewelry": "data/art/wardrobe/jewelry/sets/gold-coin-set.json",
+    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot.json",
+    "makeup": "data/art/cosmetics/makeup/glam/bronzed-goddess-glam.json"
+  },
+  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-photo-human.txt",
+  "notes": "MODEL PORTFOLIO (travel): a posed outfit check in a real location to test the identity; not a character.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Burnt Saffron",
+      "metal": "gold"
+    }
+  }
+}

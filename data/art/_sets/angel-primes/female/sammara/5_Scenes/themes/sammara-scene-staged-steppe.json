@@ -1,16 +1,8 @@
 {
-  "artId": "sammara-scene-staged-steppe",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/female/sammara.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "name": "Steppe Horde",
-  "base_description": "{{HERO}} already staged in the steppe horde outfit render",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-steppe.json",
   "components": {
     "pose": "data/art/motion/standing/hand-on-hip-power.json",
     "effects": "data/art/heroes/angel-primes/female/sammara/effects/sammara-elemental-drift.json",
-    "background": "data/art/themes/eastern/steppe/backgrounds/fantasy/highlands/endless-steppe-warcamp.json",
     "expression": "a composed, quietly commanding look, eyes steady on the camera."
-  },
-  "notes": "STAGED path: feed the sammara-clothing-steppe studio render; only the scene, effects and pose are added."
+  }
 }

@@ -1,0 +1,8 @@
+{
+  "extends": "data/art/_base_sets/female/4_Wardrobe/clothing/gowns/clothing-long-evening-gown.json",
+  "components": {
+    "arms": "data/art/wardrobe/jewelry/bracelets/simple-silver.json",
+    "jewelry": "data/art/wardrobe/jewelry/sets/pearl-set.json",
+    "legs_feet": "data/art/wardrobe/footwear/heels/glowing-strap-heels.json"
+  }
+}

@@ -1,16 +1,8 @@
 {
-  "artId": "nyxene-scene-staged-aztec",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/female/nyxene.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "name": "Aztec Sun Court",
-  "base_description": "{{HERO}} already staged in the aztec sun court outfit render",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-aztec.json",
   "components": {
-    "pose": "data/art/motion/standing/seated-elegant.json",
     "effects": "data/art/heroes/angel-primes/female/nyxene/effects/nyxene-elemental-drift.json",
     "background": "data/art/themes/ancient/aztec/backgrounds/fantasy/temple/sunlit-stepped-pyramid-plaza.json",
     "expression": "a fierce, focused gaze, chin raised."
-  },
-  "notes": "STAGED path: feed the nyxene-clothing-aztec studio render; only the scene, effects and pose are added."
+  }
 }

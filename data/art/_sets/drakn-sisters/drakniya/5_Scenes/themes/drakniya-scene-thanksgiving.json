@@ -1,22 +1,6 @@
 {
-  "artId": "drakniya-scene-thanksgiving",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/drakniya-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-thanksgiving.json",
   "name": "Thanksgiving Harvest",
-  "components": {
-    "pose": "data/art/motion/standing/three-quarter-glamour.json",
-    "expression": "data/art/heroes/drakn-sisters/drakniya/expressions/calm-warm-smile-eyes-gentle-and.json",
-    "wearing": "data/art/themes/seasonal/thanksgiving/wardrobe/clothing/dresses/autumn-harvest-dress.json",
-    "headwear": "data/art/themes/seasonal/thanksgiving/wardrobe/headwear/wreaths/autumn-leaf-crown.json",
-    "jewelry": "data/art/themes/seasonal/thanksgiving/wardrobe/jewelry/sets/acorn-and-leaf-set.json",
-    "legs_feet": "data/art/themes/seasonal/thanksgiving/wardrobe/footwear/boots/brown-leather-ankle-boots.json",
-    "holding": "data/art/themes/seasonal/thanksgiving/wardrobe/props/harvest/cornucopia.json",
-    "makeup": "data/art/themes/seasonal/thanksgiving/cosmetics/makeup/warm/warm-autumn-glow.json",
-    "effects": "data/art/themes/seasonal/thanksgiving/wardrobe/effects/ambient/falling-autumn-leaves.json",
-    "background": "data/art/themes/seasonal/thanksgiving/backgrounds/fantasy/feast/harvest-feast-hall.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
   "overrides": {
     "palette": {
       "primaryColor": "Burnt Pumpkin Orange",
@@ -26,5 +10,8 @@
       ]
     }
   },
-  "notes": "Thanksgiving event expansion (druid at the harvest feast). Every piece comes from themes/thanksgiving/, so the whole event can be retired as one folder. overrides.palette gives the event its own seasonal colours instead of the hero's element colours."
+  "components": {
+    "pose": "data/art/motion/standing/three-quarter-glamour.json",
+    "expression": "data/art/heroes/drakn-sisters/drakniya/expressions/calm-warm-smile-eyes-gentle-and.json"
+  }
 }

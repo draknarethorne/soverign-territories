@@ -1,16 +1,7 @@
 {
-  "artId": "angelica-scene-staged-eclipse",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/female/angelica.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "name": "Eclipse",
-  "base_description": "{{HERO}} already staged in the eclipse outfit render",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-eclipse.json",
   "components": {
-    "pose": "data/art/motion/standing/seated-elegant.json",
-    "effects": "data/art/heroes/angel-primes/female/angelica/effects/angelica-elemental-drift.json",
     "background": "data/art/themes/adventure/eclipse/backgrounds/fantasy/mountains/black-sun-ritual-peak.json",
     "expression": "a fierce, focused gaze, chin raised."
-  },
-  "notes": "STAGED path: feed the angelica-clothing-eclipse studio render; only the scene, effects and pose are added."
+  }
 }

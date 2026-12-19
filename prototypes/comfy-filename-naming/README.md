@@ -84,9 +84,10 @@ No generator mapping selects this new template. Its `ST` filename does match
 the existing stage-template deployment glob, so a later explicit template
 deployment may include it; it requires this package in the receiving install.
 
-The Sovereign Females pilot uses workspace-owned copies under `zz_Workflows`:
-Qwen Background, Cleanup, Enhance and Full in `0_Edit`, and Prime, Bare Base
-and Barefoot in `1_Alpha`. Select a named likeness input instead of the
+The Sovereign Females pilot uses workspace-owned copies under `zz_Workflows`
+(also installed in Sovereign Test): every `0_Edit` workflow, the Qwen Prime,
+Bare and Footwear workflows in `1_Alpha`, and a wardrobe sample (see
+[Converting existing workflows](#converting-existing-workflows)). Select a named likeness input instead of the
 inherited placeholder. The copies preserve the prompts and use the standard
 Sovereign Females output tree with the parsed name and an ID before the
 counter. Run Background first, then load its saved PNG into Prime to try the
@@ -126,16 +127,17 @@ Everything the trials needed is in the repository:
    Rerun each without `--dry-run` after checking the preview.
 3. Start the install and confirm both __ST POC__ nodes appear.
 
-The pilot copies were made by hand from the generated `Female` Qwen
-workflows: the core loader was replaced by __ST POC Load Image + Filename__,
-and a Custom __ST POC Filename Prefix__ node was linked to `SaveImage`. Its
+The first pilot copies were made by hand from the generated `Female` Qwen
+workflows; the current set is produced by [convert.py](convert.py) below. The
+core loader is replaced by __ST POC Load Image + Filename__,
+and a Custom __ST POC Filename Prefix__ node is linked to `SaveImage`. Its
 template is the generated prefix with `female`/`Female` replaced by `{name}`
 and `_{id}` appended, for example
 `sovereign-females/{name}/1_Alpha/1_Prime/{name}_Qwen_Alpha_1_Prime_{id}`.
-Prompts and other settings are unchanged. `bin\pull.cmd` rewrote the unused
+Prompts and other settings are unchanged. `bin\pull.cmd` rewrites the unused
 `SaveImage` text widget to its `_custom` value; the linked prefix still
-controls saving. These copies are frozen and do not follow later prompt
-changes to the generated set.
+controls saving. The copies do not follow later prompt changes to the
+generated set until they are regenerated.
 
 ## Converting existing workflows
 
@@ -157,11 +159,13 @@ python -B prototypes\comfy-filename-naming\convert.py inplace ROOT --backup-dir 
   match, `{name}/` and `{name}_` are added in front instead. A
   `%date%`-style prefix gets a warning, because linked prefixes are not
   expanded by the frontend.
-- `copy` mirrors SRC's folder tree under DEST and keeps any existing target.
-  The Sovereign Females `zz_Workflows\0_Edit` series (44 workflows) was made
-  this way from `Female\0_Edit`, keeping the four hand-made pilot files.
-  `zz_Workflows\1_Alpha` adds the Qwen Prime, Bare and Footwear workflows
-  (61, `--match '[123]_*_qwen_*'`) and a wardrobe sample of 104: the
+- `copy` mirrors SRC's folder tree under DEST and keeps any existing target,
+  so a refresh must write into an empty DEST and then replace the old copies.
+  The Sovereign Females pilot was regenerated this way on December 15 (218
+  workflows) from the deployed workspace `Female` tree: `0_Edit` from
+  `Female\0_Edit` (45), and `zz_Workflows\1_Alpha` from `Female\1_Alpha` with
+  the Qwen Prime, Bare and Footwear workflows
+  (69, `--match '[123]_*_qwen_*'`) and a wardrobe sample of 104: the
   alphabetically first outfit in each of the 13 `4_Outfits` categories, with
   its 8 standard variants (Qwen and FireRed, each base, `3QG`, `3QR` and
   `Crouch`). It was made with `--match '4_Outfits/<category>/<outfit>/*'`,

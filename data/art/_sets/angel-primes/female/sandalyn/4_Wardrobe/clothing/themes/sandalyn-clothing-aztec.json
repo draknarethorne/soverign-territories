@@ -1,17 +1,6 @@
 {
-  "artId": "sandalyn-clothing-aztec",
-  "kind": "base-set",
-  "stage": "clothing",
-  "heroArt": "data/art/heroes/angel-primes/female/sandalyn.json",
-  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
-  "name": "Aztec Sun Court",
-  "aesthetic": "a clean studio presentation of the aztec sun court outfit",
+  "extends": "data/art/_base_sets/female/4_Wardrobe/clothing/themes/clothing-aztec.json",
   "components": {
-    "wearing": "data/art/themes/ancient/aztec/wardrobe/clothing/dresses/feathered-huipil-gown.json",
-    "arms": "bare arms",
-    "jewelry": "data/art/themes/ancient/aztec/wardrobe/jewelry/sets/jade-collar-set.json",
-    "legs_feet": "data/art/themes/ancient/aztec/wardrobe/footwear/sandals/woven-lace-up-sandals.json",
-    "headwear": "data/art/themes/ancient/aztec/wardrobe/headwear/crowns/quetzal-feather-headdress.json"
-  },
-  "notes": "Pre-staged Aztec Sun Court outfit: render it from the A-pose, then feed the image to the staged scene. Every item is a library piece."
+    "wearing": "data/art/themes/ancient/aztec/wardrobe/clothing/dresses/feathered-huipil-gown.json"
+  }
 }

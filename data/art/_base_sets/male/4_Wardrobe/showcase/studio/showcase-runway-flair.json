@@ -1,0 +1,22 @@
+{
+  "kind": "base-set",
+  "stage": "showcase",
+  "name": "Runway Flair",
+  "components": {
+    "jewelry": [
+      "{HERO_DIR}/jewelry/{hero}-signature-jewelry.json",
+      null
+    ],
+    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot.json",
+    "pose": "data/art/motion/walking/strut-runway.json",
+    "wearing": "data/art/wardrobe/armor/plate/half-plate.json",
+    "back": [
+      "{HERO_DIR}/wings/{hero}-wings.json",
+      null
+    ],
+    "effects": "data/art/wardrobe/effects/elemental/runway-flair.json",
+    "background": "data/art/backgrounds/studio/theatrical-haze-spotlight.json"
+  },
+  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-human.txt",
+  "notes": "SHOWCASE: a studio shot on a coloured backdrop with magic and flair, before it becomes a scene. Element effects come from the hero's element (data/art/elements)."
+}

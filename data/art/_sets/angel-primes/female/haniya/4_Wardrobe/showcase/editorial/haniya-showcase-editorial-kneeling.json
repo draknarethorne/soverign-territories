@@ -1,19 +1,8 @@
 {
-  "artId": "haniya-showcase-editorial-kneeling",
-  "kind": "base-set",
-  "stage": "showcase",
-  "heroArt": "data/art/heroes/angel-primes/female/haniya.json",
-  "name": "Editorial: Kneeling Glamour",
+  "extends": "data/art/_base_sets/female/4_Wardrobe/showcase/editorial/showcase-editorial-kneeling.json",
   "components": {
     "wearing": "data/art/wardrobe/clothing/gowns/long-evening-gown.json",
     "jewelry": "data/art/wardrobe/jewelry/sets/evening-gem-set.json",
-    "legs_feet": "data/art/wardrobe/footwear/boots/thigh-high-boots.json",
-    "pose": "data/art/motion/dynamic/kneeling-glamour.json",
-    "background": "data/art/backgrounds/studio/metallic-seamless.json",
-    "effects": "data/art/wardrobe/effects/editorial/spotlight-shimmer.json",
-    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
     "makeup": "data/art/cosmetics/makeup/dramatic/graphic-liner.json"
-  },
-  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-human.txt",
-  "notes": "EDITORIAL SHOWCASE: a fashion shot on a studio backdrop with no magic, to test how the A-pose carries into a styled studio photo."
+  }
 }

@@ -1,21 +1,10 @@
 {
-  "artId": "drakness-scene-halloween",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/drakness-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-halloween.json",
   "name": "Halloween Necromancer",
   "components": {
     "pose": "data/art/motion/action/guard-stance.json",
-    "expression": "data/art/themes/seasonal/halloween/motion/expressions/wicked-delight.json",
     "wearing": "data/art/themes/seasonal/halloween/wardrobe/clothing/gowns/witching-hour-gown.json",
-    "jewelry": "data/art/themes/seasonal/halloween/wardrobe/jewelry/sets/spiderweb-charm-set.json",
-    "legs_feet": "data/art/themes/seasonal/halloween/wardrobe/footwear/boots/buckled-witch-boots.json",
-    "effects": "data/art/heroes/drakn-sisters/drakness/effects/elemental-aura.json",
     "background": "data/art/themes/seasonal/halloween/backgrounds/fantasy/forests/pumpkin-field-moonrise.json",
-    "headwear": "data/art/themes/seasonal/halloween/wardrobe/headwear/hats/tall-witch-hat.json",
-    "holding": "data/art/heroes/drakn-sisters/drakness/weapons/reaper-scythe.json",
-    "makeup": "data/art/themes/seasonal/halloween/cosmetics/makeup/spooky/spiderweb-glam.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
-  "notes": "Halloween Necromancer: complete scene from the A-pose, every item a library piece (also pre-stageable through drakness-clothing-halloween)."
+    "holding": "data/art/heroes/drakn-sisters/drakness/weapons/reaper-scythe.json"
+  }
 }

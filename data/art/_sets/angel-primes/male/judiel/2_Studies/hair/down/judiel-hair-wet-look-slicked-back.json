@@ -1,8 +1,0 @@
-{
-  "artId": "judiel-hair-wet-look-slicked-back",
-  "kind": "base-set",
-  "stage": "hair",
-  "heroArt": "data/art/heroes/angel-primes/male/judiel.json",
-  "component": "data/art/races/human/cosmetics/hair/down/wet-look-slicked-back.json",
-  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt"
-}

@@ -1,20 +1,9 @@
 {
-  "artId": "luzariel-scene-aztec",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/male/luzariel.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
-  "name": "Aztec Sun Court",
+  "extends": "data/art/_base_sets/male/5_Scenes/themes/scene-aztec.json",
   "components": {
     "pose": "data/art/motion/standing/hand-on-hip-power.json",
     "expression": "a fierce, focused gaze, chin raised.",
-    "wearing": "data/art/themes/ancient/aztec/wardrobe/clothing/sets/aztec-male-outfit.json",
-    "back": "data/art/heroes/angel-primes/male/luzariel/wings/luzariel-wings.json",
-    "effects": "data/art/heroes/angel-primes/male/luzariel/effects/luzariel-elemental-drift.json",
     "background": "data/art/themes/ancient/aztec/backgrounds/fantasy/temple/sunlit-stepped-pyramid-plaza.json",
-    "legs_feet": "data/art/themes/ancient/aztec/wardrobe/footwear/sandals/woven-lace-up-sandals.json",
-    "jewelry": "data/art/heroes/angel-primes/male/luzariel/jewelry/luzariel-signature-jewelry.json",
     "holding": "data/art/themes/ancient/aztec/wardrobe/weapons/polearms/feathered-atlatl-spear.json"
-  },
-  "notes": "Aztec Sun Court theme scene: every item is a library piece."
+  }
 }

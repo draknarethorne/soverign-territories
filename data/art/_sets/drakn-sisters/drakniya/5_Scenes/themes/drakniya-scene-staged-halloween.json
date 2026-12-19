@@ -1,16 +1,9 @@
 {
-  "artId": "drakniya-scene-staged-halloween",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/drakniya-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-halloween.json",
   "name": "Halloween Druid",
   "base_description": "{{HERO}} already staged in the halloween druid outfit render",
   "components": {
     "pose": "data/art/themes/seasonal/halloween/motion/cauldron-stir.json",
-    "effects": "data/art/heroes/drakn-sisters/drakniya/effects/elemental-aura.json",
-    "background": "data/art/themes/seasonal/halloween/backgrounds/fantasy/forests/pumpkin-field-moonrise.json",
-    "expression": "data/art/themes/seasonal/halloween/motion/expressions/wicked-delight.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "notes": "STAGED path: feed the drakniya-clothing-halloween studio render; only the scene, effects and pose are added."
+    "background": "data/art/themes/seasonal/halloween/backgrounds/fantasy/forests/pumpkin-field-moonrise.json"
+  }
 }

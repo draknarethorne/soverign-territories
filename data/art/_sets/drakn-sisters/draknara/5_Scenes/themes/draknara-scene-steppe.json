@@ -1,21 +1,7 @@
 {
-  "artId": "draknara-scene-steppe",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/draknara-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-steppe.json",
   "name": "Steppe Horde Shaman",
   "components": {
-    "pose": "data/art/motion/action/bow-draw-aim.json",
-    "expression": "data/art/themes/eastern/steppe/motion/expressions/wild-freedom.json",
-    "wearing": "data/art/themes/eastern/steppe/wardrobe/armor/mail/horde-lamellar-armor.json",
-    "jewelry": "data/art/themes/eastern/steppe/wardrobe/jewelry/sets/horse-and-coin-set.json",
-    "legs_feet": "data/art/themes/eastern/steppe/wardrobe/footwear/boots/felt-lined-riding-boots.json",
-    "effects": "data/art/heroes/drakn-sisters/draknara/effects/elemental-aura.json",
-    "background": "data/art/themes/eastern/steppe/backgrounds/fantasy/highlands/endless-steppe-warcamp.json",
-    "headwear": "data/art/themes/eastern/steppe/wardrobe/headwear/hats/fur-trimmed-felt-cap.json",
-    "holding": "data/art/themes/eastern/steppe/wardrobe/weapons/bows/composite-horn-bow.json",
-    "makeup": "data/art/themes/eastern/steppe/cosmetics/makeup/warpaint/wind-whipped-war-stripe.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
-  "notes": "Steppe Horde Shaman: complete scene from the A-pose, every item a library piece (also pre-stageable through draknara-armor-steppe)."
+    "wearing": "data/art/themes/eastern/steppe/wardrobe/armor/mail/horde-lamellar-armor.json"
+  }
 }

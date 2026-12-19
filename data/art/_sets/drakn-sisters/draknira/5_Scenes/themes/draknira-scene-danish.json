@@ -1,21 +1,9 @@
 {
-  "artId": "draknira-scene-danish",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/draknira-thorne.json",
-  "name": "Danish",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-danish.json",
   "components": {
     "pose": "data/art/heroes/drakn-sisters/draknira/motion/stands-tall-and-serene-with-her.json",
-    "wearing": "data/art/themes/northern/danish/wardrobe/clothing/dresses/snow-queen-gown.json",
-    "headwear": "data/art/themes/northern/danish/wardrobe/headwear/crowns/frost-crystal-crown.json",
-    "jewelry": "data/art/themes/northern/danish/wardrobe/jewelry/sets/amber-and-silver-filigree-set.json",
-    "legs_feet": "data/art/themes/northern/danish/wardrobe/footwear/boots/white-fur-boots.json",
-    "back": "data/art/themes/northern/danish/wardrobe/capes/mantles/ermine-snow-mantle.json",
-    "holding": "data/art/themes/northern/danish/wardrobe/weapons/staves/snow-queen-sceptre.json",
     "effects": "data/art/heroes/drakn-sisters/draknira/effects/soft-snowflakes-drift-around-her-and-a.json",
     "eye_effect": "data/art/wardrobe/effects/eyes/iris-kindling.json",
-    "background": "data/art/themes/northern/danish/backgrounds/fantasy/harbor/frozen-gabled-harbor.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
-  "notes": "Danish pack showcase: a Snow Queen-inspired winter gown in a frozen gabled harbour. Fantasy-adapted and respectful; first end-to-end culture pack built on the theme layout."
+    "expression": null
+  }
 }

@@ -1,9 +1,0 @@
-{
-  "artId": "camaris-hair-peasant",
-  "kind": "base-set",
-  "stage": "hair",
-  "heroArt": "data/art/heroes/angel-primes/female/camaris.json",
-  "component": "data/art/themes/adventure/peasant/cosmetics/hair/braided/milkmaid-crown-braid.json",
-  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt",
-  "notes": "Village Peasant theme hairstyle."
-}

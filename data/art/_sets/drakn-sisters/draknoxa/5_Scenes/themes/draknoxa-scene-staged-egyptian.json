@@ -1,16 +1,10 @@
 {
-  "artId": "draknoxa-scene-staged-egyptian",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/draknoxa-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-egyptian.json",
   "name": "Egyptian Alchemist",
   "base_description": "{{HERO}} already staged in the egyptian alchemist outfit render",
   "components": {
     "pose": "data/art/motion/standing/three-quarter-glamour.json",
     "effects": "data/art/heroes/drakn-sisters/draknoxa/effects/thin-tendrils-of-toxic-vapour-drift-between.json",
-    "background": "data/art/themes/ancient/egyptian/backgrounds/fantasy/temple/hypostyle-hall-torchlit.json",
     "expression": "data/art/heroes/drakn-sisters/draknoxa/expressions/sharp-knowing-look-and-a-faint.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "notes": "STAGED path: feed the draknoxa-clothing-egyptian studio render; only the scene, effects and pose are added."
+  }
 }

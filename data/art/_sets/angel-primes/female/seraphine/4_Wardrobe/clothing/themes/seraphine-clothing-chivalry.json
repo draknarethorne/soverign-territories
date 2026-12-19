@@ -1,17 +1,6 @@
 {
-  "artId": "seraphine-clothing-chivalry",
-  "kind": "base-set",
-  "stage": "clothing",
-  "heroArt": "data/art/heroes/angel-primes/female/seraphine.json",
-  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
-  "name": "Chivalry and Tournament",
-  "aesthetic": "a clean studio presentation of the chivalry and tournament outfit",
+  "extends": "data/art/_base_sets/female/4_Wardrobe/clothing/themes/clothing-chivalry.json",
   "components": {
-    "wearing": "data/art/themes/western/chivalry/wardrobe/clothing/gowns/heraldic-court-gown.json",
-    "arms": "bare arms",
-    "jewelry": "data/art/themes/western/chivalry/wardrobe/jewelry/sets/knights-order-set.json",
-    "legs_feet": "data/art/themes/western/chivalry/wardrobe/footwear/boots/plated-riding-boots.json",
-    "headwear": "data/art/themes/western/chivalry/wardrobe/headwear/helms/plumed-tourney-helm.json"
-  },
-  "notes": "Pre-staged Chivalry and Tournament outfit: render it from the A-pose, then feed the image to the staged scene. Every item is a library piece."
+    "wearing": "data/art/themes/western/chivalry/wardrobe/clothing/gowns/heraldic-court-gown.json"
+  }
 }

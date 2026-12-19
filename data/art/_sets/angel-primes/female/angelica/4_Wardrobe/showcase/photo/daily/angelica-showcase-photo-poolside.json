@@ -1,20 +1,7 @@
 {
-  "artId": "angelica-showcase-photo-poolside",
-  "kind": "base-set",
-  "stage": "showcase",
-  "heroArt": "data/art/heroes/angel-primes/female/angelica.json",
-  "name": "Photo: Poolside",
+  "extends": "data/art/_base_sets/female/4_Wardrobe/showcase/photo/daily/showcase-photo-poolside.json",
   "components": {
-    "wearing": "data/art/wardrobe/swimwear/one-piece/one-piece-swimsuit.json",
-    "pose": "data/art/motion/photo/poolside-lounge.json",
     "background": "data/art/backgrounds/modern/resort/beach-club-cabana-midday.json",
-    "framing": "data/art/studio/shots/full-length.json",
-    "realm": "data/art/realms/modern.json",
-    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
-    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot.json",
-    "footwear": "bare feet",
     "makeup": "data/art/cosmetics/makeup/glam/bronzed-goddess-glam.json"
-  },
-  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-photo-human.txt",
-  "notes": "REAL-WORLD SHOWCASE: a standard lifestyle photo shot from the A-pose, to see how realistic she stays and what bleeds through."
+  }
 }

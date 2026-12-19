@@ -1,20 +1,8 @@
 {
-  "artId": "ravaelle-showcase-photo-grand-staircase",
-  "kind": "base-set",
-  "stage": "showcase",
-  "heroArt": "data/art/heroes/angel-primes/female/ravaelle.json",
-  "name": "Photo: Grand Staircase",
+  "extends": "data/art/_base_sets/female/4_Wardrobe/showcase/photo/glamour/showcase-photo-grand-staircase.json",
   "components": {
     "wearing": "data/art/wardrobe/clothing/gowns/one-shoulder-gown.json",
-    "pose": "data/art/motion/photo/staircase-pose.json",
-    "background": "data/art/backgrounds/modern/interior/grand-staircase-marble.json",
-    "framing": "data/art/studio/shots/full-length.json",
-    "realm": "data/art/realms/modern.json",
-    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
-    "legs_feet": "data/art/wardrobe/footwear/heels/stiletto-pumps.json",
     "jewelry": "data/art/wardrobe/jewelry/sets/evening-gem-set.json",
     "makeup": "data/art/cosmetics/makeup/bold/berry-lip-stain.json"
-  },
-  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-photo-human.txt",
-  "notes": "REAL-WORLD SHOWCASE: a standard lifestyle photo shot from the A-pose, to see how realistic she stays and what bleeds through."
+  }
 }

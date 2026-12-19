@@ -1,16 +1,9 @@
 {
-  "artId": "haniya-scene-staged-pirate",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/female/haniya.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "name": "Pirate",
-  "base_description": "{{HERO}} already staged in the pirate outfit render",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-pirate.json",
   "components": {
     "pose": "data/art/motion/standing/commanding-cast.json",
     "effects": "data/art/heroes/angel-primes/female/haniya/effects/haniya-elemental-drift.json",
     "background": "data/art/themes/adventure/pirate/backgrounds/fantasy/coast/galleon-deck-storm.json",
     "expression": "a playful, knowing smile, eyes bright with mischief."
-  },
-  "notes": "STAGED path: feed the haniya-clothing-pirate studio render; only the scene, effects and pose are added."
+  }
 }

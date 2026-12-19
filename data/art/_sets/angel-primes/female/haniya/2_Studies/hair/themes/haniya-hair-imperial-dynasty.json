@@ -1,9 +1,0 @@
-{
-  "artId": "haniya-hair-imperial-dynasty",
-  "kind": "base-set",
-  "stage": "hair",
-  "heroArt": "data/art/heroes/angel-primes/female/haniya.json",
-  "component": "data/art/themes/eastern/imperial-dynasty/cosmetics/hair/updo/coiled-bun-with-long-fall.json",
-  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt",
-  "notes": "Imperial Dynasty theme hairstyle."
-}

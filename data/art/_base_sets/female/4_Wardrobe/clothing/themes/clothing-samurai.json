@@ -1,0 +1,15 @@
+{
+  "kind": "base-set",
+  "stage": "clothing",
+  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
+  "name": "Samurai",
+  "aesthetic": "a clean studio presentation of the samurai outfit",
+  "components": {
+    "wearing": "data/art/themes/eastern/samurai/wardrobe/clothing/sets/hakama-crop-set.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/eastern/samurai/wardrobe/jewelry/sets/kanzashi-and-tassel-set.json",
+    "legs_feet": "data/art/themes/eastern/samurai/wardrobe/footwear/sandals/tabi-and-geta.json",
+    "headwear": "data/art/themes/eastern/samurai/wardrobe/headwear/helms/crescent-kabuto-helm.json"
+  },
+  "notes": "THEME CATALOGUE: the samurai theme for every female hero (BS5a item 4)."
+}

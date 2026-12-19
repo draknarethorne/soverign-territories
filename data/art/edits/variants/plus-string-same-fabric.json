@@ -5,5 +5,5 @@
   "extends": "data/art/edits/variants/source-fabric.json",
   "compatibleStages": ["edit"],
   "tags": ["variant", "outfit", "two-piece", "swimwear", "fabric"],
-  "description": "Adapt the original outfit into a two-piece string bikini. {{BASE}}"
+  "description": "Adapt the original outfit into a solid color two-piece string bikini. {{BASE}}"
 }

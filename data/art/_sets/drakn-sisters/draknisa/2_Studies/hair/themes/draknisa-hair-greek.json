@@ -1,9 +1,0 @@
-{
-  "artId": "draknisa-hair-greek",
-  "kind": "base-set",
-  "stage": "hair",
-  "heroArt": "data/art/heroes/drakn-sisters/draknisa-thorne.json",
-  "component": "data/art/themes/ancient/greek/cosmetics/hair/updo/grecian-braided-updo.json",
-  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt",
-  "notes": "Greek theme hairstyle."
-}

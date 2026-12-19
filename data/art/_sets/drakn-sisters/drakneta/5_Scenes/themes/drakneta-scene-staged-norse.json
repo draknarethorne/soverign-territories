@@ -1,16 +1,10 @@
 {
-  "artId": "drakneta-scene-staged-norse",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/drakneta-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-norse.json",
   "name": "Norse Summoner",
   "base_description": "{{HERO}} already staged in the norse summoner outfit render",
   "components": {
     "pose": "data/art/motion/standing/hand-on-hip-power.json",
     "effects": "data/art/heroes/drakn-sisters/drakneta/effects/forks-of-lightning-flicker-across-the-night.json",
-    "background": "data/art/themes/northern/norse/backgrounds/fantasy/mountains/fjord-longhall-aurora.json",
     "expression": "data/art/heroes/drakn-sisters/drakneta/expressions/fierce-focused-look-and-a-hint.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "notes": "STAGED path: feed the drakneta-armor-norse studio render; only the scene, effects and pose are added."
+  }
 }

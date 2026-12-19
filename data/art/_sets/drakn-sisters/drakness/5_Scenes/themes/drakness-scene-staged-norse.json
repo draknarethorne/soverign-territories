@@ -1,16 +1,10 @@
 {
-  "artId": "drakness-scene-staged-norse",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/drakness-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-norse.json",
   "name": "Norse Necromancer",
   "base_description": "{{HERO}} already staged in the norse necromancer outfit render",
   "components": {
     "pose": "data/art/motion/action/overhead-strike.json",
     "effects": "data/art/heroes/drakn-sisters/drakness/effects/elemental-aura.json",
-    "background": "data/art/themes/northern/norse/backgrounds/fantasy/mountains/fjord-longhall-aurora.json",
     "expression": "data/art/motion/expressions/intense/fierce-focused.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "notes": "STAGED path: feed the drakness-armor-norse studio render; only the scene, effects and pose are added."
+  }
 }

@@ -5,7 +5,7 @@ Denoise ~1.0.
 ----------------------------------------------------------------
 prompt:
 
-Keep the original face, expression and makeup.
+Keep the original face, facial expression, glance, smile and makeup.
 
 Pose: Keep the existing pose, hand positions and camera angle unchanged.
 
@@ -26,7 +26,7 @@ Wearing: Continue the existing outfit into every newly revealed area with the sa
 
 Critical details - these must be clearly visible:
 Hair: the exact hair colour of the reference image, unchanged, with natural shine.
-Bust: enlarged voluptuous breasts, heavy natural volume, hard nipples, aroused, deep cleavage, soft curve, prominent silhouette, full and heavy profile, detailed anatomy.
+Bust: extremely enlarged voluptuous breasts, heavy natural volume, hard nipples, aroused, deep cleavage, soft curve, prominent silhouette, full and heavy profile, detailed anatomy.
 Eyes: the reference image's own eye colour, unchanged, in clear irises with crisp definition.
 Skin: natural skin tone exactly as in the reference image, evenly toned.
 

@@ -1,16 +1,10 @@
 {
-  "artId": "drakniya-scene-staged-autumn",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/drakniya-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-autumn.json",
   "name": "Autumn Harvest Woods Druid",
   "base_description": "{{HERO}} already staged in the autumn harvest woods druid outfit render",
   "components": {
     "pose": "data/art/motion/action/crouch-ready.json",
     "effects": "data/art/heroes/drakn-sisters/drakniya/effects/elemental-aura.json",
-    "background": "data/art/themes/seasonal/autumn/backgrounds/fantasy/forests/golden-oak-glade-mist.json",
     "expression": "data/art/themes/seasonal/autumn/motion/expressions/harvest-contentment.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "notes": "STAGED path: feed the drakniya-armor-autumn studio render; only the scene, effects and pose are added."
+  }
 }

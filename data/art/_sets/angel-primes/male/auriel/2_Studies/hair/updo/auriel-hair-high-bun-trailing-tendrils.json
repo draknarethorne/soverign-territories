@@ -1,8 +1,0 @@
-{
-  "artId": "auriel-hair-high-bun-trailing-tendrils",
-  "kind": "base-set",
-  "stage": "hair",
-  "heroArt": "data/art/heroes/angel-primes/male/auriel.json",
-  "component": "data/art/races/human/cosmetics/hair/updo/high-bun-trailing-tendrils.json",
-  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt"
-}

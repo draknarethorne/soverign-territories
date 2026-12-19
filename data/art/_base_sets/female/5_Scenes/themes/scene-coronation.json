@@ -1,0 +1,26 @@
+{
+  "kind": "base-set",
+  "stage": "scene",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "name": "Coronation",
+  "components": {
+    "pose": "data/art/motion/standing/commanding-cast.json",
+    "expression": "a serene, knowing smile, eyes calm and bright.",
+    "wearing": "data/art/themes/ceremony/coronation/wardrobe/clothing/gowns/coronation-state-gown.json",
+    "back": [
+      "{HERO_DIR}/wings/{hero}-wings.json",
+      null
+    ],
+    "headwear": "data/art/themes/ceremony/coronation/wardrobe/headwear/crowns/coronation-state-crown.json",
+    "jewelry": "data/art/themes/ceremony/coronation/wardrobe/jewelry/sets/regal-collar-set.json",
+    "legs_feet": "data/art/wardrobe/footwear/studio/barefoot-fine-anklets.json",
+    "makeup": "data/art/themes/ceremony/coronation/cosmetics/makeup/regal/regal-composed-look.json",
+    "effects": [
+      "{HERO_DIR}/effects/{hero}-elemental-drift.json",
+      "{HERO_DIR}/effects/elemental-aura.json",
+      "data/art/wardrobe/effects/elemental/elemental-aura.json"
+    ],
+    "background": "data/art/themes/ceremony/coronation/backgrounds/fantasy/castle/coronation-hall-at-dawn.json"
+  },
+  "notes": "THEME CATALOGUE: the coronation theme for every female hero (BS5a item 4)."
+}

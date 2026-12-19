@@ -1,8 +1,0 @@
-{
-  "artId": "seraphine-motion-catwalk-confident",
-  "kind": "base-set",
-  "stage": "motion",
-  "heroArt": "data/art/heroes/angel-primes/female/seraphine.json",
-  "template": "data/art/_templates/heroes/2_Studies/motion-human.txt",
-  "component": "data/art/motion/walking/catwalk-confident.json"
-}

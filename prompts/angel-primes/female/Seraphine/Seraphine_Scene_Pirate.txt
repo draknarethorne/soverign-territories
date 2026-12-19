@@ -1,0 +1,44 @@
+=== Seraphine Solspire · Scene (Outfit + Effects): Pirate (group: Scene, complete from the A-pose) — Edit (img2img) ===
+Incoming image: an A-pose of Seraphine Solspire (chosen hair). Apply the outfit, casting effect, and full scene together; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
+
+Environment: a hidden high-fantasy smugglers' cove at night, a weathered galleon at anchor, lantern-lit rope bridges, barrels and treasure chests on a pebbled beach, a huge moon over calm black water.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
+Critical details - these must be clearly visible:
+Hair: soft rose-gold blonde hair, silky and luminous with a gentle dawn sheen.
+Bust: gently full, firm, perfect pointed nipples, high and softly rounded bust with an elegant, symmetrical shape and small refined natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Eyes: pale sky-blue irises with radiating dawn-gold striations and a soft rose-gold limbal ring.
+Skin: fair porcelain complexion with a warm rosy undertone, evenly toned and luminous.
+
+Fit the outfit closely to the body in the incoming image, following her contour at the bust, waist, hips and legs unless this prompt says otherwise: the garment supports and lifts the bust like a well-made structured bodice or a push-up, shaping it into a full, firm, rounded form with a crisp, clearly defined cleavage at the centre; the waist is defined and the hips follow their natural curve, as a real fitted garment on her body would.
+
+Wearing a buccaneer outfit of a laced Radiant Pearl White bustier top under an open striped shirt, a wide knotted gold sash, short breeches with rope belts and a flowing sash tail.
+
+Headwear: a tilted black tricorn hat edged in rose gold braid with a long curling Radiant Pearl White feather and a pink opal brooch.
+
+Jewelry: a plunder jewelry set of gold doubloon pendants on chains, a pink opal pirate-queen ring, hoop earrings and a rope-and-coin bracelet in rose gold.
+Back: three pairs of long, luminous white feathered wings with rose-gold tips, glowing softly at the edges.
+Legs & feet: tall cuffed Radiant Pearl White leather sea boots folded over at the knee with rose gold buckles, worn thigh-high and salt-stained.
+
+A dynamic action shot, three-quarter view. Light breeze. squared stance, one foot back, weight forward. head level, one eye over the sights. locked on the target. cocky and swaggering, a lopsided grin, one brow raised, eyes glinting with mischief. one arm straight out aiming a pistol, the other hand braced under the wrist.
+
+Holding a wide-bladed cutlass with a rose gold shell guard and a Radiant Pearl White-wrapped grip, sea-spray glinting on the steel, held in one hand.
+
+A drift of golden light and drifting motes circles her, warm golden-white light glinting within it.
+
+Eyes: irises softly aglow with warm golden-white light, brightest near the pupil and fading to the natural pale sky-blue irises at the rim, iris detail still visible, a gentle warm golden-white catchlight.
+
+Makeup: pirate-queen makeup - smudged dark kohl around the eyes with a gold shimmer on the lids, sun-flushed cheekbones, a few freckles and sea-salt on the skin, a natural berry lip.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, green eyes, brown eyes, grey eyes, hazel eyes, amber eyes, red eyes, violet eyes, bald, shaved head, thinning hair, tanned skin, bronze skin, sun-weathered skin, ruddy skin, modern objects, modern buildings, skyscrapers, cars, power lines, electric street lights, neon, plastic, smartphones, contemporary clothing, sci-fi technology, cartoon, illustration, painterly, cel shading, game art, 3D render, oversaturated colours, flat chest, small bust, narrow bust, flattened breasts, drooping breasts, sagging bust, low-hanging breasts, wide-set breasts, wide cleavage gap, reduced bust size, breasts spread apart, separated breasts, gap between breasts, widely spaced bikini cups, text, wording, watermark, logo.

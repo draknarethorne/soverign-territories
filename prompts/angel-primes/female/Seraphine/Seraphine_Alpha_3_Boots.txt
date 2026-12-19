@@ -1,0 +1,31 @@
+=== Seraphine Solspire - 1_Alpha / 3_Footwear ===
+Incoming image: a selected source photo or generated image. Denoise ~0.7-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Edit the incoming image: Replace only the footwear with the selected result.
+Footwear: supple Radiant Pearl White leather knee-high boots with gold buckles and a low heel
+
+Pose: Preserve the incoming full-figure pose and framing, adjusting the feet
+only as needed for the selected footwear.
+
+Critical details - these must be clearly visible:
+Hair: soft rose-gold blonde hair, silky and luminous with a gentle dawn sheen.
+Bust: gently full, firm, perfect pointed nipples, high and softly rounded bust with an elegant, symmetrical shape and small refined natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Eyes: pale sky-blue irises with radiating dawn-gold striations and a soft rose-gold limbal ring.
+Skin: fair porcelain complexion with a warm rosy undertone, evenly toned and luminous.
+Legs: very long, slender legs with a graceful line.
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
+Background and lighting: Preserve the incoming setting and lighting.
+
+Result: Preserve the person's recognizable face, body proportions, hair, eye
+and skin colors, expression, makeup, clothing and accessories. Keep the
+same setting and pose except for the required foot adjustment.
+
+----------------------------------------------------------------
+negative prompt:
+
+changed identity, changed outfit, changed hairstyle, extra people, extra
+limbs, extra feet, duplicate footwear, deformed hands, text, watermark, logo.

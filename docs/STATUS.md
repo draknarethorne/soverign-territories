@@ -1,6 +1,6 @@
 # Project Status
 
-**Updated:** 2026-12-12 · This is the one working document: where the project is, what has
+**Updated:** 2026-12-17 · This is the one working document: where the project is, what has
 been decided, what is open, and what is next. Rules live in the canonical docs listed in
 [README.md](README.md); this file only tracks state and decisions.
 
@@ -15,10 +15,10 @@ V2 is held as BS8 until the base-set work is done; Phase 1 carries five
 The generic `female` and `male` heroes keep their names (the Evette and
 Kris rename is reversed).
 
-**Dec 13 workflow prototype v3d:** a read-only HTML audit
+**Dec 13 workflow prototype v3d audit (refreshed for v3e):** a read-only HTML audit
 (`_analysis\audit\index.html` in the scratch chain) now explains every
-output delta and gives a reason for each production source file. It is
-awaiting the user's review; see the
+output delta and gives a reason for each production source file. The
+refreshed v3e page is awaiting the user's review; see the
 [prototype README](../prototypes/art-workflow-sources/README.md#v3d-audit).
 
 **Dec 12 workflow prototype v3c:** the fresh scratch chain passes with
@@ -39,10 +39,76 @@ stay local; incompatible components warn rather than vetoing an eligible
 workflow. BS1e scratch analysis covers phases 0 to 7, with broad Halloween
 coverage proved for all 44 current humanoids. Video-source scope and
 later-phase prompt/component order remain gates; this is not production
-implementation, render-ready workflow parity or migration approval.
-The [active plan](plans/2026-12-10-art-base-sets.md) owns the next steps;
-Queue focus remains BS0, BS1e, BS1d. Independent review is prepared but has
-not been assigned or acknowledged.
+implementation, render-ready workflow parity or migration approval. Two
+independent reviews and the user's decisions are recorded in the
+[active plan](plans/2026-12-10-art-base-sets.md) and its linked design.
+Beacon's second BS1e design review on Dec 15 found no additional Phase 1
+model change and reconciled the old S1-S7/O1-O4 proposals. BS1e remains open
+for the user's v3e audit and Sister-piece variety reviews and the BS1d entry
+checklist; BS1d has not started. The user then reordered the queue: BS5a
+migrations on the current generator come first, starting with Drakn Sisters
+(read-only preview recorded in the plan); the prototype folds in afterwards.
+Dec 15: Drakn Sisters migrated (set file, 2,303 redundant per-hero cards
+removed, face line moved into the female base) and deployed with clean
+post-checks. Angel Primes migrated in the repository (3,371 cards removed,
+63 overrides kept for review). Dec 16: Angel Primes deployed and verified;
+both workspaces await user acceptance. Prime drift review then removed 50
+female source overrides, aligned male Prime bases, and reduced Angelo's
+overrides to outfit-only; regeneration passed. Base promotion Groups A and C
+(36 shared recipes, 722 per-hero copies removed, own-piece fallback for heels
+and celestial armour) are applied in the repository, not deployed. Group C
+part 2 added per-set bases (`<group>/{sex}`): 26 Angel and Sister recipes,
+274 copies removed, no prompt or workflow change. Themes stay hero files
+(rotation picks). Drift discussion item 1 (showcase photo and editorial):
+62 base scenes, 319 copies removed, 229 Angel and Female picks now
+`extends` overlays; existing prompts unchanged, 808 new scene prompts and
+repo workflows await deploy. Item 2 (element showcase families): one file
+per element in `data/art/elements/` fills `{{ELEMENT_*}}` tokens in six
+shared effects pieces; 10 base recipes, 24 cards deleted, 141 overlays,
+156 prompts reworded and 25 new, not deployed. Hero standard jewellery:
+showcase and scene recipes use the hero's signature set first (new
+Sister sets; 235 prompts reworded), not deployed. Item 3 (wardrobe
+try-on): 210 female/male base recipes give every hero the whole library;
+824 copies deleted, 3,287 new prompts and repo workflows, not deployed.
+Item 4 (theme catalogue): 218 female/male base recipes replace hero-only
+themes; 325 Angel copies deleted, 334 overlays, 902 new prompts and 4,786
+new repo workflows. Male armour now covers all 26 themes, including five
+approved pairings with existing general or related armour; female armour
+now covers all 26 themes. Its five additions reuse the unisex Scale Hauberk,
+Frost Crystal Armor, Golden Regalia Armor and Greek-tagged Hoplite Bronze
+Armor, plus Autumn's Stagwarden Leaf Armor for Thanksgiving. The male Greek
+recipe was corrected to use the Hoplite asset instead of the generic Bronze
+Scale Hauberk it had referenced.
+After the user's shared base-file updates, all
+groups were regenerated (17,487 prompts and 34,148 workflows updated,
+13 new each, 0 missing); subsequent additions created 39 more
+prompt/workflow pairs and corrected 52 workflow paths. The female Celtic
+addition generated 23 prompts and workflows; workflows are applied in the
+repository groups only, not deployed to workspaces. The Danish addition
+generated and applied 23 prompts and workflows to the repository groups;
+the Egyptian addition did the same. Greek added 23 prompts/workflows and
+updated 13 male prompt/workflow pairs to align the male recipe with the
+Greek-tagged Hoplite asset. The generic Light Bronze Breastplate test was
+renamed and retained, updating 23 prompts and workflows. Thanksgiving then
+added 23 prompts/workflows. All are repository-only; no workspace deployment.
+The user-approved anklet consolidation retained
+`barefoot-fine-anklets.json`, redirected 16 Drakn Sisters references, and
+removed the duplicate component; 96 source files now reference the canonical
+component. Scene prompt regeneration updated 253 prompts, and repository
+workflow regeneration updated 506 Qwen/FireRed workflows, with no creations
+or missing workflows. No workspace deployment. `bin\check.cmd` passed.
+Group B items 5 and 6 are resolved in source. Celestial armour and showcases
+now inherit from the female Wardrobe base; the Alpha armour tests are
+retired. Angelica's Prime swimsuit and studio bikini body overrides remain
+for review.
+See BS5a for the drift cleanup and generated-output evidence.
+Dec 18 reset: read-only per-group deploy previews confirm that no art change
+after Dec 16 is in any workspace (about 8,000 new and 38,000 updated
+workflows pending across five workspaces; 890 retired workflows to back up
+and remove). Each deploy still needs approval; deploy Sarazin explicitly. The
+v3e audit is stale against the migrated library. It will be rerun as v3f
+after drift settles.
+Queue focus: BS5a, BS0; BS1e and BS1d follow the migrations.
 
 **Dec 10 workflow stream moved to base sets:** at the user's request the
 [art base sets plan](plans/2026-12-10-art-base-sets.md) is now the

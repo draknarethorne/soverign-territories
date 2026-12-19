@@ -1,8 +1,0 @@
-{
-  "artId": "nyxene-hair-space-buns",
-  "kind": "base-set",
-  "stage": "hair",
-  "heroArt": "data/art/heroes/angel-primes/female/nyxene.json",
-  "component": "data/art/races/human/cosmetics/hair/updo/space-buns.json",
-  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt"
-}

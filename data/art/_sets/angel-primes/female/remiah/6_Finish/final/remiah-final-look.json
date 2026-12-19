@@ -1,9 +1,0 @@
-{
-  "artId": "remiah-final-look",
-  "kind": "base-set",
-  "stage": "final",
-  "heroArt": "data/art/heroes/angel-primes/female/remiah.json",
-  "template": "data/art/_templates/heroes/6_Finish/final-human.txt",
-  "name": "Final look",
-  "notes": "SKELETON: the terminal look on her polished image (input role polish, FireRed); tune the wording once there are polished images."
-}

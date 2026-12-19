@@ -1,16 +1,6 @@
 {
-  "artId": "angelica-scene-staged-greek",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/female/angelica.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "name": "Greek",
-  "base_description": "{{HERO}} already staged in the greek outfit render",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-greek.json",
   "components": {
-    "pose": "data/art/motion/standing/unpredictable-seductive.json",
-    "effects": "data/art/heroes/angel-primes/female/angelica/effects/angelica-elemental-drift.json",
-    "background": "data/art/themes/ancient/greek/backgrounds/fantasy/temple/marble-temple-sea-cliff.json",
-    "expression": "a playful, knowing smile, eyes bright with mischief."
-  },
-  "notes": "STAGED path: feed the angelica-clothing-greek studio render; only the scene, effects and pose are added."
+    "pose": "data/art/motion/standing/unpredictable-seductive.json"
+  }
 }

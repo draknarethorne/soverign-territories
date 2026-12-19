@@ -1,0 +1,12 @@
+{
+  "id": "elements/ice",
+  "kind": "element",
+  "element": "Ice",
+  "effects": {
+    "particles": "frost, snowflakes and diamond dust",
+    "orbiters": "small ice shards",
+    "spirits": "snow sprites and ice crystals",
+    "floor": "frost spreads",
+    "barrier": "walls of ice crystal"
+  }
+}

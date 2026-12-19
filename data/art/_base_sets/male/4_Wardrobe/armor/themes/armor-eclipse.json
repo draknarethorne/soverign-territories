@@ -1,0 +1,16 @@
+{
+  "kind": "base-set",
+  "stage": "armor",
+  "template": "data/art/_templates/heroes/4_Wardrobe/armor-human.txt",
+  "name": "Umbral Sunbreaker Armor",
+  "aesthetic": "a clean studio presentation of umbral sunbreaker armor",
+  "components": {
+    "wearing": "data/art/themes/adventure/eclipse/wardrobe/armor/plate/umbral-sunbreaker-armor.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/adventure/eclipse/wardrobe/jewelry/sets/black-sun-jewelry-set.json",
+    "back": "the back of the armor fully visible",
+    "holding": "empty hands relaxed at the sides",
+    "legs_feet": "data/art/themes/adventure/eclipse/wardrobe/footwear/boots/obsidian-stiletto-boots.json"
+  },
+  "notes": "THEME CATALOGUE: the eclipse theme for every male hero (BS5a item 4)."
+}

@@ -1,0 +1,38 @@
+=== Nizaras · Scene (Outfit + Effects): Aztec Sun Court (group: Scene, complete from the A-pose) — Edit (img2img) ===
+Incoming image: an A-pose of Nizaras (chosen hair). Apply the outfit, casting effect, and full scene together; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
+
+Environment: a hidden jungle sanctuary around a turquoise cenote, moss-covered carved stone faces, hanging vines, shafts of light through the canopy and drifting mist over the water.
+
+Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
+
+Critical details - these must be clearly visible:
+Hair: the exact hair colour of the reference image, unchanged, with natural shine.
+Eyes: the reference image's own eye colour, unchanged, in clear irises with crisp definition.
+Skin: natural skin tone exactly as in the reference image, evenly toned.
+
+Fit the outfit closely to the body in the incoming image, following his contour at the shoulders, chest, waist and legs unless this prompt says otherwise: the garment shows his broad shoulders, defined chest and trim waist through the cut of the fabric, as a well-tailored fitted garment on his body would.
+
+Wearing a woven Soft Pearl White cotton breechclout with jade and gold gold border patterns, a feathered shoulder cape, and woven sandals with turquoise stones.
+
+Jewelry: a simple gold chain with a small pendant.
+Legs & feet: flat woven Soft Pearl White sandals laced up to the knee with gold beads and small feather tassels.
+
+A candid high-fashion editorial shot, dynamic natural movement, expressive glamour pose, mid-cast. Light breeze. standing tall, weight shifted onto one leg, chin lifted, commanding and composed as he channels a spell. level, chin lifted. focused forward, intense. a soft, wondering smile, eyes lifted and glowing. one arm raised and channeling energy, the other hand cupped at his side.
+
+Holding a flat wooden war club studded along both edges with razor-sharp obsidian blades, Soft Pearl White cord wrapping the grip, held in one hand.
+
+Ribbons of gold spirit-light and drifting pale feathers and motes of light rise around him.
+
+Eyes: irises softly aglow with gold light, brightest near the pupil and fading to the natural the reference image's own eye colour, unchanged, in clear irises at the rim, iris detail still visible, a gentle gold catchlight.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, changed eye colour, recoloured eyes, bald, shaved head, thinning hair, modern objects, modern buildings, skyscrapers, cars, power lines, electric street lights, neon, plastic, smartphones, contemporary clothing, sci-fi technology, text, wording, watermark, logo.

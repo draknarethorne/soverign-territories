@@ -1,19 +1,9 @@
 {
-  "artId": "draknira-armor-ninja",
-  "kind": "base-set",
-  "stage": "armor",
-  "heroArt": "data/art/heroes/drakn-sisters/draknira-thorne.json",
+  "extends": "data/art/_base_sets/female/4_Wardrobe/armor/themes/armor-ninja.json",
   "name": "Shinobi Shadow Clan Wizard",
   "aesthetic": "a clean studio presentation of the shinobi shadow clan wizard outfit",
   "components": {
-    "wearing": "data/art/themes/eastern/ninja/wardrobe/armor/leather/shadowclan-light-armor.json",
-    "arms": "bare arms",
-    "jewelry": "data/art/themes/eastern/ninja/wardrobe/jewelry/sets/shuriken-charm-set.json",
-    "legs_feet": "data/art/themes/eastern/ninja/wardrobe/footwear/boots/split-toe-shinobi-boots.json",
     "headwear": "data/art/themes/eastern/ninja/wardrobe/headwear/hoods/half-mask-and-hood.json",
-    "back": "the back of the armor fully visible",
     "holding": "data/art/themes/eastern/ninja/wardrobe/weapons/throwing/shuriken-fan.json"
-  },
-  "template": "data/art/_templates/heroes/4_Wardrobe/armor-human.txt",
-  "notes": "Pre-staged Shinobi Shadow Clan Wizard outfit: render it from the A-pose, then feed the image to the Staged ninja scene. Every item is a library piece."
+  }
 }

@@ -1,0 +1,18 @@
+{
+  "kind": "base-set",
+  "stage": "scene",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
+  "name": "Pirate",
+  "components": {
+    "pose": "data/art/motion/action/pistol-aim.json",
+    "effects": [
+      "{HERO_DIR}/effects/{hero}-elemental-drift.json",
+      "{HERO_DIR}/effects/elemental-aura.json",
+      "data/art/wardrobe/effects/elemental/elemental-aura.json"
+    ],
+    "background": "data/art/themes/adventure/pirate/backgrounds/fantasy/coast/moonlit-smugglers-cove.json",
+    "expression": "data/art/themes/adventure/pirate/motion/expressions/cocky-swagger.json"
+  },
+  "base_description": "{{HERO}} already staged in the pirate outfit render",
+  "notes": "THEME CATALOGUE: the staged-pirate theme for every female hero (BS5a item 4)."
+}

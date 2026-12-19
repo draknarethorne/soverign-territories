@@ -13,6 +13,7 @@
     "result": "data/art/edits/policies/result-clear-props-and-jewelry.json",
     "wearing": "data/art/reference/wardrobe/existing-outfit.json",
     "likeness": "data/art/reference/appearance/preserve-features.json",
+    "face_policy": "data/art/reference/appearance/preserve-face-expression-makeup.json",
     "hair_policy": "data/art/edits/policies/hair-preserve.json",
     "custom_background": "data/art/policies/custom/edit-custom-background-background.json",
     "custom_edit_task": "data/art/policies/custom/edit-custom-background-edit-task.json",

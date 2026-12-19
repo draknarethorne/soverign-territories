@@ -1,0 +1,26 @@
+{
+  "kind": "base-set",
+  "stage": "scene",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "name": "Victory Feast",
+  "components": {
+    "pose": "data/art/motion/standing/three-quarter-glamour.json",
+    "expression": "a warm, radiant smile, eyes full of light.",
+    "wearing": "data/art/themes/adventure/victory-feast/wardrobe/clothing/gowns/victory-feast-gown.json",
+    "headwear": "data/art/themes/adventure/victory-feast/wardrobe/headwear/crowns/victory-laurel-crown.json",
+    "jewelry": "data/art/themes/adventure/victory-feast/wardrobe/jewelry/sets/victory-gold-set.json",
+    "legs_feet": "data/art/wardrobe/footwear/studio/barefoot-fine-anklets.json",
+    "makeup": "data/art/themes/adventure/victory-feast/cosmetics/makeup/glam/feast-night-glow.json",
+    "effects": [
+      "{HERO_DIR}/effects/{hero}-elemental-drift.json",
+      "{HERO_DIR}/effects/elemental-aura.json",
+      "data/art/wardrobe/effects/elemental/elemental-aura.json"
+    ],
+    "background": "data/art/themes/adventure/victory-feast/backgrounds/fantasy/tavern/great-hall-victory-banquet.json",
+    "back": [
+      "{HERO_DIR}/wings/{hero}-wings.json",
+      null
+    ]
+  },
+  "notes": "THEME CATALOGUE: the victory-feast theme for every female hero (BS5a item 4)."
+}

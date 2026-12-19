@@ -1,16 +1,9 @@
 {
-  "artId": "drakniss-scene-staged-greek",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/drakniss-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-greek.json",
   "name": "Greek Cleric",
   "base_description": "{{HERO}} already staged in the greek cleric outfit render",
   "components": {
-    "pose": "data/art/motion/standing/commanding-cast.json",
     "effects": "data/art/heroes/drakn-sisters/drakniss/effects/soft-rays-of-radiant-light-fall-around.json",
-    "background": "data/art/themes/ancient/greek/backgrounds/fantasy/temple/marble-temple-sea-cliff.json",
     "expression": "data/art/heroes/drakn-sisters/drakniss/expressions/serene-warm-smile-eyes-soft-with-2.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "notes": "STAGED path: feed the drakniss-clothing-greek studio render; only the scene, effects and pose are added."
+  }
 }

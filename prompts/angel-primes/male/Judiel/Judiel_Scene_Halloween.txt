@@ -1,0 +1,39 @@
+=== Judiel Stormcrown · Scene (Outfit + Effects): Halloween (group: Scene, complete from the A-pose) — Edit (img2img) ===
+Incoming image: an A-pose of Judiel Stormcrown (chosen hair). Apply the outfit, casting effect, and full scene together; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
+
+Environment: the courtyard of a crumbling gothic manor at night, candle-lit windows, cobwebbed iron gates, ivy-covered statues, floating candles and ghostly lights in the mist.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
+Critical details - these must be clearly visible:
+Hair: blue-black hair with a subtle electric-indigo sheen.
+Eyes: electric silver-blue irises with faint white-gold striations and a deep indigo limbal ring.
+Skin: warm medium olive complexion, evenly toned.
+
+Fit the outfit closely to the body in the incoming image, following his contour at the shoulders, chest, waist and legs unless this prompt says otherwise: the garment shows his broad shoulders, defined chest and trim waist through the cut of the fabric, as a well-tailored fitted garment on his body would.
+
+Wearing a black Storm Indigo tunic with silver pumpkin-lantern motifs, a dark cloak with silver striped trim, black breeches, and subtle candlelight steel buttons.
+
+Jewelry: a simple steel chain with a small pendant, the pendant formed as a forked lightning bolt inside a ring of cloud and set with a small sapphire gem.
+Back: a pair of hard-edged steel-blue wings with lightning running through the feathers.
+Legs & feet: knee-high pointed Storm Indigo witch boots with steel buckles, a curled toe and tattered ribbon laces.
+
+A candid high-fashion editorial shot, dynamic natural movement, confident glamour posing. Light breeze. 3/4 back to the camera, weight shifted onto one leg, spine gently curved, showing the line of the back. turned over the shoulder toward the camera, chin slightly down. eyes to camera. a composed, quietly commanding look, eyes steady on the camera. one hand at the hip, the other relaxed; glancing back over the shoulder, mid-motion.
+
+Holding a long-handled scythe with a steel blade and a carved pumpkin at the base of the blade glowing electric white from within, held in both hands.
+
+A drift of crackling arcs of lightning and sparks circles him, electric white light glinting within it.
+
+Eyes: irises softly aglow with electric white light, brightest near the pupil and fading to the natural electric silver-blue irises at the rim, iris detail still visible, a gentle electric white catchlight.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, green eyes, brown eyes, grey eyes, hazel eyes, amber eyes, red eyes, violet eyes, bald, shaved head, thinning hair, pale skin, washed-out skin, ruddy skin, modern objects, modern buildings, skyscrapers, cars, power lines, electric street lights, neon, plastic, smartphones, contemporary clothing, sci-fi technology, cartoon, illustration, painterly, cel shading, game art, 3D render, oversaturated colours, text, wording, watermark, logo.

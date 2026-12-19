@@ -1,20 +1,9 @@
 {
-  "artId": "vexiel-scene-steppe",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/male/vexiel.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
-  "name": "Steppe Horde",
+  "extends": "data/art/_base_sets/male/5_Scenes/themes/scene-steppe.json",
   "components": {
     "pose": "data/art/motion/standing/over-the-shoulder-glance.json",
     "expression": "a composed, quietly commanding look, eyes steady on the camera.",
-    "wearing": "data/art/themes/eastern/steppe/wardrobe/clothing/sets/steppe-male-outfit.json",
-    "back": "data/art/heroes/angel-primes/male/vexiel/wings/vexiel-wings.json",
-    "effects": "data/art/heroes/angel-primes/male/vexiel/effects/vexiel-elemental-drift.json",
     "background": "data/art/themes/eastern/steppe/backgrounds/fantasy/highlands/endless-steppe-warcamp.json",
-    "legs_feet": "data/art/themes/eastern/steppe/wardrobe/footwear/boots/felt-lined-riding-boots.json",
-    "jewelry": "data/art/heroes/angel-primes/male/vexiel/jewelry/vexiel-signature-jewelry.json",
     "holding": "data/art/themes/eastern/steppe/wardrobe/weapons/bows/composite-horn-bow.json"
-  },
-  "notes": "Steppe Horde theme scene: every item is a library piece."
+  }
 }

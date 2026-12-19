@@ -1,16 +1,8 @@
 {
-  "artId": "vexiel-scene-staged-summer-solstice",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/male/vexiel.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "name": "Summer Solstice",
-  "base_description": "{{HERO}} already staged in the summer solstice outfit render",
+  "extends": "data/art/_base_sets/male/5_Scenes/themes/scene-staged-summer-solstice.json",
   "components": {
     "pose": "data/art/motion/standing/commanding-cast.json",
-    "effects": "data/art/heroes/angel-primes/male/vexiel/effects/vexiel-elemental-drift.json",
     "background": "data/art/themes/seasonal/summer-solstice/backgrounds/fantasy/coast/lakeside-bonfire-dusk.json",
     "expression": "a soft, wondering smile, eyes lifted and glowing."
-  },
-  "notes": "STAGED path: feed the vexiel-clothing-summer-solstice studio render; only the scene, effects and pose are added."
+  }
 }

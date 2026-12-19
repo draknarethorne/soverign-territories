@@ -5,7 +5,7 @@ Denoise ~1.0.
 ----------------------------------------------------------------
 prompt:
 
-Keep the original face, expression and makeup.
+Keep the original face, facial expression, glance, smile and makeup.
 
 Pose: Keep the existing pose, hand positions and camera angle unchanged.
 
@@ -22,7 +22,7 @@ Edit the incoming image: Extend the incoming image and scenery as needed while c
 Result:
 A complete photographic view of the same person, with visible details and surroundings continued naturally into the extended image.
 
-Wearing: Adapt the incoming outfit to a contoured, fitted silhouette. Preserve the incoming outfit's fabric or material as well. Use its visible colors, pattern, texture and trim as if tailoring from the original garment. If only a little fabric is visible, use its color as a cue; if none is visible, choose a suitable fabric and color.
+Wearing: Adapt the incoming outfit to a contoured, fitted silhouette with a deep v-cut to stomach exposing full cleavage and breasts barely covered, cut in back to expose the lower back, and deep slits from top of both hips to knees to expose hips and legs. Preserve the incoming outfit's fabric or material as well. Use the incoming outfit visible colors, texture and trim as if tailoring from the original garment.
 
 Critical details - these must be clearly visible:
 Hair: dark chocolate-brown hair, glossy and deep, a soft dip-dye of deep teal on only the last few inches of the ends, blended gently upward, the rest of the hair keeping its natural base colour.

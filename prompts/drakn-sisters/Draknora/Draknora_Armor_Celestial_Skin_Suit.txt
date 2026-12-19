@@ -1,0 +1,35 @@
+=== Draknora Thorne · Armor: Celestial skin suit (group: Armor) — Edit (img2img) ===
+Incoming image: an A-pose of Draknora Thorne (chosen hair) in the bikini underlayer. Apply the armor; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Background: a plain neutral light-grey seamless studio backdrop with even, soft, neutral frontal studio lighting - a flat, clean key light.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
+
+Critical details - these must be clearly visible:
+Hair: vivid copper-red hair, warm and glossy, a smooth ombré gradient, the base colour at the roots melting gradually into warm burnished gold through the lower lengths and ends.
+Bust: enlarged and very full, generous bust, firm and lifted with a deep rounded curve, generous natural detail, pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; pointy nipples; realistic skin texture and natural, anatomically accurate detail.
+Eyes: molten amber irises with radiating crimson striations and a dark charcoal limbal ring.
+Skin: warm sun-bronzed olive tan complexion, evenly tanned.
+
+Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the breastplate or bodice is moulded over the bust, lifting and supporting it into a full, firm, rounded form with a crisp, clearly defined cleavage line at the centre; the waist is cinched and defined and the hips follow their natural curve.
+
+Wearing only a full-body celestial suit, an open filigree of thin burnished copper-gold metallic design in her Flame Red colour scheme with fine burnished copper edge lines, formed directly onto the skin as if the metal had been bound to the whole body by a magical spell, slightly raised and form-fitting so the contour of the body shows through, with bare skin visible between the lines everywhere; Chest: on each breast a denser design in the form of an upswept flame tongue with a curling tip, made of fine curving lines and swirls with tiny rising sparks and ember-cut edges, with one tiny ruby-red gem accent at its centre; Pelvic area: a denser, form-fitting design in the form of a small flame shape pointing down, following the contour of the pelvic area; Body: from those designs the fine open lines flow in elegant swirls over the shoulders, the arms to the wrists, the torso, the hips and the legs to the ankles, getting lighter and more open away from the chest and pelvic area, so the whole body reads as a magical suit of metal tracery on the skin; Natural skin: the face, neck, hair, hands and feet stay natural bare skin; the natural shape, fullness and cleavage of the bust stay clearly visible, with natural anatomy and realistic skin texture.
+Arms: bare arms.
+Jewelry: a simple burnished copper necklace and small matching earrings, the pendant and the earrings shaped as a stylised flame, each set with a small ruby gem.
+Back: the back of the armor fully visible.
+Legs & feet: bare feet.
+
+Holding empty hands relaxed at the sides.
+Overall: a clean studio presentation of the celestial armor.
+
+Eyes: natural studio eyes.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, glowing eyes, blue eyes, green eyes, brown eyes, grey eyes, hazel eyes, violet eyes, flat chest, small bust, narrow bust, flattened breasts, drooping breasts, sagging bust, low-hanging breasts, wide-set breasts, wide cleavage gap, reduced bust size, breasts spread apart, separated breasts, gap between breasts, widely spaced bikini cups, text, wording, watermark, logo.

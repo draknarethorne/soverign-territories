@@ -1,0 +1,17 @@
+{
+  "kind": "base-set",
+  "stage": "clothing",
+  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
+  "name": "Bikini-Strap Gown",
+  "aesthetic": "elegant, seductive, necromancer-adjacent evening look; the outfit stays skimpy",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/gowns/bikini-strap-evening-gown.json",
+    "arms": "bare arms",
+    "jewelry": [
+      "{HERO_DIR}/jewelry/{hero}-signature-jewelry.json",
+      "data/art/wardrobe/jewelry/studio/simple-necklace-and-earrings.json"
+    ],
+    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot.json"
+  },
+  "notes": "WARDROBE TEST: same hero, only the outfit differs."
+}

@@ -1,16 +1,8 @@
 {
-  "artId": "draknara-scene-staged-peasant",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/draknara-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-peasant.json",
   "name": "Village Peasant Shaman",
   "base_description": "{{HERO}} already staged in the village peasant shaman outfit render",
   "components": {
-    "pose": "data/art/themes/adventure/peasant/motion/bread-basket-offer.json",
-    "effects": "data/art/heroes/drakn-sisters/draknara/effects/elemental-aura.json",
-    "background": "data/art/themes/adventure/peasant/backgrounds/fantasy/highlands/golden-wheat-field-cottage.json",
-    "expression": "data/art/themes/adventure/peasant/motion/expressions/honest-warmth.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "notes": "STAGED path: feed the draknara-clothing-peasant studio render; only the scene, effects and pose are added."
+    "pose": "data/art/themes/adventure/peasant/motion/bread-basket-offer.json"
+  }
 }

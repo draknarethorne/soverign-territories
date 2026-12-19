@@ -1,0 +1,14 @@
+{
+  "id": "heroes/drakn-sisters/draknoxa/jewelry/draknoxa-signature-jewelry",
+  "kind": "jewelry",
+  "name": "Draknoxa's signature jewelry",
+  "extends": "data/art/wardrobe/jewelry/studio/simple-necklace-and-earrings.json",
+  "description": "+, the pendant and the earrings shaped as a tiny stoppered potion vial, each set with a small {{GEM}} gem",
+  "compatibleStages": [
+    "armor",
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "notes": "Signature item of Draknoxa (Poison Alchemist): the library simple necklace and earrings plus her motif. Base showcase and scene recipes pick it before the library piece."
+}

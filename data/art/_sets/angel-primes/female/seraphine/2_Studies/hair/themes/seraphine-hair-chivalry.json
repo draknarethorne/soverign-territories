@@ -1,9 +1,0 @@
-{
-  "artId": "seraphine-hair-chivalry",
-  "kind": "base-set",
-  "stage": "hair",
-  "heroArt": "data/art/heroes/angel-primes/female/seraphine.json",
-  "component": "data/art/themes/western/chivalry/cosmetics/hair/braided/plaited-coronet-and-veil.json",
-  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt",
-  "notes": "Chivalry and Tournament theme hairstyle."
-}

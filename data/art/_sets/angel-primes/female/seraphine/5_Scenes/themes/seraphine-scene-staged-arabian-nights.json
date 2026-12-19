@@ -1,16 +1,6 @@
 {
-  "artId": "seraphine-scene-staged-arabian-nights",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/female/seraphine.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "name": "Arabian Nights Sultanate",
-  "base_description": "{{HERO}} already staged in the arabian nights sultanate outfit render",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-arabian-nights.json",
   "components": {
-    "pose": "data/art/motion/standing/hand-on-hip-power.json",
-    "effects": "data/art/heroes/angel-primes/female/seraphine/effects/seraphine-elemental-drift.json",
-    "background": "data/art/themes/southern/arabian-nights/backgrounds/fantasy/cityscape/moonlit-bazaar-domes.json",
-    "expression": "a playful, knowing smile, eyes bright with mischief."
-  },
-  "notes": "STAGED path: feed the seraphine-clothing-arabian-nights studio render; only the scene, effects and pose are added."
+    "pose": "data/art/motion/standing/hand-on-hip-power.json"
+  }
 }

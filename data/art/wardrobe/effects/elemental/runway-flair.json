@@ -1,0 +1,10 @@
+{
+  "id": "wardrobe/effects/elemental/runway-flair",
+  "kind": "effects",
+  "name": "Runway flair",
+  "description": "Along the floor either side of her, {{ELEMENT_FLOOR}}, {{ELEMENT_PARTICLES}} rising around her.",
+  "compatibleStages": [
+    "showcase"
+  ],
+  "notes": "Element showcase effect: {{ELEMENT_*}} come from the hero's element (data/art/elements) and its art.elementEffects; written for her, the generator turns it to him for male heroes."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "wardrobe/effects/elemental/elemental-aura",
+  "kind": "effects",
+  "name": "Elemental aura",
+  "description": "Ribbons of {{MAGIC}} spirit-light and drifting {{ELEMENT_SPIRITS}} rise around her.",
+  "compatibleStages": [
+    "armor",
+    "scene"
+  ],
+  "notes": "Theme-catalogue fallback for heroes without their own aura or drift (BS5a item 4); follows the Drakn Sisters' elemental-aura pattern. {{ELEMENT_*}} come from the hero's element (data/art/elements); written for her, the generator turns it to him for male heroes."
+}

@@ -1,22 +1,8 @@
 {
-  "artId": "camaris-scene-spring",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/female/camaris.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
-  "name": "Spring Bloom",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-spring.json",
   "components": {
     "pose": "data/art/motion/standing/three-quarter-glamour.json",
     "expression": "a serene, knowing smile, eyes calm and bright.",
-    "wearing": "data/art/themes/seasonal/spring/wardrobe/clothing/sets/meadow-bralette-set.json",
-    "back": "data/art/heroes/angel-primes/female/camaris/wings/camaris-wings.json",
-    "effects": "data/art/heroes/angel-primes/female/camaris/effects/camaris-elemental-drift.json",
-    "background": "data/art/themes/seasonal/spring/backgrounds/fantasy/highlands/wildflower-meadow-spring-rain.json",
-    "headwear": "data/art/themes/seasonal/spring/wardrobe/headwear/crowns/wild-flower-crown.json",
-    "jewelry": "data/art/themes/seasonal/spring/wardrobe/jewelry/sets/petal-and-dew-set.json",
-    "legs_feet": "data/art/themes/seasonal/spring/wardrobe/footwear/sandals/ribbon-strap-flower-sandals.json",
-    "makeup": "data/art/themes/seasonal/spring/cosmetics/makeup/floral/dewy-petal-blush.json",
-    "holding": "data/art/themes/seasonal/spring/wardrobe/weapons/staves/budding-branch-staff.json"
-  },
-  "notes": "Spring Bloom theme scene: every item is a library piece."
+    "effects": "data/art/heroes/angel-primes/female/camaris/effects/camaris-elemental-drift.json"
+  }
 }

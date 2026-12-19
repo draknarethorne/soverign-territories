@@ -1,0 +1,10 @@
+{
+  "id": "wardrobe/effects/elemental/elemental-dance",
+  "kind": "effects",
+  "name": "Elemental dance",
+  "description": "Ribbons of {{MAGIC}} light trail from her hands and her hem as she spins, {{ELEMENT_SPIRITS}} swirling in the air around her.",
+  "compatibleStages": [
+    "showcase"
+  ],
+  "notes": "Element showcase effect: {{ELEMENT_*}} come from the hero's element (data/art/elements) and its art.elementEffects; written for her, the generator turns it to him for male heroes."
+}

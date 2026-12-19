@@ -1,17 +1,5 @@
 {
-  "artId": "draknira-clothing-alchemist",
-  "kind": "base-set",
-  "stage": "clothing",
-  "heroArt": "data/art/heroes/drakn-sisters/draknira-thorne.json",
+  "extends": "data/art/_base_sets/female/4_Wardrobe/clothing/themes/clothing-alchemist.json",
   "name": "Alchemist's Guild Wizard",
-  "aesthetic": "a clean studio presentation of the alchemist's guild wizard outfit",
-  "components": {
-    "wearing": "data/art/themes/adventure/alchemist/wardrobe/clothing/dresses/lab-coat-corset-dress.json",
-    "arms": "bare arms",
-    "jewelry": "data/art/themes/adventure/alchemist/wardrobe/jewelry/sets/vial-pendant-set.json",
-    "legs_feet": "data/art/themes/adventure/alchemist/wardrobe/footwear/boots/acid-proof-lab-boots.json",
-    "headwear": "data/art/themes/adventure/alchemist/wardrobe/headwear/goggles/brass-lens-goggles.json"
-  },
-  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
-  "notes": "Pre-staged Alchemist's Guild Wizard outfit: render it from the A-pose, then feed the image to the Staged alchemist scene. Every item is a library piece."
+  "aesthetic": "a clean studio presentation of the alchemist's guild wizard outfit"
 }

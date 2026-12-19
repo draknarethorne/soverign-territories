@@ -117,6 +117,18 @@ keep the off-topic ideas visible without pulling them into Phase 1.
   lists a person's prepared photos, and a review preset node for batch,
   seed and size.
 
+## Base-set follow-ups (December 16)
+
+- [ ] **P3 either** AT17 Hero-level default items. A hero should name its
+  standard pieces (jewellery, footwear and similar) in one place, as
+  `defaultFootwear` and `defaultUnderlayer` already do for the A-pose,
+  rather than through per-hero signature files. For now (BS5a, December
+  16) a hero's standard jewellery is its
+  `{HERO_DIR}/jewelry/{hero}-signature-jewelry.json` file, which base
+  recipes list first with a library fallback. Revisit the identity-field
+  approach after the base-set migrations. Raised by the user on December
+  16; no exit criterion depends on it.
+
 ## Not carried
 
 - WFC3 outfit rollout per hero is superseded by base-set full catalogs (BS2a

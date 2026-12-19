@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Art Element",
+  "description": "One element's shared art wording (data/art/elements/<element>.json). Each effects field becomes the hero token ELEMENT_<FIELD> (orbiters -> {{ELEMENT_ORBITERS}}), so a new field adds a token with no code change. A hero's art.elementEffects overrides single fields. Heroes with no element use neutral.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "kind", "element", "effects"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^elements/[a-z]+$"},
+    "kind": {"const": "element"},
+    "element": {
+      "type": "string",
+      "enum": ["Darkness", "Fire", "Grass", "Ice", "Water", "Light", "Earth", "Lightning", "Wind", "Poison", "Neutral"],
+      "description": "The gameplay element (data/schemas/codex-schema.json)"
+    },
+    "effects": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"pattern": "^[a-z][a-zA-Z]*$"},
+      "additionalProperties": {"type": "string", "pattern": "\\S"},
+      "description": "Lower-case, mid-sentence phrases dropped into effects pieces through {{ELEMENT_<FIELD>}}"
+    },
+    "notes": {"type": "string"}
+  }
+}

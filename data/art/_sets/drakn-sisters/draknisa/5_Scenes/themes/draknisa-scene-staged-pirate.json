@@ -1,16 +1,8 @@
 {
-  "artId": "draknisa-scene-staged-pirate",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/draknisa-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-pirate.json",
   "name": "Pirate Enchanter",
   "base_description": "{{HERO}} already staged in the pirate enchanter outfit render",
   "components": {
-    "pose": "data/art/themes/adventure/pirate/motion/cutlass-flourish.json",
-    "effects": "data/art/heroes/drakn-sisters/draknisa/effects/elemental-aura.json",
-    "background": "data/art/themes/adventure/pirate/backgrounds/fantasy/coast/moonlit-smugglers-cove.json",
-    "expression": "data/art/themes/adventure/pirate/motion/expressions/cocky-swagger.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "notes": "STAGED path: feed the draknisa-clothing-pirate studio render; only the scene, effects and pose are added."
+    "pose": "data/art/themes/adventure/pirate/motion/cutlass-flourish.json"
+  }
 }

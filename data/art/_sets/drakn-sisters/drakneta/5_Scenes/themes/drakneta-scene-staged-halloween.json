@@ -1,16 +1,9 @@
 {
-  "artId": "drakneta-scene-staged-halloween",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/drakneta-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-halloween.json",
   "name": "Halloween Summoner",
   "base_description": "{{HERO}} already staged in the halloween summoner outfit render",
   "components": {
     "pose": "data/art/themes/seasonal/halloween/motion/broom-sit.json",
-    "effects": "data/art/heroes/drakn-sisters/drakneta/effects/elemental-aura.json",
-    "background": "data/art/themes/seasonal/halloween/backgrounds/fantasy/forests/pumpkin-field-moonrise.json",
-    "expression": "data/art/themes/seasonal/halloween/motion/expressions/wicked-delight.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "notes": "STAGED path: feed the drakneta-clothing-halloween studio render; only the scene, effects and pose are added."
+    "background": "data/art/themes/seasonal/halloween/backgrounds/fantasy/forests/pumpkin-field-moonrise.json"
+  }
 }

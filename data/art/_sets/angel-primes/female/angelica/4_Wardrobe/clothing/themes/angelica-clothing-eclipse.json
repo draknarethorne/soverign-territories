@@ -1,17 +1,6 @@
 {
-  "artId": "angelica-clothing-eclipse",
-  "kind": "base-set",
-  "stage": "clothing",
-  "heroArt": "data/art/heroes/angel-primes/female/angelica.json",
-  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
-  "name": "Eclipse",
-  "aesthetic": "a clean studio presentation of the eclipse outfit",
+  "extends": "data/art/_base_sets/female/4_Wardrobe/clothing/themes/clothing-eclipse.json",
   "components": {
-    "wearing": "data/art/themes/adventure/eclipse/wardrobe/clothing/gowns/corona-silk-gown.json",
-    "arms": "bare arms",
-    "jewelry": "data/art/themes/adventure/eclipse/wardrobe/jewelry/sets/black-sun-jewelry-set.json",
-    "legs_feet": "data/art/themes/adventure/eclipse/wardrobe/footwear/boots/obsidian-stiletto-boots.json",
-    "headwear": "data/art/themes/adventure/eclipse/wardrobe/headwear/crowns/crescent-corona-crown.json"
-  },
-  "notes": "Pre-staged Eclipse outfit: render it from the A-pose, then feed the image to the staged scene. Every item is a library piece."
+    "wearing": "data/art/themes/adventure/eclipse/wardrobe/clothing/gowns/corona-silk-gown.json"
+  }
 }

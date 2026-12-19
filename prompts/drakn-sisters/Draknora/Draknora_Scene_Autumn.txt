@@ -1,0 +1,43 @@
+=== Draknora Thorne · Scene (Outfit + Effects): Autumn Harvest Woods (group: Scene, complete from the A-pose) — Edit (img2img) ===
+Incoming image: an A-pose of Draknora Thorne (chosen hair). Apply the outfit, casting effect, and full scene together; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
+
+Environment: a high-fantasy forest glade of golden and crimson oaks in morning mist, a carpet of fallen leaves, shafts of low amber light and a mossy standing stone.
+
+Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
+
+Critical details - these must be clearly visible:
+Hair: vivid copper-red hair, warm and glossy, a smooth ombré gradient, the base colour at the roots melting gradually into warm burnished gold through the lower lengths and ends.
+Bust: enlarged and very full, generous bust, firm and lifted with a deep rounded curve, generous natural detail, pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; pointy nipples; realistic skin texture and natural, anatomically accurate detail.
+Eyes: molten amber irises with radiating crimson striations and a dark charcoal limbal ring.
+Skin: warm sun-bronzed olive tan complexion, evenly tanned.
+
+Fit the outfit closely to the body in the incoming image, following her contour at the bust, waist, hips and legs unless this prompt says otherwise: the garment supports and lifts the bust like a well-made structured bodice or a push-up, shaping it into a full, firm, rounded form with a crisp, clearly defined cleavage at the centre; the waist is defined and the hips follow their natural curve, as a real fitted garment on her body would.
+
+Wearing a flowing gown of layered Flame Red and gold leaf-shaped tulle fading from gold to russet, a deep wrapped bodice, a plunging neckline and a long slit skirt that trails fallen leaves.
+
+Headwear: a slim crown of curved antlers wrapped in russet leaves, acorns and a few ruby berries, bound with a Flame Red ribbon.
+
+Jewelry: a woodland jewelry set of an amber pendant in burnished copper leaf-shaped settings, acorn-cap earrings, a leaf-vine armlet and a ring of twisted twigs.
+Legs & feet: knee-high laced Flame Red suede boots with fur-lined cuffs and tiny burnished copper leaf charms on the laces.
+
+A candid high-fashion editorial shot, dynamic natural movement, confident glamour posing. Light breeze. 3/4 back to the camera, weight shifted onto one leg, spine gently curved, showing the line of the back. turned over the shoulder toward the camera, chin slightly down. eyes to camera. a composed, quietly commanding look, eyes steady on the camera. one hand at the hip, the other relaxed; glancing back over the shoulder, mid-motion.
+
+Holding a sturdy hand axe with a burnished copper head etched with oak leaves and a Flame Red leather-wrapped haft, held in one hand.
+
+Flickers of fiery orange-gold flame and glowing embers drift around her.
+
+Eyes: irises softly aglow with fiery orange-gold light, brightest near the pupil and fading to the natural molten amber irises at the rim, iris detail still visible, a gentle fiery orange-gold catchlight.
+
+Makeup: autumn makeup - warm copper and gold shades on the lids, a soft russet blush, a sheer bronze highlight and a muted brick-rose lip.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, blue eyes, green eyes, brown eyes, grey eyes, hazel eyes, violet eyes, bald, shaved head, thinning hair, pale skin, fair skin, washed-out skin, modern objects, modern buildings, skyscrapers, cars, power lines, electric street lights, neon, plastic, smartphones, contemporary clothing, sci-fi technology, flat chest, small bust, narrow bust, flattened breasts, drooping breasts, sagging bust, low-hanging breasts, wide-set breasts, wide cleavage gap, reduced bust size, breasts spread apart, separated breasts, gap between breasts, widely spaced bikini cups, text, wording, watermark, logo.

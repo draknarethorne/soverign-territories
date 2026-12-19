@@ -1,21 +1,11 @@
 {
-  "artId": "drakniss-scene-eclipse",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/drakniss-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-eclipse.json",
   "name": "Eclipse Cleric",
   "components": {
     "pose": "data/art/themes/adventure/eclipse/motion/corona-raise.json",
     "expression": "data/art/themes/adventure/eclipse/motion/expressions/umbral-solemnity.json",
     "wearing": "data/art/themes/adventure/eclipse/wardrobe/armor/plate/umbral-sunbreaker-armor.json",
-    "jewelry": "data/art/themes/adventure/eclipse/wardrobe/jewelry/sets/black-sun-jewelry-set.json",
-    "legs_feet": "data/art/themes/adventure/eclipse/wardrobe/footwear/boots/obsidian-stiletto-boots.json",
     "effects": "data/art/heroes/drakn-sisters/drakniss/effects/elemental-aura.json",
-    "background": "data/art/themes/adventure/eclipse/backgrounds/fantasy/temple/eclipse-observatory-terrace.json",
-    "headwear": "data/art/themes/adventure/eclipse/wardrobe/headwear/crowns/crescent-corona-crown.json",
-    "holding": "data/art/heroes/drakn-sisters/drakniss/weapons/sunburst-staff.json",
-    "makeup": "data/art/themes/adventure/eclipse/cosmetics/makeup/celestial/corona-eye-and-shadow.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
-  "notes": "Eclipse Cleric: complete scene from the A-pose, every item a library piece (also pre-stageable through drakniss-armor-eclipse)."
+    "holding": "data/art/heroes/drakn-sisters/drakniss/weapons/sunburst-staff.json"
+  }
 }

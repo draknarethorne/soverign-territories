@@ -1,0 +1,15 @@
+{
+  "kind": "base-set",
+  "stage": "clothing",
+  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
+  "name": "Tropical Isles",
+  "aesthetic": "a clean studio presentation of the tropical isles outfit",
+  "components": {
+    "wearing": "data/art/themes/southern/tropical-isles/wardrobe/clothing/dresses/wrap-sarong-sundress.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/southern/tropical-isles/wardrobe/jewelry/sets/pearl-and-shell-set.json",
+    "legs_feet": "data/art/themes/southern/tropical-isles/wardrobe/footwear/sandals/barefoot-anklet-beads.json",
+    "headwear": "data/art/themes/southern/tropical-isles/wardrobe/headwear/crowns/flower-and-shell-crown.json"
+  },
+  "notes": "THEME CATALOGUE: the tropical-isles theme for every female hero (BS5a item 4)."
+}

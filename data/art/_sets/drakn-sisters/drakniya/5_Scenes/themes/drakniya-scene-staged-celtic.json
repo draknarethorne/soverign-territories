@@ -1,16 +1,9 @@
 {
-  "artId": "drakniya-scene-staged-celtic",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/drakniya-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-celtic.json",
   "name": "Celtic Druid",
   "base_description": "{{HERO}} already staged in the celtic druid outfit render",
   "components": {
-    "pose": "data/art/motion/standing/side-profile-elegant.json",
     "effects": "data/art/heroes/drakn-sisters/drakniya/effects/elemental-aura.json",
-    "background": "data/art/themes/northern/celtic/backgrounds/fantasy/highlands/standing-stones-misty-moor.json",
     "expression": "data/art/motion/expressions/composed/composed-serene.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "notes": "STAGED path: feed the drakniya-clothing-celtic studio render; only the scene, effects and pose are added."
+  }
 }

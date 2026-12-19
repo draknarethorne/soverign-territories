@@ -1,17 +1,6 @@
 {
-  "artId": "gavrielle-clothing-steppe",
-  "kind": "base-set",
-  "stage": "clothing",
-  "heroArt": "data/art/heroes/angel-primes/female/gavrielle.json",
-  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
-  "name": "Steppe Horde",
-  "aesthetic": "a clean studio presentation of the steppe horde outfit",
+  "extends": "data/art/_base_sets/female/4_Wardrobe/clothing/themes/clothing-steppe.json",
   "components": {
-    "wearing": "data/art/themes/eastern/steppe/wardrobe/clothing/sets/nomad-halter-set.json",
-    "arms": "bare arms",
-    "jewelry": "data/art/themes/eastern/steppe/wardrobe/jewelry/sets/horse-and-coin-set.json",
-    "legs_feet": "data/art/themes/eastern/steppe/wardrobe/footwear/boots/felt-lined-riding-boots.json",
-    "headwear": "data/art/themes/eastern/steppe/wardrobe/headwear/hats/fur-trimmed-felt-cap.json"
-  },
-  "notes": "Pre-staged Steppe Horde outfit: render it from the A-pose, then feed the image to the staged scene. Every item is a library piece."
+    "wearing": "data/art/themes/eastern/steppe/wardrobe/clothing/sets/nomad-halter-set.json"
+  }
 }

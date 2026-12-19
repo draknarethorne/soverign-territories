@@ -1,21 +1,10 @@
 {
-  "artId": "drakness-scene-egyptian",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/drakness-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-egyptian.json",
   "name": "Egyptian Necropolis",
   "components": {
     "pose": "data/art/motion/standing/commanding-cast.json",
     "expression": "data/art/heroes/drakn-sisters/drakness/expressions/calm-imperious-stare-utterly-sure-of.json",
-    "wearing": "data/art/themes/ancient/egyptian/wardrobe/clothing/gowns/kalasiris-sheath-gown.json",
-    "headwear": "data/art/themes/ancient/egyptian/wardrobe/headwear/diadems/golden-uraeus-diadem.json",
-    "jewelry": "data/art/themes/ancient/egyptian/wardrobe/jewelry/sets/usekh-collar-set.json",
-    "legs_feet": "data/art/themes/ancient/egyptian/wardrobe/footwear/sandals/papyrus-sandals.json",
     "holding": "data/art/themes/ancient/egyptian/wardrobe/weapons/staves/anubis-was-scepter.json",
-    "makeup": "data/art/themes/ancient/egyptian/cosmetics/makeup/kohl/winged-kohl-gold.json",
-    "effects": "data/art/heroes/drakn-sisters/drakness/effects/cold-necromantic-mist-curls-low-around-her.json",
-    "background": "data/art/themes/ancient/egyptian/backgrounds/fantasy/temple/hypostyle-hall-torchlit.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
-  "notes": "Egyptian theme expansion (necromancer: Anubis priestess). Feed the A-pose or the hair-stage image for themes/egyptian hair."
+    "effects": "data/art/heroes/drakn-sisters/drakness/effects/cold-necromantic-mist-curls-low-around-her.json"
+  }
 }

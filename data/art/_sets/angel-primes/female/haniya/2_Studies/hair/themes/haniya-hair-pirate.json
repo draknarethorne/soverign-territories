@@ -1,9 +1,0 @@
-{
-  "artId": "haniya-hair-pirate",
-  "kind": "base-set",
-  "stage": "hair",
-  "heroArt": "data/art/heroes/angel-primes/female/haniya.json",
-  "component": "data/art/themes/adventure/pirate/cosmetics/hair/braided/sea-braids-and-bandana.json",
-  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt",
-  "notes": "Pirate theme hairstyle."
-}

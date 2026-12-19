@@ -1,0 +1,16 @@
+{
+  "kind": "base-set",
+  "stage": "armor",
+  "template": "data/art/_templates/heroes/4_Wardrobe/armor-human.txt",
+  "name": "Snowguard Festive Armor",
+  "aesthetic": "a clean studio presentation of snowguard festive armor",
+  "components": {
+    "wearing": "data/art/themes/seasonal/christmas/wardrobe/armor/plate/snowguard-festive-armor.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/seasonal/christmas/wardrobe/jewelry/sets/snowflake-and-bell-set.json",
+    "back": "the back of the armor fully visible",
+    "holding": "empty hands relaxed at the sides",
+    "legs_feet": "data/art/themes/seasonal/christmas/wardrobe/footwear/boots/fur-cuffed-holiday-boots.json"
+  },
+  "notes": "THEME CATALOGUE: the christmas theme for every female hero (BS5a item 4)."
+}

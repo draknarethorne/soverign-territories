@@ -1,22 +1,6 @@
 {
-  "artId": "remiah-scene-eclipse",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/female/remiah.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
-  "name": "Eclipse",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-eclipse.json",
   "components": {
-    "pose": "data/art/motion/standing/over-the-shoulder-glance.json",
-    "expression": "a soft, wondering smile, eyes lifted and glowing.",
-    "wearing": "data/art/themes/adventure/eclipse/wardrobe/clothing/sets/umbral-wrap-set.json",
-    "back": "data/art/heroes/angel-primes/female/remiah/wings/remiah-wings.json",
-    "effects": "data/art/heroes/angel-primes/female/remiah/effects/remiah-elemental-drift.json",
-    "background": "data/art/themes/adventure/eclipse/backgrounds/fantasy/temple/eclipse-observatory-terrace.json",
-    "headwear": "data/art/themes/adventure/eclipse/wardrobe/headwear/crowns/crescent-corona-crown.json",
-    "jewelry": "data/art/themes/adventure/eclipse/wardrobe/jewelry/sets/black-sun-jewelry-set.json",
-    "legs_feet": "data/art/themes/adventure/eclipse/wardrobe/footwear/boots/obsidian-stiletto-boots.json",
-    "makeup": "data/art/themes/adventure/eclipse/cosmetics/makeup/celestial/corona-eye-and-shadow.json",
-    "holding": "data/art/themes/adventure/eclipse/wardrobe/weapons/daggers/crescent-ritual-blades.json"
-  },
-  "notes": "Eclipse theme scene: every item is a library piece."
+    "pose": "data/art/motion/standing/over-the-shoulder-glance.json"
+  }
 }

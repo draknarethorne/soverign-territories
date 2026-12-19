@@ -1,21 +1,11 @@
 {
-  "artId": "drakniss-scene-roman",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/drakniss-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-roman.json",
   "name": "Roman Cleric",
   "components": {
     "pose": "data/art/motion/action/guard-stance.json",
     "expression": "data/art/motion/expressions/composed/serious-poised.json",
     "wearing": "data/art/themes/ancient/roman/wardrobe/armor/lorica/gladiatrix-lorica-set.json",
-    "jewelry": "data/art/themes/ancient/roman/wardrobe/jewelry/sets/gold-fibula-set.json",
-    "legs_feet": "data/art/themes/ancient/roman/wardrobe/footwear/sandals/caligae-sandals.json",
     "effects": "data/art/heroes/drakn-sisters/drakniss/effects/elemental-aura.json",
-    "background": "data/art/themes/ancient/roman/backgrounds/fantasy/ruins/forum-colonnade-dusk.json",
-    "headwear": "data/art/themes/ancient/roman/wardrobe/headwear/helms/crested-galea-helm.json",
-    "holding": "data/art/heroes/drakn-sisters/drakniss/weapons/radiant-mace.json",
-    "makeup": "data/art/themes/ancient/roman/cosmetics/makeup/rouged/roman-kohl-and-rouge.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
-  "notes": "Roman Cleric: complete scene from the A-pose, every item a library piece (also pre-stageable through drakniss-armor-roman)."
+    "holding": "data/art/heroes/drakn-sisters/drakniss/weapons/radiant-mace.json"
+  }
 }

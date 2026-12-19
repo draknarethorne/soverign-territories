@@ -1,18 +1,6 @@
 {
-  "artId": "camaris-showcase-editorial-silhouette",
-  "kind": "base-set",
-  "stage": "showcase",
-  "heroArt": "data/art/heroes/angel-primes/female/camaris.json",
-  "name": "Editorial: Backlit Silhouette",
+  "extends": "data/art/_base_sets/female/4_Wardrobe/showcase/editorial/showcase-editorial-silhouette.json",
   "components": {
-    "wearing": "data/art/wardrobe/clothing/dresses/strapless-cocktail-dress.json",
-    "jewelry": "data/art/wardrobe/jewelry/studio/simple-necklace-and-earrings.json",
-    "legs_feet": "data/art/wardrobe/footwear/heels/stiletto-pumps.json",
-    "pose": "data/art/motion/standing/side-profile-elegant.json",
-    "background": "data/art/backgrounds/studio/backlit-haze.json",
-    "effects": "data/art/wardrobe/effects/editorial/clean-fashion-light.json",
-    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json"
-  },
-  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-human.txt",
-  "notes": "EDITORIAL SHOWCASE: a fashion shot on a studio backdrop with no magic, to test how the A-pose carries into a styled studio photo."
+    "wearing": "data/art/wardrobe/clothing/dresses/strapless-cocktail-dress.json"
+  }
 }

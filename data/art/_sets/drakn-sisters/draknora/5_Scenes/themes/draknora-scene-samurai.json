@@ -1,21 +1,9 @@
 {
-  "artId": "draknora-scene-samurai",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/draknora-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-samurai.json",
   "name": "Samurai Magician",
   "components": {
     "pose": "data/art/themes/eastern/samurai/motion/petal-cut.json",
-    "expression": "data/art/themes/eastern/samurai/motion/expressions/bushido-calm.json",
     "wearing": "data/art/themes/eastern/samurai/wardrobe/clothing/gowns/layered-silk-kimono.json",
-    "jewelry": "data/art/themes/eastern/samurai/wardrobe/jewelry/sets/kanzashi-and-tassel-set.json",
-    "legs_feet": "data/art/themes/eastern/samurai/wardrobe/footwear/sandals/tabi-and-geta.json",
-    "effects": "data/art/heroes/drakn-sisters/draknora/effects/elemental-aura.json",
-    "background": "data/art/themes/eastern/samurai/backgrounds/fantasy/castle/japanese-castle-keep-cherry.json",
-    "headwear": "data/art/themes/eastern/samurai/wardrobe/headwear/helms/crescent-kabuto-helm.json",
-    "holding": "data/art/themes/eastern/samurai/wardrobe/weapons/swords/katana-and-wakizashi.json",
-    "makeup": "data/art/themes/eastern/samurai/cosmetics/makeup/kabuki/crimson-lid-and-white-glow.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
-  "notes": "Samurai Magician: complete scene from the A-pose, every item a library piece (also pre-stageable through draknora-clothing-samurai)."
+    "background": "data/art/themes/eastern/samurai/backgrounds/fantasy/castle/japanese-castle-keep-cherry.json"
+  }
 }

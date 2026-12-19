@@ -1,0 +1,34 @@
+=== Angelo Prime · Armor: Gladiator Harness Set (group: Armor) — Edit (img2img) ===
+Incoming image: an A-pose of Angelo Prime (chosen hair) in the bikini underlayer. Apply the armor; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Background: a plain neutral light-grey seamless studio backdrop with even, soft, neutral frontal studio lighting - a flat, clean key light.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
+
+Critical details - these must be clearly visible:
+Hair: light ash-brown hair with soft champagne lights.
+Eyes: clear steel-grey irises with faint soft-gold striations and a pale champagne limbal ring.
+Skin: fair warm-neutral complexion, evenly toned.
+
+Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the cuirass is moulded over his chest and shoulders so the strong, defined shape of his torso reads through it, the waist is defined and the fit follows his athletic build.
+
+Wearing crossed Soft Pearl White leather harness straps with gold rings over the chest, a studded pteruges skirt, a single pauldron and wrapped forearms.
+Arms: bare arms.
+Jewelry: a simple gold chain with a small pendant, the pendant formed as a single white feather within a plain ring and set with a small gold gem.
+Back: the back of the armor fully visible.
+Legs & feet: bare feet.
+
+Holding empty hands relaxed at the sides.
+Overall: a clean studio presentation of the gladiator harness set.
+
+Eyes: natural studio eyes.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, glowing eyes, blue eyes, green eyes, brown eyes, hazel eyes, amber eyes, red eyes, violet eyes, text, wording, watermark, logo.

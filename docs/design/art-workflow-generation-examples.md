@@ -96,7 +96,7 @@ graphs stay under the current `workflows\.test\firered` engine root.
 | `angel-primes\female\angelica\1_Alpha\1_Prime\angelica-alpha-prime.json` | `Angelica_Alpha_1_Prime.txt` | `Angelica_Qwen_Alpha_1_Prime`, `Angelica_FireRed_Alpha_1_Prime` (unchanged) |
 | `...\1_Prime\angelica-alpha-prime-3qg.json` | `Angelica_Alpha_1_Prime_3QG.txt` | `Angelica_Qwen_Alpha_1_Prime_3QG` (unchanged) |
 | `...\1_Alpha\2_Bare\base\angelica-alpha-bare-base.json` | `Angelica_Alpha_2_Bare_Base.txt` | `Angelica_Qwen_Alpha_2_Bare_Base` (was `..._2_BareBase`) |
-| `...\1_Alpha\4_Outfits\celestial\core\angelica-alpha-outfit-celestial-core-a.json` | `Angelica_Alpha_4_Outfit_Celestial_Core_A.txt` | `Angelica_Qwen_Alpha_4_Outfit_Celestial_Core_A` (was `..._4_Outfits_CelestialCore_A`) |
+| `...\4_Wardrobe\armor\wardrobe\celestial\angelica-armor-celestial-skin-armor.json` | `Angelica_Armor_Celestial_Skin_Armor.txt` | `Angelica_Qwen_Armor_Celestial_Skin_Armor` |
 | `sovereign-females\female\1_Alpha\1_Prime\female-alpha-prime-ar.json` | `Female_Alpha_1_Prime_Ar.txt` | `Female_Qwen_Alpha_1_Prime_Ar` (was `..._AR`) |
 | `drakn-sisters\drakness\5_Scenes\glamour\drakness-scene-staged-enchanted-evening.json` | `Drakness_Scene_Staged_Enchanted_Evening.txt` | `Drakness_Qwen_...`, `Drakness_FireRed_Scene_Staged_Enchanted_Evening` (FireRed was `..._Staged_EnchantedEvening`) |
 | `drakn-sisters\drakness\7_Video\glamour\drakness-video-staged-enchanted-evening.json` | `Drakness_Video_Staged_Enchanted_Evening.txt` | `Drakness_MiniMax_Video_Staged_Enchanted_Evening` |

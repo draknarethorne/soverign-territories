@@ -1,8 +1,0 @@
-{
-  "artId": "angelica-head",
-  "kind": "base-set",
-  "stage": "head",
-  "heroArt": "data/art/heroes/angel-primes/female/angelica.json",
-  "template": "data/art/_templates/heroes/2_Studies/head-human.txt",
-  "notes": "Angelica Prime head/close-up — calibration test-bed hero, not part of any real card series."
-}

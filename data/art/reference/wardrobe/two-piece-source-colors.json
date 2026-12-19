@@ -4,6 +4,6 @@
   "name": "Two-piece swimsuit in source outfit colors",
   "compatibleStages": ["edit", "alpha"],
   "tags": ["reference", "outfit", "swimwear"],
-  "description": "Replace the original outfit with a two-piece swimsuit in the original outfit's colors; show only the selected outfit without remnants of the original garments.",
+  "description": "Adapt the original outfit into a two-piece string bikini. Preserve the incoming outfit's fabric or material as well. Use the incoming outfit visible colors as if tailoring from the original garment.",
   "negatives": ["source outfit remnants", "extra clothing layers"]
 }

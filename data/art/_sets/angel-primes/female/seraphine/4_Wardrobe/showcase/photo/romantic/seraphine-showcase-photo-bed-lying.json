@@ -1,19 +1,7 @@
 {
-  "artId": "seraphine-showcase-photo-bed-lying",
-  "kind": "base-set",
-  "stage": "showcase",
-  "heroArt": "data/art/heroes/angel-primes/female/seraphine.json",
-  "name": "Photo: Lying Back on the Bed",
+  "extends": "data/art/_base_sets/female/4_Wardrobe/showcase/photo/romantic/showcase-photo-bed-lying.json",
   "components": {
     "wearing": "data/art/wardrobe/clothing/dresses/off-shoulder-dress.json",
-    "pose": "data/art/motion/photo/bed-lying-back.json",
-    "background": "data/art/backgrounds/modern/interior/hotel-bedroom-morning.json",
-    "framing": "data/art/studio/shots/lying-from-above.json",
-    "realm": "data/art/realms/modern.json",
-    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
-    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot.json",
     "makeup": "data/art/cosmetics/makeup/natural/soft-focus-matte.json"
-  },
-  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-photo-human.txt",
-  "notes": "REAL-WORLD SHOWCASE: a standard lifestyle photo shot from the A-pose, to see how realistic she stays and what bleeds through."
+  }
 }

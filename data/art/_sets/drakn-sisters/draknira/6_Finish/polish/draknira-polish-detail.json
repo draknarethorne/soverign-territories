@@ -1,9 +1,0 @@
-{
-  "artId": "draknira-polish-detail",
-  "kind": "base-set",
-  "stage": "polish",
-  "heroArt": "data/art/heroes/drakn-sisters/draknira-thorne.json",
-  "name": "Detail pass",
-  "template": "data/art/_templates/heroes/6_Finish/polish-human.txt",
-  "notes": "SKELETON: a detail-only pass on her chosen finished image (input role scene); tune the wording once there are scenes to polish."
-}

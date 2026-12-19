@@ -1,16 +1,10 @@
 {
-  "artId": "draknara-scene-staged-autumn",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/draknara-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-autumn.json",
   "name": "Autumn Harvest Woods Shaman",
   "base_description": "{{HERO}} already staged in the autumn harvest woods shaman outfit render",
   "components": {
     "pose": "data/art/themes/seasonal/autumn/motion/leaf-toss.json",
     "effects": "data/art/heroes/drakn-sisters/draknara/effects/elemental-aura.json",
-    "background": "data/art/themes/seasonal/autumn/backgrounds/fantasy/forests/golden-oak-glade-mist.json",
     "expression": "data/art/themes/seasonal/autumn/motion/expressions/harvest-contentment.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "notes": "STAGED path: feed the draknara-clothing-autumn studio render; only the scene, effects and pose are added."
+  }
 }

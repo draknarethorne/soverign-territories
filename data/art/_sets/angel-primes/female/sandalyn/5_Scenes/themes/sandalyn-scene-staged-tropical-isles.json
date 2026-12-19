@@ -1,16 +1,6 @@
 {
-  "artId": "sandalyn-scene-staged-tropical-isles",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/female/sandalyn.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "name": "Tropical Isles",
-  "base_description": "{{HERO}} already staged in the tropical isles outfit render",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-tropical-isles.json",
   "components": {
-    "pose": "data/art/motion/standing/three-quarter-glamour.json",
-    "effects": "data/art/heroes/angel-primes/female/sandalyn/effects/sandalyn-elemental-drift.json",
-    "background": "data/art/themes/southern/tropical-isles/backgrounds/fantasy/coast/coral-lagoon-volcano.json",
-    "expression": "a warm, radiant smile, eyes full of light."
-  },
-  "notes": "STAGED path: feed the sandalyn-clothing-tropical-isles studio render; only the scene, effects and pose are added."
+    "pose": "data/art/motion/standing/three-quarter-glamour.json"
+  }
 }
