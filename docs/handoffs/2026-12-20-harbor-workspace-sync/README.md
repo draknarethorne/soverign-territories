@@ -131,7 +131,8 @@ This previews images that the workflows load but a workspace's input folder
 lacks. The 15 hero photos that changed on December 19 (`photos` in
 `workspaces.json`) came from the `mw-cast-l3-20261217-01` Universe gallery
 (`<side>\<hero>\944x1104\gallery\full\`). They will be retargeted under BS0b
-once the corrected Universe baseline is settled, and the user is realigning
+against the new baseline gallery in `sovfem-1209-l3-20261219-01`, and the
+user is realigning
 inputs by hand. Report what is missing; do not copy anything without the
 user.
 

@@ -141,8 +141,16 @@ remains.
     carry relative paths such as `Sisters/Drakness/<file>.png`, which
     replaces the hero-prefixed copies. Output folder naming may differ and is
     reviewed separately.
-  - After the corrected Universe is mirrored to this machine (one Sister's
-    filenames are being fixed), do the following in order:
+  - Baseline source (user, December 20): the Sovereign Females gallery
+    in the `sovfem-1209-l3-20261219-01` Universe replaces
+    `mw-cast-l3-20261217-01`. It covers Sisters, Angels, Models, Prospects
+    and other categories shared across Universes. Confirm it is present and
+    complete only after the user says the copy has finished, then record
+    its path here. The first cross-category test assigns Sarazin to the
+    model `petra_cole`, using `photos` plus the `Models/<person>` input
+    path to show how a hero workspace takes a Model's photo.
+  - After that Universe is on this machine (one Sister's filenames were
+    corrected upstream), do the following in order:
     1. Fix the photo map.
     2. Regenerate the workflows.
     3. Preview the workspace photo retarget.

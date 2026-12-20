@@ -22,10 +22,14 @@ holds the BS5a history.
   - Deployed with selected inputs kept. Final dry runs on December 19 were
     all aligned: Drakn Sisters 22,352, Drakness 2,251, Angel Primes 29,242,
     Sovereign Females 2,354, Sovereign Test (Sarazin) 2,131.
-- **Entry gate:** the user is copying the latest Universes to this machine.
-  They become the baseline for the art processes. Do not read or write
-  Universe paths until the user says the copy is finished, then record the
-  baseline Universe names in BS0b.
+- **Entry gate:** the user is copying the latest Universes to this machine
+  (about an hour from December 20, 14:57). Do not read or write Universe
+  paths until the user says the copy is finished.
+  - The baseline is the Sovereign Females gallery in
+    `sovfem-1209-l3-20261219-01`, which replaces `mw-cast-l3-20261217-01`.
+    It holds Sisters, Angels, Models, Prospects and other categories.
+  - Once the copy is done, confirm the folder is present and complete
+    (read-only), then record its exact path in BS0b.
 - **Next, in order (Queue focus):**
   1. **BS0b images**, once the copy is finished:
      1. Fix `photos` in `workflows/workspaces.json` against the new
@@ -34,6 +38,9 @@ holds the BS5a history.
      3. Preview the workspace photo retarget, then apply it with backups.
      4. Adopt the `Sisters/Angels/Models` input layout only once the user
         calls it final.
+     5. Cross-category test: assign Sarazin to the model `petra_cole` from
+        the new baseline. Preview the Sovereign Test changes before applying
+        them, and deploy Sarazin explicitly.
      The 15 hero-prefixed photos in the Drakn Sisters and Angel Primes
      inputs are interim copies from `mw-cast-l3-20261217-01`.
   2. **BS1e:** rerun the read-only prototype audit as v3f against the
