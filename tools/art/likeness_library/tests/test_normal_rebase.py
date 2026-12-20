@@ -1564,6 +1564,44 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         self.assertEqual((stage / written[0]).read_text(encoding="utf-8"), "name: Mia Hart\n")
         self.assertEqual(normal_products.stage_missing_person_files(self.root, stage, moves), [], "already staged")
 
+    def test_trusted_person_marker_is_bound_and_staged_with_its_history(self):
+        from tools.art.likeness_library import normal_products
+
+        source = self.root / "Various" / "Mia Hart"
+        source.mkdir(parents=True)
+        marker = source / "z_mia_hart.txt"
+        marker_bytes = b"name: Mia Hart\n2026-12-01 renamed from Mia\n"
+        marker.write_bytes(marker_bytes)
+        bindings = normal_rebase._trusted_named_person_marker_bindings(
+            self.root, [("Mia Hart", source, {})], {"Mia Hart": "Prospects/Mia Hart"},
+        )
+        self.assertEqual(bindings, [{
+            "sourceMarker": "Various/Mia Hart/z_mia_hart.txt",
+            "personMarkerSHA256": metadata.content_sha256(marker),
+            "personMarkerDestination": "Prospects/Mia Hart/gallery/z_mia_hart.txt",
+        }])
+
+        stage = self.root / "_reports" / "z-stage"
+        removed, staged = normal_products._stage_trusted_person_markers(self.root, stage, bindings)
+        self.assertEqual(removed, {"Various/Mia Hart/z_mia_hart.txt": metadata.content_sha256(marker)})
+        self.assertEqual(staged, {"Prospects/Mia Hart/gallery/z_mia_hart.txt": metadata.content_sha256(marker)})
+        self.assertEqual((stage / "Prospects" / "Mia Hart" / "gallery" / "z_mia_hart.txt").read_bytes(),
+                         marker_bytes)
+
+    def test_trusted_person_marker_staging_rejects_changed_source(self):
+        from tools.art.likeness_library import normal_products
+
+        source = self.root / "Various" / "Mia Hart"
+        source.mkdir(parents=True)
+        marker = source / "z_mia_hart.txt"
+        marker.write_bytes(b"name: Mia Hart\n")
+        bindings = normal_rebase._trusted_named_person_marker_bindings(
+            self.root, [("Mia Hart", source, {})], {"Mia Hart": "Prospects/Mia Hart"},
+        )
+        marker.write_bytes(b"name: Changed Name\n")
+        with self.assertRaisesRegex(ValueError, "trusted person marker changed before staging"):
+            normal_products._stage_trusted_person_markers(self.root, self.root / "run", bindings)
+
     def test_unprocessable_trusted_source_is_held_without_stopping_the_run(self):
         good = self.root / "Various/Alice/gallery/facebook_1_100.jpg"
         clear = self.root / "Various/Alice/gallery/facebook_1_101.png"

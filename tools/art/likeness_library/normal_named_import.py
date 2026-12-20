@@ -384,7 +384,7 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
     mapped = [(*bindings[name].split("/", 1), folder) for name, folder, _buckets in seeds]
     # Dec 11 step 2: new names below every formation minimum and flagged identities that stay
     # below it form (or keep) their own nonvoting identity; one reaching it is upgraded first.
-    unformed = named_intake.unformed_named_evidence(formation, policy)
+    unformed = named_intake.unformed_named_evidence(formation, policy, bindings)
     flagged_folders = set(named_intake.unformed_named_people(decision_catalog))
     existing_unformed, unformed_upgrades = named_intake.unformed_named_evaluation(
         decision_catalog, bindings, active, raw, policy, candidate_quality,
@@ -650,6 +650,9 @@ def _preview_once(root, names, *, api, cache_path=None, policy_path=None, includ
         "kind": "selected-named-recovery-evidence", "readOnly": True,
         "selectedNames": sorted(input_bindings), "bindings": {**bindings, **unformed_bindings},
         "inputBindings": input_bindings, "unformedNamedSources": unformed,
+        "trustedNamedPersonMarkerBindings": normal_rebase._trusted_named_person_marker_bindings(
+            root, seeds, {**bindings, **unformed_bindings},
+        ),
         "unformedNamedSourceBlockers": unformed_blockers,
         "unformedNamedUpgrades": unformed_upgrades,
         "finalNamedFormation": final_formation, "finalNamedFormationMismatches": formation_mismatches,
@@ -1226,6 +1229,7 @@ def apply(root, names, run_id, *, api, cache_path=None, policy_path=None, sandbo
         catalog=runtime["catalog"], policy=runtime["policy"],
         archives=report["duplicateArchives"],
         trusted_named_bindings=report["bindings"],
+        trusted_named_person_marker_bindings=report.get("trustedNamedPersonMarkerBindings", []),
         trusted_complete_reclaims=report["completeReclaims"]["complete"],
         trusted_remainder_splits=report.get("sameNameRemainderSplits", []),
         unformed_upgrades=report["unformedNamedUpgrades"],
@@ -1235,6 +1239,11 @@ def apply(root, names, run_id, *, api, cache_path=None, policy_path=None, sandbo
     move_sources = {row["source"] for row in moves} | set(report["duplicateArchives"])
     expected = {**report["sourceHashes"], **report["pendingSourceHashes"], ".likeness-library.json": report["catalogueSHA256"]}
     expected.update(removed)
+    expected_staged = {row["native"]: row["sha256"] for row in published}
+    expected_staged.update({
+        row["personMarkerDestination"]: row["personMarkerSHA256"]
+        for row in report.get("trustedNamedPersonMarkerBindings", [])
+    })
     expected.update(normal_rebase._retained_duplicate_sources(root, report["duplicateArchives"]))
     for split in report.get("sameNameRemainderSplits", []):
         derivative_plan = split.get("derivativePlan")
@@ -1296,7 +1305,7 @@ def apply(root, names, run_id, *, api, cache_path=None, policy_path=None, sandbo
         normal_transaction.publish(
             root, stage, sorted(move_sources | set(removed)), journal=journal,
             bindings=report["bindingsEvidence"], profile=profile, run_id=run_id,
-            expected_sources=expected, expected_staged={row["native"]: row["sha256"] for row in published},
+            expected_sources=expected, expected_staged=expected_staged,
             finalizer=publish_viewers,
             report_directories=[report_prefix + "/library", report_prefix + "/comparisons/pairings",
                                 report_prefix + "/_assets"],

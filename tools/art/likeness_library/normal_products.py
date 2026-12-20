@@ -342,6 +342,29 @@ def _stage_cast_markers(root, stage_root, bindings):
     return removed, staged
 
 
+def _stage_trusted_person_markers(root, stage_root, bindings):
+    from .normal_transaction import safe
+
+    removed, staged = {}, {}
+    for row in bindings:
+        source_relative = row["sourceMarker"]
+        expected = row["personMarkerSHA256"]
+        destination = row["personMarkerDestination"]
+        source = safe(root, source_relative)
+        target = safe(stage_root, destination)
+        if not source.is_file() or metadata.content_sha256(source) != expected:
+            raise ValueError(f"trusted person marker changed before staging: {source_relative}")
+        if safe(root, destination).exists() or target.exists():
+            raise ValueError(f"trusted person marker destination already exists: {destination}")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
+        if metadata.content_sha256(target) != expected:
+            raise ValueError(f"trusted person marker changed during staging: {source_relative}")
+        removed[source_relative] = expected
+        staged[destination] = expected
+    return removed, staged
+
+
 def _mark_cast_staged(catalog, stage_root, bindings, run_id):
     from . import identity_names
     from .normal_transaction import safe
@@ -376,7 +399,8 @@ def _mark_cast_staged(catalog, stage_root, bindings, run_id):
 
 def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, policy, archives=None, junk=None,
           released_source_catalog=None,
-          trusted_named_bindings=None, trusted_complete_reclaims=None, trusted_remainder_splits=(),
+          trusted_named_bindings=None, trusted_named_person_marker_bindings=(),
+          trusted_complete_reclaims=None, trusted_remainder_splits=(),
           unformed_upgrades=None,
           cast_marker_bindings=(), cast_run_id=None, progress=None):
     """Stage products; optional released_source_catalog is the caller-verified pre-retirement catalogue."""
@@ -615,6 +639,12 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
         removed.update(cast_removed)
     else:
         cast_staged = {}
+    person_marker_removed, _person_marker_staged = _stage_trusted_person_markers(
+        root, stage_root, trusted_named_person_marker_bindings,
+    )
+    if set(removed).intersection(person_marker_removed):
+        raise ValueError("trusted person marker sources overlap other publication removals")
+    removed.update(person_marker_removed)
     stage_missing_person_files(root, stage_root, moves)
     base_catalog = split_catalog if split_catalog is not None else catalog
     unformed_evidence = {}

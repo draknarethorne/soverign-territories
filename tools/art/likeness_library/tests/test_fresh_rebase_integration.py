@@ -397,6 +397,40 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             self.assertEqual(bindings["Trusted"], f"{category}/Trusted")
             self.assertNotIn("Trusted", report["finalNamedFormation"])
 
+    def test_unformed_name_with_prospect_raw_count_is_still_nonvoting(self):
+        # Dec 18 People run: 5+ raw photos bind provisionally to Prospects while only two are
+        # usable; the unformed identity must use its rebound Potentials folder, never vote.
+        from tools.art.likeness_library import normal_named_import
+
+        self._selected_disposable_fixture()
+        poor_paths = [self.fixture.photo(f"Various/Trusted/gallery/facebook_1_{number}.jpg",
+                                         f"poor source {number}".encode()) for number in (303, 304, 305)]
+        cache = self.api.Cache(None)
+        for path in poor_paths:
+            self.vectors[path.read_bytes().decode()] = [0., 0., 1.]
+            _digest, measurement = self.infer(None, None, None, path)
+            measurement["px"] = 1
+            cache.emb[cache.sha(path)] = measurement
+
+        def infer(api, cache, embedder, path, **kwargs):
+            digest, measured = self.infer(api, cache, embedder, path, **kwargs)
+            if pathlib.Path(path) in poor_paths:
+                measured["px"] = 1
+            return digest, measured
+
+        selected = normal_named_import.preview(self.fixture.root, ["Trusted"], api=self.api)
+        with mock.patch.object(normal_rebase, "_infer", side_effect=infer):
+            rebase = self.plan(trusted_named_intake=True)
+        folder = f'{normal_rebase.load_policy()["unformedNamedIdentity"]["category"]}/Trusted'
+        for report, moves in ((selected, selected["proposedMoves"]), (rebase, rebase["moves"])):
+            self.assertEqual(report["unformedNamedSources"]["Trusted"]["folder"], folder)
+            placed = [move for move in moves if move["photoId"] in {"photo:image_301", "photo:image_302"}]
+            self.assertEqual(len(placed), 2)
+            for move in placed:
+                self.assertTrue(move["destination"].startswith(folder + "/"))
+                self.assertFalse(move["referenceEligible"])
+                self.assertNotIn("trustedSourceVote", move)
+
     def _cast_history_fixture(self, *, current="Old Person"):
         self._selected_disposable_fixture()
         third = self.fixture.photo("Various/Trusted/gallery/facebook_1_303.jpg", b"trusted three")

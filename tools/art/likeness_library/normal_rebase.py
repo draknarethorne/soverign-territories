@@ -969,6 +969,50 @@ def _cast_slot_choices(choices):
     return result
 
 
+def _trusted_named_person_marker_bindings(root, seeds, bindings, cast_marker_bindings=()):
+    """Bind incoming z_ person markers to their trusted named destinations."""
+    from . import cast_markers
+
+    root = pathlib.Path(root).resolve()
+    cast_sources = {row.get("personMarker") for row in cast_marker_bindings}
+    destinations = set()
+    result = []
+    for name, folder, _buckets in seeds:
+        folder = pathlib.Path(folder).resolve()
+        try:
+            relative_folder = folder.relative_to(root)
+        except ValueError as exc:
+            raise ValueError(f"{name}: trusted source folder is outside the library root") from exc
+        if len(relative_folder.parts) < 2 or relative_folder.parts[0] != "Various":
+            continue
+        destination_folder = bindings.get(name)
+        if not destination_folder:
+            continue
+        markers = cast_markers._person_marker_files(folder)
+        if len(markers) > 1:
+            raise ValueError(f"{name}: more than one z_ person marker")
+        if not markers:
+            continue
+        marker = markers[0]
+        source_marker = marker.relative_to(root).as_posix()
+        if source_marker in cast_sources:
+            continue
+        target_folder = pathlib.PurePosixPath(destination_folder)
+        target_gallery = root / pathlib.Path(*target_folder.parts) / "gallery"
+        if target_gallery.is_dir() and cast_markers._person_marker_files(target_gallery):
+            continue
+        destination = (target_folder / "gallery" / marker.name).as_posix()
+        if destination in destinations:
+            raise ValueError(f"{destination}: multiple trusted sources claim one person marker")
+        destinations.add(destination)
+        result.append({
+            "sourceMarker": source_marker,
+            "personMarkerSHA256": metadata.content_sha256(marker),
+            "personMarkerDestination": destination,
+        })
+    return sorted(result, key=lambda row: (row["sourceMarker"].casefold(), row["sourceMarker"]))
+
+
 def _trusted_named_bindings(root, folders, catalog, *, names=(), cast_choices=(), cast_targets=None):
     """Bind explicit names to unique existing slots without face-only merges."""
     from tools.art.likeness_library import person_rename
@@ -2721,7 +2765,7 @@ def _plan_once(
             # Dec 11 step 2: a new name below every formation minimum, or a flagged identity that
             # stays below it, forms (or keeps) its own nonvoting identity; one that reaches the
             # minimum is upgraded to an ordinary identity before any core is built.
-            unformed = named_intake.unformed_named_evidence(formation, policy)
+            unformed = named_intake.unformed_named_evidence(formation, policy, target_bindings)
             flagged_folders = set(named_intake.unformed_named_people(decision_catalog))
             existing_unformed, unformed_upgrades = named_intake.unformed_named_evaluation(
                 decision_catalog, target_bindings, active, raw_photos, policy, candidate_quality,
@@ -3640,6 +3684,13 @@ def _plan_once(
             # formed names in target_bindings drive recovery targets and formation checks.
             report["trustedNamedBindings"] = {**target_bindings, **unformed_bindings}
             report["trustedNamedInputBindings"] = input_bindings
+            report["trustedNamedPersonMarkerBindings"] = _trusted_named_person_marker_bindings(
+                root, pending_named, report["trustedNamedBindings"], cast_marker_bindings,
+            )
+            if reuse_plan is not None and reuse_plan.get("trustedNamedPersonMarkerBindings", []) != (
+                report["trustedNamedPersonMarkerBindings"]
+            ):
+                raise ValueError("trusted named person markers changed since preview")
             if cast_marker_bindings:
                 report["castMarkerBindings"] = cast_marker_bindings
             report["unformedNamedSources"] = unformed
@@ -4875,6 +4926,7 @@ def main(argv=None):
                 photos=photos, cfg=cfg, catalog=stage_catalog, policy=policy,
                 archives=report.get("duplicateArchives", {}), junk=report.get("junkDispositions", {}),
                 cast_marker_bindings=report.get("castMarkerBindings", []), cast_run_id=run_id,
+                trusted_named_person_marker_bindings=report.get("trustedNamedPersonMarkerBindings", []),
                 progress=product_progress,
                 **({"released_source_catalog": catalog} if release_bindings is not None else {}),
                 **({"trusted_named_bindings": report["trustedNamedBindings"],
@@ -4943,6 +4995,10 @@ def main(argv=None):
                 "durationSeconds": time.perf_counter() - retained_started,
             })
             expected_staged = {row["native"]: row["sha256"] for row in published}
+            expected_staged.update({
+                row["personMarkerDestination"]: row["personMarkerSHA256"]
+                for row in report.get("trustedNamedPersonMarkerBindings", [])
+            })
             exclusive_cast_targets, exclusive_cast_directories = [], []
             for marker in report.get("castMarkerBindings", []):
                 expected_staged[marker["markerDestination"]] = marker["markerSHA256"]

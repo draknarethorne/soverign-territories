@@ -259,8 +259,9 @@ which list the retired concepts not to reintroduce.
     trusted-name publication: binding, moves and a catalogue person with
     `namedIntake`. The person carries
     `unformedNamed: {usablePhotos, minimumUsablePhotos}`, and the run report
-    records the same evidence in `unformedNamedSources`. Preview/apply replay
-    compares it.
+    records the same evidence in `unformedNamedSources`, using the final
+    policy folder rather than the provisional raw-count category.
+    Preview/apply replay compares it.
   - It is nonvoting in this and later runs. Its memberships never have
     `coreUse`, no identity core is built from it, it is no reference, rival
     or admission target, and no A15 move enters or leaves it. Its photos keep
@@ -276,6 +277,12 @@ which list the retired concepts not to reintroduce.
     `coreUse`), and the normal count-category rules apply.
   - `unformedNamedSourceBlockers` (missing or duplicate unformed decisions)
     and the duplicate-keeper stop remain fail-closed.
+- Both trusted named paths preserve the incoming `z_` person marker
+  byte-for-byte, including its history, when the destination Gallery has no
+  person marker. Preview binds the marker's hash and destination; publication
+  checks the binding and consumes the source marker with the transaction.
+  An existing Gallery marker is not overwritten; cast marker handling
+  remains separate.
 - Dec 17 (user decision) retires **identity-level conflict stops for a new
   trusted named identity**: both the old cast-only check and the Dec 16
   all-category rival screen that replaced it. A trusted folder asserts who

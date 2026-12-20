@@ -377,8 +377,12 @@ def clear_unformed_flags(catalog, upgrades):
     return updated
 
 
-def unformed_named_evidence(formation, policy):
-    """New names below every formation minimum, placed by the policy rule (Dec 11 step 2)."""
+def unformed_named_evidence(formation, policy, bindings):
+    """New names below every formation minimum, placed by the policy rule (Dec 11 step 2).
+
+    ``bindings`` are the rebound folders from ``formation_bindings``; the formation evidence
+    keeps the provisional raw-count folder, which can differ (e.g. Prospects for 5+ raw photos).
+    """
     from .policy import unformed_named_category
 
     unformed = {}
@@ -386,7 +390,7 @@ def unformed_named_evidence(formation, policy):
         if evidence["category"] is not None:
             continue
         unformed[name] = {
-            "folder": evidence["folder"], "usablePhotos": evidence["usablePhotos"],
+            "folder": bindings[name], "usablePhotos": evidence["usablePhotos"],
             "minimumUsablePhotos": evidence["minimumUsablePhotos"],
             "category": unformed_named_category(policy), "existingIdentity": False,
         }
