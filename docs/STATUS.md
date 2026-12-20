@@ -108,6 +108,12 @@ workflows pending across five workspaces; 890 retired workflows to back up
 and remove). Each deploy still needs approval; deploy Sarazin explicitly. The
 v3e audit is stale against the migrated library. It will be rerun as v3f
 after drift settles.
+Dec 19: the wardrobe body-showcase pass (`99a92be4c9`) is deployed with
+inputs kept. Every active workspace dry run is aligned: Drakn Sisters,
+Drakness, Angel Primes, Sovereign Females, and Sovereign Test for Sarazin.
+The workspace photo retarget and the new `Sisters/Angels/Models` input
+layout wait for the corrected Universe mirror (BS0b). Backup and scratch
+cleanup is AT18.
 Queue focus: BS5a, BS0; BS1e and BS1d follow the migrations.
 
 **Dec 10 workflow stream moved to base sets:** at the user's request the

@@ -133,6 +133,24 @@ remains.
   [original photos runbook](../art/original-photos.md); settle identity JSON
   before re-running Prime/Bare. Replaces finals I1, I2, 5b and the per-card
   photo steps. **Gate:** BS0 and the library stream's selections.
+  - Input layout (user, December 19; example in
+    `B:\Comfy-Desktop\ComfyUI-Inputs\Sovereign Females`, not yet final):
+    `Sisters\<character>\`, `Angels\<character>\` and `Models\<person>\`.
+    Each folder is flat, with no size subfolders, and photos keep their
+    source names. `photos` in `workflows/workspaces.json` and LoadImage then
+    carry relative paths such as `Sisters/Drakness/<file>.png`, which
+    replaces the hero-prefixed copies. Output folder naming may differ and is
+    reviewed separately.
+  - After the corrected Universe is mirrored to this machine (one Sister's
+    filenames are being fixed), do the following in order:
+    1. Fix the photo map.
+    2. Regenerate the workflows.
+    3. Preview the workspace photo retarget.
+    4. Apply the retarget with backups.
+    5. Realign the older workspace inputs.
+    6. Prune the superseded backups (see the open-topics cleanup item).
+    The 15 photos copied on December 19 into the Drakn Sisters and Angel
+    Primes input folders are hero-prefixed interim copies.
 
 ### BS1 Prototype in Sovereign Test (in progress)
 
@@ -1066,6 +1084,21 @@ remains.
     pass builds on a stable library. The v3e audit is now stale against the
     migrated library. It will be rerun later as v3f, replacing the v3e review
     under BS1e.
+  - December 19 wardrobe body-showcase pass and deployment (commit
+    `99a92be4c9`, user-approved). The contour pieces carry the body reveal
+    (armour as sculpted cups with a low V; men's chest through openings), and
+    181 clothing, swimwear and theme-clothing cards state an open cut. The
+    gown reference duplicate is fixed. Photo-role repo workflows for 15
+    heroes are retargeted to the new `photos` defaults. Prompts were
+    regenerated for all groups. Generator unittests (204) passed, and
+    `check.cmd` exited 0. Deployed with inputs kept to Drakn Sisters, Drakness,
+    Angel Primes, Sovereign Females and Sovereign Test (Sarazin only); final
+    dry runs report 22,352, 2,251, 29,242, 2,354 and 2,131 aligned, with
+    nothing pending (staged scenes excluded). The workspace photo retarget is
+    held for the corrected Universe and the new input layout (BS0b).
+    Hero-owned garments (about 193 under `data/art/heroes`) have not had the
+    cut pass; review them with the user item by item. No render or visual
+    acceptance is claimed.
   - Open for discussion: Angelica's Prime swimsuit and studio bikini body
     overrides, and the deferred heels "honest name" output rename.
     Debt (P3, BS5a): the
@@ -1173,7 +1206,10 @@ Phase 1 only carries the groundwork constraints (BS1e, BS1d entry).
   (`sovereign-females`, `sovereign-males`): the person-neutral workflows
   file each output under the loaded person (`{name}`) and source ID. The
   hand-converted `zz_Workflows` pilot copies are frozen and are replaced
-  once the generator emits V2.
+  once the generator emits V2. The user will verify the dynamic output
+  naming (keeping the input's name and ID) in Sovereign Test first, and will
+  decide when to adopt it (December 19). Adoption is also the point at which
+  existing workspace inputs are realigned (BS0b).
 - [ ] **P3 either** BS8d Later and optional: add only the source ID to
   assigned-character workspaces, once the identity record exists
   ([AT14](2026-12-10-art-open-topics.md)).

@@ -100,7 +100,11 @@ baseline is `56527fc071` (Angel Primes and Drakn Sisters prompts/workflows).
    remaining Angelica overrides and deferred heels rename. Revised deploys
    still need approval; December 18 per-group dry runs (counts in BS5a)
    show that everything after December 16 is repository-only. The v3e
-   audit will be rerun as v3f once drift settles.
+   audit will be rerun as v3f once drift settles. December 19: the
+   wardrobe body-showcase pass is committed (`99a92be4c9`) and deployed;
+   every active workspace dry run is aligned (counts in BS5a). Next for
+   images: the Universe mirror, then the BS0b photo map, retarget and
+   input layout; cleanup is AT18.
 2. Beacon completed BS1e's second design review on December 15. It found no
    additional Phase 1 model change; the earlier S1-S7/O1-O4 proposals are
    reconciled against the selected rules. BS1e remains open for the user's
