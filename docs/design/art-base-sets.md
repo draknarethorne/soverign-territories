@@ -2,11 +2,13 @@
 
 **Status:** draft design, updated December 14, 2026 (the
 [Phase 1 decisions](#phase-1-decisions-december-14) supersede earlier
-text they contradict). The implemented
-prototype covers phases 0 to 3 in the `sovereign-test` set only; the newer
-trait-driven experiment covers phases 0 to 7 in ignored scratch, not the
-production generator. Its code is in the tracked
-[prototype folder](../../prototypes/art-workflow-sources/README.md). No existing set has migrated. The
+text they contradict). The trait-driven unified model (v3e) is still a
+prototype in ignored scratch, not the production generator; its code is in
+the tracked [prototype folder](../../prototypes/art-workflow-sources/README.md).
+By December 19, Sovereign Females, Sovereign Males, Sovereign Test, Drakn
+Sisters and Angel Primes had moved to set files (`bases`, `extends` and
+`replace`) on the current generator (plan BS0 and BS5a). Drakn Bound and
+the non-human sets have not. The
 [art base sets plan](../plans/2026-12-10-art-base-sets.md) is the workflow
 stream's active plan and orders the work; this design is not approval to
 migrate a set. The [art-data reference](../../data/art/README.md) and
@@ -1659,6 +1661,16 @@ features. Each is checked as a BS1d entry item.
 5. **Templates are chosen in one place.** Template selection stays a
    single mapping, so a V2 twin template can be added per set later as an
    opt-in.
+
+**Input and output paths (user, December 19).** ComfyUI now reads inputs
+from subfolders. The planned input layout is `Inputs\<Category>\<Name>\`:
+`Sisters` and `Angels` by character, `Models` by person. Folders are flat
+(no size subfolders) and files keep their source names. A loaded path such
+as `Sisters/Drakness/<file>.png` then carries the category, name and source
+ID that V2 naming reads. Output folder naming may differ and is reviewed
+separately. The layout is not final until the user confirms it; the
+generator and workspace adoption are owned by plan BS0b and BS8c, and the
+first dynamic-naming trial is in Sovereign Test.
 
 Not in Phase 1: the custom nodes, V2 templates in the generator, choice
 export, the embedded identity record (a proposal for the likeness lane)

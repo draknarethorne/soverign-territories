@@ -16,7 +16,7 @@ settlement or gate experiment.
 
 | State | Recap | Why it remains active |
 | --- | --- | --- |
-| Workflow stream — Dec 15 | [Base-set deployment baseline](../handoffs/2026-12-15-base-set-baseline/README.md) | Home and test deployments are reconciled; resume at BS1e/BS1d, then plan the one-set-at-a-time migrations. The `zz_Workflows` prototype pilot was regenerated and replaced (218 files) in Sovereign Females and Sovereign Test; no visual acceptance is claimed. |
+| Workflow stream — Dec 20 | [Beacon: art continuation](../handoffs/2026-12-20-beacon-art-continuation/README.md) | BS5a migrations, drift settlement and the wardrobe pass are deployed and aligned. Resume after the user's Universe copy with BS0b photos, then BS1e (v3f), BS1d and Drakn Bound. Harbor's workspace sync is in its [own handoff](../handoffs/2026-12-20-harbor-workspace-sync/README.md). |
 | Workflow stream — Dec 8 continuation | [WFP2 inventory and Slice 5 closeout](2026-12-02-2148-recap.md#december-8-continuation-wfp2-and-slice-5-closed) | Verified custom migration and pose republish; superseded as the resume point by Dec 9. |
 | **Paused — Most Wanted** | [Standalone expectations and restart point](../plans/_archive/superseded-library/2026-11-22-identity-universe-sandbox.md#nov-27-most-wanted-standalone-expected-outcome-and-restart-point) | User's 13-name expectation, blocked diagnostic, preserved evidence and next gate; resume only after discussion. |
 | **Pinned — resume** | [Sandbox red release and refreshed viewers](2026-11-21-new-pc-recap.md#sandbox-red-release-and-refreshed-viewers) | Current partial Sandbox apply, viewer paths, recovery caveat and remaining workflow/threshold gates. |

@@ -6,10 +6,18 @@
 
 ## Open work, by priority
 
-### Either of us (2)
+### Your queue: needs your hands or a decision (2)
+
+**P2 (normal)**
+
+- [ ] BS1e Complete the remaining review gates before BS1d, checking the whole model, including the [landscape review](design/art-base-sets.md#landscape-review-round-10-december-10) decisions, for over-complication or ... ([art base sets](plans/2026-12-10-art-base-sets.md))
+- [ ] BS0b Hero input photos, transferred unchanged from WFI1 on December 10: choose and set hero input photos from the Gallery selections once workspaces are organized: Angel Primes inputs, replacement of male placeholder photos, ... ([art base sets](plans/2026-12-10-art-base-sets.md))
+
+### Either of us (3)
 
 **P1 (blocks other work, or cheap and valuable)**
 
+- [ ] BS1d Implement the unified model in the generator, limited to Sovereign Test and fixtures, with no set migrations. The changes are specified as G1 to G17 in the ... ([art base sets](plans/2026-12-10-art-base-sets.md))
 - [ ] BS5a For each set in the agreed order: add its set file, preview the prompt changes against current output, review drift normalization, delete per-hero copies that bases now provide, refresh and deploy with inputs preserved, ... ([art base sets](plans/2026-12-10-art-base-sets.md))
 - [ ] BS0 Workspace acceptance, transferred unchanged from WFP7 on December 10: verify actual physical paths, graph inputs, image prefixes, backups and idempotent rerun in each selected workspace; the user then inspects and tests ... ([art base sets](plans/2026-12-10-art-base-sets.md))
 
@@ -35,7 +43,7 @@ Open tasks remain in their owning plans; holding is not completion. Use [Now / n
 | [2026-11-02-sovereign-spelling-rename.md](plans/2026-11-02-sovereign-spelling-rename.md) | holding | 6 |
 | [2026-11-05-priority-reset.md](plans/2026-11-05-priority-reset.md) | active | 11 |
 | [2026-12-07-comfyui-execution.md](plans/2026-12-07-comfyui-execution.md) | holding | 1 |
-| [2026-12-10-art-base-sets.md](plans/2026-12-10-art-base-sets.md) | active | 38 |
+| [2026-12-10-art-base-sets.md](plans/2026-12-10-art-base-sets.md) | active | 35 |
 | [2026-12-10-art-open-topics.md](plans/2026-12-10-art-open-topics.md) | holding | 15 |
 | [2026-12-11-likeness-open-topics.md](plans/2026-12-11-likeness-open-topics.md) | holding | 8 |
 

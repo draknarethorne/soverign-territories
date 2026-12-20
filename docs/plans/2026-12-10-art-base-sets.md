@@ -6,7 +6,7 @@ transfer from the
 archived on December 10 once its open items were transferred here or to
 the holding [art open topics](2026-12-10-art-open-topics.md))
 
-**Queue focus:** BS5a, BS0
+**Queue focus:** BS1e, BS1d, BS5a, BS0, BS0b
 
 **Stream:** the workflow stream (Beacon leads).
 
@@ -230,6 +230,12 @@ remains.
   trim the static catalogue. December 18 (user): the v3e audit predates the
   BS5a library changes, so a v3f rerun against the settled library replaces
   its review; the 41-piece variety review is checked against v3f.
+  December 19 realignment: Drakn Sisters and Angel Primes have migrated,
+  drift is settled, and the wardrobe pass is deployed (BS5a). The only human
+  set left is Drakn Bound, whose workspace is still planned. Queue order is
+  now the BS1e v3f audit and review, then BS1d, then Drakn Bound under BS5a
+  (the user's order). BS0 and BS0b run alongside as the user sorts the
+  images.
   - [x] Beacon's first pass (December 10). It found seven simplifications
     (S1 to S7) and four over-simplifications (O1 to O4); see the
     [self-review](../design/art-base-sets.md#bs1e-self-review-first-pass-december-10).
