@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Metrael Rimeward, wearing a fitted Winter Slate wool waistcoat with polished silver buttons over a white cotton dress shirt with the, in a vaulted ice cavern deep beneath a glacier, towering blue ice columns, shafts of pale light filtering down through the ice; a large snowy owl with silver-grey barring.
+Scene: The first frame shows Metrael Rimeward, wearing a fitted Winter Slate wool waistcoat with polished silver buttons over a white cotton dress shirt unbuttoned, in a vaulted ice cavern deep beneath a glacier, towering blue ice columns, shafts of pale light filtering down through the ice; a large snowy owl with silver-grey barring.
 
 Timeline:
 [0s-2.5s] Motion: He softens, turns toward the heart of the scene with a warm smile and lays a hand over his heart; at the same time, great shafts of light slide slowly across the scene through breaks in the clouds, catching mist and dust as they sweep.

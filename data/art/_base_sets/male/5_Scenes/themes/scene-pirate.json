@@ -1,0 +1,28 @@
+{
+  "kind": "base-set",
+  "stage": "scene",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "name": "Pirate",
+  "components": {
+    "pose": "data/art/motion/standing/over-the-shoulder-glance.json",
+    "expression": "a composed, quietly commanding look, eyes steady on the camera.",
+    "wearing": "data/art/themes/adventure/pirate/wardrobe/clothing/sets/pirate-male-outfit.json",
+    "back": [
+      "{HERO_DIR}/wings/{hero}-wings.json",
+      null
+    ],
+    "effects": [
+      "{HERO_DIR}/effects/{hero}-elemental-drift.json",
+      "{HERO_DIR}/effects/elemental-aura.json",
+      "data/art/wardrobe/effects/elemental/elemental-aura.json"
+    ],
+    "background": "data/art/themes/adventure/pirate/backgrounds/fantasy/coast/moonlit-smugglers-cove.json",
+    "legs_feet": "data/art/themes/adventure/pirate/wardrobe/footwear/boots/cuffed-sea-boots.json",
+    "jewelry": [
+      "{HERO_DIR}/jewelry/{hero}-signature-jewelry.json",
+      "data/art/wardrobe/jewelry/studio/simple-chain-with-pendant.json"
+    ],
+    "holding": "data/art/themes/adventure/pirate/wardrobe/weapons/swords/cutlass-of-the-deep.json"
+  },
+  "notes": "THEME CATALOGUE: the pirate theme for every male hero (BS5a item 4)."
+}

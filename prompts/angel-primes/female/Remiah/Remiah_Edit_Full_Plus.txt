@@ -5,7 +5,7 @@ Denoise ~1.0.
 ----------------------------------------------------------------
 prompt:
 
-Keep the original face, expression and makeup.
+Keep the original face, facial expression, glance, smile and makeup.
 
 Pose: Keep the existing pose, hand positions and camera angle unchanged.
 
@@ -22,7 +22,7 @@ Edit the incoming image: Extend the incoming image to show the person from head 
 Result:
 A complete photographic view of the same person, with visible details and surroundings continued naturally into the extended image.
 
-Wearing: Adapt the original outfit into a two-piece string bikini. Preserve the incoming outfit's fabric or material as well. Use its visible colors, pattern, texture and trim as if tailoring from the original garment. If only a little fabric is visible, use its color as a cue; if none is visible, choose a suitable fabric and color.
+Wearing: Adapt the original outfit into a solid color two-piece string bikini. Preserve the incoming outfit's fabric or material as well. Use the incoming outfit visible colors, texture and trim as if tailoring from the original garment.
 
 Critical details - these must be clearly visible:
 Hair: deep dark-brown hair with a subtle storm-violet highlight sheen.

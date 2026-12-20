@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Camaris Cinderfane, wearing a Flame Red princess gown with a fitted bodice, a sweetheart neckline, sheer cap sleeves, in a costume workshop fitting room with a tall three-way mirror, dress forms and armor stands holding costume pieces.
+Scene: The first frame shows Camaris Cinderfane, wearing a Flame Red princess gown with a fitted bodice, a deep plunging sweetheart neckline, sheer cap sleeves, in a costume workshop fitting room with a tall three-way mirror, dress forms and armor stands holding costume pieces.
 
 Timeline:
 [0s-2s] Motion: She turns a little to each side, checking the fit of the costume, smooths a seam with one hand and tugs a strap into place with a small satisfied nod.

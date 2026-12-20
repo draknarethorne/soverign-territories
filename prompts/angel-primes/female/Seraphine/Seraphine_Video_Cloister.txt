@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Seraphine Solspire, wearing a Radiant Pearl White ball gown with a fitted strapless bodice and an enormous full skirt of layered tulle, in a mossy forest shrine with a small stone altar and rows of ancient stone lanterns, prayer ribbons on branches and soft green light.
+Scene: The first frame shows Seraphine Solspire, wearing a Radiant Pearl White ball gown with a fitted strapless bodice with a deep sweetheart dip at the centre and, in a mossy forest shrine with a small stone altar and rows of ancient stone lanterns, prayer ribbons on branches and soft green light.
 
 Timeline:
 [0s-2.5s] Motion: Every light in the scene flickers and flares in answer, drifting warm golden-white particles rising through the air and the setting stirring as if it feels her power; at the same time, every candle and lantern in the setting flickers and swells, throwing warm shifting light and soft shadows across the scene.

@@ -1,9 +1,0 @@
-{
-  "artId": "camaris-hair-samurai",
-  "kind": "base-set",
-  "stage": "hair",
-  "heroArt": "data/art/heroes/angel-primes/female/camaris.json",
-  "component": "data/art/themes/eastern/samurai/cosmetics/hair/updo/half-up-kanzashi-knot.json",
-  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt",
-  "notes": "Samurai theme hairstyle."
-}

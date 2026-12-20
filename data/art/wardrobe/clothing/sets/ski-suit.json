@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/sets/ski-suit",
   "kind": "wearing",
   "name": "Ski Suit",
-  "description": "a fitted {{PRIMARY}} ski suit with a cropped insulated jacket and high-waisted ski pants, {{METAL}}-framed goggles pushed up on the head",
+  "description": "a fitted {{PRIMARY}} ski suit with a cropped insulated jacket unzipped to the sternum in a deep V and high-waisted ski pants, {{METAL}}-framed goggles pushed up on the head",
   "compatibleStages": [
     "clothing",
     "showcase",

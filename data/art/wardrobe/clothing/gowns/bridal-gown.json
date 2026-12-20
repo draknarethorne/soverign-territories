@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/gowns/bridal-gown",
   "kind": "wearing",
   "name": "Bridal Gown",
-  "description": "a white bridal gown with a fitted lace bodice, a sweetheart neckline and a long flowing skirt with a cathedral train, a {{METAL}} beaded belt at the waist",
+  "description": "a white bridal gown with a fitted lace bodice, a deep plunging V neckline and a long flowing skirt with a cathedral train, a {{METAL}} beaded belt at the waist",
   "compatibleStages": [
     "clothing",
     "showcase",

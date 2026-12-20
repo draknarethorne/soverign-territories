@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Verael Verdane, wearing a Forest Green leather jerkin laced up the front over a linen shirt with rolled sleeves, in a wildflower meadow beside a mossy stone ruin, tall grass and flowers swaying, pollen and seeds drifting in warm afternoon sun.
+Scene: The first frame shows Verael Verdane, wearing a Forest Green leather jerkin laced loosely and open at the chest over a linen shirt unbuttoned to mid-chest, in a wildflower meadow beside a mossy stone ruin, tall grass and flowers swaying, pollen and seeds drifting in warm afternoon sun.
 
 Timeline:
 [0s-2.5s] Motion: Vines creep up from the ground and unfurl around him, leaves opening and small blossoms blooming along them; at the same time, clouds race across the sky in time-lapse, shadows sweeping over the land below as the light shifts.

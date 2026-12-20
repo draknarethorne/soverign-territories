@@ -1,16 +1,6 @@
 {
-  "artId": "ravaelle-scene-staged-christmas",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/female/ravaelle.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "name": "Midwinter Christmas",
-  "base_description": "{{HERO}} already staged in the midwinter christmas outfit render",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-christmas.json",
   "components": {
-    "pose": "data/art/motion/standing/hand-on-hip-power.json",
-    "effects": "data/art/heroes/angel-primes/female/ravaelle/effects/ravaelle-elemental-drift.json",
-    "background": "data/art/themes/seasonal/christmas/backgrounds/fantasy/frozen/snowy-christmas-market.json",
-    "expression": "a playful, knowing smile, eyes bright with mischief."
-  },
-  "notes": "STAGED path: feed the ravaelle-clothing-christmas studio render; only the scene, effects and pose are added."
+    "pose": "data/art/motion/standing/hand-on-hip-power.json"
+  }
 }

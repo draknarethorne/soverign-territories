@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Verael Verdane, wearing a heavy Forest Green wool coat with a fur collar and brown embroidered cuffs over a knitted jumper, in a snowy market square at dusk with wooden stalls hung with lanterns and evergreen garlands.
+Scene: The first frame shows Verael Verdane, wearing a heavy Forest Green wool coat worn open with a fur collar and brown embroidered cuffs over a knitted henley, in a snowy market square at dusk with wooden stalls hung with lanterns and evergreen garlands.
 
 Timeline:
 [0s-2.5s] Motion: Soft snow drifts down through the whole frame in slow swirls, settling on shoulders, hair and every surface, while a thin breath of cold mist curls near the ground; at the same time, glowing paper lanterns lift into the night sky one after another, drifting upward in a slow river of warm light.

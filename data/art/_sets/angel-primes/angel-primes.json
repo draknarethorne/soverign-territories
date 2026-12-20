@@ -1,0 +1,32 @@
+{
+  "kind": "set",
+  "bases": [
+    "human",
+    "{sex}",
+    "angel-primes/{sex}"
+  ],
+  "heroes": {
+    "female/angelica": "data/art/heroes/angel-primes/female/angelica.json",
+    "female/azaline": "data/art/heroes/angel-primes/female/azaline.json",
+    "female/camaris": "data/art/heroes/angel-primes/female/camaris.json",
+    "female/gavrielle": "data/art/heroes/angel-primes/female/gavrielle.json",
+    "female/haniya": "data/art/heroes/angel-primes/female/haniya.json",
+    "female/nyxene": "data/art/heroes/angel-primes/female/nyxene.json",
+    "female/ravaelle": "data/art/heroes/angel-primes/female/ravaelle.json",
+    "female/remiah": "data/art/heroes/angel-primes/female/remiah.json",
+    "female/sammara": "data/art/heroes/angel-primes/female/sammara.json",
+    "female/sandalyn": "data/art/heroes/angel-primes/female/sandalyn.json",
+    "female/seraphine": "data/art/heroes/angel-primes/female/seraphine.json",
+    "male/angelo": "data/art/heroes/angel-primes/male/angelo.json",
+    "male/auriel": "data/art/heroes/angel-primes/male/auriel.json",
+    "male/baracel": "data/art/heroes/angel-primes/male/baracel.json",
+    "male/elarion": "data/art/heroes/angel-primes/male/elarion.json",
+    "male/judiel": "data/art/heroes/angel-primes/male/judiel.json",
+    "male/luzariel": "data/art/heroes/angel-primes/male/luzariel.json",
+    "male/metrael": "data/art/heroes/angel-primes/male/metrael.json",
+    "male/urael": "data/art/heroes/angel-primes/male/urael.json",
+    "male/verael": "data/art/heroes/angel-primes/male/verael.json",
+    "male/vexiel": "data/art/heroes/angel-primes/male/vexiel.json",
+    "male/zadriel": "data/art/heroes/angel-primes/male/zadriel.json"
+  }
+}

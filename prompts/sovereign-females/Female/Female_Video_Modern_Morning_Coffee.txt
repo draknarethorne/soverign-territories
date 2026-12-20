@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Alpha Female, wearing a fitted Soft Pearl White wool roll-neck jumper with high cuffs, in a cosy neighbourhood coffee shop in the morning, a window seat by the big front window, exposed brick, pendant lights and plants.
+Scene: The first frame shows Alpha Female, wearing a fitted Soft Pearl White wool roll-neck jumper with a deep keyhole opening below the collar down the chest, in a cosy neighbourhood coffee shop in the morning, a window seat by the big front window, exposed brick, pendant lights and plants.
 
 Timeline:
 [0s-2s] Motion: She lifts the cup, takes a slow sip and smiles warmly over the rim; at the same time, fine dust motes float through slanting shafts of light, glowing and tumbling slowly in the still air.

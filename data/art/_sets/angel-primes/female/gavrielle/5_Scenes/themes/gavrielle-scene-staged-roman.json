@@ -1,16 +1,6 @@
 {
-  "artId": "gavrielle-scene-staged-roman",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/female/gavrielle.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "name": "Roman",
-  "base_description": "{{HERO}} already staged in the roman outfit render",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-roman.json",
   "components": {
-    "pose": "data/art/motion/standing/seated-elegant.json",
-    "effects": "data/art/heroes/angel-primes/female/gavrielle/effects/gavrielle-elemental-drift.json",
-    "background": "data/art/themes/ancient/roman/backgrounds/fantasy/ruins/forum-colonnade-dusk.json",
-    "expression": "a soft, wondering smile, eyes lifted and glowing."
-  },
-  "notes": "STAGED path: feed the gavrielle-clothing-roman studio render; only the scene, effects and pose are added."
+    "pose": "data/art/motion/standing/seated-elegant.json"
+  }
 }

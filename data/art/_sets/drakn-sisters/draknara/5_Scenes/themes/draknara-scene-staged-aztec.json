@@ -1,16 +1,9 @@
 {
-  "artId": "draknara-scene-staged-aztec",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/draknara-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-aztec.json",
   "name": "Aztec Sun Court Shaman",
   "base_description": "{{HERO}} already staged in the aztec sun court shaman outfit render",
   "components": {
     "pose": "data/art/themes/ancient/aztec/motion/warrior-crouch-strike.json",
-    "effects": "data/art/heroes/drakn-sisters/draknara/effects/elemental-aura.json",
-    "background": "data/art/themes/ancient/aztec/backgrounds/fantasy/temple/sunlit-stepped-pyramid-plaza.json",
-    "expression": "data/art/themes/ancient/aztec/motion/expressions/sun-court-pride.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "notes": "STAGED path: feed the draknara-armor-aztec studio render; only the scene, effects and pose are added."
+    "background": "data/art/themes/ancient/aztec/backgrounds/fantasy/temple/sunlit-stepped-pyramid-plaza.json"
+  }
 }

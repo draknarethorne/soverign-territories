@@ -5,7 +5,7 @@ Denoise ~0.95.
 ----------------------------------------------------------------
 prompt:
 
-Keep the original face, expression and makeup.
+Keep the original face, facial expression, glance, smile and makeup.
 
 Pose: Keep the same overall pose, body position and angle of the incoming image; adapt any visible hands as needed to remove held objects.
 
@@ -27,8 +27,8 @@ Wearing: Continue the existing outfit into every newly revealed area with the sa
 Critical details - these must be clearly visible:
 Hair: the exact hair colour of the reference image, unchanged, with natural shine.
 Eyes: the reference image's own eye colour, unchanged, in clear irises with crisp definition.
-Skin: natural skin tone exactly as in the reference image, evenly toned.
-Body: lithe, slender, well-proportioned build; slim waist; enlarged voluptuous breasts, heavy natural volume, hard nipples, aroused, deep cleavage, soft curve, prominent silhouette, full and heavy profile, detailed anatomy; shapely feminine hips, gently curved; pelvic area has proper shadowing and shading, detailed anatomy; long, slender legs with slim, tapering thighs
+Skin: natural skin tone exactly as in the reference image, evenly toned and tanned.
+Body: lithe, slender, well-proportioned build; slim waist; very enlarged voluptuous breasts, heavy natural volume, hard nipples, aroused, deep cleavage, soft curve, prominent silhouette, full and heavy profile, detailed anatomy; petite, shapely feminine hips, gently curved; pelvic area has proper shadowing and shading, detailed anatomy; very long, slender legs with slim, tapering thighs
 
 ----------------------------------------------------------------
 negative prompt:

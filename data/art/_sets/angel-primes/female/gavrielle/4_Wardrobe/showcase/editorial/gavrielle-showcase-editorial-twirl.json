@@ -1,19 +1,8 @@
 {
-  "artId": "gavrielle-showcase-editorial-twirl",
-  "kind": "base-set",
-  "stage": "showcase",
-  "heroArt": "data/art/heroes/angel-primes/female/gavrielle.json",
-  "name": "Editorial: Twirl",
+  "extends": "data/art/_base_sets/female/4_Wardrobe/showcase/editorial/showcase-editorial-twirl.json",
   "components": {
     "wearing": "data/art/wardrobe/clothing/dresses/bodycon-mini-dress.json",
     "jewelry": "data/art/wardrobe/jewelry/sets/bohemian-layered-set.json",
-    "legs_feet": "data/art/wardrobe/footwear/heels/ankle-strap-sandals.json",
-    "pose": "data/art/motion/dynamic/twirl-spin.json",
-    "background": "data/art/backgrounds/studio/white-high-key.json",
-    "effects": "data/art/wardrobe/effects/editorial/wind-machine.json",
-    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
     "makeup": "data/art/cosmetics/makeup/glam/halo-eye-shimmer.json"
-  },
-  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-human.txt",
-  "notes": "EDITORIAL SHOWCASE: a fashion shot on a studio backdrop with no magic, to test how the A-pose carries into a styled studio photo."
+  }
 }

@@ -5,7 +5,7 @@ Incoming image: a selected source photo or generated image. Denoise ~0.7-0.9.
 prompt:
 
 Edit the incoming image: Replace the footwear with the selected result and adopt the selected pose.
-Footwear: matching Soft Pearl White open-toed heels
+Footwear: classic Soft Pearl White stiletto pumps with a pointed toe and a slim gold heel, bare legs
 
 Pose: Show a relaxed crouch with the torso facing the camera, turned slightly to one side and leaning forward, with one shoulder lowered. Keep the knees comfortably apart and one heel raised; rest one hand on the knee and the other on the hip. Keep the face visible toward the camera.
 Show the complete figure from head to feet, adjusting the feet as needed for the selected footwear.

@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Elarion Skyharrow, wearing a Storm Sky Blue skin-tight stretch combat suit with a high collar, long sleeves and full-length legs, in a quiet stone scriptorium with sloped writing desks, quills and inkwells, parchment scrolls.
+Scene: The first frame shows Elarion Skyharrow, wearing a Storm Sky Blue skin-tight stretch combat suit with a deep V neck to mid-chest, in a quiet stone scriptorium with sloped writing desks, quills and inkwells, parchment scrolls.
 
 Timeline:
 [0s-2.5s] Motion: Every light in the scene flickers and flares in answer, drifting pale storm-white particles rising through the air and the setting stirring as if it feels his power; at the same time, great shafts of light slide slowly across the scene through breaks in the clouds, catching mist and dust as they sweep.

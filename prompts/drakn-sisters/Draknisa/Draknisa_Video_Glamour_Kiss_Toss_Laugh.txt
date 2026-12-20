@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Draknisa Thorne, wearing a loose floor-length Deep Oceanic Blue silk robe tied at the waist with an teal sash, the front softly open, in a high-fantasy sea-cave grotto with a great throne of pearl-lined shell and pale coral on a rocky dais behind.
+Scene: The first frame shows Draknisa Thorne, wearing a loose floor-length Deep Oceanic Blue silk robe loosely tied at the waist with an teal sash, in a high-fantasy sea-cave grotto with a great throne of pearl-lined shell and pale coral on a rocky dais behind.
 
 Timeline:
 [0s-2s] Motion: She lifts one hand to her lips, blows a kiss toward the camera with a playful glance, then lets the hand fall and finishes with a warm smile.

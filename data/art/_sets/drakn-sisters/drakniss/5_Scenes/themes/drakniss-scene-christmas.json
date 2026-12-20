@@ -1,20 +1,11 @@
 {
-  "artId": "drakniss-scene-christmas",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/drakniss-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-christmas.json",
   "name": "Midwinter Christmas Cleric",
   "components": {
     "pose": "data/art/themes/seasonal/christmas/motion/gift-hold-out.json",
     "expression": "data/art/themes/seasonal/christmas/motion/expressions/festive-cheer.json",
-    "wearing": "data/art/themes/seasonal/christmas/wardrobe/clothing/sets/ribbon-and-fur-set.json",
-    "jewelry": "data/art/themes/seasonal/christmas/wardrobe/jewelry/sets/snowflake-and-bell-set.json",
-    "legs_feet": "data/art/themes/seasonal/christmas/wardrobe/footwear/boots/fur-cuffed-holiday-boots.json",
     "effects": "data/art/heroes/drakn-sisters/drakniss/effects/elemental-aura.json",
     "background": "data/art/themes/seasonal/christmas/backgrounds/fantasy/castle/great-hall-yule-hearth.json",
-    "headwear": "data/art/themes/seasonal/christmas/wardrobe/headwear/hats/fur-trimmed-santa-hat.json",
-    "makeup": "data/art/themes/seasonal/christmas/cosmetics/makeup/festive/frosted-berry-glow.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
-  "notes": "Midwinter Christmas Cleric: complete scene from the A-pose, every item a library piece (also pre-stageable through drakniss-clothing-christmas)."
+    "holding": null
+  }
 }

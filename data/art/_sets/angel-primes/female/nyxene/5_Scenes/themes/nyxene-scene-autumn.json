@@ -1,22 +1,8 @@
 {
-  "artId": "nyxene-scene-autumn",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/female/nyxene.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
-  "name": "Autumn Harvest Woods",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-autumn.json",
   "components": {
-    "pose": "data/art/motion/standing/over-the-shoulder-glance.json",
     "expression": "a soft, wondering smile, eyes lifted and glowing.",
     "wearing": "data/art/themes/seasonal/autumn/wardrobe/clothing/sets/foragers-wrap-set.json",
-    "back": "data/art/heroes/angel-primes/female/nyxene/wings/nyxene-wings.json",
-    "effects": "data/art/heroes/angel-primes/female/nyxene/effects/nyxene-elemental-drift.json",
-    "background": "data/art/themes/seasonal/autumn/backgrounds/fantasy/forests/golden-oak-glade-mist.json",
-    "headwear": "data/art/themes/seasonal/autumn/wardrobe/headwear/crowns/antler-and-acorn-crown.json",
-    "jewelry": "data/art/themes/seasonal/autumn/wardrobe/jewelry/sets/acorn-and-amber-set.json",
-    "legs_feet": "data/art/themes/seasonal/autumn/wardrobe/footwear/boots/laced-forest-boots.json",
-    "makeup": "data/art/themes/seasonal/autumn/cosmetics/makeup/woodland/russet-leaf-glow.json",
     "holding": "data/art/themes/seasonal/autumn/wardrobe/weapons/bows/hunters-yew-bow.json"
-  },
-  "notes": "Autumn Harvest Woods theme scene: every item is a library piece."
+  }
 }

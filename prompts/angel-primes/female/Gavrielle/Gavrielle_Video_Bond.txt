@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Gavrielle Skyharrow, wearing a Sky Silver floor-length off-the-shoulder gown with a draped bardot neckline, in a mountaintop eyrie above a sea of clouds, broken wind-carved stone arches, banners and streamers whipping in a bright open sky; a young pale pegasus foal with a silver-white coat.
+Scene: The first frame shows Gavrielle Skyharrow, wearing a Sky Silver floor-length off-the-shoulder gown with a draped bardot neckline dipping into a deep V at the, in a mountaintop eyrie above a sea of clouds, broken wind-carved stone arches, banners and streamers whipping in a bright open sky; a young pale pegasus foal with a silver-white coat.
 
 Timeline:
 [0s-2.5s] Motion: She softens, turns toward the heart of the scene with a warm smile and lays a hand over her heart; at the same time, great shafts of light slide slowly across the scene through breaks in the clouds, catching mist and dust as they sweep.

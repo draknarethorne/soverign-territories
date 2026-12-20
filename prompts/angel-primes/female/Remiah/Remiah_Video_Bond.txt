@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Remiah Stormcrown, wearing a Electric Gold velvet gown with a square neckline, long fitted sleeves with pointed cuffs, in the ruined stone temple of a high mountain peak, towering dark storm clouds behind, forks of lightning striking distant crags; a lean silver fox with electric-blue markings and a pair of tails whose tips crackle with static.
+Scene: The first frame shows Remiah Stormcrown, wearing a Electric Gold velvet gown with a deep plunging V neckline, long fitted sleeves with pointed cuffs, in the ruined stone temple of a high mountain peak, towering dark storm clouds behind, forks of lightning striking distant crags; a lean silver fox with electric-blue markings and a pair of tails whose tips crackle with static.
 
 Timeline:
 [0s-2.5s] Motion: She softens, turns toward the heart of the scene with a warm smile and lays a hand over her heart; at the same time, great shafts of light slide slowly across the scene through breaks in the clouds, catching mist and dust as they sweep.

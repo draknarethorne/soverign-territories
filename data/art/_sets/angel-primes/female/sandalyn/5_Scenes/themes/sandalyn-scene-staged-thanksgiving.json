@@ -1,16 +1,6 @@
 {
-  "artId": "sandalyn-scene-staged-thanksgiving",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/female/sandalyn.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "name": "Thanksgiving",
-  "base_description": "{{HERO}} already staged in the thanksgiving outfit render",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-thanksgiving.json",
   "components": {
-    "pose": "data/art/motion/standing/side-profile-elegant.json",
-    "effects": "data/art/heroes/angel-primes/female/sandalyn/effects/sandalyn-elemental-drift.json",
-    "background": "data/art/themes/seasonal/thanksgiving/backgrounds/fantasy/feast/harvest-feast-hall.json",
-    "expression": "a fierce, focused gaze, chin raised."
-  },
-  "notes": "STAGED path: feed the sandalyn-clothing-thanksgiving studio render; only the scene, effects and pose are added."
+    "pose": "data/art/motion/standing/side-profile-elegant.json"
+  }
 }

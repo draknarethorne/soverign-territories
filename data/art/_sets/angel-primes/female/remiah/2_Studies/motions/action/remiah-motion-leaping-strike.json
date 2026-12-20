@@ -1,8 +1,0 @@
-{
-  "artId": "remiah-motion-leaping-strike",
-  "kind": "base-set",
-  "stage": "motion",
-  "heroArt": "data/art/heroes/angel-primes/female/remiah.json",
-  "template": "data/art/_templates/heroes/2_Studies/motion-human.txt",
-  "component": "data/art/motion/action/leaping-strike.json"
-}

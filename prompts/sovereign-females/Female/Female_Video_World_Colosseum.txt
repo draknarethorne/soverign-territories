@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Alpha Female, wearing a draped white chiffon one-shoulder Grecian gown with a high leg slit, in the arches of the Colosseum in Rome at golden hour, warm travertine stone and an ancient cobbled street in front.
+Scene: The first frame shows Alpha Female, wearing a draped white chiffon one-shoulder Grecian gown, the drape plunging deep across the bust, in the arches of the Colosseum in Rome at golden hour, warm travertine stone and an ancient cobbled street in front.
 
 Timeline:
 [0s-3s] Motion: She turns slowly on the spot to show the outfit from every side, fabric swinging with the movement, and settles facing the camera; at the same time, torches along the colonnade flare in a gust of wind, red banners snapping and sparks racing across the stone.

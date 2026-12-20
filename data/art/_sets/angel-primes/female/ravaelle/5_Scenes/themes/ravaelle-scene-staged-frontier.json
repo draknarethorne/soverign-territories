@@ -1,16 +1,7 @@
 {
-  "artId": "ravaelle-scene-staged-frontier",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/female/ravaelle.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "name": "Frontier Gunslinger",
-  "base_description": "{{HERO}} already staged in the frontier gunslinger outfit render",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-frontier.json",
   "components": {
-    "pose": "data/art/motion/standing/three-quarter-glamour.json",
-    "effects": "data/art/heroes/angel-primes/female/ravaelle/effects/ravaelle-elemental-drift.json",
     "background": "data/art/themes/western/frontier/backgrounds/fantasy/canyon/mesa-rail-trestle.json",
     "expression": "a warm, radiant smile, eyes full of light."
-  },
-  "notes": "STAGED path: feed the ravaelle-clothing-frontier studio render; only the scene, effects and pose are added."
+  }
 }

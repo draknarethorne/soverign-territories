@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/sets/skintight-training-suit",
   "kind": "wearing",
   "name": "Skin-Tight Suit",
-  "description": "a {{PRIMARY}} skin-tight stretch combat suit with a high collar, long sleeves and full-length legs, {{ACCENT_SOFT}} panels down the sides and {{METAL}} zips at the cuffs",
+  "description": "a {{PRIMARY}} skin-tight stretch combat suit with a deep V neck to mid-chest, long sleeves and full-length legs, {{ACCENT_SOFT}} panels down the sides and {{METAL}} zips at the cuffs",
   "compatibleStages": [
     "clothing",
     "scene"

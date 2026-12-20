@@ -1,0 +1,15 @@
+{
+  "kind": "base-set",
+  "stage": "clothing",
+  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
+  "name": "Summer Solstice",
+  "aesthetic": "a clean studio presentation of the summer solstice outfit",
+  "components": {
+    "wearing": "data/art/themes/seasonal/summer-solstice/wardrobe/clothing/sets/midsummer-wrap-set.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/seasonal/summer-solstice/wardrobe/jewelry/sets/sunstone-and-daisy-set.json",
+    "legs_feet": "data/art/themes/seasonal/summer-solstice/wardrobe/footwear/sandals/sun-gold-strap-sandals.json",
+    "headwear": "data/art/themes/seasonal/summer-solstice/wardrobe/headwear/crowns/sun-ray-flower-crown.json"
+  },
+  "notes": "THEME CATALOGUE: the summer-solstice theme for every female hero (BS5a item 4)."
+}

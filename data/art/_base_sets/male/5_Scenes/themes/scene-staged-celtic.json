@@ -1,0 +1,18 @@
+{
+  "kind": "base-set",
+  "stage": "scene",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
+  "name": "Celtic",
+  "components": {
+    "pose": "data/art/motion/standing/over-the-shoulder-glance.json",
+    "effects": [
+      "{HERO_DIR}/effects/{hero}-elemental-drift.json",
+      "{HERO_DIR}/effects/elemental-aura.json",
+      "data/art/wardrobe/effects/elemental/elemental-aura.json"
+    ],
+    "background": "data/art/themes/northern/celtic/backgrounds/fantasy/highlands/standing-stones-misty-moor.json",
+    "expression": "a warm, radiant smile, eyes full of light."
+  },
+  "base_description": "{{HERO}} already staged in the celtic outfit render",
+  "notes": "THEME CATALOGUE: the staged-celtic theme for every male hero (BS5a item 4)."
+}

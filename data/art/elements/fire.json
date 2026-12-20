@@ -1,0 +1,12 @@
+{
+  "id": "elements/fire",
+  "kind": "element",
+  "element": "Fire",
+  "effects": {
+    "particles": "dancing flame, embers and sparks",
+    "orbiters": "small spheres of flame",
+    "spirits": "fire salamanders and phoenix sparks",
+    "floor": "low flames flicker",
+    "barrier": "curtains of flame"
+  }
+}

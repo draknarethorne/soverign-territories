@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Auriel Solspire, wearing a formal black wool tuxedo with a single-breasted jacket, satin lapels, and polished gold buttons, in a sunlit white marble terrace with gold-veined columns.
+Scene: The first frame shows Auriel Solspire, wearing a formal black wool tuxedo with a single-breasted jacket worn open, satin lapels, and polished gold buttons, in a sunlit white marble terrace with gold-veined columns.
 
 Timeline:
 [0s-3s] Motion: He holds the pose for a heartbeat, then breaks into a real, delighted laugh, shoulders loosening, hair swaying, relaxing out of the pose as if the photo has just been taken, and glances back at the camera.

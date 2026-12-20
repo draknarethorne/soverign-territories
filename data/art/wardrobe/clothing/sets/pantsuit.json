@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/sets/pantsuit",
   "kind": "wearing",
   "name": "Tailored Pantsuit",
-  "description": "a {{PRIMARY}} tailored pantsuit: a fitted blazer with a plunging V neckline worn closed, notched lapels, {{METAL}} buttons and straight high-waist trousers",
+  "description": "a {{PRIMARY}} tailored pantsuit: a fitted blazer with a plunging V neckline to the waist worn over bare skin, notched lapels, {{METAL}} buttons and straight high-waist trousers",
   "compatibleStages": [
     "clothing",
     "scene"

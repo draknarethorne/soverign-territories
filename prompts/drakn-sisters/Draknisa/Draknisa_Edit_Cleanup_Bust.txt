@@ -5,7 +5,7 @@ Denoise ~0.9.
 ----------------------------------------------------------------
 prompt:
 
-Keep the original face, expression and makeup.
+Keep the original face, facial expression, glance, smile and makeup.
 
 Pose: Keep the same overall pose, body position and angle of the incoming image; adapt any visible hands as needed to remove held objects.
 
@@ -20,7 +20,7 @@ Edit the incoming image: Remove logos, icons and overlays. Remove props and non-
 Result:
 Hands free of held items; the person is free of purses and non-jewelry accessories. Retain existing jewelry.
 
-Wearing: Keep the existing outfit, preserving its fabric, colors and coverage.
+Wearing: Keep the existing outfit, with deep v-cut to stomach to expose full cleavage and breasts barely covered, preserving its fabric, colors and coverage.
 
 Critical details - these must be clearly visible:
 Bust: prominently full, pointy nipples, large and firm breasts, classically proportioned bust, softly rounded and well supported with natural medium detail, lifted high and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.

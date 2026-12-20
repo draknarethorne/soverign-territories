@@ -1,8 +1,0 @@
-{
-  "artId": "seraphine-head",
-  "kind": "base-set",
-  "stage": "head",
-  "heroArt": "data/art/heroes/angel-primes/female/seraphine.json",
-  "template": "data/art/_templates/heroes/2_Studies/head-human.txt",
-  "notes": "Seraphine head, the golden head."
-}

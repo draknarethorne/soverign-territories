@@ -1,9 +1,0 @@
-{
-  "artId": "drakneta-final-look",
-  "kind": "base-set",
-  "stage": "final",
-  "heroArt": "data/art/heroes/drakn-sisters/drakneta-thorne.json",
-  "name": "Final look",
-  "template": "data/art/_templates/heroes/6_Finish/final-human.txt",
-  "notes": "SKELETON: the terminal look on her polished image (input role polish, FireRed); tune the wording once there are polished images."
-}

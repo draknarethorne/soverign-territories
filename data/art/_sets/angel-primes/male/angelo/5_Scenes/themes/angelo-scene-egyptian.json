@@ -1,20 +1,7 @@
 {
-  "artId": "angelo-scene-egyptian",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/male/angelo.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
-  "name": "Egyptian",
+  "extends": "data/art/_base_sets/male/5_Scenes/themes/scene-egyptian.json",
   "components": {
     "pose": "data/art/motion/standing/over-the-shoulder-glance.json",
-    "expression": "a warm, radiant smile, eyes full of light.",
-    "wearing": "data/art/themes/ancient/egyptian/wardrobe/clothing/sets/egyptian-male-outfit.json",
-    "back": "data/art/heroes/angel-primes/male/angelo/wings/angelo-wings.json",
-    "effects": "data/art/heroes/angel-primes/male/angelo/effects/angelo-elemental-drift.json",
-    "background": "data/art/themes/ancient/egyptian/backgrounds/fantasy/temple/hypostyle-hall-torchlit.json",
-    "legs_feet": "data/art/themes/ancient/egyptian/wardrobe/footwear/sandals/papyrus-sandals.json",
-    "holding": "data/art/themes/ancient/egyptian/wardrobe/props/vessels/canopic-jar-flask.json",
-    "jewelry": "data/art/heroes/angel-primes/male/angelo/jewelry/angelo-signature-jewelry.json"
-  },
-  "notes": "Egyptian theme scene: every item is a library piece."
+    "expression": "a warm, radiant smile, eyes full of light."
+  }
 }

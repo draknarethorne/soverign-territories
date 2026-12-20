@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Zadriel Tidehollow, wearing a Tidal Blue leather jerkin laced up the front over a linen shirt with rolled sleeves, in a grand high-fantasy ballroom with a mirrored polished floor, enormous crystal chandeliers.
+Scene: The first frame shows Zadriel Tidehollow, wearing a Tidal Blue leather jerkin laced loosely and open at the chest over a linen shirt unbuttoned to mid-chest, in a grand high-fantasy ballroom with a mirrored polished floor, enormous crystal chandeliers.
 
 Timeline:
 [0s-2.5s] Motion: Every light in the scene flickers and flares in answer, drifting cool teal particles rising through the air and the setting stirring as if it feels his power; at the same time, every candle and lantern in the setting flickers and swells, throwing warm shifting light and soft shadows across the scene.

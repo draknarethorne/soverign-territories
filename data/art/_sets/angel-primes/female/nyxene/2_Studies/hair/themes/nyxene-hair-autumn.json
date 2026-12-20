@@ -1,9 +1,0 @@
-{
-  "artId": "nyxene-hair-autumn",
-  "kind": "base-set",
-  "stage": "hair",
-  "heroArt": "data/art/heroes/angel-primes/female/nyxene.json",
-  "component": "data/art/themes/seasonal/autumn/cosmetics/hair/braided/leaf-braid-halfup.json",
-  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt",
-  "notes": "Autumn Harvest Woods theme hairstyle."
-}

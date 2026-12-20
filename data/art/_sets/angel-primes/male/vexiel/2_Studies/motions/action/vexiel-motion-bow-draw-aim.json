@@ -1,8 +1,0 @@
-{
-  "artId": "vexiel-motion-bow-draw-aim",
-  "kind": "base-set",
-  "stage": "motion",
-  "heroArt": "data/art/heroes/angel-primes/male/vexiel.json",
-  "template": "data/art/_templates/heroes/2_Studies/motion-human.txt",
-  "component": "data/art/motion/action/bow-draw-aim.json"
-}

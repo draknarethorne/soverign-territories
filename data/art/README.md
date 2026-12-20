@@ -605,6 +605,7 @@ and makeup from `cosmetics/makeup/`. Any set can reuse them. `art_layout` derive
 the shared `bustKey` in `_settings/phrases.json` for the Prime, the hero's own `bust` line for the Bare step (`ownBust` in `keyDetails`). Outfit, armor, showcase and scene prompts also carry
 the body contour line (`wardrobe/effects/contour/fitted-contour`, `armor-contour`, `sheer-contour`; `-male` variants for male heroes), which tells the model to follow and support the bust,
 waist and hips unless a card opts out with `components.body_contour: "off"` or names another piece.
+The contour pieces carry the reusable body reveal (bare cleavage or chest through any opening); garment descriptions state only their own cut (deep V, plunge, open front).
 
 ## Where rendered images live (convention)
 

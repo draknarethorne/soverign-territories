@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/robes/desert-burnoose-robe",
   "kind": "wearing",
   "name": "Desert Burnoose Robe",
-  "description": "a loose, airy {{PRIMARY}} cotton robe with wide sleeves and a long shawl wrapped across the shoulders, {{ACCENT_SOFT}} embroidery at the neckline, tied with a woven sash",
+  "description": "a loose, airy {{PRIMARY}} cotton robe with wide sleeves and a long shawl wrapped across the shoulders, {{ACCENT_SOFT}} embroidery at the neckline, loosely tied with a woven sash, the front falling open in a deep V to the waist",
   "compatibleStages": [
     "clothing",
     "scene"

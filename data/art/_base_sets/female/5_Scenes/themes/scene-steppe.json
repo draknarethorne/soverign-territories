@@ -1,0 +1,27 @@
+{
+  "kind": "base-set",
+  "stage": "scene",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "name": "Steppe Horde",
+  "components": {
+    "pose": "data/art/motion/action/bow-draw-aim.json",
+    "expression": "data/art/themes/eastern/steppe/motion/expressions/wild-freedom.json",
+    "wearing": "data/art/themes/eastern/steppe/wardrobe/clothing/dresses/sheepskin-war-coat-dress.json",
+    "jewelry": "data/art/themes/eastern/steppe/wardrobe/jewelry/sets/horse-and-coin-set.json",
+    "legs_feet": "data/art/themes/eastern/steppe/wardrobe/footwear/boots/felt-lined-riding-boots.json",
+    "effects": [
+      "{HERO_DIR}/effects/{hero}-elemental-drift.json",
+      "{HERO_DIR}/effects/elemental-aura.json",
+      "data/art/wardrobe/effects/elemental/elemental-aura.json"
+    ],
+    "background": "data/art/themes/eastern/steppe/backgrounds/fantasy/highlands/endless-steppe-warcamp.json",
+    "headwear": "data/art/themes/eastern/steppe/wardrobe/headwear/hats/fur-trimmed-felt-cap.json",
+    "holding": "data/art/themes/eastern/steppe/wardrobe/weapons/bows/composite-horn-bow.json",
+    "makeup": "data/art/themes/eastern/steppe/cosmetics/makeup/warpaint/wind-whipped-war-stripe.json",
+    "back": [
+      "{HERO_DIR}/wings/{hero}-wings.json",
+      null
+    ]
+  },
+  "notes": "THEME CATALOGUE: the steppe theme for every female hero (BS5a item 4)."
+}

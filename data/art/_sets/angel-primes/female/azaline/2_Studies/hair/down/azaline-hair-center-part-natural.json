@@ -1,8 +1,0 @@
-{
-  "artId": "azaline-hair-center-part-natural",
-  "kind": "base-set",
-  "stage": "hair",
-  "heroArt": "data/art/heroes/angel-primes/female/azaline.json",
-  "component": "data/art/races/human/cosmetics/hair/down/center-part-natural.json",
-  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt"
-}

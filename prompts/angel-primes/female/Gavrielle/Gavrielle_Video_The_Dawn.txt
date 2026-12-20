@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Gavrielle Skyharrow, wearing a loose Sky Silver linen tunic dress with a wide neckline, long bell sleeves, in a high mountain ridge with weathered stone terraces above a sea of cloud, strong wind pulling at the grass and the snow.
+Scene: The first frame shows Gavrielle Skyharrow, wearing a loose Sky Silver linen tunic dress with a wide neckline slipping off one shoulder and slit in a deep V at, in a high mountain ridge with weathered stone terraces above a sea of cloud, strong wind pulling at the grass and the snow.
 
 Timeline:
 [0s-2.5s] Motion: Ribbons of wind spiral around her, lifting leaves, cloth and hair as the air itself seems to sing; at the same time, clouds race across the sky in time-lapse, shadows sweeping over the land below as the light shifts.

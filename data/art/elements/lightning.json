@@ -1,0 +1,12 @@
+{
+  "id": "elements/lightning",
+  "kind": "element",
+  "element": "Lightning",
+  "effects": {
+    "particles": "crackling arcs of lightning and static sparks",
+    "orbiters": "small orbs of lightning",
+    "spirits": "darting sparks and forked lightning",
+    "floor": "arcs of lightning crackle",
+    "barrier": "cages of lightning arcs"
+  }
+}

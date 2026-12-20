@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Sandalyn Stonehaven, wearing a flowing Warm Terracotta silk gown with a deep neckline, wide gilded sleeves and a high slit, in a high-fantasy desert bazaar at night, colourful silk awnings and hanging brass lanterns, spice stalls.
+Scene: The first frame shows Sandalyn Stonehaven, wearing a flowing Warm Terracotta silk gown with a deep plunging neckline to the sternum, in a high-fantasy desert bazaar at night, colourful silk awnings and hanging brass lanterns, spice stalls.
 
 Timeline:
 [0s-2.5s] Motion: Hanging lamps flicker to life one by one and a drift of rose petals and silk streams past on a warm desert breeze; at the same time, fine dust motes float through slanting shafts of light, glowing and tumbling slowly in the still air.

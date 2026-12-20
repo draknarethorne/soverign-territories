@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Drakniss Thorne, wearing a floor-length Radiant Rose Gold velvet coronation gown with a high waist, long sleeves and a long train, in a vast stone coronation hall at dawn, long banners hanging between tall pillars.
+Scene: The first frame shows Drakniss Thorne, wearing a floor-length Radiant Rose Gold velvet coronation gown with a deep plunging V neckline, a high waist, in a vast stone coronation hall at dawn, long banners hanging between tall pillars.
 
 Timeline:
 [0s-2.5s] Motion: Great shafts of light slide slowly across the scene through breaks in the clouds, catching mist and dust as they sweep; at the same time, banners, pennants and hanging cloth ripple and snap in a rising wind, their fringes streaming.

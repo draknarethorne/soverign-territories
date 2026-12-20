@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Gavrielle Skyharrow, wearing a Sky Silver floor-length gown with a fitted bodice, in a high mountain ridge with weathered stone terraces above a sea of cloud, strong wind pulling at the grass and the snow.
+Scene: The first frame shows Gavrielle Skyharrow, wearing a Sky Silver floor-length gown with a fitted bodice with a deep plunging V neckline, in a high mountain ridge with weathered stone terraces above a sea of cloud, strong wind pulling at the grass and the snow.
 
 Timeline:
 [0s-2.5s] Motion: Every light in the scene flickers and flares in answer, drifting pale sky-silver particles rising through the air and the setting stirring as if it feels her power; at the same time, low mist rolls slowly across the ground and drifts between the shapes in the setting, softening the light as it passes.

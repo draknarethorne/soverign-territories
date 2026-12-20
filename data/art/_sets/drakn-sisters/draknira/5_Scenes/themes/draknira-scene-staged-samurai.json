@@ -1,16 +1,8 @@
 {
-  "artId": "draknira-scene-staged-samurai",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/draknira-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-samurai.json",
   "name": "Samurai Wizard",
   "base_description": "{{HERO}} already staged in the samurai wizard outfit render",
   "components": {
-    "pose": "data/art/motion/action/draw-weapon.json",
-    "effects": "data/art/heroes/drakn-sisters/draknira/effects/elemental-aura.json",
-    "background": "data/art/themes/eastern/samurai/backgrounds/fantasy/temple/torii-shrine-maple-path.json",
-    "expression": "data/art/themes/eastern/samurai/motion/expressions/bushido-calm.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "notes": "STAGED path: feed the draknira-armor-samurai studio render; only the scene, effects and pose are added."
+    "pose": "data/art/motion/action/draw-weapon.json"
+  }
 }

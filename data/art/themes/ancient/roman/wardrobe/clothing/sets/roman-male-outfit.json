@@ -2,7 +2,7 @@
   "id": "themes/ancient/roman/wardrobe/clothing/sets/roman-male-outfit",
   "kind": "wearing",
   "name": "Roman Male Outfit",
-  "description": "a white linen tunic with {{ACCENT_SOFT}} trim, a {{PRIMARY}} wool toga draped over one shoulder, a wide leather belt with {{METAL}} studs, and tied sandals",
+  "description": "a white linen tunic with {{ACCENT_SOFT}} trim open in a deep V to mid-chest, a {{PRIMARY}} wool toga draped over one shoulder, a wide leather belt with {{METAL}} studs, and tied sandals",
   "compatibleStages": ["clothing", "scene"],
   "tags": ["roman", "clothing", "male"]
 }

@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Ravaelle Tidehollow, wearing a holiday set of a short fur-trimmed Pearl Aqua velvet jacket-top tied with a satin ribbon bow, in a high-fantasy winter market square at dusk, timber stalls with garlands and string lights, a huge glowing tree.
+Scene: The first frame shows Ravaelle Tidehollow, wearing a holiday set of a short fur-trimmed Pearl Aqua velvet jacket-top tied below the bust with a satin ribbon bow, in a high-fantasy winter market square at dusk, timber stalls with garlands and string lights, a huge glowing tree.
 
 Timeline:
 [0s-2.5s] Motion: Wrapped gifts and ribbons shimmer, bows lifting gently as magic light glows from within the boxes; at the same time, fine dust motes float through slanting shafts of light, glowing and tumbling slowly in the still air.

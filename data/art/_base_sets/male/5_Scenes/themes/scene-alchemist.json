@@ -1,0 +1,28 @@
+{
+  "kind": "base-set",
+  "stage": "scene",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "name": "Alchemist's Guild",
+  "components": {
+    "pose": "data/art/motion/standing/commanding-cast.json",
+    "expression": "a serene, knowing smile, eyes calm and bright.",
+    "wearing": "data/art/themes/adventure/alchemist/wardrobe/clothing/sets/alchemist-male-outfit.json",
+    "back": [
+      "{HERO_DIR}/wings/{hero}-wings.json",
+      null
+    ],
+    "effects": [
+      "{HERO_DIR}/effects/{hero}-elemental-drift.json",
+      "{HERO_DIR}/effects/elemental-aura.json",
+      "data/art/wardrobe/effects/elemental/elemental-aura.json"
+    ],
+    "background": "data/art/themes/adventure/alchemist/backgrounds/fantasy/dungeons/alchemist-laboratory-bubbling.json",
+    "legs_feet": "data/art/themes/adventure/alchemist/wardrobe/footwear/boots/acid-proof-lab-boots.json",
+    "jewelry": [
+      "{HERO_DIR}/jewelry/{hero}-signature-jewelry.json",
+      "data/art/wardrobe/jewelry/studio/simple-chain-with-pendant.json"
+    ],
+    "holding": "data/art/themes/adventure/alchemist/wardrobe/weapons/staves/transmutation-rod.json"
+  },
+  "notes": "THEME CATALOGUE: the alchemist theme for every male hero (BS5a item 4)."
+}

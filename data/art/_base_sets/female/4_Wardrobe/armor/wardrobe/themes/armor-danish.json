@@ -1,0 +1,16 @@
+{
+  "kind": "base-set",
+  "stage": "armor",
+  "template": "data/art/_templates/heroes/4_Wardrobe/armor-human.txt",
+  "name": "Danish Frost Crystal Armor",
+  "aesthetic": "a clean studio presentation of Danish frost crystal armor",
+  "components": {
+    "wearing": "data/art/wardrobe/armor/crystal/frost-crystal-armor.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/northern/danish/wardrobe/jewelry/sets/amber-and-silver-filigree-set.json",
+    "back": "the back of the armor fully visible",
+    "holding": "empty hands relaxed at the sides",
+    "legs_feet": "data/art/themes/northern/danish/wardrobe/footwear/boots/white-fur-boots.json"
+  },
+  "notes": "THEME CATALOGUE: female Danish pairing of unisex Frost Crystal Armor with the Danish full theme kit (user approved, December 17)."
+}

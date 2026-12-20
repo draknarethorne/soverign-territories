@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Haniya Verdane, wearing a Spring Emerald bias-cut liquid silk gown that clings and flows like water, a cowl neck, in a hollow beneath a vast enchanted tree in a sun-dappled grove, towering mossy roots and standing stones; a slender white-spotted fawn with huge dark eyes and tiny antler buds from which small flower blossoms grow.
+Scene: The first frame shows Haniya Verdane, wearing a Spring Emerald bias-cut liquid silk gown that clings and flows like water, in a hollow beneath a vast enchanted tree in a sun-dappled grove, towering mossy roots and standing stones; a slender white-spotted fawn with huge dark eyes and tiny antler buds from which small flower blossoms grow.
 
 Timeline:
 [0s-2.5s] Motion: She softens, turns toward the heart of the scene with a warm smile and lays a hand over her heart; at the same time, great shafts of light slide slowly across the scene through breaks in the clouds, catching mist and dust as they sweep.

@@ -1,8 +1,0 @@
-{
-  "artId": "metrael-motion-ground-slam-cast",
-  "kind": "base-set",
-  "stage": "motion",
-  "heroArt": "data/art/heroes/angel-primes/male/metrael.json",
-  "template": "data/art/_templates/heroes/2_Studies/motion-human.txt",
-  "component": "data/art/motion/action/ground-slam-cast.json"
-}

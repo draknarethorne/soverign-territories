@@ -1,0 +1,43 @@
+=== Drakneta Thorne · Scene (Outfit + Effects): Frontier Gunslinger (group: Scene, complete from the A-pose) — Edit (img2img) ===
+Incoming image: an A-pose of Drakneta Thorne (chosen hair). Apply the outfit, casting effect, and full scene together; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
+
+Environment: a high-fantasy frontier town's dusty main street at sundown, weathered timber storefronts with hanging signs, a saloon with swinging doors, tumbling sage, long amber shadows and red mesas beyond.
+
+Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
+
+Critical details - these must be clearly visible:
+Hair: light golden-brown dark-blonde hair, wavy and sultry, a few bold, sharp electric white-silver streaks forked like lightning bolts through the lengths, noticeably bright against the base colour and catching the light, tone-on-tone dimension.
+Bust: perfectly full, pointed and perky nipples,  generous well-rounded and enlarged bust, firm and high with a pronounced inner curve, generous natural detail, lifted and pressed toward the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Eyes: dark storm-charcoal, almost black irises with radiating white-hot gold striations and a thin bright electric-gold limbal ring.
+Skin: warm golden tan complexion, evenly tanned.
+
+Fit the outfit closely to the body in the incoming image, following her contour at the bust, waist, hips and legs unless this prompt says otherwise: the garment supports and lifts the bust like a well-made structured bodice or a push-up, shaping it into a full, firm, rounded form with a crisp, clearly defined cleavage at the centre, any neckline or opening framing the cleavage with bare skin; the waist is defined and the hips follow their natural curve, as a real fitted garment on her body would.
+
+Wearing a short saloon dress in Electric Gold satin with a low corset bodice that pushes the bust up into full cleavage, white lace trim, long swinging fringe at the hem and a garter holster on one thigh.
+
+Headwear: a wide-brimmed Electric Gold felt hat with a braided leather band, a bright gold concho and a feather tucked in.
+
+Jewelry: a frontier jewelry set of a squash-blossom necklace in bright gold with citrine stones, concho earrings, a wide cuff and a bolo tie.
+Legs & feet: tall tooled Electric Gold leather cowboy boots with bright gold star spurs and a stacked heel.
+
+A candid high-fashion editorial shot, dynamic natural movement, confident contrapposto posing. Light breeze. angled about 45 degrees to the camera (3/4 turn), weight on the back leg, hips and shoulders counter-rotated into a soft S-curve. turned back toward the camera, chin slightly down. eyes to camera. a serene, knowing smile, eyes calm and bright. one foot forward and lightly crossed; a hand resting at the hip, the other relaxed; poised mid-motion.
+
+Holding a pair of engraved bright gold revolvers, one drawn and aimed, the other in its holster, a faint white-hot electric glow in the cylinder.
+
+Forks of white-hot electric lightning crackle through the air and arc along her weapon.
+
+Eyes: irises softly aglow with white-hot electric light, brightest near the pupil and fading to the natural dark storm-charcoal, almost black irises at the rim, iris detail still visible, a gentle white-hot electric catchlight.
+
+Makeup: frontier makeup - sun-bronzed skin with a smudge of trail dust, warm copper shadow, sun-flushed cheekbones and a muted rust lip.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, blue eyes, green eyes, grey eyes, hazel eyes, red eyes, violet eyes, amber eyes, topaz eyes, light brown eyes, bald, shaved head, thinning hair, pale skin, fair skin, washed-out skin, modern objects, modern buildings, skyscrapers, cars, power lines, electric street lights, neon, plastic, smartphones, contemporary clothing, sci-fi technology, flat chest, small bust, narrow bust, flattened breasts, drooping breasts, sagging bust, low-hanging breasts, wide-set breasts, wide cleavage gap, reduced bust size, breasts spread apart, separated breasts, gap between breasts, widely spaced bikini cups, text, wording, watermark, logo.

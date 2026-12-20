@@ -1,16 +1,6 @@
 {
-  "artId": "remiah-scene-staged-chivalry",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/female/remiah.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "name": "Chivalry and Tournament",
-  "base_description": "{{HERO}} already staged in the chivalry and tournament outfit render",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-chivalry.json",
   "components": {
-    "pose": "data/art/motion/standing/unpredictable-seductive.json",
-    "effects": "data/art/heroes/angel-primes/female/remiah/effects/remiah-elemental-drift.json",
-    "background": "data/art/themes/western/chivalry/backgrounds/fantasy/castle/tournament-field-pavilions.json",
-    "expression": "a serene, knowing smile, eyes calm and bright."
-  },
-  "notes": "STAGED path: feed the remiah-clothing-chivalry studio render; only the scene, effects and pose are added."
+    "pose": "data/art/motion/standing/unpredictable-seductive.json"
+  }
 }

@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Gavrielle Skyharrow, wearing a Sky Silver floor-length gown with a fitted bodice, in a quiet stone scriptorium with sloped writing desks, quills and inkwells, parchment scrolls.
+Scene: The first frame shows Gavrielle Skyharrow, wearing a Sky Silver floor-length gown with a fitted bodice with a deep plunging V neckline, in a quiet stone scriptorium with sloped writing desks, quills and inkwells, parchment scrolls.
 
 Timeline:
 [0s-2.5s] Motion: Every light in the scene flickers and flares in answer, drifting pale sky-silver particles rising through the air and the setting stirring as if it feels her power; at the same time, great shafts of light slide slowly across the scene through breaks in the clouds, catching mist and dust as they sweep.

@@ -1,0 +1,15 @@
+{
+  "kind": "base-set",
+  "stage": "clothing",
+  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
+  "name": "Egyptian",
+  "aesthetic": "a clean studio presentation of the egyptian outfit",
+  "components": {
+    "wearing": "data/art/themes/ancient/egyptian/wardrobe/clothing/gowns/kalasiris-sheath-gown.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/ancient/egyptian/wardrobe/jewelry/sets/usekh-collar-set.json",
+    "legs_feet": "data/art/themes/ancient/egyptian/wardrobe/footwear/sandals/papyrus-sandals.json",
+    "headwear": "data/art/themes/ancient/egyptian/wardrobe/headwear/diadems/golden-uraeus-diadem.json"
+  },
+  "notes": "THEME CATALOGUE: the egyptian theme for every female hero (BS5a item 4)."
+}

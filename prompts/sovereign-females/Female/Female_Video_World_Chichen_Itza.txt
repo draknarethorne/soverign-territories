@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Alpha Female, wearing a Marigold Yellow off-the-shoulder dress with a ruffled neckline, fitted waist and a full skirt to the knee, in the stepped stone pyramid of El Castillo at Chichen Itza under a bright blue sky, green lawns and jungle edges around it.
+Scene: The first frame shows Alpha Female, wearing a Marigold Yellow off-the-shoulder dress with a low ruffled neckline dipping into a deep V at the centre, in the stepped stone pyramid of El Castillo at Chichen Itza under a bright blue sky, green lawns and jungle edges around it.
 
 Timeline:
 [0s-3s] Motion: She walks toward the camera with a confident runway stride, hips swaying and shoulders loose, then stops and holds a pose with a slight turn of the head; at the same time, great shafts of light slide slowly across the scene through breaks in the clouds, catching mist and dust as they sweep.

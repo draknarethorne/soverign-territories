@@ -16,7 +16,7 @@
     "expression": "data/art/motion/expressions/playful/knowing-smirk.json",
     "face_policy": "data/art/reference/appearance/preserve-face-makeup.json",
     "body": "{{FIGURE}}",
-    "eye_detail": "data/art/reference/appearance/preserve-eye-color-defined.json"
+    "eye_detail": "data/art/studio/photography/eye-definition.json"
   },
   "keyDetails": [
     "hair",

@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Azaline Rimeward, wearing a Glacial Cyan straight-cut sheath dress with a clean square neckline, in a glacial valley at dawn, blue-white ice cliffs and a frozen waterfall under a pale clear sky, fresh snow on dark rock.
+Scene: The first frame shows Azaline Rimeward, wearing a Glacial Cyan straight-cut sheath dress with a deep plunging V neckline, in a glacial valley at dawn, blue-white ice cliffs and a frozen waterfall under a pale clear sky, fresh snow on dark rock.
 
 Timeline:
 [0s-2s] Motion: She lifts one hand to her lips, blows a kiss toward the camera with a playful glance, then lets the hand fall and finishes with a warm smile.

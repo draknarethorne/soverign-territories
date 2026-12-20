@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Sandalyn Stonehaven, wearing a Warm Terracotta bias-cut liquid silk gown that clings and flows like water, a cowl neck, in the inside of a glacier ice cave, translucent blue walls and hanging icicles.
+Scene: The first frame shows Sandalyn Stonehaven, wearing a Warm Terracotta bias-cut liquid silk gown that clings and flows like water, in the inside of a glacier ice cave, translucent blue walls and hanging icicles.
 
 Timeline:
 [0s-3s] Motion: She raises one hand, palm up, and warm amber smoke and radiant light begin to gather above her palm, curling and glowing from within, lighting her face and arm in warm amber; at the same time, tiny points of light sparkle and drift across the frame, glittering on skin, metal and cloth as a shimmer sweeps through.

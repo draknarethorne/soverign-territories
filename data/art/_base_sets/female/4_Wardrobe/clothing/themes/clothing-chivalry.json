@@ -1,0 +1,15 @@
+{
+  "kind": "base-set",
+  "stage": "clothing",
+  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
+  "name": "Chivalry and Tournament",
+  "aesthetic": "a clean studio presentation of the chivalry and tournament outfit",
+  "components": {
+    "wearing": "data/art/themes/western/chivalry/wardrobe/clothing/sets/squire-tabard-set.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/western/chivalry/wardrobe/jewelry/sets/knights-order-set.json",
+    "legs_feet": "data/art/themes/western/chivalry/wardrobe/footwear/boots/plated-riding-boots.json",
+    "headwear": "data/art/themes/western/chivalry/wardrobe/headwear/helms/plumed-tourney-helm.json"
+  },
+  "notes": "THEME CATALOGUE: the chivalry theme for every female hero (BS5a item 4)."
+}

@@ -338,16 +338,6 @@ class Angel:
 
     # ----- phases
 
-    def alpha_experiments(self):
-        """The celestial armor experiments only; the covering experiments (contoured, paint, pasties) bled into the wardrobe shots and were dropped."""
-        if not self.female:
-            return
-        for name in ("core", "plate", "plate-fitted", "suit"):
-            source_id = f"draknava-alpha-outfit-celestial-{name}"
-            source_dirs = art_layout.card_dirs({"stage": "alpha", "artId": source_id}, "drakn-sisters", ROOT)
-            source = "/".join([*source_dirs, source_id + ".json"])
-            self.write("alpha", f"{self.slug}-alpha-outfit-celestial-{name}", self.clone(source))
-
     def studies(self, include_studio=True):
         own = json.loads((ROOT / self.ident).read_text(encoding="utf-8")).get("art", {}).get("defaultUnderlayer")
         under = getattr(self, "underlayer", None) or own or (BIKINI if self.female else BRIEF)
@@ -771,11 +761,10 @@ class Angel:
         return self
 
     def extend_older(self):
-        for step in (self.alpha_experiments, self.studies):
-            step()
+        self.studies()
 
     def extend(self):
-        for step in (self.alpha_experiments, self.studies, self.layers, self.wardrobe, self.theme_cards, self.showcases, self.scenes, self.finish, self.motions, self.video):
+        for step in (self.studies, self.layers, self.wardrobe, self.theme_cards, self.showcases, self.scenes, self.finish, self.motions, self.video):
             step()
 
 

@@ -1,0 +1,14 @@
+{
+  "id": "heroes/drakn-sisters/draknara/jewelry/draknara-signature-jewelry",
+  "kind": "jewelry",
+  "name": "Draknara's signature jewelry",
+  "extends": "data/art/wardrobe/jewelry/studio/simple-necklace-and-earrings.json",
+  "description": "+, the pendant and the earrings shaped as a small carved totem charm, each set with a small {{GEM}} gem",
+  "compatibleStages": [
+    "armor",
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "notes": "Signature item of Draknara (Earth Shaman): the library simple necklace and earrings plus her motif. Base showcase and scene recipes pick it before the library piece."
+}

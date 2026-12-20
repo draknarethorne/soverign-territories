@@ -1,0 +1,15 @@
+{
+  "kind": "base-set",
+  "stage": "clothing",
+  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
+  "name": "Savanna Kingdoms",
+  "aesthetic": "a clean studio presentation of the savanna kingdoms outfit",
+  "components": {
+    "wearing": "data/art/themes/southern/savanna-kingdoms/wardrobe/clothing/sets/beaded-wrap-set.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/southern/savanna-kingdoms/wardrobe/jewelry/sets/brass-collar-and-bead-set.json",
+    "legs_feet": "data/art/themes/southern/savanna-kingdoms/wardrobe/footwear/sandals/wrapped-leather-sandals.json",
+    "headwear": "data/art/themes/southern/savanna-kingdoms/wardrobe/headwear/crowns/beaded-crown-and-headwrap.json"
+  },
+  "notes": "THEME CATALOGUE: the savanna-kingdoms theme for every female hero (BS5a item 4)."
+}

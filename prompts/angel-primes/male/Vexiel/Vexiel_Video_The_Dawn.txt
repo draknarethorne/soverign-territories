@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Vexiel Nightshade, wearing a Venom Green cotton Henley shirt with purple trim on the placket and cuffs, in a still mangrove swamp at dusk, dark water skinned with green algae, twisted roots and pale fungi on rotting wood.
+Scene: The first frame shows Vexiel Nightshade, wearing a Venom Green cotton Henley shirt unbuttoned to mid-chest, with purple trim on the placket and cuffs, in a still mangrove swamp at dusk, dark water skinned with green algae, twisted roots and pale fungi on rotting wood.
 
 Timeline:
 [0s-2.5s] Motion: Wisps of toxic mist coil around him and drip and bubble along the ground, shimmering in sickly colours; at the same time, clouds race across the sky in time-lapse, shadows sweeping over the land below as the light shifts.

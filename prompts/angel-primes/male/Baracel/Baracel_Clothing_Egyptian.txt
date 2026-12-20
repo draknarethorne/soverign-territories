@@ -1,0 +1,32 @@
+=== Baracel Stonehaven · Clothing: Egyptian (group: Clothing) — Edit (img2img) ===
+Incoming image: an A-pose of Baracel Stonehaven (chosen hair) in the bikini underlayer. Apply the outfit; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Background: a plain neutral light-grey seamless studio backdrop with even, soft, neutral frontal studio lighting - a flat, clean key light.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
+
+Critical details - these must be clearly visible:
+Hair: dark brown hair with faint copper lights.
+Eyes: deep brown irises with faint amber striations and a dark iron limbal ring.
+Skin: deep warm brown complexion with a golden undertone, evenly toned.
+
+Fit the outfit closely to the body in the incoming image, following his contour at the shoulders, chest, waist and legs unless this prompt says otherwise: the garment shows his broad shoulders, defined chest and trim waist through the cut of the fabric, his bare chest, pectorals and abdominals showing through any opening, as a well-tailored fitted garment on his body would.
+
+Wearing a fine white linen kalasiris skirt with pleats, a wide grey collar with gold cartouche inlay over a bare chest, a tied linen sash, and woven sandals.
+Arms: bare arms.
+Jewelry: a simple copper chain with a small pendant.
+Legs & feet: simple gold-trimmed Egyptian papyrus sandals with a thin strap between the toes and a gold anklet, the toes bare.
+
+Overall: a clean studio presentation of the egyptian outfit.
+
+Eyes: natural studio eyes.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, glowing eyes, blue eyes, green eyes, grey eyes, hazel eyes, red eyes, violet eyes, text, wording, watermark, logo.

@@ -1,0 +1,15 @@
+{
+  "kind": "base-set",
+  "stage": "clothing",
+  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
+  "name": "Halloween",
+  "aesthetic": "a clean studio presentation of the halloween outfit",
+  "components": {
+    "wearing": "data/art/themes/seasonal/halloween/wardrobe/clothing/dresses/pumpkin-harvest-witch-dress.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/seasonal/halloween/wardrobe/jewelry/sets/spiderweb-charm-set.json",
+    "legs_feet": "data/art/themes/seasonal/halloween/wardrobe/footwear/boots/buckled-witch-boots.json",
+    "headwear": "data/art/themes/seasonal/halloween/wardrobe/headwear/hats/tall-witch-hat.json"
+  },
+  "notes": "THEME CATALOGUE: the halloween theme for every female hero (BS5a item 4)."
+}

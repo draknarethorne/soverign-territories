@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Zadriel Tidehollow, wearing a fitted black tailcoat with silver satin lapels over a Tidal Blue waistcoat, a white shirt with a cravat, in a grand ballroom lit by hundreds of candles in crystal chandeliers, a polished parquet floor.
+Scene: The first frame shows Zadriel Tidehollow, wearing a fitted black tailcoat with silver satin lapels over a Tidal Blue waistcoat, in a grand ballroom lit by hundreds of candles in crystal chandeliers, a polished parquet floor.
 
 Timeline:
 [0s-2.5s] Motion: Every candle and lantern in the setting flickers and swells, throwing warm shifting light and soft shadows across the scene; at the same time, tiny points of light sparkle and drift across the frame, glittering on skin, metal and cloth as a shimmer sweeps through.

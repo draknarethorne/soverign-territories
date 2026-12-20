@@ -1,18 +1,6 @@
 {
-  "artId": "draknira-showcase-celestial-ascended",
-  "kind": "base-set",
-  "stage": "showcase",
-  "heroArt": "data/art/heroes/drakn-sisters/draknira-thorne.json",
-  "name": "Celestial Ascended",
+  "extends": "data/art/_base_sets/female/4_Wardrobe/showcase/celestial/showcase-celestial-ascended.json",
   "components": {
-    "jewelry": "data/art/wardrobe/jewelry/studio/simple-necklace-and-earrings.json",
-    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot-anklets.json",
-    "pose": "data/art/motion/standing/commanding-cast.json",
-    "wearing": "data/art/heroes/drakn-sisters/draknira/armor/celestial-plate-armor.json",
-    "holding": "data/art/heroes/drakn-sisters/draknira/weapons/frost-crystal-staff-ascended.json",
-    "effects": "data/art/wardrobe/effects/shared/celestial-prismatic-ascended.json",
-    "background": "data/art/backgrounds/studio/prismatic-glass.json"
-  },
-  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-human.txt",
-  "notes": "SHOWCASE: a studio shot on a coloured backdrop with magic and flair, before it becomes a scene."
+    "holding": "data/art/heroes/drakn-sisters/draknira/weapons/frost-crystal-staff-ascended.json"
+  }
 }

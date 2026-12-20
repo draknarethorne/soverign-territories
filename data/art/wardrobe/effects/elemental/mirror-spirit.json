@@ -1,0 +1,10 @@
+{
+  "id": "wardrobe/effects/elemental/mirror-spirit",
+  "kind": "effects",
+  "name": "Mirror spirit",
+  "description": "A pale spirit double of her rises from her reflection in the floor, {{ELEMENT_PARTICLES}} drifting between them.",
+  "compatibleStages": [
+    "showcase"
+  ],
+  "notes": "Element showcase effect: {{ELEMENT_*}} come from the hero's element (data/art/elements) and its art.elementEffects; written for her, the generator turns it to him for male heroes."
+}

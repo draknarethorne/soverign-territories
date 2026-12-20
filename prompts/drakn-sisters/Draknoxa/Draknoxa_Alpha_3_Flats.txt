@@ -1,0 +1,31 @@
+=== Draknoxa Thorne - 1_Alpha / 3_Footwear ===
+Incoming image: a selected source photo or generated image. Denoise ~0.7-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Edit the incoming image: Replace only the footwear with the selected result.
+Footwear: soft Toxic Orchid Magenta satin ballet flats with a round toe and thin lime ribbons that cross the ankle
+
+Pose: Preserve the incoming full-figure pose and framing, adjusting the feet
+only as needed for the selected footwear.
+
+Critical details - these must be clearly visible:
+Hair: deep dark burgundy-black hair with a rich red tint and cool espresso depth, a bold peekaboo underlayer of acid-lime strands in the layer beneath the top hair, clearly visible along the nape and where the hair falls and parts, vivid against the dark top layer and catching the light.
+Bust: enlarged and very full, generous bust with a heavy, rounded shape and a pronounced inner swell, generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high;  large and pointy nipples; realistic skin texture and natural, anatomically accurate detail.
+Eyes: acid lime-emerald irises with radiating toxic magenta striations and a blackened moss limbal ring.
+Skin: pale olive complexion with a faint cool-grey cast, evenly toned, smooth and blemish-free.
+Legs: very long, wiry legs with slender calves.
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
+Background and lighting: Preserve the incoming setting and lighting.
+
+Result: Preserve the person's recognizable face, body proportions, hair, eye
+and skin colors, expression, makeup, clothing and accessories. Keep the
+same setting and pose except for the required foot adjustment.
+
+----------------------------------------------------------------
+negative prompt:
+
+changed identity, changed outfit, changed hairstyle, extra people, extra
+limbs, extra feet, duplicate footwear, deformed hands, text, watermark, logo.

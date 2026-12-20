@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Angelo Prime, wearing a black Soft Pearl White tunic with gold pumpkin-lantern motifs, a dark cloak with gold striped trim, in the courtyard of a crumbling gothic manor at night, candle-lit windows, cobwebbed iron gates, ivy-covered statues.
+Scene: The first frame shows Angelo Prime, wearing a black Soft Pearl White tunic open in a deep V to mid-chest, with gold pumpkin-lantern motifs, in the courtyard of a crumbling gothic manor at night, candle-lit windows, cobwebbed iron gates, ivy-covered statues.
 
 Timeline:
 [0s-2.5s] Motion: A cloud of bats pours across the moon and wheels over the scene, wings fluttering as ghostly wisps drift through the trees; at the same time, carved lanterns flare to life with orange fire in their grins, glowing eyes blinking open in the dark and wisps of ghostly light rising from them.

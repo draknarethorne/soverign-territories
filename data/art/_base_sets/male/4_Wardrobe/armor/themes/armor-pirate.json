@@ -1,0 +1,16 @@
+{
+  "kind": "base-set",
+  "stage": "armor",
+  "template": "data/art/_templates/heroes/4_Wardrobe/armor-human.txt",
+  "name": "Corsair Leather Armor",
+  "aesthetic": "a clean studio presentation of corsair leather armor",
+  "components": {
+    "wearing": "data/art/themes/adventure/pirate/wardrobe/armor/leather/corsair-leather-armor.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/adventure/pirate/wardrobe/jewelry/sets/doubloon-jewelry-set.json",
+    "back": "the back of the armor fully visible",
+    "holding": "empty hands relaxed at the sides",
+    "legs_feet": "data/art/themes/adventure/pirate/wardrobe/footwear/boots/cuffed-sea-boots.json"
+  },
+  "notes": "THEME CATALOGUE: the pirate theme for every male hero (BS5a item 4)."
+}

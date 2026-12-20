@@ -1,8 +1,0 @@
-{
-  "artId": "judiel-hair-voluminous-blowout",
-  "kind": "base-set",
-  "stage": "hair",
-  "heroArt": "data/art/heroes/angel-primes/male/judiel.json",
-  "component": "data/art/races/human/cosmetics/hair/down/voluminous-blowout.json",
-  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt"
-}

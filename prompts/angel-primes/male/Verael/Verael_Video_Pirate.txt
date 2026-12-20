@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Verael Verdane, wearing a worn Forest Green linen shirt open at the collar, a brown leather waistcoat with antique bronze buckles, in the deck of a high-fantasy galleon in a storm, taut rigging and flapping patched sails, crashing grey waves.
+Scene: The first frame shows Verael Verdane, wearing a worn Forest Green linen shirt open to mid-chest, a brown leather waistcoat with antique bronze buckles, in the deck of a high-fantasy galleon in a storm, taut rigging and flapping patched sails, crashing grey waves.
 
 Timeline:
 [0s-2.5s] Motion: The deck pitches in the swell, rigging creaks, sails snap and spray flies up over the rail in sheets of sunlit foam; at the same time, waves roll in and break in lacy foam, water surging and sliding back over the stones and sand.

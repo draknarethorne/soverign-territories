@@ -1,16 +1,8 @@
 {
-  "artId": "vexiel-scene-staged-steppe",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/male/vexiel.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "name": "Steppe Horde",
-  "base_description": "{{HERO}} already staged in the steppe horde outfit render",
+  "extends": "data/art/_base_sets/male/5_Scenes/themes/scene-staged-steppe.json",
   "components": {
     "pose": "data/art/motion/standing/over-the-shoulder-glance.json",
-    "effects": "data/art/heroes/angel-primes/male/vexiel/effects/vexiel-elemental-drift.json",
     "background": "data/art/themes/eastern/steppe/backgrounds/fantasy/highlands/endless-steppe-warcamp.json",
     "expression": "a composed, quietly commanding look, eyes steady on the camera."
-  },
-  "notes": "STAGED path: feed the vexiel-clothing-steppe studio render; only the scene, effects and pose are added."
+  }
 }

@@ -1,17 +1,6 @@
 {
-  "artId": "drakness-showcase-runway-flair",
-  "kind": "base-set",
-  "stage": "showcase",
-  "heroArt": "data/art/heroes/drakn-sisters/drakness-thorne.json",
-  "name": "Runway Flair",
+  "extends": "data/art/_base_sets/female/4_Wardrobe/showcase/studio/showcase-runway-flair.json",
   "components": {
-    "jewelry": "data/art/wardrobe/jewelry/studio/simple-necklace-and-earrings.json",
-    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot-anklets.json",
-    "pose": "data/art/motion/walking/catwalk-confident.json",
-    "wearing": "data/art/heroes/drakn-sisters/drakness/armor/shadow-shroud-plate.json",
-    "effects": "Pale violet soul-fire flickers along the floor either side of her, violet soul-motes and black feathers rising around her.",
-    "background": "data/art/backgrounds/studio/theatrical-haze-spotlight.json"
-  },
-  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-human.txt",
-  "notes": "SHOWCASE: a studio shot on a coloured backdrop with magic and flair, before it becomes a scene."
+    "wearing": "data/art/heroes/drakn-sisters/drakness/armor/shadow-shroud-plate.json"
+  }
 }

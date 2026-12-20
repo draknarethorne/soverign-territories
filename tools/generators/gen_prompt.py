@@ -409,6 +409,18 @@ def apply_figure_profile(hero, profile):
     hero["art"]["physique"] = {**{k: v for k, v in phy.items() if k not in own or k == "bust"}, **std}
 
 
+def element_tokens(hero):
+    """{{ELEMENT_<FIELD>}} for each effects field of the hero's element (data/art/elements/<element>.json), with the hero's
+    own art.elementEffects over it. The element is the gameplay card's (merged by load_identity), else the test-bed
+    identity's profile.element, else Neutral."""
+    element = hero.get("element") or (hero.get("profile") or {}).get("element") or "Neutral"
+    path = ROOT / "data/art/elements" / f"{element.lower()}.json"
+    if not path.is_file():
+        sys.exit(f"ERROR: {hero.get('name')}: element '{element}' has no {path.relative_to(ROOT).as_posix()}")
+    effects = {**load_json(path)["effects"], **hero["art"].get("elementEffects", {})}
+    return {"ELEMENT_" + field.upper(): text for field, text in effects.items()}
+
+
 def tokens_for(hero, keys=(), split_key_details=False):
     pal = hero["art"]["palette"]
     phy = hero["art"]["physique"]
@@ -477,6 +489,7 @@ def tokens_for(hero, keys=(), split_key_details=False):
         "EYE_NEG": eye_neg,
         "SKIN_NEG": skin_neg,
         "HERO_NEG": hero_neg,
+        **element_tokens(hero),
     }
 
 

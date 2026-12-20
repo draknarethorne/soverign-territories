@@ -1,0 +1,20 @@
+{
+  "kind": "set",
+  "bases": [
+    "human",
+    "{sex}",
+    "drakn-sisters/{sex}"
+  ],
+  "heroes": {
+    "draknara": "data/art/heroes/drakn-sisters/draknara-thorne.json",
+    "draknava": "data/art/heroes/drakn-sisters/draknava-thorne.json",
+    "drakness": "data/art/heroes/drakn-sisters/drakness-thorne.json",
+    "drakneta": "data/art/heroes/drakn-sisters/drakneta-thorne.json",
+    "draknira": "data/art/heroes/drakn-sisters/draknira-thorne.json",
+    "draknisa": "data/art/heroes/drakn-sisters/draknisa-thorne.json",
+    "drakniss": "data/art/heroes/drakn-sisters/drakniss-thorne.json",
+    "drakniya": "data/art/heroes/drakn-sisters/drakniya-thorne.json",
+    "draknora": "data/art/heroes/drakn-sisters/draknora-thorne.json",
+    "draknoxa": "data/art/heroes/drakn-sisters/draknoxa-thorne.json"
+  }
+}

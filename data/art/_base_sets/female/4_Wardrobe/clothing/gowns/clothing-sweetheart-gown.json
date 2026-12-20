@@ -1,0 +1,17 @@
+{
+  "kind": "base-set",
+  "stage": "clothing",
+  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
+  "name": "Sweetheart Gown",
+  "aesthetic": "a clean studio presentation of sweetheart gown",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/gowns/sweetheart-gown.json",
+    "arms": "bare arms",
+    "jewelry": [
+      "{HERO_DIR}/jewelry/{hero}-signature-jewelry.json",
+      "data/art/wardrobe/jewelry/studio/simple-necklace-and-earrings.json"
+    ],
+    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot.json"
+  },
+  "notes": "WARDROBE TEST: same hero, only the outfit differs."
+}

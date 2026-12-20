@@ -1,16 +1,8 @@
 {
-  "artId": "drakneta-scene-staged-pirate",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/drakneta-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-pirate.json",
   "name": "Pirate Summoner",
   "base_description": "{{HERO}} already staged in the pirate summoner outfit render",
   "components": {
-    "pose": "data/art/motion/action/pistol-aim.json",
-    "effects": "data/art/heroes/drakn-sisters/drakneta/effects/elemental-aura.json",
-    "background": "data/art/themes/adventure/pirate/backgrounds/fantasy/coast/galleon-deck-storm.json",
-    "expression": "data/art/themes/adventure/pirate/motion/expressions/cocky-swagger.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "notes": "STAGED path: feed the drakneta-armor-pirate studio render; only the scene, effects and pose are added."
+    "background": "data/art/themes/adventure/pirate/backgrounds/fantasy/coast/galleon-deck-storm.json"
+  }
 }

@@ -1,17 +1,8 @@
 {
-  "artId": "draknava-clothing-peasant",
-  "kind": "base-set",
-  "stage": "clothing",
-  "heroArt": "data/art/heroes/drakn-sisters/draknava-thorne.json",
+  "extends": "data/art/_base_sets/female/4_Wardrobe/clothing/themes/clothing-peasant.json",
   "name": "Village Peasant Bard",
   "aesthetic": "a clean studio presentation of the village peasant bard outfit",
   "components": {
-    "wearing": "data/art/themes/adventure/peasant/wardrobe/clothing/dresses/laced-linen-village-dress.json",
-    "arms": "bare arms",
-    "jewelry": "data/art/themes/adventure/peasant/wardrobe/jewelry/sets/wildflower-and-bead-set.json",
-    "legs_feet": "data/art/themes/adventure/peasant/wardrobe/footwear/boots/scuffed-leather-boots.json",
-    "headwear": "data/art/themes/adventure/peasant/wardrobe/headwear/hats/wide-straw-hat.json"
-  },
-  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
-  "notes": "Pre-staged Village Peasant Bard outfit: render it from the A-pose, then feed the image to the Staged peasant scene. Every item is a library piece."
+    "wearing": "data/art/themes/adventure/peasant/wardrobe/clothing/dresses/laced-linen-village-dress.json"
+  }
 }

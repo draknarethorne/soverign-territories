@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Haniya Verdane, wearing a Spring Emerald empire-waist gown with a low square neckline, short puffed sleeves, in a Victorian-style glasshouse conservatory of exotic plants and orchids, curved iron beams, a stone fountain and soft green light.
+Scene: The first frame shows Haniya Verdane, wearing a Spring Emerald empire-waist gown with a deep plunging V neckline, short puffed sleeves, in a Victorian-style glasshouse conservatory of exotic plants and orchids, curved iron beams, a stone fountain and soft green light.
 
 Timeline:
 [0s-2.5s] Motion: Every light in the scene flickers and flares in answer, drifting soft spring green particles rising through the air and the setting stirring as if it feels her power; at the same time, every candle and lantern in the setting flickers and swells, throwing warm shifting light and soft shadows across the scene.

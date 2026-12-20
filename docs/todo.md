@@ -6,18 +6,12 @@
 
 ## Open work, by priority
 
-### Your queue: needs your hands or a decision (1)
-
-**P1 (blocks other work, or cheap and valuable)**
-
-- [ ] BS1e Second design re-review before BS1d: check the whole model, including the [landscape review](design/art-base-sets.md#landscape-review-round-10-december-10) decisions, for over-complication or over-simplification. Source: ... ([art base sets](plans/2026-12-10-art-base-sets.md))
-
 ### Either of us (2)
 
 **P1 (blocks other work, or cheap and valuable)**
 
+- [ ] BS5a For each set in the agreed order: add its set file, preview the prompt changes against current output, review drift normalization, delete per-hero copies that bases now provide, refresh and deploy with inputs preserved, ... ([art base sets](plans/2026-12-10-art-base-sets.md))
 - [ ] BS0 Workspace acceptance, transferred unchanged from WFP7 on December 10: verify actual physical paths, graph inputs, image prefixes, backups and idempotent rerun in each selected workspace; the user then inspects and tests ... ([art base sets](plans/2026-12-10-art-base-sets.md))
-- [ ] BS1d Implement the unified model in the generator, limited to Sovereign Test and fixtures, with no set migrations. The changes are specified as G1 to G17 in the ... ([art base sets](plans/2026-12-10-art-base-sets.md))
 
 ### For the assistant, when you say go (2)
 
@@ -42,7 +36,7 @@ Open tasks remain in their owning plans; holding is not completion. Use [Now / n
 | [2026-11-05-priority-reset.md](plans/2026-11-05-priority-reset.md) | active | 11 |
 | [2026-12-07-comfyui-execution.md](plans/2026-12-07-comfyui-execution.md) | holding | 1 |
 | [2026-12-10-art-base-sets.md](plans/2026-12-10-art-base-sets.md) | active | 38 |
-| [2026-12-10-art-open-topics.md](plans/2026-12-10-art-open-topics.md) | holding | 13 |
+| [2026-12-10-art-open-topics.md](plans/2026-12-10-art-open-topics.md) | holding | 15 |
 | [2026-12-11-likeness-open-topics.md](plans/2026-12-11-likeness-open-topics.md) | holding | 8 |
 
 </details>

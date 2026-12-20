@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Gavrielle Skyharrow, wearing a set of a short Sky Silver kimono-style crop top with wide sleeves, in a long path of red torii gates up a misty mountainside shrine, stone lanterns.
+Scene: The first frame shows Gavrielle Skyharrow, wearing a set of a short Sky Silver kimono-style crop top crossed low in a deep V, with wide sleeves, in a long path of red torii gates up a misty mountainside shrine, stone lanterns.
 
 Timeline:
 [0s-2.5s] Motion: Silk banners ripple and cherry blossoms swirl through the air as lantern light glows along the rooftops; at the same time, soft petals blow across the frame on a warm breeze, turning and catching the light as they pass.

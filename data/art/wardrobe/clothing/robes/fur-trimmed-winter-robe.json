@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/robes/fur-trimmed-winter-robe",
   "kind": "wearing",
   "name": "Fur-Trimmed Winter Robe",
-  "description": "a heavy {{PRIMARY}} wool robe lined with thick white fur at the collar, cuffs and hem, closed with a wide wool belt",
+  "description": "a heavy {{PRIMARY}} wool robe lined with thick white fur at the collar, cuffs and hem, loosely tied with a wide wool belt, the front falling open in a deep V to the waist",
   "compatibleStages": [
     "clothing",
     "scene"

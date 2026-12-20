@@ -1,0 +1,15 @@
+{
+  "kind": "base-set",
+  "stage": "clothing",
+  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
+  "name": "Autumn Harvest Woods",
+  "aesthetic": "a clean studio presentation of the autumn harvest woods outfit",
+  "components": {
+    "wearing": "data/art/themes/seasonal/autumn/wardrobe/clothing/gowns/falling-leaf-gown.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/seasonal/autumn/wardrobe/jewelry/sets/acorn-and-amber-set.json",
+    "legs_feet": "data/art/themes/seasonal/autumn/wardrobe/footwear/boots/laced-forest-boots.json",
+    "headwear": "data/art/themes/seasonal/autumn/wardrobe/headwear/crowns/antler-and-acorn-crown.json"
+  },
+  "notes": "THEME CATALOGUE: the autumn theme for every female hero (BS5a item 4)."
+}

@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Sandalyn Stonehaven, wearing a Warm Terracotta princess gown with a fitted bodice, a sweetheart neckline, sheer cap sleeves, in a deep cavern of giant crystal geodes and carved stone halls, warm dust-gold light from glowing veins of ore, hanging stalactites; a sturdy russet-and-cream mountain ram with heavy curled horns ringed in stone-grey bands and a thick.
+Scene: The first frame shows Sandalyn Stonehaven, wearing a Warm Terracotta princess gown with a fitted bodice, a deep plunging sweetheart neckline, sheer cap sleeves, in a deep cavern of giant crystal geodes and carved stone halls, warm dust-gold light from glowing veins of ore, hanging stalactites; a sturdy russet-and-cream mountain ram with heavy curled horns ringed in stone-grey bands and a thick.
 
 Timeline:
 [0s-2.5s] Motion: She softens, turns toward the heart of the scene with a warm smile and lays a hand over her heart; at the same time, great shafts of light slide slowly across the scene through breaks in the clouds, catching mist and dust as they sweep.

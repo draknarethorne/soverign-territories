@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Haniya Verdane, wearing a simple short linen dress in Spring Emerald with a laced bodice, a loose off-the-shoulder blouse, in a high-fantasy village square on market day, timber-framed houses, canvas stalls piled with fruit, bread and cloth.
+Scene: The first frame shows Haniya Verdane, wearing a simple short linen dress in Spring Emerald with a laced bodice, in a high-fantasy village square on market day, timber-framed houses, canvas stalls piled with fruit, bread and cloth.
 
 Timeline:
 [0s-2.5s] Motion: Warm harvest light turns the fields gold as wheat sways in long waves and a drift of leaves tumbles through the air; at the same time, a flock of birds wheels across the sky in a sweeping arc, wings flashing in the light.

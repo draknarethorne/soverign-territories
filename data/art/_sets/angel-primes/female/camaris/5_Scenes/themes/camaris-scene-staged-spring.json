@@ -1,16 +1,8 @@
 {
-  "artId": "camaris-scene-staged-spring",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/female/camaris.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "name": "Spring Bloom",
-  "base_description": "{{HERO}} already staged in the spring bloom outfit render",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-spring.json",
   "components": {
     "pose": "data/art/motion/standing/three-quarter-glamour.json",
     "effects": "data/art/heroes/angel-primes/female/camaris/effects/camaris-elemental-drift.json",
-    "background": "data/art/themes/seasonal/spring/backgrounds/fantasy/highlands/wildflower-meadow-spring-rain.json",
     "expression": "a serene, knowing smile, eyes calm and bright."
-  },
-  "notes": "STAGED path: feed the camaris-clothing-spring studio render; only the scene, effects and pose are added."
+  }
 }

@@ -1,16 +1,10 @@
 {
-  "artId": "draknora-scene-staged-roman",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/draknora-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-roman.json",
   "name": "Roman Magician",
   "base_description": "{{HERO}} already staged in the roman magician outfit render",
   "components": {
     "pose": "data/art/motion/standing/commanding-cast.json",
     "effects": "data/art/heroes/drakn-sisters/draknora/effects/embers-and-sparks-of-fire-drift-upward.json",
-    "background": "data/art/themes/ancient/roman/backgrounds/fantasy/ruins/forum-colonnade-dusk.json",
     "expression": "data/art/heroes/drakn-sisters/draknora/expressions/composed-fierce-stare-the-sacred-flame.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "notes": "STAGED path: feed the draknora-clothing-roman studio render; only the scene, effects and pose are added."
+  }
 }

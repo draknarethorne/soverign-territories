@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Alpha Female, wearing a Scarlet Red Latin dance dress with a halter neckline, in a lively salsa dance hall with warm red and amber lighting, a band stage, tiled floor and strings of bulbs overhead.
+Scene: The first frame shows Alpha Female, wearing a Scarlet Red Latin dance dress with a plunging halter neckline, in a lively salsa dance hall with warm red and amber lighting, a band stage, tiled floor and strings of bulbs overhead.
 
 Timeline:
 [0s-3s] Motion: She dances to the music, hips swaying and shoulders rolling, one hand sliding through her hair; at the same time, tiny points of light sparkle and drift across the frame, glittering on skin, metal and cloth as a shimmer sweeps through.

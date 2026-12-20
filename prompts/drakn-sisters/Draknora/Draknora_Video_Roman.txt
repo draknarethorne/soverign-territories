@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Draknora Thorne, wearing a Roman stola of Flame Red silk with a gold-embroidered hem, belted high under the bust, in a grand high-fantasy Roman forum at dusk, towering marble colonnades and a domed temple, bronze braziers burning along the steps.
+Scene: The first frame shows Draknora Thorne, wearing a Roman stola of Flame Red silk with a gold-embroidered hem, a deep V neckline, belted high under the bust, in a grand high-fantasy Roman forum at dusk, towering marble colonnades and a domed temple, bronze braziers burning along the steps.
 
 Timeline:
 [0s-2.5s] Motion: Torches along the colonnade flare in a gust of wind, red banners snapping and sparks racing across the stone; at the same time, banners, pennants and hanging cloth ripple and snap in a rising wind, their fringes streaming.

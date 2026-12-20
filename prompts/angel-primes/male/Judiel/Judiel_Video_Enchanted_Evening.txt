@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Judiel Stormcrown, wearing a sleeveless Storm Indigo tunic with a silver border and a leather belt, in a narrow cobbled guild street at night, hanging iron lanterns and carved guild signs, steam from a baker's vent; a big grey wolf with white lightning-like streaks through its coat, pale gold eyes and a heavy ruff.
+Scene: The first frame shows Judiel Stormcrown, wearing a sleeveless Storm Indigo tunic with a deep V neck to mid-chest and a silver border and a leather belt, in a narrow cobbled guild street at night, hanging iron lanterns and carved guild signs, steam from a baker's vent; a big grey wolf with white lightning-like streaks through its coat, pale gold eyes and a heavy ruff.
 
 Timeline:
 [0s-2s] Motion: He arches his back slightly and sways his hips in a slow, sultry rhythm, chin tilting down, shoulders rolling, hair and cloth following the movement; at the same time, hundreds of fireflies lift out of the grass and drift in slow looping paths, pulsing warm gold against the dusk.

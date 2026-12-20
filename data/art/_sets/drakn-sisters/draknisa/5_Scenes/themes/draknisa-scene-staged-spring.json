@@ -1,16 +1,8 @@
 {
-  "artId": "draknisa-scene-staged-spring",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/draknisa-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-spring.json",
   "name": "Spring Bloom Enchanter",
   "base_description": "{{HERO}} already staged in the spring bloom enchanter outfit render",
   "components": {
-    "pose": "data/art/themes/seasonal/spring/motion/petal-twirl.json",
-    "effects": "data/art/heroes/drakn-sisters/draknisa/effects/elemental-aura.json",
-    "background": "data/art/themes/seasonal/spring/backgrounds/fantasy/highlands/wildflower-meadow-spring-rain.json",
-    "expression": "data/art/themes/seasonal/spring/motion/expressions/bloom-radiance.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "notes": "STAGED path: feed the draknisa-clothing-spring studio render; only the scene, effects and pose are added."
+    "pose": "data/art/themes/seasonal/spring/motion/petal-twirl.json"
+  }
 }

@@ -1,0 +1,14 @@
+{
+  "kind": "base-set",
+  "stage": "clothing",
+  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
+  "name": "Halloween",
+  "aesthetic": "a clean studio presentation of the halloween outfit",
+  "components": {
+    "wearing": "data/art/themes/seasonal/halloween/wardrobe/clothing/sets/halloween-male-outfit.json",
+    "arms": "bare arms",
+    "legs_feet": "data/art/themes/seasonal/halloween/wardrobe/footwear/boots/buckled-witch-boots.json",
+    "jewelry": "data/art/wardrobe/jewelry/studio/simple-chain-with-pendant.json"
+  },
+  "notes": "THEME CATALOGUE: the halloween theme for every male hero (BS5a item 4)."
+}

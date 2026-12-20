@@ -106,6 +106,71 @@ class BaseSetsTest(unittest.TestCase):
         self.assertEqual((card["artId"], card["heroArt"]), ("she-edit-ordered", "data/art/heroes/test/she.json"))
         self.assertNotIn("extends", card)
 
+    def test_listed_pieces_take_the_heros_own_first_then_the_shared_fallback(self):
+        self.write("data/art/_base_sets/female/1_Alpha/alpha-heels.json", {"components": {
+            "footwear": ["{HERO_DIR}/footwear/signature-heels.json", "data/art/wardrobe/stiletto-pumps.json"]}})
+        self.write("data/art/wardrobe/stiletto-pumps.json", {})
+        self.write("data/art/heroes/test/other.json", {"art": {"physique": {"bust": "x"}}})
+        self.write("data/art/heroes/test/she/footwear/signature-heels.json", {})
+        self.write_set({"kind": "set", "bases": ["human"], "heroes": {
+            "she": "data/art/heroes/test/she.json", "other": "data/art/heroes/test/other.json"}})
+        cards = base_sets.cards(self.root)
+        piece = lambda hero: cards[f"data/art/_sets/{GROUP}/{hero}/1_Alpha/{hero}-alpha-heels.json"]["components"]["footwear"]
+        self.assertEqual(piece("she"), "data/art/heroes/test/she/footwear/signature-heels.json")
+        self.assertEqual(piece("other"), "data/art/wardrobe/stiletto-pumps.json")
+
+    def test_listed_pieces_with_none_existing_is_an_error(self):
+        self.write("data/art/_base_sets/female/1_Alpha/alpha-heels.json",
+                   {"components": {"footwear": ["{HERO_DIR}/footwear/signature-heels.json"]}})
+        with self.assertRaises(ValueError):
+            base_sets.cards(self.root)
+
+    def test_listed_pieces_ending_in_null_drop_the_slot_when_none_exists(self):
+        self.write("data/art/_base_sets/female/1_Alpha/alpha-wings.json", {"components": {
+            "pose": "p", "back": ["{HERO_DIR}/wings/{hero}-wings.json", None], "background": "b"}})
+        self.write("data/art/heroes/test/other.json", {"art": {"physique": {"bust": "x"}}})
+        self.write("data/art/heroes/test/she/wings/she-wings.json", {})
+        self.write_set({"kind": "set", "bases": ["human"], "heroes": {
+            "she": "data/art/heroes/test/she.json", "other": "data/art/heroes/test/other.json"}})
+        cards = base_sets.cards(self.root)
+        slots = lambda hero: cards[f"data/art/_sets/{GROUP}/{hero}/1_Alpha/{hero}-alpha-wings.json"]["components"]
+        self.assertEqual(list(slots("she").items()),
+                         [("pose", "p"), ("back", "data/art/heroes/test/she/wings/she-wings.json"), ("background", "b")])
+        self.assertEqual(list(slots("other").items()), [("pose", "p"), ("background", "b")])
+
+    def test_set_layer_recipe_extends_the_sex_base_recipe(self):
+        self.write("data/art/_base_sets/female/0_Edit/edit-chained.json",
+                   {"name": "{Hero}", "components": {"a": "1", "b": ["{HERO_DIR}/b.json", "data/art/shared-b.json"], "c": "3"}})
+        self.write("data/art/shared-b.json", {})
+        self.write("data/art/_base_sets/sets/female/0_Edit/edit-chained.json",
+                   {"extends": "data/art/_base_sets/female/0_Edit/edit-chained.json",
+                    "components": {"a": "{hero}-a", "c": None}})
+        self.write_set({"kind": "set", "bases": ["human", "{sex}", "sets/{sex}"], "heroes": {
+            "she": "data/art/heroes/test/she.json"}})
+        card = base_sets.cards(self.root)[self.card("she", "edit-chained")]
+        self.assertEqual(card["name"], "She")
+        self.assertEqual(list(card["components"].items()), [("a", "she-a"), ("b", "data/art/shared-b.json")])
+        self.assertNotIn("extends", card)
+
+    def test_recipe_extending_a_missing_recipe_is_an_error(self):
+        self.write("data/art/_base_sets/female/0_Edit/edit-broken.json",
+                   {"extends": "data/art/_base_sets/female/0_Edit/absent.json"})
+        with self.assertRaises(ValueError):
+            base_sets.cards(self.root)
+
+    def test_set_layer_named_by_sex_follows_the_sex_base(self):
+        self.write("data/art/_base_sets/sets/female/0_Edit/edit-sexed.json", {"from": "set female", "name": "{Hero}'s"})
+        self.write("data/art/_base_sets/sets/male/0_Edit/edit-set-male.json", {"from": "set male"})
+        self.write_set({"kind": "set", "bases": ["human", "{sex}", "sets/{sex}"], "heroes": {
+            "she": "data/art/heroes/test/she.json", "he": "data/art/heroes/test/he.json"}})
+        cards = base_sets.cards(self.root)
+        self.assertEqual(cards[self.card("she", "edit-sexed")], {
+            "from": "set female", "name": "She's", "artId": "she-edit-sexed", "heroArt": "data/art/heroes/test/she.json"})
+        self.assertEqual(cards[self.card("he", "edit-sexed")]["from"], "human")
+        self.assertIn(self.card("he", "edit-male-only"), cards)
+        self.assertIn(self.card("he", "edit-set-male"), cards)
+        self.assertNotIn(self.card("she", "edit-set-male"), cards)
+
     def test_extends_must_name_a_base_recipe(self):
         own = self.card("she", "edit-bad")
         self.write("data/art/policies/not-a-base.json", {"components": {}})

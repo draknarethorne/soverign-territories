@@ -5,7 +5,7 @@ Incoming image: a selected source photo or generated image. Denoise ~0.7-0.9.
 prompt:
 
 Edit the incoming image: Replace only the footwear with the selected result.
-Footwear: matching Soft Pearl White open-toed heels
+Footwear: classic Soft Pearl White stiletto pumps with a pointed toe and a slim gold heel, bare legs
 
 Pose: Preserve the incoming full-figure pose and framing, adjusting the feet
 only as needed for the selected footwear.

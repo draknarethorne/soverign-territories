@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Alpha Female, wearing a Ice Blue fitted floor-length gown with a high neck and a matching sheer cape that falls from the shoulders, in the courtyard of a high-fantasy citadel carved into a glacier, pale blue ice walls and frost-rimed stone arches, drifting snow.
+Scene: The first frame shows Alpha Female, wearing a Ice Blue fitted floor-length gown with a high neck framing a deep plunging opening to the sternum and a, in the courtyard of a high-fantasy citadel carved into a glacier, pale blue ice walls and frost-rimed stone arches, drifting snow.
 
 Timeline:
 [0s-3s] Motion: She turns slowly on the spot to show the outfit from every side, fabric swinging with the movement, and settles facing the camera; at the same time, soft snow drifts down through the whole frame in slow swirls, settling on shoulders, hair and every surface, while a thin breath of cold mist curls near the ground.

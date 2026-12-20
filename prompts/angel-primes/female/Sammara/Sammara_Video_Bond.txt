@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Sammara Nightshade, wearing a Toxic Orchid Magenta floor-length gown with a fitted bodice, in a fetid fen grotto of twisted roots and still black water, glowing toxic mushrooms and drifting marsh lights, low creeping mist; a sinuous emerald viper banded in violet, its scales jewel-bright and its eyes amethyst.
+Scene: The first frame shows Sammara Nightshade, wearing a Toxic Orchid Magenta floor-length gown with a fitted bodice with a deep plunging V neckline, in a fetid fen grotto of twisted roots and still black water, glowing toxic mushrooms and drifting marsh lights, low creeping mist; a sinuous emerald viper banded in violet, its scales jewel-bright and its eyes amethyst.
 
 Timeline:
 [0s-2.5s] Motion: She softens, turns toward the heart of the scene with a warm smile and lays a hand over her heart; at the same time, great shafts of light slide slowly across the scene through breaks in the clouds, catching mist and dust as they sweep.

@@ -1,8 +1,5 @@
 {
-  "artId": "drakniss-scene-staged-christmas",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/drakniss-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-christmas.json",
   "name": "Midwinter Christmas Cleric",
   "base_description": "{{HERO}} already staged in the midwinter christmas cleric outfit render",
   "components": {
@@ -10,7 +7,5 @@
     "effects": "data/art/heroes/drakn-sisters/drakniss/effects/elemental-aura.json",
     "background": "data/art/themes/seasonal/christmas/backgrounds/fantasy/castle/great-hall-yule-hearth.json",
     "expression": "data/art/themes/seasonal/christmas/motion/expressions/festive-cheer.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "notes": "STAGED path: feed the drakniss-clothing-christmas studio render; only the scene, effects and pose are added."
+  }
 }

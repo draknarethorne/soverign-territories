@@ -1,22 +1,15 @@
 {
-  "artId": "female-showcase-photo-grand-staircase",
-  "kind": "base-set",
-  "stage": "showcase",
-  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "extends": "data/art/_base_sets/female/4_Wardrobe/showcase/photo/glamour/showcase-photo-grand-staircase.json",
   "name": "Portfolio: GrandStaircase",
-  "components": {
-    "wearing": "data/art/wardrobe/clothing/gowns/mermaid-gown.json",
-    "pose": "data/art/motion/photo/staircase-pose.json",
-    "background": "data/art/backgrounds/modern/interior/grand-staircase-marble.json",
-    "framing": "data/art/studio/shots/full-length.json",
-    "realm": "data/art/realms/modern.json",
-    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json"
-  },
-  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-photo-human.txt",
   "notes": "MODEL PORTFOLIO (glamour): a real-world photo to test how the identity holds up in this look; not a character.",
   "overrides": {
     "palette": {
       "primaryColor": "Champagne Gold"
     }
+  },
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/gowns/mermaid-gown.json",
+    "legs_feet": null,
+    "jewelry": null
   }
 }

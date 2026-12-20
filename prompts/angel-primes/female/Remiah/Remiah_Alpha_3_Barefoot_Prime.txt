@@ -1,0 +1,32 @@
+=== Remiah Stormcrown - 1_Alpha / 3_Footwear ===
+Incoming image: a selected source photo or generated image. Denoise ~0.7-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Edit the incoming image: Replace only the footwear with the selected result.
+Footwear: bare feet planted flat on the floor, slightly apart with the toes pointing forward, natural relaxed toes
+
+Pose: Preserve the incoming full-figure pose and framing, adjusting the feet
+only as needed for the selected footwear.
+
+Critical details - these must be clearly visible:
+Hair: deep dark-brown hair with a subtle storm-violet highlight sheen.
+Bust: very large and full, firm augmented, high and compactly rounded bust with a tight pronounced inner curve and refined natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; large and hard nipples; realistic skin texture and natural, anatomically accurate detail.
+Eyes: bright electric-blue irises with radiating white-gold striations and a deep indigo limbal ring.
+Skin: warm olive complexion, evenly toned and clear.
+Legs: long, lean legs with athletic tone.
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
+Background and lighting: Preserve the incoming setting and lighting.
+
+Result: Preserve the person's recognizable face, body proportions, hair, eye
+and skin colors, expression, makeup, clothing and accessories. Keep the
+same setting and pose except for the required foot adjustment.
+
+----------------------------------------------------------------
+negative prompt:
+
+shoes, heels, high heels, sandals, boots, footwear, socks, stockings,
+changed identity, changed outfit, changed hairstyle, extra people, extra
+limbs, extra feet, duplicate footwear, deformed hands, text, watermark, logo.

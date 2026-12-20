@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Elarion Skyharrow, wearing a wrapped Storm Sky Blue cloth with bold beaded grey geometric patterns across the chest, in a vast golden-grass savanna at sunset with giant baobab trees, a distant herd and drifting dust.
+Scene: The first frame shows Elarion Skyharrow, wearing a wrapped Storm Sky Blue cloth with bold beaded grey geometric patterns draped over one shoulder, in a vast golden-grass savanna at sunset with giant baobab trees, a distant herd and drifting dust.
 
 Timeline:
 [0s-2.5s] Motion: The midsummer sun flares through the scene, lens glints sliding across skin and cloth, flower garlands swaying and sparks of light rising like fireflies; at the same time, fine dust motes float through slanting shafts of light, glowing and tumbling slowly in the still air.

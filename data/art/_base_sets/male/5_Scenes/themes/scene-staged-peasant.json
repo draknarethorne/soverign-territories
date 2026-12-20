@@ -1,0 +1,18 @@
+{
+  "kind": "base-set",
+  "stage": "scene",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
+  "name": "Village Peasant",
+  "components": {
+    "pose": "data/art/motion/standing/hand-on-hip-power.json",
+    "effects": [
+      "{HERO_DIR}/effects/{hero}-elemental-drift.json",
+      "{HERO_DIR}/effects/elemental-aura.json",
+      "data/art/wardrobe/effects/elemental/elemental-aura.json"
+    ],
+    "background": "data/art/themes/adventure/peasant/backgrounds/fantasy/highlands/golden-wheat-field-cottage.json",
+    "expression": "a playful, knowing smile, eyes bright with mischief."
+  },
+  "base_description": "{{HERO}} already staged in the village peasant outfit render",
+  "notes": "THEME CATALOGUE: the staged-peasant theme for every male hero (BS5a item 4)."
+}

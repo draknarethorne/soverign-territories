@@ -1,21 +1,11 @@
 {
-  "artId": "draknara-scene-roman",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/draknara-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-roman.json",
   "name": "Roman Gladiatrix",
   "components": {
     "pose": "data/art/motion/standing/hand-on-hip-power.json",
     "expression": "data/art/heroes/drakn-sisters/draknara/expressions/grounded-intense-stare-the-weight-of-2.json",
     "wearing": "data/art/themes/ancient/roman/wardrobe/armor/lorica/gladiatrix-lorica-set.json",
-    "headwear": "data/art/themes/ancient/roman/wardrobe/headwear/helms/crested-galea-helm.json",
-    "jewelry": "data/art/themes/ancient/roman/wardrobe/jewelry/sets/gold-fibula-set.json",
-    "legs_feet": "data/art/themes/ancient/roman/wardrobe/footwear/sandals/caligae-sandals.json",
     "holding": "data/art/themes/ancient/roman/wardrobe/weapons/swords/gladius-and-scutum.json",
-    "makeup": "data/art/themes/ancient/roman/cosmetics/makeup/rouged/roman-kohl-and-rouge.json",
-    "effects": "data/art/heroes/drakn-sisters/draknara/effects/fine-motes-of-arena-dust-swirl-around.json",
-    "background": "data/art/themes/ancient/roman/backgrounds/fantasy/ruins/forum-colonnade-dusk.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
-  "notes": "Roman theme expansion (shaman reimagined as an earth-bound gladiatrix)."
+    "effects": "data/art/heroes/drakn-sisters/draknara/effects/fine-motes-of-arena-dust-swirl-around.json"
+  }
 }

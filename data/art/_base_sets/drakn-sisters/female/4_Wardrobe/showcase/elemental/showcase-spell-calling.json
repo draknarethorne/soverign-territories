@@ -1,0 +1,7 @@
+{
+  "extends": "data/art/_base_sets/female/4_Wardrobe/showcase/elemental/showcase-spell-calling.json",
+  "components": {
+    "wearing": "{HERO_DIR}/clothing/battle-gear.json"
+  },
+  "notes": "The Drakn Sisters' uniform for this showcase: every Sister wears her own battle gear."
+}

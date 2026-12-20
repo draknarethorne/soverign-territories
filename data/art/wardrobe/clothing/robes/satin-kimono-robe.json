@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/robes/satin-kimono-robe",
   "kind": "wearing",
   "name": "Satin Kimono Robe",
-  "description": "a long {{PRIMARY}} satin kimono-style robe with wide sleeves, {{ACCENT_SOFT}} floral embroidery on the sleeves and back, a loosely tied sash",
+  "description": "a long {{PRIMARY}} satin kimono-style robe with wide sleeves, {{ACCENT_SOFT}} floral embroidery on the sleeves and back, a loosely tied sash, the front falling open in a deep V to the waist",
   "compatibleStages": [
     "clothing",
     "scene"

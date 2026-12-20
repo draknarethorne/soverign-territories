@@ -1,8 +1,0 @@
-{
-  "artId": "gavrielle-motion-sword-lunge",
-  "kind": "base-set",
-  "stage": "motion",
-  "heroArt": "data/art/heroes/angel-primes/female/gavrielle.json",
-  "template": "data/art/_templates/heroes/2_Studies/motion-human.txt",
-  "component": "data/art/motion/action/sword-lunge.json"
-}

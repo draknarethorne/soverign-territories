@@ -1,0 +1,27 @@
+{
+  "kind": "base-set",
+  "stage": "scene",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "name": "Pirate",
+  "components": {
+    "pose": "data/art/motion/action/pistol-aim.json",
+    "expression": "data/art/themes/adventure/pirate/motion/expressions/cocky-swagger.json",
+    "wearing": "data/art/themes/adventure/pirate/wardrobe/clothing/sets/buccaneer-sash-set.json",
+    "jewelry": "data/art/themes/adventure/pirate/wardrobe/jewelry/sets/doubloon-jewelry-set.json",
+    "legs_feet": "data/art/themes/adventure/pirate/wardrobe/footwear/boots/cuffed-sea-boots.json",
+    "effects": [
+      "{HERO_DIR}/effects/{hero}-elemental-drift.json",
+      "{HERO_DIR}/effects/elemental-aura.json",
+      "data/art/wardrobe/effects/elemental/elemental-aura.json"
+    ],
+    "background": "data/art/themes/adventure/pirate/backgrounds/fantasy/coast/moonlit-smugglers-cove.json",
+    "headwear": "data/art/themes/adventure/pirate/wardrobe/headwear/hats/feathered-captain-tricorn.json",
+    "holding": "data/art/themes/adventure/pirate/wardrobe/weapons/swords/cutlass-of-the-deep.json",
+    "makeup": "data/art/themes/adventure/pirate/cosmetics/makeup/pirate/salt-kohl-and-sunburn.json",
+    "back": [
+      "{HERO_DIR}/wings/{hero}-wings.json",
+      null
+    ]
+  },
+  "notes": "THEME CATALOGUE: the pirate theme for every female hero (BS5a item 4)."
+}

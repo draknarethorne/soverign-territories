@@ -1,0 +1,20 @@
+{
+  "kind": "base-set",
+  "stage": "showcase",
+  "name": "Photo: Rooftop Sunset",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/dresses/fitted-cocktail-dress.json",
+    "pose": "data/art/motion/standing/three-quarter-glamour.json",
+    "background": "data/art/backgrounds/modern/urban/rooftop-sunset.json",
+    "framing": "data/art/studio/shots/three-quarter.json",
+    "realm": "data/art/realms/modern.json",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "legs_feet": "data/art/wardrobe/footwear/heels/ankle-strap-sandals.json",
+    "jewelry": [
+      "{HERO_DIR}/jewelry/{hero}-signature-jewelry.json",
+      "data/art/wardrobe/jewelry/studio/simple-necklace-and-earrings.json"
+    ]
+  },
+  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-photo-human.txt",
+  "notes": "REAL-WORLD SHOWCASE: a standard lifestyle photo shot from the A-pose, to see how realistic she stays and what bleeds through."
+}

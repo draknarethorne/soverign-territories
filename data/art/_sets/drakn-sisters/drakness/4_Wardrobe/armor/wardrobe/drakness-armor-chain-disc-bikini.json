@@ -1,0 +1,10 @@
+{
+  "extends": "data/art/_base_sets/female/4_Wardrobe/armor/wardrobe/armor-chain-disc-bikini.json",
+  "components": {
+    "arms": "data/art/wardrobe/jewelry/bracelets/matching-bracelets.json",
+    "back": "the bare back visible",
+    "jewelry": "data/art/heroes/drakn-sisters/drakness/jewelry/armor-iridescent-jewelry.json",
+    "legs_feet": "data/art/wardrobe/footwear/heels/gothic-buckle-closed-toe-heels.json",
+    "holding": "data/art/heroes/drakn-sisters/drakness/weapons/armor-iridescent-holding.json"
+  }
+}

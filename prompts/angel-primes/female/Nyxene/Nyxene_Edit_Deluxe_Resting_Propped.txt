@@ -20,7 +20,7 @@ Edit the incoming image: Remove logos, icons and overlays. Remove props and non-
 Result:
 Keep one person only, with realistic photographic detail and natural skin texture. Remove visible text, logos, watermarks and interface icons. Preserve visible hands, fingers and feet without duplicating limbs. Any newly visible details are synthesized, not recovered from the original. A coherent propped resting portrait in the selected setting and outfit.
 
-Wearing: Tailor comfortable lounge clothing for the selected resting pose. Preserve the incoming outfit's fabric or material as well. Use its visible colors, pattern, texture and trim as if tailoring from the original garment. If only a little fabric is visible, use its color as a cue; if none is visible, choose a suitable fabric and color.
+Wearing: Tailor comfortable lounge clothing for the selected resting pose. Preserve the incoming outfit's fabric or material as well. Use the incoming outfit visible colors, texture and trim as if tailoring from the original garment.
 
 Critical details - these must be clearly visible:
 Hair: blue-black hair with a cold midnight sheen, long and sleek.

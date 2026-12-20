@@ -1,20 +1,8 @@
 {
-  "artId": "remiah-showcase-photo-rooftop-sunset",
-  "kind": "base-set",
-  "stage": "showcase",
-  "heroArt": "data/art/heroes/angel-primes/female/remiah.json",
-  "name": "Photo: Rooftop Sunset",
+  "extends": "data/art/_base_sets/female/4_Wardrobe/showcase/photo/glamour/showcase-photo-rooftop-sunset.json",
   "components": {
     "wearing": "data/art/wardrobe/clothing/gowns/princess-gown.json",
-    "pose": "data/art/motion/standing/three-quarter-glamour.json",
-    "background": "data/art/backgrounds/modern/urban/rooftop-sunset.json",
-    "framing": "data/art/studio/shots/three-quarter.json",
-    "realm": "data/art/realms/modern.json",
-    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
-    "legs_feet": "data/art/wardrobe/footwear/heels/ankle-strap-sandals.json",
     "jewelry": "data/art/wardrobe/jewelry/sets/feather-set.json",
     "makeup": "data/art/cosmetics/makeup/natural/latte-monochrome.json"
-  },
-  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-photo-human.txt",
-  "notes": "REAL-WORLD SHOWCASE: a standard lifestyle photo shot from the A-pose, to see how realistic she stays and what bleeds through."
+  }
 }

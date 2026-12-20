@@ -1,17 +1,5 @@
 {
-  "artId": "draknava-clothing-pirate",
-  "kind": "base-set",
-  "stage": "clothing",
-  "heroArt": "data/art/heroes/drakn-sisters/draknava-thorne.json",
+  "extends": "data/art/_base_sets/female/4_Wardrobe/clothing/themes/clothing-pirate.json",
   "name": "Pirate Bard",
-  "aesthetic": "a clean studio presentation of the pirate bard outfit",
-  "components": {
-    "wearing": "data/art/themes/adventure/pirate/wardrobe/clothing/sets/buccaneer-sash-set.json",
-    "arms": "bare arms",
-    "jewelry": "data/art/themes/adventure/pirate/wardrobe/jewelry/sets/doubloon-jewelry-set.json",
-    "legs_feet": "data/art/themes/adventure/pirate/wardrobe/footwear/boots/cuffed-sea-boots.json",
-    "headwear": "data/art/themes/adventure/pirate/wardrobe/headwear/hats/feathered-captain-tricorn.json"
-  },
-  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
-  "notes": "Pre-staged Pirate Bard outfit: render it from the A-pose, then feed the image to the Staged pirate scene. Every item is a library piece."
+  "aesthetic": "a clean studio presentation of the pirate bard outfit"
 }

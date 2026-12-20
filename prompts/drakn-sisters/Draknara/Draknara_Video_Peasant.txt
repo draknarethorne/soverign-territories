@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Draknara Thorne, wearing a set of a loose open-necked linen blouse knotted at the waist, a laced Deep Burnt Sienna corset belt, in a high-fantasy wheat field at golden hour, a thatched stone cottage with smoking chimney.
+Scene: The first frame shows Draknara Thorne, wearing a set of a loose linen blouse open in a deep V to below the bust and knotted at the waist, in a high-fantasy wheat field at golden hour, a thatched stone cottage with smoking chimney.
 
 Timeline:
 [0s-2.5s] Motion: Warm harvest light turns the fields gold as wheat sways in long waves and a drift of leaves tumbles through the air; at the same time, a flock of birds wheels across the sky in a sweeping arc, wings flashing in the light.

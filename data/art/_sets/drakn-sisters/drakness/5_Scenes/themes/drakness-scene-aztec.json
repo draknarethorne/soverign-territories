@@ -1,21 +1,8 @@
 {
-  "artId": "drakness-scene-aztec",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/drakness-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-aztec.json",
   "name": "Aztec Sun Court Necromancer",
   "components": {
     "pose": "data/art/motion/action/throw-release.json",
-    "expression": "data/art/themes/ancient/aztec/motion/expressions/sun-court-pride.json",
-    "wearing": "data/art/themes/ancient/aztec/wardrobe/clothing/sets/jade-and-gold-skirt-set.json",
-    "jewelry": "data/art/themes/ancient/aztec/wardrobe/jewelry/sets/jade-collar-set.json",
-    "legs_feet": "data/art/themes/ancient/aztec/wardrobe/footwear/sandals/woven-lace-up-sandals.json",
-    "effects": "data/art/heroes/drakn-sisters/drakness/effects/elemental-aura.json",
-    "background": "data/art/themes/ancient/aztec/backgrounds/fantasy/forests/jungle-cenote-sanctuary.json",
-    "headwear": "data/art/themes/ancient/aztec/wardrobe/headwear/crowns/quetzal-feather-headdress.json",
-    "holding": "data/art/themes/ancient/aztec/wardrobe/weapons/polearms/feathered-atlatl-spear.json",
-    "makeup": "data/art/themes/ancient/aztec/cosmetics/makeup/warpaint/sun-stripe-face-paint.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
-  "notes": "Aztec Sun Court Necromancer: complete scene from the A-pose, every item a library piece (also pre-stageable through drakness-clothing-aztec)."
+    "holding": "data/art/themes/ancient/aztec/wardrobe/weapons/polearms/feathered-atlatl-spear.json"
+  }
 }

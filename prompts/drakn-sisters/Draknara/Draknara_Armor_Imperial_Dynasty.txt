@@ -1,0 +1,35 @@
+=== Draknara Thorne · Armor: Dragon Guard Lamellar (group: Armor) — Edit (img2img) ===
+Incoming image: an A-pose of Draknara Thorne (chosen hair) in the bikini underlayer. Apply the armor; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Background: a plain neutral light-grey seamless studio backdrop with even, soft, neutral frontal studio lighting - a flat, clean key light.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
+
+Critical details - these must be clearly visible:
+Hair: medium bronze-brown hair, rich and warm, fine, sun-kissed warm caramel babylights woven softly through the mid-lengths and ends for a natural lived-in shimmer.
+Bust: extremely full, pointy nipples, noticeably enlarged bust with a high, youthful, perky lift - firm and upright, small refined natural detail, lifted and pressed toward the centre line; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Eyes: rich malachite-hazel irises with radiating terracotta striations and a dark umber limbal ring.
+Skin: deep sun-weathered terracotta tan complexion, evenly tanned.
+
+Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the breastplate or bodice is moulded over the bust as two separate sculpted rounded cups, lifting and supporting it into a full, firm, rounded form with a crisp, clearly defined cleavage line at the centre, its top edge cut in a low V that leaves the upper curves of the bust and the cleavage bare; the waist is cinched and defined and the hips follow their natural curve.
+
+Wearing imperial guard armor - lacquered Deep Burnt Sienna lamellar plates edged in antique bronze with a dragon-head breast medallion, flared shoulder guards, a pleated armoured skirt and silk sleeves.
+Arms: bare arms.
+Jewelry: a court set of a jade disc pendant on a antique bronze chain, tassel earrings, jade bangles and a silk-cord waist pendant with a turquoise bead.
+Back: the back of the armor fully visible.
+Legs & feet: pointed embroidered Deep Burnt Sienna silk slippers with antique bronze thread phoenix patterns.
+
+Holding empty hands relaxed at the sides.
+Overall: a clean studio presentation of dragon guard lamellar.
+
+Eyes: natural studio eyes.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, glowing eyes, blue eyes, brown eyes, grey eyes, red eyes, violet eyes, flat chest, small bust, narrow bust, flattened breasts, drooping breasts, sagging bust, low-hanging breasts, wide-set breasts, wide cleavage gap, reduced bust size, breasts spread apart, separated breasts, gap between breasts, widely spaced bikini cups, text, wording, watermark, logo.

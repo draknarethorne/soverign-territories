@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Sandalyn Stonehaven, wearing a Warm Terracotta bias-cut liquid silk gown that clings and flows like water, a cowl neck, in a rope bridge strung between giant jungle trees high above the forest floor, glowing flowers.
+Scene: The first frame shows Sandalyn Stonehaven, wearing a Warm Terracotta bias-cut liquid silk gown that clings and flows like water, in a rope bridge strung between giant jungle trees high above the forest floor, glowing flowers.
 
 Timeline:
 [0s-2.5s] Motion: Every light in the scene flickers and flares in answer, drifting warm amber particles rising through the air and the setting stirring as if it feels her power; at the same time, soft petals blow across the frame on a warm breeze, turning and catching the light as they pass.

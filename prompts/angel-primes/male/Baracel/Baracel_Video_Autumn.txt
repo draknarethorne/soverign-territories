@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Baracel Stonehaven, wearing a russet wool tunic with grey leaf-embroidered hem, a cloak woven with autumn leaves and acorns, in a rustic timber lodge at dusk with a crackling bonfire, hanging corn and gourds, long tables of harvest food.
+Scene: The first frame shows Baracel Stonehaven, wearing a russet wool tunic open in a deep V to mid-chest, with grey leaf-embroidered hem, in a rustic timber lodge at dusk with a crackling bonfire, hanging corn and gourds, long tables of harvest food.
 
 Timeline:
 [0s-2.5s] Motion: Warm harvest light turns the fields gold as wheat sways in long waves and a drift of leaves tumbles through the air; at the same time, dry leaves skitter across the ground and rise in a slow spiral of orange, gold and red around the scene before drifting off on the wind.

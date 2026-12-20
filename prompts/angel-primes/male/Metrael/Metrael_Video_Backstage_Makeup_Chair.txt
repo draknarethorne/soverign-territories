@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Metrael Rimeward, wearing a Winter Slate leather jerkin laced up the front over a linen shirt with rolled sleeves, in a backstage dressing room with a long makeup vanity framed by round bulb lights, brushes.
+Scene: The first frame shows Metrael Rimeward, wearing a Winter Slate leather jerkin laced loosely and open at the chest over a linen shirt unbuttoned to mid-chest, in a backstage dressing room with a long makeup vanity framed by round bulb lights, brushes.
 
 Timeline:
 [0s-2s] Motion: He tosses his hair back with a quick turn of the head, the strands floating and settling, and meets the camera with a confident smile; at the same time, fine dust motes float through slanting shafts of light, glowing and tumbling slowly in the still air.

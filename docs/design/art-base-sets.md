@@ -201,13 +201,66 @@ fixture-tested in `tools/generators/test_base_sets.py`):
   `"kind": "set"`, is a set file; source scans, prompt generation and the
   validator skip it as a card. A set without a set file expands nothing.
 - Each hero also gets the base for its sex (identity `physique.bust` means
-  `female`, `chest` means `male`), after the listed bases. A later base wins
+  `female`, `chest` means `male`), after the listed bases unless the list
+  already names it. `{sex}` in a listed base name is the hero's sex, so a
+  set can add its own per-sex layer after the shared one:
+  `"bases": ["human", "{sex}", "angel-primes/{sex}"]` reads
+  `_base_sets/angel-primes/female/` for an Angel female. A later base wins
   at the same path, and a real hero file at the target path wins over every
-  base.
+  base. Per-set layers hold content that repeats across one set only
+  (December 16: the Angels' signature wardrobe and backstage scenes, the
+  Sisters' slot cards, rising showcases and backstage scenes).
 - A base file `<base>/<dirs>/<words>.json` expands in memory to
   `data/art/_sets/<group>/<hero-dir>/<dirs>/<folder>-<words>.json`. Expansion
-  sets `artId` and `heroArt` and replaces `{hero}` with the hero folder.
+  sets `artId` and `heroArt` and replaces `{hero}` with the hero folder,
+  `{Hero}` with the folder capitalised (`Azaline's signature gown`) and
+  `{HERO_DIR}` with the hero's own piece folder (the identity's folder plus
+  the hero folder). A component may list pieces; the hero gets the first
+  that exists, and none existing is an error unless the list ends in
+  `null`, which leaves the slot out (`"back": ["{HERO_DIR}/wings/{hero}-wings.json", null]`
+  gives wings only to a hero who has them). A recipe in a later base may
+  `extends` a recipe of an earlier base, holding only what it changes and
+  merged as a hero card's `extends` is (below); the Sisters' layer uses
+  this to swap in their uniform for three element showcases.
   Base files must not carry `artId` or `heroArt` themselves.
+- The female and male bases hold a wardrobe try-on catalogue (December 17):
+  one recipe per library garment under `4_Wardrobe/{armor,clothing}/`, so
+  every hero can try on the whole library. Theme pieces and heroes' own
+  pieces are not catalogued; a hero's own try-on card at the same path
+  (Draknoxa's serpent-scale armour) replaces the entry for that hero.
+- They also hold a theme catalogue (December 17, user decision; themes
+  were previously hero-only files). Each sex has 26 clothing recipes and
+  57 scene recipes under `4_Wardrobe/{clothing,armor}/themes/` and
+  `5_Scenes/themes/`; Female and Male each have 26 armour recipes. The
+  initial male armour catalogue uses the 21 existing matching theme pieces
+  plus five user-approved pairings with existing general or related armour.
+  When a male recipe uses a shared `data/art/wardrobe/` armour piece, its
+  base card lives under `4_Wardrobe/armor/wardrobe/themes/` to match the
+  required phase/family layout; theme-library armour remains under
+  `4_Wardrobe/armor/themes/`.
+
+  | Theme | Existing armour piece |
+  | --- | --- |
+  | Celtic | Unisex Scale Hauberk |
+  | Danish | Unisex Frost Crystal Armor |
+  | Egyptian | Unisex Golden Regalia Armor |
+  | Greek | Unisex Hoplite Bronze Armor |
+  | Thanksgiving | Autumn's Stagwarden Leaf Armor |
+
+  Each male recipe uses the selected theme's jewellery and footwear. These
+  are assembly recipes only; no new armour pieces were created. Female
+  Celtic armour pairs the unisex Scale Hauberk with the Celtic jewellery
+  and footwear kit; Danish uses unisex Frost Crystal Armor with Danish
+  amber-and-silver jewelry and white fur boots; Egyptian uses unisex Golden
+  Regalia Armor with the Usekh collar set and papyrus sandals; Greek uses
+  the Greek-tagged unisex Hoplite Bronze Armor with Gold Laurel jewelry and
+  gladiator-lace sandals; Thanksgiving reuses Autumn's Stagwarden Leaf Armor
+  with Thanksgiving jewelry and brown leather ankle boots. The male Greek
+  recipe was aligned to the same Hoplite asset. Female armour now covers all
+  26 themes. Scene effects use the
+  hero's own drift or aura first, then fall back to the shared element
+  aura. Hero theme cards remain only as `extends` overlays for real
+  differences.
 - The consumers that read virtual cards are:
   - `source_naming.scan`, for names and collision checks.
   - Prompt generation: `gen_prompt.iter_card_paths` and `load_card`.
@@ -800,6 +853,16 @@ the human sets the prototypes measured.
    replaces the separate element lists. With it, the Elder Dragons become a
    `dragon` base with no per-dragon recipe files except their own
    pose and effects flavour, held as dragon values.
+   First slice (December 16, BS5a item 2): `data/art/elements/<element>.json`
+   (schema `_schema/element.schema.json`), one per gameplay element plus
+   Neutral. Each `effects` field becomes the hero token
+   `{{ELEMENT_<FIELD>}}` (`orbiters` gives `{{ELEMENT_ORBITERS}}`), so a
+   new field adds a token without code. The element is the gameplay
+   card's, else the identity's `profile.element`, else Neutral; the
+   identity's `art.elementEffects` overrides single fields. Every element
+   file must define the same fields (validator), and an unresolved token
+   fails generation. The shared effects pieces in
+   `data/art/wardrobe/effects/elemental/` use these tokens.
 4. **Trait source.** Hero card first, then the identity `profile`
    (angels, generic heroes). The validator requires every trait that a
    set's filters and profile use.
@@ -1249,7 +1312,7 @@ approval.
 | Area | Decision | Prototype rule |
 | --- | --- | --- |
 | Finished experiments | Retire | `ponytail-test` and the 2_Studies tuning variants retire; Angelica's celestial experiment template retires |
-| Celestial armour | One shared workflow per item, keeping each character's own pieces | Base `1_Alpha/4_Outfits/celestial/{core,plate,platefitted,suit}` with a fallback list: the Sister's own piece, else the shared angelic piece |
+| Celestial armour | One shared workflow per item, keeping each character's own pieces | The prototype used Alpha; the later production decision below places the family in Wardrobe |
 | Heels | Name after the art | Bare-fed `3_Footwear/heels/signature` (her signature heels, else stiletto pumps) and Prime-fed `heels/simple` |
 | Barefoot | Same as heels | `barefoot/prime` becomes `barefoot/simple` |
 | Sister wardrobe pieces | Link to the element trait | 41 single-Sister pieces move to the human base with `when: {element, sex: female}`, which reaches each element-twin Angel |
@@ -1261,6 +1324,17 @@ approval.
 | Test material | Sovereign Test is the permanent test workspace | The custom-policy Primes and the `video-prime-custom` move from the generic female to Sarazin; the generic heroes stay real generic heroes (AT12), named `female` and `male` (December 14; the Evette and Kris rename is reversed) |
 | Pastel test layers | Generalised | Angelica's and Angelo's test-bed underlayers became catalog `studio-pastel-*` pieces |
 | Output subsections (finding D) | Keep the production rule for now | A new sibling moves an existing workflow's renders into a subsection; re-decide after real renders (AT13) |
+
+**Production celestial placement (December 18).** The female base owns
+four `4_Wardrobe/armor/wardrobe/celestial` recipes (plate, fitted plate,
+skin armour and skin suit) and four `4_Wardrobe/showcase/celestial` recipes (plate and skin,
+Rising and Ascended). Each recipe tries the character's own armour first,
+then the shared angelic piece. A wearer can start a showcase with an A-pose
+or the matching Wardrobe result. The generic Female, Angelica and Sandalyn
+inherit the same plate Rising recipe; set and hero overlays keep real
+weapon, effect and headwear differences. The Alpha pose tests for the four
+armour variants are retired. Covered source-colour edits remain separate
+Alpha reference edits, not celestial armour workflows.
 
 **Measured (post-merge clean run, December 11).** The full chain ran in a
 fresh scratch folder in 6.8 minutes, and every step exited 0. An earlier

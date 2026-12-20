@@ -1,0 +1,15 @@
+{
+  "kind": "base-set",
+  "stage": "clothing",
+  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
+  "name": "Shinobi Shadow Clan",
+  "aesthetic": "a clean studio presentation of the shinobi shadow clan outfit",
+  "components": {
+    "wearing": "data/art/themes/eastern/ninja/wardrobe/clothing/dresses/shadow-silk-dress.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/eastern/ninja/wardrobe/jewelry/sets/shuriken-charm-set.json",
+    "legs_feet": "data/art/themes/eastern/ninja/wardrobe/footwear/boots/split-toe-shinobi-boots.json",
+    "headwear": "data/art/themes/eastern/ninja/wardrobe/headwear/hoods/half-mask-and-hood.json"
+  },
+  "notes": "THEME CATALOGUE: the ninja theme for every female hero (BS5a item 4)."
+}

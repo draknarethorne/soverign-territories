@@ -1,0 +1,26 @@
+{
+  "kind": "base-set",
+  "stage": "scene",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "name": "Midwinter Festival",
+  "components": {
+    "pose": "data/art/motion/standing/unpredictable-seductive.json",
+    "expression": "a playful, knowing smile, eyes bright with mischief.",
+    "wearing": "data/art/themes/seasonal/midwinter-festival/wardrobe/clothing/gowns/midwinter-wool-festival-gown.json",
+    "headwear": "data/art/themes/seasonal/midwinter-festival/wardrobe/headwear/crowns/midwinter-evergreen-wreath-crown.json",
+    "jewelry": "data/art/themes/seasonal/midwinter-festival/wardrobe/jewelry/sets/midwinter-frost-set.json",
+    "legs_feet": "data/art/wardrobe/footwear/studio/barefoot-fine-anklets.json",
+    "makeup": "data/art/themes/seasonal/midwinter-festival/cosmetics/makeup/natural/winter-flush-look.json",
+    "effects": [
+      "{HERO_DIR}/effects/{hero}-elemental-drift.json",
+      "{HERO_DIR}/effects/elemental-aura.json",
+      "data/art/wardrobe/effects/elemental/elemental-aura.json"
+    ],
+    "background": "data/art/themes/seasonal/midwinter-festival/backgrounds/fantasy/frozen/snowy-market-square-lanterns.json",
+    "back": [
+      "{HERO_DIR}/wings/{hero}-wings.json",
+      null
+    ]
+  },
+  "notes": "THEME CATALOGUE: the midwinter-festival theme for every female hero (BS5a item 4)."
+}

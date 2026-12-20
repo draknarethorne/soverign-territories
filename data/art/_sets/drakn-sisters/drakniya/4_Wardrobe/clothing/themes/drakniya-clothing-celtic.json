@@ -1,17 +1,5 @@
 {
-  "artId": "drakniya-clothing-celtic",
-  "kind": "base-set",
-  "stage": "clothing",
-  "heroArt": "data/art/heroes/drakn-sisters/drakniya-thorne.json",
+  "extends": "data/art/_base_sets/female/4_Wardrobe/clothing/themes/clothing-celtic.json",
   "name": "Celtic Druid",
-  "aesthetic": "a clean studio presentation of the celtic druid outfit",
-  "components": {
-    "wearing": "data/art/themes/northern/celtic/wardrobe/clothing/gowns/knotwork-celtic-gown.json",
-    "arms": "bare arms",
-    "jewelry": "data/art/themes/northern/celtic/wardrobe/jewelry/sets/triskele-silver-set.json",
-    "legs_feet": "data/art/themes/northern/celtic/wardrobe/footwear/boots/laced-moor-boots.json",
-    "headwear": "data/art/themes/northern/celtic/wardrobe/headwear/circlets/knotwork-silver-circlet.json"
-  },
-  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
-  "notes": "Pre-staged Celtic Druid outfit: render it from the A-pose, then feed the image to the Staged celtic scene. Every item is a library piece."
+  "aesthetic": "a clean studio presentation of the celtic druid outfit"
 }

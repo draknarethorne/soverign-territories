@@ -1,16 +1,6 @@
 {
-  "artId": "azaline-scene-staged-frontier",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/female/azaline.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "name": "Frontier Gunslinger",
-  "base_description": "{{HERO}} already staged in the frontier gunslinger outfit render",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-frontier.json",
   "components": {
-    "pose": "data/art/motion/standing/unpredictable-seductive.json",
-    "effects": "data/art/heroes/angel-primes/female/azaline/effects/azaline-elemental-drift.json",
-    "background": "data/art/themes/western/frontier/backgrounds/fantasy/canyon/dusty-main-street-sundown.json",
-    "expression": "a serene, knowing smile, eyes calm and bright."
-  },
-  "notes": "STAGED path: feed the azaline-clothing-frontier studio render; only the scene, effects and pose are added."
+    "pose": "data/art/motion/standing/unpredictable-seductive.json"
+  }
 }

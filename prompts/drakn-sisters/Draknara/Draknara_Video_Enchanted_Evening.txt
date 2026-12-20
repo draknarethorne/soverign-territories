@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Draknara Thorne, wearing a Deep Burnt Sienna velvet gown with a square neckline, long fitted sleeves with pointed cuffs, in an elegant stone terrace on a canyon rim at dusk, carved sandstone balustrades and hanging paper-and-brass lanterns; her aligned Elder Dragon, Terrador, a vast distant silhouette on the far ridge beyond the terrace.
+Scene: The first frame shows Draknara Thorne, wearing a Deep Burnt Sienna velvet gown with a deep plunging V neckline, long fitted sleeves with pointed cuffs, in an elegant stone terrace on a canyon rim at dusk, carved sandstone balustrades and hanging paper-and-brass lanterns; her aligned Elder Dragon, Terrador, a vast distant silhouette on the far ridge beyond the terrace.
 
 Timeline:
 [0s-2s] Motion: She arches her back slightly and sways her hips in a slow, sultry rhythm, chin tilting down, shoulders rolling, hair and cloth following the movement; at the same time, hundreds of fireflies lift out of the grass and drift in slow looping paths, pulsing warm gold against the dusk.

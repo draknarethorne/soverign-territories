@@ -1,8 +1,0 @@
-{
-  "artId": "urael-head",
-  "kind": "base-set",
-  "stage": "head",
-  "heroArt": "data/art/heroes/angel-primes/male/urael.json",
-  "template": "data/art/_templates/heroes/2_Studies/head-human.txt",
-  "notes": "Urael head, the golden head."
-}

@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/tops/structured-wool-blazer",
   "kind": "wearing",
   "name": "Structured wool blazer",
-  "description": "A tailored {{PRIMARY}} wool blazer with structured shoulders and clean architectural lines.",
+  "description": "A tailored {{PRIMARY}} wool blazer with structured shoulders and clean architectural lines, worn open over bare skin, the lapels framing a deep plunge to the waist.",
   "compatibleStages": ["edit", "alpha", "pose", "clothing", "scene", "showcase"],
   "tags": ["clothing", "blazer", "wool"]
 }

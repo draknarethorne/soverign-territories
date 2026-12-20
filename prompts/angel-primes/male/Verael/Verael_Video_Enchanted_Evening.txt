@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Verael Verdane, wearing a Forest Green leather jerkin laced up the front over a linen shirt with rolled sleeves, in an overgrown ancient stone amphitheater with tiers of mossy seats and a cracked central stage, wildflowers and a violet dusk sky; a huge brown bear with moss growing on its shoulders and flowering vines twined along its back.
+Scene: The first frame shows Verael Verdane, wearing a Forest Green leather jerkin laced loosely and open at the chest over a linen shirt unbuttoned to mid-chest, in an overgrown ancient stone amphitheater with tiers of mossy seats and a cracked central stage, wildflowers and a violet dusk sky; a huge brown bear with moss growing on its shoulders and flowering vines twined along its back.
 
 Timeline:
 [0s-2s] Motion: He arches his back slightly and sways his hips in a slow, sultry rhythm, chin tilting down, shoulders rolling, hair and cloth following the movement; at the same time, hundreds of fireflies lift out of the grass and drift in slow looping paths, pulsing warm gold against the dusk.

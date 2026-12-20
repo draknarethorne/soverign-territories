@@ -1,8 +1,0 @@
-{
-  "artId": "drakniya-motion-slow-sensual-walk",
-  "kind": "base-set",
-  "stage": "motion",
-  "heroArt": "data/art/heroes/drakn-sisters/drakniya-thorne.json",
-  "component": "data/art/motion/walking/slow-sensual-walk.json",
-  "template": "data/art/_templates/heroes/2_Studies/motion-human.txt"
-}

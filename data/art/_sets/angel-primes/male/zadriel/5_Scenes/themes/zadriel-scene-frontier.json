@@ -1,20 +1,9 @@
 {
-  "artId": "zadriel-scene-frontier",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/male/zadriel.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
-  "name": "Frontier Gunslinger",
+  "extends": "data/art/_base_sets/male/5_Scenes/themes/scene-frontier.json",
   "components": {
     "pose": "data/art/motion/standing/over-the-shoulder-glance.json",
     "expression": "a warm, radiant smile, eyes full of light.",
-    "wearing": "data/art/themes/western/frontier/wardrobe/clothing/sets/frontier-male-outfit.json",
-    "back": "data/art/heroes/angel-primes/male/zadriel/wings/zadriel-wings.json",
-    "effects": "data/art/heroes/angel-primes/male/zadriel/effects/zadriel-elemental-drift.json",
     "background": "data/art/themes/western/frontier/backgrounds/fantasy/canyon/mesa-rail-trestle.json",
-    "legs_feet": "data/art/themes/western/frontier/wardrobe/footwear/boots/spurred-cowboy-boots.json",
-    "jewelry": "data/art/heroes/angel-primes/male/zadriel/jewelry/zadriel-signature-jewelry.json",
     "holding": "data/art/themes/western/frontier/wardrobe/weapons/whips/lasso-and-bullwhip.json"
-  },
-  "notes": "Frontier Gunslinger theme scene: every item is a library piece."
+  }
 }

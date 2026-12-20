@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Gavrielle Skyharrow, wearing a set of a fur-trimmed Sky Silver halter top with bead fringe, in a grassy ridge above rolling steppe, a lone standing stone with banners snapping in the wind.
+Scene: The first frame shows Gavrielle Skyharrow, wearing a set of a fur-trimmed Sky Silver plunging halter top with bead fringe, in a grassy ridge above rolling steppe, a lone standing stone with banners snapping in the wind.
 
 Timeline:
 [0s-2.5s] Motion: Clouds race across the sky in time-lapse, shadows sweeping over the land below as the light shifts; at the same time, banners, pennants and hanging cloth ripple and snap in a rising wind, their fringes streaming.

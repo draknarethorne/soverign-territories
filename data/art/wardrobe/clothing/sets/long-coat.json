@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/sets/long-coat",
   "kind": "wearing",
   "name": "Long Coat",
-  "description": "a long {{PRIMARY}} coat with a high collar, a double row of {{METAL}} buttons and wide cuffs, worn over a fitted dark vest and shirt with matching trousers",
+  "description": "a long {{PRIMARY}} coat with a high collar, a double row of {{METAL}} buttons and wide cuffs, worn open over a fitted dark vest and a shirt unbuttoned to mid-chest with matching trousers",
   "compatibleStages": [
     "clothing",
     "scene"

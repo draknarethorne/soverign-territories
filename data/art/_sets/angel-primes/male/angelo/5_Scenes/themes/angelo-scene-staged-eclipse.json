@@ -1,16 +1,8 @@
 {
-  "artId": "angelo-scene-staged-eclipse",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/male/angelo.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "name": "Eclipse",
-  "base_description": "{{HERO}} already staged in the eclipse outfit render",
+  "extends": "data/art/_base_sets/male/5_Scenes/themes/scene-staged-eclipse.json",
   "components": {
     "pose": "data/art/motion/standing/hand-on-hip-power.json",
-    "effects": "data/art/heroes/angel-primes/male/angelo/effects/angelo-elemental-drift.json",
     "background": "data/art/themes/adventure/eclipse/backgrounds/fantasy/mountains/black-sun-ritual-peak.json",
     "expression": "a fierce, focused gaze, chin raised."
-  },
-  "notes": "STAGED path: feed the angelo-clothing-eclipse studio render; only the scene, effects and pose are added."
+  }
 }

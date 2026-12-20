@@ -1,16 +1,10 @@
 {
-  "artId": "draknava-scene-staged-celtic",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/draknava-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-celtic.json",
   "name": "Celtic Bard",
   "base_description": "{{HERO}} already staged in the celtic bard outfit render",
   "components": {
     "pose": "data/art/motion/standing/three-quarter-glamour.json",
     "effects": "data/art/heroes/drakn-sisters/draknava/effects/a-playful-swirl-of-wind-carries-drifting.json",
-    "background": "data/art/themes/northern/celtic/backgrounds/fantasy/highlands/standing-stones-misty-moor.json",
     "expression": "data/art/motion/expressions/scene/playful-knowing-smile-eyes-bright-with.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "notes": "STAGED path: feed the draknava-clothing-celtic studio render; only the scene, effects and pose are added."
+  }
 }

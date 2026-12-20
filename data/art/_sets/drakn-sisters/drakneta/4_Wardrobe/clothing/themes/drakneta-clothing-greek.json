@@ -1,17 +1,5 @@
 {
-  "artId": "drakneta-clothing-greek",
-  "kind": "base-set",
-  "stage": "clothing",
-  "heroArt": "data/art/heroes/drakn-sisters/drakneta-thorne.json",
+  "extends": "data/art/_base_sets/female/4_Wardrobe/clothing/themes/clothing-greek.json",
   "name": "Greek Summoner",
-  "aesthetic": "a clean studio presentation of the greek summoner outfit",
-  "components": {
-    "wearing": "data/art/themes/ancient/greek/wardrobe/clothing/gowns/chiton-peplos-gown.json",
-    "arms": "bare arms",
-    "jewelry": "data/art/themes/ancient/greek/wardrobe/jewelry/sets/gold-laurel-jewelry-set.json",
-    "legs_feet": "data/art/themes/ancient/greek/wardrobe/footwear/sandals/gladiator-lace-sandals.json",
-    "headwear": "data/art/themes/ancient/greek/wardrobe/headwear/wreaths/gold-laurel-wreath.json"
-  },
-  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
-  "notes": "Pre-staged Greek Summoner outfit: render it from the A-pose, then feed the image to the Staged greek scene. Every item is a library piece."
+  "aesthetic": "a clean studio presentation of the greek summoner outfit"
 }

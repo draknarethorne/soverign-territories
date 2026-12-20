@@ -1,17 +1,6 @@
 {
-  "artId": "nyxene-clothing-autumn",
-  "kind": "base-set",
-  "stage": "clothing",
-  "heroArt": "data/art/heroes/angel-primes/female/nyxene.json",
-  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
-  "name": "Autumn Harvest Woods",
-  "aesthetic": "a clean studio presentation of the autumn harvest woods outfit",
+  "extends": "data/art/_base_sets/female/4_Wardrobe/clothing/themes/clothing-autumn.json",
   "components": {
-    "wearing": "data/art/themes/seasonal/autumn/wardrobe/clothing/sets/foragers-wrap-set.json",
-    "arms": "bare arms",
-    "jewelry": "data/art/themes/seasonal/autumn/wardrobe/jewelry/sets/acorn-and-amber-set.json",
-    "legs_feet": "data/art/themes/seasonal/autumn/wardrobe/footwear/boots/laced-forest-boots.json",
-    "headwear": "data/art/themes/seasonal/autumn/wardrobe/headwear/crowns/antler-and-acorn-crown.json"
-  },
-  "notes": "Pre-staged Autumn Harvest Woods outfit: render it from the A-pose, then feed the image to the staged scene. Every item is a library piece."
+    "wearing": "data/art/themes/seasonal/autumn/wardrobe/clothing/sets/foragers-wrap-set.json"
+  }
 }

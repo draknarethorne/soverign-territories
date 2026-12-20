@@ -2,7 +2,7 @@
   "id": "themes/ancient/greek/wardrobe/clothing/sets/greek-male-outfit",
   "kind": "wearing",
   "name": "Greek Male Outfit",
-  "description": "a short {{PRIMARY}} linen chiton pinned at both shoulders with {{ACCENT_SOFT}} brooches, a gold-threaded cord belt, and a draped wool cloak pinned on the left side",
+  "description": "a short {{PRIMARY}} linen chiton pinned at one shoulder with an {{ACCENT_SOFT}} brooch, leaving half the chest bare, a gold-threaded cord belt, and a draped wool cloak pinned on the left side",
   "compatibleStages": ["clothing", "scene"],
   "tags": ["greek", "clothing", "male"]
 }

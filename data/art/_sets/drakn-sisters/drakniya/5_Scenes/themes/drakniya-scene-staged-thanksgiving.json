@@ -1,16 +1,9 @@
 {
-  "artId": "drakniya-scene-staged-thanksgiving",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/drakniya-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-thanksgiving.json",
   "name": "Thanksgiving Druid",
   "base_description": "{{HERO}} already staged in the thanksgiving druid outfit render",
   "components": {
     "pose": "data/art/motion/standing/three-quarter-glamour.json",
-    "effects": "data/art/themes/seasonal/thanksgiving/wardrobe/effects/ambient/falling-autumn-leaves.json",
-    "background": "data/art/themes/seasonal/thanksgiving/backgrounds/fantasy/feast/harvest-feast-hall.json",
     "expression": "data/art/heroes/drakn-sisters/drakniya/expressions/calm-warm-smile-eyes-gentle-and.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "notes": "STAGED path: feed the drakniya-clothing-thanksgiving studio render; only the scene, effects and pose are added."
+  }
 }

@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/sets/long-skirt-and-bustier",
   "kind": "wearing",
   "name": "Long Skirt and Bustier",
-  "description": "a flowing {{PRIMARY}} maxi skirt with a high slit and a low-slung {{METAL}} chain belt, paired with a fitted strapless {{ACCENT_SOFT}} bustier top, the midriff bare",
+  "description": "a flowing {{PRIMARY}} maxi skirt with a high slit and a low-slung {{METAL}} chain belt, paired with a low-cut strapless {{ACCENT_SOFT}} bustier top that pushes the bust up into full cleavage, the midriff bare",
   "compatibleStages": [
     "clothing",
     "scene"

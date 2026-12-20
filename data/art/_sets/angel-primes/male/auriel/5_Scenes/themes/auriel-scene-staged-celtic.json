@@ -1,16 +1,7 @@
 {
-  "artId": "auriel-scene-staged-celtic",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/male/auriel.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "name": "Celtic",
-  "base_description": "{{HERO}} already staged in the celtic outfit render",
+  "extends": "data/art/_base_sets/male/5_Scenes/themes/scene-staged-celtic.json",
   "components": {
     "pose": "data/art/motion/standing/hand-on-hip-power.json",
-    "effects": "data/art/heroes/angel-primes/male/auriel/effects/auriel-elemental-drift.json",
-    "background": "data/art/themes/northern/celtic/backgrounds/fantasy/highlands/standing-stones-misty-moor.json",
     "expression": "a fierce, focused gaze, chin raised."
-  },
-  "notes": "STAGED path: feed the auriel-clothing-celtic studio render; only the scene, effects and pose are added."
+  }
 }

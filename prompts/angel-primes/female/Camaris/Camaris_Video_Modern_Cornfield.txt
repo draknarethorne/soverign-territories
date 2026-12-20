@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Camaris Cinderfane, wearing a light, flowing mid-length Flame Red sundress with a fitted bodice, in the edge of a tall green cornfield on a country farm road at golden hour, low warm sunlight.
+Scene: The first frame shows Camaris Cinderfane, wearing a light, flowing mid-length Flame Red sundress with a fitted deep-V bodice, in the edge of a tall green cornfield on a country farm road at golden hour, low warm sunlight.
 
 Timeline:
 [0s-2s] Motion: She tosses her hair back with a quick turn of the head, the strands floating and settling, and meets the camera with a confident smile; at the same time, dry leaves skitter across the ground and rise in a slow spiral of orange, gold and red around the scene before drifting off on the wind.

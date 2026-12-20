@@ -1,0 +1,31 @@
+{
+  "kind": "base-set",
+  "stage": "scene",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "name": "Eclipse",
+  "components": {
+    "pose": "data/art/motion/standing/seated-elegant.json",
+    "expression": "a soft, wondering smile, eyes lifted and glowing.",
+    "wearing": "data/art/themes/adventure/eclipse/wardrobe/clothing/sets/umbral-wrap-set.json",
+    "back": [
+      "{HERO_DIR}/wings/{hero}-wings.json",
+      null
+    ],
+    "effects": [
+      "{HERO_DIR}/effects/{hero}-elemental-drift.json",
+      "{HERO_DIR}/effects/elemental-aura.json",
+      "data/art/wardrobe/effects/elemental/elemental-aura.json"
+    ],
+    "background": "data/art/themes/adventure/eclipse/backgrounds/fantasy/temple/eclipse-observatory-terrace.json",
+    "headwear": "data/art/themes/adventure/eclipse/wardrobe/headwear/crowns/crescent-corona-crown.json",
+    "jewelry": "data/art/themes/adventure/eclipse/wardrobe/jewelry/sets/black-sun-jewelry-set.json",
+    "legs_feet": "data/art/themes/adventure/eclipse/wardrobe/footwear/boots/obsidian-stiletto-boots.json",
+    "makeup": "data/art/themes/adventure/eclipse/cosmetics/makeup/celestial/corona-eye-and-shadow.json",
+    "holding": "data/art/themes/adventure/eclipse/wardrobe/weapons/daggers/crescent-ritual-blades.json",
+    "arms": [
+      "{HERO_DIR}/armor/raven-arms.json",
+      null
+    ]
+  },
+  "notes": "THEME CATALOGUE: the eclipse theme for every female hero (BS5a item 4)."
+}

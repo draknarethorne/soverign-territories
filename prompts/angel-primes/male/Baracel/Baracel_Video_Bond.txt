@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Baracel Stonehaven, wearing a Deep Sienna skin-tight stretch combat suit with a high collar, long sleeves and full-length legs, in a deep cavern of giant crystal geodes and carved stone halls, warm dust-gold light from glowing veins of ore, hanging stalactites; an ancient tortoise with a huge moss-covered shell studded with small glowing crystals and slow, wise eyes.
+Scene: The first frame shows Baracel Stonehaven, wearing a Deep Sienna skin-tight stretch combat suit with a deep V neck to mid-chest, in a deep cavern of giant crystal geodes and carved stone halls, warm dust-gold light from glowing veins of ore, hanging stalactites; an ancient tortoise with a huge moss-covered shell studded with small glowing crystals and slow, wise eyes.
 
 Timeline:
 [0s-2.5s] Motion: He softens, turns toward the heart of the scene with a warm smile and lays a hand over his heart; at the same time, great shafts of light slide slowly across the scene through breaks in the clouds, catching mist and dust as they sweep.

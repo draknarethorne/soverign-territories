@@ -1,16 +1,9 @@
 {
-  "artId": "gavrielle-scene-staged-steppe",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/female/gavrielle.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "name": "Steppe Horde",
-  "base_description": "{{HERO}} already staged in the steppe horde outfit render",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-steppe.json",
   "components": {
     "pose": "data/art/motion/standing/commanding-cast.json",
     "effects": "data/art/heroes/angel-primes/female/gavrielle/effects/gavrielle-elemental-drift.json",
     "background": "data/art/themes/eastern/steppe/backgrounds/fantasy/mountains/wind-swept-steppe-ridge.json",
     "expression": "a playful, knowing smile, eyes bright with mischief."
-  },
-  "notes": "STAGED path: feed the gavrielle-clothing-steppe studio render; only the scene, effects and pose are added."
+  }
 }

@@ -1,8 +1,0 @@
-{
-  "artId": "haniya-head",
-  "kind": "base-set",
-  "stage": "head",
-  "heroArt": "data/art/heroes/angel-primes/female/haniya.json",
-  "template": "data/art/_templates/heroes/2_Studies/head-human.txt",
-  "notes": "Haniya head, the golden head."
-}

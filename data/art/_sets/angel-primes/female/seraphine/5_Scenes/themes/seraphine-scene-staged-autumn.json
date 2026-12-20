@@ -1,16 +1,6 @@
 {
-  "artId": "seraphine-scene-staged-autumn",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/female/seraphine.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "name": "Autumn Harvest Woods",
-  "base_description": "{{HERO}} already staged in the autumn harvest woods outfit render",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-autumn.json",
   "components": {
-    "pose": "data/art/motion/standing/over-the-shoulder-glance.json",
-    "effects": "data/art/heroes/angel-primes/female/seraphine/effects/seraphine-elemental-drift.json",
-    "background": "data/art/themes/seasonal/autumn/backgrounds/fantasy/camp/harvest-lodge-bonfire.json",
-    "expression": "a composed, quietly commanding look, eyes steady on the camera."
-  },
-  "notes": "STAGED path: feed the seraphine-clothing-autumn studio render; only the scene, effects and pose are added."
+    "background": "data/art/themes/seasonal/autumn/backgrounds/fantasy/camp/harvest-lodge-bonfire.json"
+  }
 }

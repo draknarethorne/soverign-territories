@@ -1,16 +1,10 @@
 {
-  "artId": "drakniss-scene-staged-egyptian",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/drakniss-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-egyptian.json",
   "name": "Egyptian Cleric",
   "base_description": "{{HERO}} already staged in the egyptian cleric outfit render",
   "components": {
     "pose": "data/art/motion/standing/commanding-cast.json",
     "effects": "data/art/heroes/drakn-sisters/drakniss/effects/elemental-aura.json",
-    "background": "data/art/themes/ancient/egyptian/backgrounds/fantasy/temple/hypostyle-hall-torchlit.json",
     "expression": "data/art/motion/expressions/composed/composed-commanding.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "notes": "STAGED path: feed the drakniss-clothing-egyptian studio render; only the scene, effects and pose are added."
+  }
 }

@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Auriel Solspire, wearing a Radiant Pearl White linen tunic with gold knotwork embroidery at the neck and sleeves, in a high-fantasy Celtic moor at dawn, a ring of ancient carved standing stones in rolling heather and green hills.
+Scene: The first frame shows Auriel Solspire, wearing a Radiant Pearl White linen tunic open in a deep V to mid-chest, in a high-fantasy Celtic moor at dawn, a ring of ancient carved standing stones in rolling heather and green hills.
 
 Timeline:
 [0s-2.5s] Motion: Mist curls round the standing stones as spirals carved in them begin to glow green and a faint humming light pulses through the circle; at the same time, low mist rolls slowly across the ground and drifts between the shapes in the setting, softening the light as it passes.

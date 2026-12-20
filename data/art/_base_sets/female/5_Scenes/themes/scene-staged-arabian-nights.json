@@ -1,0 +1,18 @@
+{
+  "kind": "base-set",
+  "stage": "scene",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
+  "name": "Arabian Nights Sultanate",
+  "components": {
+    "pose": "data/art/motion/standing/unpredictable-seductive.json",
+    "effects": [
+      "{HERO_DIR}/effects/{hero}-elemental-drift.json",
+      "{HERO_DIR}/effects/elemental-aura.json",
+      "data/art/wardrobe/effects/elemental/elemental-aura.json"
+    ],
+    "background": "data/art/themes/southern/arabian-nights/backgrounds/fantasy/cityscape/moonlit-bazaar-domes.json",
+    "expression": "a playful, knowing smile, eyes bright with mischief."
+  },
+  "base_description": "{{HERO}} already staged in the arabian nights sultanate outfit render",
+  "notes": "THEME CATALOGUE: the staged-arabian-nights theme for every female hero (BS5a item 4)."
+}

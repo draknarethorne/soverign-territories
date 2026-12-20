@@ -1,16 +1,10 @@
 {
-  "artId": "draknira-scene-staged-norse",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/draknira-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-norse.json",
   "name": "Norse Wizard",
   "base_description": "{{HERO}} already staged in the norse wizard outfit render",
   "components": {
     "pose": "data/art/motion/standing/commanding-cast.json",
     "effects": "data/art/heroes/drakn-sisters/draknira/effects/fine-ice-crystals-and-drifting-snow-glitter.json",
-    "background": "data/art/themes/northern/norse/backgrounds/fantasy/mountains/fjord-longhall-aurora.json",
     "expression": "data/art/heroes/drakn-sisters/draknira/expressions/cool-calculating-stare-utterly-composed-in.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "notes": "STAGED path: feed the draknira-clothing-norse studio render; only the scene, effects and pose are added."
+  }
 }

@@ -1,18 +1,7 @@
 {
-  "artId": "baracel-showcase-runway-flair",
-  "kind": "base-set",
-  "stage": "showcase",
-  "heroArt": "data/art/heroes/angel-primes/male/baracel.json",
-  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-human.txt",
-  "name": "Runway Flair",
+  "extends": "data/art/_base_sets/male/4_Wardrobe/showcase/studio/showcase-runway-flair.json",
   "components": {
-    "jewelry": "data/art/heroes/angel-primes/male/baracel/jewelry/baracel-signature-jewelry.json",
-    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot.json",
-    "pose": "data/art/motion/walking/strut-runway.json",
     "wearing": "data/art/wardrobe/armor/plate/full-plate.json",
-    "back": "data/art/heroes/angel-primes/male/baracel/wings/baracel-wings.json",
-    "effects": "Gusts of stone shards, dust and glowing crystals stream along the floor either side of him, rising around him.",
     "background": "data/art/backgrounds/studio/mirror-floor-glow.json"
-  },
-  "notes": "SHOWCASE: a studio shot on a coloured backdrop with magic and flair, before it becomes a scene."
+  }
 }

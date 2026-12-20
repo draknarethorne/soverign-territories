@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Luzariel Duskfall, wearing a Obsidian Black velvet tunic with crimson holly-leaf trim and dark gold bell buttons, in a high-fantasy winter market square at dusk, timber stalls with garlands and string lights, a huge glowing tree.
+Scene: The first frame shows Luzariel Duskfall, wearing a Obsidian Black velvet tunic open in a deep V to mid-chest, in a high-fantasy winter market square at dusk, timber stalls with garlands and string lights, a huge glowing tree.
 
 Timeline:
 [0s-2.5s] Motion: Garlands, wreaths and the lights on every tree twinkle on in a wave, warm gold and ruby light glowing on the snow and the faces nearby; at the same time, soft snow drifts down through the whole frame in slow swirls, settling on shoulders, hair and every surface, while a thin breath of cold mist curls near the ground.

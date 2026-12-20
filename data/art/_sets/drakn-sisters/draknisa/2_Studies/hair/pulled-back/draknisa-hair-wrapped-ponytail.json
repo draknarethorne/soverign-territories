@@ -1,8 +1,0 @@
-{
-  "artId": "draknisa-hair-wrapped-ponytail",
-  "kind": "base-set",
-  "stage": "hair",
-  "heroArt": "data/art/heroes/drakn-sisters/draknisa-thorne.json",
-  "component": "data/art/races/human/cosmetics/hair/pulled-back/wrapped-ponytail.json",
-  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt"
-}

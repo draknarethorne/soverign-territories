@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Luzariel Duskfall, wearing a tailored Obsidian Black dress shirt with the collar open and sleeves rolled, in the roofless ruin of a gothic abbey in moonlight, tall empty windows, ivy and fallen stone.
+Scene: The first frame shows Luzariel Duskfall, wearing a tailored Obsidian Black dress shirt unbuttoned to mid-chest and sleeves rolled, in the roofless ruin of a gothic abbey in moonlight, tall empty windows, ivy and fallen stone.
 
 Timeline:
 [0s-2.5s] Motion: Every light in the scene flickers and flares in answer, drifting ember red particles rising through the air and the setting stirring as if it feels his power; at the same time, fine dust motes float through slanting shafts of light, glowing and tumbling slowly in the still air.

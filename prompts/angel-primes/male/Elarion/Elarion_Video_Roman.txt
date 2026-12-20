@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Elarion Skyharrow, wearing a white linen tunic with grey trim, a Storm Sky Blue wool toga draped over one shoulder, in a grand high-fantasy Roman forum at dusk, towering marble colonnades and a domed temple, bronze braziers burning along the steps.
+Scene: The first frame shows Elarion Skyharrow, wearing a white linen tunic with grey trim open in a deep V to mid-chest, in a grand high-fantasy Roman forum at dusk, towering marble colonnades and a domed temple, bronze braziers burning along the steps.
 
 Timeline:
 [0s-2.5s] Motion: Torches along the colonnade flare in a gust of wind, red banners snapping and sparks racing across the stone; at the same time, fine dust motes float through slanting shafts of light, glowing and tumbling slowly in the still air.

@@ -1,0 +1,12 @@
+{
+  "id": "elements/earth",
+  "kind": "element",
+  "element": "Earth",
+  "effects": {
+    "particles": "stone shards, dust and glowing crystals",
+    "orbiters": "small floating stones",
+    "spirits": "drifting stones and glowing crystals",
+    "floor": "cracks of glowing stone spread",
+    "barrier": "walls of floating stone shards"
+  }
+}

@@ -5,17 +5,17 @@ Incoming image: a selected source photo or generated image. Denoise ~0.7-0.9.
 prompt:
 
 Edit the incoming image: Replace only the footwear with the selected result.
-Footwear: matching Soft Pearl White open-toed heels
+Footwear: classic Soft Pearl White stiletto pumps with a pointed toe and a slim gold heel, bare legs
 
 Pose: Preserve the incoming full-figure pose and framing, adjusting the feet
 only as needed for the selected footwear.
 
 Critical details - these must be clearly visible:
 Hair: the exact hair colour of the reference image, unchanged, with natural shine.
-Bust: enlarged voluptuous breasts, heavy natural volume, hard nipples, aroused, deep cleavage, soft curve, prominent silhouette, full and heavy profile, detailed anatomy.
+Bust: very enlarged voluptuous breasts, heavy natural volume, hard nipples, aroused, deep cleavage, soft curve, prominent silhouette, full and heavy profile, detailed anatomy.
 Eyes: the reference image's own eye colour, unchanged, in clear irises with crisp definition.
-Skin: natural skin tone exactly as in the reference image, evenly toned.
-Legs: long, slender legs with slim, tapering thighs.
+Skin: natural skin tone exactly as in the reference image, evenly toned and tanned.
+Legs: very long, slender legs with slim, tapering thighs.
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
 Background and lighting: Preserve the incoming setting and lighting.

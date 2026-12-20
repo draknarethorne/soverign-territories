@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/tops/chunky-mohair-sweater",
   "kind": "wearing",
   "name": "Chunky mohair sweater",
-  "description": "A cozy {{PRIMARY}} chunky-knit mohair sweater with a soft, tactile texture.",
+  "description": "A cozy oversized {{PRIMARY}} chunky-knit mohair sweater slipping off one shoulder, with a deep V neckline and a soft, tactile texture.",
   "compatibleStages": ["edit", "alpha", "pose", "clothing", "scene", "showcase"],
   "tags": ["clothing", "sweater", "knit", "mohair"]
 }

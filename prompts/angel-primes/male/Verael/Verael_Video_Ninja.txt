@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Verael Verdane, wearing fitted dark Forest Green wraps over the chest, brown mesh panels over dark fitted tunic and trousers, in a high-fantasy rooftop scene of tiered pagoda roofs under a full moon, paper lanterns far below.
+Scene: The first frame shows Verael Verdane, wearing fitted dark Forest Green wraps crossed open over the chest, in a high-fantasy rooftop scene of tiered pagoda roofs under a full moon, paper lanterns far below.
 
 Timeline:
 [0s-2.5s] Motion: Low mist rolls slowly across the ground and drifts between the shapes in the setting, softening the light as it passes; at the same time, dry leaves skitter across the ground and rise in a slow spiral of orange, gold and red around the scene before drifting off on the wind.

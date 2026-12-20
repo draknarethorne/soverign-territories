@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Vexiel Nightshade, wearing a fitted black tailcoat with purple satin lapels over a Venom Green waistcoat, a white shirt with a cravat, in a palace terrace at night with stone balustrades and potted trees, warm light and music spilling from tall open doors.
+Scene: The first frame shows Vexiel Nightshade, wearing a fitted black tailcoat with purple satin lapels over a Venom Green waistcoat, in a palace terrace at night with stone balustrades and potted trees, warm light and music spilling from tall open doors.
 
 Timeline:
 [0s-2.5s] Motion: Every candle and lantern in the setting flickers and swells, throwing warm shifting light and soft shadows across the scene; at the same time, tiny points of light sparkle and drift across the frame, glittering on skin, metal and cloth as a shimmer sweeps through.

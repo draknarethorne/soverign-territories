@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Sammara Nightshade, wearing a short wrap coat-dress of Toxic Orchid Magenta felted wool with a thick sheepskin collar and cuffs, in an endless high-fantasy grassland under a vast sky, a ring of felt yurts with war banners and horsehair standards.
+Scene: The first frame shows Sammara Nightshade, wearing a short wrap coat-dress of Toxic Orchid Magenta felted wool crossed low in a deep V, in an endless high-fantasy grassland under a vast sky, a ring of felt yurts with war banners and horsehair standards.
 
 Timeline:
 [0s-2.5s] Motion: Silk banners ripple and cherry blossoms swirl through the air as lantern light glows along the rooftops; at the same time, fine dust motes float through slanting shafts of light, glowing and tumbling slowly in the still air.

@@ -1,18 +1,6 @@
 {
-  "artId": "azaline-showcase-armor-stand",
-  "kind": "base-set",
-  "stage": "showcase",
-  "heroArt": "data/art/heroes/angel-primes/female/azaline.json",
-  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-human.txt",
-  "name": "Armor Stand",
+  "extends": "data/art/_base_sets/female/4_Wardrobe/showcase/studio/showcase-armor-stand.json",
   "components": {
-    "jewelry": "data/art/heroes/angel-primes/female/azaline/jewelry/azaline-signature-jewelry.json",
-    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot-anklets.json",
-    "pose": "data/art/motion/standing/hand-on-hip-power.json",
-    "wearing": "data/art/heroes/angel-primes/female/azaline/armor/azaline-signature-armor.json",
-    "back": "data/art/heroes/angel-primes/female/azaline/wings/azaline-wings.json",
-    "effects": "A curtain of swirling frost, snowflakes and ice crystals hangs in the air behind her in a protective arc, {{MAGIC}} light running through it.",
     "background": "data/art/backgrounds/studio/grey-even.json"
-  },
-  "notes": "SHOWCASE: a studio shot on a coloured backdrop with magic and flair, before it becomes a scene."
+  }
 }

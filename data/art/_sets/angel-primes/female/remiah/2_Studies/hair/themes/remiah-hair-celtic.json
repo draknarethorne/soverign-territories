@@ -1,9 +1,0 @@
-{
-  "artId": "remiah-hair-celtic",
-  "kind": "base-set",
-  "stage": "hair",
-  "heroArt": "data/art/heroes/angel-primes/female/remiah.json",
-  "component": "data/art/themes/northern/celtic/cosmetics/hair/braided/celtic-braids-loose.json",
-  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt",
-  "notes": "Celtic theme hairstyle."
-}

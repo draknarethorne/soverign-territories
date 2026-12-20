@@ -1,0 +1,10 @@
+{
+  "id": "wardrobe/effects/elemental/elemental-casting",
+  "kind": "effects",
+  "name": "Elemental casting",
+  "description": "A swirl of {{ELEMENT_PARTICLES}} lifts around her raised hand, {{ELEMENT_ORBITERS}} orbiting in a slow ring, small sparks of {{MAGIC}} light within it.",
+  "compatibleStages": [
+    "showcase"
+  ],
+  "notes": "Element showcase effect: {{ELEMENT_*}} come from the hero's element (data/art/elements) and its art.elementEffects; written for her, the generator turns it to him for male heroes."
+}

@@ -1,18 +1,7 @@
 {
-  "artId": "nyxene-showcase-elemental-casting",
-  "kind": "base-set",
-  "stage": "showcase",
-  "heroArt": "data/art/heroes/angel-primes/female/nyxene.json",
-  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-human.txt",
-  "name": "Elemental Casting",
+  "extends": "data/art/_base_sets/female/4_Wardrobe/showcase/elemental/showcase-elemental-casting.json",
   "components": {
-    "jewelry": "data/art/heroes/angel-primes/female/nyxene/jewelry/nyxene-signature-jewelry.json",
-    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot-anklets.json",
-    "pose": "data/art/motion/standing/three-quarter-glamour.json",
     "wearing": "data/art/wardrobe/clothing/gowns/velvet-long-sleeve-gown.json",
-    "back": "data/art/heroes/angel-primes/female/nyxene/wings/nyxene-wings.json",
-    "effects": "A swirl of drifting shadow, smoke and pale starlight lifts around her raised hand, small whirlwinds orbiting in a slow ring, small sparks of {{MAGIC}} light within it.",
     "background": "data/art/backgrounds/studio/black-velvet-spotlight.json"
-  },
-  "notes": "SHOWCASE: a studio shot on a coloured backdrop with magic and flair, before it becomes a scene."
+  }
 }

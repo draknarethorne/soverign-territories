@@ -1,16 +1,10 @@
 {
-  "artId": "drakneta-scene-staged-greek",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/drakneta-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-greek.json",
   "name": "Greek Summoner",
   "base_description": "{{HERO}} already staged in the greek summoner outfit render",
   "components": {
     "pose": "data/art/motion/action/throw-release.json",
     "effects": "data/art/heroes/drakn-sisters/drakneta/effects/elemental-aura.json",
-    "background": "data/art/themes/ancient/greek/backgrounds/fantasy/temple/marble-temple-sea-cliff.json",
     "expression": "data/art/motion/expressions/composed/reverent-serene.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "notes": "STAGED path: feed the drakneta-clothing-greek studio render; only the scene, effects and pose are added."
+  }
 }

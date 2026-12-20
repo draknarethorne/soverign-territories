@@ -1,21 +1,10 @@
 {
-  "artId": "drakneta-scene-greek",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/drakneta-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-greek.json",
   "name": "Greek Summoner",
   "components": {
     "pose": "data/art/motion/action/throw-release.json",
     "expression": "data/art/motion/expressions/composed/reverent-serene.json",
-    "wearing": "data/art/themes/ancient/greek/wardrobe/clothing/gowns/chiton-peplos-gown.json",
-    "jewelry": "data/art/themes/ancient/greek/wardrobe/jewelry/sets/gold-laurel-jewelry-set.json",
-    "legs_feet": "data/art/themes/ancient/greek/wardrobe/footwear/sandals/gladiator-lace-sandals.json",
     "effects": "data/art/heroes/drakn-sisters/drakneta/effects/elemental-aura.json",
-    "background": "data/art/themes/ancient/greek/backgrounds/fantasy/temple/marble-temple-sea-cliff.json",
-    "headwear": "data/art/themes/ancient/greek/wardrobe/headwear/wreaths/gold-laurel-wreath.json",
-    "holding": "data/art/heroes/drakn-sisters/drakneta/weapons/storm-spear.json",
-    "makeup": "data/art/themes/ancient/greek/cosmetics/makeup/gilded/gilded-goddess.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
-  "notes": "Greek Summoner: complete scene from the A-pose, every item a library piece (also pre-stageable through drakneta-clothing-greek)."
+    "holding": "data/art/heroes/drakn-sisters/drakneta/weapons/storm-spear.json"
+  }
 }

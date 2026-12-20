@@ -2,7 +2,7 @@
   "id": "themes/eastern/samurai/wardrobe/clothing/sets/hakama-crop-set",
   "kind": "wearing",
   "name": "Hakama Crop Set",
-  "description": "a set of a short {{PRIMARY}} kimono-style crop top with wide sleeves, a high-waisted {{ACCENT_SOFT}} half-length hakama skirt with pleats and a tied sash",
+  "description": "a set of a short {{PRIMARY}} kimono-style crop top crossed low in a deep V, with wide sleeves, a high-waisted {{ACCENT_SOFT}} half-length hakama skirt with pleats and a tied sash",
   "compatibleStages": [
     "clothing",
     "scene"

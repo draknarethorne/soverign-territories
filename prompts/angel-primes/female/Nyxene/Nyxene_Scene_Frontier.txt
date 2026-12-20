@@ -1,0 +1,44 @@
+=== Nyxene Duskfall · Scene (Outfit + Effects): Frontier Gunslinger (group: Scene, complete from the A-pose) — Edit (img2img) ===
+Incoming image: an A-pose of Nyxene Duskfall (chosen hair). Apply the outfit, casting effect, and full scene together; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
+
+Environment: a high-fantasy frontier town's dusty main street at sundown, weathered timber storefronts with hanging signs, a saloon with swinging doors, tumbling sage, long amber shadows and red mesas beyond.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
+Critical details - these must be clearly visible:
+Hair: blue-black hair with a cold midnight sheen, long and sleek.
+Bust: very full, firm, high, statuesque bust, boldly rounded with generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; large nipples realistic skin texture and natural, anatomically accurate detail.
+Eyes: deep garnet-red irises with radiating dark-violet striations and a black limbal ring.
+Skin: pale cool alabaster complexion, evenly toned and flawless.
+
+Fit the outfit closely to the body in the incoming image, following her contour at the bust, waist, hips and legs unless this prompt says otherwise: the garment supports and lifts the bust like a well-made structured bodice or a push-up, shaping it into a full, firm, rounded form with a crisp, clearly defined cleavage at the centre, any neckline or opening framing the cleavage with bare skin; the waist is defined and the hips follow their natural curve, as a real fitted garment on her body would.
+
+Wearing a short saloon dress in Midnight Violet satin with a low corset bodice that pushes the bust up into full cleavage, silver lace trim, long swinging fringe at the hem and a garter holster on one thigh.
+
+Headwear: a wide-brimmed Midnight Violet felt hat with a braided leather band, a blackened silver concho and a feather tucked in.
+
+Jewelry: a frontier jewelry set of a squash-blossom necklace in blackened silver with black opal stones, concho earrings, a wide cuff and a bolo tie.
+Back: a pair of large black feathered wings, ragged at the tips, with a faint dark-violet glow along the edges.
+Legs & feet: tall tooled Midnight Violet leather cowboy boots with blackened silver star spurs and a stacked heel.
+
+A candid high-fashion editorial shot, dynamic natural movement, confident contrapposto posing. Light breeze. angled about 45 degrees to the camera (3/4 turn), weight on the back leg, hips and shoulders counter-rotated into a soft S-curve. turned back toward the camera, chin slightly down. eyes to camera. a serene, knowing smile, eyes calm and bright. one foot forward and lightly crossed; a hand resting at the hip, the other relaxed; poised mid-motion.
+
+Holding a pair of engraved blackened silver revolvers, one drawn and aimed, the other in its holster, a faint dark violet glow in the cylinder.
+
+A drift of drifting shadow, smoke and pale starlight circles her, dark violet light glinting within it.
+
+Eyes: irises softly aglow with dark violet light, brightest near the pupil and fading to the natural deep garnet-red irises at the rim, iris detail still visible, a gentle dark violet catchlight.
+
+Makeup: frontier makeup - sun-bronzed skin with a smudge of trail dust, warm copper shadow, sun-flushed cheekbones and a muted rust lip.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, blue eyes, green eyes, brown eyes, grey eyes, hazel eyes, amber eyes, bald, shaved head, thinning hair, tanned skin, bronze skin, sun-weathered skin, ruddy skin, modern objects, modern buildings, skyscrapers, cars, power lines, electric street lights, neon, plastic, smartphones, contemporary clothing, sci-fi technology, cartoon, illustration, painterly, cel shading, game art, 3D render, oversaturated colours, flat chest, small bust, narrow bust, flattened breasts, drooping breasts, sagging bust, low-hanging breasts, wide-set breasts, wide cleavage gap, reduced bust size, breasts spread apart, separated breasts, gap between breasts, widely spaced bikini cups, text, wording, watermark, logo.

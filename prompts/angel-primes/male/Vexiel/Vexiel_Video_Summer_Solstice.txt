@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Vexiel Nightshade, wearing sun-gold Venom Green linen tunic with purple flower-woven hem, pale linen breeches, in a calm lake shore at dusk with a crackling bonfire, floating flower lanterns on the water.
+Scene: The first frame shows Vexiel Nightshade, wearing sun-gold Venom Green linen tunic open in a deep V to mid-chest, with purple flower-woven hem, in a calm lake shore at dusk with a crackling bonfire, floating flower lanterns on the water.
 
 Timeline:
 [0s-2.5s] Motion: The midsummer sun flares through the scene, lens glints sliding across skin and cloth, flower garlands swaying and sparks of light rising like fireflies; at the same time, great shafts of light slide slowly across the scene through breaks in the clouds, catching mist and dust as they sweep.

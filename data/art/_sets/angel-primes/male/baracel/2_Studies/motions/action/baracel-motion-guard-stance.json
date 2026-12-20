@@ -1,8 +1,0 @@
-{
-  "artId": "baracel-motion-guard-stance",
-  "kind": "base-set",
-  "stage": "motion",
-  "heroArt": "data/art/heroes/angel-primes/male/baracel.json",
-  "template": "data/art/_templates/heroes/2_Studies/motion-human.txt",
-  "component": "data/art/motion/action/guard-stance.json"
-}

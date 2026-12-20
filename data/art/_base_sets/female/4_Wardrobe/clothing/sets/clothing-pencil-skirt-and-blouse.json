@@ -1,0 +1,17 @@
+{
+  "kind": "base-set",
+  "stage": "clothing",
+  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
+  "name": "Pencil Skirt and Blouse",
+  "aesthetic": "a clean studio presentation of pencil skirt and blouse",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/sets/pencil-skirt-and-blouse.json",
+    "arms": "bare arms",
+    "jewelry": [
+      "{HERO_DIR}/jewelry/{hero}-signature-jewelry.json",
+      "data/art/wardrobe/jewelry/studio/simple-necklace-and-earrings.json"
+    ],
+    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot.json"
+  },
+  "notes": "WARDROBE TEST: same hero, only the outfit differs."
+}

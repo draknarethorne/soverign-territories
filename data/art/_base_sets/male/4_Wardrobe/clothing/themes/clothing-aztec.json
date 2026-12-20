@@ -1,0 +1,14 @@
+{
+  "kind": "base-set",
+  "stage": "clothing",
+  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
+  "name": "Aztec Sun Court",
+  "aesthetic": "a clean studio presentation of the aztec sun court outfit",
+  "components": {
+    "wearing": "data/art/themes/ancient/aztec/wardrobe/clothing/sets/aztec-male-outfit.json",
+    "arms": "bare arms",
+    "legs_feet": "data/art/themes/ancient/aztec/wardrobe/footwear/sandals/woven-lace-up-sandals.json",
+    "jewelry": "data/art/wardrobe/jewelry/studio/simple-chain-with-pendant.json"
+  },
+  "notes": "THEME CATALOGUE: the aztec theme for every male hero (BS5a item 4)."
+}

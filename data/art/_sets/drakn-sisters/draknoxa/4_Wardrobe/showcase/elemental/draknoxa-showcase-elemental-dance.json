@@ -1,17 +1,6 @@
 {
-  "artId": "draknoxa-showcase-elemental-dance",
-  "kind": "base-set",
-  "stage": "showcase",
-  "heroArt": "data/art/heroes/drakn-sisters/draknoxa-thorne.json",
-  "name": "Elemental Dance",
+  "extends": "data/art/_base_sets/female/4_Wardrobe/showcase/elemental/showcase-elemental-dance.json",
   "components": {
-    "jewelry": "data/art/wardrobe/jewelry/studio/simple-necklace-and-earrings.json",
-    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot-anklets.json",
-    "pose": "data/art/motion/dynamic/twirl-spin.json",
-    "wearing": "data/art/heroes/drakn-sisters/draknoxa/clothing/toxic-silk-gown.json",
-    "effects": "Ribbons of {{MAGIC}} light trail from her hands and her hem as she spins, Glowing venom wisps and moths swirling in the air around her.",
-    "background": "data/art/backgrounds/studio/primary-gradient.json"
-  },
-  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-human.txt",
-  "notes": "SHOWCASE: a studio shot on a coloured backdrop with magic and flair, before it becomes a scene."
+    "wearing": "data/art/heroes/drakn-sisters/draknoxa/clothing/toxic-silk-gown.json"
+  }
 }

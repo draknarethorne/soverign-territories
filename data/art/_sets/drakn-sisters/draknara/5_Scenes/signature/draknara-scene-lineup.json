@@ -9,7 +9,7 @@
     "wearing": "data/art/heroes/drakn-sisters/draknara/clothing/dawn-regalia.json",
     "headwear": "data/art/heroes/drakn-sisters/draknara/headwear/scene-robe-headwear.json",
     "jewelry": "data/art/heroes/drakn-sisters/draknara/jewelry/scene-lineup-jewelry.json",
-    "legs_feet": "data/art/wardrobe/footwear/studio/barefoot-with-fine-anklets.json",
+    "legs_feet": "data/art/wardrobe/footwear/studio/barefoot-fine-anklets.json",
     "effects": "Small stones and sparks of {{MAGIC}} light orbit her hands, a pebble of glowing earth hovers above her palm, a little dust rises at her feet.",
     "eye_effect": "data/art/wardrobe/effects/eyes/iris-kindling.json",
     "background": "data/art/backgrounds/studio/dawn-rim-grey.json",

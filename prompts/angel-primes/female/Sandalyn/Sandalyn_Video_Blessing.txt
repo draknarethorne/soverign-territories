@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Sandalyn Stonehaven, wearing a Warm Terracotta bias-cut liquid silk gown that clings and flows like water, a cowl neck, in a Victorian-style glasshouse conservatory of exotic plants and orchids, curved iron beams, a stone fountain and soft green light.
+Scene: The first frame shows Sandalyn Stonehaven, wearing a Warm Terracotta bias-cut liquid silk gown that clings and flows like water, in a Victorian-style glasshouse conservatory of exotic plants and orchids, curved iron beams, a stone fountain and soft green light.
 
 Timeline:
 [0s-2.5s] Motion: Every light in the scene flickers and flares in answer, drifting warm amber particles rising through the air and the setting stirring as if it feels her power; at the same time, great shafts of light slide slowly across the scene through breaks in the clouds, catching mist and dust as they sweep.

@@ -1,9 +1,0 @@
-{
-  "artId": "angelica-hair-frontier",
-  "kind": "base-set",
-  "stage": "hair",
-  "heroArt": "data/art/heroes/angel-primes/female/angelica.json",
-  "component": "data/art/themes/western/frontier/cosmetics/hair/braided/side-braid-under-hat.json",
-  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt",
-  "notes": "Frontier Gunslinger theme hairstyle."
-}

@@ -1,16 +1,8 @@
 {
-  "artId": "haniya-scene-staged-halloween",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/female/haniya.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "name": "Halloween",
-  "base_description": "{{HERO}} already staged in the halloween outfit render",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-halloween.json",
   "components": {
     "pose": "data/art/motion/standing/over-the-shoulder-glance.json",
     "effects": "data/art/heroes/angel-primes/female/haniya/effects/haniya-elemental-drift.json",
-    "background": "data/art/themes/seasonal/halloween/backgrounds/fantasy/castle/haunted-manor-courtyard.json",
     "expression": "a composed, quietly commanding look, eyes steady on the camera."
-  },
-  "notes": "STAGED path: feed the haniya-clothing-halloween studio render; only the scene, effects and pose are added."
+  }
 }

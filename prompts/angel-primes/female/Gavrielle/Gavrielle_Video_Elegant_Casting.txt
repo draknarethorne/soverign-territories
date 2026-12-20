@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Gavrielle Skyharrow, wearing a Sky Silver floor-length gown with a fitted bodice, in the black rim of a volcanic caldera above a glowing lava lake, plumes of steam and sparks, ash in the air and a dull red sky.
+Scene: The first frame shows Gavrielle Skyharrow, wearing a Sky Silver floor-length gown with a fitted bodice with a deep plunging V neckline, in the black rim of a volcanic caldera above a glowing lava lake, plumes of steam and sparks, ash in the air and a dull red sky.
 
 Timeline:
 [0s-3s] Motion: She raises one hand, palm up, and pale sky-silver smoke and radiant light begin to gather above her palm, curling and glowing from within, lighting her face and arm in pale sky-silver; at the same time, tiny points of light sparkle and drift across the frame, glittering on skin, metal and cloth as a shimmer sweeps through.

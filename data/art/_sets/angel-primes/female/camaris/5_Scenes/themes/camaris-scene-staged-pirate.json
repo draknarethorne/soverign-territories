@@ -1,16 +1,8 @@
 {
-  "artId": "camaris-scene-staged-pirate",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/angel-primes/female/camaris.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "name": "Pirate",
-  "base_description": "{{HERO}} already staged in the pirate outfit render",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-pirate.json",
   "components": {
     "pose": "data/art/motion/standing/hand-on-hip-power.json",
     "effects": "data/art/heroes/angel-primes/female/camaris/effects/camaris-elemental-drift.json",
-    "background": "data/art/themes/adventure/pirate/backgrounds/fantasy/coast/moonlit-smugglers-cove.json",
     "expression": "a composed, quietly commanding look, eyes steady on the camera."
-  },
-  "notes": "STAGED path: feed the camaris-clothing-pirate studio render; only the scene, effects and pose are added."
+  }
 }

@@ -1,0 +1,27 @@
+{
+  "kind": "base-set",
+  "stage": "scene",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "name": "Samurai",
+  "components": {
+    "pose": "data/art/motion/standing/seated-elegant.json",
+    "expression": "data/art/themes/eastern/samurai/motion/expressions/bushido-calm.json",
+    "wearing": "data/art/themes/eastern/samurai/wardrobe/clothing/sets/hakama-crop-set.json",
+    "jewelry": "data/art/themes/eastern/samurai/wardrobe/jewelry/sets/kanzashi-and-tassel-set.json",
+    "legs_feet": "data/art/themes/eastern/samurai/wardrobe/footwear/sandals/tabi-and-geta.json",
+    "effects": [
+      "{HERO_DIR}/effects/{hero}-elemental-drift.json",
+      "{HERO_DIR}/effects/elemental-aura.json",
+      "data/art/wardrobe/effects/elemental/elemental-aura.json"
+    ],
+    "background": "data/art/themes/eastern/samurai/backgrounds/fantasy/temple/torii-shrine-maple-path.json",
+    "headwear": "data/art/themes/eastern/samurai/wardrobe/headwear/helms/crescent-kabuto-helm.json",
+    "holding": "data/art/themes/eastern/samurai/wardrobe/weapons/swords/katana-and-wakizashi.json",
+    "makeup": "data/art/themes/eastern/samurai/cosmetics/makeup/kabuki/crimson-lid-and-white-glow.json",
+    "back": [
+      "{HERO_DIR}/wings/{hero}-wings.json",
+      null
+    ]
+  },
+  "notes": "THEME CATALOGUE: the samurai theme for every female hero (BS5a item 4)."
+}

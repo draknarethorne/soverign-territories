@@ -1,8 +1,0 @@
-{
-  "artId": "remiah-hair-beach-waves",
-  "kind": "base-set",
-  "stage": "hair",
-  "heroArt": "data/art/heroes/angel-primes/female/remiah.json",
-  "component": "data/art/races/human/cosmetics/hair/down/beach-waves.json",
-  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt"
-}

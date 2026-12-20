@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Metrael Rimeward, wearing a Winter Slate silk hanfu robe with white dragon embroidery along the front, a wide embroidered belt, in a high-fantasy imperial palace terrace of red pillars and gold-tiled roofs, rows of glowing paper lanterns.
+Scene: The first frame shows Metrael Rimeward, wearing a Winter Slate silk hanfu robe worn open in a deep V over a bare chest, in a high-fantasy imperial palace terrace of red pillars and gold-tiled roofs, rows of glowing paper lanterns.
 
 Timeline:
 [0s-2.5s] Motion: Silk banners ripple and cherry blossoms swirl through the air as lantern light glows along the rooftops; at the same time, glowing paper lanterns lift into the night sky one after another, drifting upward in a slow river of warm light.

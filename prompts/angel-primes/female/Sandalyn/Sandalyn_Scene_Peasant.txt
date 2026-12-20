@@ -1,0 +1,42 @@
+=== Sandalyn Stonehaven · Scene (Outfit + Effects): Village Peasant (group: Scene, complete from the A-pose) — Edit (img2img) ===
+Incoming image: an A-pose of Sandalyn Stonehaven (chosen hair). Apply the outfit, casting effect, and full scene together; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
+
+Environment: a high-fantasy wheat field at golden hour, a thatched stone cottage with smoking chimney, a wooden fence and a distant windmill under a wide soft sky.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
+Critical details - these must be clearly visible:
+Hair: deep chestnut-brown hair with soft copper lights, thick and glossy.
+Bust: contoured fully and naturally, very firm, pointy nipples, firm and extremely full and softly rounded bust with a supportive shape and generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; realistic skin texture and natural, anatomically accurate detail.
+Eyes: warm amber-brown irises with radiating golden-sand striations and a dark bronze limbal ring.
+Skin: warm medium-brown complexion with a golden undertone, evenly toned and glowing.
+
+Fit the outfit closely to the body in the incoming image, following her contour at the bust, waist, hips and legs unless this prompt says otherwise: the garment supports and lifts the bust like a well-made structured bodice or a push-up, shaping it into a full, firm, rounded form with a crisp, clearly defined cleavage at the centre, any neckline or opening framing the cleavage with bare skin; the waist is defined and the hips follow their natural curve, as a real fitted garment on her body would.
+
+Wearing a set of a loose linen blouse open in a deep V to below the bust and knotted at the waist, a laced Warm Terracotta corset belt, a flared skirt hitched up at one hip and a headscarf.
+
+Headwear: a wide-brimmed woven straw hat with a Warm Terracotta ribbon band and a sprig of wheat tucked in.
+
+Jewelry: a simple jewelry set of a leather cord necklace with a polished amber stone, a braided straw bracelet, a small antique bronze ring and a wildflower tucked behind one ear.
+Back: a pair of broad, sturdy wings of warm russet and cream feathers, thick and strong.
+Legs & feet: short scuffed Warm Terracotta leather boots with frayed laces, dust on the toes.
+
+A candid village shot at the well. Light breeze. standing with a slight backward lean, bracing against a rope. turned to the camera, smiling. warm eyes to camera. honest warmth, an easy open smile, a little rosy and sun-flushed. both hands hauling a rope with a dripping wooden bucket at the well's edge.
+
+A drift of stone shards, dust and glowing crystals circles her, warm amber light glinting within it.
+
+Eyes: irises softly aglow with warm amber light, brightest near the pupil and fading to the natural warm amber-brown irises at the rim, iris detail still visible, a gentle warm amber catchlight.
+
+Makeup: village makeup - bare skin with sun-kissed freckles across the nose, wind-flushed cheeks, a smudge of flour or dust and a natural pink lip.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, blue eyes, green eyes, grey eyes, hazel eyes, red eyes, violet eyes, bald, shaved head, thinning hair, pale skin, fair skin, washed-out skin, modern objects, modern buildings, skyscrapers, cars, power lines, electric street lights, neon, plastic, smartphones, contemporary clothing, sci-fi technology, cartoon, illustration, painterly, cel shading, game art, 3D render, oversaturated colours, flat chest, small bust, narrow bust, flattened breasts, drooping breasts, sagging bust, low-hanging breasts, wide-set breasts, wide cleavage gap, reduced bust size, breasts spread apart, separated breasts, gap between breasts, widely spaced bikini cups, text, wording, watermark, logo.

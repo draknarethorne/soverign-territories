@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Alpha Female, wearing a Jet Black floor-length gown with a fitted bodice, narrow straps and a skirt slit from the hip to the floor, in an opulent casino floor, green-felt roulette and card tables, gold light, plush carpet and a glittering chandelier.
+Scene: The first frame shows Alpha Female, wearing a Jet Black floor-length gown with a fitted bodice with a deep plunging V neckline, in an opulent casino floor, green-felt roulette and card tables, gold light, plush carpet and a glittering chandelier.
 
 Timeline:
 [0s-2s] Motion: She raises her glass toward the camera in a toast and smiles; at the same time, tiny points of light sparkle and drift across the frame, glittering on skin, metal and cloth as a shimmer sweeps through.

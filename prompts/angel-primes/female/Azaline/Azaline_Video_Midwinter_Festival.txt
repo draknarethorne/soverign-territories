@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Azaline Rimeward, wearing a long Glacial Cyan wool festival gown with a fitted bodice, in a snowy market square at dusk with wooden stalls hung with lanterns and evergreen garlands.
+Scene: The first frame shows Azaline Rimeward, wearing a long Glacial Cyan wool festival gown with a fitted bodice cut in a deep plunging V, in a snowy market square at dusk with wooden stalls hung with lanterns and evergreen garlands.
 
 Timeline:
 [0s-2.5s] Motion: Soft snow drifts down through the whole frame in slow swirls, settling on shoulders, hair and every surface, while a thin breath of cold mist curls near the ground; at the same time, glowing paper lanterns lift into the night sky one after another, drifting upward in a slow river of warm light.

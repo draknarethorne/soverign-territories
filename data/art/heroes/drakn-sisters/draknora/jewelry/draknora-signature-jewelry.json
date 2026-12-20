@@ -1,0 +1,14 @@
+{
+  "id": "heroes/drakn-sisters/draknora/jewelry/draknora-signature-jewelry",
+  "kind": "jewelry",
+  "name": "Draknora's signature jewelry",
+  "extends": "data/art/wardrobe/jewelry/studio/simple-necklace-and-earrings.json",
+  "description": "+, the pendant and the earrings shaped as a stylised flame, each set with a small {{GEM}} gem",
+  "compatibleStages": [
+    "armor",
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "notes": "Signature item of Draknora (Fire Magician): the library simple necklace and earrings plus her motif. Base showcase and scene recipes pick it before the library piece."
+}

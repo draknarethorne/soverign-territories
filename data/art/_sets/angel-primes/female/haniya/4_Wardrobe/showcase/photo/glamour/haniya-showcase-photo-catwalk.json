@@ -1,20 +1,8 @@
 {
-  "artId": "haniya-showcase-photo-catwalk",
-  "kind": "base-set",
-  "stage": "showcase",
-  "heroArt": "data/art/heroes/angel-primes/female/haniya.json",
-  "name": "Photo: Catwalk",
+  "extends": "data/art/_base_sets/female/4_Wardrobe/showcase/photo/glamour/showcase-photo-catwalk.json",
   "components": {
     "wearing": "data/art/wardrobe/clothing/gowns/sweetheart-gown.json",
-    "pose": "data/art/motion/walking/catwalk-confident.json",
-    "background": "data/art/backgrounds/modern/urban/fashion-show-runway.json",
-    "framing": "data/art/studio/shots/full-length.json",
-    "realm": "data/art/realms/modern.json",
-    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
-    "legs_feet": "data/art/wardrobe/footwear/heels/stiletto-pumps.json",
     "jewelry": "data/art/wardrobe/jewelry/sets/statement-gem-set.json",
     "makeup": "data/art/cosmetics/makeup/retro/nineties-brown-lip.json"
-  },
-  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-photo-human.txt",
-  "notes": "REAL-WORLD SHOWCASE: a standard lifestyle photo shot from the A-pose, to see how realistic she stays and what bleeds through."
+  }
 }

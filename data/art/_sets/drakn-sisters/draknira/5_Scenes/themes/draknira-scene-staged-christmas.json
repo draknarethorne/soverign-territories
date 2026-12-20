@@ -1,16 +1,9 @@
 {
-  "artId": "draknira-scene-staged-christmas",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/draknira-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-staged-christmas.json",
   "name": "Midwinter Christmas Wizard",
   "base_description": "{{HERO}} already staged in the midwinter christmas wizard outfit render",
   "components": {
-    "pose": "data/art/motion/standing/commanding-cast.json",
     "effects": "data/art/heroes/drakn-sisters/draknira/effects/elemental-aura.json",
-    "background": "data/art/themes/seasonal/christmas/backgrounds/fantasy/frozen/snowy-christmas-market.json",
     "expression": "data/art/themes/seasonal/christmas/motion/expressions/festive-cheer.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
-  "notes": "STAGED path: feed the draknira-clothing-christmas studio render; only the scene, effects and pose are added."
+  }
 }

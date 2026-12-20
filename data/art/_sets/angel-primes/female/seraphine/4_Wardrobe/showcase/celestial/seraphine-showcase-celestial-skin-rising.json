@@ -1,16 +1,6 @@
 {
-  "artId": "seraphine-showcase-celestial-skin-rising",
-  "kind": "base-set",
-  "stage": "showcase",
-  "heroArt": "data/art/heroes/angel-primes/female/seraphine.json",
-  "name": "Celestial Skin Armor (rising)",
+  "extends": "data/art/_base_sets/female/4_Wardrobe/showcase/celestial/showcase-celestial-skin-rising.json",
   "components": {
-    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot.json",
-    "pose": "data/art/motion/standing/over-the-shoulder-glance.json",
-    "wearing": "data/art/wardrobe/armor/celestial/angelic-skin-armor.json",
-    "effects": "data/art/wardrobe/effects/shared/sunbeams-through-dust.json",
-    "background": "data/art/backgrounds/studio/starfield-indigo.json"
-  },
-  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-human.txt",
-  "notes": "CELESTIAL SKIN ARMOR SHOWCASE: the thin metallic-design version; feed the Bare_Celestial image (or the A-pose) as the incoming image."
+    "effects": "data/art/wardrobe/effects/shared/sunbeams-through-dust.json"
+  }
 }

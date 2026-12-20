@@ -1,0 +1,16 @@
+{
+  "kind": "base-set",
+  "stage": "armor",
+  "template": "data/art/_templates/heroes/4_Wardrobe/armor-human.txt",
+  "name": "Jaguar Warrior Armor",
+  "aesthetic": "a clean studio presentation of jaguar warrior armor",
+  "components": {
+    "wearing": "data/art/themes/ancient/aztec/wardrobe/armor/leather/jaguar-warrior-armor.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/ancient/aztec/wardrobe/jewelry/sets/jade-collar-set.json",
+    "back": "the back of the armor fully visible",
+    "holding": "empty hands relaxed at the sides",
+    "legs_feet": "data/art/themes/ancient/aztec/wardrobe/footwear/sandals/woven-lace-up-sandals.json"
+  },
+  "notes": "THEME CATALOGUE: the aztec theme for every female hero (BS5a item 4)."
+}

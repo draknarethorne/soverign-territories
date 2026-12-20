@@ -1,8 +1,0 @@
-{
-  "artId": "elarion-head",
-  "kind": "base-set",
-  "stage": "head",
-  "heroArt": "data/art/heroes/angel-primes/male/elarion.json",
-  "template": "data/art/_templates/heroes/2_Studies/head-human.txt",
-  "notes": "Elarion head, the golden head."
-}

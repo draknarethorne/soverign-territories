@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Remiah Stormcrown, wearing a set of a short heraldic tabard in Electric Gold and violet quarters belted over a cropped padded top, in a high-fantasy tournament field with striped silk pavilions, rows of fluttering heraldic banners, a wooden tilt barrier.
+Scene: The first frame shows Remiah Stormcrown, wearing a set of a short heraldic tabard in Electric Gold and violet quarters belted over a cropped padded top laced, in a high-fantasy tournament field with striped silk pavilions, rows of fluttering heraldic banners, a wooden tilt barrier.
 
 Timeline:
 [0s-2.5s] Motion: Heraldic banners and pennants snap in the wind above the lists, a sunlit haze of dust drifting past polished armor; at the same time, great shafts of light slide slowly across the scene through breaks in the clouds, catching mist and dust as they sweep.

@@ -1,8 +1,0 @@
-{
-  "artId": "gavrielle-head",
-  "kind": "base-set",
-  "stage": "head",
-  "heroArt": "data/art/heroes/angel-primes/female/gavrielle.json",
-  "template": "data/art/_templates/heroes/2_Studies/head-human.txt",
-  "notes": "Gavrielle head, the golden head."
-}

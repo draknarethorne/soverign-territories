@@ -1,8 +1,0 @@
-{
-  "artId": "vexiel-head",
-  "kind": "base-set",
-  "stage": "head",
-  "heroArt": "data/art/heroes/angel-primes/male/vexiel.json",
-  "template": "data/art/_templates/heroes/2_Studies/head-human.txt",
-  "notes": "Vexiel head, the golden head."
-}

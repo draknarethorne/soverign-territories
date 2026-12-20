@@ -17,7 +17,7 @@ Edit the incoming image: Replace the previous outfit, accessories and setting wi
 
 Wearing: {{WEARING}}.
 Jewelry: {{JEWELRY}}.
-Back: {{BACK}}.
+?Back: {{BACK}}.
 Legs and feet: {{LEGS_FEET}}.
 
 {{EFFECTS}}

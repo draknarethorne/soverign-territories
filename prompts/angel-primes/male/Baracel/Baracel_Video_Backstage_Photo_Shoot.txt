@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Baracel Stonehaven, wearing a tailored Deep Sienna dress shirt with the collar open and sleeves rolled, in a professional photo shoot set: a seamless paper backdrop rolled down from a stand.
+Scene: The first frame shows Baracel Stonehaven, wearing a tailored Deep Sienna dress shirt unbuttoned to mid-chest and sleeves rolled, in a professional photo shoot set: a seamless paper backdrop rolled down from a stand.
 
 Timeline:
 [0s-2s] Motion: He tosses his hair back with a quick turn of the head, the strands floating and settling, and meets the camera with a confident smile.

@@ -1,8 +1,0 @@
-{
-  "artId": "draknora-head",
-  "kind": "base-set",
-  "stage": "head",
-  "heroArt": "data/art/heroes/drakn-sisters/draknora-thorne.json",
-  "template": "data/art/_templates/heroes/2_Studies/head-human.txt",
-  "notes": "Draknora Thorne head — generated alongside Drakness as the initial baseline for all 10 female heroes."
-}

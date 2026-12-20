@@ -17,7 +17,7 @@ Edit the incoming image: Replace the previous outfit, accessories and setting wi
 Wearing: a floor-length Soft Pearl White evening gown in flowing satin, a deep V neckline, a high thigh slit and gold beaded trim at the waist, a short train sweeping behind.
 Jewelry: a simple gold necklace and small matching earrings.
 Back: a pair of large, softly layered white feathered wings spread behind the shoulders, every feather clearly defined with a soft pearl sheen at the tips.
-Legs and feet: bare feet, fine gold anklets.
+Legs and feet: bare feet with fine gold anklets.
 
 a faint gold glow lingers softly, ambient and understated.
 
@@ -28,7 +28,7 @@ Maintain strict fidelity to the incoming image: the subject's face, eye colour, 
 Critical details - these must be clearly visible:
 Hair: the exact hair colour of the reference image, unchanged, with natural shine.
 Eyes: the reference image's own eye colour, unchanged, in clear irises with crisp definition.
-Skin: natural skin tone exactly as in the reference image, evenly toned.
+Skin: natural skin tone exactly as in the reference image, evenly toned and tanned.
 
 Result: Preserve the person's recognizable face, figure, hair and colors. Show the selected scene and wardrobe without remnants of the previous outfit or background.
 

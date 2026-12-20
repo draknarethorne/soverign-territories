@@ -1,0 +1,18 @@
+{
+  "kind": "base-set",
+  "stage": "scene",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
+  "name": "Aztec Sun Court",
+  "components": {
+    "pose": "data/art/motion/standing/commanding-cast.json",
+    "effects": [
+      "{HERO_DIR}/effects/{hero}-elemental-drift.json",
+      "{HERO_DIR}/effects/elemental-aura.json",
+      "data/art/wardrobe/effects/elemental/elemental-aura.json"
+    ],
+    "background": "data/art/themes/ancient/aztec/backgrounds/fantasy/forests/jungle-cenote-sanctuary.json",
+    "expression": "a soft, wondering smile, eyes lifted and glowing."
+  },
+  "base_description": "{{HERO}} already staged in the aztec sun court outfit render",
+  "notes": "THEME CATALOGUE: the staged-aztec theme for every male hero (BS5a item 4)."
+}

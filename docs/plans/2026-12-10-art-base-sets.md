@@ -6,7 +6,7 @@ transfer from the
 archived on December 10 once its open items were transferred here or to
 the holding [art open topics](2026-12-10-art-open-topics.md))
 
-**Queue focus:** BS0, BS1e, BS1d
+**Queue focus:** BS5a, BS0
 
 **Stream:** the workflow stream (Beacon leads).
 
@@ -112,8 +112,18 @@ remains.
     - The 45 changed Sovereign Females `zz_` workflows were pulled into the
       repository custom mirror. The pull normalized Save prefixes, backed up
       the two affected workspace workflows, and a fresh pull dry run reported
-      210 custom workflows aligned. The 209-file `zz_Workflows` pilot has not
-      yet been regenerated with the filename-naming prototype.
+      210 custom workflows aligned.
+    - Later that day, at the user's request, the `zz_Workflows` pilot was
+      regenerated with the filename-naming prototype's `convert.py` from the
+      deployed Female tree and fully replaced in Sovereign Females, Sovereign
+      Test and the repository mirror. It now has 218 files: the same 209 plus
+      `Background_Custom_Basic` and the Qwen Prime `ordered` and `variant`
+      series. Git (`770990824c`) and pull backup run
+      `20261215-164018-535063` hold the prior Sovereign Females copies. The
+      two prior Sovereign Test files that differed are kept under
+      `workflows\_custom\_archive\zz-pilot-prior\Sovereign Test`. Deploy and
+      pull dry runs report 218 aligned.
+      No render or visual acceptance is claimed.
 - [ ] **P2 you** BS0b Hero input photos, transferred unchanged from WFI1 on
   December 10: choose and set hero input photos from the Gallery selections
   once workspaces are organized: Angel Primes inputs, replacement of male
@@ -123,6 +133,24 @@ remains.
   [original photos runbook](../art/original-photos.md); settle identity JSON
   before re-running Prime/Bare. Replaces finals I1, I2, 5b and the per-card
   photo steps. **Gate:** BS0 and the library stream's selections.
+  - Input layout (user, December 19; example in
+    `B:\Comfy-Desktop\ComfyUI-Inputs\Sovereign Females`, not yet final):
+    `Sisters\<character>\`, `Angels\<character>\` and `Models\<person>\`.
+    Each folder is flat, with no size subfolders, and photos keep their
+    source names. `photos` in `workflows/workspaces.json` and LoadImage then
+    carry relative paths such as `Sisters/Drakness/<file>.png`, which
+    replaces the hero-prefixed copies. Output folder naming may differ and is
+    reviewed separately.
+  - After the corrected Universe is mirrored to this machine (one Sister's
+    filenames are being fixed), do the following in order:
+    1. Fix the photo map.
+    2. Regenerate the workflows.
+    3. Preview the workspace photo retarget.
+    4. Apply the retarget with backups.
+    5. Realign the older workspace inputs.
+    6. Prune the superseded backups (see the open-topics cleanup item).
+    The 15 photos copied on December 19 into the Drakn Sisters and Angel
+    Primes input folders are hero-prefixed interim copies.
 
 ### BS1 Prototype in Sovereign Test (in progress)
 
@@ -190,14 +218,30 @@ remains.
   recipe). Selected in round 9: `when` filters plus `include` and `exclude`
   lists. Superseded December 11 by workflow/folder trait selection and
   owner-local recipes, without subscription lists. The test is part of BS1d.
-- [ ] **P1 you** BS1e Second design re-review before BS1d: check the whole
-  model, including the
+- [ ] **P2 you** BS1e Complete the remaining review gates before BS1d,
+  checking the whole model, including the
   [landscape review](../design/art-base-sets.md#landscape-review-round-10-december-10)
-  decisions, for over-complication or over-simplification. Source: "we just
-  need to do a second re-review before we move ahead."
+  decisions, for over-complication or over-simplification. Beacon's second
+  design review is recorded below; the v3e audit and 41 element-gated Sister
+  pieces still need user review. Source: "we just need to do a second
+  re-review before we move ahead." December 15 reorder (user,
+  `migrate-now`): BS1e and BS1d follow the BS5a migrations, so they are
+  outside Queue focus until those finish; the prototype then folds in to
+  trim the static catalogue. December 18 (user): the v3e audit predates the
+  BS5a library changes, so a v3f rerun against the settled library replaces
+  its review; the 41-piece variety review is checked against v3f.
   - [x] Beacon's first pass (December 10). It found seven simplifications
     (S1 to S7) and four over-simplifications (O1 to O4); see the
     [self-review](../design/art-base-sets.md#bs1e-self-review-first-pass-december-10).
+  - [x] Beacon's second pass (December 15): re-read the governing model,
+    landscape decisions, G1 to G17, authoring reference and v3e results.
+    No additional Phase 1 model change is warranted. The four un-folded
+    variants preserve component order or their own pose expansion; keep the
+    overlapping `setDefaults`/folder-default ownership question in Phase 2.
+    The full-catalogue decision remains a scale risk (12,839 to 49,140
+    planned outputs); measure actual counts, refresh time and storage
+    (BS4a timing follows the BS5a rule below). This does not close BS1e: the v3e audit
+    review and 41-piece variety review remain open, and BS1d is not activated.
   - [x] An independent review by an agent without this session's context,
     following the
     [review brief](../collab/2026-12-10-art-base-sets-review/README.md).
@@ -436,13 +480,15 @@ remains.
     Gate a piece only when it is truly element-, character- or
     set-specific and unique, so restrictions do not starve characters of
     choices.
-  - [ ] Reconcile remaining S1 to S7 and O1 to O4 questions against the
+  - [x] Reconcile remaining S1 to S7 and O1 to O4 questions against the
     December 11 direction; subscription/profile proposals are superseded.
     The Bound depth is decided (above). December 14: a shared `creature`
     base is the future home of Leviathan, Granite and Stone Sentinel;
     Titan stays open with BS6f. Remaining edge cases follow the design's
     [decide when a set needs it](../design/art-base-sets.md#decide-when-a-set-needs-it)
-    rule rather than up-front design.
+    rule rather than up-front design. The second pass confirmed these
+    historical proposals are superseded or have an explicit later-phase
+    owner; no unresolved BS1e choice remains from S1 to S7 or O1 to O4.
   - [x] **P1 either** Write a one-page authoring reference (every key, its
     single owner and spelling, its legal levels and its merge rule) for
     the agreed model. A hard BS1d entry gate (December 14). Include the
@@ -537,6 +583,10 @@ remains.
   folder (`validate_data.check_alpha_groups`).
 - [ ] **P2 either** BS2b Place the 30 recipes excluded from bases (per-set
   bases or per-set values, for example the sisters' celestial armor).
+  December 16: per-set bases (`<group>/{sex}`) and list fallback are
+  delivered and used by the Angels and Sisters (BS5a). The celestial and heels
+  recipes are placed. The remaining Alpha Prime custom-policy and Angel
+  swimwear recipes stay open.
 - [ ] **P1 either** BS2c Inventory the remaining physical-file consumers:
   scaffolds (`scaffold_angel_library`, `scaffold_alpha_poses` and others
   that scan `_sets/<group>`), audits and `check_kits`. Known scaffold debt:
@@ -651,11 +701,410 @@ remains.
 
 ### BS5 Migrate set by set
 
-- [ ] **P2 either** BS5a For each set in the agreed order: add its set file,
+- [ ] **P1 either** BS5a For each set in the agreed order: add its set file,
   preview the prompt changes against current output, review drift
   normalization, delete per-hero copies that bases now provide, refresh and
   deploy with inputs preserved, then record the user's acceptance. Drakness
   deletes her Background Custom Basic copy when Drakn Sisters migrate.
+  - December 15 reorder (user): migrate the remaining sets now on the
+    current base-set generator (set file, `extends`/`replace`, a hero file
+    wins), as Female and Male were under BS0. The v3e prototype and its
+    converter fold in afterwards (BS1e, BS1d) to trim the static catalogue.
+    Order: Drakn Sisters first. BS4a is measured after the first migration
+    and taken first only if refresh time blocks this work.
+  - Drakn Sisters read-only preview (December 15, `tmp\bs5a`), set file
+    with `bases: ["human"]` (each Sister also gets `female`): 411 per-hero
+    cards identical to the base expansion, 1,892 differing only in
+    `notes` (not read by prompt assembly), one with different components
+    (Drakness `edit-background-custom`, kept), 7,847 new base cards and
+    1,421 hero-only cards (1_Alpha 244, 4_Wardrobe 736, 5_Scenes 421,
+    6_Finish 20) kept. Prompt comparison (same day, `gen_prompt.generate`
+    dry run with captured text): 2,302 of the 2,303 overlapping cards
+    render identical prompts from the base, so they can be deleted; all
+    7,847 new base cards render with no failure. The one difference is
+    Drakness `edit-background-custom` (commit `a286b40044` added "Keep the
+    original face, expression and makeup."), a user question: keep it as
+    a Drakness override or move it into the female base. Not yet applied.
+  - Drakn Sisters repository apply (December 15, user: "move into base",
+    "you can apply"). The `face_policy` component
+    (`preserve-face-expression-makeup.json`) moved into the female base
+    `edit-background-custom`. The generic Female keeps its own authored
+    override ("makeup may be adjusted"). Added
+    `data/art/_sets/drakn-sisters/drakn-sisters.json` and deleted 2,303
+    per-hero cards whose prompt and output path matched the base expansion.
+    The nine non-Drakness Background Custom cards differed only by the
+    moved face line. 1,421 hero-only cards remain. Prompts:
+    `prompts.cmd --group drakn-sisters` took 134 s; 7,847 were new, the
+    only changes were 9 face-line updates, nothing was removed, and
+    Sovereign Test's Sarazin also gained the face line. Workflows
+    (`comfy_workflows.py make --create`): 7,847 Qwen and 6,699 FireRed
+    were created, 9 face-line workflows were updated, and 10 hair-theme
+    workflows (one per Sister) moved into the theme subfolder, matching
+    generic Female, because the base adds sibling themes. Images already
+    rendered at the old flat path are not moved. Totals are now 19,916
+    Qwen/FireRed and 323 MiniMax workflows. Re-runs of prompts and make
+    report no changes, and `check.cmd` passed. Not deployed; deployment
+    needs its own preview and approval, then user acceptance. Deploy
+    preview (`refresh.cmd drakn-sisters --dry-run`, run
+    `20261215-180437-455520`, 320 s total; prompts 132 s, make 93 s): Drakn
+    Sisters workspace Qwen 3,685 aligned, 7,847 new, 19 updated; FireRed
+    1,646 aligned, 6,699 new. Drakness workspace Qwen 1,031 aligned, 134
+    new, 1 updated; FireRed 782 aligned, 57 new. Staged scenes are excluded
+    as before. BS4a: about 5 minutes for one group's no-write preview does
+    not yet block the migrations.
+  - Drakn Sisters deploy (user-approved December 15, run
+    `20261215-214412-099606`, 464 s): the counts matched the preview, and
+    every post-check passed (Qwen and FireRed in both workspaces). It
+    awaits the user's ComfyUI check and acceptance.
+  - Angel Primes repository apply (December 15, user: "do the
+    Angel-Primes ... get ready for me to approve that one deploy"). Script
+    `tmp\bs5a\migrate.py angel-primes --drift --apply`. Added
+    `data/art/_sets/angel-primes/angel-primes.json` with 22 heroes keyed
+    `female/<name>` and `male/<name>`. Deleted 3,371 per-hero cards:
+    3,118 rendered the same prompt as the base; 242 male cards carried
+    copied female wording ("bust", "breasts", "Bold décolletage", and the
+    female nude custom-edit policy with "his" substituted), where the male
+    base has male framing, chest wording and the December 15 "Male Custom:
+    preserve input outfit" policy; and 11 female Background Custom cards
+    lacked only the face line now in the base. 2,381 hero-only cards were
+    kept. 63 differing cards were kept as Angel overrides for user review
+    (`tmp\bs5a\angel-primes-kept.txt`): 40 older female ordered Prime
+    and 10 older female Enhance Pose cards, Angelo's 5 newer cards, and
+    Angelica's 4 swimsuit and 4 body variants. Prompts (176 s): 9,524
+    created, 253 updated with only those two changes. Workflows: 16,965
+    created, 253 prompt updates, and 54 single pieces moved into their own
+    subfolder under the sibling rule; Angel Primes now has 24,966
+    Qwen/FireRed and 550 MiniMax workflows. Re-runs report no changes, and
+    `check.cmd` passed. Deploy preview (run `20261215-220820-916362`):
+    Qwen 5,444 aligned, 9,524 new, 303 updated; FireRed 2,162 aligned,
+    7,441 new; 46 staged scenes excluded per image engine.
+  - December 16 approved Angel Primes deploy matched the preview.
+    Scoped checks: 15,271 Qwen, 9,603 FireRed and 550 MiniMax aligned;
+    zero stale, missing or install-only. Verified all 303 backups in
+    `20261216-090921-329582`. Mixed local inputs remain; user acceptance
+    pending. The user deferred male custom outfit work.
+  - December 16 comparison (no source changes): all 40 Sister ordered
+    Primes specify identity colours, preserving hair length, not colour.
+    [Design direction 8](../design/art-base-sets.md) identifies the 50 older
+    female overrides as incomplete rollout. Inherit instead of retiring
+    the workflows. Ten male Angels inherit the older settings directly;
+    align the male base before simplifying Angelo's overrides, preserving
+    his outfit. Review Angelica's eight variants separately.
+  - Migration cleanup rule (user, December 15-16): treat legacy differences
+    as a review opportunity, not as automatic exceptions. Compare each
+    character's cards, generated workflows and the composing base. Remove
+    obsolete experiments; promote a recurring, genuinely reusable pattern
+    into the appropriate `_base_sets` recipe to prevent future drift; keep
+    only true character-specific values as a hero file or minimal `extends`
+    override. Revisit base recipes too and retire experimentation that no
+    longer earns its place. Reconcile workflow outputs against the complete
+    declared static catalogue: a per-character workflow still emitted from
+    a base recipe is required, not a duplicate to delete. Remove only
+    confirmed extra/stale workflows that no source or base expansion
+    produces, after a scoped preview; workspace cleanup remains a separate
+    approved deploy with backups.
+  - Prime follow-up (user-approved December 16): removed the 40 older
+    female Ordered Prime and 10 older female Enhance Pose overrides. Updated
+    all four male Ordered Prime bases to the `keyDetails` style and male
+    Enhance Pose's eye-detail component to the newer female counterpart.
+    Angelo's four Ordered Prime cards now minimally extend the male variants
+    with only his pastel-trunks `wearing` override; prompt parity was
+    verified before simplification. Removed his redundant Enhance Pose
+    override after the inherited prompt also matched. Angelica's eight
+    authored variants remain unchanged for a later review.
+  - Prime follow-up results (December 16): workflows were regenerated for
+    Angel Primes (180 updated), Sovereign Males (9) and Sovereign Test (9).
+    Re-runs reported no changes, and `check.cmd` passed. The two Prime
+    tests in `test_gen_prompt_extends.py` now assert the identity-colour
+    style (identity hair, eye and skin colours, plus palette negatives)
+    instead of the retired "keep the incoming hair colour" wording.
+  - Drift review scope (user, December 16): the female base was built from
+    the generic Female, so the Sisters' and Angels' content was never fully
+    analysed. Surface any `_set` content that looks base-worthy or
+    removable for discussion as it shows up. Inventory
+    (`tmp\bs5a\groupC-inventory.txt`): the bases cover `0_Edit` to
+    `3_Layers`, and every `4_Wardrobe`, `5_Scenes` and `6_Finish` card in
+    these sets was a per-hero copy. The copies fall into four groups:
+    A, identical in every set; B, identical within one set but different
+    across sets (about 1,000 copies, which may be experiments); C, the
+    same structure pointing at each hero's own piece; D, genuinely
+    hero-specific. The user chose to do A and C now and discuss B later.
+  - Group A (December 16): added 12 base recipes copied from the generic
+    Female and Male cards. Female has 7: final look, polish detail, the
+    four modern scenes (cornfield, kitchen, rooftop, street) and the
+    backstage off-duty showcase. Male has 5: final look, polish detail,
+    the modern rooftop and street scenes, and off-duty. Deleted 214 copies
+    with identical prompts: Females 7, Males 5, Sisters 70, Angels 132.
+    Sisters, Angels and Males reported no workflow changes. Sovereign Test
+    gained 12 prompts and 18 workflows. Regenerated 4 stale Female FireRed
+    `Alpha_1_Prime_Custom` workflows; their prompts changed in `a9c9461bcf`,
+    but only Qwen had been regenerated then.
+  - Group C (December 16): applies the December 11 standardisation in the
+    [design](../design/art-base-sets.md). `base_sets.py` gained the
+    `{HERO_DIR}` token and list fallback. A list-valued component resolves
+    to its first existing file, and an error is raised if none exists
+    (tests in `test_base_sets.py`). Added 24 female base recipes. The 4
+    Alpha heels recipes use the character's `signature-heels`, else
+    stiletto pumps. The 20 celestial core, plate, plate-fitted and suit
+    recipes use the character's own celestial piece, else the shared
+    angelic piece. Deleted 480 copies with identical prompts (Sisters
+    240, Angels 240). Per the December 11 decisions, also deleted
+    Angelica's 24 copies (her heels become stiletto pumps, and her retired
+    celestial experiment template becomes `bare-human.txt`) and the
+    generic Female's 4 heels (also stiletto pumps). Workflows: Angel
+    Primes 48 updated, Sovereign Females 40 created and 8 updated, and
+    Sovereign Test's Sarazin 48 created. Re-runs reported no changes.
+    The obsolete `scaffold_angel_library.py` `alpha_experiments` step,
+    which cloned the deleted Draknava celestial cards, was removed and its
+    test replaced by a fallback test. All 197
+    `test_gen_prompt_extends`/`test_base_sets` tests and `check.cmd`
+    passed. Nothing has been deployed since the December 16 Angel deploy.
+  - Group C part 2 (December 16): per-set layers. `base_sets.py` now
+    resolves `{sex}` in listed base names and expands `{Hero}` to the
+    capitalised hero folder (tests in `test_base_sets.py`). The Angels and
+    Sisters list `["human", "{sex}", "<group>/{sex}"]`. Added 26 recipes
+    under `_base_sets/angel-primes/{female,male}/` and
+    `_base_sets/drakn-sisters/female/`, each pointing at the hero's own
+    piece:
+    - The Angels' signature armour, gown or attire, and their 5 backstage
+      scenes (7 per sex).
+    - The Sisters' 5 signature slot cards (battle gear, celestial armour,
+      dawn regalia, casting gown, signature robe), the 2 rising celestial
+      showcases and their 5 backstage scenes. The backstage headwear
+      falls back from `scene-lineup-headwear` to Draknara's
+      `scene-robe-headwear`.
+
+    The pieces themselves stay in each Sister's folder, as December 11
+    requires; only the identical cards that present them moved. Deleted
+    274 copies with identical prompts (Angels 154, Sisters 120). The kept
+    12 Angel differences are Angelica's variants and Angelo's `extends`
+    cards. Prompt regeneration made no changes (Angels 15,339 and Sisters
+    11,571 art prompts) and found no orphans. The workflow preview made no
+    changes (24,966 Angel and 19,916 Sister workflows), so there is
+    nothing to deploy from this step. This delivers BS2b's per-set bases
+    for these two sets.
+  - Correction (December 16): the theme cards are Group D, not Group C.
+    Every hero has 13 themes rotated from about 30, so a male theme reaches
+    only 2 or 3 heroes and the female theme variants differ almost per
+    hero. Design decision 6 keeps rotation picks as curatable character
+    overlays, so the themes stay hero files.
+  - Drift discussion, one item at a time (user, December 16). Agenda from
+    the `tmp\bs5a\drift_inventory.py` inventory: 1, showcase photo and
+    editorial; 2, the other showcase families; 3, wardrobe library try-on
+    cards; 4, the Angels' themed wardrobe and male scene themes; 5, the
+    anklet pieces; 6, the leftovers below.
+  - Item 1, showcase photo and editorial (user decisions, December 16).
+    The Sisters' 20 identical "standard" scenes, the generic Female's 35
+    other photo scenes and the 7 scenes shared by every male became base
+    recipes (female 55, male 7). The user expects to trim the photo list
+    later. Deleted 319 identical copies: Sisters 200, male Angels 77,
+    generic Female 35 and generic Male 7. The female Angels' 220 per-hero
+    picks and the generic Female's 9 overlapping scenes became `extends`
+    overlays holding only the slots they change (1 to 4 each). Every
+    overlay was checked to give an identical prompt and output path
+    before it was written. Existing prompts and workflows did not change.
+    New prompts and repo workflows: Sisters 350, Angels 385 (35 per female
+    Angel), Sovereign Females 11 and Sovereign Test 62. They are not
+    deployed.
+  - Item 2, the element showcase families (user decisions, December 16):
+    armor stand, runway flair, elemental casting and dance, mirror spirit
+    and spell calling. Element wording moved out of every card into one
+    file per element, `data/art/elements/<element>.json` (11, Neutral for
+    heroes with no element), whose `effects` fields become
+    `{{ELEMENT_<FIELD>}}` tokens. A hero's `art.elementEffects` overrides
+    single fields (Drakness all five, Draknoxa's flasks, Draknisa's
+    dolphins). Six effects pieces under
+    `data/art/wardrobe/effects/elemental/` combine the Sisters' and Angels'
+    wording. New base recipes: 6 female, 4 male (no dance or mirror), with
+    own-piece-first lists (signature jewellery, armour, attire and weapon;
+    wings ending in `null`, so only heroes with wings get them) and library
+    defaults; the Sisters' layer adds their robe, regalia and battle gear
+    by extending the female recipes. Deleted 24 cards; 141 became 1- or
+    2-slot overlays (per-hero wearing, weapon or background). Each was
+    checked to render exactly as the original with only its effects
+    swapped. Prompts and repo workflows: 156 updated (Sisters 51, Angels
+    105), 25 created (Draknara 5, generic Female 6, generic Male 4,
+    Sovereign Test 10). Draknara keeps her 5 druid cards and now also gets
+    the 5 standard Earth families. Not deployed.
+  - Hero standard jewellery (user decisions, December 17): a hero's
+    `jewelry/<hero>-signature-jewelry.json` is its standard set; showcase
+    and scene recipes list it first with the simple necklace as fallback
+    (13 recipes switched; item 3 later did the same for wardrobe try-on
+    recipes). Each Sister has a new signature set extending the simple
+    necklace with her motif (totem, lyre, skull, lightning, ice crystal,
+    wave, sunburst, leaf, flame, potion vial). 39 full cards that pinned
+    the simple necklace now name the hero's own set (Sisters 14, Angels
+    25). Jewellery wording changed in 199 Sister and 36 Angel prompts;
+    generic groups are unchanged (no signature files). Repo workflows
+    regenerated (Sisters 554, Angels 688 updated, including the user's
+    concurrent Edit reference wording). Hero-level default items are
+    AT17. Not deployed.
+  - Item 3, wardrobe try-on cards (user decisions, December 17): every
+    hero gets the whole library as a try-on catalogue ("we'll just deal
+    with the explosion"). 210 base recipes, one per library garment
+    (female 73 armour and 66 clothing, male 49 armour and 22 clothing;
+    themes and heroes' own pieces excluded), under
+    `_base_sets/{female,male}/4_Wardrobe/{armor,clothing}/`. Standard
+    slots: bare arms, barefoot, signature jewellery then the simple
+    piece; armour also shows its back with empty hands. The aesthetic
+    uses the "of the X" wording found on most cards. Deleted identical
+    cards: Sisters 237, Angels 567, generic Female 10 and generic Male
+    10. Overlays: Sisters 5, Angels 2, generic Female 1. Renames where a
+    card's label named a different garment: Sisters 3, Angels 24; 5 Angel
+    cards that wore another library piece under a wrong label were
+    deleted as duplicates. The generic Female's 4 denoise and routing
+    experiments were retired (2 test rows removed, routing count 9 to 7).
+    Draknoxa's own serpent-scale armour moved to `armor/wardrobe/` so it
+    overrides the catalogue entry. The Sisters' 10 identical sheer-contour
+    gowns became one female recipe, `clothing-sheer-contour` (extends the
+    catalogue gown and adds the body contour), so every female hero gets it
+    (user decision; Sister prompts changed only to signature jewellery; 13
+    new prompts and workflows for Angels, Female and Sovereign Test). Kept
+    as hero cards: 54 Sister own-piece cards, Drakness's elegant heels
+    variant, Angelica's sundress and Angelo's tailored set. The generic
+    Female's 4 source-photo replace auditions (half-plate and evening
+    gown try-ons, glamour and signature scenes) became female base recipes
+    (user decision) with signature jewellery first and the hero's own wings
+    or none (`?Back:` is now optional in `scene-replace-reference-human.txt`);
+    the generic Female keeps her white wings through 1-slot overlays and
+    her prompts are unchanged; 88 new prompts (4 per other female hero).
+    The Angels' and Sisters'
+    `themes/` try-ons stay for item 4. Prompts and repo workflows created:
+    Sisters 1,149, Angels 1,738, generic Female 129, generic Male 61,
+    Sovereign Test 210 (updated counts include the user's concurrent Edit
+    wording). 9 orphaned prompts and their repo workflows were removed.
+    Not deployed.
+  - Item 4, theme catalogue (user decision B, December 17): every hero
+    gets every theme, superseding "themes stay hero files". 218 recipes
+    under `_base_sets/{female,male}/4_Wardrobe/{clothing,armor}/themes/`
+    and `5_Scenes/themes/` (female: 26 armour, 26 clothing, 57 scene;
+    male: 26 armour, 26 clothing, 57 scene recipes), each slot taking the
+    majority value of the
+    existing hero cards and a hero's own piece first where most cards
+    used one. Armour themes follow the clothing kit (theme jewellery and
+    footwear, back visible, empty hands); 52 Angel armour cards changed
+    from the simple necklace and bare feet to the kit (user decision).
+    Scene effects fall back from an Angel's drift, to a Sister's aura,
+    to a new shared element aura
+    (`wardrobe/effects/elemental/elemental-aura.json`). Angels: 325
+    identical cards deleted, 145 overlays; Sisters: 189 overlays (role
+    names, weapons, effects), 0 deleted. Backups in ignored
+    `tmp\bs5a\themes-bak\`. New prompts: Sisters 326, Angels 14,
+    generic Female 55, generic Male 57, Sovereign Test 112 (after the
+    first failed pass). The male armour catalogue has 26 initial recipes:
+    21 from matching theme armour assets and five user-approved pairings
+    with existing general or related armour (see the canonical design
+    note). All use each theme's full jewellery-and-footwear kit. Item 4
+    created 902 prompts (Sisters 326, Angels 300, generic Female 55,
+    generic Male 83, Sovereign Test 138). Repo workflows created and
+    updated: Sisters 1,291 and 183, Angels 2,841 and 228, generic Female
+    161, Male 166, Sovereign Test 327 (4,786 created, 411 updated).
+    After the user's shared base-file updates, all five prompt groups were
+    regenerated: 17,487 existing prompts updated, 13 created; workflows
+    34,148 existing updated, 13 created, 0 missing. The female Celtic
+    Scale Hauberk recipe then added 23 prompts and workflows; the workflows
+    were applied to the four repository groups (Drakn Sisters 10, Angel
+    Primes 11, Sovereign Females 1, Sovereign Test 1), with 0 missing.
+    This is not a workspace deployment. Female armour now covers 23 of 26
+    themes (Egyptian, Greek, Thanksgiving remain open). User then approved
+    the Danish Frost Crystal Armor recipe, using the existing unisex piece
+    with the Danish jewelry and white fur boots. It added 23 prompts and
+    23 workflows across those same four groups; all were applied to the
+    repository, with 0 missing. This is not a workspace deployment. The
+    Egyptian Golden Regalia Armor recipe was then added with the Usekh
+    collar set and papyrus sandals. It added 23 prompts and workflows
+    across the same groups; all were applied to the repository, with 0
+    missing. Female armour then covered 24 of 26 themes (Greek and
+    Thanksgiving open); this is not a workspace deployment. The Greek
+    recipe now uses the Greek-tagged unisex Hoplite Bronze Armor with the
+    Gold Laurel jewelry and gladiator-lace sandals. The male Greek recipe
+    was corrected from generic Bronze Scale Hauberk to the Hoplite asset.
+    Greek added 23 prompts and workflows and updated 13 male prompt/workflow
+    pairs across five repository groups; all had 0 missing and none were
+    deployed. Female armour then covered 25 of 26 themes, with Thanksgiving
+    remaining.
+    Review also found two female generic wardrobe-test cards
+    both named “Hoplite Bronze Armor”: one uses the Greek Hoplite asset, the
+    other uses Light Bronze Breastplate. Per user decision, the latter was
+    renamed “Light Bronze Breastplate” and retained as a distinct generic
+    option. Its 23 prompts and workflows were updated across the four female
+    repository groups, with 0 missing; nothing was retired or deployed. The
+    Thanksgiving Stagwarden Leaf Armor recipe was then added with the
+    Thanksgiving Acorn-and-Leaf set and brown leather ankle boots. It
+    generated and applied 23 prompts and workflows across four female
+    repository groups, with 0 missing and no workspace deployment. Female
+    armour now covers all 26 themes. The five cross-theme male pairings are
+    not new armour assets. The later
+    three male recipes added 39 prompt/workflow pairs; correcting the four
+    general-armour recipe paths updated 52 workflows.
+    Scene-only themes (for example coronation, masquerade ball, siege
+    defence) have no wardrobe recipe. `bin\check.cmd` passed. Not deployed.
+  - Item 5, anklet components (user-approved consolidation): kept
+    `barefoot-fine-anklets.json` as the canonical component, updated it to
+    the shared "bare feet with fine anklets" wording, redirected 16 Drakn
+    Sisters references, and removed `barefoot-with-fine-anklets.json`.
+    There are now 96 source-file references to the canonical component.
+    Scene prompt regeneration updated 253 prompts; repository workflow
+    regeneration updated 506 Qwen/FireRed workflows, with 0 created and
+    0 missing. No workspace deployment.
+  - Item 6, celestial armour (user decision, December 18): the female
+    base now owns four armour and four showcase recipes in `4_Wardrobe`.
+    All 23 female sources inherit the same catalogue, including Sarazin.
+    Sisters keep their own armour pieces; other wearers get the shared
+    angelic fallback. Female, Angelica and Sandalyn inherit the same
+    plate Rising recipe. Removed five duplicate showcase cards and reduced
+    60 to weapon, effect or headwear overlays; two Sister Rising overlays
+    retain the set's starlight effect. Retired 20 Alpha armour test sources,
+    460 prompts and 920 repo workflows; originals are recoverable in the
+    ignored `tmp\celestial-bs5a` backup. The separate covered source-colour
+    Alpha edits are unchanged. Regeneration created 89 prompts and updated
+    10 and created 89 Qwen workflows. The 92 armour workflows route under
+    `4_Wardrobe/armor/wardrobe/celestial`; Wardrobe is outside the
+    configured FireRed phases. No workspace deployment.
+  - December 18 reset (read-only deploy previews, `comfy_workflows.py
+    deploy --group G --dry-run`, logs in ignored `tmp\deploy-audit-1218`):
+    no art change after the December 16 Angel Primes deploy is in any
+    workspace. Pending per workspace, with selected inputs kept:
+
+    | Workspace | New | Updated | Removed (backed up) | Moved | Staged excluded |
+    | --- | --- | --- | --- | --- | --- |
+    | Drakn Sisters | 2,535 | 15,261 | 402 | 11 | 420 |
+    | Drakness | 252 | 1,528 | 41 | 1 | 42 |
+    | Angel Primes | 4,260 | 17,762 | 442 | 0 | 972 |
+    | Sovereign Females | 268 | 1,978 | 5 | 0 | 52 |
+    | Sovereign Test (group, includes Nizaras) | 727 | 1,601 | 0 | 0 | 104 |
+
+    Removals are the retired celestial Alpha outfit tests (440 each in the
+    Sister and Angel workspaces), renamed wardrobe cards and the generic
+    Female's retired denoise/routing tests. Sovereign Males is `planned`,
+    so deploy skips it. Deploy Sarazin explicitly (`deploy.cmd Sarazin`),
+    never the whole test group. Each deploy still needs the user's approval.
+  - Next-step decision (user, December 18): finish the data/art
+    organization and drift settlement first, so that the next prototype
+    pass builds on a stable library. The v3e audit is now stale against the
+    migrated library. It will be rerun later as v3f, replacing the v3e review
+    under BS1e.
+  - December 19 wardrobe body-showcase pass and deployment (commit
+    `99a92be4c9`, user-approved). The contour pieces carry the body reveal
+    (armour as sculpted cups with a low V; men's chest through openings), and
+    181 clothing, swimwear and theme-clothing cards state an open cut. The
+    gown reference duplicate is fixed. Photo-role repo workflows for 15
+    heroes are retargeted to the new `photos` defaults. Prompts were
+    regenerated for all groups. Generator unittests (204) passed, and
+    `check.cmd` exited 0. Deployed with inputs kept to Drakn Sisters, Drakness,
+    Angel Primes, Sovereign Females and Sovereign Test (Sarazin only); final
+    dry runs report 22,352, 2,251, 29,242, 2,354 and 2,131 aligned, with
+    nothing pending (staged scenes excluded). The workspace photo retarget is
+    held for the corrected Universe and the new input layout (BS0b).
+    Hero-owned garments (about 193 under `data/art/heroes`) have not had the
+    cut pass; review them with the user item by item. No render or visual
+    acceptance is claimed.
+  - Open for discussion: Angelica's Prime swimsuit and studio bikini body
+    overrides, and the deferred heels "honest name" output rename.
+    Debt (P3, BS5a): the
+    other `scaffold_angel_library.py` steps still clone Draknava cards
+    that bases now provide (`layers` already finds none). Rework or retire
+    the scaffold before scaffolding a new Angel.
 
 ### BS6 Arrival and non-human coverage (round 10)
 
@@ -670,6 +1119,10 @@ changes need the user's approval.
 - [ ] **P2 either** BS6b One shared element table (magic colour, effects
   flavour, lair, hoard, domain background) read through tokens; it absorbs
   the card-art `elements` table and the `scene-recipes.json` domain rules.
+  Started in BS5a item 2: `data/art/elements/` holds the showcase effects
+  wording per element (`{{ELEMENT_<FIELD>}}`). Still to fold in: magic
+  colour, lair, hoard, domain background, the card-art `elements` and the
+  brand `elements` motifs.
 - [ ] **P2 either** BS6c Elder Dragons on a `dragon` base driven by the
   element table, keeping only each dragon's own pose and effects flavour.
 - [ ] **P2 either** BS6d Trait validation: every trait a workflow/folder
@@ -753,7 +1206,10 @@ Phase 1 only carries the groundwork constraints (BS1e, BS1d entry).
   (`sovereign-females`, `sovereign-males`): the person-neutral workflows
   file each output under the loaded person (`{name}`) and source ID. The
   hand-converted `zz_Workflows` pilot copies are frozen and are replaced
-  once the generator emits V2.
+  once the generator emits V2. The user will verify the dynamic output
+  naming (keeping the input's name and ID) in Sovereign Test first, and will
+  decide when to adopt it (December 19). Adoption is also the point at which
+  existing workspace inputs are realigned (BS0b).
 - [ ] **P3 either** BS8d Later and optional: add only the source ID to
   assigned-character workspaces, once the identity record exists
   ([AT14](2026-12-10-art-open-topics.md)).

@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/robes/ragged-funeral-robe",
   "kind": "wearing",
   "name": "Funeral Robe",
-  "description": "a long black and {{PRIMARY}} robe of heavy matte cloth with a high collar and long draped sleeves, the hem worn and tattered, a plain {{METAL}} clasp at the throat",
+  "description": "a long black and {{PRIMARY}} robe of heavy matte cloth with a high collar framing a deep plunging opening to the sternum and long draped sleeves, the hem worn and tattered, a plain {{METAL}} clasp at the throat",
   "compatibleStages": [
     "clothing",
     "scene"

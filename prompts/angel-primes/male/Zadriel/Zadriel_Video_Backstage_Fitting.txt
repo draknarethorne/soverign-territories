@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Zadriel Tidehollow, wearing a Tidal Blue leather jerkin laced up the front over a linen shirt with rolled sleeves, in a costume workshop fitting room with a tall three-way mirror, dress forms and armor stands holding costume pieces.
+Scene: The first frame shows Zadriel Tidehollow, wearing a Tidal Blue leather jerkin laced loosely and open at the chest over a linen shirt unbuttoned to mid-chest, in a costume workshop fitting room with a tall three-way mirror, dress forms and armor stands holding costume pieces.
 
 Timeline:
 [0s-2s] Motion: He turns a little to each side, checking the fit of the costume, smooths a seam with one hand and tugs a strap into place with a small satisfied nod.

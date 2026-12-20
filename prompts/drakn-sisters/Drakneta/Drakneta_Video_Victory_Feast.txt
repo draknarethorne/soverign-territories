@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Drakneta Thorne, wearing a long Electric Gold silk feast gown with open sleeves and a bright gold-embroidered bodice, in a great timber hall packed with long banquet tables heaped with food, tankards raised, torches and banners and a roaring hearth.
+Scene: The first frame shows Drakneta Thorne, wearing a long Electric Gold silk feast gown with open sleeves and a bright gold-embroidered bodice with a deep, in a great timber hall packed with long banquet tables heaped with food, tankards raised, torches and banners and a roaring hearth.
 
 Timeline:
 [0s-2.5s] Motion: Steam rises in slow curls from the feast, candles flicker along the table and leaves drift through the warm light; at the same time, banners, pennants and hanging cloth ripple and snap in a rising wind, their fringes streaming.

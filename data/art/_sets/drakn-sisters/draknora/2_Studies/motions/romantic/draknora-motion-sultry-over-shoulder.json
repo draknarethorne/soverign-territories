@@ -1,8 +1,0 @@
-{
-  "artId": "draknora-motion-sultry-over-shoulder",
-  "kind": "base-set",
-  "stage": "motion",
-  "heroArt": "data/art/heroes/drakn-sisters/draknora-thorne.json",
-  "component": "data/art/motion/romantic/sultry-over-shoulder.json",
-  "template": "data/art/_templates/heroes/2_Studies/motion-human.txt"
-}

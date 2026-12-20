@@ -1,9 +1,0 @@
-{
-  "artId": "drakness-hair-center-part-wavy",
-  "kind": "base-set",
-  "stage": "hair",
-  "heroArt": "data/art/heroes/drakn-sisters/drakness-thorne.json",
-  "component": "data/art/races/human/cosmetics/hair/down/center-part-wavy.json",
-  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt",
-  "notes": "Hair-stage card for the Alpha Prime default style — re-asserts it with no change, useful as a baseline/control."
-}

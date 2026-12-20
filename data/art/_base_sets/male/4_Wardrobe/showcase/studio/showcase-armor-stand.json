@@ -1,0 +1,25 @@
+{
+  "kind": "base-set",
+  "stage": "showcase",
+  "name": "Armor Stand",
+  "components": {
+    "jewelry": [
+      "{HERO_DIR}/jewelry/{hero}-signature-jewelry.json",
+      null
+    ],
+    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot.json",
+    "pose": "data/art/motion/standing/hand-on-hip-power.json",
+    "wearing": [
+      "{HERO_DIR}/armor/{hero}-signature-armor.json",
+      "data/art/wardrobe/armor/plate/full-plate.json"
+    ],
+    "back": [
+      "{HERO_DIR}/wings/{hero}-wings.json",
+      null
+    ],
+    "effects": "data/art/wardrobe/effects/elemental/armor-stand.json",
+    "background": "data/art/backgrounds/studio/charcoal-magic-glow.json"
+  },
+  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-human.txt",
+  "notes": "SHOWCASE: a studio shot on a coloured backdrop with magic and flair, before it becomes a scene. Element effects come from the hero's element (data/art/elements)."
+}

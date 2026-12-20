@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Gavrielle Skyharrow, wearing a Sky Silver fitted floor-length gown with a high neck and a matching sheer cape that falls from the, in a high mountain ridge with weathered stone terraces above a sea of cloud, strong wind pulling at the grass and the snow; a young pale pegasus foal with a silver-white coat.
+Scene: The first frame shows Gavrielle Skyharrow, wearing a Sky Silver fitted floor-length gown with a high neck framing a deep plunging opening to the sternum and a, in a high mountain ridge with weathered stone terraces above a sea of cloud, strong wind pulling at the grass and the snow; a young pale pegasus foal with a silver-white coat.
 
 Timeline:
 [0s-2.5s] Motion: Ribbons of wind spiral around her, lifting leaves, cloth and hair as the air itself seems to sing; at the same time, great shafts of light slide slowly across the scene through breaks in the clouds, catching mist and dust as they sweep.

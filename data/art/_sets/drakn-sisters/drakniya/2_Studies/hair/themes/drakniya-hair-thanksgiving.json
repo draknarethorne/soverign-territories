@@ -1,9 +1,0 @@
-{
-  "artId": "drakniya-hair-thanksgiving",
-  "kind": "base-set",
-  "stage": "hair",
-  "heroArt": "data/art/heroes/drakn-sisters/drakniya-thorne.json",
-  "component": "data/art/themes/seasonal/thanksgiving/cosmetics/hair/braided/harvest-braid-with-leaves.json",
-  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt",
-  "notes": "Thanksgiving event hairstyle."
-}

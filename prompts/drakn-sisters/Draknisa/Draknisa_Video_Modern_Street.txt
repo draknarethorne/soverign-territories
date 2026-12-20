@@ -8,7 +8,7 @@ prompt:
 
 Live-action cinematic fantasy film footage: photorealistic skin, hair and fabric with natural movement, fine film grain, shallow depth of field, soft cinematic lighting.
 
-Scene: The first frame shows Draknisa Thorne, wearing a light, flowing mid-length Deep Oceanic Blue sundress with a fitted bodice, in a busy modern city street in daylight, glass-fronted shops and parked cars along the pavement, pedestrians softly out of focus.
+Scene: The first frame shows Draknisa Thorne, wearing a light, flowing mid-length Deep Oceanic Blue sundress with a fitted deep-V bodice, in a busy modern city street in daylight, glass-fronted shops and parked cars along the pavement, pedestrians softly out of focus.
 
 Timeline:
 [0s-2s] Motion: She tosses her hair back with a quick turn of the head, the strands floating and settling, and meets the camera with a confident smile; at the same time, a flock of birds wheels across the sky in a sweeping arc, wings flashing in the light.

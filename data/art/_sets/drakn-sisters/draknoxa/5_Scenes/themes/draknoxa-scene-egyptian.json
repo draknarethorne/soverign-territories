@@ -1,21 +1,9 @@
 {
-  "artId": "draknoxa-scene-egyptian",
-  "kind": "base-set",
-  "stage": "scene",
-  "heroArt": "data/art/heroes/drakn-sisters/draknoxa-thorne.json",
+  "extends": "data/art/_base_sets/female/5_Scenes/themes/scene-egyptian.json",
   "name": "Egyptian Embalmer-Alchemist",
   "components": {
     "pose": "data/art/motion/standing/three-quarter-glamour.json",
     "expression": "data/art/heroes/drakn-sisters/draknoxa/expressions/sharp-knowing-look-and-a-faint.json",
-    "wearing": "data/art/themes/ancient/egyptian/wardrobe/clothing/gowns/kalasiris-sheath-gown.json",
-    "headwear": "data/art/themes/ancient/egyptian/wardrobe/headwear/diadems/golden-uraeus-diadem.json",
-    "jewelry": "data/art/themes/ancient/egyptian/wardrobe/jewelry/sets/usekh-collar-set.json",
-    "legs_feet": "data/art/themes/ancient/egyptian/wardrobe/footwear/sandals/papyrus-sandals.json",
-    "holding": "data/art/themes/ancient/egyptian/wardrobe/props/vessels/canopic-jar-flask.json",
-    "makeup": "data/art/themes/ancient/egyptian/cosmetics/makeup/kohl/winged-kohl-gold.json",
-    "effects": "data/art/heroes/drakn-sisters/draknoxa/effects/thin-tendrils-of-toxic-vapour-drift-between.json",
-    "background": "data/art/themes/ancient/egyptian/backgrounds/fantasy/temple/hypostyle-hall-torchlit.json"
-  },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
-  "notes": "Egyptian theme expansion (alchemist: temple embalmer with a canopic poison vessel)."
+    "effects": "data/art/heroes/drakn-sisters/draknoxa/effects/thin-tendrils-of-toxic-vapour-drift-between.json"
+  }
 }

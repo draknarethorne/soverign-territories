@@ -98,7 +98,7 @@ def art_piece_files():
             continue  # operational identity metadata, validated with its own schema below
         if parts == ("likeness-engine-policy.json",):
             continue  # shared likeness engine policy, validated with its own schema below
-        if parts[0] in ("_schema", "_sets", "_base_sets", "_kits", "_settings", "likeness-centering"):
+        if parts[0] in ("_schema", "_sets", "_base_sets", "_kits", "_settings", "likeness-centering", "elements"):
             continue
         if parts[0] == "heroes" and (len(parts) == 3 or (len(parts) == 4 and parts[2] in art_layout.divisions(parts[1]))):
             continue  # identity, not a piece
@@ -129,6 +129,7 @@ REGISTRY = [
     ("art pet identities", lambda: rglob("data/art/pets/**/*.json"), ART_SCHEMAS / "pet-identity.schema.json"),
     ("art brand identities", lambda: rglob("data/art/brand/*.json"), ART_SCHEMAS / "brand-identity.schema.json"),
     ("art card-art identities", lambda: rglob("data/art/cards/*.json"), ART_SCHEMAS / "cardart-identity.schema.json"),
+    ("art elements", lambda: rglob("data/art/elements/*.json"), ART_SCHEMAS / "element.schema.json"),
     ("art pieces", art_piece_files, ART_SCHEMAS / "art-piece.schema.json"),
     ("art themes", lambda: rglob("data/art/themes/**/theme.json"), ART_SCHEMAS / "theme.schema.json"),
     ("art assembly cards", lambda: rglob("data/art/_sets/**/*.json"), ART_SCHEMAS / "art-card.schema.json"),
@@ -772,6 +773,24 @@ def check_base_sets(report):
                 report.error(rel(f), f"a base recipe has no {key}; expansion sets it for each hero")
 
 
+def check_elements(report):
+    """data/art/elements: one file per element named after it, every file with the same effects fields, so any
+    {{ELEMENT_<FIELD>}} a piece uses has a value for every hero's element."""
+    files = rglob("data/art/elements/*.json")
+    fields = {}
+    for f in files:
+        d = load(f)
+        if f.stem != str(d.get("element", "")).lower():
+            report.error(rel(f), f"an element file is named after its element ({str(d.get('element', '')).lower()}.json)")
+        fields[f] = set(d.get("effects", {}))
+    if files and "neutral" not in {f.stem for f in files}:
+        report.error("data/art/elements", "neutral.json is missing; heroes with no element use it")
+    every = set().union(*fields.values()) if fields else set()
+    for f, have in fields.items():
+        if have != every:
+            report.error(rel(f), f"effects lacks {sorted(every - have)}, which other elements define")
+
+
 def main():
     report = Report()
     counts = {}
@@ -781,6 +800,7 @@ def main():
     check_likeness_centering(report)
     cards, identity_of = check_card_art_links(report)
     check_base_sets(report)
+    check_elements(report)
     art_sources = check_source_names(report)
     check_art_cards(report, art_sources)
     check_alpha_groups(report)

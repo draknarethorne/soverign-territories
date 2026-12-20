@@ -8,7 +8,7 @@ prompt:
 
 Painterly fantasy card-art animation: rich saturated colour, stylised dramatic lighting, crisp detail, magical effects with a strong glow and bloom.
 
-Scene: The first frame shows Judiel Stormcrown, wearing a quilted Storm Indigo gambeson with rolled sleeves over a linen shirt, in windswept high-fantasy highland cliffs above a sea of clouds, tall standing stones and a lone ruined watchtower.
+Scene: The first frame shows Judiel Stormcrown, wearing a quilted Storm Indigo gambeson with rolled sleeves worn open over a linen shirt unbuttoned to mid-chest, in windswept high-fantasy highland cliffs above a sea of clouds, tall standing stones and a lone ruined watchtower.
 
 Timeline:
 [0s-3s] Motion: He raises one hand, palm up, and electric white smoke and radiant light begin to gather above his palm, curling and glowing from within, lighting his face and arm in electric white; at the same time, tiny points of light sparkle and drift across the frame, glittering on skin, metal and cloth as a shimmer sweeps through.
