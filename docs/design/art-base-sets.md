@@ -1,6 +1,6 @@
 # Shared base sets for art sources: design draft
 
-**Status:** draft design, updated December 14, 2026 (the
+**Status:** draft design, updated December 20, 2026 (the
 [Phase 1 decisions](#phase-1-decisions-december-14) supersede earlier
 text they contradict). The trait-driven unified model (v3e) is still a
 prototype in ignored scratch, not the production generator; its code is in
