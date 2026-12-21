@@ -26,7 +26,7 @@ PREVIEW = "PreviewAny"  # core "Preview as Text": shows the resolved prefix afte
 TEMPLATE_FILE = re.compile(r"^ST\d+_.*\.json$", re.IGNORECASE)
 LAYOUT_TEMPLATE = pathlib.Path(__file__).resolve().parents[2] / "workflows" / "_templates" / "ST2_Qwen_Edit_V2.json"
 WIDGETS = ("layout", "custom_template", "fallback_name", "fallback_id", "group", "stage", "label", "character")
-DEFAULT_TEMPLATE = "{group}/{character}/{stage}/{name}_{label}_{id}"
+DEFAULT_TEMPLATE = "{group}/{category}/{character}/{stage}/{name}_{label}_{id}"  # same as filename_node/naming.py
 GENERIC_HEROES = {"female", "male"}
 
 

@@ -6,12 +6,13 @@ import re
 from string import Formatter
 
 
-DEFAULT_TEMPLATE = "{group}/{character}/{stage}/{name}_{label}_{id}"
+# The Custom text starts as the preferred preset; editing it never changes the named presets below.
+DEFAULT_TEMPLATE = "{group}/{category}/{character}/{stage}/{name}_{label}_{id}"
 CUSTOM = "Custom"
 LAYOUTS = {
-    "Character folder, person file": DEFAULT_TEMPLATE,
+    "Character folder, person file": "{group}/{character}/{stage}/{name}_{label}_{id}",
     "Character folder and file": "{group}/{character}/{stage}/{character}_{label}_{name}_{id}",
-    "Category and character folders": "{group}/{category}/{character}/{stage}/{name}_{label}_{id}",
+    "Category and character folders": DEFAULT_TEMPLATE,
     "Person folder": "{group}/{character}/{name}/{stage}/{label}_{id}",
 }
 LAYOUT_CHOICES = [CUSTOM, *LAYOUTS]

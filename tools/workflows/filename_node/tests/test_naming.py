@@ -175,6 +175,7 @@ class FilenameNamingTests(unittest.TestCase):
         for layout, prefix in expected.items():
             with self.subTest(layout=layout):
                 self.assertEqual(build_prefix(source, layout, **fields)[0], prefix)
+        self.assertEqual(build_prefix(source, "Custom", **fields)[0], expected["Category and character folders"])
         custom, _ = build_prefix(source, "Custom", "{group}/{character}/{stage}/{character}_{label}_{id}", **fields)
         self.assertEqual(custom, "sovereign-females/Angelica/0_Edit/background/Angelica_Qwen_Edit_Background_7513772789697085962")
         with self.assertRaisesRegex(ValueError, "stage, label"):

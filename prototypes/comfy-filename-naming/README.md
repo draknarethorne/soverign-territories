@@ -64,7 +64,7 @@ Prefix tokens:
 
 | Layout | Prefix template |
 | --- | --- |
-| Custom (default) | The editable `custom_template` field; default `{group}/{character}/{stage}/{name}_{label}_{id}` |
+| Custom (default) | The editable `custom_template` field; it starts as the "Category and character folders" pattern. Editing it never changes a named preset |
 | Character folder, person file | `{group}/{character}/{stage}/{name}_{label}_{id}` |
 | Character folder and file | `{group}/{character}/{stage}/{character}_{label}_{name}_{id}` |
 | Category and character folders | `{group}/{category}/{character}/{stage}/{name}_{label}_{id}` |

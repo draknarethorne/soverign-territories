@@ -1276,7 +1276,17 @@ Phase 1 only carries the groundwork constraints (BS1e, BS1d entry).
       `bin\comfy-nodes.cmd`. Sovereign Test has `v2` and `static` on; its
       deploy preview (Dec 21) shows 2,130 conversions and 2,510 `_static` twins.
     - [ ] BS8c5 Sovereign Test pilot: preview, apply, verify, retire
-      `zz_V2`; then the user tests in ComfyUI.
+      `zz_V2`; then the user tests in ComfyUI. Default (user, Dec 21): the
+      Custom text starts as "Category and character folders"
+      (`{group}/{category}/{character}/{stage}/{name}_{label}_{id}`); the
+      other three presets stay selectable, and editing Custom never changes
+      them.
+    - [ ] BS8c8 Video naming (user, Dec 21; required before BS8c closes):
+      V2 video workflows link the same prefix node to `SaveVideo`, named
+      from the source still with the same default template; `{stage}` keeps
+      videos apart from stills. Test after the image pilot. The user then
+      archives and clears the workspace `output` folders so all new output
+      carries the name and ID.
     - [ ] BS8c6 Later, one workspace at a time, then the user's sunset of
       `_static`.
     - [ ] BS8c7 `zz_` cleanup (user, Dec 21): retire `zz_Workflows` (the
